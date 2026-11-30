@@ -9,5 +9,17 @@
   },
   "homepage": "https://github.com/RidTheWann/RGblox",
   "repository": "https://github.com/RidTheWann/RGblox",
-  "keywords": ["roblox", "luau", "roblox-studio", "rojo", "game-development"]
+  "keywords": [
+    "roblox",
+    "luau",
+    "roblox-studio",
+    "rojo",
+    "game-development"
+  ],
+  "network": {
+    "hosts": [
+      "raw.githubusercontent.com"
+    ]
+  },
+  "icon": "./assets/icon.png"
 }

@@ -1,0 +1,52 @@
+# Contributing to RGblox (instructions for Claude and humans)
+
+RGblox is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one plugin (`plugins/rgblox/`)
+and its MCP server source (`packages/mcp-server/`). Read `docs/adr/` before changing architecture and
+`docs/threat-model.md` before changing anything that touches Studio, files or the network.
+
+## Ground rules
+
+- Repo artifacts are in English. Reports to the owner (RidTheWann) are in Indonesian.
+- Never claim a capability status you did not earn. Update `docs/CAPABILITIES.md` when tests change what is proven.
+  Studio-dependent behaviour stays `unverified` until `docs/VERIFY-ON-DESKTOP.md` results say otherwise.
+- `docs/PROGRESS.md` is the completion checklist; tick items only with evidence.
+- Decisions go into ADRs (context, options, decision, evidence, consequences), not into commit messages alone.
+- Do not copy code from prior art (see `THIRD_PARTY_NOTICES.md`); reimplement ideas.
+- Git: small conventional commits on a feature branch; PRs into `main`. No force-push, no tags/releases without the
+  owner's approval, no secrets.
+
+## Build and test
+
+```bash
+cd packages/mcp-server
+npm ci --ignore-scripts
+npm run typecheck
+npm test                 # needs lune on PATH for MockStudio tests; stylua/selene/luau-lsp/rojo enable the rest
+npm run build            # regenerate plugins/rgblox/dist; commit it (CI checks drift)
+node ../../scripts/check-plugin.mjs
+node ../../scripts/gen-evals.mjs        # after editing evals/triggers.json
+claude plugin validate --strict ../.. && claude plugin validate --strict ../../plugins/rgblox
+```
+
+CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha256-checked) and sets
+`RGBLOX_DEFINITIONS`. Locally, `node scripts/install-tools.mjs <dir>` does the same on Linux x86_64.
+
+## Code rules (server and hooks)
+
+- TypeScript with erasable syntax only (Node runs the sources directly in tests): no enums, namespaces or parameter
+  properties; import with `.ts` extensions.
+- Runtime dependencies are bundled; keep them to `@modelcontextprotocol/sdk` and `zod`. Exact pins only.
+- Luau payloads (`src/luau/payloads.ts`) are static code; data travels only as JSON in `longString(...)`. Any change
+  to payload bodies must keep the guard's byte-identical check (`src/hooks/guard.ts`) and the Lune-backed tests green.
+- Tools stay token-lean: one summary line plus compact JSON, paginated lists, <= ~15 tools.
+- Anything that writes to Studio or files: dry run by default, confirm token derived from the exact plan.
+- No network calls except `verify/definitions.ts` (opt-in, pinned URL, sha256).
+
+## Plugin rules
+
+- Skills: `plugins/rgblox/skills/<kebab-name>/SKILL.md`, <= 500 lines, description says when to use and when not to.
+  Side-effect skills set `disable-model-invocation: true`. `allowed-tools` never pre-approves Studio writes.
+- Every skill has >= 5 should-trigger and >= 5 should-not-trigger prompts in `evals/triggers.json` and an
+  `outcome-<skill>` case. Luau code blocks in `references/*.md` must type-check (tested).
+- Plugin MCP tool names are `mcp__plugin_rgblox_rgblox__<tool>`; Roblox's are `mcp__plugin_roblox-studio_<os>__<tool>`.
+- No `CLAUDE.md` inside the plugin directory (not loaded); put instructions in skills.

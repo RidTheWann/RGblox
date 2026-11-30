@@ -3,94 +3,97 @@
 Completion checklist for the RGblox toolkit. This file is the source of truth for "done".
 A box is ticked only when the evidence named next to it exists in the repo or in CI.
 
-Status labels used across the repo:
+Status labels used across the repo (details per capability in `docs/CAPABILITIES.md`):
 
 - **verified-headless**: proven by an automated test in this repo (CI or `npm test`), without Roblox Studio.
-- **verified-in-studio**: proven by the owner running `/rgblox:selftest` or a step in `docs/VERIFY-ON-DESKTOP.md` on a real Studio, with the result recorded below.
+- **verified-in-studio**: proven by the owner running `/rgblox:selftest` or a step in `docs/VERIFY-ON-DESKTOP.md` on a real Studio, with the result recorded there.
 - **unverified**: designed and implemented, not yet proven.
 
 ## Phase 0: Recon
 
-- [x] Inspect repo state; initial commit on `main`; work on the feature branch
+- [x] Inspect repo state; initial commit on `main`; work on the feature branch (`ccr-8ae5135d-952ten`)
 - [x] `docs/PROGRESS.md` (this file)
-- [x] Re-verify the 2026-11-30 baseline against primary sources
+- [x] Re-verify the 2026-11-30 baseline against primary sources (research doc, "Baseline re-verification")
 - [x] `docs/research/2026-11-30.md`: sources, dates, license table, blocked domains
-- [x] ADR-001 language and packaging
+- [x] ADR-001 language and packaging (Node 22 bundle; crates.io blocked here)
 - [x] ADR-002 MCP tool surface and StudioTransport
-- [x] ADR-003 project folder layout
+- [x] ADR-003 project folder layout (Rojo 7.7.1 mapping verified with the real binary)
 - [x] ADR-004 plugin surface: skills, hooks, subagents, naming, safety policy
 - [x] `docs/threat-model.md` written before the code it constrains
 
 ## Phase 1: Scaffold
 
-- [ ] `.claude-plugin/marketplace.json` (marketplace `rgblox`)
-- [ ] `plugins/rgblox/.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json`
-- [ ] `claude plugin validate --strict` passes for marketplace and plugin
-- [ ] CI: validate, typecheck, tests, bundle drift check, dependency audit
-- [ ] Contributor `CLAUDE.md`
-- [ ] `LICENSE` placeholder pending owner decision (MIT proposed)
+- [x] `.claude-plugin/marketplace.json` (marketplace `rgblox`)
+- [x] `plugins/rgblox/.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json`, icon, plugin README
+- [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.332)
+- [x] CI (`.github/workflows/ci.yml`): `npm ci --ignore-scripts`, audit, typecheck, bundle drift, sha256-pinned toolchain, tests, strict validate, `check-plugin.mjs`
+- [x] Contributor `CLAUDE.md`
+- [x] `LICENSE` placeholder pending owner decision (MIT proposed)
 
 ## Phase 2: MCP core on MockTransport
 
-- [ ] Project reader: native (Rojo-compatible), rojo, script-sync modes
-- [ ] `project_inspect`, `project_validate`
-- [ ] `sourcemap_generate` (Rojo-free, luau-lsp compatible)
-- [ ] Diff/plan engine (folder vs live DataModel), deterministic plan hash
-- [ ] `studio_diff`, `studio_push` (dry-run default, confirm by plan hash, managed marker, no unmanaged deletes, never publishes)
-- [ ] `studio_pull` (scripts + non-script capture into declarative files)
-- [ ] `snapshot_create` / `snapshot_restore`
-- [ ] `verify_static` ladder: schema, StyLua, selene, luau-lsp analyze (Roblox types + generated sourcemap), Lune tests
-- [ ] MockStudio: fake stdio MCP server with the Studio tool contract, Lune-backed `execute_luau`
-- [ ] Golden-file tests for plans, payloads, sourcemaps
-- [ ] Single-file bundle committed under `plugins/rgblox/dist/`
+- [x] Project reader: native (Rojo-compatible), rojo, script-sync modes; services and singleton containers mapped to folders
+- [x] `project_inspect`, `project_validate`
+- [x] `sourcemap_generate` (Rojo-free; identical to `rojo sourcemap` 7.7.1 on the golden fixture)
+- [x] Diff/plan engine (folder vs live DataModel), deterministic plan hash
+- [x] `studio_diff`, `studio_push` (dry-run default, confirm by plan hash, managed marker, no unmanaged deletes, never publishes)
+- [x] `studio_pull` (scripts + non-script capture into declarative files; adoption of existing places)
+- [x] `snapshot_create` / `snapshot_restore`
+- [x] `verify_static` ladder: schema, StyLua, selene, luau-lsp analyze (Roblox types + generated sourcemap), Lune tests
+- [x] MockStudio: fake stdio MCP server with the Studio tool contract, Lune-backed `execute_luau`
+- [x] Golden-file tests for sourcemaps; payload fuzz; Node/Luau hash equality; e2e plans over stdio (65 tests)
+- [x] Single-file bundles committed under `plugins/rgblox/dist/` (+ `SHA256SUMS`, drift check)
 
 ## Phase 3: P0 skills, hooks, subagents, evals
 
-- [ ] Skill `init` (scaffold/adopt, emits the game's own CLAUDE.md)
-- [ ] Skill `doctor`
-- [ ] Skill `push`
-- [ ] Skill `verify`
-- [ ] Skill `luau-core`
-- [ ] Skill `studio-safety`
-- [ ] Hook: PostToolUse format/lint/analyze on `.luau` edits (fails open)
-- [ ] Hook: PreToolUse guard for destructive Studio tools
-- [ ] Subagent `reviewer` (read-only)
-- [ ] Subagent `playtester`
-- [ ] Evals: per skill >= 5 should-trigger, >= 5 should-not-trigger, 1 outcome case
+- [x] Skill `init` (scaffold/adopt, emits the game's own CLAUDE.md; templates pass the full ladder in tests)
+- [x] Skill `doctor`
+- [x] Skill `push`
+- [x] Skill `verify`
+- [x] Skill `luau-core` (API-currency protocol; examples type-checked)
+- [x] Skill `studio-safety`
+- [x] Hook: PostToolUse format/lint/analyze on `.luau` edits (fails open)
+- [x] Hook: PreToolUse guard for destructive Studio tools (`onFailure: block`, never returns allow)
+- [x] Subagent `reviewer` (read-only)
+- [x] Subagent `playtester`
+- [x] Evals: per skill >= 5 should-trigger, >= 5 should-not-trigger, 1 outcome case (187 cases; sample of 11 run, all 1.00)
 
 ## Phase 4: Studio transport and Desktop verification
 
-- [ ] `StudioMcpStdioTransport` (spawns Studio's MCP server, routes by `studio_id`, explicit target when several Studios are open)
-- [ ] `PlanOnlyTransport` (emits payloads for Studio's own tools)
-- [ ] Coexistence with Roblox's own plugin registration: verification step written
-- [ ] `docs/VERIFY-ON-DESKTOP.md`
-- [ ] Skill `selftest`
+- [x] `StudioMcpStdioTransport` (spawns Studio's MCP server, routes by `studio_id`, explicit target when several Studios are open) - verified-headless against MockStudio; unverified against Studio
+- [x] `PlanOnlyTransport` (emits payloads for Studio's own tools) - verified-headless
+- [x] Coexistence with Roblox's own plugin registration: verification step written (VERIFY step 10, selftest step 3)
+- [x] `docs/VERIFY-ON-DESKTOP.md`
+- [x] Skill `selftest` + tool `studio_selftest`
 
 ## Phase 5: P1/P2 skills, Rojo adapter, docs
 
-- [ ] P1 skills: `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter`
-- [ ] P2 skills: `ui`, `assets`, `perf`, `monetization`, `release`
-- [ ] `rojo_build` adapter
-- [ ] README quickstart (<= 5 minutes), `README.id.md`
-- [ ] `THIRD_PARTY_NOTICES.md`
-- [ ] 0.1.0-alpha prepared (tag only with owner approval)
+- [x] P1 skills: `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter`
+- [x] P2 skills: `ui`, `assets`, `perf`, `monetization`, `release`
+- [x] `rojo_build` adapter (tested with Rojo 7.7.1)
+- [x] README quickstart (<= 5 minutes), `README.id.md`
+- [x] `THIRD_PARTY_NOTICES.md` (bundled packages listed from the bundle itself)
+- [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: owner approval, license choice, Desktop verification
 
 ## Readiness gate
 
-- [ ] All P0 items done
-- [ ] CI green
-- [ ] Plugin validates with `--strict`
-- [ ] Mock-based tests pass
-- [ ] Threat model written
-- [ ] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
-- [ ] Every capability labeled (see `docs/CAPABILITIES.md`)
-- [ ] Quickstart in README
+- [x] All P0 items done
+- [ ] CI green - first run happens on the pull request; check the PR's checks
+- [x] Plugin validates with `--strict`
+- [x] Mock-based tests pass (65/65 locally with the full toolchain)
+- [x] Threat model written
+- [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
+- [x] Every capability labeled (`docs/CAPABILITIES.md`)
+- [x] Quickstart in README
 
 ## Owner decisions pending
 
-- License (MIT proposed)
-- Desktop verification results (fill in `docs/VERIFY-ON-DESKTOP.md` results table)
+- License (MIT proposed).
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`).
+- Whether to run the full eval suite with baseline (cost estimate in `evals/README.md`).
+- Approve tagging `v0.1.0-alpha` after the above.
 
 ## Log
 
 - 2026-11-30: repo was empty. Initial commit pushed to `main`; work continues on `ccr-8ae5135d-952ten`.
+- 2026-11-30: phases 0-5 implemented on the feature branch; see the pull request for the summary.
