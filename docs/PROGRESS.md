@@ -41,7 +41,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `snapshot_create` / `snapshot_restore`
 - [x] `verify_static` ladder: schema, StyLua, selene, luau-lsp analyze (Roblox types + generated sourcemap), Lune tests
 - [x] MockStudio: fake stdio MCP server with the Studio tool contract, Lune-backed `execute_luau`
-- [x] Golden-file tests for sourcemaps; payload fuzz; Node/Luau hash equality; e2e plans over stdio (65 tests)
+- [x] Golden-file tests for sourcemaps; payload fuzz; Node/Luau hash equality; e2e plans over stdio (66 tests)
 - [x] Single-file bundles committed under `plugins/rgblox/dist/` (+ `SHA256SUMS`, drift check)
 
 ## Phase 3: P0 skills, hooks, subagents, evals
@@ -80,7 +80,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PR #1: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Mock-based tests pass (65/65 locally with the full toolchain)
+- [x] Mock-based tests pass (66/66 locally and in CI)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
