@@ -1,0 +1,2 @@
+PASS schema:passed stylua:passed selene:passed analyze:passed tests:passed
+{"ok":true,"files":6,"steps":[{"step":"schema","status":"passed","ms":3,"count":0,"findings":[]},{"step":"stylua","status":"passed","ms":40,"count":0,"findings":[]},{"step":"selene","status":"passed","ms":60,"count":0,"findings":[]},{"step":"analyze","status":"passed","ms":2900,"count":0,"findings":[],"note":"definitions: cache"},{"step":"tests","status":"passed","ms":120,"count":0,"findings":[],"note":"1 test file(s)"}]}

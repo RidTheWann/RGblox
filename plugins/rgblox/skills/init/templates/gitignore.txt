@@ -1,0 +1,6 @@
+# RGblox local state (snapshots, sourcemap, caches)
+.rgblox/
+sourcemap.json
+build/
+# selene generates this from the Roblox API dump on first run
+roblox.yml

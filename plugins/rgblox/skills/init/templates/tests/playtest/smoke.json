@@ -1,0 +1,11 @@
+{
+  "name": "server starts without errors",
+  "steps": [
+    { "start_play": {} },
+    { "wait": 3 },
+    { "luau": { "datamodel": "Server", "code": "return game:GetService('ServerScriptService'):FindFirstChild('Server') and 'ok' or 'missing'", "expect": "ok" } },
+    { "console": { "expect_contains": "Hello, server!", "expect_not_contains": "Error" } },
+    { "screenshot": {} },
+    { "stop_play": {} }
+  ]
+}
