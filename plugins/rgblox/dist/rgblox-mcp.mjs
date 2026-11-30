@@ -37341,6 +37341,20 @@ function unrepresentableName(name) {
   return void 0;
 }
 
+// src/project/types.ts
+var MARKER_ATTRIBUTE = "RGbloxManaged";
+function pathKey(path) {
+  return JSON.stringify(path);
+}
+function displayPath(path) {
+  return path.length === 0 ? "game" : "game." + path.join(".");
+}
+var SINGLETON_CLASSES = /* @__PURE__ */ new Set(["StarterPlayerScripts", "StarterCharacterScripts", "Terrain", "PlayerScripts"]);
+var SCRIPT_CLASSES = /* @__PURE__ */ new Set(["Script", "LocalScript", "ModuleScript"]);
+function isScriptClass(className) {
+  return SCRIPT_CLASSES.has(className);
+}
+
 // src/project/load.ts
 var CONFIG_FILE = "rgblox.json";
 var DEFAULT_PROJECT_FILE = "default.project.json";
@@ -37637,7 +37651,7 @@ function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   if (isPlainObject3(spec.$attributes)) Object.assign(node2.attributes, spec.$attributes);
   if (typeof spec.$ignoreUnknownInstances === "boolean") node2.ignoreUnknownInstances = spec.$ignoreUnknownInstances;
   else if ($path === void 0) node2.ignoreUnknownInstances = true;
-  node2.isService = parentPath.length === 0 && !isRoot;
+  node2.isService = parentPath.length === 0 && !isRoot || SINGLETON_CLASSES.has(node2.className);
   if (isRoot) node2.filePaths.unshift(projectRel);
   const existing = new Set(node2.children.map((c) => c.name));
   for (const key of Object.keys(spec).sort()) {
@@ -39416,19 +39430,6 @@ function hex8(n) {
   return (n >>> 0).toString(16).padStart(8, "0");
 }
 
-// src/project/types.ts
-var MARKER_ATTRIBUTE = "RGbloxManaged";
-function pathKey(path) {
-  return JSON.stringify(path);
-}
-function displayPath(path) {
-  return path.length === 0 ? "game" : "game." + path.join(".");
-}
-var SCRIPT_CLASSES = /* @__PURE__ */ new Set(["Script", "LocalScript", "ModuleScript"]);
-function isScriptClass(className) {
-  return SCRIPT_CLASSES.has(className);
-}
-
 // src/core/live.ts
 function asArray(v) {
   if (Array.isArray(v)) return v;
@@ -40377,10 +40378,22 @@ async function runScenario(session, studio, project, file2) {
 // src/core/diff.ts
 function managedRoots(project) {
   const roots = [];
-  for (const svc of project.tree.children) {
-    for (const child of svc.children) if (!child.scriptSyncOwned) roots.push(child);
-  }
+  const visit2 = (n) => {
+    for (const child of n.children) {
+      if (child.scriptSyncOwned) continue;
+      if (child.isService) visit2(child);
+      else roots.push(child);
+    }
+  };
+  visit2(project.tree);
   return roots;
+}
+function dirMappedContainers(project) {
+  const out = [];
+  walk(project.tree, (n) => {
+    if (n.isService && n.dir && !n.scriptSyncOwned) out.push(n);
+  });
+  return out;
 }
 function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
   const roots = managedRoots(project).map((n) => n.path);
@@ -40393,10 +40406,14 @@ function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64
     if (n.isService && (props.length > 0 || Object.keys(n.attributes).length > 0)) points.push(n.path);
   });
   const rootKeys = new Set(roots.map(pathKey));
+  const serviceLike = /* @__PURE__ */ new Set();
+  walk(project.tree, (n) => {
+    if (n.isService) serviceLike.add(pathKey(n.path));
+  });
   if (last) {
     for (const [key, rec] of Object.entries(last.nodes)) {
       const p = JSON.parse(key);
-      if (p.length === 2 && !rootKeys.has(key) && rec) {
+      if (rec && !rootKeys.has(key) && serviceLike.has(pathKey(p.slice(0, -1)))) {
         roots.push(p);
         rootKeys.add(key);
       }
@@ -40619,7 +40636,9 @@ var CURATED_PROPS = [
 
 // src/core/pull.ts
 function pullCaptureRequest(project, scope, only) {
-  const roots = only?.length ? only : managedRoots(project).map((n) => n.path);
+  const containers = dirMappedContainers(project).map((n) => n.path);
+  const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
+  const roots = only?.length ? only : [...containers, ...managedRoots(project).map((n) => n.path).filter((p) => !under(p))];
   return {
     targets: roots.map((p) => ({ p, subtree: true })),
     withProps: scope === "all",
@@ -40748,7 +40767,15 @@ function computePull(project, captured, scope) {
     const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix4.join(relDir, `${name}.model.json`);
     writeFile(target2, prettyJson(modelJson(n, true)), label, "properties limited to RGblox's curated list");
   };
+  const placedRoots = /* @__PURE__ */ new Set();
+  for (const container of dirMappedContainers(project)) {
+    for (const c of childrenOf.get(pathKey(container.path)) ?? []) {
+      placedRoots.add(pathKey(c.p));
+      place(c, container.dir);
+    }
+  }
   for (const root of managedRoots(project)) {
+    if (placedRoots.has(pathKey(root.path))) continue;
     const live = liveIdx.get(pathKey(root.path));
     if (!live) continue;
     if (!root.dir) {

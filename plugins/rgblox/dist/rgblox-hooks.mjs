@@ -586,6 +586,9 @@ function parseScriptFile(fileName, convention, emitLegacyScripts) {
   return { ...info, name: isInit ? "" : info.name, isInit };
 }
 
+// src/project/types.ts
+var SINGLETON_CLASSES = /* @__PURE__ */ new Set(["StarterPlayerScripts", "StarterCharacterScripts", "Terrain", "PlayerScripts"]);
+
 // src/project/load.ts
 var CONFIG_FILE = "rgblox.json";
 var DEFAULT_PROJECT_FILE = "default.project.json";
@@ -882,7 +885,7 @@ function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   if (isPlainObject(spec.$attributes)) Object.assign(node.attributes, spec.$attributes);
   if (typeof spec.$ignoreUnknownInstances === "boolean") node.ignoreUnknownInstances = spec.$ignoreUnknownInstances;
   else if ($path === void 0) node.ignoreUnknownInstances = true;
-  node.isService = parentPath.length === 0 && !isRoot;
+  node.isService = parentPath.length === 0 && !isRoot || SINGLETON_CLASSES.has(node.className);
   if (isRoot) node.filePaths.unshift(projectRel);
   const existing = new Set(node.children.map((c) => c.name));
   for (const key of Object.keys(spec).sort()) {

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix, relative, resolve, sep } from "node:path";
 import { isPlainObject } from "../util/json.ts";
 import { parseScriptFile, type Convention } from "./naming.ts";
-import type { InstanceNode, LoadedProject, Mode, ProjectIssue, RgbloxConfig } from "./types.ts";
+import { SINGLETON_CLASSES, type InstanceNode, type LoadedProject, type Mode, type ProjectIssue, type RgbloxConfig } from "./types.ts";
 
 export const CONFIG_FILE = "rgblox.json";
 export const DEFAULT_PROJECT_FILE = "default.project.json";
@@ -323,7 +323,7 @@ function buildTreeNode(
   if (isPlainObject(spec.$attributes)) Object.assign(node.attributes, spec.$attributes);
   if (typeof spec.$ignoreUnknownInstances === "boolean") node.ignoreUnknownInstances = spec.$ignoreUnknownInstances;
   else if ($path === undefined) node.ignoreUnknownInstances = true; // Rojo default for non-$path nodes
-  node.isService = parentPath.length === 0 && !isRoot;
+  node.isService = (parentPath.length === 0 && !isRoot) || SINGLETON_CLASSES.has(node.className);
   if (isRoot) node.filePaths.unshift(projectRel);
 
   const existing = new Set(node.children.map((c) => c.name));

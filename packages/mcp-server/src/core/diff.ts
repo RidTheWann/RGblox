@@ -43,10 +43,24 @@ export interface DiffOptions {
 /** Managed roots: every non-service child of a service in the local tree (Script Sync roots excluded). */
 export function managedRoots(project: LoadedProject): InstanceNode[] {
   const roots: InstanceNode[] = [];
-  for (const svc of project.tree.children) {
-    for (const child of svc.children) if (!child.scriptSyncOwned) roots.push(child);
-  }
+  const visit = (n: InstanceNode): void => {
+    for (const child of n.children) {
+      if (child.scriptSyncOwned) continue;
+      if (child.isService) visit(child);
+      else roots.push(child);
+    }
+  };
+  visit(project.tree);
   return roots;
+}
+
+/** Service-like nodes mapped to a directory (e.g. "ServerScriptService": {"$path": "src/server"}). */
+export function dirMappedContainers(project: LoadedProject): InstanceNode[] {
+  const out: InstanceNode[] = [];
+  walk(project.tree, (n) => {
+    if (n.isService && n.dir && !n.scriptSyncOwned) out.push(n);
+  });
+  return out;
 }
 
 export function buildProbeRequest(project: LoadedProject, last?: PlaceState, limits = { maxNodes: 20000, maxDepth: 64 }): ProbeRequest {
@@ -61,10 +75,14 @@ export function buildProbeRequest(project: LoadedProject, last?: PlaceState, lim
   });
   // Roots RGblox pushed before but that no longer exist locally must still be probed to be deleted.
   const rootKeys = new Set(roots.map(pathKey));
+  const serviceLike = new Set<string>();
+  walk(project.tree, (n) => {
+    if (n.isService) serviceLike.add(pathKey(n.path));
+  });
   if (last) {
     for (const [key, rec] of Object.entries(last.nodes)) {
       const p = JSON.parse(key) as string[];
-      if (p.length === 2 && !rootKeys.has(key) && rec) {
+      if (rec && !rootKeys.has(key) && serviceLike.has(pathKey(p.slice(0, -1)))) {
         roots.push(p);
         rootKeys.add(key);
       }

@@ -7,7 +7,7 @@ import { scriptFileName, unrepresentableName, type Convention } from "../project
 import { displayPath, isScriptClass, pathKey, type InstanceNode, type LoadedProject, type RunContext } from "../project/types.ts";
 import { canonicalJson, prettyJson, sha256Hex } from "../util/json.ts";
 import { CURATED_PROPS } from "./curated.ts";
-import { managedRoots } from "./diff.ts";
+import { dirMappedContainers, managedRoots } from "./diff.ts";
 import type { LiveNode, LiveState } from "./live.ts";
 import { liveToRojo } from "./values.ts";
 
@@ -30,7 +30,11 @@ export interface PullPlan {
 }
 
 export function pullCaptureRequest(project: LoadedProject, scope: PullScope, only?: string[][]): CaptureRequest {
-  const roots = only?.length ? only : managedRoots(project).map((n) => n.path);
+  // Directory-mapped services/containers are captured whole so new Studio children are discovered (adoption);
+  // other managed roots are captured individually.
+  const containers = dirMappedContainers(project).map((n) => n.path);
+  const under = (p: string[]): boolean => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
+  const roots = only?.length ? only : [...containers, ...managedRoots(project).map((n) => n.path).filter((p) => !under(p))];
   return {
     targets: roots.map((p) => ({ p, subtree: true })),
     withProps: scope === "all",
@@ -171,7 +175,15 @@ export function computePull(project: LoadedProject, captured: LiveState, scope: 
     writeFile(target, prettyJson(modelJson(n, true)), label, "properties limited to RGblox's curated list");
   };
 
+  const placedRoots = new Set<string>();
+  for (const container of dirMappedContainers(project)) {
+    for (const c of childrenOf.get(pathKey(container.path)) ?? []) {
+      placedRoots.add(pathKey(c.p));
+      place(c, container.dir!);
+    }
+  }
   for (const root of managedRoots(project)) {
+    if (placedRoots.has(pathKey(root.path))) continue;
     const live = liveIdx.get(pathKey(root.path));
     if (!live) continue;
     if (!root.dir) {

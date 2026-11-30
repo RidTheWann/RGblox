@@ -77,6 +77,9 @@ export function displayPath(path: readonly string[]): string {
   return path.length === 0 ? "game" : "game." + path.join(".");
 }
 
+/** Containers that always exist exactly once; RGblox treats them like services (never created, marked or deleted). */
+export const SINGLETON_CLASSES = new Set(["StarterPlayerScripts", "StarterCharacterScripts", "Terrain", "PlayerScripts"]);
+
 export const SCRIPT_CLASSES = new Set(["Script", "LocalScript", "ModuleScript"]);
 export function isScriptClass(className: string): boolean {
   return SCRIPT_CLASSES.has(className);
