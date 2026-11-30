@@ -1,0 +1,206 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { contentHash } from "../src/luau/hash.ts";
+import { longString, parsePayloadResult, PRELUDE, probePayload, applyPayload } from "../src/luau/payloads.ts";
+import { loadProject } from "../src/project/load.ts";
+import { parseScriptFile, scriptFileName, unrepresentableName } from "../src/project/naming.ts";
+import { buildSourcemap } from "../src/project/sourcemap.ts";
+import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
+import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.ts";
+import { parseStudioList } from "../src/transport/types.ts";
+import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
+import { startStopArgs } from "../src/verify/playtest.ts";
+import { recognizeMultiEdit } from "../src/core/apply.ts";
+import { which } from "../src/util/exec.ts";
+import { fixtures, luneBin } from "./helpers.ts";
+
+describe("sourcemap matches Rojo 7.7.1 (golden files produced by `rojo sourcemap`)", () => {
+  it("with non-scripts", () => {
+    const p = loadProject(join(fixtures, "rojo-mix"));
+    assert.deepEqual(p.issues, []);
+    const golden = JSON.parse(readFileSync(join(fixtures, "rojo-mix.sourcemap.golden.json"), "utf8"));
+    assert.deepEqual(buildSourcemap(p.tree, true), golden);
+  });
+  it("scripts only", () => {
+    const p = loadProject(join(fixtures, "rojo-mix"));
+    const golden = JSON.parse(readFileSync(join(fixtures, "rojo-mix.sourcemap-scripts.golden.json"), "utf8"));
+    assert.deepEqual(buildSourcemap(p.tree, false), golden);
+  });
+  it("matches a live `rojo sourcemap` run when Rojo is installed", { skip: which("rojo") ? false : "rojo not on PATH" }, () => {
+    const r = spawnSync(which("rojo")!, ["sourcemap", "--include-non-scripts", "default.project.json"], { cwd: join(fixtures, "rojo-mix"), encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(buildSourcemap(loadProject(join(fixtures, "rojo-mix")).tree, true), JSON.parse(r.stdout));
+  });
+});
+
+describe("file naming (Rojo 7.7.1 and Script Sync)", () => {
+  it("maps Rojo suffixes with emitLegacyScripts true and false", () => {
+    assert.deepEqual(parseScriptFile("a.server.luau", "rojo", true), { name: "a", className: "Script", runContext: "Legacy", isInit: false });
+    assert.deepEqual(parseScriptFile("a.client.luau", "rojo", true), { name: "a", className: "LocalScript", isInit: false });
+    assert.deepEqual(parseScriptFile("a.client.luau", "rojo", false), { name: "a", className: "Script", runContext: "Client", isInit: false });
+    assert.deepEqual(parseScriptFile("a.plugin.luau", "rojo", true), { name: "a", className: "Script", runContext: "Plugin", isInit: false });
+    assert.deepEqual(parseScriptFile("a.local.luau", "rojo", true), { name: "a.local", className: "ModuleScript", isInit: false });
+    assert.deepEqual(parseScriptFile("init.server.luau", "rojo", false), { name: "", className: "Script", runContext: "Server", isInit: true });
+    assert.equal(parseScriptFile("a.txt", "rojo", true), undefined);
+  });
+  it("maps Script Sync suffixes", () => {
+    assert.deepEqual(parseScriptFile("a.local.luau", "script-sync", true), { name: "a", className: "LocalScript", isInit: false });
+    assert.deepEqual(parseScriptFile("a.legacy.luau", "script-sync", true), { name: "a", className: "Script", runContext: "Legacy", isInit: false });
+    assert.equal(parseScriptFile("a.lua", "script-sync", true), undefined);
+  });
+  it("round-trips script file names", () => {
+    for (const legacy of [true, false]) {
+      for (const [cls, rc] of [["ModuleScript", undefined], ["Script", legacy ? "Legacy" : "Server"], ["Script", "Plugin"]] as const) {
+        const f = scriptFileName("X", cls, rc, "rojo", legacy)!;
+        assert.equal(f.lossy, undefined, `${cls} ${rc} legacy=${legacy}`);
+        const back = parseScriptFile(f.fileName, "rojo", legacy)!;
+        assert.equal(back.className, cls);
+      }
+    }
+    assert.match(scriptFileName("X", "LocalScript", undefined, "rojo", false)!.lossy!, /LocalScript/);
+  });
+  it("rejects names that cannot be files", () => {
+    for (const bad of ["a/b", "..", "CON", "x.server", "trailing.", "init", 'q"uote']) assert.ok(unrepresentableName(bad), bad);
+    for (const good of ["Main", "Coin Spawner", "UI_v2", "émoji✓"]) assert.equal(unrepresentableName(good), undefined, good);
+  });
+});
+
+describe("payload encoding", () => {
+  it("long strings never close early (fuzz)", () => {
+    const alphabet = ["]", "=", "[", "a", "\n", "]]", "]=]", "]==]"];
+    for (let i = 0; i < 2000; i++) {
+      let s = "";
+      const n = Math.floor(Math.random() * 30);
+      for (let j = 0; j < n; j++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
+      const ls = longString(s);
+      const level = /^\[(=*)\[/.exec(ls)![1]!;
+      const close = "]" + level + "]";
+      assert.equal(ls.indexOf(close, level.length + 2), ls.length - close.length, JSON.stringify(s));
+      // Luau drops one newline right after the opening bracket.
+      let body = ls.slice(level.length + 2, ls.length - close.length);
+      if (body.startsWith("\n")) body = body.slice(1);
+      assert.equal(body, s);
+    }
+  });
+  it("parses results with prefixes or JSON quoting", () => {
+    const inner = 'RGBLOX<<{"kind":"probe","nodes":[]}>>RGBLOX';
+    assert.deepEqual(parsePayloadResult(inner), { kind: "probe", nodes: [] });
+    assert.deepEqual(parsePayloadResult("Result: " + inner + "\n"), { kind: "probe", nodes: [] });
+    assert.deepEqual(parsePayloadResult(JSON.stringify(inner)), { kind: "probe", nodes: [] });
+    assert.throws(() => parsePayloadResult("Error: boom"), /did not return an RGblox result/);
+  });
+  it("content hash is stable", () => {
+    assert.equal(contentHash(""), "811c9dc500001505:0");
+    assert.equal(contentHash('print("héllo ]] ]==] world")\n-- unicode ✓\n'), "5fbc59da9ab47848:45");
+  });
+  it("Luau contentHash equals the Node one (run in Lune)", { skip: luneBin() ? false : "lune not found" }, () => {
+    const samples = ["", "a", "print('x')\n", "✓ unicode ±", "x".repeat(10000) + "]]", Array.from({ length: 300 }, (_, i) => String.fromCharCode(i % 256)).join("")];
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-hash-"));
+    const script = `${PRELUDE.replace('local HttpService = game:GetService("HttpService")', "local HttpService = nil")}
+local serde = require("@lune/serde")
+local fs = require("@lune/fs")
+local inputs = serde.decode("json", fs.readFile("${dir.replace(/\\/g, "/")}/in.json"))
+local out = {}
+for i, s in ipairs(inputs) do out[i] = contentHash(s) end
+print(serde.encode("json", out))`;
+    writeFileSync(join(dir, "in.json"), JSON.stringify(samples));
+    writeFileSync(join(dir, "h.luau"), script);
+    const r = spawnSync(luneBin()!, ["run", join(dir, "h.luau")], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout.trim()), samples.map(contentHash));
+  });
+  it("payload code is static: data only appears inside the DATA long string", () => {
+    const evil = 'x]]==] error("pwned") --[==[';
+    const code = applyPayload({ plan: "p", chunk: "1/1", allowDeleteUnmanaged: false, stopOnError: false, ops: [{ i: 0, k: "create", p: ["Workspace", evil], parent: ["Workspace"], name: evil, c: "Folder", src: evil }] });
+    const info = inspectPayload(code)!;
+    assert.equal(info.genuine, true);
+    assert.equal(info.kind, "apply");
+    assert.equal(info.ops, 1);
+  });
+});
+
+describe("value comparison (local Rojo JSON vs live encoding)", () => {
+  it("implicit and explicit forms", () => {
+    assert.ok(valuesEqual([4, 1, 2], { Vector3: [4, 1, 2.00001] }));
+    assert.ok(valuesEqual({ Vector3: [4, 1, 2] }, { Vector3: [4, 1, 2] }));
+    assert.ok(!valuesEqual([4, 1, 3], { Vector3: [4, 1, 2] }));
+    assert.ok(valuesEqual("Neon", { Enum: 288, EnumName: "Neon" }));
+    assert.ok(valuesEqual({ Enum: 288 }, { Enum: 288, EnumName: "Neon" }));
+    assert.ok(valuesEqual({ Color3uint8: [255, 0, 0] }, { Color3: [1, 0, 0] }));
+    assert.ok(valuesEqual(true, true));
+    assert.ok(!valuesEqual(true, undefined));
+    assert.ok(valuesEqual(150, 150.00000001));
+    assert.ok(valuesEqual({ String: "gold" }, "gold"));
+    assert.ok(valuesEqual({ Float64: 10 }, 10));
+    assert.ok(valuesEqual([[0.5, 10], [0, 20]], { UDim2: [[0.5, 10], [0, 20]] }));
+    assert.equal(unwrapScalar({ Bool: true }), true);
+  });
+});
+
+describe("guard hook decisions", () => {
+  const studio = (tool: string, input: Record<string, unknown>) => decideGuard({ tool_name: `mcp__plugin_roblox-studio_windows__${tool}`, tool_input: input });
+  it("asks on risky Luau, not on harmless Luau", () => {
+    assert.equal(studio("execute_luau", { code: "game.Workspace.Part:Destroy()" }).decision, "ask");
+    assert.equal(studio("execute_luau", { code: "local ds = game:GetService('DataStoreService')" }).decision, "ask");
+    assert.equal(studio("execute_luau", { code: "return require(123456)" }).decision, "ask");
+    assert.equal(studio("execute_luau", { code: "return #workspace:GetChildren()" }).decision, undefined);
+    assert.deepEqual(riskyPatterns("x.Parent = nil"), ["deletes instances"]);
+  });
+  it("lets genuine RGblox read payloads through and asks for apply payloads", () => {
+    const probe = probePayload({ roots: [["Workspace", "Map"]], points: [], want: [], scanServices: [], maxNodes: 10, maxDepth: 2 });
+    assert.equal(studio("execute_luau", { code: probe }).decision, undefined);
+    const apply = applyPayload({ plan: "abc", chunk: "1/1", allowDeleteUnmanaged: false, stopOnError: false, ops: [{ i: 0, k: "delete", p: ["Workspace", "X"] }] });
+    const d = studio("execute_luau", { code: apply });
+    assert.equal(d.decision, "ask");
+    assert.match(d.reason!, /plan abc/);
+  });
+  it("flags a forged RGblox header", () => {
+    const probe = probePayload({ roots: [], points: [], want: [], scanServices: [], maxNodes: 1, maxDepth: 1 });
+    const forged = probe + "\ngame.Workspace:ClearAllChildren()";
+    const d = studio("execute_luau", { code: forged });
+    assert.equal(d.decision, "ask");
+    assert.match(d.reason!, /does not match RGblox's code/);
+  });
+  it("save_place asks; Open Cloud publish is denied; reads pass", () => {
+    assert.equal(studio("save_place", {}).decision, "ask");
+    assert.equal(studio("open_cloud_invoke", { method: "POST", endpoint: "/universes/1/places/2/versions?versionType=Published" }).decision, "deny");
+    assert.equal(studio("open_cloud_invoke", { method: "PATCH", endpoint: "/cloud/v2/universes/1" }).decision, "ask");
+    assert.equal(studio("open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, undefined);
+  });
+  it("asks for permanent asset actions", () => {
+    for (const t of ["upload_image", "insert_asset", "generate_mesh", "generate_texture", "store_image", "create_skill"]) assert.equal(studio(t, {}).decision, "ask", t);
+  });
+  it("covers hand-registered Studio servers and RGblox confirmed writes", () => {
+    assert.equal(decideGuard({ tool_name: "mcp__Roblox_Studio__execute_luau", tool_input: { code: "x:Destroy()" } }).decision, "ask");
+    assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: {} }).decision, undefined);
+    assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc" } }).decision, "ask");
+    assert.match(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc", force: true } }).reason!, /OVERWRITING/);
+  });
+});
+
+describe("parsers", () => {
+  it("list_roblox_studios output (shape from Roblox's eval mocks)", () => {
+    assert.deepEqual(parseStudioList('[{"id": "studio-1", "name": "Obby Rush (placeId 1234567890)"}]'), [{ id: "studio-1", name: "Obby Rush (placeId 1234567890)", placeId: 1234567890 }]);
+    assert.deepEqual(parseStudioList("Studios:\n[{\"id\":\"a\",\"name\":\"Local.rbxl\"}]"), [{ id: "a", name: "Local.rbxl" }]);
+    assert.deepEqual(parseStudioList("none"), []);
+  });
+  it("luau-lsp, selene and StyLua outputs", () => {
+    const a = parseAnalyzeOutput("/p/src/a.luau [game/X]:2:1-21: (W0) TypeError: Expected number\nsrc/a.luau:2:7-7: (W0) LocalUnused: Variable 'x' is never used", "/p");
+    assert.deepEqual(a.map((f) => [f.file, f.line, f.severity, f.code]), [["src/a.luau", 2, "error", "TypeError"], ["src/a.luau", 2, "warning", "LocalUnused"]]);
+    const s = parseSeleneOutput('{"type":"Diagnostic","severity":"Warning","code":"unused_variable","message":"x unused","primary_label":{"filename":"src/a.luau","span":{"start_line":0,"start_column":6}}}\n{"type":"Summary"}');
+    assert.deepEqual(s.map((f) => [f.file, f.line, f.col, f.code]), [["src/a.luau", 1, 7, "unused_variable"]]);
+    const st = parseStyluaOutput('{"file":"src/b.luau","mismatches":[{"original_start_line":0}]}');
+    assert.equal(st[0]!.file, "src/b.luau");
+  });
+  it("start_stop_play and multi_edit schema recognition", () => {
+    assert.deepEqual(startStopArgs([{ name: "start_stop_play", inputSchema: { properties: { start: { type: "boolean" }, studio_id: { type: "string" } } } }], true), { start: true });
+    assert.deepEqual(startStopArgs([{ name: "start_stop_play", inputSchema: { properties: { mode: { type: "string", enum: ["start_play", "stop"] } } } }], false), { mode: "stop" });
+    assert.equal(startStopArgs([{ name: "start_stop_play", inputSchema: { properties: { weird: { type: "string" } } } }], true), undefined);
+    assert.deepEqual(recognizeMultiEdit([{ name: "multi_edit", inputSchema: { properties: { path: { type: "string" }, edits: { type: "array", items: { properties: { old_string: {}, new_string: {} } } } } } }]), { pathKey: "path", editsKey: "edits", oldKey: "old_string", newKey: "new_string" });
+    assert.equal(recognizeMultiEdit([{ name: "multi_edit", inputSchema: { properties: { script: { type: "string" } } } }]), undefined);
+  });
+});

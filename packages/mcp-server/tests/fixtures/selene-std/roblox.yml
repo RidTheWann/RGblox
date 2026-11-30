@@ -1,0 +1,22 @@
+---
+base: luau
+name: roblox
+globals:
+  game:
+    any: true
+  workspace:
+    any: true
+  script:
+    any: true
+  Instance:
+    any: true
+  Enum:
+    any: true
+  task:
+    any: true
+  wait:
+    deprecated:
+      message: use task.wait
+    args:
+      - type: number
+        required: false

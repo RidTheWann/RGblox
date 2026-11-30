@@ -16,10 +16,17 @@ export type PayloadKind = "probe" | "apply" | "capture" | "selftest";
 /** Choose a long-bracket level that cannot be closed by the data. */
 export function longString(data: string): string {
   let level = 0;
-  while (data.includes("]" + "=".repeat(level) + "]")) level++;
+  // The first closing bracket must be the one we append: it may not occur inside the data, nor straddle the end of
+  // the data (data ending in "]" or "]=" would let the closer start early). Found by the fuzz test.
+  for (;;) {
+    const close = "]" + "=".repeat(level) + "]";
+    if ((data + close).indexOf(close) === data.length) break;
+    level++;
+  }
   const eq = "=".repeat(level);
-  // A leading newline right after the opening bracket is dropped by Luau; JSON never starts with one, but be explicit.
-  return `[${eq}[${data}]${eq}]`;
+  // Luau drops one newline directly after the opening bracket; add one so a leading newline in the data survives.
+  const lead = data.startsWith("\n") || data.startsWith("\r") ? "\n" : "";
+  return `[${eq}[${lead}${data}]${eq}]`;
 }
 
 export function payloadHeader(kind: PayloadKind, plan: string | undefined, extra = ""): string {
@@ -514,3 +521,8 @@ export function parsePayloadResult<T = Record<string, unknown>>(text: string): T
   const snippet = text.length > 400 ? text.slice(0, 400) + "..." : text;
   throw new PayloadResultError(`execute_luau did not return an RGblox result. Output: ${snippet}`, text);
 }
+
+/** Static bodies exported for the guard hook, which checks that a payload is byte-identical to RGblox's code. */
+export const PROBE_BODY_FOR_GUARD = PROBE_BODY;
+export const APPLY_BODY_FOR_GUARD = APPLY_BODY;
+export const CAPTURE_BODY_FOR_GUARD = CAPTURE_BODY;

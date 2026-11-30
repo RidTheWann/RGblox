@@ -96,9 +96,9 @@ function runLuau(id: string, code: string, datamodel: string): { ok: boolean; re
 
 function luauString(s: string): string {
   let level = 0;
-  while (s.includes("]" + "=".repeat(level) + "]")) level++;
+  while ((s + "]" + "=".repeat(level) + "]").indexOf("]" + "=".repeat(level) + "]") !== s.length) level++;
   const eq = "=".repeat(level);
-  return `[${eq}[${s}]${eq}]`;
+  return `[${eq}[${s.startsWith("\n") || s.startsWith("\r") ? "\n" : ""}${s}]${eq}]`;
 }
 
 function dotPathToLuau(path: string): string {
