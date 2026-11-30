@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify a Roblox game folder with RGblox's headless ladder (project schema, StyLua, selene, luau-lsp type checking with Roblox types, Lune unit tests) and fix what it finds; optionally run playtest scenarios in Studio. Use after changing Luau code, before a push, or when the user asks to check, lint, type-check or test the game. Not for setup problems (rgblox:doctor) or for reviewing design/security (rgblox:reviewer agent).
+description: Verify a Roblox game folder with RGblox's headless ladder (project schema, StyLua, selene, luau-lsp type checking with Roblox types, Lune unit tests) and fix what it finds; optionally run playtest scenarios in Studio. Use after changing Luau code, before a push, or when the user asks to check, lint, type-check or test the game, asks whether there are any selene/luau-lsp/StyLua errors, or wants to make sure nothing is broken after a refactor. Load it before calling verify_static so findings get fixed, not just listed. Not for setup problems (rgblox:doctor) or for reviewing design/security (rgblox:reviewer agent).
 allowed-tools: mcp__plugin_rgblox_rgblox__verify_static mcp__plugin_rgblox_rgblox__project_validate mcp__plugin_rgblox_rgblox__sourcemap_generate Read Grep Glob
 ---
 
