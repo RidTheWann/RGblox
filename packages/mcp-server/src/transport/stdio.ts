@@ -31,8 +31,9 @@ export function resolveStudioCommand(env: NodeJS.ProcessEnv = process.env, platf
     if (!local) return undefined;
     const dir = join(local, "Roblox");
     if (!existsSync(join(dir, "mcp.bat"))) return undefined;
-    // Same launch shape as Roblox's own plugin: cd into the folder first (paths with spaces broke mcp.bat before).
-    return { command: "cmd.exe", args: ["/d", "/c", "cd /d \"" + dir + "\" && .\\mcp.bat"], cwd: dir, source: "windows" };
+    // Exactly the launch shape of Roblox's own plugin (plugin.json, v0.2.3): cmd expands %LOCALAPPDATA% itself and
+    // the command contains no inner quotes that Node's Windows argument quoting could mangle.
+    return { command: "cmd.exe", args: ["/c", "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"], cwd: dir, source: "windows" };
   }
   if (platform === "darwin") {
     for (const base of ["/Applications", join(homedir(), "Applications")]) {

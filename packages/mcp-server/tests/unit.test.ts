@@ -204,3 +204,21 @@ describe("parsers", () => {
     assert.equal(recognizeMultiEdit([{ name: "multi_edit", inputSchema: { properties: { script: { type: "string" } } } }]), undefined);
   });
 });
+
+describe("Studio MCP launch command", () => {
+  it("matches Roblox's plugin on Windows and finds StudioMCP on macOS", async () => {
+    const { resolveStudioCommand } = await import("../src/transport/stdio.ts");
+    const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+    const base = mkdtempSync(join(tmpdir(), "rgblox-lad-"));
+    mkdirSync(join(base, "Roblox"));
+    assert.equal(resolveStudioCommand({ LOCALAPPDATA: base }, "win32"), undefined);
+    writeFileSync(join(base, "Roblox", "mcp.bat"), "@echo off\n");
+    const win = resolveStudioCommand({ LOCALAPPDATA: base }, "win32")!;
+    assert.equal(win.command, "cmd.exe");
+    assert.deepEqual(win.args, ["/c", "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"]);
+    assert.equal(resolveStudioCommand({}, "linux"), undefined);
+    const env = resolveStudioCommand({ RGBLOX_STUDIO_COMMAND: '["node","x.mjs"]' }, "win32")!;
+    assert.deepEqual([env.command, ...env.args], ["node", "x.mjs"]);
+    assert.throws(() => resolveStudioCommand({ RGBLOX_STUDIO_COMMAND: '"node"' }, "linux"));
+  });
+});

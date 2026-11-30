@@ -39166,7 +39166,7 @@ function resolveStudioCommand(env = process.env, platform = process.platform) {
     if (!local) return void 0;
     const dir = join2(local, "Roblox");
     if (!existsSync2(join2(dir, "mcp.bat"))) return void 0;
-    return { command: "cmd.exe", args: ["/d", "/c", 'cd /d "' + dir + '" && .\\mcp.bat'], cwd: dir, source: "windows" };
+    return { command: "cmd.exe", args: ["/c", "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"], cwd: dir, source: "windows" };
   }
   if (platform === "darwin") {
     for (const base of ["/Applications", join2(homedir(), "Applications")]) {
