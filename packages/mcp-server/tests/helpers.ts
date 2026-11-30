@@ -1,0 +1,79 @@
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { StudioSession } from "../src/transport/session.ts";
+import { StudioMcpStdioTransport } from "../src/transport/stdio.ts";
+import type { ToolContext, ToolResult } from "../src/tools/context.ts";
+import { which } from "../src/util/exec.ts";
+
+export const here = dirname(fileURLToPath(import.meta.url));
+export const pkgRoot = join(here, "..");
+export const fixtures = join(here, "fixtures");
+export const mockServer = join(pkgRoot, "mock-studio", "server.ts");
+
+/** Lune binary for Lune-backed tests: RGBLOX_LUNE, then PATH. Undefined -> those tests are skipped. */
+export function luneBin(): string | undefined {
+  if (process.env.RGBLOX_LUNE && existsSync(process.env.RGBLOX_LUNE)) return process.env.RGBLOX_LUNE;
+  return which("lune");
+}
+
+export function copyFixture(name: string): string {
+  const dir = mkdtempSync(join(tmpdir(), `rgblox-${name}-`));
+  cpSync(join(fixtures, name), dir, { recursive: true });
+  return dir;
+}
+
+export function cleanup(dir: string): void {
+  rmSync(dir, { recursive: true, force: true });
+}
+
+export interface MockEnv {
+  stateDir: string;
+  ctx: ToolContext;
+  session: StudioSession;
+  close(): Promise<void>;
+  calls(): Array<{ name: string; args: Record<string, unknown> }>;
+}
+
+/** A ToolContext whose session talks to MockStudio over real stdio (StudioMcpStdioTransport). */
+export function mockContext(projectDir: string, extraEnv: Record<string, string> = {}): MockEnv {
+  const stateDir = mkdtempSync(join(tmpdir(), "rgblox-mockstudio-"));
+  const lune = luneBin();
+  const env: Record<string, string> = { MOCK_STUDIO_DIR: stateDir, ...extraEnv };
+  if (lune) env.MOCK_STUDIO_LUNE = lune;
+  for (const [k, v] of Object.entries(env)) process.env[k] = v;
+  const transport = new StudioMcpStdioTransport({ command: process.execPath, args: [mockServer], source: "env" }, 60_000);
+  const session = new StudioSession(transport);
+  const ctx: ToolContext = { baseDir: projectDir, env: process.env, session: () => session };
+  return {
+    stateDir,
+    ctx,
+    session,
+    async close() {
+      await transport.close();
+      for (const k of Object.keys(env)) delete process.env[k];
+      rmSync(stateDir, { recursive: true, force: true });
+    },
+    calls() {
+      const f = join(stateDir, "calls.jsonl");
+      if (!existsSync(f)) return [];
+      return readFileSync(f, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    },
+  };
+}
+
+export function parseResult(r: ToolResult): { summary: string; data: Record<string, unknown>; isError: boolean } {
+  const text = r.content[0]?.text ?? "";
+  const nl = text.indexOf("\n");
+  const summary = nl < 0 ? text : text.slice(0, nl);
+  let data: Record<string, unknown> = {};
+  if (nl >= 0) {
+    try {
+      data = JSON.parse(text.slice(nl + 1));
+    } catch {
+      data = { raw: text.slice(nl + 1) };
+    }
+  }
+  return { summary, data, isError: r.isError === true };
+}

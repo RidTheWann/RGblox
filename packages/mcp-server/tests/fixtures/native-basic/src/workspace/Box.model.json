@@ -1,0 +1,10 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "Size": [4, 1, 2],
+    "Material": "Neon",
+    "Color": { "Color3uint8": [255, 0, 0] }
+  },
+  "attributes": { "Points": { "Float64": 10 } }
+}

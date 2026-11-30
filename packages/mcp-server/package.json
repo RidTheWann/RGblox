@@ -1,0 +1,26 @@
+{
+  "name": "@rgblox/mcp-server",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "RGblox MCP server, hooks and MockStudio. Bundled into plugins/rgblox/dist.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-concurrency=4 \"tests/**/*.test.ts\"",
+    "build": "node scripts/build.mjs",
+    "check-bundle": "node scripts/build.mjs --check"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
