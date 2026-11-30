@@ -51,7 +51,7 @@ proves it is listed in `docs/CAPABILITIES.md`.
 | T10 | Pull overwrites local uncommitted work | Dry-run lists every file; apply needs confirm; overwritten files are reported | `tools/pull.ts` |
 | T11 | Luau code injection through RGblox payloads (instance names or sources breaking out of string literals) | Payload data travels as one JSON document inside a long-bracket string whose level is chosen so the closing bracket never appears in the data; payload code is static | `core/luau.ts` (golden + fuzz tests) |
 | T12 | Hook or server executes attacker-chosen binaries | Toolchain binaries are resolved from PATH or explicit env vars only; args are arrays (no shell); file args come from the project tree | `verify/` |
-| T13 | Secrets leak into repo or logs | No secret config exists in v1; `userConfig` sensitive values (if added) stay in secure storage; logs go to stderr and never include env | review, CI secret scan |
+| T13 | Secrets leak into repo or logs | No secret config exists in v1; `userConfig` sensitive values (if added) stay in secure storage; logs go to stderr and never include env | review; secret-pattern scan of tracked files in `scripts/check-plugin.mjs` (CI) |
 | T14 | Telemetry / data exfiltration | No network code except the definitions download (pinned URL, sha256 check, opt-in) | `verify/definitions.ts` |
 | T15 | Supply chain (npm) | Exact pins, lockfile v3, `npm ci --ignore-scripts`, `npm audit --omit=dev` and full audit in CI, bundle drift check, checksums in `tools.lock.json` for CI toolchain downloads | CI |
 | T16 | Hook failure silently disables the guard | `onFailure: "block"` on the guard; fail-open only for the formatting hook | `hooks.json` |

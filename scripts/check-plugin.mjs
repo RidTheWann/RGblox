@@ -91,6 +91,30 @@ for (const name of [
 for (const name of ["mcp__plugin_roblox-studio_windows__script_read", "mcp__plugin_rgblox_rgblox__studio_diff", "Bash"]) if (guard.test(name)) err(`guard matcher should not match ${name}`);
 if (hooks.PreToolUse[0].hooks[0].onFailure !== "block") err("guard hook must use onFailure: block");
 
+// Secret scan over tracked files (threat model T13). Patterns are specific to avoid noise from bundles.
+const SECRET_PATTERNS = [
+  [/ghp_[A-Za-z0-9]{36}/, "GitHub token"],
+  [/github_pat_[A-Za-z0-9_]{40,}/, "GitHub fine-grained token"],
+  [/AKIA[0-9A-Z]{16}/, "AWS access key id"],
+  [/-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/, "private key"],
+  [/xox[baprs]-[A-Za-z0-9-]{10,}/, "Slack token"],
+  [/_\|WARNING:-DO-NOT-SHARE-THIS/, "Roblox .ROBLOSECURITY cookie"],
+  [/sk-ant-[A-Za-z0-9_-]{20,}/, "Anthropic API key"],
+];
+const tracked = spawnSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" });
+if (tracked.status === 0) {
+  for (const f of tracked.stdout.split("\0").filter(Boolean)) {
+    if (/\.(png|jpg|rbxl|rbxm)$/.test(f)) continue;
+    let text;
+    try {
+      text = readFileSync(join(root, f), "utf8");
+    } catch {
+      continue;
+    }
+    for (const [re, label] of SECRET_PATTERNS) if (re.test(text)) err(`possible ${label} in ${f}`);
+  }
+}
+
 const gen = spawnSync(process.execPath, [join(root, "scripts", "gen-evals.mjs"), "--check"], { encoding: "utf8" });
 if (gen.status !== 0) err(`generated eval cases are stale:\n${gen.stderr}`);
 
@@ -98,4 +122,4 @@ if (errors.length) {
   console.error(`check-plugin: ${errors.length} problem(s)\n- ` + errors.join("\n- "));
   process.exit(1);
 }
-console.log(`check-plugin: ok (${skills.length} skills, ${tools.length} tools, guard matcher, eval corpus)`);
+console.log(`check-plugin: ok (${skills.length} skills, ${tools.length} tools, guard matcher, eval corpus, secret scan)`);

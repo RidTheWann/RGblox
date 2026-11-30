@@ -78,7 +78,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 ## Readiness gate
 
 - [x] All P0 items done
-- [ ] CI green - first run happens on the pull request; check the PR's checks
+- [x] CI green (GitHub Actions on PR #1: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
 - [x] Mock-based tests pass (65/65 locally with the full toolchain)
 - [x] Threat model written
