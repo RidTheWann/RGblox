@@ -1,0 +1,7 @@
+node_modules/
+.rgblox/
+*.log
+.DS_Store
+coverage/
+packages/*/build/
+plugins/rgblox/evals/results/
