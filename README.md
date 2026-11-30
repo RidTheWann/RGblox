@@ -72,5 +72,5 @@ Contributor rules: `CLAUDE.md`. Indonesian summary: `README.id.md`.
 
 ## License
 
-Not chosen yet (MIT proposed, pending the owner's decision). See `LICENSE`. Third-party notices:
-`THIRD_PARTY_NOTICES.md`.
+MIT (`LICENSE`). Bundled third-party code is permissive only (MIT, ISC, BSD-3-Clause), enforced at build time;
+see `THIRD_PARTY_NOTICES.md` and `plugins/rgblox/dist/THIRD_PARTY_LICENSES.txt`.

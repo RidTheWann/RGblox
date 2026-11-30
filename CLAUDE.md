@@ -12,6 +12,8 @@ and its MCP server source (`packages/mcp-server/`). Read `docs/adr/` before chan
 - `docs/PROGRESS.md` is the completion checklist; tick items only with evidence.
 - Decisions go into ADRs (context, options, decision, evidence, consequences), not into commit messages alone.
 - Do not copy code from prior art (see `THIRD_PARTY_NOTICES.md`); reimplement ideas.
+- RGblox is MIT. Bundled dependencies must be permissive (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD): the build
+  fails otherwise. A new bundled package needs its exact row in `THIRD_PARTY_NOTICES.md`.
 - Git: small conventional commits on a feature branch; PRs into `main`. No force-push, no tags/releases without the
   owner's approval, no secrets.
 

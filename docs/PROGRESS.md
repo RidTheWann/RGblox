@@ -28,7 +28,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.332)
 - [x] CI (`.github/workflows/ci.yml`): `npm ci --ignore-scripts`, audit, typecheck, bundle drift, sha256-pinned toolchain, tests, strict validate, `check-plugin.mjs`
 - [x] Contributor `CLAUDE.md`
-- [x] `LICENSE` placeholder pending owner decision (MIT proposed)
+- [x] `LICENSE`: MIT (owner decision 2026-11-30); bundle license guard + `dist/THIRD_PARTY_LICENSES.txt`
 
 ## Phase 2: MCP core on MockTransport
 
@@ -73,7 +73,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `rojo_build` adapter (tested with Rojo 7.7.1)
 - [x] README quickstart (<= 5 minutes), `README.id.md`
 - [x] `THIRD_PARTY_NOTICES.md` (bundled packages listed from the bundle itself)
-- [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: owner approval, license choice, Desktop verification
+- [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: selftest results table in `docs/VERIFY-ON-DESKTOP.md` (owner: tag after it is filled in)
 
 ## Readiness gate
 
@@ -88,10 +88,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- License (MIT proposed).
 - Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`).
-- Whether to run the full eval suite with baseline (cost estimate in `evals/README.md`).
-- Approve tagging `v0.1.0-alpha` after the above.
+- Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
+- Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
 
 ## Log
 

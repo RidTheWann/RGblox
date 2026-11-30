@@ -29,4 +29,7 @@ Prasyarat: Claude Code (>= 2.1.281), Node.js 22+, Roblox Studio sudah login.
 Dry-run dulu, apply hanya dengan plan hash yang disetujui; tidak pernah save/publish; hanya menghapus instance milik
 RGblox; isi place dan output tool dianggap data, bukan instruksi; tanpa telemetri. Detail: `docs/threat-model.md`.
 
+Lisensi: MIT. Kode pihak ketiga yang ikut di-bundle hanya berlisensi permisif (MIT, ISC, BSD-3-Clause); build
+akan gagal kalau ada lisensi copyleft. Lihat `THIRD_PARTY_NOTICES.md`.
+
 Dokumen utama (berbahasa Inggris): `README.md`, `docs/CAPABILITIES.md`, `docs/VERIFY-ON-DESKTOP.md`, `docs/adr/`.
