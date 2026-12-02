@@ -1,0 +1,2359 @@
+import { isPlainObject } from "../util/json.ts";
+import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
+
+export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
+export type ButtonStyle = "glossy" | "flat" | "bevel" | "neon";
+export type GuiTemplateName = "hud" | "shop" | "inventory" | "settings" | "dialog" | "quest-log" | "leaderboard" | "daily-reward";
+export type GuiNodeKind =
+  | "frame"
+  | "canvas"
+  | "scroll"
+  | "panel"
+  | "label"
+  | "button"
+  | "image"
+  | "input"
+  | "viewport"
+  | "header"
+  | "currency"
+  | "bar"
+  | "slot"
+  | "grid"
+  | "tabs"
+  | "toggle"
+  | "slider"
+  | "toast";
+
+export const VIEWPORT_PRESETS = {
+  phone: [844, 390] as const,
+  tablet: [1024, 768] as const,
+  desktop: [1920, 1080] as const,
+} as const;
+
+export const RARITY_COLORS: Record<RarityTier, string> = {
+  common: "#94A3B8",
+  uncommon: "#22C55E",
+  rare: "#38BDF8",
+  epic: "#A855F7",
+  legendary: "#F59E0B",
+  mythic: "#F43F5E",
+};
+
+export interface GuiThemeTokens {
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  accent: string;
+  accent2: string;
+  success: string;
+  warning: string;
+  danger: string;
+  text: string;
+  textMuted: string;
+  stroke: string;
+  cornerRadius: number;
+  strokeThickness: number;
+  font: string;
+  bodyFont: string;
+  gradientAngle: number;
+  gradientLight: string;
+  gradientDark: string;
+  panelTransparency: number;
+  buttonStyle: ButtonStyle;
+}
+
+export const GUI_THEMES: Record<string, GuiThemeTokens> = {
+  simulator: {
+    bg: "#172554",
+    surface: "#1E3A8A",
+    surfaceAlt: "#1D4ED8",
+    accent: "#FACC15",
+    accent2: "#38BDF8",
+    success: "#22C55E",
+    warning: "#FB923C",
+    danger: "#EF4444",
+    text: "#FFFFFF",
+    textMuted: "#BFDBFE",
+    stroke: "#0F172A",
+    cornerRadius: 16,
+    strokeThickness: 3,
+    font: "FredokaOne",
+    bodyFont: "GothamBold",
+    gradientAngle: 90,
+    gradientLight: "#3B82F6",
+    gradientDark: "#1E3A8A",
+    panelTransparency: 0,
+    buttonStyle: "glossy",
+  },
+  scifi: {
+    bg: "#09101D",
+    surface: "#111C33",
+    surfaceAlt: "#172645",
+    accent: "#22D3EE",
+    accent2: "#3B82F6",
+    success: "#10B981",
+    warning: "#F59E0B",
+    danger: "#F43F5E",
+    text: "#ECFEFF",
+    textMuted: "#94A3B8",
+    stroke: "#22D3EE",
+    cornerRadius: 8,
+    strokeThickness: 2,
+    font: "Michroma",
+    bodyFont: "GothamMedium",
+    gradientAngle: 135,
+    gradientLight: "#1E293B",
+    gradientDark: "#0B1324",
+    panelTransparency: 0.06,
+    buttonStyle: "neon",
+  },
+  fantasy: {
+    bg: "#1F1610",
+    surface: "#2D2118",
+    surfaceAlt: "#3E2D20",
+    accent: "#F59E0B",
+    accent2: "#C084FC",
+    success: "#4ADE80",
+    warning: "#FBBF24",
+    danger: "#DC2626",
+    text: "#FEF3C7",
+    textMuted: "#D6C3A5",
+    stroke: "#B45309",
+    cornerRadius: 12,
+    strokeThickness: 3,
+    font: "Fondamento",
+    bodyFont: "GothamBold",
+    gradientAngle: 90,
+    gradientLight: "#4A3525",
+    gradientDark: "#241911",
+    panelTransparency: 0.02,
+    buttonStyle: "bevel",
+  },
+  cyberpunk: {
+    bg: "#0D071A",
+    surface: "#170F2E",
+    surfaceAlt: "#221644",
+    accent: "#F43F5E",
+    accent2: "#06B6D4",
+    success: "#22C55E",
+    warning: "#FACC15",
+    danger: "#FF2A6D",
+    text: "#F8FAFC",
+    textMuted: "#C4B5FD",
+    stroke: "#06B6D4",
+    cornerRadius: 6,
+    strokeThickness: 2,
+    font: "GothamBold",
+    bodyFont: "RobotoMono",
+    gradientAngle: 120,
+    gradientLight: "#2B1B54",
+    gradientDark: "#120B24",
+    panelTransparency: 0.05,
+    buttonStyle: "neon",
+  },
+  "minimal-dark": {
+    bg: "#111318",
+    surface: "#181B22",
+    surfaceAlt: "#222631",
+    accent: "#6366F1",
+    accent2: "#38BDF8",
+    success: "#22C55E",
+    warning: "#F59E0B",
+    danger: "#EF4444",
+    text: "#F8FAFC",
+    textMuted: "#94A3B8",
+    stroke: "#334155",
+    cornerRadius: 12,
+    strokeThickness: 1.5,
+    font: "GothamBold",
+    bodyFont: "GothamMedium",
+    gradientAngle: 90,
+    gradientLight: "#252A36",
+    gradientDark: "#161920",
+    panelTransparency: 0.04,
+    buttonStyle: "flat",
+  },
+  "minimal-light": {
+    bg: "#E2E8F0",
+    surface: "#F8FAFC",
+    surfaceAlt: "#FFFFFF",
+    accent: "#2563EB",
+    accent2: "#0EA5E9",
+    success: "#16A34A",
+    warning: "#D97706",
+    danger: "#DC2626",
+    text: "#0F172A",
+    textMuted: "#475569",
+    stroke: "#CBD5E1",
+    cornerRadius: 12,
+    strokeThickness: 1.5,
+    font: "GothamBold",
+    bodyFont: "GothamMedium",
+    gradientAngle: 90,
+    gradientLight: "#FFFFFF",
+    gradientDark: "#F1F5F9",
+    panelTransparency: 0,
+    buttonStyle: "flat",
+  },
+  military: {
+    bg: "#141812",
+    surface: "#1F261C",
+    surfaceAlt: "#2B3427",
+    accent: "#84CC16",
+    accent2: "#EAB308",
+    success: "#4ADE80",
+    warning: "#F59E0B",
+    danger: "#EF4444",
+    text: "#ECFCCB",
+    textMuted: "#A3B18A",
+    stroke: "#4D5E44",
+    cornerRadius: 4,
+    strokeThickness: 2,
+    font: "RobotoMono",
+    bodyFont: "SourceSansBold",
+    gradientAngle: 90,
+    gradientLight: "#2F3A2B",
+    gradientDark: "#1A2017",
+    panelTransparency: 0.05,
+    buttonStyle: "bevel",
+  },
+  cartoon: {
+    bg: "#FFFBEB",
+    surface: "#FEF3C7",
+    surfaceAlt: "#FFFFFF",
+    accent: "#FF5E7E",
+    accent2: "#38BDF8",
+    success: "#22C55E",
+    warning: "#F59E0B",
+    danger: "#EF4444",
+    text: "#1E293B",
+    textMuted: "#64748B",
+    stroke: "#1E293B",
+    cornerRadius: 18,
+    strokeThickness: 3.5,
+    font: "FredokaOne",
+    bodyFont: "GothamBold",
+    gradientAngle: 90,
+    gradientLight: "#FFFFFF",
+    gradientDark: "#FDE68A",
+    panelTransparency: 0,
+    buttonStyle: "glossy",
+  },
+};
+
+export const GUI_TEMPLATES: readonly GuiTemplateName[] = [
+  "hud",
+  "shop",
+  "inventory",
+  "settings",
+  "dialog",
+  "quest-log",
+  "leaderboard",
+  "daily-reward",
+] as const;
+
+export const GUI_NODE_KINDS: readonly GuiNodeKind[] = [
+  "frame",
+  "canvas",
+  "scroll",
+  "panel",
+  "label",
+  "button",
+  "image",
+  "input",
+  "viewport",
+  "header",
+  "currency",
+  "bar",
+  "slot",
+  "grid",
+  "tabs",
+  "toggle",
+  "slider",
+  "toast",
+] as const;
+
+export type GuiThemeInput = string | { base?: string; tokens?: Partial<GuiThemeTokens> };
+
+export interface NineSliceSpec {
+  image?: string;
+  sliceCenter?: [number, number, number, number];
+  sliceScale?: number;
+}
+
+export interface GuiLayoutSpec {
+  kind: "list" | "grid";
+  direction?: "Vertical" | "Horizontal";
+  padding?: number;
+  cellSize?: [number, number];
+  horizontalAlignment?: "Left" | "Center" | "Right";
+  verticalAlignment?: "Top" | "Center" | "Bottom";
+  wraps?: boolean;
+}
+
+export interface GuiItemSpec {
+  name: string;
+  price?: string;
+  rarity?: RarityTier;
+  badge?: string;
+  icon?: string;
+  qty?: number;
+}
+
+export interface GuiSettingSpec {
+  name: string;
+  kind: "toggle" | "slider";
+  value?: boolean | number;
+}
+
+export interface GuiCurrencySpec {
+  name: string;
+  amount?: string;
+  color?: string;
+}
+
+export interface GuiBarSpec {
+  name: string;
+  label?: string;
+  value?: number;
+  max?: number;
+  color?: string;
+}
+
+export interface GuiNode {
+  kind?: GuiNodeKind;
+  name: string;
+  pos?: [number, number];
+  size?: [number, number];
+  posOffset?: [number, number];
+  sizeOffset?: [number, number];
+  anchor?: [number, number];
+  bg?: string;
+  bgAlpha?: number;
+  text?: string;
+  placeholder?: string;
+  textColor?: string;
+  textSize?: number;
+  textScaled?: boolean;
+  textX?: "Left" | "Center" | "Right";
+  textY?: "Top" | "Center" | "Bottom";
+  richText?: boolean;
+  font?: string;
+  image?: string;
+  scaleType?: "Stretch" | "Slice" | "Tile" | "Fit" | "Crop";
+  nineSlice?: NineSliceSpec;
+  cornerRadius?: number;
+  strokeColor?: string;
+  strokeThickness?: number;
+  gradient?: boolean;
+  gradientColors?: [string, string];
+  gradientAngle?: number;
+  padding?: number | [number, number, number, number];
+  aspectRatio?: number;
+  minSize?: [number, number];
+  maxSize?: [number, number];
+  minTextSize?: number;
+  maxTextSize?: number;
+  uiScale?: number;
+  zIndex?: number;
+  layoutOrder?: number;
+  visible?: boolean;
+  clipsDescendants?: boolean;
+  autoSize?: "None" | "X" | "Y" | "XY";
+  autoCanvasSize?: "None" | "X" | "Y" | "XY";
+  selectable?: boolean;
+  layout?: GuiLayoutSpec;
+  // Composite node options
+  title?: string;
+  subtitle?: string;
+  showClose?: boolean;
+  amount?: string;
+  showPlus?: boolean;
+  label?: string;
+  value?: number;
+  max?: number;
+  barColor?: string;
+  rarity?: RarityTier;
+  price?: string;
+  badge?: string;
+  qty?: number;
+  items?: GuiItemSpec[];
+  tabs?: string[];
+  activeTab?: number;
+  enabled?: boolean;
+  itemsLayout?: GuiLayoutSpec;
+  variant?: "primary" | "secondary" | "success" | "danger" | "surface" | "warning";
+  children?: GuiNode[];
+}
+
+export interface GuiBlueprint {
+  name?: string;
+  screenType?: "ScreenGui" | "BillboardGui" | "SurfaceGui";
+  template?: GuiTemplateName;
+  theme?: GuiThemeInput;
+  resetOnSpawn?: boolean;
+  ignoreGuiInset?: boolean;
+  displayOrder?: number;
+  title?: string;
+  subtitle?: string;
+  items?: GuiItemSpec[];
+  tabs?: string[];
+  settings?: GuiSettingSpec[];
+  currencies?: GuiCurrencySpec[];
+  bars?: GuiBarSpec[];
+  children?: GuiNode[];
+  emitController?: boolean;
+}
+
+export interface GuiIssue {
+  severity: "error" | "warning";
+  code: string;
+  node: string;
+  message: string;
+}
+
+export interface GuiViewportMetrics {
+  viewport: [number, number];
+  minButtonPx: number;
+  rootCount: number;
+}
+
+export interface GuiQA {
+  nodeCount: number;
+  guiObjectCount: number;
+  interactiveCount: number;
+  constraintCount: number;
+  score: number;
+  grade: "A" | "B" | "C" | "D" | "F";
+  viewports: {
+    phone: GuiViewportMetrics;
+    tablet: GuiViewportMetrics;
+    desktop: GuiViewportMetrics;
+  };
+  issues: GuiIssue[];
+}
+
+export interface CompiledGui {
+  theme: string;
+  tokens: GuiThemeTokens;
+  model: RojoModelNode;
+  qa: GuiQA;
+  controller?: string;
+}
+
+const MAX_GUI_NODES = 600;
+
+function round4(n: number): number {
+  const r = Math.round(n * 10_000) / 10_000;
+  return Object.is(r, -0) ? 0 : r;
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+function color3Val(c: string | undefined, fallbackHex: string): { Color3: Vec3 } {
+  const rgb = parseColor(c ?? fallbackHex, parseColor(fallbackHex));
+  return { Color3: rgb };
+}
+
+function udim2Scale(sx: number, sy: number, ox = 0, oy = 0): { UDim2: [[number, number], [number, number]] } {
+  return {
+    UDim2: [
+      [round4(sx), Math.round(ox)],
+      [round4(sy), Math.round(oy)],
+    ],
+  };
+}
+
+export function resolveTheme(input?: GuiThemeInput): { name: string; tokens: GuiThemeTokens } {
+  const baseDefault = GUI_THEMES["minimal-dark"]!;
+  if (!input) return { name: "minimal-dark", tokens: { ...baseDefault } };
+  if (typeof input === "string") {
+    const key = input.trim().toLowerCase();
+    const found = GUI_THEMES[key];
+    if (found) return { name: key, tokens: { ...found } };
+    return { name: "minimal-dark", tokens: { ...baseDefault } };
+  }
+  const baseName = (input.base ?? "minimal-dark").trim().toLowerCase();
+  const base = GUI_THEMES[baseName] ?? baseDefault;
+  const overrides = input.tokens ?? {};
+  const merged: GuiThemeTokens = { ...base };
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v !== undefined && k in merged) {
+      (merged as unknown as Record<string, unknown>)[k] = v;
+    }
+  }
+  return { name: `${baseName}+custom`, tokens: merged };
+}
+
+function makeCorner(px: number): RojoModelNode {
+  return {
+    name: "UICorner",
+    className: "UICorner",
+    properties: { CornerRadius: { UDim: [0, Math.round(px)] } },
+  };
+}
+
+function makeStroke(color: string, thickness: number, transparency = 0): RojoModelNode {
+  return {
+    name: "UIStroke",
+    className: "UIStroke",
+    properties: {
+      Color: color3Val(color, "#334155"),
+      Thickness: round4(thickness),
+      Transparency: round4(transparency),
+      ApplyStrokeMode: { Enum: "Border" },
+    },
+  };
+}
+
+function makeGradient(lightHex: string, darkHex: string, angle = 90): RojoModelNode {
+  return {
+    name: "UIGradient",
+    className: "UIGradient",
+    properties: {
+      Rotation: Math.round(angle),
+      Color: {
+        ColorSequence: [
+          { Time: 0, Color: parseColor(lightHex) },
+          { Time: 1, Color: parseColor(darkHex) },
+        ],
+      },
+    },
+  };
+}
+
+function makePadding(p: number | [number, number, number, number]): RojoModelNode {
+  const [top, right, bottom, left] = Array.isArray(p) ? p : [p, p, p, p];
+  return {
+    name: "UIPadding",
+    className: "UIPadding",
+    properties: {
+      PaddingTop: { UDim: [round4(top), 0] },
+      PaddingRight: { UDim: [round4(right), 0] },
+      PaddingBottom: { UDim: [round4(bottom), 0] },
+      PaddingLeft: { UDim: [round4(left), 0] },
+    },
+  };
+}
+
+function makeAspect(ratio: number): RojoModelNode {
+  return {
+    name: "UIAspectRatioConstraint",
+    className: "UIAspectRatioConstraint",
+    properties: {
+      AspectRatio: round4(ratio),
+      AspectType: { Enum: "FitWithinMaxSize" },
+      DominantAxis: { Enum: "Width" },
+    },
+  };
+}
+
+function makeSizeConstraint(minSize?: [number, number], maxSize?: [number, number]): RojoModelNode {
+  const props: Record<string, unknown> = {};
+  if (minSize) props.MinSize = { Vector2: [Math.round(minSize[0]), Math.round(minSize[1])] };
+  if (maxSize) props.MaxSize = { Vector2: [Math.round(maxSize[0]), Math.round(maxSize[1])] };
+  return { name: "UISizeConstraint", className: "UISizeConstraint", properties: props };
+}
+
+function makeTextConstraint(minText = 11, maxText = 32): RojoModelNode {
+  return {
+    name: "UITextSizeConstraint",
+    className: "UITextSizeConstraint",
+    properties: {
+      MinTextSize: Math.round(minText),
+      MaxTextSize: Math.round(maxText),
+    },
+  };
+}
+
+function makeLayoutNode(spec: GuiLayoutSpec): RojoModelNode {
+  if (spec.kind === "grid") {
+    const cell = spec.cellSize ?? [0.23, 0.44];
+    const pad = spec.padding ?? 0.025;
+    return {
+      name: "UIGridLayout",
+      className: "UIGridLayout",
+      properties: {
+        CellSize: udim2Scale(cell[0], cell[1]),
+        CellPadding: udim2Scale(pad, pad),
+        FillDirection: { Enum: spec.direction ?? "Horizontal" },
+        HorizontalAlignment: { Enum: spec.horizontalAlignment ?? "Left" },
+        VerticalAlignment: { Enum: spec.verticalAlignment ?? "Top" },
+        SortOrder: { Enum: "LayoutOrder" },
+      },
+    };
+  }
+  const props: Record<string, unknown> = {
+    FillDirection: { Enum: spec.direction ?? "Vertical" },
+    HorizontalAlignment: { Enum: spec.horizontalAlignment ?? "Center" },
+    VerticalAlignment: { Enum: spec.verticalAlignment ?? "Top" },
+    Padding: { UDim: [round4(spec.padding ?? 0.03), 0] },
+    SortOrder: { Enum: "LayoutOrder" },
+  };
+  if (spec.wraps) props.Wraps = true;
+  return { name: "UIListLayout", className: "UIListLayout", properties: props };
+}
+
+function applyNineSlice(props: Record<string, unknown>, spec?: NineSliceSpec): void {
+  if (!spec) return;
+  if (spec.image) props.Image = spec.image;
+  props.ScaleType = { Enum: "Slice" };
+  const c = spec.sliceCenter ?? [16, 16, 48, 48];
+  props.SliceCenter = {
+    Rect: [
+      [Math.round(c[0]), Math.round(c[1])],
+      [Math.round(c[2]), Math.round(c[3])],
+    ],
+  };
+  props.SliceScale = round4(spec.sliceScale ?? 1);
+}
+
+function makeTextProps(
+  node: GuiNode,
+  tokens: GuiThemeTokens,
+  defaults: {
+    text?: string;
+    color?: string;
+    font?: string;
+    textScaled?: boolean;
+    xAlign?: "Left" | "Center" | "Right";
+    yAlign?: "Top" | "Center" | "Bottom";
+  },
+): Record<string, unknown> {
+  const scaled = node.textScaled ?? defaults.textScaled ?? true;
+  const props: Record<string, unknown> = {
+    Text: node.text ?? defaults.text ?? "",
+    TextColor3: color3Val(node.textColor, defaults.color ?? tokens.text),
+    Font: { Enum: node.font ?? defaults.font ?? tokens.bodyFont },
+    TextScaled: scaled,
+    TextWrapped: true,
+    TextXAlignment: { Enum: node.textX ?? defaults.xAlign ?? "Center" },
+    TextYAlignment: { Enum: node.textY ?? defaults.yAlign ?? "Center" },
+  };
+  if (!scaled && node.textSize) props.TextSize = node.textSize;
+  if (node.richText) props.RichText = true;
+  return props;
+}
+
+function variantColor(variant: GuiNode["variant"], tokens: GuiThemeTokens): string {
+  switch (variant) {
+    case "secondary":
+      return tokens.accent2;
+    case "success":
+      return tokens.success;
+    case "warning":
+      return tokens.warning;
+    case "danger":
+      return tokens.danger;
+    case "surface":
+      return tokens.surfaceAlt;
+    default:
+      return tokens.accent;
+  }
+}
+
+function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count: number }): RojoModelNode {
+  counter.count += 1;
+  if (counter.count > MAX_GUI_NODES) {
+    throw new Error(`GUI exceeds ${MAX_GUI_NODES} instances; split screens or paginate lists`);
+  }
+
+  const kind: GuiNodeKind = node.kind ?? "frame";
+  const pos = node.pos ?? [0, 0];
+  const size = node.size ?? [1, 1];
+  const posOff = node.posOffset ?? [0, 0];
+  const sizeOff = node.sizeOffset ?? [0, 0];
+
+  const baseProps = (bgHex?: string, alpha?: number): Record<string, unknown> => {
+    const props: Record<string, unknown> = {
+      Size: udim2Scale(size[0], size[1], sizeOff[0], sizeOff[1]),
+      Position: udim2Scale(pos[0], pos[1], posOff[0], posOff[1]),
+      BackgroundColor3: color3Val(node.bg, bgHex ?? tokens.surface),
+      BackgroundTransparency: round4(node.bgAlpha ?? alpha ?? 0),
+      BorderSizePixel: 0,
+    };
+    if (node.anchor) props.AnchorPoint = { Vector2: [round4(node.anchor[0]), round4(node.anchor[1])] };
+    if (node.zIndex !== undefined) props.ZIndex = Math.round(node.zIndex);
+    if (node.layoutOrder !== undefined) props.LayoutOrder = Math.round(node.layoutOrder);
+    if (node.visible !== undefined) props.Visible = node.visible;
+    if (node.clipsDescendants) props.ClipsDescendants = true;
+    if (node.autoSize) props.AutomaticSize = { Enum: node.autoSize };
+    return props;
+  };
+
+  const attachModifiers = (target: RojoModelNode, isText = false, isInteractive = false): RojoModelNode => {
+    target.children ??= [];
+    if (node.layout) target.children.push(makeLayoutNode(node.layout));
+    if (node.padding !== undefined) target.children.push(makePadding(node.padding));
+    if (node.aspectRatio !== undefined) target.children.push(makeAspect(node.aspectRatio));
+    if (node.minSize || node.maxSize) target.children.push(makeSizeConstraint(node.minSize, node.maxSize));
+    if (isText && (node.textScaled ?? true)) {
+      target.children.push(makeTextConstraint(node.minTextSize ?? 11, node.maxTextSize ?? 32));
+    }
+    if (isInteractive || node.uiScale !== undefined) {
+      target.children.push({
+        name: "UIScale",
+        className: "UIScale",
+        properties: { Scale: round4(node.uiScale ?? 1) },
+      });
+    }
+    if (node.children) {
+      for (const child of node.children) {
+        target.children.push(compileGuiNode(child, tokens, counter));
+      }
+    }
+    return target;
+  };
+
+  // --- Composite Components (ForgeGUI Kits) ---
+  if (kind === "header") {
+    const headerNode: RojoModelNode = {
+      name: node.name || "Header",
+      className: "Frame",
+      properties: baseProps(tokens.surfaceAlt, 0),
+      children: [
+        makeCorner(Math.max(4, tokens.cornerRadius - 2)),
+        makeStroke(tokens.stroke, Math.max(1, tokens.strokeThickness * 0.75)),
+        {
+          name: "TitleLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(node.showClose === false ? 0.94 : 0.78, 0.72),
+            Position: udim2Scale(0.04, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            ...makeTextProps(node, tokens, {
+              text: node.title ?? node.text ?? "PANEL",
+              font: tokens.font,
+              xAlign: "Left",
+            }),
+          },
+          children: [makeTextConstraint(13, 30)],
+        },
+      ],
+    };
+    if (node.showClose !== false) {
+      headerNode.children!.push({
+        name: "CloseButton",
+        className: "TextButton",
+        properties: {
+          Size: udim2Scale(0.11, 0.78),
+          Position: udim2Scale(0.97, 0.5),
+          AnchorPoint: { Vector2: [1, 0.5] },
+          BackgroundColor3: color3Val(undefined, tokens.danger),
+          BorderSizePixel: 0,
+          AutoButtonColor: true,
+          Selectable: true,
+          Text: "X",
+          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          Font: { Enum: tokens.font },
+          TextScaled: true,
+          TextWrapped: true,
+        },
+        children: [
+          makeCorner(8),
+          makeAspect(1),
+          makeStroke(tokens.stroke, 1.5),
+          makeTextConstraint(12, 26),
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+        ],
+      });
+    }
+    return attachModifiers(headerNode);
+  }
+
+  if (kind === "currency") {
+    const pillColor = node.bg ?? tokens.surface;
+    const accent = node.barColor ?? tokens.accent;
+    const pill: RojoModelNode = {
+      name: node.name || "CurrencyPill",
+      className: "Frame",
+      properties: baseProps(pillColor, 0.05),
+      children: [
+        makeCorner(tokens.cornerRadius),
+        makeStroke(accent, Math.max(1.5, tokens.strokeThickness)),
+        {
+          name: "CoinBadge",
+          className: "Frame",
+          properties: {
+            Size: udim2Scale(0.18, 0.72),
+            Position: udim2Scale(0.05, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundColor3: color3Val(accent, tokens.accent),
+            BorderSizePixel: 0,
+          },
+          children: [makeCorner(99), makeAspect(1)],
+        },
+        {
+          name: "AmountLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(node.showPlus !== false ? 0.52 : 0.7, 0.74),
+            Position: udim2Scale(0.26, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: node.amount ?? node.text ?? "1,250",
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.font },
+            TextScaled: true,
+            TextWrapped: true,
+            TextXAlignment: { Enum: "Left" },
+          },
+          children: [makeTextConstraint(12, 24)],
+        },
+      ],
+    };
+    if (node.showPlus !== false) {
+      pill.children!.push({
+        name: "AddButton",
+        className: "TextButton",
+        properties: {
+          Size: udim2Scale(0.18, 0.78),
+          Position: udim2Scale(0.95, 0.5),
+          AnchorPoint: { Vector2: [1, 0.5] },
+          BackgroundColor3: color3Val(undefined, tokens.success),
+          BorderSizePixel: 0,
+          AutoButtonColor: true,
+          Selectable: true,
+          Text: "+",
+          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          Font: { Enum: tokens.font },
+          TextScaled: true,
+        },
+        children: [
+          makeCorner(8),
+          makeAspect(1),
+          makeTextConstraint(12, 24),
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+        ],
+      });
+    }
+    return attachModifiers(pill);
+  }
+
+  if (kind === "bar") {
+    const val = node.value ?? 75;
+    const max = Math.max(1, node.max ?? 100);
+    const ratio = clamp(val / max, 0.02, 1);
+    const fillHex = node.barColor ?? tokens.success;
+    const barNode: RojoModelNode = {
+      name: node.name || "ProgressBar",
+      className: "Frame",
+      properties: baseProps(tokens.bg, 0.1),
+      children: [
+        makeCorner(Math.min(14, tokens.cornerRadius)),
+        makeStroke(tokens.stroke, Math.max(1.5, tokens.strokeThickness * 0.8)),
+        {
+          name: "Fill",
+          className: "Frame",
+          properties: {
+            Size: udim2Scale(ratio, 0.86),
+            Position: udim2Scale(0.01, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundColor3: color3Val(fillHex, tokens.success),
+            BorderSizePixel: 0,
+          },
+          children: [makeCorner(Math.min(12, tokens.cornerRadius))],
+        },
+        {
+          name: "BarLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.92, 0.82),
+            Position: udim2Scale(0.5, 0.5),
+            AnchorPoint: { Vector2: [0.5, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            ZIndex: 2,
+            Text: node.label ?? node.text ?? `${val} / ${max}`,
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.bodyFont },
+            TextScaled: true,
+            TextStrokeTransparency: 0.4,
+          },
+          children: [makeTextConstraint(11, 20)],
+        },
+      ],
+    };
+    return attachModifiers(barNode);
+  }
+
+  if (kind === "slot") {
+    const rarity = node.rarity ?? "common";
+    const rarityHex = RARITY_COLORS[rarity];
+    const hasPrice = Boolean(node.price);
+    const slotNode: RojoModelNode = {
+      name: node.name || "ItemSlot",
+      className: "Frame",
+      properties: baseProps(tokens.surfaceAlt, 0.02),
+      children: [
+        makeCorner(tokens.cornerRadius),
+        makeStroke(rarityHex, Math.max(2, tokens.strokeThickness)),
+        {
+          name: "IconArea",
+          className: node.image ? "ImageLabel" : "Frame",
+          properties: node.image
+            ? {
+                Size: udim2Scale(0.76, hasPrice ? 0.42 : 0.6),
+                Position: udim2Scale(0.5, 0.08),
+                AnchorPoint: { Vector2: [0.5, 0] },
+                BackgroundTransparency: 1,
+                BorderSizePixel: 0,
+                Image: node.image,
+                ScaleType: { Enum: "Fit" },
+              }
+            : {
+                Size: udim2Scale(0.68, hasPrice ? 0.4 : 0.56),
+                Position: udim2Scale(0.5, 0.1),
+                AnchorPoint: { Vector2: [0.5, 0] },
+                BackgroundColor3: color3Val(rarityHex, rarityHex),
+                BackgroundTransparency: 0.25,
+                BorderSizePixel: 0,
+              },
+          children: [makeCorner(10), makeAspect(1)],
+        },
+        {
+          name: "ItemTitle",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.9, 0.18),
+            Position: udim2Scale(0.5, hasPrice ? 0.5 : 0.72),
+            AnchorPoint: { Vector2: [0.5, 0] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: node.title ?? node.name,
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.bodyFont },
+            TextScaled: true,
+            TextWrapped: true,
+          },
+          children: [makeTextConstraint(11, 18)],
+        },
+      ],
+    };
+    if (node.badge || node.qty !== undefined) {
+      slotNode.children!.push({
+        name: "Badge",
+        className: "TextLabel",
+        properties: {
+          Size: udim2Scale(0.42, 0.18),
+          Position: udim2Scale(0.94, 0.06),
+          AnchorPoint: { Vector2: [1, 0] },
+          BackgroundColor3: color3Val(rarityHex, rarityHex),
+          BorderSizePixel: 0,
+          ZIndex: 3,
+          Text: node.badge ?? `x${node.qty ?? 1}`,
+          TextColor3: color3Val("#0F172A", "#0F172A"),
+          Font: { Enum: tokens.font },
+          TextScaled: true,
+        },
+        children: [makeCorner(6), makeTextConstraint(10, 14)],
+      });
+    }
+    if (hasPrice) {
+      slotNode.children!.push({
+        name: "ActionButton",
+        className: "TextButton",
+        properties: {
+          Size: udim2Scale(0.88, 0.28),
+          Position: udim2Scale(0.5, 0.94),
+          AnchorPoint: { Vector2: [0.5, 1] },
+          BackgroundColor3: color3Val(undefined, tokens.success),
+          BorderSizePixel: 0,
+          AutoButtonColor: true,
+          Selectable: true,
+          Text: node.price!,
+          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          Font: { Enum: tokens.font },
+          TextScaled: true,
+        },
+        children: [
+          makeCorner(8),
+          makeStroke(tokens.stroke, 1.5),
+          makeTextConstraint(11, 20),
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+        ],
+      });
+    }
+    return attachModifiers(slotNode);
+  }
+
+  if (kind === "grid") {
+    const gridLayout: GuiLayoutSpec = node.itemsLayout ?? {
+      kind: "grid",
+      cellSize: [0.23, 0.44],
+      padding: 0.02,
+    };
+    const scrollNode: RojoModelNode = {
+      name: node.name || "ItemGrid",
+      className: "ScrollingFrame",
+      properties: {
+        ...baseProps(tokens.bg, 0.35),
+        CanvasSize: udim2Scale(0, 0),
+        AutomaticCanvasSize: { Enum: node.autoCanvasSize ?? "Y" },
+        ScrollBarThickness: 6,
+        ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent),
+      },
+      children: [makeCorner(tokens.cornerRadius), makePadding(0.02), makeLayoutNode(gridLayout)],
+    };
+    if (node.items) {
+      for (const [idx, item] of node.items.entries()) {
+        scrollNode.children!.push(
+          compileGuiNode(
+            {
+              kind: "slot",
+              name: item.name.replace(/[^A-Za-z0-9_-]/g, "") || `Slot${idx + 1}`,
+              title: item.name,
+              price: item.price,
+              rarity: item.rarity,
+              badge: item.badge,
+              image: item.icon,
+              qty: item.qty,
+              layoutOrder: idx + 1,
+            },
+            tokens,
+            counter,
+          ),
+        );
+      }
+    }
+    return attachModifiers(scrollNode);
+  }
+
+  if (kind === "tabs") {
+    const tabList = node.tabs ?? ["Featured", "Gear", "Passes"];
+    const active = node.activeTab ?? 0;
+    const count = Math.max(1, tabList.length);
+    const tabWidth = round4((1 - 0.02 * (count - 1)) / count);
+    const tabsNode: RojoModelNode = {
+      name: node.name || "TabBar",
+      className: "Frame",
+      properties: baseProps(tokens.bg, 0.25),
+      children: [
+        makeCorner(Math.max(6, tokens.cornerRadius - 2)),
+        makePadding(0.04),
+        makeLayoutNode({ kind: "list", direction: "Horizontal", padding: 0.02, verticalAlignment: "Center" }),
+      ],
+    };
+    for (const [idx, label] of tabList.entries()) {
+      counter.count += 1;
+      const isSelected = idx === active;
+      tabsNode.children!.push({
+        name: `Tab_${label.replace(/[^A-Za-z0-9_-]/g, "") || idx + 1}`,
+        className: "TextButton",
+        properties: {
+          Size: udim2Scale(tabWidth, 0.9),
+          BackgroundColor3: color3Val(undefined, isSelected ? tokens.accent : tokens.surfaceAlt),
+          BorderSizePixel: 0,
+          LayoutOrder: idx + 1,
+          AutoButtonColor: true,
+          Selectable: true,
+          Text: label,
+          TextColor3: color3Val(undefined, isSelected ? "#0F172A" : tokens.text),
+          Font: { Enum: tokens.bodyFont },
+          TextScaled: true,
+        },
+        children: [
+          makeCorner(8),
+          makeTextConstraint(11, 20),
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+        ],
+      });
+    }
+    return attachModifiers(tabsNode);
+  }
+
+  if (kind === "toggle") {
+    const isOn = node.enabled ?? true;
+    const row: RojoModelNode = {
+      name: node.name || "ToggleRow",
+      className: "Frame",
+      properties: baseProps(tokens.surfaceAlt, 0.05),
+      children: [
+        makeCorner(tokens.cornerRadius),
+        makeStroke(tokens.stroke, 1),
+        {
+          name: "RowLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.68, 0.72),
+            Position: udim2Scale(0.04, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: node.label ?? node.text ?? node.name,
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.bodyFont },
+            TextScaled: true,
+            TextXAlignment: { Enum: "Left" },
+          },
+          children: [makeTextConstraint(12, 22)],
+        },
+        {
+          name: `Toggle_${node.name}`,
+          className: "TextButton",
+          properties: {
+            Size: udim2Scale(0.22, 0.76),
+            Position: udim2Scale(0.96, 0.5),
+            AnchorPoint: { Vector2: [1, 0.5] },
+            BackgroundColor3: color3Val(undefined, isOn ? tokens.success : tokens.bg),
+            BorderSizePixel: 0,
+            AutoButtonColor: true,
+            Selectable: true,
+            Text: isOn ? "ON" : "OFF",
+            TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+            Font: { Enum: tokens.font },
+            TextScaled: true,
+          },
+          children: [
+            makeCorner(8),
+            makeStroke(tokens.stroke, 1),
+            makeTextConstraint(11, 20),
+            { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+          ],
+        },
+      ],
+    };
+    return attachModifiers(row);
+  }
+
+  if (kind === "slider") {
+    const val = clamp(node.value ?? 0.75, 0, 1);
+    const pct = Math.round(val * 100);
+    const row: RojoModelNode = {
+      name: node.name || "SliderRow",
+      className: "Frame",
+      properties: baseProps(tokens.surfaceAlt, 0.05),
+      children: [
+        makeCorner(tokens.cornerRadius),
+        makeStroke(tokens.stroke, 1),
+        {
+          name: "RowLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.45, 0.72),
+            Position: udim2Scale(0.04, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: node.label ?? node.text ?? node.name,
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.bodyFont },
+            TextScaled: true,
+            TextXAlignment: { Enum: "Left" },
+          },
+          children: [makeTextConstraint(12, 22)],
+        },
+        {
+          name: "Track",
+          className: "Frame",
+          properties: {
+            Size: udim2Scale(0.36, 0.28),
+            Position: udim2Scale(0.52, 0.5),
+            AnchorPoint: { Vector2: [0, 0.5] },
+            BackgroundColor3: color3Val(undefined, tokens.bg),
+            BorderSizePixel: 0,
+          },
+          children: [
+            makeCorner(99),
+            {
+              name: "Fill",
+              className: "Frame",
+              properties: {
+                Size: udim2Scale(Math.max(0.06, val), 1),
+                BackgroundColor3: color3Val(undefined, tokens.accent),
+                BorderSizePixel: 0,
+              },
+              children: [makeCorner(99)],
+            },
+          ],
+        },
+        {
+          name: "ValueLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.1, 0.7),
+            Position: udim2Scale(0.97, 0.5),
+            AnchorPoint: { Vector2: [1, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: `${pct}%`,
+            TextColor3: color3Val(undefined, tokens.textMuted),
+            Font: { Enum: tokens.bodyFont },
+            TextScaled: true,
+          },
+          children: [makeTextConstraint(11, 18)],
+        },
+      ],
+    };
+    return attachModifiers(row);
+  }
+
+  if (kind === "toast") {
+    const toastNode: RojoModelNode = {
+      name: node.name || "ToastBanner",
+      className: "CanvasGroup",
+      properties: {
+        ...baseProps(tokens.surface, 0.04),
+        GroupTransparency: 0,
+      },
+      children: [
+        makeCorner(tokens.cornerRadius),
+        makeStroke(tokens.accent, Math.max(1.5, tokens.strokeThickness)),
+        {
+          name: "MessageLabel",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0.92, 0.78),
+            Position: udim2Scale(0.5, 0.5),
+            AnchorPoint: { Vector2: [0.5, 0.5] },
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            Text: node.text ?? node.title ?? "+250 Coins Earned!",
+            TextColor3: color3Val(node.textColor, tokens.text),
+            Font: { Enum: tokens.font },
+            TextScaled: true,
+          },
+          children: [makeTextConstraint(12, 24)],
+        },
+      ],
+    };
+    return attachModifiers(toastNode);
+  }
+
+  // --- Primitive / Styled Nodes ---
+  if (kind === "panel") {
+    const cls = node.nineSlice ? "ImageLabel" : "CanvasGroup";
+    const props = baseProps(tokens.surface, tokens.panelTransparency);
+    if (cls === "CanvasGroup") props.GroupTransparency = 0;
+    applyNineSlice(props, node.nineSlice);
+    const panelNode: RojoModelNode = {
+      name: node.name || "Panel",
+      className: cls,
+      properties: props,
+      children: [
+        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
+        makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? tokens.strokeThickness),
+      ],
+    };
+    if (node.gradient !== false && !node.nineSlice) {
+      const grad = node.gradientColors ?? [tokens.gradientLight, tokens.gradientDark];
+      panelNode.children!.push(makeGradient(grad[0], grad[1], node.gradientAngle ?? tokens.gradientAngle));
+    }
+    return attachModifiers(panelNode);
+  }
+
+  if (kind === "button") {
+    const cls = node.nineSlice ? "ImageButton" : "TextButton";
+    const bgHex = node.bg ?? variantColor(node.variant, tokens);
+    const useDarkText = !node.variant || node.variant === "warning" || bgHex.toUpperCase() === "#FACC15";
+    const props: Record<string, unknown> = {
+      ...baseProps(bgHex, 0),
+      AutoButtonColor: true,
+      Selectable: node.selectable ?? true,
+    };
+    if (cls === "TextButton") {
+      Object.assign(
+        props,
+        makeTextProps(node, tokens, {
+          text: node.text ?? node.name,
+          color: node.textColor ?? (useDarkText && (tokens.buttonStyle === "glossy" || tokens.accent === "#FACC15") ? "#0F172A" : "#FFFFFF"),
+          font: tokens.font,
+        }),
+      );
+    } else {
+      applyNineSlice(props, node.nineSlice);
+    }
+    const btn: RojoModelNode = {
+      name: node.name || "Button",
+      className: cls,
+      properties: props,
+      children: [
+        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
+        makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85)),
+      ],
+    };
+    if (tokens.buttonStyle === "glossy" && !node.nineSlice) {
+      btn.children!.push(makeGradient("#FFFFFF", bgHex, 90));
+    }
+    return attachModifiers(btn, cls === "TextButton", true);
+  }
+
+  if (kind === "label") {
+    const lbl: RojoModelNode = {
+      name: node.name || "Label",
+      className: "TextLabel",
+      properties: {
+        ...baseProps(tokens.surface, node.bg ? node.bgAlpha ?? 0 : 1),
+        ...makeTextProps(node, tokens, { text: node.text ?? node.name }),
+      },
+    };
+    return attachModifiers(lbl, true);
+  }
+
+  if (kind === "input") {
+    const box: RojoModelNode = {
+      name: node.name || "InputBox",
+      className: "TextBox",
+      properties: {
+        ...baseProps(tokens.bg, 0.1),
+        PlaceholderText: node.placeholder ?? "Enter text...",
+        ClearTextOnFocus: false,
+        ...makeTextProps(node, tokens, { text: node.text ?? "" }),
+      },
+      children: [makeCorner(node.cornerRadius ?? 8), makeStroke(node.strokeColor ?? tokens.stroke, 1.5)],
+    };
+    return attachModifiers(box, true);
+  }
+
+  if (kind === "image") {
+    const props: Record<string, unknown> = {
+      ...baseProps(tokens.surface, node.bg ? 0 : 1),
+      Image: node.nineSlice?.image ?? node.image ?? "",
+      ScaleType: { Enum: node.nineSlice ? "Slice" : node.scaleType ?? "Fit" },
+    };
+    applyNineSlice(props, node.nineSlice);
+    const img: RojoModelNode = {
+      name: node.name || "Image",
+      className: "ImageLabel",
+      properties: props,
+    };
+    if (node.cornerRadius !== undefined) img.children = [makeCorner(node.cornerRadius)];
+    return attachModifiers(img);
+  }
+
+  if (kind === "viewport") {
+    const vp: RojoModelNode = {
+      name: node.name || "Preview3D",
+      className: "ViewportFrame",
+      properties: {
+        ...baseProps(tokens.bg, 0.15),
+        Ambient: color3Val("#CBD5E1", "#CBD5E1"),
+        LightColor: color3Val("#FFFFFF", "#FFFFFF"),
+      },
+      children: [
+        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
+        makeStroke(node.strokeColor ?? tokens.stroke, 1.5),
+        makeAspect(node.aspectRatio ?? 1),
+      ],
+    };
+    return attachModifiers(vp);
+  }
+
+  if (kind === "scroll") {
+    const sf: RojoModelNode = {
+      name: node.name || "ScrollList",
+      className: "ScrollingFrame",
+      properties: {
+        ...baseProps(tokens.bg, 0.3),
+        CanvasSize: udim2Scale(0, 0),
+        AutomaticCanvasSize: { Enum: node.autoCanvasSize ?? "Y" },
+        ScrollBarThickness: 6,
+        ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent),
+      },
+      children: [makeCorner(node.cornerRadius ?? 10)],
+    };
+    return attachModifiers(sf);
+  }
+
+  if (kind === "canvas") {
+    const cg: RojoModelNode = {
+      name: node.name || "CanvasGroup",
+      className: "CanvasGroup",
+      properties: {
+        ...baseProps(tokens.surface, node.bgAlpha ?? 0),
+        GroupTransparency: 0,
+      },
+      children: [makeCorner(node.cornerRadius ?? tokens.cornerRadius)],
+    };
+    return attachModifiers(cg);
+  }
+
+  // Default: "frame"
+  const frame: RojoModelNode = {
+    name: node.name || "Frame",
+    className: "Frame",
+    properties: baseProps(tokens.surface, node.bg ? node.bgAlpha ?? 0 : 1),
+  };
+  if (node.cornerRadius !== undefined) frame.children = [makeCorner(node.cornerRadius)];
+  return attachModifiers(frame);
+}
+
+export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
+  const tpl = bp.template ?? "shop";
+  const out: GuiBlueprint = {
+    name: bp.name,
+    theme: bp.theme,
+    resetOnSpawn: bp.resetOnSpawn ?? false,
+    ignoreGuiInset: bp.ignoreGuiInset ?? false,
+    displayOrder: bp.displayOrder ?? 0,
+    emitController: bp.emitController,
+  };
+
+  if (tpl === "hud") {
+    out.name ??= "MainHud";
+    const currencies = bp.currencies ?? [
+      { name: "Coins", amount: "2,450", color: "#FACC15" },
+      { name: "Gems", amount: "120", color: "#38BDF8" },
+    ];
+    const bars = bp.bars ?? [
+      { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, color: "#22C55E" },
+      { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, color: "#38BDF8" },
+    ];
+    const hotbarItems = bp.items ?? [
+      { name: "Sword", rarity: "rare", badge: "1" },
+      { name: "Shield", rarity: "uncommon", badge: "2" },
+      { name: "Potion", rarity: "common", badge: "3" },
+      { name: "Relic", rarity: "epic", badge: "4" },
+    ];
+    out.children = [
+      {
+        kind: "frame",
+        name: "TopRightCurrency",
+        pos: [0.98, 0.03],
+        size: [0.36, 0.22],
+        anchor: [1, 0],
+        bgAlpha: 1,
+        maxSize: [420, 140],
+        layout: { kind: "list", direction: "Vertical", padding: 0.08, horizontalAlignment: "Right" },
+        children: currencies.map((c, idx) => ({
+          kind: "currency",
+          name: c.name,
+          size: [1, 0.44],
+          amount: c.amount ?? "0",
+          barColor: c.color,
+          layoutOrder: idx + 1,
+        })),
+      },
+      {
+        kind: "frame",
+        name: "BottomLeftStats",
+        pos: [0.02, 0.96],
+        size: [0.32, 0.16],
+        anchor: [0, 1],
+        bgAlpha: 1,
+        maxSize: [380, 110],
+        layout: { kind: "list", direction: "Vertical", padding: 0.1, verticalAlignment: "Bottom" },
+        children: bars.map((b, idx) => ({
+          kind: "bar",
+          name: b.name,
+          size: [1, 0.44],
+          label: b.label,
+          value: b.value,
+          max: b.max,
+          barColor: b.color,
+          layoutOrder: idx + 1,
+        })),
+      },
+      {
+        kind: "panel",
+        name: "BottomHotbar",
+        pos: [0.5, 0.96],
+        size: [0.42, 0.18],
+        anchor: [0.5, 1],
+        aspectRatio: 4.5,
+        minSize: [280, 64],
+        maxSize: [520, 115],
+        padding: 0.06,
+        layout: { kind: "list", direction: "Horizontal", padding: 0.03, horizontalAlignment: "Center", verticalAlignment: "Center" },
+        children: hotbarItems.slice(0, 4).map((item, idx) => ({
+          kind: "slot",
+          name: `Hotbar_${item.name}`,
+          title: item.name,
+          rarity: item.rarity,
+          badge: item.badge ?? String(idx + 1),
+          size: [0.22, 0.92],
+          layoutOrder: idx + 1,
+        })),
+      },
+      {
+        kind: "toast",
+        name: "ToastBanner",
+        pos: [0.5, 0.04],
+        size: [0.34, 0.09],
+        anchor: [0.5, 0],
+        text: bp.subtitle ?? "Quest Completed! +250 Coins",
+        visible: false,
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "shop") {
+    out.name ??= "ShopGui";
+    const items = bp.items ?? [
+      { name: "Cyber Blade", price: "250 Coins", rarity: "rare" },
+      { name: "Plasma Bow", price: "750 Coins", rarity: "epic" },
+      { name: "Dragon Wings", price: "1,500 Coins", rarity: "legendary" },
+      { name: "Starter Pack", price: "99 Gems", rarity: "uncommon", badge: "NEW" },
+      { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT" },
+      { name: "Iron Shield", price: "100 Coins", rarity: "common" },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "ShopModal",
+        pos: [0.5, 0.5],
+        size: [0.74, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.48,
+        minSize: [340, 230],
+        maxSize: [1080, 730],
+        children: [
+          {
+            kind: "header",
+            name: "Header",
+            pos: [0.5, 0.03],
+            size: [0.95, 0.13],
+            anchor: [0.5, 0],
+            title: bp.title ?? "ITEM SHOP",
+          },
+          {
+            kind: "tabs",
+            name: "CategoryTabs",
+            pos: [0.5, 0.18],
+            size: [0.95, 0.11],
+            anchor: [0.5, 0],
+            tabs: bp.tabs ?? ["Featured", "Weapons", "Cosmetics", "Passes"],
+          },
+          {
+            kind: "grid",
+            name: "ItemGrid",
+            pos: [0.5, 0.31],
+            size: [0.95, 0.65],
+            anchor: [0.5, 0],
+            items,
+            itemsLayout: { kind: "grid", cellSize: [0.31, 0.56], padding: 0.02 },
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "inventory") {
+    out.name ??= "InventoryGui";
+    const items = bp.items ?? [
+      { name: "FrostKatana", rarity: "epic", qty: 1 },
+      { name: "ShadowCloak", rarity: "legendary", qty: 1 },
+      { name: "HealthPotion", rarity: "common", qty: 12 },
+      { name: "BoostChip", rarity: "rare", qty: 3 },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "InventoryModal",
+        pos: [0.5, 0.5],
+        size: [0.78, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.55,
+        minSize: [340, 220],
+        maxSize: [1120, 720],
+        children: [
+          {
+            kind: "header",
+            name: "Header",
+            pos: [0.5, 0.03],
+            size: [0.95, 0.13],
+            anchor: [0.5, 0],
+            title: bp.title ?? "INVENTORY",
+          },
+          {
+            kind: "tabs",
+            name: "FilterTabs",
+            pos: [0.5, 0.18],
+            size: [0.95, 0.11],
+            anchor: [0.5, 0],
+            tabs: bp.tabs ?? ["All", "Weapons", "Pets", "Materials"],
+          },
+          {
+            kind: "grid",
+            name: "SlotGrid",
+            pos: [0.025, 0.31],
+            size: [0.58, 0.65],
+            items,
+            itemsLayout: { kind: "grid", cellSize: [0.46, 0.52], padding: 0.03 },
+          },
+          {
+            kind: "panel",
+            name: "DetailCard",
+            pos: [0.975, 0.31],
+            size: [0.35, 0.65],
+            anchor: [1, 0],
+            children: [
+              {
+                kind: "viewport",
+                name: "ItemPreview3D",
+                pos: [0.5, 0.06],
+                size: [0.84, 0.44],
+                anchor: [0.5, 0],
+              },
+              {
+                kind: "label",
+                name: "SelectedTitle",
+                pos: [0.5, 0.54],
+                size: [0.88, 0.12],
+                anchor: [0.5, 0],
+                text: items[0]?.name ?? "Selected Item",
+              },
+              {
+                kind: "button",
+                name: "EquipButton",
+                pos: [0.5, 0.94],
+                size: [0.86, 0.2],
+                anchor: [0.5, 1],
+                text: "EQUIP",
+                variant: "success",
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "settings") {
+    out.name ??= "SettingsGui";
+    const rows = bp.settings ?? [
+      { name: "Music", kind: "toggle", value: true },
+      { name: "SoundEffects", kind: "toggle", value: true },
+      { name: "MasterVolume", kind: "slider", value: 0.8 },
+      { name: "LowGraphics", kind: "toggle", value: false },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "SettingsModal",
+        pos: [0.5, 0.5],
+        size: [0.64, 0.74],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.35,
+        minSize: [320, 235],
+        maxSize: [860, 640],
+        children: [
+          {
+            kind: "header",
+            name: "Header",
+            pos: [0.5, 0.03],
+            size: [0.94, 0.14],
+            anchor: [0.5, 0],
+            title: bp.title ?? "SETTINGS",
+          },
+          {
+            kind: "scroll",
+            name: "SettingsList",
+            pos: [0.5, 0.2],
+            size: [0.94, 0.75],
+            anchor: [0.5, 0],
+            padding: 0.03,
+            layout: { kind: "list", direction: "Vertical", padding: 0.04 },
+            children: rows.map((r, idx) =>
+              r.kind === "slider"
+                ? {
+                    kind: "slider",
+                    name: r.name,
+                    label: r.name.replace(/([A-Z])/g, " $1").trim(),
+                    size: [0.98, 0.22],
+                    value: typeof r.value === "number" ? r.value : 0.75,
+                    layoutOrder: idx + 1,
+                  }
+                : {
+                    kind: "toggle",
+                    name: r.name,
+                    label: r.name.replace(/([A-Z])/g, " $1").trim(),
+                    size: [0.98, 0.22],
+                    enabled: typeof r.value === "boolean" ? r.value : true,
+                    layoutOrder: idx + 1,
+                  },
+            ),
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "dialog") {
+    out.name ??= "DialogGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "DialogBox",
+        pos: [0.5, 0.94],
+        size: [0.68, 0.36],
+        anchor: [0.5, 1],
+        aspectRatio: 2.8,
+        minSize: [340, 125],
+        maxSize: [960, 340],
+        children: [
+          {
+            kind: "header",
+            name: "SpeakerHeader",
+            pos: [0.5, 0.05],
+            size: [0.95, 0.24],
+            anchor: [0.5, 0],
+            title: bp.title ?? "BLACKSMITH NPC",
+            showClose: false,
+          },
+          {
+            kind: "label",
+            name: "BodyText",
+            pos: [0.5, 0.34],
+            size: [0.92, 0.32],
+            anchor: [0.5, 0],
+            text: bp.subtitle ?? "Ready to forge a stronger blade? Bring me 50 Iron Ore!",
+            textX: "Left",
+          },
+          {
+            kind: "button",
+            name: "DeclineButton",
+            pos: [0.3, 0.92],
+            size: [0.34, 0.24],
+            anchor: [0.5, 1],
+            text: "Maybe Later",
+            variant: "surface",
+          },
+          {
+            kind: "button",
+            name: "ConfirmButton",
+            pos: [0.7, 0.92],
+            size: [0.34, 0.24],
+            anchor: [0.5, 1],
+            text: "Accept Quest",
+            variant: "success",
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "quest-log") {
+    out.name ??= "QuestLogGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "QuestModal",
+        pos: [0.5, 0.5],
+        size: [0.7, 0.76],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.4,
+        minSize: [330, 235],
+        maxSize: [980, 700],
+        children: [
+          {
+            kind: "header",
+            name: "Header",
+            pos: [0.5, 0.03],
+            size: [0.94, 0.14],
+            anchor: [0.5, 0],
+            title: bp.title ?? "QUEST LOG",
+          },
+          {
+            kind: "tabs",
+            name: "QuestTabs",
+            pos: [0.5, 0.19],
+            size: [0.94, 0.11],
+            anchor: [0.5, 0],
+            tabs: bp.tabs ?? ["Active", "Daily", "Completed"],
+          },
+          {
+            kind: "scroll",
+            name: "QuestList",
+            pos: [0.5, 0.33],
+            size: [0.94, 0.63],
+            anchor: [0.5, 0],
+            padding: 0.03,
+            layout: { kind: "list", direction: "Vertical", padding: 0.05 },
+            children: [
+              {
+                kind: "panel",
+                name: "Quest1",
+                size: [0.98, 0.38],
+                layoutOrder: 1,
+                children: [
+                  { kind: "label", name: "QuestTitle", pos: [0.04, 0.12], size: [0.62, 0.32], text: "Slay 10 Frost Golems", textX: "Left" },
+                  { kind: "bar", name: "Progress", pos: [0.04, 0.52], size: [0.64, 0.34], label: "7 / 10", value: 7, max: 10 },
+                  { kind: "button", name: "ClaimBtn", pos: [0.96, 0.5], size: [0.24, 0.62], anchor: [1, 0.5], text: "TRACK", variant: "secondary" },
+                ],
+              },
+              {
+                kind: "panel",
+                name: "Quest2",
+                size: [0.98, 0.38],
+                layoutOrder: 2,
+                children: [
+                  { kind: "label", name: "QuestTitle", pos: [0.04, 0.12], size: [0.62, 0.32], text: "Collect 50 Star Shards", textX: "Left" },
+                  { kind: "bar", name: "Progress", pos: [0.04, 0.52], size: [0.64, 0.34], label: "50 / 50", value: 50, max: 50 },
+                  { kind: "button", name: "ClaimBtn", pos: [0.96, 0.5], size: [0.24, 0.62], anchor: [1, 0.5], text: "CLAIM", variant: "success" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "leaderboard") {
+    out.name ??= "LeaderboardGui";
+    const rows = [
+      { rank: "#1", name: "PixelKnight", score: "98,400", color: "#F59E0B" },
+      { rank: "#2", name: "NovaBuilder", score: "84,120", color: "#94A3B8" },
+      { rank: "#3", name: "BloxCrafter", score: "71,500", color: "#D97706" },
+      { rank: "#4", name: "SkyWalker", score: "54,900", color: "#64748B" },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "LeaderboardPanel",
+        pos: [0.5, 0.5],
+        size: [0.56, 0.74],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.15,
+        minSize: [300, 260],
+        maxSize: [780, 680],
+        children: [
+          {
+            kind: "header",
+            name: "Header",
+            pos: [0.5, 0.03],
+            size: [0.94, 0.14],
+            anchor: [0.5, 0],
+            title: bp.title ?? "TOP PLAYERS",
+          },
+          {
+            kind: "scroll",
+            name: "RankList",
+            pos: [0.5, 0.2],
+            size: [0.94, 0.75],
+            anchor: [0.5, 0],
+            padding: 0.03,
+            layout: { kind: "list", direction: "Vertical", padding: 0.04 },
+            children: rows.map((r, idx) => ({
+              kind: "panel",
+              name: `RankRow_${idx + 1}`,
+              size: [0.98, 0.21],
+              layoutOrder: idx + 1,
+              strokeColor: r.color,
+              children: [
+                { kind: "label", name: "Rank", pos: [0.04, 0.5], size: [0.16, 0.72], anchor: [0, 0.5], text: r.rank, textColor: r.color },
+                { kind: "label", name: "PlayerName", pos: [0.22, 0.5], size: [0.46, 0.72], anchor: [0, 0.5], text: r.name, textX: "Left" },
+                { kind: "label", name: "Score", pos: [0.96, 0.5], size: [0.26, 0.72], anchor: [1, 0.5], text: r.score, textX: "Right" },
+              ],
+            })),
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  // "daily-reward"
+  out.name ??= "DailyRewardGui";
+  const days: GuiItemSpec[] = bp.items ?? [
+    { name: "Day 1", rarity: "common", badge: "+100" },
+    { name: "Day 2", rarity: "uncommon", badge: "+250" },
+    { name: "Day 3", rarity: "uncommon", badge: "+500" },
+    { name: "Day 4", rarity: "rare", badge: "x2 XP" },
+    { name: "Day 5", rarity: "rare", badge: "+1,000" },
+    { name: "Day 6", rarity: "epic", badge: "Crate" },
+    { name: "Day 7", rarity: "legendary", badge: "PET!" },
+  ];
+  out.children = [
+    {
+      kind: "panel",
+      name: "DailyRewardModal",
+      pos: [0.5, 0.5],
+      size: [0.76, 0.74],
+      anchor: [0.5, 0.5],
+      aspectRatio: 1.55,
+      minSize: [340, 220],
+      maxSize: [1080, 700],
+      children: [
+        {
+          kind: "header",
+          name: "Header",
+          pos: [0.5, 0.03],
+          size: [0.95, 0.14],
+          anchor: [0.5, 0],
+          title: bp.title ?? "DAILY REWARDS",
+        },
+        {
+          kind: "grid",
+          name: "DaysGrid",
+          pos: [0.5, 0.19],
+          size: [0.95, 0.56],
+          anchor: [0.5, 0],
+          items: days,
+          itemsLayout: { kind: "grid", cellSize: [0.23, 0.45], padding: 0.02 },
+        },
+        {
+          kind: "button",
+          name: "ClaimTodayButton",
+          pos: [0.5, 0.94],
+          size: [0.46, 0.16],
+          anchor: [0.5, 1],
+          text: "CLAIM DAY REWARD",
+          variant: "success",
+        },
+      ],
+    },
+  ];
+  return out;
+}
+
+export function generateGuiController(screenName: string, model: RojoModelNode): string {
+  const safeName = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
+  const hasClose = JSON.stringify(model).includes('"CloseButton"');
+  return [
+    "--!strict",
+    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Server-Authoritative Intent hooks).",
+    'local GuiService = game:GetService("GuiService")',
+    'local Players = game:GetService("Players")',
+    'local TweenService = game:GetService("TweenService")',
+    "",
+    `local SCREEN_NAME = "${safeName}"`,
+    "local localPlayer = Players.LocalPlayer",
+    'local playerGui = localPlayer:WaitForChild("PlayerGui")',
+    "local screen = script.Parent",
+    'if not screen or not screen:IsA("LayerCollector") then',
+    "\tscreen = playerGui:WaitForChild(SCREEN_NAME)",
+    "end",
+    "",
+    "local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)",
+    "local MODAL_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)",
+    "",
+    "local function tweenScale(btn: GuiObject, target: number)",
+    '\tlocal uiScale = btn:FindFirstChildOfClass("UIScale")',
+    "\tif uiScale then",
+    "\t\tTweenService:Create(uiScale, HOVER_INFO, { Scale = target }):Play()",
+    "\tend",
+    "end",
+    "",
+    "local function setModalOpen(modal: GuiObject, isOpen: boolean)",
+    '\tif modal:IsA("CanvasGroup") then',
+    "\t\tif isOpen then",
+    "\t\t\tmodal.Visible = true",
+    "\t\t\tmodal.GroupTransparency = 1",
+    "\t\t\tTweenService:Create(modal, MODAL_INFO, { GroupTransparency = 0 }):Play()",
+    "\t\telse",
+    "\t\t\tlocal tw = TweenService:Create(modal, HOVER_INFO, { GroupTransparency = 1 })",
+    "\t\t\ttw.Completed:Connect(function()",
+    "\t\t\t\tmodal.Visible = false",
+    "\t\t\tend)",
+    "\t\t\ttw:Play()",
+    "\t\tend",
+    "\telse",
+    "\t\tmodal.Visible = isOpen",
+    "\tend",
+    "end",
+    "",
+    "local function bindButton(btn: GuiButton)",
+    "\tbtn.MouseEnter:Connect(function()",
+    "\t\ttweenScale(btn, 1.04)",
+    "\tend)",
+    "\tbtn.MouseLeave:Connect(function()",
+    "\t\ttweenScale(btn, 1.0)",
+    "\tend)",
+    "\tbtn.MouseButton1Down:Connect(function()",
+    "\t\ttweenScale(btn, 0.95)",
+    "\tend)",
+    "\tbtn.MouseButton1Up:Connect(function()",
+    "\t\ttweenScale(btn, 1.04)",
+    "\tend)",
+    '\tif string.sub(btn.Name, 1, 7) == "Toggle_" then',
+    "\t\tbtn.Activated:Connect(function()",
+    '\t\t\tlocal on = btn.Text == "ON"',
+    '\t\t\tbtn.Text = if on then "OFF" else "ON"',
+    "\t\t\t-- Fire RemoteEvent here for persistent server settings",
+    "\t\tend)",
+    "\tend",
+    "end",
+    "",
+    "local firstSelectable: GuiButton? = nil",
+    "for _, desc in ipairs(screen:GetDescendants()) do",
+    '\tif desc:IsA("GuiButton") then',
+    "\t\tbindButton(desc)",
+    "\t\tif not firstSelectable and desc.Selectable then",
+    "\t\t\tfirstSelectable = desc",
+    "\t\tend",
+    "\tend",
+    "end",
+    ...(hasClose
+      ? [
+          "",
+          'local closeBtn = screen:FindFirstChild("CloseButton", true)',
+          'if closeBtn and closeBtn:IsA("GuiButton") then',
+          "\tcloseBtn.Activated:Connect(function()",
+          '\t\tlocal rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
+          '\t\tif rootModal and rootModal:IsA("GuiObject") then',
+          "\t\t\tsetModalOpen(rootModal, false)",
+          "\t\tend",
+          "\tend)",
+          "end",
+        ]
+      : []),
+    "",
+    "-- Set default gamepad focus when visible modal opens:",
+    'if screen:IsA("ScreenGui") and screen.Enabled and firstSelectable then',
+    "\tGuiService.SelectedObject = firstSelectable",
+    "end",
+    "",
+  ].join("\n");
+}
+
+function readUdim2(val: unknown): [number, number, number, number] | undefined {
+  if (isPlainObject(val) && Array.isArray(val.UDim2) && val.UDim2.length >= 2) {
+    const x = val.UDim2[0] as unknown[];
+    const y = val.UDim2[1] as unknown[];
+    if (Array.isArray(x) && Array.isArray(y)) {
+      return [Number(x[0] ?? 0), Number(x[1] ?? 0), Number(y[0] ?? 0), Number(y[1] ?? 0)];
+    }
+  }
+  if (Array.isArray(val) && val.length >= 2 && Array.isArray(val[0]) && Array.isArray(val[1])) {
+    return [Number(val[0][0] ?? 0), Number(val[0][1] ?? 0), Number(val[1][0] ?? 0), Number(val[1][1] ?? 0)];
+  }
+  return undefined;
+}
+
+function readVector2(val: unknown): [number, number] | undefined {
+  if (isPlainObject(val) && Array.isArray(val.Vector2) && val.Vector2.length >= 2) {
+    return [Number(val.Vector2[0]), Number(val.Vector2[1])];
+  }
+  if (Array.isArray(val) && val.length >= 2) return [Number(val[0]), Number(val[1])];
+  return undefined;
+}
+
+function readEnum(val: unknown): string | undefined {
+  if (typeof val === "string") return val;
+  if (isPlainObject(val) && typeof val.Enum === "string") return val.Enum;
+  return undefined;
+}
+
+const GUI_OBJECT_CLASSES = new Set([
+  "Frame",
+  "CanvasGroup",
+  "ScrollingFrame",
+  "TextLabel",
+  "TextButton",
+  "TextBox",
+  "ImageLabel",
+  "ImageButton",
+  "ViewportFrame",
+]);
+
+const BUTTON_CLASSES = new Set(["TextButton", "ImageButton"]);
+const TEXT_CLASSES = new Set(["TextLabel", "TextButton", "TextBox"]);
+const IMAGE_CLASSES = new Set(["ImageLabel", "ImageButton"]);
+const ROOT_CONTAINER_CLASSES = new Set(["Frame", "CanvasGroup", "ScrollingFrame", "ImageLabel"]);
+const CONSTRAINT_CLASSES = new Set(["UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UICorner", "UIStroke", "UIScale", "UIListLayout", "UIGridLayout", "UIPageLayout", "UIFlexItem"]);
+
+function computeBoxForViewport(
+  sizeUdim: [number, number, number, number] | undefined,
+  parentBox: [number, number],
+  aspect: number | undefined,
+  minSize: [number, number] | undefined,
+  maxSize: [number, number] | undefined,
+): [number, number] {
+  let w = sizeUdim ? sizeUdim[0] * parentBox[0] + sizeUdim[1] : parentBox[0];
+  let h = sizeUdim ? sizeUdim[2] * parentBox[1] + sizeUdim[3] : parentBox[1];
+  if (minSize) {
+    w = Math.max(w, minSize[0]);
+    h = Math.max(h, minSize[1]);
+  }
+  if (maxSize) {
+    w = Math.min(w, maxSize[0]);
+    h = Math.min(h, maxSize[1]);
+  }
+  if (aspect && aspect > 0 && w > 0 && h > 0) {
+    if (w / h > aspect) {
+      w = h * aspect;
+    } else {
+      h = w / aspect;
+    }
+  }
+  return [round4(w), round4(h)];
+}
+
+export function analyzeGui(model: RojoModelNode): GuiQA {
+  const issues: GuiIssue[] = [];
+  let nodeCount = 0;
+  let guiObjectCount = 0;
+  let interactiveCount = 0;
+  let constraintCount = 0;
+
+  const countTree = (n: RojoModelNode) => {
+    nodeCount += 1;
+    if (GUI_OBJECT_CLASSES.has(n.className)) guiObjectCount += 1;
+    if (BUTTON_CLASSES.has(n.className)) interactiveCount += 1;
+    if (CONSTRAINT_CLASSES.has(n.className)) constraintCount += 1;
+    for (const c of n.children ?? []) countTree(c);
+  };
+  countTree(model);
+
+  if (guiObjectCount > 150) {
+    issues.push({
+      severity: "warning",
+      code: "high-gui-count",
+      node: model.name ?? model.className,
+      message: `${guiObjectCount} GuiObjects exceed 150; paginate lists or pool slots`,
+    });
+  }
+
+  const rootProps = model.properties ?? {};
+  const isScreen = model.className === "ScreenGui";
+  const ignoreInset = rootProps.IgnoreGuiInset === true;
+
+  if (isScreen && rootProps.ResetOnSpawn === true) {
+    issues.push({
+      severity: "warning",
+      code: "reset-on-spawn-hud",
+      node: model.name ?? "ScreenGui",
+      message: "ScreenGui has ResetOnSpawn=true; persistent HUD state will reset on respawn",
+    });
+  }
+
+  const zBehavior = readEnum(rootProps.ZIndexBehavior);
+  const topGuiChildren = (model.children ?? []).filter((c) => GUI_OBJECT_CLASSES.has(c.className));
+  if (isScreen && (zBehavior === "Global" || (!zBehavior && topGuiChildren.length > 1))) {
+    issues.push({
+      severity: "warning",
+      code: "zindex-conflict",
+      node: model.name ?? "ScreenGui",
+      message: `ZIndexBehavior is ${zBehavior ?? "unset (defaults Global)"}; set ZIndexBehavior="Sibling"`,
+    });
+  }
+
+  const minButtonByVp: Record<keyof typeof VIEWPORT_PRESETS, number> = {
+    phone: Infinity,
+    tablet: Infinity,
+    desktop: Infinity,
+  };
+  const rootCount = topGuiChildren.length;
+
+  const walkGui = (
+    n: RojoModelNode,
+    path: string,
+    depth: number,
+    vpBoxes: Record<keyof typeof VIEWPORT_PRESETS, [number, number]>,
+  ) => {
+    const props = n.properties ?? {};
+    const children = n.children ?? [];
+    const aspectNode = children.find((c) => c.className === "UIAspectRatioConstraint");
+    const sizeConstraintNode = children.find((c) => c.className === "UISizeConstraint");
+    const gridLayoutNode = children.find((c) => c.className === "UIGridLayout");
+    const listLayoutNode = children.find((c) => c.className === "UIListLayout");
+
+    const aspectVal = aspectNode && typeof aspectNode.properties?.AspectRatio === "number" ? aspectNode.properties.AspectRatio : undefined;
+    const minSizeVal = sizeConstraintNode ? readVector2(sizeConstraintNode.properties?.MinSize) : undefined;
+    const maxSizeVal = sizeConstraintNode ? readVector2(sizeConstraintNode.properties?.MaxSize) : undefined;
+    const sizeUdim = readUdim2(props.Size);
+    const posUdim = readUdim2(props.Position);
+
+    const nextBoxes: Record<keyof typeof VIEWPORT_PRESETS, [number, number]> = {
+      phone: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.phone, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.phone,
+      tablet: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.tablet, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.tablet,
+      desktop: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.desktop, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.desktop,
+    };
+
+    if (depth === 1 && ROOT_CONTAINER_CLASSES.has(n.className) && sizeUdim) {
+      const [sx, ox, sy, oy] = sizeUdim;
+      if ((sx === 0 && ox > 0) || (sy === 0 && oy > 0)) {
+        issues.push({
+          severity: "error",
+          code: "pixel-size-root",
+          node: path,
+          message: "Top-level GUI container uses pure pixel Offset sizing; use scale UDim2 + constraints",
+        });
+      }
+      if ((sx >= 0.35 && sy >= 0.35) && !aspectNode && !sizeConstraintNode) {
+        issues.push({
+          severity: "warning",
+          code: "missing-aspect-constraint",
+          node: path,
+          message: "Large root GUI container lacks UIAspectRatioConstraint or UISizeConstraint",
+        });
+      }
+    }
+
+    if (n.className === "ViewportFrame" && !aspectNode && !sizeConstraintNode) {
+      issues.push({
+        severity: "warning",
+        code: "missing-aspect-constraint",
+        node: path,
+        message: "ViewportFrame lacks UIAspectRatioConstraint or UISizeConstraint",
+      });
+    }
+
+    if (TEXT_CLASSES.has(n.className) && props.TextScaled === true && !children.some((c) => c.className === "UITextSizeConstraint")) {
+      issues.push({
+        severity: "warning",
+        code: "missing-text-constraint",
+        node: path,
+        message: "TextScaled=true without UITextSizeConstraint risks oversized text on large monitors",
+      });
+    }
+
+    if (ignoreInset && (depth === 1 || BUTTON_CLASSES.has(n.className)) && posUdim && posUdim[2] < 0.08 && props.Visible !== false) {
+      issues.push({
+        severity: "warning",
+        code: "unsafe-top-bar",
+        node: path,
+        message: "Placed inside IgnoreGuiInset top bar zone (posY < 0.08); may collide with CoreGui/notch",
+      });
+    }
+
+    if (IMAGE_CLASSES.has(n.className)) {
+      const scaleType = readEnum(props.ScaleType);
+      if (scaleType === "Slice" && !props.SliceCenter) {
+        issues.push({
+          severity: "error",
+          code: "nine-slice-missing-center",
+          node: path,
+          message: "ScaleType=Slice requires SliceCenter Rect bounds",
+        });
+      }
+    }
+
+    if (n.className === "ScrollingFrame" && (gridLayoutNode || listLayoutNode)) {
+      const autoCanvas = readEnum(props.AutomaticCanvasSize);
+      if (!autoCanvas || autoCanvas === "None") {
+        issues.push({
+          severity: "warning",
+          code: "scroll-missing-auto-canvas",
+          node: path,
+          message: "ScrollingFrame with layout lacks AutomaticCanvasSize (X/Y/XY)",
+        });
+      }
+    }
+
+    if (BUTTON_CLASSES.has(n.className)) {
+      if (props.Selectable === false) {
+        issues.push({
+          severity: "warning",
+          code: "unselectable-button",
+          node: path,
+          message: "Button has Selectable=false; unreachable via gamepad navigation",
+        });
+      }
+      for (const vp of ["phone", "tablet", "desktop"] as const) {
+        const minSide = Math.min(nextBoxes[vp][0], nextBoxes[vp][1]);
+        minButtonByVp[vp] = Math.min(minButtonByVp[vp], minSide);
+      }
+      const phoneMin = Math.min(nextBoxes.phone[0], nextBoxes.phone[1]);
+      if (phoneMin < 28) {
+        issues.push({
+          severity: "warning",
+          code: "tiny-touch-target",
+          node: path,
+          message: `Touch target ~${round4(nextBoxes.phone[0])}x${round4(nextBoxes.phone[1])}px on phone (< 28px minimum)`,
+        });
+      }
+    }
+
+    // If ScrollingFrame uses UIGridLayout, children get sized by CellSize rather than parent's full frame
+    let childBoxes = nextBoxes;
+    if (gridLayoutNode) {
+      const cellUdim = readUdim2(gridLayoutNode.properties?.CellSize);
+      if (cellUdim) {
+        childBoxes = {
+          phone: computeBoxForViewport(cellUdim, nextBoxes.phone, undefined, undefined, undefined),
+          tablet: computeBoxForViewport(cellUdim, nextBoxes.tablet, undefined, undefined, undefined),
+          desktop: computeBoxForViewport(cellUdim, nextBoxes.desktop, undefined, undefined, undefined),
+        };
+      }
+    }
+
+    for (const c of children) {
+      const label = c.name ? `${path}.${c.name}` : `${path}.${c.className}`;
+      walkGui(c, label, depth + 1, childBoxes);
+    }
+  };
+
+  for (const child of model.children ?? []) {
+    const label = child.name ?? child.className;
+    walkGui(child, label, 1, {
+      phone: [...VIEWPORT_PRESETS.phone],
+      tablet: [...VIEWPORT_PRESETS.tablet],
+      desktop: [...VIEWPORT_PRESETS.desktop],
+    });
+  }
+
+  const errCount = issues.filter((i) => i.severity === "error").length;
+  const warnCount = issues.filter((i) => i.severity === "warning").length;
+  const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);
+  const grade: GuiQA["grade"] = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
+
+  return {
+    nodeCount,
+    guiObjectCount,
+    interactiveCount,
+    constraintCount,
+    score,
+    grade,
+    viewports: {
+      phone: { viewport: [...VIEWPORT_PRESETS.phone], minButtonPx: Number.isFinite(minButtonByVp.phone) ? round4(minButtonByVp.phone) : 0, rootCount },
+      tablet: { viewport: [...VIEWPORT_PRESETS.tablet], minButtonPx: Number.isFinite(minButtonByVp.tablet) ? round4(minButtonByVp.tablet) : 0, rootCount },
+      desktop: { viewport: [...VIEWPORT_PRESETS.desktop], minButtonPx: Number.isFinite(minButtonByVp.desktop) ? round4(minButtonByVp.desktop) : 0, rootCount },
+    },
+    issues: issues.slice(0, 60),
+  };
+}
+
+export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
+  const blueprint = rawBlueprint.template
+    ? {
+        ...buildTemplateBlueprint(rawBlueprint),
+        ...(rawBlueprint.children && rawBlueprint.children.length > 0 ? {} : {}),
+      }
+    : rawBlueprint;
+
+  const { name: themeName, tokens } = resolveTheme(blueprint.theme);
+  const screenName = blueprint.name ?? "AppGui";
+  const screenType = blueprint.screenType ?? "ScreenGui";
+
+  const rootProps: Record<string, unknown> = {
+    Enabled: true,
+    ResetOnSpawn: blueprint.resetOnSpawn ?? false,
+    ZIndexBehavior: { Enum: "Sibling" },
+  };
+  if (screenType === "ScreenGui") {
+    rootProps.IgnoreGuiInset = blueprint.ignoreGuiInset ?? false;
+    rootProps.DisplayOrder = Math.round(blueprint.displayOrder ?? 0);
+    rootProps.ScreenInsets = { Enum: "CoreUISafeInsets" };
+  }
+
+  const rootChildren: RojoModelNode[] = [];
+  const counter = { count: 1 };
+
+  const baseNodes = blueprint.children ?? [];
+  for (const child of baseNodes) {
+    rootChildren.push(compileGuiNode(child, tokens, counter));
+  }
+  if (rawBlueprint.template && rawBlueprint.children && rawBlueprint.children.length > 0) {
+    for (const extra of rawBlueprint.children) {
+      rootChildren.push(compileGuiNode(extra, tokens, counter));
+    }
+  }
+
+  const model: RojoModelNode = {
+    name: screenName,
+    className: screenType,
+    properties: rootProps,
+    children: rootChildren,
+  };
+
+  const qa = analyzeGui(model);
+  const out: CompiledGui = { theme: themeName, tokens, model, qa };
+  if (rawBlueprint.emitController) {
+    out.controller = generateGuiController(screenName, model);
+  }
+  return out;
+}

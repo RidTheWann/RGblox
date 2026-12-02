@@ -42,7 +42,7 @@ CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha
 - Runtime dependencies are bundled; keep them to `@modelcontextprotocol/sdk` and `zod`. Exact pins only.
 - Luau payloads (`src/luau/payloads.ts`) are static code; data travels only as JSON in `longString(...)`. Any change
   to payload bodies must keep the guard's byte-identical check (`src/hooks/guard.ts`) and the Lune-backed tests green.
-- Tools stay token-lean: one summary line plus compact JSON, paginated lists, <= ~16 tools.
+- Tools stay token-lean: one summary line plus compact JSON, paginated lists, <= ~17 tools.
 - Anything that writes to Studio or files: dry run by default, confirm token derived from the exact plan.
 - No network calls except `verify/definitions.ts` (opt-in, pinned URL, sha256).
 

@@ -29,8 +29,9 @@ Prasyarat: Node.js 22+, Roblox Studio sudah login, serta Claude Code (>= 2.1.281
 
 ## Mode Hemat Token (Token-Saver)
 
-- **Schema & instruksi ringkas**: 16 tool MCP memakai deskripsi 1 baris yang padat dan blok aturan `<rgblox>` yang singkat.
+- **Schema & instruksi ringkas**: 17 tool MCP memakai deskripsi 1 baris yang padat dan blok aturan `<rgblox>` yang singkat.
 - **Engine 3D Parametrik & QA Spasial (`model_build` + skill `modeling-3d` & `world-lighting` + agen `builder-3d`)**: kompilasi blueprint 3D (part, group, room dengan pintu/jendela/atap, tangga, lengkungan, stack, roda, pipa, mirror/radial/repeat, PBR `SurfaceAppearance`, lampu, VFX) ke `.model.json` sekaligus audit `z-fighting`, part melayang, skala R15, dan budget part.
+- **Engine GUI Native ala ForgeGUI & QA UX (`gui_build` + skill `ui` + agen `ui-designer`)**: kompilasi UI vektor `.model.json` berbasis sistem Base-Frame (8 tema, 8 template layar siap pakai, 18 komponen, 9-slice, generator controller Luau `TweenService` + gamepad `--!strict`, dan skor QA multi-layar `A–F` untuk Phone/Tablet/Desktop).
 - **Load skill sesuai kebutuhan (`skill_load`)**: dokumen skill dan `references/*.md` hanya dimuat saat dipanggil (tanpa frontmatter).
 - **Kompilasi shorthand & strip prosa (`compact_prompt` + skill `token-saver`)**: mendukung awalan singkat seperti `c:` / `/code`, `e:` / `/explain`, `f:` / `/fix`, `r:` / `/review`, `v:` / `/verify`, `p:` / `/push`, `d:` / `/doctor`, `3d:` / `/model`, `ui:` / `/ui` dengan jawaban langsung tanpa basa-basi (seluruh guard keamanan tetap aktif).
 

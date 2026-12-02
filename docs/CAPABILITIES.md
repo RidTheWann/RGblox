@@ -16,8 +16,8 @@ not Studio's behaviour.
 | --- | --- | --- |
 | Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.332) |
 | Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
-| Plugin loads its 20 skills, 3 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
-| MCP server speaks MCP over stdio, 16 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
+| Plugin loads its 20 skills, 4 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
+| MCP server speaks MCP over stdio, 17 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
 | Project reader: Rojo naming incl. `emitLegacyScripts`, init dirs, meta, JSON models, `.txt` | verified-headless | `tests/unit.test.ts`, `tests/project.test.ts` |
 | Script Sync naming and ownership | verified-headless | `tests/project.test.ts` |
 | Sourcemap identical to `rojo sourcemap` 7.7.1 | verified-headless | golden files + live Rojo comparison in `tests/unit.test.ts` |
@@ -50,9 +50,10 @@ not Studio's behaviour.
 | Skills trigger as intended | verified-headless (sample of 11 eval cases, 1 run each, 2026-11-30) | `evals/README.md`; full suite not yet run |
 | `init` templates pass the full ladder | verified-headless | `tests/templates.test.ts` |
 | Luau examples in skill references type-check | verified-headless | `tests/templates.test.ts` |
-| Antigravity plugin manifest, MCP config, hooks, rules, 20 skills & 3 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |
+| Antigravity plugin manifest, MCP config, hooks, rules, 20 skills & 4 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |
 | Dual-protocol hooks (Claude Code & Antigravity camelCase `PreToolUse`/`PostToolUse`) + `PLUGIN_DATA` cache fallback | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Token-saver mode (`skill_load`, `compact_prompt`, compact tool schemas, `token-saver` skill) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | Parametric 3D modeling compiler + spatial QA (`model_build`, `modeling-3d`, `world-lighting`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
-| Extended 3D/PBR/VFX/Lighting/Constraint codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`) | verified-headless (value comparison) / unverified in Studio | `tests/unit.test.ts`, `src/luau/payloads.ts` |
+| ForgeGUI-inspired GUI compiler + 9-slice + Luau tween controller + multi-viewport UX QA (`gui_build`, `ui`, `ui-designer`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
+| Extended 3D/PBR/VFX/Lighting/Constraint/GUI codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`) | verified-headless (value comparison) / unverified in Studio | `tests/unit.test.ts`, `src/luau/payloads.ts` |
 | Antigravity + live Roblox Studio desktop integration | unverified | Not yet run in Antigravity Desktop/CLI against a live Studio |

@@ -27,7 +27,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 | `p:` / `/push` | Dry-run push | Diff/dry-run `studio_push`, show `plan_hash` & deletes, wait for yes |
 | `d:` / `/doctor` | Setup check | `rgblox_status` + toolchain table |
 | `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` -> fix QA -> `.model.json` |
-| `ui:` / `/ui` | Game UI | Scale `UDim2` + constraints, `ResetOnSpawn=false`, mouse/touch/gamepad |
+| `ui:` / `/ui` | Game UI | Base-Frame theme -> `gui_build` -> QA grade A -> `.model.json` + optional Luau tween controller |
 
 ## Tools
 

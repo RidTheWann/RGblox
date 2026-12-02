@@ -3,6 +3,7 @@ import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
+import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, R15_SCALE_REFERENCE, type Model3dBlueprint, type RojoModelNode } from "../core/model3d.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
@@ -481,6 +482,89 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       writeFileSync(out, prettyJson(res.model));
       const rel = relative(rootAbs, out).split(sep).join(posix.sep);
       return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).`, { file: rel, qa: res.qa });
+    },
+  );
+
+  reg(
+    "gui_build",
+    {
+      description: "Build themed Roblox GUI .model.json (ForgeGUI-style kits/themes/9-slice + optional Luau tween controller) with UX QA, inspect existing GUI, or list presets.",
+      inputSchema: {
+        project_dir: projectDirArg,
+        mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
+        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Preset screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward."),
+        theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name or { base, tokens } override."),
+        blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
+        output: z.string().optional().describe("Relative .model.json path inside project (for write=true)."),
+        write: z.boolean().optional().describe("Write .model.json (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
+        emit_controller: z.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
+        controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
+        file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
+      if (mode === "presets") {
+        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds.`, {
+          themes: GUI_THEMES,
+          templates: GUI_TEMPLATES,
+          node_kinds: GUI_NODE_KINDS,
+          rarity_colors: RARITY_COLORS,
+          viewports: VIEWPORT_PRESETS,
+        });
+      }
+      const p = openProject(ctx, a.project_dir as string | undefined);
+      const rootAbs = resolve(p.root);
+      if (mode === "inspect") {
+        if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
+        const target = resolve(rootAbs, a.file);
+        if (!target.startsWith(rootAbs + sep) || !target.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync(target)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync(target, "utf8")) as RojoModelNode;
+        const qa = analyzeGui(model);
+        return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
+      }
+      const rawBp = (a.blueprint ? { ...(a.blueprint as Record<string, unknown>) } : {}) as GuiBlueprint;
+      if (a.template && !rawBp.template) rawBp.template = a.template as GuiBlueprint["template"];
+      if (a.theme && !rawBp.theme) rawBp.theme = a.theme as GuiBlueprint["theme"];
+      if (a.emit_controller !== undefined && rawBp.emitController === undefined) rawBp.emitController = Boolean(a.emit_controller);
+      if (!rawBp.template && (!rawBp.children || rawBp.children.length === 0)) {
+        return fail("mode=build requires template or blueprint.children.");
+      }
+      const res = compileGui(rawBp);
+      if (!a.write) {
+        return ok(`Dry run GUI (${res.theme}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+          dry_run: true,
+          theme: res.theme,
+          qa: res.qa,
+          model: res.model,
+          ...(res.controller ? { controller: res.controller } : {}),
+        });
+      }
+      const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/gui/${safeScreen}.model.json`;
+      const out = resolve(rootAbs, outRel);
+      if (!out.startsWith(rootAbs + sep) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, prettyJson(res.model));
+      const rel = relative(rootAbs, out).split(sep).join(posix.sep);
+      let controllerRel: string | undefined;
+      if (res.controller) {
+        const ctrlOutRel =
+          typeof a.controller_output === "string" && a.controller_output.trim()
+            ? a.controller_output
+            : `src/client/${safeScreen}Controller.client.luau`;
+        const ctrlOut = resolve(rootAbs, ctrlOutRel);
+        if (!ctrlOut.startsWith(rootAbs + sep) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
+        mkdirSync(dirname(ctrlOut), { recursive: true });
+        writeFileSync(ctrlOut, res.controller);
+        controllerRel = relative(rootAbs, ctrlOut).split(sep).join(posix.sep);
+      }
+      return ok(
+        `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100).`,
+        { file: rel, ...(controllerRel ? { controller_file: controllerRel } : {}), theme: res.theme, qa: res.qa },
+      );
     },
   );
 
