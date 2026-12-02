@@ -14,7 +14,8 @@ export const DEFINITIONS_PIN = {
 };
 
 export function definitionsCacheDir(env: NodeJS.ProcessEnv = process.env): string {
-  if (env.CLAUDE_PLUGIN_DATA) return join(env.CLAUDE_PLUGIN_DATA, "definitions");
+  const pluginData = env.CLAUDE_PLUGIN_DATA ?? env.PLUGIN_DATA;
+  if (pluginData) return join(pluginData, "definitions");
   return join(homedir(), ".rgblox", "definitions");
 }
 

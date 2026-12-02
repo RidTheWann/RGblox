@@ -7,7 +7,7 @@ import { ensureStateDir } from "../core/state.ts";
 import { INSTALL_HINTS, run, which } from "../util/exec.ts";
 import { resolveDefinitions } from "../verify/definitions.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, type Finding } from "../verify/ladder.ts";
-import type { HookInput } from "./guard.ts";
+import { normalizeHookInput, type HookInput } from "./guard.ts";
 
 /** Walk up from a file to the nearest RGblox/Rojo game folder. */
 export function findGameRoot(file: string, maxUp = 10): string | undefined {
@@ -37,11 +37,21 @@ function noticeOnce(sessionId: string | undefined, key: string): boolean {
   return true;
 }
 
-/** PostToolUse on Write/Edit/MultiEdit: StyLua (in place), selene and luau-lsp analyze on the edited Luau file. Fails open. */
+/** PostToolUse on Write/Edit/MultiEdit (or Antigravity write_file/edit_file): StyLua (in place), selene and luau-lsp analyze on the edited Luau file. Fails open. */
 export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = process.env): Promise<FormatOutcome> {
-  const file = typeof input.tool_input?.file_path === "string" ? input.tool_input.file_path : undefined;
+  const norm = normalizeHookInput(input);
+  const file =
+    typeof norm.toolInput.file_path === "string"
+      ? norm.toolInput.file_path
+      : typeof norm.toolInput.Path === "string"
+        ? norm.toolInput.Path
+        : typeof norm.toolInput.TargetFile === "string"
+          ? norm.toolInput.TargetFile
+          : typeof norm.toolInput.path === "string"
+            ? norm.toolInput.path
+            : undefined;
   if (!file) return {};
-  const abs = resolve(input.cwd ?? process.cwd(), file);
+  const abs = resolve(norm.cwd ?? process.cwd(), file);
   const isLuau = abs.endsWith(".luau");
   const root = findGameRoot(abs);
   if (!isLuau && !(abs.endsWith(".lua") && root)) return {};
@@ -86,7 +96,7 @@ export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = proc
       } catch (e) {
         lines.push(`luau-lsp analyze skipped: ${(e as Error).message.slice(0, 200)}`);
       }
-    } else if (noticeOnce(input.session_id, "defs")) {
+    } else if (noticeOnce(norm.sessionId, "defs")) {
       lines.push("Type checking skipped: Roblox definitions are not cached yet. Run verify_static with download_definitions: true once.");
     }
   } else if (!lsp) missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
@@ -96,7 +106,7 @@ export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = proc
     lines.push(`RGblox checks on ${relFile}: ${findings.length} finding(s)`, ...shown);
     if (findings.length > 15) lines.push(`... ${findings.length - 15} more (run verify_static)`);
   }
-  if (missing.length && noticeOnce(input.session_id, "missing")) {
+  if (missing.length && noticeOnce(norm.sessionId, "missing")) {
     lines.push(`RGblox edit checks skipped for missing tools: ${missing.join(", ")}. /rgblox:doctor lists the toolchain.`);
   }
   return lines.length ? { context: lines.join("\n") } : {};

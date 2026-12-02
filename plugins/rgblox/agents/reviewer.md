@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Read-only reviewer for Roblox Luau in an RGblox game folder. Checks correctness, strict typing, client/server trust boundaries, remote validation, DataStore safety, memory leaks and Creator Store backdoor patterns, using RGblox's verify ladder for evidence. Use after a feature is written and before a push, or when the user asks for a code or security review of their Roblox game. Never edits files or touches Studio.
-tools: Read, Grep, Glob, mcp__plugin_rgblox_rgblox__verify_static, mcp__plugin_rgblox_rgblox__project_inspect, mcp__plugin_rgblox_rgblox__project_validate
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit, Bash, mcp__plugin_rgblox_rgblox__studio_push, mcp__plugin_rgblox_rgblox__studio_pull, mcp__plugin_rgblox_rgblox__snapshot_restore, mcp__plugin_rgblox_rgblox__studio_selftest, mcp__plugin_rgblox_rgblox__rojo_build
 model: inherit
 color: purple
 ---

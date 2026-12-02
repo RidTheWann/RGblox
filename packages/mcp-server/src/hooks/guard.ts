@@ -11,6 +11,29 @@ export interface HookInput {
   mcp_server?: { name?: string; source?: string };
   session_id?: string;
   cwd?: string;
+  // Antigravity camelCase hook payload fields
+  hookEventName?: string;
+  toolCall?: { id?: string; name?: string; args?: Record<string, unknown> };
+  conversationId?: string;
+  workspacePaths?: string[];
+}
+
+export function isAntigravityInput(input: HookInput): boolean {
+  return input.toolCall !== undefined || input.hookEventName !== undefined;
+}
+
+export function normalizeHookInput(input: HookInput): {
+  toolName: string;
+  toolInput: Record<string, unknown>;
+  sessionId?: string;
+  cwd?: string;
+} {
+  return {
+    toolName: input.toolCall?.name ?? input.tool_name ?? "",
+    toolInput: input.toolCall?.args ?? input.tool_input ?? {},
+    sessionId: input.conversationId ?? input.session_id,
+    cwd: input.cwd ?? input.workspacePaths?.[0],
+  };
 }
 
 export interface GuardDecision {
@@ -76,9 +99,18 @@ export function inspectPayload(code: string): PayloadInfo | undefined {
   return info;
 }
 
+const RGBLOX_GUARDED_TOOLS = new Set(["studio_push", "studio_pull", "snapshot_restore", "studio_selftest"]);
+const AGY_TOOL_RE =
+  /^(?:mcp_)?(?:(.+?)[_.])?(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$/;
+
 function splitTool(name: string): { server: string; tool: string } | undefined {
   const m = /^mcp__(.+)__([A-Za-z0-9_]+)$/.exec(name);
-  return m ? { server: m[1]!, tool: m[2]! } : undefined;
+  if (m) return { server: m[1]!, tool: m[2]! };
+  const agy = AGY_TOOL_RE.exec(name);
+  if (!agy) return undefined;
+  const tool = agy[2]!;
+  const server = agy[1] || (RGBLOX_GUARDED_TOOLS.has(tool) ? "rgblox" : "roblox-studio");
+  return { server, tool };
 }
 
 export function isRgbloxServer(server: string): boolean {
@@ -90,10 +122,11 @@ export function isStudioServer(server: string): boolean {
 }
 
 export function decideGuard(input: HookInput): GuardDecision {
-  const parsed = splitTool(input.tool_name ?? "");
+  const { toolName, toolInput } = normalizeHookInput(input);
+  const parsed = splitTool(toolName);
   if (!parsed) return {};
   const { server, tool } = parsed;
-  const args = input.tool_input ?? {};
+  const args = toolInput;
 
   if (isRgbloxServer(server)) {
     const confirm = typeof args.confirm === "string" ? args.confirm : undefined;

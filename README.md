@@ -1,12 +1,12 @@
 # RGblox
 
-Build and iterate a Roblox game from Claude Code. Your project folder (in git) is the source of truth; Roblox Studio
-is a live target that RGblox diffs, pushes to, pulls from and playtests through Studio's built-in MCP server.
-Rojo is optional.
+Build and iterate a Roblox game from Claude Code or Google Antigravity. Your project folder (in git) is the source
+of truth; Roblox Studio is a live target that RGblox diffs, pushes to, pulls from and playtests through Studio's
+built-in MCP server. Rojo is optional.
 
 ```
-Claude Code ── rgblox plugin (skills, agents, hooks) + rgblox MCP server ── Studio's built-in MCP server ── Roblox Studio
-project folder (git)  <──  diff / push / pull / verify  ──>  live place          (Rojo: optional adapter)
+Claude Code / Antigravity ── rgblox plugin (skills, agents, rules, hooks) + rgblox MCP server ── Studio MCP ── Roblox Studio
+project folder (git)      <──  diff / push / pull / verify  ──>  live place               (Rojo: optional adapter)
 ```
 
 > Status: **0.1.0-alpha**. Everything that can be tested without Studio is tested in CI (MockStudio runs RGblox's
@@ -15,20 +15,25 @@ project folder (git)  <──  diff / push / pull / verify  ──>  live place 
 
 ## Quickstart (about 5 minutes)
 
-Prerequisites: Claude Code (Desktop or CLI, >= 2.1.281), Node.js 22+, Roblox Studio signed in.
+Prerequisites: Node.js 22+, Roblox Studio signed in, and either Claude Code (Desktop or CLI, >= 2.1.281) or Google Antigravity (App, CLI, or IDE).
 
 1. In Studio, open a place, then **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
-2. In Claude Code:
-   ```
-   /plugin marketplace add RidTheWann/RGblox
-   /plugin install rgblox@rgblox
-   ```
-   Recommended alongside: Roblox's official **Roblox Studio** plugin (`/plugin`, search "Roblox Studio") for
-   playtests and inspection tools.
-3. In an empty folder for your game: `/rgblox:init new MyGame` (or `/rgblox:init adopt` for an existing game).
+2. Install the plugin:
+   - **Claude Code**:
+     ```
+     /plugin marketplace add RidTheWann/RGblox
+     /plugin install rgblox@rgblox
+     ```
+   - **Google Antigravity** (CLI, or copy `plugins/rgblox` into `.agents/plugins/rgblox` for workspace-local use):
+     ```bash
+     agy plugin install https://github.com/RidTheWann/RGblox
+     ```
+     (Check active servers with `/mcp` in either client.)
+   Recommended alongside: Roblox's official **Roblox Studio** plugin/MCP server for playtests and inspection tools.
+3. In an empty folder for your game: `/rgblox:init new MyGame` in Claude Code or `/init new MyGame` in Antigravity (use `adopt` for an existing game).
    Optional toolchain: install [Rokit](https://github.com/rojo-rbx/rokit), then `rokit install`.
-4. Check the setup: ask "check my RGblox setup" (`rgblox:doctor`).
-5. Write code with Claude, then `/rgblox:push`: it verifies, shows the plan, and applies only what you approve.
+4. Check the setup: ask "check my RGblox setup" (`doctor`).
+5. Write code, then `/rgblox:push` (or `/push` in Antigravity): it verifies, shows the plan, and applies only what you approve.
 
 ## What you get
 
@@ -52,7 +57,7 @@ checksummed download of Roblox type definitions. Details: `docs/threat-model.md`
 | Path | Contents |
 | --- | --- |
 | `.claude-plugin/marketplace.json` | Marketplace `rgblox` |
-| `plugins/rgblox/` | The plugin: skills, agents, hooks, `.mcp.json`, bundled server in `dist/`, evals |
+| `plugins/rgblox/` | Dual-provider plugin (Claude Code & Antigravity): skills, agents, rules, hooks, `.mcp.json` / `mcp_config.json`, bundled server in `dist/`, evals |
 | `packages/mcp-server/` | TypeScript source, tests, MockStudio |
 | `docs/` | Research, ADRs, threat model, capabilities, Desktop verification, progress |
 | `evals/` | Trigger corpus for the plugin evals |
@@ -66,6 +71,7 @@ npm run typecheck && npm test      # Lune/StyLua/selene/luau-lsp/Rojo on PATH en
 npm run build                      # regenerates plugins/rgblox/dist (committed)
 node ../../scripts/check-plugin.mjs
 claude plugin validate --strict ../../plugins/rgblox
+agy plugin validate ../../plugins/rgblox
 ```
 
 Contributor rules: `CLAUDE.md`. Indonesian summary: `README.id.md`.

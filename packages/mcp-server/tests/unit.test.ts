@@ -16,6 +16,7 @@ import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.t
 import { StudioSession } from "../src/transport/session.ts";
 import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
+import { definitionsCacheDir } from "../src/verify/definitions.ts";
 import { listScenarios, runScenario, startStopArgs } from "../src/verify/playtest.ts";
 import { recognizeMultiEdit } from "../src/core/apply.ts";
 import { which } from "../src/util/exec.ts";
@@ -331,5 +332,26 @@ describe("audit hardening: guard, playtest, paths, snapshots, pull", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("Antigravity compatibility", () => {
+  it("definitionsCacheDir prefers CLAUDE_PLUGIN_DATA, falls back to PLUGIN_DATA, then ~/.rgblox/definitions", () => {
+    assert.equal(definitionsCacheDir({ CLAUDE_PLUGIN_DATA: "/c", PLUGIN_DATA: "/a" }), join("/c", "definitions"));
+    assert.equal(definitionsCacheDir({ PLUGIN_DATA: "/a" }), join("/a", "definitions"));
+    assert.match(definitionsCacheDir({}), /\.rgblox[\\/]definitions$/);
+  });
+
+  it("decideGuard handles Antigravity camelCase toolCall payloads", () => {
+    const agyCall = (name: string, args: Record<string, unknown>) =>
+      decideGuard({ hookEventName: "PreToolUse", toolCall: { id: "t1", name, args } });
+
+    assert.equal(agyCall("rgblox_rgblox_studio_push", {}).decision, undefined);
+    assert.equal(agyCall("rgblox_rgblox_studio_push", { confirm: "abc" }).decision, "ask");
+    assert.equal(agyCall("roblox_studio_execute_luau", { code: "workspace.Baseplate:Destroy()" }).decision, "ask");
+    assert.equal(agyCall("roblox_studio_execute_luau", { code: "return #workspace:GetChildren()" }).decision, undefined);
+    assert.equal(agyCall("open_cloud_invoke", { method: "POST", endpoint: "/universes/1/places/2/versions" }).decision, "deny");
+    assert.equal(agyCall("open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, undefined);
+    assert.equal(agyCall("generate_mesh", { prompt: "crate" }).decision, "ask");
   });
 });
