@@ -306,6 +306,40 @@
         "Run my playtest scenarios in Studio.",
         "Pull my scripts from Roblox Studio."
       ]
+    },
+    "modeling-3d": {
+      "invocation": "model",
+      "should_trigger": [
+        "Build a 3D medieval watchtower with stairs and an arched doorway as a .model.json.",
+        "3d: stylized pine tree and lantern prop for Workspace",
+        "Create a parametric 3D sports car model scaled to R15 avatars.",
+        "Inspect src/workspace/House.model.json for z-fighting or floating parts.",
+        "Design a modular dungeon corridor room with windows and PBR SurfaceAppearance."
+      ],
+      "should_not_trigger": [
+        "Build a ScreenGui shop HUD with UIGridLayout.",
+        "Fix the TypeError in my DataStore service.",
+        "Run verify_static on my Luau scripts.",
+        "Configure Bloom and Atmosphere for sunset lighting.",
+        "Publish my place to Roblox."
+      ]
+    },
+    "world-lighting": {
+      "invocation": "model",
+      "should_trigger": [
+        "Set up a golden hour sunset Lighting and Atmosphere preset for my island.",
+        "Add cyberpunk neon lighting with BloomEffect and ColorCorrectionEffect.",
+        "My horror cave feels too bright and flat; tune fog, Atmosphere, and shadows.",
+        "Configure SunRaysEffect and EnvironmentDiffuseScale for PBR materials.",
+        "Create a campfire ParticleEmitter and PointLight mood setup."
+      ],
+      "should_not_trigger": [
+        "Build a 3D broadsword weapon model with a tapered blade.",
+        "Write a Luau leaderboard script.",
+        "Check my RGblox setup and Studio connection.",
+        "Add a ProcessReceipt handler for developer products.",
+        "Generate a Rojo sourcemap."
+      ]
     }
   }
 }

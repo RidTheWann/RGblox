@@ -1,8 +1,9 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
+import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, R15_SCALE_REFERENCE, type Model3dBlueprint, type RojoModelNode } from "../core/model3d.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
 import { readState } from "../core/state.ts";
@@ -13,6 +14,7 @@ import { displayPath, type LoadedProject } from "../project/types.ts";
 import { PlanOnlyRequired, StudioUnavailable } from "../transport/types.ts";
 import { TargetAmbiguous } from "../transport/session.ts";
 import { run, which } from "../util/exec.ts";
+import { prettyJson } from "../util/json.ts";
 import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
@@ -424,6 +426,61 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       }
       const res = compileShorthand(a.input as string, (a.lang as string | undefined) ?? "luau");
       return ok(`Compiled ${res.kind} (${res.lang}).`, { ...res });
+    },
+  );
+
+  reg(
+    "model_build",
+    {
+      description: "Build Rojo .model.json from 3D blueprint (primitives, mirror/radial/repeat, rooms/stairs/arches/stacks/wheels/tubes) with 3D spatial QA, inspect existing .model.json, or list presets.",
+      inputSchema: {
+        project_dir: projectDirArg,
+        mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
+        blueprint: z.record(z.string(), z.unknown()).optional().describe("3D blueprint object (for mode=build)."),
+        output: z.string().optional().describe("Relative .model.json path inside project (for write=true)."),
+        write: z.boolean().optional().describe("Write .model.json to output (default false: dry-run QA + preview)."),
+        file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
+      if (mode === "presets") {
+        return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials.`, {
+          colors: COLOR_PRESETS,
+          materials: MATERIAL_PRESETS,
+          r15_scale: R15_SCALE_REFERENCE,
+          node_kinds: ["part", "group", "stairs", "arch", "room", "stack", "wheel", "tube"],
+          modifiers: ["mirror", "repeat", "radial"],
+        });
+      }
+      const p = openProject(ctx, a.project_dir as string | undefined);
+      const rootAbs = resolve(p.root);
+      if (mode === "inspect") {
+        if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
+        const target = resolve(rootAbs, a.file);
+        if (!target.startsWith(rootAbs + sep) || !target.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync(target)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync(target, "utf8")) as RojoModelNode;
+        const qa = analyzeModel3d(model);
+        return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
+      }
+      if (!a.blueprint) return fail("mode=build requires blueprint.");
+      const res = compileModel3d(a.blueprint as unknown as Model3dBlueprint);
+      if (!a.write) {
+        return ok(`Dry run 3D model: ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
+          dry_run: true,
+          qa: res.qa,
+          model: res.model,
+        });
+      }
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${String((a.blueprint as { name?: string }).name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_")}.model.json`;
+      const out = resolve(rootAbs, outRel);
+      if (!out.startsWith(rootAbs + sep) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, prettyJson(res.model));
+      const rel = relative(rootAbs, out).split(sep).join(posix.sep);
+      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).`, { file: rel, qa: res.qa });
     },
   );
 

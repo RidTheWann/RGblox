@@ -526,6 +526,58 @@
       "execution": {
         "taskSupport": "forbidden"
       }
+    },
+    {
+      "name": "model_build",
+      "description": "Build Rojo .model.json from 3D blueprint (primitives, mirror/radial/repeat, rooms/stairs/arches/stacks/wheels/tubes) with 3D spatial QA, inspect existing .model.json, or list presets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (default), inspect (.model.json QA), or presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "inspect",
+              "presets"
+            ]
+          },
+          "blueprint": {
+            "description": "3D blueprint object (for mode=build).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "output": {
+            "description": "Relative .model.json path inside project (for write=true).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write .model.json to output (default false: dry-run QA + preview).",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
     }
   ]
 }

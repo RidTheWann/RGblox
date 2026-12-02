@@ -66,6 +66,39 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
     if (type === "CFrame" && isPlainObject(lv) && isPlainObject(live.CFrame)) {
       return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
     }
+    if (type === "NumberSequence" && Array.isArray(lv) && Array.isArray(live.NumberSequence)) {
+      const b = live.NumberSequence as Array<{ Time: number; Value: number; Envelope?: number }>;
+      return (
+        lv.length === b.length &&
+        lv.every((kp, i) => {
+          const a = kp as { Time: number; Value: number; Envelope?: number };
+          const o = b[i]!;
+          return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
+        })
+      );
+    }
+    if (type === "ColorSequence" && Array.isArray(lv) && Array.isArray(live.ColorSequence)) {
+      const b = live.ColorSequence as Array<{ Time: number; Color: number[] }>;
+      return (
+        lv.length === b.length &&
+        lv.every((kp, i) => {
+          const a = kp as { Time: number; Color: number[] };
+          const o = b[i]!;
+          return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
+        })
+      );
+    }
+    if (type === "PhysicalProperties" && isPlainObject(lv) && isPlainObject(live.PhysicalProperties)) {
+      const a = lv as Record<string, number | undefined>;
+      const b = live.PhysicalProperties as Record<string, number | undefined>;
+      return (
+        numEq(a.Density, b.Density) &&
+        numEq(a.Friction, b.Friction) &&
+        numEq(a.Elasticity, b.Elasticity) &&
+        numEq(a.FrictionWeight ?? 1, b.FrictionWeight ?? 1) &&
+        numEq(a.ElasticityWeight ?? 1, b.ElasticityWeight ?? 1)
+      );
+    }
     if (!(type in live)) return false;
     const other = live[type];
     if (Array.isArray(lv)) return arrEq(lv, other);

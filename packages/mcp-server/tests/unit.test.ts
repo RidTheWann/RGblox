@@ -10,6 +10,7 @@ import { loadConfig, loadProject } from "../src/project/load.ts";
 import { parseScriptFile, scriptFileName, unrepresentableName } from "../src/project/naming.ts";
 import { buildSourcemap } from "../src/project/sourcemap.ts";
 import { compileShorthand, stripProse } from "../src/core/compact.ts";
+import { analyzeModel3d, compileModel3d, isOrthonormal, parseColor, type Mat3 } from "../src/core/model3d.ts";
 import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
@@ -427,5 +428,138 @@ describe("token-saver: compact_prompt and skill_load", () => {
     assert.throws(() => loadSkillDoc(dir, "../etc"), /Invalid skill name/);
     assert.throws(() => loadSkillDoc(dir, "luau-core", "../SKILL.md"), /Invalid reference name/);
     assert.throws(() => loadSkillDoc(dir, "nonexistent-skill"), /Skill not found/);
+  });
+
+  it("compiles 3d and ui shorthands", () => {
+    const m = compileShorthand("3d: watchtower with arch");
+    assert.equal(m.kind, "model");
+    assert.equal(m.suggested_skill, "modeling-3d");
+    assert.match(m.contract, /model_build/);
+
+    const u = compileShorthand("ui: shop inventory grid");
+    assert.equal(u.kind, "ui");
+    assert.equal(u.suggested_skill, "ui");
+  });
+});
+
+describe("3D modeling engine (model3d) and extended value comparisons", () => {
+  it("parses named color presets, hex, and RGB arrays", () => {
+    assert.deepEqual(parseColor("#ff0000"), [1, 0, 0]);
+    assert.deepEqual(parseColor([255, 128, 0]), [1, 0.502, 0]);
+    assert.ok(parseColor("gold")[0] > 0.9);
+  });
+
+  it("compiles all blueprint node kinds and modifiers cleanly with autoGround and orthonormal CFrames", () => {
+    const res = compileModel3d({
+      name: "ShowcaseTower",
+      autoGround: true,
+      parts: [
+        {
+          kind: "room",
+          name: "BaseHall",
+          size: [16, 10, 14],
+          roof: "gable",
+          openings: [
+            { wall: "S", offset: 0, width: 5, height: 8, bottom: 0, frame: true },
+            { wall: "E", offset: 0, width: 4, height: 4, bottom: 3, frame: true, glass: true },
+          ],
+        },
+        { kind: "stairs", name: "EntrySteps", pos: [0, 0, 9.5], steps: 4, width: 6, rise: 0.4, run: 1, handrails: true },
+        { kind: "arch", name: "GateArch", pos: [0, 0, 7.5], span: 6, height: 8, thickness: 1, depth: 1.2, segments: 8 },
+        { kind: "stack", name: "Spire", pos: [14, 0, 0], segments: 5, height: 10, bottomSize: [3, 3], topSize: [0.5, 0.5], twistDeg: 30, color: "stone", topColor: "gold" },
+        { kind: "wheel", name: "CartWheel", pos: [14, 1.5, 6], radius: 1.5, width: 1, spokes: 4, mirror: "x" },
+        { kind: "tube", name: "Strut", from: [-4, 1, 10], to: [4, 5, 10], radius: 0.25 },
+        {
+          kind: "group",
+          name: "LanternRing",
+          pos: [0, 5, 0],
+          children: [
+            {
+              kind: "part",
+              name: "Lantern",
+              shape: "Ball",
+              size: [0.8, 0.8, 0.8],
+              color: "neon_gold",
+              material: "Neon",
+              radial: { count: 4, radius: 12 },
+              pbr: { colorMap: "rbxassetid://123" },
+              light: { type: "Point", range: 16 },
+              highlight: { fillColor: "gold" },
+              prompt: { actionText: "Inspect" },
+            },
+          ],
+        },
+        { kind: "part", name: "FencePost", size: [0.6, 3, 0.6], pos: [-10, 1.5, 10], repeat: { count: 3, step: [0, 0, 3] } },
+      ],
+    });
+
+    assert.equal(res.model.className, "Model");
+    assert.ok(res.qa.partCount > 30);
+    assert.equal(res.qa.bounds.min[1], 0);
+    assert.equal(res.qa.issues.filter((i) => i.severity === "error").length, 0, JSON.stringify(res.qa.issues));
+
+    // Verify every generated Part CFrame orientation is orthonormal.
+    const checkOrthonormal = (n: { className: string; properties?: Record<string, unknown>; children?: unknown[] }): void => {
+      const cf = (n.properties?.CFrame as { CFrame?: { orientation?: Mat3 } } | undefined)?.CFrame;
+      if (cf?.orientation) assert.ok(isOrthonormal(cf.orientation), `${n.className} orientation must be orthonormal`);
+      for (const c of (n.children ?? []) as typeof n[]) checkOrthonormal(c);
+    };
+    checkOrthonormal(res.model);
+  });
+
+  it("flags steep stairs, small R15 doors, z-fighting, floating parts, unanchored, bad bounds, and high part counts", () => {
+    const steepAndSmall = compileModel3d({
+      name: "BadAccess",
+      parts: [
+        { kind: "stairs", name: "Steep", steps: 3, width: 4, rise: 2, run: 1 },
+        { kind: "room", name: "TinyDoorRoom", pos: [20, 0, 0], size: [10, 8, 10], openings: [{ wall: "S", width: 2, height: 4, bottom: 0 }] },
+      ],
+    });
+    assert.ok(steepAndSmall.qa.issues.some((i) => i.code === "stairs-steep-rise"));
+    assert.ok(steepAndSmall.qa.issues.some((i) => i.code === "door-too-small-for-r15"));
+
+    const qa = analyzeModel3d({
+      className: "Model",
+      children: [
+        { name: "FloorA", className: "Part", properties: { Anchored: true, Size: { Vector3: [4, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "FloorB", className: "Part", properties: { Anchored: false, Size: { Vector3: [2, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "Floater", className: "Part", properties: { Anchored: true, Size: { Vector3: [1, 1, 1] }, CFrame: { CFrame: { position: [0, 12, 0], orientation: [[2, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "Huge", className: "Part", properties: { Anchored: true, Size: { Vector3: [3000, 1, 1] }, CFrame: { CFrame: { position: [0, 0.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+      ],
+    });
+    assert.ok(qa.issues.some((i) => i.code === "z-fighting"));
+    assert.ok(qa.issues.some((i) => i.code === "unanchored-part"));
+    assert.ok(qa.issues.some((i) => i.code === "floating-part"));
+    assert.ok(qa.issues.some((i) => i.code === "non-orthonormal-cframe"));
+    assert.ok(qa.issues.some((i) => i.code === "size-out-of-bounds"));
+
+    const heavy = compileModel3d({
+      name: "HeavyModel",
+      parts: [{ kind: "part", name: "Tile", size: [1, 1, 1], repeat: { count: 200, step: [1.5, 0, 0] }, mirror: "z" }],
+    });
+    assert.equal(heavy.qa.complexityTier, "heavy");
+    assert.ok(heavy.qa.issues.some((i) => i.code === "high-part-count"));
+  });
+
+  it("compares Rect, NumberSequence, ColorSequence, and PhysicalProperties", () => {
+    assert.ok(valuesEqual({ Rect: [[0, 0], [10, 20]] }, { Rect: [[0, 0], [10.00001, 20]] }));
+    assert.ok(
+      valuesEqual(
+        { NumberSequence: [{ Time: 0, Value: 1 }, { Time: 1, Value: 0 }] },
+        { NumberSequence: [{ Time: 0, Value: 1, Envelope: 0 }, { Time: 1, Value: 0.00001, Envelope: 0 }] },
+      ),
+    );
+    assert.ok(
+      valuesEqual(
+        { ColorSequence: [{ Time: 0, Color: [1, 0, 0] }, { Time: 1, Color: [0, 0, 1] }] },
+        { ColorSequence: [{ Time: 0, Color: [1, 0, 0] }, { Time: 1, Color: [0, 0, 0.99999] }] },
+      ),
+    );
+    assert.ok(
+      valuesEqual(
+        { PhysicalProperties: { Density: 0.7, Friction: 0.3, Elasticity: 0.5 } },
+        { PhysicalProperties: { Density: 0.70001, Friction: 0.3, Elasticity: 0.5, FrictionWeight: 1, ElasticityWeight: 1 } },
+      ),
+    );
   });
 });

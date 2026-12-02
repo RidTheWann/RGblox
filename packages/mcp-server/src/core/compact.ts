@@ -1,4 +1,4 @@
-export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "direct";
+export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "direct";
 
 export const OUTPUT_CONTRACT = [
   "<rules>",
@@ -26,6 +26,8 @@ const PREFIXES: Array<{ re: RegExp; kind: Exclude<ShorthandKind, "direct">; skil
   { re: /^(?:v:|\/verify(?:\s+|$))/i, kind: "verify", skill: "verify" },
   { re: /^(?:p:|\/push(?:\s+|$))/i, kind: "push", skill: "push" },
   { re: /^(?:d:|\/doctor(?:\s+|$))/i, kind: "doctor", skill: "doctor" },
+  { re: /^(?:3d:|\/model(?:\s+|$))/i, kind: "model", skill: "modeling-3d" },
+  { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
 ];
 
 export function compileShorthand(input: string, defaultLang = "luau"): CompiledPrompt {
@@ -68,6 +70,12 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       break;
     case "doctor":
       contract = "Run rgblox_status + toolchain check; compact table.";
+      break;
+    case "model":
+      contract = "Design silhouette & R15 scale, compile with model_build, fix QA issues (z-fighting/floating), write .model.json.";
+      break;
+    case "ui":
+      contract = "Scale-based UDim2 + constraints, ResetOnSpawn=false for HUDs, mouse/touch/gamepad.";
       break;
     default:
       contract = OUTPUT_CONTRACT;

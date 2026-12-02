@@ -81,15 +81,22 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Antigravity manifest (`.antigravity-plugin/plugin.json`), `mcp_config.json`, root `hooks.json`, `rules/AGENTS.md`
 - [x] Dual-compatible `reviewer` agent (`disallowedTools` instead of string `tools`)
 - [x] Dual-protocol `rgblox-hooks.mjs` (Claude Code + Antigravity camelCase `PreToolUse`/`PostToolUse`) and `PLUGIN_DATA` cache fallback
-- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (18 skills, 2 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
+- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 3 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
 - [ ] Antigravity + Studio live verification on Desktop - unverified (needs real Studio)
 
 ## Phase 7: Token-saver mode
 
 - [x] ADR-006 (`docs/adr/ADR-006-token-saver-mode.md`)
-- [x] Compact `SERVER_INSTRUCTIONS`, all 13 existing MCP tool schemas, and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes despite +2 tools)
+- [x] Compact `SERVER_INSTRUCTIONS`, all 13 existing MCP tool schemas, and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes for 15 tools)
 - [x] On-demand `skill_load` tool (`src/tools/skills.ts`) and shorthand/strip `compact_prompt` tool (`src/core/compact.ts`)
 - [x] Skill `token-saver` + trigger/outcome evals + mocks; verified via `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs`, and `agy plugin validate`
+
+## Phase 8: Parametric 3D modeling engine & extended PBR/VFX/Lighting sync
+
+- [x] ADR-007 (`docs/adr/ADR-007-3d-modeling-engine.md`)
+- [x] Extended `CURATED_PROPS` (`MeshPart`, `SpecialMesh`, `SurfaceAppearance`, `Highlight`, `Lighting`, `Atmosphere`, `Sky`, Post-FX, VFX, physics constraints, 3D/layout UI) + `Rect`/`NumberSequence`/`ColorSequence`/`PhysicalProperties` codecs
+- [x] Parametric 3D compiler & spatial QA engine (`src/core/model3d.ts` + `model_build` tool #16)
+- [x] Skills `modeling-3d`, `world-lighting` + `builder-3d` agent + evals + `3d:`/`ui:` shorthands; verified via `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs`, and `agy plugin validate`
 
 ## Readiness gate
 

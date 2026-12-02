@@ -13,7 +13,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 15 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 16 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -33,6 +33,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         tools.map((t) => t.name).sort(),
         [
           "compact_prompt",
+          "model_build",
           "project_inspect",
           "project_validate",
           "rgblox_status",
@@ -49,10 +50,39 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "verify_static",
         ],
       );
-      assert.ok(tools.length <= 15);
+      assert.ok(tools.length <= 16);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
+      const presets = await client.callTool({ name: "model_build", arguments: { mode: "presets" } });
+      assert.match((presets.content as Array<{ text: string }>)[0]!.text, /3D presets:/);
+      const modelDry = await client.callTool({
+        name: "model_build",
+        arguments: {
+          blueprint: {
+            name: "Crate",
+            parts: [{ kind: "part", name: "Body", size: [4, 4, 4], color: "wood", material: "WoodPlanks" }],
+          },
+        },
+      });
+      assert.match((modelDry.content as Array<{ text: string }>)[0]!.text, /Dry run 3D model: 1 part/);
+      const modelWrite = await client.callTool({
+        name: "model_build",
+        arguments: {
+          write: true,
+          output: "src/workspace/Crate.model.json",
+          blueprint: {
+            name: "Crate",
+            parts: [{ kind: "part", name: "Body", size: [4, 4, 4], color: "wood", material: "WoodPlanks" }],
+          },
+        },
+      });
+      assert.match((modelWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/workspace\/Crate\.model\.json/);
+      const modelQa = await client.callTool({
+        name: "model_build",
+        arguments: { mode: "inspect", file: "src/workspace/Crate.model.json" },
+      });
+      assert.match((modelQa.content as Array<{ text: string }>)[0]!.text, /QA src\/workspace\/Crate\.model\.json: 1 part/);
       const skillsList = await client.callTool({ name: "skill_load", arguments: {} });
       assert.match((skillsList.content as Array<{ text: string }>)[0]!.text, /skill\(s\)/);
       const loaded = await client.callTool({ name: "skill_load", arguments: { name: "token-saver" } });
