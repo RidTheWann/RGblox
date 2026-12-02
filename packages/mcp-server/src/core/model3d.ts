@@ -209,6 +209,12 @@ export const MODEL3D_NODE_KINDS = [
   "tree",
   "fence",
   "light_fixture",
+  "catenary",
+  "boulder",
+  "dome",
+  "frame_trim",
+  "prop_cluster",
+  "hinge_door",
 ] as const;
 
 export const MODEL3D_TEMPLATES: readonly Model3dTemplateName[] = [
@@ -473,10 +479,45 @@ export interface SmokeSpec {
   riseVelocity?: number;
 }
 
+export interface DecalSpec {
+  face?: string;
+  texture: string;
+  color?: string | number[];
+  transparency?: number;
+}
+
+export interface TextureSpec {
+  face?: string;
+  texture: string;
+  studsPerTileU?: number;
+  studsPerTileV?: number;
+  color?: string | number[];
+  transparency?: number;
+}
+
+export interface ParticlesSpec {
+  texture?: string;
+  color?: string | number[];
+  rate?: number;
+  lifetime?: [number, number];
+  speed?: [number, number];
+  size?: number;
+  lightEmission?: number;
+  enabled?: boolean;
+}
+
+export interface FireSpec {
+  color?: string | number[];
+  secondaryColor?: string | number[];
+  heat?: number;
+  size?: number;
+  enabled?: boolean;
+}
+
 export interface PartNodeSpec extends Modifiers {
   kind?: "part";
   name?: string;
-  shape?: "Block" | "Ball" | "Cylinder" | "Wedge" | "CornerWedge" | "Truss" | "Seat" | "VehicleSeat" | "Mesh";
+  shape?: "Block" | "Ball" | "Cylinder" | "Wedge" | "CornerWedge" | "Truss" | "Seat" | "VehicleSeat" | "Mesh" | "SpawnLocation";
   size: Vec3;
   pos?: Vec3;
   rot?: Vec3;
@@ -487,6 +528,7 @@ export interface PartNodeSpec extends Modifiers {
   reflectance?: number;
   anchored?: boolean;
   canCollide?: boolean;
+  canQuery?: boolean;
   castShadow?: boolean;
   meshId?: string;
   textureId?: string;
@@ -498,6 +540,10 @@ export interface PartNodeSpec extends Modifiers {
   highlight?: HighlightSpec;
   prompt?: PromptSpec;
   smoke?: SmokeSpec;
+  decals?: DecalSpec[];
+  textures?: TextureSpec[];
+  particles?: ParticlesSpec;
+  fire?: FireSpec;
   attributes?: Record<string, unknown>;
   children?: BlueprintNode[];
 }
@@ -572,6 +618,7 @@ export interface RoomNodeSpec extends Modifiers {
   roofMaterial?: string;
   roofColor?: string | number[];
   trimColor?: string | number[];
+  detailPass?: boolean;
 }
 
 export interface StackNodeSpec extends Modifiers {
@@ -685,6 +732,91 @@ export interface LightFixtureNodeSpec extends Modifiers {
   shadows?: boolean;
 }
 
+export interface CatenaryNodeSpec extends Modifiers {
+  kind: "catenary";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  from: Vec3;
+  to: Vec3;
+  sag?: number;
+  segments?: number;
+  radius?: number;
+  color?: string | number[];
+  material?: string;
+  bulbs?: boolean;
+  bulbColor?: string | number[];
+}
+
+export interface BoulderNodeSpec extends Modifiers {
+  kind: "boulder";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  size?: Vec3;
+  seed?: number;
+  lobes?: number;
+  color?: string | number[];
+  material?: string;
+}
+
+export interface DomeNodeSpec extends Modifiers {
+  kind: "dome";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  radius?: number;
+  height?: number;
+  rings?: number;
+  color?: string | number[];
+  trimColor?: string | number[];
+  material?: string;
+  finial?: boolean;
+}
+
+export interface FrameTrimNodeSpec extends Modifiers {
+  kind: "frame_trim";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  width: number;
+  depth: number;
+  height: number;
+  trimHeight?: number;
+  trimDepth?: number;
+  color?: string | number[];
+  material?: string;
+}
+
+export interface PropClusterNodeSpec extends Modifiers {
+  kind: "prop_cluster";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  preset?: "forest-floor" | "urban-debris" | "dungeon-clutter" | "coastal-rocks" | "crystal-outcrop";
+  radius?: number;
+  count?: number;
+  seed?: number;
+  color?: string | number[];
+  accentColor?: string | number[];
+}
+
+export interface HingeDoorNodeSpec extends Modifiers {
+  kind: "hinge_door";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  width?: number;
+  height?: number;
+  thickness?: number;
+  frameColor?: string | number[];
+  doorColor?: string | number[];
+  handleColor?: string | number[];
+  material?: string;
+  maxAngle?: number;
+  dynamic?: boolean;
+}
+
 export type BlueprintNode =
   | PartNodeSpec
   | GroupNodeSpec
@@ -698,13 +830,21 @@ export type BlueprintNode =
   | PillarNodeSpec
   | TreeNodeSpec
   | FenceNodeSpec
-  | LightFixtureNodeSpec;
+  | LightFixtureNodeSpec
+  | CatenaryNodeSpec
+  | BoulderNodeSpec
+  | DomeNodeSpec
+  | FrameTrimNodeSpec
+  | PropClusterNodeSpec
+  | HingeDoorNodeSpec;
 
 export interface Model3dBlueprint {
   name: string;
   className?: "Model" | "Folder";
   template?: Model3dTemplateName;
   style?: Model3dStyleName;
+  streamingMode?: "Default" | "Atomic" | "Persistent" | "PersistentPerPlayer";
+  levelOfDetail?: "Automatic" | "StreamingMesh" | "Disabled";
   autoGround?: boolean;
   origin?: "bottom-center" | "center" | "preserve";
   attributes?: Record<string, unknown>;
@@ -760,6 +900,7 @@ function makePartNode(opts: {
   reflectance?: number;
   anchored?: boolean;
   canCollide?: boolean;
+  canQuery?: boolean;
   castShadow?: boolean;
   meshId?: string;
   textureId?: string;
@@ -771,6 +912,10 @@ function makePartNode(opts: {
   highlight?: HighlightSpec;
   prompt?: PromptSpec;
   smoke?: SmokeSpec;
+  decals?: DecalSpec[];
+  textures?: TextureSpec[];
+  particles?: ParticlesSpec;
+  fire?: FireSpec;
   attributes?: Record<string, unknown>;
   children?: RojoModelNode[];
 }): InternalPart {
@@ -788,6 +933,7 @@ function makePartNode(opts: {
     Color: { Color3: parseColor(opts.color) },
     Material: opts.material ?? "SmoothPlastic",
   };
+  if (opts.canQuery !== undefined) props.CanQuery = opts.canQuery;
   if (opts.materialVariant) props.MaterialVariant = opts.materialVariant;
   if (opts.transparency !== undefined) props.Transparency = round4(opts.transparency);
   if (opts.reflectance !== undefined) props.Reflectance = round4(opts.reflectance);
@@ -798,6 +944,7 @@ function makePartNode(opts: {
   else if (opts.shape === "Truss") cls = "TrussPart";
   else if (opts.shape === "Seat") cls = "Seat";
   else if (opts.shape === "VehicleSeat") cls = "VehicleSeat";
+  else if (opts.shape === "SpawnLocation") cls = "SpawnLocation";
   else if (opts.shape === "Mesh") cls = "MeshPart";
   else if (opts.shape === "Ball" || opts.shape === "Cylinder") props.Shape = opts.shape;
 
@@ -865,6 +1012,66 @@ function makePartNode(opts: {
         Size: opts.smoke.size ?? 2.5,
         Opacity: opts.smoke.opacity ?? 0.35,
         RiseVelocity: opts.smoke.riseVelocity ?? 4,
+      },
+    });
+  }
+  if (opts.decals?.length) {
+    for (const [idx, d] of opts.decals.entries()) {
+      children.push({
+        name: `Decal_${idx + 1}`,
+        className: "Decal",
+        properties: {
+          Face: d.face ?? "Front",
+          Texture: d.texture,
+          ...(d.color ? { Color3: { Color3: parseColor(d.color) } } : {}),
+          ...(d.transparency !== undefined ? { Transparency: round4(d.transparency) } : {}),
+        },
+      });
+    }
+  }
+  if (opts.textures?.length) {
+    for (const [idx, t] of opts.textures.entries()) {
+      children.push({
+        name: `Texture_${idx + 1}`,
+        className: "Texture",
+        properties: {
+          Face: t.face ?? "Front",
+          Texture: t.texture,
+          StudsPerTileU: t.studsPerTileU ?? 4,
+          StudsPerTileV: t.studsPerTileV ?? 4,
+          ...(t.color ? { Color3: { Color3: parseColor(t.color) } } : {}),
+          ...(t.transparency !== undefined ? { Transparency: round4(t.transparency) } : {}),
+        },
+      });
+    }
+  }
+  if (opts.particles) {
+    const pt = opts.particles;
+    children.push({
+      name: "ParticleEmitter",
+      className: "ParticleEmitter",
+      properties: {
+        Enabled: pt.enabled ?? true,
+        ...(pt.texture ? { Texture: pt.texture } : {}),
+        Color: { ColorSequence: [{ Time: 0, Color: parseColor(pt.color, [1, 0.9, 0.6]) }, { Time: 1, Color: parseColor(pt.color, [1, 0.9, 0.6]) }] },
+        Rate: pt.rate ?? 12,
+        Lifetime: { NumberRange: pt.lifetime ?? [1.2, 2.4] },
+        Speed: { NumberRange: pt.speed ?? [1, 3] },
+        Size: { NumberSequence: [{ Time: 0, Value: pt.size ?? 0.6 }, { Time: 1, Value: 0 }] },
+        LightEmission: pt.lightEmission ?? 0.5,
+      },
+    });
+  }
+  if (opts.fire) {
+    children.push({
+      name: "Fire",
+      className: "Fire",
+      properties: {
+        Enabled: opts.fire.enabled ?? true,
+        Color: { Color3: parseColor(opts.fire.color, [1, 0.55, 0.15]) },
+        SecondaryColor: { Color3: parseColor(opts.fire.secondaryColor, [1, 0.9, 0.4]) },
+        Heat: opts.fire.heat ?? 8,
+        Size: opts.fire.size ?? 4,
       },
     });
   }
@@ -1184,6 +1391,7 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
           ...(n.reflectance !== undefined ? { reflectance: n.reflectance } : {}),
           ...(n.anchored !== undefined ? { anchored: n.anchored } : {}),
           ...(n.canCollide !== undefined ? { canCollide: n.canCollide } : {}),
+          ...(n.canQuery !== undefined ? { canQuery: n.canQuery } : {}),
           ...(n.castShadow !== undefined ? { castShadow: n.castShadow } : {}),
           ...(n.meshId ? { meshId: n.meshId } : {}),
           ...(n.textureId ? { textureId: n.textureId } : {}),
@@ -1195,6 +1403,10 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
           ...(n.highlight ? { highlight: n.highlight } : {}),
           ...(n.prompt ? { prompt: n.prompt } : {}),
           ...(n.smoke ? { smoke: n.smoke } : {}),
+          ...(n.decals ? { decals: n.decals } : {}),
+          ...(n.textures ? { textures: n.textures } : {}),
+          ...(n.particles ? { particles: n.particles } : {}),
+          ...(n.fire ? { fire: n.fire } : {}),
           ...(n.attributes ? { attributes: n.attributes } : {}),
           ...(childNodes.length ? { children: childNodes } : {}),
         }),
@@ -1668,6 +1880,34 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
           }
         }
       }
+      if (r.detailPass) {
+        const pilD = 0.45;
+        const innerX = rw / 2 - wt - pilD / 2;
+        const innerZ = rd / 2 - wt - pilD / 2;
+        const cornH = 0.35;
+        for (const [label, px, pz] of [
+          ["Pilaster_NW", -innerX, -innerZ],
+          ["Pilaster_NE", innerX, -innerZ],
+          ["Pilaster_SW", -innerX, innerZ],
+          ["Pilaster_SE", innerX, innerZ],
+        ] as const) {
+          const pXf = composeTransform(world, [px, yBase + rh / 2, pz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: label, size: [pilD, rh - cornH, pilD], pos: pXf.pos, mat: pXf.mat, color: r.trimColor ?? "dark_wood", material: "Wood", canCollide: false, canQuery: false }));
+        }
+        const cornSpanX = Math.max(0.5, rw - 2 * wt);
+        const cornSpanZ = Math.max(0.5, rd - 2 * wt - 2 * pilD);
+        for (const [label, cx, cz, sx, sz] of [
+          ["Cornice_N", 0, -rd / 2 + wt + pilD / 2, cornSpanX, pilD],
+          ["Cornice_S", 0, rd / 2 - wt - pilD / 2, cornSpanX, pilD],
+          ["Cornice_W", -rw / 2 + wt + pilD / 2, 0, pilD, cornSpanZ],
+          ["Cornice_E", rw / 2 - wt - pilD / 2, 0, pilD, cornSpanZ],
+        ] as const) {
+          const cXf = composeTransform(world, [cx, yBase + rh - cornH / 2, cz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: label, size: [sx, cornH, sz], pos: cXf.pos, mat: cXf.mat, color: r.trimColor ?? "dark_wood", material: "Wood", canCollide: false, canQuery: false }));
+        }
+      }
       return [{ name: baseName, className: "Model", children: kids }];
     }
 
@@ -1870,6 +2110,284 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
       return [{ name: baseName, className: "Model", children: kids }];
     }
 
+    if (kind === "catenary") {
+      const ct = node as CatenaryNodeSpec;
+      const lp = ct.pos ?? [0, 0, 0];
+      const lm = ct.rot ? eulerToMat(ct.rot[0], ct.rot[1], ct.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const segs = Math.max(3, Math.min(20, ct.segments ?? 8));
+      const sag = ct.sag ?? 1.8;
+      const r = ct.radius ?? 0.08;
+      const kids: RojoModelNode[] = [];
+      const pts: Vec3[] = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const x = ct.from[0] + (ct.to[0] - ct.from[0]) * t;
+        const y = ct.from[1] + (ct.to[1] - ct.from[1]) * t - 4 * sag * t * (1 - t);
+        const z = ct.from[2] + (ct.to[2] - ct.from[2]) * t;
+        pts.push([x, y, z]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = pts[i]!;
+        const b = pts[i + 1]!;
+        const seg = tubeTransform(a, b, r, "Cylinder");
+        const sXf = composeTransform(world, seg.pos, seg.mat);
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `Cable_${i + 1}`,
+            shape: "Cylinder",
+            size: seg.size,
+            pos: sXf.pos,
+            mat: sXf.mat,
+            color: ct.color ?? "iron",
+            material: ct.material ?? "Metal",
+            canCollide: false,
+            canQuery: false,
+          }),
+        );
+        if (ct.bulbs && i > 0 && i < segs) {
+          const bXf = composeTransform(world, [a[0], a[1] - 0.35, a[2]], IDENTITY_MAT);
+          trackPart();
+          kids.push(
+            makePartNode({
+              name: `Bulb_${i}`,
+              shape: "Ball",
+              size: [0.45, 0.45, 0.45],
+              pos: bXf.pos,
+              mat: bXf.mat,
+              color: ct.bulbColor ?? "neon_gold",
+              material: "Neon",
+              canCollide: false,
+              canQuery: false,
+              ...(i % 2 === 1 ? { light: { type: "Point", color: ct.bulbColor ?? "neon_gold", range: 12, brightness: 1.1, shadows: false } } : {}),
+            }),
+          );
+        }
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "boulder") {
+      const bd = node as BoulderNodeSpec;
+      const lp = bd.pos ?? [0, 0, 0];
+      const lm = bd.rot ? eulerToMat(bd.rot[0], bd.rot[1], bd.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const sz = bd.size ?? [5, 3.5, 4.5];
+      const lobes = Math.max(2, Math.min(8, bd.lobes ?? 4));
+      let seed = (bd.seed ?? 1337) >>> 0;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const kids: RojoModelNode[] = [];
+      for (let i = 0; i < lobes; i++) {
+        const sScale = i === 0 ? 1 : 0.45 + rand() * 0.4;
+        const lSize: Vec3 = [Math.max(0.8, sz[0] * sScale), Math.max(0.8, sz[1] * sScale), Math.max(0.8, sz[2] * sScale)];
+        const ox = i === 0 ? 0 : (rand() - 0.5) * sz[0] * 0.6;
+        const oz = i === 0 ? 0 : (rand() - 0.5) * sz[2] * 0.6;
+        const oy = lSize[1] / 2;
+        const lRot = eulerToMat((rand() - 0.5) * 18, rand() * 360, (rand() - 0.5) * 18);
+        const lXf = composeTransform(world, [ox, oy, oz], lRot);
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `RockLobe_${i + 1}`,
+            ...(i % 3 === 2 ? { shape: "Wedge" } : {}),
+            size: lSize,
+            pos: lXf.pos,
+            mat: lXf.mat,
+            color: bd.color ?? "stone",
+            material: bd.material ?? "Rock",
+          }),
+        );
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "dome") {
+      const dm = node as DomeNodeSpec;
+      const lp = dm.pos ?? [0, 0, 0];
+      const lm = dm.rot ? eulerToMat(dm.rot[0], dm.rot[1], dm.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const radius = Math.max(1.5, dm.radius ?? 6);
+      const dh = Math.max(1.5, dm.height ?? radius * 0.75);
+      const rings = Math.max(3, Math.min(10, dm.rings ?? 5));
+      const sliceH = dh / rings;
+      const kids: RojoModelNode[] = [];
+      for (let i = 0; i < rings; i++) {
+        const t = (i + 0.5) / rings;
+        const rFactor = Math.max(0.18, Math.cos((t * Math.PI) / 2));
+        const d = radius * 2 * rFactor;
+        const rXf = composeTransform(world, [0, i * sliceH + sliceH / 2, 0], eulerToMat(0, 0, 90));
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `DomeRing_${i + 1}`,
+            shape: "Cylinder",
+            size: [sliceH, d, d],
+            pos: rXf.pos,
+            mat: rXf.mat,
+            color: i === 0 ? (dm.trimColor ?? dm.color ?? "stone") : (dm.color ?? "marble"),
+            material: dm.material ?? "Marble",
+          }),
+        );
+      }
+      if (dm.finial !== false) {
+        const fXf = composeTransform(world, [0, dh + 0.8, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: "Finial", shape: "Ball", size: [0.9, 1.6, 0.9], pos: fXf.pos, mat: fXf.mat, color: dm.trimColor ?? "gold", material: "Metal" }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "frame_trim") {
+      const ft = node as FrameTrimNodeSpec;
+      const lp = ft.pos ?? [0, 0, 0];
+      const lm = ft.rot ? eulerToMat(ft.rot[0], ft.rot[1], ft.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const w = ft.width;
+      const d = ft.depth;
+      const h = ft.height;
+      const th = ft.trimHeight ?? 0.45;
+      const td = ft.trimDepth ?? 0.35;
+      const kids: RojoModelNode[] = [];
+      for (const [label, cy] of [["Baseboard", th / 2], ["Cornice", h - th / 2]] as const) {
+        for (const [side, sx, cz, sw, sd] of [
+          ["N", 0, -d / 2 + td / 2, w, td],
+          ["S", 0, d / 2 - td / 2, w, td],
+          ["W", -w / 2 + td / 2, 0, td, Math.max(0.2, d - 2 * td)],
+          ["E", w / 2 - td / 2, 0, td, Math.max(0.2, d - 2 * td)],
+        ] as const) {
+          const xfSub = composeTransform(world, [sx, cy, cz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: `${label}_${side}`, size: [sw, th, sd], pos: xfSub.pos, mat: xfSub.mat, color: ft.color ?? "dark_wood", material: ft.material ?? "Wood", canCollide: false, canQuery: false }));
+        }
+      }
+      const pilH = Math.max(0.5, h - 2 * th);
+      for (const [cName, cx, cz] of [
+        ["Pilaster_NW", -w / 2 + td / 2, -d / 2 + td / 2],
+        ["Pilaster_NE", w / 2 - td / 2, -d / 2 + td / 2],
+        ["Pilaster_SW", -w / 2 + td / 2, d / 2 - td / 2],
+        ["Pilaster_SE", w / 2 - td / 2, d / 2 - td / 2],
+      ] as const) {
+        const pXf = composeTransform(world, [cx, h / 2, cz], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: cName, size: [td, pilH, td], pos: pXf.pos, mat: pXf.mat, color: ft.color ?? "dark_wood", material: ft.material ?? "Wood", canCollide: false, canQuery: false }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "prop_cluster") {
+      const pc = node as PropClusterNodeSpec;
+      const lp = pc.pos ?? [0, 0, 0];
+      const lm = pc.rot ? eulerToMat(pc.rot[0], pc.rot[1], pc.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const preset = pc.preset ?? "forest-floor";
+      const radius = Math.max(2, pc.radius ?? 8);
+      const count = Math.max(2, Math.min(20, pc.count ?? 6));
+      let seed = (pc.seed ?? 4242) >>> 0;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const kids: RojoModelNode[] = [];
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + rand() * 0.4;
+        const dist = (0.3 + rand() * 0.65) * radius;
+        const px = Math.cos(ang) * dist;
+        const pz = Math.sin(ang) * dist;
+        const yaw = rand() * 360;
+        const isCrystal = preset === "crystal-outcrop";
+        const isUrban = preset === "urban-debris" || preset === "dungeon-clutter";
+        const sz: Vec3 = isCrystal
+          ? [0.7 + rand() * 0.5, 1.4 + rand() * 1.4, 0.7 + rand() * 0.5]
+          : isUrban
+            ? [1.1 + rand() * 0.8, 0.9 + rand() * 0.7, 1.1 + rand() * 0.8]
+            : [1.0 + rand() * 1.1, 0.7 + rand() * 0.6, 1.0 + rand() * 1.0];
+        const pXf = composeTransform(world, [px, sz[1] / 2, pz], eulerToMat(isCrystal ? (rand() - 0.5) * 20 : 0, yaw, isCrystal ? (rand() - 0.5) * 20 : 0));
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `ClusterProp_${i + 1}`,
+            ...(isCrystal ? { shape: "Wedge" } : preset === "coastal-rocks" || preset === "forest-floor" ? { shape: i % 2 === 0 ? "Ball" : "Block" } : {}),
+            size: sz,
+            pos: pXf.pos,
+            mat: pXf.mat,
+            color: pc.color ?? (isCrystal ? (pc.accentColor ?? "neon_cyan") : isUrban ? "wood" : "stone"),
+            material: isCrystal ? "Neon" : isUrban ? "WoodPlanks" : "Rock",
+            canCollide: false,
+            canQuery: false,
+          }),
+        );
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "hinge_door") {
+      const hd = node as HingeDoorNodeSpec;
+      const lp = hd.pos ?? [0, 0, 0];
+      const lm = hd.rot ? eulerToMat(hd.rot[0], hd.rot[1], hd.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const w = Math.max(R15_SCALE_REFERENCE.doorMinWidth, hd.width ?? 4.5);
+      const h = Math.max(R15_SCALE_REFERENCE.doorMinHeight, hd.height ?? 8);
+      const t = hd.thickness ?? 0.45;
+      const jamb = 0.5;
+      const leafW = w - 0.1;
+      const leafH = h - 0.1;
+      const kids: RojoModelNode[] = [];
+      for (const [label, cx, cy, sx, sy] of [
+        ["Jamb_L", -w / 2 - jamb / 2, h / 2, jamb, h],
+        ["Jamb_R", w / 2 + jamb / 2, h / 2, jamb, h],
+        ["Header", 0, h + jamb / 2, w + 2 * jamb, jamb],
+      ] as const) {
+        const jXf = composeTransform(world, [cx, cy, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: label, size: [sx, sy, t + 0.3], pos: jXf.pos, mat: jXf.mat, color: hd.frameColor ?? "dark_wood", material: hd.material ?? "Wood" }));
+      }
+      const leafXf = composeTransform(world, [0, leafH / 2 + 0.05, 0], IDENTITY_MAT);
+      const doorChildren: RojoModelNode[] = [
+        { name: "HingeAttLeaf", className: "Attachment", properties: { CFrame: { CFrame: { position: [-leafW / 2, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        {
+          name: "DoorHinge",
+          className: "HingeConstraint",
+          properties: {
+            Enabled: true,
+            ActuatorType: { Enum: "Servo" },
+            LimitsEnabled: true,
+            LowerAngle: -(hd.maxAngle ?? 100),
+            UpperAngle: hd.maxAngle ?? 100,
+            ServoMaxTorque: 5000,
+          },
+        },
+        { name: "HandleWeld", className: "WeldConstraint", properties: { Enabled: true } },
+      ];
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "DoorLeaf",
+          size: [leafW, leafH, t],
+          pos: leafXf.pos,
+          mat: leafXf.mat,
+          anchored: !(hd.dynamic ?? false),
+          color: hd.doorColor ?? "oak",
+          material: hd.material ?? "WoodPlanks",
+          prompt: { actionText: "Open / Close", objectText: hd.name ?? "Door" },
+          children: doorChildren,
+        }),
+      );
+      const knobXf = composeTransform(world, [leafW / 2 - 0.55, leafH * 0.45, t / 2 + 0.18], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "DoorHandle", shape: "Ball", size: [0.35, 0.35, 0.35], pos: knobXf.pos, mat: knobXf.mat, color: hd.handleColor ?? "gold", material: "Metal", canCollide: false, canQuery: false }));
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
 
@@ -1880,13 +2398,26 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
   const autoGround = blueprint.autoGround !== false;
   const origin = blueprint.origin ?? "bottom-center";
 
+  const preProps: Record<string, unknown> = {};
+  if (blueprint.className !== "Folder") {
+    if (blueprint.levelOfDetail) preProps.LevelOfDetail = { Enum: blueprint.levelOfDetail };
+  }
+
   // First compute current bounds to apply autoGround / origin centering before QA.
   const preModel: RojoModelNode = {
     className: blueprint.className ?? "Model",
+    ...(Object.keys(preProps).length ? { properties: preProps } : {}),
     ...(blueprint.attributes && Object.keys(blueprint.attributes).length ? { attributes: blueprint.attributes } : {}),
     children: rootChildren,
   };
   const preQa = analyzeModel3d(preModel);
+  if ((blueprint.className ?? "Model") === "Model") {
+    const modeVal = blueprint.streamingMode ?? (preQa.partCount >= 12 && preQa.partCount <= 120 ? "Atomic" : undefined);
+    if (modeVal) {
+      preModel.properties ??= {};
+      preModel.properties.ModelStreamingMode = { Enum: modeVal };
+    }
+  }
   if (preQa.partCount > 0 && (autoGround || origin !== "preserve")) {
     const dx = origin === "preserve" ? 0 : -preQa.bounds.center[0];
     const dz = origin === "preserve" ? 0 : -preQa.bounds.center[2];
@@ -2015,11 +2546,29 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
           message: "Anchored is false; part will fall or move under physics unless intentional",
         });
       }
+      const hasInteract = (n.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
+      if (n.className !== "Seat" && n.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
+        issues.push({
+          severity: "warning",
+          code: "decorative-collision-waste",
+          part: label,
+          message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`,
+        });
+      }
       parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
     }
     for (const c of n.children ?? []) visit(c, label);
   };
   visit(model, "");
+
+  if (model.className === "Model" && parts.length >= 20 && parts.length <= 120 && !model.properties?.ModelStreamingMode) {
+    issues.push({
+      severity: "warning",
+      code: "missing-streaming-atomic",
+      part: model.name ?? model.className,
+      message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`,
+    });
+  }
 
   if (shadowLightCount > 6) {
     issues.push({

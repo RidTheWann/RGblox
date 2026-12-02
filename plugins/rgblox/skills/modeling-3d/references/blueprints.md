@@ -1,6 +1,6 @@
 # Parametric 3D Blueprint Reference (`model_build`)
 
-Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, 8 style palettes, 8 trending genre templates, and 13 node kinds.
+Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, 8 style palettes, 8 trending genre templates, and 19 node kinds.
 
 ## Trending Genre Templates (`template` + `style`)
 
@@ -8,22 +8,28 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
 - Styles: `anime`, `horror`, `cozy`, `tactical`, `cyberpunk`, `simulator`, `glam`, `fantasy`
 - Output `format`: `"auto"` (adapts to project mode), `"luau"` (`--!strict` Luau builder), or `"model.json"`
 
-## Node kinds & modifiers (13 kinds)
+## Node kinds & modifiers (19 kinds)
 
-- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"Mesh", color?, material?, transparency?, pbr?, light?, highlight?, prompt?, smoke?, children? }`
+- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"SpawnLocation"|"Mesh", color?, material?, transparency?, canCollide?, canQuery?, pbr?, decals?: [{ face, texture, transparency? }], textures?: [{ face, texture, studsPerTileU?, studsPerTileV?, transparency? }], particles?: { texture?, color?, rate?, lifetime?: [min,max], speed?: [min,max], size?: number|[s,e] }, fire?: { color?, secondaryColor?, heat?, size? }, light?, highlight?, prompt?, smoke?, children? }`
 - `wedge`: `{ kind: "wedge", size: [x,y,z], pos?, rot?, color?, material?, transparency?, pbr?, light?, highlight? }`
 - `pillar`: `{ kind: "pillar", height?, radius?, round?, color?, trimColor?, material?, pos?, rot? }`
 - `tree`: `{ kind: "tree", height?, style?: "round"|"pine"|"sakura", trunkColor?, canopyColor?, pos?, rot? }`
 - `fence`: `{ kind: "fence", length?, height?, postSpacing?, rails?, color?, material?, pos?, rot? }`
 - `light_fixture`: `{ kind: "light_fixture", fixtureType?: "sconce"|"lantern"|"ceiling"|"spotlight", housingColor?, lightColor?, range?, brightness?, volumetric?, shadows?, pos?, rot? }`
+- `catenary`: `{ kind: "catenary", from: [x,y,z], to: [x,y,z], sag?, segments?, radius?, color?, material?, bulbs?: boolean, bulbColor? }`
+- `boulder`: `{ kind: "boulder", size?: [x,y,z], lobes?, seed?, color?, material?, pos?, rot? }`
+- `dome`: `{ kind: "dome", radius?, height?, rings?, finial?, color?, trimColor?, material?, pos?, rot? }`
+- `frame_trim`: `{ kind: "frame_trim", width, depth, height, trimHeight?, trimDepth?, color?, material?, pos?, rot? }`
+- `prop_cluster`: `{ kind: "prop_cluster", preset?: "forest-floor"|"urban-debris"|"dungeon-clutter"|"coastal-rocks"|"crystal-outcrop", radius?, count?, seed?, color?, accentColor?, pos?, rot? }`
+- `hinge_door`: `{ kind: "hinge_door", width?, height?, thickness?, maxAngle?, dynamic?: boolean, doorColor?, frameColor?, handleColor?, material?, pos?, rot? }`
 - `group`: `{ kind: "group", pos?, rot?, scale?, children: [...] }`
-- `room`: `{ kind: "room", size: [w,h,d], wallThickness?, floor?, roof?: "flat"|"gable"|"none", roofPitch?, roofOverhang?, openings?: [{ wall: "N"|"S"|"E"|"W", offset?, width, height, bottom?, frame?, glass? }], wallColor?, wallMaterial?, floorColor?, floorMaterial?, roofColor?, roofMaterial?, trimColor? }`
+- `room`: `{ kind: "room", size: [w,h,d], wallThickness?, floor?, detailPass?: boolean, roof?: "flat"|"gable"|"none", roofPitch?, roofOverhang?, openings?: [{ wall: "N"|"S"|"E"|"W", offset?, width, height, bottom?, frame?, glass? }], wallColor?, wallMaterial?, floorColor?, floorMaterial?, roofColor?, roofMaterial?, trimColor? }`
 - `stairs`: `{ kind: "stairs", steps, width, rise, run, solid?, handrails?, railHeight?, color?, material?, railColor? }`
 - `arch`: `{ kind: "arch", span, height, thickness, depth, segments?, color?, material? }`
 - `stack`: `{ kind: "stack", segments, height, bottomSize: [w,d], topSize: [w,d], shape?: "Block"|"Cylinder"|"Ball", twistDeg?, color?, topColor?, material? }`
 - `wheel`: `{ kind: "wheel", radius, width, tireColor?, rimColor?, spokes?, axis?: "x"|"z" }`
 - `tube`: `{ kind: "tube", from: [x,y,z], to: [x,y,z], radius, shape?: "Cylinder"|"Block", color?, material? }`
-- Modifiers on any node: `mirror: "x"|"z"|"xz"`, `repeat: { count, step: [dx,dy,dz], rotStep? }`, `radial: { count, radius, axis?: "y"|"x"|"z", startDeg?, endDeg?, faceCenter? }`.
+- Root-level streaming & LOD options on `Model3dBlueprint`: `streamingMode?: "Default"|"Atomic"|"Persistent"|"PersistentPerPlayer"|"Nonatomic"`, `levelOfDetail?: "Disabled"|"Low"|"Medium"|"High"`. Modifiers on any node: `mirror: "x"|"z"|"xz"`, `repeat: { count, step: [dx,dy,dz], rotStep? }`, `radial: { count, radius, axis?: "y"|"x"|"z", startDeg?, endDeg?, faceCenter? }`.
 
 ## Example 1: Cozy Cottage (`room` + gable roof + `stairs` + lantern `light`)
 

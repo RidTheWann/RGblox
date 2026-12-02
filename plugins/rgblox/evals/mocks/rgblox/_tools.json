@@ -529,7 +529,7 @@
     },
     {
       "name": "model_build",
-      "description": "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
+      "description": "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -700,6 +700,110 @@
           "controller_output": {
             "description": "Relative .luau path inside project for controller (when write=true & emit_controller=true).",
             "type": "string"
+          },
+          "file": {
+            "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "world_build",
+      "description": "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "lighting",
+              "inspect",
+              "presets"
+            ]
+          },
+          "biome": {
+            "description": "Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza.",
+            "type": "string",
+            "enum": [
+              "tropical-island",
+              "cyber-city-hub",
+              "japanese-sanctuary",
+              "haunted-manor-grounds",
+              "tactical-arena",
+              "fashion-plaza"
+            ]
+          },
+          "lighting": {
+            "description": "Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel.",
+            "type": "string",
+            "enum": [
+              "golden-hour",
+              "cyberpunk-night",
+              "stylized-day",
+              "horror-fog",
+              "cozy-dusk",
+              "arctic-crisp",
+              "volcanic-ember",
+              "glam-pastel"
+            ]
+          },
+          "world": {
+            "description": "Custom WorldBlueprint object (zones, size, seed, style, biome, lighting).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "format": {
+            "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "model.json",
+              "luau"
+            ]
+          },
+          "emit_terrain": {
+            "description": "Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview).",
+            "type": "boolean"
+          },
+          "emit_lighting_script": {
+            "description": "Also emit --!strict Lighting/Atmosphere/Clouds/PostFX setup Luau script.",
+            "type": "boolean"
+          },
+          "output": {
+            "description": "Relative .model.json or .luau path inside project (for write=true).",
+            "type": "string"
+          },
+          "terrain_output": {
+            "description": "Relative .luau path inside project for Terrain generator (when write=true).",
+            "type": "string"
+          },
+          "lighting_output": {
+            "description": "Relative .luau path inside project for Lighting applier (when write=true).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write output files to disk (default false: dry-run QA + preview).",
+            "type": "boolean"
           },
           "file": {
             "description": "Existing .model.json path inside project (for mode=inspect).",

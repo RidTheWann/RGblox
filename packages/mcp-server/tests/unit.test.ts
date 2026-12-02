@@ -13,7 +13,8 @@ import { compileShorthand, stripProse } from "../src/core/compact.ts";
 import { CURATED_PROPS } from "../src/core/curated.ts";
 import { analyzeGui, compileGui, GUI_TEMPLATES, GUI_THEMES, resolveTheme } from "../src/core/gui.ts";
 import { emitLuauBuilder, resolveAssetFormat } from "../src/core/luau-emit.ts";
-import { analyzeModel3d, compileModel3d, isOrthonormal, MODEL3D_TEMPLATES, parseColor, STYLE_PALETTES, type Mat3 } from "../src/core/model3d.ts";
+import { analyzeModel3d, compileModel3d, isOrthonormal, MODEL3D_TEMPLATES, parseColor, STYLE_PALETTES, type Mat3, type RojoModelNode } from "../src/core/model3d.ts";
+import { analyzeWorld, compileLightingRig, compileWorld, generateTerrainLuau, LIGHTING_PRESETS, WORLD_BIOMES } from "../src/core/world.ts";
 import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
@@ -799,5 +800,237 @@ describe("Rojo-optional Luau builder & Trending 3D kits", () => {
     });
     assert.ok(overloaded.qa.issues.some((i) => i.code === "shadow-light-overload"));
     assert.ok(overloaded.qa.issues.some((i) => i.code === "excessive-neon-bloom"));
+  });
+});
+
+describe("World building engine (world_build) & 3D micro-detailing", () => {
+  it("compiles all 6 new 3D primitives, room.detailPass, decals/particles/fire, SpawnLocation, and Atomic streaming", () => {
+    const detailed = compileModel3d({
+      name: "MicroDetailedShrine",
+      parts: [
+        { kind: "part", name: "Pad", shape: "SpawnLocation", size: [8, 1, 8], pos: [0, 0.5, 18], color: "stone", material: "SmoothPlastic" },
+        {
+          kind: "room",
+          name: "Hall",
+          size: [16, 10, 14],
+          pos: [0, 0, 0],
+          detailPass: true,
+          openings: [{ wall: "S", offset: 0, width: 5, height: 8, bottom: 0, frame: true }],
+        },
+        { kind: "hinge_door", name: "EntryDoor", pos: [0, 0, 7.2], width: 4.5, height: 7.5, dynamic: true },
+        { kind: "dome", name: "RoofDome", pos: [0, 10.5, 0], radius: 4, height: 3.5, rings: 3, finial: true },
+        { kind: "frame_trim", name: "SignFrame", pos: [0, 5, -7.2], width: 4, depth: 0.4, height: 2.5 },
+        { kind: "catenary", name: "StringLights", from: [-6, 8, 9], to: [6, 8, 9], sag: 1.5, segments: 6, bulbs: true },
+        { kind: "boulder", name: "MossBoulder", pos: [-9, 0, 6], size: [4, 3, 4], lobes: 4, seed: 7 },
+        { kind: "prop_cluster", name: "ForestFoliage", preset: "forest-floor", radius: 4, count: 4, pos: [8, 0, 6], seed: 11 },
+        {
+          kind: "part",
+          name: "BrazierBowl",
+          size: [2, 1.5, 2],
+          pos: [0, 0.75, 11],
+          color: "iron",
+          material: "Metal",
+          decals: [{ face: "Front", texture: "rbxassetid://123456" }],
+          textures: [{ face: "Top", texture: "rbxassetid://654321", studsPerTileU: 2, studsPerTileV: 2 }],
+          particles: { rate: 12, lifetime: [0.5, 1.2], speed: [1, 3] },
+          fire: { heat: 6, size: 3 },
+        },
+      ],
+    });
+    assert.deepEqual(detailed.qa.issues.filter((i) => i.severity === "error"), []);
+    assert.deepEqual(detailed.model.properties?.ModelStreamingMode, { Enum: "Atomic" });
+
+    const serialized = JSON.stringify(detailed.model);
+    assert.match(serialized, /"className":"SpawnLocation"/);
+    assert.match(serialized, /"className":"HingeConstraint"/);
+    assert.match(serialized, /"className":"ProximityPrompt"/);
+    assert.match(serialized, /"className":"Decal"/);
+    assert.match(serialized, /"className":"Texture"/);
+    assert.match(serialized, /"className":"ParticleEmitter"/);
+    assert.match(serialized, /"className":"Fire"/);
+    assert.match(serialized, /Pilaster_/);
+    assert.match(serialized, /Cornice_/);
+    assert.match(serialized, /Finial/);
+
+    // prop_cluster parts must disable CanCollide and CanQuery
+    const propCluster = (detailed.model.children ?? []).find((c) => c.name === "ForestFoliage");
+    assert.ok(propCluster && (propCluster.children?.length ?? 0) >= 4);
+    for (const ch of propCluster.children ?? []) {
+      assert.equal(ch.properties?.CanCollide, false);
+      assert.equal(ch.properties?.CanQuery, false);
+    }
+  });
+
+  it("flags decorative-collision-waste and missing-streaming-atomic in model QA", () => {
+    const manualModel: RojoModelNode = {
+      name: "UnoptimizedModel",
+      className: "Model",
+      children: [
+        {
+          name: "DetailPebble",
+          className: "Part",
+          properties: {
+            Anchored: true,
+            CanCollide: true,
+            Size: { Vector3: [0.5, 0.5, 0.5] },
+            CFrame: { CFrame: { position: [0, 0.25, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+          },
+        },
+        ...Array.from({ length: 24 }, (_, idx) => ({
+          name: `Plank_${idx}`,
+          className: "Part",
+          properties: {
+            Anchored: true,
+            CanCollide: true,
+            Size: { Vector3: [1, 1, 1] },
+            CFrame: { CFrame: { position: [idx * 2, 0.5, 4], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+          },
+        })),
+      ],
+    };
+    const qa = analyzeModel3d(manualModel);
+    assert.ok(qa.issues.some((i) => i.code === "decorative-collision-waste"), JSON.stringify(qa.issues));
+    assert.ok(qa.issues.some((i) => i.code === "missing-streaming-atomic"), JSON.stringify(qa.issues));
+  });
+
+  it("compiles all 6 WORLD_BIOMES with Grade A (100/100) and zero QA issues", () => {
+    assert.equal(WORLD_BIOMES.length, 6);
+    for (const biome of WORLD_BIOMES) {
+      const res = compileWorld({ biome });
+      assert.equal(res.qa.grade, "A", `${biome} got ${res.qa.score}: ${JSON.stringify(res.qa.issues)}`);
+      assert.equal(res.qa.score, 100, `${biome} issues: ${JSON.stringify(res.qa.issues)}`);
+      assert.deepEqual(res.qa.issues, []);
+      assert.equal(res.qa.hasAtmosphere, true);
+      assert.ok(res.qa.spawnCount >= 1);
+      assert.ok(res.qa.maxLandmarkHeight >= 18);
+    }
+  });
+
+  it("compiles all 8 LIGHTING_PRESETS and procedural Terrain Luau scripts cleanly", () => {
+    assert.equal(Object.keys(LIGHTING_PRESETS).length, 8);
+    for (const mood of Object.keys(LIGHTING_PRESETS) as Array<keyof typeof LIGHTING_PRESETS>) {
+      const rig = compileLightingRig(mood);
+      const classes = new Set(rig.children.map((c) => c.className));
+      assert.ok(classes.has("Atmosphere"), mood);
+      assert.ok(classes.has("Sky"), mood);
+      assert.ok(classes.has("Clouds"), mood);
+      assert.ok(classes.has("BloomEffect"), mood);
+      assert.ok(classes.has("ColorCorrectionEffect"), mood);
+      assert.ok(classes.has("SunRaysEffect"), mood);
+      assert.match(rig.luauApplier, /^--!strict/);
+      assert.match(rig.luauApplier, /Enum\.LightingTechnology\.Future/);
+    }
+
+    const terrainLuau = generateTerrainLuau({ biome: "tropical-island", size: 120, seed: 42 });
+    assert.match(terrainLuau, /^--!strict/);
+    assert.match(terrainLuau, /Workspace\.Terrain/);
+    assert.match(terrainLuau, /math\.noise/);
+    assert.match(terrainLuau, /FillBlock/);
+    assert.match(terrainLuau, /task\.wait\(\)/);
+  });
+
+  it("detects all 8 World QA issue codes when a world has layout or lighting flaws", () => {
+    const flawedWorld: RojoModelNode = {
+      name: "FlawedWorld",
+      className: "Folder",
+      children: [
+        // Two overlapping zones at [0,0,0] + no SpawnLocation + no tall landmark + no Atmosphere + >6 shadow lights + >1500 parts + Model missing streaming
+        {
+          name: "ZoneA",
+          className: "Model",
+          children: Array.from({ length: 22 }, (_, i) => ({
+            name: `PartA_${i}`,
+            className: "Part",
+            properties: {
+              Anchored: true,
+              Size: { Vector3: [4, 2, 4] },
+              CFrame: { CFrame: { position: [i * 5, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+            },
+            children: i < 12 ? [{ name: "L", className: "PointLight", properties: { Shadows: true, Range: 16 } }] : [],
+          })),
+        },
+        {
+          name: "ZoneB",
+          className: "Model",
+          properties: { ModelStreamingMode: "Atomic" },
+          children: [
+            {
+              name: "OverlapBlock",
+              className: "Part",
+              properties: {
+                Anchored: true,
+                Size: { Vector3: [10, 4, 10] },
+                CFrame: { CFrame: { position: [5, 2, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+              },
+            },
+          ],
+        },
+      ],
+    };
+    const qa1 = analyzeWorld(flawedWorld);
+    assert.ok(qa1.issues.some((i) => i.code === "missing-spawn"));
+    assert.ok(qa1.issues.some((i) => i.code === "missing-landmark"));
+    assert.ok(qa1.issues.some((i) => i.code === "zone-overlap"));
+    assert.ok(qa1.issues.some((i) => i.code === "missing-atmosphere"));
+    assert.ok(qa1.issues.some((i) => i.code === "shadow-light-overload"));
+    assert.ok(qa1.issues.some((i) => i.code === "missing-streaming-mode"));
+
+    // Spawn clutter + excessive parts check
+    const cluttered: RojoModelNode = {
+      name: "ClutteredWorld",
+      className: "Folder",
+      children: [
+        {
+          name: "SpawnZone",
+          className: "Model",
+          properties: { ModelStreamingMode: "Atomic" },
+          children: [
+            {
+              name: "Pad",
+              className: "SpawnLocation",
+              properties: {
+                Anchored: true,
+                Size: { Vector3: [8, 1, 8] },
+                CFrame: { CFrame: { position: [0, 0.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+              },
+            },
+            {
+              name: "Blocker",
+              className: "Part",
+              properties: {
+                Anchored: true,
+                Size: { Vector3: [4, 20, 4] },
+                CFrame: { CFrame: { position: [2, 10, 2], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+              },
+            },
+            ...Array.from({ length: 1505 }, (_, i) => ({
+              name: `Tiny_${i}`,
+              className: "Part",
+              properties: {
+                Anchored: true,
+                Size: { Vector3: [1, 1, 1] },
+                CFrame: { CFrame: { position: [30 + (i % 50) * 2, 0.5, Math.floor(i / 50) * 2], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } },
+              },
+            })),
+          ],
+        },
+        { name: "LightingRig", className: "Folder", children: [{ name: "Atmosphere", className: "Atmosphere", properties: {} }] },
+      ],
+    };
+    const qa2 = analyzeWorld(cluttered);
+    assert.ok(qa2.issues.some((i) => i.code === "spawn-clutter"));
+    assert.ok(qa2.issues.some((i) => i.code === "excessive-world-parts"));
+  });
+
+  it("compiles w: and /world shorthands to world-lighting skill", () => {
+    const a = compileShorthand("w: tropical island");
+    assert.equal(a.kind, "world");
+    assert.equal(a.task, "tropical island");
+    assert.equal(a.suggested_skill, "world-lighting");
+
+    const b = compileShorthand("/world neon city");
+    assert.equal(b.kind, "world");
+    assert.equal(b.task, "neon city");
+    assert.equal(b.suggested_skill, "world-lighting");
   });
 });

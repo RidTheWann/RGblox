@@ -13,7 +13,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 17 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 18 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -49,9 +49,10 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "studio_selftest",
           "verify_playtest",
           "verify_static",
+          "world_build",
         ],
       );
-      assert.ok(tools.length <= 17);
+      assert.ok(tools.length <= 18);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
@@ -133,6 +134,38 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         arguments: { mode: "strip", input: "Sure, here is the code:\n```luau\nreturn 1\n```\nHope this helps!" },
       });
       assert.match((stripped.content as Array<{ text: string }>)[0]!.text, /1 block\(s\)/);
+      const worldPresets = await client.callTool({ name: "world_build", arguments: { mode: "presets" } });
+      assert.match((worldPresets.content as Array<{ text: string }>)[0]!.text, /World presets: 6 biomes, 8 lighting moods, 19 3D node kinds/);
+      const worldLighting = await client.callTool({
+        name: "world_build",
+        arguments: { mode: "lighting", lighting: "cyberpunk-night" },
+      });
+      const worldLightingText = (worldLighting.content as Array<{ text: string }>)[0]!.text;
+      assert.match(worldLightingText, /Dry run Future lighting rig \(cyberpunk-night\):/);
+      assert.match(worldLightingText, /Enum\.LightingTechnology\.Future/);
+      const worldDry = await client.callTool({
+        name: "world_build",
+        arguments: { biome: "tropical-island", format: "luau", emit_terrain: true },
+      });
+      const worldDryText = (worldDry.content as Array<{ text: string }>)[0]!.text;
+      assert.match(worldDryText, /Dry run world \(tropical-island, golden-hour, luau\): grade A/);
+      assert.match(worldDryText, /--!strict/);
+      const worldWrite = await client.callTool({
+        name: "world_build",
+        arguments: {
+          biome: "tactical-arena",
+          write: true,
+          output: "src/worlds/Arena.model.json",
+          emit_terrain: true,
+          terrain_output: "src/worlds/ArenaTerrain.luau",
+        },
+      });
+      assert.match((worldWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/worlds\/Arena\.model\.json, src\/worlds\/ArenaTerrain\.luau/);
+      const worldQa = await client.callTool({
+        name: "world_build",
+        arguments: { mode: "inspect", file: "src/worlds/Arena.model.json" },
+      });
+      assert.match((worldQa.content as Array<{ text: string }>)[0]!.text, /World QA src\/worlds\/Arena\.model\.json: grade A/);
       if (lune) {
         const diff = await client.callTool({ name: "studio_diff", arguments: {} });
         const diffText = (diff.content as Array<{ text: string }>)[0]!.text;

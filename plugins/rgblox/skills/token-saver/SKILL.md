@@ -26,8 +26,9 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 | `v:` / `/verify` | Run ladder | Call `verify_static`, report 1 line per step |
 | `p:` / `/push` | Dry-run push | Diff/dry-run `studio_push`, show `plan_hash` & deletes, wait for yes |
 | `d:` / `/doctor` | Setup check | `rgblox_status` + toolchain table |
-| `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` -> fix QA -> `.model.json` |
+| `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` (19 kinds) -> fix 12-rule QA -> `.model.json` / Luau |
 | `ui:` / `/ui` | Game UI | Base-Frame theme -> `gui_build` -> QA grade A -> `.model.json` + optional Luau tween controller |
+| `w:` / `/world` | World & lighting | Biome + 10–30s sightline + Future lighting + Terrain -> `world_build` -> World QA grade A |
 
 ## Tools
 

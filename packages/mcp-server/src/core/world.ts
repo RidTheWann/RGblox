@@ -1,0 +1,1129 @@
+import { isPlainObject } from "../util/json.ts";
+import { emitLuauBuilder } from "./luau-emit.ts";
+import {
+  analyzeModel3d,
+  compileModel3d,
+  obbToAabb,
+  parseColor,
+  type Mat3,
+  type Model3dBlueprint,
+  type Model3dStyleName,
+  type Model3dTemplateName,
+  type RojoModelNode,
+  type Vec3,
+} from "./model3d.ts";
+
+export type LightingMood =
+  | "golden-hour"
+  | "cyberpunk-night"
+  | "stylized-day"
+  | "horror-fog"
+  | "cozy-dusk"
+  | "arctic-crisp"
+  | "volcanic-ember"
+  | "glam-pastel";
+
+export type WorldBiomeName =
+  | "tropical-island"
+  | "cyber-city-hub"
+  | "japanese-sanctuary"
+  | "haunted-manor-grounds"
+  | "tactical-arena"
+  | "fashion-plaza";
+
+export const WORLD_BIOMES: readonly WorldBiomeName[] = [
+  "tropical-island",
+  "cyber-city-hub",
+  "japanese-sanctuary",
+  "haunted-manor-grounds",
+  "tactical-arena",
+  "fashion-plaza",
+] as const;
+
+export interface LightingMoodSpec {
+  clockTime: number;
+  brightness: number;
+  ambient: string;
+  outdoorAmbient: string;
+  envDiffuse: number;
+  envSpecular: number;
+  shadowSoftness: number;
+  exposure: number;
+  atmoDensity: number;
+  atmoOffset: number;
+  atmoColor: string;
+  atmoDecay: string;
+  atmoGlare: number;
+  atmoHaze: number;
+  cloudCover: number;
+  cloudDensity: number;
+  cloudColor: string;
+  bloomIntensity: number;
+  bloomThreshold: number;
+  ccContrast: number;
+  ccSaturation: number;
+  ccTint: string;
+  sunRaysIntensity: number;
+  dofFarIntensity?: number;
+}
+
+export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
+  "golden-hour": {
+    clockTime: 17.4,
+    brightness: 2.4,
+    ambient: "#473D42",
+    outdoorAmbient: "#755C52",
+    envDiffuse: 0.75,
+    envSpecular: 0.9,
+    shadowSoftness: 0.25,
+    exposure: 0.1,
+    atmoDensity: 0.32,
+    atmoOffset: 0.15,
+    atmoColor: "#D9AD8F",
+    atmoDecay: "#EB9461",
+    atmoGlare: 0.35,
+    atmoHaze: 1.6,
+    cloudCover: 0.45,
+    cloudDensity: 0.65,
+    cloudColor: "#FFE4C4",
+    bloomIntensity: 0.35,
+    bloomThreshold: 0.95,
+    ccContrast: 0.06,
+    ccSaturation: 0.12,
+    ccTint: "#FFF7ED",
+    sunRaysIntensity: 0.14,
+  },
+  "cyberpunk-night": {
+    clockTime: 22.5,
+    brightness: 0.9,
+    ambient: "#1A1F33",
+    outdoorAmbient: "#242947",
+    envDiffuse: 0.5,
+    envSpecular: 1.0,
+    shadowSoftness: 0.15,
+    exposure: 0.2,
+    atmoDensity: 0.42,
+    atmoOffset: 0.0,
+    atmoColor: "#242E57",
+    atmoDecay: "#591F73",
+    atmoGlare: 0.1,
+    atmoHaze: 2.4,
+    cloudCover: 0.55,
+    cloudDensity: 0.75,
+    cloudColor: "#312E81",
+    bloomIntensity: 0.6,
+    bloomThreshold: 0.9,
+    ccContrast: 0.12,
+    ccSaturation: 0.18,
+    ccTint: "#E0E7FF",
+    sunRaysIntensity: 0.04,
+  },
+  "stylized-day": {
+    clockTime: 13.5,
+    brightness: 2.2,
+    ambient: "#596170",
+    outdoorAmbient: "#8C99AD",
+    envDiffuse: 0.85,
+    envSpecular: 0.6,
+    shadowSoftness: 0.35,
+    exposure: 0.05,
+    atmoDensity: 0.22,
+    atmoOffset: 0.25,
+    atmoColor: "#C2DBFA",
+    atmoDecay: "#A6C7F2",
+    atmoGlare: 0.15,
+    atmoHaze: 1.1,
+    cloudCover: 0.38,
+    cloudDensity: 0.55,
+    cloudColor: "#FFFFFF",
+    bloomIntensity: 0.22,
+    bloomThreshold: 1.0,
+    ccContrast: 0.04,
+    ccSaturation: 0.1,
+    ccTint: "#FFFFFF",
+    sunRaysIntensity: 0.08,
+  },
+  "horror-fog": {
+    clockTime: 1.5,
+    brightness: 0.45,
+    ambient: "#17171A",
+    outdoorAmbient: "#22242A",
+    envDiffuse: 0.35,
+    envSpecular: 0.7,
+    shadowSoftness: 0.1,
+    exposure: -0.15,
+    atmoDensity: 0.58,
+    atmoOffset: 0.0,
+    atmoColor: "#27272A",
+    atmoDecay: "#18181B",
+    atmoGlare: 0.05,
+    atmoHaze: 3.4,
+    cloudCover: 0.82,
+    cloudDensity: 0.85,
+    cloudColor: "#3F3F46",
+    bloomIntensity: 0.3,
+    bloomThreshold: 0.95,
+    ccContrast: 0.16,
+    ccSaturation: -0.22,
+    ccTint: "#CBD5E1",
+    sunRaysIntensity: 0.02,
+    dofFarIntensity: 0.25,
+  },
+  "cozy-dusk": {
+    clockTime: 18.2,
+    brightness: 1.8,
+    ambient: "#3D314A",
+    outdoorAmbient: "#6B526E",
+    envDiffuse: 0.7,
+    envSpecular: 0.8,
+    shadowSoftness: 0.3,
+    exposure: 0.12,
+    atmoDensity: 0.34,
+    atmoOffset: 0.12,
+    atmoColor: "#F9A8D4",
+    atmoDecay: "#7C3AED",
+    atmoGlare: 0.25,
+    atmoHaze: 1.7,
+    cloudCover: 0.5,
+    cloudDensity: 0.6,
+    cloudColor: "#FBCFE8",
+    bloomIntensity: 0.38,
+    bloomThreshold: 0.92,
+    ccContrast: 0.05,
+    ccSaturation: 0.14,
+    ccTint: "#FDF2F8",
+    sunRaysIntensity: 0.12,
+  },
+  "arctic-crisp": {
+    clockTime: 10.5,
+    brightness: 2.5,
+    ambient: "#5C768D",
+    outdoorAmbient: "#94B3CC",
+    envDiffuse: 0.9,
+    envSpecular: 0.85,
+    shadowSoftness: 0.4,
+    exposure: 0.05,
+    atmoDensity: 0.26,
+    atmoOffset: 0.2,
+    atmoColor: "#E0F2FE",
+    atmoDecay: "#93C5FD",
+    atmoGlare: 0.2,
+    atmoHaze: 1.3,
+    cloudCover: 0.3,
+    cloudDensity: 0.45,
+    cloudColor: "#F0F9FF",
+    bloomIntensity: 0.28,
+    bloomThreshold: 1.0,
+    ccContrast: 0.05,
+    ccSaturation: 0.04,
+    ccTint: "#F0F9FF",
+    sunRaysIntensity: 0.1,
+  },
+  "volcanic-ember": {
+    clockTime: 19.6,
+    brightness: 1.4,
+    ambient: "#3B1D14",
+    outdoorAmbient: "#5E2A1A",
+    envDiffuse: 0.55,
+    envSpecular: 0.85,
+    shadowSoftness: 0.2,
+    exposure: 0.05,
+    atmoDensity: 0.46,
+    atmoOffset: 0.05,
+    atmoColor: "#EA580C",
+    atmoDecay: "#7F1D1D",
+    atmoGlare: 0.3,
+    atmoHaze: 2.8,
+    cloudCover: 0.72,
+    cloudDensity: 0.8,
+    cloudColor: "#7C2D12",
+    bloomIntensity: 0.52,
+    bloomThreshold: 0.9,
+    ccContrast: 0.14,
+    ccSaturation: 0.15,
+    ccTint: "#FFEDD5",
+    sunRaysIntensity: 0.08,
+  },
+  "glam-pastel": {
+    clockTime: 15.2,
+    brightness: 2.3,
+    ambient: "#6D546E",
+    outdoorAmbient: "#A888A8",
+    envDiffuse: 0.85,
+    envSpecular: 0.95,
+    shadowSoftness: 0.35,
+    exposure: 0.12,
+    atmoDensity: 0.24,
+    atmoOffset: 0.2,
+    atmoColor: "#FBCFE8",
+    atmoDecay: "#F9A8D4",
+    atmoGlare: 0.22,
+    atmoHaze: 1.2,
+    cloudCover: 0.35,
+    cloudDensity: 0.45,
+    cloudColor: "#FFF1F2",
+    bloomIntensity: 0.32,
+    bloomThreshold: 0.95,
+    ccContrast: 0.03,
+    ccSaturation: 0.12,
+    ccTint: "#FFF1F2",
+    sunRaysIntensity: 0.1,
+  },
+};
+
+export interface CompiledLightingRig {
+  mood: LightingMood;
+  lightingProps: Record<string, unknown>;
+  children: RojoModelNode[];
+  luauApplier: string;
+}
+
+export function compileLightingRig(moodName: LightingMood = "golden-hour", overrides?: Partial<LightingMoodSpec>): CompiledLightingRig {
+  const mood = LIGHTING_PRESETS[moodName] ? moodName : "golden-hour";
+  const spec: LightingMoodSpec = { ...LIGHTING_PRESETS[mood], ...(overrides ?? {}) };
+
+  const lightingProps: Record<string, unknown> = {
+    Technology: { Enum: "Future" },
+    ClockTime: spec.clockTime,
+    Brightness: spec.brightness,
+    Ambient: { Color3: parseColor(spec.ambient) },
+    OutdoorAmbient: { Color3: parseColor(spec.outdoorAmbient) },
+    EnvironmentDiffuseScale: spec.envDiffuse,
+    EnvironmentSpecularScale: spec.envSpecular,
+    GlobalShadows: true,
+    ShadowSoftness: spec.shadowSoftness,
+    ExposureCompensation: spec.exposure,
+  };
+
+  const children: RojoModelNode[] = [
+    {
+      name: "Atmosphere",
+      className: "Atmosphere",
+      properties: {
+        Density: spec.atmoDensity,
+        Offset: spec.atmoOffset,
+        Color: { Color3: parseColor(spec.atmoColor) },
+        Decay: { Color3: parseColor(spec.atmoDecay) },
+        Glare: spec.atmoGlare,
+        Haze: spec.atmoHaze,
+      },
+    },
+    {
+      name: "Sky",
+      className: "Sky",
+      properties: {
+        CelestialBodiesShown: true,
+        StarCount: mood === "cyberpunk-night" || mood === "horror-fog" ? 3000 : 1200,
+        SunAngularSize: 18,
+        MoonAngularSize: 11,
+      },
+    },
+    {
+      name: "Clouds",
+      className: "Clouds",
+      properties: {
+        Enabled: true,
+        Cover: spec.cloudCover,
+        Density: spec.cloudDensity,
+        Color: { Color3: parseColor(spec.cloudColor) },
+      },
+    },
+    {
+      name: "Bloom",
+      className: "BloomEffect",
+      properties: {
+        Enabled: true,
+        Intensity: spec.bloomIntensity,
+        Size: 22,
+        Threshold: spec.bloomThreshold,
+      },
+    },
+    {
+      name: "ColorCorrection",
+      className: "ColorCorrectionEffect",
+      properties: {
+        Enabled: true,
+        Contrast: spec.ccContrast,
+        Saturation: spec.ccSaturation,
+        TintColor: { Color3: parseColor(spec.ccTint) },
+      },
+    },
+    {
+      name: "SunRays",
+      className: "SunRaysEffect",
+      properties: {
+        Enabled: true,
+        Intensity: spec.sunRaysIntensity,
+        Spread: 0.45,
+      },
+    },
+  ];
+
+  if (spec.dofFarIntensity !== undefined) {
+    children.push({
+      name: "DepthOfField",
+      className: "DepthOfFieldEffect",
+      properties: {
+        Enabled: true,
+        FarIntensity: spec.dofFarIntensity,
+        FocusDistance: 45,
+        InFocusRadius: 30,
+        NearIntensity: 0,
+      },
+    });
+  }
+
+  const lightingFolder: RojoModelNode = { name: "LightingEffects", className: "Folder", children };
+  const fxBuilder = emitLuauBuilder(lightingFolder, `Lighting effects builder (${mood})`);
+  const luauApplier = [
+    "--!strict",
+    `-- Auto-generated by RGblox world_build (${mood} lighting + Future tech + Atmosphere/Clouds/PostFX).`,
+    'local Lighting = game:GetService("Lighting")',
+    'local Workspace = game:GetService("Workspace")',
+    "",
+    '(Lighting :: any).Technology = Enum.LightingTechnology.Future',
+    `Lighting.ClockTime = ${spec.clockTime}`,
+    `Lighting.Brightness = ${spec.brightness}`,
+    `Lighting.Ambient = Color3.new(${parseColor(spec.ambient).join(", ")})`,
+    `Lighting.OutdoorAmbient = Color3.new(${parseColor(spec.outdoorAmbient).join(", ")})`,
+    `Lighting.EnvironmentDiffuseScale = ${spec.envDiffuse}`,
+    `Lighting.EnvironmentSpecularScale = ${spec.envSpecular}`,
+    "Lighting.GlobalShadows = true",
+    `Lighting.ShadowSoftness = ${spec.shadowSoftness}`,
+    `Lighting.ExposureCompensation = ${spec.exposure}`,
+    "",
+    `local buildEffects = (function()\n${fxBuilder.replace(/^--!strict\n/, "")}\nend)()`,
+    "local fxContainer = buildEffects(Lighting)",
+    'local clouds = fxContainer:FindFirstChild("Clouds")',
+    "if clouds and Workspace:FindFirstChildOfClass(\"Terrain\") then",
+    "\tclouds.Parent = Workspace.Terrain",
+    "end",
+    "for _, child in ipairs(fxContainer:GetChildren()) do",
+    "\tchild.Parent = Lighting",
+    "end",
+    "fxContainer:Destroy()",
+    "",
+  ].join("\n");
+
+  return { mood, lightingProps, children, luauApplier };
+}
+
+export interface TerrainGenOptions {
+  biome?: WorldBiomeName;
+  size?: number;
+  seed?: number;
+  waterLevel?: number;
+}
+
+export function generateTerrainLuau(opts: TerrainGenOptions = {}): string {
+  const biome = opts.biome ?? "tropical-island";
+  const half = Math.round((opts.size ?? 160) / 2);
+  const seed = opts.seed ?? 1337;
+  const waterY = opts.waterLevel ?? -4;
+
+  const waterHex =
+    biome === "tropical-island"
+      ? "#0EA5E9"
+      : biome === "haunted-manor-grounds"
+        ? "#334155"
+        : biome === "japanese-sanctuary"
+          ? "#38BDF8"
+          : "#0284C7";
+  const waterTransp = biome === "haunted-manor-grounds" ? 0.55 : 0.85;
+  const amp = biome === "tactical-arena" || biome === "fashion-plaza" ? 6 : biome === "tropical-island" ? 26 : 18;
+  const shapeMode = biome === "tropical-island" ? "island" : biome === "tactical-arena" || biome === "fashion-plaza" ? "plaza" : "hills";
+
+  const [wr, wg, wb] = parseColor(waterHex);
+  return [
+    "--!strict",
+    `-- Auto-generated by RGblox world_build procedural Workspace.Terrain generator (${biome}).`,
+    'local Workspace = game:GetService("Workspace")',
+    "",
+    "local terrain = Workspace.Terrain",
+    "terrain:Clear()",
+    `terrain.WaterColor = Color3.new(${wr}, ${wg}, ${wb})`,
+    `terrain.WaterTransparency = ${waterTransp}`,
+    "terrain.WaterWaveSize = 0.25",
+    "terrain.WaterWaveSpeed = 8",
+    "(terrain :: any).Decoration = true",
+    "",
+    `local HALF = ${half}`,
+    "local STEP = 8",
+    `local SEED = ${seed * 0.013}`,
+    `local WATER_Y = ${waterY}`,
+    `local AMP = ${amp}`,
+    `local MODE = "${shapeMode}"`,
+    "",
+    "-- Ring/outer terrain generation keeps center hub level for clean building & SpawnLocation pads:",
+    "local count = 0",
+    "for x = -HALF, HALF, STEP do",
+    "\tfor z = -HALF, HALF, STEP do",
+    "\t\tlocal dist = math.sqrt(x * x + z * z)",
+    "\t\tlocal n = math.noise(x * 0.022 + SEED, z * 0.022 + SEED)",
+    "\t\tlocal yTop = WATER_Y",
+    "\t\tlocal mat = Enum.Material.Grass",
+    '\t\tif MODE == "plaza" then',
+    "\t\t\tif dist < HALF * 0.65 then",
+    "\t\t\t\tyTop = -2",
+    "\t\t\t\tmat = Enum.Material.Pavement",
+    "\t\t\telse",
+    "\t\t\t\tyTop = -2 + math.max(0, n) * AMP",
+    "\t\t\t\tmat = Enum.Material.Rock",
+    "\t\t\tend",
+    '\t\telseif MODE == "island" then',
+    "\t\t\tlocal falloff = math.clamp(1 - (dist / (HALF * 0.92)) ^ 2, 0, 1)",
+    "\t\t\tif dist < HALF * 0.55 then",
+    "\t\t\t\tyTop = -1",
+    "\t\t\t\tmat = Enum.Material.Grass",
+    "\t\t\telse",
+    "\t\t\t\tyTop = WATER_Y - 4 + falloff * (AMP * (0.55 + 0.45 * n))",
+    "\t\t\t\tif yTop <= WATER_Y + 2 then mat = Enum.Material.Sand elseif yTop > 12 then mat = Enum.Material.Rock end",
+    "\t\t\tend",
+    "\t\telse",
+    "\t\t\tif dist < HALF * 0.5 then",
+    "\t\t\t\tyTop = -1",
+    "\t\t\t\tmat = Enum.Material.Grass",
+    "\t\t\telse",
+    "\t\t\t\tyTop = 2 + n * AMP",
+    "\t\t\t\tif yTop > 12 then mat = Enum.Material.Slate end",
+    "\t\t\tend",
+    "\t\tend",
+    "\t\tif yTop < WATER_Y then",
+    "\t\t\tterrain:FillBlock(CFrame.new(x, WATER_Y - 6, z), Vector3.new(STEP, 12, STEP), Enum.Material.Water)",
+    "\t\telse",
+    "\t\t\tlocal h = math.max(4, yTop + 12)",
+    "\t\t\tterrain:FillBlock(CFrame.new(x, yTop - h / 2, z), Vector3.new(STEP, h, STEP), mat)",
+    "\t\tend",
+    "\t\tcount += 1",
+    "\t\tif count % 160 == 0 then",
+    "\t\t\ttask.wait()",
+    "\t\tend",
+    "\tend",
+    "end",
+    "",
+  ].join("\n");
+}
+
+export interface WorldZoneSpec {
+  name: string;
+  role?: "spawn" | "landmark" | "midground" | "prop" | "path";
+  pos: Vec3;
+  rotY?: number;
+  template?: Model3dTemplateName;
+  style?: Model3dStyleName;
+  blueprint?: Model3dBlueprint;
+}
+
+export interface WorldBlueprint {
+  name?: string;
+  biome?: WorldBiomeName;
+  lighting?: LightingMood;
+  style?: Model3dStyleName;
+  size?: number;
+  seed?: number;
+  emitTerrain?: boolean;
+  emitLightingScript?: boolean;
+  zones?: WorldZoneSpec[];
+}
+
+export interface WorldIssue {
+  severity: "error" | "warning";
+  code: string;
+  target: string;
+  message: string;
+}
+
+export interface WorldQA {
+  zoneCount: number;
+  totalParts: number;
+  spawnCount: number;
+  shadowLightCount: number;
+  hasAtmosphere: boolean;
+  maxLandmarkHeight: number;
+  bounds: { min: Vec3; max: Vec3; size: Vec3 };
+  score: number;
+  grade: "A" | "B" | "C" | "D" | "F";
+  issues: WorldIssue[];
+}
+
+export interface CompiledWorld {
+  biome: WorldBiomeName;
+  lightingMood: LightingMood;
+  model: RojoModelNode;
+  lightingRig: CompiledLightingRig;
+  terrainScript?: string;
+  qa: WorldQA;
+}
+
+function round4(n: number): number {
+  const r = Math.round(n * 10_000) / 10_000;
+  return Object.is(r, -0) ? 0 : r;
+}
+
+function transformTree(node: RojoModelNode, offset: Vec3, rotYDeg = 0): void {
+  const rad = (rotYDeg * Math.PI) / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  const cf = (node.properties?.CFrame as { CFrame?: { position?: Vec3; orientation?: Mat3 } } | undefined)?.CFrame;
+  if (cf?.position) {
+    const [x, y, z] = cf.position;
+    const rx = x * c + z * s;
+    const rz = -x * s + z * c;
+    cf.position = [round4(rx + offset[0]), round4(y + offset[1]), round4(rz + offset[2])];
+    if (cf.orientation && rotYDeg !== 0) {
+      const m = cf.orientation;
+      cf.orientation = [
+        [round4(c * m[0][0] + s * m[2][0]), round4(c * m[0][1] + s * m[2][1]), round4(c * m[0][2] + s * m[2][2])],
+        [m[1][0], m[1][1], m[1][2]],
+        [round4(-s * m[0][0] + c * m[2][0]), round4(-s * m[0][1] + c * m[2][1]), round4(-s * m[0][2] + c * m[2][2])],
+      ];
+    }
+  }
+  for (const ch of node.children ?? []) transformTree(ch, offset, rotYDeg);
+}
+
+function buildZoneModel(zone: WorldZoneSpec, defaultStyle: Model3dStyleName): RojoModelNode {
+  const bp: Model3dBlueprint = zone.blueprint
+    ? { ...zone.blueprint, name: zone.name }
+    : zone.template
+      ? { name: zone.name, template: zone.template, style: zone.style ?? defaultStyle }
+      : { name: zone.name, parts: [{ kind: "part", name: "Marker", size: [2, 2, 2], pos: [0, 1, 0] }] };
+
+  const compiled = compileModel3d(bp);
+  const model: RojoModelNode = { ...compiled.model, name: zone.name };
+  if (zone.pos[0] !== 0 || zone.pos[1] !== 0 || zone.pos[2] !== 0 || (zone.rotY ?? 0) !== 0) {
+    transformTree(model, zone.pos, zone.rotY ?? 0);
+  }
+  return model;
+}
+
+export function buildBiomeBlueprint(bp: WorldBlueprint): {
+  biome: WorldBiomeName;
+  lighting: LightingMood;
+  style: Model3dStyleName;
+  zones: WorldZoneSpec[];
+} {
+  const biome: WorldBiomeName = bp.biome && WORLD_BIOMES.includes(bp.biome) ? bp.biome : "tropical-island";
+  const seed = bp.seed ?? 101;
+
+  const presets: Record<WorldBiomeName, { lighting: LightingMood; style: Model3dStyleName }> = {
+    "tropical-island": { lighting: "golden-hour", style: "cozy" },
+    "cyber-city-hub": { lighting: "cyberpunk-night", style: "cyberpunk" },
+    "japanese-sanctuary": { lighting: "cozy-dusk", style: "anime" },
+    "haunted-manor-grounds": { lighting: "horror-fog", style: "horror" },
+    "tactical-arena": { lighting: "stylized-day", style: "tactical" },
+    "fashion-plaza": { lighting: "glam-pastel", style: "glam" },
+  };
+  const cfg = presets[biome];
+  const lighting = bp.lighting ?? cfg.lighting;
+  const style = bp.style ?? cfg.style;
+
+  if (bp.zones && bp.zones.length > 0) {
+    return { biome, lighting, style, zones: bp.zones };
+  }
+
+  // Sightline rule: SpawnHub sits at Z=+46 looking directly North (-Z) through Midground (Z=0) to HeroLandmark (Z=-46).
+  if (biome === "tropical-island") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SpawnHub",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SpawnHub",
+            parts: [
+              { kind: "part", name: "SpawnDeck", size: [18, 1.2, 18], pos: [0, 0.6, 0], color: "wood", material: "WoodPlanks" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.45, 0], color: "sand", material: "SmoothPlastic" },
+              { kind: "catenary", name: "HarborLights", from: [-8, 6.5, -7], to: [8, 6.5, -7], sag: 1.5, segments: 6, bulbs: true, bulbColor: "neon_gold" },
+            ],
+          },
+        },
+        {
+          name: "MainPierPath",
+          role: "path",
+          pos: [0, 0, 24],
+          blueprint: {
+            name: "MainPierPath",
+            parts: [
+              { kind: "part", name: "PierWalkway", size: [7, 1.0, 20], pos: [0, 0.5, 0], color: "wood", material: "WoodPlanks" },
+              { kind: "fence", name: "PierRail_L", pos: [-3.2, 1.0, 0], rot: [0, 90, 0], length: 18, height: 2.8, color: "dark_wood" },
+              { kind: "fence", name: "PierRail_R", pos: [3.2, 1.0, 0], rot: [0, 90, 0], length: 18, height: 2.8, color: "dark_wood" },
+            ],
+          },
+        },
+        { name: "FishingCabin", role: "midground", pos: [0, 0, -2], template: "cozy-island-cabin", style },
+        {
+          name: "CoastalLighthouse",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "CoastalLighthouse",
+            parts: [
+              { kind: "stack", name: "TowerShaft", pos: [0, 0, 0], segments: 5, height: 28, bottomSize: [12, 12], topSize: [7.5, 7.5], shape: "Cylinder", color: "white", topColor: "brick", material: "Concrete" },
+              { kind: "dome", name: "BeaconCupola", pos: [0, 28, 0], radius: 4.2, height: 5.5, color: "iron", trimColor: "gold", finial: true },
+              { kind: "light_fixture", name: "BeaconLight", pos: [0, 26, 0], fixtureType: "spotlight", housingColor: "iron", lightColor: "neon_gold", range: 48, brightness: 2.5, volumetric: true, shadows: true },
+            ],
+          },
+        },
+        {
+          name: "WestGrove",
+          role: "prop",
+          pos: [-34, 0, 12],
+          blueprint: {
+            name: "WestGrove",
+            parts: [
+              { kind: "tree", name: "PalmA", pos: [-3, 0, -2], height: 15, style: "round", canopyColor: "grass" },
+              { kind: "boulder", name: "CoastRock", pos: [3.5, 0, 2], size: [5.5, 3.5, 4.5], seed },
+              { kind: "prop_cluster", name: "CoastClutter", pos: [0, 0, 0], preset: "coastal-rocks", radius: 7, count: 5, seed },
+            ],
+          },
+        },
+        {
+          name: "EastOutcrop",
+          role: "prop",
+          pos: [34, 0, -18],
+          blueprint: {
+            name: "EastOutcrop",
+            parts: [
+              { kind: "boulder", name: "CliffBoulder", pos: [0, 0, 0], size: [7, 5, 6], seed: seed + 7 },
+              { kind: "tree", name: "IslandPine", pos: [-4, 0, 4], height: 14, style: "pine" },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "cyber-city-hub") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SpawnPlaza",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SpawnPlaza",
+            parts: [
+              { kind: "part", name: "NeonFloor", size: [20, 1, 18], pos: [0, 0.5, 0], color: "obsidian", material: "Metal" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_cyan", material: "SmoothPlastic" },
+              { kind: "catenary", name: "PowerLine", from: [-9, 9, -7], to: [9, 9, -7], sag: 1.6, segments: 6, bulbs: true, bulbColor: "neon_cyan" },
+            ],
+          },
+        },
+        {
+          name: "NeonGateBridge",
+          role: "path",
+          pos: [0, 0, 20],
+          blueprint: {
+            name: "NeonGateBridge",
+            parts: [
+              { kind: "part", name: "BridgeDeck", size: [10, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "DiamondPlate" },
+              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_cyan", material: "Neon" },
+              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_purple", material: "Neon" },
+            ],
+          },
+        },
+        { name: "CoverZone_West", role: "midground", pos: [-26, 0, -4], template: "fps-cover-kit", style },
+        { name: "CoverZone_East", role: "midground", pos: [26, 0, -4], template: "fps-cover-kit", style, rotY: 180 },
+        {
+          name: "CyberSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "CyberSpire",
+            parts: [
+              { kind: "stack", name: "SpireCore", pos: [0, 0, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
+              { kind: "dome", name: "RelayDome", pos: [0, 34, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "japanese-sanctuary") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "CourtyardSpawn",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "CourtyardSpawn",
+            parts: [
+              { kind: "part", name: "StoneCourtyard", size: [18, 1, 18], pos: [0, 0.5, 0], color: "stone", material: "Cobblestone" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "white", material: "Marble" },
+              { kind: "catenary", name: "FestivalLanterns", from: [-8, 7, -7], to: [8, 7, -7], sag: 1.4, segments: 6, bulbs: true, bulbColor: "neon_red" },
+            ],
+          },
+        },
+        { name: "ToriiShrine", role: "midground", pos: [0, 0, 6], template: "anime-shrine", style },
+        {
+          name: "SacredPagoda",
+          role: "landmark",
+          pos: [0, 0, -46],
+          blueprint: {
+            name: "SacredPagoda",
+            parts: [
+              { kind: "stack", name: "PagodaTiers", pos: [0, 0, 0], segments: 5, height: 30, bottomSize: [16, 16], topSize: [6, 6], color: "brick", topColor: "obsidian", material: "Wood" },
+              { kind: "dome", name: "PagodaFinial", pos: [0, 30, 0], radius: 4, height: 6, color: "obsidian", trimColor: "gold", finial: true },
+              { kind: "tree", name: "AncientSakura_L", pos: [-14, 0, 6], height: 15, style: "sakura" },
+              { kind: "tree", name: "AncientSakura_R", pos: [14, 0, 6], height: 15, style: "sakura" },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "haunted-manor-grounds") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "FoggyGate",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "FoggyGate",
+            parts: [
+              { kind: "part", name: "GravelPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "Pavement" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "iron", material: "Slate" },
+              { kind: "fence", name: "IronFence_L", pos: [-7, 1, -8], length: 6, height: 4, color: "obsidian", material: "Metal" },
+              { kind: "fence", name: "IronFence_R", pos: [7, 1, -8], length: 6, height: 4, color: "obsidian", material: "Metal" },
+            ],
+          },
+        },
+        { name: "ManorHall", role: "midground", pos: [0, 0, 2], template: "horror-corridor", style },
+        {
+          name: "GothicBellTower",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "GothicBellTower",
+            parts: [
+              { kind: "stack", name: "BelfryBody", pos: [0, 0, 0], segments: 4, height: 32, bottomSize: [13, 13], topSize: [8, 8], color: "slate", topColor: "obsidian", material: "Cobblestone" },
+              { kind: "dome", name: "SpireCap", pos: [0, 32, 0], radius: 4.5, height: 8, color: "obsidian", trimColor: "iron", finial: true },
+              { kind: "tree", name: "DeadPine_L", pos: [-14, 0, 4], height: 16, style: "pine", canopyColor: "slate" },
+              { kind: "prop_cluster", name: "CryptClutter", pos: [12, 0, 6], preset: "dungeon-clutter", radius: 6, count: 5, seed },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "fashion-plaza") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "LobbySpawn",
+          role: "spawn",
+          pos: [0, 0, 48],
+          blueprint: {
+            name: "LobbySpawn",
+            parts: [
+              { kind: "part", name: "MarblePad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "marble", material: "Marble" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "white", material: "Marble" },
+              { kind: "catenary", name: "FairyLights", from: [-8, 7.5, -7], to: [8, 7.5, -7], sag: 1.4, segments: 6, bulbs: true, bulbColor: "#F472B6" },
+            ],
+          },
+        },
+        { name: "MainRunway", role: "midground", pos: [0, 0, 2], template: "runway-stage", style },
+        {
+          name: "GrandRotunda",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "GrandRotunda",
+            parts: [
+              { kind: "part", name: "RotundaPlinth", size: [22, 2, 18], pos: [0, 1, 0], color: "marble", material: "Marble" },
+              { kind: "pillar", name: "RotundaCol_L", pos: [-8, 2, 6], height: 18, radius: 1, round: true, color: "marble", trimColor: "gold" },
+              { kind: "pillar", name: "RotundaCol_R", pos: [8, 2, 6], height: 18, radius: 1, round: true, color: "marble", trimColor: "gold" },
+              { kind: "dome", name: "GrandCupola", pos: [0, 20, 0], radius: 9, height: 10, color: "#FCE7F3", trimColor: "gold", finial: true },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  // "tactical-arena"
+  return {
+    biome,
+    lighting,
+    style,
+    zones: [
+      {
+        name: "BlueTeamSpawn",
+        role: "spawn",
+        pos: [0, 0, 48],
+        blueprint: {
+          name: "BlueTeamSpawn",
+          parts: [
+            { kind: "part", name: "BlueFloor", size: [18, 1, 16], pos: [0, 0.5, 0], color: "slate", material: "Concrete" },
+            { kind: "part", name: "SpawnLocation_Blue", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_cyan", material: "SmoothPlastic" },
+          ],
+        },
+      },
+      {
+        name: "RedTeamSpawn",
+        role: "spawn",
+        pos: [0, 0, -48],
+        rotY: 180,
+        blueprint: {
+          name: "RedTeamSpawn",
+          parts: [
+            { kind: "part", name: "RedFloor", size: [18, 1, 16], pos: [0, 0.5, 0], color: "slate", material: "Concrete" },
+            { kind: "part", name: "SpawnLocation_Red", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_red", material: "SmoothPlastic" },
+          ],
+        },
+      },
+      { name: "WestLaneCover", role: "midground", pos: [-26, 0, 0], template: "fps-cover-kit", style },
+      { name: "EastLaneCover", role: "midground", pos: [26, 0, 0], template: "fps-cover-kit", style, rotY: 180 },
+      {
+        name: "CenterWatchtower",
+        role: "landmark",
+        pos: [0, 0, 0],
+        blueprint: {
+          name: "CenterWatchtower",
+          parts: [
+            { kind: "stack", name: "TowerBase", pos: [0, 0, 0], segments: 3, height: 22, bottomSize: [12, 12], topSize: [8, 8], color: "concrete", topColor: "slate", material: "Concrete" },
+            { kind: "dome", name: "RadarCap", pos: [0, 22, 0], radius: 4.5, height: 5, color: "slate", trimColor: "neon_gold", material: "Metal", finial: true },
+          ],
+        },
+      },
+    ],
+  };
+}
+
+export function analyzeWorld(worldModel: RojoModelNode): WorldQA {
+  const issues: WorldIssue[] = [];
+  const zones = (worldModel.children ?? []).filter((c) => c.className === "Model" || (c.className === "Folder" && c.name !== "LightingRig"));
+
+  let spawnCount = 0;
+  let shadowLightCount = 0;
+  let hasAtmosphere = false;
+  let maxLandmarkHeight = 0;
+  let totalParts = 0;
+
+  const zoneFootprints: Array<{ name: string; min: Vec3; max: Vec3 }> = [];
+  const spawnPositions: Array<{ name: string; pos: Vec3 }> = [];
+  const nonFloorBlocks: Array<{ name: string; aabb: { min: Vec3; max: Vec3 } }> = [];
+
+  const inspectWorldNode = (n: RojoModelNode, topZone?: string): void => {
+    if (n.className === "Atmosphere") hasAtmosphere = true;
+    if (n.className === "SpawnLocation") {
+      spawnCount += 1;
+      const cf = (n.properties?.CFrame as { CFrame?: { position?: Vec3 } } | undefined)?.CFrame;
+      if (cf?.position) spawnPositions.push({ name: n.name ?? "SpawnLocation", pos: cf.position });
+    }
+    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
+      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+    }
+    if (
+      n.className === "Part" ||
+      n.className === "WedgePart" ||
+      n.className === "CornerWedgePart" ||
+      n.className === "MeshPart" ||
+      n.className === "TrussPart" ||
+      n.className === "Seat" ||
+      n.className === "VehicleSeat"
+    ) {
+      totalParts += 1;
+      const sz = (n.properties?.Size as { Vector3?: Vec3 } | undefined)?.Vector3 ?? [2, 2, 2];
+      const cf = (n.properties?.CFrame as { CFrame?: { position?: Vec3; orientation?: Mat3 } } | undefined)?.CFrame;
+      const pos: Vec3 = cf?.position ?? [0, 0, 0];
+      const mat: Mat3 = cf?.orientation ?? [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ];
+      const aabb = obbToAabb(pos, mat, sz);
+      if (aabb.max[1] > maxLandmarkHeight) maxLandmarkHeight = round4(aabb.max[1]);
+      const isFloorLike = sz[1] <= 2.2 && aabb.min[1] <= 1.5;
+      if (!isFloorLike && (topZone ?? n.name)) {
+        nonFloorBlocks.push({ name: n.name ?? topZone ?? "Block", aabb });
+      }
+    }
+    for (const ch of n.children ?? []) inspectWorldNode(ch, topZone);
+  };
+
+  let worldMin: Vec3 = [Infinity, Infinity, Infinity];
+  let worldMax: Vec3 = [-Infinity, -Infinity, -Infinity];
+
+  for (const z of zones) {
+    inspectWorldNode(z, z.name);
+    const zQa = analyzeModel3d(z);
+    if (zQa.partCount > 0) {
+      zoneFootprints.push({ name: z.name ?? z.className, min: zQa.bounds.min, max: zQa.bounds.max });
+      worldMin = [Math.min(worldMin[0], zQa.bounds.min[0]), Math.min(worldMin[1], zQa.bounds.min[1]), Math.min(worldMin[2], zQa.bounds.min[2])];
+      worldMax = [Math.max(worldMax[0], zQa.bounds.max[0]), Math.max(worldMax[1], zQa.bounds.max[1]), Math.max(worldMax[2], zQa.bounds.max[2])];
+      if (z.className === "Model" && zQa.partCount >= 20 && zQa.partCount <= 120 && !z.properties?.ModelStreamingMode) {
+        issues.push({
+          severity: "warning",
+          code: "missing-streaming-mode",
+          target: z.name ?? "Zone",
+          message: `Zone "${z.name}" (${zQa.partCount} parts) lacks ModelStreamingMode="Atomic"`,
+        });
+      }
+    }
+  }
+  for (const ch of worldModel.children ?? []) {
+    if (!zones.includes(ch)) inspectWorldNode(ch);
+  }
+
+  if (spawnCount === 0) {
+    issues.push({
+      severity: "error",
+      code: "missing-spawn",
+      target: worldModel.name ?? "World",
+      message: "World has no SpawnLocation; add a SpawnHub with SpawnLocation for safe onboarding",
+    });
+  }
+  if (totalParts > 0 && maxLandmarkHeight < 22) {
+    issues.push({
+      severity: "warning",
+      code: "missing-landmark",
+      target: worldModel.name ?? "World",
+      message: `Tallest structure is only ${maxLandmarkHeight} studs (< 22); add a hero landmark visible within 10-30s`,
+    });
+  }
+  if (!hasAtmosphere) {
+    issues.push({
+      severity: "warning",
+      code: "missing-atmosphere",
+      target: worldModel.name ?? "World",
+      message: "World has no Atmosphere / LightingRig; pair with compileLightingRig for cohesive mood",
+    });
+  }
+  if (shadowLightCount > 10) {
+    issues.push({
+      severity: "warning",
+      code: "shadow-light-overload",
+      target: worldModel.name ?? "World",
+      message: `${shadowLightCount} shadow-casting lights exceed 10 across world; disable Shadows on secondary lights`,
+    });
+  }
+  if (totalParts > 1200) {
+    issues.push({
+      severity: "warning",
+      code: "excessive-world-parts",
+      target: worldModel.name ?? "World",
+      message: `${totalParts} total parts in one world file; split zones for StreamingEnabled optimization`,
+    });
+  }
+
+  for (let i = 0; i < zoneFootprints.length; i++) {
+    const a = zoneFootprints[i]!;
+    for (let j = i + 1; j < zoneFootprints.length; j++) {
+      const b = zoneFootprints[j]!;
+      const ox = Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]);
+      const oz = Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]);
+      if (ox > 1.0 && oz > 1.0) {
+        issues.push({
+          severity: "warning",
+          code: "zone-overlap",
+          target: `${a.name} <> ${b.name}`,
+          message: `Zone horizontal footprints overlap by ${round4(ox)}x${round4(oz)} studs`,
+        });
+      }
+    }
+  }
+
+  for (const sp of spawnPositions) {
+    for (const blk of nonFloorBlocks) {
+      const dx = Math.max(blk.aabb.min[0] - sp.pos[0], 0, sp.pos[0] - blk.aabb.max[0]);
+      const dz = Math.max(blk.aabb.min[2] - sp.pos[2], 0, sp.pos[2] - blk.aabb.max[2]);
+      const horizDist = Math.hypot(dx, dz);
+      if (horizDist < 6 && blk.aabb.max[1] > sp.pos[1] + 0.5) {
+        issues.push({
+          severity: "warning",
+          code: "spawn-clutter",
+          target: `${sp.name} <> ${blk.name}`,
+          message: `Obstacle within ${round4(horizDist)} studs of SpawnLocation obstructs sightline`,
+        });
+      }
+    }
+  }
+
+  if (!Number.isFinite(worldMin[0])) {
+    worldMin = [0, 0, 0];
+    worldMax = [0, 0, 0];
+  }
+
+  const errCount = issues.filter((i) => i.severity === "error").length;
+  const warnCount = issues.filter((i) => i.severity === "warning").length;
+  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 10));
+  const grade: WorldQA["grade"] = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
+
+  return {
+    zoneCount: zoneFootprints.length,
+    totalParts,
+    spawnCount,
+    shadowLightCount,
+    hasAtmosphere,
+    maxLandmarkHeight,
+    bounds: {
+      min: worldMin,
+      max: worldMax,
+      size: [round4(worldMax[0] - worldMin[0]), round4(worldMax[1] - worldMin[1]), round4(worldMax[2] - worldMin[2])],
+    },
+    score,
+    grade,
+    issues: issues.slice(0, 60),
+  };
+}
+
+export function compileWorld(raw: WorldBlueprint): CompiledWorld {
+  const cfg = buildBiomeBlueprint(raw);
+  const name = raw.name?.trim() || `${cfg.biome.replace(/(?:^|-)([a-z])/g, (_m, ch: string) => ch.toUpperCase())}World`;
+  const lightingRig = compileLightingRig(cfg.lighting);
+  const children: RojoModelNode[] = [];
+  for (const zone of cfg.zones) {
+    children.push(buildZoneModel(zone, cfg.style));
+  }
+  children.push({
+    name: "LightingRig",
+    className: "Folder",
+    attributes: { LightingMood: cfg.lighting, Technology: "Future" },
+    children: lightingRig.children,
+  });
+
+  const model: RojoModelNode = {
+    name,
+    className: "Folder",
+    attributes: { Biome: cfg.biome, Style: cfg.style },
+    children,
+  };
+
+  const qa = analyzeWorld(model);
+  const terrainScript =
+    raw.emitTerrain !== false
+      ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 })
+      : undefined;
+
+  return {
+    biome: cfg.biome,
+    lightingMood: cfg.lighting,
+    model,
+    lightingRig,
+    ...(terrainScript ? { terrainScript } : {}),
+    qa,
+  };
+}

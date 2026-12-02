@@ -6,6 +6,7 @@ import { compileShorthand, stripProse } from "../core/compact.ts";
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
+import { analyzeWorld, compileLightingRig, compileWorld, LIGHTING_PRESETS, WORLD_BIOMES, type LightingMood, type WorldBiomeName, type WorldBlueprint } from "../core/world.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
 import { readState } from "../core/state.ts";
@@ -434,7 +435,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "model_build",
     {
-      description: "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
+      description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
@@ -600,6 +601,155 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       return ok(
         `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
         { file: rel, ...(controllerRel ? { controller_file: controllerRel } : {}), format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa },
+      );
+    },
+  );
+
+  reg(
+    "world_build",
+    {
+      description: "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      inputSchema: {
+        project_dir: projectDirArg,
+        mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
+        biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
+        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
+        world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting)."),
+        format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        emit_terrain: z.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
+        emit_lighting_script: z.boolean().optional().describe("Also emit --!strict Lighting/Atmosphere/Clouds/PostFX setup Luau script."),
+        output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        terrain_output: z.string().optional().describe("Relative .luau path inside project for Terrain generator (when write=true)."),
+        lighting_output: z.string().optional().describe("Relative .luau path inside project for Lighting applier (when write=true)."),
+        write: z.boolean().optional().describe("Write output files to disk (default false: dry-run QA + preview)."),
+        file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const mode = (a.mode as "build" | "lighting" | "inspect" | "presets" | undefined) ?? "build";
+      if (mode === "presets") {
+        return ok(`World presets: ${WORLD_BIOMES.length} biomes, ${Object.keys(LIGHTING_PRESETS).length} lighting moods, ${MODEL3D_NODE_KINDS.length} 3D node kinds.`, {
+          biomes: WORLD_BIOMES,
+          lighting_moods: Object.keys(LIGHTING_PRESETS),
+          lighting_presets: LIGHTING_PRESETS,
+          zone_roles: ["spawn", "landmark", "midground", "prop", "path"],
+          node_kinds: MODEL3D_NODE_KINDS,
+        });
+      }
+      const p = openProject(ctx, a.project_dir as string | undefined);
+      const rootAbs = resolve(p.root);
+      if (mode === "lighting") {
+        const rig = compileLightingRig(a.lighting as LightingMood | undefined);
+        const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
+        if (!a.write) {
+          return ok(`Dry run Future lighting rig (${rig.mood}): ${rig.children.length} effect/sky child(ren).`, {
+            dry_run: true,
+            mood: rig.mood,
+            lighting_props: rig.lightingProps,
+            children: rig.children,
+            luau: rig.luauApplier,
+          });
+        }
+        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim()
+          ? a.lighting_output
+          : typeof a.output === "string" && a.output.trim()
+            ? a.output
+            : `src/server/${safeMood}Lighting.luau`;
+        const lOut = resolve(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync(dirname(lOut), { recursive: true });
+        writeFileSync(lOut, rig.luauApplier);
+        const rel = relative(rootAbs, lOut).split(sep).join(posix.sep);
+        return ok(`Wrote lighting applier ${rel} (${rig.mood}).`, { file: rel, mood: rig.mood, lighting_props: rig.lightingProps });
+      }
+      if (mode === "inspect") {
+        if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
+        const target = resolve(rootAbs, a.file);
+        if (!target.startsWith(rootAbs + sep) || !target.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync(target)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync(target, "utf8")) as RojoModelNode;
+        const qa = analyzeWorld(model);
+        return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
+      }
+
+      const rawBp = (a.world ? { ...(a.world as Record<string, unknown>) } : {}) as WorldBlueprint;
+      if (a.biome && !rawBp.biome) rawBp.biome = a.biome as WorldBiomeName;
+      if (a.lighting && !rawBp.lighting) rawBp.lighting = a.lighting as LightingMood;
+      if (a.emit_terrain !== undefined && rawBp.emitTerrain === undefined) rawBp.emitTerrain = Boolean(a.emit_terrain);
+      if (a.emit_lighting_script !== undefined && rawBp.emitLightingScript === undefined) rawBp.emitLightingScript = Boolean(a.emit_lighting_script);
+      if (!rawBp.biome && (!rawBp.zones || rawBp.zones.length === 0)) rawBp.biome = "tropical-island";
+
+      const res = compileWorld(rawBp);
+      const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
+      const safeName = String((rawBp.name ?? res.model.name ?? "World").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox World builder: ${safeName} (${res.biome})`) : undefined;
+
+      if (!a.write) {
+        return ok(`Dry run world (${res.biome}, ${res.lightingMood}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.zoneCount} zone(s), ${res.qa.totalParts} part(s).`, {
+          dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
+          biome: res.biome,
+          lighting_mood: res.lightingMood,
+          lighting_props: res.lightingRig.lightingProps,
+          qa: res.qa,
+          ...(luauCode ? { luau: luauCode } : { model: res.model }),
+          ...(res.terrainScript ? { terrain_luau: res.terrainScript } : {}),
+          ...(rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}),
+        });
+      }
+
+      const outRel = typeof a.output === "string" && a.output.trim()
+        ? a.output
+        : fmt === "luau"
+          ? `src/shared/${safeName}World.luau`
+          : `src/workspace/${safeName}.model.json`;
+      const out = resolve(rootAbs, outRel);
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
+      mkdirSync(dirname(out), { recursive: true });
+      writeFileSync(out, luauCode ?? prettyJson(res.model));
+      const rel = relative(rootAbs, out).split(sep).join(posix.sep);
+
+      let terrainRel: string | undefined;
+      if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
+        const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim()
+          ? a.terrain_output
+          : `src/server/${safeName}Terrain.luau`;
+        const tOut = resolve(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync(dirname(tOut), { recursive: true });
+        writeFileSync(tOut, res.terrainScript);
+        terrainRel = relative(rootAbs, tOut).split(sep).join(posix.sep);
+      }
+
+      let lightingRel: string | undefined;
+      if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
+        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim()
+          ? a.lighting_output
+          : `src/server/${safeName}Lighting.luau`;
+        const lOut = resolve(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync(dirname(lOut), { recursive: true });
+        writeFileSync(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative(rootAbs, lOut).split(sep).join(posix.sep);
+      }
+
+      return ok(
+        `Wrote ${rel}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        {
+          file: rel,
+          ...(terrainRel ? { terrain_file: terrainRel } : {}),
+          ...(lightingRel ? { lighting_file: lightingRel } : {}),
+          format: fmt,
+          project_mode: p.mode,
+          biome: res.biome,
+          lighting_mood: res.lightingMood,
+          qa: res.qa,
+        },
       );
     },
   );
