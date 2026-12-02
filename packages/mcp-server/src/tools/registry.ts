@@ -8,7 +8,7 @@ import { readState } from "../core/state.ts";
 import { countNodes, resolveProjectRoot, walk } from "../project/load.ts";
 import { unrepresentableName } from "../project/naming.ts";
 import { buildSourcemap } from "../project/sourcemap.ts";
-import { displayPath } from "../project/types.ts";
+import { displayPath, type LoadedProject } from "../project/types.ts";
 import { PlanOnlyRequired, StudioUnavailable } from "../transport/types.ts";
 import { TargetAmbiguous } from "../transport/session.ts";
 import { run, which } from "../util/exec.ts";
@@ -64,9 +64,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const session = ctx.session();
       out.transport = session.transport.describe();
       let summary = `RGblox ${VERSION}, transport ${session.transport.kind}`;
+      let loadedProject: LoadedProject | undefined;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir as string | undefined));
         const p = openProject(ctx, root);
+        loadedProject = p;
         const counts = countNodes(p.tree);
         out.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
         const st = readState(root);
@@ -81,7 +83,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           const studios = await session.studios();
           out.studios = studios;
           try {
-            const t = await session.selectTarget(a.studio_id as string | undefined, (out.project as { root?: string }).root ? openProject(ctx, a.project_dir as string | undefined).config : undefined);
+            const t = await session.selectTarget(a.studio_id as string | undefined, loadedProject?.config);
             out.target = t;
             const state = await session.call("get_studio_state", {}, t);
             out.studio_state = state.text.slice(0, 500);

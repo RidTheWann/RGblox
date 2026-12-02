@@ -37,8 +37,24 @@ export interface ScenarioResult {
   consoleTail?: string;
 }
 
+export const PLAYTEST_BLOCKED_TOOLS = new Set([
+  "execute_luau",
+  "save_place",
+  "open_cloud_invoke",
+  "upload_image",
+  "insert_asset",
+  "multi_edit",
+  "auto_setup_avatar",
+  "segment_mesh",
+  "store_image",
+  "create_skill",
+  "edit_skill",
+]);
+
 export function listScenarios(project: LoadedProject): string[] {
-  const dir = resolve(project.root, project.config.playtest?.scenarios ?? "tests/playtest");
+  const rootAbs = resolve(project.root);
+  const dir = resolve(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
+  if (dir !== rootAbs && !dir.startsWith(rootAbs + sep)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
@@ -110,7 +126,12 @@ export async function runScenario(session: StudioSession, studio: StudioInfo, pr
       }
       if (kind === "luau") {
         const b = (isPlainObject(body) ? body : {}) as { datamodel?: string; code?: string; expect?: string; expect_json?: unknown };
-        const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: b.datamodel ?? "Server" }, studio);
+        const dm = b.datamodel ?? "Server";
+        if (dm !== "Server" && dm !== "Client") {
+          record(i, `luau(${dm})`, false, 'Playtest luau steps may only target "Server" or "Client" datamodel, not "Edit"');
+          break;
+        }
+        const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: dm }, studio);
         let ok = !r.isError;
         let detail = r.text;
         if (ok && b.expect !== undefined) {
@@ -125,7 +146,7 @@ export async function runScenario(session: StudioSession, studio: StudioInfo, pr
           }
           if (!ok) detail = `expected JSON ${JSON.stringify(b.expect_json)}, got ${r.text.trim().slice(0, 200)}`;
         }
-        record(i, `luau(${b.datamodel ?? "Server"})`, ok, detail);
+        record(i, `luau(${dm})`, ok, detail);
         continue;
       }
       if (kind === "console") {
@@ -155,7 +176,7 @@ export async function runScenario(session: StudioSession, studio: StudioInfo, pr
       }
       if (kind === "call") {
         const tool = String(body);
-        if (["execute_luau", "save_place", "open_cloud_invoke", "upload_image", "insert_asset", "multi_edit"].includes(tool) || tool.startsWith("generate_")) {
+        if (PLAYTEST_BLOCKED_TOOLS.has(tool) || tool.startsWith("generate_")) {
           record(i, `call ${tool}`, false, "Not allowed in scenarios: use a luau step for code; writes and uploads are out of scope for playtests");
           break;
         }

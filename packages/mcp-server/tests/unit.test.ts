@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { contentHash } from "../src/luau/hash.ts";
 import { longString, parsePayloadResult, PRELUDE, probePayload, applyPayload } from "../src/luau/payloads.ts";
-import { loadProject } from "../src/project/load.ts";
+import { loadConfig, loadProject } from "../src/project/load.ts";
 import { parseScriptFile, scriptFileName, unrepresentableName } from "../src/project/naming.ts";
 import { buildSourcemap } from "../src/project/sourcemap.ts";
+import { computePull } from "../src/core/pull.ts";
+import { captureRequestFor } from "../src/core/snapshot.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
 import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.ts";
-import { parseStudioList } from "../src/transport/types.ts";
+import { StudioSession } from "../src/transport/session.ts";
+import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
-import { startStopArgs } from "../src/verify/playtest.ts";
+import { listScenarios, runScenario, startStopArgs } from "../src/verify/playtest.ts";
 import { recognizeMultiEdit } from "../src/core/apply.ts";
 import { which } from "../src/util/exec.ts";
 import { fixtures, luneBin } from "./helpers.ts";
@@ -220,5 +223,113 @@ describe("Studio MCP launch command", () => {
     const env = resolveStudioCommand({ RGBLOX_STUDIO_COMMAND: '["node","x.mjs"]' }, "win32")!;
     assert.deepEqual([env.command, ...env.args], ["node", "x.mjs"]);
     assert.throws(() => resolveStudioCommand({ RGBLOX_STUDIO_COMMAND: '"node"' }, "linux"));
+  });
+});
+
+describe("audit hardening: guard, playtest, paths, snapshots, pull", () => {
+  const studio = (tool: string, input: Record<string, unknown>) => decideGuard({ tool_name: `mcp__plugin_roblox-studio_windows__${tool}`, tool_input: input });
+
+  it("open_cloud_invoke guard handles missing or alternative method/endpoint keys conservatively", () => {
+    assert.equal(studio("open_cloud_invoke", { endpoint: "/cloud/v2/universes/1" }).decision, "ask");
+    assert.equal(studio("open_cloud_invoke", { endpoint: "/universes/1/places/2/versions" }).decision, "deny");
+    assert.equal(studio("open_cloud_invoke", { http_method: "POST", url: "/universes/1/places/2/versions" }).decision, "deny");
+    assert.equal(studio("open_cloud_invoke", { http_method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, undefined);
+  });
+
+  it("playtest rejects Edit datamodel luau steps, sensitive tools, and escaping scenario paths", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-pt-"));
+    try {
+      mkdirSync(join(dir, "src", "shared"), { recursive: true });
+      mkdirSync(join(dir, "tests", "playtest"), { recursive: true });
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "Pt", tree: { $className: "DataModel", ReplicatedStorage: { $className: "ReplicatedStorage", Shared: { $path: "src/shared" } } } }));
+      writeFileSync(join(dir, "rgblox.json"), JSON.stringify({ version: 1, mode: "native", playtest: { scenarios: "../outside" } }));
+      const badProject = loadProject(dir);
+      assert.throws(() => listScenarios(badProject), /inside the project/);
+
+      writeFileSync(join(dir, "rgblox.json"), JSON.stringify({ version: 1, mode: "native" }));
+      writeFileSync(join(dir, "tests", "playtest", "edit.json"), JSON.stringify({ name: "edit", steps: [{ luau: { datamodel: "Edit", code: "return 1" } }] }));
+      writeFileSync(join(dir, "tests", "playtest", "avatar.json"), JSON.stringify({ name: "avatar", steps: [{ call: "auto_setup_avatar" }] }));
+      writeFileSync(join(dir, "tests", "playtest", "store.json"), JSON.stringify({ name: "store", steps: [{ call: "store_image" }] }));
+
+      const called: string[] = [];
+      const transport: StudioTransport = {
+        kind: "mock",
+        listTools: async () => [],
+        call: async (tool) => {
+          called.push(tool);
+          return { text: "ok", isError: false, otherContent: [] };
+        },
+        close: async () => {},
+        describe: () => ({ kind: "mock" }),
+      };
+      const session = new StudioSession(transport);
+      const target = { id: "s1", name: "Pt" };
+      const project = loadProject(dir);
+
+      for (const file of ["tests/playtest/edit.json", "tests/playtest/avatar.json", "tests/playtest/store.json"]) {
+        const res = await runScenario(session, target, project, file);
+        assert.equal(res.ok, false, file);
+      }
+      assert.deepEqual(called, []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("loadConfig and buildTreeNode reject paths escaping the project root", () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-path-"));
+    try {
+      writeFileSync(join(dir, "rgblox.json"), JSON.stringify({ version: 1, project: "/etc/passwd" }));
+      const issues: Array<{ severity: string; code: string; message: string; file?: string }> = [];
+      const cfg = loadConfig(dir, issues as never);
+      assert.equal(cfg.config.project, "default.project.json");
+      assert.ok(issues.some((i) => i.code === "config-project"));
+
+      writeFileSync(join(dir, "rgblox.json"), JSON.stringify({ version: 1, mode: "native" }));
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "P", tree: { $className: "DataModel", ReplicatedStorage: { $path: "\\\\server\\share" } } }));
+      const p = loadProject(dir);
+      assert.ok(p.issues.some((i) => i.code === "path-invalid"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("captureRequestFor captures curated properties only when deletes are present", () => {
+    const updateOnly = captureRequestFor([{ p: ["ReplicatedStorage", "Shared", "Util"], kind: "update", props: ["Name"] }]);
+    assert.equal(updateOnly.withProps, false);
+    assert.deepEqual(updateOnly.propsByClass, []);
+
+    const withDelete = captureRequestFor([{ p: ["Workspace", "Box"], kind: "delete" }]);
+    assert.equal(withDelete.withProps, true);
+    assert.ok(withDelete.propsByClass.length > 0);
+  });
+
+  it("computePull reports children of an existing single-file script in skipped", () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-pull-"));
+    try {
+      mkdirSync(join(dir, "src", "shared"), { recursive: true });
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "P", tree: { $className: "DataModel", ReplicatedStorage: { $className: "ReplicatedStorage", Shared: { $path: "src/shared" } } } }));
+      writeFileSync(join(dir, "rgblox.json"), JSON.stringify({ version: 1, mode: "native" }));
+      writeFileSync(join(dir, "src", "shared", "Util.luau"), "return 1\n");
+      const project = loadProject(dir);
+      const plan = computePull(
+        project,
+        {
+          placeId: 1,
+          missingRoots: [],
+          truncated: false,
+          errors: [],
+          nodes: [
+            { p: ["ReplicatedStorage", "Shared"], c: "Folder", m: true },
+            { p: ["ReplicatedStorage", "Shared", "Util"], c: "ModuleScript", m: true, src: "return 1\n", h: contentHash("return 1\n") },
+            { p: ["ReplicatedStorage", "Shared", "Util", "Child"], c: "ModuleScript", src: "return 2\n", h: contentHash("return 2\n") },
+          ],
+        },
+        "scripts",
+      );
+      assert.ok(plan.skipped.some((s) => s.instance === "game.ReplicatedStorage.Shared.Util.Child" && /single script file/.test(s.reason)));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

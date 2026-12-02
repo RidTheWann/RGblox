@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, posix, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { isPlainObject } from "../util/json.ts";
 import { parseScriptFile, type Convention } from "./naming.ts";
 import { SINGLETON_CLASSES, type InstanceNode, type LoadedProject, type Mode, type ProjectIssue, type RgbloxConfig } from "./types.ts";
@@ -58,7 +58,14 @@ export function loadConfig(root: string, issues: ProjectIssue[]): { config: Rgbl
     issues.push({ severity: "error", code: "config-mode", message: `"mode" must be native, rojo or script-sync`, file: CONFIG_FILE });
   }
   const config = { ...defaults, ...(raw as Partial<RgbloxConfig>), version: 1 } as RgbloxConfig;
-  if (typeof config.project !== "string" || config.project.includes("..")) {
+  const rootAbs = resolve(root);
+  if (
+    typeof config.project !== "string" ||
+    isAbsolute(config.project) ||
+    config.project.includes("..") ||
+    config.project.startsWith("\\") ||
+    !resolve(rootAbs, config.project).startsWith(rootAbs + sep)
+  ) {
     issues.push({ severity: "error", code: "config-project", message: `"project" must be a relative file name`, file: CONFIG_FILE });
     config.project = DEFAULT_PROJECT_FILE;
   }
@@ -273,11 +280,16 @@ function buildTreeNode(
   const $path = spec.$path;
   if ($path !== undefined) {
     const p = typeof $path === "string" ? $path : isPlainObject($path) && typeof $path.optional === "string" ? $path.optional : undefined;
-    if (p === undefined || p.includes("..") || p.startsWith("/") || /^[a-zA-Z]:/.test(p)) {
+    if (p === undefined || p.includes("..") || p.startsWith("/") || p.startsWith("\\") || /^[a-zA-Z]:/.test(p)) {
       ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
       return undefined;
     }
-    const abs = resolve(ctx.root, p);
+    const rootAbs = resolve(ctx.root);
+    const abs = resolve(rootAbs, p);
+    if (abs !== rootAbs && !abs.startsWith(rootAbs + sep)) {
+      ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
+      return undefined;
+    }
     if (!existsSync(abs)) {
       if (isPlainObject($path)) return undefined; // optional path
       ctx.issues.push({ severity: "error", code: "path-missing", message: `"$path" ${p} of "${name}" does not exist`, file: projectRel });

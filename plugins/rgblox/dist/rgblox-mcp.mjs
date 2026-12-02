@@ -37217,11 +37217,11 @@ var StdioServerTransport = class {
 
 // src/tools/context.ts
 import { existsSync as existsSync3 } from "node:fs";
-import { isAbsolute, resolve as resolve2 } from "node:path";
+import { isAbsolute as isAbsolute2, resolve as resolve2 } from "node:path";
 
 // src/project/load.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, posix, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 
 // src/util/json.ts
 import { createHash } from "node:crypto";
@@ -37415,7 +37415,8 @@ function loadConfig(root, issues) {
     issues.push({ severity: "error", code: "config-mode", message: `"mode" must be native, rojo or script-sync`, file: CONFIG_FILE });
   }
   const config2 = { ...defaults, ...raw, version: 1 };
-  if (typeof config2.project !== "string" || config2.project.includes("..")) {
+  const rootAbs = resolve(root);
+  if (typeof config2.project !== "string" || isAbsolute(config2.project) || config2.project.includes("..") || config2.project.startsWith("\\") || !resolve(rootAbs, config2.project).startsWith(rootAbs + sep)) {
     issues.push({ severity: "error", code: "config-project", message: `"project" must be a relative file name`, file: CONFIG_FILE });
     config2.project = DEFAULT_PROJECT_FILE;
   }
@@ -37601,11 +37602,16 @@ function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   const $path = spec.$path;
   if ($path !== void 0) {
     const p = typeof $path === "string" ? $path : isPlainObject3($path) && typeof $path.optional === "string" ? $path.optional : void 0;
-    if (p === void 0 || p.includes("..") || p.startsWith("/") || /^[a-zA-Z]:/.test(p)) {
+    if (p === void 0 || p.includes("..") || p.startsWith("/") || p.startsWith("\\") || /^[a-zA-Z]:/.test(p)) {
       ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
       return void 0;
     }
-    const abs = resolve(ctx.root, p);
+    const rootAbs = resolve(ctx.root);
+    const abs = resolve(rootAbs, p);
+    if (abs !== rootAbs && !abs.startsWith(rootAbs + sep)) {
+      ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
+      return void 0;
+    }
     if (!existsSync(abs)) {
       if (isPlainObject3($path)) return void 0;
       ctx.issues.push({ severity: "error", code: "path-missing", message: `"$path" ${p} of "${name}" does not exist`, file: projectRel });
@@ -39395,7 +39401,7 @@ function defaultContext(env = process.env) {
   };
 }
 function projectDir(ctx, dir) {
-  const d = dir ? isAbsolute(dir) ? dir : resolve2(ctx.baseDir, dir) : ctx.baseDir;
+  const d = dir ? isAbsolute2(dir) ? dir : resolve2(ctx.baseDir, dir) : ctx.baseDir;
   if (!existsSync3(d)) throw new Error(`project_dir not found: ${d}`);
   return d;
 }
@@ -39582,6 +39588,30 @@ async function multiEditReplace(session, studio, a, path, newSource) {
 import { existsSync as existsSync5, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { join as join4 } from "node:path";
 
+// src/core/curated.ts
+var CURATED_PROPS = [
+  { class: "BasePart", props: ["Anchored", "CanCollide", "CanTouch", "CanQuery", "CastShadow", "Size", "CFrame", "Color", "Material", "Transparency", "Reflectance", "Locked", "Massless"] },
+  { class: "Part", props: ["Shape"] },
+  { class: "SpawnLocation", props: ["Duration", "Neutral", "AllowTeamChangeOnTouch"] },
+  { class: "ValueBase", props: ["Value"] },
+  { class: "Sound", props: ["SoundId", "Volume", "Looped", "PlaybackSpeed", "RollOffMaxDistance"] },
+  { class: "Light", props: ["Brightness", "Color", "Enabled", "Shadows"] },
+  { class: "PointLight", props: ["Range"] },
+  { class: "SpotLight", props: ["Range", "Angle", "Face"] },
+  { class: "Attachment", props: ["CFrame"] },
+  { class: "Decal", props: ["Texture", "Color3", "Transparency", "Face"] },
+  { class: "GuiObject", props: ["Size", "Position", "AnchorPoint", "BackgroundColor3", "BackgroundTransparency", "Visible", "ZIndex", "LayoutOrder", "Rotation"] },
+  { class: "TextLabel", props: ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "TextXAlignment", "TextYAlignment"] },
+  { class: "TextButton", props: ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped"] },
+  { class: "TextBox", props: ["Text", "PlaceholderText", "TextColor3", "TextSize", "ClearTextOnFocus"] },
+  { class: "ImageLabel", props: ["Image", "ImageColor3", "ImageTransparency", "ScaleType"] },
+  { class: "ImageButton", props: ["Image", "ImageColor3", "ImageTransparency", "ScaleType"] },
+  { class: "LayerCollector", props: ["Enabled", "ResetOnSpawn", "ZIndexBehavior"] },
+  { class: "ScreenGui", props: ["IgnoreGuiInset", "DisplayOrder"] },
+  { class: "ProximityPrompt", props: ["ActionText", "ObjectText", "HoldDuration", "MaxActivationDistance", "KeyboardKeyCode", "RequiresLineOfSight"] },
+  { class: "ClickDetector", props: ["MaxActivationDistance"] }
+];
+
 // src/core/state.ts
 import { existsSync as existsSync4, mkdirSync, readFileSync as readFileSync2, renameSync, writeFileSync } from "node:fs";
 import { join as join3 } from "node:path";
@@ -39706,16 +39736,18 @@ function touchedFromPlan(plan) {
 }
 function captureRequestFor(touched) {
   const targets = [];
+  let hasDeletes = false;
   for (const t of touched) {
     if (t.kind === "update") {
       const target2 = { p: t.p, subtree: false };
       if (t.props?.length) target2.props = t.props;
       targets.push(target2);
     } else if (t.kind === "delete") {
+      hasDeletes = true;
       targets.push({ p: t.p, subtree: true });
     }
   }
-  return { targets, withProps: false, propsByClass: [], maxNodes: 5e4, maxDepth: 64 };
+  return { targets, withProps: hasDeletes, propsByClass: hasDeletes ? CURATED_PROPS : [], maxNodes: 5e4, maxDepth: 64 };
 }
 function newSnapshotId(planOrReason, now = /* @__PURE__ */ new Date()) {
   const ts = now.toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-");
@@ -39939,7 +39971,7 @@ function convert(node2, includeNonScripts) {
 // src/util/exec.ts
 import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync6 } from "node:fs";
-import { delimiter, isAbsolute as isAbsolute2, join as join5 } from "node:path";
+import { delimiter, isAbsolute as isAbsolute3, join as join5 } from "node:path";
 function run(cmd, args, opts) {
   const start = Date.now();
   return new Promise((resolvePromise) => {
@@ -39978,7 +40010,7 @@ function which(name, env = process.env) {
   const home = env.HOME ?? env.USERPROFILE;
   if (home) dirs.push(join5(home, ".rokit", "bin"), join5(home, ".aftman", "bin"), join5(home, ".cargo", "bin"));
   for (const dir of dirs) {
-    if (!isAbsolute2(dir)) continue;
+    if (!isAbsolute3(dir)) continue;
     for (const ext of exts) {
       const candidate = join5(dir, name + ext);
       if (existsSync6(candidate)) return candidate;
@@ -40242,8 +40274,23 @@ async function runLadder(project, opts = {}) {
 // src/verify/playtest.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
 import { join as join8, posix as posix3, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
+var PLAYTEST_BLOCKED_TOOLS = /* @__PURE__ */ new Set([
+  "execute_luau",
+  "save_place",
+  "open_cloud_invoke",
+  "upload_image",
+  "insert_asset",
+  "multi_edit",
+  "auto_setup_avatar",
+  "segment_mesh",
+  "store_image",
+  "create_skill",
+  "edit_skill"
+]);
 function listScenarios(project) {
-  const dir = resolve5(project.root, project.config.playtest?.scenarios ?? "tests/playtest");
+  const rootAbs = resolve5(project.root);
+  const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
+  if (dir !== rootAbs && !dir.startsWith(rootAbs + sep3)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync9(dir)) return [];
   return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix3.sep));
 }
@@ -40307,7 +40354,12 @@ async function runScenario(session, studio, project, file2) {
       }
       if (kind === "luau") {
         const b = isPlainObject3(body) ? body : {};
-        const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: b.datamodel ?? "Server" }, studio);
+        const dm = b.datamodel ?? "Server";
+        if (dm !== "Server" && dm !== "Client") {
+          record2(i, `luau(${dm})`, false, 'Playtest luau steps may only target "Server" or "Client" datamodel, not "Edit"');
+          break;
+        }
+        const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: dm }, studio);
         let ok2 = !r.isError;
         let detail = r.text;
         if (ok2 && b.expect !== void 0) {
@@ -40322,7 +40374,7 @@ async function runScenario(session, studio, project, file2) {
           }
           if (!ok2) detail = `expected JSON ${JSON.stringify(b.expect_json)}, got ${r.text.trim().slice(0, 200)}`;
         }
-        record2(i, `luau(${b.datamodel ?? "Server"})`, ok2, detail);
+        record2(i, `luau(${dm})`, ok2, detail);
         continue;
       }
       if (kind === "console") {
@@ -40352,7 +40404,7 @@ async function runScenario(session, studio, project, file2) {
       }
       if (kind === "call") {
         const tool = String(body);
-        if (["execute_luau", "save_place", "open_cloud_invoke", "upload_image", "insert_asset", "multi_edit"].includes(tool) || tool.startsWith("generate_")) {
+        if (PLAYTEST_BLOCKED_TOOLS.has(tool) || tool.startsWith("generate_")) {
           record2(i, `call ${tool}`, false, "Not allowed in scenarios: use a luau step for code; writes and uploads are out of scope for playtests");
           break;
         }
@@ -40609,32 +40661,6 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 // src/core/pull.ts
 import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
 import { dirname, posix as posix4, relative as relative4, resolve as resolve6, sep as sep4 } from "node:path";
-
-// src/core/curated.ts
-var CURATED_PROPS = [
-  { class: "BasePart", props: ["Anchored", "CanCollide", "CanTouch", "CanQuery", "CastShadow", "Size", "CFrame", "Color", "Material", "Transparency", "Reflectance", "Locked", "Massless"] },
-  { class: "Part", props: ["Shape"] },
-  { class: "SpawnLocation", props: ["Duration", "Neutral", "AllowTeamChangeOnTouch"] },
-  { class: "ValueBase", props: ["Value"] },
-  { class: "Sound", props: ["SoundId", "Volume", "Looped", "PlaybackSpeed", "RollOffMaxDistance"] },
-  { class: "Light", props: ["Brightness", "Color", "Enabled", "Shadows"] },
-  { class: "PointLight", props: ["Range"] },
-  { class: "SpotLight", props: ["Range", "Angle", "Face"] },
-  { class: "Attachment", props: ["CFrame"] },
-  { class: "Decal", props: ["Texture", "Color3", "Transparency", "Face"] },
-  { class: "GuiObject", props: ["Size", "Position", "AnchorPoint", "BackgroundColor3", "BackgroundTransparency", "Visible", "ZIndex", "LayoutOrder", "Rotation"] },
-  { class: "TextLabel", props: ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "TextXAlignment", "TextYAlignment"] },
-  { class: "TextButton", props: ["Text", "TextColor3", "TextSize", "TextScaled", "TextWrapped"] },
-  { class: "TextBox", props: ["Text", "PlaceholderText", "TextColor3", "TextSize", "ClearTextOnFocus"] },
-  { class: "ImageLabel", props: ["Image", "ImageColor3", "ImageTransparency", "ScaleType"] },
-  { class: "ImageButton", props: ["Image", "ImageColor3", "ImageTransparency", "ScaleType"] },
-  { class: "LayerCollector", props: ["Enabled", "ResetOnSpawn", "ZIndexBehavior"] },
-  { class: "ScreenGui", props: ["IgnoreGuiInset", "DisplayOrder"] },
-  { class: "ProximityPrompt", props: ["ActionText", "ObjectText", "HoldDuration", "MaxActivationDistance", "KeyboardKeyCode", "RequiresLineOfSight"] },
-  { class: "ClickDetector", props: ["MaxActivationDistance"] }
-];
-
-// src/core/pull.ts
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n) => n.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -40706,8 +40732,14 @@ function computePull(project, captured, scope) {
       return;
     }
     const local = localIdx.get(pathKey(n.p));
+    const kids = childrenOf.get(pathKey(n.p)) ?? [];
     if (local && local.source !== void 0 && n.src !== void 0 && local.filePaths[0] && !local.dir) {
       if (contentHash(local.source) !== n.h) writeFile(local.filePaths[0], n.src, label);
+      for (const c of kids) {
+        if (scope === "all" || isScriptClass(c.c) || hasScriptDescendant(c)) {
+          skipped.push({ instance: displayPath(c.p), reason: "parent is a single script file locally; convert it to an init script directory to pull its children" });
+        }
+      }
       return;
     }
     const bad = unrepresentableName(name);
@@ -40715,7 +40747,6 @@ function computePull(project, captured, scope) {
       skipped.push({ instance: label, reason: bad });
       return;
     }
-    const kids = childrenOf.get(pathKey(n.p)) ?? [];
     if (isScriptClass(n.c)) {
       if (n.src === void 0) {
         skipped.push({ instance: label, reason: "source not readable" });
@@ -40732,7 +40763,7 @@ function computePull(project, captured, scope) {
         return;
       }
       const dir = local?.dir ?? posix4.join(relDir, name);
-      const initName = fn.fileName.replace(name, "init");
+      const initName = "init" + fn.fileName.slice(name.length);
       const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix4.join(dir, initName);
       writeFile(initFile, n.src, label, fn.lossy);
       for (const c of kids) place(c, dir);
@@ -41063,7 +41094,11 @@ async function snapshotRestore(ctx, args) {
     return ok("Plan-only restore: submit these payloads in order through Studio's execute_luau.", { steps: chunks.map((c) => ({ tool: "execute_luau", arguments: { datamodel_type: "Edit", code: applyPayload(c) } })) });
   }
   const studio = await target(ctx, project, args.studio_id);
-  const report = await applyOps(session, studio, plan.ops, plan.hash, { allowDeleteUnmanaged: false, maxPayloadBytes: project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES, scriptWrite: "execute_luau" });
+  const report = await applyOps(session, studio, plan.ops, plan.hash, {
+    allowDeleteUnmanaged: false,
+    maxPayloadBytes: project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES,
+    scriptWrite: project.config.push?.scriptWrite ?? "auto"
+  });
   const failed = report.results.filter((r) => !r.ok);
   const after = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project, readState(project.root).places[snap.placeKey])), studio, "Edit"));
   recordState(project, snap.placeKey, after, `restore:${snap.id}`);
@@ -41110,9 +41145,11 @@ function registerTools(server, ctx) {
       const session = ctx.session();
       out.transport = session.transport.describe();
       let summary = `RGblox ${VERSION}, transport ${session.transport.kind}`;
+      let loadedProject;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
         const p = openProject(ctx, root);
+        loadedProject = p;
         const counts = countNodes(p.tree);
         out.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
         const st = readState(root);
@@ -41127,7 +41164,7 @@ function registerTools(server, ctx) {
           const studios = await session.studios();
           out.studios = studios;
           try {
-            const t = await session.selectTarget(a.studio_id, out.project.root ? openProject(ctx, a.project_dir).config : void 0);
+            const t = await session.selectTarget(a.studio_id, loadedProject?.config);
             out.target = t;
             const state = await session.call("get_studio_state", {}, t);
             out.studio_state = state.text.slice(0, 500);

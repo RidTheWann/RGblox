@@ -110,9 +110,15 @@ export function computePull(project: LoadedProject, captured: LiveState, scope: 
       return;
     }
     const local = localIdx.get(pathKey(n.p));
+    const kids = childrenOf.get(pathKey(n.p)) ?? [];
     // Existing local file: rewrite in place (keeps the user's naming).
     if (local && local.source !== undefined && n.src !== undefined && local.filePaths[0] && !local.dir) {
       if (contentHash(local.source) !== n.h) writeFile(local.filePaths[0], n.src, label);
+      for (const c of kids) {
+        if (scope === "all" || isScriptClass(c.c) || hasScriptDescendant(c)) {
+          skipped.push({ instance: displayPath(c.p), reason: "parent is a single script file locally; convert it to an init script directory to pull its children" });
+        }
+      }
       return;
     }
     const bad = unrepresentableName(name);
@@ -120,7 +126,6 @@ export function computePull(project: LoadedProject, captured: LiveState, scope: 
       skipped.push({ instance: label, reason: bad });
       return;
     }
-    const kids = childrenOf.get(pathKey(n.p)) ?? [];
     if (isScriptClass(n.c)) {
       if (n.src === undefined) {
         skipped.push({ instance: label, reason: "source not readable" });
@@ -137,7 +142,7 @@ export function computePull(project: LoadedProject, captured: LiveState, scope: 
         return;
       }
       const dir = local?.dir ?? posix.join(relDir, name);
-      const initName = fn.fileName.replace(name, "init");
+      const initName = "init" + fn.fileName.slice(name.length);
       const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix.join(dir, initName);
       writeFile(initFile, n.src, label, fn.lossy);
       for (const c of kids) place(c, dir);

@@ -495,10 +495,11 @@ function decideGuard(input) {
     case "save_place":
       return { decision: "ask", reason: `save_place writes a new saved version of the place (Version History). It does not publish, but RGblox never saves on its own; approve only if you asked for a save.` };
     case "open_cloud_invoke": {
-      const method = String(args.method ?? "GET").toUpperCase();
-      const endpoint = String(args.endpoint ?? "");
-      if (method === "GET") return {};
-      if (method === "POST" && /\/places\/\d+\/versions/i.test(endpoint) || /publish/i.test(endpoint)) {
+      const rawMethod = args.method ?? args.http_method ?? args.httpMethod;
+      const endpoint = String(args.endpoint ?? args.path ?? args.url ?? "");
+      if (typeof rawMethod === "string" && rawMethod.toUpperCase() === "GET") return {};
+      const method = typeof rawMethod === "string" ? rawMethod.toUpperCase() : "UNKNOWN";
+      if ((method === "POST" || method === "UNKNOWN") && /\/places\/\d+\/versions/i.test(endpoint) || /publish/i.test(endpoint)) {
         return { decision: "deny", reason: `RGblox policy: publishing is manual. ${method} ${endpoint} would publish; publish from Studio yourself (File > Publish) after reviewing.` };
       }
       return { decision: "ask", reason: `Open Cloud write: ${method} ${endpoint}. Writes through Open Cloud can be permanent, affect live players or cost Robux, and uploads cannot be deleted through Open Cloud.` };
@@ -529,7 +530,7 @@ import { tmpdir } from "node:os";
 
 // src/project/load.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, posix, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 
 // src/util/json.ts
 function isPlainObject(v) {
@@ -649,7 +650,8 @@ function loadConfig(root, issues) {
     issues.push({ severity: "error", code: "config-mode", message: `"mode" must be native, rojo or script-sync`, file: CONFIG_FILE });
   }
   const config = { ...defaults, ...raw, version: 1 };
-  if (typeof config.project !== "string" || config.project.includes("..")) {
+  const rootAbs = resolve(root);
+  if (typeof config.project !== "string" || isAbsolute(config.project) || config.project.includes("..") || config.project.startsWith("\\") || !resolve(rootAbs, config.project).startsWith(rootAbs + sep)) {
     issues.push({ severity: "error", code: "config-project", message: `"project" must be a relative file name`, file: CONFIG_FILE });
     config.project = DEFAULT_PROJECT_FILE;
   }
@@ -835,11 +837,16 @@ function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   const $path = spec.$path;
   if ($path !== void 0) {
     const p = typeof $path === "string" ? $path : isPlainObject($path) && typeof $path.optional === "string" ? $path.optional : void 0;
-    if (p === void 0 || p.includes("..") || p.startsWith("/") || /^[a-zA-Z]:/.test(p)) {
+    if (p === void 0 || p.includes("..") || p.startsWith("/") || p.startsWith("\\") || /^[a-zA-Z]:/.test(p)) {
       ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
       return void 0;
     }
-    const abs = resolve(ctx.root, p);
+    const rootAbs = resolve(ctx.root);
+    const abs = resolve(rootAbs, p);
+    if (abs !== rootAbs && !abs.startsWith(rootAbs + sep)) {
+      ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
+      return void 0;
+    }
     if (!existsSync(abs)) {
       if (isPlainObject($path)) return void 0;
       ctx.issues.push({ severity: "error", code: "path-missing", message: `"$path" ${p} of "${name}" does not exist`, file: projectRel });
@@ -1037,7 +1044,7 @@ function ensureStateDir(root) {
 // src/util/exec.ts
 import { spawn } from "node:child_process";
 import { existsSync as existsSync3 } from "node:fs";
-import { delimiter, isAbsolute, join as join3 } from "node:path";
+import { delimiter, isAbsolute as isAbsolute2, join as join3 } from "node:path";
 function run(cmd, args, opts) {
   const start = Date.now();
   return new Promise((resolvePromise) => {
@@ -1076,7 +1083,7 @@ function which(name, env = process.env) {
   const home = env.HOME ?? env.USERPROFILE;
   if (home) dirs.push(join3(home, ".rokit", "bin"), join3(home, ".aftman", "bin"), join3(home, ".cargo", "bin"));
   for (const dir of dirs) {
-    if (!isAbsolute(dir)) continue;
+    if (!isAbsolute2(dir)) continue;
     for (const ext of exts) {
       const candidate = join3(dir, name + ext);
       if (existsSync3(candidate)) return candidate;

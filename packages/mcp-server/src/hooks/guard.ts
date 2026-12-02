@@ -134,10 +134,11 @@ export function decideGuard(input: HookInput): GuardDecision {
     case "save_place":
       return { decision: "ask", reason: `save_place writes a new saved version of the place (Version History). It does not publish, but RGblox never saves on its own; approve only if you asked for a save.` };
     case "open_cloud_invoke": {
-      const method = String(args.method ?? "GET").toUpperCase();
-      const endpoint = String(args.endpoint ?? "");
-      if (method === "GET") return {};
-      if ((method === "POST" && /\/places\/\d+\/versions/i.test(endpoint)) || /publish/i.test(endpoint)) {
+      const rawMethod = args.method ?? args.http_method ?? args.httpMethod;
+      const endpoint = String(args.endpoint ?? args.path ?? args.url ?? "");
+      if (typeof rawMethod === "string" && rawMethod.toUpperCase() === "GET") return {};
+      const method = typeof rawMethod === "string" ? rawMethod.toUpperCase() : "UNKNOWN";
+      if (((method === "POST" || method === "UNKNOWN") && /\/places\/\d+\/versions/i.test(endpoint)) || /publish/i.test(endpoint)) {
         return { decision: "deny", reason: `RGblox policy: publishing is manual. ${method} ${endpoint} would publish; publish from Studio yourself (File > Publish) after reviewing.` };
       }
       return { decision: "ask", reason: `Open Cloud write: ${method} ${endpoint}. Writes through Open Cloud can be permanent, affect live players or cost Robux, and uploads cannot be deleted through Open Cloud.` };

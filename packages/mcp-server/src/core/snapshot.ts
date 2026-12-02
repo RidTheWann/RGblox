@@ -4,6 +4,7 @@ import type { CaptureRequest, WireOp } from "../luau/payloads.ts";
 import { MARKER_ATTRIBUTE, pathKey } from "../project/types.ts";
 import { canonicalJson, sha256Hex } from "../util/json.ts";
 import type { Plan } from "./diff.ts";
+import { CURATED_PROPS } from "./curated.ts";
 import type { LiveNode } from "./live.ts";
 import { ensureStateDir } from "./state.ts";
 import { isRestorable } from "./values.ts";
@@ -41,16 +42,18 @@ export function touchedFromPlan(plan: Plan): Touched[] {
 
 export function captureRequestFor(touched: Touched[]): CaptureRequest {
   const targets: CaptureRequest["targets"] = [];
+  let hasDeletes = false;
   for (const t of touched) {
     if (t.kind === "update") {
       const target: CaptureRequest["targets"][number] = { p: t.p, subtree: false };
       if (t.props?.length) target.props = t.props;
       targets.push(target);
     } else if (t.kind === "delete") {
+      hasDeletes = true;
       targets.push({ p: t.p, subtree: true });
     }
   }
-  return { targets, withProps: false, propsByClass: [], maxNodes: 50000, maxDepth: 64 };
+  return { targets, withProps: hasDeletes, propsByClass: hasDeletes ? CURATED_PROPS : [], maxNodes: 50000, maxDepth: 64 };
 }
 
 export function newSnapshotId(planOrReason: string, now = new Date()): string {

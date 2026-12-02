@@ -289,7 +289,11 @@ export async function snapshotRestore(ctx: ToolContext, args: Common & { id?: st
     return ok("Plan-only restore: submit these payloads in order through Studio's execute_luau.", { steps: chunks.map((c) => ({ tool: "execute_luau", arguments: { datamodel_type: "Edit", code: applyPayload(c) } })) });
   }
   const studio = await target(ctx, project, args.studio_id);
-  const report = await applyOps(session, studio, plan.ops, plan.hash, { allowDeleteUnmanaged: false, maxPayloadBytes: project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES, scriptWrite: "execute_luau" });
+  const report = await applyOps(session, studio, plan.ops, plan.hash, {
+    allowDeleteUnmanaged: false,
+    maxPayloadBytes: project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES,
+    scriptWrite: project.config.push?.scriptWrite ?? "auto",
+  });
   const failed = report.results.filter((r) => !r.ok);
   // The restore is RGblox's own write: record the restored hashes so diff reports "folder differs" rather than
   // "edited in Studio".
