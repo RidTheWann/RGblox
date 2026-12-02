@@ -75,6 +75,15 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `THIRD_PARTY_NOTICES.md` (bundled packages listed from the bundle itself)
 - [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: selftest results table in `docs/VERIFY-ON-DESKTOP.md` (owner: tag after it is filled in)
 
+## Phase 6: Antigravity support (multi-provider plugin)
+
+- [x] ADR-005 (`docs/adr/ADR-005-antigravity-support.md`)
+- [x] Antigravity manifest (`.antigravity-plugin/plugin.json`), `mcp_config.json`, root `hooks.json`, `rules/AGENTS.md`
+- [x] Dual-compatible `reviewer` agent (`disallowedTools` instead of string `tools`)
+- [x] Dual-protocol `rgblox-hooks.mjs` (Claude Code + Antigravity camelCase `PreToolUse`/`PostToolUse`) and `PLUGIN_DATA` cache fallback
+- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (17 skills, 2 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
+- [ ] Antigravity + Studio live verification on Desktop - unverified (needs real Studio)
+
 ## Readiness gate
 
 - [x] All P0 items done

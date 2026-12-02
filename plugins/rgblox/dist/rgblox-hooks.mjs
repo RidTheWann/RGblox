@@ -401,6 +401,17 @@ var APPLY_BODY_FOR_GUARD = APPLY_BODY;
 var CAPTURE_BODY_FOR_GUARD = CAPTURE_BODY;
 
 // src/hooks/guard.ts
+function isAntigravityInput(input) {
+  return input.toolCall !== void 0 || input.hookEventName !== void 0;
+}
+function normalizeHookInput(input) {
+  return {
+    toolName: input.toolCall?.name ?? input.tool_name ?? "",
+    toolInput: input.toolCall?.args ?? input.tool_input ?? {},
+    sessionId: input.conversationId ?? input.session_id,
+    cwd: input.cwd ?? input.workspacePaths?.[0]
+  };
+}
 var RISKY = [
   [/:\s*Destroy\s*\(|:\s*ClearAllChildren\s*\(|\.Parent\s*=\s*nil\b|:\s*Remove\s*\(/, "deletes instances"],
   [/\bDataStoreService\b|\bMemoryStoreService\b/, "reads or writes persistent game data (DataStore/MemoryStore)"],
@@ -443,9 +454,16 @@ function inspectPayload(code) {
   }
   return info;
 }
+var RGBLOX_GUARDED_TOOLS = /* @__PURE__ */ new Set(["studio_push", "studio_pull", "snapshot_restore", "studio_selftest"]);
+var AGY_TOOL_RE = /^(?:mcp_)?(?:(.+?)[_.])?(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$/;
 function splitTool(name) {
   const m = /^mcp__(.+)__([A-Za-z0-9_]+)$/.exec(name);
-  return m ? { server: m[1], tool: m[2] } : void 0;
+  if (m) return { server: m[1], tool: m[2] };
+  const agy = AGY_TOOL_RE.exec(name);
+  if (!agy) return void 0;
+  const tool = agy[2];
+  const server = agy[1] || (RGBLOX_GUARDED_TOOLS.has(tool) ? "rgblox" : "roblox-studio");
+  return { server, tool };
 }
 function isRgbloxServer(server) {
   return server === "plugin_rgblox_rgblox" || /(^|_)rgblox(_|$)/i.test(server);
@@ -454,10 +472,11 @@ function isStudioServer(server) {
   return /roblox|studio/i.test(server) && !isRgbloxServer(server);
 }
 function decideGuard(input) {
-  const parsed = splitTool(input.tool_name ?? "");
+  const { toolName, toolInput } = normalizeHookInput(input);
+  const parsed = splitTool(toolName);
   if (!parsed) return {};
   const { server, tool } = parsed;
-  const args = input.tool_input ?? {};
+  const args = toolInput;
   if (isRgbloxServer(server)) {
     const confirm = typeof args.confirm === "string" ? args.confirm : void 0;
     if (!confirm) return {};
@@ -1110,7 +1129,8 @@ var DEFINITIONS_PIN = {
   sha256: "2857efa8245485f8c25c19c018ee1ef9b46afab4efd2ea70fc3257cd3faf7080"
 };
 function definitionsCacheDir(env = process.env) {
-  if (env.CLAUDE_PLUGIN_DATA) return join4(env.CLAUDE_PLUGIN_DATA, "definitions");
+  const pluginData = env.CLAUDE_PLUGIN_DATA ?? env.PLUGIN_DATA;
+  if (pluginData) return join4(pluginData, "definitions");
   return join4(homedir(), ".rgblox", "definitions");
 }
 async function resolveDefinitions(opts) {
@@ -1205,9 +1225,10 @@ function noticeOnce(sessionId, key) {
   return true;
 }
 async function formatHook(input, env = process.env) {
-  const file = typeof input.tool_input?.file_path === "string" ? input.tool_input.file_path : void 0;
+  const norm = normalizeHookInput(input);
+  const file = typeof norm.toolInput.file_path === "string" ? norm.toolInput.file_path : typeof norm.toolInput.Path === "string" ? norm.toolInput.Path : typeof norm.toolInput.TargetFile === "string" ? norm.toolInput.TargetFile : typeof norm.toolInput.path === "string" ? norm.toolInput.path : void 0;
   if (!file) return {};
-  const abs = resolve4(input.cwd ?? process.cwd(), file);
+  const abs = resolve4(norm.cwd ?? process.cwd(), file);
   const isLuau = abs.endsWith(".luau");
   const root = findGameRoot(abs);
   if (!isLuau && !(abs.endsWith(".lua") && root)) return {};
@@ -1249,7 +1270,7 @@ async function formatHook(input, env = process.env) {
       } catch (e) {
         lines.push(`luau-lsp analyze skipped: ${e.message.slice(0, 200)}`);
       }
-    } else if (noticeOnce(input.session_id, "defs")) {
+    } else if (noticeOnce(norm.sessionId, "defs")) {
       lines.push("Type checking skipped: Roblox definitions are not cached yet. Run verify_static with download_definitions: true once.");
     }
   } else if (!lsp) missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
@@ -1258,7 +1279,7 @@ async function formatHook(input, env = process.env) {
     lines.push(`RGblox checks on ${relFile}: ${findings.length} finding(s)`, ...shown);
     if (findings.length > 15) lines.push(`... ${findings.length - 15} more (run verify_static)`);
   }
-  if (missing.length && noticeOnce(input.session_id, "missing")) {
+  if (missing.length && noticeOnce(norm.sessionId, "missing")) {
     lines.push(`RGblox edit checks skipped for missing tools: ${missing.join(", ")}. /rgblox:doctor lists the toolchain.`);
   }
   return lines.length ? { context: lines.join("\n") } : {};
@@ -1281,12 +1302,26 @@ async function main() {
     input = JSON.parse(raw);
   } catch {
     if (event === "pre-tool-use") {
-      emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: "RGblox guard could not read the hook input; confirm this Studio tool call yourself." } });
+      const reason = "RGblox guard could not read the hook input; confirm this Studio tool call yourself.";
+      if (/"toolCall"|"hookEventName"/.test(raw)) {
+        emit({ decision: "ask", reason });
+      } else {
+        emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } });
+      }
     }
     return;
   }
+  const agy = isAntigravityInput(input);
   if (event === "pre-tool-use") {
     const d = decideGuard(input);
+    if (agy) {
+      if (d.decision) {
+        emit({ decision: d.decision, reason: d.reason ?? "" });
+      } else {
+        emit({});
+      }
+      return;
+    }
     if (d.decision) {
       emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.reason ?? "" } });
     } else if (d.context) {
@@ -1297,9 +1332,17 @@ async function main() {
   if (event === "post-tool-use") {
     try {
       const out = await formatHook(input);
-      if (out.context) emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: out.context } });
+      if (agy) {
+        emit({});
+      } else if (out.context) {
+        emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: out.context } });
+      }
     } catch (e) {
-      emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `RGblox edit checks failed to run: ${e.message.slice(0, 200)}` } });
+      if (agy) {
+        emit({});
+      } else {
+        emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `RGblox edit checks failed to run: ${e.message.slice(0, 200)}` } });
+      }
     }
     return;
   }

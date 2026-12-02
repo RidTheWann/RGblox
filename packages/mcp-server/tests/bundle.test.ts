@@ -64,4 +64,53 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     const r = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], { input: "not json", encoding: "utf8" });
     assert.equal(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, "ask");
   });
+
+  it("the hooks bundle speaks Antigravity camelCase PreToolUse and PostToolUse protocols", () => {
+    const risky = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], {
+      input: JSON.stringify({
+        hookEventName: "PreToolUse",
+        toolCall: { id: "1", name: "roblox_studio_execute_luau", args: { code: "workspace.Part:Destroy()" } },
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(risky.status, 0, risky.stderr);
+    assert.equal(JSON.parse(risky.stdout).decision, "ask");
+
+    const denyPublish = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], {
+      input: JSON.stringify({
+        hookEventName: "PreToolUse",
+        toolCall: { id: "2", name: "open_cloud_invoke", args: { method: "POST", endpoint: "/universes/1/places/2/versions" } },
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(denyPublish.status, 0, denyPublish.stderr);
+    assert.equal(JSON.parse(denyPublish.stdout).decision, "deny");
+
+    const harmless = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], {
+      input: JSON.stringify({
+        hookEventName: "PreToolUse",
+        toolCall: { id: "3", name: "roblox_studio_execute_luau", args: { code: "return #workspace:GetChildren()" } },
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(harmless.status, 0, harmless.stderr);
+    assert.deepEqual(JSON.parse(harmless.stdout), {});
+
+    const badAgy = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], {
+      input: '{"hookEventName":"PreToolUse",',
+      encoding: "utf8",
+    });
+    assert.equal(badAgy.status, 0, badAgy.stderr);
+    assert.equal(JSON.parse(badAgy.stdout).decision, "ask");
+
+    const post = spawnSync(process.execPath, [hooksBundle, "post-tool-use"], {
+      input: JSON.stringify({
+        hookEventName: "PostToolUse",
+        toolCall: { id: "4", name: "write_file", args: { Path: "README.md" } },
+      }),
+      encoding: "utf8",
+    });
+    assert.equal(post.status, 0, post.stderr);
+    assert.deepEqual(JSON.parse(post.stdout), {});
+  });
 });

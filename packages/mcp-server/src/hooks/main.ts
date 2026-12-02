@@ -1,4 +1,4 @@
-import { decideGuard, type HookInput } from "./guard.ts";
+import { decideGuard, isAntigravityInput, type HookInput } from "./guard.ts";
 import { formatHook } from "./format.ts";
 
 async function readStdin(): Promise<string> {
@@ -19,13 +19,27 @@ async function main(): Promise<void> {
     input = JSON.parse(raw) as HookInput;
   } catch {
     if (event === "pre-tool-use") {
+      const reason = "RGblox guard could not read the hook input; confirm this Studio tool call yourself.";
       // Unparseable input on the guard path: ask rather than silently pass.
-      emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: "RGblox guard could not read the hook input; confirm this Studio tool call yourself." } });
+      if (/"toolCall"|"hookEventName"/.test(raw)) {
+        emit({ decision: "ask", reason });
+      } else {
+        emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } });
+      }
     }
     return;
   }
+  const agy = isAntigravityInput(input);
   if (event === "pre-tool-use") {
     const d = decideGuard(input);
+    if (agy) {
+      if (d.decision) {
+        emit({ decision: d.decision, reason: d.reason ?? "" });
+      } else {
+        emit({});
+      }
+      return;
+    }
     if (d.decision) {
       emit({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.reason ?? "" } });
     } else if (d.context) {
@@ -36,10 +50,18 @@ async function main(): Promise<void> {
   if (event === "post-tool-use") {
     try {
       const out = await formatHook(input);
-      if (out.context) emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: out.context } });
+      if (agy) {
+        emit({});
+      } else if (out.context) {
+        emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: out.context } });
+      }
     } catch (e) {
       // Fail open: formatting problems must never block edits.
-      emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `RGblox edit checks failed to run: ${(e as Error).message.slice(0, 200)}` } });
+      if (agy) {
+        emit({});
+      } else {
+        emit({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `RGblox edit checks failed to run: ${(e as Error).message.slice(0, 200)}` } });
+      }
     }
     return;
   }

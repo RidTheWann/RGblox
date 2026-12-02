@@ -1,8 +1,9 @@
 # Contributing to RGblox (instructions for Claude and humans)
 
-RGblox is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one plugin (`plugins/rgblox/`)
-and its MCP server source (`packages/mcp-server/`). Read `docs/adr/` before changing architecture and
-`docs/threat-model.md` before changing anything that touches Studio, files or the network.
+RGblox is a dual-provider plugin marketplace and plugin (`plugins/rgblox/`, supporting both Claude Code via
+`.claude-plugin/` and Google Antigravity via `.antigravity-plugin/`) with its MCP server source (`packages/mcp-server/`).
+Read `docs/adr/` before changing architecture and `docs/threat-model.md` before changing anything that touches
+Studio, files or the network.
 
 ## Ground rules
 
@@ -28,6 +29,7 @@ npm run build            # regenerate plugins/rgblox/dist; commit it (CI checks 
 node ../../scripts/check-plugin.mjs
 node ../../scripts/gen-evals.mjs        # after editing evals/triggers.json
 claude plugin validate --strict ../.. && claude plugin validate --strict ../../plugins/rgblox
+agy plugin validate ../../plugins/rgblox
 ```
 
 CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha256-checked) and sets
@@ -46,9 +48,15 @@ CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha
 
 ## Plugin rules
 
-- Skills: `plugins/rgblox/skills/<kebab-name>/SKILL.md`, <= 500 lines, description says when to use and when not to.
-  Side-effect skills set `disable-model-invocation: true`. `allowed-tools` never pre-approves Studio writes.
+- Skills: `plugins/rgblox/skills/<kebab-name>/SKILL.md`, <= 500 lines, description <= 1,024 chars (Antigravity cap)
+  and says when to use and when not to. Side-effect skills set `disable-model-invocation: true`. `allowed-tools`
+  never pre-approves Studio writes.
 - Every skill has >= 5 should-trigger and >= 5 should-not-trigger prompts in `evals/triggers.json` and an
   `outcome-<skill>` case. Luau code blocks in `references/*.md` must type-check (tested).
-- Plugin MCP tool names are `mcp__plugin_rgblox_rgblox__<tool>`; Roblox's are `mcp__plugin_roblox-studio_<os>__<tool>`.
-- No `CLAUDE.md` inside the plugin directory (not loaded); put instructions in skills.
+- Keep Claude Code and Antigravity plugin files in sync: `.claude-plugin/plugin.json`, `.mcp.json`,
+  `hooks/hooks.json` alongside `.antigravity-plugin/plugin.json`, `mcp_config.json`, root `hooks.json`, and
+  `rules/AGENTS.md` (< 24 KB). Agents use `disallowedTools` (not string `tools:`) so both loaders parse them.
+- Plugin MCP tool names in Claude Code are `mcp__plugin_rgblox_rgblox__<tool>`; Roblox's are
+  `mcp__plugin_roblox-studio_<os>__<tool>`. Antigravity uses `<plugin>_<server>_<tool>` / camelCase hook payloads
+  handled by `normalizeHookInput` in `src/hooks/guard.ts`.
+- No `CLAUDE.md` inside the plugin directory (not loaded); put instructions in skills or `rules/AGENTS.md`.

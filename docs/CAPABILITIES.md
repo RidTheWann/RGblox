@@ -50,3 +50,6 @@ not Studio's behaviour.
 | Skills trigger as intended | verified-headless (sample of 11 eval cases, 1 run each, 2026-11-30) | `evals/README.md`; full suite not yet run |
 | `init` templates pass the full ladder | verified-headless | `tests/templates.test.ts` |
 | Luau examples in skill references type-check | verified-headless | `tests/templates.test.ts` |
+| Antigravity plugin manifest, MCP config, hooks, rules, 17 skills & 2 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |
+| Dual-protocol hooks (Claude Code & Antigravity camelCase `PreToolUse`/`PostToolUse`) + `PLUGIN_DATA` cache fallback | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
+| Antigravity + live Roblox Studio desktop integration | unverified | Not yet run in Antigravity Desktop/CLI against a live Studio |

@@ -40041,7 +40041,8 @@ var DEFINITIONS_PIN = {
   sha256: "2857efa8245485f8c25c19c018ee1ef9b46afab4efd2ea70fc3257cd3faf7080"
 };
 function definitionsCacheDir(env = process.env) {
-  if (env.CLAUDE_PLUGIN_DATA) return join6(env.CLAUDE_PLUGIN_DATA, "definitions");
+  const pluginData = env.CLAUDE_PLUGIN_DATA ?? env.PLUGIN_DATA;
+  if (pluginData) return join6(pluginData, "definitions");
   return join6(homedir2(), ".rgblox", "definitions");
 }
 async function resolveDefinitions(opts) {

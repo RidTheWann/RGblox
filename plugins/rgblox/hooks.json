@@ -1,0 +1,32 @@
+{
+  "rgblox-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "(^|__|_|\\.)(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./dist/rgblox-hooks.mjs pre-tool-use",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "rgblox-format": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./dist/rgblox-hooks.mjs post-tool-use",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}

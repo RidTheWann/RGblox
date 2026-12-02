@@ -1,8 +1,6 @@
 # RGblox (ringkasan Bahasa Indonesia)
 
-RGblox adalah toolkit Claude Code untuk membangun game Roblox dari folder proyek. Folder (di git) adalah sumber
-kebenaran; Roblox Studio hanya target live yang di-diff, di-push, di-pull, dan di-playtest lewat MCP server bawaan
-Studio. Rojo opsional.
+RGblox adalah toolkit untuk **Claude Code** dan **Google Antigravity** (App, CLI, IDE) untuk membangun game Roblox dari folder proyek. Folder (di git) adalah sumber kebenaran; Roblox Studio hanya target live yang di-diff, di-push, di-pull, dan di-playtest lewat MCP server bawaan Studio. Rojo opsional.
 
 Status: **0.1.0-alpha**. Semua yang bisa diuji tanpa Studio sudah diuji di CI (MockStudio menjalankan payload Luau
 RGblox yang asli di Lune). Bagian yang menyentuh Studio sungguhan masih **unverified** sampai
@@ -10,19 +8,24 @@ RGblox yang asli di Lune). Bagian yang menyentuh Studio sungguhan masih **unveri
 
 ## Mulai cepat (sekitar 5 menit)
 
-Prasyarat: Claude Code (>= 2.1.281), Node.js 22+, Roblox Studio sudah login.
+Prasyarat: Node.js 22+, Roblox Studio sudah login, serta Claude Code (>= 2.1.281) atau Google Antigravity (App, CLI, atau IDE).
 
 1. Di Studio: buka place, lalu **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
-2. Di Claude Code:
-   ```
-   /plugin marketplace add RidTheWann/RGblox
-   /plugin install rgblox@rgblox
-   ```
-   Disarankan juga memasang plugin resmi **Roblox Studio** (untuk playtest dan inspeksi).
-3. Di folder kosong untuk game: `/rgblox:init new NamaGame` (atau `/rgblox:init adopt` untuk game lama).
+2. Pasang plugin:
+   - **Claude Code**:
+     ```
+     /plugin marketplace add RidTheWann/RGblox
+     /plugin install rgblox@rgblox
+     ```
+   - **Google Antigravity**:
+     ```bash
+     agy plugin install https://github.com/RidTheWann/RGblox
+     ```
+   Disarankan juga memasang server/plugin resmi **Roblox Studio** (untuk playtest dan inspeksi).
+3. Di folder kosong untuk game: `/rgblox:init new NamaGame` di Claude Code atau `/init new NamaGame` di Antigravity (pakai `adopt` untuk game lama).
    Toolchain opsional: pasang Rokit, lalu `rokit install`.
 4. Cek setup: minta "check my RGblox setup".
-5. Tulis kode bersama Claude, lalu `/rgblox:push`: verifikasi, tampilkan rencana, dan hanya menerapkan yang Anda setujui.
+5. Tulis kode bersama agen, lalu `/rgblox:push` (atau `/push` di Antigravity): verifikasi, tampilkan rencana, dan hanya menerapkan yang Anda setujui.
 
 ## Prinsip keamanan
 

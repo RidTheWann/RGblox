@@ -38,7 +38,7 @@ for (const s of skills) {
   if (fm.name !== s) err(`${s}: frontmatter name must equal the directory name`);
   if (!fm.description) err(`${s}: missing description`);
   else {
-    if (fm.description.length > 1536) err(`${s}: description over 1536 chars`);
+    if (fm.description.length > 1024) err(`${s}: description over 1024 chars`);
     if (!/\b(Not for|Not needed|Not a |not for)\b/.test(fm.description)) err(`${s}: description must say when NOT to use the skill`);
     if (!/\bUse (when|whenever|only|before|after)\b/i.test(fm.description)) err(`${s}: description must say when to use the skill`);
   }
@@ -76,8 +76,13 @@ for (const a of readdirSync(agentsDir).filter((f) => f.endsWith(".md"))) {
   if (!fm.name || !fm.description) err(`agent ${a}: needs name and description`);
   for (const k of ["hooks", "mcpServers", "permissionMode"]) if (fm[k]) err(`agent ${a}: ${k} is ignored for plugin subagents`);
 }
-const reviewer = frontmatter(join(agentsDir, "reviewer.md")).fm.tools ?? "";
-for (const t of ["Write", "Edit", "Bash", "studio_push", "execute_luau"]) if (reviewer.includes(t)) err(`reviewer must be read-only (found ${t})`);
+const reviewerFm = frontmatter(join(agentsDir, "reviewer.md")).fm;
+if (reviewerFm.tools) {
+  for (const t of ["Write", "Edit", "Bash", "studio_push", "execute_luau"]) if (reviewerFm.tools.includes(t)) err(`reviewer must be read-only (found ${t})`);
+} else {
+  const disallowed = reviewerFm.disallowedTools ?? "";
+  for (const t of ["Write", "Edit", "Bash", "studio_push"]) if (!disallowed.includes(t)) err(`reviewer must block ${t} in disallowedTools`);
+}
 
 const hooks = JSON.parse(readFileSync(join(plugin, "hooks", "hooks.json"), "utf8")).hooks;
 const guard = new RegExp(hooks.PreToolUse[0].matcher);
@@ -90,6 +95,74 @@ for (const name of [
 ]) if (!guard.test(name)) err(`guard matcher misses ${name}`);
 for (const name of ["mcp__plugin_roblox-studio_windows__script_read", "mcp__plugin_rgblox_rgblox__studio_diff", "Bash"]) if (guard.test(name)) err(`guard matcher should not match ${name}`);
 if (hooks.PreToolUse[0].hooks[0].onFailure !== "block") err("guard hook must use onFailure: block");
+
+// Antigravity plugin parity checks (.antigravity-plugin/plugin.json, mcp_config.json, hooks.json, rules/AGENTS.md).
+const claudeManifest = JSON.parse(readFileSync(join(plugin, ".claude-plugin", "plugin.json"), "utf8"));
+const agyManifestPath = join(plugin, ".antigravity-plugin", "plugin.json");
+if (!existsSync(agyManifestPath)) {
+  err("missing .antigravity-plugin/plugin.json");
+} else {
+  const agyManifest = JSON.parse(readFileSync(agyManifestPath, "utf8"));
+  for (const k of ["name", "displayName", "version", "description", "logo", "license"]) {
+    if (!agyManifest[k]) err(`.antigravity-plugin/plugin.json: missing ${k}`);
+  }
+  if (agyManifest.name !== claudeManifest.name) err(".antigravity-plugin/plugin.json: name must match .claude-plugin/plugin.json");
+  if (agyManifest.version !== claudeManifest.version) err(".antigravity-plugin/plugin.json: version must match .claude-plugin/plugin.json");
+  if (agyManifest.logo && !existsSync(join(plugin, agyManifest.logo))) err(`.antigravity-plugin/plugin.json: logo ${agyManifest.logo} not found`);
+  if (!Array.isArray(agyManifest.suggestedPrompts) || agyManifest.suggestedPrompts.length < 1 || agyManifest.suggestedPrompts.length > 3 || agyManifest.suggestedPrompts.some((p) => typeof p !== "string" || !p.trim())) {
+    err(".antigravity-plugin/plugin.json: suggestedPrompts must be 1-3 non-empty strings");
+  }
+}
+
+const agyMcpPath = join(plugin, "mcp_config.json");
+if (!existsSync(agyMcpPath)) {
+  err("missing mcp_config.json");
+} else {
+  const agyMcp = JSON.parse(readFileSync(agyMcpPath, "utf8"));
+  const srv = agyMcp.mcpServers?.rgblox;
+  if (!srv || srv.command !== "node" || !Array.isArray(srv.args) || !srv.args.includes("${PLUGIN_ROOT}/dist/rgblox-mcp.mjs")) {
+    err("mcp_config.json: mcpServers.rgblox must run node with ${PLUGIN_ROOT}/dist/rgblox-mcp.mjs");
+  }
+  if (srv?.env && ("PLUGIN_ROOT" in srv.env || "PLUGIN_DATA" in srv.env)) {
+    err("mcp_config.json: do not duplicate PLUGIN_ROOT or PLUGIN_DATA in env");
+  }
+}
+
+const agyHooksPath = join(plugin, "hooks.json");
+if (!existsSync(agyHooksPath)) {
+  err("missing root hooks.json for Antigravity");
+} else {
+  const agyHooksRaw = readFileSync(agyHooksPath, "utf8");
+  if (agyHooksRaw.includes("${PLUGIN_ROOT}")) err("hooks.json: use relative paths (./dist/...), not ${PLUGIN_ROOT}");
+  const agyHooks = JSON.parse(agyHooksRaw);
+  const guardGroup = agyHooks["rgblox-guard"]?.PreToolUse?.[0];
+  const formatGroup = agyHooks["rgblox-format"]?.PostToolUse?.[0];
+  if (!guardGroup || guardGroup.hooks?.[0]?.command !== "node ./dist/rgblox-hooks.mjs pre-tool-use") {
+    err("hooks.json: rgblox-guard must invoke node ./dist/rgblox-hooks.mjs pre-tool-use");
+  }
+  if (!formatGroup || formatGroup.hooks?.[0]?.command !== "node ./dist/rgblox-hooks.mjs post-tool-use") {
+    err("hooks.json: rgblox-format must invoke node ./dist/rgblox-hooks.mjs post-tool-use");
+  }
+  if (guardGroup?.matcher) {
+    const agyGuard = new RegExp(guardGroup.matcher);
+    for (const name of [
+      "rgblox_rgblox_studio_push",
+      "roblox_studio_execute_luau",
+      "save_place",
+      "open_cloud_invoke",
+      "generate_mesh",
+      "mcp__plugin_roblox-studio_windows__execute_luau",
+    ]) if (!agyGuard.test(name)) err(`hooks.json guard matcher misses ${name}`);
+    for (const name of ["script_read", "studio_diff", "run_command"]) if (agyGuard.test(name)) err(`hooks.json guard matcher should not match ${name}`);
+  }
+}
+
+const agyRulesPath = join(plugin, "rules", "AGENTS.md");
+if (!existsSync(agyRulesPath)) {
+  err("missing rules/AGENTS.md");
+} else if (Buffer.byteLength(readFileSync(agyRulesPath, "utf8"), "utf8") >= 24000) {
+  err("rules/AGENTS.md must stay under 24,000 bytes");
+}
 
 // Secret scan over tracked files (threat model T13). Patterns are specific to avoid noise from bundles.
 const SECRET_PATTERNS = [

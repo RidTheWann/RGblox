@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "rgblox",
+  "displayName": "RGblox",
+  "version": "0.1.0-alpha.0",
+  "description": "Build Roblox games from a project folder with Roblox Studio as a live target: diff/push/pull with dry-run and undo, headless Luau verification, playtests, and safety guards.",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Check my RGblox setup and Studio connection",
+    "Run static checks (StyLua, selene, luau-lsp, Lune tests) on my Roblox game",
+    "Show what would change in Roblox Studio before pushing"
+  ],
+  "author": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "homepage": "https://github.com/RidTheWann/RGblox",
+  "repository": "https://github.com/RidTheWann/RGblox",
+  "license": "MIT",
+  "keywords": [
+    "roblox",
+    "luau",
+    "roblox-studio",
+    "rojo",
+    "game-development"
+  ]
+}
