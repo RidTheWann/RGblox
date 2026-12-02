@@ -27,7 +27,8 @@ Requires Node.js 22+ on PATH and Roblox Studio with "Enable Studio as MCP server
 Claude Code: `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest`.
 Antigravity: `/init`, `/push`, `/pull`, `/selftest`.
 Other skills (`verify`, `doctor`, `luau-core`, `studio-safety`, `architecture`, `playtest-qa`, `open-cloud`,
-`rojo-adapter`, `ui`, `assets`, `perf`, `monetization`, `release`) load automatically when relevant.
+`rojo-adapter`, `ui`, `assets`, `perf`, `monetization`, `release`, `token-saver`) load automatically when relevant
+(or on demand via `skill_load`). Use shorthands like `c:`, `e:`, `f:`, `r:` or `compact_prompt` for concise replies.
 
 RGblox never saves or publishes your place, collects no telemetry, and only downloads Roblox type definitions when you
 allow it. Documentation: https://github.com/RidTheWann/RGblox

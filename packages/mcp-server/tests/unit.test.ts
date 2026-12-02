@@ -9,8 +9,10 @@ import { longString, parsePayloadResult, PRELUDE, probePayload, applyPayload } f
 import { loadConfig, loadProject } from "../src/project/load.ts";
 import { parseScriptFile, scriptFileName, unrepresentableName } from "../src/project/naming.ts";
 import { buildSourcemap } from "../src/project/sourcemap.ts";
+import { compileShorthand, stripProse } from "../src/core/compact.ts";
 import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
+import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
 import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.ts";
 import { StudioSession } from "../src/transport/session.ts";
@@ -353,5 +355,77 @@ describe("Antigravity compatibility", () => {
     assert.equal(agyCall("open_cloud_invoke", { method: "POST", endpoint: "/universes/1/places/2/versions" }).decision, "deny");
     assert.equal(agyCall("open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, undefined);
     assert.equal(agyCall("generate_mesh", { prompt: "crate" }).decision, "ask");
+  });
+});
+
+describe("token-saver: compact_prompt and skill_load", () => {
+  it("compiles shorthand prefixes into compact contracts", () => {
+    const c1 = compileShorthand("c: reverse string");
+    assert.equal(c1.kind, "code");
+    assert.equal(c1.lang, "luau");
+    assert.equal(c1.task, "reverse string");
+    assert.equal(c1.suggested_skill, "luau-core");
+    assert.match(c1.contract, /--!strict/);
+
+    const c2 = compileShorthand("/code reverse string", "py");
+    assert.equal(c2.kind, "code");
+    assert.equal(c2.lang, "py");
+    assert.equal(c2.suggested_skill, undefined);
+
+    const e = compileShorthand("e: RunContext");
+    assert.equal(e.kind, "explain");
+    assert.match(e.contract, /Max 3 lines/);
+
+    const eSlash = compileShorthand("/explain DataStore UpdateAsync");
+    assert.equal(eSlash.kind, "explain");
+    assert.equal(eSlash.task, "DataStore UpdateAsync");
+
+    const f = compileShorthand("f: nil check in Main.server.luau");
+    assert.equal(f.kind, "fix");
+
+    const r = compileShorthand("r: src/server/Shop.luau");
+    assert.equal(r.kind, "review");
+    assert.equal(r.suggested_skill, "studio-safety");
+
+    const direct = compileShorthand("normal prompt");
+    assert.equal(direct.kind, "direct");
+    assert.match(direct.compiled, /<contract>[\s\S]*<rules>/);
+  });
+
+  it("strips conversational prose around code fences and bare preambles", () => {
+    const fenced = stripProse("Sure, here is the code:\n```luau\n--!strict\nreturn 1\n```\nLet me know if you need anything else!");
+    assert.equal(fenced.blocks, 1);
+    assert.equal(fenced.output, "```luau\n--!strict\nreturn 1\n```");
+    assert.ok(fenced.saved_chars > 0);
+
+    const multi = stripProse("Here:\n```luau\nlocal a = 1\n```\nand\n```luau\nlocal b = 2\n```\nDone.");
+    assert.equal(multi.blocks, 2);
+    assert.equal(multi.output, "```luau\nlocal a = 1\n```\n\n```luau\nlocal b = 2\n```");
+
+    const bare = stripProse("Sure, here is the answer:\nUse task.wait(1).\nHope this helps!");
+    assert.equal(bare.blocks, 0);
+    assert.equal(bare.output, "Use task.wait(1).");
+  });
+
+  it("lists and loads skills and references on demand while rejecting traversal", () => {
+    const dir = resolveSkillsDir();
+    assert.ok(dir, "skills directory should resolve");
+    const list = listSkills(dir);
+    assert.ok(list.some((s) => s.name === "token-saver"));
+    const luauCore = list.find((s) => s.name === "luau-core");
+    assert.ok(luauCore?.refs?.includes("patterns.md"));
+
+    const doc = loadSkillDoc(dir, "token-saver");
+    assert.equal(doc.name, "token-saver");
+    assert.ok(!doc.content.startsWith("---"));
+    assert.match(doc.content, /# Token-saver mode/);
+
+    const ref = loadSkillDoc(dir, "luau-core", "patterns.md");
+    assert.equal(ref.reference, "patterns.md");
+    assert.ok(ref.chars > 0);
+
+    assert.throws(() => loadSkillDoc(dir, "../etc"), /Invalid skill name/);
+    assert.throws(() => loadSkillDoc(dir, "luau-core", "../SKILL.md"), /Invalid reference name/);
+    assert.throws(() => loadSkillDoc(dir, "nonexistent-skill"), /Skill not found/);
   });
 });

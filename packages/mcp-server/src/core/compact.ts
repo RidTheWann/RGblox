@@ -1,0 +1,113 @@
+export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "direct";
+
+export const OUTPUT_CONTRACT = [
+  "<rules>",
+  "1. Output ONLY the requested format. No preamble, no outro.",
+  "2. Code = complete fenced block.",
+  "3. Explanations <= 3 lines.",
+  "4. Keep RGblox safety gates (dry-run, confirm plan_hash, never publish).",
+  "</rules>",
+].join("\n");
+
+export interface CompiledPrompt {
+  kind: ShorthandKind;
+  task: string;
+  lang: string;
+  contract: string;
+  suggested_skill?: string;
+  compiled: string;
+}
+
+const PREFIXES: Array<{ re: RegExp; kind: Exclude<ShorthandKind, "direct">; skill?: string }> = [
+  { re: /^(?:c:|\/code(?:\s+|$))/i, kind: "code" },
+  { re: /^(?:e:|\/explain(?:\s+|$))/i, kind: "explain" },
+  { re: /^(?:f:|\/fix(?:\s+|$))/i, kind: "fix" },
+  { re: /^(?:r:|\/review(?:\s+|$))/i, kind: "review", skill: "studio-safety" },
+  { re: /^(?:v:|\/verify(?:\s+|$))/i, kind: "verify", skill: "verify" },
+  { re: /^(?:p:|\/push(?:\s+|$))/i, kind: "push", skill: "push" },
+  { re: /^(?:d:|\/doctor(?:\s+|$))/i, kind: "doctor", skill: "doctor" },
+];
+
+export function compileShorthand(input: string, defaultLang = "luau"): CompiledPrompt {
+  const trimmed = input.trim();
+  const lang = defaultLang.trim() || "luau";
+  let kind: ShorthandKind = "direct";
+  let task = trimmed;
+  let suggestedSkill: string | undefined;
+
+  for (const p of PREFIXES) {
+    const m = p.re.exec(trimmed);
+    if (m) {
+      kind = p.kind;
+      task = trimmed.slice(m[0].length).trim();
+      suggestedSkill = p.skill;
+      break;
+    }
+  }
+
+  let contract: string;
+  switch (kind) {
+    case "code":
+      contract = `Output ONLY one complete fenced ${lang} code block${lang.toLowerCase() === "luau" ? " (--!strict)" : ""}. No preamble/outro.`;
+      if (lang.toLowerCase() === "luau") suggestedSkill = "luau-core";
+      break;
+    case "explain":
+      contract = "Answer first. Max 3 lines. No preamble/outro.";
+      break;
+    case "fix":
+      contract = "Output ONLY the minimal fix (fenced code or diff). No preamble/outro.";
+      break;
+    case "review":
+      contract = "Bullets only: file:line severity - issue -> fix. No preamble.";
+      break;
+    case "verify":
+      contract = "Run verify_static; report 1 line per step.";
+      break;
+    case "push":
+      contract = "Dry-run studio_push; show plan_hash & deletes; wait for approval.";
+      break;
+    case "doctor":
+      contract = "Run rgblox_status + toolchain check; compact table.";
+      break;
+    default:
+      contract = OUTPUT_CONTRACT;
+      break;
+  }
+
+  const compiled = `<contract>${contract}</contract>\n<task>${task}</task>`;
+  return {
+    kind,
+    task,
+    lang,
+    contract,
+    ...(suggestedSkill ? { suggested_skill: suggestedSkill } : {}),
+    compiled,
+  };
+}
+
+export interface StripResult {
+  output: string;
+  blocks: number;
+  saved_chars: number;
+}
+
+const PREAMBLE_RE = /^(?:sure|certainly|of course|here(?:'s| is)|below is|tentu|berikut)\b[^\n]*[:.!]\s*\n+/i;
+const CLOSER_RE = /\n+(?:let me know|hope this helps|feel free|if you (?:need|want)|semoga membantu|beri tahu saya)[^\n]*$/i;
+
+export function stripProse(text: string): StripResult {
+  const matches = text.match(/```[^\n]*\n[\s\S]*?```/g);
+  if (matches && matches.length > 0) {
+    const output = matches.join("\n\n");
+    return {
+      output,
+      blocks: matches.length,
+      saved_chars: Math.max(0, text.length - output.length),
+    };
+  }
+  const output = text.trim().replace(PREAMBLE_RE, "").replace(CLOSER_RE, "").trim();
+  return {
+    output,
+    blocks: 0,
+    saved_chars: Math.max(0, text.length - output.length),
+  };
+}

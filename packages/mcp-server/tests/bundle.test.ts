@@ -13,7 +13,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 13 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 15 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -31,12 +31,39 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       const { tools } = await client.listTools();
       assert.deepEqual(
         tools.map((t) => t.name).sort(),
-        ["project_inspect", "project_validate", "rgblox_status", "rojo_build", "snapshot_create", "snapshot_restore", "sourcemap_generate", "studio_diff", "studio_pull", "studio_push", "studio_selftest", "verify_playtest", "verify_static"],
+        [
+          "compact_prompt",
+          "project_inspect",
+          "project_validate",
+          "rgblox_status",
+          "rojo_build",
+          "skill_load",
+          "snapshot_create",
+          "snapshot_restore",
+          "sourcemap_generate",
+          "studio_diff",
+          "studio_pull",
+          "studio_push",
+          "studio_selftest",
+          "verify_playtest",
+          "verify_static",
+        ],
       );
       assert.ok(tools.length <= 15);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
+      const skillsList = await client.callTool({ name: "skill_load", arguments: {} });
+      assert.match((skillsList.content as Array<{ text: string }>)[0]!.text, /skill\(s\)/);
+      const loaded = await client.callTool({ name: "skill_load", arguments: { name: "token-saver" } });
+      assert.match((loaded.content as Array<{ text: string }>)[0]!.text, /Loaded token-saver/);
+      const compiled = await client.callTool({ name: "compact_prompt", arguments: { input: "c: ping" } });
+      assert.match((compiled.content as Array<{ text: string }>)[0]!.text, /^Compiled code \(luau\)\./);
+      const stripped = await client.callTool({
+        name: "compact_prompt",
+        arguments: { mode: "strip", input: "Sure, here is the code:\n```luau\nreturn 1\n```\nHope this helps!" },
+      });
+      assert.match((stripped.content as Array<{ text: string }>)[0]!.text, /1 block\(s\)/);
       if (lune) {
         const diff = await client.callTool({ name: "studio_diff", arguments: {} });
         assert.match((diff.content as Array<{ text: string }>)[0]!.text, /7 create/);

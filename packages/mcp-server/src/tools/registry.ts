@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { compileShorthand, stripProse } from "../core/compact.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
 import { readState } from "../core/state.ts";
@@ -16,11 +17,12 @@ import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, type ToolContext, type ToolResult } from "./context.ts";
+import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
 
-const projectDirArg = z.string().optional().describe("Game folder, relative to the Claude Code project dir (default: the project dir).");
-const studioIdArg = z.string().optional().describe("Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.");
-const liveStateArg = z.string().optional().describe("Plan-only mode: the raw text output of the execute_luau probe RGblox asked you to run.");
+const projectDirArg = z.string().optional().describe("Game folder (default: cwd).");
+const studioIdArg = z.string().optional().describe("Studio id from rgblox_status (needed if multiple Studios open).");
+const liveStateArg = z.string().optional().describe("Plan-only: raw execute_luau probe output.");
 
 async function guarded(fn: () => Promise<ToolResult>): Promise<ToolResult> {
   try {
@@ -55,7 +57,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "rgblox_status",
     {
-      description: "Connection and project status: transport, open Studio instances, selected target, play state, Studio tool-list drift, project mode, last push, snapshots. Read-only. Call first when anything Studio-related fails.",
+      description: "Connection, open Studios, target, tool drift, project mode, snapshots. Read-only.",
       inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -105,10 +107,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "project_inspect",
     {
-      description: "Describe the game folder: mode (native, rojo, script-sync), project file, Rojo detection, instance counts, and a paginated outline of the instance tree built from files. Read-only; no Studio needed.",
+      description: "Summarize mode, Rojo detection, counts, and tree outline. Read-only.",
       inputSchema: {
         project_dir: projectDirArg,
-        under: z.string().optional().describe('Only list instances under this path, e.g. "ServerScriptService.Server".'),
+        under: z.string().optional().describe('Subtree path, e.g. "ServerScriptService.Server".'),
         max_depth: z.number().int().min(1).max(20).optional(),
         cursor: z.number().int().min(0).optional(),
         limit: z.number().int().min(1).max(500).optional(),
@@ -152,7 +154,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "project_validate",
     {
-      description: "Validate project files: rgblox.json, the Rojo project file, JSON models and meta files, duplicate names, unsupported files, names that cannot round-trip to disk. Read-only.",
+      description: "Validate rgblox.json, *.project.json, models, meta, names. Read-only.",
       inputSchema: { project_dir: projectDirArg },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -172,11 +174,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "sourcemap_generate",
     {
-      description: "Generate a Rojo-compatible sourcemap.json from the folder without Rojo (for luau-lsp and editors). Writes the file only when write is true.",
+      description: "Generate Rojo-compatible sourcemap.json without Rojo. Writes only if write=true.",
       inputSchema: {
         project_dir: projectDirArg,
-        write: z.boolean().optional().describe("Write the file (default false: return counts only)."),
-        output: z.string().optional().describe("Output path inside the project (default sourcemap.json)."),
+        write: z.boolean().optional().describe("Write file (default false)."),
+        output: z.string().optional().describe("Output .json inside project (default sourcemap.json)."),
         include_non_scripts: z.boolean().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -202,12 +204,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "verify_static",
     {
-      description: "Run the headless verification ladder: schema -> StyLua check -> selene -> luau-lsp analyze (Roblox types + generated sourcemap) -> Lune tests. Read-only (never rewrites files). Missing tools are skipped with an install hint.",
+      description: "Run verify ladder: schema, StyLua, selene, luau-lsp, Lune tests. Read-only.",
       inputSchema: {
         project_dir: projectDirArg,
         steps: z.array(z.enum(ALL_STEPS as [StepName, ...StepName[]])).optional(),
-        files: z.array(z.string()).optional().describe("Limit to these files (relative to the game folder)."),
-        download_definitions: z.boolean().optional().describe("Allow a one-time download of pinned, checksummed Roblox type definitions for luau-lsp."),
+        files: z.array(z.string()).optional().describe("Relative file paths to check."),
+        download_definitions: z.boolean().optional().describe("Opt-in download of pinned Roblox type definitions."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -226,7 +228,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "studio_diff",
     {
-      description: "Compare the folder with the live Studio DataModel and return a plan (create/update/delete, conflicts, unmanaged instances) with a plan_hash. Read-only.",
+      description: "Diff folder vs live Studio DataModel; returns ops and plan_hash. Read-only.",
       inputSchema: {
         project_dir: projectDirArg,
         studio_id: studioIdArg,
@@ -244,15 +246,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "studio_push",
     {
-      description:
-        "Push the folder to Studio. Without confirm it is a dry run that returns plan_hash. With confirm equal to that plan_hash it snapshots, applies in one ChangeHistoryService recording per chunk, and verifies by read-back. Deletes only RGblox-managed instances unless allow_delete_unmanaged. Never saves or publishes the place.",
+      description: "Push folder to Studio. Dry-run by default; confirm=plan_hash snapshots, applies, verifies. Never publishes.",
       inputSchema: {
         project_dir: projectDirArg,
         studio_id: studioIdArg,
-        confirm: z.string().optional().describe("The plan_hash from a dry run. Only pass it after the user approved that plan."),
+        confirm: z.string().optional().describe("Approved plan_hash from dry-run."),
         live_state: liveStateArg,
         allow_delete_unmanaged: z.boolean().optional(),
-        force: z.boolean().optional().describe("Overwrite Studio-side edits (conflicts). Only when the user asked for it."),
+        force: z.boolean().optional().describe("Overwrite Studio-side edits."),
         allow_with_rojo: z.boolean().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
@@ -263,12 +264,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "studio_pull",
     {
-      description: "Pull from Studio into the folder: scripts (default) or, with scope all, non-script instances as JSON models (curated properties). Dry run by default; confirm with pull_hash to write files.",
+      description: "Pull Studio scripts (or scope=all models) into folder. Dry-run by default; confirm=pull_hash.",
       inputSchema: {
         project_dir: projectDirArg,
         studio_id: studioIdArg,
         scope: z.enum(["scripts", "all"]).optional(),
-        paths: z.array(z.string()).optional().describe('Instance paths to pull, e.g. ["ServerScriptService.Server"] (default: all managed roots).'),
+        paths: z.array(z.string()).optional().describe('Paths to pull, e.g. ["ServerScriptService.Server"].'),
         confirm: z.string().optional(),
         live_state: liveStateArg,
       },
@@ -280,13 +281,13 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "snapshot_create",
     {
-      description: "Capture the live state of the managed tree (sources, attributes, curated properties) into .rgblox/snapshots/. studio_push does this automatically before every apply.",
+      description: "Save live managed tree state to .rgblox/snapshots/.",
       inputSchema: {
         project_dir: projectDirArg,
         studio_id: studioIdArg,
         reason: z.string().max(200).optional(),
         paths: z.array(z.string()).optional(),
-        capture_result: z.string().optional().describe("Plan-only mode: raw output of the capture payload."),
+        capture_result: z.string().optional().describe("Plan-only: raw capture payload output."),
         plan: z.string().optional(),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
@@ -297,7 +298,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "snapshot_restore",
     {
-      description: "Undo a push from its snapshot. Without id: list snapshots. With id: dry run returning restore_hash. With confirm: apply.",
+      description: "Restore snapshot. No id=list; id=dry-run restore_hash; confirm=apply.",
       inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, id: z.string().optional(), confirm: z.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
@@ -307,8 +308,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "verify_playtest",
     {
-      description: "Run JSON playtest scenarios (tests/playtest/*.json) through Studio's playtest, input, console and screenshot tools; stops play at the end. Without scenario: list scenarios. Needs a live Studio (Desktop only).",
-      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, scenario: z.string().optional().describe('Scenario file, or "all".') },
+      description: "Run tests/playtest/*.json in Studio (no scenario=list). Desktop only.",
+      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, scenario: z.string().optional().describe('Scenario file or "all".') },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (a) => {
@@ -329,7 +330,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "studio_selftest",
     {
-      description: "Desktop selftest of RGblox's Studio integration (write paths, read-back, undo, safety, multi_edit schema). Works only in a temporary ServerStorage folder it deletes afterwards. Requires confirm: \"run-selftest\".",
+      description: 'Selftest Studio integration in temp ServerStorage folder. Requires confirm="run-selftest".',
       inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, confirm: z.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
@@ -363,8 +364,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "rojo_build",
     {
-      description: "Thin adapter: run `rojo build` on the project file to produce a place/model file inside the project (Rojo must be installed). Does not touch Studio or publish anything.",
-      inputSchema: { project_dir: projectDirArg, output: z.string().optional().describe("Output file inside the project: .rbxl, .rbxlx, .rbxm or .rbxmx (default build/place.rbxl).") },
+      description: "Run `rojo build` to output a place/model inside project.",
+      inputSchema: { project_dir: projectDirArg, output: z.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     async (a) => {
@@ -378,6 +379,51 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
+    },
+  );
+
+  reg(
+    "skill_load",
+    {
+      description: "List or load bundled RGblox skill/reference docs on demand (saves startup context). Read-only.",
+      inputSchema: {
+        name: z.string().optional().describe("Skill name (omit to list available skills)."),
+        reference: z.string().optional().describe("Optional reference filename under references/, e.g. patterns.md."),
+        compact: z.boolean().optional().describe("Strip YAML frontmatter (default true)."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const dir = resolveSkillsDir(ctx.env);
+      if (!dir) return fail("RGblox skills directory not found.");
+      if (!a.name) {
+        const skills = listSkills(dir);
+        return ok(`${skills.length} skill(s). Pass name to load.`, { skills });
+      }
+      const doc = loadSkillDoc(dir, a.name as string, a.reference as string | undefined, a.compact !== false);
+      return ok(`Loaded ${doc.name}${doc.reference ? "/" + doc.reference : ""} (${doc.chars} chars).`, { ...doc });
+    },
+  );
+
+  reg(
+    "compact_prompt",
+    {
+      description: "Compile shorthand prompts (c:, e:, f:, r:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      inputSchema: {
+        input: z.string().describe("Prompt text to compile, or model output to strip."),
+        mode: z.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
+        lang: z.string().optional().describe("Target language for code shorthands (default luau)."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (a) => {
+      const mode = (a.mode as "compile" | "strip" | undefined) ?? "compile";
+      if (mode === "strip") {
+        const res = stripProse(a.input as string);
+        return ok(`Stripped ${res.saved_chars} chars (${res.blocks} block(s)).`, { ...res });
+      }
+      const res = compileShorthand(a.input as string, (a.lang as string | undefined) ?? "luau");
+      return ok(`Compiled ${res.kind} (${res.lang}).`, { ...res });
     },
   );
 
