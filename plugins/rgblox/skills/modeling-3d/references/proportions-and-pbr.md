@@ -42,6 +42,7 @@
 }
 ```
 
-- **CollisionFidelity**: `Box` for tiny/decorative props (`CanCollide: false` for tiny trim), `Hull` for general props, `PreciseConvexDecomposition` only for walkable concave terrain/arches.
+- **CollisionFidelity**: `Box` for tiny/decorative props (`CanCollide: false, CanQuery: false` for tiny trim/`prop_cluster`/`room.detailPass`), `Hull` for general props, `PreciseConvexDecomposition` only for walkable concave terrain/arches.
 - **Anti-Z-Fighting**: never share coplanar surfaces between two overlapping parts; trim/decals/overlays sit proud by `0.02–0.08` studs or use `Decal`/`Texture`.
-- **Budget targets**: Prop `<= 25` parts, Hero asset `<= 100` parts, Building/Structure `<= 250` parts.
+- **Budget & Streaming targets**: Prop `<= 25` parts, Hero asset `<= 100` parts (`streamingMode: "Atomic"` when `12..120` parts), Building/Structure `<= 250` parts (`detailPass: true` adds non-colliding interior trim).
+- **12-Rule Model QA**: `size-out-of-bounds`, `non-orthonormal-cframe`, `z-fighting`, `floating-part`, `door-too-small-for-r15`, `stairs-steep-rise`, `excessive-part-count`, `shadow-light-overload`, `excessive-neon-bloom`, `unmapped-pbr-mesh`, `decorative-collision-waste`, `missing-streaming-atomic`.

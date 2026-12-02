@@ -39489,7 +39489,8 @@ var PREFIXES = [
   { re: /^(?:p:|\/push(?:\s+|$))/i, kind: "push", skill: "push" },
   { re: /^(?:d:|\/doctor(?:\s+|$))/i, kind: "doctor", skill: "doctor" },
   { re: /^(?:3d:|\/model(?:\s+|$))/i, kind: "model", skill: "modeling-3d" },
-  { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" }
+  { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
+  { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" }
 ];
 function compileShorthand(input2, defaultLang = "luau") {
   const trimmed = input2.trim();
@@ -39535,6 +39536,9 @@ function compileShorthand(input2, defaultLang = "luau") {
       break;
     case "ui":
       contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch), verify QA grade A.";
+      break;
+    case "world":
+      contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
       break;
     default:
       contract = OUTPUT_CONTRACT;
@@ -39750,7 +39754,13 @@ var MODEL3D_NODE_KINDS = [
   "pillar",
   "tree",
   "fence",
-  "light_fixture"
+  "light_fixture",
+  "catenary",
+  "boulder",
+  "dome",
+  "frame_trim",
+  "prop_cluster",
+  "hinge_door"
 ];
 var MODEL3D_TEMPLATES = [
   "horror-corridor",
@@ -39956,6 +39966,7 @@ function makePartNode(opts) {
     Color: { Color3: parseColor(opts.color) },
     Material: opts.material ?? "SmoothPlastic"
   };
+  if (opts.canQuery !== void 0) props.CanQuery = opts.canQuery;
   if (opts.materialVariant) props.MaterialVariant = opts.materialVariant;
   if (opts.transparency !== void 0) props.Transparency = round4(opts.transparency);
   if (opts.reflectance !== void 0) props.Reflectance = round4(opts.reflectance);
@@ -39965,6 +39976,7 @@ function makePartNode(opts) {
   else if (opts.shape === "Truss") cls = "TrussPart";
   else if (opts.shape === "Seat") cls = "Seat";
   else if (opts.shape === "VehicleSeat") cls = "VehicleSeat";
+  else if (opts.shape === "SpawnLocation") cls = "SpawnLocation";
   else if (opts.shape === "Mesh") cls = "MeshPart";
   else if (opts.shape === "Ball" || opts.shape === "Cylinder") props.Shape = opts.shape;
   if (cls === "MeshPart") {
@@ -40030,6 +40042,66 @@ function makePartNode(opts) {
         Size: opts.smoke.size ?? 2.5,
         Opacity: opts.smoke.opacity ?? 0.35,
         RiseVelocity: opts.smoke.riseVelocity ?? 4
+      }
+    });
+  }
+  if (opts.decals?.length) {
+    for (const [idx, d] of opts.decals.entries()) {
+      children.push({
+        name: `Decal_${idx + 1}`,
+        className: "Decal",
+        properties: {
+          Face: d.face ?? "Front",
+          Texture: d.texture,
+          ...d.color ? { Color3: { Color3: parseColor(d.color) } } : {},
+          ...d.transparency !== void 0 ? { Transparency: round4(d.transparency) } : {}
+        }
+      });
+    }
+  }
+  if (opts.textures?.length) {
+    for (const [idx, t] of opts.textures.entries()) {
+      children.push({
+        name: `Texture_${idx + 1}`,
+        className: "Texture",
+        properties: {
+          Face: t.face ?? "Front",
+          Texture: t.texture,
+          StudsPerTileU: t.studsPerTileU ?? 4,
+          StudsPerTileV: t.studsPerTileV ?? 4,
+          ...t.color ? { Color3: { Color3: parseColor(t.color) } } : {},
+          ...t.transparency !== void 0 ? { Transparency: round4(t.transparency) } : {}
+        }
+      });
+    }
+  }
+  if (opts.particles) {
+    const pt = opts.particles;
+    children.push({
+      name: "ParticleEmitter",
+      className: "ParticleEmitter",
+      properties: {
+        Enabled: pt.enabled ?? true,
+        ...pt.texture ? { Texture: pt.texture } : {},
+        Color: { ColorSequence: [{ Time: 0, Color: parseColor(pt.color, [1, 0.9, 0.6]) }, { Time: 1, Color: parseColor(pt.color, [1, 0.9, 0.6]) }] },
+        Rate: pt.rate ?? 12,
+        Lifetime: { NumberRange: pt.lifetime ?? [1.2, 2.4] },
+        Speed: { NumberRange: pt.speed ?? [1, 3] },
+        Size: { NumberSequence: [{ Time: 0, Value: pt.size ?? 0.6 }, { Time: 1, Value: 0 }] },
+        LightEmission: pt.lightEmission ?? 0.5
+      }
+    });
+  }
+  if (opts.fire) {
+    children.push({
+      name: "Fire",
+      className: "Fire",
+      properties: {
+        Enabled: opts.fire.enabled ?? true,
+        Color: { Color3: parseColor(opts.fire.color, [1, 0.55, 0.15]) },
+        SecondaryColor: { Color3: parseColor(opts.fire.secondaryColor, [1, 0.9, 0.4]) },
+        Heat: opts.fire.heat ?? 8,
+        Size: opts.fire.size ?? 4
       }
     });
   }
@@ -40324,6 +40396,7 @@ function compileModel3d(rawBlueprint) {
           ...n.reflectance !== void 0 ? { reflectance: n.reflectance } : {},
           ...n.anchored !== void 0 ? { anchored: n.anchored } : {},
           ...n.canCollide !== void 0 ? { canCollide: n.canCollide } : {},
+          ...n.canQuery !== void 0 ? { canQuery: n.canQuery } : {},
           ...n.castShadow !== void 0 ? { castShadow: n.castShadow } : {},
           ...n.meshId ? { meshId: n.meshId } : {},
           ...n.textureId ? { textureId: n.textureId } : {},
@@ -40335,6 +40408,10 @@ function compileModel3d(rawBlueprint) {
           ...n.highlight ? { highlight: n.highlight } : {},
           ...n.prompt ? { prompt: n.prompt } : {},
           ...n.smoke ? { smoke: n.smoke } : {},
+          ...n.decals ? { decals: n.decals } : {},
+          ...n.textures ? { textures: n.textures } : {},
+          ...n.particles ? { particles: n.particles } : {},
+          ...n.fire ? { fire: n.fire } : {},
           ...n.attributes ? { attributes: n.attributes } : {},
           ...childNodes.length ? { children: childNodes } : {}
         })
@@ -40797,6 +40874,34 @@ function compileModel3d(rawBlueprint) {
           }
         }
       }
+      if (r.detailPass) {
+        const pilD = 0.45;
+        const innerX = rw / 2 - wt - pilD / 2;
+        const innerZ = rd / 2 - wt - pilD / 2;
+        const cornH = 0.35;
+        for (const [label, px, pz] of [
+          ["Pilaster_NW", -innerX, -innerZ],
+          ["Pilaster_NE", innerX, -innerZ],
+          ["Pilaster_SW", -innerX, innerZ],
+          ["Pilaster_SE", innerX, innerZ]
+        ]) {
+          const pXf = composeTransform(world, [px, yBase + rh / 2, pz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: label, size: [pilD, rh - cornH, pilD], pos: pXf.pos, mat: pXf.mat, color: r.trimColor ?? "dark_wood", material: "Wood", canCollide: false, canQuery: false }));
+        }
+        const cornSpanX = Math.max(0.5, rw - 2 * wt);
+        const cornSpanZ = Math.max(0.5, rd - 2 * wt - 2 * pilD);
+        for (const [label, cx, cz, sx, sz] of [
+          ["Cornice_N", 0, -rd / 2 + wt + pilD / 2, cornSpanX, pilD],
+          ["Cornice_S", 0, rd / 2 - wt - pilD / 2, cornSpanX, pilD],
+          ["Cornice_W", -rw / 2 + wt + pilD / 2, 0, pilD, cornSpanZ],
+          ["Cornice_E", rw / 2 - wt - pilD / 2, 0, pilD, cornSpanZ]
+        ]) {
+          const cXf = composeTransform(world, [cx, yBase + rh - cornH / 2, cz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: label, size: [sx, cornH, sz], pos: cXf.pos, mat: cXf.mat, color: r.trimColor ?? "dark_wood", material: "Wood", canCollide: false, canQuery: false }));
+        }
+      }
       return [{ name: baseName, className: "Model", children: kids }];
     }
     if (kind === "wedge") {
@@ -40993,6 +41098,274 @@ function compileModel3d(rawBlueprint) {
       );
       return [{ name: baseName, className: "Model", children: kids }];
     }
+    if (kind === "catenary") {
+      const ct = node2;
+      const lp = ct.pos ?? [0, 0, 0];
+      const lm = ct.rot ? eulerToMat(ct.rot[0], ct.rot[1], ct.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const segs = Math.max(3, Math.min(20, ct.segments ?? 8));
+      const sag = ct.sag ?? 1.8;
+      const r = ct.radius ?? 0.08;
+      const kids = [];
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const x = ct.from[0] + (ct.to[0] - ct.from[0]) * t;
+        const y = ct.from[1] + (ct.to[1] - ct.from[1]) * t - 4 * sag * t * (1 - t);
+        const z2 = ct.from[2] + (ct.to[2] - ct.from[2]) * t;
+        pts.push([x, y, z2]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const seg = tubeTransform(a, b, r, "Cylinder");
+        const sXf = composeTransform(world, seg.pos, seg.mat);
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `Cable_${i + 1}`,
+            shape: "Cylinder",
+            size: seg.size,
+            pos: sXf.pos,
+            mat: sXf.mat,
+            color: ct.color ?? "iron",
+            material: ct.material ?? "Metal",
+            canCollide: false,
+            canQuery: false
+          })
+        );
+        if (ct.bulbs && i > 0 && i < segs) {
+          const bXf = composeTransform(world, [a[0], a[1] - 0.35, a[2]], IDENTITY_MAT);
+          trackPart();
+          kids.push(
+            makePartNode({
+              name: `Bulb_${i}`,
+              shape: "Ball",
+              size: [0.45, 0.45, 0.45],
+              pos: bXf.pos,
+              mat: bXf.mat,
+              color: ct.bulbColor ?? "neon_gold",
+              material: "Neon",
+              canCollide: false,
+              canQuery: false,
+              ...i % 2 === 1 ? { light: { type: "Point", color: ct.bulbColor ?? "neon_gold", range: 12, brightness: 1.1, shadows: false } } : {}
+            })
+          );
+        }
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "boulder") {
+      const bd = node2;
+      const lp = bd.pos ?? [0, 0, 0];
+      const lm = bd.rot ? eulerToMat(bd.rot[0], bd.rot[1], bd.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const sz = bd.size ?? [5, 3.5, 4.5];
+      const lobes = Math.max(2, Math.min(8, bd.lobes ?? 4));
+      let seed = (bd.seed ?? 1337) >>> 0;
+      const rand = () => {
+        seed = seed * 1664525 + 1013904223 >>> 0;
+        return seed / 4294967296;
+      };
+      const kids = [];
+      for (let i = 0; i < lobes; i++) {
+        const sScale = i === 0 ? 1 : 0.45 + rand() * 0.4;
+        const lSize = [Math.max(0.8, sz[0] * sScale), Math.max(0.8, sz[1] * sScale), Math.max(0.8, sz[2] * sScale)];
+        const ox = i === 0 ? 0 : (rand() - 0.5) * sz[0] * 0.6;
+        const oz = i === 0 ? 0 : (rand() - 0.5) * sz[2] * 0.6;
+        const oy = lSize[1] / 2;
+        const lRot = eulerToMat((rand() - 0.5) * 18, rand() * 360, (rand() - 0.5) * 18);
+        const lXf = composeTransform(world, [ox, oy, oz], lRot);
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `RockLobe_${i + 1}`,
+            ...i % 3 === 2 ? { shape: "Wedge" } : {},
+            size: lSize,
+            pos: lXf.pos,
+            mat: lXf.mat,
+            color: bd.color ?? "stone",
+            material: bd.material ?? "Rock"
+          })
+        );
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "dome") {
+      const dm = node2;
+      const lp = dm.pos ?? [0, 0, 0];
+      const lm = dm.rot ? eulerToMat(dm.rot[0], dm.rot[1], dm.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const radius = Math.max(1.5, dm.radius ?? 6);
+      const dh = Math.max(1.5, dm.height ?? radius * 0.75);
+      const rings = Math.max(3, Math.min(10, dm.rings ?? 5));
+      const sliceH = dh / rings;
+      const kids = [];
+      for (let i = 0; i < rings; i++) {
+        const t = (i + 0.5) / rings;
+        const rFactor = Math.max(0.18, Math.cos(t * Math.PI / 2));
+        const d = radius * 2 * rFactor;
+        const rXf = composeTransform(world, [0, i * sliceH + sliceH / 2, 0], eulerToMat(0, 0, 90));
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `DomeRing_${i + 1}`,
+            shape: "Cylinder",
+            size: [sliceH, d, d],
+            pos: rXf.pos,
+            mat: rXf.mat,
+            color: i === 0 ? dm.trimColor ?? dm.color ?? "stone" : dm.color ?? "marble",
+            material: dm.material ?? "Marble"
+          })
+        );
+      }
+      if (dm.finial !== false) {
+        const fXf = composeTransform(world, [0, dh + 0.8, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: "Finial", shape: "Ball", size: [0.9, 1.6, 0.9], pos: fXf.pos, mat: fXf.mat, color: dm.trimColor ?? "gold", material: "Metal" }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "frame_trim") {
+      const ft = node2;
+      const lp = ft.pos ?? [0, 0, 0];
+      const lm = ft.rot ? eulerToMat(ft.rot[0], ft.rot[1], ft.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const w = ft.width;
+      const d = ft.depth;
+      const h = ft.height;
+      const th = ft.trimHeight ?? 0.45;
+      const td = ft.trimDepth ?? 0.35;
+      const kids = [];
+      for (const [label, cy] of [["Baseboard", th / 2], ["Cornice", h - th / 2]]) {
+        for (const [side, sx, cz, sw, sd] of [
+          ["N", 0, -d / 2 + td / 2, w, td],
+          ["S", 0, d / 2 - td / 2, w, td],
+          ["W", -w / 2 + td / 2, 0, td, Math.max(0.2, d - 2 * td)],
+          ["E", w / 2 - td / 2, 0, td, Math.max(0.2, d - 2 * td)]
+        ]) {
+          const xfSub = composeTransform(world, [sx, cy, cz], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: `${label}_${side}`, size: [sw, th, sd], pos: xfSub.pos, mat: xfSub.mat, color: ft.color ?? "dark_wood", material: ft.material ?? "Wood", canCollide: false, canQuery: false }));
+        }
+      }
+      const pilH = Math.max(0.5, h - 2 * th);
+      for (const [cName, cx, cz] of [
+        ["Pilaster_NW", -w / 2 + td / 2, -d / 2 + td / 2],
+        ["Pilaster_NE", w / 2 - td / 2, -d / 2 + td / 2],
+        ["Pilaster_SW", -w / 2 + td / 2, d / 2 - td / 2],
+        ["Pilaster_SE", w / 2 - td / 2, d / 2 - td / 2]
+      ]) {
+        const pXf = composeTransform(world, [cx, h / 2, cz], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: cName, size: [td, pilH, td], pos: pXf.pos, mat: pXf.mat, color: ft.color ?? "dark_wood", material: ft.material ?? "Wood", canCollide: false, canQuery: false }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "prop_cluster") {
+      const pc = node2;
+      const lp = pc.pos ?? [0, 0, 0];
+      const lm = pc.rot ? eulerToMat(pc.rot[0], pc.rot[1], pc.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const preset = pc.preset ?? "forest-floor";
+      const radius = Math.max(2, pc.radius ?? 8);
+      const count = Math.max(2, Math.min(20, pc.count ?? 6));
+      let seed = (pc.seed ?? 4242) >>> 0;
+      const rand = () => {
+        seed = seed * 1664525 + 1013904223 >>> 0;
+        return seed / 4294967296;
+      };
+      const kids = [];
+      for (let i = 0; i < count; i++) {
+        const ang = i / count * Math.PI * 2 + rand() * 0.4;
+        const dist = (0.3 + rand() * 0.65) * radius;
+        const px = Math.cos(ang) * dist;
+        const pz = Math.sin(ang) * dist;
+        const yaw = rand() * 360;
+        const isCrystal = preset === "crystal-outcrop";
+        const isUrban = preset === "urban-debris" || preset === "dungeon-clutter";
+        const sz = isCrystal ? [0.7 + rand() * 0.5, 1.4 + rand() * 1.4, 0.7 + rand() * 0.5] : isUrban ? [1.1 + rand() * 0.8, 0.9 + rand() * 0.7, 1.1 + rand() * 0.8] : [1 + rand() * 1.1, 0.7 + rand() * 0.6, 1 + rand() * 1];
+        const pXf = composeTransform(world, [px, sz[1] / 2, pz], eulerToMat(isCrystal ? (rand() - 0.5) * 20 : 0, yaw, isCrystal ? (rand() - 0.5) * 20 : 0));
+        trackPart();
+        kids.push(
+          makePartNode({
+            name: `ClusterProp_${i + 1}`,
+            ...isCrystal ? { shape: "Wedge" } : preset === "coastal-rocks" || preset === "forest-floor" ? { shape: i % 2 === 0 ? "Ball" : "Block" } : {},
+            size: sz,
+            pos: pXf.pos,
+            mat: pXf.mat,
+            color: pc.color ?? (isCrystal ? pc.accentColor ?? "neon_cyan" : isUrban ? "wood" : "stone"),
+            material: isCrystal ? "Neon" : isUrban ? "WoodPlanks" : "Rock",
+            canCollide: false,
+            canQuery: false
+          })
+        );
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "hinge_door") {
+      const hd = node2;
+      const lp = hd.pos ?? [0, 0, 0];
+      const lm = hd.rot ? eulerToMat(hd.rot[0], hd.rot[1], hd.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const w = Math.max(R15_SCALE_REFERENCE.doorMinWidth, hd.width ?? 4.5);
+      const h = Math.max(R15_SCALE_REFERENCE.doorMinHeight, hd.height ?? 8);
+      const t = hd.thickness ?? 0.45;
+      const jamb = 0.5;
+      const leafW = w - 0.1;
+      const leafH = h - 0.1;
+      const kids = [];
+      for (const [label, cx, cy, sx, sy] of [
+        ["Jamb_L", -w / 2 - jamb / 2, h / 2, jamb, h],
+        ["Jamb_R", w / 2 + jamb / 2, h / 2, jamb, h],
+        ["Header", 0, h + jamb / 2, w + 2 * jamb, jamb]
+      ]) {
+        const jXf = composeTransform(world, [cx, cy, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: label, size: [sx, sy, t + 0.3], pos: jXf.pos, mat: jXf.mat, color: hd.frameColor ?? "dark_wood", material: hd.material ?? "Wood" }));
+      }
+      const leafXf = composeTransform(world, [0, leafH / 2 + 0.05, 0], IDENTITY_MAT);
+      const doorChildren = [
+        { name: "HingeAttLeaf", className: "Attachment", properties: { CFrame: { CFrame: { position: [-leafW / 2, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        {
+          name: "DoorHinge",
+          className: "HingeConstraint",
+          properties: {
+            Enabled: true,
+            ActuatorType: { Enum: "Servo" },
+            LimitsEnabled: true,
+            LowerAngle: -(hd.maxAngle ?? 100),
+            UpperAngle: hd.maxAngle ?? 100,
+            ServoMaxTorque: 5e3
+          }
+        },
+        { name: "HandleWeld", className: "WeldConstraint", properties: { Enabled: true } }
+      ];
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "DoorLeaf",
+          size: [leafW, leafH, t],
+          pos: leafXf.pos,
+          mat: leafXf.mat,
+          anchored: !(hd.dynamic ?? false),
+          color: hd.doorColor ?? "oak",
+          material: hd.material ?? "WoodPlanks",
+          prompt: { actionText: "Open / Close", objectText: hd.name ?? "Door" },
+          children: doorChildren
+        })
+      );
+      const knobXf = composeTransform(world, [leafW / 2 - 0.55, leafH * 0.45, t / 2 + 0.18], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "DoorHandle", shape: "Ball", size: [0.35, 0.35, 0.35], pos: knobXf.pos, mat: knobXf.mat, color: hd.handleColor ?? "gold", material: "Metal", canCollide: false, canQuery: false }));
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
   const rootChildren = [];
@@ -41000,12 +41373,24 @@ function compileModel3d(rawBlueprint) {
   for (const n of nodes) rootChildren.push(...expandModifiers(n, baseXf));
   const autoGround = blueprint.autoGround !== false;
   const origin = blueprint.origin ?? "bottom-center";
+  const preProps = {};
+  if (blueprint.className !== "Folder") {
+    if (blueprint.levelOfDetail) preProps.LevelOfDetail = { Enum: blueprint.levelOfDetail };
+  }
   const preModel = {
     className: blueprint.className ?? "Model",
+    ...Object.keys(preProps).length ? { properties: preProps } : {},
     ...blueprint.attributes && Object.keys(blueprint.attributes).length ? { attributes: blueprint.attributes } : {},
     children: rootChildren
   };
   const preQa = analyzeModel3d(preModel);
+  if ((blueprint.className ?? "Model") === "Model") {
+    const modeVal = blueprint.streamingMode ?? (preQa.partCount >= 12 && preQa.partCount <= 120 ? "Atomic" : void 0);
+    if (modeVal) {
+      preModel.properties ??= {};
+      preModel.properties.ModelStreamingMode = { Enum: modeVal };
+    }
+  }
   if (preQa.partCount > 0 && (autoGround || origin !== "preserve")) {
     const dx = origin === "preserve" ? 0 : -preQa.bounds.center[0];
     const dz = origin === "preserve" ? 0 : -preQa.bounds.center[2];
@@ -41110,11 +41495,28 @@ function analyzeModel3d(model) {
           message: "Anchored is false; part will fall or move under physics unless intentional"
         });
       }
+      const hasInteract = (n.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
+      if (n.className !== "Seat" && n.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
+        issues.push({
+          severity: "warning",
+          code: "decorative-collision-waste",
+          part: label,
+          message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`
+        });
+      }
       parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
     }
     for (const c of n.children ?? []) visit2(c, label);
   };
   visit2(model, "");
+  if (model.className === "Model" && parts.length >= 20 && parts.length <= 120 && !model.properties?.ModelStreamingMode) {
+    issues.push({
+      severity: "warning",
+      code: "missing-streaming-atomic",
+      part: model.name ?? model.className,
+      message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
+    });
+  }
   if (shadowLightCount > 6) {
     issues.push({
       severity: "warning",
@@ -43557,6 +43959,8 @@ var PROP_ENUM_MAP = {
   CollisionFidelity: "CollisionFidelity",
   RenderFidelity: "RenderFidelity",
   LevelOfDetail: "ModelLevelOfDetail",
+  ModelStreamingMode: "ModelStreamingMode",
+  Technology: "Technology",
   MeshType: "MeshType",
   KeyboardKeyCode: "KeyCode",
   ZIndexBehavior: "ZIndexBehavior",
@@ -43748,6 +44152,946 @@ function emitLuauBuilder(root, headerComment) {
   return lines.join("\n");
 }
 
+// src/core/world.ts
+var WORLD_BIOMES = [
+  "tropical-island",
+  "cyber-city-hub",
+  "japanese-sanctuary",
+  "haunted-manor-grounds",
+  "tactical-arena",
+  "fashion-plaza"
+];
+var LIGHTING_PRESETS = {
+  "golden-hour": {
+    clockTime: 17.4,
+    brightness: 2.4,
+    ambient: "#473D42",
+    outdoorAmbient: "#755C52",
+    envDiffuse: 0.75,
+    envSpecular: 0.9,
+    shadowSoftness: 0.25,
+    exposure: 0.1,
+    atmoDensity: 0.32,
+    atmoOffset: 0.15,
+    atmoColor: "#D9AD8F",
+    atmoDecay: "#EB9461",
+    atmoGlare: 0.35,
+    atmoHaze: 1.6,
+    cloudCover: 0.45,
+    cloudDensity: 0.65,
+    cloudColor: "#FFE4C4",
+    bloomIntensity: 0.35,
+    bloomThreshold: 0.95,
+    ccContrast: 0.06,
+    ccSaturation: 0.12,
+    ccTint: "#FFF7ED",
+    sunRaysIntensity: 0.14
+  },
+  "cyberpunk-night": {
+    clockTime: 22.5,
+    brightness: 0.9,
+    ambient: "#1A1F33",
+    outdoorAmbient: "#242947",
+    envDiffuse: 0.5,
+    envSpecular: 1,
+    shadowSoftness: 0.15,
+    exposure: 0.2,
+    atmoDensity: 0.42,
+    atmoOffset: 0,
+    atmoColor: "#242E57",
+    atmoDecay: "#591F73",
+    atmoGlare: 0.1,
+    atmoHaze: 2.4,
+    cloudCover: 0.55,
+    cloudDensity: 0.75,
+    cloudColor: "#312E81",
+    bloomIntensity: 0.6,
+    bloomThreshold: 0.9,
+    ccContrast: 0.12,
+    ccSaturation: 0.18,
+    ccTint: "#E0E7FF",
+    sunRaysIntensity: 0.04
+  },
+  "stylized-day": {
+    clockTime: 13.5,
+    brightness: 2.2,
+    ambient: "#596170",
+    outdoorAmbient: "#8C99AD",
+    envDiffuse: 0.85,
+    envSpecular: 0.6,
+    shadowSoftness: 0.35,
+    exposure: 0.05,
+    atmoDensity: 0.22,
+    atmoOffset: 0.25,
+    atmoColor: "#C2DBFA",
+    atmoDecay: "#A6C7F2",
+    atmoGlare: 0.15,
+    atmoHaze: 1.1,
+    cloudCover: 0.38,
+    cloudDensity: 0.55,
+    cloudColor: "#FFFFFF",
+    bloomIntensity: 0.22,
+    bloomThreshold: 1,
+    ccContrast: 0.04,
+    ccSaturation: 0.1,
+    ccTint: "#FFFFFF",
+    sunRaysIntensity: 0.08
+  },
+  "horror-fog": {
+    clockTime: 1.5,
+    brightness: 0.45,
+    ambient: "#17171A",
+    outdoorAmbient: "#22242A",
+    envDiffuse: 0.35,
+    envSpecular: 0.7,
+    shadowSoftness: 0.1,
+    exposure: -0.15,
+    atmoDensity: 0.58,
+    atmoOffset: 0,
+    atmoColor: "#27272A",
+    atmoDecay: "#18181B",
+    atmoGlare: 0.05,
+    atmoHaze: 3.4,
+    cloudCover: 0.82,
+    cloudDensity: 0.85,
+    cloudColor: "#3F3F46",
+    bloomIntensity: 0.3,
+    bloomThreshold: 0.95,
+    ccContrast: 0.16,
+    ccSaturation: -0.22,
+    ccTint: "#CBD5E1",
+    sunRaysIntensity: 0.02,
+    dofFarIntensity: 0.25
+  },
+  "cozy-dusk": {
+    clockTime: 18.2,
+    brightness: 1.8,
+    ambient: "#3D314A",
+    outdoorAmbient: "#6B526E",
+    envDiffuse: 0.7,
+    envSpecular: 0.8,
+    shadowSoftness: 0.3,
+    exposure: 0.12,
+    atmoDensity: 0.34,
+    atmoOffset: 0.12,
+    atmoColor: "#F9A8D4",
+    atmoDecay: "#7C3AED",
+    atmoGlare: 0.25,
+    atmoHaze: 1.7,
+    cloudCover: 0.5,
+    cloudDensity: 0.6,
+    cloudColor: "#FBCFE8",
+    bloomIntensity: 0.38,
+    bloomThreshold: 0.92,
+    ccContrast: 0.05,
+    ccSaturation: 0.14,
+    ccTint: "#FDF2F8",
+    sunRaysIntensity: 0.12
+  },
+  "arctic-crisp": {
+    clockTime: 10.5,
+    brightness: 2.5,
+    ambient: "#5C768D",
+    outdoorAmbient: "#94B3CC",
+    envDiffuse: 0.9,
+    envSpecular: 0.85,
+    shadowSoftness: 0.4,
+    exposure: 0.05,
+    atmoDensity: 0.26,
+    atmoOffset: 0.2,
+    atmoColor: "#E0F2FE",
+    atmoDecay: "#93C5FD",
+    atmoGlare: 0.2,
+    atmoHaze: 1.3,
+    cloudCover: 0.3,
+    cloudDensity: 0.45,
+    cloudColor: "#F0F9FF",
+    bloomIntensity: 0.28,
+    bloomThreshold: 1,
+    ccContrast: 0.05,
+    ccSaturation: 0.04,
+    ccTint: "#F0F9FF",
+    sunRaysIntensity: 0.1
+  },
+  "volcanic-ember": {
+    clockTime: 19.6,
+    brightness: 1.4,
+    ambient: "#3B1D14",
+    outdoorAmbient: "#5E2A1A",
+    envDiffuse: 0.55,
+    envSpecular: 0.85,
+    shadowSoftness: 0.2,
+    exposure: 0.05,
+    atmoDensity: 0.46,
+    atmoOffset: 0.05,
+    atmoColor: "#EA580C",
+    atmoDecay: "#7F1D1D",
+    atmoGlare: 0.3,
+    atmoHaze: 2.8,
+    cloudCover: 0.72,
+    cloudDensity: 0.8,
+    cloudColor: "#7C2D12",
+    bloomIntensity: 0.52,
+    bloomThreshold: 0.9,
+    ccContrast: 0.14,
+    ccSaturation: 0.15,
+    ccTint: "#FFEDD5",
+    sunRaysIntensity: 0.08
+  },
+  "glam-pastel": {
+    clockTime: 15.2,
+    brightness: 2.3,
+    ambient: "#6D546E",
+    outdoorAmbient: "#A888A8",
+    envDiffuse: 0.85,
+    envSpecular: 0.95,
+    shadowSoftness: 0.35,
+    exposure: 0.12,
+    atmoDensity: 0.24,
+    atmoOffset: 0.2,
+    atmoColor: "#FBCFE8",
+    atmoDecay: "#F9A8D4",
+    atmoGlare: 0.22,
+    atmoHaze: 1.2,
+    cloudCover: 0.35,
+    cloudDensity: 0.45,
+    cloudColor: "#FFF1F2",
+    bloomIntensity: 0.32,
+    bloomThreshold: 0.95,
+    ccContrast: 0.03,
+    ccSaturation: 0.12,
+    ccTint: "#FFF1F2",
+    sunRaysIntensity: 0.1
+  }
+};
+function compileLightingRig(moodName = "golden-hour", overrides) {
+  const mood = LIGHTING_PRESETS[moodName] ? moodName : "golden-hour";
+  const spec = { ...LIGHTING_PRESETS[mood], ...overrides ?? {} };
+  const lightingProps = {
+    Technology: { Enum: "Future" },
+    ClockTime: spec.clockTime,
+    Brightness: spec.brightness,
+    Ambient: { Color3: parseColor(spec.ambient) },
+    OutdoorAmbient: { Color3: parseColor(spec.outdoorAmbient) },
+    EnvironmentDiffuseScale: spec.envDiffuse,
+    EnvironmentSpecularScale: spec.envSpecular,
+    GlobalShadows: true,
+    ShadowSoftness: spec.shadowSoftness,
+    ExposureCompensation: spec.exposure
+  };
+  const children = [
+    {
+      name: "Atmosphere",
+      className: "Atmosphere",
+      properties: {
+        Density: spec.atmoDensity,
+        Offset: spec.atmoOffset,
+        Color: { Color3: parseColor(spec.atmoColor) },
+        Decay: { Color3: parseColor(spec.atmoDecay) },
+        Glare: spec.atmoGlare,
+        Haze: spec.atmoHaze
+      }
+    },
+    {
+      name: "Sky",
+      className: "Sky",
+      properties: {
+        CelestialBodiesShown: true,
+        StarCount: mood === "cyberpunk-night" || mood === "horror-fog" ? 3e3 : 1200,
+        SunAngularSize: 18,
+        MoonAngularSize: 11
+      }
+    },
+    {
+      name: "Clouds",
+      className: "Clouds",
+      properties: {
+        Enabled: true,
+        Cover: spec.cloudCover,
+        Density: spec.cloudDensity,
+        Color: { Color3: parseColor(spec.cloudColor) }
+      }
+    },
+    {
+      name: "Bloom",
+      className: "BloomEffect",
+      properties: {
+        Enabled: true,
+        Intensity: spec.bloomIntensity,
+        Size: 22,
+        Threshold: spec.bloomThreshold
+      }
+    },
+    {
+      name: "ColorCorrection",
+      className: "ColorCorrectionEffect",
+      properties: {
+        Enabled: true,
+        Contrast: spec.ccContrast,
+        Saturation: spec.ccSaturation,
+        TintColor: { Color3: parseColor(spec.ccTint) }
+      }
+    },
+    {
+      name: "SunRays",
+      className: "SunRaysEffect",
+      properties: {
+        Enabled: true,
+        Intensity: spec.sunRaysIntensity,
+        Spread: 0.45
+      }
+    }
+  ];
+  if (spec.dofFarIntensity !== void 0) {
+    children.push({
+      name: "DepthOfField",
+      className: "DepthOfFieldEffect",
+      properties: {
+        Enabled: true,
+        FarIntensity: spec.dofFarIntensity,
+        FocusDistance: 45,
+        InFocusRadius: 30,
+        NearIntensity: 0
+      }
+    });
+  }
+  const lightingFolder = { name: "LightingEffects", className: "Folder", children };
+  const fxBuilder = emitLuauBuilder(lightingFolder, `Lighting effects builder (${mood})`);
+  const luauApplier = [
+    "--!strict",
+    `-- Auto-generated by RGblox world_build (${mood} lighting + Future tech + Atmosphere/Clouds/PostFX).`,
+    'local Lighting = game:GetService("Lighting")',
+    'local Workspace = game:GetService("Workspace")',
+    "",
+    "(Lighting :: any).Technology = Enum.LightingTechnology.Future",
+    `Lighting.ClockTime = ${spec.clockTime}`,
+    `Lighting.Brightness = ${spec.brightness}`,
+    `Lighting.Ambient = Color3.new(${parseColor(spec.ambient).join(", ")})`,
+    `Lighting.OutdoorAmbient = Color3.new(${parseColor(spec.outdoorAmbient).join(", ")})`,
+    `Lighting.EnvironmentDiffuseScale = ${spec.envDiffuse}`,
+    `Lighting.EnvironmentSpecularScale = ${spec.envSpecular}`,
+    "Lighting.GlobalShadows = true",
+    `Lighting.ShadowSoftness = ${spec.shadowSoftness}`,
+    `Lighting.ExposureCompensation = ${spec.exposure}`,
+    "",
+    `local buildEffects = (function()
+${fxBuilder.replace(/^--!strict\n/, "")}
+end)()`,
+    "local fxContainer = buildEffects(Lighting)",
+    'local clouds = fxContainer:FindFirstChild("Clouds")',
+    'if clouds and Workspace:FindFirstChildOfClass("Terrain") then',
+    "	clouds.Parent = Workspace.Terrain",
+    "end",
+    "for _, child in ipairs(fxContainer:GetChildren()) do",
+    "	child.Parent = Lighting",
+    "end",
+    "fxContainer:Destroy()",
+    ""
+  ].join("\n");
+  return { mood, lightingProps, children, luauApplier };
+}
+function generateTerrainLuau(opts = {}) {
+  const biome = opts.biome ?? "tropical-island";
+  const half = Math.round((opts.size ?? 160) / 2);
+  const seed = opts.seed ?? 1337;
+  const waterY = opts.waterLevel ?? -4;
+  const waterHex = biome === "tropical-island" ? "#0EA5E9" : biome === "haunted-manor-grounds" ? "#334155" : biome === "japanese-sanctuary" ? "#38BDF8" : "#0284C7";
+  const waterTransp = biome === "haunted-manor-grounds" ? 0.55 : 0.85;
+  const amp = biome === "tactical-arena" || biome === "fashion-plaza" ? 6 : biome === "tropical-island" ? 26 : 18;
+  const shapeMode = biome === "tropical-island" ? "island" : biome === "tactical-arena" || biome === "fashion-plaza" ? "plaza" : "hills";
+  const [wr, wg, wb] = parseColor(waterHex);
+  return [
+    "--!strict",
+    `-- Auto-generated by RGblox world_build procedural Workspace.Terrain generator (${biome}).`,
+    'local Workspace = game:GetService("Workspace")',
+    "",
+    "local terrain = Workspace.Terrain",
+    "terrain:Clear()",
+    `terrain.WaterColor = Color3.new(${wr}, ${wg}, ${wb})`,
+    `terrain.WaterTransparency = ${waterTransp}`,
+    "terrain.WaterWaveSize = 0.25",
+    "terrain.WaterWaveSpeed = 8",
+    "(terrain :: any).Decoration = true",
+    "",
+    `local HALF = ${half}`,
+    "local STEP = 8",
+    `local SEED = ${seed * 0.013}`,
+    `local WATER_Y = ${waterY}`,
+    `local AMP = ${amp}`,
+    `local MODE = "${shapeMode}"`,
+    "",
+    "-- Ring/outer terrain generation keeps center hub level for clean building & SpawnLocation pads:",
+    "local count = 0",
+    "for x = -HALF, HALF, STEP do",
+    "	for z = -HALF, HALF, STEP do",
+    "		local dist = math.sqrt(x * x + z * z)",
+    "		local n = math.noise(x * 0.022 + SEED, z * 0.022 + SEED)",
+    "		local yTop = WATER_Y",
+    "		local mat = Enum.Material.Grass",
+    '		if MODE == "plaza" then',
+    "			if dist < HALF * 0.65 then",
+    "				yTop = -2",
+    "				mat = Enum.Material.Pavement",
+    "			else",
+    "				yTop = -2 + math.max(0, n) * AMP",
+    "				mat = Enum.Material.Rock",
+    "			end",
+    '		elseif MODE == "island" then',
+    "			local falloff = math.clamp(1 - (dist / (HALF * 0.92)) ^ 2, 0, 1)",
+    "			if dist < HALF * 0.55 then",
+    "				yTop = -1",
+    "				mat = Enum.Material.Grass",
+    "			else",
+    "				yTop = WATER_Y - 4 + falloff * (AMP * (0.55 + 0.45 * n))",
+    "				if yTop <= WATER_Y + 2 then mat = Enum.Material.Sand elseif yTop > 12 then mat = Enum.Material.Rock end",
+    "			end",
+    "		else",
+    "			if dist < HALF * 0.5 then",
+    "				yTop = -1",
+    "				mat = Enum.Material.Grass",
+    "			else",
+    "				yTop = 2 + n * AMP",
+    "				if yTop > 12 then mat = Enum.Material.Slate end",
+    "			end",
+    "		end",
+    "		if yTop < WATER_Y then",
+    "			terrain:FillBlock(CFrame.new(x, WATER_Y - 6, z), Vector3.new(STEP, 12, STEP), Enum.Material.Water)",
+    "		else",
+    "			local h = math.max(4, yTop + 12)",
+    "			terrain:FillBlock(CFrame.new(x, yTop - h / 2, z), Vector3.new(STEP, h, STEP), mat)",
+    "		end",
+    "		count += 1",
+    "		if count % 160 == 0 then",
+    "			task.wait()",
+    "		end",
+    "	end",
+    "end",
+    ""
+  ].join("\n");
+}
+function round43(n) {
+  const r = Math.round(n * 1e4) / 1e4;
+  return Object.is(r, -0) ? 0 : r;
+}
+function transformTree(node2, offset, rotYDeg = 0) {
+  const rad = rotYDeg * Math.PI / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  const cf = node2.properties?.CFrame?.CFrame;
+  if (cf?.position) {
+    const [x, y, z2] = cf.position;
+    const rx = x * c + z2 * s;
+    const rz = -x * s + z2 * c;
+    cf.position = [round43(rx + offset[0]), round43(y + offset[1]), round43(rz + offset[2])];
+    if (cf.orientation && rotYDeg !== 0) {
+      const m = cf.orientation;
+      cf.orientation = [
+        [round43(c * m[0][0] + s * m[2][0]), round43(c * m[0][1] + s * m[2][1]), round43(c * m[0][2] + s * m[2][2])],
+        [m[1][0], m[1][1], m[1][2]],
+        [round43(-s * m[0][0] + c * m[2][0]), round43(-s * m[0][1] + c * m[2][1]), round43(-s * m[0][2] + c * m[2][2])]
+      ];
+    }
+  }
+  for (const ch of node2.children ?? []) transformTree(ch, offset, rotYDeg);
+}
+function buildZoneModel(zone, defaultStyle) {
+  const bp = zone.blueprint ? { ...zone.blueprint, name: zone.name } : zone.template ? { name: zone.name, template: zone.template, style: zone.style ?? defaultStyle } : { name: zone.name, parts: [{ kind: "part", name: "Marker", size: [2, 2, 2], pos: [0, 1, 0] }] };
+  const compiled = compileModel3d(bp);
+  const model = { ...compiled.model, name: zone.name };
+  if (zone.pos[0] !== 0 || zone.pos[1] !== 0 || zone.pos[2] !== 0 || (zone.rotY ?? 0) !== 0) {
+    transformTree(model, zone.pos, zone.rotY ?? 0);
+  }
+  return model;
+}
+function buildBiomeBlueprint(bp) {
+  const biome = bp.biome && WORLD_BIOMES.includes(bp.biome) ? bp.biome : "tropical-island";
+  const seed = bp.seed ?? 101;
+  const presets = {
+    "tropical-island": { lighting: "golden-hour", style: "cozy" },
+    "cyber-city-hub": { lighting: "cyberpunk-night", style: "cyberpunk" },
+    "japanese-sanctuary": { lighting: "cozy-dusk", style: "anime" },
+    "haunted-manor-grounds": { lighting: "horror-fog", style: "horror" },
+    "tactical-arena": { lighting: "stylized-day", style: "tactical" },
+    "fashion-plaza": { lighting: "glam-pastel", style: "glam" }
+  };
+  const cfg = presets[biome];
+  const lighting = bp.lighting ?? cfg.lighting;
+  const style = bp.style ?? cfg.style;
+  if (bp.zones && bp.zones.length > 0) {
+    return { biome, lighting, style, zones: bp.zones };
+  }
+  if (biome === "tropical-island") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SpawnHub",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SpawnHub",
+            parts: [
+              { kind: "part", name: "SpawnDeck", size: [18, 1.2, 18], pos: [0, 0.6, 0], color: "wood", material: "WoodPlanks" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.45, 0], color: "sand", material: "SmoothPlastic" },
+              { kind: "catenary", name: "HarborLights", from: [-8, 6.5, -7], to: [8, 6.5, -7], sag: 1.5, segments: 6, bulbs: true, bulbColor: "neon_gold" }
+            ]
+          }
+        },
+        {
+          name: "MainPierPath",
+          role: "path",
+          pos: [0, 0, 24],
+          blueprint: {
+            name: "MainPierPath",
+            parts: [
+              { kind: "part", name: "PierWalkway", size: [7, 1, 20], pos: [0, 0.5, 0], color: "wood", material: "WoodPlanks" },
+              { kind: "fence", name: "PierRail_L", pos: [-3.2, 1, 0], rot: [0, 90, 0], length: 18, height: 2.8, color: "dark_wood" },
+              { kind: "fence", name: "PierRail_R", pos: [3.2, 1, 0], rot: [0, 90, 0], length: 18, height: 2.8, color: "dark_wood" }
+            ]
+          }
+        },
+        { name: "FishingCabin", role: "midground", pos: [0, 0, -2], template: "cozy-island-cabin", style },
+        {
+          name: "CoastalLighthouse",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "CoastalLighthouse",
+            parts: [
+              { kind: "stack", name: "TowerShaft", pos: [0, 0, 0], segments: 5, height: 28, bottomSize: [12, 12], topSize: [7.5, 7.5], shape: "Cylinder", color: "white", topColor: "brick", material: "Concrete" },
+              { kind: "dome", name: "BeaconCupola", pos: [0, 28, 0], radius: 4.2, height: 5.5, color: "iron", trimColor: "gold", finial: true },
+              { kind: "light_fixture", name: "BeaconLight", pos: [0, 26, 0], fixtureType: "spotlight", housingColor: "iron", lightColor: "neon_gold", range: 48, brightness: 2.5, volumetric: true, shadows: true }
+            ]
+          }
+        },
+        {
+          name: "WestGrove",
+          role: "prop",
+          pos: [-34, 0, 12],
+          blueprint: {
+            name: "WestGrove",
+            parts: [
+              { kind: "tree", name: "PalmA", pos: [-3, 0, -2], height: 15, style: "round", canopyColor: "grass" },
+              { kind: "boulder", name: "CoastRock", pos: [3.5, 0, 2], size: [5.5, 3.5, 4.5], seed },
+              { kind: "prop_cluster", name: "CoastClutter", pos: [0, 0, 0], preset: "coastal-rocks", radius: 7, count: 5, seed }
+            ]
+          }
+        },
+        {
+          name: "EastOutcrop",
+          role: "prop",
+          pos: [34, 0, -18],
+          blueprint: {
+            name: "EastOutcrop",
+            parts: [
+              { kind: "boulder", name: "CliffBoulder", pos: [0, 0, 0], size: [7, 5, 6], seed: seed + 7 },
+              { kind: "tree", name: "IslandPine", pos: [-4, 0, 4], height: 14, style: "pine" }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "cyber-city-hub") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SpawnPlaza",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SpawnPlaza",
+            parts: [
+              { kind: "part", name: "NeonFloor", size: [20, 1, 18], pos: [0, 0.5, 0], color: "obsidian", material: "Metal" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_cyan", material: "SmoothPlastic" },
+              { kind: "catenary", name: "PowerLine", from: [-9, 9, -7], to: [9, 9, -7], sag: 1.6, segments: 6, bulbs: true, bulbColor: "neon_cyan" }
+            ]
+          }
+        },
+        {
+          name: "NeonGateBridge",
+          role: "path",
+          pos: [0, 0, 20],
+          blueprint: {
+            name: "NeonGateBridge",
+            parts: [
+              { kind: "part", name: "BridgeDeck", size: [10, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "DiamondPlate" },
+              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_cyan", material: "Neon" },
+              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_purple", material: "Neon" }
+            ]
+          }
+        },
+        { name: "CoverZone_West", role: "midground", pos: [-26, 0, -4], template: "fps-cover-kit", style },
+        { name: "CoverZone_East", role: "midground", pos: [26, 0, -4], template: "fps-cover-kit", style, rotY: 180 },
+        {
+          name: "CyberSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "CyberSpire",
+            parts: [
+              { kind: "stack", name: "SpireCore", pos: [0, 0, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
+              { kind: "dome", name: "RelayDome", pos: [0, 34, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "japanese-sanctuary") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "CourtyardSpawn",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "CourtyardSpawn",
+            parts: [
+              { kind: "part", name: "StoneCourtyard", size: [18, 1, 18], pos: [0, 0.5, 0], color: "stone", material: "Cobblestone" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "white", material: "Marble" },
+              { kind: "catenary", name: "FestivalLanterns", from: [-8, 7, -7], to: [8, 7, -7], sag: 1.4, segments: 6, bulbs: true, bulbColor: "neon_red" }
+            ]
+          }
+        },
+        { name: "ToriiShrine", role: "midground", pos: [0, 0, 6], template: "anime-shrine", style },
+        {
+          name: "SacredPagoda",
+          role: "landmark",
+          pos: [0, 0, -46],
+          blueprint: {
+            name: "SacredPagoda",
+            parts: [
+              { kind: "stack", name: "PagodaTiers", pos: [0, 0, 0], segments: 5, height: 30, bottomSize: [16, 16], topSize: [6, 6], color: "brick", topColor: "obsidian", material: "Wood" },
+              { kind: "dome", name: "PagodaFinial", pos: [0, 30, 0], radius: 4, height: 6, color: "obsidian", trimColor: "gold", finial: true },
+              { kind: "tree", name: "AncientSakura_L", pos: [-14, 0, 6], height: 15, style: "sakura" },
+              { kind: "tree", name: "AncientSakura_R", pos: [14, 0, 6], height: 15, style: "sakura" }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "haunted-manor-grounds") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "FoggyGate",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "FoggyGate",
+            parts: [
+              { kind: "part", name: "GravelPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "Pavement" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "iron", material: "Slate" },
+              { kind: "fence", name: "IronFence_L", pos: [-7, 1, -8], length: 6, height: 4, color: "obsidian", material: "Metal" },
+              { kind: "fence", name: "IronFence_R", pos: [7, 1, -8], length: 6, height: 4, color: "obsidian", material: "Metal" }
+            ]
+          }
+        },
+        { name: "ManorHall", role: "midground", pos: [0, 0, 2], template: "horror-corridor", style },
+        {
+          name: "GothicBellTower",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "GothicBellTower",
+            parts: [
+              { kind: "stack", name: "BelfryBody", pos: [0, 0, 0], segments: 4, height: 32, bottomSize: [13, 13], topSize: [8, 8], color: "slate", topColor: "obsidian", material: "Cobblestone" },
+              { kind: "dome", name: "SpireCap", pos: [0, 32, 0], radius: 4.5, height: 8, color: "obsidian", trimColor: "iron", finial: true },
+              { kind: "tree", name: "DeadPine_L", pos: [-14, 0, 4], height: 16, style: "pine", canopyColor: "slate" },
+              { kind: "prop_cluster", name: "CryptClutter", pos: [12, 0, 6], preset: "dungeon-clutter", radius: 6, count: 5, seed }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "fashion-plaza") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "LobbySpawn",
+          role: "spawn",
+          pos: [0, 0, 48],
+          blueprint: {
+            name: "LobbySpawn",
+            parts: [
+              { kind: "part", name: "MarblePad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "marble", material: "Marble" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "white", material: "Marble" },
+              { kind: "catenary", name: "FairyLights", from: [-8, 7.5, -7], to: [8, 7.5, -7], sag: 1.4, segments: 6, bulbs: true, bulbColor: "#F472B6" }
+            ]
+          }
+        },
+        { name: "MainRunway", role: "midground", pos: [0, 0, 2], template: "runway-stage", style },
+        {
+          name: "GrandRotunda",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "GrandRotunda",
+            parts: [
+              { kind: "part", name: "RotundaPlinth", size: [22, 2, 18], pos: [0, 1, 0], color: "marble", material: "Marble" },
+              { kind: "pillar", name: "RotundaCol_L", pos: [-8, 2, 6], height: 18, radius: 1, round: true, color: "marble", trimColor: "gold" },
+              { kind: "pillar", name: "RotundaCol_R", pos: [8, 2, 6], height: 18, radius: 1, round: true, color: "marble", trimColor: "gold" },
+              { kind: "dome", name: "GrandCupola", pos: [0, 20, 0], radius: 9, height: 10, color: "#FCE7F3", trimColor: "gold", finial: true }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  return {
+    biome,
+    lighting,
+    style,
+    zones: [
+      {
+        name: "BlueTeamSpawn",
+        role: "spawn",
+        pos: [0, 0, 48],
+        blueprint: {
+          name: "BlueTeamSpawn",
+          parts: [
+            { kind: "part", name: "BlueFloor", size: [18, 1, 16], pos: [0, 0.5, 0], color: "slate", material: "Concrete" },
+            { kind: "part", name: "SpawnLocation_Blue", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_cyan", material: "SmoothPlastic" }
+          ]
+        }
+      },
+      {
+        name: "RedTeamSpawn",
+        role: "spawn",
+        pos: [0, 0, -48],
+        rotY: 180,
+        blueprint: {
+          name: "RedTeamSpawn",
+          parts: [
+            { kind: "part", name: "RedFloor", size: [18, 1, 16], pos: [0, 0.5, 0], color: "slate", material: "Concrete" },
+            { kind: "part", name: "SpawnLocation_Red", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "neon_red", material: "SmoothPlastic" }
+          ]
+        }
+      },
+      { name: "WestLaneCover", role: "midground", pos: [-26, 0, 0], template: "fps-cover-kit", style },
+      { name: "EastLaneCover", role: "midground", pos: [26, 0, 0], template: "fps-cover-kit", style, rotY: 180 },
+      {
+        name: "CenterWatchtower",
+        role: "landmark",
+        pos: [0, 0, 0],
+        blueprint: {
+          name: "CenterWatchtower",
+          parts: [
+            { kind: "stack", name: "TowerBase", pos: [0, 0, 0], segments: 3, height: 22, bottomSize: [12, 12], topSize: [8, 8], color: "concrete", topColor: "slate", material: "Concrete" },
+            { kind: "dome", name: "RadarCap", pos: [0, 22, 0], radius: 4.5, height: 5, color: "slate", trimColor: "neon_gold", material: "Metal", finial: true }
+          ]
+        }
+      }
+    ]
+  };
+}
+function analyzeWorld(worldModel) {
+  const issues = [];
+  const zones = (worldModel.children ?? []).filter((c) => c.className === "Model" || c.className === "Folder" && c.name !== "LightingRig");
+  let spawnCount = 0;
+  let shadowLightCount = 0;
+  let hasAtmosphere = false;
+  let maxLandmarkHeight = 0;
+  let totalParts = 0;
+  const zoneFootprints = [];
+  const spawnPositions = [];
+  const nonFloorBlocks = [];
+  const inspectWorldNode = (n, topZone) => {
+    if (n.className === "Atmosphere") hasAtmosphere = true;
+    if (n.className === "SpawnLocation") {
+      spawnCount += 1;
+      const cf = n.properties?.CFrame?.CFrame;
+      if (cf?.position) spawnPositions.push({ name: n.name ?? "SpawnLocation", pos: cf.position });
+    }
+    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
+      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+    }
+    if (n.className === "Part" || n.className === "WedgePart" || n.className === "CornerWedgePart" || n.className === "MeshPart" || n.className === "TrussPart" || n.className === "Seat" || n.className === "VehicleSeat") {
+      totalParts += 1;
+      const sz = n.properties?.Size?.Vector3 ?? [2, 2, 2];
+      const cf = n.properties?.CFrame?.CFrame;
+      const pos = cf?.position ?? [0, 0, 0];
+      const mat = cf?.orientation ?? [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1]
+      ];
+      const aabb = obbToAabb(pos, mat, sz);
+      if (aabb.max[1] > maxLandmarkHeight) maxLandmarkHeight = round43(aabb.max[1]);
+      const isFloorLike = sz[1] <= 2.2 && aabb.min[1] <= 1.5;
+      if (!isFloorLike && (topZone ?? n.name)) {
+        nonFloorBlocks.push({ name: n.name ?? topZone ?? "Block", aabb });
+      }
+    }
+    for (const ch of n.children ?? []) inspectWorldNode(ch, topZone);
+  };
+  let worldMin = [Infinity, Infinity, Infinity];
+  let worldMax = [-Infinity, -Infinity, -Infinity];
+  for (const z2 of zones) {
+    inspectWorldNode(z2, z2.name);
+    const zQa = analyzeModel3d(z2);
+    if (zQa.partCount > 0) {
+      zoneFootprints.push({ name: z2.name ?? z2.className, min: zQa.bounds.min, max: zQa.bounds.max });
+      worldMin = [Math.min(worldMin[0], zQa.bounds.min[0]), Math.min(worldMin[1], zQa.bounds.min[1]), Math.min(worldMin[2], zQa.bounds.min[2])];
+      worldMax = [Math.max(worldMax[0], zQa.bounds.max[0]), Math.max(worldMax[1], zQa.bounds.max[1]), Math.max(worldMax[2], zQa.bounds.max[2])];
+      if (z2.className === "Model" && zQa.partCount >= 20 && zQa.partCount <= 120 && !z2.properties?.ModelStreamingMode) {
+        issues.push({
+          severity: "warning",
+          code: "missing-streaming-mode",
+          target: z2.name ?? "Zone",
+          message: `Zone "${z2.name}" (${zQa.partCount} parts) lacks ModelStreamingMode="Atomic"`
+        });
+      }
+    }
+  }
+  for (const ch of worldModel.children ?? []) {
+    if (!zones.includes(ch)) inspectWorldNode(ch);
+  }
+  if (spawnCount === 0) {
+    issues.push({
+      severity: "error",
+      code: "missing-spawn",
+      target: worldModel.name ?? "World",
+      message: "World has no SpawnLocation; add a SpawnHub with SpawnLocation for safe onboarding"
+    });
+  }
+  if (totalParts > 0 && maxLandmarkHeight < 22) {
+    issues.push({
+      severity: "warning",
+      code: "missing-landmark",
+      target: worldModel.name ?? "World",
+      message: `Tallest structure is only ${maxLandmarkHeight} studs (< 22); add a hero landmark visible within 10-30s`
+    });
+  }
+  if (!hasAtmosphere) {
+    issues.push({
+      severity: "warning",
+      code: "missing-atmosphere",
+      target: worldModel.name ?? "World",
+      message: "World has no Atmosphere / LightingRig; pair with compileLightingRig for cohesive mood"
+    });
+  }
+  if (shadowLightCount > 10) {
+    issues.push({
+      severity: "warning",
+      code: "shadow-light-overload",
+      target: worldModel.name ?? "World",
+      message: `${shadowLightCount} shadow-casting lights exceed 10 across world; disable Shadows on secondary lights`
+    });
+  }
+  if (totalParts > 1200) {
+    issues.push({
+      severity: "warning",
+      code: "excessive-world-parts",
+      target: worldModel.name ?? "World",
+      message: `${totalParts} total parts in one world file; split zones for StreamingEnabled optimization`
+    });
+  }
+  for (let i = 0; i < zoneFootprints.length; i++) {
+    const a = zoneFootprints[i];
+    for (let j = i + 1; j < zoneFootprints.length; j++) {
+      const b = zoneFootprints[j];
+      const ox = Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]);
+      const oz = Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]);
+      if (ox > 1 && oz > 1) {
+        issues.push({
+          severity: "warning",
+          code: "zone-overlap",
+          target: `${a.name} <> ${b.name}`,
+          message: `Zone horizontal footprints overlap by ${round43(ox)}x${round43(oz)} studs`
+        });
+      }
+    }
+  }
+  for (const sp of spawnPositions) {
+    for (const blk of nonFloorBlocks) {
+      const dx = Math.max(blk.aabb.min[0] - sp.pos[0], 0, sp.pos[0] - blk.aabb.max[0]);
+      const dz = Math.max(blk.aabb.min[2] - sp.pos[2], 0, sp.pos[2] - blk.aabb.max[2]);
+      const horizDist = Math.hypot(dx, dz);
+      if (horizDist < 6 && blk.aabb.max[1] > sp.pos[1] + 0.5) {
+        issues.push({
+          severity: "warning",
+          code: "spawn-clutter",
+          target: `${sp.name} <> ${blk.name}`,
+          message: `Obstacle within ${round43(horizDist)} studs of SpawnLocation obstructs sightline`
+        });
+      }
+    }
+  }
+  if (!Number.isFinite(worldMin[0])) {
+    worldMin = [0, 0, 0];
+    worldMax = [0, 0, 0];
+  }
+  const errCount = issues.filter((i) => i.severity === "error").length;
+  const warnCount = issues.filter((i) => i.severity === "warning").length;
+  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 10));
+  const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
+  return {
+    zoneCount: zoneFootprints.length,
+    totalParts,
+    spawnCount,
+    shadowLightCount,
+    hasAtmosphere,
+    maxLandmarkHeight,
+    bounds: {
+      min: worldMin,
+      max: worldMax,
+      size: [round43(worldMax[0] - worldMin[0]), round43(worldMax[1] - worldMin[1]), round43(worldMax[2] - worldMin[2])]
+    },
+    score,
+    grade,
+    issues: issues.slice(0, 60)
+  };
+}
+function compileWorld(raw) {
+  const cfg = buildBiomeBlueprint(raw);
+  const name = raw.name?.trim() || `${cfg.biome.replace(/(?:^|-)([a-z])/g, (_m, ch) => ch.toUpperCase())}World`;
+  const lightingRig = compileLightingRig(cfg.lighting);
+  const children = [];
+  for (const zone of cfg.zones) {
+    children.push(buildZoneModel(zone, cfg.style));
+  }
+  children.push({
+    name: "LightingRig",
+    className: "Folder",
+    attributes: { LightingMood: cfg.lighting, Technology: "Future" },
+    children: lightingRig.children
+  });
+  const model = {
+    name,
+    className: "Folder",
+    attributes: { Biome: cfg.biome, Style: cfg.style },
+    children
+  };
+  const qa = analyzeWorld(model);
+  const terrainScript = raw.emitTerrain !== false ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 }) : void 0;
+  return {
+    biome: cfg.biome,
+    lightingMood: cfg.lighting,
+    model,
+    lightingRig,
+    ...terrainScript ? { terrainScript } : {},
+    qa
+  };
+}
+
 // src/luau/hash.ts
 function contentHash(text) {
   const bytes = Buffer.from(text, "utf8");
@@ -43922,7 +45266,7 @@ var CURATED_PROPS = [
   { class: "Part", props: ["Shape"] },
   { class: "MeshPart", props: ["MeshId", "TextureID", "CollisionFidelity", "RenderFidelity", "DoubleSided", "MaterialVariant"] },
   { class: "SpecialMesh", props: ["MeshType", "MeshId", "TextureId", "Scale", "Offset", "VertexColor"] },
-  { class: "Model", props: ["WorldPivot", "LevelOfDetail"] },
+  { class: "Model", props: ["WorldPivot", "LevelOfDetail", "ModelStreamingMode"] },
   { class: "TrussPart", props: ["Style"] },
   { class: "Seat", props: ["Disabled"] },
   { class: "VehicleSeat", props: ["MaxSpeed", "Torque", "TurnSpeed", "HeadsUpDisplay", "Disabled"] },
@@ -43939,6 +45283,8 @@ var CURATED_PROPS = [
   { class: "Lighting", props: ["Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "GeographicLatitude", "ColorShift_Top", "ColorShift_Bottom", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "GlobalShadows", "ShadowSoftness", "ExposureCompensation", "FogColor", "FogEnd", "FogStart"] },
   { class: "Atmosphere", props: ["Density", "Offset", "Color", "Decay", "Glare", "Haze"] },
   { class: "Sky", props: ["SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp", "StarCount", "CelestialBodiesShown", "MoonAngularSize", "SunAngularSize"] },
+  { class: "Clouds", props: ["Cover", "Density", "Color", "Enabled"] },
+  { class: "Terrain", props: ["WaterColor", "WaterReflectance", "WaterTransparency", "WaterWaveSize", "WaterWaveSpeed", "Decoration"] },
   { class: "BloomEffect", props: ["Enabled", "Intensity", "Size", "Threshold"] },
   { class: "ColorCorrectionEffect", props: ["Enabled", "Brightness", "Contrast", "Saturation", "TintColor"] },
   { class: "DepthOfFieldEffect", props: ["Enabled", "FarIntensity", "FocusDistance", "InFocusRadius", "NearIntensity"] },
@@ -45958,7 +47304,7 @@ function registerTools(server, ctx) {
   reg(
     "model_build",
     {
-      description: "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
+      description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
@@ -46110,6 +47456,135 @@ function registerTools(server, ctx) {
       return ok(
         `Wrote ${rel2}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
         { file: rel2, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
+      );
+    }
+  );
+  reg(
+    "world_build",
+    {
+      description: "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      inputSchema: {
+        project_dir: projectDirArg,
+        mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
+        biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
+        lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
+        world: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting)."),
+        format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        emit_terrain: external_exports.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
+        emit_lighting_script: external_exports.boolean().optional().describe("Also emit --!strict Lighting/Atmosphere/Clouds/PostFX setup Luau script."),
+        output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        terrain_output: external_exports.string().optional().describe("Relative .luau path inside project for Terrain generator (when write=true)."),
+        lighting_output: external_exports.string().optional().describe("Relative .luau path inside project for Lighting applier (when write=true)."),
+        write: external_exports.boolean().optional().describe("Write output files to disk (default false: dry-run QA + preview)."),
+        file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async (a) => {
+      const mode = a.mode ?? "build";
+      if (mode === "presets") {
+        return ok(`World presets: ${WORLD_BIOMES.length} biomes, ${Object.keys(LIGHTING_PRESETS).length} lighting moods, ${MODEL3D_NODE_KINDS.length} 3D node kinds.`, {
+          biomes: WORLD_BIOMES,
+          lighting_moods: Object.keys(LIGHTING_PRESETS),
+          lighting_presets: LIGHTING_PRESETS,
+          zone_roles: ["spawn", "landmark", "midground", "prop", "path"],
+          node_kinds: MODEL3D_NODE_KINDS
+        });
+      }
+      const p = openProject(ctx, a.project_dir);
+      const rootAbs = resolve8(p.root);
+      if (mode === "lighting") {
+        const rig = compileLightingRig(a.lighting);
+        const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
+        if (!a.write) {
+          return ok(`Dry run Future lighting rig (${rig.mood}): ${rig.children.length} effect/sky child(ren).`, {
+            dry_run: true,
+            mood: rig.mood,
+            lighting_props: rig.lightingProps,
+            children: rig.children,
+            luau: rig.luauApplier
+          });
+        }
+        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
+        const lOut = resolve8(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep6) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync6(dirname3(lOut), { recursive: true });
+        writeFileSync7(lOut, rig.luauApplier);
+        const rel3 = relative5(rootAbs, lOut).split(sep6).join(posix5.sep);
+        return ok(`Wrote lighting applier ${rel3} (${rig.mood}).`, { file: rel3, mood: rig.mood, lighting_props: rig.lightingProps });
+      }
+      if (mode === "inspect") {
+        if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
+        const target2 = resolve8(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep6) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync12(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync8(target2, "utf8"));
+        const qa = analyzeWorld(model);
+        return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
+      }
+      const rawBp = a.world ? { ...a.world } : {};
+      if (a.biome && !rawBp.biome) rawBp.biome = a.biome;
+      if (a.lighting && !rawBp.lighting) rawBp.lighting = a.lighting;
+      if (a.emit_terrain !== void 0 && rawBp.emitTerrain === void 0) rawBp.emitTerrain = Boolean(a.emit_terrain);
+      if (a.emit_lighting_script !== void 0 && rawBp.emitLightingScript === void 0) rawBp.emitLightingScript = Boolean(a.emit_lighting_script);
+      if (!rawBp.biome && (!rawBp.zones || rawBp.zones.length === 0)) rawBp.biome = "tropical-island";
+      const res = compileWorld(rawBp);
+      const fmt = resolveAssetFormat(a.format, p.mode);
+      const safeName = String((rawBp.name ?? res.model.name ?? "World").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox World builder: ${safeName} (${res.biome})`) : void 0;
+      if (!a.write) {
+        return ok(`Dry run world (${res.biome}, ${res.lightingMood}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.zoneCount} zone(s), ${res.qa.totalParts} part(s).`, {
+          dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
+          biome: res.biome,
+          lighting_mood: res.lightingMood,
+          lighting_props: res.lightingRig.lightingProps,
+          qa: res.qa,
+          ...luauCode ? { luau: luauCode } : { model: res.model },
+          ...res.terrainScript ? { terrain_luau: res.terrainScript } : {},
+          ...rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}
+        });
+      }
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName}World.luau` : `src/workspace/${safeName}.model.json`;
+      const out = resolve8(rootAbs, outRel);
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
+      mkdirSync6(dirname3(out), { recursive: true });
+      writeFileSync7(out, luauCode ?? prettyJson(res.model));
+      const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
+      let terrainRel;
+      if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
+        const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName}Terrain.luau`;
+        const tOut = resolve8(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep6) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync6(dirname3(tOut), { recursive: true });
+        writeFileSync7(tOut, res.terrainScript);
+        terrainRel = relative5(rootAbs, tOut).split(sep6).join(posix5.sep);
+      }
+      let lightingRel;
+      if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
+        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName}Lighting.luau`;
+        const lOut = resolve8(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep6) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync6(dirname3(lOut), { recursive: true });
+        writeFileSync7(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative5(rootAbs, lOut).split(sep6).join(posix5.sep);
+      }
+      return ok(
+        `Wrote ${rel2}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        {
+          file: rel2,
+          ...terrainRel ? { terrain_file: terrainRel } : {},
+          ...lightingRel ? { lighting_file: lightingRel } : {},
+          format: fmt,
+          project_mode: p.mode,
+          biome: res.biome,
+          lighting_mood: res.lightingMood,
+          qa: res.qa
+        }
       );
     }
   );

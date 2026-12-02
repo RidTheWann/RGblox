@@ -112,6 +112,13 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Upgraded `model3d.ts` (13 primitives incl. `wedge`/`pillar`/`tree`/`fence`/`light_fixture`, 8 trending genre kits, 8 style palettes, `shadow-light-overload` & `excessive-neon-bloom` QA checks)
 - [x] Upgraded `gui.ts` (10 themes incl. `glam`/`cozy`, 12 viral screen kits incl. `gacha-summon`/`battle-pass`/`combat-hud`/`character-loadout`, layered specular UI juice, WCAG `low-contrast-text` QA, enhanced controller)
 
+## Phase 11: AAA World Building, Procedural Terrain & 3D Micro-Detailing
+
+- [x] ADR-010 (`docs/adr/ADR-010-world-building-and-micro-detail-3d.md`)
+- [x] Expanded `CURATED_PROPS` (`Model.ModelStreamingMode`/`LevelOfDetail`, `Clouds`, `Terrain`) & `PROP_ENUM_MAP` (`ModelStreamingMode`, `Technology`)
+- [x] Upgraded `model3d.ts` (19 primitives incl. `catenary`/`boulder`/`dome`/`frame_trim`/`prop_cluster`/`hinge_door`, `room.detailPass`, `Decal`/`Texture`/`ParticleEmitter`/`Fire`, `SpawnLocation`, `Atomic` streaming, 12-rule QA incl. `decorative-collision-waste` & `missing-streaming-atomic`)
+- [x] Created `src/core/world.ts` + registered `world_build` (Tool #18): 6 Grade-A biomes, 8 Future lighting/Clouds/PostFX moods, chunked `math.noise` Terrain Luau generator, 8-rule World QA (`A–F`), `w:`/`/world` shorthand, updated `modeling-3d` & `world-lighting` skills + `builder-3d` agent + unit/bundle tests
+
 ## Readiness gate
 
 - [x] All P0 items done

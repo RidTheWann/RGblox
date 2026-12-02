@@ -1,20 +1,17 @@
 ---
 name: world-lighting
-description: Craft Roblox lighting, skybox, atmosphere, post-processing effects (Bloom, ColorCorrection, DepthOfField, SunRays), and particle/beam/trail VFX in `.model.json` or Lighting configuration. Use when setting scene mood, time of day, fog, weather, environmental FX, or optimizing lighting contrast. Not for 3D geometry modeling (`rgblox:modeling-3d`) or 2D HUDs (`rgblox:ui`).
-allowed-tools: mcp__plugin_rgblox_rgblox__model_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
+description: Configure AAA Roblox Studio Lighting (Future technology, Atmosphere, Sky, Clouds, PostFX), procedural Workspace.Terrain, sightlines, biomes, and world layouts via `world_build` (6 biomes, 8 lighting moods, 8-rule World QA) and `model_build`. Use when setting up atmosphere, day/night cycles, horror ambiance, world composition, terrain, or visual mood tuning. Not for standalone single-prop geometry (`rgblox:modeling-3d`) or ScreenGui layout (`rgblox:ui`).
+allowed-tools: mcp__plugin_rgblox_rgblox__world_build mcp__plugin_rgblox_rgblox__model_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
-# World Lighting, Atmosphere & VFX
+# AAA World Building, Lighting & Terrain
 
-Lighting and atmosphere transform simple geometry into polished scenes. Apply changes declaratively under `Lighting` in `default.project.json` or via `.model.json` files so every preset is version-controlled in git.
+Use `world_build` to compose full multi-zone worlds, Future lighting/atmosphere/Clouds rigs, and chunked `Workspace.Terrain` Luau generators (`format: "auto"` adapts between `.model.json` for Rojo and `--!strict` Luau for native/script-sync projects).
 
 ## Workflow
 
-1. **Pick a mood preset** from `references/presets.md` (Golden Hour, Cyberpunk Neon, Stylized Daytime, Cozy Indoor, Horror Fog) or tune from one.
-2. **Layer from global to local**:
-   - **`Lighting` service properties**: `ClockTime`, `Brightness`, `Ambient`, `OutdoorAmbient`, `EnvironmentDiffuseScale` (`0.5–1.0` for PBR reflections), `EnvironmentSpecularScale`, `GlobalShadows`, `ShadowSoftness`, `ExposureCompensation`.
-   - **`Atmosphere`** (prefer over legacy `FogStart`/`FogEnd`): `Density`, `Offset`, `Color`, `Decay`, `Glare`, `Haze`.
-   - **`Sky`**: skybox textures, `StarCount`, `SunAngularSize`, `MoonAngularSize`.
-   - **Post-FX** (restraint is key): `BloomEffect` (`Threshold >= 0.9` so only Neon/bright highlights glow), `ColorCorrectionEffect` (subtle contrast/saturation), `SunRaysEffect`, optional `DepthOfFieldEffect` (keep `NearIntensity: 0` during fast action).
-   - **Local practical lights & VFX**: `PointLight` / `SpotLight` / `SurfaceLight` inside lantern/fixture parts (`Shadows: true` only on hero lights to save GPU), plus `ParticleEmitter`, `Beam`, or `Trail` with `NumberSequence` / `ColorSequence`.
-3. **Verify contrast and readability**: push (`studio_push`) and inspect with `screen_capture` across bright and shadowed zones; make sure gameplay paths and players stay readable.
+1. **Adapt & inspect (`project_inspect`)**: keep `format: "auto"` so `.model.json` is emitted when using Rojo and `--!strict` Luau builders/appliers are emitted cleanly otherwise.
+2. **Global Lighting & Clouds (`world_build` `mode: "lighting"` or `"presets"`)**: pick from 8 Future presets (`golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`) with paired `Atmosphere`, `Sky`, `Clouds`, `BloomEffect`, `ColorCorrectionEffect`, `SunRaysEffect`, and optional `DepthOfFieldEffect` (`references/presets.md`).
+3. **World Layout & Procedural Terrain (`world_build` `mode: "build"`)**: choose from 6 biomes (`tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`) or custom `zones` enforcing the 10–30s sightline rule to a Hero landmark, spawn clearance (`>= 10` studs), `ModelStreamingMode: "Atomic"` on zoned buildings, and `emit_terrain: true` (`references/world-building-and-terrain.md`).
+4. **Local practical lights & 8-Rule World QA**: keep shadow-casting lights (`Shadows: true`) `<= 6` across the world (`Shadows: false` on secondary fill/catenary bulbs) and fix any `missing-spawn`, `missing-landmark`, `zone-overlap`, `spawn-clutter`, `missing-atmosphere`, `shadow-light-overload`, `excessive-world-parts`, or `missing-streaming-mode` issues until World QA reaches grade `A`.
+5. **Verify contrast and readability**: push (`studio_push`) and inspect with `screen_capture` across bright and shadowed zones; make sure gameplay paths, SpawnLocation, and Hero landmarks stay readable.

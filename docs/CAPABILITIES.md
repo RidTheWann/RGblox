@@ -17,7 +17,7 @@ not Studio's behaviour.
 | Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.332) |
 | Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
 | Plugin loads its 20 skills, 4 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
-| MCP server speaks MCP over stdio, 17 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
+| MCP server speaks MCP over stdio, 18 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
 | Project reader: Rojo naming incl. `emitLegacyScripts`, init dirs, meta, JSON models, `.txt` | verified-headless | `tests/unit.test.ts`, `tests/project.test.ts` |
 | Script Sync naming and ownership | verified-headless | `tests/project.test.ts` |
 | Sourcemap identical to `rojo sourcemap` 7.7.1 | verified-headless | golden files + live Rojo comparison in `tests/unit.test.ts` |
@@ -53,7 +53,8 @@ not Studio's behaviour.
 | Antigravity plugin manifest, MCP config, hooks, rules, 20 skills & 4 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |
 | Dual-protocol hooks (Claude Code & Antigravity camelCase `PreToolUse`/`PostToolUse`) + `PLUGIN_DATA` cache fallback | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Token-saver mode (`skill_load`, `compact_prompt`, compact tool schemas, `token-saver` skill) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
-| Parametric 3D modeling compiler + trending kits + spatial/Future-lighting QA (`model_build`, `modeling-3d`, `world-lighting`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
+| Parametric 3D modeling compiler (19 primitives + micro-detailing) + trending kits + 12-rule spatial/Future-lighting/streaming QA (`model_build`, `modeling-3d`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
+| AAA World building engine (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, 8-rule World QA) (`world_build`, `world-lighting`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | ForgeGUI-inspired GUI compiler + 10 themes + 12 viral screen kits + 9-slice + Luau tween controller + 12-rule WCAG/UX QA (`gui_build`, `ui`, `ui-designer`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | Rojo-optional adaptive Luau builders (`luau-emit.ts`: `--!strict` Luau or `.model.json` via `format: "auto"`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Extended 3D/PBR/VFX/Lighting/Constraint/GUI codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`) | verified-headless (value comparison) / unverified in Studio | `tests/unit.test.ts`, `src/luau/payloads.ts` |

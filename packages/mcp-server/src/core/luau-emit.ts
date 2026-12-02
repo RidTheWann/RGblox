@@ -16,6 +16,8 @@ const PROP_ENUM_MAP: Record<string, string> = {
   CollisionFidelity: "CollisionFidelity",
   RenderFidelity: "RenderFidelity",
   LevelOfDetail: "ModelLevelOfDetail",
+  ModelStreamingMode: "ModelStreamingMode",
+  Technology: "Technology",
   MeshType: "MeshType",
   KeyboardKeyCode: "KeyCode",
   ZIndexBehavior: "ZIndexBehavior",

@@ -1,4 +1,4 @@
-export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "direct";
+export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "world" | "direct";
 
 export const OUTPUT_CONTRACT = [
   "<rules>",
@@ -28,6 +28,7 @@ const PREFIXES: Array<{ re: RegExp; kind: Exclude<ShorthandKind, "direct">; skil
   { re: /^(?:d:|\/doctor(?:\s+|$))/i, kind: "doctor", skill: "doctor" },
   { re: /^(?:3d:|\/model(?:\s+|$))/i, kind: "model", skill: "modeling-3d" },
   { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
+  { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" },
 ];
 
 export function compileShorthand(input: string, defaultLang = "luau"): CompiledPrompt {
@@ -76,6 +77,9 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       break;
     case "ui":
       contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch), verify QA grade A.";
+      break;
+    case "world":
+      contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
       break;
     default:
       contract = OUTPUT_CONTRACT;
