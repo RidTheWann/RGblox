@@ -3,8 +3,8 @@
 Build and iterate a Roblox game from Claude Code or Google Antigravity with your project folder as the source of truth
 and Roblox Studio as a live target. RGblox composes on top of Roblox Studio's built-in MCP server: it adds a
 deterministic diff/push/pull with dry run and undo, a headless Luau verification ladder (StyLua, selene, luau-lsp
-with Roblox types, Lune tests), JSON playtest scenarios, curated skills, a read-only reviewer agent, a playtester
-agent, workspace rules, and safety hooks.
+with Roblox types, Lune tests), JSON playtest scenarios, curated skills, specialized agents (`reviewer`,
+`playtester`, `builder-3d`, `ui-designer`), GUI/3D parametric builders (`gui_build`, `model_build`), workspace rules, and safety hooks.
 
 ## Install
 

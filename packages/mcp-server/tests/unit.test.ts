@@ -10,6 +10,8 @@ import { loadConfig, loadProject } from "../src/project/load.ts";
 import { parseScriptFile, scriptFileName, unrepresentableName } from "../src/project/naming.ts";
 import { buildSourcemap } from "../src/project/sourcemap.ts";
 import { compileShorthand, stripProse } from "../src/core/compact.ts";
+import { CURATED_PROPS } from "../src/core/curated.ts";
+import { analyzeGui, compileGui, GUI_TEMPLATES, GUI_THEMES, resolveTheme } from "../src/core/gui.ts";
 import { analyzeModel3d, compileModel3d, isOrthonormal, parseColor, type Mat3 } from "../src/core/model3d.ts";
 import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
@@ -561,5 +563,150 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
         { PhysicalProperties: { Density: 0.70001, Friction: 0.3, Elasticity: 0.5, FrictionWeight: 1, ElasticityWeight: 1 } },
       ),
     );
+  });
+});
+
+describe("GUI engine (gui_build) and UX QA", () => {
+  it("compiles all 8 ForgeGUI-style screen templates with grade A and zero errors", () => {
+    for (const template of GUI_TEMPLATES) {
+      const res = compileGui({ template, theme: "cyberpunk", emitController: true });
+      assert.equal(res.model.className, "ScreenGui", template);
+      assert.equal(res.model.properties?.ResetOnSpawn, false, template);
+      const errors = res.qa.issues.filter((i) => i.severity === "error");
+      assert.deepEqual(errors, [], `${template}: ${JSON.stringify(res.qa.issues)}`);
+      assert.equal(res.qa.grade, "A", `${template} got ${res.qa.score}: ${JSON.stringify(res.qa.issues)}`);
+      assert.ok(res.qa.viewports.phone.minButtonPx === 0 || res.qa.viewports.phone.minButtonPx >= 28, `${template} phone btn ${res.qa.viewports.phone.minButtonPx}`);
+      assert.match(res.controller ?? "", /--!strict/);
+      assert.match(res.controller ?? "", /TweenService/);
+      assert.match(res.controller ?? "", /GuiService/);
+    }
+  });
+
+  it("supports all 8 themes, Base-Frame token inheritance, 9-slice skinning, and custom nodes", () => {
+    for (const themeName of Object.keys(GUI_THEMES)) {
+      const resolved = resolveTheme(themeName);
+      assert.equal(resolved.name, themeName);
+      assert.ok(resolved.tokens.accent.startsWith("#"));
+    }
+    const inherited = resolveTheme({ base: "fantasy", tokens: { accent: "#38BDF8", cornerRadius: 20 } });
+    assert.equal(inherited.name, "fantasy+custom");
+    assert.equal(inherited.tokens.accent, "#38BDF8");
+    assert.equal(inherited.tokens.cornerRadius, 20);
+    assert.equal(inherited.tokens.font, "Fondamento");
+
+    const custom = compileGui({
+      name: "CustomKitGui",
+      theme: { base: "scifi", tokens: { accent: "#00FFAA" } },
+      emitController: true,
+      children: [
+        {
+          kind: "panel",
+          name: "RootCard",
+          pos: [0.5, 0.5],
+          size: [0.7, 0.72],
+          anchor: [0.5, 0.5],
+          aspectRatio: 1.5,
+          minSize: [340, 225],
+          nineSlice: { image: "rbxassetid://999888", sliceCenter: [16, 16, 48, 48], sliceScale: 0.75 },
+          children: [
+            { kind: "header", name: "Hdr", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: "FORGE KIT" },
+            { kind: "currency", name: "Gold", pos: [0.04, 0.2], size: [0.32, 0.12], amount: "500" },
+            { kind: "bar", name: "Mana", pos: [0.04, 0.35], size: [0.4, 0.1], value: 60, max: 100 },
+            { kind: "input", name: "Search", pos: [0.5, 0.2], size: [0.46, 0.12], placeholder: "Filter..." },
+            { kind: "viewport", name: "ModelView", pos: [0.04, 0.48], size: [0.24, 0.36] },
+            { kind: "toggle", name: "Mute", pos: [0.32, 0.48], size: [0.64, 0.14], enabled: false },
+            { kind: "slider", name: "Gamma", pos: [0.32, 0.65], size: [0.64, 0.14], value: 0.5 },
+            { kind: "toast", name: "Banner", pos: [0.5, 0.88], size: [0.6, 0.12], anchor: [0.5, 0.5], text: "Saved!" },
+          ],
+        },
+      ],
+    });
+    const rootCard = custom.model.children![0]!;
+    assert.equal(rootCard.className, "ImageLabel");
+    assert.deepEqual(rootCard.properties?.SliceCenter, { Rect: [[16, 16], [48, 48]] });
+    assert.equal(rootCard.properties?.SliceScale, 0.75);
+    assert.equal(custom.qa.grade, "A");
+  });
+
+  it("detects all 11 GUI QA issue codes accurately", () => {
+    const manySlots = Array.from({ length: 160 }, (_, i) => ({
+      name: `B${i}`,
+      className: "Frame",
+      properties: { Size: { UDim2: [[0.1, 0], [0.1, 0]] } },
+    }));
+    const bad = analyzeGui({
+      name: "BadGui",
+      className: "ScreenGui",
+      properties: { ResetOnSpawn: true, IgnoreGuiInset: true, ZIndexBehavior: { Enum: "Global" } },
+      children: [
+        {
+          name: "PixelRoot",
+          className: "Frame",
+          properties: { Size: { UDim2: [[0, 400], [0, 260]] }, Position: { UDim2: [[0.1, 0], [0.02, 0]] } },
+        },
+        {
+          name: "BigNoConstraint",
+          className: "Frame",
+          properties: { Size: { UDim2: [[0.6, 0], [0.6, 0]] }, Position: { UDim2: [[0.2, 0], [0.2, 0]] } },
+          children: [
+            {
+              name: "BadSlice",
+              className: "ImageLabel",
+              properties: { Size: { UDim2: [[0.5, 0], [0.5, 0]] }, ScaleType: { Enum: "Slice" } },
+            },
+            {
+              name: "TinyBtn",
+              className: "TextButton",
+              properties: {
+                Size: { UDim2: [[0.03, 0], [0.04, 0]] },
+                Selectable: false,
+                Text: "Go",
+                TextScaled: true,
+              },
+            },
+            {
+              name: "BadScroll",
+              className: "ScrollingFrame",
+              properties: { Size: { UDim2: [[0.5, 0], [0.5, 0]] } },
+              children: [{ name: "UIListLayout", className: "UIListLayout" }],
+            },
+            {
+              name: "BadVp",
+              className: "ViewportFrame",
+              properties: { Size: { UDim2: [[0.2, 0], [0.2, 0]] } },
+            },
+          ],
+        },
+        ...manySlots,
+      ],
+    });
+    const codes = new Set(bad.issues.map((i) => i.code));
+    for (const expected of [
+      "reset-on-spawn-hud",
+      "zindex-conflict",
+      "pixel-size-root",
+      "missing-aspect-constraint",
+      "missing-text-constraint",
+      "unsafe-top-bar",
+      "tiny-touch-target",
+      "nine-slice-missing-center",
+      "scroll-missing-auto-canvas",
+      "unselectable-button",
+      "high-gui-count",
+    ]) {
+      assert.ok(codes.has(expected), `missing QA code: ${expected} (got ${[...codes].join(", ")})`);
+    }
+    assert.ok(bad.score < 60);
+    assert.equal(bad.grade, "F");
+  });
+
+  it("includes ScrollingFrame, CanvasGroup, ViewportFrame, UIScale, and SliceCenter in CURATED_PROPS", () => {
+    const byClass = new Map(CURATED_PROPS.map((c) => [c.class, c.props]));
+    assert.ok(byClass.get("ScrollingFrame")?.includes("AutomaticCanvasSize"));
+    assert.ok(byClass.get("CanvasGroup")?.includes("GroupTransparency"));
+    assert.ok(byClass.get("ViewportFrame")?.includes("Ambient"));
+    assert.ok(byClass.get("UIScale")?.includes("Scale"));
+    assert.ok(byClass.get("ImageLabel")?.includes("SliceCenter"));
+    assert.ok(byClass.get("ImageButton")?.includes("SliceCenter"));
   });
 });
