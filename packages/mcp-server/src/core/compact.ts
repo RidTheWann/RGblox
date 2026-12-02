@@ -75,7 +75,7 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       contract = "Design silhouette & R15 scale, compile with model_build, fix QA issues (z-fighting/floating), write .model.json.";
       break;
     case "ui":
-      contract = "Scale-based UDim2 + constraints, ResetOnSpawn=false for HUDs, mouse/touch/gamepad.";
+      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch), verify QA grade A.";
       break;
     default:
       contract = OUTPUT_CONTRACT;

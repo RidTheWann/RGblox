@@ -29,8 +29,10 @@ Prasyarat: Node.js 22+, Roblox Studio sudah login, serta Claude Code (>= 2.1.281
 
 ## Mode Hemat Token (Token-Saver)
 
-- **Schema & instruksi ringkas**: 16 tool MCP memakai deskripsi 1 baris yang padat dan blok aturan `<rgblox>` yang singkat.
-- **Engine 3D Parametrik & QA Spasial (`model_build` + skill `modeling-3d` & `world-lighting` + agen `builder-3d`)**: kompilasi blueprint 3D (part, group, room dengan pintu/jendela/atap, tangga, lengkungan, stack, roda, pipa, mirror/radial/repeat, PBR `SurfaceAppearance`, lampu, VFX) ke `.model.json` sekaligus audit `z-fighting`, part melayang, skala R15, dan budget part.
+- **Schema & instruksi ringkas**: 17 tool MCP memakai deskripsi 1 baris yang padat dan blok aturan `<rgblox>` yang singkat.
+- **Rojo Opsional & Adaptif (`luau-emit.ts`)**: `model_build` & `gui_build` otomatis menyesuaikan struktur proyek (`format: "auto" | "luau" | "model.json"`). Proyek Script-Sync / non-Rojo langsung menghasilkan module `--!strict` Luau builder tanpa butuh Rojo; alur Rojo hanya aktif jika proyek user memang memakai Rojo.
+- **Engine 3D Trending Worldwide & QA Spasial (`model_build` + skill `modeling-3d` & `world-lighting` + agen `builder-3d`)**: 13 primitif (termasuk `wedge`, `pillar`, `tree`, `fence`, `light_fixture` + beam volumetrik), 8 genre kit trending (`horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`), 8 palet style, PBR `SurfaceAppearance`, serta 10 aturan QA (R15, z-fighting, `shadow-light-overload`, `excessive-neon-bloom`).
+- **Engine GUI Native ala ForgeGUI + UI Juice (`gui_build` + skill `ui` + agen `ui-designer`)**: 10 tema Base-Frame (termasuk `glam` & `cozy`), 12 screen kit viral (`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`), 18 komponen, specular gloss highlight, 9-slice, controller Luau `TweenService` + Esc/gamepad, serta 12 aturan QA WCAG + multi-layar `A–F`.
 - **Load skill sesuai kebutuhan (`skill_load`)**: dokumen skill dan `references/*.md` hanya dimuat saat dipanggil (tanpa frontmatter).
 - **Kompilasi shorthand & strip prosa (`compact_prompt` + skill `token-saver`)**: mendukung awalan singkat seperti `c:` / `/code`, `e:` / `/explain`, `f:` / `/fix`, `r:` / `/review`, `v:` / `/verify`, `p:` / `/push`, `d:` / `/doctor`, `3d:` / `/model`, `ui:` / `/ui` dengan jawaban langsung tanpa basa-basi (seluruh guard keamanan tetap aktif).
 

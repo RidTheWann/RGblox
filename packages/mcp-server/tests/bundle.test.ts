@@ -13,7 +13,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 16 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 17 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -33,6 +33,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         tools.map((t) => t.name).sort(),
         [
           "compact_prompt",
+          "gui_build",
           "model_build",
           "project_inspect",
           "project_validate",
@@ -50,7 +51,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "verify_static",
         ],
       );
-      assert.ok(tools.length <= 16);
+      assert.ok(tools.length <= 17);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
@@ -65,7 +66,14 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           },
         },
       });
-      assert.match((modelDry.content as Array<{ text: string }>)[0]!.text, /Dry run 3D model: 1 part/);
+      assert.match((modelDry.content as Array<{ text: string }>)[0]!.text, /Dry run 3D model \(model\.json\): 1 part/);
+      const modelLuau = await client.callTool({
+        name: "model_build",
+        arguments: { template: "anime-shrine", style: "anime", format: "luau" },
+      });
+      const modelLuauText = (modelLuau.content as Array<{ text: string }>)[0]!.text;
+      assert.match(modelLuauText, /Dry run 3D model \(luau\):/);
+      assert.match(modelLuauText, /--!strict/);
       const modelWrite = await client.callTool({
         name: "model_build",
         arguments: {
@@ -83,6 +91,37 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         arguments: { mode: "inspect", file: "src/workspace/Crate.model.json" },
       });
       assert.match((modelQa.content as Array<{ text: string }>)[0]!.text, /QA src\/workspace\/Crate\.model\.json: 1 part/);
+      const guiPresets = await client.callTool({ name: "gui_build", arguments: { mode: "presets" } });
+      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 12 templates/);
+      const guiDry = await client.callTool({
+        name: "gui_build",
+        arguments: { template: "shop", theme: "cyberpunk", emit_controller: true },
+      });
+      assert.match((guiDry.content as Array<{ text: string }>)[0]!.text, /Dry run GUI \(cyberpunk, model\.json\): grade A/);
+      const guiLuau = await client.callTool({
+        name: "gui_build",
+        arguments: { template: "gacha-summon", theme: "glam", format: "luau" },
+      });
+      const guiLuauText = (guiLuau.content as Array<{ text: string }>)[0]!.text;
+      assert.match(guiLuauText, /Dry run GUI \(glam, luau\): grade A/);
+      assert.match(guiLuauText, /--!strict/);
+      const guiWrite = await client.callTool({
+        name: "gui_build",
+        arguments: {
+          template: "shop",
+          theme: "cyberpunk",
+          write: true,
+          output: "src/gui/ShopGui.model.json",
+          emit_controller: true,
+          controller_output: "src/gui/ShopGuiController.client.luau",
+        },
+      });
+      assert.match((guiWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/gui\/ShopGui\.model\.json and src\/gui\/ShopGuiController\.client\.luau/);
+      const guiQa = await client.callTool({
+        name: "gui_build",
+        arguments: { mode: "inspect", file: "src/gui/ShopGui.model.json" },
+      });
+      assert.match((guiQa.content as Array<{ text: string }>)[0]!.text, /GUI QA src\/gui\/ShopGui\.model\.json: grade A/);
       const skillsList = await client.callTool({ name: "skill_load", arguments: {} });
       assert.match((skillsList.content as Array<{ text: string }>)[0]!.text, /skill\(s\)/);
       const loaded = await client.callTool({ name: "skill_load", arguments: { name: "token-saver" } });

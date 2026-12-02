@@ -43,4 +43,4 @@ Details and code: `references/datastores.md`. Summary:
 | Server-only assets | `src/server-storage` (map in `default.project.json`) | `ServerStorage.<Name>` |
 | Declarative instances | `*.model.json` | wherever mapped |
 
-Add new mappings in `default.project.json` (Rojo format), then `project_validate`.
+Add new folder mappings in `default.project.json` when using RGblox's project map (Rojo-compatible if your workflow uses Rojo, though Rojo is optional), then run `project_validate`.

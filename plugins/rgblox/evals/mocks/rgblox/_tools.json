@@ -27,7 +27,7 @@
     },
     {
       "name": "project_inspect",
-      "description": "Summarize mode, Rojo detection, counts, and tree outline. Read-only.",
+      "description": "Summarize project mode (native/script-sync/rojo), counts, and tree outline. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -88,7 +88,7 @@
     },
     {
       "name": "sourcemap_generate",
-      "description": "Generate Rojo-compatible sourcemap.json without Rojo. Writes only if write=true.",
+      "description": "Generate sourcemap.json for luau-lsp (no external sync tool required). Writes only if write=true.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -438,7 +438,7 @@
     },
     {
       "name": "rojo_build",
-      "description": "Run `rojo build` to output a place/model inside project.",
+      "description": "Optional Rojo adapter: run `rojo build` only when the project uses Rojo.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -529,7 +529,7 @@
     },
     {
       "name": "model_build",
-      "description": "Build Rojo .model.json from 3D blueprint (primitives, mirror/radial/repeat, rooms/stairs/arches/stacks/wheels/tubes) with 3D spatial QA, inspect existing .model.json, or list presets.",
+      "description": "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -546,21 +546,160 @@
               "presets"
             ]
           },
+          "template": {
+            "description": "Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis.",
+            "type": "string",
+            "enum": [
+              "horror-corridor",
+              "anime-shrine",
+              "fps-cover-kit",
+              "cozy-island-cabin",
+              "runway-stage",
+              "obby-stage",
+              "stylized-weapon",
+              "vehicle-chassis"
+            ]
+          },
+          "style": {
+            "description": "Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy.",
+            "type": "string",
+            "enum": [
+              "anime",
+              "horror",
+              "cozy",
+              "tactical",
+              "cyberpunk",
+              "simulator",
+              "glam",
+              "fantasy"
+            ]
+          },
           "blueprint": {
-            "description": "3D blueprint object (for mode=build).",
+            "description": "Custom 3D blueprint object (merged with template/style if provided).",
             "type": "object",
             "propertyNames": {
               "type": "string"
             },
             "additionalProperties": {}
           },
+          "format": {
+            "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "model.json",
+              "luau"
+            ]
+          },
           "output": {
-            "description": "Relative .model.json path inside project (for write=true).",
+            "description": "Relative .model.json or .luau path inside project (for write=true).",
             "type": "string"
           },
           "write": {
-            "description": "Write .model.json to output (default false: dry-run QA + preview).",
+            "description": "Write output file to disk (default false: dry-run QA + preview).",
             "type": "boolean"
+          },
+          "file": {
+            "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gui_build",
+      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (default), inspect (.model.json GUI QA), or presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "inspect",
+              "presets"
+            ]
+          },
+          "template": {
+            "description": "Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout.",
+            "type": "string",
+            "enum": [
+              "hud",
+              "shop",
+              "inventory",
+              "settings",
+              "dialog",
+              "quest-log",
+              "leaderboard",
+              "daily-reward",
+              "gacha-summon",
+              "battle-pass",
+              "combat-hud",
+              "character-loadout"
+            ]
+          },
+          "theme": {
+            "description": "Theme name or { base, tokens } override.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            ]
+          },
+          "blueprint": {
+            "description": "Custom GUI blueprint object (merged with template/theme if provided).",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "format": {
+            "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "model.json",
+              "luau"
+            ]
+          },
+          "output": {
+            "description": "Relative .model.json or .luau path inside project (for write=true).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview).",
+            "type": "boolean"
+          },
+          "emit_controller": {
+            "description": "Also generate --!strict Luau TweenService + gamepad controller.",
+            "type": "boolean"
+          },
+          "controller_output": {
+            "description": "Relative .luau path inside project for controller (when write=true & emit_controller=true).",
+            "type": "string"
           },
           "file": {
             "description": "Existing .model.json path inside project (for mode=inspect).",

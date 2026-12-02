@@ -1,0 +1,2 @@
+Dry run GUI (cyberpunk): grade A (100/100), 28 GuiObject(s), 0 issue(s).
+{"dry_run":true,"theme":"cyberpunk","qa":{"nodeCount":54,"guiObjectCount":28,"interactiveCount":11,"constraintCount":26,"score":100,"grade":"A","viewports":{"phone":{"viewport":[844,390],"minButtonPx":29.8,"rootCount":1},"tablet":{"viewport":[1024,768],"minButtonPx":54.2,"rootCount":1},"desktop":{"viewport":[1920,1080],"minButtonPx":58.4,"rootCount":1}},"issues":[]},"model":{"className":"ScreenGui","children":[]}}

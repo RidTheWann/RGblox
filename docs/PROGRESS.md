@@ -98,6 +98,20 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Parametric 3D compiler & spatial QA engine (`src/core/model3d.ts` + `model_build` tool #16)
 - [x] Skills `modeling-3d`, `world-lighting` + `builder-3d` agent + evals + `3d:`/`ui:` shorthands; verified via `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs`, and `agy plugin validate`
 
+## Phase 9: ForgeGUI-inspired native GUI engine, Base-Frame theming & UX QA
+
+- [x] ADR-008 (`docs/adr/ADR-008-forgegui-inspired-gui-engine.md`)
+- [x] Extended GUI/9-slice `CURATED_PROPS` (`ScrollingFrame`, `CanvasGroup`, `ViewportFrame`, `UIScale`, `UIFlexItem`, `UIPageLayout`, `SliceCenter`/`SliceScale`, `ScreenInsets`)
+- [x] Parametric GUI compiler, 8 Base-Frame themes, 8 screen kits, 18 components, Luau controller generator & 11-rule UX QA scorer (`src/core/gui.ts` + `gui_build` tool #17)
+- [x] Upgraded `ui` skill + references (`themes-and-components.md`, `nine-slice-and-qa.md`), `ui-designer` agent, eval mock & unit/bundle tests
+
+## Phase 10: Strictly Optional Rojo + Trending 3D & UI/UX Kits
+
+- [x] ADR-009 (`docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md`)
+- [x] Shared `--!strict` Luau builder compiler (`src/core/luau-emit.ts`) + adaptive `format: "auto" | "luau" | "model.json"` in `model_build` & `gui_build`; de-emphasized Rojo across tools, rules, agents & skills
+- [x] Upgraded `model3d.ts` (13 primitives incl. `wedge`/`pillar`/`tree`/`fence`/`light_fixture`, 8 trending genre kits, 8 style palettes, `shadow-light-overload` & `excessive-neon-bloom` QA checks)
+- [x] Upgraded `gui.ts` (10 themes incl. `glam`/`cozy`, 12 viral screen kits incl. `gacha-summon`/`battle-pass`/`combat-hud`/`character-loadout`, layered specular UI juice, WCAG `low-contrast-text` QA, enhanced controller)
+
 ## Readiness gate
 
 - [x] All P0 items done
