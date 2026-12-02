@@ -1,15 +1,20 @@
-# RGblox plugin
+# RGblox Plugin
 
-Build and iterate a Roblox game from Claude Code or Google Antigravity with your project folder as the source of truth
-and Roblox Studio as a live target. RGblox composes on top of Roblox Studio's built-in MCP server: it adds a
-deterministic diff/push/pull with dry run and undo, a headless Luau verification ladder (StyLua, selene, luau-lsp
-with Roblox types, Lune tests), JSON playtest scenarios, curated skills, specialized agents (`reviewer`,
-`playtester`, `builder-3d`, `ui-designer`), GUI/3D/World parametric builders (`gui_build`, `model_build`, `world_build`), workspace rules, and safety hooks.
+**Dual-provider Roblox game engineering plugin for Claude Code and Google Antigravity.**
+
+Your project folder (Git) is the source of truth and Roblox Studio is the live target via Studio's built-in MCP server. **Rojo is completely optional**—native/Script-Sync projects emit `--!strict` Luau builders automatically, while Rojo projects keep `.model.json` and `rojo_build` compatibility.
+
+## What's Inside
+
+- **18 MCP Tools**: deterministic Studio sync (`studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest`), headless verification (`verify_static`, `verify_playtest`, `sourcemap_generate`), project management (`project_inspect`, `project_validate`, `rgblox_status`, `rojo_build`), token optimization (`skill_load`, `compact_prompt`), and parametric builders (`model_build`, `gui_build`, `world_build`).
+- **20 Skills**: workflow skills (`init`, `doctor`, `push`, `pull`, `verify`, `selftest`), Luau & systems (`luau-core`, `architecture`, `studio-safety`, `playtest-qa`, `open-cloud`, `rojo-adapter`), art & world (`modeling-3d`, `world-lighting`, `ui`, `assets`), and tuning/shipping (`perf`, `monetization`, `release`, `token-saver`).
+- **4 Specialized Agents**: `reviewer` (read-only Luau/security audit), `playtester`, `builder-3d` (19-primitive 3D + 6-biome AAA world & terrain artist), and `ui-designer` (ForgeGUI-inspired 10-theme/12-template UI architect).
+- **Dual-Protocol Safety & Quality Hooks**: automatic PostToolUse formatting/linting on `.luau` edits plus a fail-closed PreToolUse guard that prevents silent Studio writes or Open Cloud publishing.
 
 ## Install
 
 **Claude Code**:
-```
+```text
 /plugin marketplace add RidTheWann/RGblox
 /plugin install rgblox@rgblox
 ```
@@ -19,17 +24,12 @@ with Roblox types, Lune tests), JSON playtest scenarios, curated skills, special
 agy plugin install https://github.com/RidTheWann/RGblox
 ```
 
-Requires Node.js 22+ on PATH and Roblox Studio with "Enable Studio as MCP server" turned on. Then run
-`/rgblox:init` (Claude Code) or `/init` (Antigravity) in your game folder and ask "check my RGblox setup".
+Requires **Node.js 22+** on `PATH` and Roblox Studio with **Enable Studio as MCP server** turned on.
 
-## Commands you type
+## Commands & Shorthands
 
-Claude Code: `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest`.
-Antigravity: `/init`, `/push`, `/pull`, `/selftest`.
-Other skills (`verify`, `doctor`, `luau-core`, `studio-safety`, `architecture`, `playtest-qa`, `open-cloud`,
-`rojo-adapter` [optional], `modeling-3d`, `world-lighting`, `ui`, `assets`, `perf`, `monetization`, `release`, `token-saver`)
-load automatically when relevant (or on demand via `skill_load`). Use shorthands like `c:`, `e:`, `f:`, `r:`, `3d:`, `ui:`, `w:`
-or `compact_prompt` for concise replies; Rojo is optional and `model_build`/`gui_build`/`world_build` emit `--!strict` Luau or `.model.json` automatically.
+- **Claude Code**: `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest`
+- **Google Antigravity**: `/init`, `/push`, `/pull`, `/selftest`
+- **Token-Saver Shorthands** (`compact_prompt`): `c:` (`/code`), `e:` (`/explain`), `f:` (`/fix`), `r:` (`/review`), `v:` (`/verify`), `p:` (`/push`), `d:` (`/doctor`), `3d:` (`/model`), `ui:` (`/ui`), `w:` (`/world`).
 
-RGblox never saves or publishes your place, collects no telemetry, and only downloads Roblox type definitions when you
-allow it. Documentation: https://github.com/RidTheWann/RGblox
+RGblox never saves or publishes your place, collects zero telemetry, and keeps every write gated behind explicit dry-run review and `plan_hash` confirmation. Full documentation: [`../../README.md`](../../README.md).

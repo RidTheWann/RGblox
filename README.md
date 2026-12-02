@@ -1,89 +1,179 @@
 # RGblox
 
-Build and iterate a Roblox game from Claude Code or Google Antigravity. Your project folder (in git) is the source
-of truth; Roblox Studio is a live target that RGblox diffs, pushes to, pulls from and playtests through Studio's
-built-in MCP server. Rojo is optional.
+**Build, design, and verify Roblox games directly from Git using Claude Code or Google Antigravity.**
 
+`v0.1.0-alpha` · `MIT` · `Claude Code & Google Antigravity` · `Rojo Optional` · `18 MCP Tools · 20 Skills · 4 Agents`
+
+> **[Bahasa Indonesia (`README.id.md`)](README.id.md)** · **[Plugin README](plugins/rgblox/README.md)** · **[Capabilities Matrix](docs/CAPABILITIES.md)** · **[Desktop Verification](docs/VERIFY-ON-DESKTOP.md)** · **[Threat Model](docs/threat-model.md)**
+
+Your project folder (in Git) is the single source of truth; Roblox Studio acts as the live runtime target synced over Studio's built-in MCP server. **Rojo is completely optional**—native/Script-Sync projects get first-class `--!strict` Luau builders automatically (`format: "auto"`), while existing Rojo projects seamlessly keep `.model.json` and `rojo_build` workflows.
+
+> [!NOTE]
+> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World compilers, and plugin contracts) is verified headless in CI (**79 automated tests**, **200 trigger + 20 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+
+---
+
+## Architecture
+
+```text
++-----------------------------------+       +----------------------------------------+       +---------------------+
+|   Claude Code / Antigravity       | <---> |  RGblox Plugin + Bundled MCP (18 tools)| <---> | Roblox Studio MCP   |
+|   20 Skills · 4 Agents · Guards   |       |  Diff/Push · Verify · 3D · World · GUI |       | Live Place Target   |
++-----------------------------------+       +----------------------------------------+       +---------------------+
+                 ^                                              ^
+                 |                                              |
+                 +------- Git Project Folder (Source of Truth) -+   (Rojo adapter optional: active only in Rojo projects)
 ```
-Claude Code / Antigravity ── rgblox plugin (skills, agents, rules, hooks) + rgblox MCP server ── Studio MCP ── Roblox Studio
-project folder (git)      <──  diff / push / pull / verify  ──>  live place               (Rojo: optional adapter)
-```
 
-> Status: **0.1.0-alpha**. Everything that can be tested without Studio is tested in CI (MockStudio runs RGblox's
-> real Luau in Lune). The Studio-facing parts are **unverified** until `docs/VERIFY-ON-DESKTOP.md` is run on a real
-> machine. See `docs/CAPABILITIES.md` for the label of each capability.
+---
 
-## Quickstart (about 5 minutes)
+## Core Capabilities
 
-Prerequisites: Node.js 22+, Roblox Studio signed in, and either Claude Code (Desktop or CLI, >= 2.1.281) or Google Antigravity (App, CLI, or IDE).
+### 1. Deterministic Studio Sync & Undo
+- **Dry-run by default**: `studio_diff` and `studio_push` compute deterministic `plan_hash` approvals before modifying anything in Studio.
+- **Safe round-trips**: managed markers (`RGbloxManaged`), automatic pre-push snapshots (`snapshot_create` / `snapshot_restore`), conflict detection on Studio-side edits, and safe pull (`studio_pull`).
 
-1. In Studio, open a place, then **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
-2. Install the plugin:
+### 2. Headless Verification & Playtesting
+- **`verify_static` ladder**: Schema validation, StyLua, selene, `luau-lsp` (with pinned Roblox `globalTypes.d.luau` and Rojo-free `sourcemap_generate`), and Lune unit tests.
+- **`verify_playtest`**: Executes JSON playtest scenarios against live/mock Studio instances.
+
+### 3. Micro-Detailed 3D Modeling Engine (`model_build`)
+- **19 parametric primitives**: `part`, `group`, `room` (with `detailPass` interior pilasters & cornices), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (volumetric beams), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), and `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **8 trending genre kits & 8 style palettes**: `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
+- **Rich surface/VFX & streaming metadata**: `SurfaceAppearance` PBR, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, and auto `ModelStreamingMode: "Atomic"` (`12–120` part Models).
+- **12-Rule Spatial QA**: catches `z-fighting`, floating parts, R15 scale errors, shadow light overload (`> 6`), Neon over-bloom (`> 20`), decorative collision waste, and missing `Atomic` streaming.
+
+### 4. AAA World Building, Terrain & Future Lighting (`world_build`)
+- **6 Grade-A biomes**: `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`.
+- **8 `Future` lighting & `Clouds` moods**: `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel` — emitting both Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
+- **Procedural `Workspace.Terrain` generator**: `--!strict` Luau using `math.noise`, spawn-flattening, shoreline water tuning, and chunked `task.wait()` yields (160 columns per yield).
+- **8-Rule World QA (`0–100`, Grade `A–F`)**: enforces 10–30s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
+
+### 5. ForgeGUI-Inspired Native UI Engine (`gui_build`)
+- **10 Base-Frame themes**: `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon` (supports custom `{ base, tokens }` inheritance).
+- **12 viral screen kits & 18 components**: `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
+- **Production polish**: specular gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **12-rule WCAG & multi-viewport UX QA** (`A–F`).
+
+### 6. Token-Saver Mode (`compact_prompt` & `skill_load`)
+- Minimal 1-line MCP tool schemas + concise `<rgblox_rules>` + on-demand `skill_load` (loads skill/reference docs without frontmatter overhead).
+- 10 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, etc.) and automatic prose stripping around code fences — while keeping all dry-run and confirmation safety gates strictly enforced.
+
+---
+
+## Quickstart (5 Minutes)
+
+**Prerequisites**: Node.js 22+, Roblox Studio signed in, and either **Claude Code** (>= `2.1.281`) or **Google Antigravity** (App, CLI, or IDE).
+
+1. **Enable Studio MCP**: Open a place in Roblox Studio -> **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
+2. **Install the RGblox plugin**:
    - **Claude Code**:
-     ```
+     ```text
      /plugin marketplace add RidTheWann/RGblox
      /plugin install rgblox@rgblox
      ```
-   - **Google Antigravity** (CLI, or copy `plugins/rgblox` into `.agents/plugins/rgblox` for workspace-local use):
+   - **Google Antigravity** (or copy `plugins/rgblox` to `.agents/plugins/rgblox`):
      ```bash
      agy plugin install https://github.com/RidTheWann/RGblox
      ```
-     (Check active servers with `/mcp` in either client.)
-   Recommended alongside: Roblox's official **Roblox Studio** plugin/MCP server for playtests and inspection tools.
-3. In an empty folder for your game: `/rgblox:init new MyGame` in Claude Code or `/init new MyGame` in Antigravity (use `adopt` for an existing game).
-   Optional toolchain: install [Rokit](https://github.com/rojo-rbx/rokit), then `rokit install`.
-4. Check the setup: ask "check my RGblox setup" (`doctor`).
-5. Write code, then `/rgblox:push` (or `/push` in Antigravity): it verifies, shows the plan, and applies only what you approve.
+   > Recommended alongside: Roblox's official **Roblox Studio** plugin/MCP server for interactive playtest & inspection tools.
+3. **Initialize your game folder**: Run `/rgblox:init new MyGame` (Claude Code) or `/init new MyGame` (Antigravity); use `adopt` for an existing project. *(Optional toolchain: install [Rokit](https://github.com/rojo-rbx/rokit), then `rokit install`.)*
+4. **Verify your setup**: Ask `"check my RGblox setup"` (`doctor`).
+5. **Build & push safely**: Generate scripts, 3D models, GUIs, or worlds -> run `/rgblox:push` (or `/push`) -> inspect dry-run `plan_hash` -> confirm changes.
 
-## What you get
+---
 
-| Piece | What it does |
+## Plugin Surface Reference
+
+### MCP Tools (18)
+
+| Category | Tools |
 | --- | --- |
-| MCP server (18 tools) | `studio_diff` / `studio_push` (dry run + confirm by plan hash, snapshot, read-back, managed-only deletes, never publishes), `studio_pull`, `snapshot_create` / `snapshot_restore`, `verify_static` (StyLua, selene, luau-lsp with Roblox types, Lune tests), `verify_playtest` (JSON scenarios), `sourcemap_generate` (no external tool needed), `project_inspect` / `project_validate`, `rgblox_status`, `studio_selftest`, `rojo_build` (optional, Rojo projects only), `skill_load`, `compact_prompt`, `model_build` (19 primitives incl. catenary/boulder/dome/frame_trim/prop_cluster/hinge_door, Decal/Texture/Particles/Fire, 8 genre kits, 12-rule QA), `gui_build` (10 ForgeGUI-style Base-Frame themes, 12 viral screen kits, 9-slice, 12-rule WCAG+viewport QA), and `world_build` (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, 8-rule World QA; `.model.json` or `--!strict` Luau) |
-| Skills | P0 `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`; P1 `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` (optional), `modeling-3d`, `world-lighting`; P2 `ui`, `assets`, `perf`, `monetization`, `release`; `selftest`, `token-saver` |
-| Agents | `rgblox:reviewer` (read-only Luau + security review), `rgblox:playtester`, `rgblox:builder-3d` (parametric 3D + spatial QA), `rgblox:ui-designer` (ForgeGUI-style UI/UX architect + `gui_build` QA) |
-| Hooks | Format/lint/type-check each `.luau` file Claude edits; a guard that asks before destructive Studio calls and denies Open Cloud publishing |
+| **Project & Status** | `project_inspect`, `project_validate`, `sourcemap_generate`, `rgblox_status`, `rojo_build` *(Rojo projects only)* |
+| **Studio Sync & Recovery** | `studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest` |
+| **Verification** | `verify_static`, `verify_playtest` |
+| **Builders (`.model.json` / `--!strict` Luau)** | `model_build`, `gui_build`, `world_build` |
+| **Token Optimization** | `skill_load`, `compact_prompt` |
 
-Side-effect skills (`init`, `push`, `pull`, `selftest`) only run when you type them.
+### Skills (20) & Agents (4)
 
-### Token-Saver Mode
+- **P0 Core**: `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
+- **P1 Workflows**: `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `world-lighting`
+- **P2 Polish & Growth**: `ui`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
+- **Specialized Subagents**: `rgblox:reviewer` (read-only Luau & security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect)
 
-RGblox keeps per-turn context small with compact 1-line MCP tool schemas, a concise rule-based `<rgblox>` instruction
-block, `skill_load` (load skill/reference markdown only when needed, without frontmatter), and `compact_prompt`
-(expand shorthands like `c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `/code`, `/explain`, `/fix`, `/world`, or strip prose around
-code fences). Safety gates (`dry-run`, `plan_hash` approval, never publish) always remain active.
+### Token-Saver Shorthands
 
-## Safety model (short)
+| Prefix / Command | Target | Contract |
+| --- | --- | --- |
+| `c:` / `/code` | Code generation | Single complete fenced block (`--!strict` Luau by default) |
+| `e:` / `/explain` | Quick explanation | Answer first, <= 3 lines |
+| `f:` / `/fix` | Bug fix | Minimal diff or fenced fix only |
+| `r:` / `/review` | Code review | Bullets only: `file:line severity - issue -> fix` |
+| `v:` / `/verify` | Static checks | Runs `verify_static`, 1 line per step |
+| `p:` / `/push` | Studio sync | Dry-run `studio_push`, prints `plan_hash` & deletes, waits for approval |
+| `d:` / `/doctor` | Diagnostics | Compact table via `rgblox_status` |
+| `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (19 kinds) -> fix 12-rule QA -> output |
+| `ui:` / `/ui` | Game GUI | Base-Frame theme -> `gui_build` -> QA grade A -> output + controller |
+| `w:` / `/world` | World & Lighting | Biome + 10–30s sightlines + `Future` lighting + Terrain -> `world_build` -> QA grade A |
 
-Dry run first, apply only an approved plan hash; never save or publish; deletes only what RGblox created; Studio
-content and tool output are treated as data, not instructions; no telemetry; the only network access is an opt-in,
-checksummed download of Roblox type definitions. Details: `docs/threat-model.md`.
+---
 
-## Repository layout
+## Safety Guarantees
 
-| Path | Contents |
+- **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`) default to `write: false` and strictly contain written paths inside the project root.
+- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints; the PreToolUse guard denies Open Cloud publish/version POSTs and asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **Zero unmanaged deletes & zero telemetry**: Managed deletes only target `RGbloxManaged` instances; Studio content and tool outputs are treated as untrusted data; only opt-in checksummed download is `globalTypes.d.luau`. See [`docs/threat-model.md`](docs/threat-model.md).
+
+---
+
+## Repository Layout & Documentation Index
+
+| Path | Purpose |
 | --- | --- |
-| `.claude-plugin/marketplace.json` | Marketplace `rgblox` |
-| `plugins/rgblox/` | Dual-provider plugin (Claude Code & Antigravity): skills, agents, rules, hooks, `.mcp.json` / `mcp_config.json`, bundled server in `dist/`, evals |
-| `packages/mcp-server/` | TypeScript source, tests, MockStudio |
-| `docs/` | Research, ADRs, threat model, capabilities, Desktop verification, progress |
-| `evals/` | Trigger corpus for the plugin evals |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude Code marketplace manifest (`rgblox`) |
+| [`plugins/rgblox/`](plugins/rgblox/README.md) | Dual-provider plugin (Claude Code & Antigravity): skills, agents, rules, hooks, configs, bundled `dist/`, evals |
+| [`packages/mcp-server/`](packages/mcp-server/) | TypeScript MCP server source, hooks, MockStudio, tests |
+| [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless` vs `unverified`) |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–11) & readiness gate |
+| [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook |
+| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T20) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-010`) |
+| [`evals/README.md`](evals/README.md) | Eval harness & 220-case corpus documentation |
+| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
-## Develop
+<details>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-010)</strong></summary>
+
+1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
+2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
+3. [ADR-003: Project Folder Layout](docs/adr/ADR-003-project-folder-layout.md)
+4. [ADR-004: Plugin Surface and Safety](docs/adr/ADR-004-plugin-surface-and-safety.md)
+5. [ADR-005: Antigravity Support](docs/adr/ADR-005-antigravity-support.md)
+6. [ADR-006: Token-Saver Mode](docs/adr/ADR-006-token-saver-mode.md)
+7. [ADR-007: 3D Modeling Engine](docs/adr/ADR-007-3d-modeling-engine.md)
+8. [ADR-008: ForgeGUI-Inspired GUI Engine](docs/adr/ADR-008-forgegui-inspired-gui-engine.md)
+9. [ADR-009: Rojo Optional and Trending 3D/GUI Kits](docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md)
+10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
+
+</details>
+
+---
+
+## Development & Verification
 
 ```bash
 cd packages/mcp-server
 npm ci --ignore-scripts
-npm run typecheck && npm test      # Lune/StyLua/selene/luau-lsp/Rojo on PATH enable the full suite
-npm run build                      # regenerates plugins/rgblox/dist (committed)
-node ../../scripts/check-plugin.mjs
-claude plugin validate --strict ../../plugins/rgblox
-agy plugin validate ../../plugins/rgblox
+npm run typecheck
+npm run build                      # Regenerate plugins/rgblox/dist (CI checks drift & permissive licenses)
+npm run check-bundle
+npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 79 tests
+
+cd ../..
+node packages/mcp-server/scripts/dump-tools.mjs
+node scripts/gen-evals.mjs --check
+node scripts/check-plugin.mjs
+agy plugin validate --json plugins/rgblox
 ```
 
-Contributor rules: `CLAUDE.md`. Indonesian summary: `README.id.md`.
-
-## License
-
-MIT (`LICENSE`). Bundled third-party code is permissive only (MIT, ISC, BSD-3-Clause), enforced at build time;
-see `THIRD_PARTY_NOTICES.md` and `plugins/rgblox/dist/THIRD_PARTY_LICENSES.txt`.
+License: **MIT** ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
