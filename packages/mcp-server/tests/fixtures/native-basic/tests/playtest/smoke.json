@@ -1,0 +1,12 @@
+{
+  "name": "server boots and the map exists",
+  "steps": [
+    { "start_play": {} },
+    { "wait": 0.1 },
+    { "luau": { "datamodel": "Server", "code": "return workspace:FindFirstChild('Map') and 'ok' or 'missing'", "expect": "ok" } },
+    { "call": "character_navigation", "args": { "target": "Workspace.Map.Box" } },
+    { "screenshot": {} },
+    { "console": { "expect_not_contains": "Error" } },
+    { "stop_play": {} }
+  ]
+}

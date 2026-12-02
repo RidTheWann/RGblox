@@ -1,0 +1,14 @@
+{
+  "name": "{{GAME_NAME}}",
+  "emitLegacyScripts": true,
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": { "$className": "ServerScriptService", "$path": "src/server" },
+    "ReplicatedStorage": { "$className": "ReplicatedStorage", "$path": "src/shared" },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": { "$className": "StarterPlayerScripts", "$path": "src/client" },
+      "StarterCharacterScripts": { "$className": "StarterCharacterScripts", "$path": "src/character" }
+    }
+  }
+}

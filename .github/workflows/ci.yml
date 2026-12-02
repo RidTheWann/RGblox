@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/mcp-server
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Bundle drift check
+        run: npm run check-bundle
+      - name: Install pinned toolchain (sha256-verified)
+        run: |
+          node scripts/install-tools.mjs "$RUNNER_TEMP/rgblox-tools"
+          echo "$RUNNER_TEMP/rgblox-tools/bin" >> "$GITHUB_PATH"
+          echo "RGBLOX_DEFINITIONS=$RUNNER_TEMP/rgblox-tools/globalTypes.d.luau" >> "$GITHUB_ENV"
+      - name: Tests (MockStudio + Lune, real StyLua/selene/luau-lsp/Rojo)
+        run: npm test
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code  # official CLI; its install step fetches the native binary
+      - name: Validate marketplace and plugin (strict)
+        run: |
+          claude plugin validate --strict .
+          claude plugin validate --strict plugins/rgblox
+      - name: Static checks of skills, agents, hooks and eval corpus
+        run: node scripts/check-plugin.mjs

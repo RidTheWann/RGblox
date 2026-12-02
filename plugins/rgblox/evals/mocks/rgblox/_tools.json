@@ -1,0 +1,466 @@
+{
+  "tools": [
+    {
+      "name": "rgblox_status",
+      "description": "Connection and project status: transport, open Studio instances, selected target, play state, Studio tool-list drift, project mode, last push, snapshots. Read-only. Call first when anything Studio-related fails.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "project_inspect",
+      "description": "Describe the game folder: mode (native, rojo, script-sync), project file, Rojo detection, instance counts, and a paginated outline of the instance tree built from files. Read-only; no Studio needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "under": {
+            "description": "Only list instances under this path, e.g. \"ServerScriptService.Server\".",
+            "type": "string"
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "project_validate",
+      "description": "Validate project files: rgblox.json, the Rojo project file, JSON models and meta files, duplicate names, unsupported files, names that cannot round-trip to disk. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "sourcemap_generate",
+      "description": "Generate a Rojo-compatible sourcemap.json from the folder without Rojo (for luau-lsp and editors). Writes the file only when write is true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write the file (default false: return counts only).",
+            "type": "boolean"
+          },
+          "output": {
+            "description": "Output path inside the project (default sourcemap.json).",
+            "type": "string"
+          },
+          "include_non_scripts": {
+            "type": "boolean"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "verify_static",
+      "description": "Run the headless verification ladder: schema -> StyLua check -> selene -> luau-lsp analyze (Roblox types + generated sourcemap) -> Lune tests. Read-only (never rewrites files). Missing tools are skipped with an install hint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "schema",
+                "stylua",
+                "selene",
+                "analyze",
+                "tests"
+              ]
+            }
+          },
+          "files": {
+            "description": "Limit to these files (relative to the game folder).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "download_definitions": {
+            "description": "Allow a one-time download of pinned, checksummed Roblox type definitions for luau-lsp.",
+            "type": "boolean"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_diff",
+      "description": "Compare the folder with the live Studio DataModel and return a plan (create/update/delete, conflicts, unmanaged instances) with a plan_hash. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "live_state": {
+            "description": "Plan-only mode: the raw text output of the execute_luau probe RGblox asked you to run.",
+            "type": "string"
+          },
+          "allow_delete_unmanaged": {
+            "type": "boolean"
+          },
+          "force": {
+            "type": "boolean"
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_push",
+      "description": "Push the folder to Studio. Without confirm it is a dry run that returns plan_hash. With confirm equal to that plan_hash it snapshots, applies in one ChangeHistoryService recording per chunk, and verifies by read-back. Deletes only RGblox-managed instances unless allow_delete_unmanaged. Never saves or publishes the place.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "confirm": {
+            "description": "The plan_hash from a dry run. Only pass it after the user approved that plan.",
+            "type": "string"
+          },
+          "live_state": {
+            "description": "Plan-only mode: the raw text output of the execute_luau probe RGblox asked you to run.",
+            "type": "string"
+          },
+          "allow_delete_unmanaged": {
+            "type": "boolean"
+          },
+          "force": {
+            "description": "Overwrite Studio-side edits (conflicts). Only when the user asked for it.",
+            "type": "boolean"
+          },
+          "allow_with_rojo": {
+            "type": "boolean"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_pull",
+      "description": "Pull from Studio into the folder: scripts (default) or, with scope all, non-script instances as JSON models (curated properties). Dry run by default; confirm with pull_hash to write files.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "scripts",
+              "all"
+            ]
+          },
+          "paths": {
+            "description": "Instance paths to pull, e.g. [\"ServerScriptService.Server\"] (default: all managed roots).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "string"
+          },
+          "live_state": {
+            "description": "Plan-only mode: the raw text output of the execute_luau probe RGblox asked you to run.",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "snapshot_create",
+      "description": "Capture the live state of the managed tree (sources, attributes, curated properties) into .rgblox/snapshots/. studio_push does this automatically before every apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capture_result": {
+            "description": "Plan-only mode: raw output of the capture payload.",
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "snapshot_restore",
+      "description": "Undo a push from its snapshot. Without id: list snapshots. With id: dry run returning restore_hash. With confirm: apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "verify_playtest",
+      "description": "Run JSON playtest scenarios (tests/playtest/*.json) through Studio's playtest, input, console and screenshot tools; stops play at the end. Without scenario: list scenarios. Needs a live Studio (Desktop only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "scenario": {
+            "description": "Scenario file, or \"all\".",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_selftest",
+      "description": "Desktop selftest of RGblox's Studio integration (write paths, read-back, undo, safety, multi_edit schema). Works only in a temporary ServerStorage folder it deletes afterwards. Requires confirm: \"run-selftest\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "studio_id": {
+            "description": "Studio instance id from rgblox_status. Required when several Studios are open and rgblox.json does not pick one.",
+            "type": "string"
+          },
+          "confirm": {
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "rojo_build",
+      "description": "Thin adapter: run `rojo build` on the project file to produce a place/model file inside the project (Rojo must be installed). Does not touch Studio or publish anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder, relative to the Claude Code project dir (default: the project dir).",
+            "type": "string"
+          },
+          "output": {
+            "description": "Output file inside the project: .rbxl, .rbxlx, .rbxm or .rbxmx (default build/place.rbxl).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

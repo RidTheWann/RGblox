@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rgblox": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-mcp.mjs"]
+    }
+  }
+}

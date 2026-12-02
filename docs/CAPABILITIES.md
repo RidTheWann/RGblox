@@ -1,0 +1,52 @@
+# Capability status
+
+Every capability RGblox claims, with the evidence behind its label.
+
+- **verified-headless**: an automated test in this repo proves it without Roblox Studio (`npm test` in
+  `packages/mcp-server`, CI job `test`; or `scripts/check-plugin.mjs` / `claude plugin validate`, CI job `plugin`).
+- **verified-in-studio**: proven on a real Studio by `docs/VERIFY-ON-DESKTOP.md`; the results table there is the
+  evidence. Nothing is in this state yet (no Studio in the authoring environment).
+- **unverified**: designed and implemented, not proven.
+
+"MockStudio" below means the fake Studio MCP server in `packages/mcp-server/mock-studio`, whose `execute_luau` runs
+RGblox's real Luau payloads in Lune 0.11.1 (`@lune/roblox`) against a place file. It proves RGblox's logic and Luau,
+not Studio's behaviour.
+
+| Capability | Status | Evidence |
+| --- | --- | --- |
+| Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.332) |
+| Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
+| Plugin loads its 17 skills, 2 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
+| MCP server speaks MCP over stdio, 13 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
+| Project reader: Rojo naming incl. `emitLegacyScripts`, init dirs, meta, JSON models, `.txt` | verified-headless | `tests/unit.test.ts`, `tests/project.test.ts` |
+| Script Sync naming and ownership | verified-headless | `tests/project.test.ts` |
+| Sourcemap identical to `rojo sourcemap` 7.7.1 | verified-headless | golden files + live Rojo comparison in `tests/unit.test.ts` |
+| Luau payloads: data isolation (long brackets), static code | verified-headless | fuzz + guard tests in `tests/unit.test.ts` |
+| Content hash identical in Node and Luau | verified-headless | `tests/unit.test.ts` (runs the Luau in Lune) |
+| Diff/plan engine: managed marker, conflicts, ambiguity, adopt, class change, determinism | verified-headless | `tests/project.test.ts`, `tests/e2e-push.test.ts` |
+| Push: dry run, confirm by plan hash, snapshot, apply, read-back, idempotence | verified-headless (MockStudio) | `tests/e2e-push.test.ts` |
+| Push against real Studio (`execute_luau` Edit, Source writes) | unverified | VERIFY-ON-DESKTOP steps 4-5 |
+| Script Source via `ScriptEditorService:UpdateSourceAsync` | unverified | Lune lacks the service; selftest records the path used |
+| ChangeHistoryService recording (Studio Undo of a push) | unverified | Lune lacks the methods (selftest reports `false` there, correctly); VERIFY step 6a |
+| `multi_edit` fallback for sandboxed `execute_luau` | verified-headless (MockStudio, assumed schema) / unverified in Studio | `tests/studio-tools.test.ts`; Studio's real schema captured by selftest |
+| Never deletes unmanaged instances (without explicit flag) | verified-headless (MockStudio) | `tests/e2e-push.test.ts`, selftest check `safety.refuse_unmanaged_delete` |
+| Never calls `save_place` / publish | verified-headless | `tests/e2e-push.test.ts` call log; guard tests |
+| Pull: scripts into files, adoption of existing places, path sanitizing | verified-headless (MockStudio) | `tests/e2e-push.test.ts`, `tests/adopt.test.ts`, `tests/unit.test.ts` |
+| Pull scope `all` (non-script instances, curated properties) | verified-headless (partial) | capture payload exercised in e2e; property coverage limited by design |
+| Snapshot restore (RGblox undo) | verified-headless (MockStudio) | `tests/e2e-push.test.ts`, `tests/studio-tools.test.ts` |
+| Target selection: no guessing with several Studios | verified-headless (MockStudio) | `tests/studio-tools.test.ts` |
+| `list_roblox_studios` output parsing | verified-headless against the shape in Roblox's eval mocks; unverified against real Studio | `tests/unit.test.ts` |
+| StudioMcpStdioTransport launching `mcp.bat` / `StudioMCP` | unverified | VERIFY steps 2, 4 |
+| Coexistence with Roblox's plugin registration | unverified | VERIFY step 10 |
+| Plan-only transport (payloads via Roblox's tools) | verified-headless (MockStudio) | `tests/studio-tools.test.ts` |
+| verify_static ladder: schema, StyLua, selene, luau-lsp (Roblox types + sourcemap), Lune tests | verified-headless (real binaries in CI) | `tests/ladder.test.ts`, `tests/templates.test.ts` |
+| Pinned + checksummed Roblox definitions | verified-headless (checksum recorded); download path unverified on Desktop | `src/verify/definitions.ts`, CI install script |
+| PostToolUse format/lint/analyze hook, fails open | verified-headless | `tests/ladder.test.ts` |
+| PreToolUse guard decisions | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
+| Guard prompts shown by Claude Code (`[plugin:rgblox]`) | unverified | VERIFY step 9 |
+| Playtest scenario runner | verified-headless (MockStudio, assumed `start_stop_play` schema) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 8 |
+| Studio selftest tool | verified-headless (MockStudio) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 4 |
+| `rojo_build` adapter, rojo-mode push refusal, sourcemap write containment | verified-headless (Rojo 7.7.1 in CI) | `tests/rojo.test.ts` |
+| Skills trigger as intended | verified-headless (sample of 11 eval cases, 1 run each, 2026-11-30) | `evals/README.md`; full suite not yet run |
+| `init` templates pass the full ladder | verified-headless | `tests/templates.test.ts` |
+| Luau examples in skill references type-check | verified-headless | `tests/templates.test.ts` |

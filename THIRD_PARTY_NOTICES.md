@@ -1,0 +1,69 @@
+# Third-party notices
+
+RGblox itself is MIT-licensed (`LICENSE`).
+
+## Bundled into `plugins/rgblox/dist/`
+
+Only the MCP server bundle (`rgblox-mcp.mjs`) contains third-party code; the hooks bundle (`rgblox-hooks.mjs`)
+contains only RGblox's own code. The list below is derived from esbuild's metafile at build time, not by hand:
+`packages/mcp-server/scripts/build.mjs` enumerates every bundled package, **fails the build if any license is not on
+a permissive allowlist** (MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD; so no GPL, LGPL, AGPL, MPL, EPL or
+unknown licenses), fails if a package is missing from this table, and writes the full license texts to
+`plugins/rgblox/dist/THIRD_PARTY_LICENSES.txt`, which ships with the plugin. CI runs the same check
+(`npm run check-bundle`).
+
+| Package | Version | License |
+| --- | --- | --- |
+| @modelcontextprotocol/sdk | 1.32.2 | MIT |
+| ajv | 8.20.0 | MIT |
+| ajv-formats | 3.0.1 | MIT |
+| cross-spawn | 7.1.2 | MIT |
+| fast-deep-equal | 3.1.3 | MIT |
+| fast-uri | 3.1.9 | BSD-3-Clause |
+| isexe | 2.0.0 | ISC |
+| json-schema-traverse | 1.0.0 | MIT |
+| path-key | 3.1.1 | MIT |
+| shebang-command | 2.0.0 | MIT |
+| shebang-regex | 3.0.0 | MIT |
+| which | 2.0.2 | ISC |
+| zod | 4.6.7 | MIT |
+| zod-to-json-schema | 3.25.2 | ISC |
+
+Copyleft status: none of the bundled packages is copyleft (checked 2026-11-30, 14 packages: 10 MIT, 3 ISC,
+1 BSD-3-Clause).
+
+## Tools RGblox runs but does not ship
+
+RGblox calls these as separate programs found on the user's PATH; it does not bundle, modify or redistribute them,
+so their licenses do not extend to RGblox. Licenses checked in each repository on 2026-11-30:
+StyLua (MPL-2.0), selene (MPL-2.0), Lune (MPL-2.0), Rojo (MPL-2.0), luau-lsp (MIT), Rokit (MIT).
+
+CI downloads them from their GitHub releases (pinned, sha256-checked, `packages/mcp-server/tools.lock.json`) only to
+run tests; nothing from them is committed. The Roblox type definitions for luau-lsp (`globalTypes.d.luau`, from the
+luau-lsp repository, MIT) are downloaded on the user's request into a cache, pinned and checksummed; they are not
+shipped in the plugin.
+
+Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the plugin.
+
+## Specifications and documentation consulted
+
+- Roblox Creator Docs (`Roblox/creator-docs`): prose under CC-BY-4.0, code samples under MIT (per that repository's
+  README, checked 2026-11-30). RGblox paraphrases the documentation and does not redistribute it.
+- Claude Code documentation (code.claude.com/docs).
+
+## Prior art studied (ideas only, no code copied)
+
+| Project | License | Idea credited |
+| --- | --- | --- |
+| Roblox/roblox-studio-agent-plugin | MIT | Composing on Studio's built-in server; eval layout with MCP mocks; ask-which-Studio safety |
+| m4bwav/roblox-agent | MIT | One registration of Studio's server; dated research; evidence before "done" |
+| fizzyhex/luau-skills | MIT | StyLua/selene/luau-lsp hooks on edit |
+| EL4CTEO/roblox-skills | MIT | Type-checking skill examples in CI |
+| spencerrios64/roblox-gamedev | Apache-2.0 | Router-style skill descriptions |
+| AshExplained/roblox-skills | MIT | Creator Store backdoor audit checklist |
+| joxan2137/ogsync-sync | none found | Token-lean consolidated tools (idea only) |
+| Pugbread/ro-sync | none found | Capturing non-script instances into files (idea only) |
+| boshyxd/robloxstudio-mcp | MIT | Not used (superseded by Studio's built-in server) |
+
+Roblox, Roblox Studio and related marks belong to Roblox Corporation. RGblox is not affiliated with or endorsed by
+Roblox Corporation or Anthropic.

@@ -1,0 +1,26 @@
+{
+  "name": "rgblox",
+  "displayName": "RGblox",
+  "version": "0.1.0-alpha.0",
+  "description": "Build and iterate a Roblox game from a project folder in Claude Code. Diff/push/pull against Roblox Studio with dry-run and undo, a headless Luau verification ladder, playtest scenarios, and safety guards. Composes on top of Roblox Studio's built-in MCP server.",
+  "author": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "homepage": "https://github.com/RidTheWann/RGblox",
+  "repository": "https://github.com/RidTheWann/RGblox",
+  "license": "MIT",
+  "keywords": [
+    "roblox",
+    "luau",
+    "roblox-studio",
+    "rojo",
+    "game-development"
+  ],
+  "network": {
+    "hosts": [
+      "raw.githubusercontent.com"
+    ]
+  },
+  "icon": "./assets/icon.png"
+}

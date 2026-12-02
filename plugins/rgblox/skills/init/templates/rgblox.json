@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "mode": "native",
+  "project": "default.project.json",
+  "verify": {
+    "stylua": true,
+    "selene": true,
+    "analyze": true,
+    "tests": true
+  }
+}

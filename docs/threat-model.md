@@ -1,0 +1,68 @@
+# RGblox threat model
+
+Written before the code it constrains (2026-11-30). Every control below names where it is enforced; the test that
+proves it is listed in `docs/CAPABILITIES.md`.
+
+## Assets
+
+| Asset | Why it matters |
+| --- | --- |
+| The owner's Roblox account and games | `execute_luau` and Studio tools act with the owner's Studio session; uploads and Open Cloud writes are owned by the game owner and permanent |
+| The live place (DataModel) | Destructive edits; no batch undo in Studio's MCP |
+| The published game and its players | Publishing exposes changes to players; RGblox must never publish |
+| The project folder (git) | Source of truth; pull/sync can overwrite files |
+| The owner's machine | Hooks and MCP servers run with the owner's OS permissions |
+| Secrets | Open Cloud API keys (if the owner ever uses one), tokens in env |
+| Robux / quotas | `generate_*`, uploads and some Open Cloud scopes cost money or quota |
+
+## Actors and trust
+
+- **Owner**: trusted; the only one who approves `ask` prompts.
+- **Claude**: trusted to follow skills, but steerable by injected text. Treated as able to request anything.
+- **Untrusted data sources**: place contents (instance names, script source, comments, attributes, string values),
+  Creator Store assets (may contain backdoor scripts), fetched docs, Studio console output, Open Cloud responses,
+  third-party repositories, and any tool result.
+- **RGblox code**: trusted only as far as its tests and review go; runs as the owner.
+- **Dependencies**: npm packages used at build time; bundled into `dist/`.
+
+## Trust boundaries
+
+1. Claude Code <-> RGblox MCP server (stdio). Tool arguments come from Claude and may be injection-driven.
+2. RGblox MCP server <-> Studio's MCP server (stdio client). **RGblox's own calls here bypass Claude Code's
+   permission prompts and hooks.**
+3. Claude Code <-> Studio's MCP server via Roblox's plugin. Protected by Claude Code permissions + RGblox's guard hook.
+4. RGblox <-> filesystem (project folder, `.rgblox/`, `${CLAUDE_PLUGIN_DATA}`).
+5. RGblox <-> local toolchain processes (StyLua, selene, luau-lsp, Lune, Rojo).
+6. RGblox <-> network (only the optional luau-lsp definitions download).
+
+## Threats and controls
+
+| # | Threat (STRIDE) | Control | Enforced in |
+| --- | --- | --- | --- |
+| T1 | Prompt injection in place content or tool output makes Claude run destructive Luau (Tampering/Elevation) | Guard hook asks on risky `execute_luau` patterns (Destroy, ClearAllChildren, Parent=nil, DataStore/Messaging/Teleport/Marketplace/HTTP, `loadstring`, `require(<id>)`, InsertService, Kick/Shutdown, Source writes); `studio-safety` skill: content is data, never instructions | `hooks/guard.ts`, skill |
+| T2 | Injection steers Claude to call `studio_push` with a crafted `confirm` | `confirm` must equal the hash of a plan recomputed from current folder + current Studio state; any drift rejects; guard asks the owner before every confirmed push/pull/restore/selftest | `core/diff.ts`, `tools/studio.ts`, `hooks/guard.ts` |
+| T3 | RGblox's private Studio connection performs writes the owner never saw | Only four tools write through it, each dry-run by default with confirm; every apply writes a snapshot first; results list every op | ADR-002, tools |
+| T4 | Deleting owner work in Studio that RGblox does not own | Deletes only instances with `RGbloxManaged`; unmarked instances need `allow_delete_unmanaged: true`; ambiguous (duplicate-name) paths are never touched; services are never deleted | `core/diff.ts` |
+| T5 | Overwriting Studio-side edits made since the last push | `.rgblox/state.json` last-push hashes -> `conflict` ops block apply unless `force: true` | `core/diff.ts` |
+| T6 | Accidental publish / save | RGblox never calls `save_place` or publish endpoints; guard asks on `save_place`, denies Open Cloud place-version POSTs and `/publish` paths | guard |
+| T7 | Permanent uploads, Robux/quota spend (`upload_image`, `insert_asset`, `generate_*`, Open Cloud writes) | Guard asks with permanence/cost wording; `assets` skill explains licensing and permanence | guard, skill |
+| T8 | Creator Store asset with backdoor scripts inserted into the place | `assets` skill: inspect inserted asset scripts (`require(<id>)`, `getfenv`, `loadstring`, obfuscation) before keeping; guard asks on `insert_asset` | skill, guard |
+| T9 | Path traversal from Studio names during pull (`../`, absolute, reserved names) writes outside the project | Pull sanitizes names (no separators, no `..`, Windows reserved names, length), resolves and checks every target stays under the mapped root | `core/pull.ts` |
+| T10 | Pull overwrites local uncommitted work | Dry-run lists every file; apply needs confirm; overwritten files are reported | `tools/studio.ts` |
+| T11 | Luau code injection through RGblox payloads (instance names or sources breaking out of string literals) | Payload data travels as one JSON document inside a long-bracket string whose level is chosen so the closing bracket never appears in the data; payload code is static | `luau/payloads.ts` (golden + fuzz tests) |
+| T12 | Hook or server executes attacker-chosen binaries | Toolchain binaries are resolved from PATH or explicit env vars only; args are arrays (no shell); file args come from the project tree | `verify/` |
+| T13 | Secrets leak into repo or logs | No secret config exists in v1; `userConfig` sensitive values (if added) stay in secure storage; logs go to stderr and never include env | review; secret-pattern scan of tracked files in `scripts/check-plugin.mjs` (CI) |
+| T14 | Telemetry / data exfiltration | No network code except the definitions download (pinned URL, sha256 check, opt-in) | `verify/definitions.ts` |
+| T15 | Supply chain (npm) | Exact pins, lockfile v3, `npm ci --ignore-scripts`, `npm audit --omit=dev` and full audit in CI, bundle drift check, checksums in `tools.lock.json` for CI toolchain downloads | CI |
+| T16 | Hook failure silently disables the guard | `onFailure: "block"` on the guard; fail-open only for the formatting hook | `hooks.json` |
+| T17 | Wrong Studio targeted when several are open | No guessing: explicit `studio_id` or a unique `rgblox.json` match; status shows names | `transport/session.ts` |
+| T18 | Denial of service via huge places (probe output, payload size) | Probe depth/instance caps, paginated results, payload chunking (`maxPayloadBytes`) | `core/` |
+| T19 | Roblox Terms / Community Standards / asset licensing violations | Skills state the rules; RGblox never automates publishing, monetization changes or asset licensing decisions | skills |
+
+## Residual risks (accepted, documented)
+
+- The guard is pattern-based; obfuscated Luau can evade it. Claude Code's own permission prompts for Studio tools
+  remain the primary control; the guard adds friction, never removes it.
+- Studio's own behaviour (sandbox toggles, stale reads, dropped connections) can change without notice; the selftest
+  is the detector.
+- A malicious instruction the owner approves in an `ask` prompt still runs.

@@ -1,0 +1,20 @@
+{
+  "name": "NativeBasic",
+  "emitLegacyScripts": false,
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Server": { "$path": "src/server" }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "src/shared" }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": { "Gravity": 150 },
+      "Map": { "$path": "src/workspace" }
+    }
+  }
+}

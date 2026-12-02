@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "rgblox",
+  "description": "RGblox: build and iterate a Roblox game from Claude Code, with the project folder as source of truth and Roblox Studio as a live target.",
+  "owner": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "plugins": [
+    {
+      "name": "rgblox",
+      "source": "./plugins/rgblox",
+      "description": "Folder-native Roblox workflow: deterministic diff/push/pull with dry-run and undo, a headless Luau verification ladder, playtest scenarios, and safety guards over Roblox Studio's built-in MCP server.",
+      "category": "Developer Tools",
+      "tags": ["roblox", "luau", "roblox-studio", "game-development", "mcp"]
+    }
+  ]
+}
