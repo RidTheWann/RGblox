@@ -39,12 +39,19 @@ Prerequisites: Node.js 22+, Roblox Studio signed in, and either Claude Code (Des
 
 | Piece | What it does |
 | --- | --- |
-| MCP server (13 tools) | `studio_diff` / `studio_push` (dry run + confirm by plan hash, snapshot, read-back, managed-only deletes, never publishes), `studio_pull`, `snapshot_create` / `snapshot_restore`, `verify_static` (StyLua, selene, luau-lsp with Roblox types, Lune tests), `verify_playtest` (JSON scenarios), `sourcemap_generate` (Rojo-compatible, no Rojo), `project_inspect` / `project_validate`, `rgblox_status`, `studio_selftest`, `rojo_build` |
-| Skills | P0 `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`; P1 `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter`; P2 `ui`, `assets`, `perf`, `monetization`, `release`; `selftest` |
-| Agents | `rgblox:reviewer` (read-only Luau + security review), `rgblox:playtester` |
+| MCP server (16 tools) | `studio_diff` / `studio_push` (dry run + confirm by plan hash, snapshot, read-back, managed-only deletes, never publishes), `studio_pull`, `snapshot_create` / `snapshot_restore`, `verify_static` (StyLua, selene, luau-lsp with Roblox types, Lune tests), `verify_playtest` (JSON scenarios), `sourcemap_generate` (Rojo-compatible, no Rojo), `project_inspect` / `project_validate`, `rgblox_status`, `studio_selftest`, `rojo_build`, `skill_load`, `compact_prompt`, and `model_build` (parametric 3D `.model.json` compiler + spatial QA) |
+| Skills | P0 `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`; P1 `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter`, `modeling-3d`, `world-lighting`; P2 `ui`, `assets`, `perf`, `monetization`, `release`; `selftest`, `token-saver` |
+| Agents | `rgblox:reviewer` (read-only Luau + security review), `rgblox:playtester`, `rgblox:builder-3d` (parametric 3D + spatial QA) |
 | Hooks | Format/lint/type-check each `.luau` file Claude edits; a guard that asks before destructive Studio calls and denies Open Cloud publishing |
 
 Side-effect skills (`init`, `push`, `pull`, `selftest`) only run when you type them.
+
+### Token-Saver Mode
+
+RGblox keeps per-turn context small with compact 1-line MCP tool schemas, a concise rule-based `<rgblox>` instruction
+block, `skill_load` (load skill/reference markdown only when needed, without frontmatter), and `compact_prompt`
+(expand shorthands like `c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `/code`, `/explain`, `/fix`, or strip prose around
+code fences). Safety gates (`dry-run`, `plan_hash` approval, never publish) always remain active.
 
 ## Safety model (short)
 

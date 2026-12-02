@@ -120,6 +120,24 @@ local function enc(v)
 	if t == "EnumItem" then return { Enum = v.Value, EnumName = v.Name } end
 	if t == "BrickColor" then return { BrickColor = v.Number } end
 	if t == "NumberRange" then return { NumberRange = { v.Min, v.Max } } end
+	if t == "Rect" then return { Rect = { { v.Min.X, v.Min.Y }, { v.Max.X, v.Max.Y } } } end
+	if t == "NumberSequence" then
+		local kps = {}
+		for _, kp in ipairs(v.Keypoints) do
+			table.insert(kps, { Time = kp.Time, Value = kp.Value, Envelope = kp.Envelope })
+		end
+		return { NumberSequence = kps }
+	end
+	if t == "ColorSequence" then
+		local kps = {}
+		for _, kp in ipairs(v.Keypoints) do
+			table.insert(kps, { Time = kp.Time, Color = { kp.Value.R, kp.Value.G, kp.Value.B } })
+		end
+		return { ColorSequence = kps }
+	end
+	if t == "PhysicalProperties" then
+		return { PhysicalProperties = { Density = v.Density, Friction = v.Friction, Elasticity = v.Elasticity, FrictionWeight = v.FrictionWeight, ElasticityWeight = v.ElasticityWeight } }
+	end
 	if t == "CFrame" then
 		local c = { v:GetComponents() }
 		return { CFrame = { position = { c[1], c[2], c[3] }, orientation = { { c[4], c[5], c[6] }, { c[7], c[8], c[9] }, { c[10], c[11], c[12] } } } }
@@ -173,6 +191,32 @@ local function dec(inst, prop, v)
 	if v.UDim then return UDim.new(v.UDim[1], v.UDim[2]) end
 	if v.UDim2 then return UDim2.new(v.UDim2[1][1], v.UDim2[1][2], v.UDim2[2][1], v.UDim2[2][2]) end
 	if v.NumberRange then return NumberRange.new(v.NumberRange[1], v.NumberRange[2]) end
+	if v.Rect then
+		local r = v.Rect
+		if type(r[1]) == "number" then return Rect.new(r[1], r[2], r[3], r[4]) end
+		return Rect.new(r[1][1], r[1][2], r[2][1], r[2][2])
+	end
+	if v.NumberSequence ~= nil then
+		if type(v.NumberSequence) == "number" then return NumberSequence.new(v.NumberSequence) end
+		local kps = {}
+		for _, kp in ipairs(v.NumberSequence) do
+			table.insert(kps, NumberSequenceKeypoint.new(kp.Time, kp.Value, kp.Envelope or 0))
+		end
+		return NumberSequence.new(kps)
+	end
+	if v.ColorSequence ~= nil then
+		local cs = v.ColorSequence
+		if cs.Color3 then return ColorSequence.new(Color3.new(cs.Color3[1], cs.Color3[2], cs.Color3[3])) end
+		local kps = {}
+		for _, kp in ipairs(cs) do
+			table.insert(kps, ColorSequenceKeypoint.new(kp.Time, Color3.new(kp.Color[1], kp.Color[2], kp.Color[3])))
+		end
+		return ColorSequence.new(kps)
+	end
+	if v.PhysicalProperties then
+		local p = v.PhysicalProperties
+		return PhysicalProperties.new(p.Density, p.Friction, p.Elasticity, p.FrictionWeight or 1, p.ElasticityWeight or 1)
+	end
 	if v.BrickColor ~= nil then return BrickColor.new(v.BrickColor) end
 	if v.CFrame then return cframeFrom(v.CFrame) end
 	if v.Enum ~= nil then
@@ -185,6 +229,13 @@ local function dec(inst, prop, v)
 	if curType == "UDim" then return UDim.new(v[1], v[2]) end
 	if curType == "UDim2" then return UDim2.new(v[1][1], v[1][2], v[2][1], v[2][2]) end
 	if curType == "NumberRange" then return NumberRange.new(v[1], v[2]) end
+	if curType == "Rect" then
+		if type(v[1]) == "number" then return Rect.new(v[1], v[2], v[3], v[4]) end
+		return Rect.new(v[1][1], v[1][2], v[2][1], v[2][2])
+	end
+	if curType == "PhysicalProperties" then
+		return PhysicalProperties.new(v.Density, v.Friction, v.Elasticity, v.FrictionWeight or 1, v.ElasticityWeight or 1)
+	end
 	if curType == "CFrame" then return cframeFrom(v) end
 	error("cannot decode value for " .. tostring(prop) .. " (current type " .. tostring(curType) .. ")", 0)
 end

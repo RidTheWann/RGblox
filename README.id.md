@@ -27,6 +27,13 @@ Prasyarat: Node.js 22+, Roblox Studio sudah login, serta Claude Code (>= 2.1.281
 4. Cek setup: minta "check my RGblox setup".
 5. Tulis kode bersama agen, lalu `/rgblox:push` (atau `/push` di Antigravity): verifikasi, tampilkan rencana, dan hanya menerapkan yang Anda setujui.
 
+## Mode Hemat Token (Token-Saver)
+
+- **Schema & instruksi ringkas**: 16 tool MCP memakai deskripsi 1 baris yang padat dan blok aturan `<rgblox>` yang singkat.
+- **Engine 3D Parametrik & QA Spasial (`model_build` + skill `modeling-3d` & `world-lighting` + agen `builder-3d`)**: kompilasi blueprint 3D (part, group, room dengan pintu/jendela/atap, tangga, lengkungan, stack, roda, pipa, mirror/radial/repeat, PBR `SurfaceAppearance`, lampu, VFX) ke `.model.json` sekaligus audit `z-fighting`, part melayang, skala R15, dan budget part.
+- **Load skill sesuai kebutuhan (`skill_load`)**: dokumen skill dan `references/*.md` hanya dimuat saat dipanggil (tanpa frontmatter).
+- **Kompilasi shorthand & strip prosa (`compact_prompt` + skill `token-saver`)**: mendukung awalan singkat seperti `c:` / `/code`, `e:` / `/explain`, `f:` / `/fix`, `r:` / `/review`, `v:` / `/verify`, `p:` / `/push`, `d:` / `/doctor`, `3d:` / `/model`, `ui:` / `/ui` dengan jawaban langsung tanpa basa-basi (seluruh guard keamanan tetap aktif).
+
 ## Prinsip keamanan
 
 Dry-run dulu, apply hanya dengan plan hash yang disetujui; tidak pernah save/publish; hanya menghapus instance milik
