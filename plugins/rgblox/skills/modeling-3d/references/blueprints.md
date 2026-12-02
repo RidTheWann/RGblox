@@ -1,10 +1,21 @@
 # Parametric 3D Blueprint Reference (`model_build`)
 
-Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, and node kinds.
+Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, 8 style palettes, 8 trending genre templates, and 13 node kinds.
 
-## Node kinds & modifiers
+## Trending Genre Templates (`template` + `style`)
 
-- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"Mesh", color?, material?, transparency?, pbr?, light?, highlight?, prompt?, children? }`
+- `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`
+- Styles: `anime`, `horror`, `cozy`, `tactical`, `cyberpunk`, `simulator`, `glam`, `fantasy`
+- Output `format`: `"auto"` (adapts to project mode), `"luau"` (`--!strict` Luau builder), or `"model.json"`
+
+## Node kinds & modifiers (13 kinds)
+
+- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"Mesh", color?, material?, transparency?, pbr?, light?, highlight?, prompt?, smoke?, children? }`
+- `wedge`: `{ kind: "wedge", size: [x,y,z], pos?, rot?, color?, material?, transparency?, pbr?, light?, highlight? }`
+- `pillar`: `{ kind: "pillar", height?, radius?, round?, color?, trimColor?, material?, pos?, rot? }`
+- `tree`: `{ kind: "tree", height?, style?: "round"|"pine"|"sakura", trunkColor?, canopyColor?, pos?, rot? }`
+- `fence`: `{ kind: "fence", length?, height?, postSpacing?, rails?, color?, material?, pos?, rot? }`
+- `light_fixture`: `{ kind: "light_fixture", fixtureType?: "sconce"|"lantern"|"ceiling"|"spotlight", housingColor?, lightColor?, range?, brightness?, volumetric?, shadows?, pos?, rot? }`
 - `group`: `{ kind: "group", pos?, rot?, scale?, children: [...] }`
 - `room`: `{ kind: "room", size: [w,h,d], wallThickness?, floor?, roof?: "flat"|"gable"|"none", roofPitch?, roofOverhang?, openings?: [{ wall: "N"|"S"|"E"|"W", offset?, width, height, bottom?, frame?, glass? }], wallColor?, wallMaterial?, floorColor?, floorMaterial?, roofColor?, roofMaterial?, trimColor? }`
 - `stairs`: `{ kind: "stairs", steps, width, rise, run, solid?, handrails?, railHeight?, color?, material?, railColor? }`
@@ -98,5 +109,17 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
     { "kind": "tube", "name": "Crossguard", "from": [-1.3, 2.4, 0], "to": [1.3, 2.4, 0], "radius": 0.22, "color": "gold", "material": "Metal" },
     { "kind": "stack", "name": "Blade", "pos": [0, 2.6, 0], "segments": 7, "height": 5.2, "bottomSize": [0.9, 0.22], "topSize": [0.15, 0.06], "color": "steel", "topColor": "neon_cyan", "material": "Metal" }
   ]
+}
+```
+
+## Example 4: One-Call Trending Genre Kit as `--!strict` Luau Builder
+
+```json
+{
+  "template": "anime-shrine",
+  "style": "anime",
+  "format": "luau",
+  "write": true,
+  "output": "src/shared/AnimeShrineBuilder.luau"
 }
 ```

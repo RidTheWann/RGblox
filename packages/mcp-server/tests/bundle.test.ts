@@ -66,7 +66,14 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           },
         },
       });
-      assert.match((modelDry.content as Array<{ text: string }>)[0]!.text, /Dry run 3D model: 1 part/);
+      assert.match((modelDry.content as Array<{ text: string }>)[0]!.text, /Dry run 3D model \(model\.json\): 1 part/);
+      const modelLuau = await client.callTool({
+        name: "model_build",
+        arguments: { template: "anime-shrine", style: "anime", format: "luau" },
+      });
+      const modelLuauText = (modelLuau.content as Array<{ text: string }>)[0]!.text;
+      assert.match(modelLuauText, /Dry run 3D model \(luau\):/);
+      assert.match(modelLuauText, /--!strict/);
       const modelWrite = await client.callTool({
         name: "model_build",
         arguments: {
@@ -85,12 +92,19 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       assert.match((modelQa.content as Array<{ text: string }>)[0]!.text, /QA src\/workspace\/Crate\.model\.json: 1 part/);
       const guiPresets = await client.callTool({ name: "gui_build", arguments: { mode: "presets" } });
-      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 8 themes, 8 templates/);
+      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 12 templates/);
       const guiDry = await client.callTool({
         name: "gui_build",
         arguments: { template: "shop", theme: "cyberpunk", emit_controller: true },
       });
-      assert.match((guiDry.content as Array<{ text: string }>)[0]!.text, /Dry run GUI \(cyberpunk\): grade A/);
+      assert.match((guiDry.content as Array<{ text: string }>)[0]!.text, /Dry run GUI \(cyberpunk, model\.json\): grade A/);
+      const guiLuau = await client.callTool({
+        name: "gui_build",
+        arguments: { template: "gacha-summon", theme: "glam", format: "luau" },
+      });
+      const guiLuauText = (guiLuau.content as Array<{ text: string }>)[0]!.text;
+      assert.match(guiLuauText, /Dry run GUI \(glam, luau\): grade A/);
+      assert.match(guiLuauText, /--!strict/);
       const guiWrite = await client.callTool({
         name: "gui_build",
         arguments: {

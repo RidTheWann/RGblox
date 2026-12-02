@@ -81,6 +81,147 @@ export const MATERIAL_PRESETS = [
   "Sandstone",
 ] as const;
 
+export type Model3dStyleName = "anime" | "horror" | "cozy" | "tactical" | "cyberpunk" | "simulator" | "glam" | "fantasy";
+export type Model3dTemplateName =
+  | "horror-corridor"
+  | "anime-shrine"
+  | "fps-cover-kit"
+  | "cozy-island-cabin"
+  | "runway-stage"
+  | "obby-stage"
+  | "stylized-weapon"
+  | "vehicle-chassis";
+
+export interface StylePalette {
+  primary: string;
+  secondary: string;
+  accent: string;
+  trim: string;
+  wood: string;
+  stone: string;
+  light: string;
+  primaryMat: string;
+  trimMat: string;
+}
+
+export const STYLE_PALETTES: Record<Model3dStyleName, StylePalette> = {
+  anime: {
+    primary: "#DC2626",
+    secondary: "#1E293B",
+    accent: "#38BDF8",
+    trim: "#FBBF24",
+    wood: "#7C2D12",
+    stone: "#64748B",
+    light: "#BAE6FD",
+    primaryMat: "SmoothPlastic",
+    trimMat: "Slate",
+  },
+  horror: {
+    primary: "#292524",
+    secondary: "#1C1917",
+    accent: "#DC2626",
+    trim: "#44403C",
+    wood: "#3F261A",
+    stone: "#57534E",
+    light: "#FDBA74",
+    primaryMat: "WoodPlanks",
+    trimMat: "Cobblestone",
+  },
+  cozy: {
+    primary: "#E7CFA8",
+    secondary: "#2C524E",
+    accent: "#34D399",
+    trim: "#92400E",
+    wood: "#8B5E3C",
+    stone: "#94A3B8",
+    light: "#FEF08A",
+    primaryMat: "WoodPlanks",
+    trimMat: "Limestone",
+  },
+  tactical: {
+    primary: "#475569",
+    secondary: "#1E293B",
+    accent: "#84CC16",
+    trim: "#334155",
+    wood: "#6B4F3A",
+    stone: "#64748B",
+    light: "#A3E635",
+    primaryMat: "Concrete",
+    trimMat: "DiamondPlate",
+  },
+  cyberpunk: {
+    primary: "#170F2E",
+    secondary: "#0D071A",
+    accent: "#22D3EE",
+    trim: "#F43F5E",
+    wood: "#312E81",
+    stone: "#1E1B4B",
+    light: "#22D3EE",
+    primaryMat: "Metal",
+    trimMat: "SmoothPlastic",
+  },
+  simulator: {
+    primary: "#2563EB",
+    secondary: "#1E3A8A",
+    accent: "#FACC15",
+    trim: "#FFFFFF",
+    wood: "#B45309",
+    stone: "#CBD5E1",
+    light: "#FDE047",
+    primaryMat: "SmoothPlastic",
+    trimMat: "Plastic",
+  },
+  glam: {
+    primary: "#FCE7F3",
+    secondary: "#52224E",
+    accent: "#F472B6",
+    trim: "#FCD34D",
+    wood: "#831843",
+    stone: "#F1F5F9",
+    light: "#FDF2F8",
+    primaryMat: "Marble",
+    trimMat: "Foil",
+  },
+  fantasy: {
+    primary: "#5B3A29",
+    secondary: "#312E81",
+    accent: "#C084FC",
+    trim: "#F59E0B",
+    wood: "#6B4423",
+    stone: "#6B7280",
+    light: "#DDD6FE",
+    primaryMat: "Cobblestone",
+    trimMat: "Slate",
+  },
+};
+
+export const MODEL3D_NODE_KINDS = [
+  "part",
+  "group",
+  "stairs",
+  "arch",
+  "room",
+  "stack",
+  "wheel",
+  "tube",
+  "wedge",
+  "pillar",
+  "tree",
+  "fence",
+  "light_fixture",
+] as const;
+
+export const MODEL3D_TEMPLATES: readonly Model3dTemplateName[] = [
+  "horror-corridor",
+  "anime-shrine",
+  "fps-cover-kit",
+  "cozy-island-cabin",
+  "runway-stage",
+  "obby-stage",
+  "stylized-weapon",
+  "vehicle-chassis",
+] as const;
+
 const MAX_EXPANDED_PARTS = 2000;
 const MAX_COPIES = 200;
 
@@ -324,6 +465,14 @@ export interface Modifiers {
   radial?: { count: number; radius: number; axis?: "y" | "x" | "z"; startDeg?: number; endDeg?: number; faceCenter?: boolean };
 }
 
+export interface SmokeSpec {
+  enabled?: boolean;
+  color?: string | number[];
+  size?: number;
+  opacity?: number;
+  riseVelocity?: number;
+}
+
 export interface PartNodeSpec extends Modifiers {
   kind?: "part";
   name?: string;
@@ -348,6 +497,7 @@ export interface PartNodeSpec extends Modifiers {
   light?: LightSpec;
   highlight?: HighlightSpec;
   prompt?: PromptSpec;
+  smoke?: SmokeSpec;
   attributes?: Record<string, unknown>;
   children?: BlueprintNode[];
 }
@@ -466,6 +616,75 @@ export interface TubeNodeSpec extends Modifiers {
   color?: string | number[];
 }
 
+export interface WedgeNodeSpec extends Modifiers {
+  kind: "wedge";
+  name?: string;
+  size: Vec3;
+  pos?: Vec3;
+  rot?: Vec3;
+  color?: string | number[];
+  material?: string;
+  transparency?: number;
+  reflectance?: number;
+  anchored?: boolean;
+  canCollide?: boolean;
+  pbr?: PbrSpec;
+  light?: LightSpec;
+  highlight?: HighlightSpec;
+  attributes?: Record<string, unknown>;
+}
+
+export interface PillarNodeSpec extends Modifiers {
+  kind: "pillar";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  height?: number;
+  radius?: number;
+  round?: boolean;
+  color?: string | number[];
+  trimColor?: string | number[];
+  material?: string;
+}
+
+export interface TreeNodeSpec extends Modifiers {
+  kind: "tree";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  height?: number;
+  style?: "round" | "pine" | "sakura";
+  trunkColor?: string | number[];
+  canopyColor?: string | number[];
+}
+
+export interface FenceNodeSpec extends Modifiers {
+  kind: "fence";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  length?: number;
+  height?: number;
+  postSpacing?: number;
+  rails?: number;
+  color?: string | number[];
+  material?: string;
+}
+
+export interface LightFixtureNodeSpec extends Modifiers {
+  kind: "light_fixture";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  fixtureType?: "sconce" | "lantern" | "ceiling" | "spotlight";
+  housingColor?: string | number[];
+  lightColor?: string | number[];
+  range?: number;
+  brightness?: number;
+  volumetric?: boolean;
+  shadows?: boolean;
+}
+
 export type BlueprintNode =
   | PartNodeSpec
   | GroupNodeSpec
@@ -474,11 +693,18 @@ export type BlueprintNode =
   | RoomNodeSpec
   | StackNodeSpec
   | WheelNodeSpec
-  | TubeNodeSpec;
+  | TubeNodeSpec
+  | WedgeNodeSpec
+  | PillarNodeSpec
+  | TreeNodeSpec
+  | FenceNodeSpec
+  | LightFixtureNodeSpec;
 
 export interface Model3dBlueprint {
   name: string;
   className?: "Model" | "Folder";
+  template?: Model3dTemplateName;
+  style?: Model3dStyleName;
   autoGround?: boolean;
   origin?: "bottom-center" | "center" | "preserve";
   attributes?: Record<string, unknown>;
@@ -544,6 +770,7 @@ function makePartNode(opts: {
   light?: LightSpec;
   highlight?: HighlightSpec;
   prompt?: PromptSpec;
+  smoke?: SmokeSpec;
   attributes?: Record<string, unknown>;
   children?: RojoModelNode[];
 }): InternalPart {
@@ -628,6 +855,19 @@ function makePartNode(opts: {
       },
     });
   }
+  if (opts.smoke) {
+    children.push({
+      name: "Smoke",
+      className: "Smoke",
+      properties: {
+        Enabled: opts.smoke.enabled ?? true,
+        Color: { Color3: parseColor(opts.smoke.color, [0.85, 0.85, 0.88]) },
+        Size: opts.smoke.size ?? 2.5,
+        Opacity: opts.smoke.opacity ?? 0.35,
+        RiseVelocity: opts.smoke.riseVelocity ?? 4,
+      },
+    });
+  }
 
   return {
     name: opts.name,
@@ -641,10 +881,190 @@ function makePartNode(opts: {
   };
 }
 
-export function compileModel3d(blueprint: Model3dBlueprint): CompileModel3dResult {
-  if (!blueprint || typeof blueprint.name !== "string" || !blueprint.name.trim()) {
+export function buildModel3dTemplate(
+  template: Model3dTemplateName,
+  styleName?: Model3dStyleName,
+  customName?: string,
+): Model3dBlueprint {
+  const defaultStyle: Record<Model3dTemplateName, Model3dStyleName> = {
+    "horror-corridor": "horror",
+    "anime-shrine": "anime",
+    "fps-cover-kit": "tactical",
+    "cozy-island-cabin": "cozy",
+    "runway-stage": "glam",
+    "obby-stage": "simulator",
+    "stylized-weapon": "cyberpunk",
+    "vehicle-chassis": "simulator",
+  };
+  const resolvedStyle = styleName && STYLE_PALETTES[styleName] ? styleName : defaultStyle[template];
+  const p = STYLE_PALETTES[resolvedStyle];
+
+  switch (template) {
+    case "horror-corridor":
+      return {
+        name: customName ?? "HorrorCorridor",
+        parts: [
+          {
+            kind: "room",
+            name: "HallwayShell",
+            size: [14, 11, 24],
+            roof: "flat",
+            wallColor: p.wood,
+            wallMaterial: p.primaryMat,
+            floorColor: p.secondary,
+            floorMaterial: "Slate",
+            roofColor: p.trim,
+            roofMaterial: p.trimMat,
+            trimColor: p.trim,
+            openings: [
+              { wall: "N", width: 5, height: 8, bottom: 0, frame: true },
+              { wall: "S", width: 5, height: 8, bottom: 0, frame: true },
+            ],
+          },
+          { kind: "part", name: "CeilingBeam_N", pos: [0, 10.75, -6], size: [12.5, 0.5, 0.8], color: p.wood, material: "WoodPlanks" },
+          { kind: "part", name: "CeilingBeam_S", pos: [0, 10.75, 6], size: [12.5, 0.5, 0.8], color: p.wood, material: "WoodPlanks" },
+          { kind: "light_fixture", name: "CenterFixture", pos: [0, 10.5, 0], fixtureType: "ceiling", housingColor: p.trim, lightColor: p.light, range: 22, brightness: 1.8, volumetric: true, shadows: true },
+          { kind: "light_fixture", name: "WallSconce_L", pos: [-6.0, 6.5, -3], fixtureType: "sconce", housingColor: p.trim, lightColor: p.accent, range: 14, brightness: 1.2, shadows: false },
+          { kind: "light_fixture", name: "WallSconce_R", pos: [6.0, 6.5, 3], fixtureType: "sconce", housingColor: p.trim, lightColor: p.accent, range: 14, brightness: 1.2, shadows: false },
+        ],
+      };
+
+    case "anime-shrine":
+      return {
+        name: customName ?? "AnimeShrine",
+        parts: [
+          { kind: "stack", name: "Dais", pos: [0, 0, 0], segments: 2, height: 2, bottomSize: [22, 16], topSize: [18, 12], color: p.stone, material: "Cobblestone" },
+          { kind: "pillar", name: "ToriiPillar_L", pos: [-4.5, 2, 0], height: 10, radius: 0.7, round: true, color: p.primary, trimColor: p.secondary, material: p.primaryMat },
+          { kind: "pillar", name: "ToriiPillar_R", pos: [4.5, 2, 0], height: 10, radius: 0.7, round: true, color: p.primary, trimColor: p.secondary, material: p.primaryMat },
+          { kind: "part", name: "ToriiNuki", pos: [0, 9.6, 0], size: [12.2, 0.7, 0.9], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "ToriiKasagi", pos: [0, 12.4, 0], size: [14.8, 0.8, 1.3], color: p.secondary, material: p.trimMat },
+          { kind: "wedge", name: "KasagiTip_R", pos: [8.3, 12.6, 0], rot: [0, -90, 0], size: [1.3, 1.1, 1.8], color: p.secondary, material: p.trimMat, mirror: "x" },
+          { kind: "part", name: "RelicPedestal", pos: [0, 2.75, -2], size: [2, 1.5, 2], color: p.stone, material: "Slate" },
+          { kind: "part", name: "SacredCrystal", pos: [0, 4.6, -2], size: [1.1, 2.2, 1.1], color: p.accent, material: "Neon", highlight: { fillColor: p.accent, fillTransparency: 0.55, outlineColor: "#FFFFFF" }, prompt: { actionText: "Inspect Shrine", objectText: "Sacred Crystal" } },
+          { kind: "light_fixture", name: "Lantern_L", pos: [-7, 2, 4.5], fixtureType: "lantern", housingColor: p.stone, lightColor: p.light, range: 18, brightness: 1.6, shadows: true },
+          { kind: "light_fixture", name: "Lantern_R", pos: [7, 2, 4.5], fixtureType: "lantern", housingColor: p.stone, lightColor: p.light, range: 18, brightness: 1.6, shadows: false },
+          { kind: "tree", name: "SakuraTree", pos: [-9.5, 0, -6.5], height: 13, style: "sakura", trunkColor: p.wood, canopyColor: "#F9A8D4" },
+        ],
+      };
+
+    case "fps-cover-kit":
+      return {
+        name: customName ?? "FpsCoverKit",
+        parts: [
+          { kind: "part", name: "MainBarrier", pos: [0, 2.25, 0], size: [8, 4.5, 1.2], color: p.primary, material: "Concrete" },
+          { kind: "wedge", name: "BarrierChamfer", pos: [0, 5.0, 0], rot: [0, 90, 0], size: [1.2, 1.0, 8], color: p.trim, material: p.trimMat },
+          { kind: "part", name: "SideWing", pos: [4.6, 1.75, 2.0], size: [1.2, 3.5, 4.0], color: p.primary, material: "Concrete" },
+          { kind: "part", name: "CrateBottom", pos: [-7, 1.5, 0], size: [3.2, 3, 3.2], color: p.wood, material: "WoodPlanks" },
+          { kind: "part", name: "CrateTop", pos: [-7, 4.2, 0], size: [2.4, 2.4, 2.4], color: p.accent, material: "Metal" },
+          { kind: "wedge", name: "TacticalRamp", pos: [9.5, 1.5, 0], size: [4.2, 3, 6], color: p.secondary, material: "DiamondPlate" },
+          { kind: "part", name: "VantageDeck", pos: [9.5, 1.5, -5.5], size: [4.2, 3, 5], color: p.primary, material: "Concrete" },
+          { kind: "fence", name: "DeckRail", pos: [11.4, 3, -5.5], rot: [0, 90, 0], length: 4.5, height: 3.5, color: p.trim, material: "Metal" },
+        ],
+      };
+
+    case "cozy-island-cabin":
+      return {
+        name: customName ?? "CozyIslandCabin",
+        parts: [
+          {
+            kind: "room",
+            name: "CabinBody",
+            size: [16, 10, 14],
+            roof: "gable",
+            roofPitch: 25,
+            roofOverhang: 1.2,
+            wallColor: p.wood,
+            wallMaterial: p.primaryMat,
+            floorColor: p.secondary,
+            floorMaterial: "Wood",
+            roofColor: p.trim,
+            roofMaterial: "Slate",
+            trimColor: p.primary,
+            openings: [
+              { wall: "S", width: 4.5, height: 7.5, bottom: 0, frame: true },
+              { wall: "E", offset: 0, width: 4, height: 3.5, bottom: 3, frame: true, glass: true },
+              { wall: "W", offset: 0, width: 4, height: 3.5, bottom: 3, frame: true, glass: true },
+            ],
+          },
+          { kind: "stairs", name: "EntrySteps", pos: [0, 0, 8.2], steps: 2, width: 4.5, rise: 0.5, run: 0.8, color: p.stone, material: "Cobblestone" },
+          { kind: "part", name: "Chimney", pos: [-6.5, 6.5, -3], size: [2.2, 13, 2.2], color: p.stone, material: "Cobblestone", smoke: { enabled: true, size: 2.5, opacity: 0.35 } },
+          { kind: "light_fixture", name: "PorchLantern", pos: [3.2, 7.2, 7.6], fixtureType: "sconce", housingColor: p.trim, lightColor: p.light, range: 18, brightness: 1.5, shadows: true },
+          { kind: "fence", name: "GardenFence", pos: [11.5, 0, 3], length: 7, height: 3.2, color: p.primary, material: "Wood" },
+          { kind: "tree", name: "PineTree", pos: [11.5, 0, -4.5], height: 14, style: "pine", trunkColor: p.wood, canopyColor: "#15803D" },
+        ],
+      };
+
+    case "runway-stage":
+      return {
+        name: customName ?? "RunwayStage",
+        parts: [
+          { kind: "part", name: "MainStage", pos: [0, 0.75, -8], size: [16, 1.5, 10], color: p.primary, material: "Marble", reflectance: 0.25 },
+          { kind: "part", name: "Catwalk", pos: [0, 0.75, 6], size: [6, 1.5, 18], color: p.primary, material: "Marble", reflectance: 0.25 },
+          { kind: "part", name: "NeonEdgeStrip", pos: [2.85, 1.56, 6], size: [0.25, 0.12, 18], color: p.accent, material: "Neon", mirror: "x" },
+          { kind: "stairs", name: "StageSteps", pos: [0, 0, 15.8], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
+          { kind: "arch", name: "BackdropArch", pos: [0, 1.5, -12], span: 12, height: 10.5, thickness: 1.2, depth: 1.4, color: p.accent, material: "SmoothPlastic" },
+          { kind: "pillar", name: "StageColumn_L", pos: [-6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
+          { kind: "pillar", name: "StageColumn_R", pos: [6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
+          { kind: "part", name: "LightTruss", pos: [0, 12.9, -12], size: [15.5, 0.6, 1.0], color: p.secondary, material: "Metal" },
+          { kind: "light_fixture", name: "RunwaySpot", pos: [0, 12.3, -12], fixtureType: "spotlight", housingColor: p.secondary, lightColor: p.light, range: 32, brightness: 2.4, volumetric: true, shadows: true },
+        ],
+      };
+
+    case "obby-stage":
+      return {
+        name: customName ?? "ObbyStage",
+        parts: [
+          { kind: "part", name: "StartPad", pos: [0, 0.6, 0], size: [8, 1.2, 8], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "JumpPad", pos: [0, 0.6, -7.5], size: [4.5, 1.0, 4.5], color: p.accent, material: "SmoothPlastic", repeat: { count: 3, step: [0, 0.8, -5.5] } },
+          { kind: "part", name: "KillBar", pos: [0, 1.45, -7.5], size: [4.5, 0.5, 0.5], color: "#EF4444", material: "Neon", canCollide: false },
+          { kind: "part", name: "CheckpointPad", pos: [0, 0.6, -24.5], size: [6, 1.2, 6], color: p.accent, material: "SmoothPlastic", highlight: { fillColor: p.accent, fillTransparency: 0.7, outlineColor: "#FFFFFF" } },
+          { kind: "arch", name: "FinishGate", pos: [0, 1.2, -24.5], span: 5.5, height: 8, thickness: 0.7, depth: 0.8, color: p.trim, material: "Neon" },
+        ],
+      };
+
+    case "stylized-weapon":
+      return {
+        name: customName ?? "StylizedBlade",
+        parts: [
+          { kind: "part", name: "Pommel", shape: "Ball", pos: [0, 0.5, 0], size: [0.9, 0.9, 0.9], color: p.trim, material: "Metal" },
+          { kind: "part", name: "Grip", shape: "Cylinder", pos: [0, 1.75, 0], rot: [0, 0, 90], size: [1.6, 0.45, 0.45], color: p.secondary, material: "Fabric" },
+          { kind: "part", name: "Crossguard", pos: [0, 2.75, 0], size: [3.2, 0.45, 0.7], color: p.trim, material: "Metal" },
+          { kind: "part", name: "BladeSpine", pos: [0, 5.75, 0], size: [0.55, 5.55, 0.3], color: p.secondary, material: "Metal" },
+          { kind: "part", name: "EnergyEdge", pos: [0.35, 5.75, 0], size: [0.16, 5.4, 0.24], color: p.accent, material: "Neon", mirror: "x", highlight: { fillColor: p.accent, fillTransparency: 0.65, outlineColor: p.trim } },
+          { kind: "wedge", name: "BladeTip", pos: [0, 9.2, 0], size: [0.3, 1.35, 0.85], rot: [0, 90, 0], color: p.accent, material: "Neon" },
+        ],
+      };
+
+    case "vehicle-chassis":
+      return {
+        name: customName ?? "VehicleChassis",
+        parts: [
+          { kind: "part", name: "LowerFrame", pos: [0, 1.5, 0], size: [5.8, 1.1, 12], color: p.secondary, material: "Metal" },
+          { kind: "part", name: "DriverSeat", shape: "VehicleSeat", pos: [0, 2.35, -0.4], size: [2, 0.6, 2], color: "#1E293B", material: "Fabric" },
+          { kind: "wedge", name: "FrontHood", pos: [0, 2.35, -4.1], size: [5.4, 0.6, 3.6], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "CabinPillar", pos: [2.2, 3.2, 1.8], size: [0.4, 2.3, 0.4], color: p.secondary, material: "Metal", mirror: "x" },
+          { kind: "part", name: "CabinRoof", pos: [0, 4.55, 0.5], size: [5.2, 0.4, 4.6], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "Headlight", pos: [2.0, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
+          { kind: "part", name: "Taillight", pos: [2.0, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", mirror: "x" },
+          { kind: "wheel", name: "Wheel_Front", pos: [3.2, 1.15, -3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
+          { kind: "wheel", name: "Wheel_Rear", pos: [3.2, 1.15, 3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
+        ],
+      };
+  }
+}
+
+export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dResult {
+  if (!rawBlueprint || typeof rawBlueprint.name !== "string" || !rawBlueprint.name.trim()) {
     throw new Error("Blueprint requires a non-empty string 'name'");
   }
+  const tplBp = rawBlueprint.template ? buildModel3dTemplate(rawBlueprint.template, rawBlueprint.style, rawBlueprint.name) : undefined;
+  const blueprint: Model3dBlueprint = tplBp
+    ? {
+        ...tplBp,
+        ...rawBlueprint,
+        parts: [...(tplBp.parts ?? []), ...(rawBlueprint.parts ?? rawBlueprint.children ?? [])],
+      }
+    : rawBlueprint;
   const nodes = blueprint.parts ?? blueprint.children ?? [];
   const designIssues: Model3dIssue[] = [];
   let partBudget = 0;
@@ -774,6 +1194,7 @@ export function compileModel3d(blueprint: Model3dBlueprint): CompileModel3dResul
           ...(n.light ? { light: n.light } : {}),
           ...(n.highlight ? { highlight: n.highlight } : {}),
           ...(n.prompt ? { prompt: n.prompt } : {}),
+          ...(n.smoke ? { smoke: n.smoke } : {}),
           ...(n.attributes ? { attributes: n.attributes } : {}),
           ...(childNodes.length ? { children: childNodes } : {}),
         }),
@@ -1250,6 +1671,205 @@ export function compileModel3d(blueprint: Model3dBlueprint): CompileModel3dResul
       return [{ name: baseName, className: "Model", children: kids }];
     }
 
+    if (kind === "wedge") {
+      const w = node as WedgeNodeSpec;
+      const lp = w.pos ?? [0, 0, 0];
+      const lm = w.rot ? eulerToMat(w.rot[0], w.rot[1], w.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const sz: Vec3 = [w.size[0] * world.scale[0], w.size[1] * world.scale[1], w.size[2] * world.scale[2]];
+      trackPart();
+      return [
+        makePartNode({
+          name: baseName,
+          shape: "Wedge",
+          size: sz,
+          pos: world.pos,
+          mat: world.mat,
+          ...(w.color !== undefined ? { color: w.color } : {}),
+          ...(w.material ? { material: w.material } : {}),
+          ...(w.transparency !== undefined ? { transparency: w.transparency } : {}),
+          ...(w.reflectance !== undefined ? { reflectance: w.reflectance } : {}),
+          ...(w.anchored !== undefined ? { anchored: w.anchored } : {}),
+          ...(w.canCollide !== undefined ? { canCollide: w.canCollide } : {}),
+          ...(w.pbr ? { pbr: w.pbr } : {}),
+          ...(w.light ? { light: w.light } : {}),
+          ...(w.highlight ? { highlight: w.highlight } : {}),
+          ...(w.attributes ? { attributes: w.attributes } : {}),
+        }),
+      ];
+    }
+
+    if (kind === "pillar") {
+      const pl = node as PillarNodeSpec;
+      const lp = pl.pos ?? [0, 0, 0];
+      const lm = pl.rot ? eulerToMat(pl.rot[0], pl.rot[1], pl.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const h = pl.height ?? 10;
+      const r = pl.radius ?? 0.8;
+      const plinthH = Math.min(1.0, h * 0.12);
+      const shaftH = Math.max(0.5, h - plinthH * 2);
+      const kids: RojoModelNode[] = [];
+      const baseXf = composeTransform(world, [0, plinthH / 2, 0], IDENTITY_MAT);
+      const shaftXf = composeTransform(world, [0, plinthH + shaftH / 2, 0], pl.round ? eulerToMat(0, 0, 90) : IDENTITY_MAT);
+      const capXf = composeTransform(world, [0, plinthH + shaftH + plinthH / 2, 0], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "Plinth", size: [r * 2.5, plinthH, r * 2.5], pos: baseXf.pos, mat: baseXf.mat, color: pl.trimColor ?? pl.color ?? "stone", material: pl.material ?? "Marble" }));
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Shaft",
+          ...(pl.round ? { shape: "Cylinder" } : {}),
+          size: pl.round ? [shaftH, r * 2, r * 2] : [r * 2, shaftH, r * 2],
+          pos: shaftXf.pos,
+          mat: shaftXf.mat,
+          color: pl.color ?? "white",
+          material: pl.material ?? "Marble",
+        }),
+      );
+      trackPart();
+      kids.push(makePartNode({ name: "Capital", size: [r * 2.5, plinthH, r * 2.5], pos: capXf.pos, mat: capXf.mat, color: pl.trimColor ?? pl.color ?? "stone", material: pl.material ?? "Marble" }));
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "tree") {
+      const tr = node as TreeNodeSpec;
+      const lp = tr.pos ?? [0, 0, 0];
+      const lm = tr.rot ? eulerToMat(tr.rot[0], tr.rot[1], tr.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const h = tr.height ?? 12;
+      const style = tr.style ?? "round";
+      const trunkH = h * (style === "pine" ? 0.38 : 0.52);
+      const trunkR = Math.max(0.5, h * 0.06);
+      const kids: RojoModelNode[] = [];
+      const trunkXf = composeTransform(world, [0, trunkH / 2, 0], eulerToMat(0, 0, 90));
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Trunk",
+          shape: "Cylinder",
+          size: [trunkH, trunkR * 2, trunkR * 2],
+          pos: trunkXf.pos,
+          mat: trunkXf.mat,
+          color: tr.trunkColor ?? "bark",
+          material: "Wood",
+        }),
+      );
+      const canopyCol = tr.canopyColor ?? (style === "sakura" ? "#F9A8D4" : style === "pine" ? "pine" : "foliage");
+      if (style === "pine") {
+        const tiers = 3;
+        for (let i = 0; i < tiers; i++) {
+          const tSize = Math.max(2.2, h * (0.48 - i * 0.11));
+          const tH = h * 0.24;
+          const cy = trunkH + i * (tH * 0.72) + tH / 2 - 0.3;
+          const tierXf = composeTransform(world, [0, cy, 0], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: `Canopy_${i + 1}`, size: [tSize, tH, tSize], pos: tierXf.pos, mat: tierXf.mat, color: canopyCol, material: "Grass" }));
+        }
+      } else {
+        const crownR = h * 0.36;
+        const clusters: Vec3[] = [
+          [0, trunkH + crownR * 0.7, 0],
+          [crownR * 0.45, trunkH + crownR * 0.4, 0],
+          [-crownR * 0.45, trunkH + crownR * 0.45, crownR * 0.25],
+          [0, trunkH + crownR * 0.42, -crownR * 0.4],
+        ];
+        for (const [idx, cPos] of clusters.entries()) {
+          const cXf = composeTransform(world, cPos, IDENTITY_MAT);
+          const d = idx === 0 ? crownR * 1.45 : crownR * 1.05;
+          trackPart();
+          kids.push(makePartNode({ name: `Canopy_${idx + 1}`, shape: "Ball", size: [d, d, d], pos: cXf.pos, mat: cXf.mat, color: canopyCol, material: style === "sakura" ? "LeafyGrass" : "Grass" }));
+        }
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "fence") {
+      const fn = node as FenceNodeSpec;
+      const lp = fn.pos ?? [0, 0, 0];
+      const lm = fn.rot ? eulerToMat(fn.rot[0], fn.rot[1], fn.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const len = Math.max(2, fn.length ?? 8);
+      const fh = Math.max(1.5, fn.height ?? 3.5);
+      const spacing = Math.max(1.5, fn.postSpacing ?? 3);
+      const postCount = Math.max(2, Math.round(len / spacing) + 1);
+      const railCount = Math.max(1, Math.min(4, fn.rails ?? 2));
+      const kids: RojoModelNode[] = [];
+      for (let i = 0; i < postCount; i++) {
+        const px = -len / 2 + (len * i) / (postCount - 1);
+        const pXf = composeTransform(world, [px, fh / 2, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: `Post_${i + 1}`, size: [0.35, fh, 0.35], pos: pXf.pos, mat: pXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
+      }
+      for (let r = 0; r < railCount; r++) {
+        const ry = ((r + 1) / (railCount + 0.5)) * fh * 0.85;
+        const rXf = composeTransform(world, [0, ry, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: `Rail_${r + 1}`, size: [len - 0.35, 0.22, 0.16], pos: rXf.pos, mat: rXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
+    if (kind === "light_fixture") {
+      const lf = node as LightFixtureNodeSpec;
+      const lp = lf.pos ?? [0, 0, 0];
+      const lm = lf.rot ? eulerToMat(lf.rot[0], lf.rot[1], lf.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const fType = lf.fixtureType ?? "lantern";
+      const hColor = lf.housingColor ?? "iron";
+      const lColor = lf.lightColor ?? "neon_gold";
+      const kids: RojoModelNode[] = [];
+      const isSpot = fType === "spotlight";
+      const houseSize: Vec3 = fType === "sconce" ? [0.4, 0.8, 0.5] : fType === "ceiling" ? [1.6, 0.4, 1.6] : isSpot ? [0.9, 0.9, 1.2] : [1.0, 1.4, 1.0];
+      const hXf = composeTransform(world, [0, houseSize[1] / 2, 0], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "Housing", size: houseSize, pos: hXf.pos, mat: hXf.mat, color: hColor, material: "Metal" }));
+      const lensSize: Vec3 = [houseSize[0] * 0.72, 0.22, houseSize[2] * 0.72];
+      const lXf = composeTransform(world, [0, houseSize[1] + 0.11, 0], IDENTITY_MAT);
+      const lensChildren: RojoModelNode[] = [];
+      if (lf.volumetric) {
+        lensChildren.push({ name: "Att0", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({ name: "Att1", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({
+          name: "VolumetricBeam",
+          className: "Beam",
+          properties: {
+            Width0: 0.7,
+            Width1: 3.6,
+            LightEmission: 1,
+            FaceCamera: true,
+            Color: { ColorSequence: [{ Time: 0, Color: parseColor(lColor) }, { Time: 1, Color: parseColor(lColor) }] },
+            Transparency: { NumberSequence: [{ Time: 0, Value: 0.72 }, { Time: 1, Value: 1 }] },
+          },
+        });
+      }
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Emitter",
+          size: lensSize,
+          pos: lXf.pos,
+          mat: lXf.mat,
+          color: lColor,
+          material: "Neon",
+          light: {
+            type: isSpot ? "Spot" : "Point",
+            color: lColor,
+            range: lf.range ?? 18,
+            brightness: lf.brightness ?? 1.8,
+            ...(isSpot ? { angle: 65, face: "Bottom" } : {}),
+            shadows: lf.shadows ?? true,
+          },
+          children: lensChildren,
+        }),
+      );
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
 
@@ -1348,20 +1968,29 @@ interface ExtractedPart {
   aabb: { min: Vec3; max: Vec3 };
   anchored: boolean;
   transparency: number;
+  material: string;
 }
 
 export function analyzeModel3d(model: RojoModelNode): Model3dQA {
   const parts: ExtractedPart[] = [];
   const issues: Model3dIssue[] = [];
+  let shadowLightCount = 0;
+  let neonPartCount = 0;
 
   const visit = (n: RojoModelNode, prefix: string): void => {
     const label = prefix ? `${prefix}.${n.name ?? n.className}` : n.name ?? n.className;
+    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
+      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+    }
     if (BASEPART_CLASSES.has(n.className)) {
       const props = n.properties ?? {};
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
       const { pos, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
       const transparency = typeof props.Transparency === "number" ? props.Transparency : 0;
+      const matVal = props.Material;
+      const material = typeof matVal === "string" ? matVal : isPlainObject(matVal) && typeof matVal.Enum === "string" ? matVal.Enum : "SmoothPlastic";
+      if (material === "Neon") neonPartCount += 1;
       if (size.some((s) => !Number.isFinite(s) || s <= 0.001 || s > R15_SCALE_REFERENCE.maxPartSize)) {
         issues.push({
           severity: "error",
@@ -1386,11 +2015,28 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
           message: "Anchored is false; part will fall or move under physics unless intentional",
         });
       }
-      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency });
+      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
     }
     for (const c of n.children ?? []) visit(c, label);
   };
   visit(model, "");
+
+  if (shadowLightCount > 6) {
+    issues.push({
+      severity: "warning",
+      code: "shadow-light-overload",
+      part: model.name ?? model.className,
+      message: `${shadowLightCount} shadow-casting lights exceed 6; disable Shadows on fill lights for mobile FPS in Future lighting`,
+    });
+  }
+  if (neonPartCount > 20) {
+    issues.push({
+      severity: "warning",
+      code: "excessive-neon-bloom",
+      part: model.name ?? model.className,
+      message: `${neonPartCount} Neon parts may cause bloom washout; use Neon sparingly for focal accents`,
+    });
+  }
 
   if (parts.length === 0) {
     return {

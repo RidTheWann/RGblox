@@ -12,7 +12,8 @@ import { buildSourcemap } from "../src/project/sourcemap.ts";
 import { compileShorthand, stripProse } from "../src/core/compact.ts";
 import { CURATED_PROPS } from "../src/core/curated.ts";
 import { analyzeGui, compileGui, GUI_TEMPLATES, GUI_THEMES, resolveTheme } from "../src/core/gui.ts";
-import { analyzeModel3d, compileModel3d, isOrthonormal, parseColor, type Mat3 } from "../src/core/model3d.ts";
+import { emitLuauBuilder, resolveAssetFormat } from "../src/core/luau-emit.ts";
+import { analyzeModel3d, compileModel3d, isOrthonormal, MODEL3D_TEMPLATES, parseColor, STYLE_PALETTES, type Mat3 } from "../src/core/model3d.ts";
 import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
@@ -708,5 +709,95 @@ describe("GUI engine (gui_build) and UX QA", () => {
     assert.ok(byClass.get("UIScale")?.includes("Scale"));
     assert.ok(byClass.get("ImageLabel")?.includes("SliceCenter"));
     assert.ok(byClass.get("ImageButton")?.includes("SliceCenter"));
+  });
+
+  it("detects WCAG low-contrast-text across opaque TextLabel/TextButton elements", () => {
+    const lowContrast = analyzeGui({
+      name: "ContrastTest",
+      className: "ScreenGui",
+      properties: { ResetOnSpawn: false, ZIndexBehavior: { Enum: "Sibling" } },
+      children: [
+        {
+          name: "LightCard",
+          className: "Frame",
+          properties: { Size: { UDim2: [[0.5, 0], [0.5, 0]] } },
+          children: [
+            { name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1.5 } },
+            {
+              name: "FaintLabel",
+              className: "TextLabel",
+              properties: {
+                Size: { UDim2: [[0.8, 0], [0.3, 0]] },
+                BackgroundColor3: { Color3: [1, 1, 1] },
+                BackgroundTransparency: 0,
+                TextColor3: { Color3: [0.88, 0.88, 0.88] },
+                Text: "Hard to read",
+                TextScaled: true,
+              },
+              children: [{ name: "UITextSizeConstraint", className: "UITextSizeConstraint", properties: { MinTextSize: 12, MaxTextSize: 24 } }],
+            },
+          ],
+        },
+      ],
+    });
+    assert.ok(lowContrast.issues.some((i) => i.code === "low-contrast-text"));
+  });
+
+  it("scores Grade A across ALL 10 themes and ALL 12 trending screen templates", () => {
+    for (const themeName of Object.keys(GUI_THEMES)) {
+      for (const template of GUI_TEMPLATES) {
+        const res = compileGui({ template, theme: themeName });
+        assert.equal(res.qa.grade, "A", `${themeName}/${template} got ${res.qa.score}: ${JSON.stringify(res.qa.issues)}`);
+        assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), [], `${themeName}/${template}`);
+      }
+    }
+  });
+});
+
+describe("Rojo-optional Luau builder & Trending 3D kits", () => {
+  it("resolves adaptive asset format cleanly across script-sync, native, and rojo modes", () => {
+    assert.equal(resolveAssetFormat(undefined, "script-sync"), "luau");
+    assert.equal(resolveAssetFormat("auto", "script-sync"), "luau");
+    assert.equal(resolveAssetFormat("auto", "native"), "model.json");
+    assert.equal(resolveAssetFormat("auto", "rojo"), "model.json");
+    assert.equal(resolveAssetFormat("luau", "native"), "luau");
+    assert.equal(resolveAssetFormat("model.json", "script-sync"), "model.json");
+  });
+
+  it("emits self-contained --!strict Luau builders for both 3D models and GUIs", () => {
+    const modelRes = compileModel3d({ template: "anime-shrine", style: "anime", name: "Shrine" });
+    const luau3d = emitLuauBuilder({ ...modelRes.model, name: "Shrine" }, "Shrine test");
+    assert.match(luau3d, /^--!strict/);
+    assert.match(luau3d, /Instance\.new\("Model"\)/);
+    assert.match(luau3d, /CFrame\.new\(/);
+    assert.match(luau3d, /Enum\.Material\./);
+
+    const guiRes = compileGui({ template: "gacha-summon", theme: "glam", name: "BannerGui" });
+    const luauGui = emitLuauBuilder(guiRes.model, "Banner test");
+    assert.match(luauGui, /^--!strict/);
+    assert.match(luauGui, /Instance\.new\("ScreenGui"\)/);
+    assert.match(luauGui, /UDim2\.new\(/);
+    assert.match(luauGui, /Enum\.ZIndexBehavior\.Sibling/);
+  });
+
+  it("compiles all 8 trending 3D templates and 5 new primitives with 0 errors and valid Future-lighting QA", () => {
+    for (const template of MODEL3D_TEMPLATES) {
+      const res = compileModel3d({ template, name: `Tpl_${template}` });
+      const errors = res.qa.issues.filter((i) => i.severity === "error");
+      assert.deepEqual(errors, [], `${template}: ${JSON.stringify(res.qa.issues)}`);
+      assert.ok(res.qa.partCount >= 5, `${template} parts=${res.qa.partCount}`);
+    }
+    assert.equal(Object.keys(STYLE_PALETTES).length, 8);
+
+    // Trigger shadow-light-overload & excessive-neon-bloom
+    const overloaded = compileModel3d({
+      name: "OverloadTest",
+      parts: [
+        { kind: "light_fixture", name: "Lamp", repeat: { count: 8, step: [4, 0, 0] }, shadows: true, volumetric: true },
+        { kind: "part", name: "NeonBlock", pos: [0, 0, 6], size: [1, 1, 1], material: "Neon", repeat: { count: 22, step: [2, 0, 0] } },
+      ],
+    });
+    assert.ok(overloaded.qa.issues.some((i) => i.code === "shadow-light-overload"));
+    assert.ok(overloaded.qa.issues.some((i) => i.code === "excessive-neon-bloom"));
   });
 });

@@ -4,7 +4,8 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
-import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, R15_SCALE_REFERENCE, type Model3dBlueprint, type RojoModelNode } from "../core/model3d.ts";
+import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
+import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
 import { readState } from "../core/state.ts";
@@ -110,7 +111,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "project_inspect",
     {
-      description: "Summarize mode, Rojo detection, counts, and tree outline. Read-only.",
+      description: "Summarize project mode (native/script-sync/rojo), counts, and tree outline. Read-only.",
       inputSchema: {
         project_dir: projectDirArg,
         under: z.string().optional().describe('Subtree path, e.g. "ServerScriptService.Server".'),
@@ -177,7 +178,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "sourcemap_generate",
     {
-      description: "Generate Rojo-compatible sourcemap.json without Rojo. Writes only if write=true.",
+      description: "Generate sourcemap.json for luau-lsp (no external sync tool required). Writes only if write=true.",
       inputSchema: {
         project_dir: projectDirArg,
         write: z.boolean().optional().describe("Write file (default false)."),
@@ -367,7 +368,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "rojo_build",
     {
-      description: "Run `rojo build` to output a place/model inside project.",
+      description: "Optional Rojo adapter: run `rojo build` only when the project uses Rojo.",
       inputSchema: { project_dir: projectDirArg, output: z.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
@@ -433,13 +434,16 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "model_build",
     {
-      description: "Build Rojo .model.json from 3D blueprint (primitives, mirror/radial/repeat, rooms/stairs/arches/stacks/wheels/tubes) with 3D spatial QA, inspect existing .model.json, or list presets.",
+      description: "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
-        blueprint: z.record(z.string(), z.unknown()).optional().describe("3D blueprint object (for mode=build)."),
-        output: z.string().optional().describe("Relative .model.json path inside project (for write=true)."),
-        write: z.boolean().optional().describe("Write .model.json to output (default false: dry-run QA + preview)."),
+        template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
+        style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
+        blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
+        format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -447,11 +451,13 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     async (a) => {
       const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
       if (mode === "presets") {
-        return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials.`, {
+        return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials, ${MODEL3D_TEMPLATES.length} templates, ${Object.keys(STYLE_PALETTES).length} styles.`, {
           colors: COLOR_PRESETS,
           materials: MATERIAL_PRESETS,
+          styles: STYLE_PALETTES,
+          templates: MODEL3D_TEMPLATES,
           r15_scale: R15_SCALE_REFERENCE,
-          node_kinds: ["part", "group", "stairs", "arch", "room", "stack", "wheel", "tube"],
+          node_kinds: MODEL3D_NODE_KINDS,
           modifiers: ["mirror", "repeat", "radial"],
         });
       }
@@ -466,37 +472,55 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
-      if (!a.blueprint) return fail("mode=build requires blueprint.");
-      const res = compileModel3d(a.blueprint as unknown as Model3dBlueprint);
+      const rawBp = (a.blueprint ? { ...(a.blueprint as Record<string, unknown>) } : {}) as Partial<Model3dBlueprint>;
+      if (a.template && !rawBp.template) rawBp.template = a.template as Model3dTemplateName;
+      if (a.style && !rawBp.style) rawBp.style = a.style as Model3dStyleName;
+      if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
+      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+      const res = compileModel3d(rawBp as Model3dBlueprint);
+      const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
+      const safeName = String((rawBp.name ?? res.model.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox 3D builder: ${safeName}`) : undefined;
       if (!a.write) {
-        return ok(`Dry run 3D model: ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
+        return ok(`Dry run 3D model (${fmt}): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
           dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
           qa: res.qa,
-          model: res.model,
+          ...(luauCode ? { luau: luauCode } : { model: res.model }),
         });
       }
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${String((a.blueprint as { name?: string }).name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_")}.model.json`;
+      const outRel =
+        typeof a.output === "string" && a.output.trim()
+          ? a.output
+          : fmt === "luau"
+            ? `src/shared/${safeName}Builder.luau`
+            : `src/workspace/${safeName}.model.json`;
       const out = resolve(rootAbs, outRel);
-      if (!out.startsWith(rootAbs + sep) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
       mkdirSync(dirname(out), { recursive: true });
-      writeFileSync(out, prettyJson(res.model));
+      writeFileSync(out, luauCode ?? prettyJson(res.model));
       const rel = relative(rootAbs, out).split(sep).join(posix.sep);
-      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).`, { file: rel, qa: res.qa });
+      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).`, { file: rel, format: fmt, project_mode: p.mode, qa: res.qa });
     },
   );
 
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUI .model.json (ForgeGUI-style kits/themes/9-slice + optional Luau tween controller) with UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
-        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Preset screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward."),
+        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
         theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name or { base, tokens } override."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
-        output: z.string().optional().describe("Relative .model.json path inside project (for write=true)."),
-        write: z.boolean().optional().describe("Write .model.json (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
+        format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        write: z.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
         emit_controller: z.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
@@ -533,21 +557,33 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         return fail("mode=build requires template or blueprint.children.");
       }
       const res = compileGui(rawBp);
+      const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
+      const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
+      const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : undefined;
       if (!a.write) {
-        return ok(`Dry run GUI (${res.theme}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
           dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          model: res.model,
+          ...(luauCode ? { luau: luauCode } : { model: res.model }),
           ...(res.controller ? { controller: res.controller } : {}),
         });
       }
-      const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/gui/${safeScreen}.model.json`;
+      const outRel =
+        typeof a.output === "string" && a.output.trim()
+          ? a.output
+          : fmt === "luau"
+            ? `src/client/${safeScreen}Builder.luau`
+            : `src/gui/${safeScreen}.model.json`;
       const out = resolve(rootAbs, outRel);
-      if (!out.startsWith(rootAbs + sep) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
       mkdirSync(dirname(out), { recursive: true });
-      writeFileSync(out, prettyJson(res.model));
+      writeFileSync(out, luauCode ?? prettyJson(res.model));
       const rel = relative(rootAbs, out).split(sep).join(posix.sep);
       let controllerRel: string | undefined;
       if (res.controller) {
@@ -562,8 +598,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         controllerRel = relative(rootAbs, ctrlOut).split(sep).join(posix.sep);
       }
       return ok(
-        `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100).`,
-        { file: rel, ...(controllerRel ? { controller_file: controllerRel } : {}), theme: res.theme, qa: res.qa },
+        `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        { file: rel, ...(controllerRel ? { controller_file: controllerRel } : {}), format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa },
       );
     },
   );

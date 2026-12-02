@@ -3,7 +3,19 @@ import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
 
 export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 export type ButtonStyle = "glossy" | "flat" | "bevel" | "neon";
-export type GuiTemplateName = "hud" | "shop" | "inventory" | "settings" | "dialog" | "quest-log" | "leaderboard" | "daily-reward";
+export type GuiTemplateName =
+  | "hud"
+  | "shop"
+  | "inventory"
+  | "settings"
+  | "dialog"
+  | "quest-log"
+  | "leaderboard"
+  | "daily-reward"
+  | "gacha-summon"
+  | "battle-pass"
+  | "combat-hud"
+  | "character-loadout";
 export type GuiNodeKind =
   | "frame"
   | "canvas"
@@ -239,6 +251,50 @@ export const GUI_THEMES: Record<string, GuiThemeTokens> = {
     panelTransparency: 0,
     buttonStyle: "glossy",
   },
+  glam: {
+    bg: "#261224",
+    surface: "#3B1938",
+    surfaceAlt: "#52224E",
+    accent: "#F472B6",
+    accent2: "#FCD34D",
+    success: "#34D399",
+    warning: "#FBBF24",
+    danger: "#FB7185",
+    text: "#FFF1F2",
+    textMuted: "#FBCFE8",
+    stroke: "#FBCFE8",
+    cornerRadius: 16,
+    strokeThickness: 2.5,
+    font: "GothamBold",
+    bodyFont: "GothamMedium",
+    gradientAngle: 120,
+    gradientLight: "#6B2D66",
+    gradientDark: "#2E122B",
+    panelTransparency: 0.02,
+    buttonStyle: "glossy",
+  },
+  cozy: {
+    bg: "#172A2A",
+    surface: "#213E3B",
+    surfaceAlt: "#2C524E",
+    accent: "#34D399",
+    accent2: "#FBBF24",
+    success: "#22C55E",
+    warning: "#F59E0B",
+    danger: "#EF4444",
+    text: "#ECFDF5",
+    textMuted: "#A7F3D0",
+    stroke: "#A7F3D0",
+    cornerRadius: 14,
+    strokeThickness: 2,
+    font: "FredokaOne",
+    bodyFont: "GothamMedium",
+    gradientAngle: 90,
+    gradientLight: "#376661",
+    gradientDark: "#1D3633",
+    panelTransparency: 0.03,
+    buttonStyle: "bevel",
+  },
 };
 
 export const GUI_TEMPLATES: readonly GuiTemplateName[] = [
@@ -250,6 +306,10 @@ export const GUI_TEMPLATES: readonly GuiTemplateName[] = [
   "quest-log",
   "leaderboard",
   "daily-reward",
+  "gacha-summon",
+  "battle-pass",
+  "combat-hud",
+  "character-loadout",
 ] as const;
 
 export const GUI_NODE_KINDS: readonly GuiNodeKind[] = [
@@ -637,6 +697,52 @@ function makeTextProps(
   return props;
 }
 
+function relLuminance(rgb: Vec3): number {
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+function wcagContrast(a: Vec3, b: Vec3): number {
+  const l1 = relLuminance(a);
+  const l2 = relLuminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function contrastText(bgHex: string): string {
+  const bgRgb = parseColor(bgHex, parseColor("#181B22"));
+  const darkRgb = parseColor("#0F172A");
+  const lightRgb = parseColor("#FFFFFF");
+  return wcagContrast(bgRgb, darkRgb) >= wcagContrast(bgRgb, lightRgb) ? "#0F172A" : "#FFFFFF";
+}
+
+function makeTopGloss(cornerPx: number): RojoModelNode {
+  return {
+    name: "TopGloss",
+    className: "Frame",
+    properties: {
+      Size: udim2Scale(0.96, 0.42),
+      Position: udim2Scale(0.5, 0.06),
+      AnchorPoint: { Vector2: [0.5, 0] },
+      BackgroundColor3: color3Val("#FFFFFF", "#FFFFFF"),
+      BackgroundTransparency: 0.72,
+      BorderSizePixel: 0,
+      Active: false,
+      ZIndex: 1,
+    },
+    children: [
+      makeCorner(Math.max(4, cornerPx - 2)),
+      {
+        name: "GlossFade",
+        className: "UIGradient",
+        properties: {
+          Rotation: 90,
+          Transparency: { NumberSequence: [{ Time: 0, Value: 0 }, { Time: 1, Value: 1 }] },
+        },
+      },
+    ],
+  };
+}
+
 function variantColor(variant: GuiNode["variant"], tokens: GuiThemeTokens): string {
   switch (variant) {
     case "secondary":
@@ -748,7 +854,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           AutoButtonColor: true,
           Selectable: true,
           Text: "X",
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.danger), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true,
           TextWrapped: true,
@@ -820,7 +926,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           AutoButtonColor: true,
           Selectable: true,
           Text: "+",
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true,
         },
@@ -857,7 +963,10 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
             BackgroundColor3: color3Val(fillHex, tokens.success),
             BorderSizePixel: 0,
           },
-          children: [makeCorner(Math.min(12, tokens.cornerRadius))],
+          children: [
+            makeCorner(Math.min(12, tokens.cornerRadius)),
+            ...(tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(Math.min(10, tokens.cornerRadius))] : []),
+          ],
         },
         {
           name: "BarLabel",
@@ -947,7 +1056,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           BorderSizePixel: 0,
           ZIndex: 3,
           Text: node.badge ?? `x${node.qty ?? 1}`,
-          TextColor3: color3Val("#0F172A", "#0F172A"),
+          TextColor3: color3Val(contrastText(rarityHex), "#0F172A"),
           Font: { Enum: tokens.font },
           TextScaled: true,
         },
@@ -967,7 +1076,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           AutoButtonColor: true,
           Selectable: true,
           Text: node.price!,
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true,
         },
@@ -975,6 +1084,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           makeCorner(8),
           makeStroke(tokens.stroke, 1.5),
           makeTextConstraint(11, 20),
+          ...(tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(6)] : []),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
         ],
       });
@@ -1053,7 +1163,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           AutoButtonColor: true,
           Selectable: true,
           Text: label,
-          TextColor3: color3Val(undefined, isSelected ? "#0F172A" : tokens.text),
+          TextColor3: color3Val(undefined, isSelected ? contrastText(tokens.accent) : contrastText(tokens.surfaceAlt)),
           Font: { Enum: tokens.bodyFont },
           TextScaled: true,
         },
@@ -1105,7 +1215,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
             AutoButtonColor: true,
             Selectable: true,
             Text: isOn ? "ON" : "OFF",
-            TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+            TextColor3: color3Val(contrastText(isOn ? tokens.success : tokens.bg), "#FFFFFF"),
             Font: { Enum: tokens.font },
             TextScaled: true,
           },
@@ -1250,7 +1360,6 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
   if (kind === "button") {
     const cls = node.nineSlice ? "ImageButton" : "TextButton";
     const bgHex = node.bg ?? variantColor(node.variant, tokens);
-    const useDarkText = !node.variant || node.variant === "warning" || bgHex.toUpperCase() === "#FACC15";
     const props: Record<string, unknown> = {
       ...baseProps(bgHex, 0),
       AutoButtonColor: true,
@@ -1261,7 +1370,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
         props,
         makeTextProps(node, tokens, {
           text: node.text ?? node.name,
-          color: node.textColor ?? (useDarkText && (tokens.buttonStyle === "glossy" || tokens.accent === "#FACC15") ? "#0F172A" : "#FFFFFF"),
+          color: node.textColor ?? contrastText(bgHex),
           font: tokens.font,
         }),
       );
@@ -1277,8 +1386,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
         makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85)),
       ],
     };
-    if (tokens.buttonStyle === "glossy" && !node.nineSlice) {
+    if ((tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") && !node.nineSlice) {
       btn.children!.push(makeGradient("#FFFFFF", bgHex, 90));
+      btn.children!.push(makeTopGloss(node.cornerRadius ?? tokens.cornerRadius));
     }
     return attachModifiers(btn, cls === "TextButton", true);
   }
@@ -1855,6 +1965,182 @@ export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
     return out;
   }
 
+  if (tpl === "gacha-summon") {
+    out.name ??= "GachaSummonGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "SummonModal",
+        pos: [0.5, 0.5],
+        size: [0.74, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.48,
+        minSize: [340, 230],
+        maxSize: [1080, 730],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SUMMON BANNER" },
+          { kind: "viewport", name: "BannerPreview", pos: [0.04, 0.19], size: [0.42, 0.54] },
+          {
+            kind: "panel",
+            name: "OddsPanel",
+            pos: [0.96, 0.19],
+            size: [0.48, 0.4],
+            anchor: [1, 0],
+            children: [
+              { kind: "label", name: "MythicOdds", pos: [0.5, 0.08], size: [0.9, 0.22], anchor: [0.5, 0], text: "MYTHIC  0.5%   |   LEGENDARY  3.0%", textColor: RARITY_COLORS.legendary },
+              { kind: "label", name: "EpicOdds", pos: [0.5, 0.34], size: [0.9, 0.22], anchor: [0.5, 0], text: "EPIC  15.0%   |   RARE  81.5%", textColor: RARITY_COLORS.rare },
+              { kind: "bar", name: "PityBar", pos: [0.5, 0.88], size: [0.9, 0.28], anchor: [0.5, 1], label: "PITY  42 / 50", value: 42, max: 50, barColor: RARITY_COLORS.mythic },
+            ],
+          },
+          { kind: "toggle", name: "AutoSkip", label: "Auto Skip", pos: [0.96, 0.62], size: [0.48, 0.13], anchor: [1, 0], enabled: false },
+          { kind: "button", name: "SummonX1Btn", pos: [0.27, 0.94], size: [0.42, 0.15], anchor: [0.5, 1], text: "SUMMON x1  (50 Gems)", variant: "secondary" },
+          { kind: "button", name: "SummonX10Btn", pos: [0.73, 0.94], size: [0.42, 0.15], anchor: [0.5, 1], text: "SUMMON x10  (450 Gems)", variant: "warning" },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "battle-pass") {
+    out.name ??= "BattlePassGui";
+    const rewards: GuiItemSpec[] = bp.items ?? [
+      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250" },
+      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost" },
+      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail" },
+      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword" },
+      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!" },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "BattlePassModal",
+        pos: [0.5, 0.5],
+        size: [0.78, 0.76],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.58,
+        minSize: [340, 215],
+        maxSize: [1120, 710],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SEASON PASS" },
+          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  •  780 / 1,000 XP", value: 780, max: 1000, barColor: "#F59E0B" },
+          {
+            kind: "scroll",
+            name: "RewardTrack",
+            pos: [0.5, 0.34],
+            size: [0.95, 0.43],
+            anchor: [0.5, 0],
+            autoCanvasSize: "X",
+            padding: 0.02,
+            layout: { kind: "list", direction: "Horizontal", padding: 0.02, verticalAlignment: "Center" },
+            children: rewards.map((r, idx) => ({
+              kind: "slot",
+              name: `TierSlot_${idx + 1}`,
+              title: r.name,
+              price: r.price,
+              rarity: r.rarity,
+              badge: r.badge,
+              size: [0.22, 0.92],
+              layoutOrder: idx + 1,
+            })),
+          },
+          { kind: "button", name: "UnlockPremiumBtn", pos: [0.5, 0.94], size: [0.48, 0.15], anchor: [0.5, 1], text: "UNLOCK PREMIUM PASS", variant: "warning" },
+        ],
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "combat-hud") {
+    out.name ??= "CombatHudGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "MatchScorePill",
+        pos: [0.5, 0.03],
+        size: [0.28, 0.1],
+        anchor: [0.5, 0],
+        children: [
+          { kind: "label", name: "TimerText", pos: [0.5, 0.5], size: [0.9, 0.78], anchor: [0.5, 0.5], text: "ROUND 2  •  01:45  •  3 - 1" },
+        ],
+      },
+      {
+        kind: "frame",
+        name: "VitalsDock",
+        pos: [0.02, 0.96],
+        size: [0.3, 0.16],
+        anchor: [0, 1],
+        bgAlpha: 1,
+        layout: { kind: "list", direction: "Vertical", padding: 0.1, verticalAlignment: "Bottom" },
+        children: [
+          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, barColor: "#22C55E", layoutOrder: 1 },
+          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, barColor: "#38BDF8", layoutOrder: 2 },
+        ],
+      },
+      {
+        kind: "panel",
+        name: "AbilityBar",
+        pos: [0.5, 0.96],
+        size: [0.56, 0.18],
+        anchor: [0.5, 1],
+        aspectRatio: 5.5,
+        minSize: [300, 56],
+        maxSize: [600, 110],
+        padding: 0.05,
+        layout: { kind: "list", direction: "Horizontal", padding: 0.025, horizontalAlignment: "Center", verticalAlignment: "Center" },
+        children: ["Z", "X", "C", "V", "F"].map((keyLabel, idx) => ({
+          kind: "button",
+          name: `Skill_${keyLabel}`,
+          size: [0.18, 0.88],
+          text: keyLabel,
+          variant: idx === 4 ? "warning" : "primary",
+          layoutOrder: idx + 1,
+        })),
+      },
+    ];
+    return out;
+  }
+
+  if (tpl === "character-loadout") {
+    out.name ??= "LoadoutGui";
+    const items = bp.items ?? [
+      { name: "Cyber Helm", rarity: "epic", badge: "ON" },
+      { name: "Neon Katana", rarity: "legendary", badge: "+40" },
+      { name: "Shadow Cape", rarity: "rare" },
+      { name: "Halo Aura", rarity: "mythic" },
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "LoadoutModal",
+        pos: [0.5, 0.5],
+        size: [0.8, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.6,
+        minSize: [340, 212],
+        maxSize: [1120, 700],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "CHARACTER LOADOUT" },
+          { kind: "tabs", name: "SlotTabs", pos: [0.5, 0.18], size: [0.95, 0.11], anchor: [0.5, 0], tabs: bp.tabs ?? ["Outfits", "Weapons", "Auras", "Pets"] },
+          { kind: "grid", name: "LoadoutGrid", pos: [0.025, 0.31], size: [0.35, 0.64], items, itemsLayout: { kind: "grid", cellSize: [0.46, 0.46], padding: 0.03 } },
+          { kind: "viewport", name: "CharacterStage3D", pos: [0.54, 0.31], size: [0.28, 0.64], anchor: [0.5, 0] },
+          {
+            kind: "panel",
+            name: "StatsCard",
+            pos: [0.975, 0.31],
+            size: [0.28, 0.64],
+            anchor: [1, 0],
+            children: [
+              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, barColor: "#F43F5E" },
+              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, barColor: "#38BDF8" },
+              { kind: "button", name: "EquipBestBtn", pos: [0.5, 0.92], size: [0.88, 0.24], anchor: [0.5, 1], text: "EQUIP BEST", variant: "success" },
+            ],
+          },
+        ],
+      },
+    ];
+    return out;
+  }
+
   // "daily-reward"
   out.name ??= "DailyRewardGui";
   const days: GuiItemSpec[] = bp.items ?? [
@@ -1914,10 +2200,11 @@ export function generateGuiController(screenName: string, model: RojoModelNode):
   const hasClose = JSON.stringify(model).includes('"CloseButton"');
   return [
     "--!strict",
-    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Server-Authoritative Intent hooks).",
+    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Esc/B close + Server-Authoritative Intent hooks).",
     'local GuiService = game:GetService("GuiService")',
     'local Players = game:GetService("Players")',
     'local TweenService = game:GetService("TweenService")',
+    'local UserInputService = game:GetService("UserInputService")',
     "",
     `local SCREEN_NAME = "${safeName}"`,
     "local localPlayer = Players.LocalPlayer",
@@ -1930,10 +2217,20 @@ export function generateGuiController(screenName: string, model: RojoModelNode):
     "local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)",
     "local MODAL_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)",
     "",
-    "local function tweenScale(btn: GuiObject, target: number)",
+    "local function playClick()",
+    '\tlocal sound = screen:FindFirstChild("ClickSound", true)',
+    '\tif sound and sound:IsA("Sound") then',
+    "\t\tsound:Play()",
+    "\tend",
+    "end",
+    "",
+    "local function tweenScale(btn: GuiObject, target: number, rot: number?)",
     '\tlocal uiScale = btn:FindFirstChildOfClass("UIScale")',
     "\tif uiScale then",
     "\t\tTweenService:Create(uiScale, HOVER_INFO, { Scale = target }):Play()",
+    "\tend",
+    "\tif rot ~= nil then",
+    "\t\tTweenService:Create(btn, HOVER_INFO, { Rotation = rot }):Play()",
     "\tend",
     "end",
     "",
@@ -1957,24 +2254,25 @@ export function generateGuiController(screenName: string, model: RojoModelNode):
     "",
     "local function bindButton(btn: GuiButton)",
     "\tbtn.MouseEnter:Connect(function()",
-    "\t\ttweenScale(btn, 1.04)",
+    "\t\ttweenScale(btn, 1.04, 1)",
     "\tend)",
     "\tbtn.MouseLeave:Connect(function()",
-    "\t\ttweenScale(btn, 1.0)",
+    "\t\ttweenScale(btn, 1.0, 0)",
     "\tend)",
     "\tbtn.MouseButton1Down:Connect(function()",
-    "\t\ttweenScale(btn, 0.95)",
+    "\t\ttweenScale(btn, 0.95, 0)",
     "\tend)",
     "\tbtn.MouseButton1Up:Connect(function()",
-    "\t\ttweenScale(btn, 1.04)",
+    "\t\ttweenScale(btn, 1.04, 0)",
     "\tend)",
-    '\tif string.sub(btn.Name, 1, 7) == "Toggle_" then',
-    "\t\tbtn.Activated:Connect(function()",
+    "\tbtn.Activated:Connect(function()",
+    "\t\tplayClick()",
+    '\t\tif string.sub(btn.Name, 1, 7) == "Toggle_" then',
     '\t\t\tlocal on = btn.Text == "ON"',
     '\t\t\tbtn.Text = if on then "OFF" else "ON"',
     "\t\t\t-- Fire RemoteEvent here for persistent server settings",
-    "\t\tend)",
-    "\tend",
+    "\t\tend",
+    "\tend)",
     "end",
     "",
     "local firstSelectable: GuiButton? = nil",
@@ -1995,6 +2293,17 @@ export function generateGuiController(screenName: string, model: RojoModelNode):
           '\t\tlocal rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
           '\t\tif rootModal and rootModal:IsA("GuiObject") then',
           "\t\t\tsetModalOpen(rootModal, false)",
+          "\t\tend",
+          "\tend)",
+          "\tUserInputService.InputBegan:Connect(function(input, processed)",
+          "\t\tif processed then",
+          "\t\t\treturn",
+          "\t\tend",
+          "\t\tif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then",
+          '\t\t\tlocal rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
+          '\t\t\tif rootModal and rootModal:IsA("GuiObject") and rootModal.Visible then',
+          "\t\t\t\tsetModalOpen(rootModal, false)",
+          "\t\t\tend",
           "\t\tend",
           "\tend)",
           "end",
@@ -2199,6 +2508,23 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
         node: path,
         message: "TextScaled=true without UITextSizeConstraint risks oversized text on large monitors",
       });
+    }
+
+    if (TEXT_CLASSES.has(n.className)) {
+      const bgAlpha = typeof props.BackgroundTransparency === "number" ? props.BackgroundTransparency : 0;
+      const bgVal = isPlainObject(props.BackgroundColor3) && Array.isArray(props.BackgroundColor3.Color3) ? (props.BackgroundColor3.Color3 as number[]) : undefined;
+      const fgVal = isPlainObject(props.TextColor3) && Array.isArray(props.TextColor3.Color3) ? (props.TextColor3.Color3 as number[]) : undefined;
+      if (bgAlpha <= 0.35 && bgVal && bgVal.length >= 3 && fgVal && fgVal.length >= 3) {
+        const ratio = wcagContrast([Number(bgVal[0]), Number(bgVal[1]), Number(bgVal[2])], [Number(fgVal[0]), Number(fgVal[1]), Number(fgVal[2])]);
+        if (ratio < 3.0) {
+          issues.push({
+            severity: "warning",
+            code: "low-contrast-text",
+            node: path,
+            message: `WCAG contrast ratio ${round4(ratio)}:1 is below 3.0:1; increase text/background contrast`,
+          });
+        }
+      }
     }
 
     if (ignoreInset && (depth === 1 || BUTTON_CLASSES.has(n.className)) && posUdim && posUdim[2] < 0.08 && props.Visible !== false) {

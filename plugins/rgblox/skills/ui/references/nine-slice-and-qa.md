@@ -44,6 +44,7 @@ When combining Studio-uploaded PNG frames/buttons (for example assets exported f
 | `tiny-touch-target` | warning | Button < `28px` on phone (`844x390`); increase scale/min size |
 | `scroll-missing-auto-canvas` | warning | `ScrollingFrame` with layout lacks `AutomaticCanvasSize` |
 | `unselectable-button` | warning | `Selectable = false` breaks gamepad navigation; set `true` |
+| `low-contrast-text` | warning | Opaque text element WCAG contrast < `3.0:1`; use high-contrast text color |
 | `high-gui-count` | warning | `> 150` GuiObjects; paginate lists or reuse pooled slots |
 
 Scoring: starts at `100`, minus `15` per `error` and `5` per `warning`. Target `grade: "A"` (`>= 90`).

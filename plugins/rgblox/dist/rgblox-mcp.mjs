@@ -39647,6 +39647,121 @@ var MATERIAL_PRESETS = [
   "Salt",
   "Sandstone"
 ];
+var STYLE_PALETTES = {
+  anime: {
+    primary: "#DC2626",
+    secondary: "#1E293B",
+    accent: "#38BDF8",
+    trim: "#FBBF24",
+    wood: "#7C2D12",
+    stone: "#64748B",
+    light: "#BAE6FD",
+    primaryMat: "SmoothPlastic",
+    trimMat: "Slate"
+  },
+  horror: {
+    primary: "#292524",
+    secondary: "#1C1917",
+    accent: "#DC2626",
+    trim: "#44403C",
+    wood: "#3F261A",
+    stone: "#57534E",
+    light: "#FDBA74",
+    primaryMat: "WoodPlanks",
+    trimMat: "Cobblestone"
+  },
+  cozy: {
+    primary: "#E7CFA8",
+    secondary: "#2C524E",
+    accent: "#34D399",
+    trim: "#92400E",
+    wood: "#8B5E3C",
+    stone: "#94A3B8",
+    light: "#FEF08A",
+    primaryMat: "WoodPlanks",
+    trimMat: "Limestone"
+  },
+  tactical: {
+    primary: "#475569",
+    secondary: "#1E293B",
+    accent: "#84CC16",
+    trim: "#334155",
+    wood: "#6B4F3A",
+    stone: "#64748B",
+    light: "#A3E635",
+    primaryMat: "Concrete",
+    trimMat: "DiamondPlate"
+  },
+  cyberpunk: {
+    primary: "#170F2E",
+    secondary: "#0D071A",
+    accent: "#22D3EE",
+    trim: "#F43F5E",
+    wood: "#312E81",
+    stone: "#1E1B4B",
+    light: "#22D3EE",
+    primaryMat: "Metal",
+    trimMat: "SmoothPlastic"
+  },
+  simulator: {
+    primary: "#2563EB",
+    secondary: "#1E3A8A",
+    accent: "#FACC15",
+    trim: "#FFFFFF",
+    wood: "#B45309",
+    stone: "#CBD5E1",
+    light: "#FDE047",
+    primaryMat: "SmoothPlastic",
+    trimMat: "Plastic"
+  },
+  glam: {
+    primary: "#FCE7F3",
+    secondary: "#52224E",
+    accent: "#F472B6",
+    trim: "#FCD34D",
+    wood: "#831843",
+    stone: "#F1F5F9",
+    light: "#FDF2F8",
+    primaryMat: "Marble",
+    trimMat: "Foil"
+  },
+  fantasy: {
+    primary: "#5B3A29",
+    secondary: "#312E81",
+    accent: "#C084FC",
+    trim: "#F59E0B",
+    wood: "#6B4423",
+    stone: "#6B7280",
+    light: "#DDD6FE",
+    primaryMat: "Cobblestone",
+    trimMat: "Slate"
+  }
+};
+var MODEL3D_NODE_KINDS = [
+  "part",
+  "group",
+  "stairs",
+  "arch",
+  "room",
+  "stack",
+  "wheel",
+  "tube",
+  "wedge",
+  "pillar",
+  "tree",
+  "fence",
+  "light_fixture"
+];
+var MODEL3D_TEMPLATES = [
+  "horror-corridor",
+  "anime-shrine",
+  "fps-cover-kit",
+  "cozy-island-cabin",
+  "runway-stage",
+  "obby-stage",
+  "stylized-weapon",
+  "vehicle-chassis"
+];
 var MAX_EXPANDED_PARTS = 2e3;
 var MAX_COPIES = 200;
 function round4(n) {
@@ -39905,6 +40020,19 @@ function makePartNode(opts) {
       }
     });
   }
+  if (opts.smoke) {
+    children.push({
+      name: "Smoke",
+      className: "Smoke",
+      properties: {
+        Enabled: opts.smoke.enabled ?? true,
+        Color: { Color3: parseColor(opts.smoke.color, [0.85, 0.85, 0.88]) },
+        Size: opts.smoke.size ?? 2.5,
+        Opacity: opts.smoke.opacity ?? 0.35,
+        RiseVelocity: opts.smoke.riseVelocity ?? 4
+      }
+    });
+  }
   return {
     name: opts.name,
     className: cls,
@@ -39916,10 +40044,175 @@ function makePartNode(opts) {
     _size: opts.size
   };
 }
-function compileModel3d(blueprint) {
-  if (!blueprint || typeof blueprint.name !== "string" || !blueprint.name.trim()) {
+function buildModel3dTemplate(template, styleName, customName) {
+  const defaultStyle = {
+    "horror-corridor": "horror",
+    "anime-shrine": "anime",
+    "fps-cover-kit": "tactical",
+    "cozy-island-cabin": "cozy",
+    "runway-stage": "glam",
+    "obby-stage": "simulator",
+    "stylized-weapon": "cyberpunk",
+    "vehicle-chassis": "simulator"
+  };
+  const resolvedStyle = styleName && STYLE_PALETTES[styleName] ? styleName : defaultStyle[template];
+  const p = STYLE_PALETTES[resolvedStyle];
+  switch (template) {
+    case "horror-corridor":
+      return {
+        name: customName ?? "HorrorCorridor",
+        parts: [
+          {
+            kind: "room",
+            name: "HallwayShell",
+            size: [14, 11, 24],
+            roof: "flat",
+            wallColor: p.wood,
+            wallMaterial: p.primaryMat,
+            floorColor: p.secondary,
+            floorMaterial: "Slate",
+            roofColor: p.trim,
+            roofMaterial: p.trimMat,
+            trimColor: p.trim,
+            openings: [
+              { wall: "N", width: 5, height: 8, bottom: 0, frame: true },
+              { wall: "S", width: 5, height: 8, bottom: 0, frame: true }
+            ]
+          },
+          { kind: "part", name: "CeilingBeam_N", pos: [0, 10.75, -6], size: [12.5, 0.5, 0.8], color: p.wood, material: "WoodPlanks" },
+          { kind: "part", name: "CeilingBeam_S", pos: [0, 10.75, 6], size: [12.5, 0.5, 0.8], color: p.wood, material: "WoodPlanks" },
+          { kind: "light_fixture", name: "CenterFixture", pos: [0, 10.5, 0], fixtureType: "ceiling", housingColor: p.trim, lightColor: p.light, range: 22, brightness: 1.8, volumetric: true, shadows: true },
+          { kind: "light_fixture", name: "WallSconce_L", pos: [-6, 6.5, -3], fixtureType: "sconce", housingColor: p.trim, lightColor: p.accent, range: 14, brightness: 1.2, shadows: false },
+          { kind: "light_fixture", name: "WallSconce_R", pos: [6, 6.5, 3], fixtureType: "sconce", housingColor: p.trim, lightColor: p.accent, range: 14, brightness: 1.2, shadows: false }
+        ]
+      };
+    case "anime-shrine":
+      return {
+        name: customName ?? "AnimeShrine",
+        parts: [
+          { kind: "stack", name: "Dais", pos: [0, 0, 0], segments: 2, height: 2, bottomSize: [22, 16], topSize: [18, 12], color: p.stone, material: "Cobblestone" },
+          { kind: "pillar", name: "ToriiPillar_L", pos: [-4.5, 2, 0], height: 10, radius: 0.7, round: true, color: p.primary, trimColor: p.secondary, material: p.primaryMat },
+          { kind: "pillar", name: "ToriiPillar_R", pos: [4.5, 2, 0], height: 10, radius: 0.7, round: true, color: p.primary, trimColor: p.secondary, material: p.primaryMat },
+          { kind: "part", name: "ToriiNuki", pos: [0, 9.6, 0], size: [12.2, 0.7, 0.9], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "ToriiKasagi", pos: [0, 12.4, 0], size: [14.8, 0.8, 1.3], color: p.secondary, material: p.trimMat },
+          { kind: "wedge", name: "KasagiTip_R", pos: [8.3, 12.6, 0], rot: [0, -90, 0], size: [1.3, 1.1, 1.8], color: p.secondary, material: p.trimMat, mirror: "x" },
+          { kind: "part", name: "RelicPedestal", pos: [0, 2.75, -2], size: [2, 1.5, 2], color: p.stone, material: "Slate" },
+          { kind: "part", name: "SacredCrystal", pos: [0, 4.6, -2], size: [1.1, 2.2, 1.1], color: p.accent, material: "Neon", highlight: { fillColor: p.accent, fillTransparency: 0.55, outlineColor: "#FFFFFF" }, prompt: { actionText: "Inspect Shrine", objectText: "Sacred Crystal" } },
+          { kind: "light_fixture", name: "Lantern_L", pos: [-7, 2, 4.5], fixtureType: "lantern", housingColor: p.stone, lightColor: p.light, range: 18, brightness: 1.6, shadows: true },
+          { kind: "light_fixture", name: "Lantern_R", pos: [7, 2, 4.5], fixtureType: "lantern", housingColor: p.stone, lightColor: p.light, range: 18, brightness: 1.6, shadows: false },
+          { kind: "tree", name: "SakuraTree", pos: [-9.5, 0, -6.5], height: 13, style: "sakura", trunkColor: p.wood, canopyColor: "#F9A8D4" }
+        ]
+      };
+    case "fps-cover-kit":
+      return {
+        name: customName ?? "FpsCoverKit",
+        parts: [
+          { kind: "part", name: "MainBarrier", pos: [0, 2.25, 0], size: [8, 4.5, 1.2], color: p.primary, material: "Concrete" },
+          { kind: "wedge", name: "BarrierChamfer", pos: [0, 5, 0], rot: [0, 90, 0], size: [1.2, 1, 8], color: p.trim, material: p.trimMat },
+          { kind: "part", name: "SideWing", pos: [4.6, 1.75, 2], size: [1.2, 3.5, 4], color: p.primary, material: "Concrete" },
+          { kind: "part", name: "CrateBottom", pos: [-7, 1.5, 0], size: [3.2, 3, 3.2], color: p.wood, material: "WoodPlanks" },
+          { kind: "part", name: "CrateTop", pos: [-7, 4.2, 0], size: [2.4, 2.4, 2.4], color: p.accent, material: "Metal" },
+          { kind: "wedge", name: "TacticalRamp", pos: [9.5, 1.5, 0], size: [4.2, 3, 6], color: p.secondary, material: "DiamondPlate" },
+          { kind: "part", name: "VantageDeck", pos: [9.5, 1.5, -5.5], size: [4.2, 3, 5], color: p.primary, material: "Concrete" },
+          { kind: "fence", name: "DeckRail", pos: [11.4, 3, -5.5], rot: [0, 90, 0], length: 4.5, height: 3.5, color: p.trim, material: "Metal" }
+        ]
+      };
+    case "cozy-island-cabin":
+      return {
+        name: customName ?? "CozyIslandCabin",
+        parts: [
+          {
+            kind: "room",
+            name: "CabinBody",
+            size: [16, 10, 14],
+            roof: "gable",
+            roofPitch: 25,
+            roofOverhang: 1.2,
+            wallColor: p.wood,
+            wallMaterial: p.primaryMat,
+            floorColor: p.secondary,
+            floorMaterial: "Wood",
+            roofColor: p.trim,
+            roofMaterial: "Slate",
+            trimColor: p.primary,
+            openings: [
+              { wall: "S", width: 4.5, height: 7.5, bottom: 0, frame: true },
+              { wall: "E", offset: 0, width: 4, height: 3.5, bottom: 3, frame: true, glass: true },
+              { wall: "W", offset: 0, width: 4, height: 3.5, bottom: 3, frame: true, glass: true }
+            ]
+          },
+          { kind: "stairs", name: "EntrySteps", pos: [0, 0, 8.2], steps: 2, width: 4.5, rise: 0.5, run: 0.8, color: p.stone, material: "Cobblestone" },
+          { kind: "part", name: "Chimney", pos: [-6.5, 6.5, -3], size: [2.2, 13, 2.2], color: p.stone, material: "Cobblestone", smoke: { enabled: true, size: 2.5, opacity: 0.35 } },
+          { kind: "light_fixture", name: "PorchLantern", pos: [3.2, 7.2, 7.6], fixtureType: "sconce", housingColor: p.trim, lightColor: p.light, range: 18, brightness: 1.5, shadows: true },
+          { kind: "fence", name: "GardenFence", pos: [11.5, 0, 3], length: 7, height: 3.2, color: p.primary, material: "Wood" },
+          { kind: "tree", name: "PineTree", pos: [11.5, 0, -4.5], height: 14, style: "pine", trunkColor: p.wood, canopyColor: "#15803D" }
+        ]
+      };
+    case "runway-stage":
+      return {
+        name: customName ?? "RunwayStage",
+        parts: [
+          { kind: "part", name: "MainStage", pos: [0, 0.75, -8], size: [16, 1.5, 10], color: p.primary, material: "Marble", reflectance: 0.25 },
+          { kind: "part", name: "Catwalk", pos: [0, 0.75, 6], size: [6, 1.5, 18], color: p.primary, material: "Marble", reflectance: 0.25 },
+          { kind: "part", name: "NeonEdgeStrip", pos: [2.85, 1.56, 6], size: [0.25, 0.12, 18], color: p.accent, material: "Neon", mirror: "x" },
+          { kind: "stairs", name: "StageSteps", pos: [0, 0, 15.8], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
+          { kind: "arch", name: "BackdropArch", pos: [0, 1.5, -12], span: 12, height: 10.5, thickness: 1.2, depth: 1.4, color: p.accent, material: "SmoothPlastic" },
+          { kind: "pillar", name: "StageColumn_L", pos: [-6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
+          { kind: "pillar", name: "StageColumn_R", pos: [6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
+          { kind: "part", name: "LightTruss", pos: [0, 12.9, -12], size: [15.5, 0.6, 1], color: p.secondary, material: "Metal" },
+          { kind: "light_fixture", name: "RunwaySpot", pos: [0, 12.3, -12], fixtureType: "spotlight", housingColor: p.secondary, lightColor: p.light, range: 32, brightness: 2.4, volumetric: true, shadows: true }
+        ]
+      };
+    case "obby-stage":
+      return {
+        name: customName ?? "ObbyStage",
+        parts: [
+          { kind: "part", name: "StartPad", pos: [0, 0.6, 0], size: [8, 1.2, 8], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "JumpPad", pos: [0, 0.6, -7.5], size: [4.5, 1, 4.5], color: p.accent, material: "SmoothPlastic", repeat: { count: 3, step: [0, 0.8, -5.5] } },
+          { kind: "part", name: "KillBar", pos: [0, 1.45, -7.5], size: [4.5, 0.5, 0.5], color: "#EF4444", material: "Neon", canCollide: false },
+          { kind: "part", name: "CheckpointPad", pos: [0, 0.6, -24.5], size: [6, 1.2, 6], color: p.accent, material: "SmoothPlastic", highlight: { fillColor: p.accent, fillTransparency: 0.7, outlineColor: "#FFFFFF" } },
+          { kind: "arch", name: "FinishGate", pos: [0, 1.2, -24.5], span: 5.5, height: 8, thickness: 0.7, depth: 0.8, color: p.trim, material: "Neon" }
+        ]
+      };
+    case "stylized-weapon":
+      return {
+        name: customName ?? "StylizedBlade",
+        parts: [
+          { kind: "part", name: "Pommel", shape: "Ball", pos: [0, 0.5, 0], size: [0.9, 0.9, 0.9], color: p.trim, material: "Metal" },
+          { kind: "part", name: "Grip", shape: "Cylinder", pos: [0, 1.75, 0], rot: [0, 0, 90], size: [1.6, 0.45, 0.45], color: p.secondary, material: "Fabric" },
+          { kind: "part", name: "Crossguard", pos: [0, 2.75, 0], size: [3.2, 0.45, 0.7], color: p.trim, material: "Metal" },
+          { kind: "part", name: "BladeSpine", pos: [0, 5.75, 0], size: [0.55, 5.55, 0.3], color: p.secondary, material: "Metal" },
+          { kind: "part", name: "EnergyEdge", pos: [0.35, 5.75, 0], size: [0.16, 5.4, 0.24], color: p.accent, material: "Neon", mirror: "x", highlight: { fillColor: p.accent, fillTransparency: 0.65, outlineColor: p.trim } },
+          { kind: "wedge", name: "BladeTip", pos: [0, 9.2, 0], size: [0.3, 1.35, 0.85], rot: [0, 90, 0], color: p.accent, material: "Neon" }
+        ]
+      };
+    case "vehicle-chassis":
+      return {
+        name: customName ?? "VehicleChassis",
+        parts: [
+          { kind: "part", name: "LowerFrame", pos: [0, 1.5, 0], size: [5.8, 1.1, 12], color: p.secondary, material: "Metal" },
+          { kind: "part", name: "DriverSeat", shape: "VehicleSeat", pos: [0, 2.35, -0.4], size: [2, 0.6, 2], color: "#1E293B", material: "Fabric" },
+          { kind: "wedge", name: "FrontHood", pos: [0, 2.35, -4.1], size: [5.4, 0.6, 3.6], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "CabinPillar", pos: [2.2, 3.2, 1.8], size: [0.4, 2.3, 0.4], color: p.secondary, material: "Metal", mirror: "x" },
+          { kind: "part", name: "CabinRoof", pos: [0, 4.55, 0.5], size: [5.2, 0.4, 4.6], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "Headlight", pos: [2, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
+          { kind: "part", name: "Taillight", pos: [2, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", mirror: "x" },
+          { kind: "wheel", name: "Wheel_Front", pos: [3.2, 1.15, -3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
+          { kind: "wheel", name: "Wheel_Rear", pos: [3.2, 1.15, 3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" }
+        ]
+      };
+  }
+}
+function compileModel3d(rawBlueprint) {
+  if (!rawBlueprint || typeof rawBlueprint.name !== "string" || !rawBlueprint.name.trim()) {
     throw new Error("Blueprint requires a non-empty string 'name'");
   }
+  const tplBp = rawBlueprint.template ? buildModel3dTemplate(rawBlueprint.template, rawBlueprint.style, rawBlueprint.name) : void 0;
+  const blueprint = tplBp ? {
+    ...tplBp,
+    ...rawBlueprint,
+    parts: [...tplBp.parts ?? [], ...rawBlueprint.parts ?? rawBlueprint.children ?? []]
+  } : rawBlueprint;
   const nodes = blueprint.parts ?? blueprint.children ?? [];
   const designIssues = [];
   let partBudget = 0;
@@ -40041,6 +40334,7 @@ function compileModel3d(blueprint) {
           ...n.light ? { light: n.light } : {},
           ...n.highlight ? { highlight: n.highlight } : {},
           ...n.prompt ? { prompt: n.prompt } : {},
+          ...n.smoke ? { smoke: n.smoke } : {},
           ...n.attributes ? { attributes: n.attributes } : {},
           ...childNodes.length ? { children: childNodes } : {}
         })
@@ -40505,6 +40799,200 @@ function compileModel3d(blueprint) {
       }
       return [{ name: baseName, className: "Model", children: kids }];
     }
+    if (kind === "wedge") {
+      const w = node2;
+      const lp = w.pos ?? [0, 0, 0];
+      const lm = w.rot ? eulerToMat(w.rot[0], w.rot[1], w.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const sz = [w.size[0] * world.scale[0], w.size[1] * world.scale[1], w.size[2] * world.scale[2]];
+      trackPart();
+      return [
+        makePartNode({
+          name: baseName,
+          shape: "Wedge",
+          size: sz,
+          pos: world.pos,
+          mat: world.mat,
+          ...w.color !== void 0 ? { color: w.color } : {},
+          ...w.material ? { material: w.material } : {},
+          ...w.transparency !== void 0 ? { transparency: w.transparency } : {},
+          ...w.reflectance !== void 0 ? { reflectance: w.reflectance } : {},
+          ...w.anchored !== void 0 ? { anchored: w.anchored } : {},
+          ...w.canCollide !== void 0 ? { canCollide: w.canCollide } : {},
+          ...w.pbr ? { pbr: w.pbr } : {},
+          ...w.light ? { light: w.light } : {},
+          ...w.highlight ? { highlight: w.highlight } : {},
+          ...w.attributes ? { attributes: w.attributes } : {}
+        })
+      ];
+    }
+    if (kind === "pillar") {
+      const pl = node2;
+      const lp = pl.pos ?? [0, 0, 0];
+      const lm = pl.rot ? eulerToMat(pl.rot[0], pl.rot[1], pl.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const h = pl.height ?? 10;
+      const r = pl.radius ?? 0.8;
+      const plinthH = Math.min(1, h * 0.12);
+      const shaftH = Math.max(0.5, h - plinthH * 2);
+      const kids = [];
+      const baseXf2 = composeTransform(world, [0, plinthH / 2, 0], IDENTITY_MAT);
+      const shaftXf = composeTransform(world, [0, plinthH + shaftH / 2, 0], pl.round ? eulerToMat(0, 0, 90) : IDENTITY_MAT);
+      const capXf = composeTransform(world, [0, plinthH + shaftH + plinthH / 2, 0], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "Plinth", size: [r * 2.5, plinthH, r * 2.5], pos: baseXf2.pos, mat: baseXf2.mat, color: pl.trimColor ?? pl.color ?? "stone", material: pl.material ?? "Marble" }));
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Shaft",
+          ...pl.round ? { shape: "Cylinder" } : {},
+          size: pl.round ? [shaftH, r * 2, r * 2] : [r * 2, shaftH, r * 2],
+          pos: shaftXf.pos,
+          mat: shaftXf.mat,
+          color: pl.color ?? "white",
+          material: pl.material ?? "Marble"
+        })
+      );
+      trackPart();
+      kids.push(makePartNode({ name: "Capital", size: [r * 2.5, plinthH, r * 2.5], pos: capXf.pos, mat: capXf.mat, color: pl.trimColor ?? pl.color ?? "stone", material: pl.material ?? "Marble" }));
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "tree") {
+      const tr = node2;
+      const lp = tr.pos ?? [0, 0, 0];
+      const lm = tr.rot ? eulerToMat(tr.rot[0], tr.rot[1], tr.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const h = tr.height ?? 12;
+      const style = tr.style ?? "round";
+      const trunkH = h * (style === "pine" ? 0.38 : 0.52);
+      const trunkR = Math.max(0.5, h * 0.06);
+      const kids = [];
+      const trunkXf = composeTransform(world, [0, trunkH / 2, 0], eulerToMat(0, 0, 90));
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Trunk",
+          shape: "Cylinder",
+          size: [trunkH, trunkR * 2, trunkR * 2],
+          pos: trunkXf.pos,
+          mat: trunkXf.mat,
+          color: tr.trunkColor ?? "bark",
+          material: "Wood"
+        })
+      );
+      const canopyCol = tr.canopyColor ?? (style === "sakura" ? "#F9A8D4" : style === "pine" ? "pine" : "foliage");
+      if (style === "pine") {
+        const tiers = 3;
+        for (let i = 0; i < tiers; i++) {
+          const tSize = Math.max(2.2, h * (0.48 - i * 0.11));
+          const tH = h * 0.24;
+          const cy = trunkH + i * (tH * 0.72) + tH / 2 - 0.3;
+          const tierXf = composeTransform(world, [0, cy, 0], IDENTITY_MAT);
+          trackPart();
+          kids.push(makePartNode({ name: `Canopy_${i + 1}`, size: [tSize, tH, tSize], pos: tierXf.pos, mat: tierXf.mat, color: canopyCol, material: "Grass" }));
+        }
+      } else {
+        const crownR = h * 0.36;
+        const clusters = [
+          [0, trunkH + crownR * 0.7, 0],
+          [crownR * 0.45, trunkH + crownR * 0.4, 0],
+          [-crownR * 0.45, trunkH + crownR * 0.45, crownR * 0.25],
+          [0, trunkH + crownR * 0.42, -crownR * 0.4]
+        ];
+        for (const [idx, cPos] of clusters.entries()) {
+          const cXf = composeTransform(world, cPos, IDENTITY_MAT);
+          const d = idx === 0 ? crownR * 1.45 : crownR * 1.05;
+          trackPart();
+          kids.push(makePartNode({ name: `Canopy_${idx + 1}`, shape: "Ball", size: [d, d, d], pos: cXf.pos, mat: cXf.mat, color: canopyCol, material: style === "sakura" ? "LeafyGrass" : "Grass" }));
+        }
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "fence") {
+      const fn = node2;
+      const lp = fn.pos ?? [0, 0, 0];
+      const lm = fn.rot ? eulerToMat(fn.rot[0], fn.rot[1], fn.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const len = Math.max(2, fn.length ?? 8);
+      const fh = Math.max(1.5, fn.height ?? 3.5);
+      const spacing = Math.max(1.5, fn.postSpacing ?? 3);
+      const postCount = Math.max(2, Math.round(len / spacing) + 1);
+      const railCount = Math.max(1, Math.min(4, fn.rails ?? 2));
+      const kids = [];
+      for (let i = 0; i < postCount; i++) {
+        const px = -len / 2 + len * i / (postCount - 1);
+        const pXf = composeTransform(world, [px, fh / 2, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: `Post_${i + 1}`, size: [0.35, fh, 0.35], pos: pXf.pos, mat: pXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
+      }
+      for (let r = 0; r < railCount; r++) {
+        const ry = (r + 1) / (railCount + 0.5) * fh * 0.85;
+        const rXf = composeTransform(world, [0, ry, 0], IDENTITY_MAT);
+        trackPart();
+        kids.push(makePartNode({ name: `Rail_${r + 1}`, size: [len - 0.35, 0.22, 0.16], pos: rXf.pos, mat: rXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
+      }
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+    if (kind === "light_fixture") {
+      const lf = node2;
+      const lp = lf.pos ?? [0, 0, 0];
+      const lm = lf.rot ? eulerToMat(lf.rot[0], lf.rot[1], lf.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const fType = lf.fixtureType ?? "lantern";
+      const hColor = lf.housingColor ?? "iron";
+      const lColor = lf.lightColor ?? "neon_gold";
+      const kids = [];
+      const isSpot = fType === "spotlight";
+      const houseSize = fType === "sconce" ? [0.4, 0.8, 0.5] : fType === "ceiling" ? [1.6, 0.4, 1.6] : isSpot ? [0.9, 0.9, 1.2] : [1, 1.4, 1];
+      const hXf = composeTransform(world, [0, houseSize[1] / 2, 0], IDENTITY_MAT);
+      trackPart();
+      kids.push(makePartNode({ name: "Housing", size: houseSize, pos: hXf.pos, mat: hXf.mat, color: hColor, material: "Metal" }));
+      const lensSize = [houseSize[0] * 0.72, 0.22, houseSize[2] * 0.72];
+      const lXf = composeTransform(world, [0, houseSize[1] + 0.11, 0], IDENTITY_MAT);
+      const lensChildren = [];
+      if (lf.volumetric) {
+        lensChildren.push({ name: "Att0", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({ name: "Att1", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({
+          name: "VolumetricBeam",
+          className: "Beam",
+          properties: {
+            Width0: 0.7,
+            Width1: 3.6,
+            LightEmission: 1,
+            FaceCamera: true,
+            Color: { ColorSequence: [{ Time: 0, Color: parseColor(lColor) }, { Time: 1, Color: parseColor(lColor) }] },
+            Transparency: { NumberSequence: [{ Time: 0, Value: 0.72 }, { Time: 1, Value: 1 }] }
+          }
+        });
+      }
+      trackPart();
+      kids.push(
+        makePartNode({
+          name: "Emitter",
+          size: lensSize,
+          pos: lXf.pos,
+          mat: lXf.mat,
+          color: lColor,
+          material: "Neon",
+          light: {
+            type: isSpot ? "Spot" : "Point",
+            color: lColor,
+            range: lf.range ?? 18,
+            brightness: lf.brightness ?? 1.8,
+            ...isSpot ? { angle: 65, face: "Bottom" } : {},
+            shadows: lf.shadows ?? true
+          },
+          children: lensChildren
+        })
+      );
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
   const rootChildren = [];
@@ -40582,14 +41070,22 @@ function parseCFrameProp(cfRaw, posRaw) {
 function analyzeModel3d(model) {
   const parts = [];
   const issues = [];
+  let shadowLightCount = 0;
+  let neonPartCount = 0;
   const visit2 = (n, prefix) => {
     const label = prefix ? `${prefix}.${n.name ?? n.className}` : n.name ?? n.className;
+    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
+      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+    }
     if (BASEPART_CLASSES.has(n.className)) {
       const props = n.properties ?? {};
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
       const { pos, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
       const transparency = typeof props.Transparency === "number" ? props.Transparency : 0;
+      const matVal = props.Material;
+      const material = typeof matVal === "string" ? matVal : isPlainObject3(matVal) && typeof matVal.Enum === "string" ? matVal.Enum : "SmoothPlastic";
+      if (material === "Neon") neonPartCount += 1;
       if (size.some((s) => !Number.isFinite(s) || s <= 1e-3 || s > R15_SCALE_REFERENCE.maxPartSize)) {
         issues.push({
           severity: "error",
@@ -40614,11 +41110,27 @@ function analyzeModel3d(model) {
           message: "Anchored is false; part will fall or move under physics unless intentional"
         });
       }
-      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency });
+      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
     }
     for (const c of n.children ?? []) visit2(c, label);
   };
   visit2(model, "");
+  if (shadowLightCount > 6) {
+    issues.push({
+      severity: "warning",
+      code: "shadow-light-overload",
+      part: model.name ?? model.className,
+      message: `${shadowLightCount} shadow-casting lights exceed 6; disable Shadows on fill lights for mobile FPS in Future lighting`
+    });
+  }
+  if (neonPartCount > 20) {
+    issues.push({
+      severity: "warning",
+      code: "excessive-neon-bloom",
+      part: model.name ?? model.className,
+      message: `${neonPartCount} Neon parts may cause bloom washout; use Neon sparingly for focal accents`
+    });
+  }
   if (parts.length === 0) {
     return {
       partCount: 0,
@@ -40896,6 +41408,50 @@ var GUI_THEMES = {
     gradientDark: "#FDE68A",
     panelTransparency: 0,
     buttonStyle: "glossy"
+  },
+  glam: {
+    bg: "#261224",
+    surface: "#3B1938",
+    surfaceAlt: "#52224E",
+    accent: "#F472B6",
+    accent2: "#FCD34D",
+    success: "#34D399",
+    warning: "#FBBF24",
+    danger: "#FB7185",
+    text: "#FFF1F2",
+    textMuted: "#FBCFE8",
+    stroke: "#FBCFE8",
+    cornerRadius: 16,
+    strokeThickness: 2.5,
+    font: "GothamBold",
+    bodyFont: "GothamMedium",
+    gradientAngle: 120,
+    gradientLight: "#6B2D66",
+    gradientDark: "#2E122B",
+    panelTransparency: 0.02,
+    buttonStyle: "glossy"
+  },
+  cozy: {
+    bg: "#172A2A",
+    surface: "#213E3B",
+    surfaceAlt: "#2C524E",
+    accent: "#34D399",
+    accent2: "#FBBF24",
+    success: "#22C55E",
+    warning: "#F59E0B",
+    danger: "#EF4444",
+    text: "#ECFDF5",
+    textMuted: "#A7F3D0",
+    stroke: "#A7F3D0",
+    cornerRadius: 14,
+    strokeThickness: 2,
+    font: "FredokaOne",
+    bodyFont: "GothamMedium",
+    gradientAngle: 90,
+    gradientLight: "#376661",
+    gradientDark: "#1D3633",
+    panelTransparency: 0.03,
+    buttonStyle: "bevel"
   }
 };
 var GUI_TEMPLATES = [
@@ -40906,7 +41462,11 @@ var GUI_TEMPLATES = [
   "dialog",
   "quest-log",
   "leaderboard",
-  "daily-reward"
+  "daily-reward",
+  "gacha-summon",
+  "battle-pass",
+  "combat-hud",
+  "character-loadout"
 ];
 var GUI_NODE_KINDS = [
   "frame",
@@ -41097,6 +41657,48 @@ function makeTextProps(node2, tokens, defaults) {
   if (node2.richText) props.RichText = true;
   return props;
 }
+function relLuminance(rgb) {
+  const lin = (c) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+function wcagContrast(a, b) {
+  const l1 = relLuminance(a);
+  const l2 = relLuminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function contrastText(bgHex) {
+  const bgRgb = parseColor(bgHex, parseColor("#181B22"));
+  const darkRgb = parseColor("#0F172A");
+  const lightRgb = parseColor("#FFFFFF");
+  return wcagContrast(bgRgb, darkRgb) >= wcagContrast(bgRgb, lightRgb) ? "#0F172A" : "#FFFFFF";
+}
+function makeTopGloss(cornerPx) {
+  return {
+    name: "TopGloss",
+    className: "Frame",
+    properties: {
+      Size: udim2Scale(0.96, 0.42),
+      Position: udim2Scale(0.5, 0.06),
+      AnchorPoint: { Vector2: [0.5, 0] },
+      BackgroundColor3: color3Val("#FFFFFF", "#FFFFFF"),
+      BackgroundTransparency: 0.72,
+      BorderSizePixel: 0,
+      Active: false,
+      ZIndex: 1
+    },
+    children: [
+      makeCorner(Math.max(4, cornerPx - 2)),
+      {
+        name: "GlossFade",
+        className: "UIGradient",
+        properties: {
+          Rotation: 90,
+          Transparency: { NumberSequence: [{ Time: 0, Value: 0 }, { Time: 1, Value: 1 }] }
+        }
+      }
+    ]
+  };
+}
 function variantColor(variant, tokens) {
   switch (variant) {
     case "secondary":
@@ -41202,7 +41804,7 @@ function compileGuiNode(node2, tokens, counter) {
           AutoButtonColor: true,
           Selectable: true,
           Text: "X",
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.danger), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true,
           TextWrapped: true
@@ -41273,7 +41875,7 @@ function compileGuiNode(node2, tokens, counter) {
           AutoButtonColor: true,
           Selectable: true,
           Text: "+",
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true
         },
@@ -41309,7 +41911,10 @@ function compileGuiNode(node2, tokens, counter) {
             BackgroundColor3: color3Val(fillHex, tokens.success),
             BorderSizePixel: 0
           },
-          children: [makeCorner(Math.min(12, tokens.cornerRadius))]
+          children: [
+            makeCorner(Math.min(12, tokens.cornerRadius)),
+            ...tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(Math.min(10, tokens.cornerRadius))] : []
+          ]
         },
         {
           name: "BarLabel",
@@ -41396,7 +42001,7 @@ function compileGuiNode(node2, tokens, counter) {
           BorderSizePixel: 0,
           ZIndex: 3,
           Text: node2.badge ?? `x${node2.qty ?? 1}`,
-          TextColor3: color3Val("#0F172A", "#0F172A"),
+          TextColor3: color3Val(contrastText(rarityHex), "#0F172A"),
           Font: { Enum: tokens.font },
           TextScaled: true
         },
@@ -41416,7 +42021,7 @@ function compileGuiNode(node2, tokens, counter) {
           AutoButtonColor: true,
           Selectable: true,
           Text: node2.price,
-          TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
           Font: { Enum: tokens.font },
           TextScaled: true
         },
@@ -41424,6 +42029,7 @@ function compileGuiNode(node2, tokens, counter) {
           makeCorner(8),
           makeStroke(tokens.stroke, 1.5),
           makeTextConstraint(11, 20),
+          ...tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(6)] : [],
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
         ]
       });
@@ -41500,7 +42106,7 @@ function compileGuiNode(node2, tokens, counter) {
           AutoButtonColor: true,
           Selectable: true,
           Text: label,
-          TextColor3: color3Val(void 0, isSelected ? "#0F172A" : tokens.text),
+          TextColor3: color3Val(void 0, isSelected ? contrastText(tokens.accent) : contrastText(tokens.surfaceAlt)),
           Font: { Enum: tokens.bodyFont },
           TextScaled: true
         },
@@ -41551,7 +42157,7 @@ function compileGuiNode(node2, tokens, counter) {
             AutoButtonColor: true,
             Selectable: true,
             Text: isOn ? "ON" : "OFF",
-            TextColor3: color3Val("#FFFFFF", "#FFFFFF"),
+            TextColor3: color3Val(contrastText(isOn ? tokens.success : tokens.bg), "#FFFFFF"),
             Font: { Enum: tokens.font },
             TextScaled: true
           },
@@ -41691,7 +42297,6 @@ function compileGuiNode(node2, tokens, counter) {
   if (kind === "button") {
     const cls = node2.nineSlice ? "ImageButton" : "TextButton";
     const bgHex = node2.bg ?? variantColor(node2.variant, tokens);
-    const useDarkText = !node2.variant || node2.variant === "warning" || bgHex.toUpperCase() === "#FACC15";
     const props = {
       ...baseProps(bgHex, 0),
       AutoButtonColor: true,
@@ -41702,7 +42307,7 @@ function compileGuiNode(node2, tokens, counter) {
         props,
         makeTextProps(node2, tokens, {
           text: node2.text ?? node2.name,
-          color: node2.textColor ?? (useDarkText && (tokens.buttonStyle === "glossy" || tokens.accent === "#FACC15") ? "#0F172A" : "#FFFFFF"),
+          color: node2.textColor ?? contrastText(bgHex),
           font: tokens.font
         })
       );
@@ -41718,8 +42323,9 @@ function compileGuiNode(node2, tokens, counter) {
         makeStroke(node2.strokeColor ?? tokens.stroke, node2.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85))
       ]
     };
-    if (tokens.buttonStyle === "glossy" && !node2.nineSlice) {
+    if ((tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") && !node2.nineSlice) {
       btn.children.push(makeGradient("#FFFFFF", bgHex, 90));
+      btn.children.push(makeTopGloss(node2.cornerRadius ?? tokens.cornerRadius));
     }
     return attachModifiers(btn, cls === "TextButton", true);
   }
@@ -42277,6 +42883,178 @@ function buildTemplateBlueprint(bp) {
     ];
     return out;
   }
+  if (tpl === "gacha-summon") {
+    out.name ??= "GachaSummonGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "SummonModal",
+        pos: [0.5, 0.5],
+        size: [0.74, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.48,
+        minSize: [340, 230],
+        maxSize: [1080, 730],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SUMMON BANNER" },
+          { kind: "viewport", name: "BannerPreview", pos: [0.04, 0.19], size: [0.42, 0.54] },
+          {
+            kind: "panel",
+            name: "OddsPanel",
+            pos: [0.96, 0.19],
+            size: [0.48, 0.4],
+            anchor: [1, 0],
+            children: [
+              { kind: "label", name: "MythicOdds", pos: [0.5, 0.08], size: [0.9, 0.22], anchor: [0.5, 0], text: "MYTHIC  0.5%   |   LEGENDARY  3.0%", textColor: RARITY_COLORS.legendary },
+              { kind: "label", name: "EpicOdds", pos: [0.5, 0.34], size: [0.9, 0.22], anchor: [0.5, 0], text: "EPIC  15.0%   |   RARE  81.5%", textColor: RARITY_COLORS.rare },
+              { kind: "bar", name: "PityBar", pos: [0.5, 0.88], size: [0.9, 0.28], anchor: [0.5, 1], label: "PITY  42 / 50", value: 42, max: 50, barColor: RARITY_COLORS.mythic }
+            ]
+          },
+          { kind: "toggle", name: "AutoSkip", label: "Auto Skip", pos: [0.96, 0.62], size: [0.48, 0.13], anchor: [1, 0], enabled: false },
+          { kind: "button", name: "SummonX1Btn", pos: [0.27, 0.94], size: [0.42, 0.15], anchor: [0.5, 1], text: "SUMMON x1  (50 Gems)", variant: "secondary" },
+          { kind: "button", name: "SummonX10Btn", pos: [0.73, 0.94], size: [0.42, 0.15], anchor: [0.5, 1], text: "SUMMON x10  (450 Gems)", variant: "warning" }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "battle-pass") {
+    out.name ??= "BattlePassGui";
+    const rewards = bp.items ?? [
+      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250" },
+      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost" },
+      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail" },
+      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword" },
+      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!" }
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "BattlePassModal",
+        pos: [0.5, 0.5],
+        size: [0.78, 0.76],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.58,
+        minSize: [340, 215],
+        maxSize: [1120, 710],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SEASON PASS" },
+          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, barColor: "#F59E0B" },
+          {
+            kind: "scroll",
+            name: "RewardTrack",
+            pos: [0.5, 0.34],
+            size: [0.95, 0.43],
+            anchor: [0.5, 0],
+            autoCanvasSize: "X",
+            padding: 0.02,
+            layout: { kind: "list", direction: "Horizontal", padding: 0.02, verticalAlignment: "Center" },
+            children: rewards.map((r, idx) => ({
+              kind: "slot",
+              name: `TierSlot_${idx + 1}`,
+              title: r.name,
+              price: r.price,
+              rarity: r.rarity,
+              badge: r.badge,
+              size: [0.22, 0.92],
+              layoutOrder: idx + 1
+            }))
+          },
+          { kind: "button", name: "UnlockPremiumBtn", pos: [0.5, 0.94], size: [0.48, 0.15], anchor: [0.5, 1], text: "UNLOCK PREMIUM PASS", variant: "warning" }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "combat-hud") {
+    out.name ??= "CombatHudGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "MatchScorePill",
+        pos: [0.5, 0.03],
+        size: [0.28, 0.1],
+        anchor: [0.5, 0],
+        children: [
+          { kind: "label", name: "TimerText", pos: [0.5, 0.5], size: [0.9, 0.78], anchor: [0.5, 0.5], text: "ROUND 2  \u2022  01:45  \u2022  3 - 1" }
+        ]
+      },
+      {
+        kind: "frame",
+        name: "VitalsDock",
+        pos: [0.02, 0.96],
+        size: [0.3, 0.16],
+        anchor: [0, 1],
+        bgAlpha: 1,
+        layout: { kind: "list", direction: "Vertical", padding: 0.1, verticalAlignment: "Bottom" },
+        children: [
+          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, barColor: "#22C55E", layoutOrder: 1 },
+          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, barColor: "#38BDF8", layoutOrder: 2 }
+        ]
+      },
+      {
+        kind: "panel",
+        name: "AbilityBar",
+        pos: [0.5, 0.96],
+        size: [0.56, 0.18],
+        anchor: [0.5, 1],
+        aspectRatio: 5.5,
+        minSize: [300, 56],
+        maxSize: [600, 110],
+        padding: 0.05,
+        layout: { kind: "list", direction: "Horizontal", padding: 0.025, horizontalAlignment: "Center", verticalAlignment: "Center" },
+        children: ["Z", "X", "C", "V", "F"].map((keyLabel, idx) => ({
+          kind: "button",
+          name: `Skill_${keyLabel}`,
+          size: [0.18, 0.88],
+          text: keyLabel,
+          variant: idx === 4 ? "warning" : "primary",
+          layoutOrder: idx + 1
+        }))
+      }
+    ];
+    return out;
+  }
+  if (tpl === "character-loadout") {
+    out.name ??= "LoadoutGui";
+    const items = bp.items ?? [
+      { name: "Cyber Helm", rarity: "epic", badge: "ON" },
+      { name: "Neon Katana", rarity: "legendary", badge: "+40" },
+      { name: "Shadow Cape", rarity: "rare" },
+      { name: "Halo Aura", rarity: "mythic" }
+    ];
+    out.children = [
+      {
+        kind: "panel",
+        name: "LoadoutModal",
+        pos: [0.5, 0.5],
+        size: [0.8, 0.78],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.6,
+        minSize: [340, 212],
+        maxSize: [1120, 700],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "CHARACTER LOADOUT" },
+          { kind: "tabs", name: "SlotTabs", pos: [0.5, 0.18], size: [0.95, 0.11], anchor: [0.5, 0], tabs: bp.tabs ?? ["Outfits", "Weapons", "Auras", "Pets"] },
+          { kind: "grid", name: "LoadoutGrid", pos: [0.025, 0.31], size: [0.35, 0.64], items, itemsLayout: { kind: "grid", cellSize: [0.46, 0.46], padding: 0.03 } },
+          { kind: "viewport", name: "CharacterStage3D", pos: [0.54, 0.31], size: [0.28, 0.64], anchor: [0.5, 0] },
+          {
+            kind: "panel",
+            name: "StatsCard",
+            pos: [0.975, 0.31],
+            size: [0.28, 0.64],
+            anchor: [1, 0],
+            children: [
+              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, barColor: "#F43F5E" },
+              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, barColor: "#38BDF8" },
+              { kind: "button", name: "EquipBestBtn", pos: [0.5, 0.92], size: [0.88, 0.24], anchor: [0.5, 1], text: "EQUIP BEST", variant: "success" }
+            ]
+          }
+        ]
+      }
+    ];
+    return out;
+  }
   out.name ??= "DailyRewardGui";
   const days = bp.items ?? [
     { name: "Day 1", rarity: "common", badge: "+100" },
@@ -42334,10 +43112,11 @@ function generateGuiController(screenName, model) {
   const hasClose = JSON.stringify(model).includes('"CloseButton"');
   return [
     "--!strict",
-    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Server-Authoritative Intent hooks).",
+    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Esc/B close + Server-Authoritative Intent hooks).",
     'local GuiService = game:GetService("GuiService")',
     'local Players = game:GetService("Players")',
     'local TweenService = game:GetService("TweenService")',
+    'local UserInputService = game:GetService("UserInputService")',
     "",
     `local SCREEN_NAME = "${safeName}"`,
     "local localPlayer = Players.LocalPlayer",
@@ -42350,10 +43129,20 @@ function generateGuiController(screenName, model) {
     "local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)",
     "local MODAL_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)",
     "",
-    "local function tweenScale(btn: GuiObject, target: number)",
+    "local function playClick()",
+    '	local sound = screen:FindFirstChild("ClickSound", true)',
+    '	if sound and sound:IsA("Sound") then',
+    "		sound:Play()",
+    "	end",
+    "end",
+    "",
+    "local function tweenScale(btn: GuiObject, target: number, rot: number?)",
     '	local uiScale = btn:FindFirstChildOfClass("UIScale")',
     "	if uiScale then",
     "		TweenService:Create(uiScale, HOVER_INFO, { Scale = target }):Play()",
+    "	end",
+    "	if rot ~= nil then",
+    "		TweenService:Create(btn, HOVER_INFO, { Rotation = rot }):Play()",
     "	end",
     "end",
     "",
@@ -42377,24 +43166,25 @@ function generateGuiController(screenName, model) {
     "",
     "local function bindButton(btn: GuiButton)",
     "	btn.MouseEnter:Connect(function()",
-    "		tweenScale(btn, 1.04)",
+    "		tweenScale(btn, 1.04, 1)",
     "	end)",
     "	btn.MouseLeave:Connect(function()",
-    "		tweenScale(btn, 1.0)",
+    "		tweenScale(btn, 1.0, 0)",
     "	end)",
     "	btn.MouseButton1Down:Connect(function()",
-    "		tweenScale(btn, 0.95)",
+    "		tweenScale(btn, 0.95, 0)",
     "	end)",
     "	btn.MouseButton1Up:Connect(function()",
-    "		tweenScale(btn, 1.04)",
+    "		tweenScale(btn, 1.04, 0)",
     "	end)",
-    '	if string.sub(btn.Name, 1, 7) == "Toggle_" then',
-    "		btn.Activated:Connect(function()",
+    "	btn.Activated:Connect(function()",
+    "		playClick()",
+    '		if string.sub(btn.Name, 1, 7) == "Toggle_" then',
     '			local on = btn.Text == "ON"',
     '			btn.Text = if on then "OFF" else "ON"',
     "			-- Fire RemoteEvent here for persistent server settings",
-    "		end)",
-    "	end",
+    "		end",
+    "	end)",
     "end",
     "",
     "local firstSelectable: GuiButton? = nil",
@@ -42414,6 +43204,17 @@ function generateGuiController(screenName, model) {
       '		local rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
       '		if rootModal and rootModal:IsA("GuiObject") then',
       "			setModalOpen(rootModal, false)",
+      "		end",
+      "	end)",
+      "	UserInputService.InputBegan:Connect(function(input, processed)",
+      "		if processed then",
+      "			return",
+      "		end",
+      "		if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then",
+      '			local rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
+      '			if rootModal and rootModal:IsA("GuiObject") and rootModal.Visible then',
+      "				setModalOpen(rootModal, false)",
+      "			end",
       "		end",
       "	end)",
       "end"
@@ -42588,6 +43389,22 @@ function analyzeGui(model) {
         message: "TextScaled=true without UITextSizeConstraint risks oversized text on large monitors"
       });
     }
+    if (TEXT_CLASSES.has(n.className)) {
+      const bgAlpha = typeof props.BackgroundTransparency === "number" ? props.BackgroundTransparency : 0;
+      const bgVal = isPlainObject3(props.BackgroundColor3) && Array.isArray(props.BackgroundColor3.Color3) ? props.BackgroundColor3.Color3 : void 0;
+      const fgVal = isPlainObject3(props.TextColor3) && Array.isArray(props.TextColor3.Color3) ? props.TextColor3.Color3 : void 0;
+      if (bgAlpha <= 0.35 && bgVal && bgVal.length >= 3 && fgVal && fgVal.length >= 3) {
+        const ratio = wcagContrast([Number(bgVal[0]), Number(bgVal[1]), Number(bgVal[2])], [Number(fgVal[0]), Number(fgVal[1]), Number(fgVal[2])]);
+        if (ratio < 3) {
+          issues.push({
+            severity: "warning",
+            code: "low-contrast-text",
+            node: path,
+            message: `WCAG contrast ratio ${round42(ratio)}:1 is below 3.0:1; increase text/background contrast`
+          });
+        }
+      }
+    }
     if (ignoreInset && (depth === 1 || BUTTON_CLASSES.has(n.className)) && posUdim && posUdim[2] < 0.08 && props.Visible !== false) {
       issues.push({
         severity: "warning",
@@ -42725,6 +43542,210 @@ function compileGui(rawBlueprint) {
     out.controller = generateGuiController(screenName, model);
   }
   return out;
+}
+
+// src/core/luau-emit.ts
+var PROP_ENUM_MAP = {
+  Shape: "PartType",
+  Material: "Material",
+  TopSurface: "SurfaceType",
+  BottomSurface: "SurfaceType",
+  Style: "Style",
+  Face: "NormalId",
+  AlphaMode: "AlphaMode",
+  DepthMode: "HighlightDepthMode",
+  CollisionFidelity: "CollisionFidelity",
+  RenderFidelity: "RenderFidelity",
+  LevelOfDetail: "ModelLevelOfDetail",
+  MeshType: "MeshType",
+  KeyboardKeyCode: "KeyCode",
+  ZIndexBehavior: "ZIndexBehavior",
+  ScreenInsets: "ScreenInsets",
+  SafeAreaCompatibility: "SafeAreaCompatibility",
+  Font: "Font",
+  ScaleType: "ScaleType",
+  ResampleMode: "ResamplerMode",
+  TextXAlignment: "TextXAlignment",
+  TextYAlignment: "TextYAlignment",
+  TextTruncate: "TextTruncate",
+  AutomaticSize: "AutomaticSize",
+  AutomaticCanvasSize: "AutomaticSize",
+  ScrollingDirection: "ScrollingDirection",
+  ElasticBehavior: "ElasticBehavior",
+  SizeConstraint: "SizeConstraint",
+  FillDirection: "FillDirection",
+  HorizontalAlignment: "HorizontalAlignment",
+  VerticalAlignment: "VerticalAlignment",
+  SortOrder: "SortOrder",
+  AspectType: "AspectType",
+  DominantAxis: "DominantAxis",
+  ApplyStrokeMode: "ApplyStrokeMode",
+  LineJoinMode: "LineJoinMode",
+  FlexMode: "UIFlexMode",
+  ItemLineAlignment: "ItemLineAlignment",
+  EasingStyle: "EasingStyle",
+  EasingDirection: "EasingDirection",
+  ActuatorType: "ActuatorType",
+  EmissionDirection: "NormalId"
+};
+function fmtNum(n) {
+  const r = Math.round(n * 1e4) / 1e4;
+  return String(Object.is(r, -0) ? 0 : r);
+}
+function fmtAttr(v) {
+  if (typeof v === "boolean" || typeof v === "number") return String(v);
+  if (typeof v === "string") return JSON.stringify(v);
+  if (isPlainObject3(v)) {
+    if (typeof v.String === "string") return JSON.stringify(v.String);
+    if (typeof v.Bool === "boolean") return String(v.Bool);
+    if (typeof v.Float64 === "number") return fmtNum(v.Float64);
+    if (typeof v.Float32 === "number") return fmtNum(v.Float32);
+    if (typeof v.Int32 === "number") return String(Math.round(v.Int32));
+    if (typeof v.Int64 === "number") return String(Math.round(v.Int64));
+  }
+  return JSON.stringify(String(v));
+}
+function fmtValue(prop, val) {
+  if (typeof val === "boolean") return String(val);
+  if (typeof val === "number") return fmtNum(val);
+  if (typeof val === "string") {
+    const enumType2 = PROP_ENUM_MAP[prop];
+    if (enumType2 && /^[A-Za-z0-9_]+$/.test(val)) return `Enum.${enumType2}.${val}`;
+    return JSON.stringify(val);
+  }
+  if (Array.isArray(val) && val.length >= 2) {
+    if (val.length === 3 && (prop === "Color" || prop === "Color3" || prop === "BackgroundColor3" || prop === "TextColor3" || prop === "ImageColor3")) {
+      return `Color3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
+    }
+    if (val.length === 3) return `Vector3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
+    if (val.length === 2 && !Array.isArray(val[0])) return `Vector2.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))})`;
+  }
+  if (!isPlainObject3(val)) return void 0;
+  const keys = Object.keys(val);
+  if (keys.length === 0) return void 0;
+  const kind = keys[0];
+  const inner = val[kind];
+  if (kind === "String" && typeof inner === "string") return JSON.stringify(inner);
+  if (kind === "Bool" && typeof inner === "boolean") return String(inner);
+  if ((kind === "Float64" || kind === "Float32" || kind === "Int32" || kind === "Int64") && typeof inner === "number") return fmtNum(inner);
+  if (kind === "Vector3" && Array.isArray(inner) && inner.length >= 3) {
+    return `Vector3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
+  }
+  if (kind === "Vector2" && Array.isArray(inner) && inner.length >= 2) {
+    return `Vector2.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
+  }
+  if (kind === "Color3" && Array.isArray(inner) && inner.length >= 3) {
+    return `Color3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
+  }
+  if (kind === "Color3uint8" && Array.isArray(inner) && inner.length >= 3) {
+    return `Color3.fromRGB(${Math.round(Number(inner[0]))}, ${Math.round(Number(inner[1]))}, ${Math.round(Number(inner[2]))})`;
+  }
+  if (kind === "BrickColor") return `BrickColor.new(${JSON.stringify(String(inner))})`;
+  if (kind === "UDim" && Array.isArray(inner) && inner.length >= 2) {
+    return `UDim.new(${fmtNum(Number(inner[0]))}, ${Math.round(Number(inner[1]))})`;
+  }
+  if (kind === "UDim2" && Array.isArray(inner) && inner.length >= 2 && Array.isArray(inner[0]) && Array.isArray(inner[1])) {
+    return `UDim2.new(${fmtNum(Number(inner[0][0]))}, ${Math.round(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${Math.round(Number(inner[1][1]))})`;
+  }
+  if (kind === "Rect" && Array.isArray(inner)) {
+    if (Array.isArray(inner[0]) && Array.isArray(inner[1])) {
+      return `Rect.new(${fmtNum(Number(inner[0][0]))}, ${fmtNum(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${fmtNum(Number(inner[1][1]))})`;
+    }
+    if (inner.length >= 4) {
+      return `Rect.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))}, ${fmtNum(Number(inner[3]))})`;
+    }
+  }
+  if (kind === "NumberRange" && Array.isArray(inner) && inner.length >= 2) {
+    return `NumberRange.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
+  }
+  if (kind === "NumberSequence") {
+    if (typeof inner === "number") return `NumberSequence.new(${fmtNum(inner)})`;
+    if (Array.isArray(inner)) {
+      const kps = inner.map((kp) => {
+        const k = kp;
+        return `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope ?? 0)})`;
+      });
+      return `NumberSequence.new({ ${kps.join(", ")} })`;
+    }
+  }
+  if (kind === "ColorSequence") {
+    if (isPlainObject3(inner) && Array.isArray(inner.Color3)) {
+      const c = inner.Color3;
+      return `ColorSequence.new(Color3.new(${fmtNum(Number(c[0]))}, ${fmtNum(Number(c[1]))}, ${fmtNum(Number(c[2]))}))`;
+    }
+    if (Array.isArray(inner)) {
+      const kps = inner.map((kp) => {
+        const k = kp;
+        return `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`;
+      });
+      return `ColorSequence.new({ ${kps.join(", ")} })`;
+    }
+  }
+  if (kind === "PhysicalProperties" && isPlainObject3(inner)) {
+    return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
+  }
+  if (kind === "CFrame" && isPlainObject3(inner)) {
+    const pos = Array.isArray(inner.position) ? inner.position : [0, 0, 0];
+    const ori = Array.isArray(inner.orientation) ? inner.orientation : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const comps = [...pos, ...ori[0] ?? [1, 0, 0], ...ori[1] ?? [0, 1, 0], ...ori[2] ?? [0, 0, 1]].map((x) => fmtNum(Number(x)));
+    return `CFrame.new(${comps.join(", ")})`;
+  }
+  if (kind === "Enum") {
+    const enumType2 = PROP_ENUM_MAP[prop] ?? prop;
+    if (typeof inner === "string" && /^[A-Za-z0-9_]+$/.test(inner)) {
+      return `Enum.${enumType2}.${inner}`;
+    }
+    return `Enum.${enumType2}:FromValue(${Math.round(Number(inner))})`;
+  }
+  return void 0;
+}
+function resolveAssetFormat(requested, projectMode) {
+  if (requested === "luau") return "luau";
+  if (requested === "model.json") return "model.json";
+  if (projectMode === "script-sync") return "luau";
+  return "model.json";
+}
+function emitLuauBuilder(root, headerComment) {
+  const lines = [
+    "--!strict",
+    headerComment ? `-- ${headerComment}` : "-- Generated by RGblox adaptive builder (zero external sync tool required).",
+    "",
+    "return function(parent: Instance?): Instance"
+  ];
+  let idx = 0;
+  const emitNode = (node2, parentVar) => {
+    idx += 1;
+    const varName = `n${idx}`;
+    lines.push(`	local ${varName} = Instance.new(${JSON.stringify(node2.className)})`);
+    if (node2.name) lines.push(`	${varName}.Name = ${JSON.stringify(node2.name)}`);
+    if (node2.properties) {
+      const propKeys = Object.keys(node2.properties).sort();
+      for (const k of propKeys) {
+        const expr = fmtValue(k, node2.properties[k]);
+        if (expr !== void 0) {
+          lines.push(`	(${varName} :: any)[${JSON.stringify(k)}] = ${expr}`);
+        }
+      }
+    }
+    if (node2.attributes) {
+      for (const k of Object.keys(node2.attributes).sort()) {
+        lines.push(`	${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(node2.attributes[k])})`);
+      }
+    }
+    for (const child of node2.children ?? []) {
+      emitNode(child, varName);
+    }
+    if (parentVar) {
+      lines.push(`	${varName}.Parent = ${parentVar}`);
+    }
+    return varName;
+  };
+  const rootVar = emitNode(root);
+  lines.push(`	${rootVar}.Parent = parent`);
+  lines.push(`	return ${rootVar}`);
+  lines.push("end");
+  lines.push("");
+  return lines.join("\n");
 }
 
 // src/luau/hash.ts
@@ -44629,7 +45650,7 @@ function registerTools(server, ctx) {
   reg(
     "project_inspect",
     {
-      description: "Summarize mode, Rojo detection, counts, and tree outline. Read-only.",
+      description: "Summarize project mode (native/script-sync/rojo), counts, and tree outline. Read-only.",
       inputSchema: {
         project_dir: projectDirArg,
         under: external_exports.string().optional().describe('Subtree path, e.g. "ServerScriptService.Server".'),
@@ -44694,7 +45715,7 @@ function registerTools(server, ctx) {
   reg(
     "sourcemap_generate",
     {
-      description: "Generate Rojo-compatible sourcemap.json without Rojo. Writes only if write=true.",
+      description: "Generate sourcemap.json for luau-lsp (no external sync tool required). Writes only if write=true.",
       inputSchema: {
         project_dir: projectDirArg,
         write: external_exports.boolean().optional().describe("Write file (default false)."),
@@ -44874,7 +45895,7 @@ function registerTools(server, ctx) {
   reg(
     "rojo_build",
     {
-      description: "Run `rojo build` to output a place/model inside project.",
+      description: "Optional Rojo adapter: run `rojo build` only when the project uses Rojo.",
       inputSchema: { project_dir: projectDirArg, output: external_exports.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
@@ -44937,13 +45958,16 @@ function registerTools(server, ctx) {
   reg(
     "model_build",
     {
-      description: "Build Rojo .model.json from 3D blueprint (primitives, mirror/radial/repeat, rooms/stairs/arches/stacks/wheels/tubes) with 3D spatial QA, inspect existing .model.json, or list presets.",
+      description: "Build 3D Roblox models from blueprints or 8 trending genre kits as .model.json or --!strict Luau with spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
-        blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("3D blueprint object (for mode=build)."),
-        output: external_exports.string().optional().describe("Relative .model.json path inside project (for write=true)."),
-        write: external_exports.boolean().optional().describe("Write .model.json to output (default false: dry-run QA + preview)."),
+        template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
+        style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
+        blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
+        format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
@@ -44951,11 +45975,13 @@ function registerTools(server, ctx) {
     async (a) => {
       const mode = a.mode ?? "build";
       if (mode === "presets") {
-        return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials.`, {
+        return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials, ${MODEL3D_TEMPLATES.length} templates, ${Object.keys(STYLE_PALETTES).length} styles.`, {
           colors: COLOR_PRESETS,
           materials: MATERIAL_PRESETS,
+          styles: STYLE_PALETTES,
+          templates: MODEL3D_TEMPLATES,
           r15_scale: R15_SCALE_REFERENCE,
-          node_kinds: ["part", "group", "stairs", "arch", "room", "stack", "wheel", "tube"],
+          node_kinds: MODEL3D_NODE_KINDS,
           modifiers: ["mirror", "repeat", "radial"]
         });
       }
@@ -44970,36 +45996,49 @@ function registerTools(server, ctx) {
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
-      if (!a.blueprint) return fail("mode=build requires blueprint.");
-      const res = compileModel3d(a.blueprint);
+      const rawBp = a.blueprint ? { ...a.blueprint } : {};
+      if (a.template && !rawBp.template) rawBp.template = a.template;
+      if (a.style && !rawBp.style) rawBp.style = a.style;
+      if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
+      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+      const res = compileModel3d(rawBp);
+      const fmt = resolveAssetFormat(a.format, p.mode);
+      const safeName = String((rawBp.name ?? res.model.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox 3D builder: ${safeName}`) : void 0;
       if (!a.write) {
-        return ok(`Dry run 3D model: ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
+        return ok(`Dry run 3D model (${fmt}): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
           dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
           qa: res.qa,
-          model: res.model
+          ...luauCode ? { luau: luauCode } : { model: res.model }
         });
       }
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${String(a.blueprint.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_")}.model.json`;
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName}Builder.luau` : `src/workspace/${safeName}.model.json`;
       const out = resolve8(rootAbs, outRel);
-      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
       mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, prettyJson(res.model));
+      writeFileSync7(out, luauCode ?? prettyJson(res.model));
       const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
-      return ok(`Wrote ${rel2} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).`, { file: rel2, qa: res.qa });
+      return ok(`Wrote ${rel2} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).`, { file: rel2, format: fmt, project_mode: p.mode, qa: res.qa });
     }
   );
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUI .model.json (ForgeGUI-style kits/themes/9-slice + optional Luau tween controller) with UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
-        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Preset screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward."),
+        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name or { base, tokens } override."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
-        output: external_exports.string().optional().describe("Relative .model.json path inside project (for write=true)."),
-        write: external_exports.boolean().optional().describe("Write .model.json (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
+        format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
+        write: external_exports.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
         emit_controller: external_exports.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
         controller_output: external_exports.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
@@ -45036,21 +46075,28 @@ function registerTools(server, ctx) {
         return fail("mode=build requires template or blueprint.children.");
       }
       const res = compileGui(rawBp);
+      const fmt = resolveAssetFormat(a.format, p.mode);
+      const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
+      const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : void 0;
       if (!a.write) {
-        return ok(`Dry run GUI (${res.theme}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
           dry_run: true,
+          format: fmt,
+          project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          model: res.model,
+          ...luauCode ? { luau: luauCode } : { model: res.model },
           ...res.controller ? { controller: res.controller } : {}
         });
       }
-      const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/gui/${safeScreen}.model.json`;
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
       const out = resolve8(rootAbs, outRel);
-      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project");
+      const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
+      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+        return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
+      }
       mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, prettyJson(res.model));
+      writeFileSync7(out, luauCode ?? prettyJson(res.model));
       const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
       let controllerRel;
       if (res.controller) {
@@ -45062,8 +46108,8 @@ function registerTools(server, ctx) {
         controllerRel = relative5(rootAbs, ctrlOut).split(sep6).join(posix5.sep);
       }
       return ok(
-        `Wrote ${rel2}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100).`,
-        { file: rel2, ...controllerRel ? { controller_file: controllerRel } : {}, theme: res.theme, qa: res.qa }
+        `Wrote ${rel2}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        { file: rel2, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
       );
     }
   );

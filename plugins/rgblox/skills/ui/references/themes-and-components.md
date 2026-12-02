@@ -2,7 +2,7 @@
 
 Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at runtime.
 
-## 8 Built-In Base-Frame Themes
+## 10 Built-In Base-Frame Themes
 
 | Theme | Aesthetic | Button Style | Typical Genre |
 | --- | --- | --- | --- |
@@ -14,10 +14,18 @@ Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at run
 | `minimal-light` | Crisp off-white, cobalt blue accent | `flat` | Casual, Social, Educational |
 | `military` | Olive drab, monospace tactical grid | `bevel` | Mil-Sim, Survival, FPS |
 | `cartoon` | Cream + coral pop, chunky stroke | `glossy` | Obby, Party, Arcade |
+| `glam` | Velvet burgundy, rose-gold & pearl chic | `glossy` | Fashion, Runway, Social |
+| `cozy` | Warm ocean-teal, sage mint & amber bevel | `bevel` | Fishing, Farming, Cozy Sim |
 
-## 8 Screen Templates (`template`)
+## 12 Screen Templates (`template`)
 
-`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`.
+`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
+
+## Output `format` (Rojo-Optional)
+
+- `"auto"` (default): adapts to project structure (`--!strict` Luau in `script-sync` mode, `.model.json` otherwise).
+- `"luau"`: emits a self-contained `--!strict` Luau builder module (no external sync tool required).
+- `"model.json"`: emits declarative `.model.json` GUI tree.
 
 ## 18 Node Kinds (`kind`)
 
