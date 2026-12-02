@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Build Roblox game UI from the RGblox folder - ForgeGUI-inspired themed kits via `gui_build` (10 themes incl. glam/cozy, 12 viral screen templates incl. gacha-summon/battle-pass/combat-hud/character-loadout, layered UI juice, 9-slice, Luau tween controller, `.model.json` or `--!strict` Luau output, 12-rule WCAG + viewport UX QA A-F). Use when creating or fixing HUDs, shops, gachas, battle passes, inventories, or other GUI. Not for 3D world building (`rgblox:modeling-3d`), Studio plugin widgets, or non-UI gameplay logic.
+description: Build Roblox game UI from the RGblox folder - ForgeGUI-inspired themed kits via `gui_build` (10 themes incl. glam/cozy, 12 viral screen templates incl. gacha-summon/battle-pass/combat-hud/character-loadout, layered UI juice, 9-slice, Luau tween controller, `.model.json` or `--!strict` Luau output, 12-rule WCAG + viewport UX QA A-F). Use when creating or fixing HUDs, shops, gachas, battle passes, inventories, or other GUI. Not for 3D asset modeling (`rgblox:modeling-3d`), multi-zone world/lighting composition (`rgblox:world-lighting`), Studio plugin widgets, or non-UI gameplay logic.
 allowed-tools: mcp__plugin_rgblox_rgblox__gui_build mcp__plugin_rgblox_rgblox__project_inspect mcp__plugin_rgblox_rgblox__project_validate mcp__plugin_rgblox_rgblox__studio_diff Read Glob
 ---
 

@@ -2,7 +2,7 @@
   "name": "rgblox",
   "displayName": "RGblox",
   "version": "0.1.0-alpha.0",
-  "description": "Build and iterate a Roblox game from a project folder in Claude Code. Diff/push/pull against Roblox Studio with dry-run and undo, a headless Luau verification ladder, playtest scenarios, and safety guards. Composes on top of Roblox Studio's built-in MCP server.",
+  "description": "Build and iterate a Roblox game from a project folder in Claude Code or Antigravity (Rojo optional). Deterministic diff/push/pull with dry-run and undo, headless Luau verification ladder, playtest scenarios, parametric 3D/GUI/World builders, token-saver shorthands, and safety guards over Roblox Studio's MCP server.",
   "author": {
     "name": "RidTheWann",
     "url": "https://github.com/RidTheWann"
@@ -14,7 +14,10 @@
     "roblox",
     "luau",
     "roblox-studio",
-    "rojo",
+    "mcp",
+    "3d",
+    "gui",
+    "world-building",
     "game-development"
   ],
   "network": {

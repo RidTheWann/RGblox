@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine. Establishes a Base-Frame theme across screens (HUD, Shop, Inventory, Settings, Dialog, QuestLog, Leaderboard, DailyReward), configures scale layouts/9-slice skinning/Luau tween controllers, and audits responsive UX QA across phone, tablet, and desktop. Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
+description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine (10 Base-Frame themes, 12 viral screen kits incl. HUD/Shop/Inventory/Settings/Dialog/QuestLog/Leaderboard/DailyReward/GachaSummon/BattlePass/CombatHUD/CharacterLoadout, 9-slice skinning, Luau tween controllers, and 12-rule WCAG/responsive UX QA across phone, tablet, and desktop). Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
 disallowedTools: Bash, mcp__plugin_rgblox_rgblox__studio_push, mcp__plugin_rgblox_rgblox__studio_pull, mcp__plugin_rgblox_rgblox__snapshot_restore, mcp__plugin_rgblox_rgblox__studio_selftest
 model: inherit
 color: magenta

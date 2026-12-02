@@ -1,6 +1,6 @@
 ---
 name: token-saver
-description: Compact, zero-preamble mode and shorthand compiler for RGblox (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `/code`, `/explain`, `/fix`) plus on-demand `skill_load` and output stripping. Use when the user uses shorthand prefixes, asks to save tokens or reply concisely without preamble, or wants skill/reference docs loaded on demand. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
+description: Compact, zero-preamble mode and shorthand compiler for RGblox (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `/code`, `/explain`, `/fix`, `/world`) plus on-demand `skill_load` and output stripping. Use when the user uses shorthand prefixes, asks to save tokens or reply concisely without preamble, or wants skill/reference docs loaded on demand. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
 allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__compact_prompt Read
 ---
 

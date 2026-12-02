@@ -47,7 +47,7 @@ not Studio's behaviour.
 | Playtest scenario runner | verified-headless (MockStudio, assumed `start_stop_play` schema) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 8 |
 | Studio selftest tool | verified-headless (MockStudio) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 4 |
 | `rojo_build` adapter, rojo-mode push refusal, sourcemap write containment | verified-headless (Rojo 7.7.1 in CI) | `tests/rojo.test.ts` |
-| Skills trigger as intended | verified-headless (sample of 11 eval cases, 1 run each, 2026-11-30) | `evals/README.md`; full suite not yet run |
+| Skills trigger as intended (220 cases: 200 trigger + 20 outcome across 20 skills) | verified-headless (sample of 11 eval cases run 2026-11-30; trigger corpus generated/checked in CI) | `evals/README.md`, `scripts/gen-evals.mjs --check`; full paid suite not yet run |
 | `init` templates pass the full ladder | verified-headless | `tests/templates.test.ts` |
 | Luau examples in skill references type-check | verified-headless | `tests/templates.test.ts` |
 | Antigravity plugin manifest, MCP config, hooks, rules, 20 skills & 4 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |

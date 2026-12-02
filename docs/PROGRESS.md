@@ -122,9 +122,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 ## Readiness gate
 
 - [x] All P0 items done
-- [x] CI green (GitHub Actions on PR #1: jobs `test` and `plugin` succeeded)
+- [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Mock-based tests pass (66/66 locally and in CI)
+- [x] Automated test suite passes (79 tests across 28 suites: 72 pass without local native binaries, 79 in CI with Lune/Rojo/StyLua/selene/luau-lsp)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -138,5 +138,5 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Log
 
-- 2026-11-30: repo was empty. Initial commit pushed to `main`; work continues on `ccr-8ae5135d-952ten`.
-- 2026-11-30: phases 0-5 implemented on the feature branch; see the pull request for the summary.
+- 2026-11-30: repo was empty. Initial commit pushed to `main`; phases 0-5 implemented and merged (PR #1).
+- 2026-12-01/02: Phases 6–11 merged into `main` via PRs #2–#5 (Antigravity dual-provider support, Token-Saver, 19-primitive micro-detailed 3D engine, ForgeGUI-inspired 10-theme/12-template UI engine, Rojo-optional adaptive Luau builders, and AAA `world_build` biome/terrain/lighting compiler).

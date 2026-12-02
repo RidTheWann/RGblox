@@ -1,7 +1,7 @@
-# Verify RGblox on Claude Code Desktop
+# Verify RGblox on Live Roblox Studio (Claude Code & Google Antigravity)
 
 Everything in this file needs a real Roblox Studio, so it cannot run in CI. Each step lists the exact action and the
-expected result. Record results in the table at the end (or paste the `/rgblox:selftest` output). Until a row is
+expected result (using `/rgblox:<cmd>` in Claude Code or `/<cmd>` in Google Antigravity). Record results in the table at the end (or paste the `selftest` output). Until a row is
 filled in, the capability it covers stays **unverified** in `docs/CAPABILITIES.md`.
 
 Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to File once so `save_place` would work).
@@ -24,7 +24,7 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 ```
 
 Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 20 skills,
-3 agents, hooks and 1 MCP server.
+4 agents, hooks and 1 MCP server (18 tools).
 
 ## 2. Doctor
 

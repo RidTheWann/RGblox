@@ -23,7 +23,7 @@ Evals call the model with your credentials (cost). Start small:
 cd plugins/rgblox
 # one skill, one run, no baseline arm
 claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --allow-tools Write
-# everything, with the no-plugin baseline (expensive: 187 cases x 3 runs x 2 arms)
+# everything, with the no-plugin baseline (expensive: 220 cases [200 trigger + 20 outcome across 20 skills] x 3 runs x 2 arms)
 claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
 ```
 

@@ -18,7 +18,7 @@ proves it is listed in `docs/CAPABILITIES.md`.
 ## Actors and trust
 
 - **Owner**: trusted; the only one who approves `ask` prompts.
-- **Claude**: trusted to follow skills, but steerable by injected text. Treated as able to request anything.
+- **AI Client (Claude Code / Google Antigravity)**: trusted to follow skills, but steerable by injected text. Treated as able to request anything.
 - **Untrusted data sources**: place contents (instance names, script source, comments, attributes, string values),
   Creator Store assets (may contain backdoor scripts), fetched docs, Studio console output, Open Cloud responses,
   third-party repositories, and any tool result.
@@ -27,11 +27,10 @@ proves it is listed in `docs/CAPABILITIES.md`.
 
 ## Trust boundaries
 
-1. Claude Code <-> RGblox MCP server (stdio). Tool arguments come from Claude and may be injection-driven.
-2. RGblox MCP server <-> Studio's MCP server (stdio client). **RGblox's own calls here bypass Claude Code's
-   permission prompts and hooks.**
-3. Claude Code <-> Studio's MCP server via Roblox's plugin. Protected by Claude Code permissions + RGblox's guard hook.
-4. RGblox <-> filesystem (project folder, `.rgblox/`, `${CLAUDE_PLUGIN_DATA}`).
+1. AI Client (Claude Code / Google Antigravity) <-> RGblox MCP server (stdio). Tool arguments come from the model and may be injection-driven.
+2. RGblox MCP server <-> Studio's MCP server (stdio client). **RGblox's own calls here bypass the AI client's permission prompts and hooks.**
+3. AI Client <-> Studio's MCP server via Roblox's plugin. Protected by client permissions + RGblox's guard hook.
+4. RGblox <-> filesystem (project folder, `.rgblox/`, `${CLAUDE_PLUGIN_DATA}` / `${PLUGIN_DATA}` / `~/.rgblox/definitions`).
 5. RGblox <-> local toolchain processes (StyLua, selene, luau-lsp, Lune, Rojo).
 6. RGblox <-> network (only the optional luau-lsp definitions download).
 
@@ -58,6 +57,7 @@ proves it is listed in `docs/CAPABILITIES.md`.
 | T17 | Wrong Studio targeted when several are open | No guessing: explicit `studio_id` or a unique `rgblox.json` match; status shows names | `transport/session.ts` |
 | T18 | Denial of service via huge places (probe output, payload size) | Probe depth/instance caps, paginated results, payload chunking (`maxPayloadBytes`) | `core/` |
 | T19 | Roblox Terms / Community Standards / asset licensing violations | Skills state the rules; RGblox never automates publishing, monetization changes or asset licensing decisions | skills |
+| T20 | Local build tools (`model_build`, `gui_build`, `world_build`) writing outside project or overwriting unexpectedly | Dry-run (`write: false`) by default; all output/controller/terrain/lighting paths resolve and verify strict containment under project root plus exact `.model.json` / `.luau` extensions | `tools/registry.ts` |
 
 ## Residual risks (accepted, documented)
 
