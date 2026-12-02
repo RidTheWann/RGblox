@@ -96,7 +96,9 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       assert.match((stripped.content as Array<{ text: string }>)[0]!.text, /1 block\(s\)/);
       if (lune) {
         const diff = await client.callTool({ name: "studio_diff", arguments: {} });
-        assert.match((diff.content as Array<{ text: string }>)[0]!.text, /7 create/);
+        const diffText = (diff.content as Array<{ text: string }>)[0]!.text;
+        assert.match(diffText, /9 create/);
+        assert.match(diffText, /game\.Workspace\.Map\.Crate\.Body/);
       }
       const instructions = client.getInstructions() ?? "";
       assert.match(instructions, /Never publish/);
