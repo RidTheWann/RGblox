@@ -174,6 +174,11 @@ function fmtValue(prop: string, val: unknown, className?: string): string | unde
       return `ColorSequence.new({ ${kps.join(", ")} })`;
     }
   }
+  if (kind === "Font" && isPlainObject(inner) && typeof inner.family === "string") {
+    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
+    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
+    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
+  }
   if (kind === "PhysicalProperties" && isPlainObject(inner)) {
     return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
   }

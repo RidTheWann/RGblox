@@ -1,6 +1,6 @@
 import { isPlainObject } from "../util/json.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
-import { colorSeq, implicitEnums, numSeq } from "./seq.ts";
+import { colorSeq, fontFaces, implicitEnums, numSeq } from "./seq.ts";
 
 export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 export type ButtonStyle = "glossy" | "flat" | "bevel" | "neon";
@@ -2653,9 +2653,11 @@ export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
     ZIndexBehavior: { Enum: "Sibling" },
   };
   if (screenType === "ScreenGui") {
-    rootProps.IgnoreGuiInset = blueprint.ignoreGuiInset ?? false;
+    // Studio links the two: IgnoreGuiInset = true means ScreenInsets = None. Contradicting values would not read back.
+    const ignoreInset = blueprint.ignoreGuiInset ?? false;
+    rootProps.IgnoreGuiInset = ignoreInset;
     rootProps.DisplayOrder = Math.round(blueprint.displayOrder ?? 0);
-    rootProps.ScreenInsets = { Enum: "CoreUISafeInsets" };
+    rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
 
   const rootChildren: RojoModelNode[] = [];
@@ -2678,6 +2680,7 @@ export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
     children: rootChildren,
   };
   implicitEnums(model);
+  fontFaces(model);
 
   const qa = analyzeGui(model);
   const out: CompiledGui = { theme: themeName, tokens, model, qa };
