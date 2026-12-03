@@ -17,12 +17,12 @@ plugin root provides Antigravity's native files:
 - `rules/AGENTS.md` (always-on plugin rules under the 24 KB limit)
 
 Running `agy plugin validate` against `plugins/rgblox/` also surfaced two cross-provider constraints:
-1. Antigravity caps skill `description` length at 1,024 characters (all 17 RGblox skills are already 334–619 chars).
+1. Antigravity caps skill `description` length at 1,024 characters (all 20 RGblox skills are already 334–619 chars).
 2. Antigravity requires agent `tools` frontmatter to be a YAML list of Antigravity tool names (`[]string`), whereas Claude Code's `reviewer.md` previously used a single comma-separated string (`tools: Read, Grep, ...`). Meanwhile `playtester.md`, which uses `disallowedTools`, loaded cleanly in both tools.
 
 ## Options considered
 
-1. **Maintain a separate `plugins/rgblox-antigravity/` directory**: avoids cross-tool warnings on `.mcp.json` / `hooks/hooks.json`, but duplicates 17 skills, 2 agents, assets, and dist bundles, creating drift risk.
+1. **Maintain a separate `plugins/rgblox-antigravity/` directory**: avoids cross-tool warnings on `.mcp.json` / `hooks/hooks.json`, but duplicates 20 skills, 4 agents, assets, and dist bundles, creating drift risk.
 2. **Make `plugins/rgblox/` a dual-provider plugin**: keep one set of skills, agents, assets, and dist bundles while adding `.antigravity-plugin/plugin.json`, `mcp_config.json`, root `hooks.json`, `rules/AGENTS.md`, and dual-protocol support in `rgblox-hooks.mjs` and `definitions.ts`.
 
 ## Decision
@@ -43,7 +43,7 @@ Adopt **Option 2** (single dual-provider plugin at `plugins/rgblox/`):
 
 ## Evidence
 
-- `agy plugin validate --json plugins/rgblox` reports 0 errors (`17` skills, `2` agents, `2` hooks, `1` MCP server, `1` rule) and only the two expected multi-tool repo warnings on `.mcp.json` and `hooks/hooks.json`.
+- `agy plugin validate --json plugins/rgblox` reports 0 errors (`20` skills, `4` agents, `2` hooks, `1` MCP server, `1` rule) and only the two expected multi-tool repo warnings on `.mcp.json` and `hooks/hooks.json`.
 - `scripts/check-plugin.mjs` enforces parity between `.claude-plugin/plugin.json` and `.antigravity-plugin/plugin.json`, validates `mcp_config.json`, `hooks.json`, `rules/AGENTS.md`, and enforces the 1,024-char skill description cap.
 - `tests/unit.test.ts` and `tests/bundle.test.ts` verify `PLUGIN_DATA` fallback and both Claude Code and Antigravity stdin/stdout hook contracts against the compiled `rgblox-hooks.mjs` bundle.
 - `claude plugin validate --strict` in CI continues to validate `.claude-plugin/marketplace.json` and `plugins/rgblox`.

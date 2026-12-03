@@ -15,7 +15,7 @@ not Studio's behaviour.
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
-| Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.332) |
+| Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.335) |
 | Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
 | Plugin loads its 22 skills, 5 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
 | MCP server speaks MCP over stdio, 20 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |

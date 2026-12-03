@@ -25,7 +25,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 - [x] `.claude-plugin/marketplace.json` (marketplace `rgblox`)
 - [x] `plugins/rgblox/.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json`, icon, plugin README
-- [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.332)
+- [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.335)
 - [x] CI (`.github/workflows/ci.yml`): `npm ci --ignore-scripts`, audit, typecheck, bundle drift, sha256-pinned toolchain, tests, strict validate, `check-plugin.mjs`
 - [x] Contributor `CLAUDE.md`
 - [x] `LICENSE`: MIT (owner decision 2026-11-30); bundle license guard + `dist/THIRD_PARTY_LICENSES.txt`
@@ -81,13 +81,13 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Antigravity manifest (`.antigravity-plugin/plugin.json`), `mcp_config.json`, root `hooks.json`, `rules/AGENTS.md`
 - [x] Dual-compatible `reviewer` agent (`disallowedTools` instead of string `tools`)
 - [x] Dual-protocol `rgblox-hooks.mjs` (Claude Code + Antigravity camelCase `PreToolUse`/`PostToolUse`) and `PLUGIN_DATA` cache fallback
-- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 3 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
+- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 4 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
 - [ ] Antigravity + Studio live verification on Desktop - checklist not run; owner report R1 (2026-12-03): `gui_build` and `model_build` used from Antigravity (Gemini 4 Neon, effort Xhigh) and rendered in the owner's game (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
 
 ## Phase 7: Token-saver mode
 
 - [x] ADR-006 (`docs/adr/ADR-006-token-saver-mode.md`)
-- [x] Compact `SERVER_INSTRUCTIONS`, all 13 existing MCP tool schemas, and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes for 15 tools)
+- [x] Compact `SERVER_INSTRUCTIONS`, all 16 existing MCP tool schemas plus `skill_load`, `compact_prompt`, `model_build`, `gui_build`, `world_build` (18 total), and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes for 18 tools)
 - [x] On-demand `skill_load` tool (`src/tools/skills.ts`) and shorthand/strip `compact_prompt` tool (`src/core/compact.ts`)
 - [x] Skill `token-saver` + trigger/outcome evals + mocks; verified via `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs`, and `agy plugin validate`
 

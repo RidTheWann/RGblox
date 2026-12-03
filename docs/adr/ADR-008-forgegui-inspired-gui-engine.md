@@ -30,7 +30,7 @@ An audit of **ForgeGUI** (AI-powered game UI generator for Roblox/Unity/Unreal) 
    - Check 11 rules (`reset-on-spawn-hud`, `zindex-conflict`, `pixel-size-root`, `missing-aspect-constraint`, `missing-text-constraint`, `unsafe-top-bar`, `tiny-touch-target`, `nine-slice-missing-center`, `scroll-missing-auto-canvas`, `unselectable-button`, `high-gui-count`), compute Phone (`844x390`), Tablet (`1024x768`), Desktop (`1920x1080`) button sizes, and output score (`0-100`) + grade (`A-F`).
 4. **Expanded Property Sync & MCP Surface (`gui_build`, tool #17)**:
    - Extend `CURATED_PROPS` with `ScrollingFrame`, `CanvasGroup`, `ViewportFrame`, `UIScale`, `UIFlexItem`, `UIPageLayout`, `SliceCenter`/`SliceScale` on `ImageLabel`/`ImageButton`, and safe-area properties on `ScreenGui`.
-   - Register `gui_build` (dry-run by default; `build`, `inspect`, `presets` modes) alongside subagent `ui-designer` and enriched `ui` skill references. Raises tool ceiling note cleanly from 16 to 17 tools.
+   - Register `gui_build` (dry-run by default; `build`, `inspect`, `presets` modes) alongside subagent `ui-designer` and enriched `ui` skill references. Tool ceiling stays at 18 (`_tools.json` compact at 15,227 bytes).
 
 ## Consequences
 
