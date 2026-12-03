@@ -22,6 +22,7 @@ import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, type ToolContext, type ToolResult } from "./context.ts";
+import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
 
@@ -413,7 +414,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "compact_prompt",
     {
-      description: "Compile shorthand prompts (c:, e:, f:, r:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       inputSchema: {
         input: z.string().describe("Prompt text to compile, or model output to strip."),
         mode: z.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
@@ -752,6 +753,26 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         },
       );
     },
+  );
+
+  reg(
+    "anim_build",
+    {
+      description: "Build character animations like an engine animation toolset: 22 procedural R15/R6 clips, 6 packs, custom keyframes with markers, AnimGraph state machine + blend space driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      inputSchema: animBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => animBuild(ctx, a),
+  );
+
+  reg(
+    "vfx_build",
+    {
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 28 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime, 13-rule VFX QA. Dry run unless write=true.",
+      inputSchema: vfxBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => vfxBuild(ctx, a),
   );
 
   return names;

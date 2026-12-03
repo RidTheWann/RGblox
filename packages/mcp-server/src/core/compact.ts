@@ -1,4 +1,4 @@
-export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "world" | "direct";
+export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "world" | "anim" | "vfx" | "direct";
 
 export const OUTPUT_CONTRACT = [
   "<rules>",
@@ -29,6 +29,8 @@ const PREFIXES: Array<{ re: RegExp; kind: Exclude<ShorthandKind, "direct">; skil
   { re: /^(?:3d:|\/model(?:\s+|$))/i, kind: "model", skill: "modeling-3d" },
   { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
   { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" },
+  { re: /^(?:a:|\/anim(?:\s+|$))/i, kind: "anim", skill: "animation" },
+  { re: /^(?:fx:|\/vfx(?:\s+|$))/i, kind: "vfx", skill: "vfx" },
 ];
 
 export function compileShorthand(input: string, defaultLang = "luau"): CompiledPrompt {
@@ -80,6 +82,12 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       break;
     case "world":
       contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
+      break;
+    case "anim":
+      contract = "Build character clips with anim_build (generator/pack, R15, style), wire the AnimGraph + markers, verify Anim QA grade A, publish ids by hand.";
+      break;
+    case "vfx":
+      contract = "Build with vfx_build (preset/variant or Niagara-style system, palette, scale), verify VFX QA grade A (particle budget, refs), play via VfxPlayer.";
       break;
     default:
       contract = OUTPUT_CONTRACT;

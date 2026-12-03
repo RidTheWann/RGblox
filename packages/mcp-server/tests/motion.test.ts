@@ -1,0 +1,440 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { analyzeAnimation, compileClip, type ClipSpec } from "../src/core/anim.ts";
+import { compileAnim, compileAnimGraph, compileIkDriver, luauValue } from "../src/core/anim-build.ts";
+import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, ANIM_STYLE_NAMES, generateClip } from "../src/core/anim-generators.ts";
+import { compileGui, GUI_TEMPLATES } from "../src/core/gui.ts";
+import { emitLuauBuilder } from "../src/core/luau-emit.ts";
+import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
+import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
+import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES } from "../src/core/vfx.ts";
+import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
+import { animBuild, vfxBuild } from "../src/tools/motion.ts";
+import type { ToolContext } from "../src/tools/context.ts";
+import { run, which } from "../src/util/exec.ts";
+import { cleanup, copyFixture, fixtures, luneBin, pkgRoot } from "./helpers.ts";
+
+const templatesDir = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
+const PATHS = { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] };
+
+function codes(issues: Array<{ code: string }>): string[] {
+  return [...new Set(issues.map((i) => i.code))].sort();
+}
+
+function text(r: { content: Array<{ text: string }> }): string {
+  return r.content[0]!.text;
+}
+
+function ctxFor(dir: string): ToolContext {
+  return {
+    baseDir: dir,
+    env: process.env,
+    session() {
+      throw new Error("no Studio in motion tests");
+    },
+  };
+}
+
+describe("anim engine", () => {
+  it("compiles every generator x style x rig to grade A with no QA issues", () => {
+    for (const rig of ["R15", "R6"] as const) {
+      for (const style of ANIM_STYLE_NAMES) {
+        for (const gen of ANIM_GENERATOR_NAMES) {
+          const res = compileClip({ ...generateClip(gen, { style }), rig });
+          assert.deepEqual(res.qa.issues, [], `${gen}/${style}/${rig}`);
+          assert.equal(res.qa.grade, "A");
+          assert.ok(res.qa.keyframeCount >= 2);
+        }
+      }
+    }
+  });
+
+  it("keeps markers, loop flags and priorities from the generator metadata", () => {
+    const slash = compileClip({ ...generateClip("sword-slash"), rig: "R15" });
+    assert.deepEqual(slash.qa.markerNames.sort(), ["Hit", "TrailOff", "TrailOn"]);
+    assert.equal(slash.qa.priority, "Action");
+    const walk = compileClip({ ...generateClip("walk"), rig: "R15" });
+    assert.equal(walk.qa.loop, true);
+    assert.equal(walk.model.properties?.Priority, "Movement");
+    const mirrored = generateClip("punch", { mirror: true });
+    assert.ok(mirrored.keyframes.some((k) => "upperArm.L" in k.poses));
+  });
+
+  it("builds packs as one Folder of uniquely named KeyframeSequences", () => {
+    for (const pack of ANIM_PACK_NAMES) {
+      const res = compileAnim({ pack });
+      assert.equal(res.model.className, "Folder");
+      const names = (res.model.children ?? []).map((c) => c.name);
+      assert.equal(new Set(names).size, names.length);
+      for (const c of res.clips) assert.equal(c.qa.grade, "A", `${pack}/${c.name}`);
+    }
+    assert.throws(() => compileAnim({ generators: ["punch"], clips: [{ ...generateClip("punch"), name: "Punch" }] }), /duplicate clip name/);
+  });
+
+  it("triggers each Anim QA rule on a clip built to break it", () => {
+    const rest = { head: { rot: [0, 0, 0] as [number, number, number] } };
+    const cases: Array<[string, ClipSpec]> = [
+      ["too-few-keyframes", { name: "Lonely", keyframes: [{ t: 0, poses: rest }] }],
+      ["zero-length", { name: "Lonely", keyframes: [{ t: 0, poses: rest }] }],
+      ["marker-out-of-range", { name: "Nod", keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [20, 0, 0] } } }], markers: [{ t: 5, name: "Late" }] }],
+      ["unknown-joint", { name: "Tail", keyframes: [{ t: 0, poses: { tail: { rot: [0, 0, 0] } } }, { t: 1, poses: { tail: { rot: [20, 0, 0] } } }] }],
+      ["root-drift", { name: "Slide", loop: true, keyframes: [{ t: 0, poses: { root: { pos: [0, 0, 0] } } }, { t: 1, poses: { root: { pos: [0, 0, 2] } } }] }],
+      ["loop-pop", { name: "Bob", loop: true, keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [30, 0, 0] } } }] }],
+      ["joint-limit", { name: "Knee", keyframes: [{ t: 0, poses: { "lowerLeg.L": { rot: [0, 0, 0] } } }, { t: 1, poses: { "lowerLeg.L": { rot: [60, 0, 0] } } }] }],
+      ["pose-snap", { name: "Twitch", keyframes: [{ t: 0, poses: rest }, { t: 0.02, poses: { head: { rot: [50, 0, 0] } } }, { t: 1, poses: rest }] }],
+      ["linear-only", { name: "Robot", keyframes: [0, 0.5, 1].map((t, i) => ({ t, easing: "Linear" as const, poses: { head: { rot: [i * 10, 0, 0] as [number, number, number] } } })) }],
+      ["missing-hit-marker", { name: "Punch", category: "combat", priority: "Action", keyframes: [{ t: 0, poses: rest }, { t: 0.4, poses: { "upperArm.R": { rot: [80, 0, 0] } } }] }],
+      [
+        "missing-anticipation",
+        {
+          name: "Jab",
+          category: "combat",
+          priority: "Action",
+          keyframes: [
+            { t: 0, poses: { "upperArm.R": { rot: [0, 0, 0] } } },
+            { t: 0.2, poses: { "upperArm.R": { rot: [90, 0, 0] } } },
+            { t: 0.5, poses: { "upperArm.R": { rot: [0, 0, 0] } } },
+          ],
+          markers: [{ t: 0.2, name: "Hit" }],
+        },
+      ],
+      ["priority-mismatch", { name: "Walk", priority: "Action", keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [5, 0, 0] } } }] }],
+      ["keyframe-bloat", { name: "Dense", keyframes: Array.from({ length: 300 }, (_, i) => ({ t: i / 100, poses: { head: { rot: [Math.sin(i / 10) * 10, 0, 0] as [number, number, number] } } })) }],
+    ];
+    for (const [code, spec] of cases) {
+      const res = compileClip({ rig: "R15", ...spec });
+      assert.ok(codes(res.qa.issues).includes(code), `${code}: got ${codes(res.qa.issues).join(",")}`);
+    }
+    assert.equal(analyzeAnimation({ name: "Empty", className: "KeyframeSequence" }).issues[0]!.code, "too-few-keyframes");
+  });
+
+  it("emits graph configs, drivers and IK drivers that name every clip they need", () => {
+    const g = compileAnimGraph({ name: "Hero", packs: ["brawler", "sword-fighter"], actions: ["slap", "wave"] }, PATHS);
+    assert.deepEqual(Object.keys(g.config.states as object).sort(), ["Climb", "Fall", "Ground", "Jump", "Land"]);
+    for (const clip of ["Idle", "Walk", "Run", "Punch", "Combo3", "SwordSlash", "Slap", "Wave"]) assert.ok(g.clipsNeeded.includes(clip), clip);
+    assert.equal(g.markers.Hit, "slap-impact@RightHand");
+    assert.equal(g.markers.TrailOff, "stop:weapon-trail");
+    assert.match(g.driverLuau, /require\(animations:WaitForChild\("HeroAnimConfig"\)/);
+    const r6 = compileAnimGraph({ name: "Old", rig: "R6", locomotion: false, actions: ["punch"] }, PATHS);
+    assert.equal(r6.markers.Hit, "hit-spark@Right Arm");
+    assert.deepEqual(Object.keys(r6.config.states as object), ["Idle"]);
+    const ik = compileIkDriver({ name: "Hero", lookAt: "none" }, PATHS.runtime);
+    assert.deepEqual(ik.features, ["footPlant"]);
+    assert.doesNotMatch(ik.driverLuau, /lookAtCamera/);
+    assert.equal(luauValue({ a: [1, true, "x"], "b-c": { end: 1 } }), '{ a = { 1, true, "x" }, ["b-c"] = { ["end"] = 1 } }');
+  });
+});
+
+describe("vfx engine", () => {
+  it("compiles all presets and every mutation-aura variant to grade A", () => {
+    for (const preset of VFX_PRESET_NAMES) {
+      const res = compileVfx({ preset });
+      assert.deepEqual(res.qa.issues, [], preset);
+      assert.equal(res.model.className, "Part");
+      assert.equal(res.model.properties?.CanCollide, false);
+      const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+      assert.equal(meta.loop, res.qa.loop);
+      if (!meta.loop) assert.ok(meta.duration > 0, preset);
+    }
+    for (const variant of Object.keys(AURA_VARIANTS)) {
+      const res = compileVfx({ preset: "mutation-aura", variant });
+      assert.deepEqual(res.qa.issues, [], variant);
+    }
+    assert.equal(VFX_PRESET_NAMES.length, 28);
+    assert.equal(Object.keys(AURA_VARIANTS).length, 14);
+  });
+
+  it("wires beams, trails and shell welds through unique Rojo refs", () => {
+    const bundle = compileVfxBundle([{ preset: "slash-arc" }, { preset: "energy-beam" }, { preset: "dash-trail" }, { preset: "shield-bubble" }]);
+    const ids = new Map<string, number>();
+    const refs: string[] = [];
+    const visit = (n: RojoModelNode): void => {
+      for (const [k, v] of Object.entries(n.attributes ?? {})) {
+        if (k === "Rojo_Id") ids.set(String(v), (ids.get(String(v)) ?? 0) + 1);
+        if (k.startsWith("Rojo_Target_")) refs.push(String(v));
+      }
+      for (const c of n.children ?? []) visit(c);
+    };
+    visit(bundle.model);
+    for (const [id, count] of ids) assert.equal(count, 1, `duplicate ${id}`);
+    for (const r of refs) assert.ok(ids.has(r), `dangling ${r}`);
+    assert.ok(refs.length >= 10);
+    assert.throws(() => compileVfxBundle([{ preset: "hit-spark" }, { preset: "hit-spark" }]), /duplicate VFX system name/);
+  });
+
+  it("applies palette, scale and intensity overrides", () => {
+    const base = compileVfx({ preset: "campfire" });
+    const big = compileVfx({ preset: "campfire", scale: 2, intensity: 2, palette: { primary: "#00ff00" } });
+    const rate = (n: RojoModelNode): number => Number((n.children ?? []).flatMap((c) => [c, ...(c.children ?? [])]).find((c) => c.name === "Flames")?.properties?.Rate);
+    assert.equal(rate(big.model), rate(base.model) * 2);
+    assert.deepEqual((big.model.properties?.Size as { Vector3: number[] }).Vector3, [3.2, 0.8, 3.2]);
+    assert.throws(() => compileVfx({ preset: "hit-spark", variant: "gold" }), /variant applies to preset mutation-aura only/);
+    assert.throws(() => compileVfx({ preset: "mutation-aura", variant: "plaid" }), /unknown mutation-aura variant/);
+  });
+
+  it("triggers each VFX QA rule on a system built to break it", () => {
+    const p = (over: Record<string, unknown>) => ({ name: "Bad", rate: 5, lifetime: [1, 1] as [number, number], ...over });
+    const compiled: Array<[string, Parameters<typeof compileVfx>[0]]> = [
+      ["particle-budget", { emitters: [p({ name: "Flood", rate: 500, lifetime: [3, 3] })], loop: true }],
+      ["overdraw-risk", { emitters: [p({ name: "Fog", rate: 30, size: 12, lightEmission: 1 })], loop: true }],
+      ["vfx-light-overload", { emitters: [p({})], lights: [{ name: "L1" }, { name: "L2" }, { name: "L3" }], loop: true }],
+      ["excessive-emitters", { emitters: Array.from({ length: 11 }, (_, i) => p({ name: `E${i}` })), loop: true }],
+      ["oneshot-never-ends", { emitters: [p({})], loop: false, duration: 0 }],
+      ["dead-emitter", { emitters: [p({ rate: 0 })], loop: true }],
+      ["timeline-unknown-target", { emitters: [p({})], loop: true, timeline: [{ t: 0, type: "burst", target: "Nope" }] }],
+      ["long-lifetime", { emitters: [p({ lifetime: [12, 12] })], loop: false, duration: 1 }],
+      ["placeholder-texture", { emitters: [p({ texture: "rbxassetid://0" })], loop: true }],
+    ];
+    for (const [code, spec] of compiled) {
+      const res = compileVfx(spec);
+      assert.ok(codes(res.qa.issues).includes(code), `${code}: got ${codes(res.qa.issues).join(",")}`);
+    }
+    const raw = analyzeVfx({
+      name: "HandMade",
+      className: "Part",
+      properties: {},
+      children: [
+        { name: "Spray", className: "ParticleEmitter", properties: { Rate: 400, Lifetime: { NumberRange: [1, 1] } } },
+        { name: "Laser", className: "Beam" },
+        { name: "Streak", className: "Trail" },
+      ],
+    });
+    for (const code of ["beam-missing-attachments", "trail-missing-attachments", "missing-scalability", "vfx-collision-waste", "oneshot-never-ends"]) {
+      assert.ok(codes(raw.issues).includes(code), `${code}: got ${codes(raw.issues).join(",")}`);
+    }
+  });
+});
+
+describe("motion tools", () => {
+  it("anim_build: presets, dry run, write, inspect, graph and ik with runtimes", async () => {
+    const dir = copyFixture("native-basic");
+    const ctx = ctxFor(dir);
+    try {
+      assert.match(text(await animBuild(ctx, { mode: "presets" })), /22 generators, 6 packs, 3 styles, 13 QA rules/);
+      const dry = await animBuild(ctx, { generator: "punch", style: "snappy" });
+      assert.match(text(dry), /Dry run animation Punch \(model\.json\): 1 clip\(s\), lowest QA 100\/100/);
+      assert.ok(!existsSync(join(dir, "src/shared/Animations")));
+      const wrote = await animBuild(ctx, { pack: "brawler", write: true });
+      assert.match(text(wrote), /Wrote src\/shared\/Animations\/BrawlerAnims\.model\.json \(5 clip\(s\)/);
+      assert.match(text(await animBuild(ctx, { mode: "inspect", file: "src/shared/Animations/BrawlerAnims.model.json" })), /Anim QA .*: 5 clip\(s\), lowest 100\/100, 0 issue/);
+      const graph = await animBuild(ctx, { mode: "graph", name: "Hero", graph: { packs: ["brawler"] }, write: true });
+      assert.match(text(graph), /Wrote AnimGraph Hero: src\/shared\/Animations\/HeroAnimConfig\.luau, src\/client\/HeroAnimate\.client\.luau, src\/shared\/RGblox\/AnimGraph\.luau \(written\), src\/shared\/RGblox\/VfxPlayer\.luau \(written\)/);
+      assert.equal(readFileSync(join(dir, "src/shared/RGblox/AnimGraph.luau"), "utf8"), LUAU_RUNTIMES.AnimGraph);
+      assert.match(text(await animBuild(ctx, { mode: "graph", name: "Hero", graph: { packs: ["brawler"] }, write: true })), /AnimGraph\.luau \(unchanged\)/);
+      writeFileSync(join(dir, "src/shared/RGblox/AnimGraph.luau"), "-- edited by hand\n");
+      assert.match(text(await animBuild(ctx, { mode: "graph", name: "Hero", graph: { packs: ["brawler"] }, write: true })), /AnimGraph\.luau \(kept-existing\)/);
+      writeFileSync(join(dir, "src/client/MineAnimate.client.luau"), "print('mine')\n");
+      assert.match(text(await animBuild(ctx, { mode: "graph", name: "Mine", write: true })), /was not written by anim_build/);
+      assert.match(text(await animBuild(ctx, { mode: "ik", name: "Hero", write: true })), /Wrote IK driver src\/client\/HeroIK\.client\.luau and src\/shared\/RGblox\/IKRig\.luau \(written\)/);
+      assert.match(text(await animBuild(ctx, { mode: "ik", ik: { footPlant: false, lookAt: "none" } })), /needs footPlant or lookAt/);
+      assert.match(text(await animBuild(ctx, { generator: "wave", write: true, output: "../escape.model.json" })), /inside the project/);
+      assert.match(text(await animBuild(ctx, {})), /requires generator, pack or clip/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("vfx_build: presets, dry run, bundle write, inspect, runtime and library hints", async () => {
+    const dir = copyFixture("native-basic");
+    const ctx = ctxFor(dir);
+    try {
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /28 presets, 14 aura variants, 10 timeline events, 13 QA rules/);
+      const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
+      assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
+      const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
+      assert.match(text(luau), /--!strict/);
+      const wrote = await vfxBuild(ctx, { bundle: ["hit-spark", "slap-impact", "mutation-aura:gold"], write: true });
+      assert.match(text(wrote), /Wrote src\/shared\/VFX\/VFX\.model\.json \(3 system\(s\), lowest QA 100\/100, model\.json\) and src\/shared\/RGblox\/VfxPlayer\.luau \(written\)/);
+      assert.match(text(wrote), /"library":"game\.ReplicatedStorage\.Shared\.VFX"/);
+      assert.match(text(await vfxBuild(ctx, { mode: "inspect", file: "src/shared/VFX/VFX.model.json" })), /VFX QA .*: 3 system\(s\), lowest 100\/100/);
+      assert.match(text(await vfxBuild(ctx, { mode: "runtime", write: true })), /VfxPlayer: src\/shared\/RGblox\/VfxPlayer\.luau \(unchanged\)/);
+      const elsewhere = await vfxBuild(ctx, { preset: "campfire", write: true, output: "src/workspace/Fx/Campfire.model.json" });
+      assert.match(text(elsewhere), /VfxPlayer\.setLibrary\(game\.Workspace\.Map\.Fx\)/);
+      await assert.rejects(vfxBuild(ctx, { bundle: ["nope"] }), /unknown VFX preset nope/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+});
+
+describe("Luau runtimes", () => {
+  it("runtime.ts is generated from src/luau/runtime/*.luau", () => {
+    const r = spawnSync(process.execPath, [join(pkgRoot, "scripts", "gen-runtime.mjs"), "--check"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(Object.keys(LUAU_RUNTIMES).sort(), ["AnimGraph", "IKRig", "VfxPlayer"]);
+    for (const code of Object.values(LUAU_RUNTIMES)) assert.match(code, /^--!strict\n/);
+  });
+
+  it("pure runtime helpers behave under Lune", { skip: luneBin() ? false : "lune not found" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-runtime-"));
+    try {
+      for (const [n, code] of Object.entries(LUAU_RUNTIMES)) writeFileSync(join(dir, `${n}.luau`), code);
+      writeFileSync(
+        join(dir, "check.luau"),
+        `local V = require("./VfxPlayer")
+local A = require("./AnimGraph")
+local I = require("./IKRig")
+local out = {}
+local meta = { v = 1, loop = true, duration = 0, maxLifetime = 1, cullDistance = 400, scalability = { low = 0.4 }, timeline = {
+	{ t = 0, type = "burst", target = "A" },
+	{ t = 1.5, type = "flash", target = "L", every = 5 },
+	{ t = 0.2, type = "shake", minQuality = "medium" },
+} }
+local tl = V.compileTimeline(meta, "low")
+out.timeline = #tl
+out.firstFrame = #V.occurrences(tl, 0, 0.016)
+out.repeats = #V.occurrences(tl, 0, 12)
+out.highTimeline = #V.compileTimeline(meta, "high")
+out.name = V.templateName("hit-spark")
+out.low = V.qualityMultiplier(meta, "low")
+out.count = V.scaledCount(10, 0.4)
+out.cleanup = V.cleanupTime({ v = 1, loop = false, duration = 1, maxLifetime = 0.5, cullDistance = 0, scalability = {}, timeline = {} })
+local w = A.blendWeights({ { at = 0, anim = "Idle" }, { at = 8, anim = "Walk", speed = 8 }, { at = 16, anim = "Run", speed = 16 } }, 12)
+out.walk, out.run = w.Walk, w.Run
+out.stride = A.playbackSpeed({ at = 8, anim = "Walk", speed = 8 }, 12)
+local cfg = { animations = {}, initial = "Ground", anyState = { { to = "Climb", when = { { param = "climbing", op = "==", value = true } } } }, states = { Ground = { transitions = { { to = "Fall", when = { { param = "airborne", op = "==", value = true } } } } }, Fall = {}, Climb = {}, Land = { transitions = { { to = "Ground", after = 0.3 } } } } }
+out.fall = A.evaluate(cfg, "Ground", { airborne = true }, 0).to
+out.climb = A.evaluate(cfg, "Ground", { climbing = true, airborne = true }, 0).to
+out.wait = A.evaluate(cfg, "Land", {}, 0.1) == nil
+out.land = A.evaluate(cfg, "Land", {}, 0.31).to
+local m = A.parseMarkerSpec("hit-spark@RightHand; stop:weapon-trail")
+out.marker = m[1].preset .. "|" .. m[1].part .. "|" .. tostring(m[2].stop) .. "|" .. m[2].preset
+out.plant = { I.plantWeight(-0.1, 1.2), I.plantWeight(0.3, 1.2), I.plantWeight(2, 1.2) }
+print(require("@lune/serde").encode("json", out))
+`,
+      );
+      const r = spawnSync(luneBin()!, ["run", join(dir, "check.luau")], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      const out = JSON.parse(r.stdout.trim().split("\n").pop()!);
+      assert.deepEqual(out, {
+        timeline: 2,
+        firstFrame: 1,
+        repeats: 4,
+        highTimeline: 3,
+        name: "HitSpark",
+        low: 0.4,
+        count: 4,
+        cleanup: 1.6,
+        walk: 0.5,
+        run: 0.5,
+        stride: 1.5,
+        fall: "Fall",
+        climb: "Climb",
+        wait: true,
+        land: "Ground",
+        marker: "hit-spark|RightHand|true|weapon-trail",
+        plant: [1, 1, 0],
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("Luau builders for VFX and animations run under Lune and wire their references", { skip: luneBin() ? false : "lune not found" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-builders-"));
+    try {
+      const prelude = 'local roblox = require("@lune/roblox")\nlocal Instance, CFrame, Vector3, Vector2, Color3, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum\n';
+      const strip = (code: string): string => prelude + code.replace(/^--!strict\n/, "");
+      writeFileSync(join(dir, "Vfx.luau"), strip(emitLuauBuilder(compileVfx({ preset: "energy-beam" }).model, "vfx")));
+      writeFileSync(join(dir, "Anim.luau"), strip(emitLuauBuilder(compileAnim({ generator: "sword-slash" }).model, "anim")));
+      writeFileSync(
+        join(dir, "run.luau"),
+        `local vfx = require("./Vfx")(nil)
+local beams, linked = 0, 0
+for _, d in vfx:GetDescendants() do
+	if d.ClassName == "Beam" then
+		beams += 1
+		if d.Attachment0 and d.Attachment1 then linked += 1 end
+	end
+end
+local ks = require("./Anim")(nil)
+local keyframes, markers = 0, 0
+for _, d in ks:GetDescendants() do
+	if d.ClassName == "Keyframe" then keyframes += 1 end
+	if d.ClassName == "KeyframeMarker" then markers += 1 end
+end
+print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beams, linked = linked, ks = ks.ClassName, keyframes = keyframes, markers = markers, priority = tostring(ks.Priority) }))
+`,
+      );
+      const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      const out = JSON.parse(r.stdout.trim().split("\n").pop()!);
+      assert.equal(out.root, "Part");
+      assert.equal(out.beams, 2);
+      assert.equal(out.linked, 2);
+      assert.equal(out.ks, "KeyframeSequence");
+      assert.ok(out.keyframes >= 5);
+      assert.equal(out.markers, 3);
+      assert.match(out.priority, /Action/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runtimes and generated scripts type-check under --!strict, pass selene and are StyLua-formatted", { skip: which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "luau-lsp or RGBLOX_DEFINITIONS missing" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-runtime-lint-"));
+    try {
+      for (const f of [".luaurc", "stylua.toml", "selene.toml"]) copyFileSync(join(templatesDir, f), join(dir, f));
+      const files: string[] = [];
+      const put = (name: string, code: string): void => {
+        writeFileSync(join(dir, name), code);
+        files.push(name);
+      };
+      for (const [n, code] of Object.entries(LUAU_RUNTIMES)) put(`${n}.luau`, code);
+      const g = compileAnimGraph({ name: "Hero", packs: ["brawler", "sword-fighter", "emotes"], actions: ["slap"] }, PATHS);
+      put("HeroAnimConfig.luau", g.configLuau);
+      put("HeroAnimate.client.luau", g.driverLuau);
+      put("HeroIK.client.luau", compileIkDriver({ name: "Hero" }, PATHS.runtime).driverLuau);
+      put("FeetIK.client.luau", compileIkDriver({ name: "Feet", lookAt: "none" }, PATHS.runtime).driverLuau);
+      put("VfxBuilder.luau", emitLuauBuilder(compileVfx({ preset: "lightning-strike" }).model, "vfx"));
+      put("AnimBuilder.luau", emitLuauBuilder(compileAnim({ generator: "combo-3" }).model, "anim"));
+      const r = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", ...files], { cwd: dir });
+      const problems = (r.stdout + r.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l));
+      assert.deepEqual(problems, []);
+      if (which("stylua")) {
+        const scripts = files.filter((f) => !/Builder\.luau$/.test(f));
+        const s = await run(which("stylua")!, ["--check", ...scripts], { cwd: dir });
+        assert.equal(s.code, 0, s.stdout);
+      }
+      if (which("selene")) {
+        copyFileSync(join(fixtures, "selene-std", "roblox.yml"), join(dir, "roblox.yml"));
+        const std = readFileSync(join(dir, "roblox.yml"), "utf8");
+        const extra = ["Color3", "TweenInfo", "CFrame", "Vector3", "NumberSequence", "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint", "NumberRange", "UserSettings", "warn", "typeof", "RaycastParams"].map((g) => `  ${g}:\n    any: true\n`).join("");
+        writeFileSync(join(dir, "roblox.yml"), std.replace("globals:\n", `globals:\n${extra}`));
+        const runtimes = Object.keys(LUAU_RUNTIMES).map((n) => `${n}.luau`);
+        const s = await run(which("selene")!, ["--display-style=quiet", ...runtimes, "HeroAnimate.client.luau", "HeroIK.client.luau"], { cwd: dir });
+        assert.equal(s.code, 0, s.stdout + s.stderr);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("rojo build of every builder output", () => {
+  it("builds all anim packs, VFX presets, aura variants, 3D templates, GUI kits and world biomes", { skip: which("rojo") ? false : "rojo not on PATH" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-rojo-all-"));
+    try {
+      const src = join(dir, "src");
+      mkdirSync(src);
+      const put = (name: string, model: RojoModelNode): void => writeFileSync(join(src, `${name}.model.json`), JSON.stringify(model));
+      for (const pack of ANIM_PACK_NAMES) put(`Anim_${pack}`, compileAnim({ pack }).model);
+      put("Anim_R6", compileAnim({ pack: "brawler", rig: "R6", name: "R6Brawler" }).model);
+      for (const preset of VFX_PRESET_NAMES) put(`Vfx_${preset}`, compileVfx({ preset }).model);
+      for (const variant of Object.keys(AURA_VARIANTS)) put(`Aura_${variant}`, compileVfx({ preset: "mutation-aura", variant }).model);
+      for (const template of MODEL3D_TEMPLATES) put(`Model_${template}`, compileModel3d({ template, name: template.replace(/-/g, "") }).model);
+      for (const template of GUI_TEMPLATES) put(`Gui_${template}`, compileGui({ template }).model);
+      for (const biome of WORLD_BIOMES) put(`World_${biome}`, compileWorld({ biome }).model);
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "All", tree: { $path: "src" } }));
+      const r = await run(which("rojo")!, ["build", "default.project.json", "-o", "out.rbxm"], { cwd: dir });
+      assert.equal(r.code, 0, r.stderr + r.stdout);
+      assert.ok(existsSync(join(dir, "out.rbxm")));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
