@@ -493,7 +493,7 @@
     },
     {
       "name": "compact_prompt",
-      "description": "Compile shorthand prompts (c:, e:, f:, r:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      "description": "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -807,6 +807,293 @@
           },
           "file": {
             "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "anim_build",
+      "description": "Build character animations like an engine animation toolset: 22 procedural R15/R6 clips, 6 packs, custom keyframes with markers, AnimGraph state machine + blend space driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (clips, default), graph (AnimGraph config + client driver), ik (IK driver), inspect (.model.json QA), presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "graph",
+              "ik",
+              "inspect",
+              "presets"
+            ]
+          },
+          "generator": {
+            "description": "Procedural character clip (see presets).",
+            "type": "string",
+            "enum": [
+              "idle",
+              "walk",
+              "run",
+              "jump",
+              "fall",
+              "land",
+              "climb",
+              "punch",
+              "combo-3",
+              "sword-slash",
+              "slap",
+              "throw",
+              "grab",
+              "carry",
+              "block",
+              "hit-react",
+              "knockdown",
+              "wave",
+              "cheer",
+              "dance",
+              "pet-hop",
+              "pet-float"
+            ]
+          },
+          "pack": {
+            "description": "Clip pack: locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet.",
+            "type": "string",
+            "enum": [
+              "locomotion",
+              "brawler",
+              "sword-fighter",
+              "steal-and-slap",
+              "emotes",
+              "pet"
+            ]
+          },
+          "clip": {
+            "description": "Custom clip {name, keyframes:[{t, poses:{joint:{rot,pos,easing}}}], markers, loop, priority}.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "rig": {
+            "description": "Rig (default R15).",
+            "type": "string",
+            "enum": [
+              "R15",
+              "R6"
+            ]
+          },
+          "style": {
+            "description": "Timing feel: smooth, snappy, weighty.",
+            "type": "string",
+            "enum": [
+              "smooth",
+              "snappy",
+              "weighty"
+            ]
+          },
+          "speed": {
+            "description": "Playback rate baked into key times (0.25-4).",
+            "type": "number"
+          },
+          "intensity": {
+            "description": "Pose amplitude (0.25-2, clamped to joint limits).",
+            "type": "number"
+          },
+          "mirror": {
+            "description": "Mirror left/right.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Clip, pack folder or graph name.",
+            "type": "string"
+          },
+          "graph": {
+            "description": "mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed}.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "ik": {
+            "description": "mode=ik: {footPlant, lookAt: camera|none, lookWeight}.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "format": {
+            "description": "auto (by project mode), model.json, or --!strict luau builder.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "model.json",
+              "luau"
+            ]
+          },
+          "output": {
+            "description": "Relative output path (clip file, graph config or IK driver).",
+            "type": "string"
+          },
+          "runtime_dir": {
+            "description": "Folder for the static Luau runtimes (default src/shared/RGblox).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write files (default false: dry-run QA).",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "mode=inspect: .model.json path inside the project.",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "vfx_build",
+      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 28 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime, 13-rule VFX QA. Dry run unless write=true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (default), runtime (write VfxPlayer only), inspect (.model.json QA), presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "runtime",
+              "inspect",
+              "presets"
+            ]
+          },
+          "preset": {
+            "description": "VFX preset (see presets).",
+            "type": "string",
+            "enum": [
+              "hit-spark",
+              "slap-impact",
+              "slash-arc",
+              "impact-shockwave",
+              "explosion",
+              "muzzle-flash",
+              "magic-aura",
+              "heal-pulse",
+              "portal",
+              "fireball",
+              "lightning-strike",
+              "ice-shatter",
+              "poison-cloud",
+              "energy-beam",
+              "teleport",
+              "shield-bubble",
+              "campfire",
+              "rain",
+              "snow",
+              "fireflies",
+              "storm",
+              "cash-burst",
+              "level-up",
+              "confetti",
+              "mutation-aura",
+              "dash-trail",
+              "footstep-dust",
+              "weapon-trail"
+            ]
+          },
+          "variant": {
+            "description": "mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy.",
+            "type": "string"
+          },
+          "system": {
+            "description": "Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "bundle": {
+            "description": "Several systems into one Folder: preset names or preset:variant.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "palette": {
+            "description": "{primary, secondary, accent}: hex, color name or [r,g,b].",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "scale": {
+            "description": "Size multiplier (0.05-20).",
+            "type": "number"
+          },
+          "intensity": {
+            "description": "Rate/burst/light multiplier (0.1-4).",
+            "type": "number"
+          },
+          "name": {
+            "description": "System or bundle folder name.",
+            "type": "string"
+          },
+          "format": {
+            "description": "auto (by project mode), model.json, or --!strict luau builder.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "model.json",
+              "luau"
+            ]
+          },
+          "output": {
+            "description": "Relative .model.json or .luau output path.",
+            "type": "string"
+          },
+          "runtime_dir": {
+            "description": "Folder for the static Luau runtimes (default src/shared/RGblox).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write files (default false: dry-run QA).",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "mode=inspect: .model.json path inside the project.",
             "type": "string"
           }
         },

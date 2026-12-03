@@ -5,4 +5,4 @@ allowed_tools: [Skill]
 tags: [trigger, world-lighting, should-trigger]
 ---
 
-Create a campfire ParticleEmitter and PointLight mood setup.
+Make my map feel warmer at night with ColorCorrection and a softer Atmosphere haze.
