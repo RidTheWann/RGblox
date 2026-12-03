@@ -37,6 +37,10 @@ Copy these templates, replacing `{{GAME_NAME}}`:
 `gitignore.txt` -> `.gitignore` (append if one exists), `src/server/Main.server.luau`, `src/client/Main.client.luau`,
 `src/shared/Greeting.luau`, `tests/greeting.spec.luau`, `tests/playtest/smoke.json`.
 
+The project file also maps two optional folders for the builders: `src/gui` to `StarterGui` (`gui_build`) and
+`src/workspace` to `Workspace.Map` (`model_build`, `world_build`). They need not exist yet; once a builder writes into
+them, `/rgblox:push` carries the result to Studio. No Rojo is needed for any of this.
+
 ## 3. Adopt
 
 - **Rojo project**: do not touch `default.project.json`. Write `rgblox.json` from the template but set
@@ -51,6 +55,9 @@ Copy these templates, replacing `{{GAME_NAME}}`:
   so existing LocalScripts and legacy Scripts keep their class). Create `src/server`, `src/shared`, `src/client`,
   `src/character`. Then tell the user to run `/rgblox:pull` to bring the scripts in (pull is dry-run first), then
   `/rgblox:push` once: it only marks the instances as RGblox-managed ("adopt"), it does not rewrite them.
+- **Any adopted project**: generated GUI, models and worlds reach Studio only from a mapped folder. If the user wants
+  them, add the `StarterGui` and `Workspace.Map` entries from `default.project.json` (with the user's agreement). The
+  builders' replies name the Studio path (`studio_path`) or say how to map a file (`not_mapped`).
 
 ## 4. Write the game's CLAUDE.md
 

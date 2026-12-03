@@ -11,7 +11,7 @@ import { LUAU_RUNTIMES, type RuntimeName } from "../luau/runtime.ts";
 import { walk } from "../project/load.ts";
 import type { LoadedProject } from "../project/types.ts";
 import { prettyJson } from "../util/json.ts";
-import { fail, ok, openProject, type ToolContext, type ToolResult } from "./context.ts";
+import { fail, ok, openProject, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
 
 /** anim_build and vfx_build (ADR-011). Same safety model as the other builders: dry run unless write=true. */
 
@@ -178,6 +178,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
       ...summary,
       next: [
         ...(vfxNeeded.length ? [`vfx_build bundle=${JSON.stringify(vfxNeeded)} write=true (marker VFX)`] : []),
+        "studio_push (dry run, then confirm) puts clips, config, driver and runtimes in Studio; Rojo is not needed.",
         "Publish each KeyframeSequence (right-click > Save to Roblox) and paste the ids into config.animations; Studio previews unpublished clips.",
       ],
     });
@@ -237,12 +238,14 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
-  return ok(`Wrote ${rel(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).`, {
+  const land = studioLanding(rootAbs, rel(rootAbs, out));
+  return ok(`Wrote ${rel(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land.note}`, {
     file: rel(rootAbs, out),
+    ...land.data,
     format: fmt,
     project_mode: p.mode,
     clips,
-    next: ["anim_build mode=graph to drive these clips", "Publish: right-click each KeyframeSequence > Save to Roblox (manual Studio step)."],
+    next: ["anim_build mode=graph to drive these clips", "studio_push (dry run, then confirm) to put them in Studio", "Publish: right-click each KeyframeSequence > Save to Roblox (manual Studio step)."],
   });
 }
 
@@ -358,8 +361,10 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   const libPath = instancePathForDir(p, rel(rootAbs, dirname(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : undefined;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
-  return ok(`Wrote ${rel(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).`, {
+  const land = studioLanding(rootAbs, rel(rootAbs, out));
+  return ok(`Wrote ${rel(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land.note}`, {
     file: rel(rootAbs, out),
+    ...land.data,
     format: fmt,
     project_mode: p.mode,
     runtimes: [runtime],
