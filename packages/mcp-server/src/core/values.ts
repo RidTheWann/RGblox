@@ -11,6 +11,18 @@ function arrEq(a: unknown, b: unknown): boolean {
   return a.every((x, i) => (Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]));
 }
 
+/**
+ * Colors compare per 8-bit channel when the live value is quantized: Studio stores BasePart.Color (and other
+ * Color3uint8-backed properties) in 1/255 steps, so 0.369 reads back as 94/255 = 0.3686.
+ */
+function colorEq(a: unknown, b: unknown): boolean {
+  if (arrEq(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
+  const byte = (x: unknown) => Math.round(Number(x) * 255);
+  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
+  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
+}
+
 const WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"] as const;
 
 /** Unwrap Rojo attribute wrappers ({ "String": "x" } -> "x"). */
@@ -74,6 +86,7 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
       const flat = [...(lv.position as number[]), ...(lv.orientation as number[][]).flat()];
       return arrEq(local, flat);
     }
+    if (type === "Color3") return colorEq(local, lv);
     return arrEq(local, lv);
   }
   if (isPlainObject(local)) {
@@ -89,6 +102,7 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
         live.Color3,
       ) || arrEq(lv, (live.Color3 as number[]).map((x) => Math.round(x * 255)));
     }
+    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
     if (type === "CFrame" && isPlainObject(lv) && isPlainObject(live.CFrame)) {
       return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
     }
@@ -116,6 +130,10 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
           return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
         })
       );
+    }
+    if (type === "Font" && isPlainObject(lv)) {
+      const b = live.Font;
+      return isPlainObject(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
     }
     if (type === "PhysicalProperties" && isPlainObject(lv) && isPlainObject(live.PhysicalProperties)) {
       const a = lv as Record<string, number | undefined>;
