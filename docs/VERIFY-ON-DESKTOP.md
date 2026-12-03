@@ -23,8 +23,8 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 /plugin install rgblox@rgblox
 ```
 
-Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 20 skills,
-4 agents, hooks and 1 MCP server (18 tools).
+Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 22 skills,
+5 agents, hooks and 1 MCP server (20 tools).
 
 ## 2. Doctor
 
@@ -104,6 +104,42 @@ through Roblox's tools.
 Open a second place in another Studio window. Run `studio_diff` without naming a target.
 Expected: RGblox refuses with "will not guess" and lists both. With `studio_id`, it works.
 
+## 12. Builders: GUI and 3D render
+
+In the SmokeTest folder: ask for a HUD (`ui: coin HUD with shop button, cartoon theme`) and a prop
+(`3d: stylized treasure chest`). Both tools dry-run first; approve `write: true`, then `/rgblox:push` and approve.
+
+Expected: the GUI appears under `StarterGui` and on screen in Play (F5) at phone, tablet and desktop sizes (Studio's
+device emulator); the prop appears in `Workspace` at R15 scale with no z-fighting. Record the project mode and file
+format (`.model.json` or Luau builder) used.
+
+## 13. Character animation
+
+1. Ask `a: locomotion and brawler packs, snappy, with an AnimGraph`. Approve the writes, then `/rgblox:push`.
+2. Play (F5). Expected: the default `Animate` script is disabled; idle, walk and run blend by speed; jumping and
+   falling switch states; no errors in Output. Record whether clips played from the temporary Studio ids
+   (`KeyframeSequenceProvider`).
+3. In the client command bar during Play:
+   `require(game.ReplicatedStorage.Shared.RGblox.AnimGraph).get(game.Players.LocalPlayer.Character):playAction("Punch")`.
+   Expected: the punch plays over locomotion; the `Hit` marker fires once (with step 14 done, a hit spark appears at
+   the right hand).
+4. Ask `a: IK with foot planting and camera look-at`, push, Play on a slope. Expected: feet follow the ground and the
+   head follows the camera within its limits.
+5. Optional: publish one clip (right-click > Save to Roblox), paste its id into the generated config, push, and play
+   in a published test server. Expected: the clip plays there too.
+
+## 14. VFX
+
+1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain`. Approve the writes, then push.
+2. Play (F5). In the client command bar (each line below is one run; locals do not survive between runs):
+   `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("explosion", workspace.Baseplate.Position + Vector3.new(0, 6, 0)) task.delay(5, function() print(V.activeCount()) end)`.
+   Expected: core flash, fire, debris, smoke, ring, light and camera shake; then `0` printed.
+3. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local h = V.play("MutationAuraMythic", game.Players.LocalPlayer.Character, { follow = true }) task.delay(8, function() h.stop() end)`.
+   Expected: the aura follows the character while you walk and fades out after 8 seconds. Run it again after
+   `require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer).setQuality("low")`: visibly fewer particles (quality
+   applies to new plays). `setShakeEnabled(false)` stops the explosion's shake.
+4. Record the frame rate in the Studio performance stats with the aura and rain playing.
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -120,3 +156,15 @@ Expected: RGblox refuses with "will not guess" and lists both. With `studio_id`,
 | 9 | Guard prompts / deny | | | | | |
 | 10 | Coexistence with Roblox's plugin | | | | | |
 | 11 | Multiple Studios | | | | | |
+| 12 | GUI and 3D builders render | | | | | See owner report R1 |
+| 13 | Character animation (graph, actions, markers, IK) | | | | | |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | |
+
+## Owner reports
+
+Reports from real use outside this checklist. They prove what they show, not the steps above, so each lists what it
+does not cover.
+
+| # | Date reported | Client and model | What was used | Result | Evidence | Not covered |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | 2026-12-03 | Google Antigravity, Gemini 4 Neon, effort Xhigh | `gui_build` (HUD bars, notifications, a "Welcome back" modal, side menu and action buttons with key hints) and `model_build` (voxel creatures, altars, leaderboard boards) in the owner's steal-and-slap game | GUI and 3D models rendered in a Roblox session of the game, as generated, per the owner | `docs/evidence/2026-12-03-antigravity-gui-hud.jpg`, `docs/evidence/2026-12-03-antigravity-3d-models.jpg` | Transport (native push, plan-only or Roblox's tools), project mode and file format, Studio version, OS, phone and tablet layouts, and steps 1-11 |

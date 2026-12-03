@@ -5,7 +5,8 @@ Every capability RGblox claims, with the evidence behind its label.
 - **verified-headless**: an automated test in this repo proves it without Roblox Studio (`npm test` in
   `packages/mcp-server`, CI job `test`; or `scripts/check-plugin.mjs` / `claude plugin validate`, CI job `plugin`).
 - **verified-in-studio**: proven on a real Studio by `docs/VERIFY-ON-DESKTOP.md`; the results table there is the
-  evidence. Nothing is in this state yet (no Studio in the authoring environment).
+  evidence. No checklist step has been run yet (no Studio in the authoring environment). An **owner report** (table
+  "Owner reports" in that file) proves only what its evidence shows and is labelled as such.
 - **unverified**: designed and implemented, not proven.
 
 "MockStudio" below means the fake Studio MCP server in `packages/mcp-server/mock-studio`, whose `execute_luau` runs
@@ -16,8 +17,8 @@ not Studio's behaviour.
 | --- | --- | --- |
 | Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.332) |
 | Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
-| Plugin loads its 20 skills, 4 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
-| MCP server speaks MCP over stdio, 18 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
+| Plugin loads its 22 skills, 5 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
+| MCP server speaks MCP over stdio, 20 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
 | Project reader: Rojo naming incl. `emitLegacyScripts`, init dirs, meta, JSON models, `.txt` | verified-headless | `tests/unit.test.ts`, `tests/project.test.ts` |
 | Script Sync naming and ownership | verified-headless | `tests/project.test.ts` |
 | Sourcemap identical to `rojo sourcemap` 7.7.1 | verified-headless | golden files + live Rojo comparison in `tests/unit.test.ts` |
@@ -47,15 +48,24 @@ not Studio's behaviour.
 | Playtest scenario runner | verified-headless (MockStudio, assumed `start_stop_play` schema) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 8 |
 | Studio selftest tool | verified-headless (MockStudio) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 4 |
 | `rojo_build` adapter, rojo-mode push refusal, sourcemap write containment | verified-headless (Rojo 7.7.1 in CI) | `tests/rojo.test.ts` |
-| Skills trigger as intended (220 cases: 200 trigger + 20 outcome across 20 skills) | verified-headless (sample of 11 eval cases run 2026-11-30; trigger corpus generated/checked in CI) | `evals/README.md`, `scripts/gen-evals.mjs --check`; full paid suite not yet run |
+| Skills trigger as intended (244 cases: 222 trigger + 22 outcome across 22 skills) | verified-headless (sample of 11 eval cases run 2026-11-30, before `animation`/`vfx` existed; trigger corpus generated/checked in CI) | `evals/README.md`, `scripts/gen-evals.mjs --check`; full paid suite not yet run |
 | `init` templates pass the full ladder | verified-headless | `tests/templates.test.ts` |
 | Luau examples in skill references type-check | verified-headless | `tests/templates.test.ts` |
-| Antigravity plugin manifest, MCP config, hooks, rules, 20 skills & 4 agents valid | verified-headless | `agy plugin validate --json plugins/rgblox` (0 errors; only `.mcp.json` & `hooks/hooks.json` multi-tool warnings); `scripts/check-plugin.mjs` |
+| Antigravity plugin manifest, MCP config, hooks, rules, 22 skills & 5 agents valid | verified-headless (`check-plugin.mjs`); `agy` last run before `animation`/`vfx`/`animator` | `scripts/check-plugin.mjs` (22 skills, 20 tools); `agy plugin validate --json plugins/rgblox` with 20 skills & 4 agents: 0 errors, only `.mcp.json` & `hooks/hooks.json` multi-tool warnings (`agy` not available where the new skills were written) |
 | Dual-protocol hooks (Claude Code & Antigravity camelCase `PreToolUse`/`PostToolUse`) + `PLUGIN_DATA` cache fallback | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Token-saver mode (`skill_load`, `compact_prompt`, compact tool schemas, `token-saver` skill) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | Parametric 3D modeling compiler (19 primitives + micro-detailing) + trending kits + 12-rule spatial/Future-lighting/streaming QA (`model_build`, `modeling-3d`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | AAA World building engine (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, 8-rule World QA) (`world_build`, `world-lighting`, `builder-3d`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | ForgeGUI-inspired GUI compiler + 10 themes + 12 viral screen kits + 9-slice + Luau tween controller + 12-rule WCAG/UX QA (`gui_build`, `ui`, `ui-designer`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
 | Rojo-optional adaptive Luau builders (`luau-emit.ts`: `--!strict` Luau or `.model.json` via `format: "auto"`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
-| Extended 3D/PBR/VFX/Lighting/Constraint/GUI codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`) | verified-headless (value comparison) / unverified in Studio | `tests/unit.test.ts`, `src/luau/payloads.ts` |
-| Antigravity + live Roblox Studio desktop integration | unverified | Not yet run in Antigravity Desktop/CLI against a live Studio |
+| Extended 3D/PBR/VFX/Lighting/Constraint/GUI codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`, refs); Rojo-canonical sequences and implicit enums, both sequence forms accepted on push | verified-headless (value comparison, real `rojo build`) / unverified in Studio | `tests/unit.test.ts`, `tests/motion.test.ts`, `src/luau/payloads.ts`, ADR-011 |
+| Generated GUI and 3D models render in a real Roblox session | verified-in-studio (owner report R1) | `docs/VERIFY-ON-DESKTOP.md` owner report R1: `gui_build` + `model_build` via Antigravity (Gemini 4 Neon, effort Xhigh) in the owner's game; screenshots in `docs/evidence/`. Does not show transport, file format, Studio version or phone/tablet layouts |
+| Antigravity + live Roblox Studio desktop integration | verified-in-studio (owner report R1, partial) / checklist unverified | R1 shows the builders in use from Antigravity; VERIFY steps 1-11 not yet run |
+| Every builder output builds with `rojo build` 7.7.1 (anim packs, VFX presets and variants, 3D templates, GUI templates, world biomes) | verified-headless (Rojo 7.7.1 in CI) | `tests/motion.test.ts` |
+| Luau builder scripts parse and run (VFX and animation builders execute in Lune, refs and markers wired) | verified-headless | `tests/motion.test.ts` |
+| Character animation compiler: 22 R15/R6 generators x 3 styles, 6 packs, custom clips and custom rigs, markers, 13-rule Anim QA (`anim_build`, `animation`, `animator`) | verified-headless | `tests/motion.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
+| AnimGraph config/driver and IK driver generation; `AnimGraph` and `IKRig` runtimes type-check (`--!strict`), lint and format; graph logic (conditions, transitions, blend weights, marker specs) | verified-headless (static checks + pure logic in Lune) | `tests/motion.test.ts` |
+| Animation playback in Studio (Animator, blend, actions, marker events, `KeyframeSequenceProvider` preview, IKControl solving) | unverified | VERIFY step 13 |
+| Niagara-style VFX compiler: 28 presets, 14 aura variants, particles/beam/trail/shell emitters, 10 timeline events, scalability, 13-rule VFX QA (`vfx_build`, `vfx`, `animator`) | verified-headless | `tests/motion.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |
+| `VfxPlayer` runtime type-checks, lints and formats; template names, quality scaling, timeline scheduling and cleanup time | verified-headless (static checks + pure logic in Lune) | `tests/motion.test.ts` |
+| VFX rendering in Studio (emitters, built-in textures, follow, beams to targets, shake, culling, budget) | unverified | VERIFY step 14 |
