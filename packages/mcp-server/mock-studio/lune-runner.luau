@@ -101,6 +101,7 @@ local env = setmetatable({
 	ColorSequence = roblox.ColorSequence,
 	ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
 	PhysicalProperties = roblox.PhysicalProperties,
+	Font = roblox.Font,
 	BrickColor = roblox.BrickColor,
 	Enum = roblox.Enum,
 	print = capture("print"),

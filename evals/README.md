@@ -23,7 +23,7 @@ Evals call the model with your credentials (cost). Start small:
 cd plugins/rgblox
 # one skill, one run, no baseline arm
 claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --allow-tools Write
-# everything, with the no-plugin baseline (expensive: 220 cases [200 trigger + 20 outcome across 20 skills] x 3 runs x 2 arms)
+# everything, with the no-plugin baseline (expensive: 244 cases [222 trigger + 22 outcome across 22 skills] x 3 runs x 2 arms)
 claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
 ```
 
@@ -50,3 +50,5 @@ claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
 Two failures during development were test-design bugs, fixed: the push procedure correctly refused to push when the
 suite-wide verify mock failed (mock moved to `outcome-verify`), and `init` needs `--allow-tools Write`.
 The full suite with baseline has not been run yet; that is the owner's call because of cost.
+The `animation` and `vfx` cases (added 2026-12-03, 6 + 5 trigger prompts and one outcome case each) have not been run
+with a model yet; run them with `--tag animation` and `--tag vfx`.

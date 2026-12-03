@@ -1,6 +1,6 @@
 ---
 name: world-lighting
-description: Configure AAA Roblox Studio Lighting (Future technology, Atmosphere, Sky, Clouds, PostFX), procedural Workspace.Terrain, sightlines, biomes, and world layouts via `world_build` (6 biomes, 8 lighting moods, 8-rule World QA) and `model_build`. Use when setting up atmosphere, day/night cycles, horror ambiance, world composition, terrain, or visual mood tuning. Not for standalone single-prop geometry (`rgblox:modeling-3d`) or ScreenGui layout (`rgblox:ui`).
+description: Configure AAA Roblox Studio Lighting (Future technology, Atmosphere, Sky, Clouds, PostFX), procedural Workspace.Terrain, sightlines, biomes, and world layouts via `world_build` (6 biomes, 8 lighting moods, 8-rule World QA) and `model_build`. Use when setting up atmosphere, day/night cycles, horror ambiance, world composition, terrain, or visual mood tuning. Not for standalone single-prop geometry (`rgblox:modeling-3d`), ScreenGui layout (`rgblox:ui`), or particle effects and weather VFX (`rgblox:vfx`).
 allowed-tools: mcp__plugin_rgblox_rgblox__world_build mcp__plugin_rgblox_rgblox__model_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 

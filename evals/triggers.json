@@ -212,7 +212,7 @@
         "Generate a mesh of a treasure chest for my game.",
         "Upload my logo image so I can use it as a decal.",
         "Create a stone material variant for the castle walls.",
-        "Generate an R15 wave animation for NPCs."
+        "Use Roblox's AI animation generator to make a dance for my avatar, and tell me what it costs."
       ],
       "should_not_trigger": [
         "Write a cooldown module.",
@@ -331,7 +331,7 @@
         "Add cyberpunk neon lighting with BloomEffect and ColorCorrectionEffect.",
         "My horror cave feels too bright and flat; tune fog, Atmosphere, and shadows.",
         "Configure SunRaysEffect and EnvironmentDiffuseScale for PBR materials.",
-        "Create a campfire ParticleEmitter and PointLight mood setup."
+        "Make my map feel warmer at night with ColorCorrection and a softer Atmosphere haze."
       ],
       "should_not_trigger": [
         "Build a 3D broadsword weapon model with a tapered blade.",
@@ -339,6 +339,42 @@
         "Check my RGblox setup and Studio connection.",
         "Add a ProcessReceipt handler for developer products.",
         "Generate a Rojo sourcemap."
+      ]
+    },
+    "animation": {
+      "invocation": "model",
+      "should_trigger": [
+        "Make punch, block and hit-react animations for my R15 fighting game.",
+        "Create a walk and run cycle and blend them by speed instead of the default Animate script.",
+        "Generate an R15 wave animation for NPCs.",
+        "My sword slash animation feels floaty; add anticipation and a hit marker.",
+        "Set up an animation state machine with jump, fall and land plus foot IK.",
+        "Animate a 3-hit combo with a Hit marker on each strike for my slap game."
+      ],
+      "should_not_trigger": [
+        "Add a sparkle aura particle effect around legendary pets.",
+        "Build a 3D broadsword weapon model with a tapered blade.",
+        "Tween my shop button so it bounces when hovered.",
+        "Set up a golden hour Lighting preset.",
+        "Save player data with DataStores."
+      ]
+    },
+    "vfx": {
+      "invocation": "model",
+      "should_trigger": [
+        "Add a hit spark and camera shake when my sword connects.",
+        "Make a mythic rainbow aura for rare pets.",
+        "Create an explosion effect with smoke, debris and a light flash.",
+        "I need a lightning strike VFX for my storm ability.",
+        "Build a lightweight rain and snow particle setup that stays cheap on phones.",
+        "Theme the fireball effect blue for the ice team."
+      ],
+      "should_not_trigger": [
+        "Make a punch animation with a hit marker.",
+        "Make the sky look like a sunset with bloom and sun rays.",
+        "Animate the shop menu sliding in.",
+        "Build a low-poly castle tower model.",
+        "Write a cooldown module for abilities."
       ]
     }
   }

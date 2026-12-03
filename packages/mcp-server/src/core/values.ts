@@ -11,6 +11,18 @@ function arrEq(a: unknown, b: unknown): boolean {
   return a.every((x, i) => (Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]));
 }
 
+/**
+ * Colors compare per 8-bit channel when the live value is quantized: Studio stores BasePart.Color (and other
+ * Color3uint8-backed properties) in 1/255 steps, so 0.369 reads back as 94/255 = 0.3686.
+ */
+function colorEq(a: unknown, b: unknown): boolean {
+  if (arrEq(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
+  const byte = (x: unknown) => Math.round(Number(x) * 255);
+  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
+  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
+}
+
 const WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"] as const;
 
 /** Unwrap Rojo attribute wrappers ({ "String": "x" } -> "x"). */
@@ -20,6 +32,32 @@ export function unwrapScalar(v: unknown): unknown {
     if (keys.length === 1 && (WRAPPERS as readonly string[]).includes(keys[0]!)) return v[keys[0]!];
   }
   return v;
+}
+
+/**
+ * Normalize a local NumberSequence/ColorSequence value to the live array form. Accepts the legacy RGblox array
+ * (`[{ Time, Value }]`) and Rojo's canonical object (`{ keypoints: [{ time, value, envelope }] }`).
+ */
+export function canonicalSequence(type: "NumberSequence" | "ColorSequence", v: unknown): unknown[] | undefined {
+  const list = Array.isArray(v) ? v : isPlainObject(v) && Array.isArray(v.keypoints) ? v.keypoints : undefined;
+  if (!list) return undefined;
+  return list.map((kp) => {
+    const k = (isPlainObject(kp) ? kp : {}) as Record<string, unknown>;
+    const time = Number(k.Time ?? k.time ?? 0);
+    if (type === "NumberSequence") return { Time: time, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
+    return { Time: time, Color: (k.Color ?? k.color ?? [0, 0, 0]) as number[] };
+  });
+}
+
+/** Convert any sequence form to Rojo's canonical `{ keypoints: [...] }` JSON (what `rojo build` accepts). */
+export function toRojoSequence(type: "NumberSequence" | "ColorSequence", v: unknown): { keypoints: Array<Record<string, unknown>> } {
+  const kps = canonicalSequence(type, v) ?? [];
+  return {
+    keypoints: kps.map((kp) => {
+      const k = kp as { Time: number; Value?: number; Envelope?: number; Color?: number[] };
+      return type === "NumberSequence" ? { time: k.Time, value: k.Value ?? 0, envelope: k.Envelope ?? 0 } : { time: k.Time, color: k.Color ?? [0, 0, 0] };
+    }),
+  };
 }
 
 /**
@@ -48,6 +86,7 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
       const flat = [...(lv.position as number[]), ...(lv.orientation as number[][]).flat()];
       return arrEq(local, flat);
     }
+    if (type === "Color3") return colorEq(local, lv);
     return arrEq(local, lv);
   }
   if (isPlainObject(local)) {
@@ -63,30 +102,38 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
         live.Color3,
       ) || arrEq(lv, (live.Color3 as number[]).map((x) => Math.round(x * 255)));
     }
+    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
     if (type === "CFrame" && isPlainObject(lv) && isPlainObject(live.CFrame)) {
       return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
     }
-    if (type === "NumberSequence" && Array.isArray(lv) && Array.isArray(live.NumberSequence)) {
+    const seq = type === "NumberSequence" || type === "ColorSequence" ? canonicalSequence(type, lv) : undefined;
+    if (type === "NumberSequence" && seq && Array.isArray(live.NumberSequence)) {
+      const lvs = seq as Array<{ Time: number; Value: number; Envelope?: number }>;
       const b = live.NumberSequence as Array<{ Time: number; Value: number; Envelope?: number }>;
       return (
-        lv.length === b.length &&
-        lv.every((kp, i) => {
-          const a = kp as { Time: number; Value: number; Envelope?: number };
+        lvs.length === b.length &&
+        lvs.every((kp, i) => {
+          const a = kp;
           const o = b[i]!;
           return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
         })
       );
     }
-    if (type === "ColorSequence" && Array.isArray(lv) && Array.isArray(live.ColorSequence)) {
+    if (type === "ColorSequence" && seq && Array.isArray(live.ColorSequence)) {
+      const lvs = seq as Array<{ Time: number; Color: number[] }>;
       const b = live.ColorSequence as Array<{ Time: number; Color: number[] }>;
       return (
-        lv.length === b.length &&
-        lv.every((kp, i) => {
-          const a = kp as { Time: number; Color: number[] };
+        lvs.length === b.length &&
+        lvs.every((kp, i) => {
+          const a = kp;
           const o = b[i]!;
           return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
         })
       );
+    }
+    if (type === "Font" && isPlainObject(lv)) {
+      const b = live.Font;
+      return isPlainObject(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
     }
     if (type === "PhysicalProperties" && isPlainObject(lv) && isPlainObject(live.PhysicalProperties)) {
       const a = lv as Record<string, number | undefined>;
@@ -112,6 +159,8 @@ export function liveToRojo(live: unknown): unknown {
   if (!isPlainObject(live)) return live;
   if ("Enum" in live) return { Enum: live.Enum };
   if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return undefined;
+  if (Array.isArray(live.NumberSequence)) return { NumberSequence: toRojoSequence("NumberSequence", live.NumberSequence) };
+  if (Array.isArray(live.ColorSequence)) return { ColorSequence: toRojoSequence("ColorSequence", live.ColorSequence) };
   return live;
 }
 

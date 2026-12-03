@@ -1,4 +1,6 @@
 import { isPlainObject } from "../util/json.ts";
+import { scopeRojoRefs } from "./refs.ts";
+import { colorSeq, numSeq, implicitEnums } from "./seq.ts";
 
 export type Vec3 = [number, number, number];
 export type Mat3 = [Vec3, Vec3, Vec3];
@@ -1053,11 +1055,17 @@ function makePartNode(opts: {
       properties: {
         Enabled: pt.enabled ?? true,
         ...(pt.texture ? { Texture: pt.texture } : {}),
-        Color: { ColorSequence: [{ Time: 0, Color: parseColor(pt.color, [1, 0.9, 0.6]) }, { Time: 1, Color: parseColor(pt.color, [1, 0.9, 0.6]) }] },
+        Color: colorSeq([
+          [0, parseColor(pt.color, [1, 0.9, 0.6])],
+          [1, parseColor(pt.color, [1, 0.9, 0.6])],
+        ]),
         Rate: pt.rate ?? 12,
         Lifetime: { NumberRange: pt.lifetime ?? [1.2, 2.4] },
         Speed: { NumberRange: pt.speed ?? [1, 3] },
-        Size: { NumberSequence: [{ Time: 0, Value: pt.size ?? 0.6 }, { Time: 1, Value: 0 }] },
+        Size: numSeq([
+          [0, pt.size ?? 0.6],
+          [1, 0],
+        ]),
         LightEmission: pt.lightEmission ?? 0.5,
       },
     });
@@ -2072,18 +2080,26 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
       const lXf = composeTransform(world, [0, houseSize[1] + 0.11, 0], IDENTITY_MAT);
       const lensChildren: RojoModelNode[] = [];
       if (lf.volumetric) {
-        lensChildren.push({ name: "Att0", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
-        lensChildren.push({ name: "Att1", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        const refBase = `${baseName}-beam`.replace(/[^A-Za-z0-9_-]/g, "_");
+        lensChildren.push({ name: "Att0", className: "Attachment", attributes: { Rojo_Id: `${refBase}-a0` }, properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({ name: "Att1", className: "Attachment", attributes: { Rojo_Id: `${refBase}-a1` }, properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
         lensChildren.push({
           name: "VolumetricBeam",
           className: "Beam",
+          attributes: { Rojo_Target_Attachment0: `${refBase}-a0`, Rojo_Target_Attachment1: `${refBase}-a1` },
           properties: {
             Width0: 0.7,
             Width1: 3.6,
             LightEmission: 1,
             FaceCamera: true,
-            Color: { ColorSequence: [{ Time: 0, Color: parseColor(lColor) }, { Time: 1, Color: parseColor(lColor) }] },
-            Transparency: { NumberSequence: [{ Time: 0, Value: 0.72 }, { Time: 1, Value: 1 }] },
+            Color: colorSeq([
+              [0, parseColor(lColor)],
+              [1, parseColor(lColor)],
+            ]),
+            Transparency: numSeq([
+              [0, 0.72],
+              [1, 1],
+            ]),
           },
         });
       }
@@ -2433,6 +2449,8 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
   }
 
   stripInternalFields(preModel);
+  scopeRojoRefs(preModel, blueprint.name ?? blueprint.template ?? "Model");
+  implicitEnums(preModel);
   const finalQa = analyzeModel3d(preModel);
   finalQa.issues = [...designIssues, ...finalQa.issues];
   return { model: preModel, qa: finalQa };

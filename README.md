@@ -2,14 +2,16 @@
 
 **Build, design, and verify Roblox games directly from Git using Claude Code or Google Antigravity.**
 
-`v0.1.0-alpha` · `MIT` · `Claude Code & Google Antigravity` · `Rojo Optional` · `18 MCP Tools · 20 Skills · 4 Agents`
+`v0.1.0-alpha` · `MIT` · `Claude Code & Google Antigravity` · `Rojo Optional` · `20 MCP Tools · 22 Skills · 5 Agents`
 
 > **[Bahasa Indonesia (`README.id.md`)](README.id.md)** · **[Plugin README](plugins/rgblox/README.md)** · **[Capabilities Matrix](docs/CAPABILITIES.md)** · **[Desktop Verification](docs/VERIFY-ON-DESKTOP.md)** · **[Threat Model](docs/threat-model.md)**
 
 Your project folder (in Git) is the single source of truth; Roblox Studio acts as the live runtime target synced over Studio's built-in MCP server. **Rojo is completely optional**—native/Script-Sync projects get first-class `--!strict` Luau builders automatically (`format: "auto"`), while existing Rojo projects seamlessly keep `.model.json` and `rojo_build` workflows.
 
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World compilers, and plugin contracts) is verified headless in CI (**79 automated tests**, **200 trigger + 20 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**115 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+>
+> **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 
 ---
 
@@ -17,8 +19,9 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 
 ```text
 +-----------------------------------+       +----------------------------------------+       +---------------------+
-|   Claude Code / Antigravity       | <---> |  RGblox Plugin + Bundled MCP (18 tools)| <---> | Roblox Studio MCP   |
-|   20 Skills · 4 Agents · Guards   |       |  Diff/Push · Verify · 3D · World · GUI |       | Live Place Target   |
+|   Claude Code / Antigravity       | <---> |  RGblox Plugin + Bundled MCP (20 tools)| <---> | Roblox Studio MCP   |
+|   22 Skills · 5 Agents · Guards   |       |  Diff/Push · Verify · 3D · World · GUI |       | Live Place Target   |
+|                                   |       |  Animation · VFX · Luau runtimes       |       |                     |
 +-----------------------------------+       +----------------------------------------+       +---------------------+
                  ^                                              ^
                  |                                              |
@@ -54,9 +57,21 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 - **12 viral screen kits & 18 components**: `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
 - **Production polish**: specular gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **12-rule WCAG & multi-viewport UX QA** (`A–F`).
 
-### 6. Token-Saver Mode (`compact_prompt` & `skill_load`)
+### 6. Character Animation Engine (`anim_build`)
+- **22 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emotes (`wave`, `cheer`, `dance`) and creatures (`pet-hop`, `pet-float`); 6 packs (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
+- **Custom keyframe clips and custom rigs** with gameplay markers (`Hit`, `TrailOn`, `Release`...), upper-body layering, mirroring and intensity.
+- **AnimGraph** (Anim Blueprint-style state machine with a speed blend space, action slots and marker-driven VFX) and **IKRig** (foot planting, head look-at, hand reach on `IKControl`), both static `--!strict` runtimes.
+- **13-rule Anim QA** (`A–F`): loop pops, root drift, joint limits, pose snaps, missing anticipation or hit markers, priorities. Publishing clips stays a manual Studio step.
+
+### 7. Niagara-Style VFX Engine (`vfx_build`)
+- **Systems, not single emitters**: particles, beams, trails and shells with spawn/shape/init/update/render settings, lights, a 10-event timeline (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...) and low/medium/high scalability.
+- **28 presets** across combat, magic, sci-fi, environment, rewards and movement, plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
+- **`VfxPlayer` runtime**: play at a part, attachment, model or position, follow targets, beams to moving targets, quality tiers, distance culling, an active budget, accessible camera shake and automatic cleanup.
+- **13-rule VFX QA** (`A–F`): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures.
+
+### 8. Token-Saver Mode (`compact_prompt` & `skill_load`)
 - Minimal 1-line MCP tool schemas + concise `<rgblox_rules>` + on-demand `skill_load` (loads skill/reference docs without frontmatter overhead).
-- 10 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, etc.) and automatic prose stripping around code fences — while keeping all dry-run and confirmation safety gates strictly enforced.
+- 12 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, etc.) and automatic prose stripping around code fences — while keeping all dry-run and confirmation safety gates strictly enforced.
 
 ---
 
@@ -78,28 +93,28 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
    > Recommended alongside: Roblox's official **Roblox Studio** plugin/MCP server for interactive playtest & inspection tools.
 3. **Initialize your game folder**: Run `/rgblox:init new MyGame` (Claude Code) or `/init new MyGame` (Antigravity); use `adopt` for an existing project. *(Optional toolchain: install [Rokit](https://github.com/rojo-rbx/rokit), then `rokit install`.)*
 4. **Verify your setup**: Ask `"check my RGblox setup"` (`doctor`).
-5. **Build & push safely**: Generate scripts, 3D models, GUIs, or worlds -> run `/rgblox:push` (or `/push`) -> inspect dry-run `plan_hash` -> confirm changes.
+5. **Build & push safely**: Generate scripts, 3D models, GUIs, worlds, animations or VFX -> run `/rgblox:push` (or `/push`) -> inspect dry-run `plan_hash` -> confirm changes.
 
 ---
 
 ## Plugin Surface Reference
 
-### MCP Tools (18)
+### MCP Tools (20)
 
 | Category | Tools |
 | --- | --- |
 | **Project & Status** | `project_inspect`, `project_validate`, `sourcemap_generate`, `rgblox_status`, `rojo_build` *(Rojo projects only)* |
 | **Studio Sync & Recovery** | `studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest` |
 | **Verification** | `verify_static`, `verify_playtest` |
-| **Builders (`.model.json` / `--!strict` Luau)** | `model_build`, `gui_build`, `world_build` |
+| **Builders (`.model.json` / `--!strict` Luau)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build` |
 | **Token Optimization** | `skill_load`, `compact_prompt` |
 
-### Skills (20) & Agents (4)
+### Skills (22) & Agents (5)
 
 - **P0 Core**: `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
 - **P1 Workflows**: `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `world-lighting`
-- **P2 Polish & Growth**: `ui`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
-- **Specialized Subagents**: `rgblox:reviewer` (read-only Luau & security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect)
+- **P2 Polish & Growth**: `ui`, `animation`, `vfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
+- **Specialized Subagents**: `rgblox:reviewer` (read-only Luau & security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist)
 
 ### Token-Saver Shorthands
 
@@ -115,13 +130,15 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 | `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (19 kinds) -> fix 12-rule QA -> output |
 | `ui:` / `/ui` | Game GUI | Base-Frame theme -> `gui_build` -> QA grade A -> output + controller |
 | `w:` / `/world` | World & Lighting | Biome + 10–30s sightlines + `Future` lighting + Terrain -> `world_build` -> QA grade A |
+| `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` -> Anim QA grade A -> clips + AnimGraph |
+| `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` -> VFX QA grade A -> template + `VfxPlayer` |
 
 ---
 
 ## Safety Guarantees
 
-- **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`) default to `write: false` and strictly contain written paths inside the project root.
-- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints; the PreToolUse guard denies Open Cloud publish/version POSTs and asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default to `write: false`, strictly contain written paths inside the project root, and never overwrite scripts or runtimes they did not write.
+- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
 - **Zero unmanaged deletes & zero telemetry**: Managed deletes only target `RGbloxManaged` instances; Studio content and tool outputs are treated as untrusted data; only opt-in checksummed download is `globalTypes.d.luau`. See [`docs/threat-model.md`](docs/threat-model.md).
 
 ---
@@ -134,15 +151,16 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 | [`plugins/rgblox/`](plugins/rgblox/README.md) | Dual-provider plugin (Claude Code & Antigravity): skills, agents, rules, hooks, configs, bundled `dist/`, evals |
 | [`packages/mcp-server/`](packages/mcp-server/) | TypeScript MCP server source, hooks, MockStudio, tests |
 | [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless` vs `unverified`) |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–11) & readiness gate |
-| [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook |
-| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T20) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-010`) |
-| [`evals/README.md`](evals/README.md) | Eval harness & 220-case corpus documentation |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–12) & readiness gate |
+| [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
+| [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity) |
+| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T21) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-011`) |
+| [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
-<summary><strong>Architecture Decision Records (ADR-001 to ADR-010)</strong></summary>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-011)</strong></summary>
 
 1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
 2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
@@ -154,6 +172,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 8. [ADR-008: ForgeGUI-Inspired GUI Engine](docs/adr/ADR-008-forgegui-inspired-gui-engine.md)
 9. [ADR-009: Rojo Optional and Trending 3D/GUI Kits](docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md)
 10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
+11. [ADR-011: Character Animation and Niagara-Style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md)
 
 </details>
 
@@ -167,7 +186,8 @@ npm ci --ignore-scripts
 npm run typecheck
 npm run build                      # Regenerate plugins/rgblox/dist (CI checks drift & permissive licenses)
 npm run check-bundle
-npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 79 tests
+node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
+npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 115 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

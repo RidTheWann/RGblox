@@ -1,5 +1,7 @@
 import { isPlainObject } from "../util/json.ts";
 import { emitLuauBuilder } from "./luau-emit.ts";
+import { scopeRojoRefs } from "./refs.ts";
+import { implicitEnums } from "./seq.ts";
 import {
   analyzeModel3d,
   compileModel3d,
@@ -1112,6 +1114,8 @@ export function compileWorld(raw: WorldBlueprint): CompiledWorld {
     children,
   };
 
+  scopeRojoRefs(model, name);
+  implicitEnums(model);
   const qa = analyzeWorld(model);
   const terrainScript =
     raw.emitTerrain !== false

@@ -21,7 +21,8 @@ import { prettyJson } from "../util/json.ts";
 import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
-import { fail, ok, openProject, projectDir, type ToolContext, type ToolResult } from "./context.ts";
+import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
+import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
 
@@ -413,7 +414,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "compact_prompt",
     {
-      description: "Compile shorthand prompts (c:, e:, f:, r:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       inputSchema: {
         input: z.string().describe("Prompt text to compile, or model output to strip."),
         mode: z.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
@@ -505,7 +506,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, luauCode ?? prettyJson(res.model));
       const rel = relative(rootAbs, out).split(sep).join(posix.sep);
-      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).`, { file: rel, format: fmt, project_mode: p.mode, qa: res.qa });
+      const land = studioLanding(rootAbs, rel, fmt === "luau" ? undefined : "Workspace");
+      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land.note}`, { file: rel, ...land.data, format: fmt, project_mode: p.mode, qa: res.qa });
     },
   );
 
@@ -598,9 +600,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         writeFileSync(ctrlOut, res.controller);
         controllerRel = relative(rootAbs, ctrlOut).split(sep).join(posix.sep);
       }
+      const land = studioLanding(rootAbs, rel, fmt === "luau" ? undefined : "StarterGui");
       return ok(
-        `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
-        { file: rel, ...(controllerRel ? { controller_file: controllerRel } : {}), format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa },
+        `Wrote ${rel}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land.note}`,
+        { file: rel, ...land.data, ...(controllerRel ? { controller_file: controllerRel } : {}), format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa },
       );
     },
   );
@@ -738,10 +741,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         lightingRel = relative(rootAbs, lOut).split(sep).join(posix.sep);
       }
 
+      const land = studioLanding(rootAbs, rel, fmt === "luau" ? undefined : "Workspace");
       return ok(
-        `Wrote ${rel}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        `Wrote ${rel}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land.note}`,
         {
           file: rel,
+          ...land.data,
           ...(terrainRel ? { terrain_file: terrainRel } : {}),
           ...(lightingRel ? { lighting_file: lightingRel } : {}),
           format: fmt,
@@ -752,6 +757,26 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         },
       );
     },
+  );
+
+  reg(
+    "anim_build",
+    {
+      description: "Build character animations like an engine animation toolset: 22 procedural R15/R6 clips, 6 packs, custom keyframes with markers, AnimGraph state machine + blend space driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      inputSchema: animBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => animBuild(ctx, a),
+  );
+
+  reg(
+    "vfx_build",
+    {
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 28 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime, 13-rule VFX QA. Dry run unless write=true.",
+      inputSchema: vfxBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => vfxBuild(ctx, a),
   );
 
   return names;

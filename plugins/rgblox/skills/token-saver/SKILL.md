@@ -1,6 +1,6 @@
 ---
 name: token-saver
-description: Compact, zero-preamble mode and shorthand compiler for RGblox (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `/code`, `/explain`, `/fix`, `/world`) plus on-demand `skill_load` and output stripping. Use when the user uses shorthand prefixes, asks to save tokens or reply concisely without preamble, or wants skill/reference docs loaded on demand. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
+description: Compact, zero-preamble mode and shorthand compiler for RGblox (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `/code`, `/explain`, `/fix`, `/world`, `/anim`, `/vfx`) plus on-demand `skill_load` and output stripping. Use when the user uses shorthand prefixes, asks to save tokens or reply concisely without preamble, or wants skill/reference docs loaded on demand. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
 allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__compact_prompt Read
 ---
 
@@ -29,6 +29,8 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 | `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` (19 kinds) -> fix 12-rule QA -> `.model.json` / Luau |
 | `ui:` / `/ui` | Game UI | Base-Frame theme -> `gui_build` -> QA grade A -> `.model.json` + optional Luau tween controller |
 | `w:` / `/world` | World & lighting | Biome + 10–30s sightline + Future lighting + Terrain -> `world_build` -> World QA grade A |
+| `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` dry run -> Anim QA grade A -> clips + AnimGraph |
+| `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` dry run -> VFX QA grade A -> template + VfxPlayer |
 
 ## Tools
 

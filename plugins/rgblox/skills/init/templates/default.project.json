@@ -17,6 +17,15 @@
         "$className": "StarterPlayerScripts",
         "Client": { "$path": "src/client" }
       }
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "$ignoreUnknownInstances": true,
+      "$path": { "optional": "src/gui" }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "Map": { "$path": { "optional": "src/workspace" } }
     }
   }
 }

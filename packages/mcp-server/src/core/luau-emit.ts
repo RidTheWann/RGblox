@@ -1,4 +1,5 @@
 import { isPlainObject } from "../util/json.ts";
+import { canonicalSequence } from "./values.ts";
 import type { RojoModelNode } from "./model3d.ts";
 
 export type AssetFormat = "auto" | "luau" | "model.json";
@@ -50,6 +51,33 @@ const PROP_ENUM_MAP: Record<string, string> = {
   EmissionDirection: "NormalId",
 };
 
+/** Enum types that depend on the class (same property name, different enum). Checked before PROP_ENUM_MAP. */
+const CLASS_PROP_ENUM_MAP: Record<string, Record<string, string>> = {
+  Pose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  NumberPose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  KeyframeSequence: { Priority: "AnimationPriority" },
+  Animation: { Priority: "AnimationPriority" },
+  ParticleEmitter: {
+    Shape: "ParticleEmitterShape",
+    ShapeStyle: "ParticleEmitterShapeStyle",
+    ShapeInOut: "ParticleEmitterShapeInOut",
+    Orientation: "ParticleOrientation",
+    FlipbookLayout: "ParticleFlipbookLayout",
+    FlipbookMode: "ParticleFlipbookMode",
+    EmissionDirection: "NormalId",
+  },
+  Beam: { TextureMode: "TextureMode" },
+  Trail: { TextureMode: "TextureMode" },
+  IKControl: { Type: "IKControlType" },
+  Highlight: { DepthMode: "HighlightDepthMode" },
+  SpotLight: { Face: "NormalId" },
+  SurfaceLight: { Face: "NormalId" },
+};
+
+export function enumTypeFor(className: string | undefined, prop: string): string | undefined {
+  return (className ? CLASS_PROP_ENUM_MAP[className]?.[prop] : undefined) ?? PROP_ENUM_MAP[prop];
+}
+
 function fmtNum(n: number): string {
   const r = Math.round(n * 10_000) / 10_000;
   return String(Object.is(r, -0) ? 0 : r);
@@ -69,11 +97,11 @@ function fmtAttr(v: unknown): string {
   return JSON.stringify(String(v));
 }
 
-function fmtValue(prop: string, val: unknown): string | undefined {
+function fmtValue(prop: string, val: unknown, className?: string): string | undefined {
   if (typeof val === "boolean") return String(val);
   if (typeof val === "number") return fmtNum(val);
   if (typeof val === "string") {
-    const enumType = PROP_ENUM_MAP[prop];
+    const enumType = enumTypeFor(className, prop);
     if (enumType && /^[A-Za-z0-9_]+$/.test(val)) return `Enum.${enumType}.${val}`;
     return JSON.stringify(val);
   }
@@ -127,11 +155,9 @@ function fmtValue(prop: string, val: unknown): string | undefined {
   }
   if (kind === "NumberSequence") {
     if (typeof inner === "number") return `NumberSequence.new(${fmtNum(inner)})`;
-    if (Array.isArray(inner)) {
-      const kps = inner.map((kp) => {
-        const k = kp as { Time: number; Value: number; Envelope?: number };
-        return `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope ?? 0)})`;
-      });
+    const seq = canonicalSequence("NumberSequence", inner) as Array<{ Time: number; Value: number; Envelope: number }> | undefined;
+    if (seq) {
+      const kps = seq.map((k) => `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope)})`);
       return `NumberSequence.new({ ${kps.join(", ")} })`;
     }
   }
@@ -140,13 +166,18 @@ function fmtValue(prop: string, val: unknown): string | undefined {
       const c = inner.Color3 as number[];
       return `ColorSequence.new(Color3.new(${fmtNum(Number(c[0]))}, ${fmtNum(Number(c[1]))}, ${fmtNum(Number(c[2]))}))`;
     }
-    if (Array.isArray(inner)) {
-      const kps = inner.map((kp) => {
-        const k = kp as { Time: number; Color: number[] };
-        return `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`;
-      });
+    const seq = canonicalSequence("ColorSequence", inner) as Array<{ Time: number; Color: number[] }> | undefined;
+    if (seq) {
+      const kps = seq.map(
+        (k) => `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`,
+      );
       return `ColorSequence.new({ ${kps.join(", ")} })`;
     }
+  }
+  if (kind === "Font" && isPlainObject(inner) && typeof inner.family === "string") {
+    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
+    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
+    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
   }
   if (kind === "PhysicalProperties" && isPlainObject(inner)) {
     return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
@@ -158,7 +189,7 @@ function fmtValue(prop: string, val: unknown): string | undefined {
     return `CFrame.new(${comps.join(", ")})`;
   }
   if (kind === "Enum") {
-    const enumType = PROP_ENUM_MAP[prop] ?? prop;
+    const enumType = enumTypeFor(className, prop) ?? prop;
     if (typeof inner === "string" && /^[A-Za-z0-9_]+$/.test(inner)) {
       return `Enum.${enumType}.${inner}`;
     }
@@ -177,6 +208,11 @@ export function resolveAssetFormat(
   return "model.json";
 }
 
+/** `.Name` for identifiers, `["Name"]` otherwise. */
+function luauIndex(key: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+}
+
 export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): string {
   const lines: string[] = [
     "--!strict",
@@ -186,25 +222,34 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
   ];
 
   let idx = 0;
+  // Rojo ref attributes (Rojo_Id on the target, Rojo_Target_<Prop> on the referrer) become direct assignments.
+  const refIds = new Map<string, string>();
+  const refLinks: Array<{ varName: string; prop: string; id: string }> = [];
   const emitNode = (node: RojoModelNode, parentVar?: string): string => {
     idx += 1;
     const varName = `n${idx}`;
-    lines.push(`\tlocal ${varName} = Instance.new(${JSON.stringify(node.className)})`);
+    // Typed `any` so property writes need no cast: a line that starts with `(` after a statement is a Luau syntax
+    // error ("ambiguous syntax"), which is how earlier builders failed to parse.
+    lines.push(`\tlocal ${varName}: any = Instance.new(${JSON.stringify(node.className)})`);
     if (node.name) lines.push(`\t${varName}.Name = ${JSON.stringify(node.name)}`);
 
     if (node.properties) {
       const propKeys = Object.keys(node.properties).sort();
       for (const k of propKeys) {
-        const expr = fmtValue(k, node.properties[k]);
+        const expr = fmtValue(k, node.properties[k], node.className);
         if (expr !== undefined) {
-          lines.push(`\t(${varName} :: any)[${JSON.stringify(k)}] = ${expr}`);
+          lines.push(`\t${varName}${luauIndex(k)} = ${expr}`);
         }
       }
     }
 
     if (node.attributes) {
       for (const k of Object.keys(node.attributes).sort()) {
-        lines.push(`\t${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(node.attributes[k])})`);
+        const raw = node.attributes[k];
+        const str = typeof raw === "string" ? raw : isPlainObject(raw) && typeof raw.String === "string" ? raw.String : undefined;
+        if (k === "Rojo_Id" && str !== undefined) refIds.set(str, varName);
+        if (k.startsWith("Rojo_Target_") && str !== undefined) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str });
+        lines.push(`\t${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
       }
     }
 
@@ -219,6 +264,10 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
   };
 
   const rootVar = emitNode(root);
+  for (const link of refLinks) {
+    const target = refIds.get(link.id);
+    if (target && /^[A-Za-z0-9_]+$/.test(link.prop)) lines.push(`\t${link.varName}${luauIndex(link.prop)} = ${target}`);
+  }
   lines.push(`\t${rootVar}.Parent = parent`);
   lines.push(`\treturn ${rootVar}`);
   lines.push("end");

@@ -1,6 +1,6 @@
 ---
 name: assets
-description: Bring assets into a Roblox game safely - Creator Store search and insert (licensing, backdoor checks), AI generation tools (generate_mesh, generate_material, generate_texture, generate_avatar, generate_animation, generate_procedural_model), and image uploads, with their cost and permanence. Use when the user wants models, meshes, materials, textures, animations, avatars or images. Not for code-only work or UI layout (rgblox:ui).
+description: Bring assets into a Roblox game safely - Creator Store search and insert (licensing, backdoor checks), AI generation tools (generate_mesh, generate_material, generate_texture, generate_avatar, generate_animation, generate_procedural_model), and image uploads, with their cost and permanence. Use when the user wants models, meshes, materials, textures, animations, avatars or images. Not for code-only work, UI layout (rgblox:ui), hand-authored keyframe clips (rgblox:animation) or particle effects (rgblox:vfx).
 ---
 
 # Assets: licensing, cost and permanence

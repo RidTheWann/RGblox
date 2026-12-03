@@ -25,7 +25,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 - [x] `.claude-plugin/marketplace.json` (marketplace `rgblox`)
 - [x] `plugins/rgblox/.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json`, icon, plugin README
-- [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.332)
+- [x] `claude plugin validate --strict` passes for marketplace and plugin (Claude Code 2.1.335)
 - [x] CI (`.github/workflows/ci.yml`): `npm ci --ignore-scripts`, audit, typecheck, bundle drift, sha256-pinned toolchain, tests, strict validate, `check-plugin.mjs`
 - [x] Contributor `CLAUDE.md`
 - [x] `LICENSE`: MIT (owner decision 2026-11-30); bundle license guard + `dist/THIRD_PARTY_LICENSES.txt`
@@ -81,13 +81,13 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Antigravity manifest (`.antigravity-plugin/plugin.json`), `mcp_config.json`, root `hooks.json`, `rules/AGENTS.md`
 - [x] Dual-compatible `reviewer` agent (`disallowedTools` instead of string `tools`)
 - [x] Dual-protocol `rgblox-hooks.mjs` (Claude Code + Antigravity camelCase `PreToolUse`/`PostToolUse`) and `PLUGIN_DATA` cache fallback
-- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 3 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
-- [ ] Antigravity + Studio live verification on Desktop - unverified (needs real Studio)
+- [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 4 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
+- [ ] Antigravity + Studio live verification on Desktop - checklist not run; owner report R1 (2026-12-03): `gui_build` and `model_build` used from Antigravity (Gemini 4 Neon, effort Xhigh) and rendered in the owner's game (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
 
 ## Phase 7: Token-saver mode
 
 - [x] ADR-006 (`docs/adr/ADR-006-token-saver-mode.md`)
-- [x] Compact `SERVER_INSTRUCTIONS`, all 13 existing MCP tool schemas, and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes for 15 tools)
+- [x] Compact `SERVER_INSTRUCTIONS`, all 16 existing MCP tool schemas plus `skill_load`, `compact_prompt`, `model_build`, `gui_build`, `world_build` (18 total), and `rules/AGENTS.md` (`_tools.json` 16,266 -> 15,227 bytes for 18 tools)
 - [x] On-demand `skill_load` tool (`src/tools/skills.ts`) and shorthand/strip `compact_prompt` tool (`src/core/compact.ts`)
 - [x] Skill `token-saver` + trigger/outcome evals + mocks; verified via `tests/unit.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs`, and `agy plugin validate`
 
@@ -119,12 +119,23 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Upgraded `model3d.ts` (19 primitives incl. `catenary`/`boulder`/`dome`/`frame_trim`/`prop_cluster`/`hinge_door`, `room.detailPass`, `Decal`/`Texture`/`ParticleEmitter`/`Fire`, `SpawnLocation`, `Atomic` streaming, 12-rule QA incl. `decorative-collision-waste` & `missing-streaming-atomic`)
 - [x] Created `src/core/world.ts` + registered `world_build` (Tool #18): 6 Grade-A biomes, 8 Future lighting/Clouds/PostFX moods, chunked `math.noise` Terrain Luau generator, 8-rule World QA (`A–F`), `w:`/`/world` shorthand, updated `modeling-3d` & `world-lighting` skills + `builder-3d` agent + unit/bundle tests
 
+## Phase 12: Character animation & Niagara-style VFX
+
+- [x] ADR-011 (`docs/adr/ADR-011-character-animation-and-vfx-engine.md`); owner raised the tool cap to 20 (`CLAUDE.md`)
+- [x] Pre-existing builder bugs fixed first: Rojo-canonical `NumberSequence`/`ColorSequence`, implicit enums (GUI files now build with Rojo), scoped `Rojo_Id` refs (the `light_fixture` beam now renders), Luau builders that parse (`luau-emit.ts`)
+- [x] `anim_build` (tool #19): 22 R15/R6 generators x 3 styles, 6 packs, custom clips and rigs, markers, 13-rule Anim QA, AnimGraph config + client driver, IK driver (`src/core/anim*.ts`, `src/tools/motion.ts`)
+- [x] `vfx_build` (tool #20): 28 presets, 14 aura variants, particles/beam/trail/shell emitters, 10 timeline events, scalability, bundles, 13-rule VFX QA (`src/core/vfx.ts`)
+- [x] Static `--!strict` runtimes `AnimGraph`, `IKRig`, `VfxPlayer` (`src/luau/runtime/`, embedded by `scripts/gen-runtime.mjs`)
+- [x] Skills `animation`, `vfx` (+ references), agent `animator`, `a:`/`fx:` shorthands, trigger corpus, outcome cases, mocks; neighbouring skills route animation/VFX requests to them
+- [x] `tests/motion.test.ts`: every generator/preset/variant at grade A, each QA rule, tool handlers, Lune runs of runtimes and builders, luau-lsp/selene/StyLua, `rojo build` of every builder output
+- [ ] Studio playback, IK and VFX rendering - unverified (VERIFY-ON-DESKTOP steps 13-14)
+
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (79 tests across 28 suites: 72 pass without local native binaries, 79 in CI with Lune/Rojo/StyLua/selene/luau-lsp)
+- [x] Automated test suite passes (115 tests across 33 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -132,7 +143,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`).
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-14 for builders, animation and VFX.
+- Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
 
@@ -140,3 +152,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 - 2026-11-30: repo was empty. Initial commit pushed to `main`; phases 0-5 implemented and merged (PR #1).
 - 2026-12-01/02: Phases 6–11 merged into `main` via PRs #2–#5 (Antigravity dual-provider support, Token-Saver, 19-primitive micro-detailed 3D engine, ForgeGUI-inspired 10-theme/12-template UI engine, Rojo-optional adaptive Luau builders, and AAA `world_build` biome/terrain/lighting compiler).
+- 2026-12-03: Owner report R1 recorded (GUI and 3D builders used live from Antigravity with Gemini 4 Neon, effort Xhigh). Phase 12 implemented: `anim_build`, `vfx_build`, three Luau runtimes, skills `animation`/`vfx`, agent `animator`; builder output now Rojo-buildable and Luau builders parse.

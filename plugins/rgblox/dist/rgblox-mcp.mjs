@@ -108,7 +108,7 @@ var require_code = __commonJS({
     }
     exports._ = _;
     var plus = new _Code("+");
-    function str(strs, ...args) {
+    function str2(strs, ...args) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
       while (i < args.length) {
@@ -119,7 +119,7 @@ var require_code = __commonJS({
       optimize(expr);
       return new _Code(expr);
     }
-    exports.str = str;
+    exports.str = str2;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
         code.push(...arg._items);
@@ -162,7 +162,7 @@ var require_code = __commonJS({
       return;
     }
     function strConcat(c1, c2) {
-      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str`${c1}${c2}`;
+      return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str2`${c1}${c2}`;
     }
     exports.strConcat = strConcat;
     function interpolate(x) {
@@ -1124,22 +1124,22 @@ var require_util = __commonJS({
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
     exports.schemaRefOrVal = schemaRefOrVal;
-    function unescapeFragment(str) {
-      return unescapeJsonPointer(decodeURIComponent(str));
+    function unescapeFragment(str2) {
+      return unescapeJsonPointer(decodeURIComponent(str2));
     }
     exports.unescapeFragment = unescapeFragment;
-    function escapeFragment(str) {
-      return encodeURIComponent(escapeJsonPointer(str));
+    function escapeFragment(str2) {
+      return encodeURIComponent(escapeJsonPointer(str2));
     }
     exports.escapeFragment = escapeFragment;
-    function escapeJsonPointer(str) {
-      if (typeof str == "number")
-        return `${str}`;
-      return str.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPointer(str2) {
+      if (typeof str2 == "number")
+        return `${str2}`;
+      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
     }
     exports.escapeJsonPointer = escapeJsonPointer;
-    function unescapeJsonPointer(str) {
-      return str.replace(/~1/g, "/").replace(/~0/g, "~");
+    function unescapeJsonPointer(str2) {
+      return str2.replace(/~1/g, "/").replace(/~0/g, "~");
     }
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
@@ -2164,8 +2164,8 @@ var require_json_schema_traverse = __commonJS({
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
-    function escapeJsonPtr(str) {
-      return str.replace(/~/g, "~0").replace(/\//g, "~1");
+    function escapeJsonPtr(str2) {
+      return str2.replace(/~/g, "~0").replace(/\//g, "~1");
     }
   }
 });
@@ -2991,7 +2991,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve9.call(this, root, ref);
+      let _sch = resolve10.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3018,7 +3018,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve9(root, ref) {
+    function resolve10(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3262,10 +3262,10 @@ var require_utils = __commonJS({
         isIPV6: true
       };
     }
-    function findToken(str, token) {
+    function findToken(str2, token) {
       let ind = 0;
-      for (let i = 0; i < str.length; i++) {
-        if (str[i] === token) ind++;
+      for (let i = 0; i < str2.length; i++) {
+        if (str2[i] === token) ind++;
       }
       return ind;
     }
@@ -3882,7 +3882,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve9(baseURI, relativeURI, options) {
+    function resolve10(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -3918,50 +3918,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative6, options, skipNormalization) {
+    function resolveComponent(base, relative7, options, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
         base = parse3(serialize(base, options), options);
-        relative6 = parse3(serialize(relative6, options), options);
+        relative7 = parse3(serialize(relative7, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative6.scheme) {
-        target2.scheme = relative6.scheme;
-        target2.userinfo = relative6.userinfo;
-        target2.host = relative6.host;
-        target2.port = relative6.port;
-        target2.path = removeDotSegments(relative6.path || "");
-        target2.query = relative6.query;
+      if (!options.tolerant && relative7.scheme) {
+        target2.scheme = relative7.scheme;
+        target2.userinfo = relative7.userinfo;
+        target2.host = relative7.host;
+        target2.port = relative7.port;
+        target2.path = removeDotSegments(relative7.path || "");
+        target2.query = relative7.query;
       } else {
-        if (relative6.userinfo !== void 0 || relative6.host !== void 0 || relative6.port !== void 0) {
-          target2.userinfo = relative6.userinfo;
-          target2.host = relative6.host;
-          target2.port = relative6.port;
-          target2.path = removeDotSegments(relative6.path || "");
-          target2.query = relative6.query;
+        if (relative7.userinfo !== void 0 || relative7.host !== void 0 || relative7.port !== void 0) {
+          target2.userinfo = relative7.userinfo;
+          target2.host = relative7.host;
+          target2.port = relative7.port;
+          target2.path = removeDotSegments(relative7.path || "");
+          target2.query = relative7.query;
         } else {
-          if (!relative6.path) {
+          if (!relative7.path) {
             target2.path = base.path;
-            if (relative6.query !== void 0) {
-              target2.query = relative6.query;
+            if (relative7.query !== void 0) {
+              target2.query = relative7.query;
             } else {
               target2.query = base.query;
             }
           } else {
-            if (relative6.path[0] === "/") {
-              target2.path = removeDotSegments(relative6.path);
+            if (relative7.path[0] === "/") {
+              target2.path = removeDotSegments(relative7.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target2.path = "/" + relative6.path;
+                target2.path = "/" + relative7.path;
               } else if (!base.path) {
-                target2.path = relative6.path;
+                target2.path = relative7.path;
               } else {
-                target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative6.path;
+                target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative7.path;
               }
               target2.path = base.scheme === void 0 && !baseHasAuthority && target2.path[0] !== "/" ? removeDotSegmentsRelative(target2.path) : removeDotSegments(target2.path);
             }
-            target2.query = relative6.query;
+            target2.query = relative7.query;
           }
           target2.userinfo = base.userinfo;
           target2.host = base.host;
@@ -3969,7 +3969,7 @@ var require_fast_uri = __commonJS({
         }
         target2.scheme = base.scheme;
       }
-      target2.fragment = relative6.fragment;
+      target2.fragment = relative7.fragment;
       return target2;
     }
     function equal(uriA, uriB, options) {
@@ -4273,7 +4273,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve9,
+      resolve: resolve10,
       resolveComponent,
       equal,
       serialize,
@@ -4335,7 +4335,7 @@ var require_core = __commonJS({
     var util_1 = require_util();
     var $dataRefSchema = require_data();
     var uri_1 = require_uri();
-    var defaultRegExp = (str, flags) => new RegExp(str, flags);
+    var defaultRegExp = (str2, flags) => new RegExp(str2, flags);
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -5130,18 +5130,18 @@ var require_ucs2length = __commonJS({
   "node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
-    function ucs2length(str) {
-      const len = str.length;
+    function ucs2length(str2) {
+      const len = str2.length;
       let length = 0;
-      let pos = 0;
+      let pos2 = 0;
       let value;
-      while (pos < len) {
+      while (pos2 < len) {
         length++;
-        value = str.charCodeAt(pos++);
-        if (value >= 55296 && value <= 56319 && pos < len) {
-          value = str.charCodeAt(pos);
+        value = str2.charCodeAt(pos2++);
+        if (value >= 55296 && value <= 56319 && pos2 < len) {
+          value = str2.charCodeAt(pos2);
           if ((value & 64512) === 56320)
-            pos++;
+            pos2++;
         }
       }
       return length;
@@ -5781,7 +5781,7 @@ var require_contains = __commonJS({
           const count = gen.let("count", 0);
           validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
         }
-        function validateItems(_valid, block) {
+        function validateItems(_valid, block2) {
           gen.forRange("i", 0, len, (i) => {
             cxt.subschema({
               keyword: "contains",
@@ -5789,7 +5789,7 @@ var require_contains = __commonJS({
               dataPropType: util_1.Type.Num,
               compositeRule: true
             }, _valid);
-            block();
+            block2();
           });
         }
         function checkLimits(count) {
@@ -7022,8 +7022,8 @@ var require_formats = __commonJS({
     }
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    function date5(str) {
-      const matches = DATE.exec(str);
+    function date5(str2) {
+      const matches = DATE.exec(str2);
       if (!matches)
         return false;
       const year = +matches[1];
@@ -7042,8 +7042,8 @@ var require_formats = __commonJS({
     }
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
-      return function time3(str) {
-        const matches = TIME.exec(str);
+      return function time3(str2) {
+        const matches = TIME.exec(str2);
         if (!matches)
           return false;
         const hr = +matches[1];
@@ -7089,8 +7089,8 @@ var require_formats = __commonJS({
     var DATE_TIME_SEPARATOR = /t|\s/i;
     function getDateTime(strictTimeZone) {
       const time3 = getTime(strictTimeZone);
-      return function date_time(str) {
-        const dateTime = str.split(DATE_TIME_SEPARATOR);
+      return function date_time(str2) {
+        const dateTime = str2.split(DATE_TIME_SEPARATOR);
         return dateTime.length === 2 && date5(dateTime[0]) && time3(dateTime[1]);
       };
     }
@@ -7115,13 +7115,13 @@ var require_formats = __commonJS({
     }
     var NOT_URI_FRAGMENT = /\/|:/;
     var URI = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
-    function uri(str) {
-      return NOT_URI_FRAGMENT.test(str) && URI.test(str);
+    function uri(str2) {
+      return NOT_URI_FRAGMENT.test(str2) && URI.test(str2);
     }
     var BYTE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/gm;
-    function byte(str) {
+    function byte(str2) {
       BYTE.lastIndex = 0;
-      return BYTE.test(str);
+      return BYTE.test(str2);
     }
     var MIN_INT32 = -(2 ** 31);
     var MAX_INT32 = 2 ** 31 - 1;
@@ -7135,11 +7135,11 @@ var require_formats = __commonJS({
       return true;
     }
     var Z_ANCHOR = /[^\\]\\Z/;
-    function regex(str) {
-      if (Z_ANCHOR.test(str))
+    function regex(str2) {
+      if (Z_ANCHOR.test(str2))
         return false;
       try {
-        new RegExp(str);
+        new RegExp(str2);
         return true;
       } catch (e) {
         return false;
@@ -7356,12 +7356,12 @@ var require_isexe = __commonJS({
         if (typeof Promise !== "function") {
           throw new TypeError("callback not provided");
         }
-        return new Promise(function(resolve9, reject) {
+        return new Promise(function(resolve10, reject) {
           isexe(path, options || {}, function(er, is) {
             if (er) {
               reject(er);
             } else {
-              resolve9(is);
+              resolve10(is);
             }
           });
         });
@@ -7427,27 +7427,27 @@ var require_which = __commonJS({
         opt = {};
       const { pathEnv, pathExt, pathExtExe } = getPathInfo(cmd, opt);
       const found = [];
-      const step = (i) => new Promise((resolve9, reject) => {
+      const step = (i) => new Promise((resolve10, reject) => {
         if (i === pathEnv.length)
-          return opt.all && found.length ? resolve9(found) : reject(getNotFoundError(cmd));
+          return opt.all && found.length ? resolve10(found) : reject(getNotFoundError(cmd));
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
         const pCmd = path.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
-        resolve9(subStep(p, i, 0));
+        resolve10(subStep(p, i, 0));
       });
-      const subStep = (p, i, ii) => new Promise((resolve9, reject) => {
+      const subStep = (p, i, ii) => new Promise((resolve10, reject) => {
         if (ii === pathExt.length)
-          return resolve9(step(i + 1));
+          return resolve10(step(i + 1));
         const ext = pathExt[ii];
         isexe(p + ext, { pathExt: pathExtExe }, (er, is) => {
           if (!er && is) {
             if (opt.all)
               found.push(p + ext);
             else
-              return resolve9(p + ext);
+              return resolve10(p + ext);
           }
-          return resolve9(subStep(p, i, ii + 1));
+          return resolve10(subStep(p, i, ii + 1));
         });
       });
       return cb ? step(0).then((res) => cb(null, res), cb) : step(0);
@@ -8258,9 +8258,9 @@ var ParseStatus = class _ParseStatus {
   }
   static async mergeObjectAsync(status, pairs) {
     const syncPairs = [];
-    for (const pair of pairs) {
-      const key = await pair.key;
-      const value = await pair.value;
+    for (const pair2 of pairs) {
+      const key = await pair2.key;
+      const value = await pair2.value;
       syncPairs.push({
         key,
         value
@@ -8270,8 +8270,8 @@ var ParseStatus = class _ParseStatus {
   }
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
-    for (const pair of pairs) {
-      const { key, value } = pair;
+    for (const pair2 of pairs) {
+      const { key, value } = pair2;
       if (key.status === "aborted")
         return INVALID;
       if (value.status === "aborted")
@@ -8280,7 +8280,7 @@ var ParseStatus = class _ParseStatus {
         status.dirty();
       if (value.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
+      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair2.alwaysSet)) {
         finalObject[key.value] = value.value;
       }
     }
@@ -10163,13 +10163,13 @@ var ZodObject = class _ZodObject extends ZodType {
     if (ctx.common.async) {
       return Promise.resolve().then(async () => {
         const syncPairs = [];
-        for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
+        for (const pair2 of pairs) {
+          const key = await pair2.key;
+          const value = await pair2.value;
           syncPairs.push({
             key,
             value,
-            alwaysSet: pair.alwaysSet
+            alwaysSet: pair2.alwaysSet
           });
         }
         return syncPairs;
@@ -10858,9 +10858,9 @@ var ZodMap = class extends ZodType {
     if (ctx.common.async) {
       const finalMap = /* @__PURE__ */ new Map();
       return Promise.resolve().then(async () => {
-        for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
+        for (const pair2 of pairs) {
+          const key = await pair2.key;
+          const value = await pair2.value;
           if (key.status === "aborted" || value.status === "aborted") {
             return INVALID;
           }
@@ -10873,9 +10873,9 @@ var ZodMap = class extends ZodType {
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
-      for (const pair of pairs) {
-        const key = pair.key;
-        const value = pair.value;
+      for (const pair2 of pairs) {
+        const key = pair2.key;
+        const value = pair2.value;
         if (key.status === "aborted" || value.status === "aborted") {
           return INVALID;
         }
@@ -12283,14 +12283,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str = "";
+  let str2 = "";
   for (let i = 0; i < length; i++) {
-    str += chars[Math.floor(Math.random() * chars.length)];
+    str2 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str;
+  return str2;
 }
-function esc(str) {
-  return JSON.stringify(str);
+function esc(str2) {
+  return JSON.stringify(str2);
 }
 function slugify(input2) {
   return input2.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -12404,8 +12404,8 @@ var primitiveTypes = /* @__PURE__ */ new Set([
   "symbol",
   "undefined"
 ]);
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str2) {
+  return str2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -12671,13 +12671,13 @@ function getSizableOrigin(input2) {
   return "unknown";
 }
 var highSurrogate = /[\uD800-\uDBFF]/;
-function codePointLength(str) {
-  const units = str.length;
-  if (!highSurrogate.test(str))
+function codePointLength(str2) {
+  const units = str2.length;
+  if (!highSurrogate.test(str2))
     return units;
   let count = units;
   for (let i = 0; i < units - 1; i++) {
-    if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
+    if ((str2.charCodeAt(i) & 64512) === 55296 && (str2.charCodeAt(i + 1) & 64512) === 56320) {
       count--;
       i++;
     }
@@ -16515,7 +16515,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve9) {
+function isRecursive(inst, stack, resolve10) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -16525,7 +16525,7 @@ function isRecursive(inst, stack, resolve9) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve9);
+      const answer = isRecursive(child, stack, resolve10);
       if (answer > result)
         result = answer;
     }
@@ -16536,13 +16536,13 @@ function isRecursive(inst, stack, resolve9) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve9) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve10) : NONE;
       if (child > answer)
         answer = child;
     }
     return answer;
   };
-  const merge2 = (answer) => {
+  const merge3 = (answer) => {
     if (answer > result)
       result = answer;
   };
@@ -16551,7 +16551,7 @@ function isRecursive(inst, stack, resolve9) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def);
-      merge2(raw ? shape(raw, true) : ASSUMED);
+      merge3(raw ? shape(raw, true) : ASSUMED);
       check2(def.catchall);
       break;
     }
@@ -16600,8 +16600,8 @@ function isRecursive(inst, stack, resolve9) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve9 ? inst._zod.innerType : void 0);
-      merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      const inner = def._cachedInner ?? (resolve10 ? inst._zod.innerType : void 0);
+      merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
     // a leaf by choice: `parts` are regex fragments, not data positions
@@ -28492,7 +28492,7 @@ function visit(schema, fnOrHandlers) {
     return h ? h(node2, rewritten) : node2;
   };
   const cache = /* @__PURE__ */ new Map();
-  function run2(s) {
+  function run3(s) {
     const cached2 = cache.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
@@ -28518,21 +28518,21 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newShape = {};
         for (const k of keys) {
-          const mapped = run2(oldShape[k]);
+          const mapped = run3(oldShape[k]);
           if (mapped !== oldShape[k])
             changed = true;
           newShape[k] = mapped;
         }
         let newCatchall = def.catchall;
         if (def.catchall) {
-          newCatchall = run2(def.catchall);
+          newCatchall = run3(def.catchall);
           if (newCatchall !== def.catchall)
             changed = true;
         }
         return changed ? clone(s, { ...def, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run2(def.element);
+        const mapped = run3(def.element);
         return mapped === def.element ? s : clone(s, { ...def, element: mapped });
       }
       case "tuple": {
@@ -28540,14 +28540,14 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newItems = [];
         for (const item of oldItems) {
-          const mapped = run2(item);
+          const mapped = run3(item);
           if (mapped !== item)
             changed = true;
           newItems.push(mapped);
         }
         let newRest = def.rest;
         if (def.rest) {
-          newRest = run2(def.rest);
+          newRest = run3(def.rest);
           if (newRest !== def.rest)
             changed = true;
         }
@@ -28555,12 +28555,12 @@ function visit(schema, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run2(def.keyType);
-        const newVal = run2(def.valueType);
+        const newKey = run3(def.keyType);
+        const newVal = run3(def.valueType);
         return newKey === def.keyType && newVal === def.valueType ? s : clone(s, { ...def, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run2(def.valueType);
+        const newVal = run3(def.valueType);
         return newVal === def.valueType ? s : clone(s, { ...def, valueType: newVal });
       }
       case "union": {
@@ -28568,7 +28568,7 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run2(opt);
+          const mapped = run3(opt);
           if (mapped !== opt)
             changed = true;
           newOptions.push(mapped);
@@ -28576,8 +28576,8 @@ function visit(schema, fnOrHandlers) {
         return changed ? clone(s, { ...def, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run2(def.left);
-        const newRight = run2(def.right);
+        const newLeft = run3(def.left);
+        const newRight = run3(def.right);
         return newLeft === def.left && newRight === def.right ? s : clone(s, { ...def, left: newLeft, right: newRight });
       }
       case "optional":
@@ -28589,23 +28589,23 @@ function visit(schema, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run2(def.innerType);
+        const newInner = run3(def.innerType);
         return newInner === def.innerType ? s : clone(s, { ...def, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run2(def.in);
-        const newOut = run2(def.out);
+        const newIn = run3(def.in);
+        const newOut = run3(def.out);
         return newIn === def.in && newOut === def.out ? s : clone(s, { ...def, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run2(def.input);
-        const newOutput = run2(def.output);
+        const newInput = run3(def.input);
+        const newOutput = run3(def.output);
         return newInput === def.input && newOutput === def.output ? s : clone(s, { ...def, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def.getter;
         const { _cachedInner, ...rest } = def;
-        return clone(s, { ...rest, getter: () => run2(original()) });
+        return clone(s, { ...rest, getter: () => run3(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -28636,7 +28636,7 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run2(schema);
+  return run3(schema);
 }
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
@@ -35038,7 +35038,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve9) => setTimeout(resolve9, pollInterval));
+        await new Promise((resolve10) => setTimeout(resolve10, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -35055,7 +35055,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve9, reject) => {
+    return new Promise((resolve10, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -35133,7 +35133,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve9(parseResult.data);
+            resolve10(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -35395,12 +35395,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve9, reject) => {
+    return new Promise((resolve10, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve9, interval);
+      const timeoutId = setTimeout(resolve10, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -36540,7 +36540,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve9) => setTimeout(resolve9, pollInterval));
+      await new Promise((resolve10) => setTimeout(resolve10, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -37204,12 +37204,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve9) => {
+    return new Promise((resolve10) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve9();
+        resolve10();
       } else {
-        this._stdout.once("drain", resolve9);
+        this._stdout.once("drain", resolve10);
       }
     });
   }
@@ -37217,7 +37217,7 @@ var StdioServerTransport = class {
 
 // src/tools/context.ts
 import { existsSync as existsSync3 } from "node:fs";
-import { isAbsolute as isAbsolute2, resolve as resolve2 } from "node:path";
+import { basename, isAbsolute as isAbsolute2, posix as posix2, resolve as resolve2 } from "node:path";
 
 // src/project/load.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -37385,11 +37385,11 @@ function resolveProjectRoot(dir) {
     `No ${CONFIG_FILE} or *.project.json in ${root}. Run /rgblox:init to scaffold or adopt a game folder.`
   );
 }
-function readJson(file2, issues, rel2) {
+function readJson(file2, issues, rel3) {
   try {
     return JSON.parse(readFileSync(file2, "utf8"));
   } catch (e) {
-    issues.push({ severity: "error", code: "json-parse", message: `Invalid JSON: ${e.message}`, file: rel2 });
+    issues.push({ severity: "error", code: "json-parse", message: `Invalid JSON: ${e.message}`, file: rel3 });
     return void 0;
   }
 }
@@ -37450,21 +37450,21 @@ function newNode(name, className, path) {
   return { name, className, path, properties: {}, attributes: {}, children: [], filePaths: [], isService: false, ignoreUnknownInstances: false };
 }
 function applyMeta(node2, metaFile, ctx, allowClassName) {
-  const rel2 = relPath(ctx, metaFile);
-  const meta3 = readJson(metaFile, ctx.issues, rel2);
+  const rel3 = relPath(ctx, metaFile);
+  const meta3 = readJson(metaFile, ctx.issues, rel3);
   if (!isPlainObject3(meta3)) return;
-  node2.filePaths.push(rel2);
+  node2.filePaths.push(rel3);
   if (meta3.className !== void 0) {
     if (allowClassName && typeof meta3.className === "string") node2.className = meta3.className;
-    else ctx.issues.push({ severity: "error", code: "meta-classname", message: `className is only allowed in init.meta.json of a folder`, file: rel2 });
+    else ctx.issues.push({ severity: "error", code: "meta-classname", message: `className is only allowed in init.meta.json of a folder`, file: rel3 });
   }
   if (isPlainObject3(meta3.properties)) Object.assign(node2.properties, meta3.properties);
   if (isPlainObject3(meta3.attributes)) Object.assign(node2.attributes, meta3.attributes);
   if (typeof meta3.ignoreUnknownInstances === "boolean") node2.ignoreUnknownInstances = meta3.ignoreUnknownInstances;
 }
-function modelToNode(model, name, parentPath, rel2, ctx) {
+function modelToNode(model, name, parentPath, rel3, ctx) {
   if (!isPlainObject3(model) || typeof model.className !== "string") {
-    ctx.issues.push({ severity: "error", code: "model-shape", message: `JSON model needs a string "className"`, file: rel2 });
+    ctx.issues.push({ severity: "error", code: "model-shape", message: `JSON model needs a string "className"`, file: rel3 });
     return void 0;
   }
   const node2 = newNode(name, model.className, [...parentPath, name]);
@@ -37477,10 +37477,10 @@ function modelToNode(model, name, parentPath, rel2, ctx) {
   if (Array.isArray(model.children)) {
     for (const child of model.children) {
       if (!isPlainObject3(child) || typeof child.name !== "string") {
-        ctx.issues.push({ severity: "error", code: "model-child-name", message: `Each child in a JSON model needs a "name"`, file: rel2 });
+        ctx.issues.push({ severity: "error", code: "model-child-name", message: `Each child in a JSON model needs a "name"`, file: rel3 });
         continue;
       }
-      const c = modelToNode(child, child.name, node2.path, rel2, ctx);
+      const c = modelToNode(child, child.name, node2.path, rel3, ctx);
       if (c) node2.children.push(c);
     }
   }
@@ -37523,9 +37523,9 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
   };
   for (const e of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const abs = join(absDir, e.name);
-    const rel2 = relPath(ctx, abs);
+    const rel3 = relPath(ctx, abs);
     if (e.isDirectory()) {
-      addChild(buildDir(abs, e.name, path, ctx, conv), rel2);
+      addChild(buildDir(abs, e.name, path, ctx, conv), rel3);
       continue;
     }
     if (!e.isFile()) continue;
@@ -37537,52 +37537,52 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
       const child = newNode(info.name, info.className, [...path, info.name]);
       if (info.runContext) child.runContext = info.runContext;
       child.source = readFileSync(abs, "utf8");
-      child.filePaths.push(rel2);
+      child.filePaths.push(rel3);
       const metaName = fname.replace(/(\.(server|client|plugin|local|legacy))?\.(luau|lua)$/, ".meta.json");
       const metaAbs = join(absDir, metaName);
       if (metaName !== fname && existsSync(metaAbs)) applyMeta(child, metaAbs, ctx, false);
-      addChild(child, rel2);
+      addChild(child, rel3);
       continue;
     }
     if (fname.endsWith(".meta.json")) {
       const stem = fname.slice(0, -".meta.json".length);
       const hasTarget = entries.some((o) => o.name !== fname && (o.name.startsWith(stem + ".") || o.name === stem));
-      if (!hasTarget) ctx.issues.push({ severity: "warning", code: "orphan-meta", message: `No file or folder named "${stem}" for this meta file`, file: rel2 });
+      if (!hasTarget) ctx.issues.push({ severity: "warning", code: "orphan-meta", message: `No file or folder named "${stem}" for this meta file`, file: rel3 });
       continue;
     }
     if (conv === "script-sync") {
-      ctx.issues.push({ severity: "warning", code: "script-sync-non-script", message: `Script Sync ignores non-script files`, file: rel2 });
+      ctx.issues.push({ severity: "warning", code: "script-sync-non-script", message: `Script Sync ignores non-script files`, file: rel3 });
       continue;
     }
     if (fname.endsWith(".model.json")) {
       const nm = fname.slice(0, -".model.json".length);
-      const model = readJson(abs, ctx.issues, rel2);
-      const child = model === void 0 ? void 0 : modelToNode(model, nm, path, rel2, ctx);
+      const model = readJson(abs, ctx.issues, rel3);
+      const child = model === void 0 ? void 0 : modelToNode(model, nm, path, rel3, ctx);
       if (child) {
-        child.filePaths.push(rel2);
-        addChild(child, rel2);
+        child.filePaths.push(rel3);
+        addChild(child, rel3);
       }
       continue;
     }
     if (fname.endsWith(".project.json")) {
-      ctx.issues.push({ severity: "warning", code: "nested-project", message: `Nested project files are not supported by RGblox (Rojo supports them)`, file: rel2 });
+      ctx.issues.push({ severity: "warning", code: "nested-project", message: `Nested project files are not supported by RGblox (Rojo supports them)`, file: rel3 });
       continue;
     }
     if (fname.endsWith(".txt")) {
       const nm = fname.slice(0, -4);
       const child = newNode(nm, "StringValue", [...path, nm]);
       child.properties.Value = readFileSync(abs, "utf8");
-      child.filePaths.push(rel2);
+      child.filePaths.push(rel3);
       const metaAbs = join(absDir, `${nm}.meta.json`);
       if (existsSync(metaAbs)) applyMeta(child, metaAbs, ctx, false);
-      addChild(child, rel2);
+      addChild(child, rel3);
       continue;
     }
     if (fname.endsWith(".json") || UNSUPPORTED_EXT.some((x) => fname.endsWith(x))) {
-      ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `Not supported by RGblox native sync (Rojo handles it); ignored`, file: rel2 });
+      ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `Not supported by RGblox native sync (Rojo handles it); ignored`, file: rel3 });
       continue;
     }
-    ctx.issues.push({ severity: "warning", code: "unknown-file", message: `Ignored: not a Roblox source file`, file: rel2 });
+    ctx.issues.push({ severity: "warning", code: "unknown-file", message: `Ignored: not a Roblox source file`, file: rel3 });
   }
   return node2;
 }
@@ -37591,10 +37591,10 @@ function markSync(node2) {
   for (const c of node2.children) markSync(c);
 }
 function isIgnored(ctx, abs) {
-  const rel2 = relPath(ctx, abs);
-  const base = rel2.split("/").pop() ?? rel2;
+  const rel3 = relPath(ctx, abs);
+  const base = rel3.split("/").pop() ?? rel3;
   if (base.startsWith(".")) return true;
-  return ctx.ignoreGlobs.some((re) => re.test(rel2));
+  return ctx.ignoreGlobs.some((re) => re.test(rel3));
 }
 function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   const path = isRoot ? [] : [...parentPath, name];
@@ -37800,9 +37800,9 @@ function longString(data) {
     if ((data + close).indexOf(close) === data.length) break;
     level++;
   }
-  const eq = "=".repeat(level);
+  const eq2 = "=".repeat(level);
   const lead = data.startsWith("\n") || data.startsWith("\r") ? "\n" : "";
-  return `[${eq}[${lead}${data}]${eq}]`;
+  return `[${eq2}[${lead}${data}]${eq2}]`;
 }
 function payloadHeader(kind, plan, extra = "") {
   return `-- rgblox:payload v${PAYLOAD_VERSION} kind=${kind}${plan ? ` plan=${plan}` : ""}${extra ? " " + extra : ""}
@@ -37909,6 +37909,7 @@ local function enc(v)
 		end
 		return { ColorSequence = kps }
 	end
+	if t == "Font" then return { Font = { family = v.Family, weight = v.Weight.Name, style = v.Style.Name } } end
 	if t == "PhysicalProperties" then
 		return { PhysicalProperties = { Density = v.Density, Friction = v.Friction, Elasticity = v.Elasticity, FrictionWeight = v.FrictionWeight, ElasticityWeight = v.ElasticityWeight } }
 	end
@@ -37973,8 +37974,8 @@ local function dec(inst, prop, v)
 	if v.NumberSequence ~= nil then
 		if type(v.NumberSequence) == "number" then return NumberSequence.new(v.NumberSequence) end
 		local kps = {}
-		for _, kp in ipairs(v.NumberSequence) do
-			table.insert(kps, NumberSequenceKeypoint.new(kp.Time, kp.Value, kp.Envelope or 0))
+		for _, kp in ipairs(v.NumberSequence.keypoints or v.NumberSequence) do
+			table.insert(kps, NumberSequenceKeypoint.new(kp.Time or kp.time, kp.Value or kp.value, kp.Envelope or kp.envelope or 0))
 		end
 		return NumberSequence.new(kps)
 	end
@@ -37982,8 +37983,9 @@ local function dec(inst, prop, v)
 		local cs = v.ColorSequence
 		if cs.Color3 then return ColorSequence.new(Color3.new(cs.Color3[1], cs.Color3[2], cs.Color3[3])) end
 		local kps = {}
-		for _, kp in ipairs(cs) do
-			table.insert(kps, ColorSequenceKeypoint.new(kp.Time, Color3.new(kp.Color[1], kp.Color[2], kp.Color[3])))
+		for _, kp in ipairs(cs.keypoints or cs) do
+			local c = kp.Color or kp.color
+			table.insert(kps, ColorSequenceKeypoint.new(kp.Time or kp.time, Color3.new(c[1], c[2], c[3])))
 		end
 		return ColorSequence.new(kps)
 	end
@@ -37993,6 +37995,10 @@ local function dec(inst, prop, v)
 	end
 	if v.BrickColor ~= nil then return BrickColor.new(v.BrickColor) end
 	if v.CFrame then return cframeFrom(v.CFrame) end
+	if type(v.Font) == "table" or (curType == "Font" and v.family) then
+		local f = v.Font or v
+		return Font.new(f.family, Enum.FontWeight[f.weight or "Regular"], Enum.FontStyle[f.style or "Normal"])
+	end
 	if v.Enum ~= nil then
 		if curType ~= "EnumItem" then error("property " .. prop .. " is not an enum", 0) end
 		return enumFor(cur, v.Enum)
@@ -39016,7 +39022,7 @@ var StdioClientTransport = class {
     if (this._process) {
       throw new Error("StdioClientTransport already started! If using Client class, note that connect() calls start() automatically.");
     }
-    return new Promise((resolve9, reject) => {
+    return new Promise((resolve10, reject) => {
       this._process = (0, import_cross_spawn.default)(this._serverParams.command, this._serverParams.args ?? [], {
         // merge default env with server env because mcp server needs some env vars
         env: {
@@ -39033,7 +39039,7 @@ var StdioClientTransport = class {
         this.onerror?.(error62);
       });
       this._process.on("spawn", () => {
-        resolve9();
+        resolve10();
       });
       this._process.on("close", (_code) => {
         this._process = void 0;
@@ -39098,22 +39104,22 @@ var StdioClientTransport = class {
     if (this._process) {
       const processToClose = this._process;
       this._process = void 0;
-      const closePromise = new Promise((resolve9) => {
+      const closePromise = new Promise((resolve10) => {
         processToClose.once("close", () => {
-          resolve9();
+          resolve10();
         });
       });
       try {
         processToClose.stdin?.end();
       } catch {
       }
-      await Promise.race([closePromise, new Promise((resolve9) => setTimeout(resolve9, 2e3).unref())]);
+      await Promise.race([closePromise, new Promise((resolve10) => setTimeout(resolve10, 2e3).unref())]);
       if (processToClose.exitCode === null) {
         try {
           processToClose.kill("SIGTERM");
         } catch {
         }
-        await Promise.race([closePromise, new Promise((resolve9) => setTimeout(resolve9, 2e3).unref())]);
+        await Promise.race([closePromise, new Promise((resolve10) => setTimeout(resolve10, 2e3).unref())]);
       }
       if (processToClose.exitCode === null) {
         try {
@@ -39125,15 +39131,15 @@ var StdioClientTransport = class {
     this._readBuffer.clear();
   }
   send(message) {
-    return new Promise((resolve9) => {
+    return new Promise((resolve10) => {
       if (!this._process?.stdin) {
         throw new Error("Not connected");
       }
       const json2 = serializeMessage(message);
       if (this._process.stdin.write(json2)) {
-        resolve9();
+        resolve10();
       } else {
-        this._process.stdin.once("drain", resolve9);
+        this._process.stdin.once("drain", resolve10);
       }
     });
   }
@@ -39459,6 +39465,26 @@ function projectDir(ctx, dir) {
 function openProject(ctx, dir) {
   return loadProject(projectDir(ctx, dir));
 }
+function studioLanding(root, relFile, expect) {
+  const p = loadProject(root);
+  let hit;
+  walk(p.tree, (n) => {
+    if (!hit && n.filePaths.includes(relFile)) hit = n;
+  });
+  if (!hit) {
+    const dir = posix2.dirname(relFile);
+    const entry = expect === "StarterGui" ? `"StarterGui": { "$className": "StarterGui", "$ignoreUnknownInstances": true, "$path": { "optional": "${dir}" } }` : expect === "Workspace" ? `"Workspace": { "$className": "Workspace", "Map": { "$path": { "optional": "${dir}" } } }` : `a "$path" entry for ${dir} (or a parent folder)`;
+    return {
+      data: { studio_path: null, not_mapped: `${basename(p.projectFile)} maps no folder above ${relFile}, so studio_push will not carry it to Studio. Add ${entry} to its tree, or write under a mapped folder.` },
+      note: " Not mapped: studio_push will skip it (see not_mapped)."
+    };
+  }
+  const node2 = hit;
+  const where = displayPath(node2.path);
+  const data = { studio_path: where };
+  if (expect === "StarterGui" && node2.path[0] !== "StarterGui") data.warning = `ScreenGuis render only from StarterGui; ${where} will not show on screen`;
+  return { data, note: node2.scriptSyncOwned ? ` Studio Script Sync carries it to ${where}.` : ` studio_push carries it to ${where}.` };
+}
 function ok(summary, data) {
   return { content: [{ type: "text", text: `${summary}
 ${JSON.stringify(data)}` }] };
@@ -39468,8 +39494,8 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync12, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname3, posix as posix5, relative as relative5, resolve as resolve8, sep as sep6 } from "node:path";
+import { existsSync as existsSync13, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname4, posix as posix7, relative as relative6, resolve as resolve9, sep as sep7 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39490,7 +39516,9 @@ var PREFIXES = [
   { re: /^(?:d:|\/doctor(?:\s+|$))/i, kind: "doctor", skill: "doctor" },
   { re: /^(?:3d:|\/model(?:\s+|$))/i, kind: "model", skill: "modeling-3d" },
   { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
-  { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" }
+  { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" },
+  { re: /^(?:a:|\/anim(?:\s+|$))/i, kind: "anim", skill: "animation" },
+  { re: /^(?:fx:|\/vfx(?:\s+|$))/i, kind: "vfx", skill: "vfx" }
 ];
 function compileShorthand(input2, defaultLang = "luau") {
   const trimmed = input2.trim();
@@ -39540,6 +39568,12 @@ function compileShorthand(input2, defaultLang = "luau") {
     case "world":
       contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
       break;
+    case "anim":
+      contract = "Build character clips with anim_build (generator/pack, R15, style), wire the AnimGraph + markers, verify Anim QA grade A, publish ids by hand.";
+      break;
+    case "vfx":
+      contract = "Build with vfx_build (preset/variant or Niagara-style system, palette, scale), verify VFX QA grade A (particle budget, refs), play via VfxPlayer.";
+      break;
     default:
       contract = OUTPUT_CONTRACT;
       break;
@@ -39573,6 +39607,185 @@ function stripProse(text) {
     blocks: 0,
     saved_chars: Math.max(0, text.length - output2.length)
   };
+}
+
+// src/core/refs.ts
+function scopeRojoRefs(root, scope) {
+  const parents = /* @__PURE__ */ new Map();
+  const order = [];
+  const walk3 = (n, parent) => {
+    parents.set(n, parent);
+    order.push(n);
+    for (const c of n.children ?? []) walk3(c, n);
+  };
+  walk3(root);
+  const idOf = (n) => {
+    const v = n.attributes?.Rojo_Id;
+    return typeof v === "string" ? v : void 0;
+  };
+  const findIn = (n, id) => {
+    if (idOf(n) === id) return n;
+    for (const c of n.children ?? []) {
+      const hit = findIn(c, id);
+      if (hit) return hit;
+    }
+    return void 0;
+  };
+  const links = [];
+  for (const n of order) {
+    for (const [k, v] of Object.entries(n.attributes ?? {})) {
+      if (!k.startsWith("Rojo_Target_") || typeof v !== "string") continue;
+      let scopeNode = parents.get(n) ?? n;
+      let target2;
+      for (; ; ) {
+        target2 = findIn(scopeNode, v);
+        if (target2) break;
+        const up = parents.get(scopeNode);
+        if (!up) break;
+        scopeNode = up;
+      }
+      if (target2) links.push({ from: n, attr: k, to: target2 });
+      else delete n.attributes[k];
+    }
+  }
+  const prefix = `${scope.replace(/[^A-Za-z0-9_]/g, "_").slice(0, 40) || "rgblox"}-${fnv1a(JSON.stringify(root))}`;
+  const newIds = /* @__PURE__ */ new Map();
+  let counter = 0;
+  for (const n of order) {
+    if (idOf(n) === void 0) continue;
+    if (links.some((l) => l.to === n)) {
+      counter += 1;
+      newIds.set(n, `${prefix}-${counter}`);
+    } else {
+      delete n.attributes.Rojo_Id;
+    }
+  }
+  for (const n of order) {
+    const id = newIds.get(n);
+    if (id) n.attributes.Rojo_Id = id;
+    if (n.attributes && Object.keys(n.attributes).length === 0) delete n.attributes;
+  }
+  for (const l of links) {
+    l.from.attributes = { ...l.from.attributes ?? {}, [l.attr]: newIds.get(l.to) };
+  }
+  return root;
+}
+function fnv1a(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+// src/core/seq.ts
+function r4(n) {
+  const r = Math.round(n * 1e4) / 1e4;
+  return Object.is(r, -0) ? 0 : r;
+}
+function numSeq(points) {
+  const pts = normalizeTimes(points.map((p) => ({ t: p[0], v: p })));
+  return { NumberSequence: { keypoints: pts.map(({ t, v }) => ({ time: t, value: r4(v[1]), envelope: r4(Math.max(0, v[2] ?? 0)) })) } };
+}
+function colorSeq(points) {
+  const pts = normalizeTimes(points.map((p) => ({ t: p[0], v: p })));
+  return { ColorSequence: { keypoints: pts.map(({ t, v }) => ({ time: t, color: v[1].map((c) => r4(Math.min(1, Math.max(0, c)))) })) } };
+}
+function normalizeTimes(pts) {
+  const sorted = pts.map((p) => ({ t: Math.min(1, Math.max(0, p.t)), v: p.v })).sort((a, b) => a.t - b.t);
+  if (sorted.length === 0) return sorted;
+  if (sorted.length === 1) return [{ t: 0, v: sorted[0].v }, { t: 1, v: sorted[0].v }];
+  sorted[0].t = 0;
+  sorted[sorted.length - 1].t = 1;
+  return sorted.map((p) => ({ t: r4(p.t), v: p.v }));
+}
+function implicitEnums(root) {
+  const props = root.properties;
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const keys = Object.keys(v);
+        const inner = v.Enum;
+        if (keys.length === 1 && keys[0] === "Enum" && typeof inner === "string") props[k] = inner;
+      }
+    }
+  }
+  for (const c of root.children ?? []) implicitEnums(c);
+  return root;
+}
+var FONT_FACES = {
+  AmaticSC: ["AmaticSC"],
+  Antique: ["RomanAntique"],
+  Arcade: ["PressStart2P"],
+  Arial: ["Arial"],
+  ArialBold: ["Arial", "Bold"],
+  Arimo: ["Arimo"],
+  ArimoBold: ["Arimo", "Bold"],
+  Bangers: ["Bangers"],
+  Bodoni: ["AccanthisADFStd"],
+  BuilderSans: ["BuilderSans"],
+  BuilderSansBold: ["BuilderSans", "Bold"],
+  BuilderSansExtraBold: ["BuilderSans", "ExtraBold"],
+  BuilderSansMedium: ["BuilderSans", "Medium"],
+  Cartoon: ["ComicNeueAngular"],
+  Code: ["Inconsolata"],
+  Creepster: ["Creepster"],
+  DenkOne: ["DenkOne"],
+  Fantasy: ["Balthazar"],
+  Fondamento: ["Fondamento"],
+  FredokaOne: ["FredokaOne"],
+  Garamond: ["Guru"],
+  Gotham: ["GothamSSm"],
+  GothamBlack: ["GothamSSm", "Heavy"],
+  GothamBold: ["GothamSSm", "Bold"],
+  GothamMedium: ["GothamSSm", "Medium"],
+  GrenzeGotisch: ["GrenzeGotisch"],
+  Highway: ["HighwayGothic"],
+  IndieFlower: ["IndieFlower"],
+  JosefinSans: ["JosefinSans"],
+  Jura: ["Jura"],
+  Kalam: ["Kalam"],
+  Legacy: ["LegacyArial"],
+  LuckiestGuy: ["LuckiestGuy"],
+  Merriweather: ["Merriweather"],
+  Michroma: ["Michroma"],
+  Nunito: ["Nunito"],
+  Oswald: ["Oswald"],
+  PatrickHand: ["PatrickHand"],
+  PermanentMarker: ["PermanentMarker"],
+  Roboto: ["Roboto"],
+  RobotoCondensed: ["RobotoCondensed"],
+  RobotoMono: ["RobotoMono"],
+  Sarpanch: ["Sarpanch"],
+  SciFi: ["Zekton"],
+  SourceSans: ["SourceSansPro"],
+  SourceSansBold: ["SourceSansPro", "Bold"],
+  SourceSansItalic: ["SourceSansPro", "Regular", "Italic"],
+  SourceSansLight: ["SourceSansPro", "Light"],
+  SourceSansSemibold: ["SourceSansPro", "SemiBold"],
+  SpecialElite: ["SpecialElite"],
+  TitilliumWeb: ["TitilliumWeb"],
+  Ubuntu: ["Ubuntu"]
+};
+function fontFaceFor(enumName) {
+  const face = Object.hasOwn(FONT_FACES, enumName) ? FONT_FACES[enumName] : void 0;
+  if (!face) return void 0;
+  return { Font: { family: `rbxasset://fonts/families/${face[0]}.json`, weight: face[1] ?? "Regular", style: face[2] ?? "Normal" } };
+}
+function fontFaces(root) {
+  const props = root.properties;
+  if (props && props.Font !== void 0 && props.FontFace === void 0) {
+    const v = props.Font;
+    const name = typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : void 0;
+    const face = name ? fontFaceFor(name) : void 0;
+    if (face) {
+      delete props.Font;
+      props.FontFace = face;
+    }
+  }
+  for (const c of root.children ?? []) fontFaces(c);
+  return root;
 }
 
 // src/core/model3d.ts
@@ -39881,8 +40094,8 @@ function normalizeScale(s) {
   if (Array.isArray(s) && s.length === 3) return [s[0], s[1], s[2]];
   return [1, 1, 1];
 }
-function composeTransform(parent, pos, mat, scale = [1, 1, 1]) {
-  const scaledLocal = [pos[0] * parent.scale[0], pos[1] * parent.scale[1], pos[2] * parent.scale[2]];
+function composeTransform(parent, pos2, mat, scale = [1, 1, 1]) {
+  const scaledLocal = [pos2[0] * parent.scale[0], pos2[1] * parent.scale[1], pos2[2] * parent.scale[2]];
   const rotated = matVec(parent.mat, scaledLocal);
   return {
     pos: [round4(parent.pos[0] + rotated[0]), round4(parent.pos[1] + rotated[1]), round4(parent.pos[2] + rotated[2])],
@@ -39890,7 +40103,7 @@ function composeTransform(parent, pos, mat, scale = [1, 1, 1]) {
     scale: [parent.scale[0] * scale[0], parent.scale[1] * scale[1], parent.scale[2] * scale[2]]
   };
 }
-function obbToAabb(pos, mat, size) {
+function obbToAabb(pos2, mat, size) {
   const hx = size[0] / 2;
   const hy = size[1] / 2;
   const hz = size[2] / 2;
@@ -39898,8 +40111,8 @@ function obbToAabb(pos, mat, size) {
   const ey = Math.abs(mat[1][0]) * hx + Math.abs(mat[1][1]) * hy + Math.abs(mat[1][2]) * hz;
   const ez = Math.abs(mat[2][0]) * hx + Math.abs(mat[2][1]) * hy + Math.abs(mat[2][2]) * hz;
   return {
-    min: [round4(pos[0] - ex), round4(pos[1] - ey), round4(pos[2] - ez)],
-    max: [round4(pos[0] + ex), round4(pos[1] + ey), round4(pos[2] + ez)]
+    min: [round4(pos2[0] - ex), round4(pos2[1] - ey), round4(pos2[2] - ez)],
+    max: [round4(pos2[0] + ex), round4(pos2[1] + ey), round4(pos2[2] + ez)]
   };
 }
 function cross(a, b) {
@@ -39916,7 +40129,7 @@ function tubeTransform(from, to, radius, shape) {
   const dz = to[2] - from[2];
   const length = Math.max(0.05, Math.hypot(dx, dy, dz));
   const dir = norm([dx, dy, dz]);
-  const pos = [round4((from[0] + to[0]) / 2), round4((from[1] + to[1]) / 2), round4((from[2] + to[2]) / 2)];
+  const pos2 = [round4((from[0] + to[0]) / 2), round4((from[1] + to[1]) / 2), round4((from[2] + to[2]) / 2)];
   const ref = Math.abs(dir[1]) < 0.99 ? [0, 1, 0] : [0, 0, 1];
   if (shape === "Cylinder") {
     const back = norm(cross(dir, ref));
@@ -39926,7 +40139,7 @@ function tubeTransform(from, to, radius, shape) {
       [round4(dir[1]), round4(up2[1]), round4(back[1])],
       [round4(dir[2]), round4(up2[2]), round4(back[2])]
     ];
-    return { pos, mat: mat2, size: [round4(length), round4(radius * 2), round4(radius * 2)], length };
+    return { pos: pos2, mat: mat2, size: [round4(length), round4(radius * 2), round4(radius * 2)], length };
   }
   const right = norm(cross(ref, dir));
   const up = cross(dir, right);
@@ -39935,7 +40148,7 @@ function tubeTransform(from, to, radius, shape) {
     [round4(right[1]), round4(up[1]), round4(dir[1])],
     [round4(right[2]), round4(up[2]), round4(dir[2])]
   ];
-  return { pos, mat, size: [round4(radius * 2), round4(radius * 2), round4(length)], length };
+  return { pos: pos2, mat, size: [round4(radius * 2), round4(radius * 2), round4(length)], length };
 }
 function mirrorMatX(m) {
   return [
@@ -40083,11 +40296,17 @@ function makePartNode(opts) {
       properties: {
         Enabled: pt.enabled ?? true,
         ...pt.texture ? { Texture: pt.texture } : {},
-        Color: { ColorSequence: [{ Time: 0, Color: parseColor(pt.color, [1, 0.9, 0.6]) }, { Time: 1, Color: parseColor(pt.color, [1, 0.9, 0.6]) }] },
+        Color: colorSeq([
+          [0, parseColor(pt.color, [1, 0.9, 0.6])],
+          [1, parseColor(pt.color, [1, 0.9, 0.6])]
+        ]),
         Rate: pt.rate ?? 12,
         Lifetime: { NumberRange: pt.lifetime ?? [1.2, 2.4] },
         Speed: { NumberRange: pt.speed ?? [1, 3] },
-        Size: { NumberSequence: [{ Time: 0, Value: pt.size ?? 0.6 }, { Time: 1, Value: 0 }] },
+        Size: numSeq([
+          [0, pt.size ?? 0.6],
+          [1, 0]
+        ]),
         LightEmission: pt.lightEmission ?? 0.5
       }
     });
@@ -40319,18 +40538,18 @@ function compileModel3d(rawBlueprint) {
         const rad = deg * Math.PI / 180;
         const r = node2.radial.radius;
         let offset;
-        let rot = IDENTITY_MAT;
+        let rot2 = IDENTITY_MAT;
         if (axis === "y") {
           offset = [Math.cos(rad) * r, 0, Math.sin(rad) * r];
-          if (node2.radial.faceCenter !== false) rot = eulerToMat(0, -deg, 0);
+          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(0, -deg, 0);
         } else if (axis === "x") {
           offset = [0, Math.cos(rad) * r, Math.sin(rad) * r];
-          if (node2.radial.faceCenter !== false) rot = eulerToMat(deg, 0, 0);
+          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(deg, 0, 0);
         } else {
           offset = [Math.cos(rad) * r, Math.sin(rad) * r, 0];
-          if (node2.radial.faceCenter !== false) rot = eulerToMat(0, 0, deg);
+          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(0, 0, deg);
         }
-        instances.push({ xf: composeTransform(xf, offset, rot), tag: `${suffix}_${i + 1}` });
+        instances.push({ xf: composeTransform(xf, offset, rot2), tag: `${suffix}_${i + 1}` });
       }
     } else {
       instances.push({ xf, tag: suffix });
@@ -41061,18 +41280,26 @@ function compileModel3d(rawBlueprint) {
       const lXf = composeTransform(world, [0, houseSize[1] + 0.11, 0], IDENTITY_MAT);
       const lensChildren = [];
       if (lf.volumetric) {
-        lensChildren.push({ name: "Att0", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
-        lensChildren.push({ name: "Att1", className: "Attachment", properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        const refBase = `${baseName}-beam`.replace(/[^A-Za-z0-9_-]/g, "_");
+        lensChildren.push({ name: "Att0", className: "Attachment", attributes: { Rojo_Id: `${refBase}-a0` }, properties: { CFrame: { CFrame: { position: [0, 0, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
+        lensChildren.push({ name: "Att1", className: "Attachment", attributes: { Rojo_Id: `${refBase}-a1` }, properties: { CFrame: { CFrame: { position: [0, -8, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } });
         lensChildren.push({
           name: "VolumetricBeam",
           className: "Beam",
+          attributes: { Rojo_Target_Attachment0: `${refBase}-a0`, Rojo_Target_Attachment1: `${refBase}-a1` },
           properties: {
             Width0: 0.7,
             Width1: 3.6,
             LightEmission: 1,
             FaceCamera: true,
-            Color: { ColorSequence: [{ Time: 0, Color: parseColor(lColor) }, { Time: 1, Color: parseColor(lColor) }] },
-            Transparency: { NumberSequence: [{ Time: 0, Value: 0.72 }, { Time: 1, Value: 1 }] }
+            Color: colorSeq([
+              [0, parseColor(lColor)],
+              [1, parseColor(lColor)]
+            ]),
+            Transparency: numSeq([
+              [0, 0.72],
+              [1, 1]
+            ])
           }
         });
       }
@@ -41400,14 +41627,16 @@ function compileModel3d(rawBlueprint) {
     }
   }
   stripInternalFields(preModel);
+  scopeRojoRefs(preModel, blueprint.name ?? blueprint.template ?? "Model");
+  implicitEnums(preModel);
   const finalQa = analyzeModel3d(preModel);
   finalQa.issues = [...designIssues, ...finalQa.issues];
   return { model: preModel, qa: finalQa };
 }
 function shiftModelParts(node2, delta) {
-  const cf = node2.properties?.CFrame?.CFrame;
-  if (cf?.position) {
-    cf.position = [round4(cf.position[0] + delta[0]), round4(cf.position[1] + delta[1]), round4(cf.position[2] + delta[2])];
+  const cf2 = node2.properties?.CFrame?.CFrame;
+  if (cf2?.position) {
+    cf2.position = [round4(cf2.position[0] + delta[0]), round4(cf2.position[1] + delta[1]), round4(cf2.position[2] + delta[2])];
   }
   for (const c of node2.children ?? []) shiftModelParts(c, delta);
 }
@@ -41427,10 +41656,10 @@ function parseVec3Prop(v) {
   return void 0;
 }
 function parseCFrameProp(cfRaw, posRaw) {
-  const cf = isPlainObject3(cfRaw) && isPlainObject3(cfRaw.CFrame) ? cfRaw.CFrame : cfRaw;
-  if (isPlainObject3(cf) && Array.isArray(cf.position) && Array.isArray(cf.orientation)) {
-    const p = cf.position;
-    const o = cf.orientation;
+  const cf2 = isPlainObject3(cfRaw) && isPlainObject3(cfRaw.CFrame) ? cfRaw.CFrame : cfRaw;
+  if (isPlainObject3(cf2) && Array.isArray(cf2.position) && Array.isArray(cf2.orientation)) {
+    const p = cf2.position;
+    const o = cf2.orientation;
     return {
       pos: [Number(p[0] ?? 0), Number(p[1] ?? 0), Number(p[2] ?? 0)],
       mat: [
@@ -41440,13 +41669,13 @@ function parseCFrameProp(cfRaw, posRaw) {
       ]
     };
   }
-  if (Array.isArray(cf) && cf.length === 12) {
+  if (Array.isArray(cf2) && cf2.length === 12) {
     return {
-      pos: [Number(cf[0]), Number(cf[1]), Number(cf[2])],
+      pos: [Number(cf2[0]), Number(cf2[1]), Number(cf2[2])],
       mat: [
-        [Number(cf[3]), Number(cf[4]), Number(cf[5])],
-        [Number(cf[6]), Number(cf[7]), Number(cf[8])],
-        [Number(cf[9]), Number(cf[10]), Number(cf[11])]
+        [Number(cf2[3]), Number(cf2[4]), Number(cf2[5])],
+        [Number(cf2[6]), Number(cf2[7]), Number(cf2[8])],
+        [Number(cf2[9]), Number(cf2[10]), Number(cf2[11])]
       ]
     };
   }
@@ -41465,7 +41694,7 @@ function analyzeModel3d(model) {
     if (BASEPART_CLASSES.has(n.className)) {
       const props = n.properties ?? {};
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
-      const { pos, mat } = parseCFrameProp(props.CFrame, props.Position);
+      const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
       const transparency = typeof props.Transparency === "number" ? props.Transparency : 0;
       const matVal = props.Material;
@@ -41504,7 +41733,7 @@ function analyzeModel3d(model) {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`
         });
       }
-      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
+      parts.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material });
     }
     for (const c of n.children ?? []) visit2(c, label);
   };
@@ -41937,12 +42166,12 @@ function makeCorner(px) {
     properties: { CornerRadius: { UDim: [0, Math.round(px)] } }
   };
 }
-function makeStroke(color, thickness, transparency = 0) {
+function makeStroke(color2, thickness, transparency = 0) {
   return {
     name: "UIStroke",
     className: "UIStroke",
     properties: {
-      Color: color3Val(color, "#334155"),
+      Color: color3Val(color2, "#334155"),
       Thickness: round42(thickness),
       Transparency: round42(transparency),
       ApplyStrokeMode: { Enum: "Border" }
@@ -41955,12 +42184,10 @@ function makeGradient(lightHex, darkHex, angle = 90) {
     className: "UIGradient",
     properties: {
       Rotation: Math.round(angle),
-      Color: {
-        ColorSequence: [
-          { Time: 0, Color: parseColor(lightHex) },
-          { Time: 1, Color: parseColor(darkHex) }
-        ]
-      }
+      Color: colorSeq([
+        [0, parseColor(lightHex)],
+        [1, parseColor(darkHex)]
+      ])
     }
   };
 }
@@ -42095,7 +42322,10 @@ function makeTopGloss(cornerPx) {
         className: "UIGradient",
         properties: {
           Rotation: 90,
-          Transparency: { NumberSequence: [{ Time: 0, Value: 0 }, { Time: 1, Value: 1 }] }
+          Transparency: numSeq([
+            [0, 0],
+            [1, 1]
+          ])
         }
       }
     ]
@@ -42123,14 +42353,14 @@ function compileGuiNode(node2, tokens, counter) {
     throw new Error(`GUI exceeds ${MAX_GUI_NODES} instances; split screens or paginate lists`);
   }
   const kind = node2.kind ?? "frame";
-  const pos = node2.pos ?? [0, 0];
+  const pos2 = node2.pos ?? [0, 0];
   const size = node2.size ?? [1, 1];
   const posOff = node2.posOffset ?? [0, 0];
   const sizeOff = node2.sizeOffset ?? [0, 0];
   const baseProps = (bgHex, alpha) => {
     const props = {
       Size: udim2Scale(size[0], size[1], sizeOff[0], sizeOff[1]),
-      Position: udim2Scale(pos[0], pos[1], posOff[0], posOff[1]),
+      Position: udim2Scale(pos2[0], pos2[1], posOff[0], posOff[1]),
       BackgroundColor3: color3Val(node2.bg, bgHex ?? tokens.surface),
       BackgroundTransparency: round42(node2.bgAlpha ?? alpha ?? 0),
       BorderSizePixel: 0
@@ -43510,7 +43740,7 @@ function buildTemplateBlueprint(bp) {
   return out;
 }
 function generateGuiController(screenName, model) {
-  const safeName = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
+  const safeName2 = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
   const hasClose = JSON.stringify(model).includes('"CloseButton"');
   return [
     "--!strict",
@@ -43520,7 +43750,7 @@ function generateGuiController(screenName, model) {
     'local TweenService = game:GetService("TweenService")',
     'local UserInputService = game:GetService("UserInputService")',
     "",
-    `local SCREEN_NAME = "${safeName}"`,
+    `local SCREEN_NAME = "${safeName2}"`,
     "local localPlayer = Players.LocalPlayer",
     'local playerGui = localPlayer:WaitForChild("PlayerGui")',
     "local screen = script.Parent",
@@ -43917,9 +44147,10 @@ function compileGui(rawBlueprint) {
     ZIndexBehavior: { Enum: "Sibling" }
   };
   if (screenType === "ScreenGui") {
-    rootProps.IgnoreGuiInset = blueprint.ignoreGuiInset ?? false;
+    const ignoreInset = blueprint.ignoreGuiInset ?? false;
+    rootProps.IgnoreGuiInset = ignoreInset;
     rootProps.DisplayOrder = Math.round(blueprint.displayOrder ?? 0);
-    rootProps.ScreenInsets = { Enum: "CoreUISafeInsets" };
+    rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
   const counter = { count: 1 };
@@ -43938,12 +44169,146 @@ function compileGui(rawBlueprint) {
     properties: rootProps,
     children: rootChildren
   };
+  implicitEnums(model);
+  fontFaces(model);
   const qa = analyzeGui(model);
   const out = { theme: themeName, tokens, model, qa };
   if (rawBlueprint.emitController) {
     out.controller = generateGuiController(screenName, model);
   }
   return out;
+}
+
+// src/core/values.ts
+var EPS = 1e-4;
+function numEq(a, b) {
+  return typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= EPS * Math.max(1, Math.abs(a), Math.abs(b));
+}
+function arrEq(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((x, i) => Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]);
+}
+function colorEq(a, b) {
+  if (arrEq(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
+  const byte = (x) => Math.round(Number(x) * 255);
+  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
+  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
+}
+var WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"];
+function unwrapScalar(v) {
+  if (isPlainObject3(v)) {
+    const keys = Object.keys(v);
+    if (keys.length === 1 && WRAPPERS.includes(keys[0])) return v[keys[0]];
+  }
+  return v;
+}
+function canonicalSequence(type, v) {
+  const list = Array.isArray(v) ? v : isPlainObject3(v) && Array.isArray(v.keypoints) ? v.keypoints : void 0;
+  if (!list) return void 0;
+  return list.map((kp) => {
+    const k = isPlainObject3(kp) ? kp : {};
+    const time3 = Number(k.Time ?? k.time ?? 0);
+    if (type === "NumberSequence") return { Time: time3, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
+    return { Time: time3, Color: k.Color ?? k.color ?? [0, 0, 0] };
+  });
+}
+function toRojoSequence(type, v) {
+  const kps = canonicalSequence(type, v) ?? [];
+  return {
+    keypoints: kps.map((kp) => {
+      const k = kp;
+      return type === "NumberSequence" ? { time: k.Time, value: k.Value ?? 0, envelope: k.Envelope ?? 0 } : { time: k.Time, color: k.Color ?? [0, 0, 0] };
+    })
+  };
+}
+function valuesEqual(localRaw, live) {
+  const local = unwrapScalar(localRaw);
+  if (live === void 0) return false;
+  if (typeof local === "number") {
+    if (isPlainObject3(live) && "Enum" in live) return live.Enum === local;
+    if (isPlainObject3(live) && "BrickColor" in live) return live.BrickColor === local;
+    return numEq(local, live);
+  }
+  if (typeof local === "boolean") return local === live;
+  if (typeof local === "string") {
+    if (isPlainObject3(live) && "EnumName" in live) return live.EnumName === local;
+    return local === live;
+  }
+  if (Array.isArray(local)) {
+    if (!isPlainObject3(live)) return false;
+    const [type] = Object.keys(live).filter((k) => k !== "EnumName");
+    if (!type) return false;
+    const lv = live[type];
+    if (type === "CFrame" && isPlainObject3(lv)) {
+      const flat = [...lv.position, ...lv.orientation.flat()];
+      return arrEq(local, flat);
+    }
+    if (type === "Color3") return colorEq(local, lv);
+    return arrEq(local, lv);
+  }
+  if (isPlainObject3(local)) {
+    const keys = Object.keys(local);
+    const type = keys[0];
+    if (keys.length !== 1 || !type) return canonicalJson(local) === canonicalJson(live);
+    const lv = local[type];
+    if (!isPlainObject3(live)) return false;
+    if (type === "Enum") return live.Enum === lv || live.EnumName === lv;
+    if (type === "Color3uint8" && "Color3" in live && Array.isArray(lv)) {
+      return arrEq(
+        lv.map((x) => x / 255),
+        live.Color3
+      ) || arrEq(lv, live.Color3.map((x) => Math.round(x * 255)));
+    }
+    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
+    if (type === "CFrame" && isPlainObject3(lv) && isPlainObject3(live.CFrame)) {
+      return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
+    }
+    const seq = type === "NumberSequence" || type === "ColorSequence" ? canonicalSequence(type, lv) : void 0;
+    if (type === "NumberSequence" && seq && Array.isArray(live.NumberSequence)) {
+      const lvs = seq;
+      const b = live.NumberSequence;
+      return lvs.length === b.length && lvs.every((kp, i) => {
+        const a = kp;
+        const o = b[i];
+        return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
+      });
+    }
+    if (type === "ColorSequence" && seq && Array.isArray(live.ColorSequence)) {
+      const lvs = seq;
+      const b = live.ColorSequence;
+      return lvs.length === b.length && lvs.every((kp, i) => {
+        const a = kp;
+        const o = b[i];
+        return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
+      });
+    }
+    if (type === "Font" && isPlainObject3(lv)) {
+      const b = live.Font;
+      return isPlainObject3(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
+    }
+    if (type === "PhysicalProperties" && isPlainObject3(lv) && isPlainObject3(live.PhysicalProperties)) {
+      const a = lv;
+      const b = live.PhysicalProperties;
+      return numEq(a.Density, b.Density) && numEq(a.Friction, b.Friction) && numEq(a.Elasticity, b.Elasticity) && numEq(a.FrictionWeight ?? 1, b.FrictionWeight ?? 1) && numEq(a.ElasticityWeight ?? 1, b.ElasticityWeight ?? 1);
+    }
+    if (!(type in live)) return false;
+    const other = live[type];
+    if (Array.isArray(lv)) return arrEq(lv, other);
+    return numEq(lv, other) || canonicalJson(lv) === canonicalJson(other);
+  }
+  return canonicalJson(local) === canonicalJson(live);
+}
+function liveToRojo(live) {
+  if (!isPlainObject3(live)) return live;
+  if ("Enum" in live) return { Enum: live.Enum };
+  if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return void 0;
+  if (Array.isArray(live.NumberSequence)) return { NumberSequence: toRojoSequence("NumberSequence", live.NumberSequence) };
+  if (Array.isArray(live.ColorSequence)) return { ColorSequence: toRojoSequence("ColorSequence", live.ColorSequence) };
+  return live;
+}
+function isRestorable(live) {
+  return !(isPlainObject3(live) && ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live));
 }
 
 // src/core/luau-emit.ts
@@ -43992,6 +44357,30 @@ var PROP_ENUM_MAP = {
   ActuatorType: "ActuatorType",
   EmissionDirection: "NormalId"
 };
+var CLASS_PROP_ENUM_MAP = {
+  Pose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  NumberPose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  KeyframeSequence: { Priority: "AnimationPriority" },
+  Animation: { Priority: "AnimationPriority" },
+  ParticleEmitter: {
+    Shape: "ParticleEmitterShape",
+    ShapeStyle: "ParticleEmitterShapeStyle",
+    ShapeInOut: "ParticleEmitterShapeInOut",
+    Orientation: "ParticleOrientation",
+    FlipbookLayout: "ParticleFlipbookLayout",
+    FlipbookMode: "ParticleFlipbookMode",
+    EmissionDirection: "NormalId"
+  },
+  Beam: { TextureMode: "TextureMode" },
+  Trail: { TextureMode: "TextureMode" },
+  IKControl: { Type: "IKControlType" },
+  Highlight: { DepthMode: "HighlightDepthMode" },
+  SpotLight: { Face: "NormalId" },
+  SurfaceLight: { Face: "NormalId" }
+};
+function enumTypeFor(className, prop) {
+  return (className ? CLASS_PROP_ENUM_MAP[className]?.[prop] : void 0) ?? PROP_ENUM_MAP[prop];
+}
 function fmtNum(n) {
   const r = Math.round(n * 1e4) / 1e4;
   return String(Object.is(r, -0) ? 0 : r);
@@ -44009,11 +44398,11 @@ function fmtAttr(v) {
   }
   return JSON.stringify(String(v));
 }
-function fmtValue(prop, val) {
+function fmtValue(prop, val, className) {
   if (typeof val === "boolean") return String(val);
   if (typeof val === "number") return fmtNum(val);
   if (typeof val === "string") {
-    const enumType2 = PROP_ENUM_MAP[prop];
+    const enumType2 = enumTypeFor(className, prop);
     if (enumType2 && /^[A-Za-z0-9_]+$/.test(val)) return `Enum.${enumType2}.${val}`;
     return JSON.stringify(val);
   }
@@ -44064,11 +44453,9 @@ function fmtValue(prop, val) {
   }
   if (kind === "NumberSequence") {
     if (typeof inner === "number") return `NumberSequence.new(${fmtNum(inner)})`;
-    if (Array.isArray(inner)) {
-      const kps = inner.map((kp) => {
-        const k = kp;
-        return `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope ?? 0)})`;
-      });
+    const seq = canonicalSequence("NumberSequence", inner);
+    if (seq) {
+      const kps = seq.map((k) => `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope)})`);
       return `NumberSequence.new({ ${kps.join(", ")} })`;
     }
   }
@@ -44077,25 +44464,30 @@ function fmtValue(prop, val) {
       const c = inner.Color3;
       return `ColorSequence.new(Color3.new(${fmtNum(Number(c[0]))}, ${fmtNum(Number(c[1]))}, ${fmtNum(Number(c[2]))}))`;
     }
-    if (Array.isArray(inner)) {
-      const kps = inner.map((kp) => {
-        const k = kp;
-        return `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`;
-      });
+    const seq = canonicalSequence("ColorSequence", inner);
+    if (seq) {
+      const kps = seq.map(
+        (k) => `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`
+      );
       return `ColorSequence.new({ ${kps.join(", ")} })`;
     }
+  }
+  if (kind === "Font" && isPlainObject3(inner) && typeof inner.family === "string") {
+    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
+    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
+    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
   }
   if (kind === "PhysicalProperties" && isPlainObject3(inner)) {
     return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
   }
   if (kind === "CFrame" && isPlainObject3(inner)) {
-    const pos = Array.isArray(inner.position) ? inner.position : [0, 0, 0];
+    const pos2 = Array.isArray(inner.position) ? inner.position : [0, 0, 0];
     const ori = Array.isArray(inner.orientation) ? inner.orientation : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-    const comps = [...pos, ...ori[0] ?? [1, 0, 0], ...ori[1] ?? [0, 1, 0], ...ori[2] ?? [0, 0, 1]].map((x) => fmtNum(Number(x)));
+    const comps = [...pos2, ...ori[0] ?? [1, 0, 0], ...ori[1] ?? [0, 1, 0], ...ori[2] ?? [0, 0, 1]].map((x) => fmtNum(Number(x)));
     return `CFrame.new(${comps.join(", ")})`;
   }
   if (kind === "Enum") {
-    const enumType2 = PROP_ENUM_MAP[prop] ?? prop;
+    const enumType2 = enumTypeFor(className, prop) ?? prop;
     if (typeof inner === "string" && /^[A-Za-z0-9_]+$/.test(inner)) {
       return `Enum.${enumType2}.${inner}`;
     }
@@ -44109,6 +44501,9 @@ function resolveAssetFormat(requested, projectMode) {
   if (projectMode === "script-sync") return "luau";
   return "model.json";
 }
+function luauIndex(key) {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+}
 function emitLuauBuilder(root, headerComment) {
   const lines = [
     "--!strict",
@@ -44117,23 +44512,29 @@ function emitLuauBuilder(root, headerComment) {
     "return function(parent: Instance?): Instance"
   ];
   let idx = 0;
+  const refIds = /* @__PURE__ */ new Map();
+  const refLinks = [];
   const emitNode = (node2, parentVar) => {
     idx += 1;
     const varName = `n${idx}`;
-    lines.push(`	local ${varName} = Instance.new(${JSON.stringify(node2.className)})`);
+    lines.push(`	local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
     if (node2.name) lines.push(`	${varName}.Name = ${JSON.stringify(node2.name)}`);
     if (node2.properties) {
       const propKeys = Object.keys(node2.properties).sort();
       for (const k of propKeys) {
-        const expr = fmtValue(k, node2.properties[k]);
+        const expr = fmtValue(k, node2.properties[k], node2.className);
         if (expr !== void 0) {
-          lines.push(`	(${varName} :: any)[${JSON.stringify(k)}] = ${expr}`);
+          lines.push(`	${varName}${luauIndex(k)} = ${expr}`);
         }
       }
     }
     if (node2.attributes) {
       for (const k of Object.keys(node2.attributes).sort()) {
-        lines.push(`	${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(node2.attributes[k])})`);
+        const raw = node2.attributes[k];
+        const str2 = typeof raw === "string" ? raw : isPlainObject3(raw) && typeof raw.String === "string" ? raw.String : void 0;
+        if (k === "Rojo_Id" && str2 !== void 0) refIds.set(str2, varName);
+        if (k.startsWith("Rojo_Target_") && str2 !== void 0) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
+        lines.push(`	${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
       }
     }
     for (const child of node2.children ?? []) {
@@ -44145,6 +44546,10 @@ function emitLuauBuilder(root, headerComment) {
     return varName;
   };
   const rootVar = emitNode(root);
+  for (const link of refLinks) {
+    const target2 = refIds.get(link.id);
+    if (target2 && /^[A-Za-z0-9_]+$/.test(link.prop)) lines.push(`	${link.varName}${luauIndex(link.prop)} = ${target2}`);
+  }
   lines.push(`	${rootVar}.Parent = parent`);
   lines.push(`	return ${rootVar}`);
   lines.push("end");
@@ -44577,15 +44982,15 @@ function transformTree(node2, offset, rotYDeg = 0) {
   const rad = rotYDeg * Math.PI / 180;
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  const cf = node2.properties?.CFrame?.CFrame;
-  if (cf?.position) {
-    const [x, y, z2] = cf.position;
+  const cf2 = node2.properties?.CFrame?.CFrame;
+  if (cf2?.position) {
+    const [x, y, z2] = cf2.position;
     const rx = x * c + z2 * s;
     const rz = -x * s + z2 * c;
-    cf.position = [round43(rx + offset[0]), round43(y + offset[1]), round43(rz + offset[2])];
-    if (cf.orientation && rotYDeg !== 0) {
-      const m = cf.orientation;
-      cf.orientation = [
+    cf2.position = [round43(rx + offset[0]), round43(y + offset[1]), round43(rz + offset[2])];
+    if (cf2.orientation && rotYDeg !== 0) {
+      const m = cf2.orientation;
+      cf2.orientation = [
         [round43(c * m[0][0] + s * m[2][0]), round43(c * m[0][1] + s * m[2][1]), round43(c * m[0][2] + s * m[2][2])],
         [m[1][0], m[1][1], m[1][2]],
         [round43(-s * m[0][0] + c * m[2][0]), round43(-s * m[0][1] + c * m[2][1]), round43(-s * m[0][2] + c * m[2][2])]
@@ -44917,8 +45322,8 @@ function analyzeWorld(worldModel) {
     if (n.className === "Atmosphere") hasAtmosphere = true;
     if (n.className === "SpawnLocation") {
       spawnCount += 1;
-      const cf = n.properties?.CFrame?.CFrame;
-      if (cf?.position) spawnPositions.push({ name: n.name ?? "SpawnLocation", pos: cf.position });
+      const cf2 = n.properties?.CFrame?.CFrame;
+      if (cf2?.position) spawnPositions.push({ name: n.name ?? "SpawnLocation", pos: cf2.position });
     }
     if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
       if (n.properties?.Shadows !== false) shadowLightCount += 1;
@@ -44926,14 +45331,14 @@ function analyzeWorld(worldModel) {
     if (n.className === "Part" || n.className === "WedgePart" || n.className === "CornerWedgePart" || n.className === "MeshPart" || n.className === "TrussPart" || n.className === "Seat" || n.className === "VehicleSeat") {
       totalParts += 1;
       const sz = n.properties?.Size?.Vector3 ?? [2, 2, 2];
-      const cf = n.properties?.CFrame?.CFrame;
-      const pos = cf?.position ?? [0, 0, 0];
-      const mat = cf?.orientation ?? [
+      const cf2 = n.properties?.CFrame?.CFrame;
+      const pos2 = cf2?.position ?? [0, 0, 0];
+      const mat = cf2?.orientation ?? [
         [1, 0, 0],
         [0, 1, 0],
         [0, 0, 1]
       ];
-      const aabb = obbToAabb(pos, mat, sz);
+      const aabb = obbToAabb(pos2, mat, sz);
       if (aabb.max[1] > maxLandmarkHeight) maxLandmarkHeight = round43(aabb.max[1]);
       const isFloorLike = sz[1] <= 2.2 && aabb.min[1] <= 1.5;
       if (!isFloorLike && (topZone ?? n.name)) {
@@ -45080,6 +45485,8 @@ function compileWorld(raw) {
     attributes: { Biome: cfg.biome, Style: cfg.style },
     children
   };
+  scopeRojoRefs(model, name);
+  implicitEnums(model);
   const qa = analyzeWorld(model);
   const terrainScript = raw.emitTerrain !== false ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 }) : void 0;
   return {
@@ -45235,9 +45642,9 @@ function recognizeMultiEdit(tools) {
   if (!pathKey2 || !editsKey) return void 0;
   const itemProps = props[editsKey]?.items?.properties ?? {};
   const pairs = [["old_string", "new_string"], ["old_text", "new_text"], ["oldText", "newText"], ["search", "replace"], ["old", "new"]];
-  const pair = pairs.find(([o, n]) => o in itemProps && n in itemProps);
-  if (!pair) return void 0;
-  const adapter = { pathKey: pathKey2, editsKey, oldKey: pair[0], newKey: pair[1] };
+  const pair2 = pairs.find(([o, n]) => o in itemProps && n in itemProps);
+  if (!pair2) return void 0;
+  const adapter = { pathKey: pathKey2, editsKey, oldKey: pair2[0], newKey: pair2[1] };
   if ("datamodel_type" in props) adapter.datamodelKey = "datamodel_type";
   return adapter;
 }
@@ -45371,101 +45778,6 @@ function ensureStateDir(root) {
 }
 function placeKey(placeId, studioName) {
   return placeId > 0 ? `place:${placeId}` : `studio:${studioName ?? "unknown"}`;
-}
-
-// src/core/values.ts
-var EPS = 1e-4;
-function numEq(a, b) {
-  return typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= EPS * Math.max(1, Math.abs(a), Math.abs(b));
-}
-function arrEq(a, b) {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-  return a.every((x, i) => Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]);
-}
-var WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"];
-function unwrapScalar(v) {
-  if (isPlainObject3(v)) {
-    const keys = Object.keys(v);
-    if (keys.length === 1 && WRAPPERS.includes(keys[0])) return v[keys[0]];
-  }
-  return v;
-}
-function valuesEqual(localRaw, live) {
-  const local = unwrapScalar(localRaw);
-  if (live === void 0) return false;
-  if (typeof local === "number") {
-    if (isPlainObject3(live) && "Enum" in live) return live.Enum === local;
-    if (isPlainObject3(live) && "BrickColor" in live) return live.BrickColor === local;
-    return numEq(local, live);
-  }
-  if (typeof local === "boolean") return local === live;
-  if (typeof local === "string") {
-    if (isPlainObject3(live) && "EnumName" in live) return live.EnumName === local;
-    return local === live;
-  }
-  if (Array.isArray(local)) {
-    if (!isPlainObject3(live)) return false;
-    const [type] = Object.keys(live).filter((k) => k !== "EnumName");
-    if (!type) return false;
-    const lv = live[type];
-    if (type === "CFrame" && isPlainObject3(lv)) {
-      const flat = [...lv.position, ...lv.orientation.flat()];
-      return arrEq(local, flat);
-    }
-    return arrEq(local, lv);
-  }
-  if (isPlainObject3(local)) {
-    const keys = Object.keys(local);
-    const type = keys[0];
-    if (keys.length !== 1 || !type) return canonicalJson(local) === canonicalJson(live);
-    const lv = local[type];
-    if (!isPlainObject3(live)) return false;
-    if (type === "Enum") return live.Enum === lv || live.EnumName === lv;
-    if (type === "Color3uint8" && "Color3" in live && Array.isArray(lv)) {
-      return arrEq(
-        lv.map((x) => x / 255),
-        live.Color3
-      ) || arrEq(lv, live.Color3.map((x) => Math.round(x * 255)));
-    }
-    if (type === "CFrame" && isPlainObject3(lv) && isPlainObject3(live.CFrame)) {
-      return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
-    }
-    if (type === "NumberSequence" && Array.isArray(lv) && Array.isArray(live.NumberSequence)) {
-      const b = live.NumberSequence;
-      return lv.length === b.length && lv.every((kp, i) => {
-        const a = kp;
-        const o = b[i];
-        return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
-      });
-    }
-    if (type === "ColorSequence" && Array.isArray(lv) && Array.isArray(live.ColorSequence)) {
-      const b = live.ColorSequence;
-      return lv.length === b.length && lv.every((kp, i) => {
-        const a = kp;
-        const o = b[i];
-        return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
-      });
-    }
-    if (type === "PhysicalProperties" && isPlainObject3(lv) && isPlainObject3(live.PhysicalProperties)) {
-      const a = lv;
-      const b = live.PhysicalProperties;
-      return numEq(a.Density, b.Density) && numEq(a.Friction, b.Friction) && numEq(a.Elasticity, b.Elasticity) && numEq(a.FrictionWeight ?? 1, b.FrictionWeight ?? 1) && numEq(a.ElasticityWeight ?? 1, b.ElasticityWeight ?? 1);
-    }
-    if (!(type in live)) return false;
-    const other = live[type];
-    if (Array.isArray(lv)) return arrEq(lv, other);
-    return numEq(lv, other) || canonicalJson(lv) === canonicalJson(other);
-  }
-  return canonicalJson(local) === canonicalJson(live);
-}
-function liveToRojo(live) {
-  if (!isPlainObject3(live)) return live;
-  if ("Enum" in live) return { Enum: live.Enum };
-  if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return void 0;
-  return live;
-}
-function isRestorable(live) {
-  return !(isPlainObject3(live) && ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live));
 }
 
 // src/core/snapshot.ts
@@ -45773,7 +46085,7 @@ var INSTALL_HINTS = {
 
 // src/verify/ladder.ts
 import { existsSync as existsSync8, readdirSync as readdirSync3, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join7, posix as posix2, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
+import { join as join7, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
 
 // src/verify/definitions.ts
 import { createHash as createHash2 } from "node:crypto";
@@ -45824,7 +46136,7 @@ function sha256File(file2) {
 // src/verify/ladder.ts
 var ALL_STEPS = ["schema", "stylua", "selene", "analyze", "tests"];
 function rel(root, abs) {
-  return relative2(root, abs).split(sep2).join(posix2.sep);
+  return relative2(root, abs).split(sep2).join(posix3.sep);
 }
 function projectLuauFiles(project) {
   const files = /* @__PURE__ */ new Set();
@@ -45853,7 +46165,7 @@ function parseAnalyzeOutput(text, root) {
   for (const line of text.split(/\r?\n/)) {
     const m = ANALYZE_LINE.exec(line.trim());
     if (!m) continue;
-    const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix2.sep);
+    const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix3.sep);
     const code = m[5];
     out.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
   }
@@ -45867,7 +46179,7 @@ function parseSeleneOutput(text) {
       const d = JSON.parse(line);
       if (d.type !== "Diagnostic") continue;
       const f = {
-        file: (d.primary_label?.filename ?? "?").split(sep2).join(posix2.sep),
+        file: (d.primary_label?.filename ?? "?").split(sep2).join(posix3.sep),
         severity: d.severity === "Error" ? "error" : "warning",
         code: d.code ?? "selene",
         message: d.message ?? ""
@@ -45887,7 +46199,7 @@ function parseStyluaOutput(text) {
     try {
       const d = JSON.parse(line);
       if (!d.file) continue;
-      const f = { file: d.file.split(sep2).join(posix2.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
+      const f = { file: d.file.split(sep2).join(posix3.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
       const first = d.mismatches?.[0]?.original_start_line;
       if (first !== void 0) f.line = first + 1;
       out.push(f);
@@ -46019,7 +46331,7 @@ async function runLadder(project, opts = {}) {
 
 // src/verify/playtest.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join8, posix as posix3, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
+import { join as join8, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
 var PLAYTEST_BLOCKED_TOOLS = /* @__PURE__ */ new Set([
   "execute_luau",
   "save_place",
@@ -46038,7 +46350,7 @@ function listScenarios(project) {
   const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
   if (dir !== rootAbs && !dir.startsWith(rootAbs + sep3)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync9(dir)) return [];
-  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix3.sep));
+  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix4.sep));
 }
 function loadScenario(project, file2) {
   const abs = resolve5(project.root, file2);
@@ -46143,7 +46455,7 @@ async function runScenario(session, studio, project, file2) {
           const ext = img.mimeType.includes("png") ? "png" : img.mimeType.includes("jpeg") ? "jpg" : "bin";
           const file3 = join8(outDir, `step${i}-${result.screenshots.length}.${ext}`);
           writeFileSync5(file3, Buffer.from(img.data, "base64"));
-          result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix3.sep));
+          result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix4.sep));
         }
         record2(i, "screenshot", !r.isError, r.isError ? r.text : `${r.images?.length ?? 0} image(s)`);
         continue;
@@ -46173,23 +46485,2798 @@ async function runScenario(session, studio, project, file2) {
   return result;
 }
 
+// src/tools/motion.ts
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname, posix as posix5, relative as relative4, resolve as resolve6, sep as sep4 } from "node:path";
+
+// src/core/anim.ts
+var SEMANTIC_JOINTS = [
+  "root",
+  "chest",
+  "head",
+  "upperArm.L",
+  "lowerArm.L",
+  "hand.L",
+  "upperArm.R",
+  "lowerArm.R",
+  "hand.R",
+  "upperLeg.L",
+  "lowerLeg.L",
+  "foot.L",
+  "upperLeg.R",
+  "lowerLeg.R",
+  "foot.R"
+];
+var LOWER_BODY = /* @__PURE__ */ new Set(["root", "upperLeg.L", "lowerLeg.L", "foot.L", "upperLeg.R", "lowerLeg.R", "foot.R"]);
+var ID = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1]
+];
+var R6_ROOT = [
+  [-1, 0, 0],
+  [0, 0, 1],
+  [0, 1, 0]
+];
+var R6_RIGHT = [
+  [0, 0, 1],
+  [0, 1, 0],
+  [-1, 0, 0]
+];
+var R6_LEFT = [
+  [0, 0, -1],
+  [0, 1, 0],
+  [1, 0, 0]
+];
+var RIG_PROFILES = {
+  R15: {
+    root: "HumanoidRootPart",
+    hipHeight: 2,
+    joints: [
+      { part: "LowerTorso", parent: "HumanoidRootPart" },
+      { part: "UpperTorso", parent: "LowerTorso" },
+      { part: "Head", parent: "UpperTorso" },
+      { part: "LeftUpperArm", parent: "UpperTorso" },
+      { part: "LeftLowerArm", parent: "LeftUpperArm" },
+      { part: "LeftHand", parent: "LeftLowerArm" },
+      { part: "RightUpperArm", parent: "UpperTorso" },
+      { part: "RightLowerArm", parent: "RightUpperArm" },
+      { part: "RightHand", parent: "RightLowerArm" },
+      { part: "LeftUpperLeg", parent: "LowerTorso" },
+      { part: "LeftLowerLeg", parent: "LeftUpperLeg" },
+      { part: "LeftFoot", parent: "LeftLowerLeg" },
+      { part: "RightUpperLeg", parent: "LowerTorso" },
+      { part: "RightLowerLeg", parent: "RightUpperLeg" },
+      { part: "RightFoot", parent: "RightLowerLeg" }
+    ],
+    map: {
+      root: "LowerTorso",
+      chest: "UpperTorso",
+      head: "Head",
+      "upperArm.L": "LeftUpperArm",
+      "lowerArm.L": "LeftLowerArm",
+      "hand.L": "LeftHand",
+      "upperArm.R": "RightUpperArm",
+      "lowerArm.R": "RightLowerArm",
+      "hand.R": "RightHand",
+      "upperLeg.L": "LeftUpperLeg",
+      "lowerLeg.L": "LeftLowerLeg",
+      "foot.L": "LeftFoot",
+      "upperLeg.R": "RightUpperLeg",
+      "lowerLeg.R": "RightLowerLeg",
+      "foot.R": "RightFoot"
+    }
+  },
+  R6: {
+    root: "HumanoidRootPart",
+    hipHeight: 0,
+    // Motor6D C0/C1 rotations of the default R6 rig; Pose CFrames are conjugated by them (T = A^T * D * A).
+    joints: [
+      { part: "Torso", parent: "HumanoidRootPart", c0: R6_ROOT },
+      { part: "Head", parent: "Torso", c0: R6_ROOT },
+      { part: "Left Arm", parent: "Torso", c0: R6_LEFT },
+      { part: "Right Arm", parent: "Torso", c0: R6_RIGHT },
+      { part: "Left Leg", parent: "Torso", c0: R6_LEFT },
+      { part: "Right Leg", parent: "Torso", c0: R6_RIGHT }
+    ],
+    map: {
+      root: "Torso",
+      chest: "Torso",
+      head: "Head",
+      "upperArm.L": "Left Arm",
+      "upperArm.R": "Right Arm",
+      "upperLeg.L": "Left Leg",
+      "upperLeg.R": "Right Leg"
+    }
+  }
+};
+var R15_JOINT_LIMITS = {
+  UpperTorso: { x: [-70, 45], y: [-70, 70], z: [-40, 40] },
+  Head: { x: [-60, 60], y: [-85, 85], z: [-45, 45] },
+  RightUpperArm: { x: [-110, 190], y: [-110, 110], z: [-50, 185] },
+  LeftUpperArm: { x: [-110, 190], y: [-110, 110], z: [-185, 50] },
+  RightLowerArm: { x: [-5, 160], y: [-95, 95], z: [-20, 20] },
+  LeftLowerArm: { x: [-5, 160], y: [-95, 95], z: [-20, 20] },
+  RightHand: { x: [-85, 85], y: [-95, 95], z: [-50, 50] },
+  LeftHand: { x: [-85, 85], y: [-95, 95], z: [-50, 50] },
+  RightUpperLeg: { x: [-50, 130], y: [-65, 65], z: [-35, 75] },
+  LeftUpperLeg: { x: [-50, 130], y: [-65, 65], z: [-75, 35] },
+  RightLowerLeg: { x: [-155, 5], y: [-12, 12], z: [-12, 12] },
+  LeftLowerLeg: { x: [-155, 5], y: [-12, 12], z: [-12, 12] },
+  RightFoot: { x: [-55, 50], y: [-25, 25], z: [-35, 35] },
+  LeftFoot: { x: [-55, 50], y: [-25, 25], z: [-35, 35] }
+};
+var R15_THIGH = 1.2;
+var R15_SHIN = 1.2;
+function r42(n) {
+  const r = Math.round(n * 1e4) / 1e4;
+  return Object.is(r, -0) ? 0 : r;
+}
+function mul(a, b) {
+  const out = [[], [], []];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+  }
+  return out;
+}
+function transpose(m) {
+  return [
+    [m[0][0], m[1][0], m[2][0]],
+    [m[0][1], m[1][1], m[2][1]],
+    [m[0][2], m[1][2], m[2][2]]
+  ];
+}
+function mulVec(m, v) {
+  return [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+}
+function anglesXYZ(deg) {
+  const [x, y, z2] = deg.map((d) => d * Math.PI / 180);
+  const cx = Math.cos(x);
+  const sx = Math.sin(x);
+  const cy = Math.cos(y);
+  const sy = Math.sin(y);
+  const cz = Math.cos(z2);
+  const sz = Math.sin(z2);
+  return [
+    [cy * cz, -cy * sz, sy],
+    [sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy],
+    [-cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy]
+  ];
+}
+function toAnglesXYZ(m) {
+  const y = Math.asin(Math.max(-1, Math.min(1, m[0][2])));
+  let x;
+  let z2;
+  if (Math.abs(m[0][2]) < 0.99999) {
+    x = Math.atan2(-m[1][2], m[2][2]);
+    z2 = Math.atan2(-m[0][1], m[0][0]);
+  } else {
+    x = Math.atan2(m[2][1], m[1][1]);
+    z2 = 0;
+  }
+  return [x * 180 / Math.PI, y * 180 / Math.PI, z2 * 180 / Math.PI];
+}
+function cframe(pos2, m) {
+  return {
+    CFrame: {
+      position: pos2.map(r42),
+      orientation: m.map((row) => row.map(r42))
+    }
+  };
+}
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+function lerpVec(a, b, t) {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
+function resolveRig(spec) {
+  const type = spec.rig ?? (spec.joints?.length ? "custom" : "R15");
+  if (type === "custom") {
+    const joints = spec.joints ?? [];
+    if (joints.length === 0) throw new Error("rig=custom needs joints: [{ name, parent }] (parent of the first joint is usually HumanoidRootPart)");
+    const parentOf2 = /* @__PURE__ */ new Map();
+    for (const j of joints) {
+      if (!j.name || !j.parent) throw new Error("each custom joint needs name and parent");
+      parentOf2.set(j.name, j.parent);
+    }
+    const names = new Set(joints.map((j) => j.name));
+    const roots = new Set(joints.filter((j) => !names.has(j.parent)).map((j) => j.parent));
+    if (roots.size !== 1) throw new Error(`custom rig must have exactly one root part (found ${[...roots].join(", ") || "none"})`);
+    for (const j of joints) {
+      const seen = /* @__PURE__ */ new Set();
+      let cur = j.name;
+      while (cur && names.has(cur)) {
+        if (seen.has(cur)) throw new Error(`custom rig has a cycle at ${cur}`);
+        seen.add(cur);
+        cur = parentOf2.get(cur);
+      }
+    }
+    const map2 = {};
+    for (const [k, v] of Object.entries(spec.jointMap ?? {})) if (names.has(v)) map2[k] = v;
+    return { type, root: [...roots][0], parentOf: parentOf2, c0: /* @__PURE__ */ new Map(), map: map2, hipHeight: 0 };
+  }
+  const prof = RIG_PROFILES[type];
+  const parentOf = new Map(prof.joints.map((j) => [j.part, j.parent]));
+  const c0 = /* @__PURE__ */ new Map();
+  for (const j of prof.joints) if (j.c0) c0.set(j.part, j.c0);
+  return { type, root: prof.root, parentOf, c0, map: { ...prof.map }, hipHeight: prof.hipHeight };
+}
+var DEFAULT_EASING = "CubicV2";
+var DEFAULT_DIRECTION = "InOut";
+function legExtent(upperX, lowerX) {
+  const a = upperX * Math.PI / 180;
+  const b = (upperX + lowerX) * Math.PI / 180;
+  return R15_THIGH * Math.cos(a) + R15_SHIN * Math.cos(b);
+}
+function groundedRootOffset(poses) {
+  const ext = (side) => legExtent(poses[`upperLeg.${side}`]?.rot?.[0] ?? 0, poses[`lowerLeg.${side}`]?.rot?.[0] ?? 0);
+  const support = Math.max(ext("L"), ext("R"));
+  return r42(Math.min(0, support - (R15_THIGH + R15_SHIN)));
+}
+function compileClip(spec) {
+  if (!spec.name?.trim()) throw new Error("clip needs a name");
+  if (!Array.isArray(spec.keyframes) || spec.keyframes.length === 0) throw new Error(`clip ${spec.name} needs keyframes`);
+  const rig = resolveRig(spec);
+  const layer = spec.layer ?? "full";
+  const easingDefault = (kf, pk) => ({
+    easing: pk.easing ?? kf.easing ?? DEFAULT_EASING,
+    direction: pk.direction ?? kf.direction ?? DEFAULT_DIRECTION
+  });
+  const kfs = [...spec.keyframes].map((k) => ({ ...k, poses: { ...k.poses } })).sort((a, b) => a.t - b.t);
+  const markers = [...spec.markers ?? []].sort((a, b) => a.t - b.t);
+  const length = Math.max(...kfs.map((k) => k.t), 0);
+  for (const m of markers) {
+    if (m.t < 0 || m.t > length + 1e-6) continue;
+    if (!kfs.some((k) => Math.abs(k.t - m.t) < 1e-4)) kfs.push({ t: m.t, poses: {} });
+  }
+  kfs.sort((a, b) => a.t - b.t);
+  for (const k of kfs) {
+    if (!k.ground || rig.type === "custom") continue;
+    const drop = groundedRootOffset(k.poses);
+    const root = k.poses.root ?? {};
+    const pos2 = root.pos ?? [0, 0, 0];
+    k.poses.root = { ...root, pos: [pos2[0], r42(pos2[1] + drop), pos2[2]] };
+  }
+  const unknown2 = /* @__PURE__ */ new Set();
+  const perKf = kfs.map((k) => {
+    const out = /* @__PURE__ */ new Map();
+    const keys = Object.keys(k.poses).sort((a, b) => a === "root" ? -1 : b === "root" ? 1 : 0);
+    for (const key of keys) {
+      if (layer === "upper" && LOWER_BODY.has(key)) continue;
+      const pk = k.poses[key];
+      const part = rig.map[key] ?? (rig.parentOf.has(key) ? key : void 0);
+      if (!part) {
+        if (!SEMANTIC_JOINTS.includes(key)) unknown2.add(key);
+        continue;
+      }
+      if (layer === "upper" && rig.type === "R6" && part === "Torso" && key === "root") continue;
+      const prev = out.get(part);
+      const ez = easingDefault(k, pk);
+      if (prev) {
+        const rot2 = prev.rot && pk.rot ? toAnglesXYZ(mul(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
+        const pos2 = prev.pos && pk.pos ? lerpVec(prev.pos, pk.pos, 0.5) : pk.pos ?? prev.pos;
+        out.set(part, { ...rot2 ? { rot: rot2 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
+      } else {
+        out.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
+      }
+    }
+    return out;
+  });
+  const animated = /* @__PURE__ */ new Set();
+  for (const m of perKf) for (const p of m.keys()) animated.add(p);
+  const filled = kfs.map(() => /* @__PURE__ */ new Map());
+  for (const part of animated) {
+    const keyed = perKf.map((m, i) => ({ i, v: m.get(part) })).filter((x) => x.v !== void 0);
+    for (let i = 0; i < kfs.length; i++) {
+      const own2 = perKf[i].get(part);
+      const before = [...keyed].reverse().find((x) => x.i < i);
+      const after = keyed.find((x) => x.i > i);
+      const interp = (sel) => {
+        if (own2?.[sel]) return own2[sel];
+        const b = [...keyed].reverse().find((x) => x.i < i && x.v[sel]);
+        const a = keyed.find((x) => x.i > i && x.v[sel]);
+        if (b && a) {
+          const tb = kfs[b.i].t;
+          const ta = kfs[a.i].t;
+          return lerpVec(b.v[sel], a.v[sel], ta === tb ? 0 : (kfs[i].t - tb) / (ta - tb));
+        }
+        return (b ?? a)?.v[sel] ?? [0, 0, 0];
+      };
+      const src = own2 ?? before?.v ?? after?.v;
+      filled[i].set(part, { rot: interp("rot"), pos: interp("pos"), easing: src?.easing ?? DEFAULT_EASING, direction: src?.direction ?? DEFAULT_DIRECTION });
+    }
+  }
+  const needed = /* @__PURE__ */ new Set();
+  for (const p of animated) {
+    let cur = p;
+    while (cur && cur !== rig.root) {
+      needed.add(cur);
+      cur = rig.parentOf.get(cur);
+    }
+  }
+  const childrenOf = (parent) => [...needed].filter((p) => rig.parentOf.get(p) === parent).sort(partOrder(rig));
+  const keyNames = uniqueKeyframeNames(kfs.map((k) => k.name));
+  const keyframeNodes = kfs.map((k, i) => {
+    const buildPose = (part) => {
+      const key = filled[i].get(part);
+      const a = rig.c0.get(part) ?? ID;
+      const d = anglesXYZ(key?.rot ?? [0, 0, 0]);
+      const m = rig.c0.has(part) ? mul(mul(transpose(a), d), a) : d;
+      const pos2 = rig.c0.has(part) ? mulVec(transpose(a), key?.pos ?? [0, 0, 0]) : key?.pos ?? [0, 0, 0];
+      const kids = childrenOf(part).map(buildPose);
+      return {
+        name: part,
+        className: "Pose",
+        properties: {
+          CFrame: cframe(pos2, m),
+          EasingStyle: key?.easing ?? "Linear",
+          EasingDirection: key?.direction ?? "In",
+          Weight: key ? 1 : 0
+        },
+        ...kids.length ? { children: kids } : {}
+      };
+    };
+    const rootPose = {
+      name: rig.root,
+      className: "Pose",
+      properties: { CFrame: cframe([0, 0, 0], ID), EasingStyle: "Linear", EasingDirection: "In", Weight: 0 },
+      children: childrenOf(rig.root).map(buildPose)
+    };
+    const kfMarkers = markers.filter((m, j) => Math.abs(m.t - k.t) < 1e-4 && markers.findIndex((o) => o.name === m.name && Math.abs(o.t - k.t) < 1e-4) === j);
+    return {
+      name: keyNames[i],
+      className: "Keyframe",
+      properties: { Time: r42(k.t) },
+      children: [
+        rootPose,
+        ...kfMarkers.map((m) => ({ name: m.name, className: "KeyframeMarker", properties: { Value: m.value ?? "" } }))
+      ]
+    };
+  });
+  const priority = spec.priority ?? "Action";
+  const model = {
+    name: spec.name,
+    className: "KeyframeSequence",
+    properties: {
+      Loop: spec.loop === true,
+      Priority: priority,
+      ...rig.type === "R15" ? { AuthoredHipHeight: rig.hipHeight } : {}
+    },
+    attributes: {
+      RGbloxRig: rig.type,
+      RGbloxCategory: spec.category ?? "custom",
+      RGbloxLayer: layer,
+      ...spec.generator ? { RGbloxGenerator: spec.generator } : {}
+    },
+    children: keyframeNodes
+  };
+  const qa = analyzeAnimation(model, { rig, outOfRangeMarkers: markers.filter((m) => m.t < 0 || m.t > length + 1e-6), unknownJoints: [...unknown2] });
+  return { model, qa };
+}
+function uniqueKeyframeNames(given) {
+  const width = Math.max(2, String(given.length).length);
+  const used = /* @__PURE__ */ new Set();
+  return given.map((g, i) => {
+    const base = g && g !== "Keyframe" ? g : `Key${String(i + 1).padStart(width, "0")}`;
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    used.add(name);
+    return name;
+  });
+}
+function partOrder(rig) {
+  const order = rig.type === "custom" ? [...rig.parentOf.keys()] : RIG_PROFILES[rig.type].joints.map((j) => j.part);
+  return (a, b) => order.indexOf(a) - order.indexOf(b);
+}
+function parseSequence(ks, rig) {
+  const out = [];
+  for (const kf of ks.children ?? []) {
+    if (kf.className !== "Keyframe") continue;
+    const t = Number(kf.properties?.Time ?? 0);
+    const parts = /* @__PURE__ */ new Map();
+    const markers = [];
+    const visit2 = (n) => {
+      if (n.className === "KeyframeMarker") {
+        markers.push(n.name ?? "");
+        return;
+      }
+      if (n.className !== "Pose") return;
+      const cf2 = n.properties?.CFrame?.CFrame;
+      let m = cf2?.orientation ?? ID;
+      let pos2 = cf2?.position ?? [0, 0, 0];
+      const a = rig?.c0.get(n.name ?? "");
+      if (a) {
+        m = mul(mul(a, m), transpose(a));
+        pos2 = mulVec(a, pos2);
+      }
+      const easing = String(n.properties?.EasingStyle ?? "Linear");
+      parts.set(n.name ?? "", { rot: toAnglesXYZ(m), pos: pos2, easing: typeof n.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n.properties?.Weight ?? 1) });
+      for (const c of n.children ?? []) visit2(c);
+    };
+    for (const c of kf.children ?? []) visit2(c);
+    out.push({ t, parts, markers });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+function inferRig(ks) {
+  const tag = ks.attributes?.RGbloxRig;
+  const names = /* @__PURE__ */ new Set();
+  const walk3 = (n) => {
+    if (n.className === "Pose" && n.name) names.add(n.name);
+    for (const c of n.children ?? []) walk3(c);
+  };
+  walk3(ks);
+  if (tag === "R15" || names.has("UpperTorso")) return resolveRig({ rig: "R15" });
+  if (tag === "R6" || names.has("Torso")) return resolveRig({ rig: "R6" });
+  return void 0;
+}
+var COMBAT_NAME = /punch|slash|slap|attack|hit|strike|kick|throw|swing|stab|combo|smash/i;
+var ACTION_PRIORITIES = /* @__PURE__ */ new Set(["Action", "Action2", "Action3", "Action4"]);
+function angleDelta(a, b) {
+  return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+}
+function analyzeAnimation(ks, ctx = {}) {
+  const issues = [];
+  const name = ks.name ?? "KeyframeSequence";
+  const rig = ctx.rig ?? inferRig(ks);
+  const keys = parseSequence(ks, rig);
+  const loop = ks.properties?.Loop === true;
+  const priority = String(ks.properties?.Priority ?? "Core");
+  const category = String(ks.attributes?.RGbloxCategory ?? (COMBAT_NAME.test(name) ? "combat" : "custom"));
+  const length = keys.length ? keys[keys.length - 1].t : 0;
+  const allMarkers = keys.flatMap((k) => k.markers);
+  const animatedParts = /* @__PURE__ */ new Set();
+  for (const k of keys) for (const [p, v] of k.parts) if (v.weight > 0) animatedParts.add(p);
+  const add = (severity, code, target2, message) => {
+    issues.push({ severity, code, target: target2, message });
+  };
+  if (keys.length < 2) add("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
+  if (keys.length >= 1 && length <= 0) add("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
+  for (const m of ctx.outOfRangeMarkers ?? []) add("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r42(length)}s) and was dropped.`);
+  for (const j of ctx.unknownJoints ?? []) add("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
+  if (rig && rig.type !== "custom") {
+    const valid = /* @__PURE__ */ new Set([rig.root, ...rig.parentOf.keys()]);
+    for (const k of keys) for (const p of k.parts.keys()) if (!valid.has(p)) add("error", "unknown-joint", p, `Pose "${p}" does not match a ${rig.type} part, so it never plays.`);
+  }
+  if (loop && keys.length >= 2) {
+    const first = keys[0];
+    const last = keys[keys.length - 1];
+    for (const p of animatedParts) {
+      const a = first.parts.get(p);
+      const b = last.parts.get(p);
+      if (!a || !b) continue;
+      const isRoot = rig ? rig.parentOf.get(p) === rig.root : false;
+      const posGap = Math.max(...a.pos.map((v, i) => Math.abs(v - b.pos[i])));
+      if (isRoot && posGap > 0.05) add("error", "root-drift", p, `Looping clip ends ${r42(posGap)} studs away from where it starts; the character will pop each loop.`);
+      if (angleDelta(a.rot, b.rot) > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r42(angleDelta(a.rot, b.rot))} deg.`);
+    }
+  }
+  if (rig?.type === "R15") {
+    const reported = /* @__PURE__ */ new Set();
+    for (const k of keys) {
+      for (const [p, v] of k.parts) {
+        const lim = R15_JOINT_LIMITS[p];
+        if (!lim || v.weight === 0 || reported.has(p)) continue;
+        const axes = [
+          ["x", v.rot[0]],
+          ["y", v.rot[1]],
+          ["z", v.rot[2]]
+        ];
+        for (const [ax, val] of axes) {
+          const [lo, hi] = lim[ax];
+          if (val < lo - 0.5 || val > hi + 0.5) {
+            add("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r42(val)} deg at ${r42(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
+            reported.add(p);
+            break;
+          }
+        }
+      }
+    }
+  }
+  const snapReported = /* @__PURE__ */ new Set();
+  for (let i = 1; i < keys.length; i++) {
+    const a = keys[i - 1];
+    const b = keys[i];
+    const dt = b.t - a.t;
+    if (dt <= 0) continue;
+    for (const [p, v] of b.parts) {
+      const prev = a.parts.get(p);
+      if (!prev || prev.easing === "Constant" || snapReported.has(p)) continue;
+      const speed = angleDelta(prev.rot, v.rot) / dt;
+      if (speed > 2400) {
+        add("warning", "pose-snap", p, `${p} turns ${r42(speed)} deg/s between ${r42(a.t)}s and ${r42(b.t)}s; add an in-between key or more time.`);
+        snapReported.add(p);
+      }
+    }
+  }
+  const easings = /* @__PURE__ */ new Set();
+  for (const k of keys) for (const v of k.parts.values()) if (v.weight > 0) easings.add(v.easing);
+  if (!loop && keys.length >= 3 && easings.size === 1 && easings.has("Linear")) {
+    add("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
+  }
+  const isCombat = category === "combat" || COMBAT_NAME.test(name);
+  const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
+  if (isAttack) {
+    if (allMarkers.length === 0) add("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
+    const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab)/i.test(m)));
+    if (hitIdx > 0) {
+      const start = keys[0];
+      const hit = keys[hitIdx];
+      let best;
+      for (const [p, v] of hit.parts) {
+        const s = start.parts.get(p);
+        if (!s) continue;
+        for (let ax = 0; ax < 3; ax++) {
+          const d = v.rot[ax] - s.rot[ax];
+          if (!best || Math.abs(d) > Math.abs(best.delta)) best = { part: p, axis: ax, delta: d };
+        }
+      }
+      const rootDip = keys.slice(1, hitIdx).some((k) => [...k.parts.values()].some((v) => v.pos[1] < -0.05));
+      const counter = best && keys.slice(1, hitIdx).some((k) => {
+        const v = k.parts.get(best.part);
+        const s = start.parts.get(best.part);
+        return v && s && (v.rot[best.axis] - s.rot[best.axis]) * best.delta < 0;
+      });
+      const chestCoil = keys.slice(1, hitIdx).some((k) => {
+        for (const [p, v] of k.parts) {
+          const s = start.parts.get(p);
+          const h = hit.parts.get(p);
+          if (s && h && Math.abs(v.rot[1] - s.rot[1]) > 5 && (v.rot[1] - s.rot[1]) * (h.rot[1] - s.rot[1]) < 0) return true;
+        }
+        return false;
+      });
+      if (best && Math.abs(best.delta) > 30 && !counter && !rootDip && !chestCoil) {
+        add("warning", "missing-anticipation", best.part, `No wind-up before the strike on ${best.part}; add a key that moves the opposite way first.`);
+      }
+    }
+  }
+  const locomotion = category === "locomotion" || /walk|run|idle|jump|fall|climb|swim/i.test(name);
+  if (locomotion && ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
+  if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
+  if (keys.length > 240 || length > 0 && keys.length / length > 30) {
+    add("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r42(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
+  }
+  const errors = issues.filter((i) => i.severity === "error").length;
+  const warnings = issues.length - errors;
+  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  return {
+    clip: name,
+    rig: rig?.type ?? "custom",
+    length: r42(length),
+    keyframeCount: keys.length,
+    jointCount: animatedParts.size,
+    markerNames: [...new Set(allMarkers)],
+    loop,
+    priority,
+    score,
+    grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F",
+    issues
+  };
+}
+function analyzeAnimationTree(node2) {
+  if (node2.className === "KeyframeSequence") return [analyzeAnimation(node2)];
+  return (node2.children ?? []).flatMap((c) => analyzeAnimationTree(c));
+}
+
+// src/core/anim-generators.ts
+var ANIM_GENERATORS = {
+  idle: { category: "locomotion", loop: true, priority: "Idle", layer: "full", markers: [], description: "Breathing idle with arm sway and weight shift (2.6s)." },
+  walk: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Walk cycle with planted feet, hip bob, pelvis/shoulder counter-rotation (1.0s at WalkSpeed ~8-10)." },
+  run: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Run cycle with forward lean, bent elbows and high knee swing (0.66s at WalkSpeed ~16-20)." },
+  jump: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Launch"], description: "Crouch anticipation, launch extension, airborne tuck." },
+  fall: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Airborne flail loop." },
+  land: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Land"], description: "Impact crouch and recovery." },
+  climb: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Ladder/truss climb with alternating reach." },
+  punch: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Right cross from guard: coil, hip-driven strike, overshoot, recovery." },
+  "combo-3": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit1", "Hit2", "Hit3"], description: "Jab, cross, uppercut with one marker per hit (montage sections)." },
+  "sword-slash": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "One-handed overhead diagonal slash with trail markers for weapon VFX." },
+  slap: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Big open-hand wind-up and horizontal slap across the body." },
+  throw: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Release"], description: "Overhand throw with step, torso drive and release marker." },
+  grab: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Grab"], description: "Lunge, two-hand reach (Grab marker), pull to chest; ends in hold." },
+  carry: { category: "interaction", loop: true, priority: "Action", layer: "upper", markers: [], description: "Upper-body loop holding an object overhead; layers over walk/run." },
+  block: { category: "combat", loop: true, priority: "Action", layer: "full", markers: [], description: "Braced guard with crossed forearms and tension tremble." },
+  "hit-react": { category: "combat", loop: false, priority: "Action2", layer: "full", markers: [], description: "Flinch back from a hit and recover." },
+  knockdown: { category: "combat", loop: false, priority: "Action2", layer: "full", markers: ["Ground"], description: "Knocked onto the back, beat on the ground, sit-up and stand." },
+  wave: { category: "emote", loop: false, priority: "Action", layer: "upper", markers: [], description: "Friendly overhead wave; layers over locomotion." },
+  cheer: { category: "emote", loop: false, priority: "Action", layer: "full", markers: ["Peak"], description: "Crouch, jump with arms up in a V, land." },
+  dance: { category: "emote", loop: true, priority: "Action", layer: "full", markers: [], description: "Two-beat groove: bounce on the beat, hip sway, arm pumps." },
+  "pet-hop": { category: "creature", loop: true, priority: "Movement", layer: "full", markers: [], description: "Cartoon hop for pets and creatures (root + head; limbs if mapped)." },
+  "pet-float": { category: "creature", loop: true, priority: "Idle", layer: "full", markers: [], description: "Hover bob with lagging head and flapping limbs/wings." }
+};
+var ANIM_PACKS = {
+  locomotion: { description: "Full movement set for an AnimGraph locomotion state machine.", clips: ["idle", "walk", "run", "jump", "fall", "land", "climb"] },
+  brawler: { description: "Fist fighting: punch, 3-hit combo, block, reactions.", clips: ["punch", "combo-3", "block", "hit-react", "knockdown"] },
+  "sword-fighter": { description: "One-handed sword: slash with trail markers, block, reactions.", clips: ["sword-slash", "block", "hit-react", "knockdown"] },
+  "steal-and-slap": { description: "Steal/slap party games: slap, grab, carry overhead, throw, reactions.", clips: ["slap", "grab", "carry", "throw", "hit-react", "knockdown"] },
+  emotes: { description: "Social emotes.", clips: ["wave", "cheer", "dance"] },
+  pet: { description: "Pets and creatures on custom rigs.", clips: ["pet-hop", "pet-float"] }
+};
+var STYLES = {
+  smooth: { a: 0.26, s: 0.12, hold: 0, f: 0.12, r: 0.34, into: ["CubicV2", "In"], out: ["CubicV2", "Out"], settle: ["CubicV2", "InOut"], recover: ["CubicV2", "InOut"] },
+  snappy: { a: 0.2, s: 0.06, hold: 0.07, f: 0.08, r: 0.26, into: ["CubicV2", "In"], out: ["CubicV2", "Out"], settle: ["CubicV2", "InOut"], recover: ["CubicV2", "Out"] },
+  weighty: { a: 0.42, s: 0.15, hold: 0.04, f: 0.2, r: 0.5, into: ["CubicV2", "In"], out: ["CubicV2", "Out"], settle: ["CubicV2", "InOut"], recover: ["CubicV2", "InOut"] }
+};
+function rot(x, y = 0, z2 = 0) {
+  return { rot: [x, y, z2] };
+}
+function pair(joint, x, y = 0, z2 = 0) {
+  return { [`${joint}.R`]: rot(x, y, z2), [`${joint}.L`]: rot(x, -y, -z2) };
+}
+function merge2(...ps) {
+  return Object.assign({}, ...ps);
+}
+function fromBeats(beats, opts = {}) {
+  const used = /* @__PURE__ */ new Set();
+  for (const b of beats) for (const j of Object.keys(b.poses)) used.add(j);
+  let t = 0;
+  const keyframes = [];
+  const markers = [];
+  beats.forEach((b, i) => {
+    t += i === 0 ? 0 : b.dur;
+    const poses = { ...b.poses };
+    if (i === 0 || opts.endRest && i === beats.length - 1) {
+      for (const j of used) if (!poses[j]) poses[j] = { rot: [0, 0, 0], ...j === "root" ? { pos: [0, 0, 0] } : {} };
+    }
+    const ez = b.ease ?? ["CubicV2", "InOut"];
+    keyframes.push({ t, poses, easing: ez[0], direction: ez[1], ...b.ground ? { ground: true } : {}, ...b.name ? { name: b.name } : {} });
+    for (const m of b.markers ?? []) markers.push({ t, name: m });
+  });
+  return { keyframes, markers };
+}
+function cycle(period, samples, fn, ground = false) {
+  const keys = [];
+  const first = fn(0);
+  for (let i = 0; i <= samples; i++) {
+    const phi = 2 * Math.PI * i / samples;
+    keys.push({ t: period * i / samples, poses: i === samples ? first : fn(phi), easing: "Linear", direction: "In", ...ground ? { ground: true } : {} });
+  }
+  return keys;
+}
+var S = Math.sin;
+var C = Math.cos;
+var pos = (n) => Math.max(0, n);
+var RELAX = merge2(pair("upperArm", 0, 0, 4), pair("lowerArm", 8));
+function idle() {
+  return {
+    keyframes: cycle(2.6, 8, (p) => ({
+      root: { rot: [0, 0, 1.2 * S(p)], pos: [0, 0.015 * S(p), 0] },
+      chest: rot(-1 + 1.6 * S(p)),
+      head: rot(1 - 1.2 * S(p), 0, -0.8 * S(p)),
+      "upperArm.R": rot(2 + 1.2 * S(p + 0.6), 0, 5 + 1.5 * S(p)),
+      "upperArm.L": rot(2 + 1.2 * S(p + 0.9), 0, -5 - 1.5 * S(p)),
+      "lowerArm.R": rot(9 + 2.5 * S(p + 0.4)),
+      "lowerArm.L": rot(9 + 2.5 * S(p + 0.7))
+    }))
+  };
+}
+function gait(period, k) {
+  return cycle(
+    period,
+    8,
+    (p) => {
+      const side = (ph) => ({
+        thigh: k.thigh * S(ph) + k.bias,
+        knee: -(k.kneeStance + k.knee * pos(C(ph)) ** 2),
+        foot: k.foot * S(ph) - k.foot * 0.2
+      });
+      const r = side(p);
+      const l = side(p + Math.PI);
+      return {
+        root: { rot: [0, k.yaw * S(p), 0], pos: [0, k.bob * C(2 * p), 0] },
+        chest: rot(k.lean + 1.5 * C(2 * p), -1.8 * k.yaw * S(p)),
+        head: rot(-k.lean * 0.7, 0.8 * k.yaw * S(p)),
+        "upperLeg.R": rot(r.thigh),
+        "lowerLeg.R": rot(r.knee),
+        "foot.R": rot(r.foot),
+        "upperLeg.L": rot(l.thigh),
+        "lowerLeg.L": rot(l.knee),
+        "foot.L": rot(l.foot),
+        "upperArm.R": rot(-k.arm * S(p) + k.elbow * 0.08, 0, 5),
+        "upperArm.L": rot(k.arm * S(p) + k.elbow * 0.08, 0, -5),
+        "lowerArm.R": rot(k.elbow + k.elbowSwing * pos(-S(p))),
+        "lowerArm.L": rot(k.elbow + k.elbowSwing * pos(S(p)))
+      };
+    },
+    true
+  );
+}
+function walk2() {
+  return { keyframes: gait(1, { thigh: 24, bias: 3, knee: 40, kneeStance: 6, foot: 14, arm: 20, elbow: 12, elbowSwing: 14, lean: -3, yaw: 5, bob: 0.03 }) };
+}
+function run2() {
+  return { keyframes: gait(0.66, { thigh: 40, bias: 12, knee: 80, kneeStance: 18, foot: 20, arm: 42, elbow: 78, elbowSwing: 18, lean: -12, yaw: 8, bob: 0.08 }) };
+}
+function climb() {
+  return {
+    keyframes: cycle(1, 8, (p) => ({
+      root: { rot: [0, 0, 0], pos: [0, 0.08 * S(2 * p), 0] },
+      chest: rot(-6, 4 * S(p)),
+      head: rot(10),
+      "upperArm.R": rot(150 + 22 * S(p), 0, 12),
+      "lowerArm.R": rot(34 - 24 * S(p)),
+      "upperArm.L": rot(150 - 22 * S(p), 0, -12),
+      "lowerArm.L": rot(34 + 24 * S(p)),
+      "upperLeg.R": rot(32 + 30 * S(p + Math.PI), 0, 6),
+      "lowerLeg.R": rot(-(28 + 42 * pos(S(p + Math.PI)))),
+      "upperLeg.L": rot(32 + 30 * S(p), 0, -6),
+      "lowerLeg.L": rot(-(28 + 42 * pos(S(p)))),
+      "foot.R": rot(10),
+      "foot.L": rot(10)
+    }))
+  };
+}
+function fall() {
+  return {
+    keyframes: cycle(0.9, 8, (p) => ({
+      chest: rot(6 + 2 * S(2 * p)),
+      head: rot(10, 0, 3 * S(p)),
+      "upperArm.R": rot(110 + 14 * S(p), 0, 48 + 10 * S(p + 1.2)),
+      "upperArm.L": rot(110 + 14 * S(p + Math.PI), 0, -48 - 10 * S(p + 1.2 + Math.PI)),
+      "lowerArm.R": rot(30 + 12 * S(p)),
+      "lowerArm.L": rot(30 + 12 * S(p + Math.PI)),
+      "upperLeg.R": rot(18 + 12 * S(p + Math.PI / 2)),
+      "lowerLeg.R": rot(-(32 + 14 * S(p))),
+      "upperLeg.L": rot(18 + 12 * S(p + Math.PI / 2 + Math.PI)),
+      "lowerLeg.L": rot(-(32 + 14 * S(p + Math.PI)))
+    }))
+  };
+}
+function jump(t) {
+  return fromBeats([
+    { dur: 0, poses: RELAX, ease: t.settle },
+    { dur: 0.12 * (t.a / 0.26), poses: merge2(pair("upperLeg", 35), pair("lowerLeg", -62), pair("foot", 27), { chest: rot(-14), head: rot(6) }, pair("upperArm", -35, 0, 12), pair("lowerArm", 20)), ease: t.into, ground: true },
+    { dur: 0.1, poses: merge2(pair("upperLeg", -4), pair("lowerLeg", -2), pair("foot", -25), { chest: rot(4), head: rot(4), root: { pos: [0, 0.25, 0] } }, pair("upperArm", 130, 0, 18), pair("lowerArm", 15)), ease: t.out, markers: ["Launch"] },
+    { dur: 0.33, poses: merge2(pair("upperLeg", 28), pair("lowerLeg", -48), pair("foot", -10), { chest: rot(-4), head: rot(2), root: { pos: [0, 0, 0] } }, pair("upperArm", 95, 0, 30), pair("lowerArm", 30)), ease: t.settle }
+  ]);
+}
+function land(t) {
+  return fromBeats(
+    [
+      { dur: 0, poses: merge2(pair("upperLeg", 20), pair("lowerLeg", -30), pair("upperArm", 60, 0, 30), pair("lowerArm", 25), { chest: rot(0), head: rot(4) }), ease: t.out },
+      { dur: 0.07, poses: merge2(pair("upperLeg", 42), pair("lowerLeg", -78), pair("foot", 32), { chest: rot(-18), head: rot(-6) }, pair("upperArm", 25, 0, 40), pair("lowerArm", 30)), ease: t.recover, ground: true, markers: ["Land"] },
+      { dur: 0.38 * (t.r / 0.34), poses: merge2(RELAX, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), { chest: rot(0), head: rot(0), root: { pos: [0, 0, 0] } }), ease: t.settle }
+    ],
+    { endRest: true }
+  );
+}
+var GUARD = merge2(
+  { chest: rot(0), head: rot(-3), root: { rot: [0, 0, 0], pos: [0, 0, 0] } },
+  { "upperArm.R": rot(40, 0, 14), "lowerArm.R": rot(110), "upperArm.L": rot(45, 0, -14), "lowerArm.L": rot(110) },
+  { "upperLeg.R": rot(-8, 0, 4), "lowerLeg.R": rot(-12), "upperLeg.L": rot(14, 0, -4), "lowerLeg.L": rot(-14) }
+);
+function strikeBeats(t, windup, strike, follow, markers, scaleA = 1, scaleS = 1) {
+  const out = [
+    { dur: t.a * scaleA, poses: windup, ease: t.into, ground: true },
+    { dur: t.s * scaleS, poses: strike, ease: t.out, markers, ground: true },
+    { dur: t.f, poses: follow, ease: t.hold > 0 ? ["Constant", "In"] : t.settle, ground: true }
+  ];
+  if (t.hold > 0) out.push({ dur: t.hold, poses: follow, ease: t.settle, ground: true });
+  return out;
+}
+function punch(t) {
+  return fromBeats([
+    { dur: 0, poses: GUARD, ease: t.settle, ground: true },
+    ...strikeBeats(
+      t,
+      merge2(GUARD, { chest: rot(0, -16), root: { rot: [0, -8, 0] }, "upperArm.R": rot(30, 0, 22), "lowerArm.R": rot(128), "lowerLeg.R": rot(-22), "lowerLeg.L": rot(-22), "upperLeg.L": rot(18, 0, -4) }),
+      merge2(GUARD, { chest: rot(-6, 26), root: { rot: [0, 12, 0] }, head: rot(-6, -24), "upperArm.R": rot(88, 0, 2), "lowerArm.R": rot(6), "upperArm.L": rot(38, 0, -18), "lowerArm.L": rot(118), "upperLeg.R": rot(-14, 0, 4), "lowerLeg.R": rot(-8), "upperLeg.L": rot(20, 0, -4), "lowerLeg.L": rot(-24) }),
+      merge2(GUARD, { chest: rot(-8, 30), root: { rot: [0, 13, 0] }, head: rot(-6, -26), "upperArm.R": rot(90, 0, 0), "lowerArm.R": rot(10), "upperArm.L": rot(38, 0, -18), "lowerArm.L": rot(118), "upperLeg.R": rot(-14, 0, 4), "lowerLeg.R": rot(-8), "upperLeg.L": rot(20, 0, -4), "lowerLeg.L": rot(-24) }),
+      ["Hit"]
+    ),
+    { dur: t.r, poses: GUARD, ease: t.settle, ground: true }
+  ]);
+}
+function combo3(t) {
+  const jabWind = merge2(GUARD, { chest: rot(0, 8), "upperArm.L": rot(34, 0, -20), "lowerArm.L": rot(125) });
+  const jabHit = merge2(GUARD, { chest: rot(-4, -14), head: rot(-4, 10), "upperArm.L": rot(88, 0, -2), "lowerArm.L": rot(6) });
+  const crossWind = merge2(GUARD, { chest: rot(0, -14), root: { rot: [0, -6, 0] }, "upperArm.R": rot(32, 0, 20), "lowerArm.R": rot(128), "upperArm.L": rot(42, 0, -14), "lowerArm.L": rot(112) });
+  const crossHit = merge2(GUARD, { chest: rot(-6, 26), root: { rot: [0, 10, 0] }, head: rot(-6, -22), "upperArm.R": rot(88, 0, 2), "lowerArm.R": rot(6), "upperArm.L": rot(40, 0, -18), "lowerArm.L": rot(118) });
+  const upperWind = merge2(GUARD, { chest: rot(4, -6), "upperArm.R": rot(10, 0, 16), "lowerArm.R": rot(120), "upperLeg.R": rot(20, 0, 4), "lowerLeg.R": rot(-40), "upperLeg.L": rot(26, 0, -4), "lowerLeg.L": rot(-44) });
+  const upperHit = merge2(GUARD, { chest: rot(6, 18), head: rot(8, -12), "upperArm.R": rot(150, 0, 8), "lowerArm.R": rot(60), "upperLeg.R": rot(-6, 0, 4), "lowerLeg.R": rot(-4), "upperLeg.L": rot(10, 0, -4), "lowerLeg.L": rot(-8) });
+  return fromBeats([
+    { dur: 0, poses: GUARD, ease: t.settle, ground: true },
+    { dur: t.a * 0.5, poses: jabWind, ease: t.into, ground: true },
+    { dur: t.s, poses: jabHit, ease: t.out, markers: ["Hit1"], ground: true },
+    { dur: t.a * 0.6, poses: crossWind, ease: t.into, ground: true },
+    { dur: t.s, poses: crossHit, ease: t.out, markers: ["Hit2"], ground: true },
+    { dur: t.a * 0.8, poses: upperWind, ease: t.into, ground: true },
+    { dur: t.s * 1.2, poses: upperHit, ease: t.out, markers: ["Hit3"], ground: true },
+    { dur: t.f + t.hold, poses: merge2(upperHit, { "upperArm.R": rot(155, 0, 6), chest: rot(8, 20) }), ease: t.settle, ground: true },
+    { dur: t.r * 1.2, poses: GUARD, ease: t.settle, ground: true }
+  ]);
+}
+function swordSlash(t) {
+  const ready = merge2(RELAX, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
+  return fromBeats([
+    { dur: 0, poses: ready, ease: t.settle, ground: true },
+    ...strikeBeats(
+      t,
+      merge2(ready, { chest: rot(6, -22), root: { rot: [0, -8, 0] }, "upperArm.R": rot(155, 0, 35), "lowerArm.R": rot(70), "hand.R": rot(10), "upperArm.L": rot(40, 0, -25), "lowerArm.L": rot(50) }),
+      merge2(ready, { chest: rot(-14, 28), root: { rot: [0, 10, 0] }, head: rot(-6, -18), "upperArm.R": rot(55, 0, -28), "lowerArm.R": rot(12), "hand.R": rot(-10), "upperArm.L": rot(20, 0, -30), "lowerArm.L": rot(30), "upperLeg.L": rot(22), "lowerLeg.L": rot(-22), "upperLeg.R": rot(-10), "lowerLeg.R": rot(-14) }),
+      merge2(ready, { chest: rot(-18, 36), root: { rot: [0, 12, 0] }, head: rot(-6, -22), "upperArm.R": rot(25, 0, -48), "lowerArm.R": rot(20), "hand.R": rot(-15), "upperArm.L": rot(15, 0, -32), "lowerArm.L": rot(30), "upperLeg.L": rot(22), "lowerLeg.L": rot(-22), "upperLeg.R": rot(-10), "lowerLeg.R": rot(-14) }),
+      ["Hit"],
+      1,
+      1.2
+    ).map((b, i) => i === 0 ? { ...b, markers: ["TrailOn"] } : i === 2 ? { ...b, markers: ["TrailOff"] } : b),
+    { dur: t.r * 1.2, poses: ready, ease: t.settle, ground: true }
+  ]);
+}
+function slap(t) {
+  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] }, head: rot(0) }, pair("upperLeg", 4), pair("lowerLeg", -8));
+  return fromBeats(
+    [
+      { dur: 0, poses: ready, ease: t.settle, ground: true },
+      ...strikeBeats(
+        t,
+        merge2(ready, { chest: rot(2, -28), root: { rot: [0, -10, 0] }, head: rot(0, 14), "upperArm.R": rot(20, -35, 80), "lowerArm.R": rot(25), "hand.R": rot(0, 0, 12), "upperArm.L": rot(25, 0, -20), "lowerArm.L": rot(30) }),
+        merge2(ready, { chest: rot(-6, 30), root: { rot: [0, 12, 0] }, head: rot(-4, -20), "upperArm.R": rot(85, 0, -15), "lowerArm.R": rot(8), "hand.R": rot(0, 0, -10), "upperArm.L": rot(10, 0, -25), "lowerArm.L": rot(20), "upperLeg.L": rot(16), "lowerLeg.L": rot(-18), "upperLeg.R": rot(-10), "lowerLeg.R": rot(-10) }),
+        merge2(ready, { chest: rot(-8, 40), root: { rot: [0, 14, 0] }, head: rot(-4, -26), "upperArm.R": rot(75, 0, -40), "lowerArm.R": rot(20), "hand.R": rot(0, 0, -16), "upperArm.L": rot(5, 0, -28), "lowerArm.L": rot(20), "upperLeg.L": rot(16), "lowerLeg.L": rot(-18), "upperLeg.R": rot(-10), "lowerLeg.R": rot(-10) }),
+        ["Hit"],
+        1.2,
+        1
+      ),
+      { dur: t.r * 1.2, poses: ready, ease: t.settle, ground: true }
+    ],
+    { endRest: true }
+  );
+}
+function throwClip(t) {
+  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", -6));
+  return fromBeats(
+    [
+      { dur: 0, poses: ready, ease: t.settle, ground: true },
+      { dur: t.a * 1.3, poses: merge2(ready, { chest: rot(8, -30), root: { rot: [0, -12, 0] }, "upperArm.R": rot(20, -40, 95), "lowerArm.R": rot(95), "upperArm.L": rot(70, 0, -20), "lowerArm.L": rot(20), "upperLeg.L": rot(28), "lowerLeg.L": rot(-14), "upperLeg.R": rot(-10), "lowerLeg.R": rot(-20) }), ease: t.into, ground: true },
+      { dur: t.s * 1.2, poses: merge2(ready, { chest: rot(-16, 22), root: { rot: [0, 10, 0] }, head: rot(-4, -14), "upperArm.R": rot(150, 0, 25), "lowerArm.R": rot(15), "upperArm.L": rot(20, 0, -30), "lowerArm.L": rot(60), "upperLeg.L": rot(30), "lowerLeg.L": rot(-26), "upperLeg.R": rot(-14), "lowerLeg.R": rot(-12) }), ease: t.out, markers: ["Release"], ground: true },
+      { dur: t.f * 1.5, poses: merge2(ready, { chest: rot(-26, 30), root: { rot: [0, 12, 0] }, head: rot(-2, -18), "upperArm.R": rot(70, 0, -10), "lowerArm.R": rot(25), "upperArm.L": rot(-10, 0, -20), "lowerArm.L": rot(30), "upperLeg.L": rot(30), "lowerLeg.L": rot(-30), "upperLeg.R": rot(10), "lowerLeg.R": rot(-30) }), ease: t.settle, ground: true },
+      { dur: t.r * 1.3, poses: ready, ease: t.settle, ground: true }
+    ],
+    { endRest: true }
+  );
+}
+function grab(t) {
+  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 2), pair("lowerLeg", -6), pair("hand", 0));
+  const hold = merge2(ready, pair("upperArm", 45, 0, 16), pair("lowerArm", 100), pair("hand", 0));
+  return fromBeats([
+    { dur: 0, poses: ready, ease: t.settle, ground: true },
+    { dur: t.a * 0.8, poses: merge2(ready, { chest: rot(4) }, pair("upperArm", 20, 0, 10), pair("lowerArm", 40), pair("upperLeg", 12), pair("lowerLeg", -24)), ease: t.into, ground: true },
+    { dur: t.s * 1.6, poses: merge2(ready, { chest: rot(-22), head: rot(10) }, pair("upperArm", 85, 0, 6), pair("lowerArm", 8), pair("hand", -10), { "upperLeg.L": rot(25), "lowerLeg.L": rot(-20), "upperLeg.R": rot(-8), "lowerLeg.R": rot(-10) }), ease: t.out, markers: ["Grab"], ground: true },
+    { dur: t.f * 2, poses: merge2(ready, { chest: rot(-4) }, pair("upperArm", 55, 0, 18), pair("lowerArm", 105), pair("hand", 0)), ease: t.settle, ground: true },
+    { dur: t.r, poses: hold, ease: t.settle, ground: true }
+  ]);
+}
+function carry() {
+  return {
+    keyframes: cycle(1.4, 8, (p) => ({
+      chest: rot(3 + 1.5 * S(p), 0, 1.5 * S(p)),
+      head: rot(6 - 1 * S(p)),
+      "upperArm.R": rot(168 + 3 * S(p), 0, 14),
+      "upperArm.L": rot(168 + 3 * S(p), 0, -14),
+      "lowerArm.R": rot(22 + 4 * S(p + 0.5)),
+      "lowerArm.L": rot(22 + 4 * S(p + 0.5))
+    }))
+  };
+}
+function block() {
+  return {
+    keyframes: cycle(
+      0.9,
+      6,
+      (p) => ({
+        root: { rot: [0, 0, 0], pos: [0, 0, 0] },
+        chest: rot(-10 + 1.5 * S(p)),
+        head: rot(-12 + S(p)),
+        "upperArm.R": rot(78 + 2 * S(p), 0, -18),
+        "lowerArm.R": rot(118),
+        "upperArm.L": rot(82 + 2 * S(p + 1), 0, 18),
+        "lowerArm.L": rot(112),
+        "upperLeg.R": rot(-10, 0, 6),
+        "lowerLeg.R": rot(-22),
+        "upperLeg.L": rot(16, 0, -6),
+        "lowerLeg.L": rot(-22)
+      }),
+      true
+    )
+  };
+}
+function hitReact(t) {
+  return fromBeats(
+    [
+      { dur: 0, poses: { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, ease: ["CubicV2", "Out"] },
+      { dur: 0.08, poses: merge2({ chest: rot(14, 0, 6), head: rot(18, 8), root: { rot: [6, 0, 0], pos: [0, 0, 0.25] } }, pair("upperArm", -20, 0, 40), pair("lowerArm", 30)), ease: t.settle },
+      { dur: 0.12, poses: merge2({ chest: rot(10, 0, 4), head: rot(6, 4), root: { rot: [4, 0, 0], pos: [0, 0, 0.2] } }, pair("upperArm", -10, 0, 25), pair("lowerArm", 20)), ease: t.recover },
+      { dur: 0.35 * (t.r / 0.34), poses: merge2({ chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperArm", 0), pair("lowerArm", 0)), ease: t.settle }
+    ],
+    { endRest: true }
+  );
+}
+function knockdown(t) {
+  return fromBeats(
+    [
+      { dur: 0, poses: { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, ease: ["CubicV2", "Out"] },
+      { dur: 0.1, poses: merge2({ chest: rot(16), head: rot(20), root: { rot: [10, 0, 0], pos: [0, 0, 0.3] } }, pair("upperArm", -30, 0, 50), pair("lowerArm", 20)), ease: ["CubicV2", "In"] },
+      { dur: 0.45, poses: merge2({ chest: rot(4), head: rot(-15), root: { rot: [82, 0, 0], pos: [0, -2.2, 1.6] } }, pair("upperArm", -10, 0, 70), pair("lowerArm", 10), pair("upperLeg", 18), pair("lowerLeg", -8)), ease: ["Bounce", "Out"], markers: ["Ground"] },
+      { dur: 0.5, poses: merge2({ chest: rot(2), head: rot(-10), root: { rot: [86, 0, 0], pos: [0, -2.3, 1.7] } }, pair("upperArm", -5, 0, 75), pair("lowerArm", 12), pair("upperLeg", 14), pair("lowerLeg", -6)), ease: t.settle },
+      { dur: 0.4, poses: merge2({ chest: rot(-20), head: rot(-6), root: { rot: [40, 0, 0], pos: [0, -1.5, 1] } }, pair("upperArm", -30, 0, 20), pair("lowerArm", 20), pair("upperLeg", 70), pair("lowerLeg", -110)), ease: t.settle },
+      { dur: 0.45 * (t.r / 0.34), poses: merge2({ chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperArm", 0), pair("lowerArm", 0), pair("upperLeg", 0), pair("lowerLeg", 0)), ease: t.settle }
+    ],
+    { endRest: true }
+  );
+}
+function wave(t) {
+  const up = (z2, h) => ({ "upperArm.R": rot(10, 0, z2), "lowerArm.R": rot(25), "hand.R": rot(0, 0, h), chest: rot(0, 0, -4), head: rot(4, 0, -6) });
+  return fromBeats(
+    [
+      { dur: 0, poses: {}, ease: t.settle },
+      { dur: 0.3, poses: up(150, 0), ease: t.settle },
+      { dur: 0.25, poses: up(165, 18), ease: t.settle },
+      { dur: 0.25, poses: up(140, -14), ease: t.settle },
+      { dur: 0.25, poses: up(165, 18), ease: t.settle },
+      { dur: 0.25, poses: up(140, -14), ease: t.settle },
+      { dur: 0.45, poses: { "upperArm.R": rot(0), "lowerArm.R": rot(0), "hand.R": rot(0), chest: rot(0), head: rot(0) }, ease: t.settle }
+    ],
+    { endRest: true }
+  );
+}
+function cheer(t) {
+  return fromBeats(
+    [
+      { dur: 0, poses: merge2(RELAX, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle },
+      { dur: 0.22, poses: merge2(pair("upperLeg", 30), pair("lowerLeg", -55), pair("foot", 22), { chest: rot(-12), head: rot(-4) }, pair("upperArm", -30, 0, 10), pair("lowerArm", 20)), ease: t.into, ground: true },
+      { dur: 0.25, poses: merge2(pair("upperLeg", 10), pair("lowerLeg", -30), pair("foot", -20), { chest: rot(8), head: rot(12), root: { pos: [0, 0.9, 0] } }, pair("upperArm", 20, 0, 160), pair("lowerArm", 10)), ease: t.settle, markers: ["Peak"] },
+      { dur: 0.28, poses: merge2(pair("upperLeg", 28), pair("lowerLeg", -50), pair("foot", 20), { chest: rot(-6), head: rot(6) }, pair("upperArm", 10, 0, 150), pair("lowerArm", 15)), ease: t.settle, ground: true },
+      { dur: 0.45, poses: merge2(RELAX, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle }
+    ],
+    { endRest: true }
+  );
+}
+function dance() {
+  return {
+    keyframes: cycle(
+      1,
+      8,
+      (p) => {
+        const beat = (1 - C(2 * p)) / 2;
+        return {
+          root: { rot: [0, 0, 6 * S(p)], pos: [0, 0, 0] },
+          chest: rot(-3 * beat, 8 * S(p), -9 * S(p)),
+          head: rot(-5 * beat, -4 * S(p)),
+          "upperArm.R": rot(55 + 30 * S(p), 0, 20),
+          "lowerArm.R": rot(95 - 20 * S(p)),
+          "upperArm.L": rot(55 - 30 * S(p), 0, -20),
+          "lowerArm.L": rot(95 + 20 * S(p)),
+          "upperLeg.R": rot(6 + 11 * beat, 0, 4 + 3 * S(p)),
+          "lowerLeg.R": rot(-(10 + 22 * beat)),
+          "upperLeg.L": rot(6 + 11 * beat, 0, -4 + 3 * S(p)),
+          "lowerLeg.L": rot(-(10 + 22 * beat))
+        };
+      },
+      true
+    )
+  };
+}
+function petHop(t) {
+  const k = t.a / 0.26;
+  return fromBeats([
+    { dur: 0, poses: merge2({ root: { rot: [4, 0, 0], pos: [0, 0, 0] }, head: rot(-6) }, pair("upperLeg", 0), pair("upperArm", 0, 0, 0)), ease: ["CubicV2", "Out"] },
+    { dur: 0.08 * k, poses: merge2({ root: { rot: [-6, 0, 0], pos: [0, 0.25, 0] }, head: rot(4) }, pair("upperLeg", -20), pair("upperArm", 0, 0, 8)), ease: ["CubicV2", "Out"] },
+    { dur: 0.17 * k, poses: merge2({ root: { rot: [-2, 0, 0], pos: [0, 1.1, 0] }, head: rot(6) }, pair("upperLeg", 15), pair("upperArm", 0, 0, 20)), ease: ["CubicV2", "In"] },
+    { dur: 0.22 * k, poses: merge2({ root: { rot: [6, 0, 0], pos: [0, 0.2, 0] }, head: rot(-2) }, pair("upperLeg", 5), pair("upperArm", 0, 0, 10)), ease: ["CubicV2", "Out"] },
+    { dur: 0.08 * k, poses: merge2({ root: { rot: [4, 0, 0], pos: [0, 0, 0] }, head: rot(-6) }, pair("upperLeg", 0), pair("upperArm", 0, 0, 0)), ease: ["CubicV2", "Out"] }
+  ]);
+}
+function petFloat() {
+  return {
+    keyframes: cycle(2.4, 8, (p) => ({
+      root: { rot: [2.5 * C(p), 0, 3 * S(p + 0.7)], pos: [0, 0.35 * S(p), 0] },
+      head: rot(5 * S(p - 0.9)),
+      "upperArm.R": rot(0, 0, 25 + 18 * S(2 * p)),
+      "upperArm.L": rot(0, 0, -25 - 18 * S(2 * p))
+    }))
+  };
+}
+var IMPL = {
+  idle,
+  walk: walk2,
+  run: run2,
+  jump,
+  fall,
+  land,
+  climb,
+  punch,
+  "combo-3": combo3,
+  "sword-slash": swordSlash,
+  slap,
+  throw: throwClip,
+  grab,
+  carry,
+  block,
+  "hit-react": hitReact,
+  knockdown,
+  wave,
+  cheer,
+  dance,
+  "pet-hop": petHop,
+  "pet-float": petFloat
+};
+var R15_PART_OF = RIG_PROFILES.R15.map;
+function clampToLimit(joint, r) {
+  const lim = R15_JOINT_LIMITS[R15_PART_OF[joint] ?? ""];
+  if (!lim) return r;
+  const c = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
+  return [c(r[0], lim.x), c(r[1], lim.y), c(r[2], lim.z)];
+}
+function mirrorKey(k) {
+  return k.endsWith(".R") ? `${k.slice(0, -2)}.L` : k.endsWith(".L") ? `${k.slice(0, -2)}.R` : k;
+}
+function camel(name) {
+  return name.replace(/(?:^|-)([a-z0-9])/g, (_m, ch) => ch.toUpperCase());
+}
+function generateClip(gen, params = {}) {
+  const meta3 = ANIM_GENERATORS[gen];
+  if (!meta3) throw new Error(`unknown generator ${String(gen)} (see anim_build mode=presets)`);
+  const style = params.style ?? "smooth";
+  const timing = STYLES[style];
+  if (!timing) throw new Error(`unknown style ${String(style)} (smooth, snappy, weighty)`);
+  const speed = Math.min(4, Math.max(0.25, params.speed ?? 1));
+  const intensity = Math.min(2, Math.max(0.25, params.intensity ?? 1));
+  const raw = IMPL[gen](timing);
+  const keyframes = raw.keyframes.map((k) => {
+    const poses = {};
+    for (const [joint, pk] of Object.entries(k.poses)) {
+      const target2 = params.mirror ? mirrorKey(joint) : joint;
+      let r = pk.rot;
+      let p = pk.pos;
+      if (r) {
+        r = r.map((v) => v * intensity);
+        if (params.mirror) r = [r[0], -r[1], -r[2]];
+        r = clampToLimit(target2, r).map((v) => Math.round(v * 100) / 100);
+      }
+      if (p && params.mirror) p = [-p[0], p[1], p[2]];
+      poses[target2] = { ...pk, ...r ? { rot: r } : {}, ...p ? { pos: p } : {} };
+    }
+    return { ...k, t: Math.round(k.t / speed * 1e4) / 1e4, poses };
+  });
+  const markers = (raw.markers ?? []).map((m) => ({ ...m, t: Math.round(m.t / speed * 1e4) / 1e4 }));
+  return {
+    name: params.name ?? camel(gen),
+    loop: params.loop ?? meta3.loop,
+    priority: params.priority ?? meta3.priority,
+    category: meta3.category,
+    layer: params.layer ?? meta3.layer,
+    generator: gen,
+    keyframes,
+    markers
+  };
+}
+var ANIM_GENERATOR_NAMES = Object.keys(ANIM_GENERATORS);
+var ANIM_PACK_NAMES = Object.keys(ANIM_PACKS);
+var ANIM_STYLE_NAMES = ["smooth", "snappy", "weighty"];
+
+// src/core/anim-build.ts
+function pascal(name) {
+  return name.replace(/(?:^|[-_\s])([a-z0-9])/g, (_m, ch) => ch.toUpperCase()).replace(/[^A-Za-z0-9_]/g, "");
+}
+function clipNameFor(gen) {
+  return pascal(gen);
+}
+function compileAnim(spec) {
+  const rig = spec.rig ?? "R15";
+  const params = {};
+  if (spec.style) params.style = spec.style;
+  if (spec.speed !== void 0) params.speed = spec.speed;
+  if (spec.intensity !== void 0) params.intensity = spec.intensity;
+  if (spec.mirror !== void 0) params.mirror = spec.mirror;
+  if (spec.layer) params.layer = spec.layer;
+  if (spec.loop !== void 0) params.loop = spec.loop;
+  if (spec.priority) params.priority = spec.priority;
+  const gens = [];
+  if (spec.pack) {
+    const pack = ANIM_PACKS[spec.pack];
+    if (!pack) throw new Error(`unknown pack ${spec.pack} (see anim_build mode=presets)`);
+    gens.push(...pack.clips);
+  }
+  if (spec.generators) gens.push(...spec.generators);
+  if (spec.generator) gens.push(spec.generator);
+  const specs = [];
+  const single = gens.length + (spec.clip ? 1 : 0) + (spec.clips?.length ?? 0) === 1;
+  for (const g of [...new Set(gens)]) {
+    if (!ANIM_GENERATORS[g]) throw new Error(`unknown generator ${g} (see anim_build mode=presets)`);
+    specs.push(generateClip(g, { ...params, ...single && spec.name ? { name: spec.name } : {} }));
+  }
+  if (spec.clip) specs.push(single && spec.name ? { ...spec.clip, name: spec.name } : spec.clip);
+  if (spec.clips) specs.push(...spec.clips);
+  if (specs.length === 0) throw new Error("anim build needs generator, generators, pack, clip or clips");
+  const seen = /* @__PURE__ */ new Set();
+  const compiled = specs.map((s) => {
+    const name = pascal(s.name);
+    if (seen.has(name)) throw new Error(`duplicate clip name ${name}; give each clip a distinct name`);
+    seen.add(name);
+    const res = compileClip({ ...s, name, rig: s.rig ?? rig });
+    return { name, ...s.generator ? { generator: s.generator } : {}, model: res.model, qa: res.qa };
+  });
+  if (compiled.length === 1) {
+    const c = compiled[0];
+    return { name: c.name, model: c.model, clips: [{ name: c.name, ...c.generator ? { generator: c.generator } : {}, qa: c.qa }] };
+  }
+  const folder = pascal(spec.name ?? (spec.pack ? `${spec.pack}-anims` : "Animations"));
+  return {
+    name: folder,
+    model: { name: folder, className: "Folder", children: compiled.map((c) => c.model) },
+    clips: compiled.map((c) => ({ name: c.name, ...c.generator ? { generator: c.generator } : {}, qa: c.qa }))
+  };
+}
+var IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
+var LUAU_KEYWORDS = /* @__PURE__ */ new Set(["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while", "continue", "export", "type", "typeof"]);
+function luauString(s) {
+  let out = '"';
+  for (const ch of s) {
+    const code = ch.codePointAt(0);
+    if (ch === '"' || ch === "\\") out += `\\${ch}`;
+    else if (ch === "\n") out += "\\n";
+    else if (code < 32 || code === 127) out += `\\${code}`;
+    else if (code > 126) out += `\\u{${code.toString(16)}}`;
+    else out += ch;
+  }
+  return `${out}"`;
+}
+function luauKey(k) {
+  return IDENT.test(k) && !LUAU_KEYWORDS.has(k) ? k : `[${luauString(k)}]`;
+}
+function luauNumber(n) {
+  if (!Number.isFinite(n)) throw new Error("non-finite number in Luau table");
+  const r = Math.round(n * 1e4) / 1e4;
+  return String(Object.is(r, -0) ? 0 : r);
+}
+function luauValue(v, indent = 0, width = 120) {
+  if (v === null || v === void 0) return "nil";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") return luauNumber(v);
+  if (typeof v === "string") return luauString(v);
+  const tabs = "	".repeat(indent);
+  const entries = Array.isArray(v) ? v.map((x) => luauValue(x, indent + 1, width)) : Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => `${luauKey(k)} = ${luauValue(x, indent + 1, width)}`);
+  if (entries.length === 0) return "{}";
+  const inline = `{ ${entries.join(", ")} }`;
+  if (!inline.includes("\n") && indent * 4 + inline.length <= width - 8) return inline;
+  return `{
+${entries.map((e) => `${tabs}	${e},`).join("\n")}
+${tabs}}`;
+}
+function luauPathExpr(path) {
+  if (path.length === 0) return "game";
+  const [service, ...rest] = path;
+  return `game:GetService(${luauString(service)})${rest.map((p) => `:WaitForChild(${luauString(p)})`).join("")}`;
+}
+var LOCOMOTION = ["idle", "walk", "run", "jump", "fall", "land", "climb"];
+function partNames(rig) {
+  return rig === "R6" ? { rightHand: "Right Arm", leftHand: "Left Arm", leftFoot: "Left Leg", torso: "Torso" } : { rightHand: "RightHand", leftHand: "LeftHand", leftFoot: "LeftFoot", torso: "UpperTorso" };
+}
+function defaultMarkers(gens, rig) {
+  const p = partNames(rig);
+  const out = {};
+  if (gens.has("land")) out.Land = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("jump")) out.Launch = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("slap")) out.Hit = `slap-impact@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `hit-spark@${p.rightHand}`;
+  if (gens.has("combo-3")) {
+    out.Hit1 = `hit-spark@${p.leftHand}`;
+    out.Hit2 = `hit-spark@${p.rightHand}`;
+    out.Hit3 = `impact-shockwave@${p.rightHand}`;
+  }
+  if (gens.has("sword-slash")) {
+    out.TrailOn = `weapon-trail@${p.rightHand}`;
+    out.TrailOff = "stop:weapon-trail";
+  }
+  if (gens.has("knockdown")) out.Ground = `footstep-dust@${p.torso}`;
+  if (gens.has("cheer")) out.Peak = `confetti@${p.torso}`;
+  return out;
+}
+function eq(param, value, op = "==") {
+  return { param, op, value };
+}
+function compileAnimGraph(spec, paths) {
+  const rig = spec.rig ?? "R15";
+  const name = pascal(spec.name ?? "Character");
+  const locomotion = spec.locomotion ?? true;
+  const actionNames = [];
+  const gens = /* @__PURE__ */ new Set();
+  for (const pack of spec.packs ?? []) {
+    const def = ANIM_PACKS[pack];
+    if (!def) throw new Error(`unknown pack ${pack}`);
+    for (const g of def.clips) {
+      gens.add(g);
+      if (!LOCOMOTION.includes(g)) actionNames.push(clipNameFor(g));
+    }
+  }
+  for (const a of spec.actions ?? []) {
+    if (a in ANIM_GENERATORS) {
+      gens.add(a);
+      actionNames.push(clipNameFor(a));
+    } else actionNames.push(pascal(a));
+  }
+  if (locomotion) for (const g of LOCOMOTION) gens.add(g);
+  const animations = {};
+  const add = (clip) => {
+    animations[clip] = spec.animations?.[clip] ?? "rbxassetid://0";
+  };
+  const states = {};
+  const walk3 = spec.walkSpeed ?? 8;
+  const run3 = spec.runSpeed ?? 16;
+  if (locomotion) {
+    for (const g of LOCOMOTION) add(clipNameFor(g));
+    states.Ground = {
+      blend: {
+        param: "speed",
+        points: [
+          { at: 0, anim: "Idle" },
+          { at: walk3, anim: "Walk", speed: walk3 },
+          { at: run3, anim: "Run", speed: run3 }
+        ]
+      },
+      fade: 0.2,
+      transitions: [
+        { to: "Jump", when: [eq("jumping", true)], fade: 0.1 },
+        { to: "Fall", when: [eq("airborne", true), eq("verticalSpeed", -4, "<")], fade: 0.25 }
+      ]
+    };
+    states.Jump = { anim: "Jump", fade: 0.1, transitions: [{ to: "Fall", when: [eq("verticalSpeed", 0, "<")], after: 0.2, fade: 0.3 }, { to: "Land", when: [eq("airborne", false)], after: 0.1, fade: 0.08 }] };
+    states.Fall = { anim: "Fall", fade: 0.3, transitions: [{ to: "Land", when: [eq("airborne", false)], fade: 0.08 }] };
+    states.Land = {
+      anim: "Land",
+      fade: 0.08,
+      transitions: [
+        { to: "Ground", when: [eq("speed", 2, ">")], after: 0.12, fade: 0.2 },
+        { to: "Ground", after: 0.35, fade: 0.25 }
+      ]
+    };
+    states.Climb = { anim: "Climb", fade: 0.15, transitions: [{ to: "Ground", when: [eq("climbing", false)], fade: 0.2 }] };
+  } else {
+    states.Idle = { anim: "Idle" };
+    add("Idle");
+  }
+  const actions = {};
+  for (const a of [...new Set(actionNames)]) {
+    add(a);
+    actions[a] = { anim: a, fade: 0.08 };
+  }
+  const markers = { ...defaultMarkers(gens, rig), ...spec.markers ?? {} };
+  const config2 = {
+    name,
+    rig,
+    animations,
+    initial: locomotion ? "Ground" : "Idle",
+    states,
+    ...locomotion ? { anyState: [{ to: "Climb", when: [eq("climbing", true)], fade: 0.15 }] } : {},
+    ...Object.keys(actions).length ? { actions } : {},
+    ...Object.keys(markers).length ? { markers } : {},
+    params: { speed: 0, airborne: false, jumping: false, climbing: false, verticalSpeed: 0 }
+  };
+  const configLuau = [
+    "--!nonstrict",
+    `-- RGblox AnimGraph config: ${name} (generated by anim_build; see ADR-011). A plain data module: nonstrict because`,
+    "-- strict mode cannot infer mixed literal tables (number and boolean condition values) without casts.",
+    "-- animations: replace rbxassetid://0 with published ids (right-click each KeyframeSequence > Save to Roblox).",
+    '-- Unpublished clips preview in Studio only. markers: marker name -> "vfx-preset@PartName" or "stop:vfx-preset".',
+    "",
+    "type Param = number | boolean",
+    "type Condition = { param: string, op: string, value: Param }",
+    "type Transition = { to: string, when: { Condition }?, after: number?, fade: number? }",
+    "type BlendPoint = { at: number, anim: string, speed: number? }",
+    "type StateDef = {",
+    "	anim: string?,",
+    "	blend: { param: string, points: { BlendPoint } }?,",
+    "	speed: number?,",
+    "	fade: number?,",
+    "	transitions: { Transition }?,",
+    "}",
+    "type ActionDef = { anim: string, fade: number?, speed: number?, weight: number?, priority: string? }",
+    "export type Config = {",
+    "	name: string?,",
+    "	rig: string?,",
+    "	animations: { [string]: string },",
+    "	initial: string,",
+    "	states: { [string]: StateDef },",
+    "	anyState: { Transition }?,",
+    "	actions: { [string]: ActionDef }?,",
+    "	markers: { [string]: string }?,",
+    "	params: { [string]: Param }?,",
+    "}",
+    "",
+    `local config: Config = ${luauValue(config2)}`,
+    "",
+    "return config",
+    ""
+  ].join("\n");
+  const animFolder = luauPathExpr(paths.animations);
+  const runtimeFolder = luauPathExpr(paths.runtime);
+  const driverLuau = [
+    "--!strict",
+    `-- RGblox AnimGraph driver: ${name} (generated by anim_build; see ADR-011).`,
+    "-- Replaces the default Animate script on the local character and drives the graph from the Humanoid.",
+    '-- Gameplay code: AnimGraph.get(character):playAction("Punch").',
+    'local Players = game:GetService("Players")',
+    "",
+    `local runtime = ${runtimeFolder}`,
+    `local animations = ${animFolder}`,
+    'local AnimGraph = require(runtime:WaitForChild("AnimGraph") :: ModuleScript) :: any',
+    `local config = require(animations:WaitForChild(${luauString(`${name}AnimConfig`)}) :: ModuleScript) :: any`,
+    'local vfxModule = runtime:FindFirstChild("VfxPlayer")',
+    "local VfxPlayer: any = nil",
+    'if vfxModule and vfxModule:IsA("ModuleScript") then',
+    "	VfxPlayer = require(vfxModule) :: any",
+    "end",
+    "",
+    "local function onCharacter(character: Model)",
+    '	local humanoid = character:WaitForChild("Humanoid") :: Humanoid',
+    '	local animator = humanoid:WaitForChild("Animator") :: Animator',
+    '	local defaultAnimate = character:FindFirstChild("Animate")',
+    '	if defaultAnimate and defaultAnimate:IsA("BaseScript") then',
+    "		defaultAnimate.Enabled = false",
+    "		for _, track in animator:GetPlayingAnimationTracks() do",
+    "			track:Stop(0)",
+    "		end",
+    "	end",
+    "	local graph = AnimGraph.new(animator, config, { library = animations, vfx = VfxPlayer, character = character })",
+    "	graph:bindHumanoid(humanoid)",
+    "	graph:start()",
+    "end",
+    "",
+    "local player = Players.LocalPlayer",
+    "if player.Character then",
+    "	task.spawn(onCharacter, player.Character)",
+    "end",
+    "player.CharacterAdded:Connect(onCharacter)",
+    ""
+  ].join("\n");
+  return { name, config: config2, configLuau, driverLuau, clipsNeeded: Object.keys(animations), markers };
+}
+function compileIkDriver(spec, runtimePath) {
+  const name = pascal(spec.name ?? "Character");
+  const footPlant = spec.footPlant ?? true;
+  const look = spec.lookAt ?? "camera";
+  const weight = Math.min(1, Math.max(0, spec.lookWeight ?? 0.5));
+  const features = [...footPlant ? ["footPlant"] : [], ...look === "camera" ? ["lookAtCamera"] : []];
+  const body = [
+    ...footPlant ? ["	rig:footPlant(true)"] : [],
+    ...look === "camera" ? [`	rig:lookAtCamera(true, ${luauNumber(weight)})`] : []
+  ];
+  const driverLuau = [
+    "--!strict",
+    `-- RGblox IK driver: ${name} (generated by anim_build; see ADR-011).`,
+    "-- Procedural IK on the local character (R15): foot planting and head look-at. Gameplay code can call",
+    '-- rig:reach("Right", part, 1) or rig:lookAt(part) on the rig this script creates.',
+    'local Players = game:GetService("Players")',
+    "",
+    `local runtime = ${luauPathExpr(runtimePath)}`,
+    'local IKRig = require(runtime:WaitForChild("IKRig") :: ModuleScript) :: any',
+    "",
+    "local function onCharacter(character: Model)",
+    '	character:WaitForChild("Humanoid")',
+    "	local rig = IKRig.new(character)",
+    ...body,
+    "end",
+    "",
+    "local player = Players.LocalPlayer",
+    "if player.Character then",
+    "	task.spawn(onCharacter, player.Character)",
+    "end",
+    "player.CharacterAdded:Connect(onCharacter)",
+    ""
+  ].join("\n");
+  return { name, driverLuau, features };
+}
+
+// src/core/vfx.ts
+var VFX_TEXTURES = {
+  spark: "rbxasset://textures/particles/sparkles_main.dds",
+  fire: "rbxasset://textures/particles/fire_main.dds",
+  ember: "rbxasset://textures/particles/fire_sparks_main.dds",
+  smoke: "rbxasset://textures/particles/smoke_main.dds",
+  flash: "rbxasset://textures/particles/explosion01_core_main.dds",
+  "smoke-dense": "rbxasset://textures/particles/explosion01_smoke_main.dds",
+  shockwave: "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+  implosion: "rbxasset://textures/particles/explosion01_implosion_main.dds",
+  glow: "rbxasset://textures/particles/forcefield_glow_main.dds",
+  vortex: "rbxasset://textures/particles/forcefield_vortex_main.dds"
+};
+var WHITE = "#ffffff";
+var burstAll = (names) => names.map((n) => ({ t: 0, type: "burst", target: n }));
+var RING = (name, color2, from, to, life, flat = true) => ({
+  name,
+  burst: 1,
+  rate: 0,
+  lifetime: [life, life],
+  speed: [0.01, 0.01],
+  direction: "Top",
+  size: [
+    [0, from],
+    [1, to]
+  ],
+  transparency: [
+    [0, 0.15],
+    [0.7, 0.6],
+    [1, 1]
+  ],
+  color: color2,
+  texture: "shockwave",
+  lightEmission: 1,
+  ...flat ? { orientation: "VelocityPerpendicular" } : {},
+  zOffset: 0.2
+});
+var FLASH = (name, color2, peak, life = 0.12) => ({
+  name,
+  burst: 1,
+  rate: 0,
+  lifetime: [life, life * 1.3],
+  speed: [0, 0],
+  size: [
+    [0, peak * 0.2],
+    [0.4, peak],
+    [1, peak * 1.15]
+  ],
+  transparency: [
+    [0, 0],
+    [1, 1]
+  ],
+  color: color2,
+  texture: "flash",
+  lightEmission: 1,
+  zOffset: 0.5
+});
+var AURA_BASE = (rate) => [
+  {
+    name: "Aura",
+    rate,
+    shape: "cylinder",
+    shapeStyle: "Surface",
+    direction: "Top",
+    lifetime: [0.8, 1.4],
+    speed: [1.5, 3],
+    size: [
+      [0, 0.5],
+      [0.5, 0.9],
+      [1, 0]
+    ],
+    transparency: [
+      [0, 1],
+      [0.2, 0.25],
+      [1, 1]
+    ],
+    color: [
+      [0, "primary"],
+      [1, "secondary"]
+    ],
+    texture: "glow",
+    lightEmission: 1,
+    lightInfluence: 0,
+    lockedToPart: true,
+    acceleration: [0, 2, 0]
+  },
+  {
+    name: "Sparkles",
+    rate: Math.round(rate / 2),
+    shape: "cylinder",
+    shapeStyle: "Volume",
+    lifetime: [0.6, 1.1],
+    speed: [0.5, 1.2],
+    spread: [180, 180],
+    size: [
+      [0, 0.25],
+      [0.5, 0.35],
+      [1, 0]
+    ],
+    rotSpeed: [-180, 180],
+    color: "accent",
+    texture: "spark",
+    lightEmission: 1,
+    lockedToPart: true
+  }
+];
+var VFX_PRESETS = {
+  "hit-spark": {
+    family: "combat",
+    description: "Bright impact sparks with a flash and light pop for melee and bullet hits.",
+    palette: { primary: "#ffd24d", secondary: "#ff7a1a", accent: WHITE },
+    loop: false,
+    duration: 0.5,
+    emitters: [
+      { name: "Sparks", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, 1.2], [1, 0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
+      FLASH("Flash", "primary", 3)
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
+    timeline: [...burstAll(["Sparks", "Flash"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }]
+  },
+  "slap-impact": {
+    family: "combat",
+    description: "Cartoon slap: star burst, white ring, pink puffs, light pop and a small camera shake.",
+    palette: { primary: "#ffd93b", secondary: "#ff8cc6", accent: WHITE },
+    loop: false,
+    duration: 0.7,
+    emitters: [
+      { name: "Stars", burst: 10, rate: 0, lifetime: [0.35, 0.5], speed: [10, 16], spread: [180, 180], size: [[0, 1.2], [0.2, 1.6], [1, 0]], rotSpeed: [-360, 360], rotation: [0, 360], color: [[0, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, drag: 5 },
+      RING("Ring", "accent", 0.5, 6, 0.3, false),
+      { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12 }],
+    timeline: [...burstAll(["Stars", "Ring", "Puffs"]), { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 }, { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }]
+  },
+  "slash-arc": {
+    family: "combat",
+    description: "Curved crescent slash (bent Beam) with a spark spray; plays facing the root's -Z.",
+    palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
+    loop: false,
+    duration: 0.45,
+    emitters: [
+      { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.25, 1.4], segments: 24, transparency: [[0, 1], [0.5, 0], [1, 1]], color: [[0, "secondary"], [0.5, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Spray", burst: 10, rate: 0, offset: [0, 0, -2], lifetime: [0.2, 0.35], speed: [8, 14], spread: [60, 20], size: [[0, 0.3], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, drag: 5 }
+    ],
+    timeline: [{ t: 0, type: "burst", target: "Spray" }, { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" }, { t: 0.25, type: "disable", target: "Arc" }]
+  },
+  "impact-shockwave": {
+    family: "combat",
+    description: "Ground slam: flat expanding ring, radial dust and debris, camera shake.",
+    palette: { primary: "#ffe9b0", secondary: "#a08060", accent: WHITE },
+    loop: false,
+    duration: 1,
+    emitters: [
+      RING("Wave", "primary", 1, 14, 0.45),
+      { name: "Dust", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [1, 3]], transparency: [[0, 0.3], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3 },
+      { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1 }
+    ],
+    timeline: [...burstAll(["Wave", "Dust", "Debris"]), { t: 0, type: "shake", magnitude: 0.45, duration: 0.3, frequency: 18 }]
+  },
+  explosion: {
+    family: "combat",
+    description: "Layered explosion: core flash, fireball, debris sparks, rolling smoke, ground ring, light and shake.",
+    palette: { primary: "#ffb03a", secondary: "#ff4a12", accent: "#fff6d8" },
+    loop: false,
+    duration: 1.2,
+    cullDistance: 600,
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: [
+      FLASH("Core", [[0, "accent"], [0.3, "primary"], [1, "secondary"]], 9, 0.25),
+      { name: "Fireball", burst: 14, rate: 0, lifetime: [0.5, 0.9], speed: [8, 16], spread: [180, 180], size: [[0, 3], [0.4, 6], [1, 2]], transparency: [[0, 0], [0.7, 0.4], [1, 1]], color: [[0, "primary"], [0.5, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.8, rotSpeed: [-120, 120], rotation: [0, 360], drag: 4 },
+      { name: "Smoke", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [1, 9]], transparency: [[0, 0.25], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2 },
+      { name: "Debris", burst: 30, rate: 0, lifetime: [0.6, 1.2], speed: [25, 45], spread: [180, 180], size: [[0, 0.4], [1, 0]], squash: [[0, 1], [1, 0.2]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, orientation: "VelocityParallel", acceleration: [0, -40, 0], drag: 1 },
+      RING("Ring", "primary", 2, 22, 0.5)
+    ],
+    lights: [{ name: "Blast", color: "primary", brightness: 0, range: 24 }],
+    timeline: [...burstAll(["Core", "Fireball", "Smoke", "Debris", "Ring"]), { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }]
+  },
+  "muzzle-flash": {
+    family: "combat",
+    description: "Gun muzzle flash: forward flash, spark cone, smoke wisp, 60 ms light.",
+    palette: { primary: "#ffd27a", secondary: "#ff8a2a", accent: WHITE },
+    loop: false,
+    duration: 0.3,
+    emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 1.6, 0.05), direction: "Front", orientation: "FacingCamera" },
+      { name: "Sparks", burst: 6, rate: 0, direction: "Front", lifetime: [0.08, 0.15], speed: [20, 30], spread: [15, 15], size: [[0, 0.2], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, orientation: "VelocityParallel" },
+      { name: "Wisp", burst: 2, rate: 0, direction: "Front", lifetime: [0.4, 0.6], speed: [1, 2], size: [[0, 0.3], [1, 1]], transparency: [[0, 0.6], [1, 1]], color: "#9a9a9a", texture: "smoke", lightInfluence: 1 }
+    ],
+    lights: [{ name: "Muzzle", color: "primary", brightness: 0, range: 12 }],
+    timeline: [...burstAll(["Flash", "Sparks", "Wisp"]), { t: 0, type: "flash", target: "Muzzle", brightness: 4, duration: 0.06 }]
+  },
+  "magic-aura": {
+    family: "magic",
+    description: "Looping character aura: rising glow, orbiting sparkles, soft light. Use the palette to theme it.",
+    palette: { primary: "#8f6bff", secondary: "#3bc6ff", accent: "#fbe3ff" },
+    loop: true,
+    duration: 0,
+    size: [3, 5.5, 3],
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: AURA_BASE(24),
+    lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 8, enabled: true }]
+  },
+  "heal-pulse": {
+    family: "magic",
+    description: "Green rising sparkles, ground ring and light pulse for heals and buffs.",
+    palette: { primary: "#5dff8a", secondary: "#c8ffd6", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 1.4,
+    size: [3, 5, 3],
+    emitters: [
+      { name: "Rise", burst: 24, rate: 0, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 4], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotSpeed: [-90, 90] },
+      RING("Ring", "primary", 1, 7, 0.6)
+    ],
+    lights: [{ name: "Pulse", color: "primary", brightness: 0, range: 10 }],
+    timeline: [...burstAll(["Rise", "Ring"]), { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 }]
+  },
+  portal: {
+    family: "magic",
+    description: "Looping vertical portal: inward swirl on a disc, pulsing core and light.",
+    palette: { primary: "#b05cff", secondary: "#45d0ff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [8, 0.2, 8],
+    orient: [90, 0, 0],
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: [
+      { name: "Swirl", rate: 40, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [3, 5], size: [[0, 0.6], [1, 0.1]], transparency: [[0, 0.8], [0.3, 0.1], [1, 0.6]], color: [[0, "secondary"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Core", rate: 4, lifetime: [1, 1.2], speed: [0, 0], size: [[0, 3], [0.5, 4.2], [1, 3]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 120], lockedToPart: true }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 14, enabled: true }],
+    timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.4, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 }]
+  },
+  fireball: {
+    family: "magic",
+    description: "Projectile fireball loop: fire core, ember trail, smoke and moving light. Attach to the projectile part.",
+    palette: { primary: "#ffb23a", secondary: "#ff3d12", accent: "#fff1c4" },
+    loop: true,
+    duration: 0,
+    size: [1, 1, 1],
+    emitters: [
+      { name: "Core", rate: 40, lifetime: [0.2, 0.35], speed: [0.5, 1], spread: [180, 180], size: [[0, 1.6], [1, 0.2]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotSpeed: [-200, 200], rotation: [0, 360] },
+      { name: "Embers", rate: 15, lifetime: [0.4, 0.7], speed: [1, 3], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0] },
+      { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1 }
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
+    timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.3, every: 0.08 }]
+  },
+  "lightning-strike": {
+    family: "magic",
+    description: "Sky-to-ground lightning: flickering jittered beam, impact sparks, ring, huge flash and shake.",
+    palette: { primary: "#bfe3ff", secondary: "#6aa8ff", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    cullDistance: 800,
+    emitters: [
+      { name: "Bolt", type: "beam", from: [0, 40, 0], to: [0, 0, 0], width: [0.7, 0.35], segments: 14, curve: [6, -6], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Sparks", burst: 25, rate: 0, lifetime: [0.3, 0.6], speed: [14, 24], spread: [70, 70], direction: "Top", size: [[0, 0.4], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, acceleration: [0, -30, 0] },
+      RING("Ring", "primary", 1, 12, 0.35)
+    ],
+    lights: [{ name: "Flash", color: "accent", brightness: 0, range: 40, offset: [0, 6, 0] }],
+    timeline: [
+      { t: 0, type: "enable", target: "Bolt" },
+      { t: 0, type: "jitter", target: "Bolt", amount: 8, duration: 0.3, frequency: 20 },
+      { t: 0.06, type: "disable", target: "Bolt" },
+      { t: 0.1, type: "enable", target: "Bolt" },
+      { t: 0.28, type: "disable", target: "Bolt" },
+      ...burstAll(["Sparks", "Ring"]),
+      { t: 0, type: "flash", target: "Flash", brightness: 8, duration: 0.3 },
+      { t: 0, type: "shake", magnitude: 0.8, duration: 0.35, frequency: 24 }
+    ]
+  },
+  "ice-shatter": {
+    family: "magic",
+    description: "Freeze break: stretched ice shards, cold mist and frost ring.",
+    palette: { primary: "#bff1ff", secondary: "#6cc8ff", accent: WHITE },
+    loop: false,
+    duration: 1.2,
+    emitters: [
+      { name: "Shards", burst: 16, rate: 0, lifetime: [0.6, 1], speed: [12, 22], spread: [180, 180], size: [[0, 0.5], [1, 0.3]], squash: [[0, 1.5], [1, 1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, acceleration: [0, -45, 0] },
+      { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6 },
+      RING("Frost", "primary", 1, 9, 0.5)
+    ],
+    timeline: burstAll(["Shards", "Mist", "Frost"])
+  },
+  "poison-cloud": {
+    family: "magic",
+    description: "Looping toxic cloud with rising bubbles; size it with scale.",
+    palette: { primary: "#7dff4d", secondary: "#9b4dff", accent: "#e6ffd0" },
+    loop: true,
+    duration: 0,
+    size: [8, 3, 8],
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: [
+      { name: "Cloud", rate: 10, shape: "sphere", shapeStyle: "Volume", lifetime: [2.5, 3.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 2], [1, 4]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightEmission: 0.2, lightInfluence: 0.7, rotSpeed: [-30, 30], rotation: [0, 360] },
+      { name: "Bubbles", rate: 6, shape: "box", lifetime: [1, 1.6], speed: [1, 2], direction: "Top", size: [[0, 0.2], [0.8, 0.35], [1, 0]], color: "accent", texture: "glow", lightEmission: 0.6 }
+    ]
+  },
+  "energy-beam": {
+    family: "scifi",
+    description: "Looping laser between the root and options.to: core beam, glow beam, end sparks and light.",
+    palette: { primary: "#4dfcff", secondary: "#2a6bff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    emitters: [
+      { name: "CoreBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [0.35, 0.35], segments: 2, color: "accent", lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
+      { name: "GlowBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [1.4, 1.4], segments: 2, color: "primary", transparency: 0.55, lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
+      { name: "Source", rate: 20, lifetime: [0.2, 0.3], speed: [2, 4], spread: [180, 180], size: [[0, 0.5], [1, 0]], color: "primary", texture: "glow", lightEmission: 1 }
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
+    timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.15, every: 0.05 }]
+  },
+  teleport: {
+    family: "scifi",
+    description: "Teleport out/in: light column, ground ring, flash and a highlight on the target model.",
+    palette: { primary: "#5ef0ff", secondary: "#2f7dff", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 1.1,
+    size: [3, 6, 3],
+    emitters: [
+      { name: "Column", rate: 60, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [6, 10], size: [[0, 0.5], [1, 0]], squash: [[0, 2], [1, 2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
+      RING("Ring", "primary", 1, 8, 0.5),
+      FLASH("Flash", "accent", 6, 0.2)
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 0, range: 14 }],
+    timeline: [...burstAll(["Ring", "Flash"]), { t: 0.6, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 4, duration: 0.6 }, { t: 0, type: "highlight", color: "primary", duration: 0.6 }]
+  },
+  "shield-bubble": {
+    family: "scifi",
+    description: "Looping ForceField sphere with surface sparkles and a breathing pulse.",
+    palette: { primary: "#59c8ff", secondary: "#bdf0ff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [7, 7, 7],
+    emitters: [
+      { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
+      { name: "Glints", rate: 18, shape: "sphere", shapeStyle: "Surface", lifetime: [0.6, 1], speed: [0, 0], size: [[0, 0], [0.4, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
+    ],
+    timeline: [{ t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }]
+  },
+  campfire: {
+    family: "environment",
+    description: "Looping campfire: layered flames, rising embers, smoke column and flickering warm light.",
+    palette: { primary: "#ffa23a", secondary: "#ff5a1a", accent: "#ffe6a8" },
+    loop: true,
+    duration: 0,
+    size: [1.6, 0.4, 1.6],
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Flames", rate: 18, shape: "box", direction: "Top", lifetime: [0.7, 1.1], speed: [2, 3.5], spread: [8, 8], size: [[0, 1.4], [0.6, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
+      { name: "Embers", rate: 6, shape: "box", direction: "Top", lifetime: [1.2, 2], speed: [3, 6], spread: [25, 25], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0], drag: 1 },
+      { name: "Smoke", rate: 4, offset: [0, 2.5, 0], direction: "Top", lifetime: [3, 4], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 4]], transparency: [[0, 0.6], [1, 1]], color: "#5a5550", texture: "smoke", lightInfluence: 1, rotSpeed: [-20, 20], rotation: [0, 360] }
+    ],
+    lights: [{ name: "Fire", color: "primary", brightness: 1.6, range: 16, enabled: true, offset: [0, 1.5, 0] }],
+    timeline: [{ t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.12 }]
+  },
+  rain: {
+    family: "environment",
+    description: "Looping rain volume (60x60 studs, 30 studs up); move it with the camera or scale it to the map.",
+    palette: { primary: "#c8d8ec", secondary: "#9fb3cc", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [60, 1, 60],
+    cullDistance: 0,
+    scalability: { low: 0.3, medium: 0.6, high: 1 },
+    emitters: [
+      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: 3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1 }
+    ]
+  },
+  snow: {
+    family: "environment",
+    description: "Looping snowfall volume with drifting flakes and wind.",
+    palette: { primary: WHITE, secondary: "#dfeaff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [60, 1, 60],
+    cullDistance: 0,
+    scalability: { low: 0.3, medium: 0.6, high: 1 },
+    emitters: [
+      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5 }
+    ]
+  },
+  fireflies: {
+    family: "environment",
+    description: "Looping fireflies that fade in and out inside a 20-stud sphere.",
+    palette: { primary: "#e6ff6a", secondary: "#9bff4d", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [20, 8, 20],
+    emitters: [
+      { name: "Flies", rate: 4, shape: "sphere", shapeStyle: "Volume", lifetime: [4, 6], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.2, 0.25], [0.8, 0.25], [1, 0]], transparency: [[0, 1], [0.3, 0], [0.7, 0], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5 }
+    ]
+  },
+  storm: {
+    family: "environment",
+    description: "Looping storm: heavy rain, wind-blown dust and periodic lightning flashes with distant shake.",
+    palette: { primary: "#b8c6dc", secondary: "#6b7486", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [70, 1, 70],
+    cullDistance: 0,
+    scalability: { low: 0.3, medium: 0.6, high: 1 },
+    emitters: [
+      { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: 3.5, orientation: "VelocityParallel", transparency: 0.4, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [12, 0, 0] },
+      { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1 }
+    ],
+    lights: [{ name: "Lightning", color: "accent", brightness: 0, range: 60, offset: [0, 40, 0] }],
+    timeline: [
+      { t: 1.5, type: "flash", target: "Lightning", brightness: 10, duration: 0.25, every: 5 },
+      { t: 1.5, type: "shake", magnitude: 0.15, duration: 0.4, frequency: 10, every: 5, minQuality: "medium" }
+    ]
+  },
+  "cash-burst": {
+    family: "reward",
+    description: "Money pickup: gold coin fountain, glints, ring flash and warm light.",
+    palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
+    loop: false,
+    duration: 1.4,
+    emitters: [
+      { name: "Coins", burst: 16, rate: 0, direction: "Top", lifetime: [0.9, 1.2], speed: [14, 22], spread: [35, 35], size: [[0, 0.6], [0.8, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, rotSpeed: [-300, 300], acceleration: [0, -45, 0] },
+      { name: "Glints", burst: 12, rate: 0, direction: "Top", lifetime: [0.6, 1], speed: [3, 6], spread: [180, 180], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, rotSpeed: [-180, 180] },
+      RING("Ring", "primary", 0.5, 6, 0.35, false)
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 0, range: 10 }],
+    timeline: [...burstAll(["Coins", "Glints", "Ring"]), { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }]
+  },
+  "level-up": {
+    family: "reward",
+    description: "Level-up: rising light column, star burst, ground ring, flash, highlight and tiny shake.",
+    palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 1.6,
+    size: [3, 6, 3],
+    emitters: [
+      { name: "Column", rate: 80, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], size: [[0, 0.5], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
+      { name: "Stars", burst: 20, rate: 0, offset: [0, 2.5, 0], lifetime: [0.8, 1.2], speed: [6, 12], spread: [180, 180], size: [[0, 0.6], [0.5, 0.8], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-200, 200], drag: 3 },
+      RING("Ring", "primary", 1, 9, 0.5)
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 0, range: 14, offset: [0, 3, 0] }],
+    timeline: [...burstAll(["Stars", "Ring"]), { t: 0.5, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 }, { t: 0, type: "highlight", color: "primary", duration: 0.7 }, { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }]
+  },
+  confetti: {
+    family: "reward",
+    description: "Celebration confetti in four colors with flutter (Squash) and drag.",
+    palette: { primary: "#ff4d8d", secondary: "#4dd2ff", accent: "#ffe14a" },
+    loop: false,
+    duration: 2.6,
+    emitters: ["primary", "secondary", "accent", "#7dff6a"].map((c, i) => ({
+      name: `Confetti${i + 1}`,
+      burst: 15,
+      rate: 0,
+      direction: "Top",
+      lifetime: [2, 2.5],
+      speed: [18, 28],
+      spread: [30, 30],
+      size: 0.35,
+      squash: [
+        [0, -0.6],
+        [0.5, 0.6],
+        [1, -0.6]
+      ],
+      rotSpeed: [-400, 400],
+      rotation: [0, 360],
+      color: c,
+      texture: "spark",
+      lightInfluence: 1,
+      acceleration: [0, -20, 0],
+      drag: 2.5
+    })),
+    timeline: burstAll(["Confetti1", "Confetti2", "Confetti3", "Confetti4"])
+  },
+  "mutation-aura": {
+    family: "reward",
+    description: "Looping rarity/mutation aura for pets, items and units; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
+    palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [4, 4, 4],
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: AURA_BASE(20),
+    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }]
+  },
+  "dash-trail": {
+    family: "movement",
+    description: "Dash: bright Trail on the target, start puff and speed sparks. Attach to the HumanoidRootPart.",
+    palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 0.6,
+    emitters: [
+      { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
+      { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 }
+    ],
+    timeline: [{ t: 0, type: "burst", target: "Puff" }, { t: 0.35, type: "disable", target: "Streak" }]
+  },
+  "footstep-dust": {
+    family: "movement",
+    description: "Small ground dust puff for footsteps and landings (pairs with the Land marker).",
+    palette: { primary: "#cbb89a", secondary: "#a8957a", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    emitters: [
+      { name: "Dust", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3 }
+    ],
+    timeline: burstAll(["Dust"])
+  },
+  "weapon-trail": {
+    family: "movement",
+    description: "Looping blade Trail (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    emitters: [
+      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true }
+    ]
+  }
+};
+var AURA_VARIANTS = {
+  common: { palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE }, rate: 10, light: 0.4 },
+  uncommon: { palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" }, rate: 14, light: 0.7 },
+  rare: { palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" }, rate: 18, light: 0.9 },
+  epic: { palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" }, rate: 22, light: 1.1 },
+  legendary: {
+    palette: { primary: "#ffd84a", secondary: "#ff8a1a", accent: WHITE },
+    rate: 26,
+    light: 1.4,
+    extra: [{ name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true }]
+  },
+  mythic: {
+    palette: { primary: "#ff3d5a", secondary: "#8a0f2e", accent: "#ffd0d8" },
+    rate: 28,
+    light: 1.5,
+    extra: [{ name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 4], size: [[0, 0.2], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true }]
+  },
+  gold: { palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" }, rate: 22, light: 1.2 },
+  diamond: {
+    palette: { primary: "#bff6ff", secondary: "#62d7ff", accent: WHITE },
+    rate: 22,
+    light: 1.4,
+    extra: [{ name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true }]
+  },
+  rainbow: {
+    palette: { primary: "#ff4d4d", secondary: "#4d7dff", accent: WHITE },
+    rate: 26,
+    light: 1.2,
+    gradient: [
+      [0, "#ff4d4d"],
+      [0.17, "#ffa64d"],
+      [0.33, "#fff04d"],
+      [0.5, "#5dff6a"],
+      [0.67, "#4dd8ff"],
+      [0.83, "#6a5dff"],
+      [1, "#ff5de0"]
+    ]
+  },
+  glitch: {
+    palette: { primary: "#22f2ff", secondary: "#ff2bd6", accent: WHITE },
+    rate: 24,
+    light: 1.1,
+    gradient: [
+      [0, "#22f2ff"],
+      [0.24, "#22f2ff"],
+      [0.25, "#ff2bd6"],
+      [0.49, "#ff2bd6"],
+      [0.5, "#ffffff"],
+      [0.54, "#ffffff"],
+      [0.55, "#22f2ff"],
+      [0.79, "#22f2ff"],
+      [0.8, "#ff2bd6"],
+      [1, "#ff2bd6"]
+    ],
+    extra: [
+      {
+        name: "Blocks",
+        rate: 14,
+        shape: "box",
+        lifetime: [0.15, 0.3],
+        speed: [0, 0.5],
+        spread: [180, 180],
+        size: [[0, 0.6], [0.2, 0.05], [0.4, 0.8], [0.6, 0.1], [0.8, 0.7], [1, 0]],
+        squash: [[0, 2], [0.5, -1], [1, 2]],
+        rotation: [0, 0],
+        color: [[0, "primary"], [0.5, "secondary"], [1, "primary"]],
+        texture: "glow",
+        lightEmission: 1,
+        lockedToPart: true
+      }
+    ]
+  },
+  neon: { palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE }, rate: 24, light: 1.6 },
+  shadow: {
+    palette: { primary: "#3a1f5c", secondary: "#0b0612", accent: "#9a6bff" },
+    rate: 16,
+    light: 0.3,
+    extra: [{ name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true }]
+  },
+  lava: {
+    palette: { primary: "#ff7a1a", secondary: "#ff2a0a", accent: "#ffd27a" },
+    rate: 22,
+    light: 1.4,
+    extra: [{ name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true }]
+  },
+  galaxy: {
+    palette: { primary: "#5b3dff", secondary: "#1a0f5c", accent: "#ffffff" },
+    rate: 20,
+    light: 1,
+    extra: [{ name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true }]
+  }
+};
+var VFX_PRESET_NAMES = Object.keys(VFX_PRESETS);
+var VFX_TIMELINE_TYPES = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker"];
+function r43(n) {
+  const r = Math.round(n * 1e4) / 1e4;
+  return Object.is(r, -0) ? 0 : r;
+}
+var ID2 = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1]
+];
+var AXIS_FORWARD = [
+  [0, 0, 1],
+  [0, 1, 0],
+  [-1, 0, 0]
+];
+var AXIS_UP = [
+  [0, -1, 0],
+  [1, 0, 0],
+  [0, 0, 1]
+];
+function cf(pos2, m = ID2) {
+  return { CFrame: { position: pos2.map(r43), orientation: m } };
+}
+function safeName(n) {
+  return n.replace(/[^A-Za-z0-9_]/g, "_") || "Vfx";
+}
+function pascal2(name) {
+  return name.replace(/(?:^|-)([a-z0-9])/g, (_m, ch) => ch.toUpperCase());
+}
+function color(c, ctx) {
+  if (c === "primary" || c === "secondary" || c === "accent") return parseColor(ctx.palette[c]);
+  return parseColor(c, [1, 1, 1]);
+}
+function gradient(g, ctx) {
+  if (Array.isArray(g) && g.length > 0 && Array.isArray(g[0]) && typeof g[0][0] === "number" && g[0].length === 2 && !(typeof g[0][1] === "number")) {
+    return colorSeq(g.map(([t, c2]) => [t, color(c2, ctx)]));
+  }
+  const c = color(g, ctx);
+  return colorSeq([
+    [0, c],
+    [1, c]
+  ]);
+}
+function curve(c, fallback, mul2 = 1) {
+  if (typeof c === "number") {
+    return numSeq([
+      [0, c * mul2],
+      [1, c * mul2]
+    ]);
+  }
+  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul2, (e ?? 0) * mul2]));
+  return numSeq([
+    [0, fallback * mul2],
+    [1, fallback * mul2]
+  ]);
+}
+function texture(name, emitter, ctx) {
+  const t = ctx.textures[emitter] ?? name;
+  if (!t) return void 0;
+  return VFX_TEXTURES[t] ?? t;
+}
+function scaleVec(v, s) {
+  return (v ?? [0, 0, 0]).map((x) => r43(x * s));
+}
+function particleNode(e, ctx) {
+  const s = ctx.scale;
+  const life = e.lifetime ?? [1, 1];
+  const speed = e.speed ?? [5, 5];
+  const props = {
+    Enabled: e.enabled ?? (e.rate ?? 0) > 0,
+    Rate: r43((e.rate ?? 0) * ctx.intensity),
+    Lifetime: { NumberRange: [r43(life[0]), r43(life[1])] },
+    Speed: { NumberRange: [r43(speed[0] * s), r43(speed[1] * s)] },
+    SpreadAngle: { Vector2: e.spread ?? [0, 0] },
+    Size: curve(e.size, 1, s),
+    Transparency: curve(e.transparency, 0),
+    Color: gradient(e.color ?? "primary", ctx),
+    LightEmission: e.lightEmission ?? 0,
+    LightInfluence: e.lightInfluence ?? 0,
+    Acceleration: { Vector3: scaleVec(e.acceleration, s) },
+    Drag: e.drag ?? 0,
+    EmissionDirection: e.direction ?? "Top",
+    Rotation: { NumberRange: e.rotation ?? [0, 0] },
+    RotSpeed: { NumberRange: e.rotSpeed ?? [0, 0] },
+    ZOffset: e.zOffset ?? 0,
+    LockedToPart: e.lockedToPart ?? false
+  };
+  const tex = texture(e.texture, e.name, ctx);
+  if (tex) props.Texture = tex;
+  if (e.squash !== void 0) props.Squash = curve(e.squash, 0);
+  if (e.orientation) props.Orientation = e.orientation;
+  if (e.brightness !== void 0) props.Brightness = e.brightness;
+  if (e.velocityInheritance !== void 0) props.VelocityInheritance = e.velocityInheritance;
+  if (e.timeScale !== void 0) props.TimeScale = e.timeScale;
+  if (e.windAffectsDrag !== void 0) props.WindAffectsDrag = e.windAffectsDrag;
+  if (e.shape && e.shape !== "point") {
+    props.Shape = { box: "Box", sphere: "Sphere", cylinder: "Cylinder", disc: "Disc" }[e.shape];
+    props.ShapeStyle = e.shapeStyle ?? "Volume";
+    props.ShapeInOut = e.shapeInOut ?? "Outward";
+    if (e.shapePartial !== void 0) props.ShapePartial = e.shapePartial;
+  }
+  if (e.flipbook) {
+    props.FlipbookLayout = e.flipbook.layout;
+    props.FlipbookMode = e.flipbook.mode ?? "Loop";
+    props.FlipbookFramerate = { NumberRange: e.flipbook.fps ?? [24, 24] };
+    props.FlipbookStartRandom = e.flipbook.startRandom ?? false;
+  }
+  return {
+    name: e.name,
+    className: "ParticleEmitter",
+    attributes: { RGbloxBurst: Math.max(0, Math.round((e.burst ?? 0) * ctx.intensity)) },
+    properties: props
+  };
+}
+function emitterNodes(e, ctx) {
+  const s = ctx.scale;
+  const type = e.type ?? "particles";
+  if (type === "particles") {
+    const node2 = particleNode(e, ctx);
+    const shaped = e.shape && e.shape !== "point";
+    if (shaped && !e.offset) return [node2];
+    return [{ name: `${e.name}Att`, className: "Attachment", properties: { CFrame: cf(scaleVec(e.offset, s)) }, children: [node2] }];
+  }
+  if (type === "shell") {
+    const size = scaleVec(e.shellSize ?? [6, 6, 6], s);
+    return [
+      {
+        name: e.name,
+        className: "Part",
+        attributes: { Rojo_Id: `${e.name}-shell` },
+        properties: {
+          Shape: e.shellShape ?? "Ball",
+          Size: { Vector3: size },
+          CFrame: cf(scaleVec(e.offset, s)),
+          Material: e.material ?? "ForceField",
+          Color: { Color3: color(e.color, ctx) },
+          Transparency: typeof e.transparency === "number" ? e.transparency : 0,
+          Anchored: false,
+          CanCollide: false,
+          CanQuery: false,
+          CanTouch: false,
+          CastShadow: false,
+          Massless: true
+        }
+      },
+      { name: `${e.name}Weld`, className: "WeldConstraint", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-shell` } }
+    ];
+  }
+  const a0 = `${e.name}-a0`;
+  const a1 = `${e.name}-a1`;
+  const axis = e.bend === "forward" ? AXIS_FORWARD : e.bend === "up" ? AXIS_UP : ID2;
+  const atts = [
+    { name: `${e.name}A0`, className: "Attachment", attributes: { Rojo_Id: a0 }, properties: { CFrame: cf(scaleVec(e.from, s), axis) } },
+    { name: `${e.name}A1`, className: "Attachment", attributes: { Rojo_Id: a1, ...e.followTarget ? { RGbloxEnd: true } : {} }, properties: { CFrame: cf(scaleVec(e.to ?? [0, 1, 0], s), axis) } }
+  ];
+  const common = {
+    Enabled: e.enabled ?? true,
+    Color: gradient(e.color ?? "primary", ctx),
+    Transparency: curve(e.transparency, 0),
+    LightEmission: e.lightEmission ?? 1,
+    LightInfluence: e.lightInfluence ?? 0,
+    FaceCamera: e.faceCamera ?? true
+  };
+  const tex = texture(e.texture, e.name, ctx);
+  if (tex) common.Texture = tex;
+  if (e.textureMode) common.TextureMode = e.textureMode;
+  if (type === "beam") {
+    const w = e.width ?? [0.5, 0.5];
+    return [
+      ...atts,
+      {
+        name: e.name,
+        className: "Beam",
+        attributes: { Rojo_Target_Attachment0: a0, Rojo_Target_Attachment1: a1 },
+        properties: {
+          ...common,
+          Width0: r43(w[0] * s),
+          Width1: r43(w[1] * s),
+          CurveSize0: r43((e.curve?.[0] ?? 0) * s),
+          CurveSize1: r43((e.curve?.[1] ?? 0) * s),
+          Segments: e.segments ?? 10,
+          ...e.textureSpeed !== void 0 ? { TextureSpeed: e.textureSpeed } : {},
+          ...e.textureLength !== void 0 ? { TextureLength: e.textureLength } : {}
+        }
+      }
+    ];
+  }
+  return [
+    ...atts,
+    {
+      name: e.name,
+      className: "Trail",
+      attributes: { Rojo_Target_Attachment0: a0, Rojo_Target_Attachment1: a1 },
+      properties: {
+        ...common,
+        Lifetime: e.trailLifetime ?? 0.3,
+        MinLength: e.minLength ?? 0.1,
+        WidthScale: curve(e.widthScale, 1)
+      }
+    }
+  ];
+}
+function lightNode(l, ctx) {
+  const cls = l.type === "spot" ? "SpotLight" : "PointLight";
+  return {
+    name: `${l.name}Att`,
+    className: "Attachment",
+    properties: { CFrame: cf(scaleVec(l.offset, ctx.scale)) },
+    children: [
+      {
+        name: l.name,
+        className: cls,
+        attributes: { RGbloxBaseBrightness: r43((l.brightness ?? 1) * ctx.intensity) },
+        properties: {
+          Color: { Color3: color(l.color ?? "primary", ctx) },
+          Brightness: r43((l.brightness ?? 1) * ctx.intensity),
+          Range: r43(Math.min(60, (l.range ?? 8) * ctx.scale)),
+          Enabled: l.enabled ?? true,
+          Shadows: l.shadows ?? false,
+          ...cls === "SpotLight" ? { Angle: l.angle ?? 60 } : {}
+        }
+      }
+    ]
+  };
+}
+function resolveSpec(spec) {
+  const base = spec.preset ? VFX_PRESETS[spec.preset] : void 0;
+  if (spec.preset && !base) throw new Error(`unknown VFX preset ${spec.preset} (see vfx_build mode=presets)`);
+  if (!base && !spec.emitters?.length) throw new Error("vfx build needs a preset or emitters");
+  let def = base ? structuredClone(base) : { family: "combat", description: "custom", palette: { primary: "#ffffff", secondary: "#aaaaaa", accent: "#ffffff" }, loop: false, duration: 1, emitters: [] };
+  if (spec.variant) {
+    if (spec.preset !== "mutation-aura") throw new Error("variant applies to preset mutation-aura only");
+    const v = AURA_VARIANTS[spec.variant];
+    if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
+    def.palette = { ...v.palette };
+    if (v.rate) def.emitters = AURA_BASE(v.rate);
+    if (v.gradient) def.emitters[0] = { ...def.emitters[0], color: v.gradient };
+    if (v.extra) def.emitters.push(...structuredClone(v.extra));
+    if (def.lights?.[0] && v.light !== void 0) def.lights[0] = { ...def.lights[0], brightness: v.light };
+  }
+  if (spec.emitters?.length) {
+    const byName = new Map(def.emitters.map((e, i) => [e.name, i]));
+    for (const e of spec.emitters) {
+      const i = byName.get(e.name);
+      if (i !== void 0) def.emitters[i] = { ...def.emitters[i], ...e };
+      else def.emitters.push(e);
+    }
+  }
+  if (spec.lights?.length) {
+    const lights = def.lights ?? [];
+    for (const l of spec.lights) {
+      const i = lights.findIndex((x) => x.name === l.name);
+      if (i >= 0) lights[i] = { ...lights[i], ...l };
+      else lights.push(l);
+    }
+    def.lights = lights;
+  }
+  if (spec.timeline) def.timeline = [...def.timeline ?? [], ...spec.timeline];
+  if (spec.loop !== void 0) def.loop = spec.loop;
+  if (spec.follow !== void 0) def.follow = spec.follow;
+  if (spec.duration !== void 0) def.duration = spec.duration;
+  if (spec.size) def.size = spec.size;
+  if (spec.orient) def.orient = spec.orient;
+  if (spec.cullDistance !== void 0) def.cullDistance = spec.cullDistance;
+  if (spec.scalability) def.scalability = { ...def.scalability ?? {}, ...spec.scalability };
+  const ctx = {
+    palette: { ...def.palette, ...spec.palette ?? {} },
+    scale: Math.min(20, Math.max(0.05, spec.scale ?? 1)),
+    intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
+    textures: spec.textures ?? {}
+  };
+  const name = safeName(spec.name ?? (spec.preset ? `${pascal2(spec.preset)}${spec.variant ? pascal2(spec.variant) : ""}` : "CustomVfx"));
+  return { def, ctx, name };
+}
+function compileVfx(spec) {
+  const { def, ctx, name } = resolveSpec(spec);
+  const s = ctx.scale;
+  const children = [];
+  for (const e of def.emitters) children.push(...emitterNodes(e, ctx));
+  for (const l of def.lights ?? []) children.push(lightNode(l, ctx));
+  const timeline = (def.timeline ?? []).map((ev) => {
+    const out = { ...ev };
+    if (ev.color !== void 0) out.color = color(ev.color, ctx);
+    if (ev.type === "burst" && ev.count === void 0) {
+      const em = def.emitters.find((x) => x.name === ev.target);
+      out.count = Math.max(1, Math.round((em?.burst ?? 10) * ctx.intensity));
+    } else if (ev.type === "burst" && ev.count !== void 0) {
+      out.count = Math.max(1, Math.round(ev.count * ctx.intensity));
+    }
+    if (ev.type === "flash" && ev.brightness !== void 0) out.brightness = r43(ev.brightness * ctx.intensity);
+    return out;
+  });
+  const maxLife = Math.max(0, ...def.emitters.map((e) => e.type === "trail" ? e.trailLifetime ?? 0.3 : e.lifetime?.[1] ?? 0));
+  const meta3 = {
+    v: 1,
+    loop: def.loop,
+    duration: def.loop ? 0 : r43(def.duration),
+    maxLifetime: r43(maxLife),
+    cullDistance: def.cullDistance ?? 400,
+    scalability: { low: 0.5, medium: 0.8, high: 1, ...def.scalability ?? {} },
+    ...def.orient ? { orient: def.orient } : {},
+    ...def.follow ? { follow: true } : {},
+    timeline
+  };
+  const size = scaleVec(def.size ?? [1, 1, 1], s).map((v) => Math.max(0.05, v));
+  const model = {
+    name,
+    className: "Part",
+    attributes: {
+      Rojo_Id: "vfx-root",
+      RGbloxVfx: JSON.stringify(meta3),
+      ...spec.preset ? { RGbloxVfxPreset: spec.preset } : {},
+      ...spec.variant ? { RGbloxVfxVariant: spec.variant } : {}
+    },
+    properties: {
+      Size: { Vector3: size },
+      Transparency: 1,
+      Anchored: true,
+      CanCollide: false,
+      CanQuery: false,
+      CanTouch: false,
+      CastShadow: false,
+      Massless: true,
+      Locked: true
+    },
+    children
+  };
+  scopeRojoRefs(model, name);
+  return { name, ...spec.preset ? { preset: spec.preset } : {}, ...spec.variant ? { variant: spec.variant } : {}, model, qa: analyzeVfx(model) };
+}
+function compileVfxBundle(specs, folderName = "VFX") {
+  const systems = specs.map((sp) => compileVfx(sp));
+  const names = /* @__PURE__ */ new Set();
+  for (const s of systems) {
+    if (names.has(s.name)) throw new Error(`duplicate VFX system name ${s.name}; give each a distinct name`);
+    names.add(s.name);
+  }
+  return { model: { name: safeName(folderName), className: "Folder", children: systems.map((s) => s.model) }, systems };
+}
+function rangeMax(v) {
+  const r = v?.NumberRange;
+  return Array.isArray(r) ? Number(r[1] ?? r[0] ?? 0) : 0;
+}
+function seqMax(v) {
+  const kps = v?.NumberSequence;
+  if (Array.isArray(kps)) return Math.max(0, ...kps.map((k) => Number(k.Value ?? 0)));
+  if (kps && Array.isArray(kps.keypoints)) return Math.max(0, ...kps.keypoints.map((k) => Number(k.value ?? 0)));
+  return typeof v === "number" ? v : 0;
+}
+function analyzeVfx(root) {
+  const issues = [];
+  const name = root.name ?? "Vfx";
+  const add = (severity, code, target2, message) => {
+    issues.push({ severity, code, target: target2, message });
+  };
+  let meta3 = {};
+  const raw = root.attributes?.RGbloxVfx;
+  if (typeof raw === "string") {
+    try {
+      meta3 = JSON.parse(raw);
+    } catch {
+      add("error", "bad-vfx-metadata", name, "RGbloxVfx attribute is not valid JSON; the player cannot read its timeline.");
+    }
+  }
+  const all = [];
+  const ids = /* @__PURE__ */ new Set();
+  const walk3 = (n) => {
+    all.push(n);
+    const id = n.attributes?.Rojo_Id;
+    if (typeof id === "string") ids.add(id);
+    for (const c of n.children ?? []) walk3(c);
+  };
+  walk3(root);
+  const emitters = all.filter((n) => n.className === "ParticleEmitter" || n.className === "Beam" || n.className === "Trail");
+  const particles = all.filter((n) => n.className === "ParticleEmitter");
+  const lights = all.filter((n) => /Light$/.test(n.className));
+  const names = new Set(all.map((n) => n.name ?? ""));
+  const timeline = meta3.timeline ?? [];
+  const loop = meta3.loop === true;
+  const duration3 = Number(meta3.duration ?? 0);
+  const burstAt = /* @__PURE__ */ new Map();
+  for (const ev of timeline) if (ev.type === "burst") burstAt.set(ev.t, (burstAt.get(ev.t) ?? 0) + Number(ev.count ?? 0));
+  let continuous = 0;
+  for (const p of particles) {
+    const rate = Number(p.properties?.Rate ?? 0);
+    const on = p.properties?.Enabled !== false;
+    if (on || timeline.some((ev) => ev.type === "enable" && ev.target === p.name)) continuous += rate * rangeMax(p.properties?.Lifetime);
+  }
+  const peak = Math.round(continuous + Math.max(0, ...burstAt.values()));
+  if (peak > 1200) add("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
+  else if (peak > 400) add("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
+  for (const p of particles) {
+    const size = seqMax(p.properties?.Size);
+    const rate = Number(p.properties?.Rate ?? 0);
+    const life = rangeMax(p.properties?.Lifetime);
+    const tex = String(p.properties?.Texture ?? "");
+    if (size > 8 && rate * life > 20 && Number(p.properties?.LightEmission ?? 0) > 0.3) add("warning", "overdraw-risk", p.name ?? "", `Large (${size} studs), many (${Math.round(rate * life)}) additive particles overlap on screen; this costs fill rate on phones.`);
+    if (/rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", p.name ?? "", "Texture is rbxassetid://0; set a real asset id or a built-in texture name.");
+    if (life > 10 && !loop) add("warning", "long-lifetime", p.name ?? "", `Lifetime ${life}s outlives the one-shot system; cleanup waits for the longest particle.`);
+    const hasBurst = timeline.some((ev) => ev.type === "burst" && ev.target === p.name);
+    const enabledLater = timeline.some((ev) => ev.type === "enable" && ev.target === p.name);
+    if (rate <= 0 && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
+    else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
+  }
+  for (const n of all) {
+    const tex = String(n.properties?.Texture ?? "");
+    if ((n.className === "Beam" || n.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", n.name ?? "", "Texture is rbxassetid://0.");
+    if (n.className === "Beam" || n.className === "Trail") {
+      const t0 = n.attributes?.Rojo_Target_Attachment0;
+      const t1 = n.attributes?.Rojo_Target_Attachment1;
+      const ok2 = typeof t0 === "string" && typeof t1 === "string" && ids.has(t0) && ids.has(t1);
+      if (!ok2) add("error", n.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n.name ?? "", `${n.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
+    }
+  }
+  const shadowLights = lights.filter((l) => l.properties?.Shadows === true).length;
+  if (lights.length > 2 || shadowLights > 0) add("warning", "vfx-light-overload", name, `${lights.length} light(s), ${shadowLights} casting shadows; VFX lights should be <= 2 and never cast shadows.`);
+  if (emitters.length > 10) add("warning", "excessive-emitters", name, `${emitters.length} emitters in one system; merge layers or split into two systems.`);
+  if (!loop && !(duration3 > 0)) add("error", "oneshot-never-ends", name, "One-shot system without a positive duration never cleans up; set duration or loop.");
+  for (const ev of timeline) {
+    if (ev.target && !names.has(ev.target)) add("error", "timeline-unknown-target", ev.target, `Timeline ${ev.type} at ${ev.t}s targets "${ev.target}", which is not in the system.`);
+  }
+  const scal = meta3.scalability;
+  if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
+  const solid = all.filter((n) => (n === root || n.className === "Part") && (n.properties?.CanCollide !== false || n.properties?.CanQuery !== false || n.properties?.CanTouch !== false));
+  for (const n of solid) add("warning", "vfx-collision-waste", n.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  const errors = issues.filter((i) => i.severity === "error").length;
+  const warnings = issues.length - errors;
+  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  return {
+    system: name,
+    loop,
+    duration: duration3,
+    emitterCount: emitters.length,
+    lightCount: lights.length,
+    estimatedPeakParticles: peak,
+    timelineEvents: timeline.length,
+    score,
+    grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F",
+    issues
+  };
+}
+function analyzeVfxTree(node2) {
+  if (node2.attributes?.RGbloxVfx !== void 0 || node2.className === "Part" && (node2.children ?? []).some((c) => /ParticleEmitter|Beam|Trail|Attachment/.test(c.className))) return [analyzeVfx(node2)];
+  return (node2.children ?? []).flatMap((c) => analyzeVfxTree(c));
+}
+
+// src/luau/runtime.ts
+var LUAU_RUNTIMES = {
+  AnimGraph: '--!strict\n-- RGblox AnimGraph (generated by anim_build, static runtime; see ADR-011).\n-- A small animation state machine in the spirit of an Anim Blueprint: states with single clips or 1D blend spaces,\n-- parameter-driven transitions, upper-body action slots and animation markers that can trigger VFX.\n--\n--   local graph = AnimGraph.new(animator, config, { library = Animations, vfx = VfxPlayer, character = character })\n--   graph:bindHumanoid(humanoid)\n--   graph:start()\n--   graph:playAction("Punch")\n\nlocal AnimGraph = {}\n\nexport type Param = number | boolean\n\nexport type Condition = { param: string, op: string, value: Param }\n\nexport type Transition = { to: string, when: { Condition }?, after: number?, fade: number? }\n\nexport type BlendPoint = { at: number, anim: string, speed: number? }\n\nexport type StateDef = {\n	anim: string?,\n	blend: { param: string, points: { BlendPoint } }?,\n	speed: number?,\n	fade: number?,\n	transitions: { Transition }?,\n}\n\nexport type ActionDef = { anim: string, fade: number?, speed: number?, weight: number?, priority: string? }\n\nexport type Config = {\n	name: string?,\n	animations: { [string]: string },\n	initial: string,\n	states: { [string]: StateDef },\n	anyState: { Transition }?,\n	actions: { [string]: ActionDef }?,\n	markers: { [string]: string }?,\n	params: { [string]: Param }?,\n}\n\nexport type Options = { library: Instance?, vfx: any, character: Instance? }\n\nexport type Graph = {\n	config: Config,\n	animator: Animator,\n	character: Instance?,\n	state: string,\n	stateTime: number,\n	params: { [string]: Param },\n	setParam: (self: Graph, name: string, value: Param) -> (),\n	update: (self: Graph, dt: number) -> (),\n	start: (self: Graph) -> (),\n	playAction: (self: Graph, name: string, speed: number?) -> AnimationTrack?,\n	stopAction: (self: Graph, name: string, fade: number?) -> (),\n	onMarker: (self: Graph, marker: string, callback: (track: AnimationTrack, value: string) -> ()) -> (),\n	bindHumanoid: (self: Graph, humanoid: Humanoid) -> (),\n	destroy: (self: Graph) -> (),\n	_library: Instance?,\n	_vfx: any,\n	_tracks: { [string]: AnimationTrack },\n	_missing: { [string]: boolean },\n	_handlers: { [string]: { (track: AnimationTrack, value: string) -> () } },\n	_connections: { RBXScriptConnection },\n	_markerFx: { [string]: any },\n	_root: BasePart?,\n	_destroyed: boolean,\n}\n\nlocal registry: { [Instance]: Graph } = setmetatable({}, { __mode = "k" }) :: any\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (unit-tested under Lune)\n\nfunction AnimGraph.compare(a: Param?, op: string, b: Param): boolean\n	if a == nil then\n		a = if type(b) == "boolean" then false else 0\n	end\n	if op == "==" then\n		return a == b\n	elseif op == "~=" or op == "!=" then\n		return a ~= b\n	end\n	if type(a) ~= "number" or type(b) ~= "number" then\n		return false\n	end\n	if op == ">" then\n		return a > b\n	elseif op == ">=" then\n		return a >= b\n	elseif op == "<" then\n		return a < b\n	elseif op == "<=" then\n		return a <= b\n	end\n	return false\nend\n\nlocal function matches(tr: Transition, params: { [string]: Param }, stateTime: number): boolean\n	if tr.after and stateTime < tr.after then\n		return false\n	end\n	for _, c in tr.when or {} :: { Condition } do\n		if not AnimGraph.compare(params[c.param], c.op, c.value) then\n			return false\n		end\n	end\n	return true\nend\n\n-- First transition that fires from `current` (any-state transitions first), or nil.\nfunction AnimGraph.evaluate(\n	config: Config,\n	current: string,\n	params: { [string]: Param },\n	stateTime: number\n): Transition?\n	for _, tr in config.anyState or {} :: { Transition } do\n		if tr.to ~= current and matches(tr, params, stateTime) then\n			return tr\n		end\n	end\n	local def = config.states[current]\n	if not def then\n		return nil\n	end\n	for _, tr in def.transitions or {} :: { Transition } do\n		if tr.to ~= current and matches(tr, params, stateTime) then\n			return tr\n		end\n	end\n	return nil\nend\n\n-- 1D blend-space weights (sum to 1) for `value` over points sorted by `at`.\nfunction AnimGraph.blendWeights(points: { BlendPoint }, value: number): { [string]: number }\n	local out: { [string]: number } = {}\n	local n = #points\n	if n == 0 then\n		return out\n	end\n	local sorted = table.clone(points)\n	table.sort(sorted, function(a: BlendPoint, b: BlendPoint): boolean\n		return a.at < b.at\n	end)\n	if value <= sorted[1].at then\n		out[sorted[1].anim] = 1\n		return out\n	end\n	if value >= sorted[n].at then\n		out[sorted[n].anim] = 1\n		return out\n	end\n	for i = 1, n - 1 do\n		local a, b = sorted[i], sorted[i + 1]\n		if value >= a.at and value <= b.at then\n			local span = b.at - a.at\n			local w = if span > 0 then (value - a.at) / span else 1\n			out[a.anim] = (out[a.anim] or 0) + (1 - w)\n			out[b.anim] = (out[b.anim] or 0) + w\n			return out\n		end\n	end\n	return out\nend\n\n-- Playback speed that keeps feet from sliding: actual speed / the clip\'s authored speed (clamped).\nfunction AnimGraph.playbackSpeed(point: BlendPoint, value: number): number\n	local authored = point.speed\n	if not authored or authored <= 0 or value <= 0 then\n		return 1\n	end\n	return math.clamp(value / authored, 0.5, 2)\nend\n\n-- Parses a marker VFX spec: "preset@PartName", "preset" or "stop:preset"; several joined with ";".\nfunction AnimGraph.parseMarkerSpec(spec: string): { { stop: boolean, preset: string, part: string? } }\n	local out = {}\n	for _, piece in string.split(spec, ";") do\n		local item = string.gsub(piece, "^%s+", "")\n		item = string.gsub(item, "%s+$", "")\n		if item ~= "" then\n			local stop = string.sub(item, 1, 5) == "stop:"\n			if stop then\n				item = string.sub(item, 6)\n			end\n			local at = string.find(item, "@", 1, true)\n			local preset = if at then string.sub(item, 1, at - 1) else item\n			local part = if at then string.sub(item, at + 1) else nil\n			table.insert(out, { stop = stop, preset = preset, part = if part == "" then nil else part })\n		end\n	end\n	return out\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Runtime\n\nlocal GraphMethods = {}\nGraphMethods.__index = GraphMethods\n\nlocal function animationId(self: Graph, key: string): string?\n	local id = self.config.animations[key]\n	if id and id ~= "" and id ~= "rbxassetid://0" then\n		return id\n	end\n	-- Unpublished clip: Studio can preview the KeyframeSequence through a temporary id.\n	if not game:GetService("RunService"):IsStudio() then\n		return nil\n	end\n	local lib = self._library\n	local ks = if lib then lib:FindFirstChild(key, true) else nil\n	if ks and ks:IsA("KeyframeSequence") then\n		local ok, temp = pcall(function(): string\n			return game:GetService("KeyframeSequenceProvider"):RegisterKeyframeSequence(ks)\n		end)\n		if ok then\n			return temp\n		end\n	end\n	return nil\nend\n\nlocal function connectMarker(self: Graph, track: AnimationTrack, marker: string)\n	local conn = track:GetMarkerReachedSignal(marker):Connect(function(value: string?)\n		local list = self._handlers[marker]\n		if list then\n			for _, fn in list do\n				task.spawn(fn, track, value or "")\n			end\n		end\n	end)\n	table.insert(self._connections, conn)\nend\n\nlocal function getTrack(self: Graph, key: string): AnimationTrack?\n	local cached = self._tracks[key]\n	if cached then\n		return cached\n	end\n	if self._missing[key] then\n		return nil\n	end\n	local id = animationId(self, key)\n	if not id then\n		self._missing[key] = true\n		warn(`[RGblox AnimGraph] animation {key} has no published id; publish it and set config.animations.{key}`)\n		return nil\n	end\n	local anim = Instance.new("Animation")\n	anim.Name = key\n	anim.AnimationId = id\n	local ok, track = pcall(function(): AnimationTrack\n		return self.animator:LoadAnimation(anim)\n	end)\n	if not ok then\n		self._missing[key] = true\n		warn(`[RGblox AnimGraph] could not load {key}: {track}`)\n		return nil\n	end\n	self._tracks[key] = track\n	for marker in self._handlers do\n		connectMarker(self, track, marker)\n	end\n	return track\nend\n\nlocal function stateAnims(def: StateDef?): { [string]: boolean }\n	local out: { [string]: boolean } = {}\n	if not def then\n		return out\n	end\n	if def.anim then\n		out[def.anim] = true\n	end\n	if def.blend then\n		for _, p in def.blend.points do\n			out[p.anim] = true\n		end\n	end\n	return out\nend\n\nlocal function applyState(self: Graph, fade: number)\n	local def = self.config.states[self.state]\n	if not def then\n		return\n	end\n	local rate = def.speed or 1\n	if def.blend then\n		local raw = self.params[def.blend.param]\n		local value = if type(raw) == "number" then raw else 0\n		local weights = AnimGraph.blendWeights(def.blend.points, value)\n		for _, p in def.blend.points do\n			local track = getTrack(self, p.anim)\n			if track then\n				local w = weights[p.anim] or 0\n				if w > 0.001 then\n					if not track.IsPlaying then\n						track:Play(fade, w, 1)\n					end\n					track:AdjustWeight(w, 0.12)\n					track:AdjustSpeed(AnimGraph.playbackSpeed(p, value) * rate)\n				elseif track.IsPlaying then\n					track:Stop(fade)\n				end\n			end\n		end\n	elseif def.anim then\n		local track = getTrack(self, def.anim)\n		if track and not track.IsPlaying and self.stateTime == 0 then\n			track:Play(fade, 1, rate)\n		end\n	end\nend\n\nlocal function enter(self: Graph, nextState: string, fade: number?)\n	local old = self.config.states[self.state]\n	local new = self.config.states[nextState]\n	local f = fade or (new and new.fade) or 0.2\n	local keep = stateAnims(new)\n	for key in stateAnims(old) do\n		local track = self._tracks[key]\n		if track and track.IsPlaying and not keep[key] then\n			track:Stop(f)\n		end\n	end\n	self.state = nextState\n	self.stateTime = 0\n	applyState(self, f)\nend\n\nfunction GraphMethods.setParam(self: Graph, name: string, value: Param)\n	self.params[name] = value\nend\n\nfunction GraphMethods.update(self: Graph, dt: number)\n	if self._destroyed then\n		return\n	end\n	local root = self._root\n	if root then\n		self.params.verticalSpeed = root.AssemblyLinearVelocity.Y\n	end\n	self.stateTime += dt\n	local tr = AnimGraph.evaluate(self.config, self.state, self.params, self.stateTime)\n	if tr and self.config.states[tr.to] then\n		enter(self, tr.to, tr.fade)\n	else\n		applyState(self, 0.2)\n	end\nend\n\nfunction GraphMethods.start(self: Graph)\n	enter(self, self.state, 0)\n	local conn = game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n		self:update(dt)\n	end)\n	table.insert(self._connections, conn)\nend\n\nfunction GraphMethods.playAction(self: Graph, name: string, speed: number?): AnimationTrack?\n	local actions = self.config.actions or {}\n	local def: ActionDef = actions[name] or { anim = name }\n	local track = getTrack(self, def.anim)\n	if not track then\n		return nil\n	end\n	if def.priority then\n		pcall(function()\n			track.Priority = (Enum.AnimationPriority :: any)[def.priority :: string]\n		end)\n	end\n	track:Play(def.fade or 0.1, def.weight or 1, speed or def.speed or 1)\n	return track\nend\n\nfunction GraphMethods.stopAction(self: Graph, name: string, fade: number?)\n	local actions = self.config.actions or {}\n	local def = actions[name]\n	local track = self._tracks[if def then def.anim else name]\n	if track and track.IsPlaying then\n		track:Stop(fade or 0.15)\n	end\nend\n\nfunction GraphMethods.onMarker(self: Graph, marker: string, callback: (track: AnimationTrack, value: string) -> ())\n	local list = self._handlers[marker]\n	if not list then\n		list = {}\n		self._handlers[marker] = list\n		for _, track in self._tracks do\n			connectMarker(self, track, marker)\n		end\n	end\n	table.insert(list, callback)\nend\n\nfunction GraphMethods.bindHumanoid(self: Graph, humanoid: Humanoid)\n	self._root = humanoid.RootPart\n	self.params.speed = 0\n	self.params.airborne = false\n	self.params.jumping = false\n	self.params.climbing = false\n	self.params.swimming = false\n	table.insert(\n		self._connections,\n		humanoid.Running:Connect(function(speed: number)\n			self.params.speed = speed\n		end)\n	)\n	table.insert(\n		self._connections,\n		humanoid.Climbing:Connect(function(speed: number)\n			self.params.climbSpeed = speed\n		end)\n	)\n	table.insert(\n		self._connections,\n		humanoid.StateChanged:Connect(function(_old: Enum.HumanoidStateType, new: Enum.HumanoidStateType)\n			local S = Enum.HumanoidStateType\n			self.params.jumping = new == S.Jumping\n			self.params.airborne = new == S.Jumping or new == S.Freefall\n			self.params.climbing = new == S.Climbing\n			self.params.swimming = new == S.Swimming\n			if new == S.Landed or new == S.Running then\n				self.params.airborne = false\n			end\n		end)\n	)\nend\n\nfunction GraphMethods.destroy(self: Graph)\n	if self._destroyed then\n		return\n	end\n	self._destroyed = true\n	for _, c in self._connections do\n		c:Disconnect()\n	end\n	table.clear(self._connections)\n	for _, track in self._tracks do\n		track:Stop(0.1)\n	end\n	for _, h in self._markerFx do\n		pcall(function()\n			h.stop()\n		end)\n	end\n	local character = self.character\n	if character and registry[character] == self then\n		registry[character] = nil\n	end\nend\n\nlocal function partFor(character: Instance?, name: string?): Instance?\n	if not character then\n		return nil\n	end\n	local part = if name then character:FindFirstChild(name, true) else nil\n	if part then\n		return part\n	end\n	return character:FindFirstChild("HumanoidRootPart")\nend\n\n-- Creates a graph for an Animator. Config markers ("Hit" = "hit-spark@RightHand") play VFX through opts.vfx.\nfunction AnimGraph.new(animator: Animator, config: Config, opts: Options?): Graph\n	local o: Options = opts or { vfx = nil }\n	local params: { [string]: Param } = if config.params then table.clone(config.params) else {}\n	local fields = {\n		config = config,\n		animator = animator,\n		character = o.character,\n		state = config.initial,\n		stateTime = 0,\n		params = params,\n		_library = o.library,\n		_vfx = o.vfx,\n		_tracks = {},\n		_missing = {},\n		_handlers = {},\n		_connections = {},\n		_markerFx = {},\n		_root = nil,\n		_destroyed = false,\n	}\n	local self = (setmetatable(fields, GraphMethods) :: any) :: Graph\n	for marker, spec in config.markers or {} :: { [string]: string } do\n		local items = AnimGraph.parseMarkerSpec(spec)\n		self:onMarker(marker, function()\n			local vfx = self._vfx\n			if not vfx then\n				return\n			end\n			for _, item in items do\n				if item.stop then\n					local h = self._markerFx[item.preset]\n					if h then\n						h.stop()\n						self._markerFx[item.preset] = nil\n					end\n				else\n					local target = partFor(self.character, item.part)\n					if target then\n						local h = vfx.play(item.preset, target)\n						if h then\n							self._markerFx[item.preset] = h\n						end\n					end\n				end\n			end\n		end)\n	end\n	if o.character then\n		registry[o.character] = self\n		o.character.AncestryChanged:Connect(function(_child: Instance, parent: Instance?)\n			if parent == nil then\n				self:destroy()\n			end\n		end)\n	end\n	return self\nend\n\n-- The graph driving a character (for gameplay scripts: AnimGraph.get(character):playAction("Punch")).\nfunction AnimGraph.get(character: Instance): Graph?\n	return registry[character]\nend\n\nreturn AnimGraph\n',
+  IKRig: '--!strict\n-- RGblox IKRig (generated by anim_build, static runtime; see ADR-011).\n-- Procedural layers on top of keyframed animation, in the spirit of a Control Rig, built on IKControl:\n-- foot planting on uneven ground, head look-at (a point, a part or the camera) and hand reach.\n-- Designed for R15; on R6 only look-at is available.\n--\n--   local rig = IKRig.new(character)\n--   rig:footPlant(true)\n--   rig:lookAtCamera(true, 0.5)\n--   rig:reach("Right", doorHandle, 1)\n\nlocal IKRig = {}\n\nexport type Side = "Left" | "Right"\n\nexport type Rig = {\n	character: Model,\n	humanoid: Humanoid,\n	r15: boolean,\n	lookAt: (self: Rig, target: (Vector3 | BasePart)?, weight: number?) -> (),\n	lookAtCamera: (self: Rig, enabled: boolean, weight: number?) -> (),\n	footPlant: (self: Rig, enabled: boolean) -> (),\n	reach: (self: Rig, side: Side, target: (Vector3 | BasePart)?, weight: number?) -> (),\n	destroy: (self: Rig) -> (),\n	_controls: { [string]: IKControl },\n	_targets: { [string]: Attachment },\n	_goals: { [string]: number },\n	_follow: { [string]: (Vector3 | BasePart)? },\n	_lookCamera: boolean,\n	_feet: boolean,\n	_connections: { RBXScriptConnection },\n	_destroyed: boolean,\n}\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (unit-tested under Lune)\n\n-- How strongly to plant a foot given the gap between its sole and the ground below (negative = sunk in).\nfunction IKRig.plantWeight(gap: number, reach: number): number\n	if gap <= 0 then\n		return 1\n	end\n	if gap >= reach then\n		return 0\n	end\n	local fadeStart = reach * 0.5\n	if gap <= fadeStart then\n		return 1\n	end\n	return 1 - (gap - fadeStart) / (reach - fadeStart)\nend\n\n-- Exponential smoothing that is frame-rate independent.\nfunction IKRig.approach(current: number, goal: number, dt: number, halfLife: number): number\n	if halfLife <= 0 then\n		return goal\n	end\n	local k = 1 - 0.5 ^ (dt / halfLife)\n	return current + (goal - current) * k\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Runtime\n\nlocal RigMethods = {}\nRigMethods.__index = RigMethods\n\nlocal function targetFor(self: Rig, key: string): Attachment\n	local existing = self._targets[key]\n	if existing then\n		return existing\n	end\n	local a = Instance.new("Attachment")\n	a.Name = `RGbloxIK_{self.character.Name}_{key}`\n	a.Parent = workspace.Terrain\n	self._targets[key] = a\n	return a\nend\n\nlocal function controlFor(\n	self: Rig,\n	key: string,\n	kind: Enum.IKControlType,\n	chainRoot: string,\n	endEffector: string\n): IKControl?\n	local existing = self._controls[key]\n	if existing then\n		return existing\n	end\n	local root = self.character:FindFirstChild(chainRoot, true)\n	local effector = self.character:FindFirstChild(endEffector, true)\n	if not root or not effector then\n		return nil\n	end\n	local c = Instance.new("IKControl")\n	c.Name = `RGblox{key}`\n	c.Type = kind\n	c.ChainRoot = root\n	c.EndEffector = effector\n	c.Target = targetFor(self, key)\n	c.Weight = 0\n	c.SmoothTime = 0.05\n	c.Parent = self.humanoid\n	self._controls[key] = c\n	self._goals[key] = 0\n	return c\nend\n\nlocal function positionOf(target: (Vector3 | BasePart)?): Vector3?\n	if target == nil then\n		return nil\n	end\n	if typeof(target) == "Vector3" then\n		return target\n	end\n	return target.Position\nend\n\nlocal function stepFeet(self: Rig)\n	local params = RaycastParams.new()\n	params.FilterType = Enum.RaycastFilterType.Exclude\n	params.FilterDescendantsInstances = { self.character }\n	local state = self.humanoid:GetState()\n	local grounded = state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.Landed\n	local slow = self.humanoid.MoveDirection.Magnitude < 0.1\n	for _, side in { "Left", "Right" } do\n		local key = `{side}Foot`\n		local foot = self.character:FindFirstChild(`{side}Foot`)\n		local c = self._controls[key]\n		if c and foot and foot:IsA("BasePart") then\n			local origin = foot.Position + Vector3.new(0, 1.5, 0)\n			local hit = workspace:Raycast(origin, Vector3.new(0, -4, 0), params)\n			local goal = 0\n			if hit and grounded and slow then\n				local sole = foot.Position.Y - foot.Size.Y / 2\n				goal = IKRig.plantWeight(sole - hit.Position.Y, 1.2)\n				targetFor(self, key).WorldPosition = hit.Position + Vector3.new(0, foot.Size.Y / 2, 0)\n			end\n			self._goals[key] = goal\n		end\n	end\nend\n\nlocal function step(self: Rig, dt: number)\n	if self._destroyed then\n		return\n	end\n	if self._feet then\n		stepFeet(self)\n	end\n	if self._lookCamera then\n		local camera = workspace.CurrentCamera\n		if camera then\n			targetFor(self, "Look").WorldPosition = camera.CFrame.Position + camera.CFrame.LookVector * 60\n		end\n	end\n	for key, target in self._follow do\n		local pos = positionOf(target)\n		if pos then\n			targetFor(self, key).WorldPosition = pos\n		end\n	end\n	for key, c in self._controls do\n		c.Weight = IKRig.approach(c.Weight, self._goals[key] or 0, dt, 0.06)\n	end\nend\n\nfunction RigMethods.lookAt(self: Rig, target: (Vector3 | BasePart)?, weight: number?)\n	local c = controlFor(self, "Look", Enum.IKControlType.LookAt, if self.r15 then "UpperTorso" else "Torso", "Head")\n	if not c then\n		return\n	end\n	self._lookCamera = false\n	self._follow.Look = target\n	self._goals.Look = if target ~= nil then weight or 0.6 else 0\nend\n\nfunction RigMethods.lookAtCamera(self: Rig, enabled: boolean, weight: number?)\n	local c = controlFor(self, "Look", Enum.IKControlType.LookAt, if self.r15 then "UpperTorso" else "Torso", "Head")\n	if not c then\n		return\n	end\n	self._follow.Look = nil\n	self._lookCamera = enabled\n	self._goals.Look = if enabled then weight or 0.5 else 0\nend\n\nfunction RigMethods.footPlant(self: Rig, enabled: boolean)\n	if not self.r15 then\n		warn("[RGblox IKRig] foot planting needs an R15 character")\n		return\n	end\n	for _, side in { "Left", "Right" } do\n		controlFor(self, `{side}Foot`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`)\n		if not enabled then\n			self._goals[`{side}Foot`] = 0\n		end\n	end\n	self._feet = enabled\nend\n\nfunction RigMethods.reach(self: Rig, side: Side, target: (Vector3 | BasePart)?, weight: number?)\n	if not self.r15 then\n		warn("[RGblox IKRig] hand reach needs an R15 character")\n		return\n	end\n	local key = `{side}Hand`\n	local c = controlFor(self, key, Enum.IKControlType.Position, `{side}UpperArm`, `{side}Hand`)\n	if not c then\n		return\n	end\n	self._follow[key] = target\n	self._goals[key] = if target ~= nil then weight or 1 else 0\nend\n\nfunction RigMethods.destroy(self: Rig)\n	if self._destroyed then\n		return\n	end\n	self._destroyed = true\n	for _, conn in self._connections do\n		conn:Disconnect()\n	end\n	for _, c in self._controls do\n		c:Destroy()\n	end\n	for _, a in self._targets do\n		a:Destroy()\n	end\n	table.clear(self._controls)\n	table.clear(self._targets)\nend\n\nfunction IKRig.new(character: Model): Rig\n	local humanoid = character:FindFirstChildOfClass("Humanoid")\n	assert(humanoid, "[RGblox IKRig] character has no Humanoid")\n	local fields = {\n		character = character,\n		humanoid = humanoid,\n		r15 = humanoid.RigType == Enum.HumanoidRigType.R15,\n		_controls = {},\n		_targets = {},\n		_goals = {},\n		_follow = {},\n		_lookCamera = false,\n		_feet = false,\n		_connections = {},\n		_destroyed = false,\n	}\n	local self = (setmetatable(fields, RigMethods) :: any) :: Rig\n	table.insert(\n		self._connections,\n		game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n			step(self, dt)\n		end)\n	)\n	table.insert(\n		self._connections,\n		character.AncestryChanged:Connect(function(_child: Instance, parent: Instance?)\n			if parent == nil then\n				self:destroy()\n			end\n		end)\n	)\n	return self\nend\n\nreturn IKRig\n',
+  VfxPlayer: '--!strict\n-- RGblox VfxPlayer (generated by vfx_build, static runtime; see ADR-011).\n-- Plays RGblox VFX templates: an invisible root Part whose RGbloxVfx attribute holds the timeline, scalability tiers\n-- and cleanup data. Templates live in a library Folder as parts (.model.json) or as Luau builder ModuleScripts.\n--\n--   local VfxPlayer = require(path.to.VfxPlayer)\n--   VfxPlayer.setLibrary(ReplicatedStorage.Shared.VFX)\n--   local fx = VfxPlayer.play("hit-spark", enemy.HumanoidRootPart, { scale = 1.5 })\n--   local aura = VfxPlayer.play("MutationAuraGold", pet.PrimaryPart, { follow = true })\n--   aura.stop()\n\nlocal VfxPlayer = {}\n\nexport type Quality = "low" | "medium" | "high"\n\nexport type TimelineEvent = {\n	t: number,\n	type: string,\n	target: string?,\n	count: number?,\n	prop: string?,\n	to: number?,\n	duration: number?,\n	easing: string?,\n	direction: string?,\n	magnitude: number?,\n	frequency: number?,\n	brightness: number?,\n	color: { number }?,\n	soundId: string?,\n	volume: number?,\n	amount: number?,\n	every: number?,\n	minQuality: string?,\n}\n\nexport type Meta = {\n	v: number,\n	loop: boolean,\n	duration: number,\n	maxLifetime: number,\n	cullDistance: number,\n	scalability: { [string]: number },\n	orient: { number }?,\n	follow: boolean?,\n	timeline: { TimelineEvent },\n}\n\nexport type Scheduled = { t: number, every: number?, event: TimelineEvent }\n\nexport type PlayOptions = {\n	scale: number?,\n	intensity: number?,\n	duration: number?,\n	color: Color3?,\n	follow: boolean?,\n	offset: CFrame?,\n	to: (Vector3 | BasePart)?,\n	parent: Instance?,\n	quality: Quality?,\n}\n\nexport type Handle = {\n	name: string,\n	root: BasePart,\n	stop: (immediate: boolean?) -> (),\n	setTarget: (to: Vector3 | BasePart) -> (),\n	isPlaying: () -> boolean,\n}\n\ntype Active = {\n	handle: Handle,\n	loop: boolean,\n	started: number,\n}\n\nlocal QUALITY_RANK: { [string]: number } = { low = 1, medium = 2, high = 3 }\n\nlocal library: Instance? = nil\nlocal quality: Quality = "high"\nlocal budget = 24\nlocal shakeEnabled = true\nlocal templates: { [string]: BasePart } = {}\nlocal metaCache: { [BasePart]: Meta } = {}\nlocal active: { Active } = {}\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (no Roblox services; unit-tested under Lune)\n\nfunction VfxPlayer.templateName(name: string): string\n	if not string.find(name, "-", 1, true) then\n		return name\n	end\n	local parts = string.split(name, "-")\n	for i, part in parts do\n		parts[i] = string.upper(string.sub(part, 1, 1)) .. string.sub(part, 2)\n	end\n	return table.concat(parts)\nend\n\nfunction VfxPlayer.qualityMultiplier(meta: Meta, q: Quality): number\n	local m = meta.scalability and meta.scalability[q]\n	if typeof(m) ~= "number" then\n		return 1\n	end\n	return math.clamp(m, 0, 1)\nend\n\nfunction VfxPlayer.scaledCount(count: number, mult: number): number\n	if count <= 0 then\n		return 0\n	end\n	return math.max(1, math.floor(count * mult + 0.5))\nend\n\nfunction VfxPlayer.compileTimeline(meta: Meta, q: Quality): { Scheduled }\n	local rank = QUALITY_RANK[q] or 3\n	local out: { Scheduled } = {}\n	local events: { TimelineEvent } = meta.timeline or {}\n	for _, ev in events do\n		local need = ev.minQuality and QUALITY_RANK[ev.minQuality] or 1\n		if rank >= need then\n			local every = if meta.loop and ev.every and ev.every > 0 then ev.every else nil\n			table.insert(out, { t = math.max(0, ev.t or 0), every = every, event = ev })\n		end\n	end\n	table.sort(out, function(a: Scheduled, b: Scheduled): boolean\n		return a.t < b.t\n	end)\n	return out\nend\n\n-- Events whose occurrence time falls in [from, to). Repeating events can occur more than once per window (capped).\nfunction VfxPlayer.occurrences(timeline: { Scheduled }, from: number, to: number): { TimelineEvent }\n	local out: { TimelineEvent } = {}\n	for _, s in timeline do\n		local every = s.every\n		if every then\n			local k = if from > s.t then math.ceil((from - s.t) / every - 1e-9) else 0\n			local n = 0\n			while s.t + k * every < to and n < 8 do\n				if s.t + k * every >= from then\n					table.insert(out, s.event)\n				end\n				k += 1\n				n += 1\n			end\n		elseif s.t >= from and s.t < to then\n			table.insert(out, s.event)\n		end\n	end\n	return out\nend\n\n-- Seconds after start at which a one-shot system is destroyed (duration plus the longest particle lifetime).\nfunction VfxPlayer.cleanupTime(meta: Meta, duration: number?): number\n	local d = duration or meta.duration or 0\n	return d + (meta.maxLifetime or 0) + 0.1\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Configuration\n\nfunction VfxPlayer.setLibrary(folder: Instance)\n	library = folder\n	table.clear(templates)\nend\n\nfunction VfxPlayer.setQuality(q: Quality)\n	quality = q\nend\n\nfunction VfxPlayer.getQuality(): Quality\n	return quality\nend\n\n-- Picks a tier from the player\'s graphics level (client only; keeps the current tier elsewhere).\nfunction VfxPlayer.autoQuality(): Quality\n	local ok, level = pcall(function(): number\n		local gameSettings = UserSettings():GetService("UserGameSettings")\n		return gameSettings.SavedQualityLevel.Value\n	end)\n	if ok and typeof(level) == "number" and level > 0 then\n		quality = if level <= 3 then "low" elseif level <= 7 then "medium" else "high"\n	end\n	return quality\nend\n\nfunction VfxPlayer.setBudget(maxActive: number)\n	budget = math.max(1, math.floor(maxActive))\nend\n\n-- Camera shake can be turned off for motion-sensitive players.\nfunction VfxPlayer.setShakeEnabled(enabled: boolean)\n	shakeEnabled = enabled\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Template resolution\n\nlocal function findIn(root: Instance, name: string): Instance?\n	return root:FindFirstChild(name, true)\nend\n\nlocal function defaultLibrary(): Instance?\n	local rs = game:GetService("ReplicatedStorage")\n	local shared = rs:FindFirstChild("Shared")\n	local vfx = shared and shared:FindFirstChild("VFX") or rs:FindFirstChild("VFX")\n	return vfx\nend\n\nlocal function resolve(name: string): BasePart?\n	local key = VfxPlayer.templateName(name)\n	local cached = templates[key]\n	if cached then\n		return cached\n	end\n	local lib = library or defaultLibrary()\n	if not lib then\n		return nil\n	end\n	local found = findIn(lib, key) or findIn(lib, key .. "Builder")\n	local template: BasePart? = nil\n	if found and found:IsA("BasePart") then\n		template = found\n	elseif found and found:IsA("ModuleScript") then\n		local ok, builder = pcall(function(): any\n			return require(found) :: any\n		end)\n		if ok and type(builder) == "function" then\n			local built = (builder :: (Instance?) -> Instance)(nil)\n			if built:IsA("BasePart") then\n				template = built\n			end\n		end\n	end\n	if template then\n		templates[key] = template\n	end\n	return template\nend\n\nlocal function readMeta(template: BasePart): Meta\n	local cached = metaCache[template]\n	if cached then\n		return cached\n	end\n	local raw = template:GetAttribute("RGbloxVfx")\n	local meta: Meta = {\n		v = 1,\n		loop = false,\n		duration = 1,\n		maxLifetime = 1,\n		cullDistance = 400,\n		scalability = {},\n		timeline = {},\n	}\n	if type(raw) == "string" then\n		local ok, decoded = pcall(function(): any\n			return game:GetService("HttpService"):JSONDecode(raw)\n		end)\n		if ok and type(decoded) == "table" then\n			meta = decoded :: Meta\n		end\n	end\n	metaCache[template] = meta\n	return meta\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Instance helpers\n\n-- Clone keeps references inside the copy; the Rojo_* attributes are a fallback when a template lost them.\nlocal function bindRefs(root: Instance)\n	local byId: { [string]: Instance } = {}\n	for _, d in root:GetDescendants() do\n		local id = d:GetAttribute("Rojo_Id")\n		if type(id) == "string" then\n			byId[id] = d\n		end\n	end\n	local rid = root:GetAttribute("Rojo_Id")\n	if type(rid) == "string" then\n		byId[rid] = root\n	end\n	for _, d in root:GetDescendants() do\n		for key, value in d:GetAttributes() do\n			if type(value) == "string" and string.sub(key, 1, 12) == "Rojo_Target_" then\n				local prop = string.sub(key, 13)\n				local target = byId[value]\n				if target then\n					pcall(function()\n						if (d :: any)[prop] == nil then\n							(d :: any)[prop] = target\n						end\n					end)\n				end\n			end\n		end\n	end\nend\n\nlocal function scaleNumberSequence(seq: NumberSequence, k: number): NumberSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, NumberSequenceKeypoint.new(kp.Time, kp.Value * k, kp.Envelope * k))\n	end\n	return NumberSequence.new(points)\nend\n\nlocal function tintSequence(seq: ColorSequence, color: Color3): ColorSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, ColorSequenceKeypoint.new(kp.Time, kp.Value:Lerp(color, 0.7)))\n	end\n	return ColorSequence.new(points)\nend\n\nlocal function applyScale(root: BasePart, k: number)\n	if math.abs(k - 1) < 1e-3 then\n		return\n	end\n	root.Size *= k\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") then\n			d.Position *= k\n		elseif d:IsA("ParticleEmitter") then\n			d.Size = scaleNumberSequence(d.Size, k)\n			d.Speed = NumberRange.new(d.Speed.Min * k, d.Speed.Max * k)\n			d.Acceleration *= k\n		elseif d:IsA("Beam") then\n			d.Width0 *= k\n			d.Width1 *= k\n			d.CurveSize0 *= k\n			d.CurveSize1 *= k\n		elseif d:IsA("PointLight") or d:IsA("SpotLight") then\n			local light = d :: any\n			light.Range = math.min(60, light.Range * k)\n		elseif d:IsA("BasePart") then\n			d.Size *= k\n			local offset = root.CFrame:ToObjectSpace(d.CFrame)\n			d.CFrame = root.CFrame * (offset - offset.Position + offset.Position * k)\n		end\n	end\nend\n\nlocal function applyTint(root: BasePart, color: Color3)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n			local fx = d :: any\n			fx.Color = tintSequence(fx.Color, color)\n		elseif d:IsA("Light") or d:IsA("BasePart") then\n			local colored = d :: any\n			colored.Color = colored.Color:Lerp(color, 0.7)\n		end\n	end\nend\n\nlocal function applyRates(root: BasePart, mult: number, intensity: number)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") then\n			d.Rate *= mult\n		elseif d:IsA("Light") then\n			local base = d:GetAttribute("RGbloxBaseBrightness")\n			local b = (if type(base) == "number" then base else d.Brightness) * intensity\n			d:SetAttribute("RGbloxBaseBrightness", b)\n			if d.Brightness > 0 then\n				d.Brightness = b\n			end\n		end\n	end\n	if math.abs(intensity - 1) > 1e-3 then\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") then\n				d.Rate *= intensity\n			end\n		end\n	end\nend\n\nlocal function findTarget(root: Instance, name: string?): Instance?\n	if not name then\n		return nil\n	end\n	if root.Name == name then\n		return root\n	end\n	return root:FindFirstChild(name, true)\nend\n\nlocal function easing(styleName: string?, directionName: string?): (Enum.EasingStyle, Enum.EasingDirection)\n	local style = Enum.EasingStyle.Quad\n	local direction = Enum.EasingDirection.Out\n	pcall(function()\n		local s = (Enum.EasingStyle :: any)[styleName or "Quad"]\n		if s then\n			style = s\n		end\n	end)\n	pcall(function()\n		local d = (Enum.EasingDirection :: any)[directionName or "Out"]\n		if d then\n			direction = d\n		end\n	end)\n	return style, direction\nend\n\nlocal function modelOf(target: Instance?): Instance?\n	local node = target\n	while node and not node:IsA("Model") do\n		node = node.Parent\n	end\n	return node or target\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Camera shake (client only)\n\ntype Shake = { magnitude: number, frequency: number, started: number, duration: number, seed: number }\nlocal shakes: { Shake } = {}\nlocal shakeBound = false\n\nlocal function stepShake()\n	local camera = workspace.CurrentCamera\n	local now = os.clock()\n	local ox, oy, rz = 0, 0, 0\n	for i = #shakes, 1, -1 do\n		local s = shakes[i]\n		local age = now - s.started\n		if age >= s.duration then\n			table.remove(shakes, i)\n		else\n			local fade = 1 - age / s.duration\n			local t = age * s.frequency\n			ox += math.noise(t, s.seed, 0) * s.magnitude * fade\n			oy += math.noise(s.seed, t, 0) * s.magnitude * fade\n			rz += math.noise(0, s.seed, t) * s.magnitude * fade * 0.02\n		end\n	end\n	if camera and (ox ~= 0 or oy ~= 0) then\n		camera.CFrame = camera.CFrame * CFrame.new(ox, oy, 0) * CFrame.Angles(0, 0, rz)\n	end\n	if #shakes == 0 and shakeBound then\n		shakeBound = false\n		game:GetService("RunService"):UnbindFromRenderStep("RGbloxVfxShake")\n	end\nend\n\nlocal function addShake(origin: Vector3, magnitude: number, duration: number, frequency: number)\n	local runService = game:GetService("RunService")\n	if not shakeEnabled or not runService:IsClient() then\n		return\n	end\n	local camera = workspace.CurrentCamera\n	if not camera then\n		return\n	end\n	local distance = (camera.CFrame.Position - origin).Magnitude\n	local falloff = math.clamp(1 - distance / 80, 0, 1)\n	if falloff <= 0 then\n		return\n	end\n	table.insert(shakes, {\n		magnitude = magnitude * falloff,\n		frequency = frequency,\n		started = os.clock(),\n		duration = duration,\n		seed = math.random() * 100,\n	})\n	if not shakeBound then\n		shakeBound = true\n		runService:BindToRenderStep("RGbloxVfxShake", Enum.RenderPriority.Camera.Value + 1, stepShake)\n	end\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Playback\n\nlocal function container(): Instance\n	local folder = workspace:FindFirstChild("RGbloxVFX")\n	if not folder then\n		local f = Instance.new("Folder")\n		f.Name = "RGbloxVFX"\n		f.Parent = workspace\n		folder = f\n	end\n	return folder :: Instance\nend\n\nlocal function enforceBudget()\n	while #active >= budget do\n		local victim = 1\n		for i, a in active do\n			if not a.loop then\n				victim = i\n				break\n			end\n		end\n		local a = table.remove(active, victim)\n		if a then\n			a.handle.stop(true)\n		end\n	end\nend\n\nlocal function placementOf(target: any): (CFrame?, BasePart?)\n	if typeof(target) == "Vector3" then\n		return CFrame.new(target), nil\n	elseif typeof(target) == "CFrame" then\n		return target, nil\n	elseif typeof(target) == "Instance" then\n		if target:IsA("BasePart") then\n			return target.CFrame, target\n		elseif target:IsA("Attachment") then\n			local parent = target.Parent\n			return target.WorldCFrame, if parent and parent:IsA("BasePart") then parent else nil\n		elseif target:IsA("Model") then\n			return target:GetPivot(), target.PrimaryPart\n		end\n	end\n	return nil, nil\nend\n\n-- Plays a VFX template at a BasePart, Attachment, Model, Vector3 or CFrame. Returns nil when the template is missing\n-- or the effect is culled by distance.\nfunction VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handle?\n	local opts: PlayOptions = options or {}\n	local template = resolve(name)\n	if not template then\n		warn(`[RGblox VfxPlayer] no VFX template named {name} (call VfxPlayer.setLibrary)`)\n		return nil\n	end\n	local meta = readMeta(template)\n	local placement, anchor = placementOf(target)\n	if not placement then\n		warn(`[RGblox VfxPlayer] cannot place {name}: target must be a BasePart, Attachment, Model, Vector3 or CFrame`)\n		return nil\n	end\n	local camera = workspace.CurrentCamera\n	local isClient = game:GetService("RunService"):IsClient()\n	if isClient and camera and meta.cullDistance and meta.cullDistance > 0 then\n		if (camera.CFrame.Position - placement.Position).Magnitude > meta.cullDistance then\n			return nil\n		end\n	end\n	enforceBudget()\n\n	local q: Quality = opts.quality or quality\n	local mult = VfxPlayer.qualityMultiplier(meta, q)\n	local intensity = opts.intensity or 1\n	local root = template:Clone()\n	bindRefs(root)\n	applyScale(root, opts.scale or 1)\n	if opts.color then\n		applyTint(root, opts.color)\n	end\n	applyRates(root, mult, intensity)\n\n	local orient = meta.orient\n	local offset = opts.offset or CFrame.identity\n	if orient then\n		offset *= CFrame.Angles(math.rad(orient[1] or 0), math.rad(orient[2] or 0), math.rad(orient[3] or 0))\n	end\n	root.CFrame = placement * offset\n	local follow = if opts.follow ~= nil then opts.follow else (meta.follow == true or meta.loop == true)\n	if follow and anchor then\n		root.Anchored = false\n		local weld = Instance.new("WeldConstraint")\n		weld.Part0 = anchor\n		weld.Part1 = root\n		weld.Parent = root\n	end\n	root.Parent = opts.parent or container()\n\n	local ends: { Attachment } = {}\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") and d:GetAttribute("RGbloxEnd") == true then\n			table.insert(ends, d)\n		end\n	end\n	local endTarget: (Vector3 | BasePart)? = opts.to\n	local function placeEnds()\n		local et = endTarget\n		if et == nil then\n			return\n		end\n		local pos = if typeof(et) == "Vector3" then et else et.Position\n		for _, a in ends do\n			a.WorldPosition = pos\n		end\n	end\n	placeEnds()\n\n	local timeline = VfxPlayer.compileTimeline(meta, q)\n	local duration = opts.duration or meta.duration or 0\n	local loop = meta.loop == true and opts.duration == nil\n	local started = os.clock()\n	local elapsed = 0\n	local playing = true\n	local stopping = false\n	type Jitter = {\n		beam: Beam,\n		base0: number,\n		base1: number,\n		amount: number,\n		untilT: number,\n		period: number,\n		next: number,\n	}\n	local jitters: { Jitter } = {}\n	local tweenService = game:GetService("TweenService")\n	local connection: RBXScriptConnection? = nil\n\n	local function emitters(): { Instance }\n		local out: { Instance } = {}\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n				table.insert(out, d)\n			end\n		end\n		return out\n	end\n\n	local function finish()\n		playing = false\n		if connection then\n			connection:Disconnect()\n			connection = nil\n		end\n		for i, a in active do\n			if a.handle.root == root then\n				table.remove(active, i)\n				break\n			end\n		end\n		root:Destroy()\n	end\n\n	local handle: Handle\n	local function stop(immediate: boolean?)\n		if not playing then\n			return\n		end\n		if immediate then\n			finish()\n			return\n		end\n		if stopping then\n			return\n		end\n		stopping = true\n		for _, e in emitters() do\n			(e :: any).Enabled = false\n		end\n		for _, d in root:GetDescendants() do\n			if d:IsA("Light") then\n				tweenService:Create(d, TweenInfo.new(0.25), { Brightness = 0 }):Play()\n			end\n		end\n		task.delay((meta.maxLifetime or 0) + 0.1, finish)\n	end\n\n	local function run(ev: TimelineEvent)\n		local kind = ev.type\n		local inst = findTarget(root, ev.target)\n		if kind == "burst" then\n			if inst and inst:IsA("ParticleEmitter") then\n				inst:Emit(VfxPlayer.scaledCount(ev.count or 10, mult))\n			end\n		elseif kind == "enable" or kind == "disable" then\n			if inst then\n				pcall(function()\n					(inst :: any).Enabled = kind == "enable"\n				end)\n			end\n		elseif kind == "tween" then\n			if inst and ev.prop and ev.to ~= nil then\n				local style, direction = easing(ev.easing, ev.direction)\n				local reverses = ev.every ~= nil and loop\n				local info = TweenInfo.new(ev.duration or 0.3, style, direction, 0, reverses)\n				pcall(function()\n					tweenService:Create(inst, info, { [ev.prop :: string] = ev.to }):Play()\n				end)\n			end\n		elseif kind == "flash" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local rest = if loop and type(base) == "number" then base else 0\n				inst.Enabled = true\n				inst.Brightness = (ev.brightness or 2) * intensity\n				local info = TweenInfo.new(ev.duration or 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(inst, info, { Brightness = rest }):Play()\n			end\n		elseif kind == "shake" then\n			addShake(root.Position, (ev.magnitude or 0.3) * (opts.scale or 1), ev.duration or 0.2, ev.frequency or 18)\n		elseif kind == "highlight" then\n			local adornee = modelOf(anchor)\n			if adornee then\n				local c = ev.color\n				local color = if c then Color3.new(c[1] or 1, c[2] or 1, c[3] or 1) else Color3.new(1, 1, 1)\n				local h = Instance.new("Highlight")\n				h.FillColor = opts.color or color\n				h.OutlineColor = opts.color or color\n				h.FillTransparency = 0.45\n				h.OutlineTransparency = 0\n				h.DepthMode = Enum.HighlightDepthMode.Occluded\n				h.Adornee = adornee\n				h.Parent = root\n				local info = TweenInfo.new(ev.duration or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(h, info, { FillTransparency = 1, OutlineTransparency = 1 }):Play()\n			end\n		elseif kind == "sound" then\n			if ev.soundId then\n				local s = Instance.new("Sound")\n				s.SoundId = ev.soundId\n				s.Volume = ev.volume or 0.6\n				s.Parent = root\n				s:Play()\n			end\n		elseif kind == "jitter" then\n			if inst and inst:IsA("Beam") then\n				local now = os.clock() - started\n				table.insert(jitters, {\n					beam = inst,\n					base0 = inst.CurveSize0,\n					base1 = inst.CurveSize1,\n					amount = (ev.amount or 4) * (opts.scale or 1),\n					untilT = now + (ev.duration or 0.3),\n					period = 1 / math.max(1, ev.frequency or 20),\n					next = now,\n				})\n			end\n		elseif kind == "flicker" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local b = if type(base) == "number" then base else inst.Brightness\n				inst.Brightness = b * (1 + (math.random() * 2 - 1) * (ev.amount or 0.3))\n			end\n		end\n	end\n\n	local function step()\n		if not playing then\n			return\n		end\n		local now = os.clock() - started\n		if endTarget ~= nil and typeof(endTarget) ~= "Vector3" then\n			placeEnds()\n		end\n		for _, ev in VfxPlayer.occurrences(timeline, elapsed, now + 1e-6) do\n			run(ev)\n		end\n		for i = #jitters, 1, -1 do\n			local j = jitters[i]\n			if now >= j.untilT then\n				j.beam.CurveSize0 = j.base0\n				j.beam.CurveSize1 = j.base1\n				table.remove(jitters, i)\n			elseif now >= j.next then\n				j.next = now + j.period\n				j.beam.CurveSize0 = j.base0 + (math.random() * 2 - 1) * j.amount\n				j.beam.CurveSize1 = j.base1 + (math.random() * 2 - 1) * j.amount\n			end\n		end\n		elapsed = now + 1e-6\n		if not loop and not stopping and now >= duration then\n			stop(false)\n		end\n	end\n\n	handle = {\n		name = template.Name,\n		root = root,\n		stop = stop,\n		setTarget = function(to: Vector3 | BasePart)\n			endTarget = to\n			placeEnds()\n		end,\n		isPlaying = function(): boolean\n			return playing\n		end,\n	}\n	table.insert(active, { handle = handle, loop = loop, started = started })\n	step()\n	connection = game:GetService("RunService").Heartbeat:Connect(step)\n	if not loop then\n		task.delay(VfxPlayer.cleanupTime(meta, duration) + 1, function()\n			if playing then\n				finish()\n			end\n		end)\n	end\n	return handle\nend\n\n-- Stops every playing effect (for example on round end).\nfunction VfxPlayer.stopAll(immediate: boolean?)\n	for i = #active, 1, -1 do\n		local a = active[i]\n		a.handle.stop(immediate)\n	end\nend\n\n-- Number of systems currently playing.\nfunction VfxPlayer.activeCount(): number\n	return #active\nend\n\n-- Loads templates and their textures ahead of time (yields; call from a client script).\nfunction VfxPlayer.preload(names: { string })\n	local list: { Instance } = {}\n	for _, n in names do\n		local t = resolve(n)\n		if t then\n			table.insert(list, t)\n		end\n	end\n	pcall(function()\n		game:GetService("ContentProvider"):PreloadAsync(list)\n	end)\nend\n\nreturn VfxPlayer\n'
+};
+
+// src/tools/motion.ts
+var projectDirArg = external_exports.string().optional().describe("Game folder (default: cwd).");
+var formatArg = external_exports.enum(["auto", "model.json", "luau"]).optional().describe("auto (by project mode), model.json, or --!strict luau builder.");
+var runtimeDirArg = external_exports.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox).");
+var ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
+var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture"];
+function rel2(rootAbs, abs) {
+  return relative4(rootAbs, abs).split(sep4).join(posix5.sep);
+}
+function inside(rootAbs, relPath2, ext) {
+  const out = resolve6(rootAbs, relPath2);
+  if (!out.startsWith(rootAbs + sep4) || !out.endsWith(ext)) return void 0;
+  return out;
+}
+function str(v) {
+  return typeof v === "string" && v.trim() ? v.trim() : void 0;
+}
+function instancePathForDir(p, relDir) {
+  const want = relDir.replace(/\\/g, "/").replace(/\/+$/, "");
+  let best;
+  walk(p.tree, (n) => {
+    if (!n.dir) return;
+    if ((want === n.dir || want.startsWith(n.dir + "/")) && (!best || n.dir.length > best.dir.length)) best = { dir: n.dir, path: n.path };
+  });
+  if (!best) return void 0;
+  const found = best;
+  const rest = want.slice(found.dir.length).split("/").filter(Boolean);
+  return [...found.path, ...rest];
+}
+function ownedBy(file2, header) {
+  return !existsSync10(file2) || readFileSync6(file2, "utf8").startsWith(header);
+}
+function writeRuntime(rootAbs, runtimeDir, name) {
+  const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
+  if (!out.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
+  const code = LUAU_RUNTIMES[name];
+  const file2 = rel2(rootAbs, out);
+  if (existsSync10(out)) {
+    return { file: file2, status: readFileSync6(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  }
+  mkdirSync5(dirname(out), { recursive: true });
+  writeFileSync6(out, code);
+  return { file: file2, status: "written" };
+}
+function runtimePaths(p, runtimeDir, animDir) {
+  const notes = [];
+  let runtime = instancePathForDir(p, runtimeDir);
+  if (!runtime) {
+    runtime = ["ReplicatedStorage", "Shared", "RGblox"];
+    notes.push(`${runtimeDir} is not mapped by the project file; drivers assume game.ReplicatedStorage.Shared.RGblox`);
+  }
+  let animations = instancePathForDir(p, animDir);
+  if (!animations) {
+    animations = ["ReplicatedStorage", "Shared", "Animations"];
+    notes.push(`${animDir} is not mapped by the project file; drivers assume game.ReplicatedStorage.Shared.Animations`);
+  }
+  for (const [label, path] of [["runtime", runtime], ["animations", animations]]) {
+    const top = path[0];
+    if (top && !["ReplicatedStorage", "ReplicatedFirst", "Workspace"].includes(top)) notes.push(`${label} folder maps to ${top}, which clients cannot see; use a ReplicatedStorage folder`);
+  }
+  return { runtime, animations, notes };
+}
+var animBuildSchema = {
+  project_dir: projectDirArg,
+  mode: external_exports.enum(["build", "graph", "ik", "inspect", "presets"]).optional().describe("build (clips, default), graph (AnimGraph config + client driver), ik (IK driver), inspect (.model.json QA), presets."),
+  generator: external_exports.enum(ANIM_GENERATOR_NAMES).optional().describe("Procedural character clip (see presets)."),
+  pack: external_exports.enum(ANIM_PACK_NAMES).optional().describe("Clip pack: locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet."),
+  clip: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom clip {name, keyframes:[{t, poses:{joint:{rot,pos,easing}}}], markers, loop, priority}."),
+  rig: external_exports.enum(["R15", "R6"]).optional().describe("Rig (default R15)."),
+  style: external_exports.enum(ANIM_STYLE_NAMES).optional().describe("Timing feel: smooth, snappy, weighty."),
+  speed: external_exports.number().optional().describe("Playback rate baked into key times (0.25-4)."),
+  intensity: external_exports.number().optional().describe("Pose amplitude (0.25-2, clamped to joint limits)."),
+  mirror: external_exports.boolean().optional().describe("Mirror left/right."),
+  name: external_exports.string().optional().describe("Clip, pack folder or graph name."),
+  graph: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed}."),
+  ik: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("mode=ik: {footPlant, lookAt: camera|none, lookWeight}."),
+  format: formatArg,
+  output: external_exports.string().optional().describe("Relative output path (clip file, graph config or IK driver)."),
+  runtime_dir: runtimeDirArg,
+  write: external_exports.boolean().optional().describe("Write files (default false: dry-run QA)."),
+  file: external_exports.string().optional().describe("mode=inspect: .model.json path inside the project.")
+};
+async function animBuild(ctx, a) {
+  const mode = a.mode ?? "build";
+  if (mode === "presets") {
+    return ok(`Animation presets: ${ANIM_GENERATOR_NAMES.length} generators, ${ANIM_PACK_NAMES.length} packs, ${ANIM_STYLE_NAMES.length} styles, ${ANIM_QA_RULES.length} QA rules.`, {
+      generators: ANIM_GENERATORS,
+      packs: ANIM_PACKS,
+      styles: ANIM_STYLE_NAMES,
+      rigs: ["R15", "R6"],
+      joints: SEMANTIC_JOINTS,
+      joint_limits_r15: R15_JOINT_LIMITS,
+      easing: ["CubicV2", "Linear", "Constant", "Cubic", "Elastic", "Bounce"],
+      priorities: ["Core", "Idle", "Movement", "Action", "Action2", "Action3", "Action4"],
+      qa_rules: ANIM_QA_RULES,
+      conventions: "R15 faces -Z. Degrees. +X raises arm/thigh forward and bends elbow; -X bends knee; +Y turns left; +Z moves right limbs outward. Mirror negates Y and Z.",
+      runtime: { AnimGraph: "states + 1D blend + actions + markers->VFX", IKRig: "footPlant, lookAt, lookAtCamera, reach" }
+    });
+  }
+  const p = openProject(ctx, a.project_dir);
+  const rootAbs = resolve6(p.root);
+  const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
+  if (mode === "inspect") {
+    const f = str(a.file);
+    if (!f) return fail("mode=inspect requires file (relative .model.json path).");
+    const target2 = inside(rootAbs, f, ".model.json");
+    if (!target2) return fail("file must be a .model.json path inside the project");
+    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync6(target2, "utf8")));
+    if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
+    const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
+    return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n, q) => n + q.issues.length, 0)} issue(s).`, { file: f, qa });
+  }
+  if (mode === "graph") {
+    const spec2 = { ...a.graph ?? {} };
+    if (a.name && !spec2.name) spec2.name = String(a.name);
+    if (a.rig && !spec2.rig) spec2.rig = a.rig;
+    if (a.pack && !spec2.packs) spec2.packs = [a.pack];
+    const configRel = str(a.output) ?? `src/shared/Animations/${(spec2.name ?? "Character").replace(/[^A-Za-z0-9_]/g, "")}AnimConfig.luau`;
+    const configOut = inside(rootAbs, configRel, ".luau");
+    if (!configOut) return fail("output must be a .luau path inside the project");
+    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname(configOut)));
+    const g = compileAnimGraph(spec2, paths);
+    const vfxNeeded = [...new Set(Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim().replace(/^stop:/, "").split("@")[0])))].filter(Boolean);
+    const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states), actions: Object.keys(g.config.actions ?? {}), markers: g.markers, vfx_needed: vfxNeeded, notes: paths.notes };
+    if (!a.write) {
+      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
+    }
+    const driverOut = resolve6(rootAbs, `src/client/${g.name}Animate.client.luau`);
+    if (!driverOut.startsWith(rootAbs + sep4)) return fail("driver path escapes the project");
+    if (!ownedBy(configOut, "--!nonstrict\n-- RGblox AnimGraph config")) return fail(`${configRel} exists and was not written by anim_build; pick another output.`);
+    if (!ownedBy(driverOut, "--!strict\n-- RGblox AnimGraph driver")) return fail(`${rel2(rootAbs, driverOut)} exists and was not written by anim_build.`);
+    mkdirSync5(dirname(configOut), { recursive: true });
+    writeFileSync6(configOut, g.configLuau);
+    mkdirSync5(dirname(driverOut), { recursive: true });
+    writeFileSync6(driverOut, g.driverLuau);
+    const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : []];
+    return ok(`Wrote AnimGraph ${g.name}: ${rel2(rootAbs, configOut)}, ${rel2(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
+      config_file: rel2(rootAbs, configOut),
+      driver_file: rel2(rootAbs, driverOut),
+      runtimes,
+      ...summary,
+      next: [
+        ...vfxNeeded.length ? [`vfx_build bundle=${JSON.stringify(vfxNeeded)} write=true (marker VFX)`] : [],
+        "studio_push (dry run, then confirm) puts clips, config, driver and runtimes in Studio; Rojo is not needed.",
+        "Publish each KeyframeSequence (right-click > Save to Roblox) and paste the ids into config.animations; Studio previews unpublished clips."
+      ]
+    });
+  }
+  if (mode === "ik") {
+    const spec2 = { ...a.ik ?? {} };
+    if (a.name && !spec2.name) spec2.name = String(a.name);
+    if (spec2.footPlant === false && spec2.lookAt === "none") return fail("mode=ik needs footPlant or lookAt; both are off.");
+    const paths = runtimePaths(p, runtimeDir, "src/shared/Animations");
+    const ik = compileIkDriver(spec2, paths.runtime);
+    const outRel2 = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
+    const out2 = inside(rootAbs, outRel2, ".luau");
+    if (!out2) return fail("output must be a .luau path inside the project");
+    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
+    if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
+    mkdirSync5(dirname(out2), { recursive: true });
+    writeFileSync6(out2, ik.driverLuau);
+    const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
+    return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
+  }
+  const spec = {};
+  if (a.generator) spec.generator = a.generator;
+  if (a.pack) spec.pack = a.pack;
+  if (a.clip) spec.clip = a.clip;
+  if (a.rig) spec.rig = a.rig;
+  if (a.style) spec.style = a.style;
+  if (typeof a.speed === "number") spec.speed = a.speed;
+  if (typeof a.intensity === "number") spec.intensity = a.intensity;
+  if (typeof a.mirror === "boolean") spec.mirror = a.mirror;
+  if (a.name) spec.name = String(a.name);
+  if (!spec.generator && !spec.pack && !spec.clip) return fail("mode=build requires generator, pack or clip.");
+  const res = compileAnim(spec);
+  const fmt = resolveAssetFormat(a.format, p.mode);
+  const clips = res.clips.map((c) => ({
+    name: c.name,
+    ...c.generator ? { generator: c.generator } : {},
+    grade: c.qa.grade,
+    score: c.qa.score,
+    length: c.qa.length,
+    keyframes: c.qa.keyframeCount,
+    joints: c.qa.jointCount,
+    loop: c.qa.loop,
+    priority: c.qa.priority,
+    markers: c.qa.markerNames,
+    issues: c.qa.issues
+  }));
+  const worst = res.clips.reduce((m, c) => Math.min(m, c.qa.score), 100);
+  if (!a.write) {
+    const size = JSON.stringify(res.model).length;
+    return ok(`Dry run animation ${res.name} (${fmt}): ${clips.length} clip(s), lowest QA ${worst}/100.`, { dry_run: true, format: fmt, project_mode: p.mode, clips, model_bytes: size, note: "Model omitted to save tokens; write=true writes it." });
+  }
+  const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/Animations/${res.name}Builder.luau` : `src/shared/Animations/${res.name}.model.json`);
+  const ext = fmt === "luau" ? ".luau" : ".model.json";
+  const out = inside(rootAbs, outRel, ext);
+  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname(out), { recursive: true });
+  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
+    file: rel2(rootAbs, out),
+    ...land2.data,
+    format: fmt,
+    project_mode: p.mode,
+    clips,
+    next: ["anim_build mode=graph to drive these clips", "studio_push (dry run, then confirm) to put them in Studio", "Publish: right-click each KeyframeSequence > Save to Roblox (manual Studio step)."]
+  });
+}
+var vfxBuildSchema = {
+  project_dir: projectDirArg,
+  mode: external_exports.enum(["build", "runtime", "inspect", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), presets."),
+  preset: external_exports.enum(VFX_PRESET_NAMES).optional().describe("VFX preset (see presets)."),
+  variant: external_exports.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy."),
+  system: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
+  bundle: external_exports.array(external_exports.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
+  palette: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("{primary, secondary, accent}: hex, color name or [r,g,b]."),
+  scale: external_exports.number().optional().describe("Size multiplier (0.05-20)."),
+  intensity: external_exports.number().optional().describe("Rate/burst/light multiplier (0.1-4)."),
+  name: external_exports.string().optional().describe("System or bundle folder name."),
+  format: formatArg,
+  output: external_exports.string().optional().describe("Relative .model.json or .luau output path."),
+  runtime_dir: runtimeDirArg,
+  write: external_exports.boolean().optional().describe("Write files (default false: dry-run QA)."),
+  file: external_exports.string().optional().describe("mode=inspect: .model.json path inside the project.")
+};
+var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
+async function vfxBuild(ctx, a) {
+  const mode = a.mode ?? "build";
+  if (mode === "presets") {
+    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n) => [n, { family: VFX_PRESETS[n].family, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description }]));
+    return ok(`VFX presets: ${VFX_PRESET_NAMES.length} presets, ${Object.keys(AURA_VARIANTS).length} aura variants, ${VFX_TIMELINE_TYPES.length} timeline events, ${VFX_QA_RULES.length} QA rules.`, {
+      presets,
+      aura_variants: Object.keys(AURA_VARIANTS),
+      textures: VFX_TEXTURES,
+      emitter_types: ["particles", "beam", "trail", "shell"],
+      timeline_events: VFX_TIMELINE_TYPES,
+      palette_tokens: ["primary", "secondary", "accent"],
+      quality_tiers: ["low", "medium", "high"],
+      qa_rules: VFX_QA_RULES,
+      usage: VFX_USAGE
+    });
+  }
+  const p = openProject(ctx, a.project_dir);
+  const rootAbs = resolve6(p.root);
+  const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
+  if (mode === "inspect") {
+    const f = str(a.file);
+    if (!f) return fail("mode=inspect requires file (relative .model.json path).");
+    const target2 = inside(rootAbs, f, ".model.json");
+    if (!target2) return fail("file must be a .model.json path inside the project");
+    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync6(target2, "utf8")));
+    if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
+    return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
+  }
+  if (mode === "runtime") {
+    if (!a.write) return ok("Dry run VfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/VfxPlayer.luau`, usage: VFX_USAGE, bytes: LUAU_RUNTIMES.VfxPlayer.length });
+    const r = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
+    return ok(`VfxPlayer: ${r.file} (${r.status}).`, { runtimes: [r], usage: VFX_USAGE });
+  }
+  const shared = {};
+  if (a.palette) shared.palette = a.palette;
+  if (typeof a.scale === "number") shared.scale = a.scale;
+  if (typeof a.intensity === "number") shared.intensity = a.intensity;
+  let model;
+  let systems;
+  let name;
+  const bundle = Array.isArray(a.bundle) ? a.bundle : void 0;
+  if (bundle && bundle.length) {
+    const specs = bundle.map((entry) => {
+      const [preset, variant] = entry.split(":");
+      if (!VFX_PRESET_NAMES.includes(preset)) throw new Error(`unknown VFX preset ${preset}`);
+      return { ...shared, preset, ...variant ? { variant } : {} };
+    });
+    const res = compileVfxBundle(specs, str(a.name) ?? "VFX");
+    model = res.model;
+    systems = res.systems.map((s) => ({ name: s.name, qa: s.qa }));
+    name = String(res.model.name);
+  } else {
+    const spec = { ...shared, ...a.system ?? {} };
+    if (a.preset) spec.preset = a.preset;
+    if (str(a.variant)) spec.variant = str(a.variant);
+    if (str(a.name)) spec.name = str(a.name);
+    if (!spec.preset && !spec.emitters?.length) return fail("mode=build requires preset, bundle or system.emitters.");
+    const res = compileVfx(spec);
+    model = res.model;
+    systems = [{ name: res.name, qa: res.qa }];
+    name = res.name;
+  }
+  const fmt = resolveAssetFormat(a.format, p.mode);
+  const worst = systems.reduce((m, s) => Math.min(m, s.qa.score), 100);
+  const qa = systems.map((s) => s.qa);
+  if (!a.write) {
+    const single = systems.length === 1;
+    return ok(`Dry run VFX ${name} (${fmt}): ${systems.length} system(s), lowest QA ${worst}/100.`, {
+      dry_run: true,
+      format: fmt,
+      project_mode: p.mode,
+      qa,
+      ...single ? fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : { model } : { note: "Bundle models omitted to save tokens; write=true writes them." }
+    });
+  }
+  const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);
+  const ext = fmt === "luau" ? ".luau" : ".model.json";
+  const out = inside(rootAbs, outRel, ext);
+  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname(out), { recursive: true });
+  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname(out)));
+  const lib = libPath ? `game.${libPath.join(".")}` : void 0;
+  const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  return ok(`Wrote ${rel2(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out),
+    ...land2.data,
+    format: fmt,
+    project_mode: p.mode,
+    runtimes: [runtime],
+    library: lib ?? "unmapped",
+    qa,
+    usage: defaultLib ? VFX_USAGE : `VfxPlayer.setLibrary(${lib ?? "<folder holding the templates>"}) first; then ${VFX_USAGE}`
+  });
+}
+
 // src/tools/skills.ts
-import { existsSync as existsSync10, readdirSync as readdirSync5, readFileSync as readFileSync6 } from "node:fs";
-import { dirname, join as join9, resolve as resolve6, sep as sep4 } from "node:path";
+import { existsSync as existsSync11, readdirSync as readdirSync5, readFileSync as readFileSync7 } from "node:fs";
+import { dirname as dirname2, join as join9, resolve as resolve7, sep as sep5 } from "node:path";
 import { fileURLToPath } from "node:url";
-var here = dirname(fileURLToPath(import.meta.url));
+var here = dirname2(fileURLToPath(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
     env.CLAUDE_PLUGIN_ROOT ? join9(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
     env.PLUGIN_ROOT ? join9(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
-    resolve6(here, "..", "skills"),
+    resolve7(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
-    resolve6(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
+    resolve7(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
   ];
   for (const dir of candidates) {
-    if (dir && existsSync10(dir)) return resolve6(dir);
+    if (dir && existsSync11(dir)) return resolve7(dir);
   }
   return void 0;
 }
@@ -46197,15 +49284,15 @@ function stripFrontmatter(md) {
   return md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 function listSkills(skillsDir) {
-  const root = resolve6(skillsDir);
-  if (!existsSync10(root)) return [];
+  const root = resolve7(skillsDir);
+  if (!existsSync11(root)) return [];
   const entries = [];
   for (const d of readdirSync5(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync10(join9(root, d.name, "SKILL.md"))) continue;
+    if (!existsSync11(join9(root, d.name, "SKILL.md"))) continue;
     const refsDir = join9(root, d.name, "references");
     let refs;
-    if (existsSync10(refsDir)) {
+    if (existsSync11(refsDir)) {
       const files = readdirSync5(refsDir).filter((f) => f.endsWith(".md")).sort();
       if (files.length) refs = files;
     }
@@ -46220,15 +49307,15 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (reference !== void 0 && !/^[a-z0-9][a-z0-9.-]*\.md$/.test(reference)) {
     throw new Error(`Invalid reference name "${reference}"`);
   }
-  const rootAbs = resolve6(skillsDir);
-  const target2 = reference ? resolve6(rootAbs, name, "references", reference) : resolve6(rootAbs, name, "SKILL.md");
-  if (!target2.startsWith(rootAbs + sep4)) {
+  const rootAbs = resolve7(skillsDir);
+  const target2 = reference ? resolve7(rootAbs, name, "references", reference) : resolve7(rootAbs, name, "SKILL.md");
+  if (!target2.startsWith(rootAbs + sep5)) {
     throw new Error("Refusing to read outside the skills directory");
   }
-  if (!existsSync10(target2)) {
+  if (!existsSync11(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync6(target2, "utf8");
+  const raw = readFileSync7(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -46470,8 +49557,8 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync11, mkdirSync as mkdirSync5, readFileSync as readFileSync7, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname as dirname2, posix as posix4, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
+import { existsSync as existsSync12, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { dirname as dirname3, posix as posix6, relative as relative5, resolve as resolve8, sep as sep6 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n) => n.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -46485,12 +49572,12 @@ function pullCaptureRequest(project, scope, only) {
   };
 }
 function toRel(root, abs) {
-  return relative4(root, abs).split(sep5).join(posix4.sep);
+  return relative5(root, abs).split(sep6).join(posix6.sep);
 }
 function safeJoin(root, relDir, name) {
-  const abs = resolve7(root, relDir, name);
-  const rootAbs = resolve7(root);
-  if (abs !== rootAbs && !abs.startsWith(rootAbs + sep5)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
+  const abs = resolve8(root, relDir, name);
+  const rootAbs = resolve8(root);
+  if (abs !== rootAbs && !abs.startsWith(rootAbs + sep6)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
   return abs;
 }
 function computePull(project, captured, scope) {
@@ -46512,8 +49599,8 @@ function computePull(project, captured, scope) {
   const hasScriptDescendant = (n) => (childrenOf.get(pathKey(n.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
     const abs = safeJoin(project.root, "", relFile);
-    if (existsSync11(abs)) {
-      const cur = readFileSync7(abs, "utf8");
+    if (existsSync12(abs)) {
+      const cur = readFileSync8(abs, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -46570,12 +49657,12 @@ function computePull(project, captured, scope) {
       }
       if (kids.length === 0) {
         const existingInit = local?.dir ? local.filePaths.find((f) => /\/init\.[a-z.]*luau?$/.test(f)) : void 0;
-        writeFile(existingInit ?? posix4.join(relDir, fn.fileName), n.src, label, fn.lossy);
+        writeFile(existingInit ?? posix6.join(relDir, fn.fileName), n.src, label, fn.lossy);
         return;
       }
-      const dir = local?.dir ?? posix4.join(relDir, name);
+      const dir = local?.dir ?? posix6.join(relDir, name);
       const initName = "init" + fn.fileName.slice(name.length);
-      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix4.join(dir, initName);
+      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix6.join(dir, initName);
       writeFile(initFile, n.src, label, fn.lossy);
       for (const c of kids) place(c, dir);
       return;
@@ -46586,27 +49673,27 @@ function computePull(project, captured, scope) {
           skipped.push({ instance: label, reason: `${n.c} container holding scripts is not written in scope "scripts" (use scope "all")` });
           return;
         }
-        const dir = local?.dir ?? posix4.join(relDir, name);
+        const dir = local?.dir ?? posix6.join(relDir, name);
         if (!local) writes.push({ file: dir, action: "create", dir: true, instance: label });
         for (const c of kids) if (isScriptClass(c.c) || hasScriptDescendant(c)) place(c, dir);
       }
       return;
     }
     if (n.c === "Folder" || hasScriptDescendant(n)) {
-      const dir = local?.dir ?? posix4.join(relDir, name);
-      if (!existsSync11(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      const dir = local?.dir ?? posix6.join(relDir, name);
+      if (!existsSync12(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n.c !== "Folder" || n.a || n.pr) {
         const meta3 = {};
         if (n.c !== "Folder") meta3.className = n.c;
         const mj = modelJson(n, false);
         if (mj.properties) meta3.properties = mj.properties;
         if (mj.attributes) meta3.attributes = mj.attributes;
-        if (Object.keys(meta3).length) writeFile(posix4.join(dir, "init.meta.json"), prettyJson(meta3), label);
+        if (Object.keys(meta3).length) writeFile(posix6.join(dir, "init.meta.json"), prettyJson(meta3), label);
       }
       for (const c of kids) place(c, dir);
       return;
     }
-    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix4.join(relDir, `${name}.model.json`);
+    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix6.join(relDir, `${name}.model.json`);
     writeFile(target2, prettyJson(modelJson(n, true)), label, "properties limited to RGblox's curated list");
   };
   const placedRoots = /* @__PURE__ */ new Set();
@@ -46654,10 +49741,10 @@ function applyPull(project, plan) {
   for (const w of plan.writes) {
     const abs = safeJoin(project.root, "", w.file);
     if (w.dir) {
-      mkdirSync5(abs, { recursive: true });
+      mkdirSync6(abs, { recursive: true });
     } else {
-      mkdirSync5(dirname2(abs), { recursive: true });
-      writeFileSync6(abs, w.content ?? "");
+      mkdirSync6(dirname3(abs), { recursive: true });
+      writeFileSync7(abs, w.content ?? "");
     }
     written.push(toRel(project.root, abs));
   }
@@ -46917,7 +50004,7 @@ async function snapshotRestore(ctx, args) {
 }
 
 // src/tools/registry.ts
-var projectDirArg = external_exports.string().optional().describe("Game folder (default: cwd).");
+var projectDirArg2 = external_exports.string().optional().describe("Game folder (default: cwd).");
 var studioIdArg = external_exports.string().optional().describe("Studio id from rgblox_status (needed if multiple Studios open).");
 var liveStateArg = external_exports.string().optional().describe("Plan-only: raw execute_luau probe output.");
 async function guarded(fn) {
@@ -46948,7 +50035,7 @@ function registerTools(server, ctx) {
     "rgblox_status",
     {
       description: "Connection, open Studios, target, tool drift, project mode, snapshots. Read-only.",
-      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg },
+      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
     async (a) => {
@@ -46998,7 +50085,7 @@ function registerTools(server, ctx) {
     {
       description: "Summarize project mode (native/script-sync/rojo), counts, and tree outline. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         under: external_exports.string().optional().describe('Subtree path, e.g. "ServerScriptService.Server".'),
         max_depth: external_exports.number().int().min(1).max(20).optional(),
         cursor: external_exports.number().int().min(0).optional(),
@@ -47031,7 +50118,7 @@ function registerTools(server, ctx) {
         project_file: p.projectFile,
         has_rgblox_json: p.hasConfigFile,
         emit_legacy_scripts: p.emitLegacyScripts,
-        rojo: { project_file: existsSync12(resolve8(p.root, "default.project.json")), binary: rojoBin ?? null },
+        rojo: { project_file: existsSync13(resolve9(p.root, "default.project.json")), binary: rojoBin ?? null },
         counts,
         issues: p.issues.length,
         tree: rows.slice(cursor, cursor + limit),
@@ -47043,7 +50130,7 @@ function registerTools(server, ctx) {
     "project_validate",
     {
       description: "Validate rgblox.json, *.project.json, models, meta, names. Read-only.",
-      inputSchema: { project_dir: projectDirArg },
+      inputSchema: { project_dir: projectDirArg2 },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
     async (a) => {
@@ -47063,7 +50150,7 @@ function registerTools(server, ctx) {
     {
       description: "Generate sourcemap.json for luau-lsp (no external sync tool required). Writes only if write=true.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         write: external_exports.boolean().optional().describe("Write file (default false)."),
         output: external_exports.string().optional().describe("Output .json inside project (default sourcemap.json)."),
         include_non_scripts: external_exports.boolean().optional()
@@ -47080,11 +50167,11 @@ function registerTools(server, ctx) {
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve8(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve8(p.root) + sep6) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative5(p.root, out).split(sep6).join(posix5.sep)} (${nodes} nodes).`, { file: relative5(p.root, out).split(sep6).join(posix5.sep), nodes });
+      const out = resolve9(p.root, a.output ?? "sourcemap.json");
+      if (!out.startsWith(resolve9(p.root) + sep7) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync7(dirname4(out), { recursive: true });
+      writeFileSync8(out, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative6(p.root, out).split(sep7).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep7).join(posix7.sep), nodes });
     }
   );
   reg(
@@ -47092,7 +50179,7 @@ function registerTools(server, ctx) {
     {
       description: "Run verify ladder: schema, StyLua, selene, luau-lsp, Lune tests. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         steps: external_exports.array(external_exports.enum(ALL_STEPS)).optional(),
         files: external_exports.array(external_exports.string()).optional().describe("Relative file paths to check."),
         download_definitions: external_exports.boolean().optional().describe("Opt-in download of pinned Roblox type definitions.")
@@ -47115,7 +50202,7 @@ function registerTools(server, ctx) {
     {
       description: "Diff folder vs live Studio DataModel; returns ops and plan_hash. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         studio_id: studioIdArg,
         live_state: liveStateArg,
         allow_delete_unmanaged: external_exports.boolean().optional(),
@@ -47132,7 +50219,7 @@ function registerTools(server, ctx) {
     {
       description: "Push folder to Studio. Dry-run by default; confirm=plan_hash snapshots, applies, verifies. Never publishes.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         studio_id: studioIdArg,
         confirm: external_exports.string().optional().describe("Approved plan_hash from dry-run."),
         live_state: liveStateArg,
@@ -47149,7 +50236,7 @@ function registerTools(server, ctx) {
     {
       description: "Pull Studio scripts (or scope=all models) into folder. Dry-run by default; confirm=pull_hash.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         studio_id: studioIdArg,
         scope: external_exports.enum(["scripts", "all"]).optional(),
         paths: external_exports.array(external_exports.string()).optional().describe('Paths to pull, e.g. ["ServerScriptService.Server"].'),
@@ -47165,7 +50252,7 @@ function registerTools(server, ctx) {
     {
       description: "Save live managed tree state to .rgblox/snapshots/.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         studio_id: studioIdArg,
         reason: external_exports.string().max(200).optional(),
         paths: external_exports.array(external_exports.string()).optional(),
@@ -47180,7 +50267,7 @@ function registerTools(server, ctx) {
     "snapshot_restore",
     {
       description: "Restore snapshot. No id=list; id=dry-run restore_hash; confirm=apply.",
-      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, id: external_exports.string().optional(), confirm: external_exports.string().optional() },
+      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, id: external_exports.string().optional(), confirm: external_exports.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     (a) => snapshotRestore(ctx, a)
@@ -47189,7 +50276,7 @@ function registerTools(server, ctx) {
     "verify_playtest",
     {
       description: "Run tests/playtest/*.json in Studio (no scenario=list). Desktop only.",
-      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, scenario: external_exports.string().optional().describe('Scenario file or "all".') },
+      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, scenario: external_exports.string().optional().describe('Scenario file or "all".') },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -47210,7 +50297,7 @@ function registerTools(server, ctx) {
     "studio_selftest",
     {
       description: 'Selftest Studio integration in temp ServerStorage folder. Requires confirm="run-selftest".',
-      inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg, confirm: external_exports.string().optional() },
+      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, confirm: external_exports.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -47229,9 +50316,9 @@ function registerTools(server, ctx) {
       const report = await runSelftest(session, studio);
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
-        const dir = resolve8(root, ".rgblox");
-        mkdirSync6(dir, { recursive: true });
-        writeFileSync7(resolve8(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
+        const dir = resolve9(root, ".rgblox");
+        mkdirSync7(dir, { recursive: true });
+        writeFileSync8(resolve9(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
       } catch {
       }
       const failedChecks = report.checks.filter((c) => c.ok === false).map((c) => c.id);
@@ -47242,7 +50329,7 @@ function registerTools(server, ctx) {
     "rojo_build",
     {
       description: "Optional Rojo adapter: run `rojo build` only when the project uses Rojo.",
-      inputSchema: { project_dir: projectDirArg, output: external_exports.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
+      inputSchema: { project_dir: projectDirArg2, output: external_exports.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -47250,9 +50337,9 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve8(p.root, outRel);
-      if (!out.startsWith(resolve8(p.root) + sep6) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync6(dirname3(out), { recursive: true });
+      const out = resolve9(p.root, outRel);
+      if (!out.startsWith(resolve9(p.root) + sep7) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync7(dirname4(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -47283,7 +50370,7 @@ function registerTools(server, ctx) {
   reg(
     "compact_prompt",
     {
-      description: "Compile shorthand prompts (c:, e:, f:, r:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       inputSchema: {
         input: external_exports.string().describe("Prompt text to compile, or model output to strip."),
         mode: external_exports.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
@@ -47306,7 +50393,7 @@ function registerTools(server, ctx) {
     {
       description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
         template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
@@ -47332,13 +50419,13 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve8(p.root);
+      const rootAbs = resolve9(p.root);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve8(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep6) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync12(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync8(target2, "utf8"));
+        const target2 = resolve9(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync9(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -47349,8 +50436,8 @@ function registerTools(server, ctx) {
       if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
       const res = compileModel3d(rawBp);
       const fmt = resolveAssetFormat(a.format, p.mode);
-      const safeName = String((rawBp.name ?? res.model.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
-      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox 3D builder: ${safeName}`) : void 0;
+      const safeName2 = String((rawBp.name ?? res.model.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName2 }, `RGblox 3D builder: ${safeName2}`) : void 0;
       if (!a.write) {
         return ok(`Dry run 3D model (${fmt}): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), tier=${res.qa.complexityTier}.`, {
           dry_run: true,
@@ -47360,16 +50447,17 @@ function registerTools(server, ctx) {
           ...luauCode ? { luau: luauCode } : { model: res.model }
         });
       }
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName}Builder.luau` : `src/workspace/${safeName}.model.json`;
-      const out = resolve8(rootAbs, outRel);
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
+      const out = resolve9(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, luauCode ?? prettyJson(res.model));
-      const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
-      return ok(`Wrote ${rel2} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).`, { file: rel2, format: fmt, project_mode: p.mode, qa: res.qa });
+      mkdirSync7(dirname4(out), { recursive: true });
+      writeFileSync8(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
+      return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa });
     }
   );
   reg(
@@ -47377,7 +50465,7 @@ function registerTools(server, ctx) {
     {
       description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
         template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name or { base, tokens } override."),
@@ -47403,13 +50491,13 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve8(p.root);
+      const rootAbs = resolve9(p.root);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve8(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep6) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync12(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync8(target2, "utf8"));
+        const target2 = resolve9(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync9(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -47436,26 +50524,27 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve8(rootAbs, outRel);
+      const out = resolve9(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, luauCode ?? prettyJson(res.model));
-      const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
+      mkdirSync7(dirname4(out), { recursive: true });
+      writeFileSync8(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
-        const ctrlOut = resolve8(rootAbs, ctrlOutRel);
-        if (!ctrlOut.startsWith(rootAbs + sep6) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync6(dirname3(ctrlOut), { recursive: true });
-        writeFileSync7(ctrlOut, res.controller);
-        controllerRel = relative5(rootAbs, ctrlOut).split(sep6).join(posix5.sep);
+        const ctrlOut = resolve9(rootAbs, ctrlOutRel);
+        if (!ctrlOut.startsWith(rootAbs + sep7) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
+        mkdirSync7(dirname4(ctrlOut), { recursive: true });
+        writeFileSync8(ctrlOut, res.controller);
+        controllerRel = relative6(rootAbs, ctrlOut).split(sep7).join(posix7.sep);
       }
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
       return ok(
-        `Wrote ${rel2}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
-        { file: rel2, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
+        `Wrote ${rel3}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
+        { file: rel3, ...land2.data, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
       );
     }
   );
@@ -47464,7 +50553,7 @@ function registerTools(server, ctx) {
     {
       description: "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
-        project_dir: projectDirArg,
+        project_dir: projectDirArg2,
         mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
         biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
         lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
@@ -47492,7 +50581,7 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve8(p.root);
+      const rootAbs = resolve9(p.root);
       if (mode === "lighting") {
         const rig = compileLightingRig(a.lighting);
         const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
@@ -47506,19 +50595,19 @@ function registerTools(server, ctx) {
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
-        const lOut = resolve8(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep6) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync6(dirname3(lOut), { recursive: true });
-        writeFileSync7(lOut, rig.luauApplier);
-        const rel3 = relative5(rootAbs, lOut).split(sep6).join(posix5.sep);
-        return ok(`Wrote lighting applier ${rel3} (${rig.mood}).`, { file: rel3, mood: rig.mood, lighting_props: rig.lightingProps });
+        const lOut = resolve9(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync7(dirname4(lOut), { recursive: true });
+        writeFileSync8(lOut, rig.luauApplier);
+        const rel4 = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
+        return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
       }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve8(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep6) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync12(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync8(target2, "utf8"));
+        const target2 = resolve9(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync9(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -47530,8 +50619,8 @@ function registerTools(server, ctx) {
       if (!rawBp.biome && (!rawBp.zones || rawBp.zones.length === 0)) rawBp.biome = "tropical-island";
       const res = compileWorld(rawBp);
       const fmt = resolveAssetFormat(a.format, p.mode);
-      const safeName = String((rawBp.name ?? res.model.name ?? "World").replace(/[^A-Za-z0-9_-]/g, "_"));
-      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox World builder: ${safeName} (${res.biome})`) : void 0;
+      const safeName2 = String((rawBp.name ?? res.model.name ?? "World").replace(/[^A-Za-z0-9_-]/g, "_"));
+      const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName2 }, `RGblox World builder: ${safeName2} (${res.biome})`) : void 0;
       if (!a.write) {
         return ok(`Dry run world (${res.biome}, ${res.lightingMood}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.zoneCount} zone(s), ${res.qa.totalParts} part(s).`, {
           dry_run: true,
@@ -47546,37 +50635,39 @@ function registerTools(server, ctx) {
           ...rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}
         });
       }
-      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName}World.luau` : `src/workspace/${safeName}.model.json`;
-      const out = resolve8(rootAbs, outRel);
+      const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
+      const out = resolve9(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep6) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, luauCode ?? prettyJson(res.model));
-      const rel2 = relative5(rootAbs, out).split(sep6).join(posix5.sep);
+      mkdirSync7(dirname4(out), { recursive: true });
+      writeFileSync8(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
-        const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName}Terrain.luau`;
-        const tOut = resolve8(rootAbs, tOutRel);
-        if (!tOut.startsWith(rootAbs + sep6) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync6(dirname3(tOut), { recursive: true });
-        writeFileSync7(tOut, res.terrainScript);
-        terrainRel = relative5(rootAbs, tOut).split(sep6).join(posix5.sep);
+        const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
+        const tOut = resolve9(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep7) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync7(dirname4(tOut), { recursive: true });
+        writeFileSync8(tOut, res.terrainScript);
+        terrainRel = relative6(rootAbs, tOut).split(sep7).join(posix7.sep);
       }
       let lightingRel;
       if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
-        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName}Lighting.luau`;
-        const lOut = resolve8(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep6) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync6(dirname3(lOut), { recursive: true });
-        writeFileSync7(lOut, res.lightingRig.luauApplier);
-        lightingRel = relative5(rootAbs, lOut).split(sep6).join(posix5.sep);
+        const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
+        const lOut = resolve9(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync7(dirname4(lOut), { recursive: true });
+        writeFileSync8(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
       }
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(
-        `Wrote ${rel2}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        `Wrote ${rel3}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
         {
-          file: rel2,
+          file: rel3,
+          ...land2.data,
           ...terrainRel ? { terrain_file: terrainRel } : {},
           ...lightingRel ? { lighting_file: lightingRel } : {},
           format: fmt,
@@ -47587,6 +50678,24 @@ function registerTools(server, ctx) {
         }
       );
     }
+  );
+  reg(
+    "anim_build",
+    {
+      description: "Build character animations like an engine animation toolset: 22 procedural R15/R6 clips, 6 packs, custom keyframes with markers, AnimGraph state machine + blend space driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      inputSchema: animBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async (a) => animBuild(ctx, a)
+  );
+  reg(
+    "vfx_build",
+    {
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 28 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime, 13-rule VFX QA. Dry run unless write=true.",
+      inputSchema: vfxBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async (a) => vfxBuild(ctx, a)
   );
   return names;
 }

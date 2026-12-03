@@ -13,7 +13,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 18 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 20 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -32,6 +32,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       assert.deepEqual(
         tools.map((t) => t.name).sort(),
         [
+          "anim_build",
           "compact_prompt",
           "gui_build",
           "model_build",
@@ -49,10 +50,11 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "studio_selftest",
           "verify_playtest",
           "verify_static",
+          "vfx_build",
           "world_build",
         ],
       );
-      assert.ok(tools.length <= 18);
+      assert.ok(tools.length <= 20);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
@@ -172,6 +174,15 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         assert.match(diffText, /9 create/);
         assert.match(diffText, /game\.Workspace\.Map\.Crate\.Body/);
       }
+      const animPresets = await client.callTool({ name: "anim_build", arguments: { mode: "presets" } });
+      assert.match((animPresets.content as Array<{ text: string }>)[0]!.text, /Animation presets: 22 generators, 6 packs/);
+      const animWrite = await client.callTool({ name: "anim_build", arguments: { generator: "slap", style: "snappy", write: true } });
+      assert.match((animWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/shared\/Animations\/Slap\.model\.json \(1 clip\(s\), lowest QA 100\/100/);
+      const vfxWrite = await client.callTool({ name: "vfx_build", arguments: { preset: "slap-impact", write: true } });
+      assert.match((vfxWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/shared\/VFX\/SlapImpact\.model\.json .* src\/shared\/RGblox\/VfxPlayer\.luau \(written\)/);
+      const vfxBad = await client.callTool({ name: "vfx_build", arguments: { bundle: ["nope"] } });
+      assert.equal(vfxBad.isError, true);
+      assert.match((vfxBad.content as Array<{ text: string }>)[0]!.text, /unknown VFX preset nope/);
       const instructions = client.getInstructions() ?? "";
       assert.match(instructions, /Never publish/);
     } finally {

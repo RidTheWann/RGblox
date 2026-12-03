@@ -1,0 +1,2 @@
+Dry run VFX VFX (model.json): 2 system(s), lowest QA 100/100.
+{"dry_run":true,"format":"model.json","project_mode":"native","qa":[{"system":"HitSpark","loop":false,"duration":0.5,"emitterCount":2,"lightCount":1,"estimatedPeakParticles":19,"timelineEvents":3,"score":100,"grade":"A","issues":[]},{"system":"MutationAuraMythic","loop":true,"duration":0,"emitterCount":3,"lightCount":1,"estimatedPeakParticles":66,"timelineEvents":0,"score":100,"grade":"A","issues":[]}],"note":"Bundle models omitted to save tokens; write=true writes them."}

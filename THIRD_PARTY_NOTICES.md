@@ -50,6 +50,11 @@ Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the 
 - Roblox Creator Docs (`Roblox/creator-docs`): prose under CC-BY-4.0, code samples under MIT (per that repository's
   README, checked 2026-11-30). RGblox paraphrases the documentation and does not redistribute it.
 - Claude Code documentation (code.claude.com/docs).
+- Unreal Engine documentation (Animation Sequences and Notifies, Animation Blueprints and Blend Spaces, Control Rig/IK
+  Rig, Niagara): concepts only, for ADR-011. No engine code, assets or text are used.
+
+VFX presets refer to Roblox's built-in particle textures (`rbxasset://textures/particles/*`) by path; those files ship
+with Roblox Studio and the client, not with RGblox.
 
 ## Prior art studied (ideas only, no code copied)
 
@@ -64,6 +69,8 @@ Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the 
 | joxan2137/ogsync-sync | none found | Token-lean consolidated tools (idea only) |
 | Pugbread/ro-sync | none found | Capturing non-script instances into files (idea only) |
 | boshyxd/robloxstudio-mcp | MIT | Not used (superseded by Studio's built-in server) |
+| Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
-Roblox, Roblox Studio and related marks belong to Roblox Corporation. RGblox is not affiliated with or endorsed by
-Roblox Corporation or Anthropic.
+Roblox, Roblox Studio and related marks belong to Roblox Corporation. Unreal Engine and Niagara are trademarks of
+Epic Games, Inc. RGblox is not affiliated with or endorsed by
+Roblox Corporation, Epic Games or Anthropic.

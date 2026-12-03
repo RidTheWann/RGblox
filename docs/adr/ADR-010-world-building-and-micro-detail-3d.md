@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-02
+- Later: ADR-011 raised the tool cap to 20 and found that the `light_fixture` volumetric beam had no attachments and
+  that sequence/enum values did not build with Rojo; both are fixed there.
 
 ## Context
 

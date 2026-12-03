@@ -14,9 +14,9 @@ Studio tool facts that shape the design (research doc): every call takes `studio
 its first value; `script_read` can be stale; there is no batch undo; `multi_edit`'s input schema is not published;
 `execute_luau` has occasionally run sandboxed (script creation blocked).
 
-## Decision: tools (13)
+## Decision: tools (18)
 
-All tools return structured JSON plus a one-line `summary`; lists are paginated with `cursor`/`limit`.
+All tools return structured JSON plus a one-line `summary`; lists are paginated with `cursor`/`limit`. Ceiling is `<= 18` per CLAUDE.md.
 
 | Tool | Side effects | Purpose |
 | --- | --- | --- |
@@ -33,6 +33,11 @@ All tools return structured JSON plus a one-line `summary`; lists are paginated 
 | `verify_playtest` | starts/stops play in Studio | Run JSON scenarios over Studio's playtest/input/console/screenshot tools (Desktop only) |
 | `studio_selftest` | writes a temporary folder in `ServerStorage` with `confirm` | Desktop selftest of write paths, undo, read-back, coexistence data |
 | `rojo_build` | writes the output place file | Thin adapter over `rojo build` when Rojo is installed |
+| `skill_load` | none | List or load bundled skill/reference docs on demand; strips YAML frontmatter (`compact: true`). Read-only. |
+| `compact_prompt` | none | Compile shorthand prompts (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`) into compact contracts, or strip prose around code fences. Read-only. |
+| `model_build` | writes `.model.json` / `.luau` only with `write: true` | Parametric 3D builder (19 node kinds, 8 genre kits, 12-rule spatial QA). Dry-run by default. |
+| `gui_build` | writes `.model.json` / `.luau` only with `write: true` | ForgeGUI-inspired GUI builder (10 themes, 12 screen kits, 12-rule UX QA). Dry-run by default. |
+| `world_build` | writes `.model.json` / `.luau` only with `write: true` | AAA world/terrain/lighting builder (6 biomes, 8 lighting moods, 8-rule World QA). Dry-run by default. |
 
 `rojo_detect` from the candidate list is folded into `project_inspect`. `plan_export` is not a tool: in plan-only
 mode `studio_diff`/`studio_push` return payloads instead of executing them.
@@ -100,7 +105,7 @@ dry-run returns, and why the guard hook asks before those tool calls carry `conf
 
 ## Consequences
 
-- Tool count stays at 13 (target <= ~15).
+- Tool count stays at 18 (ceiling <= 18 per CLAUDE.md).
 - Plan hashing makes push idempotent and stale-proof: a confirm token is rejected if Studio or the folder changed
   since the dry-run.
 - RGblox depends on `execute_luau` semantics (single return value, Edit datamodel). The selftest is the gate.
