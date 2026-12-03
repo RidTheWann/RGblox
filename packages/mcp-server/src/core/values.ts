@@ -23,6 +23,32 @@ export function unwrapScalar(v: unknown): unknown {
 }
 
 /**
+ * Normalize a local NumberSequence/ColorSequence value to the live array form. Accepts the legacy RGblox array
+ * (`[{ Time, Value }]`) and Rojo's canonical object (`{ keypoints: [{ time, value, envelope }] }`).
+ */
+export function canonicalSequence(type: "NumberSequence" | "ColorSequence", v: unknown): unknown[] | undefined {
+  const list = Array.isArray(v) ? v : isPlainObject(v) && Array.isArray(v.keypoints) ? v.keypoints : undefined;
+  if (!list) return undefined;
+  return list.map((kp) => {
+    const k = (isPlainObject(kp) ? kp : {}) as Record<string, unknown>;
+    const time = Number(k.Time ?? k.time ?? 0);
+    if (type === "NumberSequence") return { Time: time, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
+    return { Time: time, Color: (k.Color ?? k.color ?? [0, 0, 0]) as number[] };
+  });
+}
+
+/** Convert any sequence form to Rojo's canonical `{ keypoints: [...] }` JSON (what `rojo build` accepts). */
+export function toRojoSequence(type: "NumberSequence" | "ColorSequence", v: unknown): { keypoints: Array<Record<string, unknown>> } {
+  const kps = canonicalSequence(type, v) ?? [];
+  return {
+    keypoints: kps.map((kp) => {
+      const k = kp as { Time: number; Value?: number; Envelope?: number; Color?: number[] };
+      return type === "NumberSequence" ? { time: k.Time, value: k.Value ?? 0, envelope: k.Envelope ?? 0 } : { time: k.Time, color: k.Color ?? [0, 0, 0] };
+    }),
+  };
+}
+
+/**
  * Compare a local Rojo-style value (explicit or implicit) with a live value as encoded by the probe's `enc`.
  * Implicit forms are matched against the live type, mirroring how the apply payload coerces them.
  */
@@ -66,23 +92,26 @@ export function valuesEqual(localRaw: unknown, live: unknown): boolean {
     if (type === "CFrame" && isPlainObject(lv) && isPlainObject(live.CFrame)) {
       return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
     }
-    if (type === "NumberSequence" && Array.isArray(lv) && Array.isArray(live.NumberSequence)) {
+    const seq = type === "NumberSequence" || type === "ColorSequence" ? canonicalSequence(type, lv) : undefined;
+    if (type === "NumberSequence" && seq && Array.isArray(live.NumberSequence)) {
+      const lvs = seq as Array<{ Time: number; Value: number; Envelope?: number }>;
       const b = live.NumberSequence as Array<{ Time: number; Value: number; Envelope?: number }>;
       return (
-        lv.length === b.length &&
-        lv.every((kp, i) => {
-          const a = kp as { Time: number; Value: number; Envelope?: number };
+        lvs.length === b.length &&
+        lvs.every((kp, i) => {
+          const a = kp;
           const o = b[i]!;
           return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
         })
       );
     }
-    if (type === "ColorSequence" && Array.isArray(lv) && Array.isArray(live.ColorSequence)) {
+    if (type === "ColorSequence" && seq && Array.isArray(live.ColorSequence)) {
+      const lvs = seq as Array<{ Time: number; Color: number[] }>;
       const b = live.ColorSequence as Array<{ Time: number; Color: number[] }>;
       return (
-        lv.length === b.length &&
-        lv.every((kp, i) => {
-          const a = kp as { Time: number; Color: number[] };
+        lvs.length === b.length &&
+        lvs.every((kp, i) => {
+          const a = kp;
           const o = b[i]!;
           return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
         })
@@ -112,6 +141,8 @@ export function liveToRojo(live: unknown): unknown {
   if (!isPlainObject(live)) return live;
   if ("Enum" in live) return { Enum: live.Enum };
   if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return undefined;
+  if (Array.isArray(live.NumberSequence)) return { NumberSequence: toRojoSequence("NumberSequence", live.NumberSequence) };
+  if (Array.isArray(live.ColorSequence)) return { ColorSequence: toRojoSequence("ColorSequence", live.ColorSequence) };
   return live;
 }
 

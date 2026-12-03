@@ -838,7 +838,8 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
       ],
     });
     assert.deepEqual(detailed.qa.issues.filter((i) => i.severity === "error"), []);
-    assert.deepEqual(detailed.model.properties?.ModelStreamingMode, { Enum: "Atomic" });
+    // Implicit string enum: Rojo 7.7.1 rejects `{ "Enum": "Atomic" }` (ADR-011).
+    assert.equal(detailed.model.properties?.ModelStreamingMode, "Atomic");
 
     const serialized = JSON.stringify(detailed.model);
     assert.match(serialized, /"className":"SpawnLocation"/);

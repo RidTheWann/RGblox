@@ -1,5 +1,6 @@
 import { isPlainObject } from "../util/json.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
+import { colorSeq, implicitEnums, numSeq } from "./seq.ts";
 
 export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 export type ButtonStyle = "glossy" | "flat" | "bevel" | "neon";
@@ -574,12 +575,10 @@ function makeGradient(lightHex: string, darkHex: string, angle = 90): RojoModelN
     className: "UIGradient",
     properties: {
       Rotation: Math.round(angle),
-      Color: {
-        ColorSequence: [
-          { Time: 0, Color: parseColor(lightHex) },
-          { Time: 1, Color: parseColor(darkHex) },
-        ],
-      },
+      Color: colorSeq([
+        [0, parseColor(lightHex)],
+        [1, parseColor(darkHex)],
+      ]),
     },
   };
 }
@@ -736,7 +735,10 @@ function makeTopGloss(cornerPx: number): RojoModelNode {
         className: "UIGradient",
         properties: {
           Rotation: 90,
-          Transparency: { NumberSequence: [{ Time: 0, Value: 0 }, { Time: 1, Value: 1 }] },
+          Transparency: numSeq([
+            [0, 0],
+            [1, 1],
+          ]),
         },
       },
     ],
@@ -2675,6 +2677,7 @@ export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
     properties: rootProps,
     children: rootChildren,
   };
+  implicitEnums(model);
 
   const qa = analyzeGui(model);
   const out: CompiledGui = { theme: themeName, tokens, model, qa };

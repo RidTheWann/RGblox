@@ -199,8 +199,8 @@ local function dec(inst, prop, v)
 	if v.NumberSequence ~= nil then
 		if type(v.NumberSequence) == "number" then return NumberSequence.new(v.NumberSequence) end
 		local kps = {}
-		for _, kp in ipairs(v.NumberSequence) do
-			table.insert(kps, NumberSequenceKeypoint.new(kp.Time, kp.Value, kp.Envelope or 0))
+		for _, kp in ipairs(v.NumberSequence.keypoints or v.NumberSequence) do
+			table.insert(kps, NumberSequenceKeypoint.new(kp.Time or kp.time, kp.Value or kp.value, kp.Envelope or kp.envelope or 0))
 		end
 		return NumberSequence.new(kps)
 	end
@@ -208,8 +208,9 @@ local function dec(inst, prop, v)
 		local cs = v.ColorSequence
 		if cs.Color3 then return ColorSequence.new(Color3.new(cs.Color3[1], cs.Color3[2], cs.Color3[3])) end
 		local kps = {}
-		for _, kp in ipairs(cs) do
-			table.insert(kps, ColorSequenceKeypoint.new(kp.Time, Color3.new(kp.Color[1], kp.Color[2], kp.Color[3])))
+		for _, kp in ipairs(cs.keypoints or cs) do
+			local c = kp.Color or kp.color
+			table.insert(kps, ColorSequenceKeypoint.new(kp.Time or kp.time, Color3.new(c[1], c[2], c[3])))
 		end
 		return ColorSequence.new(kps)
 	end
