@@ -10,9 +10,9 @@
     {
       "name": "rgblox",
       "source": "./plugins/rgblox",
-      "description": "Folder-native Roblox workflow: deterministic diff/push/pull with dry-run and undo, headless Luau verification ladder, playtest scenarios, safety guards, plus parametric 3D, GUI, and World/Terrain builders over Roblox Studio's built-in MCP server.",
+      "description": "Folder-native Roblox workflow: deterministic diff/push/pull with dry-run and undo, headless Luau verification ladder, playtest scenarios, safety guards, plus parametric 3D, GUI, World/Terrain, character animation and VFX builders over Roblox Studio's built-in MCP server.",
       "category": "Developer Tools",
-      "tags": ["roblox", "luau", "roblox-studio", "game-development", "mcp", "3d", "gui", "world-building"]
+      "tags": ["roblox", "luau", "roblox-studio", "game-development", "mcp", "3d", "gui", "world-building", "animation", "vfx"]
     }
   ]
 }

@@ -3,7 +3,7 @@
   "name": "rgblox",
   "displayName": "RGblox",
   "version": "0.1.0-alpha.0",
-  "description": "Build Roblox games from a project folder with Roblox Studio as a live target (Rojo optional): diff/push/pull with dry-run and undo, headless Luau verification, playtests, parametric 3D/GUI/World builders, token-saver mode, and safety guards.",
+  "description": "Build Roblox games from a project folder with Roblox Studio as a live target (Rojo optional): diff/push/pull with dry-run and undo, headless Luau verification, playtests, parametric 3D/GUI/World builders, character animation and VFX, token-saver mode, and safety guards.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Check my RGblox setup and Studio connection",
@@ -25,6 +25,8 @@
     "3d",
     "gui",
     "world-building",
+    "animation",
+    "vfx",
     "game-development"
   ]
 }
