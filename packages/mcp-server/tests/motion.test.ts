@@ -75,6 +75,51 @@ describe("anim engine", () => {
     assert.throws(() => compileAnim({ generators: ["punch"], clips: [{ ...generateClip("punch"), name: "Punch" }] }), /duplicate clip name/);
   });
 
+  it("compiles custom rigs through their joint tree and semantic joint map", () => {
+    const flap = (rot: number): ClipSpec["keyframes"][number]["poses"] => ({ head: { rot: [rot / 3, 0, 0] }, WingL: { rot: [0, 0, -rot] }, WingR: { rot: [0, 0, rot] } });
+    const spec: ClipSpec = {
+      name: "PetFlap",
+      rig: "custom",
+      loop: true,
+      priority: "Idle",
+      category: "creature",
+      joints: [
+        { name: "Body", parent: "HumanoidRootPart" },
+        { name: "Head", parent: "Body" },
+        { name: "WingL", parent: "Body" },
+        { name: "WingR", parent: "Body" },
+      ],
+      jointMap: { head: "Head" },
+      keyframes: [
+        { t: 0, poses: flap(30) },
+        { t: 0.3, poses: flap(-30) },
+        { t: 0.6, poses: flap(30) },
+      ],
+    };
+    const res = compileClip(spec);
+    assert.equal(res.qa.grade, "A", JSON.stringify(res.qa.issues));
+    const rootPose = res.model.children![0]!.children![0]!;
+    assert.equal(rootPose.name, "HumanoidRootPart");
+    const body = rootPose.children![0]!;
+    assert.equal(body.name, "Body");
+    assert.deepEqual((body.children ?? []).map((c) => c.name).sort(), ["Head", "WingL", "WingR"]);
+    assert.throws(() => compileClip({ ...spec, joints: [] }), /needs joints/);
+    assert.throws(() => compileClip({ ...spec, joints: [...spec.joints!, { name: "Tail", parent: "Hips" }] }), /exactly one root/);
+  });
+
+  it("keeps the JSON examples in the animation and vfx skill references at grade A", () => {
+    const skills = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills");
+    const blocks = (file: string): unknown[] => [...readFileSync(join(skills, file), "utf8").matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]!));
+    const clips = blocks("animation/references/clip-authoring.md") as ClipSpec[];
+    assert.ok(clips.length >= 1);
+    for (const c of clips) assert.equal(compileClip(c).qa.grade, "A", c.name);
+    const [slam, campfire] = blocks("vfx/references/custom-systems.md") as Array<Record<string, unknown>>;
+    assert.equal(compileVfx(slam!).qa.grade, "A");
+    const recolored = compileVfx({ preset: "campfire", ...campfire! });
+    assert.equal(recolored.qa.grade, "A");
+    assert.match(JSON.stringify(recolored.model), /"Range":14/);
+  });
+
   it("triggers each Anim QA rule on a clip built to break it", () => {
     const rest = { head: { rot: [0, 0, 0] as [number, number, number] } };
     const cases: Array<[string, ClipSpec]> = [
