@@ -457,6 +457,10 @@ export function compileClip(spec: ClipSpec): CompiledClip {
   }
   const childrenOf = (parent: string): string[] => [...needed].filter((p) => rig.parentOf.get(p) === parent).sort(partOrder(rig));
 
+  // Keyframes get unique names: RGblox's native sync identifies instances by path, so siblings that all share the
+  // default name "Keyframe" would be ambiguous and never reach Studio. (Roblox fires the legacy KeyframeReached
+  // event for non-default names; RGblox and AnimGraph use KeyframeMarkers instead.)
+  const keyNames = uniqueKeyframeNames(kfs.map((k) => k.name));
   const keyframeNodes: RojoModelNode[] = kfs.map((k, i) => {
     const buildPose = (part: string): RojoModelNode => {
       const key = filled[i]!.get(part);
@@ -483,9 +487,10 @@ export function compileClip(spec: ClipSpec): CompiledClip {
       properties: { CFrame: cframe([0, 0, 0], ID), EasingStyle: "Linear", EasingDirection: "In", Weight: 0 },
       children: childrenOf(rig.root).map(buildPose),
     };
-    const kfMarkers = markers.filter((m) => Math.abs(m.t - k.t) < 1e-4);
+    // One marker per name per keyframe: same-named siblings are ambiguous paths for native sync.
+    const kfMarkers = markers.filter((m, j) => Math.abs(m.t - k.t) < 1e-4 && markers.findIndex((o) => o.name === m.name && Math.abs(o.t - k.t) < 1e-4) === j);
     return {
-      name: k.name ?? "Keyframe",
+      name: keyNames[i]!,
       className: "Keyframe",
       properties: { Time: r4(k.t) },
       children: [
@@ -514,6 +519,19 @@ export function compileClip(spec: ClipSpec): CompiledClip {
   };
   const qa = analyzeAnimation(model, { rig, outOfRangeMarkers: markers.filter((m) => m.t < 0 || m.t > length + 1e-6), unknownJoints: [...unknown] });
   return { model, qa };
+}
+
+/** `Key01`, `Key02`... (or the given names), made unique among siblings. */
+export function uniqueKeyframeNames(given: Array<string | undefined>): string[] {
+  const width = Math.max(2, String(given.length).length);
+  const used = new Set<string>();
+  return given.map((g, i) => {
+    const base = g && g !== "Keyframe" ? g : `Key${String(i + 1).padStart(width, "0")}`;
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    used.add(name);
+    return name;
+  });
 }
 
 function partOrder(rig: ResolvedRig): (a: string, b: string) => number {
