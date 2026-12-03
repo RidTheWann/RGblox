@@ -37217,7 +37217,7 @@ var StdioServerTransport = class {
 
 // src/tools/context.ts
 import { existsSync as existsSync3 } from "node:fs";
-import { isAbsolute as isAbsolute2, resolve as resolve2 } from "node:path";
+import { basename, isAbsolute as isAbsolute2, posix as posix2, resolve as resolve2 } from "node:path";
 
 // src/project/load.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -37909,6 +37909,7 @@ local function enc(v)
 		end
 		return { ColorSequence = kps }
 	end
+	if t == "Font" then return { Font = { family = v.Family, weight = v.Weight.Name, style = v.Style.Name } } end
 	if t == "PhysicalProperties" then
 		return { PhysicalProperties = { Density = v.Density, Friction = v.Friction, Elasticity = v.Elasticity, FrictionWeight = v.FrictionWeight, ElasticityWeight = v.ElasticityWeight } }
 	end
@@ -37994,6 +37995,10 @@ local function dec(inst, prop, v)
 	end
 	if v.BrickColor ~= nil then return BrickColor.new(v.BrickColor) end
 	if v.CFrame then return cframeFrom(v.CFrame) end
+	if type(v.Font) == "table" or (curType == "Font" and v.family) then
+		local f = v.Font or v
+		return Font.new(f.family, Enum.FontWeight[f.weight or "Regular"], Enum.FontStyle[f.style or "Normal"])
+	end
 	if v.Enum ~= nil then
 		if curType ~= "EnumItem" then error("property " .. prop .. " is not an enum", 0) end
 		return enumFor(cur, v.Enum)
@@ -39460,6 +39465,26 @@ function projectDir(ctx, dir) {
 function openProject(ctx, dir) {
   return loadProject(projectDir(ctx, dir));
 }
+function studioLanding(root, relFile, expect) {
+  const p = loadProject(root);
+  let hit;
+  walk(p.tree, (n) => {
+    if (!hit && n.filePaths.includes(relFile)) hit = n;
+  });
+  if (!hit) {
+    const dir = posix2.dirname(relFile);
+    const entry = expect === "StarterGui" ? `"StarterGui": { "$className": "StarterGui", "$ignoreUnknownInstances": true, "$path": { "optional": "${dir}" } }` : expect === "Workspace" ? `"Workspace": { "$className": "Workspace", "Map": { "$path": { "optional": "${dir}" } } }` : `a "$path" entry for ${dir} (or a parent folder)`;
+    return {
+      data: { studio_path: null, not_mapped: `${basename(p.projectFile)} maps no folder above ${relFile}, so studio_push will not carry it to Studio. Add ${entry} to its tree, or write under a mapped folder.` },
+      note: " Not mapped: studio_push will skip it (see not_mapped)."
+    };
+  }
+  const node2 = hit;
+  const where = displayPath(node2.path);
+  const data = { studio_path: where };
+  if (expect === "StarterGui" && node2.path[0] !== "StarterGui") data.warning = `ScreenGuis render only from StarterGui; ${where} will not show on screen`;
+  return { data, note: node2.scriptSyncOwned ? ` Studio Script Sync carries it to ${where}.` : ` studio_push carries it to ${where}.` };
+}
 function ok(summary, data) {
   return { content: [{ type: "text", text: `${summary}
 ${JSON.stringify(data)}` }] };
@@ -39470,7 +39495,7 @@ function fail(message, data = {}) {
 
 // src/tools/registry.ts
 import { existsSync as existsSync13, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname4, posix as posix6, relative as relative6, resolve as resolve9, sep as sep7 } from "node:path";
+import { dirname as dirname4, posix as posix7, relative as relative6, resolve as resolve9, sep as sep7 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39687,6 +39712,79 @@ function implicitEnums(root) {
     }
   }
   for (const c of root.children ?? []) implicitEnums(c);
+  return root;
+}
+var FONT_FACES = {
+  AmaticSC: ["AmaticSC"],
+  Antique: ["RomanAntique"],
+  Arcade: ["PressStart2P"],
+  Arial: ["Arial"],
+  ArialBold: ["Arial", "Bold"],
+  Arimo: ["Arimo"],
+  ArimoBold: ["Arimo", "Bold"],
+  Bangers: ["Bangers"],
+  Bodoni: ["AccanthisADFStd"],
+  BuilderSans: ["BuilderSans"],
+  BuilderSansBold: ["BuilderSans", "Bold"],
+  BuilderSansExtraBold: ["BuilderSans", "ExtraBold"],
+  BuilderSansMedium: ["BuilderSans", "Medium"],
+  Cartoon: ["ComicNeueAngular"],
+  Code: ["Inconsolata"],
+  Creepster: ["Creepster"],
+  DenkOne: ["DenkOne"],
+  Fantasy: ["Balthazar"],
+  Fondamento: ["Fondamento"],
+  FredokaOne: ["FredokaOne"],
+  Garamond: ["Guru"],
+  Gotham: ["GothamSSm"],
+  GothamBlack: ["GothamSSm", "Heavy"],
+  GothamBold: ["GothamSSm", "Bold"],
+  GothamMedium: ["GothamSSm", "Medium"],
+  GrenzeGotisch: ["GrenzeGotisch"],
+  Highway: ["HighwayGothic"],
+  IndieFlower: ["IndieFlower"],
+  JosefinSans: ["JosefinSans"],
+  Jura: ["Jura"],
+  Kalam: ["Kalam"],
+  Legacy: ["LegacyArial"],
+  LuckiestGuy: ["LuckiestGuy"],
+  Merriweather: ["Merriweather"],
+  Michroma: ["Michroma"],
+  Nunito: ["Nunito"],
+  Oswald: ["Oswald"],
+  PatrickHand: ["PatrickHand"],
+  PermanentMarker: ["PermanentMarker"],
+  Roboto: ["Roboto"],
+  RobotoCondensed: ["RobotoCondensed"],
+  RobotoMono: ["RobotoMono"],
+  Sarpanch: ["Sarpanch"],
+  SciFi: ["Zekton"],
+  SourceSans: ["SourceSansPro"],
+  SourceSansBold: ["SourceSansPro", "Bold"],
+  SourceSansItalic: ["SourceSansPro", "Regular", "Italic"],
+  SourceSansLight: ["SourceSansPro", "Light"],
+  SourceSansSemibold: ["SourceSansPro", "SemiBold"],
+  SpecialElite: ["SpecialElite"],
+  TitilliumWeb: ["TitilliumWeb"],
+  Ubuntu: ["Ubuntu"]
+};
+function fontFaceFor(enumName) {
+  const face = Object.hasOwn(FONT_FACES, enumName) ? FONT_FACES[enumName] : void 0;
+  if (!face) return void 0;
+  return { Font: { family: `rbxasset://fonts/families/${face[0]}.json`, weight: face[1] ?? "Regular", style: face[2] ?? "Normal" } };
+}
+function fontFaces(root) {
+  const props = root.properties;
+  if (props && props.Font !== void 0 && props.FontFace === void 0) {
+    const v = props.Font;
+    const name = typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : void 0;
+    const face = name ? fontFaceFor(name) : void 0;
+    if (face) {
+      delete props.Font;
+      props.FontFace = face;
+    }
+  }
+  for (const c of root.children ?? []) fontFaces(c);
   return root;
 }
 
@@ -44049,9 +44147,10 @@ function compileGui(rawBlueprint) {
     ZIndexBehavior: { Enum: "Sibling" }
   };
   if (screenType === "ScreenGui") {
-    rootProps.IgnoreGuiInset = blueprint.ignoreGuiInset ?? false;
+    const ignoreInset = blueprint.ignoreGuiInset ?? false;
+    rootProps.IgnoreGuiInset = ignoreInset;
     rootProps.DisplayOrder = Math.round(blueprint.displayOrder ?? 0);
-    rootProps.ScreenInsets = { Enum: "CoreUISafeInsets" };
+    rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
   const counter = { count: 1 };
@@ -44071,6 +44170,7 @@ function compileGui(rawBlueprint) {
     children: rootChildren
   };
   implicitEnums(model);
+  fontFaces(model);
   const qa = analyzeGui(model);
   const out = { theme: themeName, tokens, model, qa };
   if (rawBlueprint.emitController) {
@@ -44087,6 +44187,13 @@ function numEq(a, b) {
 function arrEq(a, b) {
   if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
   return a.every((x, i) => Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]);
+}
+function colorEq(a, b) {
+  if (arrEq(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
+  const byte = (x) => Math.round(Number(x) * 255);
+  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
+  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
 }
 var WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"];
 function unwrapScalar(v) {
@@ -44137,6 +44244,7 @@ function valuesEqual(localRaw, live) {
       const flat = [...lv.position, ...lv.orientation.flat()];
       return arrEq(local, flat);
     }
+    if (type === "Color3") return colorEq(local, lv);
     return arrEq(local, lv);
   }
   if (isPlainObject3(local)) {
@@ -44152,6 +44260,7 @@ function valuesEqual(localRaw, live) {
         live.Color3
       ) || arrEq(lv, live.Color3.map((x) => Math.round(x * 255)));
     }
+    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
     if (type === "CFrame" && isPlainObject3(lv) && isPlainObject3(live.CFrame)) {
       return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
     }
@@ -44173,6 +44282,10 @@ function valuesEqual(localRaw, live) {
         const o = b[i];
         return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
       });
+    }
+    if (type === "Font" && isPlainObject3(lv)) {
+      const b = live.Font;
+      return isPlainObject3(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
     }
     if (type === "PhysicalProperties" && isPlainObject3(lv) && isPlainObject3(live.PhysicalProperties)) {
       const a = lv;
@@ -44358,6 +44471,11 @@ function fmtValue(prop, val, className) {
       );
       return `ColorSequence.new({ ${kps.join(", ")} })`;
     }
+  }
+  if (kind === "Font" && isPlainObject3(inner) && typeof inner.family === "string") {
+    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
+    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
+    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
   }
   if (kind === "PhysicalProperties" && isPlainObject3(inner)) {
     return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
@@ -45967,7 +46085,7 @@ var INSTALL_HINTS = {
 
 // src/verify/ladder.ts
 import { existsSync as existsSync8, readdirSync as readdirSync3, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join7, posix as posix2, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
+import { join as join7, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
 
 // src/verify/definitions.ts
 import { createHash as createHash2 } from "node:crypto";
@@ -46018,7 +46136,7 @@ function sha256File(file2) {
 // src/verify/ladder.ts
 var ALL_STEPS = ["schema", "stylua", "selene", "analyze", "tests"];
 function rel(root, abs) {
-  return relative2(root, abs).split(sep2).join(posix2.sep);
+  return relative2(root, abs).split(sep2).join(posix3.sep);
 }
 function projectLuauFiles(project) {
   const files = /* @__PURE__ */ new Set();
@@ -46047,7 +46165,7 @@ function parseAnalyzeOutput(text, root) {
   for (const line of text.split(/\r?\n/)) {
     const m = ANALYZE_LINE.exec(line.trim());
     if (!m) continue;
-    const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix2.sep);
+    const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix3.sep);
     const code = m[5];
     out.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
   }
@@ -46061,7 +46179,7 @@ function parseSeleneOutput(text) {
       const d = JSON.parse(line);
       if (d.type !== "Diagnostic") continue;
       const f = {
-        file: (d.primary_label?.filename ?? "?").split(sep2).join(posix2.sep),
+        file: (d.primary_label?.filename ?? "?").split(sep2).join(posix3.sep),
         severity: d.severity === "Error" ? "error" : "warning",
         code: d.code ?? "selene",
         message: d.message ?? ""
@@ -46081,7 +46199,7 @@ function parseStyluaOutput(text) {
     try {
       const d = JSON.parse(line);
       if (!d.file) continue;
-      const f = { file: d.file.split(sep2).join(posix2.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
+      const f = { file: d.file.split(sep2).join(posix3.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
       const first = d.mismatches?.[0]?.original_start_line;
       if (first !== void 0) f.line = first + 1;
       out.push(f);
@@ -46213,7 +46331,7 @@ async function runLadder(project, opts = {}) {
 
 // src/verify/playtest.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join8, posix as posix3, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
+import { join as join8, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
 var PLAYTEST_BLOCKED_TOOLS = /* @__PURE__ */ new Set([
   "execute_luau",
   "save_place",
@@ -46232,7 +46350,7 @@ function listScenarios(project) {
   const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
   if (dir !== rootAbs && !dir.startsWith(rootAbs + sep3)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync9(dir)) return [];
-  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix3.sep));
+  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix4.sep));
 }
 function loadScenario(project, file2) {
   const abs = resolve5(project.root, file2);
@@ -46337,7 +46455,7 @@ async function runScenario(session, studio, project, file2) {
           const ext = img.mimeType.includes("png") ? "png" : img.mimeType.includes("jpeg") ? "jpg" : "bin";
           const file3 = join8(outDir, `step${i}-${result.screenshots.length}.${ext}`);
           writeFileSync5(file3, Buffer.from(img.data, "base64"));
-          result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix3.sep));
+          result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix4.sep));
         }
         record2(i, "screenshot", !r.isError, r.isError ? r.text : `${r.images?.length ?? 0} image(s)`);
         continue;
@@ -46369,7 +46487,7 @@ async function runScenario(session, studio, project, file2) {
 
 // src/tools/motion.ts
 import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname, posix as posix4, relative as relative4, resolve as resolve6, sep as sep4 } from "node:path";
+import { dirname, posix as posix5, relative as relative4, resolve as resolve6, sep as sep4 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -46678,6 +46796,7 @@ function compileClip(spec) {
     }
   }
   const childrenOf = (parent) => [...needed].filter((p) => rig.parentOf.get(p) === parent).sort(partOrder(rig));
+  const keyNames = uniqueKeyframeNames(kfs.map((k) => k.name));
   const keyframeNodes = kfs.map((k, i) => {
     const buildPose = (part) => {
       const key = filled[i].get(part);
@@ -46704,9 +46823,9 @@ function compileClip(spec) {
       properties: { CFrame: cframe([0, 0, 0], ID), EasingStyle: "Linear", EasingDirection: "In", Weight: 0 },
       children: childrenOf(rig.root).map(buildPose)
     };
-    const kfMarkers = markers.filter((m) => Math.abs(m.t - k.t) < 1e-4);
+    const kfMarkers = markers.filter((m, j) => Math.abs(m.t - k.t) < 1e-4 && markers.findIndex((o) => o.name === m.name && Math.abs(o.t - k.t) < 1e-4) === j);
     return {
-      name: k.name ?? "Keyframe",
+      name: keyNames[i],
       className: "Keyframe",
       properties: { Time: r42(k.t) },
       children: [
@@ -46734,6 +46853,17 @@ function compileClip(spec) {
   };
   const qa = analyzeAnimation(model, { rig, outOfRangeMarkers: markers.filter((m) => m.t < 0 || m.t > length + 1e-6), unknownJoints: [...unknown2] });
   return { model, qa };
+}
+function uniqueKeyframeNames(given) {
+  const width = Math.max(2, String(given.length).length);
+  const used = /* @__PURE__ */ new Set();
+  return given.map((g, i) => {
+    const base = g && g !== "Keyframe" ? g : `Key${String(i + 1).padStart(width, "0")}`;
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    used.add(name);
+    return name;
+  });
 }
 function partOrder(rig) {
   const order = rig.type === "custom" ? [...rig.parentOf.keys()] : RIG_PROFILES[rig.type].joints.map((j) => j.part);
@@ -48808,7 +48938,7 @@ var runtimeDirArg = external_exports.string().optional().describe("Folder for th
 var ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
 var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture"];
 function rel2(rootAbs, abs) {
-  return relative4(rootAbs, abs).split(sep4).join(posix4.sep);
+  return relative4(rootAbs, abs).split(sep4).join(posix5.sep);
 }
 function inside(rootAbs, relPath2, ext) {
   const out = resolve6(rootAbs, relPath2);
@@ -48945,6 +49075,7 @@ async function animBuild(ctx, a) {
       ...summary,
       next: [
         ...vfxNeeded.length ? [`vfx_build bundle=${JSON.stringify(vfxNeeded)} write=true (marker VFX)`] : [],
+        "studio_push (dry run, then confirm) puts clips, config, driver and runtimes in Studio; Rojo is not needed.",
         "Publish each KeyframeSequence (right-click > Save to Roblox) and paste the ids into config.animations; Studio previews unpublished clips."
       ]
     });
@@ -49002,12 +49133,14 @@ async function animBuild(ctx, a) {
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
   mkdirSync5(dirname(out), { recursive: true });
   writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
-  return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).`, {
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
     file: rel2(rootAbs, out),
+    ...land2.data,
     format: fmt,
     project_mode: p.mode,
     clips,
-    next: ["anim_build mode=graph to drive these clips", "Publish: right-click each KeyframeSequence > Save to Roblox (manual Studio step)."]
+    next: ["anim_build mode=graph to drive these clips", "studio_push (dry run, then confirm) to put them in Studio", "Publish: right-click each KeyframeSequence > Save to Roblox (manual Studio step)."]
   });
 }
 var vfxBuildSchema = {
@@ -49114,8 +49247,10 @@ async function vfxBuild(ctx, a) {
   const libPath = instancePathForDir(p, rel2(rootAbs, dirname(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
-  return ok(`Wrote ${rel2(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).`, {
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  return ok(`Wrote ${rel2(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
     file: rel2(rootAbs, out),
+    ...land2.data,
     format: fmt,
     project_mode: p.mode,
     runtimes: [runtime],
@@ -49423,7 +49558,7 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 
 // src/core/pull.ts
 import { existsSync as existsSync12, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname3, posix as posix5, relative as relative5, resolve as resolve8, sep as sep6 } from "node:path";
+import { dirname as dirname3, posix as posix6, relative as relative5, resolve as resolve8, sep as sep6 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n) => n.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -49437,7 +49572,7 @@ function pullCaptureRequest(project, scope, only) {
   };
 }
 function toRel(root, abs) {
-  return relative5(root, abs).split(sep6).join(posix5.sep);
+  return relative5(root, abs).split(sep6).join(posix6.sep);
 }
 function safeJoin(root, relDir, name) {
   const abs = resolve8(root, relDir, name);
@@ -49522,12 +49657,12 @@ function computePull(project, captured, scope) {
       }
       if (kids.length === 0) {
         const existingInit = local?.dir ? local.filePaths.find((f) => /\/init\.[a-z.]*luau?$/.test(f)) : void 0;
-        writeFile(existingInit ?? posix5.join(relDir, fn.fileName), n.src, label, fn.lossy);
+        writeFile(existingInit ?? posix6.join(relDir, fn.fileName), n.src, label, fn.lossy);
         return;
       }
-      const dir = local?.dir ?? posix5.join(relDir, name);
+      const dir = local?.dir ?? posix6.join(relDir, name);
       const initName = "init" + fn.fileName.slice(name.length);
-      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix5.join(dir, initName);
+      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix6.join(dir, initName);
       writeFile(initFile, n.src, label, fn.lossy);
       for (const c of kids) place(c, dir);
       return;
@@ -49538,14 +49673,14 @@ function computePull(project, captured, scope) {
           skipped.push({ instance: label, reason: `${n.c} container holding scripts is not written in scope "scripts" (use scope "all")` });
           return;
         }
-        const dir = local?.dir ?? posix5.join(relDir, name);
+        const dir = local?.dir ?? posix6.join(relDir, name);
         if (!local) writes.push({ file: dir, action: "create", dir: true, instance: label });
         for (const c of kids) if (isScriptClass(c.c) || hasScriptDescendant(c)) place(c, dir);
       }
       return;
     }
     if (n.c === "Folder" || hasScriptDescendant(n)) {
-      const dir = local?.dir ?? posix5.join(relDir, name);
+      const dir = local?.dir ?? posix6.join(relDir, name);
       if (!existsSync12(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n.c !== "Folder" || n.a || n.pr) {
         const meta3 = {};
@@ -49553,12 +49688,12 @@ function computePull(project, captured, scope) {
         const mj = modelJson(n, false);
         if (mj.properties) meta3.properties = mj.properties;
         if (mj.attributes) meta3.attributes = mj.attributes;
-        if (Object.keys(meta3).length) writeFile(posix5.join(dir, "init.meta.json"), prettyJson(meta3), label);
+        if (Object.keys(meta3).length) writeFile(posix6.join(dir, "init.meta.json"), prettyJson(meta3), label);
       }
       for (const c of kids) place(c, dir);
       return;
     }
-    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix5.join(relDir, `${name}.model.json`);
+    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix6.join(relDir, `${name}.model.json`);
     writeFile(target2, prettyJson(modelJson(n, true)), label, "properties limited to RGblox's curated list");
   };
   const placedRoots = /* @__PURE__ */ new Set();
@@ -50036,7 +50171,7 @@ function registerTools(server, ctx) {
       if (!out.startsWith(resolve9(p.root) + sep7) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
       mkdirSync7(dirname4(out), { recursive: true });
       writeFileSync8(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative6(p.root, out).split(sep7).join(posix6.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep7).join(posix6.sep), nodes });
+      return ok(`Wrote ${relative6(p.root, out).split(sep7).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep7).join(posix7.sep), nodes });
     }
   );
   reg(
@@ -50320,8 +50455,9 @@ function registerTools(server, ctx) {
       }
       mkdirSync7(dirname4(out), { recursive: true });
       writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix6.sep);
-      return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).`, { file: rel3, format: fmt, project_mode: p.mode, qa: res.qa });
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
+      return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa });
     }
   );
   reg(
@@ -50395,7 +50531,7 @@ function registerTools(server, ctx) {
       }
       mkdirSync7(dirname4(out), { recursive: true });
       writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix6.sep);
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
@@ -50403,11 +50539,12 @@ function registerTools(server, ctx) {
         if (!ctrlOut.startsWith(rootAbs + sep7) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
         mkdirSync7(dirname4(ctrlOut), { recursive: true });
         writeFileSync8(ctrlOut, res.controller);
-        controllerRel = relative6(rootAbs, ctrlOut).split(sep7).join(posix6.sep);
+        controllerRel = relative6(rootAbs, ctrlOut).split(sep7).join(posix7.sep);
       }
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
       return ok(
-        `Wrote ${rel3}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
-        { file: rel3, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
+        `Wrote ${rel3}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
+        { file: rel3, ...land2.data, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
       );
     }
   );
@@ -50462,7 +50599,7 @@ function registerTools(server, ctx) {
         if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
         mkdirSync7(dirname4(lOut), { recursive: true });
         writeFileSync8(lOut, rig.luauApplier);
-        const rel4 = relative6(rootAbs, lOut).split(sep7).join(posix6.sep);
+        const rel4 = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
         return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
       }
       if (mode === "inspect") {
@@ -50506,7 +50643,7 @@ function registerTools(server, ctx) {
       }
       mkdirSync7(dirname4(out), { recursive: true });
       writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix6.sep);
+      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
@@ -50514,7 +50651,7 @@ function registerTools(server, ctx) {
         if (!tOut.startsWith(rootAbs + sep7) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
         mkdirSync7(dirname4(tOut), { recursive: true });
         writeFileSync8(tOut, res.terrainScript);
-        terrainRel = relative6(rootAbs, tOut).split(sep7).join(posix6.sep);
+        terrainRel = relative6(rootAbs, tOut).split(sep7).join(posix7.sep);
       }
       let lightingRel;
       if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
@@ -50523,12 +50660,14 @@ function registerTools(server, ctx) {
         if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
         mkdirSync7(dirname4(lOut), { recursive: true });
         writeFileSync8(lOut, res.lightingRig.luauApplier);
-        lightingRel = relative6(rootAbs, lOut).split(sep7).join(posix6.sep);
+        lightingRel = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
       }
+      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(
-        `Wrote ${rel3}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).`,
+        `Wrote ${rel3}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
         {
           file: rel3,
+          ...land2.data,
           ...terrainRel ? { terrain_file: terrainRel } : {},
           ...lightingRel ? { lighting_file: lightingRel } : {},
           format: fmt,

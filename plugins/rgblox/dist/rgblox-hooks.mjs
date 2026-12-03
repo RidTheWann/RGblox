@@ -105,6 +105,7 @@ local function enc(v)
 		end
 		return { ColorSequence = kps }
 	end
+	if t == "Font" then return { Font = { family = v.Family, weight = v.Weight.Name, style = v.Style.Name } } end
 	if t == "PhysicalProperties" then
 		return { PhysicalProperties = { Density = v.Density, Friction = v.Friction, Elasticity = v.Elasticity, FrictionWeight = v.FrictionWeight, ElasticityWeight = v.ElasticityWeight } }
 	end
@@ -190,6 +191,10 @@ local function dec(inst, prop, v)
 	end
 	if v.BrickColor ~= nil then return BrickColor.new(v.BrickColor) end
 	if v.CFrame then return cframeFrom(v.CFrame) end
+	if type(v.Font) == "table" or (curType == "Font" and v.family) then
+		local f = v.Font or v
+		return Font.new(f.family, Enum.FontWeight[f.weight or "Regular"], Enum.FontStyle[f.style or "Normal"])
+	end
 	if v.Enum ~= nil then
 		if curType ~= "EnumItem" then error("property " .. prop .. " is not an enum", 0) end
 		return enumFor(cur, v.Enum)
