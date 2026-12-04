@@ -64,7 +64,10 @@ For the 3D look of the atlas:
    new dependency, from the same 64 drawings.
 
 The height comes from exact signed distances of the icon shapes rather than a raster distance transform: in the spike
-the transform's staircase showed as streaks on round shapes, which exact distances avoid, and they are faster.
+the transform's staircase showed as streaks on round shapes, which exact distances avoid, and they are faster. The
+rounded-box distance and the polynomial smooth minimum follow Inigo Quilez's published formulas (credited in
+`THIRD_PARTY_NOTICES.md`); a polygon is signed by its winding number, the rule the rasterizer fills by, so the height
+and the drawn outline agree even where an outline crosses itself.
 
 For emoji: a warning (rejected: generated text keeps it) or an error that blocks writing (chosen, owner's rule).
 
@@ -109,19 +112,23 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   same way). Every cell keeps a transparent border, outlines and shadows included (2 px at 64, 3 at 96, 4 at 128);
   finishes whose shadow hangs below the icon (chunky, sticker) shrink it by the drop and lift it by half.
 - **3D finish** (`src/core/icon-3d.ts`): each icon as a small thick object seen from the top left.
-  - Height: runs of same-role layers form parts; layers that overlap blend with a polynomial smooth maximum (3 grid
-    units), layers that only sit side by side keep their own edges. Each part rounds over within 10 px of its edge (at
-    128 px; everything scales with the cell), a part lying wholly on what is below it adds a low relief (0.35), knock
-    holes bevel their rims down, and a soft dome spans the icon.
+  - Height: runs of same-role layers form parts. A layer that overlaps what its part already holds blends into it
+    with a polynomial smooth maximum (3 grid units) wherever it lies within that reach, so a narrow gap beside it
+    fills a little too; a layer that overlaps nothing keeps its own edges. Each part rounds over within 10 px of its
+    edge (at 128 px; everything scales with the cell), a part lying wholly on what is below it adds a low relief
+    (0.35), knock holes bevel their rims down, and a soft dome spans the icon.
   - Light: normals from the smoothed heights; a key light from the top left in two soft steps (cel), a small Blinn-Phong
     highlight, bounce light from below right and contact shade in creases. Shadow and light tones are made in OKLCH:
     shadows darker, a little more saturated and turned toward violet, lights lighter and turned toward warm yellow;
     greys stay grey, so white system icons render in greys only and `ImageColor3` tints them evenly.
   - Walls: the face's coverage swept 6 px toward the top left (direction (-0.6, -1)); each wall takes the colour just
-    inside the face, darkened by the way it faces (the top wall lighter than the side wall). Knock holes stay open,
-    with no wall inside them. The isometric `dice` and `crate` (`iso`) get no walls.
-  - Glints: content icons get a white crescent just inside the rim that faces the light and a four-point sparkle at
-    its brightest point; system icons get none.
+    inside the face, darkened by the way it faces (the top wall lighter than the side wall). Knock holes stay open:
+    before the face goes on, the walls are cut where a knock opened the icon (the icon with its knocks filled, minus
+    the face), so no wall shows inside a hole and the face's anti-aliased edges keep the wall behind them, with no
+    seam. The isometric `dice` and `crate` (`iso`) get no walls.
+  - Glints: content icons get a white crescent just inside the rim that faces the light and a four-point sparkle
+    where the crescent reaches farthest toward the light; both are painted onto the body only (source-atop), so no
+    white lands in the outline. System icons get none.
   - Outline: 5 px, navy `#1A1A40`; white round a dark system ink. The drawing shrinks by half the walls' reach and is
     centred with its walls, so every cell keeps its transparent border.
   - Shading layers that only describe light (`tone`: the shading halves of heart, potion and bag, and the existing
@@ -188,16 +195,21 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   inside a screen, deterministic atlas bytes with a matching manifest, a clear border round every cell in every finish
   and size, holes for knocks and silhouette details, one-ink silhouettes, well-formed SVGs, icons in every composite,
   unknown names, the atlas warning, and the whole `mode: "icons"` flow (dry-run plan, render, record, keep or drop the
-  upload, an upload kept when only the PNG bytes differ, a changed PNG, malformed manifests). `tests/raster.test.ts`:
-  the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with native and atlas icons;
+  upload, an upload kept when only the PNG bytes differ, a changed PNG, malformed manifests, rendering again in the
+  recorded finish and cell). `tests/raster.test.ts`: the rasterizer, masks (erosion included), source-over and
+  source-atop painting, and the PNG encoder. `tests/motion.test.ts`: Rojo builds screens with native and atlas icons;
   their Luau builders run under Lune.
 - 3D finish: `tests/gui-design.test.ts` ("3d icon finish"): the default finish; signed distances that agree with each
-  shape's filled outline (circle, rounded rect, rect, bar, diamond, star and flame polygons); OKLCH tones (shadow darker
+  shape's filled outline (circle, rounded rect, rect, bar, diamond, star and flame polygons, and a five-point star
+  drawn in one self-crossing stroke, signed by the nonzero rule); OKLCH tones (shadow darker
   and toward violet, light lighter and toward yellow, greys grey, white stays white); a face lit brighter on its upper
   left than on its lower right with unchanged coverage; walls swept up and left for the given depth only, darker than
   the face, the top wall lighter than the side; thickness gained by flat and upright bars but not by isometric
-  drawings; white sparkles inside content icons only; the navy outline and the white rim of dark system inks; white
-  system icons in greys only (every pixel has red equal to green); the key's ring hole kept open; `tone` layers left
+  drawings; white sparkles inside content icons only, at least halfway from the centre toward the light on every
+  content icon and never off the body; the navy outline and the white rim of dark system inks; no navy seam between
+  face and walls on the system icons (the user's neck and the home's eave are gaps in the drawings, where a thin dark
+  line is meant to show); white system icons in greys only (every pixel has red equal to green); the key's ring hole
+  kept open; `tone` layers left
   out of the form; `tone` and `iso` flags on the right icons. The gutter test covers `3d` in every cell size. A full
   128 px sheet of 64 icons renders in under a second (measured headless). Prototype previews were sent to the owner.
 - Styles, palettes and themes: `tests/gui-style.test.ts`: OKLCH conversion and gamut mapping against known values,
@@ -226,8 +238,9 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   the atlas avoids (one `ImageLabel` per icon).
 - The `refresh`, `swap`, `paw` and similar shapes are RGblox's own drawings; adding an icon means adding a definition
   that passes `iconIssues`, plus its colours for content icons.
-- The default atlas look is now `3d`. A project that re-renders its atlas without `icon_finish` gets 3D pixels, so the
-  recorded upload is dropped and the PNG must be uploaded again; `icon_finish: "chunky"` keeps the earlier look.
+- The default look of a new atlas is now `3d`. Rendering an existing atlas again keeps the finish and cell its
+  manifest records, so an atlas made before keeps its look (and, with the same icons, its upload); `icon_finish: "3d"`
+  switches it, and the PNG must then be uploaded again.
 - A `3d` cell draws its icon slightly smaller (11 px margin at 128 instead of 8) to make room for the walls. A new
   icon must look right lit from the top left: shading that only describes light belongs in a `tone` layer, and an
   icon drawn with its own top and sides sets `iso`.

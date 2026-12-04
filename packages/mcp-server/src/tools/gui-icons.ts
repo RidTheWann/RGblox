@@ -163,9 +163,10 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
     const hints = unknown.map((n) => `${n}${suggestIcon(n) ? ` (did you mean ${suggestIcon(n)}?)` : ""}`);
     return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
   }
-  const finish = (a.icon_finish ?? "3d") as IconFinish;
+  // Rendering again keeps the look recorded in a readable manifest, unless asked for another.
+  const finish = (a.icon_finish ?? current.manifest?.finish ?? "3d") as IconFinish;
   if (!(ICON_FINISHES as readonly string[]).includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
-  const cell = Number(a.icon_cell ?? 128);
+  const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!(ICON_CELLS as readonly number[]).includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
 
   let atlas;

@@ -60,7 +60,8 @@ Atlas steps:
 4. `{ "mode": "icons", "atlas_image": "rbxassetid://123", "write": true }` records the id. Later builds read the
    manifest by themselves.
 
-Rendering again with the same icons, finish and cell gives the same pixels and keeps the recorded id. Pixels and cell
+Rendering again keeps the finish and cell the manifest records unless `icon_finish` or `icon_cell` asks for others.
+With the same icons, finish and cell it gives the same pixels and keeps the recorded id. Pixels and cell
 layout are compared, not PNG bytes, so another zlib build does not force a new upload; any other render drops the id
 (upload again). If the PNG changes after its manifest was written, builds fall back to native icons and say so; a
 malformed manifest is never read, and QA names the field that is wrong. Every cell keeps a clear transparent border

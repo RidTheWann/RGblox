@@ -11,6 +11,7 @@ import {
   dilateMask,
   encodePng,
   eraseMask,
+  erodeMask,
   fillContours,
   newImage,
   newMask,
@@ -230,7 +231,7 @@ function renderSilhouette(def: IconDef, px: number, ink: string, inset: number):
     }
     const formPart = l.role !== "light" && !l.tone && (l.half === undefined || l.role === "accent");
     if (formPart && prev !== undefined) {
-      if (l.role !== prev) cutBase = erode(alphaMask(img), gap);
+      if (l.role !== prev) cutBase = erodeMask(alphaMask(img), gap);
       if (cutBase && insideOf(m, cutBase)) {
         eraseMask(img, m);
         prev = l.role;
@@ -243,16 +244,6 @@ function renderSilhouette(def: IconDef, px: number, ink: string, inset: number):
     if (formPart) prev = l.role;
   }
   return img;
-}
-
-/** Shrinks a mask by r px (dilation of its complement). */
-function erode(m: Mask, r: number): Mask {
-  const inv = newMask(m.w, m.h);
-  for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - m.a[i]!;
-  const grown = dilateMask(inv, r);
-  const out = newMask(m.w, m.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = 1 - grown.a[i]!;
-  return out;
 }
 
 /** True when at least 97 % of `part`'s coverage lies inside `whole`. */
@@ -332,10 +323,13 @@ function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<Icon
   const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
   const face = alphaMask(albedo);
   const body = extrude(face, albedo, depth, POV.dir);
-  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
-  // Knock holes stay see-through: no wall shows inside them, however thick the icon.
+  // Knock holes stay see-through: no wall shows inside them, however thick the icon. Only the walls are cut, and only
+  // where a knock opened the icon (solid minus face), so the face's own anti-aliased edges keep the wall behind them.
   const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
-  eraseMask(body, cutMask(solid, face));
+  const holes = newMask(cell, cell);
+  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid.a[i]! - face.a[i]!);
+  eraseMask(body, holes);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
   if (def.kind === "content") addGlints(body, face, unit);
   const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
   const out = newImage(cell, cell);

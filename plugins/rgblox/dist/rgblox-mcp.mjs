@@ -45552,6 +45552,15 @@ function dilateMask(m, radius) {
   }
   return out;
 }
+function erodeMask(m, radius) {
+  if (!(radius > 0)) return copyMask(m);
+  const outside = newMask(m.w, m.h);
+  for (let i = 0; i < outside.a.length; i++) outside.a[i] = 1 - clamp012(m.a[i]);
+  const grown = dilateMask(outside, radius);
+  const out = newMask(m.w, m.h);
+  for (let i = 0; i < out.a.length; i++) out.a[i] = clamp012(1 - grown.a[i]);
+  return out;
+}
 function shiftMask(m, dx, dy) {
   const out = newMask(m.w, m.h);
   const sx = Math.round(dx);
@@ -45635,6 +45644,22 @@ function paintMask(img, m, color2, x0 = 0, y0 = 0) {
     px[pi + 1] = g * c + px[pi + 1] * keep;
     px[pi + 2] = b * c + px[pi + 2] * keep;
     px[pi + 3] = c + px[pi + 3] * keep;
+  });
+}
+function paintAtop(img, m, color2, x0 = 0, y0 = 0) {
+  const r = clamp012(color2.r);
+  const g = clamp012(color2.g);
+  const b = clamp012(color2.b);
+  const alpha = clamp012(color2.a);
+  const px = img.px;
+  overlap(img, m, x0, y0, (mi, pi) => {
+    const c = clamp012(m.a[mi]) * alpha;
+    const below = px[pi + 3];
+    if (c <= 0 || below <= 0) return;
+    const keep = 1 - c;
+    px[pi] = r * c * below + px[pi] * keep;
+    px[pi + 1] = g * c * below + px[pi + 1] * keep;
+    px[pi + 2] = b * c * below + px[pi + 2] * keep;
   });
 }
 function eraseMask(img, m, x0 = 0, y0 = 0) {
@@ -45857,6 +45882,13 @@ var sstep = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+function segmentDist2(x, y, ax, ay, bx, by) {
+  const ex = bx - ax;
+  const ey = by - ay;
+  const l2 = ex * ex + ey * ey;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2)) : 0;
+  return (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2;
+}
 function roundBox(px, py, hx, hy, r) {
   const qx = Math.abs(px) - hx + r;
   const qy = Math.abs(py) - hy + r;
@@ -45868,15 +45900,8 @@ function shapeSdf(s, x, y) {
       return s.r - Math.hypot(x - s.c[0], y - s.c[1]);
     case "rect":
       return -roundBox(x - (s.x + s.w / 2), y - (s.y + s.h / 2), s.w / 2, s.h / 2, Math.min(s.r, s.w / 2, s.h / 2));
-    case "bar": {
-      const ex = s.b[0] - s.a[0];
-      const ey = s.b[1] - s.a[1];
-      const wx = x - s.a[0];
-      const wy = y - s.a[1];
-      const l2 = ex * ex + ey * ey;
-      const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
-      return s.w / 2 - Math.hypot(wx - ex * t, wy - ey * t);
-    }
+    case "bar":
+      return s.w / 2 - Math.sqrt(segmentDist2(x, y, s.a[0], s.a[1], s.b[0], s.b[1]));
     case "diamond": {
       const side = s.d * Math.SQRT2;
       const dx = x - s.c[0];
@@ -45885,22 +45910,16 @@ function shapeSdf(s, x, y) {
     }
     case "poly": {
       const v = s.pts;
-      let d = (x - v[0][0]) ** 2 + (y - v[0][1]) ** 2;
-      let inside2 = false;
-      for (let i = 0, j = v.length - 1; i < v.length; j = i, i++) {
-        const ex = v[j][0] - v[i][0];
-        const ey = v[j][1] - v[i][1];
-        const wx = x - v[i][0];
-        const wy = y - v[i][1];
-        const l2 = ex * ex + ey * ey;
-        const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
-        d = Math.min(d, (wx - ex * t) ** 2 + (wy - ey * t) ** 2);
-        const c1 = y >= v[i][1];
-        const c2 = y < v[j][1];
-        const c3 = ex * wy > ey * wx;
-        if (c1 && c2 && c3 || !c1 && !c2 && !c3) inside2 = !inside2;
+      let d2 = Infinity;
+      let winding = 0;
+      for (let i = 0; i < v.length; i++) {
+        const [ax, ay] = v[i];
+        const [bx, by] = v[(i + 1) % v.length];
+        d2 = Math.min(d2, segmentDist2(x, y, ax, ay, bx, by));
+        if (ay <= y === by <= y) continue;
+        if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1;
       }
-      return inside2 ? Math.sqrt(d) : -Math.sqrt(d);
+      return winding !== 0 ? Math.sqrt(d2) : -Math.sqrt(d2);
     }
   }
 }
@@ -46203,14 +46222,6 @@ function extrude(face, albedo, depth, dir) {
   }
   return out;
 }
-function erode(m, r) {
-  const inv = newMask(m.w, m.h);
-  for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - Math.min(1, m.a[i]);
-  const grown = dilateMask(inv, r);
-  const out = newMask(m.w, m.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = Math.max(0, 1 - grown.a[i]);
-  return out;
-}
 function sparkle(img, cx, cy, r) {
   const k = r * 0.2;
   const pts = [
@@ -46223,7 +46234,7 @@ function sparkle(img, cx, cy, r) {
     [cx - r, cy],
     [cx - k, cy - k]
   ];
-  paintMask(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
+  paintAtop(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
 }
 function addGlints(body, face, unit) {
   const { w, h } = face;
@@ -46239,7 +46250,7 @@ function addGlints(body, face, unit) {
   if (sa <= 0) return;
   const cx = sx / sa;
   const cy = sy / sa;
-  const inner = erode(face, GLINT_INSET * unit);
+  const inner = erodeMask(face, GLINT_INSET * unit);
   const s = GLINT_WIDTH * unit;
   const moved = shiftMask(inner, s * 0.75, s);
   const band = newMask(w, h);
@@ -46254,16 +46265,17 @@ function addGlints(body, face, unit) {
       const i = y * w + x;
       const v = inner.a[i] * (1 - moved.a[i]);
       if (v <= 0) continue;
-      const c = Math.cos(Math.atan2(y - cy, x - cx) - toLight);
-      band.a[i] = v * sstep(lo, hi, c);
-      if (v * c > best) {
-        best = v * c;
+      const g = v * sstep(lo, hi, Math.cos(Math.atan2(y - cy, x - cx) - toLight));
+      band.a[i] = g;
+      const reach = g * ((x - cx) * LIGHT[0] + (y - cy) * LIGHT[1]);
+      if (reach > best) {
+        best = reach;
         bx = x + 0.5;
         by = y + 0.5;
       }
     }
   }
-  paintMask(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
+  paintAtop(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
   if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
 }
 
@@ -46392,7 +46404,7 @@ function renderSilhouette(def, px, ink, inset) {
     }
     const formPart = l.role !== "light" && !l.tone && (l.half === void 0 || l.role === "accent");
     if (formPart && prev !== void 0) {
-      if (l.role !== prev) cutBase = erode2(alphaMask(img), gap);
+      if (l.role !== prev) cutBase = erodeMask(alphaMask(img), gap);
       if (cutBase && insideOf(m, cutBase)) {
         eraseMask(img, m);
         prev = l.role;
@@ -46405,14 +46417,6 @@ function renderSilhouette(def, px, ink, inset) {
     if (formPart) prev = l.role;
   }
   return img;
-}
-function erode2(m, r) {
-  const inv = newMask(m.w, m.h);
-  for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - m.a[i];
-  const grown = dilateMask(inv, r);
-  const out = newMask(m.w, m.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = 1 - grown.a[i];
-  return out;
 }
 function insideOf(part, whole) {
   let total = 0;
@@ -46476,9 +46480,11 @@ function render3d(def, cell, ink, colors) {
   const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
   const face = alphaMask(albedo);
   const body = extrude(face, albedo, depth, POV.dir);
-  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
   const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
-  eraseMask(body, cutMask(solid, face));
+  const holes = newMask(cell, cell);
+  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid.a[i] - face.a[i]);
+  eraseMask(body, holes);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
   if (def.kind === "content") addGlints(body, face, unit);
   const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
   const out = newImage(cell, cell);
@@ -49034,9 +49040,9 @@ function iconsMode(rootAbs, a) {
     const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
     return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
   }
-  const finish = a.icon_finish ?? "3d";
+  const finish = a.icon_finish ?? current.manifest?.finish ?? "3d";
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
-  const cell = Number(a.icon_cell ?? 128);
+  const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
   let atlas;
   try {
@@ -53082,8 +53088,8 @@ function registerTools(server, ctx) {
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
-        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone."),
-        icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128)."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }

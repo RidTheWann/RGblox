@@ -718,7 +718,7 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone.",
+            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given.",
             "type": "string",
             "enum": [
               "3d",
@@ -732,7 +732,7 @@
             ]
           },
           "icon_cell": {
-            "description": "mode=icons: atlas cell size in px (default 128).",
+            "description": "mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest).",
             "anyOf": [
               {
                 "type": "number",

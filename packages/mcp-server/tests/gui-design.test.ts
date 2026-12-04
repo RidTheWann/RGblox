@@ -6,7 +6,7 @@ import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
 import { hexToOklch } from "../src/core/color.ts";
-import { extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
+import { addGlints, extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
 import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
@@ -539,6 +539,28 @@ describe("3d icon finish", () => {
     assert.ok(Math.abs(shapeSdf({ k: "circle", c: [12, 12], r: 6 }, 20, 12) + 2) < 1e-9, "negative outside");
   });
 
+  it("signs polygon distances by the rasterizer's nonzero rule, also where an outline crosses itself", () => {
+    // A five-point star drawn in one stroke: its centre is wound twice, so the nonzero fill covers it.
+    const pts = Array.from({ length: 5 }, (_, i): [number, number] => {
+      const t = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+      return [12 + 9 * Math.cos(t), 12 + 9 * Math.sin(t)];
+    });
+    const star: IconShape = { k: "poly", pts };
+    const s = 4;
+    const m = fillContours(96, 96, [transformContour(shapeContour(star), s, 0, 0)]);
+    assert.ok(m.a[48 * 96 + 48]! > 0.99, "the rasterizer fills the centre");
+    for (let y = 0; y < 96; y += 2) {
+      for (let x = 0; x < 96; x += 2) {
+        const d = shapeSdf(star, (x + 0.5) / s, (y + 0.5) / s);
+        if (Math.abs(d) < 0.3) continue;
+        assert.equal(d > 0, m.a[y * 96 + x]! > 0.5, `star at ${x},${y}: distance ${d.toFixed(2)}`);
+      }
+    }
+    assert.ok(Math.abs(shapeSdf({ k: "poly", pts: [[4, 4], [20, 4], [20, 20], [4, 20]] }, 12, 10) - 6) < 1e-9);
+    assert.ok(Math.abs(shapeSdf({ k: "poly", pts: [[4, 4], [4, 20], [20, 20], [20, 4]] }, 12, 10) - 6) < 1e-9, "either winding");
+    assert.ok(Math.abs(shapeSdf({ k: "poly", pts: [[4, 4], [20, 4], [20, 20], [4, 20]] }, 24, 12) + 4) < 1e-9, "negative outside");
+  });
+
   it("shades a colour toward a darker, cooler tone and lights it toward a lighter, warmer one; greys stay grey", () => {
     const [l, , h] = hexToOklch("#F2B33D");
     const tones = shadeTones("#F2B33D");
@@ -671,6 +693,87 @@ describe("3d icon finish", () => {
   it("keeps knock holes open: no wall shows through the key's ring", () => {
     assert.ok(enclosed(renderCell(ICONS.key!, CELL, "3d", "#FFFFFF")) >= 30);
     assert.ok(enclosed(renderCell(ICONS.key!, CELL, "flat", "#FFFFFF")) >= 30, "the flat key has the same hole");
+  });
+
+  it("leaves no seam where the face meets its walls: the navy outline shows only at the icon's edges", () => {
+    // White system icons are pure greys, so blue above red is the outline showing through: as a share of the navy.
+    const share = (img: Image, i: number) => {
+      const [r, , b, a] = straight(img, i);
+      return a > 0.99 ? (b - r) / ((0x40 - 0x1a) / 255) : 0;
+    };
+    // The user's neck and the home's eave are gaps in the drawings that the walls almost close: the outline shows
+    // there on purpose, as a thin dark line.
+    for (const name of SYSTEM_ICON_NAMES.filter((n) => n !== "user" && n !== "home")) {
+      const img = renderCell(ICONS[name]!, CELL, "3d", "#FFFFFF");
+      const s = Float32Array.from({ length: CELL * CELL }, (_, i) => share(img, i));
+      const stray: string[] = [];
+      for (let y = 0; y < CELL; y++) {
+        for (let x = 0; x < CELL; x++) {
+          if (s[y * CELL + x]! <= 0.12) continue;
+          let outline = false;
+          for (let dy = -2; dy <= 2 && !outline; dy++) {
+            for (let dx = -2; dx <= 2 && !outline; dx++) {
+              const [qx, qy] = [x + dx, y + dy];
+              outline = qx >= 0 && qy >= 0 && qx < CELL && qy < CELL && s[qy * CELL + qx]! > 0.5;
+            }
+          }
+          if (!outline) stray.push(`${x},${y}`);
+        }
+      }
+      assert.deepEqual(stray.slice(0, 5), [], `${name}: ${stray.length} px of navy inside the icon`);
+    }
+  });
+
+  /** A content icon's face (laid out about as `render3d` does), and a mid-grey body of that face, glinted. */
+  const glints = new Map<string, { face: ReturnType<typeof newMask>; body: Image; before: Float32Array }>();
+  const glinted = (name: string) => {
+    const done = glints.get(name);
+    if (done) return done;
+    const albedo = renderIcon(ICONS[name]!, CELL, { inset: 12, form: true });
+    const face = newMask(CELL, CELL);
+    for (let i = 0; i < face.a.length; i++) face.a[i] = albedo.px[i * 4 + 3]!;
+    const body = newImage(CELL, CELL);
+    paintMask(body, face, { r: 0.5, g: 0.5, b: 0.5, a: 1 });
+    const before = Float32Array.from({ length: CELL * CELL }, (_, i) => body.px[i * 4 + 3]!);
+    addGlints(body, face, 1);
+    glints.set(name, { face, body, before });
+    return { face, body, before };
+  };
+
+  it("puts the sparkle on the lit rim, at least halfway from the centre toward the light", () => {
+    // The key light comes from the top left: measure along its direction in the image, from the face's centre.
+    const [lx, ly] = [-0.5 / Math.hypot(0.5, 0.7), -0.7 / Math.hypot(0.5, 0.7)];
+    for (const name of CONTENT_ICON_NAMES) {
+      const { face, body } = glinted(name);
+      let [cx, cy, ca] = [0, 0, 0];
+      for (let i = 0; i < face.a.length; i++) {
+        cx += ((i % CELL) + 0.5) * face.a[i]!;
+        cy += (Math.floor(i / CELL) + 0.5) * face.a[i]!;
+        ca += face.a[i]!;
+      }
+      [cx, cy] = [cx / ca, cy / ca];
+      const along = (x: number, y: number) => (x - cx) * lx + (y - cy) * ly;
+      // Pure white is the sparkle: the glint is 95 % white over the grey.
+      let [sx, sy, n, reach] = [0, 0, 0, 0];
+      for (let i = 0; i < face.a.length; i++) {
+        const [x, y] = [(i % CELL) + 0.5, Math.floor(i / CELL) + 0.5];
+        if (face.a[i]! > 0.5) reach = Math.max(reach, along(x, y));
+        const [r, g, b, a] = straight(body, i);
+        if (a > 0.999 && r > 0.99 && g > 0.99 && b > 0.99) [sx, sy, n] = [sx + x, sy + y, n + 1];
+      }
+      assert.ok(n > 20, `${name} has a sparkle`);
+      const at = along(sx / n, sy / n);
+      assert.ok(at > 0.5 * reach, `${name}: sparkle ${at.toFixed(1)} px toward the light, the face reaches ${reach.toFixed(1)}`);
+    }
+  });
+
+  it("keeps the sparkle on the icon: glints add nothing where the body is clear", () => {
+    for (const name of CONTENT_ICON_NAMES) {
+      const { body, before } = glinted(name);
+      let spilled = 0;
+      for (let i = 0; i < before.length; i++) if (body.px[i * 4 + 3]! > before[i]! + 1e-6) spilled++;
+      assert.equal(spilled, 0, `${name}: ${spilled} px of glint off the icon`);
+    }
   });
 
   it("leaves shading layers out of the albedo when asked for the form only", () => {
@@ -1078,6 +1181,27 @@ describe("icons in gui_build", () => {
       const wrote = parseResult(await call("gui_build", { mode: "icons", write: true, icons: ["coin"] }));
       assert.deepEqual(wrote.data.svgs_removed, ["gem.svg", "plus.svg"]);
       assert.equal(wrote.data.dropped_image, "rbxassetid://12345");
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build mode=icons renders again in the recorded finish and cell unless asked for others", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      await call("gui_build", { mode: "icons", write: true, icons: ["coin", "gem"], icon_finish: "flat", icon_cell: 64 });
+      await call("gui_build", { mode: "icons", atlas_image: "12345", write: true });
+      const plan = async (args: Record<string, unknown>) => parseResult(await call("gui_build", { mode: "icons", icons: ["coin", "gem"], ...args })).data.plan as { finish: string; cell: number; upload: string };
+      const same = await plan({});
+      assert.deepEqual([same.finish, same.cell, same.upload], ["flat", 64, "kept"], "the same look, so the upload stays");
+      const other = await plan({ icon_finish: "3d" });
+      assert.equal(other.finish, "3d");
+      assert.equal(other.cell, 64, "the cell stays unless asked");
+      assert.equal((await plan({ icon_cell: 128 })).finish, "flat");
+      writeFileSync(join(dir, "assets/ui/icons/icons.json"), "{ not json");
+      const broken = await plan({});
+      assert.deepEqual([broken.finish, broken.cell], ["3d", 128], "an unreadable manifest records nothing");
     } finally {
       cleanup(dir);
     }

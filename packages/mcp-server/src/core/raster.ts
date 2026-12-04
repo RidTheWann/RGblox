@@ -247,6 +247,17 @@ export function dilateMask(m: Mask, radius: number): Mask {
   return out;
 }
 
+/** Morphological erosion by a disk of `radius` px: the mask shrunk by dilating its outside. radius <= 0 copies. */
+export function erodeMask(m: Mask, radius: number): Mask {
+  if (!(radius > 0)) return copyMask(m);
+  const outside = newMask(m.w, m.h);
+  for (let i = 0; i < outside.a.length; i++) outside.a[i] = 1 - clamp01(m.a[i]!);
+  const grown = dilateMask(outside, radius);
+  const out = newMask(m.w, m.h);
+  for (let i = 0; i < out.a.length; i++) out.a[i] = clamp01(1 - grown.a[i]!);
+  return out;
+}
+
 /** Integer shift; pixels shifted out are dropped, uncovered pixels are 0. Non-integer dx/dy are rounded. */
 export function shiftMask(m: Mask, dx: number, dy: number): Mask {
   const out = newMask(m.w, m.h);
@@ -349,6 +360,24 @@ export function paintMask(img: Image, m: Mask, color: Rgba, x0 = 0, y0 = 0): voi
     px[pi + 1] = g * c + px[pi + 1]! * keep;
     px[pi + 2] = b * c + px[pi + 2]! * keep;
     px[pi + 3] = c + px[pi + 3]! * keep;
+  });
+}
+
+/** Source-atop: paints `color` with the mask's coverage only where `img` already has alpha, which it keeps. */
+export function paintAtop(img: Image, m: Mask, color: Rgba, x0 = 0, y0 = 0): void {
+  const r = clamp01(color.r);
+  const g = clamp01(color.g);
+  const b = clamp01(color.b);
+  const alpha = clamp01(color.a);
+  const px = img.px;
+  overlap(img, m, x0, y0, (mi, pi) => {
+    const c = clamp01(m.a[mi]!) * alpha;
+    const below = px[pi + 3]!;
+    if (c <= 0 || below <= 0) return;
+    const keep = 1 - c;
+    px[pi] = r * c * below + px[pi]! * keep;
+    px[pi + 1] = g * c * below + px[pi + 1]! * keep;
+    px[pi + 2] = b * c * below + px[pi + 2]! * keep;
   });
 }
 

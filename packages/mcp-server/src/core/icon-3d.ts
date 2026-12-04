@@ -1,6 +1,6 @@
 import { hexToOklch, oklchToHex } from "./color.ts";
 import { ICON_GRID, shapeBounds, shapeCenter, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
-import { blurMask, dilateMask, fillContours, newImage, newMask, paintMask, shiftMask, type Image, type Mask } from "./raster.ts";
+import { blurMask, erodeMask, fillContours, newImage, newMask, paintAtop, shiftMask, type Image, type Mask } from "./raster.ts";
 
 // The 3D finish (ADR-013): icons drawn as small, thick objects seen from the top left, the look of the stylized item
 // icons in popular Roblox games. Everything is computed from RGblox's own icon shapes, no model and no texture:
@@ -73,6 +73,16 @@ const sstep = (a: number, b: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** Squared distance from (x, y) to the segment from (ax, ay) to (bx, by). */
+function segmentDist2(x: number, y: number, ax: number, ay: number, bx: number, by: number): number {
+  const ex = bx - ax;
+  const ey = by - ay;
+  const l2 = ex * ex + ey * ey;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2)) : 0;
+  return (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2;
+}
+
+/** Signed distance to a rounded box centred on the origin, negative inside (Inigo Quilez's formula). */
 function roundBox(px: number, py: number, hx: number, hy: number, r: number): number {
   const qx = Math.abs(px) - hx + r;
   const qy = Math.abs(py) - hy + r;
@@ -86,15 +96,8 @@ export function shapeSdf(s: IconShape, x: number, y: number): number {
       return s.r - Math.hypot(x - s.c[0], y - s.c[1]);
     case "rect":
       return -roundBox(x - (s.x + s.w / 2), y - (s.y + s.h / 2), s.w / 2, s.h / 2, Math.min(s.r, s.w / 2, s.h / 2));
-    case "bar": {
-      const ex = s.b[0] - s.a[0];
-      const ey = s.b[1] - s.a[1];
-      const wx = x - s.a[0];
-      const wy = y - s.a[1];
-      const l2 = ex * ex + ey * ey;
-      const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
-      return s.w / 2 - Math.hypot(wx - ex * t, wy - ey * t);
-    }
+    case "bar":
+      return s.w / 2 - Math.sqrt(segmentDist2(x, y, s.a[0], s.a[1], s.b[0], s.b[1]));
     case "diamond": {
       const side = s.d * Math.SQRT2;
       const dx = x - s.c[0];
@@ -102,24 +105,19 @@ export function shapeSdf(s: IconShape, x: number, y: number): number {
       return -roundBox((dx + dy) * Math.SQRT1_2, (dy - dx) * Math.SQRT1_2, side / 2, side / 2, Math.min(s.r, side / 2));
     }
     case "poly": {
-      // Distance to the nearest edge; inside by the crossing rule.
+      // Distance to the nearest edge. Inside is decided like the rasterizer fills: by the winding number, counted
+      // from the edges that cross the point's row to its right (downward +1, upward -1); not zero means inside.
       const v = s.pts;
-      let d = (x - v[0]![0]) ** 2 + (y - v[0]![1]) ** 2;
-      let inside = false;
-      for (let i = 0, j = v.length - 1; i < v.length; j = i, i++) {
-        const ex = v[j]![0] - v[i]![0];
-        const ey = v[j]![1] - v[i]![1];
-        const wx = x - v[i]![0];
-        const wy = y - v[i]![1];
-        const l2 = ex * ex + ey * ey;
-        const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
-        d = Math.min(d, (wx - ex * t) ** 2 + (wy - ey * t) ** 2);
-        const c1 = y >= v[i]![1];
-        const c2 = y < v[j]![1];
-        const c3 = ex * wy > ey * wx;
-        if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) inside = !inside;
+      let d2 = Infinity;
+      let winding = 0;
+      for (let i = 0; i < v.length; i++) {
+        const [ax, ay] = v[i]!;
+        const [bx, by] = v[(i + 1) % v.length]!;
+        d2 = Math.min(d2, segmentDist2(x, y, ax, ay, bx, by));
+        if (ay <= y === by <= y) continue;
+        if (ax + ((y - ay) / (by - ay)) * (bx - ax) > x) winding += by > ay ? 1 : -1;
       }
-      return inside ? Math.sqrt(d) : -Math.sqrt(d);
+      return winding !== 0 ? Math.sqrt(d2) : -Math.sqrt(d2);
     }
   }
 }
@@ -243,6 +241,7 @@ export function heightField(def: IconDef, px: number, inset: number): Float32Arr
           const v = e[i]!;
           const d = sd[i]!;
           if (overlap) {
+            // Polynomial smooth maximum (Inigo Quilez's smooth minimum, mirrored).
             const h = Math.max(SMOOTH_UNION - Math.abs(d - v), 0) / SMOOTH_UNION;
             sd[i] = Math.max(d, v) + (h * h * SMOOTH_UNION) / 4;
           } else sd[i] = Math.max(d, v);
@@ -481,16 +480,6 @@ export function extrude(face: Mask, albedo: Image, depth: number, dir: readonly 
   return out;
 }
 
-/** Shrinks a mask by `r` px. */
-function erode(m: Mask, r: number): Mask {
-  const inv = newMask(m.w, m.h);
-  for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - Math.min(1, m.a[i]!);
-  const grown = dilateMask(inv, r);
-  const out = newMask(m.w, m.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = Math.max(0, 1 - grown.a[i]!);
-  return out;
-}
-
 /** Four-point star centred on (cx, cy) with arms of length `r`. */
 function sparkle(img: Image, cx: number, cy: number, r: number): void {
   const k = r * 0.2;
@@ -498,12 +487,13 @@ function sparkle(img: Image, cx: number, cy: number, r: number): void {
     [cx, cy - r], [cx + k, cy - k], [cx + r, cy], [cx + k, cy + k],
     [cx, cy + r], [cx - k, cy + k], [cx - r, cy], [cx - k, cy - k],
   ];
-  paintMask(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
+  paintAtop(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
 }
 
 /**
  * Paints a white crescent glint just inside the rim of `face` that turns toward the light, and a four-point sparkle
- * at its brightest point. For content icons; `face` is the face's coverage.
+ * where the glint reaches farthest toward the light. Both stay on the body (face and walls): nothing lands in the
+ * outline. For content icons; `face` is the face's coverage.
  */
 export function addGlints(body: Image, face: Mask, unit: number): void {
   const { w, h } = face;
@@ -519,7 +509,7 @@ export function addGlints(body: Image, face: Mask, unit: number): void {
   if (sa <= 0) return;
   const cx = sx / sa;
   const cy = sy / sa;
-  const inner = erode(face, GLINT_INSET * unit);
+  const inner = erodeMask(face, GLINT_INSET * unit);
   const s = GLINT_WIDTH * unit;
   const moved = shiftMask(inner, s * 0.75, s);
   const band = newMask(w, h);
@@ -534,15 +524,17 @@ export function addGlints(body: Image, face: Mask, unit: number): void {
       const i = y * w + x;
       const v = inner.a[i]! * (1 - moved.a[i]!);
       if (v <= 0) continue;
-      const c = Math.cos(Math.atan2(y - cy, x - cx) - toLight);
-      band.a[i] = v * sstep(lo, hi, c);
-      if (v * c > best) {
-        best = v * c;
+      const g = v * sstep(lo, hi, Math.cos(Math.atan2(y - cy, x - cx) - toLight));
+      band.a[i] = g;
+      // How far toward the light this point of the glint lies, from the face's centre.
+      const reach = g * ((x - cx) * LIGHT[0] + (y - cy) * LIGHT[1]);
+      if (reach > best) {
+        best = reach;
         bx = x + 0.5;
         by = y + 0.5;
       }
     }
   }
-  paintMask(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
+  paintAtop(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
   if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
 }

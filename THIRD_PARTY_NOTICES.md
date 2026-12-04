@@ -75,6 +75,8 @@ with Roblox Studio and the client, not with RGblox.
 | Tabler Icons design guide | MIT (guide read, no icon used) | 24 px canvas with round caps and joins (ADR-013) |
 | Oklab colour space (Björn Ottosson, 2020) | reference code described as public domain (Wikipedia, `oklab` npm package); article not reachable from the sandbox | Published Oklab matrices reimplemented for OKLCH palettes and gamut mapping (`src/core/color.ts`, ADR-013) |
 | Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
+| Owner-supplied reference sheet of Roblox item icons (source not given) | unknown (style only; nothing traced or copied) | 3D finish: objects seen from the top left with thin walls, two-step cel tones, white glints and four-point sparkles, a navy outline (ADR-013) |
+| Inigo Quilez, "2D distance functions" and "Smooth minimum" (iquilezles.org/articles/distfunctions2d, /articles/smin) | articles (formulas only; no code copied) | The rounded-box distance, distances to a polygon's edges and the polynomial smooth minimum, reimplemented for the 3D finish's height field (`src/core/icon-3d.ts`, ADR-013); polygons are signed by winding number instead, like RGblox's rasterizer |
 | Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
 Roblox, Roblox Studio and related marks belong to Roblox Corporation. Unreal Engine and Niagara are trademarks of

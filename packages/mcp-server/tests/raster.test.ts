@@ -11,10 +11,12 @@ import {
   dilateMask,
   encodePng,
   eraseMask,
+  erodeMask,
   fillContours,
   maxMask,
   newImage,
   newMask,
+  paintAtop,
   paintMask,
   polygonContour,
   reverseContour,
@@ -331,6 +333,14 @@ describe("raster: mask operations", () => {
     assert.equal(at(shiftMask(m, 2.6, 0), 8, 5), 1);
   });
 
+  it("erodes by a disk, the inverse of dilating the outside", () => {
+    const m = fillContours(48, 48, [circleContour(24, 24, 10)]);
+    const e = erodeMask(m, 3);
+    near(total(e), Math.PI * 49, 0.03, "eroded area");
+    for (let i = 0; i < m.a.length; i++) assert.ok(e.a[i]! <= m.a[i]! && e.a[i]! >= 0, `pixel ${i} grew or went negative`);
+    assert.deepEqual(erodeMask(m, 0).a, m.a);
+  });
+
   it("blurs while preserving total coverage", () => {
     const m = fillContours(64, 64, [circleContour(32, 32, 4)]);
     const b = blurMask(m, 3);
@@ -358,6 +368,18 @@ describe("raster: compositing", () => {
     const e = toRgba8(img);
     assert.ok(Math.abs(e[3]! - 128) <= 1, `alpha ${e[3]}`);
     for (let i = 0; i < 3; i++) assert.ok(Math.abs(e[i]! - p[i]!) <= 1, `straight channel ${i}`);
+  });
+
+  it("paints source-atop: colour only where the image has alpha, which stays as it was", () => {
+    const img = newImage(3, 1);
+    img.px.set([0, 0, 0, 0, 0.25, 0.25, 0.25, 0.5, 0, 0, 0, 1]);
+    const m = newMask(3, 1);
+    m.a.fill(1);
+    paintAtop(img, m, { r: 1, g: 1, b: 1, a: 1 });
+    assert.deepEqual([...img.px], [0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1]);
+    m.a.fill(0.5);
+    paintAtop(img, m, { r: 0, g: 0, b: 0, a: 1 });
+    assert.deepEqual([...img.px], [0, 0, 0, 0, 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 1]);
   });
 
   it("clips a mask placed partly outside the image", () => {
