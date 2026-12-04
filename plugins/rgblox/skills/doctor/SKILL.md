@@ -39,6 +39,9 @@ without asking. Do not install anything or change settings yourself; give the ex
     `*.project.json` -> suggest `/rgblox:init`.
 11. **selene std**: if `selene.toml` has `std = "roblox"` and there is no `roblox.yml`, selene downloads the API
     dump on first run (needs network). WARN only if a previous run failed.
+12. **Guard mode** (`rgblox_status.guard`). Report it; no value is a problem. `bypass` (Claude Code): RGblox asks in
+    every permission mode except bypass permissions, where it hands off (no RGblox prompts; Claude applies clean
+    plans itself). `ask` (default) or `handoff` (Antigravity): `RGBLOX_GUARD` in the environment that starts it.
 
 ## Output
 

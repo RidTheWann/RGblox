@@ -5,6 +5,7 @@ import { after, before, describe, it } from "node:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerTools } from "../src/tools/registry.ts";
 import { studioDiff, studioPush } from "../src/tools/studio.ts";
+import { SERVER_INSTRUCTIONS, serverInstructions } from "../src/server.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { cleanup, copyFixture, luneBin, mockContext, parseResult, type MockEnv } from "./helpers.ts";
@@ -153,5 +154,53 @@ describe("plan-only transport", { skip }, () => {
       await mock.close();
       cleanup(dir);
     }
+  });
+});
+
+describe("guard mode in the server (ADR-012)", () => {
+  it("rgblox_status reports the guard mode it was started with", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const cases: Array<[NodeJS.ProcessEnv, string]> = [
+        [{}, "ask"],
+        [{ RGBLOX_GUARD: "handoff" }, "handoff"],
+        [{ RGBLOX_GUARD: " HANDOFF " }, "handoff"],
+        // Claude Code's .mcp.json sets "bypass": the guard there follows the session's permission mode.
+        [{ RGBLOX_GUARD: "bypass" }, "bypass"],
+        [{ RGBLOX_GUARD: "bypassPermissions" }, "ask"],
+        [{ RGBLOX_GUARD: "allow" }, "ask"],
+      ];
+      for (const [env, mode] of cases) {
+        const ctx: ToolContext = { baseDir: dir, env, session: () => new StudioSession(new PlanOnlyTransport("test")) };
+        const r = parseResult(await toolCaller(ctx)("rgblox_status", {}));
+        assert.equal(r.data.guard, mode, JSON.stringify(env));
+        assert.match(r.summary, new RegExp(`guard ${mode}`));
+      }
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("server instructions wait for approval unless the session is handed off", () => {
+    assert.equal(SERVER_INSTRUCTIONS, serverInstructions("ask"));
+    assert.match(serverInstructions("ask"), /after user approval/);
+    assert.doesNotMatch(serverInstructions("ask"), /handoff/);
+    const h = serverInstructions("handoff");
+    assert.match(h, /handoff/);
+    assert.match(h, /Never publish/);
+    assert.match(h, /conflict/);
+    // Handoff leaves nothing for the user to approve (the owner's call); publishing stays off.
+    assert.match(h, /yourself/);
+    assert.doesNotMatch(h, /still ask/);
+    assert.ok(h.length < 700, `instructions stay token-lean (${h.length})`);
+    // Claude Code: wait for a yes unless the guard says on the dry run that the session runs with bypass permissions.
+    const b = serverInstructions("bypass");
+    assert.match(b, /after user approval/);
+    assert.match(b, /bypass permissions/);
+    assert.match(b, /Never publish/);
+    assert.match(b, /conflict/);
+    assert.match(b, /yourself/);
+    assert.doesNotMatch(b, /still ask/);
+    assert.ok(b.length < 700, `instructions stay token-lean (${b.length})`);
   });
 });

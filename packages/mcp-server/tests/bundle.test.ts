@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -8,7 +8,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { cleanup, copyFixture, luneBin, mockServer, pkgRoot } from "./helpers.ts";
 
-const dist = join(pkgRoot, "..", "..", "plugins", "rgblox", "dist");
+const pluginDir = join(pkgRoot, "..", "..", "plugins", "rgblox");
+const dist = join(pluginDir, "dist");
 const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
@@ -254,5 +255,93 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     });
     assert.equal(post.status, 0, post.stderr);
     assert.deepEqual(JSON.parse(post.stdout), {});
+  });
+
+  /** Run the hooks bundle with only the guard-mode settings given here (none inherited from this shell). */
+  function runGuard(input: string, env: Record<string, string> = {}) {
+    const base: NodeJS.ProcessEnv = { ...process.env };
+    delete base.CLAUDE_PLUGIN_OPTION_GUARD_MODE;
+    delete base.RGBLOX_GUARD;
+    const r = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], { input, encoding: "utf8", env: { ...base, ...env } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  }
+
+  it("Claude Code hands off under bypass permissions only; auto mode still asks", () => {
+    const call = (permission_mode: string, tool = "save_place", tool_input: Record<string, unknown> = {}) =>
+      JSON.stringify({ hook_event_name: "PreToolUse", permission_mode, tool_name: `mcp__plugin_roblox-studio_macos__${tool}`, tool_input });
+    assert.equal(runGuard(call("bypassPermissions")), "");
+    const asked = JSON.parse(runGuard(call("auto"))).hookSpecificOutput;
+    assert.equal(asked.permissionDecision, "ask");
+    assert.match(asked.permissionDecisionReason, /except bypass permissions/);
+    // No environment variable hands off Claude Code.
+    for (const env of [{ RGBLOX_GUARD: "handoff" }, { CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" }] as Array<Record<string, string>>) {
+      assert.equal(JSON.parse(runGuard(call("default"), env)).hookSpecificOutput.permissionDecision, "ask", JSON.stringify(env));
+    }
+    const publish = call("bypassPermissions", "open_cloud_invoke", { method: "POST", endpoint: "/universes/1/places/2/versions" });
+    assert.equal(JSON.parse(runGuard(publish)).hookSpecificOutput.permissionDecision, "deny");
+    const dryRun = JSON.stringify({ hook_event_name: "PreToolUse", permission_mode: "bypassPermissions", tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: {} });
+    assert.match(JSON.parse(runGuard(dryRun)).hookSpecificOutput.additionalContext, /handoff/);
+    // Nobody reviews a bypass session, so input the guard cannot read is refused there and asked about elsewhere.
+    assert.equal(JSON.parse(runGuard('{"permission_mode":"bypassPermissions","tool_name":')).hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(JSON.parse(runGuard('{"permission_mode":"auto","tool_name":')).hookSpecificOutput.permissionDecision, "ask");
+  });
+
+  it("notes handoff on each prompt of a bypass-permissions session, and never blocks a prompt", () => {
+    const run = (input: string) => {
+      const r = spawnSync(process.execPath, [hooksBundle, "user-prompt-submit"], { input, encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout;
+    };
+    const out = JSON.parse(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "bypassPermissions", prompt: "add a sword slash" }))).hookSpecificOutput;
+    assert.equal(out.hookEventName, "UserPromptSubmit");
+    assert.match(out.additionalContext, /handoff/);
+    assert.equal(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "auto", prompt: "add a sword slash" })), "");
+    assert.equal(run("not json"), "");
+    // Claude Code only (Antigravity hands off through RGBLOX_GUARD and the server's instructions); fails open.
+    const entry = JSON.parse(readFileSync(join(pluginDir, "hooks", "hooks.json"), "utf8")).hooks.UserPromptSubmit?.[0]?.hooks?.[0];
+    assert.deepEqual(entry?.args, ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-hooks.mjs", "user-prompt-submit"]);
+    assert.equal(entry?.onFailure, undefined);
+  });
+
+  it("guard mode handoff in Antigravity comes from RGBLOX_GUARD", () => {
+    const risky = JSON.stringify({ hookEventName: "PreToolUse", toolCall: { id: "1", name: "roblox_studio_execute_luau", args: { code: "workspace.Part:Destroy()" } } });
+    assert.deepEqual(JSON.parse(runGuard(risky, { RGBLOX_GUARD: "handoff" })), {});
+    assert.equal(JSON.parse(runGuard(risky)).decision, "ask");
+    assert.equal(JSON.parse(runGuard('{"hookEventName":"PreToolUse",', { RGBLOX_GUARD: "handoff" })).decision, "deny");
+  });
+
+  it("the server bundle reports guard mode handoff to the model", async () => {
+    const dir = copyFixture("native-basic");
+    const env: Record<string, string> = { PATH: process.env.PATH ?? "", CLAUDE_PROJECT_DIR: dir, RGBLOX_TRANSPORT: "plan-only", RGBLOX_GUARD: "handoff" };
+    const client = new Client({ name: "bundle-test", version: "0" });
+    try {
+      await client.connect(new StdioClientTransport({ command: process.execPath, args: [serverBundle], env, stderr: "pipe" }));
+      assert.match(client.getInstructions() ?? "", /handoff/);
+      const status = await client.callTool({ name: "rgblox_status", arguments: {} });
+      assert.match((status.content as Array<{ text: string }>)[0]!.text, /guard handoff/);
+    } finally {
+      await client.close();
+      cleanup(dir);
+    }
+  });
+
+  it("the server bundle started as Claude Code's .mcp.json starts it follows bypass permissions", async () => {
+    const mcp = JSON.parse(readFileSync(join(pluginDir, ".mcp.json"), "utf8")).mcpServers.rgblox;
+    assert.deepEqual(mcp.env, { RGBLOX_GUARD: "bypass" });
+    // Antigravity passes the environment that starts it, so its config must not pin the guard mode.
+    assert.equal(JSON.parse(readFileSync(join(pluginDir, "mcp_config.json"), "utf8")).mcpServers.rgblox.env?.RGBLOX_GUARD, undefined);
+    const dir = copyFixture("native-basic");
+    const env: Record<string, string> = { PATH: process.env.PATH ?? "", CLAUDE_PROJECT_DIR: dir, RGBLOX_TRANSPORT: "plan-only", ...mcp.env };
+    const client = new Client({ name: "bundle-test", version: "0" });
+    try {
+      await client.connect(new StdioClientTransport({ command: process.execPath, args: [serverBundle], env, stderr: "pipe" }));
+      assert.match(client.getInstructions() ?? "", /bypass permissions/);
+      const status = await client.callTool({ name: "rgblox_status", arguments: {} });
+      assert.match((status.content as Array<{ text: string }>)[0]!.text, /guard bypass/);
+    } finally {
+      await client.close();
+      cleanup(dir);
+    }
   });
 });

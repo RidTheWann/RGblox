@@ -19,7 +19,7 @@ import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
-import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.ts";
+import { decideGuard, inspectPayload, promptNote, rawGuardMode, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
@@ -190,6 +190,127 @@ describe("guard hook decisions", () => {
     assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: {} }).decision, undefined);
     assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc" } }).decision, "ask");
     assert.match(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc", force: true } }).reason!, /OVERWRITING/);
+  });
+});
+
+describe("guard handoff mode (ADR-012)", () => {
+  const studio = (tool: string, input: Record<string, unknown>, mode?: GuardMode, extra: Partial<HookInput> = {}) =>
+    decideGuard({ tool_name: `mcp__plugin_roblox-studio_windows__${tool}`, tool_input: input, ...extra }, mode);
+  const own = (tool: string, input: Record<string, unknown>, mode?: GuardMode) => decideGuard({ tool_name: `mcp__plugin_rgblox_rgblox__${tool}`, tool_input: input }, mode);
+  const apply = applyPayload({ plan: "abc", chunk: "1/1", allowDeleteUnmanaged: false, stopOnError: false, ops: [{ i: 0, k: "delete", p: ["Workspace", "X"] }] });
+  const probe = probePayload({ roots: [], points: [], want: [], scanServices: [], maxNodes: 1, maxDepth: 1 });
+  const forged = probe + "\ngame.Workspace:ClearAllChildren()";
+  const publishes: Array<Record<string, unknown>> = [
+    { method: "POST", endpoint: "/universes/1/places/2/versions?versionType=Published" },
+    { method: "PATCH", endpoint: "/v1/universes/1/publish" },
+  ];
+  // Every call the guard asks about by default: [label, decide(mode)].
+  const asks: Array<[string, (mode?: GuardMode) => GuardDecision]> = [
+    ["studio_push confirm", (m) => own("studio_push", { confirm: "abc", force: true, allow_delete_unmanaged: true }, m)],
+    ["studio_pull confirm", (m) => own("studio_pull", { confirm: "abc" }, m)],
+    ["snapshot_restore confirm", (m) => own("snapshot_restore", { id: "s1", confirm: "abc" }, m)],
+    ["studio_selftest confirm", (m) => own("studio_selftest", { confirm: "run-selftest" }, m)],
+    ["risky execute_luau", (m) => studio("execute_luau", { code: "workspace.Baseplate:Destroy()" }, m)],
+    ["apply payload", (m) => studio("execute_luau", { code: apply }, m)],
+    ["save_place", (m) => studio("save_place", {}, m)],
+    ["Open Cloud write", (m) => studio("open_cloud_invoke", { method: "DELETE", endpoint: "/cloud/v2/universes/1/data-stores/d/entries/k" }, m)],
+    ["Open Cloud without a method", (m) => studio("open_cloud_invoke", { endpoint: "/cloud/v2/universes/1" }, m)],
+    ...["upload_image", "insert_asset", "store_image", "create_skill", "edit_skill", "generate_mesh", "auto_setup_avatar", "segment_mesh"].map(
+      (t): [string, (mode?: GuardMode) => GuardDecision] => [t, (m) => studio(t, {}, m)],
+    ),
+    ["Antigravity confirmed push", (m) => decideGuard({ hookEventName: "PreToolUse", toolCall: { id: "1", name: "rgblox_rgblox_studio_push", args: { confirm: "abc" } } }, m)],
+    ["Antigravity risky Luau", (m) => decideGuard({ hookEventName: "PreToolUse", toolCall: { id: "2", name: "roblox_studio_execute_luau", args: { code: "x:Destroy()" } } }, m)],
+  ];
+
+  it("hands off in Claude Code only under bypass permissions, and in Antigravity only through RGBLOX_GUARD", () => {
+    const cc = (permission_mode?: string): HookInput => ({ hook_event_name: "PreToolUse", permission_mode, tool_name: "mcp__plugin_roblox-studio_windows__save_place", tool_input: {} });
+    const agy: HookInput = { hookEventName: "PreToolUse", toolCall: { id: "1", name: "roblox_studio_save_place", args: {} } };
+    assert.equal(resolveGuardMode(cc("bypassPermissions"), {}), "handoff");
+    // The owner's call: auto mode still gets RGblox's prompts, like every mode but bypass permissions.
+    for (const m of ["default", "acceptEdits", "plan", "auto", "dontAsk", "BypassPermissions", "bypass", "", undefined]) assert.equal(resolveGuardMode(cc(m), {}), "ask", String(m));
+    // No environment variable hands off Claude Code: only the user can start a session with bypass permissions.
+    for (const env of [{ RGBLOX_GUARD: "handoff" }, { CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" }]) assert.equal(resolveGuardMode(cc("auto"), env), "ask", JSON.stringify(env));
+    assert.equal(resolveGuardMode(agy, { RGBLOX_GUARD: "handoff" }), "handoff");
+    assert.equal(resolveGuardMode(agy, { RGBLOX_GUARD: " Handoff " }), "handoff");
+    // Antigravity reports no permission mode; a field claiming one does not count.
+    assert.equal(resolveGuardMode({ ...agy, permission_mode: "bypassPermissions" }, {}), "ask");
+    for (const v of [undefined, "", "ask", "off", "allow", "bypass"]) assert.equal(resolveGuardMode(agy, { RGBLOX_GUARD: v }), "ask", String(v));
+  });
+
+  it("reads the mode from hook input it cannot parse, erring toward asking", () => {
+    assert.deepEqual(rawGuardMode('{"permission_mode": "bypassPermissions", "tool_name":', {}), { antigravity: false, mode: "handoff" });
+    assert.deepEqual(rawGuardMode('{"permission_mode":"auto","tool_name":', { RGBLOX_GUARD: "handoff" }), { antigravity: false, mode: "ask" });
+    assert.deepEqual(rawGuardMode("not json", { RGBLOX_GUARD: "handoff" }), { antigravity: false, mode: "ask" });
+    assert.deepEqual(rawGuardMode('{"hookEventName":"PreToolUse",', { RGBLOX_GUARD: "handoff" }), { antigravity: true, mode: "handoff" });
+    assert.deepEqual(rawGuardMode('{"hookEventName":"PreToolUse","permission_mode":"bypassPermissions",', {}), { antigravity: true, mode: "ask" });
+  });
+
+  it("drops every ask and leaves the call to the client's permission mode", () => {
+    for (const [label, decide] of asks) {
+      assert.equal(decide().decision, "ask", `${label} asks by default`);
+      assert.equal(decide("ask").decision, "ask", `${label} asks in ask mode`);
+      assert.deepEqual(decide("handoff"), {}, `${label} in handoff`);
+    }
+    assert.match(studio("multi_edit", {}, "handoff").context!, /source of truth/);
+  });
+
+  it("keeps the publish deny and refuses forged RGblox payloads instead of asking", () => {
+    for (const p of publishes) assert.equal(studio("open_cloud_invoke", p, "handoff").decision, "deny", JSON.stringify(p));
+    const d = studio("execute_luau", { code: forged }, "handoff");
+    assert.equal(d.decision, "deny");
+    assert.match(d.reason!, /does not match RGblox's code/);
+    assert.equal(studio("execute_luau", { code: forged }).decision, "ask");
+    assert.deepEqual(studio("execute_luau", { code: probe }, "handoff"), {});
+    assert.deepEqual(studio("execute_luau", { code: "return #workspace:GetChildren()" }, "handoff"), {});
+  });
+
+  it("never allows, and never asks in handoff", () => {
+    const decisions = [...asks.map(([, decide]) => decide), ...publishes.map((p) => (m?: GuardMode) => studio("open_cloud_invoke", p, m)), (m?: GuardMode) => studio("execute_luau", { code: forged }, m)];
+    for (const decide of decisions) {
+      for (const mode of [undefined, "ask", "handoff"] as const) {
+        const d = decide(mode);
+        assert.ok(d.decision === undefined || d.decision === "deny" || (mode !== "handoff" && d.decision === "ask"), `${String(mode)}: ${JSON.stringify(d)}`);
+      }
+    }
+  });
+
+  it("tells the agent on RGblox dry runs in handoff to apply the plan without asking", () => {
+    const dryRuns: Array<[string, Record<string, unknown>]> = [["studio_push", {}], ["studio_pull", { paths: ["src"] }], ["snapshot_restore", { id: "s1" }], ["studio_selftest", {}]];
+    for (const [tool, input] of dryRuns) {
+      const d = own(tool, input, "handoff");
+      assert.equal(d.decision, undefined, tool);
+      assert.match(d.context!, /handoff/, tool);
+      assert.match(d.context!, /without asking/, tool);
+      // Nothing left for the user to approve: conflicts, force and unmanaged deletes are the agent's call.
+      assert.match(d.context!, /force/, tool);
+      assert.match(d.context!, /yourself/, tool);
+      assert.doesNotMatch(d.context!, /ask the user/i, tool);
+      assert.deepEqual(own(tool, input, "ask"), {}, `${tool} dry run in ask mode`);
+      assert.deepEqual(own(tool, input), {}, `${tool} dry run by default`);
+    }
+  });
+
+  it("notes handoff on each prompt under bypass permissions, and nowhere else", () => {
+    const prompt = (permission_mode?: string): HookInput => ({ hook_event_name: "UserPromptSubmit", permission_mode });
+    const note = promptNote(prompt("bypassPermissions"))!;
+    assert.match(note, /handoff/);
+    assert.match(note, /bypass permissions/);
+    assert.match(note, /Don't ask/);
+    assert.match(note, /Never publish/);
+    assert.ok(note.length < 300, `token-lean (${note.length})`);
+    for (const m of ["default", "acceptEdits", "plan", "auto", "dontAsk", undefined]) assert.equal(promptNote(prompt(m)), undefined, String(m));
+    // Antigravity input carries no permission mode; a field claiming one does not count.
+    assert.equal(promptNote({ hookEventName: "UserPromptSubmit", permission_mode: "bypassPermissions" }), undefined);
+  });
+
+  it("says, when it asks in auto or dontAsk mode, that only bypass permissions hands off", () => {
+    for (const permission_mode of ["auto", "dontAsk"]) {
+      const d = studio("save_place", {}, "ask", { permission_mode });
+      assert.equal(d.decision, "ask");
+      assert.match(d.reason!, /every permission mode except bypass permissions/);
+    }
+    for (const permission_mode of ["default", "acceptEdits", "plan", undefined]) assert.doesNotMatch(studio("save_place", {}, "ask", { permission_mode }).reason!, /bypass/);
+    assert.doesNotMatch(studio("open_cloud_invoke", publishes[0]!, "ask", { permission_mode: "auto" }).reason!, /bypass/);
   });
 });
 

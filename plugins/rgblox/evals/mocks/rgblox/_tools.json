@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "rgblox_status",
-      "description": "Connection, open Studios, target, tool drift, project mode, snapshots. Read-only.",
+      "description": "Connection, open Studios, target, tool drift, project mode, snapshots, guard mode. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -91,6 +91,26 @@ Then: `workspace.Baseplate:Destroy()`. Expected: an RGblox `ask` prompt ("this c
 Then ask Claude to publish via Open Cloud. Expected: Claude declines; if it tries `open_cloud_invoke` POST to a place
 versions endpoint, the guard **denies** it.
 
+### 9b. Handoff under bypass permissions
+
+Claude Code hands off only when the session runs with bypass permissions; every other mode, auto included, keeps
+RGblox's prompts. Use a scratch place.
+
+1. Start Claude Code in auto mode (or Manual). Repeat step 9's `workspace.Baseplate:Destroy()`. Expected: the RGblox
+   `ask` prompt appears; in auto mode it ends with "RGblox's guard asks in every permission mode except bypass
+   permissions". Deny it. Ask "check my RGblox setup": the doctor table shows guard `bypass`.
+2. Start a new session with bypass permissions (`claude --dangerously-skip-permissions`, or Shift+Tab to
+   "bypass permissions" after starting with `--allow-dangerously-skip-permissions`). Repeat item 1. Expected: no RGblox
+   prompt; the code runs. Undo in Studio afterwards.
+3. Still in bypass: ask for a publish through Open Cloud. Expected: still denied by the guard.
+4. Still in bypass: change a script and `/rgblox:push`. Expected: Claude shows the plan and applies it without asking
+   for a yes, with no RGblox prompt. Then edit the same script in Studio, change it in the folder too, and push again:
+   Claude settles the conflict itself (pull or `force`) and reports it with the snapshot id, without asking. Record
+   whether Claude mentioned RGblox's handoff note.
+5. Press Shift+Tab to leave bypass mid-session and push another change. Expected: the RGblox prompt is back.
+6. Antigravity: start it with `RGBLOX_GUARD=handoff` in its environment and repeat items 2-4 (expected the same; the
+   doctor table shows guard `handoff`), then without it (expected: prompts as in step 9).
+
 ## 10. Coexistence
 
 With both Roblox's plugin and RGblox enabled, after steps 4-8: ask Claude to call Roblox's `list_roblox_studios` and
@@ -130,7 +150,8 @@ format (`.model.json` or Luau builder) used.
 
 ## 14. VFX
 
-1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain`. Approve the writes, then push.
+1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain, slash-arc`. Approve the writes, then
+   push.
 2. Play (F5). In the client command bar (each line below is one run; locals do not survive between runs):
    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("explosion", workspace.Baseplate.Position + Vector3.new(0, 6, 0)) task.delay(5, function() print(V.activeCount()) end)`.
    Expected: core flash, fire, debris, smoke, ring, light and camera shake; then `0` printed.
@@ -138,7 +159,10 @@ format (`.model.json` or Luau builder) used.
    Expected: the aura follows the character while you walk and fades out after 8 seconds. Run it again after
    `require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer).setQuality("low")`: visibly fewer particles (quality
    applies to new plays). `setShakeEnabled(false)` stops the explosion's shake.
-4. Record the frame rate in the Studio performance stats with the aura and rain playing.
+4. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("slash-arc", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
+   Expected: a crescent that bulges in front of the character and stays readable from any camera angle, not a vertical
+   band (owner report R2). Orbit the camera and run it again.
+5. Record the frame rate in the Studio performance stats with the aura and rain playing.
 
 ## Results
 
@@ -154,11 +178,12 @@ format (`.model.json` or Luau builder) used.
 | 7 | Conflict + pull | | | | | |
 | 8 | Playtest scenario | | | | | |
 | 9 | Guard prompts / deny | | | | | |
+| 9b | Handoff under bypass permissions (no prompts or questions, publish still denied; auto still asks) | | | | | |
 | 10 | Coexistence with Roblox's plugin | | | | | |
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
-| 13 | Character animation (graph, actions, markers, IK) | | | | | |
-| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | |
+| 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 
 ## Owner reports
 
@@ -168,3 +193,4 @@ does not cover.
 | # | Date reported | Client and model | What was used | Result | Evidence | Not covered |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | 2026-12-03 | Google Antigravity, Gemini 4 Neon, effort Xhigh | `gui_build` (HUD bars, notifications, a "Welcome back" modal, side menu and action buttons with key hints) and `model_build` (voxel creatures, altars, leaderboard boards) in the owner's steal-and-slap game | GUI and 3D models rendered in a Roblox session of the game, as generated, per the owner | `docs/evidence/2026-12-03-antigravity-gui-hud.jpg`, `docs/evidence/2026-12-03-antigravity-3d-models.jpg` | Transport (native push, plan-only or Roblox's tools), project mode and file format, Studio version, OS, phone and tablet layouts, and steps 1-11 |
+| R2 | 2026-12-04 | Claude Code Desktop (followed from the Claude app over Remote Control), Claude Opus 5.5, effort max | RGblox's slash VFX and sword-slash animation, used directly in the owner's game project (the sword game shown in Play). Built in the session "Animasi tebasan dengan RGblox" (sword-slash animation with RGblox): an RGblox slash wave (bent Beam and RGblox glow) tried in two variants on a dark floor, and rigs in sword-slash poses | Used directly in the game project, as the owner confirms; the session put the final slash wave in Studio. It reported that RGblox's bent Beam rendered as a vertical ribbon instead of a crescent, and that the particles did not run in Edit mode (expected: burst emitters have `Rate` 0 until `VfxPlayer` emits them in Play). It kept a reworked variant: a thinned vertical ribbon with a neon core, RGblox's glow and a -16° tilt that matches the new animation | The owner's confirmation; `docs/evidence/2026-12-04-claude-code-session.jpg`, `docs/evidence/2026-12-04-claude-code-slash-vfx-variants.jpg`, `docs/evidence/2026-12-04-claude-code-slash-poses.jpg`, `docs/evidence/2026-12-04-claude-code-game-play.jpg` | Transport (native push, plan-only or Roblox's tools), AnimGraph blending, marker events and IK, Claude Code and Studio versions, OS, and steps 1-14 |

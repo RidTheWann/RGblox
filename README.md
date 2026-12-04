@@ -8,10 +8,32 @@
 
 Your project folder (in Git) is the single source of truth; Roblox Studio acts as the live runtime target synced over Studio's built-in MCP server. **Rojo is completely optional**—native/Script-Sync projects get first-class `--!strict` Luau builders automatically (`format: "auto"`), while existing Rojo projects seamlessly keep `.model.json` and `rojo_build` workflows.
 
+## Install in 3 steps
+
+You need **Roblox Studio** and **Claude Code** (the **Code** tab of the Claude desktop app, or the `claude` app in a terminal). There is nothing to configure.
+
+1. **Install Node.js** (free; RGblox runs on it): download the **LTS** installer from [nodejs.org](https://nodejs.org) and click through it. Skip this if `node --version` already shows 22 or newer.
+2. **Let Studio talk to AI tools**: in Roblox Studio, open your place, then **Assistant > ⋯ > Manage MCP Servers** and turn on **Enable Studio as MCP server**.
+3. **Add RGblox to Claude Code**: type this in a Claude Code chat, confirm, and pick **User** when it asks where to install:
+   ```text
+   /plugin install rgblox --marketplace RidTheWann/RGblox
+   ```
+   If the desktop app says the command isn't available there, run this in a terminal instead (needs the `claude` terminal app; the desktop app picks it up too):
+   ```bash
+   claude plugin install rgblox --marketplace RidTheWann/RGblox
+   ```
+
+That's it. Start a new Claude Code session in your game's folder and say **"check my RGblox setup"**. Then ask for what you want, for example "make a coin HUD" or "add a sword slash effect", and approve the plan RGblox shows you before it changes your place.
+
+- **Google Antigravity** instead of Claude Code: `agy plugin install https://github.com/RidTheWann/RGblox`, then step 2.
+- **Let Claude work without stopping to ask**: run Claude Code with **bypass permissions** (desktop app: turn it on in Settings, then choose it in the mode menu; terminal: `claude --dangerously-skip-permissions`). RGblox then stops asking too: Claude syncs, runs code and settles conflicts by itself and tells you what it changed; publishing stays blocked. Use it on a place you can restore. In every other mode, Auto included, RGblox asks before it changes your place.
+
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**115 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**142 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
+>
+> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max) directly in their game project: a sword-slash wave and slash animation built with RGblox are part of the game ([screenshots](docs/evidence/)). The session also found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent. This proves the use it shows, not the rest of the checklist.
 
 ---
 
@@ -75,25 +97,21 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 
 ---
 
-## Quickstart (5 Minutes)
+## Setup details
 
-**Prerequisites**: Node.js 22+, Roblox Studio signed in, and either **Claude Code** (>= `2.1.281`) or **Google Antigravity** (App, CLI, or IDE).
+**Requirements**: Node.js 22+, Roblox Studio (signed in) with **Enable Studio as MCP server** turned on, and **Claude Code** 2.1.281 or later or **Google Antigravity** (App, CLI, or IDE).
 
-1. **Enable Studio MCP**: Open a place in Roblox Studio -> **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
-2. **Install the RGblox plugin**:
-   - **Claude Code**:
-     ```text
-     /plugin marketplace add RidTheWann/RGblox
-     /plugin install rgblox@rgblox
-     ```
-   - **Google Antigravity** (or copy `plugins/rgblox` to `.agents/plugins/rgblox`):
-     ```bash
-     agy plugin install https://github.com/RidTheWann/RGblox
-     ```
-   > Recommended alongside: Roblox's official **Roblox Studio** plugin/MCP server for interactive playtest & inspection tools.
-3. **Initialize your game folder**: Run `/rgblox:init new MyGame` (Claude Code) or `/init new MyGame` (Antigravity); use `adopt` for an existing project. *(Optional toolchain: install [Rokit](https://github.com/rojo-rbx/rokit), then `rokit install`.)*
-4. **Verify your setup**: Ask `"check my RGblox setup"` (`doctor`).
-5. **Build & push safely**: Generate scripts, 3D models, GUIs, worlds, animations or VFX -> run `/rgblox:push` (or `/push`) -> inspect dry-run `plan_hash` -> confirm changes.
+- **Other ways to install**: in the desktop app, **+** > **Add plugins** lists plugins from marketplaces you have added. In a terminal with Claude Code older than 2.1.292, add the marketplace first:
+  ```bash
+  claude plugin marketplace add RidTheWann/RGblox
+  claude plugin install rgblox@rgblox
+  ```
+  Google Antigravity: `agy plugin install https://github.com/RidTheWann/RGblox` (or copy `plugins/rgblox` to `.agents/plugins/rgblox`).
+- **Recommended alongside**: Roblox's official **Roblox Studio** plugin/MCP server for interactive playtest and inspection tools.
+- **Start a game folder**: `/rgblox:init new MyGame` (Claude Code) or `/init new MyGame` (Antigravity); use `adopt` for an existing project.
+- **Optional extra checks**: install [Rokit](https://github.com/rojo-rbx/rokit), then run `rokit install` in the game folder for StyLua, selene, luau-lsp and Lune. RGblox works without them.
+- **Check your setup**: ask `"check my RGblox setup"` (`doctor`).
+- **Day to day**: generate scripts, 3D models, GUIs, worlds, animations or VFX -> run `/rgblox:push` (or `/push`) -> check the dry-run plan and its `plan_hash` -> approve it.
 
 ---
 
@@ -138,7 +156,8 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 ## Safety Guarantees
 
 - **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default to `write: false`, strictly contain written paths inside the project root, and never overwrite scripts or runtimes they did not write.
-- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and, in its default mode, asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **Handoff only under bypass permissions**: in Manual, Accept edits, Plan and Auto modes the guard prompts before confirmed Studio writes, risky Luau, saves, uploads and Open Cloud writes (in `dontAsk` those prompts become refusals), and Claude waits for your yes before it applies a plan. Start Claude Code with **bypass permissions** and RGblox hands off completely: no RGblox prompts and no questions from Claude, which applies plans, settles conflicts, deletes unmanaged instances and makes permanent writes (uploads, generation, Open Cloud) on its own and reports them with snapshot ids for undo (earlier versions prompted in bypass sessions too). Only publishing stays blocked, and forged RGblox payloads are refused. Only you can start a session with bypass permissions (a project's settings cannot), so there is nothing to configure. Google Antigravity has no such mode: set `RGBLOX_GUARD=handoff` in the environment that starts it, never in a project file ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)).
 - **Zero unmanaged deletes & zero telemetry**: Managed deletes only target `RGbloxManaged` instances; Studio content and tool outputs are treated as untrusted data; only opt-in checksummed download is `globalTypes.d.luau`. See [`docs/threat-model.md`](docs/threat-model.md).
 
 ---
@@ -153,14 +172,14 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 | [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless` vs `unverified`) |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–12) & readiness gate |
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
-| [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity) |
-| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T21) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-011`) |
+| [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
+| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T22) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-012`) |
 | [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
-<summary><strong>Architecture Decision Records (ADR-001 to ADR-011)</strong></summary>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-012)</strong></summary>
 
 1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
 2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
@@ -173,6 +192,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 9. [ADR-009: Rojo Optional and Trending 3D/GUI Kits](docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md)
 10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
 11. [ADR-011: Character Animation and Niagara-Style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md)
+12. [ADR-012: Guard Handoff Follows Bypass Permissions](docs/adr/ADR-012-guard-handoff-mode.md)
 
 </details>
 
@@ -187,7 +207,7 @@ npm run typecheck
 npm run build                      # Regenerate plugins/rgblox/dist (CI checks drift & permissive licenses)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 115 tests
+npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 142 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

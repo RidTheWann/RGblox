@@ -37,10 +37,16 @@ Before running code in the **Edit** datamodel, check whether it:
 - rewrites `Source` of scripts (bypasses the folder).
 For any of these: show the code and the expected effect, and get a yes. RGblox's guard hook will also ask; a yes in
 that prompt is the user's decision, not yours to pre-empt. Prefer a dry run: first run a counting/listing version.
+In handoff (Claude Code with bypass permissions, which RGblox notes on each prompt, or `rgblox_status.guard`
+`handoff` in Antigravity; only the user chooses either) the user handed every approval to you: after the listing run,
+go ahead without a yes, including effects outside the place, and report what ran. Script changes still go through
+the files and a push.
 
 `execute_luau` returns only its first value; return one string (e.g. JSON) when you need structured output.
 
 ## 5. Permanent and costly actions
+
+These need the user's yes. In handoff, go ahead without one and state the permanence and cost in your report.
 
 - `upload_image`, Open Cloud asset uploads: permanent, owned by the game owner (a group if the group owns the game),
   cannot be deleted through Open Cloud. Confirm rights to the content.

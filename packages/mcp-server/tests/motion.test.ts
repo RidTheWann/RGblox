@@ -211,6 +211,57 @@ describe("vfx engine", () => {
     assert.throws(() => compileVfxBundle([{ preset: "hit-spark" }, { preset: "hit-spark" }]), /duplicate VFX system name/);
   });
 
+  it("keeps bent Beams readable: no preset renders its arc as a wall standing on the curve", () => {
+    // Roblox curves a Beam through P1 = A0 + CurveSize0 * A0.XAxis and P2 = A1 - CurveSize1 * A1.XAxis
+    // (creator-docs effects/beams.md, "Curve"). With FaceCamera off, the ribbon's width runs along each
+    // attachment's Y axis (SecondaryAxis; the docs' Attachments-Rotated diagram), so a Y axis normal to the
+    // bend plane turns a crescent into a vertical band. Owner report R2 saw exactly that on slash-arc.
+    type V = [number, number, number];
+    const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const along = (a: V, dir: V, k: number): V => [a[0] + dir[0] * k, a[1] + dir[1] * k, a[2] + dir[2] * k];
+    const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const unit = (a: V): V => {
+      const l = Math.hypot(...a);
+      return [a[0] / l, a[1] / l, a[2] / l];
+    };
+    const frame = (n: RojoModelNode): { pos: V; x: V; y: V } => {
+      const c = (n.properties?.CFrame as { CFrame: { position: V; orientation: [V, V, V] } }).CFrame;
+      const m = c.orientation;
+      return { pos: c.position, x: [m[0][0], m[1][0], m[2][0]], y: [m[0][1], m[1][1], m[2][1]] };
+    };
+    let bent = 0;
+    for (const preset of VFX_PRESET_NAMES) {
+      const nodes: RojoModelNode[] = [];
+      const visit = (n: RojoModelNode): void => {
+        nodes.push(n);
+        for (const c of n.children ?? []) visit(c);
+      };
+      visit(compileVfx({ preset }).model);
+      for (const beam of nodes.filter((n) => n.className === "Beam")) {
+        const p = beam.properties ?? {};
+        const c0 = Number(p.CurveSize0 ?? 0);
+        const c1 = Number(p.CurveSize1 ?? 0);
+        if (c0 === 0 && c1 === 0) continue;
+        const att = (key: string): RojoModelNode => nodes.find((n) => n.attributes?.Rojo_Id === beam.attributes?.[key])!;
+        const a0 = frame(att("Rojo_Target_Attachment0"));
+        const a1 = frame(att("Rojo_Target_Attachment1"));
+        const p1 = along(a0.pos, a0.x, c0);
+        const p2 = along(a1.pos, a1.x, -c1);
+        let n = cross(sub(a1.pos, a0.pos), sub(p1, a0.pos));
+        if (Math.hypot(...n) < 1e-6) n = cross(sub(a1.pos, a0.pos), sub(p2, a0.pos));
+        if (Math.hypot(...n) < 1e-6) continue;
+        bent++;
+        if (preset === "slash-arc") assert.ok(p1[2] < 0 && p2[2] < 0, "slash-arc bends toward the root's -Z");
+        if (p.FaceCamera === true) continue;
+        for (const y of [a0.y, a1.y]) {
+          assert.ok(Math.abs(dot(unit(y), unit(n))) < 0.5, `${preset}.${beam.name}: width axis stands normal to its arc, so it renders as a wall`);
+        }
+      }
+    }
+    assert.ok(bent >= 2, `expected bent beams to check, found ${bent}`);
+  });
+
   it("applies palette, scale and intensity overrides", () => {
     const base = compileVfx({ preset: "campfire" });
     const big = compileVfx({ preset: "campfire", scale: 2, intensity: 2, palette: { primary: "#00ff00" } });

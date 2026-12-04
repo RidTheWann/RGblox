@@ -18,7 +18,8 @@ purchase flows and policies change. Roblox's monetization docs and Studio's `ski
    save failed, so Roblox retries.
 3. **One ProcessReceipt** callback for the whole game, set once on the server.
 4. **Prices and products are configuration owned by the owner.** Creating or changing products/passes through Open
-   Cloud is a write with real money effects: show before/after and get explicit approval (see `rgblox:open-cloud`).
+   Cloud is a write with real money effects: show before/after and get explicit approval (see `rgblox:open-cloud`;
+   in handoff, write without asking and report before/after).
 5. **Policy.** Respect `PolicyService` results (e.g. paid random items restrictions by region), disclose odds for
    random rewards, no misleading prompts, no pay-to-win claims that misrepresent. Follow Roblox's monetization and
    advertising standards.

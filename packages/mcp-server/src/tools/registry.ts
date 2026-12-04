@@ -3,6 +3,7 @@ import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
+import { serverGuardMode } from "../core/guard-mode.ts";
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
@@ -63,7 +64,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "rgblox_status",
     {
-      description: "Connection, open Studios, target, tool drift, project mode, snapshots. Read-only.",
+      description: "Connection, open Studios, target, tool drift, project mode, snapshots, guard mode. Read-only.",
       inputSchema: { project_dir: projectDirArg, studio_id: studioIdArg },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -71,7 +72,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const out: Record<string, unknown> = { rgblox: VERSION, node: process.version };
       const session = ctx.session();
       out.transport = session.transport.describe();
-      let summary = `RGblox ${VERSION}, transport ${session.transport.kind}`;
+      // ADR-012: "handoff" (Antigravity) lets the agent confirm clean dry runs without a yes; "bypass" (Claude Code) does
+      // so only while the session runs with bypass permissions, as the guard notes on each dry run.
+      out.guard = serverGuardMode(ctx.env);
+      let summary = `RGblox ${VERSION}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject: LoadedProject | undefined;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir as string | undefined));

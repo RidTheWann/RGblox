@@ -16,15 +16,16 @@ not a failure, but say what was not checked. Never claim "verified" for a skippe
    - **schema** errors: fix project files first (bad `$path`, duplicate names, invalid JSON models). Everything else
      depends on the tree being right.
    - **stylua** `failed`: formatting only. The edit hook formats files Claude writes; for others, ask before
-     reformatting files the user wrote by hand (it is a large diff).
+     reformatting files the user wrote by hand (it is a large diff; in handoff, format them and say so).
    - **selene**: fix errors; fix warnings that point at real bugs (unused variables hiding typos, deprecated APIs);
      explain any you leave.
    - **analyze** (luau-lsp, `--!strict`): fix `TypeError`s properly. Do not silence them with `any` casts or by
      removing `--!strict`. If a type looks wrong because an engine API changed, check the API (see
      `rgblox:luau-core`, API-currency protocol) before working around it.
    - **tests**: failing Lune specs show the last lines of output; reproduce by reading the spec.
-3. `analyze` skipped because definitions are not cached: ask the user once, then run `verify_static` with
-   `download_definitions: true` (fetches a pinned, checksummed file from raw.githubusercontent.com).
+3. `analyze` skipped because definitions are not cached: ask the user once (in handoff, don't), then run
+   `verify_static` with `download_definitions: true` (fetches a pinned, checksummed file from
+   raw.githubusercontent.com).
 4. Re-run `verify_static` until clean, or until only findings the user accepted remain.
 5. Optional, needs Studio: if `tests/playtest/*.json` exist and the code has been pushed, offer `verify_playtest`
    (or delegate to the `rgblox:playtester` agent for exploratory checks).
