@@ -226,3 +226,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   patterns, the three Studio-writing tools, `verify_playtest`, icon atlas writes), a CAPABILITIES row for the native
   push path, supersession lines in the ADRs (ADR records keep the counts of their time), and the `playtester` agent,
   whose `disallowedTools` now blocks the writes its own text rules out.
+- 2026-12-04: README rewrite at the owner's request ("easy to understand for newcomers, with pictures that prove the
+  features, tidy and professional"): both READMEs open with a plain-language explanation, a flow diagram, a gallery of
+  the owner-report screenshots (R1, R2) and headless proof, a three-step install, a "what to say" table, safety in plain
+  words with the ask/handoff table, an honest status table and an FAQ; technical reference moved into collapsed
+  sections, nothing removed. The headless proof (`docs/evidence/headless/`) comes from `scripts/readme-evidence.mjs`,
+  which drives the bundled server over MCP stdio against MockStudio and records every result verbatim (push dry run,
+  refused wrong confirm, applied and verified push, builder dry runs with QA grades, the icon atlas byte for byte) plus
+  the `npm test` summary (291 pass, 0 skipped). No capability status changed.
