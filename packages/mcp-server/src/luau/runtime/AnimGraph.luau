@@ -39,7 +39,7 @@ export type Config = {
 	params: { [string]: Param }?,
 }
 
-export type Options = { library: Instance?, vfx: any, character: Instance? }
+export type Options = { library: Instance?, vfx: any, sfx: any?, character: Instance? }
 
 export type Graph = {
 	config: Config,
@@ -58,6 +58,7 @@ export type Graph = {
 	destroy: (self: Graph) -> (),
 	_library: Instance?,
 	_vfx: any,
+	_sfx: any,
 	_tracks: { [string]: AnimationTrack },
 	_missing: { [string]: boolean },
 	_handlers: { [string]: { (track: AnimationTrack, value: string) -> () } },
@@ -173,8 +174,9 @@ function AnimGraph.playbackSpeed(point: BlendPoint, value: number): number
 	return math.clamp(value / authored, 0.5, 2)
 end
 
--- Parses a marker VFX spec: "preset@PartName", "preset" or "stop:preset"; several joined with ";".
-function AnimGraph.parseMarkerSpec(spec: string): { { stop: boolean, preset: string, part: string? } }
+-- Parses a marker spec: "preset@PartName", "preset" or "stop:preset" for VFX, "sfx:cue" or "sfx:cue@PartName" for
+-- sound (ADR-014; "sfx:footstep" plays the step for the floor material); several joined with ";".
+function AnimGraph.parseMarkerSpec(spec: string): { { stop: boolean, sfx: boolean, preset: string, part: string? } }
 	local out = {}
 	for _, piece in string.split(spec, ";") do
 		local item = string.gsub(piece, "^%s+", "")
@@ -184,10 +186,14 @@ function AnimGraph.parseMarkerSpec(spec: string): { { stop: boolean, preset: str
 			if stop then
 				item = string.sub(item, 6)
 			end
+			local sfx = string.sub(item, 1, 4) == "sfx:"
+			if sfx then
+				item = string.sub(item, 5)
+			end
 			local at = string.find(item, "@", 1, true)
 			local preset = if at then string.sub(item, 1, at - 1) else item
 			local part = if at then string.sub(item, at + 1) else nil
-			table.insert(out, { stop = stop, preset = preset, part = if part == "" then nil else part })
+			table.insert(out, { stop = stop, sfx = sfx, preset = preset, part = if part == "" then nil else part })
 		end
 	end
 	return out
@@ -464,7 +470,8 @@ local function partFor(character: Instance?, name: string?): Instance?
 	return character:FindFirstChild("HumanoidRootPart")
 end
 
--- Creates a graph for an Animator. Config markers ("Hit" = "hit-spark@RightHand") play VFX through opts.vfx.
+-- Creates a graph for an Animator. Config markers ("Hit" = "hit-spark@RightHand;sfx:punch-hit") play VFX through
+-- opts.vfx and sounds through opts.sfx.
 function AnimGraph.new(animator: Animator, config: Config, opts: Options?): Graph
 	local o: Options = opts or { vfx = nil }
 	local params: { [string]: Param } = if config.params then table.clone(config.params) else {}
@@ -477,6 +484,7 @@ function AnimGraph.new(animator: Animator, config: Config, opts: Options?): Grap
 		params = params,
 		_library = o.library,
 		_vfx = o.vfx,
+		_sfx = o.sfx,
 		_tracks = {},
 		_missing = {},
 		_handlers = {},
@@ -490,11 +498,22 @@ function AnimGraph.new(animator: Animator, config: Config, opts: Options?): Grap
 		local items = AnimGraph.parseMarkerSpec(spec)
 		self:onMarker(marker, function()
 			local vfx = self._vfx
-			if not vfx then
-				return
-			end
+			local sfx = self._sfx
 			for _, item in items do
-				if item.stop then
+				if item.sfx then
+					local target = partFor(self.character, item.part)
+					if sfx and target then
+						if item.preset == "footstep" then
+							local character = self.character
+							local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+							sfx.footstep(if humanoid then humanoid.FloorMaterial else Enum.Material.Plastic, target)
+						else
+							sfx.play(item.preset, target)
+						end
+					end
+				elseif not vfx then
+					continue
+				elseif item.stop then
 					local h = self._markerFx[item.preset]
 					if h then
 						h.stop()

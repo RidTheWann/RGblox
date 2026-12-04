@@ -59,8 +59,8 @@ export interface GeneratorMeta {
 
 export const ANIM_GENERATORS: Record<GeneratorName, GeneratorMeta> = {
   idle: { category: "locomotion", loop: true, priority: "Idle", layer: "full", markers: [], description: "Breathing idle with arm sway and weight shift (2.6s)." },
-  walk: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Walk cycle with planted feet, hip bob, pelvis/shoulder counter-rotation (1.0s at WalkSpeed ~8-10)." },
-  run: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Run cycle with forward lean, bent elbows and high knee swing (0.66s at WalkSpeed ~16-20)." },
+  walk: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Walk cycle with planted feet, hip bob, pelvis/shoulder counter-rotation (1.0s at WalkSpeed ~8-10)." },
+  run: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Run cycle with forward lean, bent elbows and high knee swing (0.66s at WalkSpeed ~16-20)." },
   jump: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Launch"], description: "Crouch anticipation, launch extension, airborne tuck." },
   fall: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Airborne flail loop." },
   land: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Land"], description: "Impact crouch and recovery." },
@@ -234,12 +234,20 @@ function gait(period: number, k: { thigh: number; bias: number; knee: number; kn
   );
 }
 
+/** Foot contacts of a gait cycle: each thigh swings furthest forward (heel strike) a quarter period apart from rest. */
+function footsteps(period: number): MarkerSpec[] {
+  return [
+    { t: period / 4, name: "Footstep", value: "R" },
+    { t: (3 * period) / 4, name: "Footstep", value: "L" },
+  ];
+}
+
 function walk(): Pick<ClipSpec, "keyframes" | "markers"> {
-  return { keyframes: gait(1.0, { thigh: 24, bias: 3, knee: 40, kneeStance: 6, foot: 14, arm: 20, elbow: 12, elbowSwing: 14, lean: -3, yaw: 5, bob: 0.03 }) };
+  return { keyframes: gait(1.0, { thigh: 24, bias: 3, knee: 40, kneeStance: 6, foot: 14, arm: 20, elbow: 12, elbowSwing: 14, lean: -3, yaw: 5, bob: 0.03 }), markers: footsteps(1.0) };
 }
 
 function run(): Pick<ClipSpec, "keyframes" | "markers"> {
-  return { keyframes: gait(0.66, { thigh: 40, bias: 12, knee: 80, kneeStance: 18, foot: 20, arm: 42, elbow: 78, elbowSwing: 18, lean: -12, yaw: 8, bob: 0.08 }) };
+  return { keyframes: gait(0.66, { thigh: 40, bias: 12, knee: 80, kneeStance: 18, foot: 20, arm: 42, elbow: 78, elbowSwing: 18, lean: -12, yaw: 8, bob: 0.08 }), markers: footsteps(0.66) };
 }
 
 function climb(): Pick<ClipSpec, "keyframes" | "markers"> {

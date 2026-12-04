@@ -105,7 +105,7 @@ export const animBuildSchema = {
   intensity: z.number().optional().describe("Pose amplitude (0.25-2, clamped to joint limits)."),
   mirror: z.boolean().optional().describe("Mirror left/right."),
   name: z.string().optional().describe("Clip, pack folder or graph name."),
-  graph: z.record(z.string(), z.unknown()).optional().describe("mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed}."),
+  graph: z.record(z.string(), z.unknown()).optional().describe("mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed, sfx}."),
   ik: z.record(z.string(), z.unknown()).optional().describe("mode=ik: {footPlant, lookAt: camera|none, lookWeight}."),
   format: formatArg,
   output: z.string().optional().describe("Relative output path (clip file, graph config or IK driver)."),
@@ -157,8 +157,10 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     if (!configOut) return fail("output must be a .luau path inside the project");
     const paths = runtimePaths(p, runtimeDir, rel(rootAbs, dirname(configOut)));
     const g = compileAnimGraph(spec, paths);
-    const vfxNeeded = [...new Set(Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim().replace(/^stop:/, "").split("@")[0]!)))].filter(Boolean);
-    const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states as object), actions: Object.keys((g.config.actions as object | undefined) ?? {}), markers: g.markers, vfx_needed: vfxNeeded, notes: paths.notes };
+    const items = Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim()).filter(Boolean));
+    const vfxNeeded = [...new Set(items.filter((x) => !x.startsWith("sfx:")).map((x) => x.replace(/^stop:/, "").split("@")[0]!))].filter(Boolean);
+    const sfxNeeded = [...new Set(items.filter((x) => x.startsWith("sfx:")).map((x) => x.slice(4).split("@")[0]!))].filter(Boolean);
+    const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states as object), actions: Object.keys((g.config.actions as object | undefined) ?? {}), markers: g.markers, vfx_needed: vfxNeeded, ...(sfxNeeded.length ? { sfx_needed: sfxNeeded } : {}), notes: paths.notes };
     if (!a.write) {
       return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
     }
@@ -170,7 +172,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     writeFileSync(configOut, g.configLuau);
     mkdirSync(dirname(driverOut), { recursive: true });
     writeFileSync(driverOut, g.driverLuau);
-    const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...(vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : [])];
+    const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...(vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : []), ...(sfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "SfxPlayer")] : [])];
     return ok(`Wrote AnimGraph ${g.name}: ${rel(rootAbs, configOut)}, ${rel(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
       config_file: rel(rootAbs, configOut),
       driver_file: rel(rootAbs, driverOut),
@@ -178,6 +180,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
       ...summary,
       next: [
         ...(vfxNeeded.length ? [`vfx_build bundle=${JSON.stringify(vfxNeeded)} write=true (marker VFX)`] : []),
+        ...(sfxNeeded.length ? [`sfx_build cues=${JSON.stringify(sfxNeeded.map((c) => (c === "footstep" ? "footsteps pack" : c)))} write=true (marker sounds; footstep uses the footsteps pack)`] : []),
         "studio_push (dry run, then confirm) puts clips, config, driver and runtimes in Studio; Rojo is not needed.",
         "Publish each KeyframeSequence (right-click > Save to Roblox) and paste the ids into config.animations; Studio previews unpublished clips.",
       ],

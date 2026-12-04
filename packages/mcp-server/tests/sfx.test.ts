@@ -9,6 +9,10 @@ import { renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/s
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
 import { compileShorthand } from "../src/core/compact.ts";
 import { CURATED_PROPS } from "../src/core/curated.ts";
+import { compileVfx, VFX_PRESET_NAMES, VFX_PRESETS } from "../src/core/vfx.ts";
+import { generateClip } from "../src/core/anim-generators.ts";
+import { compileAnimGraph } from "../src/core/anim-build.ts";
+import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { run, which } from "../src/util/exec.ts";
 import { cleanup, copyFixture, fixtures, LUNE_PRELUDE, luneBin, parseResult, pkgRoot, runLuneFiles, toolCaller } from "./helpers.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
@@ -515,5 +519,62 @@ describe("curated properties for pull and diff (ADR-015)", () => {
     assert.ok(!byClass.get("Lighting")!.includes("Technology"));
     assert.ok(byClass.get("Terrain")!.includes("GrassLength"));
     assert.deepEqual(byClass.get("ProceduralModel"), ["Size"]);
+  });
+});
+
+describe("sound in VFX timelines and animation markers (ADR-014)", () => {
+  const SOUNDED: Record<string, string> = { explosion: "explosion", "hit-spark": "punch-hit", "slash-arc": "sword-slash", "cash-burst": "coin", "level-up": "level-up", "lightning-strike": "thunder", "ice-shatter": "ice-shatter", "heal-pulse": "heal", "shield-bubble": "shield-up", "slap-impact": "slap", "impact-shockwave": "hit-heavy" };
+
+  it("VFX presets name SFX cues that exist, and the cue reaches the template's timeline", () => {
+    for (const name of VFX_PRESET_NAMES) {
+      for (const ev of VFX_PRESETS[name].timeline ?? []) {
+        if (ev.type === "sound" && ev.cue) assert.ok((SFX_PRESET_NAMES as string[]).includes(ev.cue), `${name}: ${ev.cue}`);
+      }
+    }
+    for (const [vfx, cue] of Object.entries(SOUNDED)) {
+      const timeline = VFX_PRESETS[vfx as keyof typeof VFX_PRESETS].timeline ?? [];
+      assert.ok(timeline.some((e) => e.type === "sound" && e.cue === cue), `${vfx} plays ${cue}`);
+      const meta = JSON.parse(String(compileVfx({ preset: vfx as keyof typeof VFX_PRESETS }).model.attributes!.RGbloxVfx)) as { timeline: Array<{ type: string; cue?: string }> };
+      assert.ok(meta.timeline.some((e) => e.type === "sound" && e.cue === cue), `${vfx} template keeps the cue`);
+    }
+  });
+
+  it("VfxPlayer routes a cue to SfxPlayer and a raw id to a Sound; AnimGraph parses sfx: marker specs", { skip: luneBin() ? false : "lune not found" }, () => {
+    const files: Record<string, string> = Object.fromEntries(Object.entries(LUAU_RUNTIMES).map(([n, code]) => [`${n}.luau`, code]));
+    files["check.luau"] = `local V = require("./VfxPlayer")
+local A = require("./AnimGraph")
+local out = {}
+local k1, v1 = V.soundAction({ t = 0, type = "sound", cue = "coin" })
+local k2, v2 = V.soundAction({ t = 0, type = "sound", soundId = "rbxassetid://5" })
+local k3 = V.soundAction({ t = 0, type = "sound" })
+out.cue = { k1, v1 }
+out.id = { k2, v2 }
+out.none = k3 == nil
+local items = A.parseMarkerSpec("hit-spark@RightHand; sfx:punch-hit@RightHand; sfx:footstep")
+out.items = {}
+for _, it in items do table.insert(out.items, (if it.sfx then "sfx" else "vfx") .. ":" .. it.preset .. "@" .. tostring(it.part)) end
+print(require("@lune/serde").encode("json", out))
+`;
+    const r = runLuneFiles(files, "check.luau");
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.json, { cue: ["cue", "coin"], id: ["id", "rbxassetid://5"], none: true, items: ["vfx:hit-spark@RightHand", "sfx:punch-hit@RightHand", "sfx:footstep@nil"] });
+  });
+
+  it("walk and run clips mark each foot contact; a graph with sfx plays footsteps, jumps, landings and hits", () => {
+    for (const gen of ["walk", "run"] as const) {
+      const clip = generateClip(gen);
+      const steps = (clip.markers ?? []).filter((m) => m.name === "Footstep");
+      const period = clip.keyframes[clip.keyframes.length - 1]!.t;
+      assert.deepEqual(steps.map((m) => m.value), ["R", "L"], gen);
+      assert.ok(Math.abs(steps[0]!.t - period / 4) < 1e-6 && Math.abs(steps[1]!.t - (3 * period) / 4) < 1e-6, gen);
+    }
+    const g = compileAnimGraph({ name: "Hero", packs: ["locomotion", "brawler"], sfx: true }, { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] });
+    assert.equal(g.markers.Footstep, "sfx:footstep");
+    assert.match(g.markers.Launch!, /sfx:jump/);
+    assert.match(g.markers.Land!, /sfx:land/);
+    assert.match(g.markers.Hit!, /hit-spark@RightHand;sfx:punch-hit@RightHand/);
+    assert.match(g.driverLuau, /SfxPlayer/);
+    const quiet = compileAnimGraph({ name: "Quiet", packs: ["locomotion"] }, { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] });
+    assert.equal(quiet.markers.Footstep, undefined, "no sound markers unless asked");
   });
 });

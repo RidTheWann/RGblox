@@ -28,6 +28,7 @@ export type TimelineEvent = {
 	brightness: number?,
 	color: { number }?,
 	soundId: string?,
+	cue: string?,
 	volume: number?,
 	amount: number?,
 	every: number?,
@@ -160,6 +161,43 @@ end
 
 -- ----------------------------------------------------------------------------------------------------------------
 -- Configuration
+
+-- What a timeline sound event plays: a SfxPlayer cue (ADR-014), else a raw sound id; nil when it names neither.
+function VfxPlayer.soundAction(ev: TimelineEvent): (string?, string?)
+	if ev.cue and ev.cue ~= "" then
+		return "cue", ev.cue
+	end
+	if ev.soundId and ev.soundId ~= "" then
+		return "id", ev.soundId
+	end
+	return nil, nil
+end
+
+local sfxModule: any = nil
+local sfxLooked = false
+
+-- Lets VfxPlayer play sound cues through a SfxPlayer other than the one next to it.
+function VfxPlayer.setSfx(module: any)
+	sfxModule = module
+	sfxLooked = true
+end
+
+local function sfxPlayer(): any
+	if not sfxLooked then
+		sfxLooked = true
+		local here: any = script
+		local sibling = if typeof(here) == "Instance" and here.Parent
+			then here.Parent:FindFirstChild("SfxPlayer")
+			else nil
+		if sibling and sibling:IsA("ModuleScript") then
+			local ok, m = pcall(require, sibling)
+			if ok then
+				sfxModule = m
+			end
+		end
+	end
+	return sfxModule
+end
 
 function VfxPlayer.setLibrary(folder: Instance)
 	library = folder
@@ -711,9 +749,13 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 				tweenService:Create(h, info, { FillTransparency = 1, OutlineTransparency = 1 }):Play()
 			end
 		elseif kind == "sound" then
-			if ev.soundId then
+			local how, what = VfxPlayer.soundAction(ev)
+			local sfx = if how == "cue" then sfxPlayer() else nil
+			if how == "cue" and sfx then
+				sfx.play(what, root, { volume = ev.volume })
+			elseif how == "id" or (how == "cue" and ev.soundId) then
 				local s = Instance.new("Sound")
-				s.SoundId = ev.soundId
+				s.SoundId = if how == "id" then what :: string else ev.soundId :: string
 				s.Volume = ev.volume or 0.6
 				s.Parent = root
 				s:Play()

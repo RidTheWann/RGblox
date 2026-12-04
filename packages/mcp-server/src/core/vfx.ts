@@ -123,6 +123,8 @@ export interface TimelineEvent {
   brightness?: number;
   color?: ColorInput;
   soundId?: string;
+  /** SfxPlayer cue to play (ADR-014); preferred over soundId. */
+  cue?: string;
   volume?: number;
   amount?: number;
   every?: number;
@@ -343,7 +345,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       FLASH("Flash", "primary", 3),
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
-    timeline: [...burstAll(["Sparks", "Flash"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }],
+    timeline: [{ t: 0, type: "sound", cue: "punch-hit" }, ...burstAll(["Sparks", "Flash"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }],
   },
   "slap-impact": {
     family: "combat",
@@ -357,7 +359,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 },
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12 }],
-    timeline: [...burstAll(["Stars", "Ring", "Puffs"]), { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 }, { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }],
+    timeline: [{ t: 0, type: "sound", cue: "slap" }, ...burstAll(["Stars", "Ring", "Puffs"]), { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 }, { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }],
   },
   "slash-arc": {
     family: "combat",
@@ -369,7 +371,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.25, 1.4], segments: 24, transparency: [[0, 1], [0.5, 0], [1, 1]], color: [[0, "secondary"], [0.5, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: true },
       { name: "Spray", burst: 10, rate: 0, offset: [0, 0, -2], lifetime: [0.2, 0.35], speed: [8, 14], spread: [60, 20], size: [[0, 0.3], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, drag: 5 },
     ],
-    timeline: [{ t: 0, type: "burst", target: "Spray" }, { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" }, { t: 0.25, type: "disable", target: "Arc" }],
+    timeline: [{ t: 0, type: "sound", cue: "sword-slash" }, { t: 0, type: "burst", target: "Spray" }, { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" }, { t: 0.25, type: "disable", target: "Arc" }],
   },
   "impact-shockwave": {
     family: "combat",
@@ -382,7 +384,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Dust", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [1, 3]], transparency: [[0, 0.3], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3 },
       { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1 },
     ],
-    timeline: [...burstAll(["Wave", "Dust", "Debris"]), { t: 0, type: "shake", magnitude: 0.45, duration: 0.3, frequency: 18 }],
+    timeline: [{ t: 0, type: "sound", cue: "hit-heavy" }, ...burstAll(["Wave", "Dust", "Debris"]), { t: 0, type: "shake", magnitude: 0.45, duration: 0.3, frequency: 18 }],
   },
   explosion: {
     family: "combat",
@@ -400,7 +402,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       RING("Ring", "primary", 2, 22, 0.5),
     ],
     lights: [{ name: "Blast", color: "primary", brightness: 0, range: 24 }],
-    timeline: [...burstAll(["Core", "Fireball", "Smoke", "Debris", "Ring"]), { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }],
+    timeline: [{ t: 0, type: "sound", cue: "explosion" }, ...burstAll(["Core", "Fireball", "Smoke", "Debris", "Ring"]), { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }],
   },
   "muzzle-flash": {
     family: "combat",
@@ -440,7 +442,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       RING("Ring", "primary", 1, 7, 0.6),
     ],
     lights: [{ name: "Pulse", color: "primary", brightness: 0, range: 10 }],
-    timeline: [...burstAll(["Rise", "Ring"]), { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 }],
+    timeline: [{ t: 0, type: "sound", cue: "heal" }, ...burstAll(["Rise", "Ring"]), { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 }],
   },
   portal: {
     family: "magic",
@@ -487,6 +489,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     ],
     lights: [{ name: "Flash", color: "accent", brightness: 0, range: 40, offset: [0, 6, 0] }],
     timeline: [
+      { t: 0, type: "sound", cue: "thunder" },
       { t: 0, type: "enable", target: "Bolt" },
       { t: 0, type: "jitter", target: "Bolt", amount: 8, duration: 0.3, frequency: 20 },
       { t: 0.06, type: "disable", target: "Bolt" },
@@ -508,7 +511,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6 },
       RING("Frost", "primary", 1, 9, 0.5),
     ],
-    timeline: burstAll(["Shards", "Mist", "Frost"]),
+    timeline: [{ t: 0, type: "sound", cue: "ice-shatter" }, ...burstAll(["Shards", "Mist", "Frost"])],
   },
   "poison-cloud": {
     family: "magic",
@@ -564,7 +567,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
       { name: "Glints", rate: 18, shape: "sphere", shapeStyle: "Surface", lifetime: [0.6, 1], speed: [0, 0], size: [[0, 0], [0.4, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
     ],
-    timeline: [{ t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }],
+    timeline: [{ t: 0, type: "sound", cue: "shield-up" }, { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }],
   },
   campfire: {
     family: "environment",
@@ -650,7 +653,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       RING("Ring", "primary", 0.5, 6, 0.35, false),
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 10 }],
-    timeline: [...burstAll(["Coins", "Glints", "Ring"]), { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }],
+    timeline: [{ t: 0, type: "sound", cue: "coin" }, ...burstAll(["Coins", "Glints", "Ring"]), { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }],
   },
   "level-up": {
     family: "reward",
@@ -666,7 +669,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       RING("Ring", "primary", 1, 9, 0.5),
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14, offset: [0, 3, 0] }],
-    timeline: [...burstAll(["Stars", "Ring"]), { t: 0.5, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 }, { t: 0, type: "highlight", color: "primary", duration: 0.7 }, { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }],
+    timeline: [{ t: 0, type: "sound", cue: "level-up" }, ...burstAll(["Stars", "Ring"]), { t: 0.5, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 }, { t: 0, type: "highlight", color: "primary", duration: 0.7 }, { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }],
   },
   confetti: {
     family: "reward",
