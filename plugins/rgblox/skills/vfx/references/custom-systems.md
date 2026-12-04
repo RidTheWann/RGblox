@@ -23,6 +23,8 @@ Pass `system` to override a preset (emitters, lights and timeline entries merge 
   `brightness`, `zOffset`, `orientation`, `flipbook: { layout, mode, fps, startRandom }`).
 - `beam`: `from`/`to` offsets, `bend` (`forward` or `up`), `width`, `curve`, `segments`, `textureSpeed`,
   `textureLength`, `textureMode`, `faceCamera`. `followTarget: true` moves the end to `options.to` every frame.
+  `faceCamera` defaults to `true`; keep it for arcs. With `faceCamera: false` Roblox lays the ribbon's width along
+  the attachments' Y axis, which `bend` leaves normal to the arc, so a bent beam renders as a wall, not a crescent.
 - `trail`: `from`/`to` offsets (the two edges), `trailLifetime`, `minLength`, `widthScale`, `color`, `transparency`.
 - `shell`: a non-colliding mesh-like Part welded to the root (`shellShape`: Ball, Cylinder, Block; `material`:
   ForceField, Neon, Glass, SmoothPlastic; `shellSize`) for shields, domes and pulses.

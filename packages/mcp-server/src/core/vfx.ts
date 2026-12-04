@@ -366,7 +366,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     loop: false,
     duration: 0.45,
     emitters: [
-      { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.25, 1.4], segments: 24, transparency: [[0, 1], [0.5, 0], [1, 1]], color: [[0, "secondary"], [0.5, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.25, 1.4], segments: 24, transparency: [[0, 1], [0.5, 0], [1, 1]], color: [[0, "secondary"], [0.5, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: true },
       { name: "Spray", burst: 10, rate: 0, offset: [0, 0, -2], lifetime: [0.2, 0.35], speed: [8, 14], spread: [60, 20], size: [[0, 0.3], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, drag: 5 },
     ],
     timeline: [{ t: 0, type: "burst", target: "Spray" }, { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" }, { t: 0.25, type: "disable", target: "Arc" }],

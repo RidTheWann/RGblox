@@ -130,7 +130,8 @@ format (`.model.json` or Luau builder) used.
 
 ## 14. VFX
 
-1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain`. Approve the writes, then push.
+1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain, slash-arc`. Approve the writes, then
+   push.
 2. Play (F5). In the client command bar (each line below is one run; locals do not survive between runs):
    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("explosion", workspace.Baseplate.Position + Vector3.new(0, 6, 0)) task.delay(5, function() print(V.activeCount()) end)`.
    Expected: core flash, fire, debris, smoke, ring, light and camera shake; then `0` printed.
@@ -138,7 +139,10 @@ format (`.model.json` or Luau builder) used.
    Expected: the aura follows the character while you walk and fades out after 8 seconds. Run it again after
    `require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer).setQuality("low")`: visibly fewer particles (quality
    applies to new plays). `setShakeEnabled(false)` stops the explosion's shake.
-4. Record the frame rate in the Studio performance stats with the aura and rain playing.
+4. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("slash-arc", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
+   Expected: a crescent that bulges in front of the character and stays readable from any camera angle, not a vertical
+   band (owner report R2). Orbit the camera and run it again.
+5. Record the frame rate in the Studio performance stats with the aura and rain playing.
 
 ## Results
 
@@ -158,7 +162,7 @@ format (`.model.json` or Luau builder) used.
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
-| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape) |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 
 ## Owner reports
 
