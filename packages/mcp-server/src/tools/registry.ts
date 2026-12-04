@@ -72,7 +72,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const out: Record<string, unknown> = { rgblox: VERSION, node: process.version };
       const session = ctx.session();
       out.transport = session.transport.describe();
-      // ADR-012: "handoff" means the user lets the agent confirm clean dry runs without waiting for a yes.
+      // ADR-012: "handoff" (Antigravity) lets the agent confirm clean dry runs without a yes; "bypass" (Claude Code) does
+      // so only while the session runs with bypass permissions, as the guard notes on each dry run.
       out.guard = serverGuardMode(ctx.env);
       let summary = `RGblox ${VERSION}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject: LoadedProject | undefined;

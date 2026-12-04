@@ -6,8 +6,9 @@ export type { GuardMode } from "../core/guard-mode.ts";
 /**
  * PreToolUse guard (ADR-004, threat model T1-T8). Returns "ask" or "deny" with a reason the owner can judge, or
  * nothing. It never returns "allow": it can only add friction to the client's own permission flow. In guard mode
- * "handoff" (ADR-012, set by the user) it drops its asks and leaves those calls to the client's permission mode; the
- * publish deny stays, and a forged RGblox payload is denied instead of asked.
+ * "handoff" (ADR-012: Claude Code with bypass permissions, or Antigravity with RGBLOX_GUARD=handoff) it drops its asks
+ * and leaves those calls to the client's permission mode; the publish deny stays, and a forged RGblox payload is
+ * denied instead of asked.
  */
 export interface HookInput {
   hook_event_name?: string;
@@ -128,24 +129,45 @@ export function isStudioServer(server: string): boolean {
 }
 
 /**
- * The guard mode the user chose. Claude Code: the plugin option `guard_mode` (exported to hooks as
- * CLAUDE_PLUGIN_OPTION_GUARD_MODE), which Claude Code reads only from user or managed settings, so a cloned repository
- * cannot set it; an environment variable does not count there, because a project's settings can set one.
- * Antigravity: RGBLOX_GUARD from the environment that starts it.
+ * The guard mode for this call (ADR-012). Claude Code: "handoff" exactly when its hook input reports the
+ * bypassPermissions mode, which only the user can choose (a launch flag, or their own or managed settings; a project's
+ * settings cannot), so no file in a cloned repository and no environment variable can hand a session off. Every other
+ * mode, auto included, keeps the prompts. Antigravity reports no permission mode: RGBLOX_GUARD from the environment
+ * that starts it.
  */
-export function resolveGuardMode(env: Record<string, string | undefined>, antigravity: boolean): GuardMode {
-  return parseGuardMode(antigravity ? env.RGBLOX_GUARD : env.CLAUDE_PLUGIN_OPTION_GUARD_MODE);
+export function resolveGuardMode(input: HookInput, env: Record<string, string | undefined>): GuardMode {
+  if (isAntigravityInput(input)) return parseGuardMode(env.RGBLOX_GUARD);
+  return input.permission_mode === "bypassPermissions" ? "handoff" : "ask";
 }
 
-/** Claude Code permission modes in which the user chose not to answer prompts; a guard prompt there says how to hand off. */
-const NO_PROMPT_MODES = new Set(["bypassPermissions", "auto", "dontAsk"]);
-const HANDOFF_HINT = " For a full-handoff session, set RGblox's guard mode to handoff in /config.";
+/** The same choice for hook input that is not valid JSON: handoff only if it plainly says so, else ask. */
+export function rawGuardMode(raw: string, env: Record<string, string | undefined>): { antigravity: boolean; mode: GuardMode } {
+  const antigravity = /"toolCall"|"hookEventName"/.test(raw);
+  if (antigravity) return { antigravity, mode: parseGuardMode(env.RGBLOX_GUARD) };
+  return { antigravity, mode: /"permission_mode"\s*:\s*"bypassPermissions"/.test(raw) ? "handoff" : "ask" };
+}
+
+/** Claude Code modes in which the user answers no prompts but still gets RGblox's: say what hands off instead. */
+const NO_PROMPT_MODES = new Set(["auto", "dontAsk"]);
+const BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
+const HANDOFF_DRY_RUN =
+  "RGblox guard: handoff (the user runs this session without permission prompts). If this dry run's plan is clean, apply it with the confirm value it returns, without waiting for a yes. Ask the user first if it needs force, allow_delete_unmanaged or resolving conflicts.";
 
 export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDecision {
   const d = verdict(input, mode);
-  if (d.decision !== "ask") return d;
-  if (mode === "handoff") return d.context ? { context: d.context } : {};
-  return input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${HANDOFF_HINT}` } : d;
+  if (mode === "handoff") {
+    if (d.decision === "ask") return d.context ? { context: d.context } : {};
+    if (!d.decision && !d.context && isRgbloxDryRun(input)) return { context: HANDOFF_DRY_RUN };
+    return d;
+  }
+  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${BYPASS_HINT}` } : d;
+}
+
+/** studio_push, studio_pull, snapshot_restore or studio_selftest on RGblox's server, called without confirm. */
+function isRgbloxDryRun(input: HookInput): boolean {
+  const { toolName, toolInput } = normalizeHookInput(input);
+  const parsed = splitTool(toolName);
+  return !!parsed && isRgbloxServer(parsed.server) && RGBLOX_GUARDED_TOOLS.has(parsed.tool) && !(typeof toolInput.confirm === "string" && toolInput.confirm);
 }
 
 function verdict(input: HookInput, mode: GuardMode): GuardDecision {

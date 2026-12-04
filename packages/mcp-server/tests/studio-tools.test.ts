@@ -158,15 +158,16 @@ describe("plan-only transport", { skip }, () => {
 });
 
 describe("guard mode in the server (ADR-012)", () => {
-  it("rgblox_status reports the guard mode the user set", async () => {
+  it("rgblox_status reports the guard mode it was started with", async () => {
     const dir = copyFixture("native-basic");
     try {
       const cases: Array<[NodeJS.ProcessEnv, string]> = [
         [{}, "ask"],
         [{ RGBLOX_GUARD: "handoff" }, "handoff"],
         [{ RGBLOX_GUARD: " HANDOFF " }, "handoff"],
-        // Claude Code substitutes ${user_config.guard_mode}; an unsubstituted or unknown value stays "ask".
-        [{ RGBLOX_GUARD: "${user_config.guard_mode}" }, "ask"],
+        // Claude Code's .mcp.json sets "bypass": the guard there follows the session's permission mode.
+        [{ RGBLOX_GUARD: "bypass" }, "bypass"],
+        [{ RGBLOX_GUARD: "bypassPermissions" }, "ask"],
         [{ RGBLOX_GUARD: "allow" }, "ask"],
       ];
       for (const [env, mode] of cases) {
@@ -180,7 +181,7 @@ describe("guard mode in the server (ADR-012)", () => {
     }
   });
 
-  it("server instructions wait for approval unless the user handed it off", () => {
+  it("server instructions wait for approval unless the session is handed off", () => {
     assert.equal(SERVER_INSTRUCTIONS, serverInstructions("ask"));
     assert.match(serverInstructions("ask"), /after user approval/);
     assert.doesNotMatch(serverInstructions("ask"), /handoff/);
@@ -189,5 +190,12 @@ describe("guard mode in the server (ADR-012)", () => {
     assert.match(h, /Never publish/);
     assert.match(h, /conflict/);
     assert.ok(h.length < 700, `instructions stay token-lean (${h.length})`);
+    // Claude Code: wait for a yes unless the guard says on the dry run that the session runs with bypass permissions.
+    const b = serverInstructions("bypass");
+    assert.match(b, /after user approval/);
+    assert.match(b, /bypass permissions/);
+    assert.match(b, /Never publish/);
+    assert.match(b, /conflict/);
+    assert.ok(b.length < 700, `instructions stay token-lean (${b.length})`);
   });
 });

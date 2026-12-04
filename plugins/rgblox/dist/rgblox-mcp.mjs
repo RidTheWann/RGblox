@@ -37220,7 +37220,7 @@ function parseGuardMode(raw) {
   return raw?.trim().toLowerCase() === "handoff" ? "handoff" : "ask";
 }
 function serverGuardMode(env) {
-  return parseGuardMode(env.RGBLOX_GUARD);
+  return env.RGBLOX_GUARD?.trim().toLowerCase() === "bypass" ? "bypass" : parseGuardMode(env.RGBLOX_GUARD);
 }
 
 // src/tools/context.ts
@@ -50712,7 +50712,8 @@ function registerTools(server, ctx) {
 // src/server.ts
 var FLOW = {
   ask: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval).",
-  handoff: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash). Guard mode handoff (the user's setting): confirm clean dry runs of push/pull/restore/selftest without waiting for a yes; still ask before force, unmanaged deletes, resolving conflicts, and permanent writes outside the place."
+  handoff: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash). Guard mode handoff (the user's setting): confirm clean dry runs of push/pull/restore/selftest without waiting for a yes; still ask before force, unmanaged deletes, resolving conflicts, and permanent writes outside the place.",
+  bypass: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval). With bypass permissions RGblox's guard says handoff on the dry run: then confirm a clean plan without waiting; still ask before force, unmanaged deletes, resolving conflicts, and permanent writes outside the place."
 };
 function serverInstructions(mode) {
   return [

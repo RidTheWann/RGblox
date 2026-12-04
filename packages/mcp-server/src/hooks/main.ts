@@ -1,4 +1,4 @@
-import { decideGuard, isAntigravityInput, resolveGuardMode, type HookInput } from "./guard.ts";
+import { decideGuard, isAntigravityInput, rawGuardMode, resolveGuardMode, type HookInput } from "./guard.ts";
 import { formatHook } from "./format.ts";
 
 async function readStdin(): Promise<string> {
@@ -20,11 +20,11 @@ async function main(): Promise<void> {
   } catch {
     if (event === "pre-tool-use") {
       // Unparseable input on the guard path never passes silently: ask, or deny in handoff, where nobody reviews it.
-      const agy = /"toolCall"|"hookEventName"/.test(raw);
-      const handoff = resolveGuardMode(process.env, agy) === "handoff";
+      const { antigravity: agy, mode } = rawGuardMode(raw, process.env);
+      const handoff = mode === "handoff";
       const decision = handoff ? "deny" : "ask";
       const reason = handoff
-        ? "RGblox guard could not read the hook input, so it refused this call (guard mode handoff never passes a call it cannot check). Check that RGblox and the client are up to date."
+        ? "RGblox guard could not read the hook input, so it refused this call (in handoff nobody reviews the calls it cannot check). Check that RGblox and the client are up to date."
         : "RGblox guard could not read the hook input; confirm this Studio tool call yourself.";
       if (agy) {
         emit({ decision, reason });
@@ -36,7 +36,7 @@ async function main(): Promise<void> {
   }
   const agy = isAntigravityInput(input);
   if (event === "pre-tool-use") {
-    const d = decideGuard(input, resolveGuardMode(process.env, agy));
+    const d = decideGuard(input, resolveGuardMode(input, process.env));
     if (agy) {
       if (d.decision) {
         emit({ decision: d.decision, reason: d.reason ?? "" });

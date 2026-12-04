@@ -533,16 +533,31 @@ function isRgbloxServer(server) {
 function isStudioServer(server) {
   return /roblox|studio/i.test(server) && !isRgbloxServer(server);
 }
-function resolveGuardMode(env, antigravity) {
-  return parseGuardMode(antigravity ? env.RGBLOX_GUARD : env.CLAUDE_PLUGIN_OPTION_GUARD_MODE);
+function resolveGuardMode(input, env) {
+  if (isAntigravityInput(input)) return parseGuardMode(env.RGBLOX_GUARD);
+  return input.permission_mode === "bypassPermissions" ? "handoff" : "ask";
 }
-var NO_PROMPT_MODES = /* @__PURE__ */ new Set(["bypassPermissions", "auto", "dontAsk"]);
-var HANDOFF_HINT = " For a full-handoff session, set RGblox's guard mode to handoff in /config.";
+function rawGuardMode(raw, env) {
+  const antigravity = /"toolCall"|"hookEventName"/.test(raw);
+  if (antigravity) return { antigravity, mode: parseGuardMode(env.RGBLOX_GUARD) };
+  return { antigravity, mode: /"permission_mode"\s*:\s*"bypassPermissions"/.test(raw) ? "handoff" : "ask" };
+}
+var NO_PROMPT_MODES = /* @__PURE__ */ new Set(["auto", "dontAsk"]);
+var BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
+var HANDOFF_DRY_RUN = "RGblox guard: handoff (the user runs this session without permission prompts). If this dry run's plan is clean, apply it with the confirm value it returns, without waiting for a yes. Ask the user first if it needs force, allow_delete_unmanaged or resolving conflicts.";
 function decideGuard(input, mode = "ask") {
   const d = verdict(input, mode);
-  if (d.decision !== "ask") return d;
-  if (mode === "handoff") return d.context ? { context: d.context } : {};
-  return input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${HANDOFF_HINT}` } : d;
+  if (mode === "handoff") {
+    if (d.decision === "ask") return d.context ? { context: d.context } : {};
+    if (!d.decision && !d.context && isRgbloxDryRun(input)) return { context: HANDOFF_DRY_RUN };
+    return d;
+  }
+  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${BYPASS_HINT}` } : d;
+}
+function isRgbloxDryRun(input) {
+  const { toolName, toolInput } = normalizeHookInput(input);
+  const parsed = splitTool(toolName);
+  return !!parsed && isRgbloxServer(parsed.server) && RGBLOX_GUARDED_TOOLS.has(parsed.tool) && !(typeof toolInput.confirm === "string" && toolInput.confirm);
 }
 function verdict(input, mode) {
   const { toolName, toolInput } = normalizeHookInput(input);
@@ -1378,10 +1393,10 @@ async function main() {
     input = JSON.parse(raw);
   } catch {
     if (event === "pre-tool-use") {
-      const agy2 = /"toolCall"|"hookEventName"/.test(raw);
-      const handoff = resolveGuardMode(process.env, agy2) === "handoff";
+      const { antigravity: agy2, mode } = rawGuardMode(raw, process.env);
+      const handoff = mode === "handoff";
       const decision = handoff ? "deny" : "ask";
-      const reason = handoff ? "RGblox guard could not read the hook input, so it refused this call (guard mode handoff never passes a call it cannot check). Check that RGblox and the client are up to date." : "RGblox guard could not read the hook input; confirm this Studio tool call yourself.";
+      const reason = handoff ? "RGblox guard could not read the hook input, so it refused this call (in handoff nobody reviews the calls it cannot check). Check that RGblox and the client are up to date." : "RGblox guard could not read the hook input; confirm this Studio tool call yourself.";
       if (agy2) {
         emit({ decision, reason });
       } else {
@@ -1392,7 +1407,7 @@ async function main() {
   }
   const agy = isAntigravityInput(input);
   if (event === "pre-tool-use") {
-    const d = decideGuard(input, resolveGuardMode(process.env, agy));
+    const d = decideGuard(input, resolveGuardMode(input, process.env));
     if (agy) {
       if (d.decision) {
         emit({ decision: d.decision, reason: d.reason ?? "" });
