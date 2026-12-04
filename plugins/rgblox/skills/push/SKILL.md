@@ -9,7 +9,8 @@ allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblo
 # Push the folder into Studio
 
 `studio_push` is the only RGblox tool that writes to Studio. It is safe by construction (dry run first, confirm by
-plan hash, snapshot before apply, managed-only deletes, read-back), but the decision to apply belongs to the user.
+plan hash, snapshot before apply, managed-only deletes, read-back), but the decision to apply belongs to the user:
+plan by plan (guard mode `ask`, the default) or in advance (guard mode `handoff`, which only the user can set).
 
 ## Steps
 
@@ -23,8 +24,11 @@ plan hash, snapshot before apply, managed-only deletes, read-back), but the deci
    - conflicts and what they mean (below);
    - the `plan_hash`.
 4. **Ask.** "Apply this plan to <place name>?" Wait for a clear yes. A yes to an earlier plan does not carry over.
-5. **Apply.** `studio_push` with `confirm: <plan_hash>` and the same flags. The user's permission prompt and
-   RGblox's guard prompt appear; that is expected.
+   If `rgblox_status` reports `guard: "handoff"`, skip the question when the plan is clean (no conflicts, no
+   `force`, no `allow_delete_unmanaged`): say which plan you are applying and go on. Anything else still waits.
+5. **Apply.** `studio_push` with `confirm: <plan_hash>` and the same flags. In guard mode `ask` the user's permission
+   prompt and RGblox's guard prompt appear; that is expected. In `handoff` RGblox does not prompt and the client's
+   permission mode decides.
 6. **Report.** `verified` (read-back found no remaining differences), the snapshot id (undo with
    `snapshot_restore`), `change_history_recording` (whether Studio's Undo groups the push), failed ops, fallbacks.
    If not verified, show `remaining` and stop; do not loop pushes.

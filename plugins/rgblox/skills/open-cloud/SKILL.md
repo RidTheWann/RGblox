@@ -19,7 +19,7 @@ Studio, Game Settings > Security > Enable Studio Access to API Services.
 2. Work out the minimal scopes. If a scope is missing, tell the user exactly which section and toggle to enable;
    never ask for "Full access" to be safe.
 3. Show the request (method, endpoint under `https://apis.roblox.com`, body) and its effect. Reads (`GET`) are fine to
-   run; writes need a yes (RGblox's guard asks too).
+   run; writes need a yes, in guard mode `handoff` too (in `ask` mode RGblox's guard asks as well).
 
 ## Never
 

@@ -37,10 +37,16 @@ Before running code in the **Edit** datamodel, check whether it:
 - rewrites `Source` of scripts (bypasses the folder).
 For any of these: show the code and the expected effect, and get a yes. RGblox's guard hook will also ask; a yes in
 that prompt is the user's decision, not yours to pre-empt. Prefer a dry run: first run a counting/listing version.
+In guard mode `handoff` (`rgblox_status.guard`, set only by the user) the user pre-approved changes inside the place:
+after the listing run, scoped deletes and reparents may go ahead without a yes. Anything that reaches outside the place
+(DataStores/MemoryStores, HTTP, teleports, purchases, kicks, `require` by asset id) still needs one, and script
+changes still go through the files and a push.
 
 `execute_luau` returns only its first value; return one string (e.g. JSON) when you need structured output.
 
 ## 5. Permanent and costly actions
+
+These need the user's yes in both guard modes (`ask` and `handoff`).
 
 - `upload_image`, Open Cloud asset uploads: permanent, owned by the game owner (a group if the group owns the game),
   cannot be deleted through Open Cloud. Confirm rights to the content.

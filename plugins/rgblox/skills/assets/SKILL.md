@@ -6,7 +6,8 @@ description: Bring assets into a Roblox game safely - Creator Store search and i
 # Assets: licensing, cost and permanence
 
 All asset tools are Studio's (Roblox's plugin). RGblox's guard asks before each one that creates or inserts
-something. Explain these points before the first such call in a session.
+something (not in guard mode `handoff`; the confirmations below still apply). Explain these points before the first
+such call in a session.
 
 ## Creator Store (`search_asset`, `insert_asset`)
 
