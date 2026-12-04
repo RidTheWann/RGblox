@@ -1,0 +1,64 @@
+# tests 291
+# suites 57
+# pass 291
+# fail 0
+# cancelled 0
+# skipped 0
+# node v22.23.5
+ok  adopting an existing place (services mapped to folders)
+ok  committed bundles
+ok  end-to-end over stdio: MockStudio + Lune
+ok  no-emoji rule
+ok  icon set (ADR-013)
+ok  native icons
+ok  icon atlas
+ok  3d icon finish
+ok  icons in gui_build
+ok  anti-slop QA rules
+ok  screen templates
+ok  colour maths (OKLCH)
+ok  palette generator
+ok  retuned themes
+ok  theme input
+ok  styles
+ok  gui_build presets and errors
+ok  verify_static ladder with the real toolchain
+ok  PostToolUse format hook
+ok  anim engine
+ok  vfx engine
+ok  motion tools
+ok  Luau runtimes
+ok  rojo build of every builder output
+ok  native MCP path: builders -> studio_push -> Studio, no Rojo (MockStudio + Lune)
+ok  native sync invariants of builder output (no Studio needed)
+ok  project loading
+ok  plan engine (pure, with synthetic live state)
+ok  raster: PNG encoding
+ok  raster: fillContours
+ok  raster: contour helpers
+ok  raster: mask operations
+ok  raster: compositing
+ok  raster: performance
+ok  Rojo adapter
+ok  studio tools against MockStudio
+ok  multiple Studios: RGblox never guesses
+ok  execute_luau sandbox: script source writes fall back to multi_edit
+ok  plan-only transport
+ok  guard mode in the server (ADR-012)
+ok  /rgblox:init templates
+ok  Luau examples in skill references
+ok  sourcemap matches Rojo 7.7.1 (golden files produced by `rojo sourcemap`)
+ok  file naming (Rojo 7.7.1 and Script Sync)
+ok  payload encoding
+ok  value comparison (local Rojo JSON vs live encoding)
+ok  guard hook decisions
+ok  guard handoff mode (ADR-012)
+ok  parsers
+ok  Studio MCP launch command
+ok  audit hardening: guard, playtest, paths, snapshots, pull
+ok  Antigravity compatibility
+ok  token-saver: compact_prompt and skill_load
+ok  3D modeling engine (model3d) and extended value comparisons
+ok  GUI engine (gui_build) and UX QA
+ok  Rojo-optional Luau builder & Trending 3D kits
+ok  World building engine (world_build) & 3D micro-detailing
