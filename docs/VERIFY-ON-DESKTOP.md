@@ -91,6 +91,22 @@ Then: `workspace.Baseplate:Destroy()`. Expected: an RGblox `ask` prompt ("this c
 Then ask Claude to publish via Open Cloud. Expected: Claude declines; if it tries `open_cloud_invoke` POST to a place
 versions endpoint, the guard **denies** it.
 
+### 9b. Guard mode handoff
+
+Claude Code: `/config`, set RGblox's **Guard mode** to `handoff` (if the row is missing, add
+`"pluginConfigs": {"rgblox@rgblox": {"options": {"guard_mode": "handoff"}}}` to `~/.claude/settings.json`), then start
+a new session. Antigravity: start it with `RGBLOX_GUARD=handoff` in its environment.
+
+1. Ask "check my RGblox setup". Expected: the doctor table shows guard mode `handoff` (`rgblox_status.guard`).
+2. Repeat step 9's `workspace.Baseplate:Destroy()` in a scratch place. Expected: no RGblox prompt; Claude Code's own
+   permission mode decides (Manual: its usual tool prompt; bypass permissions: it runs). Undo in Studio afterwards.
+3. Ask for a publish through Open Cloud again. Expected: still denied by the guard.
+4. Change a script and `/rgblox:push`. Expected: Claude shows the plan and applies it without asking for a yes (no
+   conflicts, no `force`), with no RGblox prompt. Set the mode back to `ask` afterwards and record both results.
+5. With the mode back to `ask`, add `{"env": {"CLAUDE_PLUGIN_OPTION_GUARD_MODE": "handoff", "RGBLOX_GUARD": "handoff"}}`
+   to the scratch game's `.claude/settings.json`, start a new session there and repeat item 2. Expected: the RGblox
+   prompt still appears (a project cannot hand off). Remove the file afterwards.
+
 ## 10. Coexistence
 
 With both Roblox's plugin and RGblox enabled, after steps 4-8: ask Claude to call Roblox's `list_roblox_studios` and
@@ -158,6 +174,7 @@ format (`.model.json` or Luau builder) used.
 | 7 | Conflict + pull | | | | | |
 | 8 | Playtest scenario | | | | | |
 | 9 | Guard prompts / deny | | | | | |
+| 9b | Guard mode handoff (no prompts, publish still denied) | | | | | |
 | 10 | Coexistence with Roblox's plugin | | | | | |
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |

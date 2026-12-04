@@ -131,12 +131,20 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `tests/motion.test.ts`: every generator/preset/variant at grade A, each QA rule, tool handlers, Lune runs of runtimes and builders, luau-lsp/selene/StyLua, `rojo build` of every builder output
 - [ ] Studio playback, IK and VFX rendering - VERIFY-ON-DESKTOP steps 13-14 not run; owner report R2: an RGblox slash animation and slash wave are used in the owner's game (owner-confirmed), and `slash-arc` rendered as a vertical ribbon instead of a crescent; fixed in code (camera-facing, test guards every bent Beam), Studio re-check is VERIFY step 14.4
 
+## Phase 13: Guard mode handoff (ADR-012)
+
+- [x] Plugin option `guard_mode` (`ask` default, `handoff`) in `userConfig`; hook reads `CLAUDE_PLUGIN_OPTION_GUARD_MODE`, server gets `RGBLOX_GUARD` from `.mcp.json`; Antigravity uses `RGBLOX_GUARD`
+- [x] Handoff drops the guard's asks (client permission mode decides, never `allow`), keeps the publish deny, denies forged payloads and unreadable input; ask-mode prompts in bypass/auto/dontAsk point at the setting
+- [x] `rgblox_status.guard`, server instructions, rules and skills (push, pull, selftest, doctor, studio-safety, assets, open-cloud, token-saver, playtest-qa) follow the mode
+- [x] Tests: `tests/unit.test.ts`, `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; ADR-012, threat model T22, READMEs
+- [ ] Live check in Claude Code and Antigravity - VERIFY-ON-DESKTOP step 9b not run
+
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (115 tests across 33 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (137 tests across 37 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -155,3 +163,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-01/02: Phases 6–11 merged into `main` via PRs #2–#5 (Antigravity dual-provider support, Token-Saver, 19-primitive micro-detailed 3D engine, ForgeGUI-inspired 10-theme/12-template UI engine, Rojo-optional adaptive Luau builders, and AAA `world_build` biome/terrain/lighting compiler).
 - 2026-12-03: Owner report R1 recorded (GUI and 3D builders used live from Antigravity with Gemini 4 Neon, effort Xhigh). Phase 12 implemented: `anim_build`, `vfx_build`, three Luau runtimes, skills `animation`/`vfx`, agent `animator`; builder output now Rojo-buildable and Luau builders parse.
 - 2026-12-04: Owner report R2 recorded: RGblox used from Claude Code Desktop (Claude Opus 5.5, effort max, followed over Remote Control) directly in the owner's game project, as the owner confirms: a sword-slash wave and animation; four screenshots in `docs/evidence/`. Claude Code + Studio integration, VFX rendering and animation playback are now verified-in-studio (owner report R2, partial). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent. Fixed the same day: with FaceCamera off a Beam's width follows the attachments' Y axis, which `bend` left normal to the arc; `slash-arc` is now camera-facing and a test rejects bent beams whose width stands normal to their arc (Studio re-check pending).
+- 2026-12-04: Phase 13: guard mode `handoff` (ADR-012) for full-handoff sessions, at the owner's request ("skip permission"): a user-only plugin option; the guard stops asking but keeps its denies. Live check is VERIFY step 9b.

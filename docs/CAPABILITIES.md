@@ -45,6 +45,8 @@ not Studio's behaviour.
 | PostToolUse format/lint/analyze hook, fails open | verified-headless | `tests/ladder.test.ts` |
 | PreToolUse guard decisions | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Guard prompts shown by Claude Code (`[plugin:rgblox]`) | unverified | VERIFY step 9 |
+| Guard mode `handoff` (ADR-012): no asks, publish and forged-payload denies kept, never `allow`; mode only from the plugin option (Claude Code) or `RGBLOX_GUARD` (Antigravity); `rgblox_status.guard` and server instructions follow it | verified-headless | `tests/unit.test.ts` ("guard handoff mode"), `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; `claude plugin validate --strict` lists the option and the server env |
+| Guard mode `handoff` in a live client (`/config` option, hook and server environments, no RGblox prompt in a handoff session) | unverified | VERIFY step 9b |
 | Playtest scenario runner | verified-headless (MockStudio, assumed `start_stop_play` schema) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 8 |
 | Studio selftest tool | verified-headless (MockStudio) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 4 |
 | `rojo_build` adapter, rojo-mode push refusal, sourcemap write containment | verified-headless (Rojo 7.7.1 in CI) | `tests/rojo.test.ts` |

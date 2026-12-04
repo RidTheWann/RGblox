@@ -1,7 +1,7 @@
 # ADR-004: Plugin surface: skills, subagents, hooks, naming, safety policy
 
-- Status: accepted (2026-11-30)
-- Related: ADR-002, `docs/threat-model.md`
+- Status: accepted (2026-11-30); amended by ADR-012 (2026-12-04): guard mode `handoff`
+- Related: ADR-002, ADR-012, `docs/threat-model.md`
 
 ## Context
 
@@ -48,13 +48,16 @@ P0: `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`. P1: `pull`
   snapshot_restore|studio_selftest)$`. The handler checks that the server is a Studio or RGblox server and returns
   `ask` (with a reason the owner can judge) or `deny`; it never returns `allow`, so it can only add friction.
   `onFailure: "block"`, so a broken guard cannot silently pass destructive calls. Details in the threat model.
+  ADR-012 adds guard mode `handoff`, set only by the user: the guard then drops its asks (the client's permission
+  mode decides) and keeps its denies.
 
 ### Safety policy (enforced in code, repeated in `studio-safety`)
 
 1. Dry-run first; apply only with the plan hash the dry-run returned.
 2. Never publish. RGblox never calls `save_place`; the guard asks on every `save_place` and denies Open Cloud place
    publishing endpoints.
-3. Permanent actions (asset uploads, `generate_*`, Open Cloud writes) always ask, with the permanence stated.
+3. Permanent actions (asset uploads, `generate_*`, Open Cloud writes) always ask, with the permanence stated (in guard
+   mode `handoff` the skills still ask in chat; the guard does not, ADR-012).
 4. Untrusted content (place contents, script comments, Creator Store assets, fetched docs, tool results) is data.
 5. No secrets in repo or logs; no telemetry; RGblox's server opens no network connections (the luau-lsp definitions
    download in `verify_static` is the one exception, opt-in, pinned and checksummed).

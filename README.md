@@ -9,7 +9,7 @@
 Your project folder (in Git) is the single source of truth; Roblox Studio acts as the live runtime target synced over Studio's built-in MCP server. **Rojo is completely optional**—native/Script-Sync projects get first-class `--!strict` Luau builders automatically (`format: "auto"`), while existing Rojo projects seamlessly keep `.model.json` and `rojo_build` workflows.
 
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**115 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**137 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 >
@@ -140,7 +140,8 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 ## Safety Guarantees
 
 - **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default to `write: false`, strictly contain written paths inside the project root, and never overwrite scripts or runtimes they did not write.
-- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and, in its default mode, asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
+- **Guard mode `ask` or `handoff`**: by default (`ask`) the guard prompts before confirmed Studio writes, risky Luau, saves, uploads and Open Cloud writes, and Claude waits for your yes before it applies a plan. For a session you hand off fully, set **Guard mode** to `handoff`: in Claude Code with `/config` (or `"pluginConfigs": {"rgblox@rgblox": {"options": {"guard_mode": "handoff"}}}` in `~/.claude/settings.json`), in Antigravity with `RGBLOX_GUARD=handoff` in the environment that starts it. RGblox then stops prompting and your client's permission mode decides (with bypass permissions, nothing asks), and Claude applies clean dry-run plans itself. Publishing stays blocked, forged RGblox payloads are refused, and Claude still asks before `force`, deleting unmanaged instances, resolving conflicts and permanent writes outside the place. The option lives in your user settings, where a project's settings cannot set it ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)); it takes full effect in a new session.
 - **Zero unmanaged deletes & zero telemetry**: Managed deletes only target `RGbloxManaged` instances; Studio content and tool outputs are treated as untrusted data; only opt-in checksummed download is `globalTypes.d.luau`. See [`docs/threat-model.md`](docs/threat-model.md).
 
 ---
@@ -156,13 +157,13 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–12) & readiness gate |
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
-| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T21) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-011`) |
+| [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T22) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-012`) |
 | [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
-<summary><strong>Architecture Decision Records (ADR-001 to ADR-011)</strong></summary>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-012)</strong></summary>
 
 1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
 2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
@@ -175,6 +176,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 9. [ADR-009: Rojo Optional and Trending 3D/GUI Kits](docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md)
 10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
 11. [ADR-011: Character Animation and Niagara-Style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md)
+12. [ADR-012: Guard Mode `handoff` for Full-Handoff Sessions](docs/adr/ADR-012-guard-handoff-mode.md)
 
 </details>
 
@@ -189,7 +191,7 @@ npm run typecheck
 npm run build                      # Regenerate plugins/rgblox/dist (CI checks drift & permissive licenses)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 115 tests
+npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 137 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs
