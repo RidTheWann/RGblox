@@ -1400,7 +1400,8 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       const glyph = iconChild(
         state,
         node.icon,
-        { size: [1, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
+        // 1.5 bar heights, but never wider than a quarter of the bar: on chunky bars it ends before the label starts.
+        { size: [0.26, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
         node.name || "ProgressBar",
       );
       if (glyph) barNode.children!.push(glyph);
@@ -2997,15 +2998,15 @@ export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
           {
             kind: "frame",
             name: "Gains",
-            pos: [0.06, 0.44],
-            size: [0.88, 0.2],
+            pos: [0.06, 0.43],
+            size: [0.88, 0.18],
             layout: { kind: "list", direction: "Vertical", padding: 0.06 },
             children: gains.map((g, idx) => statRow("Reward", g, idx, gainH)),
           },
           {
             kind: "bar",
             name: cost.name,
-            pos: [0.53, 0.68],
+            pos: [0.53, 0.65],
             size: [0.8, 0.08],
             anchor: [0.5, 0],
             label: cost.label,
@@ -3018,7 +3019,7 @@ export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
           {
             kind: "label",
             name: "ResetNote",
-            pos: [0.5, 0.79],
+            pos: [0.5, 0.76],
             size: [0.88, 0.06],
             anchor: [0.5, 0],
             text: bp.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",

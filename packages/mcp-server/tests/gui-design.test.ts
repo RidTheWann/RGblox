@@ -1013,10 +1013,36 @@ describe("icons in gui_build", () => {
     };
     const [l0, r0] = span();
     assert.ok(Math.abs(l0 + r0 - 1) < 1e-9, "centred on the bar without an icon");
-    // The icon is centred on the bar's left end and 1.5 bar heights tall: on a bar six heights wide it reaches 0.125 in.
+    // The icon is centred on the bar's left end, 1.5 bar heights tall and at most 0.26 of the bar wide: it reaches 0.13 in.
     const [l1, r1] = span("star");
     assert.ok(l1 >= 0.125, `the label starts at ${l1}, under the icon`);
     assert.ok(r1 >= 0.95 && r1 <= 0.97, `and still runs to the right end (${r1})`);
+  });
+
+  it("keeps a bar's label clear of its icon whatever the bar's shape", () => {
+    // Pixel boxes inside a bar W x H, sized as Roblox does: size, then a square fitted inside it, then position and anchor.
+    type Props = { Size: { UDim2: number[][] }; Position: { UDim2: number[][] }; AnchorPoint?: { Vector2: number[] } };
+    const span = (n: RojoModelNode, w: number, h: number): [number, number] => {
+      const p = n.properties as unknown as Props;
+      let bw = p.Size.UDim2[0]![0]! * w + p.Size.UDim2[0]![1]!;
+      const bh = p.Size.UDim2[1]![0]! * h + p.Size.UDim2[1]![1]!;
+      if (n.children?.some((c) => c.className === "UIAspectRatioConstraint")) bw = Math.min(bw, bh);
+      const x = p.Position.UDim2[0]![0]! * w + p.Position.UDim2[0]![1]! - (p.AnchorPoint?.Vector2[0] ?? 0) * bw;
+      return [x, x + bw];
+    };
+    const bar = findNode(compileGui({ name: "T", children: [{ kind: "bar", name: "Xp", size: [0.6, 0.1], label: "Level 8: 1,240 / 2,000 XP", icon: "star" }] }).model, "Xp")!;
+    const icon = bar.children!.find((c) => c.name === "StarIcon")!;
+    const label = bar.children!.find((c) => c.name === "BarLabel")!;
+    // From long and thin to as chunky as a HUD bar gets on a tablet (about 4:1) and beyond.
+    for (const shape of [10, 6, 4.3, 3, 2]) {
+      const [w, h] = [300, 300 / shape];
+      const [, iconRight] = span(icon, w, h);
+      const [labelLeft] = span(label, w, h);
+      assert.ok(iconRight <= labelLeft, `${shape}:1 bar: the icon reaches ${iconRight.toFixed(1)} px, the label starts at ${labelLeft.toFixed(1)} px`);
+    }
+    // Long thin bars keep the full-size icon: 1.5 bar heights.
+    const [l10, r10] = span(icon, 300, 30);
+    assert.equal(r10 - l10, 45);
   });
 
   it("bars show the icon over their left end, toasts lead with it, slots hold it in the icon area", () => {
@@ -1596,6 +1622,19 @@ describe("screen templates", () => {
     });
     assert.ok(findNode(findNode(custom.model, "Reward_PetSlots")!, "PawIcon"));
     assert.ok(findNode(findNode(custom.model, "CostBar")!, "TrophyIcon"));
+  });
+
+  it("rebirth: leaves a gap between the gains, the cost bar, the reset note and the button", () => {
+    const modal = findNode(compileGui({ template: "rebirth" }).model, "RebirthModal")!;
+    const rows = ["Gains", "CostBar", "ResetNote", "RebirthButton"].map((name) => {
+      const p = findNode(modal, name)!.properties as { Size: { UDim2: number[][] }; Position: { UDim2: number[][] }; AnchorPoint?: { Vector2: number[] } };
+      const top = p.Position.UDim2[1]![0]! - (p.AnchorPoint?.Vector2[1] ?? 0) * p.Size.UDim2[1]![0]!;
+      return [name, top, top + p.Size.UDim2[1]![0]!] as const;
+    });
+    for (let i = 1; i < rows.length; i++) {
+      const gap = rows[i]![1] - rows[i - 1]![2];
+      assert.ok(gap >= 0.02, `${rows[i - 1]![0]} to ${rows[i]![0]}: ${gap.toFixed(3)} of the modal's height`);
+    }
   });
 
   it("gives template bars and items icons: HUD bars a heart and a star, hotbar and shop items their objects", () => {
