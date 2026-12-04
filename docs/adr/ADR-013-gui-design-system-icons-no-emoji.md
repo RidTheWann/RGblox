@@ -183,7 +183,8 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   sizes: the HUD and combat-HUD left docks are narrower so they clear the bottom bars on phones.
 - **Fonts and bars**: any text node can ask for the theme's fonts by role (`font: "display"` for titles, `"body"` for
   text). A bar takes its fill from a theme colour (`variant`, success by default; `barColor` still wins), so template
-  bars follow the palette; with an icon, the label centres in the rest of the bar and clears the icon.
+  bars follow the palette. A bar's icon is 1.5 bar heights but at most 0.26 of the bar wide, and the label centres in
+  the rest of the bar, so the two stay apart on bars of any shape.
 - **QA**: besides `emoji-text`, warnings for an unknown icon name (`unknown-icon`, with the closest name), content
   icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), filler copy
   (`placeholder-copy`: lorem ipsum, John Doe, Acme, "placeholder", TODO, a bare "Label", "Item 1"), more than three
@@ -238,12 +239,14 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   results without add buttons, the empty codes status line, the rebirth cost bar in the warning colour); every
   template in every theme and style free of filler copy, glyph buttons, font overload and over-round inner corners; the top-level
   pieces of every template apart at phone, tablet and desktop sizes (scale and offset, then `UISizeConstraint`, then
-  aspect ratio, as QA measures); bar fills from `variant`; a bar's label clear of its icon; template bars and items
+  aspect ratio, as QA measures); bar fills from `variant`; a bar's label clear of its icon on bars from 10:1 to 2:1; gaps between the
+  rebirth screen's stacked pieces; template bars and items
   with icons; dry runs that show each native icon as one node and still write every part. `tests/gui-style.test.ts`:
   no template sets a colour from the old palette, and HUD bars follow the palette. `tests/unit.test.ts`: grade A for
   every template in every theme. `tests/motion.test.ts`: Rojo builds every template. Approximate HTML renders of the
-  new screens at phone size (not Studio) found the bar label under its icon and the HUD docks overlapping the bottom
-  bars; both are fixed and covered by the tests above.
+  new screens (not Studio) found the bar label under its icon, the HUD docks overlapping the bottom bars on phones,
+  the HUD bar icons reaching under their labels on tablets and the rebirth note touching its button; all are fixed
+  and covered by the tests above.
 - Not proven yet: how the screens, styles and icons look in Studio, and the atlas upload
   (`docs/VERIFY-ON-DESKTOP.md` steps 15, 16 and 17).
 

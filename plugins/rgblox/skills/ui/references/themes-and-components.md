@@ -83,8 +83,8 @@ the blueprint:
 - Fonts by role: `font: "display"` gives any text node the theme's title font, `font: "body"` its body font. Keep to
   those two; a third family is allowed, a fourth raises `font-overload`.
 - Bars: `variant` (`primary`, `secondary`, `success`, `danger`, `warning`, `surface`) colours the fill from the theme,
-  so it follows the palette (success by default); `barColor` overrides it. With an `icon`, the label centres in the
-  rest of the bar.
+  so it follows the palette (success by default); `barColor` overrides it. An `icon` sits over the bar's left end,
+  1.5 bar heights tall and at most a quarter of the bar wide; the label centres in the rest of the bar.
 
 ## Output `format` (Rojo-Optional)
 
