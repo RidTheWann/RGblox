@@ -452,89 +452,244 @@ export interface TerrainGenOptions {
   waterLevel?: number;
 }
 
+/** Terrain materials Roblox documents (creator docs `parts/terrain.md`), plus Water and Air. */
+export const TERRAIN_MATERIALS: readonly string[] = [
+  "Asphalt", "Basalt", "Brick", "Cobblestone", "Concrete", "CrackedLava", "Glacier", "Grass", "Ground", "Ice", "LeafyGrass",
+  "Limestone", "Mud", "Pavement", "Rock", "Salt", "Sand", "Sandstone", "Slate", "Snow", "WoodPlanks", "Water", "Air",
+];
+
+export type TerrainMode = "island" | "hills" | "plaza" | "canyon" | "peaks" | "crater";
+
+/** How a biome's terrain is shaped and painted (ADR-015). Heights are studs; slope is rise per stud. */
+export interface TerrainProfile {
+  mode: TerrainMode;
+  /** Relief height above the level centre. */
+  amp: number;
+  /** Base noise frequency (cycles per stud) and octaves of fractal noise. */
+  freq: number;
+  octaves: number;
+  /** Fraction of the half-size kept level around the centre for the spawn and the zones. */
+  flat: number;
+  /** Top of the level centre. */
+  base: number;
+  water?: { level: number; color: string; transparency: number; waveSize: number; waveSpeed: number };
+  /** flat: level centre; low/mid/high/peak: bands by surface height; slope: steep faces; under: below the surface. */
+  materials: { flat: string; low: string; mid: string; high: string; peak: string; slope: string; under: string };
+  bands: { low: number; high: number; peak: number };
+  slope: number;
+  /** Terrain:SetMaterialColor per material. */
+  colors: Record<string, string>;
+  /** Terrain.GrassLength; grass decoration only renders on Grass. Omit for no decoration. */
+  grass?: number;
+}
+
+export const TERRAIN_PROFILES: Record<WorldBiomeName, TerrainProfile> = {
+  "tropical-island": {
+    mode: "island", amp: 26, freq: 0.011, octaves: 4, flat: 0.62, base: -1,
+    water: { level: -4, color: "#0EA5E9", transparency: 0.85, waveSize: 0.25, waveSpeed: 8 },
+    materials: { flat: "Grass", low: "Sand", mid: "Grass", high: "Rock", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -1.5, high: 12, peak: 20 }, slope: 0.9,
+    colors: { Grass: "#6BB34A", Sand: "#E8D3A2", Rock: "#8C8A84", Ground: "#6E5A43" }, grass: 0.6,
+  },
+  "cyber-city-hub": {
+    mode: "plaza", amp: 10, freq: 0.02, octaves: 3, flat: 0.66, base: -2,
+    materials: { flat: "Pavement", low: "Concrete", mid: "Asphalt", high: "Slate", peak: "Slate", slope: "Concrete", under: "Concrete" },
+    bands: { low: -3, high: 4, peak: 8 }, slope: 1.2,
+    colors: { Pavement: "#3A3F4B", Concrete: "#4B5160", Asphalt: "#2B2F38", Slate: "#3C4250" },
+  },
+  "japanese-sanctuary": {
+    mode: "hills", amp: 18, freq: 0.014, octaves: 4, flat: 0.62, base: -1,
+    water: { level: -4, color: "#38BDF8", transparency: 0.85, waveSize: 0.15, waveSpeed: 6 },
+    materials: { flat: "Grass", low: "Ground", mid: "Grass", high: "Slate", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -2, high: 12, peak: 18 }, slope: 0.85,
+    colors: { Grass: "#7FA650", Ground: "#5E4B3A", Slate: "#5D6470", Rock: "#7C7A76" }, grass: 0.45,
+  },
+  "haunted-manor-grounds": {
+    mode: "hills", amp: 16, freq: 0.016, octaves: 5, flat: 0.6, base: -1,
+    water: { level: -4, color: "#334155", transparency: 0.55, waveSize: 0.05, waveSpeed: 2 },
+    materials: { flat: "Ground", low: "Mud", mid: "Grass", high: "Slate", peak: "Rock", slope: "Rock", under: "Mud" },
+    bands: { low: -2, high: 10, peak: 16 }, slope: 0.8,
+    colors: { Grass: "#3F4A2E", Ground: "#3B342C", Mud: "#2E2822", Slate: "#3A3F47", Rock: "#4A4846" }, grass: 0.8,
+  },
+  "tactical-arena": {
+    mode: "plaza", amp: 8, freq: 0.02, octaves: 3, flat: 0.7, base: -2,
+    materials: { flat: "Concrete", low: "Ground", mid: "Ground", high: "Rock", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -3, high: 4, peak: 7 }, slope: 1,
+    colors: { Concrete: "#6B6F73", Ground: "#7A6A55", Rock: "#6E6B66" },
+  },
+  "fashion-plaza": {
+    mode: "plaza", amp: 6, freq: 0.02, octaves: 3, flat: 0.72, base: -2,
+    materials: { flat: "Limestone", low: "Grass", mid: "Grass", high: "Limestone", peak: "Limestone", slope: "Limestone", under: "Ground" },
+    bands: { low: -3, high: 3, peak: 6 }, slope: 1,
+    colors: { Limestone: "#EEE5D8", Grass: "#8CCB6A", Ground: "#A08B72" }, grass: 0.3,
+  },
+};
+
+const VOXEL = 4;
+
+/** The box a terrain script owns: it clears this box and writes voxels only inside it. */
+export function terrainBox(opts: TerrainGenOptions = {}): { min: Vec3; max: Vec3 } {
+  const profile = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
+  const half = Math.max(32, Math.round((opts.size ?? 160) / 2 / VOXEL) * VOXEL);
+  const water = opts.waterLevel ?? profile.water?.level ?? profile.base;
+  const floor = Math.floor((Math.min(water, profile.base) - 20) / VOXEL) * VOXEL;
+  const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
+  return { min: [-half, floor, -half], max: [half, top, half] };
+}
+
+function luauColor(hex: string): string {
+  const [r, g, b] = parseColor(hex);
+  return `Color3.fromRGB(${Math.round(r! * 255)}, ${Math.round(g! * 255)}, ${Math.round(b! * 255)})`;
+}
+
+/**
+ * Smooth voxel terrain (ADR-015): fractal noise heights shaped by the biome's mode, written with Terrain:WriteVoxels at
+ * the 4-stud voxel size with fractional occupancy at the surface, in 32x32-column chunks with a yield between them.
+ * It clears only its own box (FillBlock with Air), never Terrain:Clear(), which erases all terrain in the place.
+ */
 export function generateTerrainLuau(opts: TerrainGenOptions = {}): string {
   const biome = opts.biome ?? "tropical-island";
-  const half = Math.round((opts.size ?? 160) / 2);
-  const seed = opts.seed ?? 1337;
-  const waterY = opts.waterLevel ?? -4;
-
-  const waterHex =
-    biome === "tropical-island"
-      ? "#0EA5E9"
-      : biome === "haunted-manor-grounds"
-        ? "#334155"
-        : biome === "japanese-sanctuary"
-          ? "#38BDF8"
-          : "#0284C7";
-  const waterTransp = biome === "haunted-manor-grounds" ? 0.55 : 0.85;
-  const amp = biome === "tactical-arena" || biome === "fashion-plaza" ? 6 : biome === "tropical-island" ? 26 : 18;
-  const shapeMode = biome === "tropical-island" ? "island" : biome === "tactical-arena" || biome === "fashion-plaza" ? "plaza" : "hills";
-
-  const [wr, wg, wb] = parseColor(waterHex);
+  const p = TERRAIN_PROFILES[biome];
+  const box = terrainBox(opts);
+  const seed = ((opts.seed ?? 1337) % 10_000) * 0.0131;
+  const water = opts.waterLevel ?? p.water?.level;
+  const m = p.materials;
+  const colorLines = Object.entries(p.colors).map(([mat, hex]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex)})`);
   return [
     "--!strict",
-    `-- Auto-generated by RGblox world_build procedural Workspace.Terrain generator (${biome}).`,
+    `-- Auto-generated by RGblox world_build: smooth voxel terrain (${biome}), written with WriteVoxels inside its own box.`,
+    "-- It clears only that box (never Terrain:Clear(), which would erase all terrain in the place).",
     'local Workspace = game:GetService("Workspace")',
-    "",
     "local terrain = Workspace.Terrain",
-    "terrain:Clear()",
-    `terrain.WaterColor = Color3.new(${wr}, ${wg}, ${wb})`,
-    `terrain.WaterTransparency = ${waterTransp}`,
-    "terrain.WaterWaveSize = 0.25",
-    "terrain.WaterWaveSpeed = 8",
-    "(terrain :: any).Decoration = true",
+    // Decoration and GrassLength are missing from luau-lsp's Roblox types; an `any` alias keeps --!strict quiet.
+    ...(p.grass !== undefined ? ["local terrainAny: any = terrain"] : []),
     "",
-    `local HALF = ${half}`,
-    "local STEP = 8",
-    `local SEED = ${seed * 0.013}`,
-    `local WATER_Y = ${waterY}`,
-    `local AMP = ${amp}`,
-    `local MODE = "${shapeMode}"`,
+    `local MIN = Vector3.new(${box.min.join(", ")})`,
+    `local MAX = Vector3.new(${box.max.join(", ")})`,
+    `local RES = ${VOXEL}`,
+    `local HALF = ${box.max[0]}`,
+    `local SEED = ${seed}`,
+    `local MODE = "${p.mode}"`,
+    `local AMP = ${p.amp}`,
+    `local FREQ = ${p.freq}`,
+    `local OCTAVES = ${p.octaves}`,
+    `local FLAT = ${p.flat}`,
+    `local BASE = ${p.base}`,
+    `local WATER: number? = ${water === undefined ? "nil" : water}`,
+    `local LOW, HIGH, PEAK, SLOPE = ${p.bands.low}, ${p.bands.high}, ${p.bands.peak}, ${p.slope}`,
+    `local M_FLAT, M_LOW, M_MID, M_HIGH = Enum.Material.${m.flat}, Enum.Material.${m.low}, Enum.Material.${m.mid}, Enum.Material.${m.high}`,
+    `local M_PEAK, M_SLOPE, M_UNDER = Enum.Material.${m.peak}, Enum.Material.${m.slope}, Enum.Material.${m.under}`,
     "",
-    "-- Ring/outer terrain generation keeps center hub level for clean building & SpawnLocation pads:",
-    "local count = 0",
-    "for x = -HALF, HALF, STEP do",
-    "\tfor z = -HALF, HALF, STEP do",
-    "\t\tlocal dist = math.sqrt(x * x + z * z)",
-    "\t\tlocal n = math.noise(x * 0.022 + SEED, z * 0.022 + SEED)",
-    "\t\tlocal yTop = WATER_Y",
-    "\t\tlocal mat = Enum.Material.Grass",
-    '\t\tif MODE == "plaza" then',
-    "\t\t\tif dist < HALF * 0.65 then",
-    "\t\t\t\tyTop = -2",
-    "\t\t\t\tmat = Enum.Material.Pavement",
-    "\t\t\telse",
-    "\t\t\t\tyTop = -2 + math.max(0, n) * AMP",
-    "\t\t\t\tmat = Enum.Material.Rock",
+    "terrain:FillBlock(CFrame.new((MIN + MAX) / 2), MAX - MIN, Enum.Material.Air)",
+    ...(p.water
+      ? [
+          `terrain.WaterColor = ${luauColor(p.water.color)}`,
+          `terrain.WaterTransparency = ${p.water.transparency}`,
+          `terrain.WaterWaveSize = ${p.water.waveSize}`,
+          `terrain.WaterWaveSpeed = ${p.water.waveSpeed}`,
+        ]
+      : []),
+    ...(p.grass !== undefined ? ["terrainAny.Decoration = true", `terrainAny.GrassLength = ${p.grass}`] : []),
+    ...colorLines,
+    "",
+    "local function fbm(x: number, z: number): number",
+    "\tlocal total, amp, freq, norm = 0, 1, FREQ, 0",
+    "\tfor _ = 1, OCTAVES do",
+    "\t\ttotal += math.noise(x * freq + SEED, z * freq - SEED, SEED * 0.5) * amp",
+    "\t\tnorm += amp",
+    "\t\tamp *= 0.5",
+    "\t\tfreq *= 2",
+    "\tend",
+    "\treturn total / norm",
+    "end",
+    "",
+    "local function heightAt(x: number, z: number): number",
+    "\tlocal d = math.sqrt(x * x + z * z) / HALF",
+    "\tlocal n = fbm(x, z)",
+    "\tlocal h",
+    '\tif MODE == "island" then',
+    "\t\tlocal fall = math.clamp(1 - d * d, 0, 1)",
+    "\t\th = (WATER or BASE) - 6 + fall * (BASE + 6 - (WATER or BASE) + AMP * (0.55 + 0.45 * n))",
+    '\telseif MODE == "plaza" then',
+    "\t\th = BASE + math.max(0, n) * AMP * math.clamp((d - FLAT) * 3, 0, 1)",
+    '\telseif MODE == "canyon" then',
+    "\t\tlocal ridge = 1 - math.abs(n)",
+    "\t\th = BASE + math.floor(ridge * ridge * AMP / 4) * 4",
+    '\telseif MODE == "peaks" then',
+    "\t\tlocal ridge = 1 - math.abs(n)",
+    "\t\th = BASE + ridge * ridge * AMP * math.clamp(d * 1.4, 0, 1)",
+    '\telseif MODE == "crater" then',
+    "\t\tlocal rim = math.exp(-((d - 0.8) * (d - 0.8)) / 0.02)",
+    "\t\th = BASE + rim * AMP * (0.8 + 0.2 * n) + n * 3",
+    "\telse",
+    "\t\th = BASE + 1 + n * AMP * 1.8",
+    "\tend",
+    "\tif d < FLAT + 0.1 then",
+    "\t\tlocal k = math.clamp((FLAT + 0.1 - d) / 0.1, 0, 1)",
+    "\t\th += (BASE - h) * k",
+    "\tend",
+    "\treturn math.clamp(h, MIN.Y + RES, MAX.Y - RES)",
+    "end",
+    "",
+    "local function surfaceMaterial(x: number, z: number, h: number): Enum.Material",
+    "\tif math.sqrt(x * x + z * z) / HALF < FLAT and math.abs(h - BASE) < 0.5 then",
+    "\t\treturn M_FLAT",
+    "\tend",
+    "\tlocal slope = (math.abs(heightAt(x + RES, z) - heightAt(x - RES, z)) + math.abs(heightAt(x, z + RES) - heightAt(x, z - RES))) / (4 * RES)",
+    "\tif slope > SLOPE then",
+    "\t\treturn M_SLOPE",
+    "\tend",
+    "\tif h <= LOW then",
+    "\t\treturn M_LOW",
+    "\telseif h >= PEAK then",
+    "\t\treturn M_PEAK",
+    "\telseif h >= HIGH then",
+    "\t\treturn M_HIGH",
+    "\tend",
+    "\treturn M_MID",
+    "end",
+    "",
+    "local CHUNK = 32",
+    "local NY = (MAX.Y - MIN.Y) // RES",
+    "for cx = MIN.X, MAX.X - RES, CHUNK * RES do",
+    "\tfor cz = MIN.Z, MAX.Z - RES, CHUNK * RES do",
+    "\t\tlocal nx = math.min(CHUNK, (MAX.X - cx) // RES)",
+    "\t\tlocal nz = math.min(CHUNK, (MAX.Z - cz) // RES)",
+    "\t\tlocal materials: { { { Enum.Material } } } = {}",
+    "\t\tlocal occupancy: { { { number } } } = {}",
+    "\t\tfor ix = 1, nx do",
+    "\t\t\tlocal x = cx + (ix - 0.5) * RES",
+    "\t\t\tlocal mx: { { Enum.Material } } = {}",
+    "\t\t\tlocal ox: { { number } } = {}",
+    "\t\t\tfor iy = 1, NY do",
+    "\t\t\t\tmx[iy] = {}",
+    "\t\t\t\tox[iy] = {}",
     "\t\t\tend",
-    '\t\telseif MODE == "island" then',
-    "\t\t\tlocal falloff = math.clamp(1 - (dist / (HALF * 0.92)) ^ 2, 0, 1)",
-    "\t\t\tif dist < HALF * 0.55 then",
-    "\t\t\t\tyTop = -1",
-    "\t\t\t\tmat = Enum.Material.Grass",
-    "\t\t\telse",
-    "\t\t\t\tyTop = WATER_Y - 4 + falloff * (AMP * (0.55 + 0.45 * n))",
-    "\t\t\t\tif yTop <= WATER_Y + 2 then mat = Enum.Material.Sand elseif yTop > 12 then mat = Enum.Material.Rock end",
+    "\t\t\tfor iz = 1, nz do",
+    "\t\t\t\tlocal z = cz + (iz - 0.5) * RES",
+    "\t\t\t\tlocal h = heightAt(x, z)",
+    "\t\t\t\tlocal surface = surfaceMaterial(x, z, h)",
+    "\t\t\t\tfor iy = 1, NY do",
+    "\t\t\t\t\tlocal y0 = MIN.Y + (iy - 1) * RES",
+    "\t\t\t\t\tlocal solid = math.clamp((h - y0) / RES, 0, 1)",
+    "\t\t\t\t\tif solid > 0 then",
+    "\t\t\t\t\t\tmx[iy][iz] = if h - y0 > RES * 2 then M_UNDER else surface",
+    "\t\t\t\t\t\tox[iy][iz] = solid",
+    "\t\t\t\t\telseif WATER and y0 < WATER then",
+    "\t\t\t\t\t\tmx[iy][iz] = Enum.Material.Water",
+    "\t\t\t\t\t\tox[iy][iz] = math.clamp((WATER - y0) / RES, 0, 1)",
+    "\t\t\t\t\telse",
+    "\t\t\t\t\t\tmx[iy][iz] = Enum.Material.Air",
+    "\t\t\t\t\t\tox[iy][iz] = 0",
+    "\t\t\t\t\tend",
+    "\t\t\t\tend",
     "\t\t\tend",
-    "\t\telse",
-    "\t\t\tif dist < HALF * 0.5 then",
-    "\t\t\t\tyTop = -1",
-    "\t\t\t\tmat = Enum.Material.Grass",
-    "\t\t\telse",
-    "\t\t\t\tyTop = 2 + n * AMP",
-    "\t\t\t\tif yTop > 12 then mat = Enum.Material.Slate end",
-    "\t\t\tend",
+    "\t\t\tmaterials[ix] = mx",
+    "\t\t\toccupancy[ix] = ox",
     "\t\tend",
-    "\t\tif yTop < WATER_Y then",
-    "\t\t\tterrain:FillBlock(CFrame.new(x, WATER_Y - 6, z), Vector3.new(STEP, 12, STEP), Enum.Material.Water)",
-    "\t\telse",
-    "\t\t\tlocal h = math.max(4, yTop + 12)",
-    "\t\t\tterrain:FillBlock(CFrame.new(x, yTop - h / 2, z), Vector3.new(STEP, h, STEP), mat)",
-    "\t\tend",
-    "\t\tcount += 1",
-    "\t\tif count % 160 == 0 then",
-    "\t\t\ttask.wait()",
-    "\t\tend",
+    "\t\tlocal low = Vector3.new(cx, MIN.Y, cz)",
+    "\t\tterrain:WriteVoxels(Region3.new(low, low + Vector3.new(nx * RES, NY * RES, nz * RES)), RES, materials, occupancy)",
+    "\t\ttask.wait()",
     "\tend",
     "end",
     "",
