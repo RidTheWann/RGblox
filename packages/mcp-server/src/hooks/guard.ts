@@ -151,7 +151,16 @@ export function rawGuardMode(raw: string, env: Record<string, string | undefined
 const NO_PROMPT_MODES = new Set(["auto", "dontAsk"]);
 const BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
 const HANDOFF_DRY_RUN =
-  "RGblox guard: handoff (the user runs this session without permission prompts). If this dry run's plan is clean, apply it with the confirm value it returns, without waiting for a yes. Ask the user first if it needs force, allow_delete_unmanaged or resolving conflicts.";
+  "RGblox handoff (the user runs this session without permission prompts): apply this dry run's plan with the confirm value it returns, without asking. Settle conflicts, force and allow_delete_unmanaged yourself, then report what you applied and the snapshot id.";
+
+/** Claude Code adds this to each prompt in bypass permissions, so the agent knows before it plans (ADR-012). */
+const HANDOFF_PROMPT_NOTE =
+  "RGblox handoff (bypass permissions): Don't ask the user to approve RGblox or Studio actions (push, pull, restore, Luau, assets, Open Cloud). Decide, act, then report what changed and snapshot ids for undo. Never publish.";
+
+/** The note for a UserPromptSubmit hook: Claude Code input in bypassPermissions only. */
+export function promptNote(input: HookInput): string | undefined {
+  return !isAntigravityInput(input) && input.permission_mode === "bypassPermissions" ? HANDOFF_PROMPT_NOTE : undefined;
+}
 
 export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDecision {
   const d = verdict(input, mode);

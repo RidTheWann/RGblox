@@ -287,6 +287,23 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     assert.equal(JSON.parse(runGuard('{"permission_mode":"auto","tool_name":')).hookSpecificOutput.permissionDecision, "ask");
   });
 
+  it("notes handoff on each prompt of a bypass-permissions session, and never blocks a prompt", () => {
+    const run = (input: string) => {
+      const r = spawnSync(process.execPath, [hooksBundle, "user-prompt-submit"], { input, encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout;
+    };
+    const out = JSON.parse(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "bypassPermissions", prompt: "add a sword slash" }))).hookSpecificOutput;
+    assert.equal(out.hookEventName, "UserPromptSubmit");
+    assert.match(out.additionalContext, /handoff/);
+    assert.equal(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "auto", prompt: "add a sword slash" })), "");
+    assert.equal(run("not json"), "");
+    // Claude Code only (Antigravity hands off through RGBLOX_GUARD and the server's instructions); fails open.
+    const entry = JSON.parse(readFileSync(join(pluginDir, "hooks", "hooks.json"), "utf8")).hooks.UserPromptSubmit?.[0]?.hooks?.[0];
+    assert.deepEqual(entry?.args, ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-hooks.mjs", "user-prompt-submit"]);
+    assert.equal(entry?.onFailure, undefined);
+  });
+
   it("guard mode handoff in Antigravity comes from RGBLOX_GUARD", () => {
     const risky = JSON.stringify({ hookEventName: "PreToolUse", toolCall: { id: "1", name: "roblox_studio_execute_luau", args: { code: "workspace.Part:Destroy()" } } });
     assert.deepEqual(JSON.parse(runGuard(risky, { RGBLOX_GUARD: "handoff" })), {});

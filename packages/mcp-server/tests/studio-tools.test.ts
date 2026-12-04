@@ -189,6 +189,9 @@ describe("guard mode in the server (ADR-012)", () => {
     assert.match(h, /handoff/);
     assert.match(h, /Never publish/);
     assert.match(h, /conflict/);
+    // Handoff leaves nothing for the user to approve (the owner's call); publishing stays off.
+    assert.match(h, /yourself/);
+    assert.doesNotMatch(h, /still ask/);
     assert.ok(h.length < 700, `instructions stay token-lean (${h.length})`);
     // Claude Code: wait for a yes unless the guard says on the dry run that the session runs with bypass permissions.
     const b = serverInstructions("bypass");
@@ -196,6 +199,8 @@ describe("guard mode in the server (ADR-012)", () => {
     assert.match(b, /bypass permissions/);
     assert.match(b, /Never publish/);
     assert.match(b, /conflict/);
+    assert.match(b, /yourself/);
+    assert.doesNotMatch(b, /still ask/);
     assert.ok(b.length < 700, `instructions stay token-lean (${b.length})`);
   });
 });

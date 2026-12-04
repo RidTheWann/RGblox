@@ -19,7 +19,7 @@ import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
-import { decideGuard, inspectPayload, rawGuardMode, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
+import { decideGuard, inspectPayload, promptNote, rawGuardMode, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
@@ -274,17 +274,33 @@ describe("guard handoff mode (ADR-012)", () => {
     }
   });
 
-  it("tells the agent on RGblox dry runs in handoff to apply a clean plan itself", () => {
+  it("tells the agent on RGblox dry runs in handoff to apply the plan without asking", () => {
     const dryRuns: Array<[string, Record<string, unknown>]> = [["studio_push", {}], ["studio_pull", { paths: ["src"] }], ["snapshot_restore", { id: "s1" }], ["studio_selftest", {}]];
     for (const [tool, input] of dryRuns) {
       const d = own(tool, input, "handoff");
       assert.equal(d.decision, undefined, tool);
       assert.match(d.context!, /handoff/, tool);
-      assert.match(d.context!, /without waiting/, tool);
+      assert.match(d.context!, /without asking/, tool);
+      // Nothing left for the user to approve: conflicts, force and unmanaged deletes are the agent's call.
       assert.match(d.context!, /force/, tool);
+      assert.match(d.context!, /yourself/, tool);
+      assert.doesNotMatch(d.context!, /ask the user/i, tool);
       assert.deepEqual(own(tool, input, "ask"), {}, `${tool} dry run in ask mode`);
       assert.deepEqual(own(tool, input), {}, `${tool} dry run by default`);
     }
+  });
+
+  it("notes handoff on each prompt under bypass permissions, and nowhere else", () => {
+    const prompt = (permission_mode?: string): HookInput => ({ hook_event_name: "UserPromptSubmit", permission_mode });
+    const note = promptNote(prompt("bypassPermissions"))!;
+    assert.match(note, /handoff/);
+    assert.match(note, /bypass permissions/);
+    assert.match(note, /Don't ask/);
+    assert.match(note, /Never publish/);
+    assert.ok(note.length < 300, `token-lean (${note.length})`);
+    for (const m of ["default", "acceptEdits", "plan", "auto", "dontAsk", undefined]) assert.equal(promptNote(prompt(m)), undefined, String(m));
+    // Antigravity input carries no permission mode; a field claiming one does not count.
+    assert.equal(promptNote({ hookEventName: "UserPromptSubmit", permission_mode: "bypassPermissions" }), undefined);
   });
 
   it("says, when it asks in auto or dontAsk mode, that only bypass permissions hands off", () => {

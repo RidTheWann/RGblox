@@ -39562,7 +39562,7 @@ function compileShorthand(input2, defaultLang = "luau") {
       contract = "Run verify_static; report 1 line per step.";
       break;
     case "push":
-      contract = "Dry-run studio_push; show plan_hash & deletes; wait for approval (guard handoff: confirm a clean plan).";
+      contract = "Dry-run studio_push; show plan_hash & deletes; wait for approval (handoff: apply without asking).";
       break;
     case "doctor":
       contract = "Run rgblox_status + toolchain check; compact table.";
@@ -50712,8 +50712,8 @@ function registerTools(server, ctx) {
 // src/server.ts
 var FLOW = {
   ask: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval).",
-  handoff: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash). Guard mode handoff (the user's setting): confirm clean dry runs of push/pull/restore/selftest without waiting for a yes; still ask before force, unmanaged deletes, resolving conflicts, and permanent writes outside the place.",
-  bypass: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval). With bypass permissions RGblox's guard says handoff on the dry run: then confirm a clean plan without waiting; still ask before force, unmanaged deletes, resolving conflicts, and permanent writes outside the place."
+  handoff: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash). Guard mode handoff (the user's setting): don't wait for or ask for approvals; settle conflicts, force and deletes yourself, apply, and report what changed with snapshot ids.",
+  bypass: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval). In bypass permissions RGblox notes handoff: then don't ask; settle conflicts, force and deletes yourself, apply, and report what changed with snapshot ids."
 };
 function serverInstructions(mode) {
   return [

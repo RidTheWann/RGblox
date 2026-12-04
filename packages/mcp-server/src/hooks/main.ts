@@ -1,4 +1,4 @@
-import { decideGuard, isAntigravityInput, rawGuardMode, resolveGuardMode, type HookInput } from "./guard.ts";
+import { decideGuard, isAntigravityInput, promptNote, rawGuardMode, resolveGuardMode, type HookInput } from "./guard.ts";
 import { formatHook } from "./format.ts";
 
 async function readStdin(): Promise<string> {
@@ -50,6 +50,12 @@ async function main(): Promise<void> {
     } else if (d.context) {
       emit({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: d.context } });
     }
+    return;
+  }
+  if (event === "user-prompt-submit") {
+    // Claude Code only, informational: never blocks a prompt (an error exits 0 with no output).
+    const note = promptNote(input);
+    if (note) emit({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: note } });
     return;
   }
   if (event === "post-tool-use") {
