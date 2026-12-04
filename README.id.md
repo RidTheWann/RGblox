@@ -95,7 +95,7 @@ Selesai. Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RG
 
 ## Detail Setup
 
-**Kebutuhan**: Node.js 22+, Roblox Studio (sudah login) dengan **Enable Studio as MCP server** menyala, serta **Claude Code** 2.1.281 atau lebih baru atau **Google Antigravity** (App, CLI, atau IDE).
+**Kebutuhan**: Node.js 22+, Roblox Studio (sudah login) dengan **Enable Studio as MCP server** menyala, serta **Claude Code** 2.1.295 atau lebih baru (guard baru bisa memblokir penulisan Studio saat guard itu sendiri gagal mulai 2.1.295) atau **Google Antigravity** (App, CLI, atau IDE).
 
 - **Cara pasang lain**: di aplikasi desktop, **+** > **Add plugins** menampilkan plugin dari marketplace yang sudah Anda tambahkan. Di terminal dengan Claude Code lebih lama dari 2.1.292, tambahkan marketplace dulu:
   ```bash

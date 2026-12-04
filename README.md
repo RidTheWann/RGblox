@@ -101,7 +101,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 
 ## Setup details
 
-**Requirements**: Node.js 22+, Roblox Studio (signed in) with **Enable Studio as MCP server** turned on, and **Claude Code** 2.1.281 or later or **Google Antigravity** (App, CLI, or IDE).
+**Requirements**: Node.js 22+, Roblox Studio (signed in) with **Enable Studio as MCP server** turned on, and **Claude Code** 2.1.295 or later (the guard blocks a Studio write when the guard itself fails only from 2.1.295) or **Google Antigravity** (App, CLI, or IDE).
 
 - **Other ways to install**: in the desktop app, **+** > **Add plugins** lists plugins from marketplaces you have added. In a terminal with Claude Code older than 2.1.292, add the marketplace first:
   ```bash
