@@ -13,7 +13,7 @@ Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*),
 >
 > **Laporan lapangan R1 (2026-12-03)**: owner memakai `gui_build` dan `model_build` dari **Google Antigravity** (Gemini 4 Neon, effort Xhigh) pada game yang sedang dikembangkan, dan HUD serta model voxel hasilnya tampil di Roblox ([screenshot](docs/evidence/)). Laporan ini membuktikan tampilan yang terlihat, bukan seluruh daftar cek.
 >
-> **Laporan lapangan R2 (2026-12-04)**: owner sudah memakai RGblox di **Claude Code Desktop** dengan **Claude Opus 5.5** (effort max). Laporan ini tidak disertai screenshot atau output tool, jadi hanya mencatat klien, model, dan effort yang dipakai, bukan hasil di Studio; integrasi Studio sungguhan tetap `unverified`.
+> **Laporan lapangan R2 (2026-12-04)**: owner memakai RGblox dari **Claude Code Desktop** dengan **Claude Opus 5.5** (effort max), dipantau lewat Remote Control, untuk membuat gelombang tebasan pedang beserta animasinya di game yang sedang dikembangkan; versi final gelombangnya sudah masuk ke Studio ([screenshot](docs/evidence/)). Sesi itu menemukan Beam lengkung RGblox tampil sebagai pita vertikal, bukan bulan sabit, jadi rendering VFX tetap `unverified`.
 
 ---
 

@@ -13,7 +13,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 >
-> **Field report R2 (2026-12-04)**: the owner uses RGblox in **Claude Code Desktop** with **Claude Opus 5.5** (effort max). It came without screenshots or tool output, so it records the client, model and effort in use, not a Studio result; live Studio integration stays `unverified`.
+> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max), followed over Remote Control, to build a sword-slash wave and animation for their game; the final wave went into Studio ([screenshots](docs/evidence/)). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent, so VFX rendering stays `unverified`.
 
 ---
 
@@ -155,7 +155,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 | [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless` vs `unverified`) |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–12) & readiness gate |
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
-| [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity) |
+| [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T21) |
 | [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-011`) |
 | [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
