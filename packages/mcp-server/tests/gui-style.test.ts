@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { contrastRatio, hexToOklch, normalizeHex, oklchToHex } from "../src/core/color.ts";
 import { CURATED_PROPS } from "../src/core/curated.ts";
-import { compileGui, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, resolveTheme, type GuiBlueprint } from "../src/core/gui.ts";
+import { buildTemplateBlueprint, compileGui, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, resolveTheme, type GuiBlueprint, type GuiNode } from "../src/core/gui.ts";
 import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
 import { GUI_PALETTES, paletteFrom } from "../src/core/palette.ts";
 import { registerTools } from "../src/tools/registry.ts";
@@ -188,6 +188,23 @@ describe("retuned themes", () => {
     for (const [tier, hex] of Object.entries(RARITY_COLORS)) assert.equal(OLD_THEME_HEXES.has(hex.toUpperCase()), false, tier);
     assert.equal(resolveTheme().name, "minimal-dark");
     assert.equal(inIndigoVioletBand(resolveTheme().tokens.accent), false);
+  });
+
+  it("builds templates from theme colours: no template sets a colour from the old utility palette", () => {
+    const visit = (nodes: GuiNode[] | undefined, template: string): void => {
+      for (const n of nodes ?? []) {
+        for (const key of ["barColor", "textColor", "strokeColor", "bg", "iconColor"] as const) {
+          const v = n[key];
+          if (typeof v === "string") assert.equal(OLD_THEME_HEXES.has(v.toUpperCase()), false, `${template}: ${n.name}.${key} ${v}`);
+        }
+        visit(n.children, template);
+      }
+    };
+    for (const template of GUI_TEMPLATES) visit(buildTemplateBlueprint({ template }).children, template);
+    const hud = compileGui({ template: "hud", theme: { base: "minimal-dark", palette: "ember" } });
+    const fill = (bar: string) => (find(find(hud.model, bar), "Fill").properties?.BackgroundColor3 as { Color3: number[] }).Color3.join();
+    assert.equal(fill("HealthBar"), parseColor(hud.tokens.success).join(), "health follows the palette's success colour");
+    assert.equal(fill("XpBar"), parseColor(hud.tokens.accent).join(), "XP follows the palette's accent");
   });
 
   it("keeps text readable on every theme surface", () => {

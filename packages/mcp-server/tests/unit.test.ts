@@ -692,7 +692,7 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
 });
 
 describe("GUI engine (gui_build) and UX QA", () => {
-  it("compiles all 8 ForgeGUI-style screen templates with grade A and zero errors", () => {
+  it("compiles every ForgeGUI-style screen template with grade A and zero errors", () => {
     for (const template of GUI_TEMPLATES) {
       const res = compileGui({ template, theme: "cyberpunk", emitController: true });
       assert.equal(res.model.className, "ScreenGui", template);
@@ -867,7 +867,7 @@ describe("GUI engine (gui_build) and UX QA", () => {
     assert.ok(lowContrast.issues.some((i) => i.code === "low-contrast-text"));
   });
 
-  it("scores Grade A across ALL 10 themes and ALL 12 trending screen templates", () => {
+  it("scores Grade A across all 10 themes and every screen template", () => {
     for (const themeName of Object.keys(GUI_THEMES)) {
       for (const template of GUI_TEMPLATES) {
         const res = compileGui({ template, theme: themeName });

@@ -42704,6 +42704,7 @@ var VIEWPORT_PRESETS = {
   tablet: [1024, 768],
   desktop: [1920, 1080]
 };
+var MEDAL_COLORS = { gold: "#F2B33D", silver: "#C3CAD5", bronze: "#C8834A" };
 var RARITY_COLORS = {
   common: "#A0A8B3",
   uncommon: "#4CC35A",
@@ -42798,7 +42799,12 @@ var GUI_TEMPLATES = [
   "gacha-summon",
   "battle-pass",
   "combat-hud",
-  "character-loadout"
+  "character-loadout",
+  "main-menu",
+  "pause",
+  "results",
+  "codes",
+  "rebirth"
 ];
 var GUI_NODE_KINDS = [
   "frame",
@@ -42836,7 +42842,11 @@ var GUI_QA_RULES = [
   "unselectable-button",
   "tiny-touch-target",
   "unknown-icon",
-  "icon-atlas-missing"
+  "icon-atlas-missing",
+  "placeholder-copy",
+  "font-overload",
+  "radius-nesting",
+  "text-glyph-button"
 ];
 var MAX_GUI_NODES = 600;
 function round42(n2) {
@@ -43040,12 +43050,17 @@ function applyNineSlice(props, spec) {
   };
   props.SliceScale = round42(spec.sliceScale ?? 1);
 }
+function fontFor(node2, tokens, fallback) {
+  if (node2.font === "display") return tokens.font;
+  if (node2.font === "body") return tokens.bodyFont;
+  return node2.font ?? fallback;
+}
 function makeTextProps(node2, tokens, defaults) {
   const scaled = node2.textScaled ?? defaults.textScaled ?? true;
   const props = {
     Text: node2.text ?? defaults.text ?? "",
     TextColor3: color3Val(node2.textColor, defaults.color ?? tokens.text),
-    Font: { Enum: node2.font ?? defaults.font ?? tokens.bodyFont },
+    Font: { Enum: fontFor(node2, tokens, defaults.font ?? tokens.bodyFont) },
     TextScaled: scaled,
     TextWrapped: true,
     TextXAlignment: { Enum: node2.textX ?? defaults.xAlign ?? "Center" },
@@ -43137,7 +43152,9 @@ function iconChild(state, raw, placement, at) {
   }
   state.used.add(icon);
   if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
-  return iconNode(icon, { ...placement, atlas: state.atlas });
+  const out = iconNode(icon, { ...placement, atlas: state.atlas });
+  if (out.className === "Frame") state.native.set(out, icon);
+  return out;
 }
 function leadingIconRow(target2, glyph, label, padded) {
   glyph.properties = { ...glyph.properties, LayoutOrder: 1 };
@@ -43566,7 +43583,7 @@ function compileGuiNode(node2, tokens, state) {
     const val = node2.value ?? 75;
     const max = Math.max(1, node2.max ?? 100);
     const ratio = clamp2(val / max, 0.02, 1);
-    const fillHex = node2.barColor ?? tokens.success;
+    const fillHex = node2.barColor ?? (node2.variant ? variantColor(node2.variant, tokens) : tokens.success);
     const r = ownRadius();
     const fillR = insideRadius(state, r, r);
     const barNode = {
@@ -43588,11 +43605,12 @@ function compileGuiNode(node2, tokens, state) {
           children: [makeCorner(fillR), ...fillShading(tokens, fillHex, fillR)]
         },
         {
+          // With an icon over the bar's left end, the label centres in the rest of the bar so long text clears it.
           name: "BarLabel",
           className: "TextLabel",
           properties: {
-            Size: udim2Scale(0.92, 0.82),
-            Position: udim2Scale(0.5, 0.5),
+            Size: udim2Scale(node2.icon ? 0.82 : 0.92, 0.82),
+            Position: udim2Scale(node2.icon ? 0.55 : 0.5, 0.5),
             AnchorPoint: { Vector2: [0.5, 0.5] },
             BackgroundTransparency: 1,
             BorderSizePixel: 0,
@@ -44188,6 +44206,29 @@ function compileGuiNode(node2, tokens, state) {
   if (node2.cornerRadius !== void 0) frame.children = [makeCorner(node2.cornerRadius)];
   return attachModifiers(frame, false, false, node2.cornerRadius);
 }
+function pascalName(text) {
+  const words = text.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join("") || "Item";
+}
+function statRow(prefix, item, idx, height) {
+  const glyph = item.icon ? [{ kind: "icon", name: `${pascalName(item.icon)}Icon`, icon: item.icon, size: [0.14, 0.9], layoutOrder: 1 }] : [];
+  return {
+    kind: "frame",
+    name: `${prefix}_${pascalName(item.name)}`,
+    size: [1, height],
+    layoutOrder: idx + 1,
+    layout: { kind: "list", direction: "Horizontal", padding: 0.03, horizontalAlignment: "Left", verticalAlignment: "Center" },
+    children: [
+      ...glyph,
+      { kind: "label", name: "Name", size: [item.icon ? 0.53 : 0.69, 0.78], text: item.name, textX: "Left", layoutOrder: 2 },
+      { kind: "label", name: "Value", size: [0.27, 0.86], text: item.value ?? "", textX: "Right", font: "display", layoutOrder: 3 }
+    ]
+  };
+}
+function leadHeights(count, lead, gap, most) {
+  if (count <= 1) return [lead, 0];
+  return [lead, Math.min(most, (1 - lead - gap * (count - 1)) / (count - 1))];
+}
 function buildTemplateBlueprint(bp) {
   const tpl = bp.template ?? "shop";
   const out = {
@@ -44201,18 +44242,18 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "hud") {
     out.name ??= "MainHud";
     const currencies = bp.currencies ?? [
-      { name: "Coins", amount: "2,450", color: "#FACC15" },
-      { name: "Gems", amount: "120", color: "#38BDF8" }
+      { name: "Coins", amount: "2,450" },
+      { name: "Gems", amount: "120" }
     ];
     const bars = bp.bars ?? [
-      { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, color: "#22C55E" },
-      { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, color: "#38BDF8" }
+      { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, variant: "success", icon: "heart" },
+      { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, variant: "primary", icon: "star" }
     ];
     const hotbarItems = bp.items ?? [
-      { name: "Sword", rarity: "rare", badge: "1" },
-      { name: "Shield", rarity: "uncommon", badge: "2" },
-      { name: "Potion", rarity: "common", badge: "3" },
-      { name: "Relic", rarity: "epic", badge: "4" }
+      { name: "Sword", rarity: "rare", badge: "1", icon: "sword" },
+      { name: "Pickaxe", rarity: "uncommon", badge: "2", icon: "pickaxe" },
+      { name: "Potion", rarity: "common", badge: "3", icon: "potion" },
+      { name: "Bomb", rarity: "epic", badge: "4", icon: "bomb" }
     ];
     out.children = [
       {
@@ -44229,7 +44270,7 @@ function buildTemplateBlueprint(bp) {
           name: c.name,
           size: [1, 0.44],
           amount: c.amount ?? "0",
-          barColor: c.color,
+          ...c.color ? { barColor: c.color } : {},
           ...c.icon ? { icon: c.icon } : {},
           layoutOrder: idx + 1
         }))
@@ -44237,8 +44278,9 @@ function buildTemplateBlueprint(bp) {
       {
         kind: "frame",
         name: "BottomLeftStats",
-        pos: [0.02, 0.96],
-        size: [0.32, 0.16],
+        pos: [0.04, 0.96],
+        // Narrow enough to clear the centred hotbar on phones and tablets.
+        size: [0.23, 0.16],
         anchor: [0, 1],
         bgAlpha: 1,
         maxSize: [380, 110],
@@ -44250,7 +44292,8 @@ function buildTemplateBlueprint(bp) {
           label: b.label,
           value: b.value,
           max: b.max,
-          barColor: b.color,
+          ...b.color ? { barColor: b.color } : {},
+          ...b.variant ? { variant: b.variant } : {},
           ...b.icon ? { icon: b.icon } : {},
           layoutOrder: idx + 1
         }))
@@ -44272,6 +44315,7 @@ function buildTemplateBlueprint(bp) {
           title: item.name,
           rarity: item.rarity,
           badge: item.badge ?? String(idx + 1),
+          ...gridItemArt(item.icon),
           size: [0.22, 0.92],
           layoutOrder: idx + 1
         }))
@@ -44291,12 +44335,12 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "shop") {
     out.name ??= "ShopGui";
     const items = bp.items ?? [
-      { name: "Cyber Blade", price: "250 Coins", rarity: "rare" },
-      { name: "Plasma Bow", price: "750 Coins", rarity: "epic" },
-      { name: "Dragon Wings", price: "1,500 Coins", rarity: "legendary" },
-      { name: "Starter Pack", price: "99 Gems", rarity: "uncommon", badge: "NEW" },
-      { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT" },
-      { name: "Iron Shield", price: "100 Coins", rarity: "common" }
+      { name: "Cyber Blade", price: "250 Coins", rarity: "rare", icon: "sword" },
+      { name: "Jet Pack", price: "750 Coins", rarity: "epic", icon: "rocket" },
+      { name: "Dragon Egg", price: "1,500 Coins", rarity: "legendary", icon: "egg" },
+      { name: "Starter Pack", price: "99 Gems", rarity: "uncommon", badge: "NEW", icon: "gift" },
+      { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT", icon: "star" },
+      { name: "Iron Shield", price: "100 Coins", rarity: "common", icon: "shield" }
     ];
     out.children = [
       {
@@ -44342,10 +44386,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "inventory") {
     out.name ??= "InventoryGui";
     const items = bp.items ?? [
-      { name: "FrostKatana", rarity: "epic", qty: 1 },
-      { name: "ShadowCloak", rarity: "legendary", qty: 1 },
-      { name: "HealthPotion", rarity: "common", qty: 12 },
-      { name: "BoostChip", rarity: "rare", qty: 3 }
+      { name: "Frost Katana", rarity: "epic", qty: 1, icon: "sword" },
+      { name: "Shadow Crown", rarity: "legendary", qty: 1, icon: "crown" },
+      { name: "Health Potion", rarity: "common", qty: 12, icon: "potion" },
+      { name: "Boost Chip", rarity: "rare", qty: 3, icon: "bolt" }
     ];
     out.children = [
       {
@@ -44602,10 +44646,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "leaderboard") {
     out.name ??= "LeaderboardGui";
     const rows = [
-      { rank: "#1", name: "PixelKnight", score: "98,400", color: "#F59E0B" },
-      { rank: "#2", name: "NovaBuilder", score: "84,120", color: "#94A3B8" },
-      { rank: "#3", name: "BloxCrafter", score: "71,500", color: "#D97706" },
-      { rank: "#4", name: "SkyWalker", score: "54,900", color: "#64748B" }
+      { rank: "#1", name: "PixelKnight", score: "98,400", medal: MEDAL_COLORS.gold },
+      { rank: "#2", name: "NovaBuilder", score: "84,120", medal: MEDAL_COLORS.silver },
+      { rank: "#3", name: "BloxCrafter", score: "71,500", medal: MEDAL_COLORS.bronze },
+      { rank: "#4", name: "SkyWalker", score: "54,900" }
     ];
     out.children = [
       {
@@ -44639,9 +44683,9 @@ function buildTemplateBlueprint(bp) {
               name: `RankRow_${idx + 1}`,
               size: [0.98, 0.21],
               layoutOrder: idx + 1,
-              strokeColor: r.color,
+              ...r.medal ? { strokeColor: r.medal, strokeThickness: 2 } : {},
               children: [
-                { kind: "label", name: "Rank", pos: [0.04, 0.5], size: [0.16, 0.72], anchor: [0, 0.5], text: r.rank, textColor: r.color },
+                { kind: "label", name: "Rank", pos: [0.04, 0.5], size: [0.16, 0.72], anchor: [0, 0.5], text: r.rank, font: "display" },
                 { kind: "label", name: "PlayerName", pos: [0.22, 0.5], size: [0.46, 0.72], anchor: [0, 0.5], text: r.name, textX: "Left" },
                 { kind: "label", name: "Score", pos: [0.96, 0.5], size: [0.26, 0.72], anchor: [1, 0.5], text: r.score, textX: "Right" }
               ]
@@ -44690,11 +44734,11 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "battle-pass") {
     out.name ??= "BattlePassGui";
     const rewards = bp.items ?? [
-      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250" },
-      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost" },
-      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail" },
-      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword" },
-      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!" }
+      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250", icon: "coin" },
+      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost", icon: "bolt" },
+      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail", icon: "flame" },
+      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword", icon: "sword" },
+      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!", icon: "paw" }
     ];
     out.children = [
       {
@@ -44708,7 +44752,7 @@ function buildTemplateBlueprint(bp) {
         maxSize: [1120, 710],
         children: [
           { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SEASON PASS" },
-          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, barColor: "#F59E0B" },
+          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, variant: "warning", icon: "star" },
           {
             kind: "scroll",
             name: "RewardTrack",
@@ -44725,6 +44769,7 @@ function buildTemplateBlueprint(bp) {
               price: r.price,
               rarity: r.rarity,
               badge: r.badge,
+              ...gridItemArt(r.icon),
               size: [0.22, 0.92],
               layoutOrder: idx + 1
             }))
@@ -44751,21 +44796,23 @@ function buildTemplateBlueprint(bp) {
       {
         kind: "frame",
         name: "VitalsDock",
-        pos: [0.02, 0.96],
-        size: [0.3, 0.16],
+        pos: [0.04, 0.96],
+        // Narrow enough to clear the centred ability bar on phones and tablets; capped like the HUD's stats.
+        size: [0.21, 0.16],
         anchor: [0, 1],
         bgAlpha: 1,
+        maxSize: [380, 110],
         layout: { kind: "list", direction: "Vertical", padding: 0.1, verticalAlignment: "Bottom" },
         children: [
-          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, barColor: "#22C55E", layoutOrder: 1 },
-          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, barColor: "#38BDF8", layoutOrder: 2 }
+          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, variant: "success", icon: "heart", layoutOrder: 1 },
+          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, variant: "secondary", icon: "bolt", layoutOrder: 2 }
         ]
       },
       {
         kind: "panel",
         name: "AbilityBar",
         pos: [0.5, 0.96],
-        size: [0.56, 0.18],
+        size: [0.46, 0.18],
         anchor: [0.5, 1],
         aspectRatio: 5.5,
         minSize: [300, 56],
@@ -44787,10 +44834,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "character-loadout") {
     out.name ??= "LoadoutGui";
     const items = bp.items ?? [
-      { name: "Cyber Helm", rarity: "epic", badge: "ON" },
-      { name: "Neon Katana", rarity: "legendary", badge: "+40" },
-      { name: "Shadow Cape", rarity: "rare" },
-      { name: "Halo Aura", rarity: "mythic" }
+      { name: "Cyber Helm", rarity: "epic", badge: "ON", icon: "shield" },
+      { name: "Neon Katana", rarity: "legendary", badge: "+40", icon: "sword" },
+      { name: "Ember Trail", rarity: "rare", icon: "flame" },
+      { name: "Halo Aura", rarity: "mythic", icon: "star" }
     ];
     out.children = [
       {
@@ -44814,8 +44861,8 @@ function buildTemplateBlueprint(bp) {
             size: [0.28, 0.64],
             anchor: [1, 0],
             children: [
-              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, barColor: "#F43F5E" },
-              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, barColor: "#38BDF8" },
+              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, variant: "danger" },
+              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, variant: "secondary" },
               { kind: "button", name: "EquipBestBtn", pos: [0.5, 0.92], size: [0.88, 0.24], anchor: [0.5, 1], text: "EQUIP BEST", variant: "success" }
             ]
           }
@@ -44824,15 +44871,335 @@ function buildTemplateBlueprint(bp) {
     ];
     return out;
   }
+  if (tpl === "main-menu") {
+    out.name ??= "MainMenuGui";
+    const entries = (bp.items ?? [
+      { name: "Play", icon: "play" },
+      { name: "Shop", icon: "cart" },
+      { name: "Codes", icon: "gift" },
+      { name: "Settings", icon: "settings" }
+    ]).slice(0, 5);
+    const gap = 0.04;
+    const [lead, rest] = leadHeights(entries.length, 0.3, gap, 0.21);
+    out.children = [
+      {
+        kind: "frame",
+        name: "TitleBlock",
+        pos: [0.05, 0.07],
+        size: [0.46, 0.27],
+        maxSize: [620, 260],
+        children: [
+          { kind: "label", name: "GameTitle", size: [1, 0.66], text: bp.title ?? "SKY FORGE", textX: "Left", font: "display", maxTextSize: 72 },
+          { kind: "label", name: "Tagline", pos: [0, 0.7], size: [1, 0.26], text: bp.subtitle ?? "Forge gear, explore the floating isles, climb the ranks.", textX: "Left", font: "body", maxTextSize: 26 }
+        ]
+      },
+      {
+        kind: "frame",
+        name: "MenuButtons",
+        pos: [0.05, 0.38],
+        size: [0.3, 0.56],
+        maxSize: [360, 340],
+        layout: { kind: "list", direction: "Vertical", padding: gap, horizontalAlignment: "Left" },
+        children: entries.map((e, idx) => ({
+          kind: "button",
+          name: `${pascalName(e.name)}Button`,
+          text: e.name.toUpperCase(),
+          size: [idx === 0 ? 1 : 0.86, idx === 0 ? lead : rest],
+          variant: idx === 0 ? "primary" : "surface",
+          ...e.icon ? { icon: e.icon } : {},
+          layoutOrder: idx + 1
+        }))
+      },
+      {
+        kind: "panel",
+        name: "NewsCard",
+        pos: [0.95, 0.52],
+        size: [0.34, 0.6],
+        anchor: [1, 0.5],
+        aspectRatio: 1.15,
+        minSize: [230, 200],
+        maxSize: [460, 400],
+        children: [
+          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: "UPDATE 4", showClose: false },
+          {
+            kind: "label",
+            name: "NewsBody",
+            pos: [0.5, 0.3],
+            size: [0.86, 0.38],
+            anchor: [0.5, 0],
+            text: "Frost Peaks is open: ice golems, a frozen market and double coins all weekend.",
+            textX: "Left",
+            textY: "Top",
+            maxTextSize: 24
+          },
+          { kind: "button", name: "PatchNotesButton", pos: [0.07, 0.93], size: [0.6, 0.18], anchor: [0, 1], text: "PATCH NOTES", variant: "secondary" }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "pause") {
+    out.name ??= "PauseGui";
+    const actions = (bp.items ?? [
+      { name: "Resume", icon: "play" },
+      { name: "Settings", icon: "settings" },
+      { name: "Lobby", icon: "home" }
+    ]).slice(0, 4);
+    const rows = (bp.settings ?? [
+      { name: "Music", kind: "toggle", value: true },
+      { name: "SoundEffects", kind: "toggle", value: true },
+      { name: "CameraShake", kind: "toggle", value: false }
+    ]).slice(0, 4);
+    const gap = 0.06;
+    const [lead, rest] = leadHeights(actions.length, 0.34, gap, 0.24);
+    const rowH = Math.min(0.28, (1 - 0.05 * (rows.length - 1)) / Math.max(1, rows.length));
+    out.children = [
+      {
+        kind: "panel",
+        name: "PauseModal",
+        pos: [0.5, 0.5],
+        size: [0.62, 0.72],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.6,
+        minSize: [340, 212],
+        maxSize: [900, 560],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.16], anchor: [0.5, 0], title: bp.title ?? "PAUSED", showClose: false },
+          {
+            kind: "frame",
+            name: "Actions",
+            pos: [0.03, 0.26],
+            size: [0.44, 0.68],
+            layout: { kind: "list", direction: "Vertical", padding: gap },
+            children: actions.map((a, idx) => ({
+              kind: "button",
+              name: `${pascalName(a.name)}Button`,
+              text: a.name.toUpperCase(),
+              size: [1, idx === 0 ? lead : rest],
+              variant: idx === 0 ? "primary" : /leave|lobby|quit|exit/i.test(a.name) ? "danger" : "surface",
+              ...a.icon ? { icon: a.icon } : {},
+              layoutOrder: idx + 1
+            }))
+          },
+          {
+            kind: "frame",
+            name: "QuickSettings",
+            pos: [0.97, 0.26],
+            size: [0.46, 0.68],
+            anchor: [1, 0],
+            layout: { kind: "list", direction: "Vertical", padding: 0.05 },
+            children: rows.map((r, idx) => {
+              const label = r.name.replace(/([a-z])([A-Z])/g, "$1 $2");
+              return r.kind === "slider" ? { kind: "slider", name: r.name, label, size: [1, rowH], value: typeof r.value === "number" ? r.value : 0.75, layoutOrder: idx + 1 } : { kind: "toggle", name: r.name, label, size: [1, rowH], enabled: typeof r.value === "boolean" ? r.value : true, layoutOrder: idx + 1 };
+            })
+          }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "results") {
+    out.name ??= "ResultsGui";
+    const stats = (bp.items ?? [
+      { name: "Eliminations", value: "12", icon: "skull" },
+      { name: "Damage dealt", value: "4,820", icon: "bolt" },
+      { name: "Time alive", value: "6:41", icon: "clock" }
+    ]).slice(0, 4);
+    const rewards = (bp.currencies ?? [
+      { name: "Coins", amount: "+350" },
+      { name: "Gems", amount: "+15" }
+    ]).slice(0, 3);
+    const level = bp.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
+    const statH = (1 - 0.06 * (stats.length - 1)) / Math.max(1, stats.length);
+    const rewardH = Math.min(0.44, (1 - 0.08 * (rewards.length - 1)) / Math.max(1, rewards.length));
+    out.children = [
+      {
+        kind: "panel",
+        name: "ResultsModal",
+        pos: [0.5, 0.5],
+        size: [0.72, 0.8],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.5,
+        minSize: [350, 233],
+        maxSize: [1020, 680],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.14], anchor: [0.5, 0], title: bp.title ?? "VICTORY", showClose: false },
+          { kind: "label", name: "Placement", pos: [0.035, 0.2], size: [0.45, 0.11], text: bp.subtitle ?? "1ST OF 12", textX: "Left", font: "display", maxTextSize: 40 },
+          {
+            kind: "frame",
+            name: "Stats",
+            pos: [0.035, 0.34],
+            size: [0.45, 0.42],
+            layout: { kind: "list", direction: "Vertical", padding: 0.06 },
+            children: stats.map((st, idx) => statRow("Stat", st, idx, statH))
+          },
+          {
+            kind: "panel",
+            name: "RewardsCard",
+            pos: [0.965, 0.2],
+            size: [0.46, 0.56],
+            anchor: [1, 0],
+            children: [
+              { kind: "label", name: "RewardsTitle", pos: [0.06, 0.06], size: [0.88, 0.16], text: "REWARDS", textX: "Left", font: "display" },
+              {
+                kind: "frame",
+                name: "RewardList",
+                pos: [0.06, 0.26],
+                size: [0.88, 0.42],
+                layout: { kind: "list", direction: "Vertical", padding: 0.08, horizontalAlignment: "Left" },
+                children: rewards.map((c, idx) => ({
+                  kind: "currency",
+                  name: c.name,
+                  size: [0.8, rewardH],
+                  amount: c.amount ?? "+0",
+                  showPlus: false,
+                  ...c.color ? { barColor: c.color } : {},
+                  ...c.icon ? { icon: c.icon } : {},
+                  layoutOrder: idx + 1
+                }))
+              },
+              {
+                kind: "bar",
+                name: level.name,
+                pos: [0.5, 0.92],
+                size: [0.8, 0.16],
+                anchor: [0.5, 1],
+                label: level.label,
+                value: level.value,
+                max: level.max,
+                ...level.color ? { barColor: level.color } : {},
+                ...level.variant ? { variant: level.variant } : {},
+                ...level.icon ? { icon: level.icon } : {}
+              }
+            ]
+          },
+          { kind: "button", name: "LobbyButton", pos: [0.035, 0.95], size: [0.3, 0.13], anchor: [0, 1], text: "LOBBY", icon: "home", variant: "surface" },
+          { kind: "button", name: "PlayAgainButton", pos: [0.965, 0.95], size: [0.46, 0.13], anchor: [1, 1], text: "PLAY AGAIN", icon: "refresh", variant: "primary" }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "codes") {
+    out.name ??= "CodesGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "CodesModal",
+        pos: [0.5, 0.5],
+        size: [0.54, 0.62],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.55,
+        minSize: [330, 213],
+        maxSize: [780, 503],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.17], anchor: [0.5, 0], title: bp.title ?? "CODES" },
+          { kind: "icon", name: "GiftIcon", icon: "gift", pos: [0.16, 0.56], size: [0.22, 0.42], anchor: [0.5, 0.5] },
+          {
+            kind: "label",
+            name: "Hint",
+            pos: [0.32, 0.26],
+            size: [0.64, 0.2],
+            text: bp.subtitle ?? "New codes drop with every update. Type one in for free rewards.",
+            textX: "Left",
+            maxTextSize: 22
+          },
+          { kind: "input", name: "CodeInput", pos: [0.32, 0.5], size: [0.64, 0.17], placeholder: "Enter code" },
+          { kind: "button", name: "RedeemButton", pos: [0.32, 0.71], size: [0.64, 0.17], text: "REDEEM", icon: "check", variant: "success" },
+          { kind: "label", name: "StatusLabel", pos: [0.32, 0.9], size: [0.64, 0.08], text: "", textX: "Left", maxTextSize: 18 }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "rebirth") {
+    out.name ??= "RebirthGui";
+    const gains = (bp.items ?? [
+      { name: "Coin multiplier", value: "x2.5", icon: "coin" },
+      { name: "Rebirth tokens", value: "+1", icon: "star" }
+    ]).slice(0, 3);
+    const cost = bp.bars?.[0] ?? { name: "CostBar", label: "742,000 / 1,000,000 Coins", value: 742e3, max: 1e6, variant: "warning", icon: "coin" };
+    const gainH = (1 - 0.06 * (gains.length - 1)) / Math.max(1, gains.length);
+    const card = (name, caption, value, x, anchorX) => ({
+      kind: "panel",
+      name,
+      pos: [x, 0.5],
+      size: [0.4, 1],
+      anchor: [anchorX, 0.5],
+      children: [
+        { kind: "label", name: "Caption", pos: [0.5, 0.08], size: [0.8, 0.3], anchor: [0.5, 0], text: caption, maxTextSize: 18 },
+        { kind: "label", name: "Multiplier", pos: [0.5, 0.92], size: [0.8, 0.52], anchor: [0.5, 1], text: value, font: "display", maxTextSize: 40 }
+      ]
+    });
+    out.children = [
+      {
+        kind: "panel",
+        name: "RebirthModal",
+        pos: [0.5, 0.5],
+        size: [0.6, 0.76],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.3,
+        minSize: [320, 246],
+        maxSize: [860, 660],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: bp.title ?? "REBIRTH" },
+          {
+            kind: "frame",
+            name: "MultiplierRow",
+            pos: [0.5, 0.2],
+            size: [0.94, 0.2],
+            anchor: [0.5, 0],
+            children: [
+              card("NowCard", "NOW", "x2", 0, 0),
+              { kind: "icon", name: "ArrowRightIcon", icon: "arrow-right", pos: [0.5, 0.5], size: [0.12, 0.6], anchor: [0.5, 0.5] },
+              card("NextCard", "NEXT", "x3", 1, 1)
+            ]
+          },
+          {
+            kind: "frame",
+            name: "Gains",
+            pos: [0.06, 0.44],
+            size: [0.88, 0.2],
+            layout: { kind: "list", direction: "Vertical", padding: 0.06 },
+            children: gains.map((g, idx) => statRow("Reward", g, idx, gainH))
+          },
+          {
+            kind: "bar",
+            name: cost.name,
+            pos: [0.53, 0.68],
+            size: [0.8, 0.08],
+            anchor: [0.5, 0],
+            label: cost.label,
+            value: cost.value,
+            max: cost.max,
+            ...cost.color ? { barColor: cost.color } : {},
+            ...cost.variant ? { variant: cost.variant } : {},
+            ...cost.icon ? { icon: cost.icon } : {}
+          },
+          {
+            kind: "label",
+            name: "ResetNote",
+            pos: [0.5, 0.79],
+            size: [0.88, 0.06],
+            anchor: [0.5, 0],
+            text: bp.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",
+            maxTextSize: 18
+          },
+          { kind: "button", name: "RebirthButton", pos: [0.5, 0.97], size: [0.5, 0.12], anchor: [0.5, 1], text: "REBIRTH", icon: "refresh", variant: "warning" }
+        ]
+      }
+    ];
+    return out;
+  }
   out.name ??= "DailyRewardGui";
   const days = bp.items ?? [
-    { name: "Day 1", rarity: "common", badge: "+100" },
-    { name: "Day 2", rarity: "uncommon", badge: "+250" },
-    { name: "Day 3", rarity: "uncommon", badge: "+500" },
-    { name: "Day 4", rarity: "rare", badge: "x2 XP" },
-    { name: "Day 5", rarity: "rare", badge: "+1,000" },
-    { name: "Day 6", rarity: "epic", badge: "Crate" },
-    { name: "Day 7", rarity: "legendary", badge: "PET!" }
+    { name: "Day 1", rarity: "common", badge: "+100", icon: "coin" },
+    { name: "Day 2", rarity: "uncommon", badge: "+250", icon: "coin" },
+    { name: "Day 3", rarity: "uncommon", badge: "+500", icon: "coin" },
+    { name: "Day 4", rarity: "rare", badge: "x2 XP", icon: "bolt" },
+    { name: "Day 5", rarity: "rare", badge: "+25", icon: "gem" },
+    { name: "Day 6", rarity: "epic", badge: "Crate", icon: "crate" },
+    { name: "Day 7", rarity: "legendary", badge: "PET!", icon: "egg" }
   ];
   out.children = [
     {
@@ -45037,6 +45404,63 @@ var TEXT_CLASSES = /* @__PURE__ */ new Set(["TextLabel", "TextButton", "TextBox"
 var IMAGE_CLASSES = /* @__PURE__ */ new Set(["ImageLabel", "ImageButton"]);
 var ROOT_CONTAINER_CLASSES = /* @__PURE__ */ new Set(["Frame", "CanvasGroup", "ScrollingFrame", "ImageLabel"]);
 var CONSTRAINT_CLASSES = /* @__PURE__ */ new Set(["UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UICorner", "UIStroke", "UIScale", "UIListLayout", "UIGridLayout", "UIPageLayout", "UIFlexItem"]);
+var FILLER_COPY = [
+  /\blorem ipsum\b|\bdolor sit amet\b/i,
+  /\b(john|jane) doe\b/i,
+  /\bacme\b/i,
+  /\b(placeholder|sample text|your text here|text goes here|insert text|enter text|type here)\b/i,
+  /\b(todo|tbd|fixme)\b/i,
+  /^(label|button|text|textlabel|textbutton|textbox|panel|title|heading)$/i,
+  /^(item|option|button|label|text|title|card|product|tab|entry|thing|sample)\s*#?\d+$/i
+];
+var MAX_FONT_FAMILIES = 3;
+var GLYPH_ICONS = [
+  [/^[xX\u00D7]$/, "close"],
+  [/^\+$/, "plus"],
+  [/^[-\u2212\u2013]$/, "minus"],
+  [/^(<|<<|\u2039|\u00AB|\u2190)$/, "chevron-left"],
+  [/^(>|>>|\u203A|\u00BB|\u2192)$/, "chevron-right"],
+  [/^(\^|\u2191)$/, "chevron-up"],
+  [/^\u2193$/, "chevron-down"],
+  [/^\?$/, "question"],
+  [/^!$/, "alert"],
+  [/^(\.\.\.|\u2026|=|\u2261)$/, "menu"],
+  [/^\$$/, "cash"],
+  [/^\*$/, "star"]
+];
+var stripTags = (text) => text.replace(/<[^>]*>/g, "").trim();
+function fontFamilyOf(props) {
+  const short = (family) => family.replace(/^.*\//, "").replace(/\.json$/i, "");
+  const face = props.FontFace;
+  if (isPlainObject3(face)) {
+    const inner = isPlainObject3(face.Font) ? face.Font : face;
+    const family = inner.family ?? inner.Family;
+    if (typeof family === "string" && family) return short(family);
+  }
+  const legacy = readEnum(props.Font);
+  if (!legacy) return void 0;
+  const mapped = fontFaceFor(legacy);
+  return mapped ? short(mapped.Font.family) : legacy;
+}
+function offsetRadius(corner2) {
+  const v = corner2?.properties?.CornerRadius;
+  const udim = isPlainObject3(v) && Array.isArray(v.UDim) ? v.UDim : Array.isArray(v) ? v : void 0;
+  if (!udim || udim.length < 2) return void 0;
+  const [scale, offset] = [Number(udim[0]), Number(udim[1])];
+  return scale === 0 && offset > 0 && offset < 99 ? offset : void 0;
+}
+function buttonWords(n2) {
+  const own2 = n2.properties?.Text;
+  if (typeof own2 === "string" && stripTags(own2) !== "") return stripTags(own2);
+  const label = (n2.children ?? []).find((c) => c.className === "TextLabel" && typeof c.properties?.Text === "string");
+  return label ? stripTags(label.properties.Text) : void 0;
+}
+function glyphIcon(words, name) {
+  if (words === "" || findEmoji(words).length > 0) return void 0;
+  const lone = /^[\p{P}\p{S}]{1,3}$/u.test(words) || /^[xX]$/.test(words) && /close|exit|dismiss|cancel/i.test(name);
+  if (!lone) return void 0;
+  return GLYPH_ICONS.find(([re]) => re.test(words))?.[1] ?? "";
+}
 function computeBoxForViewport(sizeUdim, parentBox, aspect, minSize, maxSize) {
   let w = sizeUdim ? sizeUdim[0] * parentBox[0] + sizeUdim[1] : parentBox[0];
   let h = sizeUdim ? sizeUdim[2] * parentBox[1] + sizeUdim[3] : parentBox[1];
@@ -45116,7 +45540,8 @@ function analyzeGui(model, extra = []) {
     desktop: Infinity
   };
   const rootCount = topGuiChildren.length;
-  const walkGui = (n2, path, depth, vpBoxes) => {
+  const families = /* @__PURE__ */ new Set();
+  const walkGui = (n2, path, depth, vpBoxes, rounded) => {
     const props = n2.properties ?? {};
     const children = n2.children ?? [];
     for (const [field, value] of [["Name", n2.name], ["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
@@ -45127,6 +45552,48 @@ function analyzeGui(model, extra = []) {
           code: "emoji-text",
           node: path,
           message: `${field} contains emoji or pictographic symbols (${found.join(" ")}); use plain words or an icon node (ADR-013)`
+        });
+      }
+    }
+    if (TEXT_CLASSES.has(n2.className)) {
+      const family = fontFamilyOf(props);
+      if (family) families.add(family);
+      for (const [field, value] of [["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
+        const text = typeof value === "string" ? stripTags(value) : "";
+        if (text && FILLER_COPY.some((re) => re.test(text))) {
+          issues.push({
+            severity: "warning",
+            code: "placeholder-copy",
+            node: path,
+            message: `${field} "${text.length > 40 ? `${text.slice(0, 37)}...` : text}" reads as filler; write the game's own words (ADR-013)`
+          });
+        }
+      }
+    }
+    let innerRounded = rounded;
+    if (GUI_OBJECT_CLASSES.has(n2.className)) {
+      const own2 = offsetRadius(children.find((c) => c.className === "UICorner"));
+      if (own2 !== void 0) {
+        if (rounded && own2 >= rounded.r) {
+          issues.push({
+            severity: "warning",
+            code: "radius-nesting",
+            node: path,
+            message: `Corner radius ${own2}px is not smaller than the ${rounded.r}px of ${rounded.name}; inside a rounded parent use its radius minus the gap (ADR-013)`
+          });
+        }
+        innerRounded = { r: own2, name: n2.name ?? n2.className };
+      }
+    }
+    if (BUTTON_CLASSES.has(n2.className)) {
+      const words = buttonWords(n2);
+      const icon = words === void 0 ? void 0 : glyphIcon(words, n2.name ?? "");
+      if (icon !== void 0) {
+        issues.push({
+          severity: "warning",
+          code: "text-glyph-button",
+          node: path,
+          message: icon ? `Button text "${words}" is a typed symbol; use icon: "${icon}" (with a word where the action needs one) (ADR-013)` : `Button text "${words}" is a typed symbol; use an icon instead (gui_build mode=icons lists them) (ADR-013)`
         });
       }
     }
@@ -45261,15 +45728,30 @@ function analyzeGui(model, extra = []) {
     }
     for (const c of children) {
       const label = c.name ? `${path}.${c.name}` : `${path}.${c.className}`;
-      walkGui(c, label, depth + 1, childBoxes);
+      walkGui(c, label, depth + 1, childBoxes, innerRounded);
     }
   };
   for (const child of model.children ?? []) {
     const label = child.name ?? child.className;
-    walkGui(child, label, 1, {
-      phone: [...VIEWPORT_PRESETS.phone],
-      tablet: [...VIEWPORT_PRESETS.tablet],
-      desktop: [...VIEWPORT_PRESETS.desktop]
+    walkGui(
+      child,
+      label,
+      1,
+      {
+        phone: [...VIEWPORT_PRESETS.phone],
+        tablet: [...VIEWPORT_PRESETS.tablet],
+        desktop: [...VIEWPORT_PRESETS.desktop]
+      },
+      void 0
+    );
+  }
+  if (families.size > MAX_FONT_FAMILIES) {
+    const list = [...families].sort();
+    issues.push({
+      severity: "warning",
+      code: "font-overload",
+      node: model.name ?? model.className,
+      message: `${list.length} font families (${list.join(", ")}); keep a display and a body font, ${MAX_FONT_FAMILIES} at most (ADR-013)`
     });
   }
   issues.unshift(...emojiIssues, ...extra);
@@ -45321,6 +45803,18 @@ function iconIssuesFor(state, screenName, opts) {
   if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
   return out;
 }
+function previewModel(res) {
+  const collapse = (n2) => {
+    const icon = res.nativeIcons.get(n2);
+    if (icon !== void 0) {
+      const parts2 = (n2.children ?? []).filter((c) => c.className === "Frame").length;
+      const preview = { name: n2.name, className: n2.className, properties: n2.properties, icon, parts: parts2 };
+      return preview;
+    }
+    return n2.children ? { ...n2, children: n2.children.map(collapse) } : n2;
+  };
+  return collapse(res.model);
+}
 function compileGui(rawBlueprint, opts = {}) {
   const blueprint = rawBlueprint.template ? {
     ...buildTemplateBlueprint(rawBlueprint),
@@ -45341,7 +45835,7 @@ function compileGui(rawBlueprint, opts = {}) {
     rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
-  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map() };
+  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map(), native: /* @__PURE__ */ new Map() };
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
     rootChildren.push(compileGuiNode(child, tokens, state));
@@ -45365,7 +45859,8 @@ function compileGui(rawBlueprint, opts = {}) {
     tokens,
     model,
     qa,
-    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) }
+    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) },
+    nativeIcons: state.native
   };
   if (rawBlueprint.emitController) {
     out.controller = generateGuiController(screenName, model);
@@ -53073,11 +53568,11 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 12 viral screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 15-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg2,
         mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
-        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
+        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
@@ -53139,13 +53634,17 @@ function registerTools(server, ctx) {
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : void 0;
       if (!a.write) {
-        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+        const native = res.nativeIcons.size;
+        const luauLines = luauCode ? luauCode.split("\n").length : void 0;
+        const preview = [native > 0 ? `${native} native icon(s) shown as one node each` : "", luauLines ? `write=true writes the ${luauLines}-line --!strict builder` : ""].filter(Boolean).join("; ");
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${preview ? ` Preview: ${preview}.` : ""}`, {
           dry_run: true,
           format: fmt,
           project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          ...luauCode ? { luau: luauCode } : { model: res.model },
+          model: previewModel(res),
+          ...luauLines ? { luau_lines: luauLines } : {},
           ...res.controller ? { controller: res.controller } : {}
         });
       }

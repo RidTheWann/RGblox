@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
+import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, VIEWPORT_PRESETS, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
 import { hexToOklch } from "../src/core/color.ts";
 import { addGlints, extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
 import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
@@ -12,6 +12,7 @@ import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
 import { fillContours, newImage, newMask, paintMask, toRgba8, transformContour, type Image } from "../src/core/raster.ts";
 import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
+import { fontFaceFor } from "../src/core/seq.ts";
 import { registerTools } from "../src/tools/registry.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
@@ -1002,6 +1003,22 @@ describe("icons in gui_build", () => {
     assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), []);
   });
 
+  it("keeps a bar's label clear of its icon, centred in the rest of the bar", () => {
+    const span = (icon?: string): [number, number] => {
+      const res = compileGui({ name: "T", children: [{ kind: "bar", name: "Xp", size: [0.6, 0.1], label: "Level 8: 1,240 / 2,000 XP", ...(icon ? { icon } : {}) }] });
+      const p = findNode(res.model, "BarLabel")!.properties as { Size: { UDim2: number[][] }; Position: { UDim2: number[][] }; AnchorPoint: { Vector2: number[] } };
+      const w = p.Size.UDim2[0]![0]!;
+      const x = p.Position.UDim2[0]![0]! - p.AnchorPoint.Vector2[0]! * w;
+      return [x, x + w];
+    };
+    const [l0, r0] = span();
+    assert.ok(Math.abs(l0 + r0 - 1) < 1e-9, "centred on the bar without an icon");
+    // The icon is centred on the bar's left end and 1.5 bar heights tall: on a bar six heights wide it reaches 0.125 in.
+    const [l1, r1] = span("star");
+    assert.ok(l1 >= 0.125, `the label starts at ${l1}, under the icon`);
+    assert.ok(r1 >= 0.95 && r1 <= 0.97, `and still runs to the right end (${r1})`);
+  });
+
   it("bars show the icon over their left end, toasts lead with it, slots hold it in the icon area", () => {
     const res = compileGui({
       name: "T",
@@ -1269,6 +1286,377 @@ describe("icons in gui_build", () => {
         assert.equal(res.isError, true, JSON.stringify(args));
       }
       assert.equal(existsSync(join(dir, "assets")), false);
+    } finally {
+      cleanup(dir);
+    }
+  });
+});
+
+describe("anti-slop QA rules", () => {
+  type Issue = { code: string; node: string; message: string; severity: string };
+  const at = (res: { qa: { issues: Issue[] } }, code: string): Issue[] => res.qa.issues.filter((i) => i.code === code);
+
+  it("warns about filler copy in labels, buttons and placeholders, and leaves real copy alone", () => {
+    const line = (name: string, y: number, text: string): GuiNode => ({ kind: "label", name, pos: [0.05, y], size: [0.4, 0.08], text });
+    const res = compileGui({
+      name: "Filler",
+      children: [
+        line("Blurb", 0.02, "Lorem ipsum dolor sit amet"),
+        { kind: "button", name: "Buy", pos: [0.5, 0.02], size: [0.3, 0.12], text: "Button" },
+        line("Owner", 0.12, "Made by John Doe"),
+        { kind: "input", name: "Search", pos: [0.05, 0.22], size: [0.4, 0.1] },
+        line("First", 0.34, "Item 1"),
+        line("Brand", 0.44, "ACME Corp"),
+        line("Note", 0.54, "TODO: real reward"),
+        line("Streak", 0.64, "Day 1"),
+        line("Column", 0.74, "Name"),
+        line("Rank", 0.84, "#1"),
+        { kind: "input", name: "Code", pos: [0.5, 0.74], size: [0.3, 0.1], placeholder: "Enter code" },
+      ],
+    });
+    const hits = at(res, "placeholder-copy");
+    assert.deepEqual(hits.map((i) => i.node).sort(), ["Blurb", "Brand", "Buy", "First", "Note", "Owner", "Search"]);
+    assert.ok(hits.every((i) => i.severity === "warning"));
+    assert.match(hits.find((i) => i.node === "Search")!.message, /PlaceholderText "Enter text\.\.\."/);
+    assert.match(hits.find((i) => i.node === "Buy")!.message, /Text "Button"/);
+  });
+
+  it("lets text ask for the theme's display or body font by role", () => {
+    const res = compileGui({
+      name: "Roles",
+      theme: "fantasy",
+      children: [
+        { kind: "label", name: "Big", size: [0.5, 0.1], text: "Dragon's Keep", font: "display" },
+        { kind: "label", name: "Small", pos: [0, 0.2], size: [0.5, 0.1], text: "Hold the gate", font: "body" },
+      ],
+    });
+    assert.match(JSON.stringify(findNode(res.model, "Big")!.properties?.FontFace), /Fondamento/);
+    assert.match(JSON.stringify(findNode(res.model, "Small")!.properties?.FontFace), /Merriweather/);
+  });
+
+  it("warns once per screen when text mixes more than three font families; weights of one family count once", () => {
+    const lines = (fonts: string[]): GuiNode[] =>
+      fonts.map((font, i) => ({ kind: "label", name: `Line${i + 1}`, pos: [0.05, 0.05 + i * 0.12], size: [0.6, 0.1], text: "Welcome back", font }));
+    const mixed = compileGui({ name: "Ransom", children: lines(["Arcade", "Bangers", "Creepster", "Oswald"]) });
+    const hits = at(mixed, "font-overload");
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0]!.node, "Ransom");
+    assert.match(hits[0]!.message, /4 font families \(Bangers, Creepster, Oswald, PressStart2P\)/);
+    assert.deepEqual(at(compileGui({ name: "Trio", children: lines(["Arcade", "Bangers", "Oswald"]) }), "font-overload"), []);
+    assert.deepEqual(at(compileGui({ name: "Weights", children: lines(["Gotham", "GothamBold", "GothamMedium", "GothamBlack", "Oswald"]) }), "font-overload"), []);
+
+    const label = (name: string, font: Record<string, unknown>): RojoModelNode => ({
+      name,
+      className: "TextLabel",
+      properties: { Size: { UDim2: [[0.5, 0], [0.1, 0]] }, Text: "Welcome back", ...font },
+    });
+    const family = (f: string) => ({ FontFace: { Font: { family: `rbxasset://fonts/families/${f}.json`, weight: "Regular", style: "Normal" } } });
+    const handMade: RojoModelNode = {
+      name: "Hand",
+      className: "ScreenGui",
+      properties: { ZIndexBehavior: { Enum: "Sibling" } },
+      children: [label("A", family("Bangers")), label("B", family("Creepster")), label("C", { Font: { Enum: "Oswald" } }), label("D", { Font: "Merriweather" })],
+    };
+    assert.equal(analyzeGui(handMade).issues.filter((i) => i.code === "font-overload").length, 1, "reads FontFace and legacy Font");
+  });
+
+  it("warns when a rounded child is as round as its rounded parent, and skips pills, scale corners and square parents", () => {
+    const res = compileGui({
+      name: "Corners",
+      children: [
+        {
+          kind: "panel",
+          name: "Card",
+          pos: [0.5, 0.5],
+          size: [0.6, 0.6],
+          anchor: [0.5, 0.5],
+          aspectRatio: 1.5,
+          cornerRadius: 12,
+          children: [
+            { kind: "button", name: "Same", pos: [0.05, 0.1], size: [0.4, 0.25], text: "Equip", cornerRadius: 12 },
+            { kind: "button", name: "Rounder", pos: [0.55, 0.1], size: [0.4, 0.25], text: "Sell", cornerRadius: 16 },
+            { kind: "button", name: "Nested", pos: [0.05, 0.6], size: [0.4, 0.25], text: "Trade", cornerRadius: 8 },
+            { kind: "button", name: "Pill", pos: [0.55, 0.6], size: [0.4, 0.25], text: "Gift", cornerRadius: 99 },
+          ],
+        },
+      ],
+    });
+    const hits = at(res, "radius-nesting");
+    assert.deepEqual(hits.map((i) => i.node).sort(), ["Card.Rounder", "Card.Same"]);
+    assert.match(hits.find((i) => i.node === "Card.Same")!.message, /12px is not smaller than the 12px of Card/);
+
+    const corner = (udim: [number, number]): RojoModelNode => ({ name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: udim } } });
+    const frame = (name: string, udim: [number, number] | undefined, kids: RojoModelNode[] = []): RojoModelNode => ({
+      name,
+      className: "Frame",
+      properties: { Size: { UDim2: [[0.5, 0], [0.3, 0]] } },
+      children: [...(udim ? [corner(udim)] : []), ...kids],
+    });
+    const handMade: RojoModelNode = {
+      name: "Hand",
+      className: "ScreenGui",
+      properties: { ZIndexBehavior: { Enum: "Sibling" } },
+      children: [
+        frame("Circle", [0.5, 0], [frame("InCircle", [0, 12])]),
+        frame("Pill", [0, 99], [frame("InPill", [0, 12])]),
+        frame("Square", [0, 0], [frame("InSquare", [0, 12])]),
+        frame("Round", [0, 12], [frame("Gap", undefined, [frame("Deep", [0, 12]), frame("Tucked", [0, 9])])]),
+      ],
+    };
+    assert.deepEqual(
+      analyzeGui(handMade).issues.filter((i) => i.code === "radius-nesting").map((i) => i.node),
+      ["Round.Gap.Deep"],
+    );
+  });
+
+  it("warns about buttons labelled with a lone symbol and names the icon to use", () => {
+    const btn = (name: string, text: string, extra: Partial<GuiNode> = {}): GuiNode => ({ kind: "button", name, text, size: [0.09, 1], ...extra });
+    const res = compileGui({
+      name: "Glyphs",
+      children: [
+        {
+          kind: "frame",
+          name: "Row",
+          size: [1, 0.2],
+          layout: { kind: "list", direction: "Horizontal", padding: 0.01 },
+          children: [
+            btn("CloseButton", "X"),
+            btn("AddCoins", "+"),
+            btn("Back", "<"),
+            btn("Help", "?"),
+            btn("More", "..."),
+            btn("Skill_X", "X"),
+            btn("Buy", "Buy +1"),
+            btn("Dismiss", "", { icon: "close" }),
+            btn("Quit", "✖"),
+            btn("ExitPanel", "x", { nineSlice: { image: "rbxassetid://1" } }),
+          ],
+        },
+      ],
+    });
+    const hits = at(res, "text-glyph-button");
+    assert.deepEqual(hits.map((i) => i.node).sort(), ["Row.AddCoins", "Row.Back", "Row.CloseButton", "Row.ExitPanel", "Row.Help", "Row.More"]);
+    const msg = (n: string) => hits.find((i) => i.node === `Row.${n}`)!.message;
+    assert.match(msg("CloseButton"), /icon: "close"/);
+    assert.match(msg("ExitPanel"), /icon: "close"/);
+    assert.match(msg("AddCoins"), /icon: "plus"/);
+    assert.match(msg("Back"), /icon: "chevron-left"/);
+    assert.match(msg("Help"), /icon: "question"/);
+    assert.match(msg("More"), /icon: "menu"/);
+    assert.ok(res.qa.issues.some((i) => i.code === "emoji-text" && i.node === "Row.Quit"), "an emoji glyph stays an emoji error");
+  });
+});
+
+describe("screen templates", () => {
+  const NEW_SCREENS = ["main-menu", "pause", "results", "codes", "rebirth"];
+  const SLOP = ["placeholder-copy", "font-overload", "radius-nesting", "text-glyph-button"];
+
+  it("adds main-menu, pause, results, codes and rebirth to the twelve screens", () => {
+    assert.equal(GUI_TEMPLATES.length, 17);
+    for (const t of NEW_SCREENS) assert.ok((GUI_TEMPLATES as readonly string[]).includes(t), t);
+  });
+
+  it("builds every template in every theme and style without filler copy, glyph buttons, font overload or corners as round as their parent's", () => {
+    const themes: GuiBlueprint["theme"][] = [...Object.keys(GUI_THEMES), ...GUI_STYLES.map((style) => ({ base: "minimal-dark", style }))];
+    for (const template of GUI_TEMPLATES) {
+      for (const theme of themes) {
+        const res = compileGui({ template, theme });
+        assert.deepEqual(res.qa.issues.filter((i) => SLOP.includes(i.code)), [], `${template}/${JSON.stringify(theme)}`);
+      }
+    }
+  });
+
+  it("lays out every template's top-level pieces without overlaps on phone, tablet and desktop", () => {
+    type Box = [number, number, number, number];
+    const ud = (v: unknown): number[] => ((v as { UDim2?: number[][] } | undefined)?.UDim2 ?? [[0, 0], [0, 0]]).flat();
+    /** Roblox's sizing as gui_build's QA models it: scale and offset, then UISizeConstraint, then the aspect ratio. */
+    const box = (n: RojoModelNode, [vw, vh]: readonly [number, number]): Box => {
+      const p = n.properties ?? {};
+      const [sx, ox, sy, oy] = ud(p.Size);
+      let [w, h] = [sx! * vw + ox!, sy! * vh + oy!];
+      const limits = n.children?.find((c) => c.className === "UISizeConstraint")?.properties;
+      const min = (limits?.MinSize as { Vector2?: number[] } | undefined)?.Vector2;
+      const max = (limits?.MaxSize as { Vector2?: number[] } | undefined)?.Vector2;
+      if (min) [w, h] = [Math.max(w, min[0]!), Math.max(h, min[1]!)];
+      if (max) [w, h] = [Math.min(w, max[0]!), Math.min(h, max[1]!)];
+      const aspect = n.children?.find((c) => c.className === "UIAspectRatioConstraint")?.properties?.AspectRatio as number | undefined;
+      if (aspect) [w, h] = w / h > aspect ? [h * aspect, h] : [w, w / aspect];
+      const [px, opx, py, opy] = ud(p.Position);
+      const [ax, ay] = (p.AnchorPoint as { Vector2?: number[] } | undefined)?.Vector2 ?? [0, 0];
+      const x = px! * vw + opx! - ax! * w;
+      const y = py! * vh + opy! - ay! * h;
+      return [x, y, x + w, y + h];
+    };
+    for (const template of GUI_TEMPLATES) {
+      const { model } = compileGui({ template });
+      const pieces = (model.children ?? []).filter((c) => !c.className.startsWith("UI") && c.properties?.Visible !== false);
+      for (const [vp, size] of Object.entries(VIEWPORT_PRESETS)) {
+        const boxes = pieces.map((c) => [c.name, box(c, size)] as const);
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const [a, b] = [boxes[i]![1], boxes[j]![1]];
+            const overlap = Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.5 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.5;
+            assert.ok(!overlap, `${template} on ${vp}: ${boxes[i]![0]} [${a.map(Math.round)}] overlaps ${boxes[j]![0]} [${b.map(Math.round)}]`);
+          }
+        }
+      }
+    }
+  });
+
+  it("main-menu: the game's title in the display font, PLAY leading a column of icon buttons, news off to the right", () => {
+    const res = compileGui({ template: "main-menu", title: "PET KINGDOM", theme: "cartoon" });
+    assert.equal(res.model.name, "MainMenuGui");
+    const title = findNode(res.model, "GameTitle")!;
+    assert.equal(title.properties?.Text, "PET KINGDOM");
+    assert.deepEqual(title.properties?.FontFace, fontFaceFor(res.tokens.font), "the title uses the theme's display font");
+    const column = findNode(res.model, "MenuButtons")!;
+    const buttons = column.children!.filter((c) => c.className === "TextButton");
+    assert.deepEqual(buttons.map((b) => b.name), ["PlayButton", "ShopButton", "CodesButton", "SettingsButton"]);
+    for (const b of buttons) {
+      assert.ok(b.children!.some((c) => /Icon$/.test(c.name ?? "")), `${b.name} has an icon`);
+      assert.ok((findNode(b, "Label")!.properties?.Text as string).length > 2, `${b.name} has a word`);
+    }
+    assert.equal(findNode(buttons[0]!, "Label")!.properties?.Text, "PLAY");
+    assert.equal(bgOf(buttons[0]!), parseColor(res.tokens.accent).join(), "PLAY is the accent action");
+    assert.ok(buttons.slice(1).every((b) => bgOf(b) !== bgOf(buttons[0]!)), "the other entries are quieter");
+    const sizeY = (n: RojoModelNode) => (n.properties?.Size as { UDim2: number[][] }).UDim2[1]![0]!;
+    assert.ok(buttons.slice(1).every((b) => sizeY(b) < sizeY(buttons[0]!)), "PLAY is the tallest");
+    const posX = (n: RojoModelNode) => (n.properties?.Position as { UDim2: number[][] }).UDim2[0]![0]!;
+    assert.ok(posX(column) < 0.2, "the menu sits on the left");
+    assert.ok(posX(findNode(res.model, "NewsCard")!) > 0.8, "the news card sits on the right");
+
+    const custom = compileGui({ template: "main-menu", items: [{ name: "Start", icon: "play" }, { name: "Pets", icon: "paw" }] });
+    const names = findNode(custom.model, "MenuButtons")!.children!.filter((c) => c.className === "TextButton").map((b) => b.name);
+    assert.deepEqual(names, ["StartButton", "PetsButton"]);
+    assert.ok(findNode(findNode(custom.model, "PetsButton")!, "PawIcon"));
+  });
+
+  it("pause: RESUME leads, quick sound toggles sit beside the actions, and there is no close cross", () => {
+    const res = compileGui({ template: "pause" });
+    assert.equal(res.model.name, "PauseGui");
+    assert.equal(findNode(res.model, "CloseButton"), undefined, "RESUME closes the pause screen");
+    assert.ok(findNode(findNode(res.model, "ResumeButton")!, "PlayIcon"));
+    assert.ok(findNode(findNode(res.model, "LobbyButton")!, "HomeIcon"));
+    assert.ok(findNode(res.model, "Toggle_Music"));
+    const custom = compileGui({ template: "pause", title: "TIME OUT", settings: [{ name: "CameraShake", kind: "toggle", value: false }] });
+    assert.ok(findNode(custom.model, "Toggle_CameraShake"));
+    assert.equal(findNode(custom.model, "Toggle_Music"), undefined);
+    assert.equal(findNode(custom.model, "TitleLabel")!.properties?.Text, "TIME OUT");
+  });
+
+  it("results: placement, stat rows with icons, rewards in the game's currencies with no add button, a level bar, then PLAY AGAIN", () => {
+    const res = compileGui({
+      template: "results",
+      title: "DEFEAT",
+      subtitle: "5TH OF 12",
+      items: [{ name: "Eliminations", value: "3", icon: "skull" }],
+      currencies: [{ name: "Coins", amount: "+120" }],
+    });
+    assert.equal(res.model.name, "ResultsGui");
+    assert.equal(findNode(res.model, "TitleLabel")!.properties?.Text, "DEFEAT");
+    assert.equal(findNode(res.model, "Placement")!.properties?.Text, "5TH OF 12");
+    const row = findNode(res.model, "Stat_Eliminations")!;
+    assert.ok(findNode(row, "SkullIcon"));
+    assert.equal(findNode(row, "Value")!.properties?.Text, "3");
+    const coins = findNode(res.model, "Coins")!;
+    assert.equal(findNode(coins, "AmountLabel")!.properties?.Text, "+120");
+    assert.equal(findNode(coins, "AddButton"), undefined, "rewards are not a shop");
+    assert.ok(findNode(res.model, "LevelBar"));
+    assert.ok(findNode(findNode(res.model, "PlayAgainButton")!, "RefreshIcon"));
+    assert.ok(findNode(findNode(res.model, "LobbyButton")!, "HomeIcon"));
+    const defaults = compileGui({ template: "results" });
+    assert.ok(findNode(defaults.model, "Stat_Eliminations") && findNode(defaults.model, "Gems"));
+  });
+
+  it("codes: a text box with a real placeholder, REDEEM with the check icon, and an empty status line for the server's answer", () => {
+    const res = compileGui({ template: "codes" });
+    assert.equal(res.model.name, "CodesGui");
+    const box = findNode(res.model, "CodeInput")!;
+    assert.equal(box.className, "TextBox");
+    assert.equal(box.properties?.PlaceholderText, "Enter code");
+    assert.equal(box.properties?.ClearTextOnFocus, false);
+    assert.ok(findNode(findNode(res.model, "RedeemButton")!, "CheckIcon"));
+    assert.equal(findNode(res.model, "StatusLabel")!.properties?.Text, "");
+    assert.ok(findNode(res.model, "GiftIcon"));
+  });
+
+  it("rebirth: the multiplier now and next, what the player gains, the cost bar, and REBIRTH in the warning colour", () => {
+    const res = compileGui({ template: "rebirth" });
+    assert.equal(res.model.name, "RebirthGui");
+    assert.ok(findNode(res.model, "NowCard") && findNode(res.model, "NextCard"));
+    assert.ok(findNode(res.model, "ArrowRightIcon"));
+    assert.ok(findNode(findNode(res.model, "CostBar")!, "CoinIcon"));
+    const button = findNode(res.model, "RebirthButton")!;
+    assert.equal(bgOf(button), parseColor(res.tokens.warning).join());
+    assert.ok(findNode(button, "RefreshIcon"));
+    const custom = compileGui({
+      template: "rebirth",
+      items: [{ name: "Pet slots", value: "+1", icon: "paw" }],
+      bars: [{ name: "CostBar", label: "3 / 10 Wins", value: 3, max: 10, icon: "trophy" }],
+    });
+    assert.ok(findNode(findNode(custom.model, "Reward_PetSlots")!, "PawIcon"));
+    assert.ok(findNode(findNode(custom.model, "CostBar")!, "TrophyIcon"));
+  });
+
+  it("gives template bars and items icons: HUD bars a heart and a star, hotbar and shop items their objects", () => {
+    const hud = compileGui({ template: "hud" });
+    assert.ok(findNode(findNode(hud.model, "HealthBar")!, "HeartIcon"));
+    assert.ok(findNode(findNode(hud.model, "XpBar")!, "StarIcon"));
+    const hotbar = findNode(hud.model, "BottomHotbar")!.children!.filter((c) => c.className === "Frame" && c.name?.startsWith("Hotbar_"));
+    assert.equal(hotbar.length, 4);
+    for (const slot of hotbar) assert.ok(findNode(slot, "IconArea")!.children!.some((c) => /Icon$/.test(c.name ?? "")), slot.name);
+    assert.deepEqual(findNode(hud.model, "BottomLeftStats")!.properties?.Position, { UDim2: [[0.04, 0], [0.96, 0]] });
+    const shop = compileGui({ template: "shop" });
+    const slots = findNode(shop.model, "ItemGrid")!.children!.filter((c) => c.className === "Frame");
+    assert.equal(slots.length, 6);
+    for (const slot of slots) assert.ok(findNode(slot, "IconArea")!.children!.some((c) => /Icon$/.test(c.name ?? "")), slot.name);
+  });
+
+  it("a bar takes its fill from a variant, and an explicit barColor still wins", () => {
+    const res = compileGui({
+      name: "Bars",
+      children: [
+        { kind: "bar", name: "Hp", size: [0.4, 0.06], variant: "danger" },
+        { kind: "bar", name: "Xp", pos: [0, 0.1], size: [0.4, 0.06], variant: "secondary", barColor: "#123456" },
+        { kind: "bar", name: "Plain", pos: [0, 0.2], size: [0.4, 0.06] },
+      ],
+    });
+    const fill = (bar: string) => bgOf(findNode(findNode(res.model, bar)!, "Fill")!);
+    assert.equal(fill("Hp"), parseColor(res.tokens.danger).join());
+    assert.equal(fill("Xp"), parseColor("#123456").join());
+    assert.equal(fill("Plain"), parseColor(res.tokens.success).join());
+  });
+
+  it("gui_build dry runs show each native icon as one line and still write every part", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      const dry = parseResult(await call("gui_build", { template: "shop", format: "model.json" }));
+      assert.equal(dry.isError, false, dry.summary);
+      const icon = findNode(dry.data.model as RojoModelNode, "SwordIcon") as (RojoModelNode & { icon?: string; parts?: number }) | undefined;
+      assert.ok(icon, "the icon keeps its name");
+      assert.equal(icon.className, "Frame");
+      assert.equal(icon.icon, "sword");
+      assert.ok((icon.parts ?? 0) >= 2);
+      assert.equal(icon.children, undefined);
+      assert.match(dry.summary, /native icon/);
+      const full = compileGui({ template: "shop" }).model;
+      assert.ok(JSON.stringify(dry.data.model).length < JSON.stringify(full).length * 0.75, "the preview is leaner");
+      const wrote = parseResult(await call("gui_build", { template: "shop", format: "model.json", write: true }));
+      assert.equal(wrote.isError, false, wrote.summary);
+      const written = JSON.parse(readFileSync(join(dir, wrote.data.file as string), "utf8")) as RojoModelNode;
+      assert.ok(findNode(written, "SwordIcon")!.children!.length > 2, "the file keeps every part");
+
+      // A Luau dry run previews the same tree and says how long the builder is, instead of returning its source.
+      const luauDry = parseResult(await call("gui_build", { template: "shop", format: "luau" }));
+      assert.equal(luauDry.data.luau, undefined);
+      assert.ok((luauDry.data.luau_lines as number) > 100);
+      assert.equal((findNode(luauDry.data.model as RojoModelNode, "SwordIcon") as { icon?: string }).icon, "sword");
+      assert.ok(JSON.stringify(luauDry.data).length < 30000, `${JSON.stringify(luauDry.data).length} chars`);
+      const luauWrote = parseResult(await call("gui_build", { template: "shop", format: "luau", write: true }));
+      const source = readFileSync(join(dir, luauWrote.data.file as string), "utf8");
+      assert.equal(source.split("\n").length, luauDry.data.luau_lines);
+      assert.match(source, /SwordIcon/);
     } finally {
       cleanup(dir);
     }
