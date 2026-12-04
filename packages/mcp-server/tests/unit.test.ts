@@ -1042,7 +1042,8 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
       assert.ok(classes.has("ColorCorrectionEffect"), mood);
       assert.ok(classes.has("SunRaysEffect"), mood);
       assert.match(rig.luauApplier, /^--!strict/);
-      assert.match(rig.luauApplier, /Enum\.LightingTechnology\.Future/);
+      assert.match(rig.luauApplier, /Enum\.LightingStyle\.(Realistic|Soft)/);
+      assert.doesNotMatch(rig.luauApplier, /Technology/);
     }
 
     const terrainLuau = generateTerrainLuau({ biome: "tropical-island", size: 120, seed: 42 });

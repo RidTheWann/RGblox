@@ -144,8 +144,9 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         arguments: { mode: "lighting", lighting: "cyberpunk-night" },
       });
       const worldLightingText = (worldLighting.content as Array<{ text: string }>)[0]!.text;
-      assert.match(worldLightingText, /Dry run Future lighting rig \(cyberpunk-night\):/);
-      assert.match(worldLightingText, /Enum\.LightingTechnology\.Future/);
+      assert.match(worldLightingText, /Dry run lighting rig \(cyberpunk-night, LightingStyle Realistic\):/);
+      assert.match(worldLightingText, /Enum\.LightingStyle\.Realistic/);
+      assert.doesNotMatch(worldLightingText, /Technology/);
       const worldDry = await client.callTool({
         name: "world_build",
         arguments: { biome: "tropical-island", format: "luau", emit_terrain: true },

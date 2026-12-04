@@ -646,10 +646,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "world_build",
     {
-      description: "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      description: "Build AAA Roblox world zones (6 biomes, 8 lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
-        mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
+        mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
         biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
         lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
         world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting)."),
@@ -681,7 +681,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         const rig = compileLightingRig(a.lighting as LightingMood | undefined);
         const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
         if (!a.write) {
-          return ok(`Dry run Future lighting rig (${rig.mood}): ${rig.children.length} effect/sky child(ren).`, {
+          return ok(`Dry run lighting rig (${rig.mood}, LightingStyle ${String(rig.lightingProps.LightingStyle)}): ${rig.children.length} effect/sky child(ren).`, {
             dry_run: true,
             mood: rig.mood,
             lighting_props: rig.lightingProps,
