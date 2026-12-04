@@ -9,6 +9,7 @@
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Contributors"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2dd4bf" alt="Pull requests welcome"></a>
+  <a href="https://github.com/sponsors/RidTheWann"><img src="https://img.shields.io/badge/sponsor-RidTheWann-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor RidTheWann"></a>
   <br>
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Google%20Antigravity-2dd4bf" alt="Works with Claude Code and Google Antigravity">
 </p>
@@ -21,6 +22,7 @@
   <a href="#faq">FAQ</a> ·
   <a href="#contributing">Contributing</a> ·
   <a href="#security">Security</a> ·
+  <a href="#sponsor">Sponsor</a> ·
   <a href="docs/CAPABILITIES.md">Capabilities</a>
 </p>
 
@@ -447,6 +449,15 @@ Found a vulnerability? **Please do not open a public issue.** Report it privatel
 which versions get fixes and what to include are in **[SECURITY.md](SECURITY.md)**. How RGblox protects your place is
 explained in [Your place stays safe](#your-place-stays-safe) and the [threat model](docs/threat-model.md).
 
+## Sponsor
+
+RGblox is created and maintained by **Ridwan Gatro** ([@RidTheWann](https://github.com/RidTheWann)). It is free and
+open source. If it saves you time on your games, you can support its development through GitHub Sponsors.
+
+<p align="center">
+  <a href="https://github.com/sponsors/RidTheWann"><img src="https://img.shields.io/badge/Sponsor%20Ridwan%20Gatro-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Ridwan Gatro on GitHub Sponsors"></a>
+</p>
+
 ## Star history
 
 If RGblox helps you, a star helps other Roblox creators find it.
@@ -468,6 +479,8 @@ If RGblox helps you, a star helps other Roblox creators find it.
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
   <a href="SECURITY.md">Security</a> ·
+  <a href="https://github.com/sponsors/RidTheWann">Sponsor</a> ·
   <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
+  Created and maintained by <a href="https://github.com/RidTheWann">Ridwan Gatro</a><br>
   <sub>RGblox is an independent project and is not affiliated with or endorsed by Roblox Corporation, Anthropic or Google. Roblox and Roblox Studio are trademarks of Roblox Corporation.</sub>
 </p>

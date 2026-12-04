@@ -9,6 +9,7 @@
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2dd4bf" alt="Pull request dipersilakan"></a>
+  <a href="https://github.com/sponsors/RidTheWann"><img src="https://img.shields.io/badge/sponsor-RidTheWann-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsori RidTheWann"></a>
   <br>
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Google%20Antigravity-2dd4bf" alt="Bekerja dengan Claude Code dan Google Antigravity">
 </p>
@@ -21,6 +22,7 @@
   <a href="#tanya-jawab">Tanya jawab</a> ·
   <a href="#kontribusi">Kontribusi</a> ·
   <a href="#keamanan">Keamanan</a> ·
+  <a href="#sponsor">Sponsor</a> ·
   <a href="docs/CAPABILITIES.md">Kapabilitas</a>
 </p>
 
@@ -449,6 +451,16 @@ versi yang mendapat perbaikan, dan apa saja yang perlu dicantumkan ada di **[SEC
 melindungi place Anda dijelaskan di [Place Anda tetap aman](#place-anda-tetap-aman) dan di
 [threat model](docs/threat-model.md).
 
+## Sponsor
+
+RGblox dibuat dan dikelola oleh **Ridwan Gatro** ([@RidTheWann](https://github.com/RidTheWann)). RGblox gratis dan
+open source. Jika RGblox menghemat waktu Anda dalam membuat game, Anda bisa mendukung pengembangannya lewat GitHub
+Sponsors.
+
+<p align="center">
+  <a href="https://github.com/sponsors/RidTheWann"><img src="https://img.shields.io/badge/Sponsor%20Ridwan%20Gatro-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsori Ridwan Gatro di GitHub Sponsors"></a>
+</p>
+
 ## Riwayat star
 
 Jika RGblox membantu Anda, beri star agar kreator Roblox lain ikut menemukannya.
@@ -470,6 +482,8 @@ Jika RGblox membantu Anda, beri star agar kreator Roblox lain ikut menemukannya.
   <a href="CONTRIBUTING.md">Kontribusi</a> ·
   <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
   <a href="SECURITY.md">Keamanan</a> ·
+  <a href="https://github.com/sponsors/RidTheWann">Sponsor</a> ·
   <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
+  Dibuat dan dikelola oleh <a href="https://github.com/RidTheWann">Ridwan Gatro</a><br>
   <sub>RGblox adalah proyek independen dan tidak berafiliasi dengan atau didukung oleh Roblox Corporation, Anthropic, maupun Google. Roblox dan Roblox Studio adalah merek dagang Roblox Corporation.</sub>
 </p>
