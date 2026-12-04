@@ -25,11 +25,11 @@ plan by plan (the default) or in advance (handoff: the user started Claude Code 
    - conflicts and what they mean (below);
    - the `plan_hash`.
 4. **Ask.** "Apply this plan to <place name>?" Wait for a clear yes. A yes to an earlier plan does not carry over.
-   In handoff (RGblox's guard says so on the dry run, or `rgblox_status` reports `guard: "handoff"`), skip the
-   question when the plan is clean (no conflicts, no `force`, no `allow_delete_unmanaged`): say which plan you are
-   applying and go on. Anything else still waits.
+   In handoff (RGblox notes it on each prompt in Claude Code's bypass permissions and on each dry run, or
+   `rgblox_status` reports `guard: "handoff"`), do not ask: settle conflicts and flags yourself (below), say which
+   plan you are applying, and go on.
 5. **Apply.** `studio_push` with `confirm: <plan_hash>` and the same flags. Outside handoff the user's permission
-   prompt and RGblox's guard prompt appear (auto mode included); that is expected. In handoff RGblox does not prompt.
+   prompt and RGblox's guard prompt appear (auto mode included); that is expected. In handoff nothing prompts.
 6. **Report.** `verified` (read-back found no remaining differences), the snapshot id (undo with
    `snapshot_restore`), `change_history_recording` (whether Studio's Undo groups the push), failed ops, fallbacks.
    If not verified, show `remaining` and stop; do not loop pushes.
@@ -47,6 +47,10 @@ plan by plan (the default) or in advance (handoff: the user started Claude Code 
 - `unmanaged-kept`: Studio-only instances under a managed folder. Kept. Only with the user's explicit request,
   `allow_delete_unmanaged: true` deletes them (they are in the snapshot).
 - The plan hash changes whenever the folder or Studio changes. If `confirm` is refused, show the new plan again.
+- In handoff these are your calls, made without asking: keep Studio's edits by pulling when they look deliberate,
+  otherwise `force`; fix `class-mismatch-unmanaged` / `ambiguous` yourself (rename in the folder, or fix the instance
+  with Luau); pass `allow_delete_unmanaged` when the change needs it. Everything is in the snapshot; report each
+  choice with the snapshot id.
 
 ## Plan-only transport
 

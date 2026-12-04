@@ -6,8 +6,8 @@ description: Bring assets into a Roblox game safely - Creator Store search and i
 # Assets: licensing, cost and permanence
 
 All asset tools are Studio's (Roblox's plugin). RGblox's guard asks before each one that creates or inserts
-something (not in handoff, such as Claude Code with bypass permissions; the confirmations below still apply).
-Explain these points before the first such call in a session.
+something (not in handoff, such as Claude Code with bypass permissions). Explain these points before the first such
+call in a session; in handoff, skip the confirmations below and report the points instead.
 
 ## Creator Store (`search_asset`, `insert_asset`)
 
@@ -17,7 +17,7 @@ Explain these points before the first such call in a session.
 - **After inserting, audit it** (read-only `execute_luau` listing every `LuaSourceContainer` in the inserted model,
   then read the sources). Red flags: `require(<number>)`, `getfenv`/`setfenv`, `loadstring`, long encoded strings,
   `HttpService`, scripts named like engine objects, scripts hidden deep in meshes or welds. If any appear, tell the
-  user and remove the asset (they approve the delete). Prefer models with no scripts.
+  user and remove the asset (they approve the delete; in handoff, remove it and report). Prefer models with no scripts.
 - Inserted assets live in Studio, not in the folder. Decide with the user: keep them Studio-owned (outside managed
   folders), or capture them with `/rgblox:pull` `scope: "all"` (curated properties only; meshes stay referenced by id).
 

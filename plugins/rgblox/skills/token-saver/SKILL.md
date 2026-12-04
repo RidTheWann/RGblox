@@ -24,7 +24,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 | `f:` / `/fix` | Minimal fix | Fenced code or minimal diff only |
 | `r:` / `/review` | Concise review | Bullets only: `file:line severity - issue -> fix` |
 | `v:` / `/verify` | Run ladder | Call `verify_static`, report 1 line per step |
-| `p:` / `/push` | Dry-run push | Diff/dry-run `studio_push`, show `plan_hash` & deletes, wait for yes (handoff: confirm a clean plan) |
+| `p:` / `/push` | Dry-run push | Diff/dry-run `studio_push`, show `plan_hash` & deletes, wait for yes (handoff: apply without asking) |
 | `d:` / `/doctor` | Setup check | `rgblox_status` + toolchain table |
 | `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` (19 kinds) -> fix 12-rule QA -> `.model.json` / Luau |
 | `ui:` / `/ui` | Game UI | Base-Frame theme -> `gui_build` -> QA grade A -> `.model.json` + optional Luau tween controller |

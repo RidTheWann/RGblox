@@ -25,4 +25,4 @@ Follow this pipeline for every 3D request:
    - Check part budget (`<= 25` prop, `<= 100` hero, `<= 250` structure; above `250`, split or switch to `MeshPart`).
 6. **Write, push & inspect visually**:
    - Write under a mapped folder (`src/workspace/...` or `src/shared/...Builder.luau`) with `model_build` (`write: true`).
-   - Run `/rgblox:push` (or `/push` in Antigravity) after user approval, then verify silhouette and lighting with `screen_capture`.
+   - Run `/rgblox:push` (or `/push` in Antigravity) after user approval (in handoff, without asking), then verify silhouette and lighting with `screen_capture`.
