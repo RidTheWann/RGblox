@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
-import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakDb, type Biquad } from "../src/core/audio/dsp.ts";
+import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakDb, spectralCentroid, type Biquad } from "../src/core/audio/dsp.ts";
 import { renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
+import { run, which } from "../src/util/exec.ts";
+import { fixtures, pkgRoot } from "./helpers.ts";
+import { analyzeSfxKit, analyzeWav, CLIENT_SOUNDS, compileSfxKit, recordAtlas, renderAtlas, renderPresetSound, resolveCue, SFX_PACK_NAMES, SFX_PRESET_NAMES, SFX_PRESETS, SFX_QA_RULES, type SfxCueSpec } from "../src/core/sfx.ts";
 
+const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
 const sha = (b: Uint8Array): string => createHash("sha256").update(b).digest("hex");
 
 /** |H(e^{jw})| of a normalized biquad. */
@@ -132,5 +139,170 @@ describe("audio DSP core (ADR-014)", () => {
       assert.ok(r.samples.length > 1000 && Number.isFinite(r.lufs), layer.wave);
     }
     assert.throws(() => renderRecipe({ layers: [{ wave: "sine", freq: 440, gain: -400, decay: 0.1 }] }), /renders silence/);
+  });
+});
+
+describe("sound kits: presets, atlas, config and QA (ADR-014)", () => {
+  it("every preset renders on target: peak under -1 dBFS, loudness near -18 LUFS, no DC, seamless loops, short one-shots", () => {
+    for (const name of SFX_PRESET_NAMES) {
+      const p = SFX_PRESETS[name];
+      const r = renderPresetSound(name);
+      const seconds = r.samples.length / r.sampleRate;
+      assert.ok(r.peakDb <= -1 + 1e-6, `${name} peak ${r.peakDb}`);
+      assert.ok(Math.abs(r.lufs - -18) <= 3, `${name} loudness ${r.lufs}`);
+      assert.ok(Math.abs(dcOffset(r.samples)) < 0.005, `${name} dc`);
+      if (p.loop) assert.ok(loopSeam(r.samples) < 4, `${name} seam ${loopSeam(r.samples)}`);
+      else assert.ok(seconds <= (p.category === "ui" ? 1.5 : 4), `${name} lasts ${seconds}s`);
+      if (p.native) assert.ok(CLIENT_SOUNDS.includes(p.native), `${name} native ${p.native}`);
+    }
+  });
+
+  it("presets sound like their family: UI ticks are bright and short, explosions are low and long", () => {
+    const click = renderPresetSound("ui-click");
+    const boom = renderPresetSound("explosion");
+    assert.ok(spectralCentroid(click.samples, 48000) > 1500, "ui-click is bright");
+    assert.ok(click.samples.length / 48000 < 0.2, "ui-click is short");
+    assert.ok(spectralCentroid(boom.samples, 48000) < 1500, "explosion is low");
+    assert.ok(boom.samples.length / 48000 > 0.6, "explosion has a tail");
+    assert.ok(spectralCentroid(renderPresetSound("footstep-grass").samples, 48000) > spectralCentroid(renderPresetSound("land").samples, 48000), "grass steps are brighter than a landing thud");
+  });
+
+  it("every pack compiles at grade A; before the atlas is recorded only one warning lists the silent cues", () => {
+    for (const pack of SFX_PACK_NAMES) {
+      const kit = compileSfxKit({ pack });
+      assert.equal(kit.qa.issues.filter((i) => i.severity === "error").length, 0, `${pack}: ${JSON.stringify(kit.qa.issues)}`);
+      assert.equal(kit.qa.grade, "A", `${pack}: ${JSON.stringify(kit.qa.issues)}`);
+      const missing = kit.qa.issues.filter((i) => i.code === "sfx-asset-missing");
+      assert.ok(missing.length <= 1, pack);
+      for (const cue of kit.cues) {
+        if (cue.assets.length === 0) assert.match(missing[0]!.message, new RegExp(cue.name), `${pack}: ${cue.name} is listed as silent`);
+      }
+    }
+  });
+
+  it("the atlas lays cues out in order with silent gaps, inside Roblox's import limits", () => {
+    const atlas = renderAtlas({ pack: "combat" });
+    const d = decodeWav(atlas.wav);
+    assert.equal(d.sampleRate, 48000);
+    assert.equal(atlas.manifest.format, "rgblox-sfx-atlas/1");
+    const regions = Object.entries(atlas.manifest.cues).sort((a, b) => a[1].start - b[1].start);
+    assert.ok(regions.length >= 8);
+    assert.ok(regions[0]![1].start >= 0.05);
+    for (let i = 1; i < regions.length; i++) assert.ok(regions[i]![1].start - regions[i - 1]![1].end >= 0.2, `gap before ${regions[i]![0]}`);
+    const rms = (a: number, b: number): number => {
+      let s = 0;
+      const x = d.data[0]!;
+      const i0 = Math.round(a * 48000);
+      const i1 = Math.round(b * 48000);
+      for (let i = i0; i < i1; i++) s += x[i]! ** 2;
+      return Math.sqrt(s / Math.max(1, i1 - i0));
+    };
+    for (let i = 1; i < regions.length; i++) assert.ok(rms(regions[i - 1]![1].end + 0.02, regions[i]![1].start - 0.02) < 1e-4, "gaps are silent");
+    for (const [name, r] of regions) assert.ok(rms(r.start, r.end) > 0.005, `${name} has sound in its region`);
+    assert.ok(atlas.wav.length < 20 * 1024 * 1024 && atlas.manifest.seconds < 420);
+    assert.equal(atlas.manifest.pcm, sha(atlas.wav.subarray(44)));
+  });
+
+  it("falls back to client sounds before the atlas id is recorded, then plays every cue from the atlas", () => {
+    const before = compileSfxKit({ pack: "movement" });
+    const jump = before.cues.find((c) => c.name === "jump")!;
+    assert.deepEqual(jump.assets, [{ id: "rbxasset://sounds/action_jump.mp3" }]);
+    assert.deepEqual(before.cues.find((c) => c.name === "dash")!.assets, []);
+    const atlas = renderAtlas({ pack: "movement" });
+    assert.throws(() => recordAtlas(atlas.manifest, atlas.wav, "rbxassetid://0"), /asset id/);
+    assert.throws(() => recordAtlas(atlas.manifest, encodeWav(new Float32Array(10), 48000), "rbxassetid://12345"), /does not match/);
+    const recorded = recordAtlas(atlas.manifest, atlas.wav, "12345");
+    assert.equal(recorded.asset, "rbxassetid://12345");
+    const after = compileSfxKit({ pack: "movement" }, recorded);
+    for (const cue of after.cues) {
+      const region = recorded.cues[cue.name]!;
+      assert.deepEqual(cue.assets, [{ id: "rbxassetid://12345", region: [region.start, region.end], ...(region.loop ? { loopRegion: [region.start, region.end] } : {}) }], cue.name);
+    }
+    assert.equal(after.qa.issues.filter((i) => i.code === "sfx-asset-missing").length, 0);
+    // A re-render with other content keeps no stale id; the same content keeps it.
+    assert.equal(renderAtlas({ pack: "movement" }, recorded).manifest.asset, "rbxassetid://12345");
+    const changed = renderAtlas({ pack: "combat" }, recorded);
+    assert.equal(changed.manifest.asset, undefined);
+    assert.equal(changed.droppedAsset, "rbxassetid://12345");
+    assert.equal(compileSfxKit({ pack: "movement" }, { ...recorded, pcm: "different" }).cues.find((c) => c.name === "dash")!.assets.length, 0, "a stale pairing is ignored");
+  });
+
+  it("custom cues: own recipes join the atlas, own asset ids are used as given", () => {
+    const kit = compileSfxKit({
+      cues: [
+        { name: "door-creak", recipe: { layers: [{ wave: "saw", freq: 90, freqEnd: 140, filter: { type: "bandpass", freq: 700, q: 6 }, attack: 0.05, decay: 0.5, tremolo: { rate: 23, depth: 0.7 } }] }, spatial: true, rolloff: { min: 5, max: 60 } },
+        { name: "theme", assets: ["rbxassetid://987654"], category: "music", loop: true },
+        "coin",
+      ],
+    });
+    assert.deepEqual(kit.cues.map((c) => c.name), ["door-creak", "theme", "coin"]);
+    assert.deepEqual(kit.cues.find((c) => c.name === "theme")!.assets, [{ id: "rbxassetid://987654" }]);
+    const atlas = renderAtlas({ cues: [{ name: "door-creak", recipe: { layers: [{ wave: "saw", freq: 90, decay: 0.4 }] } }, "coin"] });
+    assert.deepEqual(Object.keys(atlas.manifest.cues).sort(), ["coin", "door-creak"]);
+  });
+
+  it("each SFX QA rule fires on a sound kit that breaks it", () => {
+    const stat = { seconds: 0.5, loop: false, peakDb: -1, lufs: -18, dc: 0, seam: 0 };
+    const codes = (cues: SfxCueSpec[], stats: Record<string, typeof stat> = {}, kit: { maxVoices?: number; atlasSeconds?: number; atlasBytes?: number } = {}): string[] =>
+      analyzeSfxKit(cues.map((c) => resolveCue(c)), stats, kit).issues.map((i) => i.code);
+    assert.ok(codes([{ name: "a", assets: ["rbxasset://sounds/swordslash.wav"] }]).includes("sfx-unknown-native"));
+    assert.ok(codes([{ name: "a", assets: ["rbxassetid://0"] }]).includes("sfx-placeholder-asset"));
+    assert.ok(codes([{ name: "a", assets: ["https://example.com/a.mp3"] }]).includes("sfx-placeholder-asset"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, peakDb: 0.5 } }).includes("sfx-clipping"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, lufs: -26 } }).includes("sfx-loudness-off"));
+    assert.ok(codes([{ name: "a", preset: "wind-loop" }], { a: { ...stat, loop: true, seam: 12 } }).includes("sfx-loop-seam"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, dc: 0.02 } }).includes("sfx-dc-offset"));
+    assert.ok(codes([{ name: "a", preset: "coin", pitchJitter: 0, volumeJitter: 0 }]).includes("sfx-no-variation"));
+    assert.ok(codes([{ name: "a", preset: "ui-click", spatial: true, rolloff: { min: 5, max: 50 } }]).includes("sfx-ui-spatial"));
+    assert.ok(codes([{ name: "a", preset: "explosion", rolloff: { min: 50, max: 10 } }]).includes("sfx-3d-range"));
+    assert.ok(codes([{ name: "a", preset: "explosion", rolloff: { min: 10, max: 900 } }]).includes("sfx-3d-range"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], {}, { maxVoices: 64 }).includes("sfx-voice-budget"));
+    assert.ok(codes([{ name: "a", preset: "coin", volume: 4 }]).includes("sfx-hot-volume"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, seconds: 6 } }).includes("sfx-long-oneshot"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], {}, { atlasSeconds: 500 }).includes("sfx-import-limits"));
+    assert.ok(codes([{ name: "a", preset: "coin" }, { name: "a", preset: "gem" }]).includes("sfx-duplicate-cue"));
+    assert.ok(codes([{ name: "a", preset: "coin" }]).includes("sfx-asset-missing"));
+    for (const rule of SFX_QA_RULES) assert.ok(typeof rule === "string");
+    assert.equal(SFX_QA_RULES.length, 15);
+  });
+
+  it("checks a WAV against Roblox's import rules before upload", () => {
+    const ok = analyzeWav(encodeWav(renderPresetSound("coin").samples, 48000));
+    assert.deepEqual(ok.issues.filter((i) => i.severity === "error"), []);
+    const hi = new Uint8Array(encodeWav(new Float32Array(9600).fill(0.1), 48000));
+    new DataView(hi.buffer).setUint32(24, 96000, true);
+    assert.ok(analyzeWav(hi).issues.some((i) => i.code === "sfx-import-limits" && /48 kHz/.test(i.message)));
+    const long = encodeWav(new Float32Array(8000 * 60 * 7.5), 8000);
+    assert.ok(analyzeWav(long).issues.some((i) => i.code === "sfx-import-limits" && /7 minutes/.test(i.message)));
+  });
+});
+
+describe("SFX config passes the Luau toolchain", () => {
+  it("type-checks under --!strict, passes selene and is StyLua-formatted", { skip: which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "luau-lsp or RGBLOX_DEFINITIONS missing" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-sfx-lint-"));
+    try {
+      for (const f of [".luaurc", "stylua.toml", "selene.toml"]) copyFileSync(join(TEMPLATES, f), join(dir, f));
+      const atlas = renderAtlas({ pack: ["ui", "combat"] });
+      const recorded = recordAtlas(atlas.manifest, atlas.wav, "rbxassetid://555");
+      const kits = {
+        "SfxConfig.luau": compileSfxKit({ pack: ["ui", "combat"], cues: [{ name: "theme", assets: ["rbxassetid://987654"], category: "music", loop: true }] }, recorded).configLuau,
+        "NativeConfig.luau": compileSfxKit({ pack: ["movement", "footsteps"], buses: { music: 0.3 } }).configLuau,
+      };
+      for (const [f, code] of Object.entries(kits)) writeFileSync(join(dir, f), code);
+      const files = Object.keys(kits);
+      const r = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", ...files], { cwd: dir });
+      assert.deepEqual((r.stdout + r.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l)), []);
+      if (which("selene")) {
+        copyFileSync(join(fixtures, "selene-std", "roblox.yml"), join(dir, "roblox.yml"));
+        const s = await run(which("selene")!, ["--display-style=quiet", ...files], { cwd: dir });
+        assert.equal(s.code, 0, s.stdout + s.stderr);
+      }
+      if (which("stylua")) {
+        const s = await run(which("stylua")!, ["--check", ...files], { cwd: dir });
+        assert.equal(s.code, 0, s.stdout + s.stderr);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
