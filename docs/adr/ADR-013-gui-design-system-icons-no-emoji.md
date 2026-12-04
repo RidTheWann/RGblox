@@ -13,7 +13,8 @@
   view so the style looks like this" with a reference sheet of Roblox item icons ("like this picture, used a lot in
   viral Roblox games"), and after a first preview: "the view from the top left is better, and the 3D texture not too
   thick; make the 3D style and point of view resemble this". The `3d` finish (below) follows that direction.
-- Amends: ADR-008 (GUI engine). Related: ADR-002 (20-tool ceiling), ADR-004 (safety), `docs/threat-model.md` T7
+- Amends: ADR-008 (GUI engine). Related: ADR-002 and ADR-011 (20-tool ceiling), ADR-004 (safety),
+  `docs/threat-model.md` T7
 - Research: `docs/research/2026-12-04.md`
 
 ## Context
@@ -171,12 +172,12 @@ its line count (chosen). This changes the dry-run contract for existing callers;
   stroke weight or fonts it depends on (`soft` 20, `tactical` 2, `pixel` 0 with the pixel font). Gloss, rails and
   inner borders are frames, so they are left out of any node that lays its children out: the review of the icon
   commits found the gloss frame taking a slot in icon buttons' list layouts in six themes.
-- **Palettes**: `paletteFrom(colors, mode)` builds every theme colour from one to three seed colours (accent,
-  secondary, background) in OKLCH (`src/core/color.ts`: Oklab conversion, gamut mapping by reducing chroma, WCAG 2
-  contrast). The accent stays exact; neutrals take the background's hue; text reaches 7:1 on the background and both
-  surfaces, muted text 4.5:1; a missing secondary is split-complementary, moved to magenta when it would land on
-  indigo or violet (hue 255-315); success, warning and danger keep hues 148, 75 and 25. Light mode follows a light
-  background or `mode: "light"`. Twelve curated palettes are seeds for the same generator.
+- **Palettes**: `paletteFrom(colors, mode)` (`src/core/palette.ts`) builds every theme colour from one to three seed
+  colours (accent, secondary, background) in OKLCH (`src/core/color.ts`: Oklab conversion, gamut mapping by reducing
+  chroma, WCAG 2 contrast). The accent stays exact; neutrals take the background's hue; text reaches 7:1 on the
+  background and both surfaces, muted text 4.5:1; a missing secondary is split-complementary, moved to magenta when it
+  would land on indigo or violet (hue 255-315); success, warning and danger keep hues 148, 75 and 25. Light mode
+  follows a light background or `mode: "light"`. Twelve curated palettes are seeds for the same generator.
 - **Themes**: the ten names stay, each built from two or three seed colours by the generator (the simulator theme
   overrides its surfaces with saturated blues), with its own style and title and body fonts. No theme or rarity colour
   comes from the old utility palette, and no accent is indigo or violet. The default is `minimal-dark`: coral on

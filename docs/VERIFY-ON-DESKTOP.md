@@ -1,15 +1,16 @@
 # Verify RGblox on Live Roblox Studio (Claude Code & Google Antigravity)
 
 Everything in this file needs a real Roblox Studio, so it cannot run in CI. Each step lists the exact action and the
-expected result (using `/rgblox:<cmd>` in Claude Code or `/<cmd>` in Google Antigravity). Record results in the table at the end (or paste the `selftest` output). Until a row is
-filled in, the capability it covers stays **unverified** in `docs/CAPABILITIES.md`.
+expected result (using `/rgblox:<cmd>` in Claude Code or `/<cmd>` in Google Antigravity). Record results in the Results table below (or paste the `selftest` output). Until a row is
+filled in, the capability it covers stays **unverified** in `docs/CAPABILITIES.md`, except for what an owner report
+(the last table) shows.
 
 Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to File once so `save_place` would work).
 
 ## 0. Prerequisites (one time)
 
 1. Node.js 22 or later: `node --version` prints `v22.x` or higher.
-2. Claude Code Desktop up to date (Claude Code >= 2.1.281).
+2. Claude Code Desktop up to date (Claude Code >= 2.1.295: the guard's `onFailure: "block"` needs it).
 3. Roblox Studio installed and signed in. In Studio: **Assistant > ... > Manage MCP Servers > Enable Studio as MCP
    server** turned on.
 4. Recommended: Roblox's official plugin (`/plugin` -> search "Roblox Studio" -> install). RGblox works without it in
@@ -130,7 +131,7 @@ In the SmokeTest folder: ask for a HUD (`ui: coin HUD with shop button, cartoon 
 (`3d: stylized treasure chest`). Both tools dry-run first; approve `write: true`, then `/rgblox:push` and approve.
 
 Expected: the GUI appears under `StarterGui` and on screen in Play (F5) at phone, tablet and desktop sizes (Studio's
-device emulator); the prop appears in `Workspace` at R15 scale with no z-fighting. Record the project mode and file
+device emulator); the prop appears in `Workspace.Map` at R15 scale with no z-fighting. Record the project mode and file
 format (`.model.json` or Luau builder) used.
 
 ## 13. Character animation

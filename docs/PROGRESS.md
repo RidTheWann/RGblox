@@ -6,7 +6,7 @@ A box is ticked only when the evidence named next to it exists in the repo or in
 Status labels used across the repo (details per capability in `docs/CAPABILITIES.md`):
 
 - **verified-headless**: proven by an automated test in this repo (CI or `npm test`), without Roblox Studio.
-- **verified-in-studio**: proven by the owner running `/rgblox:selftest` or a step in `docs/VERIFY-ON-DESKTOP.md` on a real Studio, with the result recorded there.
+- **verified-in-studio**: proven by the owner running `/rgblox:selftest` or a step in `docs/VERIFY-ON-DESKTOP.md` on a real Studio, with the result recorded there, or by an owner report recorded there (R1-R3), which proves only what its evidence shows.
 - **unverified**: designed and implemented, not yet proven.
 
 ## Phase 0: Recon
@@ -173,7 +173,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 ## Readiness gate
 
 - [x] All P0 items done
-- [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
+- [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
 - [x] Automated test suite passes (291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
@@ -183,7 +183,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including step 9b (handoff) and the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
@@ -218,3 +218,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   use has not shown (push transport, Studio Undo, conflicts, guard prompts, several Studios, and the GUI icons, styles
   and screens of PR #9) stay unverified until the checklist covers them. Skills and the animator agent now say what is
   proven in Studio instead of calling rendering and playback unverified.
+- 2026-12-04: Documentation audit at the owner's request ("audit everything; update whatever is stale"): every README,
+  `docs/` file, ADR, skill and agent checked against the code. Fixed: stale counts (291 tests, 255 eval cases, phases
+  0-14, 20 tools in ADR-002), the Claude Code minimum (2.1.295, where the guard's `onFailure: "block"` arrived; the
+  docs said 2.1.281), wrong lighting mood values and world QA thresholds in `world-lighting`, model QA rule names and
+  blueprint enums in `modeling-3d`, the auto output format (Luau only for Script Sync), threat-model rows (risky
+  patterns, the three Studio-writing tools, `verify_playtest`, icon atlas writes), a CAPABILITIES row for the native
+  push path, supersession lines in the ADRs (ADR records keep the counts of their time), and the `playtester` agent,
+  whose `disallowedTools` now blocks the writes its own text rules out.

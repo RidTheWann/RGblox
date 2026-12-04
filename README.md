@@ -29,11 +29,11 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 - **Let Claude work without stopping to ask**: run Claude Code with **bypass permissions** (desktop app: turn it on in Settings, then choose it in the mode menu; terminal: `claude --dangerously-skip-permissions`). RGblox then stops asking too: Claude syncs, runs code and settles conflicts by itself and tells you what it changed; publishing stays blocked. Use it on a place you can restore. In every other mode, Auto included, RGblox asks before it changes your place.
 
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: RGblox is **used for game development in live Roblox Studio**, from Google Antigravity and Claude Code Desktop (owner reports R1-R3 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md)). Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**291 automated tests**, **233 trigger + 22 outcome evals**). Finer Studio checks that real use has not shown yet (Studio Undo of a push, conflicts, guard prompts, several Studios, and the newest GUI icons, styles and screens) stay `unverified` until the checklist in that file covers them. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: RGblox is **used for game development in live Roblox Studio**, from Google Antigravity and Claude Code Desktop (owner reports R1-R3 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md)). Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**291 automated tests**, **233 trigger + 22 outcome evals**). Finer Studio checks that real use has not shown yet (the push transport, Studio Undo of a push, conflicts, guard prompts and handoff, several Studios, and the newest GUI icons, styles and screens) stay `unverified` until the checklist in that file covers them. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 >
-> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max) directly in their game project: a sword-slash wave and slash animation built with RGblox are part of the game ([screenshots](docs/evidence/)). The session also found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent. This proves the use it shows, not the rest of the checklist.
+> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max) directly in their game project: a sword-slash wave and slash animation built with RGblox are part of the game ([screenshots](docs/evidence/)). The session also found that an RGblox bent Beam rendered as a vertical ribbon rather than a crescent (fixed since: `slash-arc` now faces the camera; the Studio re-check is VERIFY step 14.4). This proves the use it shows, not the rest of the checklist.
 
 ---
 
@@ -101,7 +101,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 
 ## Setup details
 
-**Requirements**: Node.js 22+, Roblox Studio (signed in) with **Enable Studio as MCP server** turned on, and **Claude Code** 2.1.281 or later or **Google Antigravity** (App, CLI, or IDE).
+**Requirements**: Node.js 22+, Roblox Studio (signed in) with **Enable Studio as MCP server** turned on, and **Claude Code** 2.1.295 or later (the guard blocks a Studio write when the guard itself fails only from 2.1.295) or **Google Antigravity** (App, CLI, or IDE).
 
 - **Other ways to install**: in the desktop app, **+** > **Add plugins** lists plugins from marketplaces you have added. In a terminal with Claude Code older than 2.1.292, add the marketplace first:
   ```bash
@@ -145,10 +145,10 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 | `f:` / `/fix` | Bug fix | Minimal diff or fenced fix only |
 | `r:` / `/review` | Code review | Bullets only: `file:line severity - issue -> fix` |
 | `v:` / `/verify` | Static checks | Runs `verify_static`, 1 line per step |
-| `p:` / `/push` | Studio sync | Dry-run `studio_push`, prints `plan_hash` & deletes, waits for approval |
+| `p:` / `/push` | Studio sync | Dry-run `studio_push`, prints `plan_hash` & deletes, waits for approval (handoff: applies without asking) |
 | `d:` / `/doctor` | Diagnostics | Compact table via `rgblox_status` |
 | `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (19 kinds) -> fix 12-rule QA -> output |
-| `ui:` / `/ui` | Game GUI | Base-Frame theme -> `gui_build` -> QA grade A -> output + controller |
+| `ui:` / `/ui` | Game GUI | Theme + style + palette -> `gui_build` (icons, no emoji) -> QA grade A -> output + controller |
 | `w:` / `/world` | World & Lighting | Biome + 10–30s sightlines + `Future` lighting + Terrain -> `world_build` -> QA grade A |
 | `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` -> Anim QA grade A -> clips + AnimGraph |
 | `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` -> VFX QA grade A -> template + `VfxPlayer` |
@@ -157,7 +157,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 
 ## Safety Guarantees
 
-- **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require the exact recomputed `plan_hash`. Builder tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default to `write: false`, strictly contain written paths inside the project root, and never overwrite scripts or runtimes they did not write.
+- **Dry-run & approval token**: `studio_push`, `studio_pull`, `snapshot_restore`, and `studio_selftest` preview changes first and require an exact confirm value (the recomputed `plan_hash`, `pull_hash` or `restore_hash`; `"run-selftest"` for the selftest). Builder tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default to `write: false`, strictly contain written paths inside the project root, and never overwrite scripts or runtimes they did not write.
 - **No accidental publish or save**: RGblox never calls `save_place` or publish endpoints and never uploads animations or assets; the PreToolUse guard denies Open Cloud publish/version POSTs and, in its default mode, asks before destructive `execute_luau`, permanent uploads, or Studio writes (`onFailure: "block"`).
 - **Handoff only under bypass permissions**: in Manual, Accept edits, Plan and Auto modes the guard prompts before confirmed Studio writes, risky Luau, saves, uploads and Open Cloud writes (in `dontAsk` those prompts become refusals), and Claude waits for your yes before it applies a plan. Start Claude Code with **bypass permissions** and RGblox hands off completely: no RGblox prompts and no questions from Claude, which applies plans, settles conflicts, deletes unmanaged instances and makes permanent writes (uploads, generation, Open Cloud) on its own and reports them with snapshot ids for undo (earlier versions prompted in bypass sessions too). Only publishing stays blocked, and forged RGblox payloads are refused. Only you can start a session with bypass permissions (a project's settings cannot), so there is nothing to configure. Google Antigravity has no such mode: set `RGBLOX_GUARD=handoff` in the environment that starts it, never in a project file ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)).
 - **Zero unmanaged deletes & zero telemetry**: Managed deletes only target `RGbloxManaged` instances; Studio content and tool outputs are treated as untrusted data; only opt-in checksummed download is `globalTypes.d.luau`. See [`docs/threat-model.md`](docs/threat-model.md).
@@ -171,13 +171,13 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Claude Code marketplace manifest (`rgblox`) |
 | [`plugins/rgblox/`](plugins/rgblox/README.md) | Dual-provider plugin (Claude Code & Antigravity): skills, agents, rules, hooks, configs, bundled `dist/`, evals |
 | [`packages/mcp-server/`](packages/mcp-server/) | TypeScript MCP server source, hooks, MockStudio, tests |
-| [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless` vs `unverified`) |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–12) & readiness gate |
+| [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Evidence-backed status table (`verified-headless`, `verified-in-studio`, `unverified`) |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Phase checklist (Phases 0–14) & readiness gate |
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T22) |
 | [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-013`) |
-| [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
+| [`evals/README.md`](evals/README.md) | Eval harness & 255-case corpus (233 trigger + 22 outcome) documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
@@ -210,7 +210,7 @@ npm run typecheck
 npm run build                      # Regenerate plugins/rgblox/dist (CI checks drift & permissive licenses)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 142 tests
+npm test                           # Install Lune/StyLua/selene/luau-lsp/Rojo on PATH for all 291 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

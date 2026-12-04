@@ -1,7 +1,9 @@
 # ADR-008: ForgeGUI-Inspired Native GUI Engine (`gui_build`) & UX QA
 
 - Date: 2026-12-02
-- Status: accepted; amended by ADR-013 (2026-12-04: no-emoji rule, original icons, styles, palettes, more screens)
+- Status: accepted; extended by ADR-009 (2026-12-02: `glam` and `cozy` themes, four screen kits, contrast rule, Luau
+  output); sequence and enum output fixed by ADR-011; amended by ADR-013 (2026-12-04: no-emoji rule, original icons
+  and `mode: "icons"`, styles, palettes, retuned themes, more screens, lean dry-run output)
 
 ## Context
 
@@ -30,9 +32,9 @@ An audit of **ForgeGUI** (AI-powered game UI generator for Roblox/Unity/Unreal) 
    - Check 11 rules (`reset-on-spawn-hud`, `zindex-conflict`, `pixel-size-root`, `missing-aspect-constraint`, `missing-text-constraint`, `unsafe-top-bar`, `tiny-touch-target`, `nine-slice-missing-center`, `scroll-missing-auto-canvas`, `unselectable-button`, `high-gui-count`), compute Phone (`844x390`), Tablet (`1024x768`), Desktop (`1920x1080`) button sizes, and output score (`0-100`) + grade (`A-F`).
 4. **Expanded Property Sync & MCP Surface (`gui_build`, tool #17)**:
    - Extend `CURATED_PROPS` with `ScrollingFrame`, `CanvasGroup`, `ViewportFrame`, `UIScale`, `UIFlexItem`, `UIPageLayout`, `SliceCenter`/`SliceScale` on `ImageLabel`/`ImageButton`, and safe-area properties on `ScreenGui`.
-   - Register `gui_build` (dry-run by default; `build`, `inspect`, `presets` modes) alongside subagent `ui-designer` and enriched `ui` skill references. Tool ceiling stays at 18 (`_tools.json` compact at 15,227 bytes).
+   - Register `gui_build` (dry-run by default; `build`, `inspect`, `presets` modes) alongside subagent `ui-designer` and enriched `ui` skill references. Raises tool ceiling note cleanly from 16 to 17 tools.
 
 ## Consequences
 
 - Every ForgeGUI-style workflow runs locally, deterministically, and without external HTTP/cloud credit lock-in, while staying fully compatible with optional imported 9-slice `rbxassetid://` art.
-- Live Studio rendering fidelity and `TextService` filtering remain `unverified` until exercised on Desktop against real Roblox Studio (`docs/VERIFY-ON-DESKTOP.md`).
+- Owner report R1 showed generated GUI rendering in a Roblox session of the owner's game (`verified-in-studio` by owner report, `docs/CAPABILITIES.md`). Phone and tablet layouts, `TextService` filtering and the icons, styles and screens of ADR-013 remain `unverified` until exercised on Desktop (`docs/VERIFY-ON-DESKTOP.md` steps 12 and 15-17).

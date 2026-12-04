@@ -1,7 +1,9 @@
 # ADR-009: Strictly Optional Rojo & Trending Worldwide 3D/GUI Kits
 
 - Date: 2026-12-02
-- Status: accepted
+- Status: accepted; amended by ADR-011 (2026-12-03: Rojo-valid sequence and enum forms, and Luau builders rewritten so
+  they parse, which none did before) and ADR-013 (2026-12-04: themes retuned, each with a style of its own; `TopGloss`
+  only where the `gloss` token is on: the `glossy` style sets it, `bevel` no longer does)
 
 ## Context
 

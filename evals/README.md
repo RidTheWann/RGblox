@@ -23,11 +23,11 @@ Evals call the model with your credentials (cost). Start small:
 cd plugins/rgblox
 # one skill, one run, no baseline arm
 claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --allow-tools Write
-# everything, with the no-plugin baseline (expensive: 250 cases [228 trigger + 22 outcome across 22 skills] x 3 runs x 2 arms)
+# everything, with the no-plugin baseline (expensive: 255 cases [233 trigger + 22 outcome across 22 skills] x 2 arms; every case sets runs: 1)
 claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
 ```
 
-`--allow-tools Write` is needed by cases that create files (`init`, `luau-core`, `ui`).
+`--allow-tools Write` is needed by cases that create files (`init`, `luau-core`, `modeling-3d`, `ui`).
 
 ## Results so far
 
@@ -52,5 +52,6 @@ suite-wide verify mock failed (mock moved to `outcome-verify`), and `init` needs
 The full suite with baseline has not been run yet; that is the owner's call because of cost.
 The `animation` and `vfx` cases (added 2026-12-03, 6 + 5 trigger prompts and one outcome case each) have not been run
 with a model yet; run them with `--tag animation` and `--tag vfx`.
-The icon prompts for `ui` (`trigger-ui-pos-6`, `trigger-ui-pos-7`, `trigger-ui-neg-6`) and the `outcome-ui` no-emoji
-grader (added 2026-12-04) have not been run with a model yet either; run them with `--tag ui`.
+The GUI prompts added 2026-12-04 (icons, styles, palettes and the new screens: `trigger-ui-pos-6` to
+`trigger-ui-pos-12`, `trigger-ui-neg-6` to `trigger-ui-neg-8`, `trigger-modeling-3d-neg-6`) and the `outcome-ui`
+no-emoji grader have not been run with a model yet either; run them with `--tag ui` and `--tag modeling-3d`.

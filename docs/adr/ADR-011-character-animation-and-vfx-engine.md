@@ -9,7 +9,7 @@
 
 RGblox already compiles 3D models (`model_build`, ADR-007/010), GUIs (`gui_build`, ADR-008/009) and worlds
 (`world_build`, ADR-010). The owner has used `gui_build` and `model_build` through Google Antigravity (Gemini 4 Neon,
-effort Xhigh) on a live game (`docs/VERIFY-ON-DESKTOP.md`, results row R1). What was missing is motion. The owner asked
+effort Xhigh) on a live game (`docs/VERIFY-ON-DESKTOP.md`, owner report R1). What was missing is motion. The owner asked
 for animation and VFX tooling "like Unreal Engine":
 
 - **Animation Sequence / Skeleton / AnimNotify** -> Roblox `KeyframeSequence` -> `Keyframe` -> nested `Pose` (per
@@ -171,8 +171,12 @@ Tool shape:
 ## Consequences
 
 - Tool count 18 -> 20; `_tools.json` grows by two schemas.
-- In-game behaviour (Animator playback, marker timing, IKControl solving, particle rendering, built-in texture paths,
-  camera shake) stays `unverified` until the owner runs the new steps in `docs/VERIFY-ON-DESKTOP.md`.
+- Owner report R2 shows an RGblox sword-slash animation and a reworked RGblox slash VFX in use in the owner's game
+  (`verified-in-studio`, partial, in `docs/CAPABILITIES.md`). It also found the `slash-arc` beam rendering as a
+  vertical ribbon, since made camera-facing (Studio re-check: VERIFY step 14.4). The rest of the in-game behaviour
+  (AnimGraph blending and actions, marker timing, IKControl solving, particle rendering in Play, built-in texture
+  paths, follow, camera shake) stays `unverified` until the owner runs steps 13 and 14 of
+  `docs/VERIFY-ON-DESKTOP.md`.
 - Publishing animations remains a manual Studio step; the generated config holds `rbxassetid://0` until then.
 - Files written before this change with legacy sequence arrays still push (the decoder accepts both forms), but they
   still do not build with Rojo until rebuilt.

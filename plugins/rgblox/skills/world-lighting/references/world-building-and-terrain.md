@@ -4,8 +4,8 @@ Call `world_build` with `mode: "presets"` for available biomes and lighting mood
 
 ## Sightlines & Composition Rules
 
-1. **10–30 Second Sightline Rule**: from the `SpawnLocation`, the player must immediately see a **Hero Landmark** (`>= 18` studs tall, elevated/lit/silhouetted) along a clear unobstructed corridor within 10–30 seconds of walking.
-2. **Spawn Clearance Buffer**: keep non-ground obstacles `>= 10` studs away from any `SpawnLocation` pad (`spawn-clutter` World QA check).
+1. **10–30 Second Sightline Rule**: from the `SpawnLocation`, the player must immediately see a **Hero Landmark** (`>= 22` studs tall, or `missing-landmark` warns; elevated/lit/silhouetted) along a clear unobstructed corridor within 10–30 seconds of walking.
+2. **Spawn Clearance Buffer**: keep non-ground obstacles `>= 10` studs away from any `SpawnLocation` pad; the `spawn-clutter` World QA check flags any within `6` studs.
 3. **Zone Separation**: place distinct functional zones (`spawn`, `landmark`, `midground`, `path`, `prop`) with non-intersecting AABB footprints (`zone-overlap` QA check).
 4. **Foreground -> Midground -> Hero Layering**: frame players with low collisionless foreground clutter (`prop_cluster`, boulders, fences), guide paths with `catenary` festoons or light fixtures, and anchor identity with a tall centerpiece landmark.
 
@@ -14,11 +14,11 @@ Call `world_build` with `mode: "presets"` for available biomes and lighting mood
 | Biome | Default Lighting | Style | Key Elements |
 | --- | --- | --- | --- |
 | `tropical-island` | `golden-hour` | `cozy` | Coastal spawn dock, cove cabin, lighthouse landmark, granite boulders, palm trees, `island` terrain |
-| `cyber-city-hub` | `cyberpunk-night` | `cyberpunk` | Plaza spawn, twin neon skyscrapers, `catenary` cables, rooftop holographic signs, `flat` terrain |
+| `cyber-city-hub` | `cyberpunk-night` | `cyberpunk` | Plaza spawn, twin neon skyscrapers, `catenary` cables, rooftop holographic signs, `hills` terrain |
 | `japanese-sanctuary` | `cozy-dusk` | `anime` | Torii gate entry, tiered shrine pagoda landmark, lantern avenue, sakura groves, `hills` terrain |
 | `haunted-manor-grounds` | `horror-fog` | `horror` | Iron-gate spawn, gothic manor focal structure, dead pines, eerie cemetery fences, `hills` terrain |
-| `tactical-arena` | `stylized-day` | `tactical` | Mirrored team spawns, central sniper tower landmark, ballistic bunker cover, `flat` arena |
-| `fashion-plaza` | `glam-pastel` | `glam` | Ribbon-arch spawn, illuminated runway stage, VIP pillars & neon catenary, `flat` plaza |
+| `tactical-arena` | `stylized-day` | `tactical` | Mirrored team spawns, central sniper tower landmark, ballistic bunker cover, `plaza` terrain |
+| `fashion-plaza` | `glam-pastel` | `glam` | Ribbon-arch spawn, illuminated runway stage, VIP pillars & neon catenary, `plaza` terrain |
 
 ## Procedural `Workspace.Terrain` Generator (`emit_terrain`)
 
@@ -27,8 +27,8 @@ Call `world_build` with `mode: "presets"` for available biomes and lighting mood
 ## Streaming & Performance Guardrails
 
 - Set `ModelStreamingMode: "Atomic"` on zoned `Model` buildings/props (`12..120` parts) so streamed structures appear whole rather than piecemeal (`missing-streaming-mode` check).
-- Keep total shadow-casting lights (`Shadows: true`) at `<= 6` across the world (`shadow-light-overload` check).
-- Keep manual blockout part counts under `1500` per world (`excessive-world-parts` check); offload large landmasses to `Workspace.Terrain` and repetitive props to `MeshPart`.
+- Keep total shadow-casting lights (`Shadows: true`) at `<= 10` across the world (`shadow-light-overload` check).
+- Keep manual blockout part counts at `1200` or fewer per world (`excessive-world-parts` check); offload large landmasses to `Workspace.Terrain` and repetitive props to `MeshPart`.
 
 ## Example `world_build` Custom Zone Blueprint
 

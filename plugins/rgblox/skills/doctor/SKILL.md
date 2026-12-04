@@ -12,7 +12,7 @@ without asking. Do not install anything or change settings yourself; give the ex
 ## Checks
 
 1. **Node.js >= 22** (`node --version`). RGblox's server and hooks run on it. FAIL fix: install Node 22 LTS or newer.
-2. **Claude Code version** (`claude --version`). Plugin MCP validation needs >= 2.1.281; WARN if older.
+2. **Claude Code version** (`claude --version`). RGblox needs >= 2.1.295 (the guard blocks a Studio write when the guard itself fails only from there; plugin MCP validation needs >= 2.1.281); WARN if older.
 3. **RGblox server**: call `rgblox_status`. If the tool is missing, the RGblox MCP server did not start: tell the
    user to run `/mcp` and look at `plugin:rgblox:rgblox` (usually Node missing from PATH).
 4. **Transport** (from `rgblox_status.transport`):
