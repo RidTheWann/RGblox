@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { suggestIcon } from "../core/gui.ts";
-import { ATLAS_FORMAT, ICON_CELLS, ICON_FINISHES, renderIconAtlas, sha256, type IconAtlasManifest, type IconFinish } from "../core/icon-atlas.ts";
+import { ATLAS_FORMAT, ATLAS_MAX_SIZE, ICON_CELLS, ICON_FINISHES, renderIconAtlas, sha256, type IconAtlasManifest, type IconFinish } from "../core/icon-atlas.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, isIconName, SYSTEM_ICON_NAMES } from "../core/icons.ts";
 import { isPlainObject, prettyJson } from "../util/json.ts";
 import { fail, ok, type ToolResult } from "./context.ts";
@@ -20,10 +20,13 @@ export interface IconSetPaths {
 
 export type AtlasStatus =
   | { status: "not-rendered" }
+  | { status: "invalid"; reason: string }
   | { status: "rendered" | "uploaded" | "changed"; finish: string; cell: number; icons: number; image?: string };
 
 export interface StoredAtlas {
   manifest?: IconAtlasManifest;
+  /** Why the manifest on disk cannot be used (not JSON, or a field gui_build reads is malformed). */
+  invalid?: string;
   /** The PNG on disk no longer matches the manifest's sha256 (edited or replaced after the manifest was written). */
   stale: boolean;
   status: AtlasStatus;
@@ -46,22 +49,57 @@ function abs(rootAbs: string, relPath: string): string {
   return out;
 }
 
-function parseManifest(text: string): IconAtlasManifest | undefined {
+const HEX64 = /^[0-9a-f]{64}$/;
+const isInt = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
+const isPair = (v: unknown, lo: number, hi: number): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((n) => isInt(n, lo, hi));
+
+/**
+ * The manifest, or what is wrong with it. Everything gui_build reads is checked, because a hand-edited or truncated
+ * manifest would otherwise reach the model as garbage. Entries for icon names this version does not know are kept and
+ * never read; a bare asset id in `image` is read as rbxassetid://.
+ */
+export function parseManifest(text: string): { manifest: IconAtlasManifest } | { error: string } {
+  let m: unknown;
   try {
-    const m = JSON.parse(text) as unknown;
-    if (!isPlainObject(m) || m.format !== ATLAS_FORMAT || typeof m.sha256 !== "string" || !isPlainObject(m.icons)) return undefined;
-    return m as unknown as IconAtlasManifest;
+    m = JSON.parse(text);
   } catch {
-    return undefined;
+    return { error: "it is not JSON" };
   }
+  if (!isPlainObject(m)) return { error: "it is not a JSON object" };
+  if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
+  if (typeof m.set !== "string") return { error: "set is missing" };
+  if (!(ICON_FINISHES as readonly unknown[]).includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  if (!(ICON_CELLS as readonly unknown[]).includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
+  if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
+  if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
+  if (typeof m.pixels !== "string" || !HEX64.test(m.pixels)) return { error: "pixels is not a hex digest" };
+  let image: string | undefined;
+  if (m.image !== undefined) {
+    image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : undefined;
+    if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
+  }
+  if (!isPlainObject(m.icons)) return { error: "icons is not an object" };
+  const [w, h] = m.size;
+  for (const [name, entry] of Object.entries(m.icons)) {
+    const fits =
+      isPlainObject(entry) &&
+      isPair(entry.offset, 0, ATLAS_MAX_SIZE) &&
+      isPair(entry.size, 1, ATLAS_MAX_SIZE) &&
+      entry.offset[0] + entry.size[0] <= w &&
+      entry.offset[1] + entry.size[1] <= h;
+    if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
+  }
+  return { manifest: { ...(m as unknown as IconAtlasManifest), ...(image ? { image } : {}) } };
 }
 
-/** Reads a set's manifest and checks its PNG; a missing or unreadable manifest counts as not rendered. */
+/** Reads a set's manifest and checks its PNG; a missing manifest counts as not rendered, a malformed one as invalid. */
 export function readIconAtlas(rootAbs: string, set: string): StoredAtlas {
   const paths = iconSetPaths(set);
   const manifestAbs = abs(rootAbs, paths.manifest);
-  const manifest = existsSync(manifestAbs) ? parseManifest(readFileSync(manifestAbs, "utf8")) : undefined;
-  if (!manifest) return { stale: false, status: { status: "not-rendered" } };
+  if (!existsSync(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
+  const parsed = parseManifest(readFileSync(manifestAbs, "utf8"));
+  if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
+  const manifest = parsed.manifest;
   const pngAbs = abs(rootAbs, paths.png);
   const stale = existsSync(pngAbs) && sha256(readFileSync(pngAbs)) !== manifest.sha256;
   const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
@@ -105,6 +143,7 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
   if (a.atlas_image !== undefined) {
     const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : undefined;
     if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
+    if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
     if (!current.manifest) return fail(`No atlas at ${paths.manifest} yet; render it first with mode=icons write=true, then upload ${paths.png}.`);
     if (current.stale) return fail(`${paths.png} changed after ${paths.manifest} was written; render the atlas again before recording an upload.`);
     if (a.write !== true) {
@@ -129,9 +168,36 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
   const cell = Number(a.icon_cell ?? 128);
   if (!(ICON_CELLS as readonly number[]).includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
 
+  let atlas;
+  try {
+    atlas = renderIconAtlas({ set, icons, finish, cell });
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+  // The upload holds when the new sheet has the same pixels and layout as the one it was recorded for. PNG bytes are
+  // not compared: another zlib build can deflate the same pixels differently.
+  const previous = current.manifest?.image;
+  const kept = Boolean(previous && !current.stale && current.manifest?.pixels === atlas.manifest.pixels);
+  const dropped = previous && !kept ? previous : undefined;
+  const upload = kept ? "kept" : "needed";
+  // SVGs of icons that leave the set were written by an earlier render; nothing else in the folder is touched.
+  const svgDirAbs = abs(rootAbs, paths.svg_dir);
+  const svgsRemoved = existsSync(svgDirAbs)
+    ? readdirSync(svgDirAbs)
+        .filter((file) => file.endsWith(".svg") && isIconName(file.slice(0, -4)) && !atlas.svgs[file.slice(0, -4)])
+        .sort()
+    : [];
+  const [w, h] = atlas.manifest.size;
+
   if (a.write !== true) {
+    const uploadNote = kept
+      ? "the recorded upload stays (same pixels)"
+      : dropped
+        ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again`
+        : "upload the PNG once afterwards";
+    const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
     return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells) into ${paths.png}.`,
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}`,
       {
         dry_run: true,
         system: SYSTEM_ICON_NAMES,
@@ -140,34 +206,20 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
         cells: ICON_CELLS,
         files: paths,
         atlas: current.status,
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...(dropped ? { dropped_image: dropped } : {}), svgs_removed: svgsRemoved },
       },
     );
   }
 
-  let atlas;
-  try {
-    atlas = renderIconAtlas({ set, icons, finish, cell });
-  } catch (e) {
-    return fail((e as Error).message);
-  }
-  // Rendering is deterministic: the same icons, finish and cell give the same bytes, so an earlier upload still holds.
-  const previous = current.manifest?.image;
-  const kept = Boolean(previous && !current.stale && current.manifest?.sha256 === atlas.manifest.sha256);
-  const svgDirAbs = abs(rootAbs, paths.svg_dir);
   mkdirSync(svgDirAbs, { recursive: true });
   writeFileSync(abs(rootAbs, paths.png), atlas.png);
   writeFileSync(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : undefined)));
   for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync(join(svgDirAbs, `${name}.svg`), svg);
-  // SVGs of icons that left the set were written by an earlier render; nothing else in the folder is touched.
-  for (const file of readdirSync(svgDirAbs)) {
-    const name = file.endsWith(".svg") ? file.slice(0, -4) : "";
-    if (isIconName(name) && !atlas.svgs[name]) rmSync(join(svgDirAbs, file));
-  }
-  const [w, h] = atlas.manifest.size;
+  for (const file of svgsRemoved) rmSync(join(svgDirAbs, file));
   const next = kept
     ? "Same image as before: upload kept."
-    : previous
-      ? "The image changed: upload again and record the new atlas_image."
+    : dropped
+      ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.`
       : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
   return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
     files: paths,
@@ -177,6 +229,8 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
     finish,
     cell,
     icons: icons.length,
-    upload: kept ? "kept" : "needed",
+    upload,
+    ...(dropped ? { dropped_image: dropped } : {}),
+    svgs_removed: svgsRemoved,
   });
 }

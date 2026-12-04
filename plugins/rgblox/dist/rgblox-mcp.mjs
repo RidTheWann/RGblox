@@ -13610,12 +13610,12 @@ var $ZodCheckMultipleOf = /* @__PURE__ */ $constructor("$ZodCheckMultipleOf", (i
 var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat", (inst, def) => {
   $ZodCheck.init(inst, def);
   def.format = def.format || "float64";
-  const isInt = def.format?.includes("int");
-  const origin = isInt ? "int" : "number";
+  const isInt2 = def.format?.includes("int");
+  const origin = isInt2 ? "int" : "number";
   const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
   inst._zod.check = (payload) => {
     const input2 = payload.value;
-    if (isInt) {
+    if (isInt2) {
       if (!Number.isInteger(input2)) {
         payload.issues.push({
           expected: origin,
@@ -16278,14 +16278,14 @@ function handleReadonlyResult(payload) {
 function leafPattern(schema) {
   const def = schema._zod.def;
   let pattern = def.pattern;
-  let isInt = !!def.format?.includes("int");
+  let isInt2 = !!def.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
       pattern = d.pattern;
-    isInt || (isInt = !!d.format?.includes("int"));
+    isInt2 || (isInt2 = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
     if (lo !== void 0 && (minimum === void 0 || lo > minimum))
@@ -16300,7 +16300,7 @@ function leafPattern(schema) {
   if (minimum !== void 0 || maximum !== void 0)
     return string({ minimum, maximum }).source;
   const own2 = schema._zod.pattern;
-  return (isInt && own2 === number ? integer : own2)?.source;
+  return (isInt2 && own2 === number ? integer : own2)?.source;
 }
 function partPattern(schema) {
   const def = schema._zod.def;
@@ -27725,8 +27725,8 @@ var stringProcessor = (schema, ctx, _json, _params) => {
 };
 var numberProcessor = (schema, ctx, _json, params) => {
   const json2 = _json;
-  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-  json2.type = isInt ? "integer" : "number";
+  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt: isInt2 } = aggregateChecks(schema);
+  json2.type = isInt2 ? "integer" : "number";
   const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
   const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
   const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
@@ -29899,8 +29899,8 @@ var ZodNumber2 = /* @__PURE__ */ $constructor(
       return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
     },
     isInt: (inst) => {
-      const { isInt, multipleOf } = aggregateChecks(inst);
-      return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
+      const { isInt: isInt2, multipleOf } = aggregateChecks(inst);
+      return !!isInt2 || !!multipleOf?.some(Number.isSafeInteger);
     },
     format: (inst) => aggregateChecks(inst).format ?? null
   }, {
@@ -43054,6 +43054,12 @@ function contrastText(bgHex) {
   return wcagContrast(bgRgb, darkRgb) >= wcagContrast(bgRgb, lightRgb) ? "#0F172A" : "#FFFFFF";
 }
 var ASSET_URI = /^(rbxassetid|rbxasset|rbxthumb|rbxhttp|https?):\/\//i;
+function gridItemArt(art) {
+  if (art === void 0 || art === null || art === "") return {};
+  const v = String(art);
+  if (/^\d{1,20}$/.test(v)) return { image: `rbxassetid://${v}` };
+  return ASSET_URI.test(v) ? { image: v } : { icon: v };
+}
 function editDistance(a, b) {
   const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -43106,7 +43112,8 @@ function mixHex(a, b, t) {
   const hex3 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
   return `#${hex3(0)}${hex3(1)}${hex3(2)}`.toUpperCase();
 }
-function iconChild(state, icon, placement, at) {
+function iconChild(state, raw, placement, at) {
+  const icon = typeof raw === "string" ? raw : String(raw);
   if (!isIconName(icon)) {
     if (!state.unknown.has(icon)) state.unknown.set(icon, at);
     return void 0;
@@ -43220,29 +43227,48 @@ function styleStroke(tokens, part, override) {
   if (tokens.style === "pixel") node2.properties.LineJoinMode = { Enum: "Miter" };
   return node2;
 }
-function controlFill(tokens, fill) {
+function controlStops(tokens, fill) {
   switch (STYLE_LOOKS[tokens.style].controlFill) {
     case "gloss":
-      return makeGradient("#FFFFFF", fill, 90);
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor(fill)]
+      ];
     case "tone":
-      return makeGradient("#FFFFFF", "#B4B4B4", 90);
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor("#B4B4B4")]
+      ];
     case "cel":
-      return {
-        name: "UIGradient",
-        className: "UIGradient",
-        properties: {
-          Rotation: 90,
-          Color: colorSeq([
-            [0, [1, 1, 1]],
-            [0.6, [1, 1, 1]],
-            [0.605, [0.78, 0.78, 0.78]],
-            [1, [0.78, 0.78, 0.78]]
-          ])
-        }
-      };
+      return [
+        [0, [1, 1, 1]],
+        [0.6, [1, 1, 1]],
+        [0.605, [0.78, 0.78, 0.78]],
+        [1, [0.78, 0.78, 0.78]]
+      ];
     default:
       return void 0;
   }
+}
+function controlFill(tokens, fill) {
+  const stops = controlStops(tokens, fill);
+  return stops && { name: "UIGradient", className: "UIGradient", properties: { Rotation: 90, Color: colorSeq(stops) } };
+}
+function shownFill(tokens, fill, t) {
+  const stops = controlStops(tokens, fill);
+  if (!stops) return fill;
+  let mult = stops[stops.length - 1][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [ta, ca] = stops[i - 1];
+    const [tb, cb] = stops[i];
+    if (t > tb) continue;
+    const f = tb > ta ? (t - ta) / (tb - ta) : 0;
+    mult = [0, 1, 2].map((j) => ca[j] + (cb[j] - ca[j]) * f);
+    break;
+  }
+  const base = parseColor(fill);
+  const hex3 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
+  return `#${hex3(0)}${hex3(1)}${hex3(2)}`.toUpperCase();
 }
 var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
@@ -43428,7 +43454,7 @@ function compileGuiNode(node2, tokens, state) {
       ]
     };
     if (node2.showClose !== false) {
-      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: tokens.danger }, "CloseButton");
+      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: shownFill(tokens, tokens.danger, 0.5) }, "CloseButton");
       headerNode.children.push({
         name: "CloseButton",
         className: "TextButton",
@@ -43458,7 +43484,7 @@ function compileGuiNode(node2, tokens, state) {
     const r = ownRadius();
     const glyph = iconChild(
       state,
-      node2.icon ?? currencyIcon(node2.name),
+      node2.icon ?? currencyIcon(node2.name ?? ""),
       { size: [0.2, 0.86], pos: [0.04, 0.5], anchor: [0, 0.5], ink: node2.iconColor ?? accent, surface: pillColor, zIndex: 2 },
       node2.name || "CurrencyPill"
     );
@@ -43495,7 +43521,7 @@ function compileGuiNode(node2, tokens, state) {
       ]
     };
     if (node2.showPlus !== false) {
-      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: tokens.success }, "AddButton");
+      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: shownFill(tokens, tokens.success, 0.5) }, "AddButton");
       pill.children.push({
         name: "AddButton",
         className: "TextButton",
@@ -43711,7 +43737,7 @@ function compileGuiNode(node2, tokens, state) {
               price: item.price,
               rarity: item.rarity,
               badge: item.badge,
-              ...item.icon && !ASSET_URI.test(item.icon) ? { icon: item.icon } : { image: item.icon },
+              ...gridItemArt(item.icon),
               qty: item.qty,
               layoutOrder: idx + 1
             },
@@ -43999,59 +44025,51 @@ function compileGuiNode(node2, tokens, state) {
     };
     const textColor = node2.textColor ?? contrastText(bgHex);
     const iconOnly = node2.text === "";
+    const image = cls === "ImageButton";
+    if (image) applyNineSlice(props, node2.nineSlice);
     const r = ownRadius();
-    const glyph = node2.icon && cls === "TextButton" ? iconChild(
+    const glyph = node2.icon ? iconChild(
       state,
       node2.icon,
-      iconOnly ? { size: [0.62, 0.62], ink: node2.iconColor ?? textColor, surface: bgHex } : { size: [1, 0.6], ink: node2.iconColor ?? textColor, surface: bgHex },
+      // Centred vertically, so cut-outs take the colour the button's gradient shows at mid-height.
+      { ...iconOnly ? { size: [0.62, 0.62] } : { size: [1, 0.6] }, ink: node2.iconColor ?? textColor, surface: shownFill(tokens, bgHex, 0.5) },
       node2.name || "Button"
     ) : void 0;
-    if (glyph) {
-      props.Text = "";
+    if (glyph || image) {
+      if (!image) props.Text = "";
+      const row = Boolean(glyph) && !iconOnly;
       const btn2 = {
         name: node2.name || "Button",
         className: cls,
         properties: props,
         // A leading icon row lays the button's children out, so it gets no gloss frame.
-        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || !iconOnly })
+        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image })
       };
-      if (iconOnly) {
-        btn2.children.push(glyph);
-      } else {
-        const label = {
-          name: "Label",
-          className: "TextLabel",
-          properties: {
-            Size: udim2Scale(0, 0.72),
-            BackgroundTransparency: 1,
-            BorderSizePixel: 0,
-            ...makeTextProps(node2, tokens, { text: node2.text ?? node2.name, color: textColor, font: tokens.font })
-          },
-          children: [makeTextConstraint(node2.minTextSize ?? 11, node2.maxTextSize ?? 32)]
-        };
-        leadingIconRow(btn2, glyph, label, node2.padding === void 0);
-      }
+      const label = iconOnly ? void 0 : {
+        name: "Label",
+        className: "TextLabel",
+        properties: {
+          Size: udim2Scale(row ? 0 : 0.86, 0.72),
+          ...row ? {} : { AnchorPoint: { Vector2: [0.5, 0.5] }, Position: udim2Scale(0.5, 0.5) },
+          BackgroundTransparency: 1,
+          BorderSizePixel: 0,
+          ...makeTextProps(node2, tokens, { text: node2.text ?? node2.name, color: textColor, font: tokens.font })
+        },
+        children: [makeTextConstraint(node2.minTextSize ?? 11, node2.maxTextSize ?? 32)]
+      };
+      if (glyph && label) leadingIconRow(btn2, glyph, label, node2.padding === void 0);
+      else if (glyph) btn2.children.push(glyph);
+      else if (label) btn2.children.push(label);
       return attachModifiers(btn2, false, true, r);
     }
-    if (cls === "TextButton") {
-      Object.assign(
-        props,
-        makeTextProps(node2, tokens, {
-          text: node2.text ?? node2.name,
-          color: node2.textColor ?? contrastText(bgHex),
-          font: tokens.font
-        })
-      );
-    } else {
-      applyNineSlice(props, node2.nineSlice);
-    }
+    Object.assign(props, makeTextProps(node2, tokens, { text: node2.text ?? node2.name, color: textColor, font: tokens.font }));
     const btn = {
       name: node2.name || "Button",
       className: cls,
       properties: props,
-      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout, image: Boolean(node2.nineSlice) })
+      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout })
     };
-    return attachModifiers(btn, cls === "TextButton", true, r);
+    return attachModifiers(btn, true, true, r);
   }
   if (kind === "label") {
     const lbl = {
@@ -45257,6 +45275,20 @@ function analyzeGui(model, extra = []) {
     issues: issues.slice(0, 60)
   };
 }
+function atlasMissingMessage(opts, list) {
+  const set2 = opts.atlas?.set ?? "icons";
+  const again = "render it again (gui_build mode=icons write=true)";
+  if (opts.atlasError) return `The icon atlas manifest is not usable (${opts.atlasError}), so ${list} render as flat native frames; ${again}.`;
+  if (opts.atlasStale && opts.atlas?.image) {
+    return `The "${set2}" atlas PNG changed after its upload was recorded, so ${list} fall back to flat native frames; ${again}, upload it and record the new atlas_image.`;
+  }
+  if (opts.atlasStale) return `The "${set2}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
+  if (!opts.atlas) {
+    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`;
+  }
+  if (!opts.atlas.image) return `The "${set2}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
+  return `Content icons ${list} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
+}
 function iconIssuesFor(state, screenName, opts) {
   const out = [];
   for (const [icon, at] of state.unknown) {
@@ -45265,16 +45297,11 @@ function iconIssuesFor(state, screenName, opts) {
       severity: "warning",
       code: "unknown-icon",
       node: at,
-      message: icon ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : ""} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
+      message: icon ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
     });
   }
   const native = [...state.used].filter((n2) => ICONS[n2].kind === "content" && !state.fromAtlas.has(n2)).sort();
-  if (native.length > 0) {
-    const list = native.join(", ");
-    const set2 = opts.atlas?.set ?? "icons";
-    const message = opts.atlasStale ? `The atlas PNG changed after upload, so ${list} fall back to flat native frames; upload it again and record the new atlas_image.` : !opts.atlas ? `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.` : !opts.atlas.image ? `The "${set2}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.` : `Content icons ${list} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
-    out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message });
-  }
+  if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
   return out;
 }
 function compileGui(rawBlueprint, opts = {}) {
@@ -45297,7 +45324,7 @@ function compileGui(rawBlueprint, opts = {}) {
     rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
-  const state = { count: 1, atlas: opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map() };
+  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map() };
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
     rootChildren.push(compileGuiNode(child, tokens, state));
@@ -45529,6 +45556,10 @@ function gaussBoxes(sigma) {
   const mIdeal = (12 * sigma * sigma - n2 * lo * lo - 4 * n2 * lo - 3 * n2) / (-4 * lo - 4);
   const m = Math.round(mIdeal);
   return Array.from({ length: n2 }, (_, i) => i < m ? lo : hi);
+}
+function blurReach(radius) {
+  if (!(radius > 0)) return 0;
+  return gaussBoxes(radius).reduce((sum, size) => sum + Math.max(0, (size - 1) / 2), 0);
 }
 function boxLine(src, off, step, len, r, line) {
   for (let i = 0; i < len; i++) line[i] = src[off + i * step];
@@ -45950,8 +45981,21 @@ function over(bottom, top) {
     b[i + 3] = t[i + 3] + b[i + 3] * keep;
   }
 }
+function shadowDrop(finish, cell) {
+  const unit = cell / 128;
+  if (finish === "chunky") return Math.round(5 * unit);
+  if (finish === "sticker") return Math.round(4 * unit) + blurReach(2.5 * unit);
+  return 0;
+}
+function raise(img, dy) {
+  if (dy <= 0) return img;
+  const out = newImage(img.w, img.h);
+  out.px.set(img.px.subarray(dy * img.w * 4));
+  return out;
+}
 function renderCell(def, cell, finish, ink, colors) {
-  const margin = Math.round(cell / 16);
+  const lift = Math.ceil(shadowDrop(finish, cell) / 2);
+  const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
   if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
   if (finish === "duotone") {
@@ -45961,7 +46005,7 @@ function renderCell(def, cell, finish, ink, colors) {
     const tones = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
     return renderIcon(def, cell, { ink, colors: tones, inset: margin });
   }
-  const icon = renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" });
+  const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
   if (finish === "flat" || finish === "shaded") return icon;
   const silhouette = alphaMask(icon);
   const out = newImage(cell, cell);
@@ -46018,11 +46062,13 @@ function renderIconAtlas(opts = {}) {
     icons[name] = { offset: [x, y], size: [cell, cell] };
     svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
   });
-  const png = encodePng(w, h, toRgba8(sheet));
+  const rgba = toRgba8(sheet);
+  const png = encodePng(w, h, rgba);
+  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
   return {
     png,
     svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), icons }
+    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons }
   };
 }
 function sha256(buf) {
@@ -48409,20 +48455,44 @@ function abs(rootAbs, relPath2) {
   if (!out.startsWith(rootAbs + sep4)) throw new Error(`${relPath2} leaves the project`);
   return out;
 }
+var HEX64 = /^[0-9a-f]{64}$/;
+var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
+var isPair = (v, lo, hi) => Array.isArray(v) && v.length === 2 && v.every((n2) => isInt(n2, lo, hi));
 function parseManifest(text) {
+  let m;
   try {
-    const m = JSON.parse(text);
-    if (!isPlainObject3(m) || m.format !== ATLAS_FORMAT || typeof m.sha256 !== "string" || !isPlainObject3(m.icons)) return void 0;
-    return m;
+    m = JSON.parse(text);
   } catch {
-    return void 0;
+    return { error: "it is not JSON" };
   }
+  if (!isPlainObject3(m)) return { error: "it is not a JSON object" };
+  if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
+  if (typeof m.set !== "string") return { error: "set is missing" };
+  if (!ICON_FINISHES.includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  if (!ICON_CELLS.includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
+  if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
+  if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
+  if (typeof m.pixels !== "string" || !HEX64.test(m.pixels)) return { error: "pixels is not a hex digest" };
+  let image;
+  if (m.image !== void 0) {
+    image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
+    if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
+  }
+  if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
+  const [w, h] = m.size;
+  for (const [name, entry] of Object.entries(m.icons)) {
+    const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
+    if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
+  }
+  return { manifest: { ...m, ...image ? { image } : {} } };
 }
 function readIconAtlas(rootAbs, set2) {
   const paths = iconSetPaths(set2);
   const manifestAbs = abs(rootAbs, paths.manifest);
-  const manifest = existsSync10(manifestAbs) ? parseManifest(readFileSync6(manifestAbs, "utf8")) : void 0;
-  if (!manifest) return { stale: false, status: { status: "not-rendered" } };
+  if (!existsSync10(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
+  const parsed = parseManifest(readFileSync6(manifestAbs, "utf8"));
+  if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
+  const manifest = parsed.manifest;
   const pngAbs = abs(rootAbs, paths.png);
   const stale = existsSync10(pngAbs) && sha256(readFileSync6(pngAbs)) !== manifest.sha256;
   const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
@@ -48450,6 +48520,7 @@ function iconsMode(rootAbs, a) {
   if (a.atlas_image !== void 0) {
     const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
     if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
+    if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
     if (!current.manifest) return fail(`No atlas at ${paths.manifest} yet; render it first with mode=icons write=true, then upload ${paths.png}.`);
     if (current.stale) return fail(`${paths.png} changed after ${paths.manifest} was written; render the atlas again before recording an upload.`);
     if (a.write !== true) {
@@ -48472,20 +48543,6 @@ function iconsMode(rootAbs, a) {
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
-  if (a.write !== true) {
-    return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells) into ${paths.png}.`,
-      {
-        dry_run: true,
-        system: SYSTEM_ICON_NAMES,
-        content: CONTENT_ICON_NAMES,
-        finishes: ICON_FINISHES,
-        cells: ICON_CELLS,
-        files: paths,
-        atlas: current.status
-      }
-    );
-  }
   let atlas;
   try {
     atlas = renderIconAtlas({ set: set2, icons, finish, cell });
@@ -48493,18 +48550,35 @@ function iconsMode(rootAbs, a) {
     return fail(e.message);
   }
   const previous = current.manifest?.image;
-  const kept = Boolean(previous && !current.stale && current.manifest?.sha256 === atlas.manifest.sha256);
+  const kept = Boolean(previous && !current.stale && current.manifest?.pixels === atlas.manifest.pixels);
+  const dropped = previous && !kept ? previous : void 0;
+  const upload = kept ? "kept" : "needed";
   const svgDirAbs = abs(rootAbs, paths.svg_dir);
+  const svgsRemoved = existsSync10(svgDirAbs) ? readdirSync5(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !atlas.svgs[file2.slice(0, -4)]).sort() : [];
+  const [w, h] = atlas.manifest.size;
+  if (a.write !== true) {
+    const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
+    const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
+    return ok(
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}`,
+      {
+        dry_run: true,
+        system: SYSTEM_ICON_NAMES,
+        content: CONTENT_ICON_NAMES,
+        finishes: ICON_FINISHES,
+        cells: ICON_CELLS,
+        files: paths,
+        atlas: current.status,
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved }
+      }
+    );
+  }
   mkdirSync5(svgDirAbs, { recursive: true });
   writeFileSync6(abs(rootAbs, paths.png), atlas.png);
   writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : void 0)));
   for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join9(svgDirAbs, `${name}.svg`), svg);
-  for (const file2 of readdirSync5(svgDirAbs)) {
-    const name = file2.endsWith(".svg") ? file2.slice(0, -4) : "";
-    if (isIconName(name) && !atlas.svgs[name]) rmSync(join9(svgDirAbs, file2));
-  }
-  const [w, h] = atlas.manifest.size;
-  const next = kept ? "Same image as before: upload kept." : previous ? "The image changed: upload again and record the new atlas_image." : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
+  for (const file2 of svgsRemoved) rmSync(join9(svgDirAbs, file2));
+  const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
   return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
     files: paths,
     size: [w, h],
@@ -48513,7 +48587,9 @@ function iconsMode(rootAbs, a) {
     finish,
     cell,
     icons: icons.length,
-    upload: kept ? "kept" : "needed"
+    upload,
+    ...dropped ? { dropped_image: dropped } : {},
+    svgs_removed: svgsRemoved
   });
 }
 
@@ -52515,7 +52591,7 @@ function registerTools(server, ctx) {
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128)."),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     },
     async (a) => {
       const mode = a.mode ?? "build";
@@ -52553,7 +52629,11 @@ function registerTools(server, ctx) {
       const iconSet = checkIconSet(a.icon_set);
       if (typeof iconSet !== "string") return fail(iconSet.error);
       const stored = readIconAtlas(rootAbs, iconSet);
-      const res = compileGui(rawBp, { atlas: stored.stale ? void 0 : stored.manifest, atlasStale: stored.stale });
+      const res = compileGui(rawBp, {
+        atlas: stored.manifest,
+        atlasStale: stored.stale,
+        ...stored.invalid ? { atlasError: `${iconSetPaths(iconSet).manifest}: ${stored.invalid}` } : {}
+      });
       const fmt = resolveAssetFormat(a.format, p.mode);
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : void 0;

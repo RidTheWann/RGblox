@@ -63,8 +63,10 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
 - **No emoji.** Emoji and pictographic symbols (Unicode Extended_Pictographic except the (c), (R) and TM marks, the
   Miscellaneous Symbols and Dingbats blocks, the emoji presentation selector, keycaps, regional indicators, skin-tone
   modifiers and tag characters) in `Text`, `PlaceholderText` or an instance name are the QA error `emoji-text`.
-  `gui_build` refuses `write: true` while any is present and names the nodes. Arrows count only in emoji
-  presentation. The skills, the `ui-designer` agent, the Antigravity rules and the `ui:` shorthand contract say so.
+  `gui_build` refuses `write: true` while any is present and names the nodes. Arrows of the Arrows block
+  (U+2190-21FF) are typography and pass in text presentation ("Next ->" with U+2192); followed by U+FE0F they count.
+  Arrow emoji outside that block (U+27A1, U+2934, U+2935, U+2B05-2B07) always count. The skills, the `ui-designer`
+  agent, the Antigravity rules and the `ui:` shorthand contract say so.
 - **Icons**: 64 original icons drawn for RGblox on a 24-unit grid (live area 2-22; keylines: circle 20, square 18,
   portrait 16x20, landscape 20x16), never copied from an icon library or from the owner's reference pack: 27 one-colour
   system icons (close, check, plus, minus, chevrons, arrows, menu, settings, info, alert, lock, search, home, user,
@@ -84,18 +86,25 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   Finishes: `chunky` (default, the owner's reference look: dark outline, hard drop shadow, cel shading), `outlined`,
   `shaded`, `flat`, `sticker`, `silhouette` (one ink; inner details become holes) and `duotone`. Cells of 128 px
   (64 and 96 allowed), at most 1024 px a side (64, 100 or 256 icons), the sheet only as wide as its icons. Output is
-  deterministic: the same icons, finish and cell give the same bytes.
-- **Files and upload**: `gui_build` `mode: "icons"` lists the set and plans the files (dry run); with `write: true` it
-  writes `assets/ui/icons/<set>.png`, `<set>.json` (manifest `rgblox-icon-atlas/1`: finish, cell, size, the PNG's
-  sha256, the cell of each icon) and `<set>/<icon>.svg`. The owner uploads the PNG once with Roblox's `upload_image`
-  and records the id with `atlas_image`. Re-rendering with the same options keeps the recorded id; a different render
-  drops it. Builds read the manifest: icons it holds become one `ImageLabel` each (`ImageRectOffset`/`ImageRectSize`;
-  one-colour icons tinted with `ImageColor3`), the rest stay native. If the PNG changed after the upload, builds fall
-  back to native icons and say so.
+  deterministic: the same icons, finish and cell give the same pixels (and the same bytes while zlib compresses the
+  same way). Every cell keeps a transparent border, outlines and shadows included (2 px at 64, 3 at 96, 4 at 128);
+  finishes whose shadow hangs below the icon (chunky, sticker) shrink it by the drop and lift it by half.
+- **Files and upload**: `gui_build` `mode: "icons"` lists the set and, as a dry run, renders the sheet in memory and
+  reports what a write would do: the sheet size, whether a recorded upload stays, and the SVGs of icons that leave the
+  set. With `write: true` it writes `assets/ui/icons/<set>.png`, `<set>.json` (manifest `rgblox-icon-atlas/1`: finish,
+  cell, size, the PNG's sha256, a hash of the decoded pixels and cell layout, the cell of each icon) and
+  `<set>/<icon>.svg`, and deletes those SVGs; it can also drop a recorded upload, so `gui_build` is annotated
+  `destructiveHint: true`. The owner uploads the PNG once with Roblox's `upload_image` and records the id with
+  `atlas_image`. A render with the same pixels keeps the recorded id whatever the PNG bytes (another zlib build may
+  deflate differently); a different render drops it. Builds read only a well-formed manifest (every field they use is
+  checked; a bare asset id reads as `rbxassetid://`): icons it holds become one `ImageLabel` each
+  (`ImageRectOffset`/`ImageRectSize`; one-colour icons tinted with `ImageColor3`), the rest stay native. If the PNG
+  changed after its manifest was written, or the manifest is malformed, builds use native icons and QA says why.
 - **Icons in screens**: a `kind: "icon"` node; `icon` on buttons (leading icon in a horizontal list whose label fills
   the rest with `UIFlexItem`, or an icon-only button when the text is empty), currency pills (guessed from whole words
   of the currency name when not given: Gems gem, Bucks cash, Wins trophy, Keys key, otherwise coin, so "Wings" stays a
-  coin), bars, toasts and slots; grid items take an icon name or an image asset URI. Close and add buttons use the
+  coin), bars, toasts and slots; grid items take an icon name, an image asset URI or a bare asset id. A 9-slice
+  button takes an icon too and puts its text in a `Label`. Close and add buttons use the
   close and plus icons, not the letters "X" and "+".
 - **Styles**: ten styles say how surfaces are drawn: `flat`, `glossy`, `bevel` and `neon` (kept), and `sticker`,
   `chunky`, `soft`, `tactical`, `pixel` and `ornate` (new; `chunky` was added beyond the playback for the owner's
@@ -134,16 +143,17 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
 ## Evidence
 
 - No-emoji rule: `tests/gui-design.test.ts` ("no-emoji rule"): detection of emoji, keycaps, flags, modifiers, ZWJ
-  sequences, stars, hearts and checks; letters, CJK, arrows, bullets and the (c) (R) TM marks pass; the QA error for
-  text, placeholder and names, listed first; the write refusal with nothing written; every built-in template and
-  theme free of emoji.
+  sequences, stars, hearts, checks and arrow emoji; letters, CJK, text arrows, bullets and the (c) (R) TM marks pass;
+  the QA error for text, placeholder and names, listed first; the write refusal with nothing written; every built-in
+  template and theme free of emoji.
 - Icons: `tests/gui-design.test.ts` ("icon set", "native icons", "icon atlas", "icons in gui_build"): 64 valid
   definitions, native containers and parts (sizes, rotations, half cuts, knock colours, ink), QA of every native icon
-  inside a screen, deterministic atlas bytes with a matching manifest, transparent cell borders, holes for knocks and
-  silhouette details, one-ink silhouettes, well-formed SVGs, icons in every composite, unknown names, the atlas
-  warning, and the whole `mode: "icons"` flow (dry run, render, record, keep or drop the upload, a changed PNG).
-  `tests/raster.test.ts`: the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with
-  native and atlas icons; their Luau builders run under Lune.
+  inside a screen, deterministic atlas bytes with a matching manifest, a clear border round every cell in every finish
+  and size, holes for knocks and silhouette details, one-ink silhouettes, well-formed SVGs, icons in every composite,
+  unknown names, the atlas warning, and the whole `mode: "icons"` flow (dry-run plan, render, record, keep or drop the
+  upload, an upload kept when only the PNG bytes differ, a changed PNG, malformed manifests). `tests/raster.test.ts`:
+  the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with native and atlas icons;
+  their Luau builders run under Lune.
 - Styles, palettes and themes: `tests/gui-style.test.ts`: OKLCH conversion and gamut mapping against known values,
   WCAG contrast, the generator's guarantees (exact accent, 7:1 and 4.5:1 text, hue gaps, semantic hues, light mode,
   no indigo or violet), the twelve palettes, themes free of the 92 old colours, every style's decorations, the gloss

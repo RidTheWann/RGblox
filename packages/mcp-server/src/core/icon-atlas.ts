@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
+  blurReach,
   capsuleContour,
   circleContour,
   clipContour,
@@ -25,7 +26,8 @@ import {
 } from "./raster.ts";
 
 // Icon atlas (ADR-013): one PNG sprite sheet plus SVGs and a manifest, uploaded once with Roblox's `upload_image`.
-// Rendering is deterministic: the same icons, finish and cell size always give the same bytes.
+// Rendering is deterministic: the same icons, finish and cell size give the same pixels, and the same bytes while zlib
+// compresses the same way. The manifest's `pixels` hash is the image's identity; its `sha256` is the file's.
 
 /**
  * flat: colours only. shaded: colours plus a darker band along the bottom of every part (cel shading). outlined:
@@ -50,6 +52,11 @@ export interface IconAtlasManifest {
   size: [number, number];
   /** sha256 of the PNG bytes; a manifest whose hash differs from the PNG on disk is stale. */
   sha256: string;
+  /**
+   * sha256 of the decoded pixels and the cell layout: the image's identity whatever the PNG compression, which can
+   * differ between zlib builds. A render with the same `pixels` keeps the recorded upload.
+   */
+  pixels: string;
   /** `rbxassetid://...` once the PNG is uploaded; absent until then. */
   image?: string;
   icons: Record<string, { offset: [number, number]; size: [number, number] }>;
@@ -291,9 +298,29 @@ function over(bottom: Image, top: Image): void {
   }
 }
 
-/** One finished cell: the icon plus the finish's outline, tone or shadow. */
+/** How far below its rim a finish's shadow hangs, in px: chunky drops a hard copy, sticker a blurred one. */
+function shadowDrop(finish: IconFinish, cell: number): number {
+  const unit = cell / 128;
+  if (finish === "chunky") return Math.round(5 * unit);
+  if (finish === "sticker") return Math.round(4 * unit) + blurReach(2.5 * unit);
+  return 0;
+}
+
+/** The image moved up by `dy` whole pixels; rows that come in at the bottom are transparent. */
+function raise(img: Image, dy: number): Image {
+  if (dy <= 0) return img;
+  const out = newImage(img.w, img.h);
+  out.px.set(img.px.subarray(dy * img.w * 4));
+  return out;
+}
+
+/**
+ * One finished cell: the icon plus the finish's outline, tone or shadow. A finish whose shadow hangs below the icon
+ * shrinks it by the drop and lifts it by half, so icon and shadow sit centred with a clear gutter round the cell.
+ */
 export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: string, colors?: Partial<IconColors>): Image {
-  const margin = Math.round(cell / 16);
+  const lift = Math.ceil(shadowDrop(finish, cell) / 2);
+  const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
   if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
   if (finish === "duotone") {
@@ -304,7 +331,7 @@ export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: 
     const tones = def.kind === "system" ? undefined : { base: soft, light: soft, shade: ink, accent: ink };
     return renderIcon(def, cell, { ink, colors: tones, inset: margin });
   }
-  const icon = renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" });
+  const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
   if (finish === "flat" || finish === "shaded") return icon;
   const silhouette = alphaMask(icon);
   const out = newImage(cell, cell);
@@ -372,11 +399,13 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
     icons[name] = { offset: [x, y], size: [cell, cell] };
     svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
   });
-  const png = encodePng(w, h, toRgba8(sheet));
+  const rgba = toRgba8(sheet);
+  const png = encodePng(w, h, rgba);
+  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
   return {
     png,
     svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), icons },
+    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons },
   };
 }
 

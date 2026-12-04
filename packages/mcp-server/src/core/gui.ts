@@ -290,7 +290,7 @@ export interface GuiItemSpec {
   price?: string;
   rarity?: RarityTier;
   badge?: string;
-  /** An RGblox icon name (coin, sword, ...) or an image asset URI (rbxassetid://...). */
+  /** An RGblox icon name (coin, sword, ...), an image asset URI (rbxassetid://...) or a bare asset id (12345). */
   icon?: string;
   qty?: number;
 }
@@ -448,8 +448,10 @@ export interface CompiledGui {
 export interface CompileGuiOptions {
   /** Icon atlas manifest; icons it holds come from its uploaded image, the rest are drawn natively. */
   atlas?: IconAtlasManifest;
-  /** The atlas PNG no longer matches its manifest (changed after upload), so the atlas was not used. */
+  /** The atlas PNG no longer matches its manifest: the atlas is not drawn from, and QA says why. */
   atlasStale?: boolean;
+  /** The manifest on disk is malformed (path and reason): no atlas is used, and QA says why. */
+  atlasError?: string;
 }
 
 /** What one compile collects while it walks the blueprint. */
@@ -733,6 +735,14 @@ function contrastText(bgHex: string): string {
 
 const ASSET_URI = /^(rbxassetid|rbxasset|rbxthumb|rbxhttp|https?):\/\//i;
 
+/** A grid item's art: an RGblox icon name, or an image (a content URI, or a bare asset id such as 12345). */
+function gridItemArt(art: unknown): { icon?: string; image?: string } {
+  if (art === undefined || art === null || art === "") return {};
+  const v = String(art);
+  if (/^\d{1,20}$/.test(v)) return { image: `rbxassetid://${v}` };
+  return ASSET_URI.test(v) ? { image: v } : { icon: v };
+}
+
 function editDistance(a: string, b: string): number {
   const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -799,7 +809,9 @@ function mixHex(a: string, b: string, t: number): string {
  * An icon for a composite: the uploaded atlas cell when the atlas holds it, else native frames. An unknown name is
  * recorded for a QA warning and yields nothing, so a typo never breaks the build.
  */
-function iconChild(state: BuildState, icon: string, placement: IconPlacement, at: string): RojoModelNode | undefined {
+function iconChild(state: BuildState, raw: unknown, placement: IconPlacement, at: string): RojoModelNode | undefined {
+  // Blueprints arrive as JSON, so a number or object can stand where a name belongs; it is reported, never thrown on.
+  const icon = typeof raw === "string" ? raw : String(raw);
   if (!isIconName(icon)) {
     if (!state.unknown.has(icon)) state.unknown.set(icon, at);
     return undefined;
@@ -929,30 +941,59 @@ function styleStroke(tokens: GuiThemeTokens, part: Part, override?: { color?: st
   return node;
 }
 
-/** Button and bar-fill shading: a white gradient (glossy), a tone (bevel, ornate) or a hard two-tone step (chunky). */
-function controlFill(tokens: GuiThemeTokens, fill: string): RojoModelNode | undefined {
+/** Keypoints of a control's shading gradient (top to bottom), or undefined when the style fills controls flat. */
+function controlStops(tokens: GuiThemeTokens, fill: string): Array<[number, Vec3]> | undefined {
   switch (STYLE_LOOKS[tokens.style].controlFill) {
     case "gloss":
-      return makeGradient("#FFFFFF", fill, 90);
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor(fill)],
+      ];
     case "tone":
-      return makeGradient("#FFFFFF", "#B4B4B4", 90);
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor("#B4B4B4")],
+      ];
     case "cel":
-      return {
-        name: "UIGradient",
-        className: "UIGradient",
-        properties: {
-          Rotation: 90,
-          Color: colorSeq([
-            [0, [1, 1, 1]],
-            [0.6, [1, 1, 1]],
-            [0.605, [0.78, 0.78, 0.78]],
-            [1, [0.78, 0.78, 0.78]],
-          ]),
-        },
-      };
+      return [
+        [0, [1, 1, 1]],
+        [0.6, [1, 1, 1]],
+        [0.605, [0.78, 0.78, 0.78]],
+        [1, [0.78, 0.78, 0.78]],
+      ];
     default:
       return undefined;
   }
+}
+
+/** Button and bar-fill shading: a white gradient (glossy), a tone (bevel, ornate) or a hard two-tone step (chunky). */
+function controlFill(tokens: GuiThemeTokens, fill: string): RojoModelNode | undefined {
+  const stops = controlStops(tokens, fill);
+  return stops && { name: "UIGradient", className: "UIGradient", properties: { Rotation: 90, Color: colorSeq(stops) } };
+}
+
+/**
+ * The colour a control shows at height t (0 top, 1 bottom): UIGradient multiplies the fill, so a cut-out painted
+ * inside the control must use this colour to read as a hole, not as a patch.
+ */
+function shownFill(tokens: GuiThemeTokens, fill: string, t: number): string {
+  const stops = controlStops(tokens, fill);
+  if (!stops) return fill;
+  let mult = stops[stops.length - 1]![1];
+  for (let i = 1; i < stops.length; i++) {
+    const [ta, ca] = stops[i - 1]!;
+    const [tb, cb] = stops[i]!;
+    if (t > tb) continue;
+    const f = tb > ta ? (t - ta) / (tb - ta) : 0;
+    mult = [0, 1, 2].map((j) => ca[j]! + (cb[j]! - ca[j]!) * f) as Vec3;
+    break;
+  }
+  const base = parseColor(fill);
+  const hex = (j: number) =>
+    Math.round(Math.min(1, base[j]! * mult[j]!) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${hex(0)}${hex(1)}${hex(2)}`.toUpperCase();
 }
 
 const PART_INDEX: Record<Part, 0 | 1 | 2> = { panel: 0, card: 1, control: 2 };
@@ -1174,7 +1215,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       ],
     };
     if (node.showClose !== false) {
-      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: tokens.danger }, "CloseButton");
+      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: shownFill(tokens, tokens.danger, 0.5) }, "CloseButton");
       headerNode.children!.push({
         name: "CloseButton",
         className: "TextButton",
@@ -1205,7 +1246,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     const r = ownRadius();
     const glyph = iconChild(
       state,
-      node.icon ?? currencyIcon(node.name),
+      node.icon ?? currencyIcon(node.name ?? ""),
       { size: [0.2, 0.86], pos: [0.04, 0.5], anchor: [0, 0.5], ink: node.iconColor ?? accent, surface: pillColor, zIndex: 2 },
       node.name || "CurrencyPill",
     );
@@ -1242,7 +1283,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       ],
     };
     if (node.showPlus !== false) {
-      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: tokens.success }, "AddButton");
+      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: shownFill(tokens, tokens.success, 0.5) }, "AddButton");
       pill.children!.push({
         name: "AddButton",
         className: "TextButton",
@@ -1466,7 +1507,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
               price: item.price,
               rarity: item.rarity,
               badge: item.badge,
-              ...(item.icon && !ASSET_URI.test(item.icon) ? { icon: item.icon } : { image: item.icon }),
+              ...gridItemArt(item.icon),
               qty: item.qty,
               layoutOrder: idx + 1,
             },
@@ -1774,62 +1815,56 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     };
     const textColor = node.textColor ?? contrastText(bgHex);
     const iconOnly = node.text === "";
+    const image = cls === "ImageButton";
+    if (image) applyNineSlice(props, node.nineSlice);
     const r = ownRadius();
-    const glyph =
-      node.icon && cls === "TextButton"
-        ? iconChild(
-            state,
-            node.icon,
-            iconOnly ? { size: [0.62, 0.62], ink: node.iconColor ?? textColor, surface: bgHex } : { size: [1, 0.6], ink: node.iconColor ?? textColor, surface: bgHex },
-            node.name || "Button",
-          )
-        : undefined;
-    if (glyph) {
-      props.Text = "";
+    const glyph = node.icon
+      ? iconChild(
+          state,
+          node.icon,
+          // Centred vertically, so cut-outs take the colour the button's gradient shows at mid-height.
+          { ...(iconOnly ? { size: [0.62, 0.62] as [number, number] } : { size: [1, 0.6] as [number, number] }), ink: node.iconColor ?? textColor, surface: shownFill(tokens, bgHex, 0.5) },
+          node.name || "Button",
+        )
+      : undefined;
+    // An ImageButton has no Text, so a 9-slice button's words go in a Label child, as they do beside an icon.
+    if (glyph || image) {
+      if (!image) props.Text = "";
+      const row = Boolean(glyph) && !iconOnly;
       const btn: RojoModelNode = {
         name: node.name || "Button",
         className: cls,
         properties: props,
         // A leading icon row lays the button's children out, so it gets no gloss frame.
-        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || !iconOnly }),
+        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image }),
       };
-      if (iconOnly) {
-        btn.children!.push(glyph);
-      } else {
-        const label: RojoModelNode = {
-          name: "Label",
-          className: "TextLabel",
-          properties: {
-            Size: udim2Scale(0, 0.72),
-            BackgroundTransparency: 1,
-            BorderSizePixel: 0,
-            ...makeTextProps(node, tokens, { text: node.text ?? node.name, color: textColor, font: tokens.font }),
-          },
-          children: [makeTextConstraint(node.minTextSize ?? 11, node.maxTextSize ?? 32)],
-        };
-        leadingIconRow(btn, glyph, label, node.padding === undefined);
-      }
+      const label: RojoModelNode | undefined = iconOnly
+        ? undefined
+        : {
+            name: "Label",
+            className: "TextLabel",
+            properties: {
+              Size: udim2Scale(row ? 0 : 0.86, 0.72),
+              ...(row ? {} : { AnchorPoint: { Vector2: [0.5, 0.5] }, Position: udim2Scale(0.5, 0.5) }),
+              BackgroundTransparency: 1,
+              BorderSizePixel: 0,
+              ...makeTextProps(node, tokens, { text: node.text ?? node.name, color: textColor, font: tokens.font }),
+            },
+            children: [makeTextConstraint(node.minTextSize ?? 11, node.maxTextSize ?? 32)],
+          };
+      if (glyph && label) leadingIconRow(btn, glyph, label, node.padding === undefined);
+      else if (glyph) btn.children!.push(glyph);
+      else if (label) btn.children!.push(label);
       return attachModifiers(btn, false, true, r);
     }
-    if (cls === "TextButton") {
-      Object.assign(
-        props,
-        makeTextProps(node, tokens, {
-          text: node.text ?? node.name,
-          color: node.textColor ?? contrastText(bgHex),
-          font: tokens.font,
-        }),
-      );
-    } else {
-      applyNineSlice(props, node.nineSlice);
-    }
+    Object.assign(props, makeTextProps(node, tokens, { text: node.text ?? node.name, color: textColor, font: tokens.font }));
     const btn: RojoModelNode = {
       name: node.name || "Button",
       className: cls,
       properties: props,
-      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout, image: Boolean(node.nineSlice) }),
+      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout }),
     };
-    return attachModifiers(btn, cls === "TextButton", true, r);
+    return attachModifiers(btn, true, true, r);
   }
 
   if (kind === "label") {
@@ -3107,6 +3142,22 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
   };
 }
 
+/** Why content icons fell back to native frames, and what to do about it. */
+function atlasMissingMessage(opts: CompileGuiOptions, list: string): string {
+  const set = opts.atlas?.set ?? "icons";
+  const again = "render it again (gui_build mode=icons write=true)";
+  if (opts.atlasError) return `The icon atlas manifest is not usable (${opts.atlasError}), so ${list} render as flat native frames; ${again}.`;
+  if (opts.atlasStale && opts.atlas?.image) {
+    return `The "${set}" atlas PNG changed after its upload was recorded, so ${list} fall back to flat native frames; ${again}, upload it and record the new atlas_image.`;
+  }
+  if (opts.atlasStale) return `The "${set}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
+  if (!opts.atlas) {
+    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`;
+  }
+  if (!opts.atlas.image) return `The "${set}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
+  return `Content icons ${list} are not in the uploaded "${set}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
+}
+
 function iconIssuesFor(state: BuildState, screenName: string, opts: CompileGuiOptions): GuiIssue[] {
   const out: GuiIssue[] = [];
   for (const [icon, at] of state.unknown) {
@@ -3116,23 +3167,12 @@ function iconIssuesFor(state: BuildState, screenName: string, opts: CompileGuiOp
       code: "unknown-icon",
       node: at,
       message: icon
-        ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : ""} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).`
+        ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).`
         : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists.",
     });
   }
   const native = [...state.used].filter((n) => ICONS[n]!.kind === "content" && !state.fromAtlas.has(n)).sort();
-  if (native.length > 0) {
-    const list = native.join(", ");
-    const set = opts.atlas?.set ?? "icons";
-    const message = opts.atlasStale
-      ? `The atlas PNG changed after upload, so ${list} fall back to flat native frames; upload it again and record the new atlas_image.`
-      : !opts.atlas
-        ? `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`
-        : !opts.atlas.image
-          ? `The "${set}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`
-          : `Content icons ${list} are not in the uploaded "${set}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
-    out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message });
-  }
+  if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
   return out;
 }
 
@@ -3162,7 +3202,8 @@ export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions =
   }
 
   const rootChildren: RojoModelNode[] = [];
-  const state: BuildState = { count: 1, atlas: opts.atlas, used: new Set(), fromAtlas: new Set(), unknown: new Map() };
+  // A stale atlas (its PNG changed after the manifest was written) is never drawn from: its cells may have moved.
+  const state: BuildState = { count: 1, atlas: opts.atlasStale ? undefined : opts.atlas, used: new Set(), fromAtlas: new Set(), unknown: new Map() };
 
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {

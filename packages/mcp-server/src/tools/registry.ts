@@ -25,7 +25,7 @@ import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
-import { checkIconSet, iconsMode, readIconAtlas } from "./gui-icons.ts";
+import { checkIconSet, iconSetPaths, iconsMode, readIconAtlas } from "./gui-icons.ts";
 import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
@@ -540,7 +540,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         icon_cell: z.union([z.literal(ICON_CELLS[0]), z.literal(ICON_CELLS[1]), z.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128)."),
         atlas_image: z.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
       const mode = (a.mode as "build" | "inspect" | "presets" | "icons" | undefined) ?? "build";
@@ -578,7 +578,11 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const iconSet = checkIconSet(a.icon_set);
       if (typeof iconSet !== "string") return fail(iconSet.error);
       const stored = readIconAtlas(rootAbs, iconSet);
-      const res = compileGui(rawBp, { atlas: stored.stale ? undefined : stored.manifest, atlasStale: stored.stale });
+      const res = compileGui(rawBp, {
+        atlas: stored.manifest,
+        atlasStale: stored.stale,
+        ...(stored.invalid ? { atlasError: `${iconSetPaths(iconSet).manifest}: ${stored.invalid}` } : {}),
+      });
       const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : undefined;

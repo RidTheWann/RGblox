@@ -5,8 +5,8 @@
 // Counted: Unicode Extended_Pictographic code points except the (c), (R) and TM marks; the Miscellaneous Symbols
 // (U+2600-26FF) and Dingbats (U+2700-27BF) blocks, which hold the stars, hearts, checks and crosses used as fake
 // icons; the emoji presentation selector U+FE0F; the keycap mark U+20E3; regional indicators (flags); skin-tone
-// modifiers; and tag characters (subdivision flags). Arrows (U+2190-21FF) are typography ("Next ->"), so they count
-// only with U+FE0F.
+// modifiers; and tag characters (subdivision flags). Arrows of the Arrows block (U+2190-21FF) are typography
+// ("Next ->"), so they count only with U+FE0F; arrow emoji outside it (U+27A1, U+2934, U+2935, U+2B05-2B07) always count.
 
 const ALLOWED_MARKS = new Set([0x00a9, 0x00ae, 0x2122]);
 const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;

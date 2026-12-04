@@ -271,6 +271,12 @@ function gaussBoxes(sigma: number): number[] {
   return Array.from({ length: n }, (_, i) => (i < m ? lo : hi));
 }
 
+/** How many px `blurMask(m, radius)` spreads coverage beyond the mask's edge. */
+export function blurReach(radius: number): number {
+  if (!(radius > 0)) return 0;
+  return gaussBoxes(radius).reduce((sum, size) => sum + Math.max(0, (size - 1) / 2), 0);
+}
+
 /** Box blur of `len` samples at `src[off + i * step]` with half-width r; samples outside the line count as 0. */
 function boxLine(src: Float32Array, off: number, step: number, len: number, r: number, line: Float64Array): void {
   for (let i = 0; i < len; i++) line[i] = src[off + i * step]!;

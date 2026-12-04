@@ -178,7 +178,8 @@ format (`.model.json` or Luau builder) used.
    right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
    colour of the text beside them; no `icon-atlas-missing` warning.
 4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
-   in the default theme and in a glossy theme such as `glam`.
+   in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
+   and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
 
 ## 16. GUI styles and palettes
 

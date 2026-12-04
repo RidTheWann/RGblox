@@ -20,12 +20,12 @@ An unknown name is the warning `unknown-icon` with the closest name; the icon is
 
 | Node | Fields | Result |
 | --- | --- | --- |
-| `icon` | `icon`, `iconColor` (system icons), `bg` (colour under the icon; fills its cut-outs) | a square icon at `pos`/`size`/`anchor` |
-| `button` | `icon`, `iconColor` | leading icon and a label that fills the rest (`UIFlexItem`); `text: ""` makes an icon-only button |
+| `icon` | `icon`, `iconColor` (system icons), `bg` (colour under the icon; fills its cut-outs) | a square icon; takes `pos`, `size`, `anchor`, `visible`, `zIndex`, `layoutOrder` and `minSize`/`maxSize` only |
+| `button` | `icon`, `iconColor` | leading icon and a label that fills the rest (`UIFlexItem`); `text: ""` makes an icon-only button, centred. A 9-slice button works the same; its text goes in a `Label` |
 | `currency` | `icon` | icon left of the amount; default from whole words of the name: Gems `gem`, Cash or Bucks `cash`, Wins `trophy`, Kills `skull`, Rebirths `refresh`, Stars `star`, Lives `heart`, Energy `bolt`, Keys `key`, Eggs `egg`, otherwise `coin` |
 | `bar` | `icon` | icon over the bar's left end, above the label |
 | `toast` | `icon` | leading icon |
-| `slot`, grid `items[]` | `icon`: an icon name, or an image URI (`rbxassetid://...`) | icon on the rarity tile |
+| `slot`, grid `items[]` | `icon`: an icon name, an image URI (`rbxassetid://...`) or a bare asset id (`12345`) | icon on the rarity tile; a slot given both `image` and `icon` shows the image |
 
 Header close buttons and currency add buttons use `close` and `plus` on their own.
 
@@ -50,15 +50,20 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 Atlas steps:
 
 1. `gui_build` `{ "mode": "icons" }`: dry run; lists the names and the atlas status (`not-rendered`, `rendered`,
-   `uploaded`, `changed`).
+   `uploaded`, `changed`, or `invalid` with the reason). It renders the sheet in memory and reports the `plan`: its
+   size, whether a recorded upload stays or would be dropped, and the SVGs of icons that leave the set, which a write
+   deletes.
 2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_finish`, `icon_cell` 64/96/128, `icon_set`): writes
    `assets/ui/icons/icons.png`, `icons.json` and `icons/<name>.svg`.
 3. The owner uploads the PNG once with Roblox's `upload_image`. The asset is permanent, so ask first.
 4. `{ "mode": "icons", "atlas_image": "rbxassetid://123", "write": true }` records the id. Later builds read the
    manifest by themselves.
 
-Rendering again with the same icons, finish and cell gives the same bytes and keeps the recorded id; any other render
-drops it (upload again). If the PNG changes after the upload, builds fall back to native icons and say so.
+Rendering again with the same icons, finish and cell gives the same pixels and keeps the recorded id. Pixels and cell
+layout are compared, not PNG bytes, so another zlib build does not force a new upload; any other render drops the id
+(upload again). If the PNG changes after its manifest was written, builds fall back to native icons and say so; a
+malformed manifest is never read, and QA names the field that is wrong. Every cell keeps a clear transparent border
+(2 px at 64, 3 at 96, 4 at 128), outlines and shadows included, so cells never bleed into each other.
 
 ## Design rules
 

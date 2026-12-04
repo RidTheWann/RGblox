@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { inflateSync } from "node:zlib";
+import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint } from "../src/core/gui.ts";
-import { atlasCapacity, ICON_FINISHES, iconSvg, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
+import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
 import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
@@ -39,6 +39,10 @@ describe("no-emoji rule", () => {
       ["Coins \u{1FA99}", "\u{1FA99}"],
       ["\u2713 Done", "\u2713"],
       ["Swap \u2194\uFE0F", "\u2194\uFE0F"],
+      // Arrows outside the Arrows block are emoji arrows even without U+FE0F.
+      ["Up \u2B06", "\u2B06"],
+      ["Next \u27A1", "\u27A1"],
+      ["Back \u2934", "\u2934"],
     ];
     for (const [text, seq] of positives) {
       assert.equal(hasEmoji(text), true, text);
@@ -159,6 +163,27 @@ function readPng(png: Buffer): { w: number; h: number; rgba: Uint8Array } {
 }
 
 const alphaAt = (img: { w: number; rgba: Uint8Array }, x: number, y: number): number => img.rgba[(y * img.w + x) * 4 + 3]!;
+
+/** The same PNG with its pixel data deflated at another level: same image, different bytes (another zlib build). */
+function recompress(png: Buffer, level: number): Buffer {
+  const chunks: Array<{ type: string; data: Buffer }> = [];
+  for (let off = 8; off < png.length; ) {
+    const len = png.readUInt32BE(off);
+    chunks.push({ type: png.toString("latin1", off + 4, off + 8), data: png.subarray(off + 8, off + 8 + len) });
+    off += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(chunks.filter((c) => c.type === "IDAT").map((c) => c.data)));
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, "latin1");
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+    return Buffer.concat([head, data, crc]);
+  };
+  const ihdr = chunks.find((c) => c.type === "IHDR")!.data;
+  return Buffer.concat([png.subarray(0, 8), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level })), chunk("IEND", Buffer.alloc(0))]);
+}
 
 describe("icon set (ADR-013)", () => {
   it("has 64 original icons: 27 one-colour system icons and 37 coloured content icons", () => {
@@ -289,6 +314,7 @@ describe("native icons", () => {
       finish: "chunky",
       cell: 128,
       size: [1024, 1024],
+      pixels: "0".repeat(64),
       sha256: "0".repeat(64),
       image: "rbxassetid://123",
       icons: { coin: { offset: [256, 128], size: [128, 128] }, close: { offset: [0, 0], size: [128, 128] } },
@@ -336,6 +362,35 @@ describe("icon atlas", () => {
         for (const [x, y] of [[i, 0], [i, 127], [0, i], [127, i], [i, 1], [i, 126], [1, i], [126, i]] as const) {
           assert.equal(alphaAt(png, offset[0] + x, offset[1] + y), 0, `${name} bleeds at ${x},${y}`);
         }
+      }
+    }
+  });
+
+  it("keeps a transparent gutter round every icon in every finish and cell size, outlines and shadows included", () => {
+    // Gaps (top, right, bottom, left) between the cell edge and the first visible pixel.
+    const gaps = (px: Float32Array, cell: number): number[] => {
+      let [t, r, b, l] = [cell, cell, cell, cell];
+      for (let y = 0; y < cell; y++) {
+        for (let x = 0; x < cell; x++) {
+          if (px[(y * cell + x) * 4 + 3]! * 255 < 0.5) continue;
+          t = Math.min(t, y);
+          b = Math.min(b, cell - 1 - y);
+          l = Math.min(l, x);
+          r = Math.min(r, cell - 1 - x);
+        }
+      }
+      return [t, r, b, l];
+    };
+    for (const finish of ICON_FINISHES) {
+      for (const cell of ICON_CELLS) {
+        const gutter = Math.max(2, Math.round(cell / 32));
+        let tightest: number = cell;
+        for (const name of ICON_NAMES) {
+          const g = gaps(renderCell(ICONS[name]!, cell, finish, "#FFFFFF").px, cell);
+          assert.ok(Math.min(...g) >= gutter, `${name} ${finish}@${cell} gaps ${g.join(", ")} (need ${gutter})`);
+          tightest = Math.min(tightest, ...g);
+        }
+        assert.ok(tightest <= cell / 8, `${finish}@${cell}: icons fill the cell (tightest gap ${tightest})`);
       }
     }
   });
@@ -444,6 +499,87 @@ describe("icons in gui_build", () => {
     assert.equal(findNode(res.model, "Money")!.className, "Frame");
     assert.equal(findNode(res.model, "Launch")!.properties?.Text, "Launch", "no icon: a plain text button");
     assert.deepEqual(res.icons.unknown, ["coins", "rocketship"]);
+  });
+
+  it("a currency without a name and an icon that is not a string never crash the build", () => {
+    const res = compileGui({
+      name: "T",
+      children: [
+        { kind: "currency", amount: "5", size: [0.3, 0.1] } as unknown as GuiNode,
+        { kind: "button", name: "Go", text: "Go", icon: 5 as unknown as string, size: [0.2, 0.1] },
+      ],
+    });
+    assert.ok(findNode(findNode(res.model, "CurrencyPill")!, "CoinIcon"), "a nameless currency shows a coin");
+    const unknown = res.qa.issues.filter((i) => i.code === "unknown-icon");
+    assert.equal(unknown.length, 1, JSON.stringify(res.qa.issues));
+    assert.match(unknown[0]!.message, /^Unknown icon "5"\. It was left out/);
+    const hud = compileGui({ template: "hud", currencies: [{ amount: "5" } as unknown as GuiCurrencySpec] });
+    assert.equal(hud.qa.grade, "A", JSON.stringify(hud.qa.issues));
+  });
+
+  it("a grid item whose icon is a bare number shows that uploaded image", () => {
+    const res = compileGui({ name: "T", children: [{ kind: "grid", name: "Grid", size: [0.4, 0.4], items: [{ name: "Pack", icon: "12345" }] }] });
+    const area = findNode(findNode(res.model, "Pack")!, "IconArea")!;
+    assert.equal(area.className, "ImageLabel");
+    assert.equal(area.properties?.Image, "rbxassetid://12345");
+    assert.deepEqual(res.icons.unknown, []);
+  });
+
+  it("a stale atlas that was never uploaded says the PNG no longer matches, not that it changed after upload", () => {
+    const atlas = renderIconAtlas({ icons: ["coin"] });
+    const bp: GuiBlueprint = { name: "T", children: [{ kind: "currency", name: "Coins", size: [0.3, 0.1] }] };
+    const neverUploaded = compileGui(bp, { atlas: atlas.manifest, atlasStale: true }).qa.issues.find((i) => i.code === "icon-atlas-missing")!;
+    assert.doesNotMatch(neverUploaded.message, /after upload/);
+    assert.match(neverUploaded.message, /no longer matches its manifest/);
+    const uploaded = compileGui(bp, { atlas: { ...atlas.manifest, image: "rbxassetid://9" }, atlasStale: true });
+    assert.equal(findNode(uploaded.model, "CoinIcon")!.className, "Frame", "a stale atlas is never drawn from");
+    assert.match(uploaded.qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /changed after its upload was recorded/);
+  });
+
+  it("knocks in a button icon match the button as its gradient shows it behind the icon", () => {
+    type Kp = { time: number; color: number[] };
+    const seqAt = (kps: Kp[], t: number): number[] => {
+      for (let i = 1; i < kps.length; i++) {
+        const [a, b] = [kps[i - 1]!, kps[i]!];
+        if (t <= b.time) return a.color.map((c, j) => c + (b.color[j]! - c) * ((t - a.time) / (b.time - a.time || 1)));
+      }
+      return kps[kps.length - 1]!.color;
+    };
+    const rgb = (n: RojoModelNode) => (n.properties?.BackgroundColor3 as { Color3: number[] }).Color3;
+    for (const style of GUI_STYLES) {
+      const res = compileGui({ name: "T", theme: { base: "minimal-dark", style }, children: [{ kind: "button", name: "Opts", text: "", icon: "settings", size: [0.1, 0.1] }] });
+      const btn = findNode(res.model, "Opts")!;
+      const grad = btn.children!.find((c) => c.className === "UIGradient");
+      const mult = grad ? seqAt((grad.properties?.Color as { ColorSequence: { keypoints: Kp[] } }).ColorSequence.keypoints, 0.5) : [1, 1, 1];
+      const want = rgb(btn).map((c, i) => c * mult[i]!);
+      const knock = findNode(btn, "SettingsIcon")!.children!.find((c) => /Knock$/.test(c.name!))!;
+      assert.ok(rgb(knock).every((c, i) => Math.abs(c - want[i]!) < 1.5 / 255), `${style}: knock ${rgb(knock)} on ${want}`);
+    }
+  });
+
+  it("9-slice buttons keep their text as a Label and show their icon, centred when it is the only content", () => {
+    const skin = { image: "rbxassetid://5", sliceCenter: [8, 8, 24, 24] as [number, number, number, number] };
+    const res = compileGui({
+      name: "T",
+      children: [
+        { kind: "button", name: "Buy", text: "Buy", nineSlice: skin, size: [0.3, 0.1] },
+        { kind: "button", name: "Gear", text: "", icon: "settings", nineSlice: skin, size: [0.1, 0.1] },
+        { kind: "button", name: "Cart", text: "Cart", icon: "cart", nineSlice: skin, size: [0.3, 0.1] },
+      ],
+    });
+    const buy = findNode(res.model, "Buy")!;
+    assert.equal(buy.className, "ImageButton");
+    assert.equal(findNode(buy, "Label")!.properties?.Text, "Buy");
+    const gear = findNode(res.model, "Gear")!;
+    const glyph = findNode(gear, "SettingsIcon")!;
+    assert.deepEqual(glyph.properties?.AnchorPoint, { Vector2: [0.5, 0.5] });
+    assert.deepEqual(glyph.properties?.Position, { UDim2: [[0.5, 0], [0.5, 0]] });
+    assert.equal(findNode(gear, "Label"), undefined);
+    const cart = findNode(res.model, "Cart")!;
+    assert.ok(findNode(cart, "CartIcon"));
+    assert.equal(findNode(cart, "Label")!.properties?.Text, "Cart");
+    assert.ok(cart.children!.some((c) => c.className === "UIListLayout"));
+    assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), []);
   });
 
   it("close and add buttons carry the close and plus icons instead of X and + text", () => {
@@ -633,7 +769,7 @@ describe("icons in gui_build", () => {
       assert.match(same.summary, /upload kept/);
       assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, "rbxassetid://12345");
       const changed = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "sticker" }));
-      assert.match(changed.summary, /upload again/);
+      assert.match(changed.summary, /rbxassetid:\/\/12345 was dropped; upload the PNG again/);
       assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, undefined);
 
       await call("gui_build", { mode: "icons", atlas_image: "rbxassetid://777", write: true });
@@ -646,6 +782,110 @@ describe("icons in gui_build", () => {
     } finally {
       cleanup(dir);
     }
+  });
+
+  it("gui_build mode=icons keeps a recorded upload when the same pixels come back as different PNG bytes", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      const icons = ["coin", "gem"];
+      await call("gui_build", { mode: "icons", write: true, icons });
+      await call("gui_build", { mode: "icons", atlas_image: "12345", write: true });
+      // Another zlib build deflates the same pixels differently, as if an earlier Node wrote this PNG.
+      const pngPath = join(dir, "assets/ui/icons/icons.png");
+      const manifestPath = join(dir, "assets/ui/icons/icons.json");
+      const older = recompress(readFileSync(pngPath), 1);
+      assert.ok(!older.equals(readFileSync(pngPath)), "different bytes");
+      writeFileSync(pngPath, older);
+      writeFileSync(manifestPath, JSON.stringify({ ...JSON.parse(readFileSync(manifestPath, "utf8")), sha256: sha256(older) }));
+      const again = parseResult(await call("gui_build", { mode: "icons", write: true, icons }));
+      assert.equal(again.isError, false, again.summary);
+      assert.match(again.summary, /upload kept/);
+      assert.equal(again.data.upload, "kept");
+      const after = JSON.parse(readFileSync(manifestPath, "utf8")) as IconAtlasManifest;
+      assert.equal(after.image, "rbxassetid://12345");
+      assert.equal(after.sha256, sha256(readFileSync(pngPath)));
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build mode=icons dry run renders in memory and says whether the upload stays and which SVGs would go", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      await call("gui_build", { mode: "icons", write: true, icons: ["coin", "gem", "plus"] });
+      await call("gui_build", { mode: "icons", atlas_image: "12345", write: true });
+      const manifestPath = join(dir, "assets/ui/icons/icons.json");
+      const before = readFileSync(manifestPath, "utf8");
+      const same = parseResult(await call("gui_build", { mode: "icons", icons: ["coin", "gem", "plus"] }));
+      assert.equal(same.data.dry_run, true);
+      assert.deepEqual(same.data.plan, { icons: 3, finish: "chunky", cell: 128, size: [384, 128], upload: "kept", svgs_removed: [] });
+      assert.match(same.summary, /upload stays/);
+      const fewer = parseResult(await call("gui_build", { mode: "icons", icons: ["coin"] }));
+      const plan = fewer.data.plan as { upload: string; dropped_image?: string; svgs_removed: string[] };
+      assert.equal(plan.upload, "needed");
+      assert.equal(plan.dropped_image, "rbxassetid://12345");
+      assert.deepEqual(plan.svgs_removed, ["gem.svg", "plus.svg"]);
+      assert.match(fewer.summary, /rbxassetid:\/\/12345 would be dropped/);
+      assert.match(fewer.summary, /gem\.svg, plus\.svg/);
+      assert.equal(readFileSync(manifestPath, "utf8"), before, "a dry run writes nothing");
+      assert.ok(existsSync(join(dir, "assets/ui/icons/icons/gem.svg")));
+      const wrote = parseResult(await call("gui_build", { mode: "icons", write: true, icons: ["coin"] }));
+      assert.deepEqual(wrote.data.svgs_removed, ["gem.svg", "plus.svg"]);
+      assert.equal(wrote.data.dropped_image, "rbxassetid://12345");
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build reads only a well-formed atlas manifest and says what is wrong with a broken one", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      await call("gui_build", { mode: "icons", write: true, icons: ["coin"] });
+      const manifestPath = join(dir, "assets/ui/icons/icons.json");
+      const good = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+      const blueprint = { name: "Wallet", children: [{ kind: "currency", name: "Coins", size: [0.3, 0.08] }] };
+      const broken: Array<[Record<string, unknown>, RegExp]> = [
+        [{ image: "my-image" }, /image/],
+        [{ finish: "glossy" }, /finish/],
+        [{ cell: 100 }, /cell/],
+        [{ size: [128] }, /size/],
+        [{ icons: { coin: { offset: "0,0", size: [128, 128] } } }, /coin/],
+        [{ icons: { coin: { offset: [1024, 0], size: [128, 128] } } }, /coin/],
+      ];
+      for (const [patch, reason] of broken) {
+        writeFileSync(manifestPath, JSON.stringify({ ...good, image: "rbxassetid://5", ...patch }));
+        const listed = parseResult(await call("gui_build", { mode: "icons" }));
+        const atlas = listed.data.atlas as { status: string; reason?: string };
+        assert.equal(atlas.status, "invalid", JSON.stringify(patch));
+        assert.match(atlas.reason ?? "", reason);
+        for (const format of ["model.json", "luau"]) {
+          const built = parseResult(await call("gui_build", { blueprint, format }));
+          assert.equal(built.isError, false, built.summary);
+        }
+        const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
+        assert.equal(findNode(built.data.model as RojoModelNode, "CoinIcon")!.className, "Frame");
+        const qa = built.data.qa as { issues: Array<{ code: string; message: string }> };
+        assert.match(qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /manifest is not usable/);
+        const record = parseResult(await call("gui_build", { mode: "icons", atlas_image: "77", write: true }));
+        assert.equal(record.isError, true, JSON.stringify(patch));
+        assert.match(record.summary, reason);
+      }
+      writeFileSync(manifestPath, JSON.stringify({ ...good, image: "4242" }));
+      const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
+      assert.equal(findNode(built.data.model as RojoModelNode, "CoinIcon")!.properties?.Image, "rbxassetid://4242", "a bare id reads as rbxassetid");
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build is annotated as destructive: mode=icons deletes SVGs and can drop a recorded upload", () => {
+    const server = new McpServer({ name: "t", version: "0" });
+    registerTools(server, { baseDir: ".", env: {}, session: () => new StudioSession(new PlanOnlyTransport("test")) });
+    const tools = (server as unknown as { _registeredTools: Record<string, { annotations?: { destructiveHint?: boolean } }> })._registeredTools;
+    assert.equal(tools.gui_build!.annotations?.destructiveHint, true);
   });
 
   it("gui_build mode=icons refuses unsafe set names, unknown icons and unknown finishes", async () => {
