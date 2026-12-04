@@ -199,6 +199,19 @@ format (`.model.json` or Luau builder) used.
 4. Look at rounded elements inside rounded panels (slots in the grid, buttons in a header): inner corners should
    look concentric, never rounder than their container.
 
+## 17. GUI screens
+
+1. Ask `ui:` for the `main-menu`, `pause`, `results`, `codes` and `rebirth` screens in one theme (for example
+   `simulator`), push each, and look at it in Studio's device emulator as a phone in landscape, a tablet and a 1080p
+   screen. Expected: nothing overlaps or runs off the screen; the game title uses the theme's display font and the
+   tagline its body font; PLAY on the main menu and RESUME on the pause screen are the biggest buttons.
+2. On `results` and `rebirth`, look at the bars: each label starts to the right of the bar's icon and stays readable;
+   the level bar is in the accent colour and the rebirth cost bar is amber.
+3. Open `hud` and `combat-hud` in the phone emulator: the bars on the left stay clear of the hotbar and the ability
+   bar along the bottom.
+4. On `codes`, click the text box: it reads "Enter code" until you type, and the status line under REDEEM stays empty
+   until your own script writes the server's answer into it.
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -221,6 +234,7 @@ format (`.model.json` or Luau builder) used.
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
+| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
 
 ## Owner reports
 

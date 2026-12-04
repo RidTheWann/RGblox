@@ -177,11 +177,23 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
 - **Nested corners**: a rounded child is less round than its nearest rounded ancestor: `r - max(2, round(r/4))`, 0 at
   2 px or less. Tracks and switches are pills unless the theme's radius is under 6. An explicit `cornerRadius` is
   kept as given.
-- **Screens**: main-menu, pause, results, codes and rebirth join the twelve templates.
+- **Screens**: main-menu, pause, results, codes and rebirth join the twelve templates (17). Each takes the game's
+  title, items, stats, currencies and bars from the blueprint, and its defaults read like a real game (a named world,
+  real stats, an update note), never filler. Every template's top-level pieces stay apart at phone, tablet and desktop
+  sizes: the HUD and combat-HUD left docks are narrower so they clear the bottom bars on phones.
+- **Fonts and bars**: any text node can ask for the theme's fonts by role (`font: "display"` for titles, `"body"` for
+  text). A bar takes its fill from a theme colour (`variant`, success by default; `barColor` still wins), so template
+  bars follow the palette; with an icon, the label centres in the rest of the bar and clears the icon.
 - **QA**: besides `emoji-text`, warnings for an unknown icon name (`unknown-icon`, with the closest name), content
-  icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), placeholder copy,
-  too many accents or fonts, a child radius not smaller than its parent's, and buttons whose label is a lone symbol
-  character. `GUI_QA_RULES` lists every code; a test keeps it in step with the source.
+  icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), filler copy
+  (`placeholder-copy`: lorem ipsum, John Doe, Acme, "placeholder", TODO, a bare "Label", "Item 1"), more than three
+  font families on one screen (`font-overload`, weights of one family counting once), a rounded child as round as its
+  rounded parent (`radius-nesting`; pills, scale corners and square parents are skipped), and buttons whose label is a
+  lone typed symbol (`text-glyph-button`, naming the icon to use). 19 rules; `GUI_QA_RULES` lists every code and a
+  test keeps it in step with the source.
+- **Lean dry runs**: a dry run's `model` shows each native icon as one node (its container with `icon` and `parts`)
+  and a Luau build by its line count (`luau_lines`) instead of the code, so the answer stays small; `write: true`
+  writes every part.
 - Everything stays inside `gui_build`: the server keeps 20 tools.
 
 ## Evidence
@@ -219,9 +231,21 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   and style, nested radii across every theme and template, grade A for every style and every palette on every
   template, theme-input errors, and `UIShadow` read back by `studio_pull`. `tests/motion.test.ts`: Rojo builds a
   screen in every style and theme; every style's Luau builder runs under Lune and passes luau-lsp `--!strict`.
-- Screens and the remaining QA rules: added in the following Phase 14 steps (`docs/PROGRESS.md`).
+- Screens and the anti-slop rules: `tests/gui-design.test.ts` ("anti-slop QA rules", "screen templates"): filler copy
+  caught in labels, buttons and placeholders while real copy passes; font roles; one `font-overload` per screen with
+  weights of a family counted once; `radius-nesting` with its exceptions; glyph buttons with the icon to use; the five
+  new screens and their layouts (title and tagline fonts, the leading button, toggles beside the pause actions,
+  results without add buttons, the empty codes status line, the rebirth cost bar in the warning colour); every
+  template in every theme and style free of filler copy, glyph buttons, font overload and over-round inner corners; the top-level
+  pieces of every template apart at phone, tablet and desktop sizes (scale and offset, then `UISizeConstraint`, then
+  aspect ratio, as QA measures); bar fills from `variant`; a bar's label clear of its icon; template bars and items
+  with icons; dry runs that show each native icon as one node and still write every part. `tests/gui-style.test.ts`:
+  no template sets a colour from the old palette, and HUD bars follow the palette. `tests/unit.test.ts`: grade A for
+  every template in every theme. `tests/motion.test.ts`: Rojo builds every template. Approximate HTML renders of the
+  new screens at phone size (not Studio) found the bar label under its icon and the HUD docks overlapping the bottom
+  bars; both are fixed and covered by the tests above.
 - Not proven yet: how the screens, styles and icons look in Studio, and the atlas upload
-  (`docs/VERIFY-ON-DESKTOP.md` steps 15 and 16).
+  (`docs/VERIFY-ON-DESKTOP.md` steps 15, 16 and 17).
 
 ## Consequences
 
@@ -234,6 +258,11 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
 - Themes look different from before: blueprints that relied on a theme's old colours, or on a panel gradient in a
   flat style, change appearance (`gradient: true` brings panel shading back). Misspelt theme, style or palette names
   now fail instead of falling back to `minimal-dark`.
+- A dry run no longer returns the generated Luau or every native icon frame: callers read `luau_lines` and the
+  collapsed icon nodes, and write to get the code. Screens with filler copy, symbol buttons, more than three fonts
+  or inner corners as round as their parent's now lose 5 points per warning.
+- The HUD and combat-HUD left docks are narrower than before (0.23 and 0.21 of the screen width); blueprints that
+  relied on the old size change shape.
 - Native icons add GuiObjects (up to 8 per icon); a screen full of icons can reach the `high-gui-count` warning, which
   the atlas avoids (one `ImageLabel` per icon).
 - The `refresh`, `swap`, `paw` and similar shapes are RGblox's own drawings; adding an icon means adding a definition

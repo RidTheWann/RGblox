@@ -160,15 +160,22 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   colour maths and a palette generator (`src/core/color.ts`, `src/core/palette.ts`), 12 palettes, the ten themes
   retuned, layered theme input with errors for unknown names and unreadable colours, nested corner radii
   (`tests/gui-style.test.ts`, `tests/motion.test.ts`)
+- [x] Screens: `main-menu`, `pause`, `results`, `codes` and `rebirth` (17 templates) with defaults that read like a real
+  game, font roles (`display`, `body`), bar fills from `variant` with labels clear of the bar's icon, top-level pieces
+  apart at phone, tablet and desktop sizes (`tests/gui-design.test.ts`, `tests/gui-style.test.ts`,
+  `tests/motion.test.ts`)
+- [x] Anti-slop QA: `placeholder-copy`, `font-overload`, `radius-nesting`, `text-glyph-button` (19 rules), and lean dry
+  runs (native icons as one node, `luau_lines`) (`tests/gui-design.test.ts`)
 - [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
 - [ ] Styles and palettes checked in Studio (VERIFY step 16)
+- [ ] Screens checked in Studio (VERIFY step 17)
 
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (246 tests across 54 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (283 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -176,7 +183,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-16 for builders, animation, VFX, GUI icons and GUI styles.
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
@@ -197,3 +204,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Phase 14, the rest of the icon review: a currency without a name or an icon that is not a string no longer crashes the build; a grid item's bare asset id is an image; 9-slice buttons keep their text (a `Label`) and show their icon; cut-outs in icons on gradient buttons take the colour the gradient shows; every atlas cell keeps a transparent border in every finish and size (sticker shadows were cut off); a recorded upload is kept by pixels, not PNG bytes; malformed manifests are refused with the reason; the `mode: "icons"` dry run reports what a write would do, and `gui_build` is marked destructive. The bundle test still expected the presets line from before styles and palettes; fixed. 246 tests.
 - 2026-12-04: Phase 14, 3D icons at the owner's request ("make the icons 3D illustrations so they look more premium", then a point of view like a reference sheet of Roblox item icons, then "the view from the top left, and the 3D not too thick"): a new default finish `3d` (ADR-013). Each icon's own shapes become a height field from exact signed distances, lit from the top left in two soft steps with OKLCH tones, with thin walls toward the top left, open knock holes, white glints and sparkles on content icons and a navy outline; system icons stay grey for tinting, and the isometric dice and crate get no walls. Baked-in shading halves of heart, potion and bag are now `tone` layers that the 3D light replaces. Outline dilation skips covered interiors (same pixels, faster). A 128 px sheet of all 64 icons renders in under a second. Look in Studio unverified (VERIFY step 15). 258 tests.
 - 2026-12-04: Phase 14, review of the 3D finish: cutting knock holes after the face went on also cut every anti-aliased edge, leaving a dashed navy seam between face and walls on all 64 icons; now only the walls are cut, where a knock opened the icon, before the face goes on (no navy inside any system icon whose drawing has no gap). The sparkle sits where the glint reaches farthest toward the light (at least halfway from the centre on every content icon; before, as low as -6 %) and is painted onto the body only, so no white specks land in the outline. Polygons are signed by winding number, the rasterizer's rule, so self-crossing outlines agree too (same signs as before on every icon; 118 M samples). Rendering an atlas again keeps its recorded finish and cell. One shared erosion and a source-atop paint in `raster.ts`. Inigo Quilez's distance formulas and the owner's 3D reference sheet are credited in `THIRD_PARTY_NOTICES.md`; README finish counts fixed. 265 tests.
+- 2026-12-04: Phase 14, screens and anti-slop QA: five new templates (`main-menu`, `pause`, `results`, `codes`, `rebirth`; 17 in all) whose defaults read like a real game, font roles (`display`, `body`), bar fills from a theme colour (`variant`), and four QA rules for the tells of generated UI: filler copy, more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol (19 rules). Dry runs show each native icon as one node and a Luau build by its line count. Approximate HTML renders of the screens at phone size (not Studio) caught the bar label under its icon and the HUD and combat-HUD left docks overlapping the bottom bars on phones and tablets; both fixed, with a test that lays out every template at phone, tablet and desktop sizes. Look in Studio unverified (VERIFY step 17). 283 tests.

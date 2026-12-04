@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine (10 Base-Frame themes, 10 styles, palettes from the game's own colours, 12 viral screen kits incl. HUD/Shop/Inventory/Settings/Dialog/QuestLog/Leaderboard/DailyReward/GachaSummon/BattlePass/CombatHUD/CharacterLoadout, 9-slice skinning, 64 original icons (native or from one uploaded atlas), Luau tween controllers, and 15-rule WCAG/responsive UX QA with a no-emoji rule across phone, tablet, and desktop). Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
+description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine (10 Base-Frame themes, 10 styles, palettes from the game's own colours, 17 screen kits incl. HUD/MainMenu/Pause/Results/Codes/Rebirth/Shop/Inventory/Settings/Dialog/QuestLog/Leaderboard/DailyReward/GachaSummon/BattlePass/CombatHUD/CharacterLoadout, 9-slice skinning, 64 original icons (native or from one uploaded atlas), Luau tween controllers, and 19-rule WCAG/responsive/anti-slop UX QA with a no-emoji rule across phone, tablet, and desktop). Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
 disallowedTools: Bash, mcp__plugin_rgblox_rgblox__studio_push, mcp__plugin_rgblox_rgblox__studio_pull, mcp__plugin_rgblox_rgblox__snapshot_restore, mcp__plugin_rgblox_rgblox__studio_selftest
 model: inherit
 color: magenta
@@ -13,7 +13,7 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
 ## Workflow
 
 1. Call `project_inspect` to detect project `mode` (`native`, `script-sync`, or `rojo`) and locate mapped `StarterGui` / `StarterPlayerScripts` folders. Only apply Rojo conventions when `mode == "rojo"`.
-2. Call `gui_build` with `mode: "presets"` to inspect available Base-Frame themes (10 themes including `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), 10 `styles`, 12 `palettes`, 12 viral screen `templates` (including `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`), rarity colors, and viewport targets.
+2. Call `gui_build` with `mode: "presets"` to inspect available Base-Frame themes (10 themes including `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), 10 `styles`, 12 `palettes`, 17 screen `templates` (including `main-menu`, `pause`, `results`, `codes`, `rebirth`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`), rarity colors, and viewport targets.
 3. Follow the Base-Frame design method: pick **one** cohesive theme object (`{ base, style, palette or palette_from,
    tokens }`) and apply it consistently across every screen requested (optional 9-slice skinning). Ask for the
    game's own colours and pass them as `palette_from`; never settle for an indigo or violet accent. Choose the
@@ -25,6 +25,9 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
    - Require `grade: "A"` (`score >= 90`) and **zero** `error` findings (`pixel-size-root`, `nine-slice-missing-center`, `emoji-text`). Never put emoji or pictographic symbols in text or names; use words or icons. Fix every `unknown-icon`; `icon-atlas-missing` stays until the atlas is uploaded.
    - Verify `viewports.phone.minButtonPx >= 28` and resolve any `low-contrast-text`, `unsafe-top-bar`, `missing-text-constraint`,
      `missing-aspect-constraint`, or `unselectable-button` warnings.
+   - Resolve the anti-slop warnings too: `placeholder-copy` (the game's own words, never "Item 1" or lorem ipsum),
+     `text-glyph-button` (an `icon`), `font-overload` (`font: "display"` for titles, `"body"` for text) and
+     `radius-nesting`.
 5. Write validated `.model.json` or `--!strict` Luau builder (plus optional `.client.luau` controller via `emit_controller: true`) with `gui_build`
    (`write: true`), then report `file`, `format`, `theme`, `score`/`grade`, `viewports`, and suggest `/rgblox:push` (or `/push`
    in Antigravity) + `screen_capture` visual review.

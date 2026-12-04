@@ -64,9 +64,27 @@ The result's name records the layers, for example `cartoon+pixel`, `fantasy+lago
 Dark: `lagoon`, `ember`, `meadow`, `royal`, `volcano`, `arcade`, `jungle`, `midnight`. Light: `frost`, `candy`,
 `desert`, `sakura`. Each is built from three seed colours by the same generator as `palette_from`.
 
-## 12 Screen Templates (`template`)
+## 17 Screen Templates (`template`)
 
-`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
+`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`,
+`battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`.
+
+The defaults read like a real game so a dry run looks finished, but give every screen the game's own words through
+the blueprint:
+
+| Template | Blueprint inputs |
+| --- | --- |
+| `main-menu` | `title` (game name, display font), `subtitle` (tagline), `items` (up to 5 `{ name, icon }`; the first leads) |
+| `pause` | `title`, `items` (up to 4 actions; the first leads, Leave or Lobby turns red), `settings` (up to 4 toggles or sliders) |
+| `results` | `title` (VICTORY, DEFEAT...), `subtitle` (placement), `items` (up to 4 stats `{ name, value, icon }`), `currencies` (rewards), `bars[0]` (level) |
+| `codes` | `title`, `subtitle` (where codes come from); the status line under REDEEM is empty for the server's answer |
+| `rebirth` | `title`, `subtitle` (what resets, what stays), `items` (up to 3 gains `{ name, value, icon }`), `bars[0]` (cost) |
+
+- Fonts by role: `font: "display"` gives any text node the theme's title font, `font: "body"` its body font. Keep to
+  those two; a third family is allowed, a fourth raises `font-overload`.
+- Bars: `variant` (`primary`, `secondary`, `success`, `danger`, `warning`, `surface`) colours the fill from the theme,
+  so it follows the palette (success by default); `barColor` overrides it. With an `icon`, the label centres in the
+  rest of the bar.
 
 ## Output `format` (Rojo-Optional)
 
