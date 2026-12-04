@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { analyzeAnimation, compileClip, type ClipSpec } from "../src/core/anim.ts";
 import { compileAnim, compileAnimGraph, compileIkDriver, luauValue } from "../src/core/anim-build.ts";
 import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, ANIM_STYLE_NAMES, generateClip } from "../src/core/anim-generators.ts";
-import { compileGui, GUI_TEMPLATES } from "../src/core/gui.ts";
+import { compileGui, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint } from "../src/core/gui.ts";
 import { renderIconAtlas } from "../src/core/icon-atlas.ts";
 import { ICON_NAMES } from "../src/core/icons.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
@@ -38,6 +38,46 @@ function ctxFor(dir: string): ToolContext {
     session() {
       throw new Error("no Studio in motion tests");
     },
+  };
+}
+
+/** Every composite in one screen, for checking a style's output in Rojo, Lune and luau-lsp. */
+function styleSheet(style: string): GuiBlueprint {
+  return {
+    name: `Styled${style.replace(/^./, (c) => c.toUpperCase())}`,
+    theme: { base: "minimal-dark", style, tokens: { gloss: true } },
+    children: [
+      {
+        kind: "panel",
+        name: "Card",
+        pos: [0.5, 0.5],
+        anchor: [0.5, 0.5],
+        size: [0.7, 0.8],
+        children: [
+          { kind: "header", name: "Hdr", pos: [0.5, 0.02], anchor: [0.5, 0], size: [0.96, 0.1], title: "Shop" },
+          { kind: "tabs", name: "Tabs", pos: [0.02, 0.14], size: [0.6, 0.07], tabs: ["Gear", "Pets"] },
+          { kind: "button", name: "Buy", text: "Buy", pos: [0.02, 0.88], size: [0.2, 0.09] },
+          { kind: "button", name: "CartBtn", text: "Cart", icon: "cart", pos: [0.25, 0.88], size: [0.2, 0.09] },
+          { kind: "button", name: "GearBtn", text: "", icon: "settings", pos: [0.48, 0.88], size: [0.08, 0.09] },
+          { kind: "currency", name: "Coins", amount: "1,200", pos: [0.65, 0.14], size: [0.3, 0.07] },
+          { kind: "bar", name: "Health", icon: "heart", value: 60, max: 100, pos: [0.65, 0.24], size: [0.3, 0.05] },
+          { kind: "toggle", name: "Music", label: "Music", pos: [0.65, 0.32], size: [0.3, 0.08] },
+          { kind: "slider", name: "Volume", label: "Volume", value: 0.4, pos: [0.65, 0.42], size: [0.3, 0.08] },
+          { kind: "input", name: "Code", placeholder: "Code", pos: [0.65, 0.52], size: [0.3, 0.08] },
+          { kind: "toast", name: "Toast", icon: "trophy", text: "Quest complete", pos: [0.65, 0.62], size: [0.3, 0.08] },
+          {
+            kind: "grid",
+            name: "Items",
+            pos: [0.02, 0.23],
+            size: [0.6, 0.62],
+            items: [
+              { name: "Sword", price: "250", rarity: "rare", icon: "sword" },
+              { name: "Shield", price: "180", rarity: "epic", icon: "shield" },
+            ],
+          },
+        ],
+      },
+    ],
   };
 }
 
@@ -518,6 +558,52 @@ print(require("@lune/serde").encode("json", { pack = #pack:GetDescendants(), gui
     }
   });
 
+  it("styled GUI builders run under Lune with their shadows, strokes and gradients", { skip: luneBin() ? false : "lune not found" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-styled-builders-"));
+    try {
+      const prelude =
+        'local roblox = require("@lune/roblox")\nlocal Instance, CFrame, Vector3, Vector2, Color3, UDim, UDim2, Rect, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum, Font = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.UDim, roblox.UDim2, roblox.Rect, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum, roblox.Font\n';
+      const tally = (n: RojoModelNode, acc: Record<string, number> = {}): Record<string, number> => {
+        acc[n.className ?? ""] = (acc[n.className ?? ""] ?? 0) + 1;
+        for (const c of n.children ?? []) tally(c, acc);
+        return acc;
+      };
+      const expected: Record<string, Record<string, number>> = {};
+      for (const style of GUI_STYLES) {
+        const model = compileGui(styleSheet(style)).model;
+        expected[style] = tally(model);
+        writeFileSync(join(dir, `${style}.luau`), prelude + emitLuauBuilder(model, "gui").replace(/^--!strict\n/, ""));
+      }
+      writeFileSync(
+        join(dir, "run.luau"),
+        `local out = {}
+for _, style in { ${GUI_STYLES.map((s) => `"${s}"`).join(", ")} } do
+	local gui = require("./" .. style)(nil)
+	local n = { all = #gui:GetDescendants(), shadow = 0, stroke = 0, gradient = 0 }
+	for _, d in gui:GetDescendants() do
+		if d.ClassName == "UIShadow" then n.shadow += 1 end
+		if d.ClassName == "UIStroke" then n.stroke += 1 end
+		if d.ClassName == "UIGradient" then n.gradient += 1 end
+	end
+	out[style] = n
+end
+print(require("@lune/serde").encode("json", out))
+`,
+      );
+      const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      const out = JSON.parse(r.stdout.trim().split("\n").pop()!) as Record<string, { all: number; shadow: number; stroke: number; gradient: number }>;
+      for (const style of GUI_STYLES) {
+        const e = expected[style]!;
+        const total = Object.values(e).reduce((a, b) => a + b, 0);
+        assert.deepEqual(out[style], { all: total - 1, shadow: e.UIShadow ?? 0, stroke: e.UIStroke ?? 0, gradient: e.UIGradient ?? 0 }, style);
+      }
+      assert.ok(out.chunky!.shadow > 0 && out.flat!.shadow === 0, "chunky casts shadows, flat does not");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("runtimes and generated scripts type-check under --!strict, pass selene and are StyLua-formatted", { skip: which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "luau-lsp or RGBLOX_DEFINITIONS missing" }, async () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-runtime-lint-"));
     try {
@@ -536,6 +622,7 @@ print(require("@lune/serde").encode("json", { pack = #pack:GetDescendants(), gui
       put("VfxBuilder.luau", emitLuauBuilder(compileVfx({ preset: "lightning-strike" }).model, "vfx"));
       put("AnimBuilder.luau", emitLuauBuilder(compileAnim({ generator: "combo-3" }).model, "anim"));
       put("PackBuilder.luau", emitLuauBuilder(compileAnim({ pack: "locomotion" }).model, "pack"));
+      for (const style of GUI_STYLES) put(`Gui_${style}Builder.luau`, emitLuauBuilder(compileGui(styleSheet(style)).model, "gui"));
       const r = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", ...files], { cwd: dir });
       const problems = (r.stdout + r.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l));
       assert.deepEqual(problems, []);
@@ -572,6 +659,9 @@ describe("rojo build of every builder output", () => {
       for (const variant of Object.keys(AURA_VARIANTS)) put(`Aura_${variant}`, compileVfx({ preset: "mutation-aura", variant }).model);
       for (const template of MODEL3D_TEMPLATES) put(`Model_${template}`, compileModel3d({ template, name: template.replace(/-/g, "") }).model);
       for (const template of GUI_TEMPLATES) put(`Gui_${template}`, compileGui({ template }).model);
+      for (const style of GUI_STYLES) put(`Gui_style_${style}`, compileGui(styleSheet(style)).model);
+      for (const theme of Object.keys(GUI_THEMES)) put(`Gui_theme_${theme}`, compileGui({ template: "shop", theme }).model);
+      put("Gui_palette_from", compileGui({ template: "hud", theme: { base: "cartoon", palette_from: ["#E0763C", "#2C8C7A"] } }).model);
       const iconSheet = {
         name: "IconSheet",
         children: [

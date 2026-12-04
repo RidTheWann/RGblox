@@ -50,6 +50,14 @@ For icons:
 
 For emoji: a warning (rejected: generated text keeps it) or an error that blocks writing (chosen, owner's rule).
 
+For colour: hand-picked values per theme (rejected: nothing to offer a game with its own colours), generation in HSL
+(rejected: equal HSL lightness looks very different from hue to hue, so steps and contrast drift), or generation in
+OKLCH (chosen: lightness steps read evenly, and contrast is checked in sRGB afterwards).
+
+For depth: shadow frames placed beside each surface (rejected: a frame takes a slot in any layout and needs ZIndex
+care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its `UICorner`, no layout slot). If
+`UIShadow` does not render somewhere, the surface is simply flat.
+
 ## Decision
 
 - **No emoji.** Emoji and pictographic symbols (Unicode Extended_Pictographic except the (c), (R) and TM marks, the
@@ -89,9 +97,33 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
   of the currency name when not given: Gems gem, Bucks cash, Wins trophy, Keys key, otherwise coin, so "Wings" stays a
   coin), bars, toasts and slots; grid items take an icon name or an image asset URI. Close and add buttons use the
   close and plus icons, not the letters "X" and "+".
-- **Styles and palettes**: styles flat, sticker, soft, tactical, pixel and ornate join glossy, bevel and neon; gloss
-  becomes optional. The ten theme names stay and are retuned off the utility palette (no indigo or violet default).
-  A palette generator takes one to three game colours.
+- **Styles**: ten styles say how surfaces are drawn: `flat`, `glossy`, `bevel` and `neon` (kept), and `sticker`,
+  `chunky`, `soft`, `tactical`, `pixel` and `ornate` (new; `chunky` was added beyond the playback for the owner's
+  reference look). Each sets a panel fill (solid or a gradient multiplier), a control fill (solid, white-to-colour
+  gloss, a grey tone, or a hard two-tone cel step), a stroke (neutral, dark outline, accent, white rim or none), which
+  parts cast a shadow, and an extra (a tactical accent rail, an ornate inner border). Shadows are `UIShadow`: hard (no
+  blur, offset down; down and right for `pixel`; a darker shade of the button for `bevel`), soft (blurred, offset
+  down) or glow (centred, accent colour). `gloss` and `shadow` are tokens of their own; a style also sets the radius,
+  stroke weight or fonts it depends on (`soft` 20, `tactical` 2, `pixel` 0 with the pixel font). Gloss, rails and
+  inner borders are frames, so they are left out of any node that lays its children out: the review of the icon
+  commits found the gloss frame taking a slot in icon buttons' list layouts in six themes.
+- **Palettes**: `paletteFrom(colors, mode)` builds every theme colour from one to three seed colours (accent,
+  secondary, background) in OKLCH (`src/core/color.ts`: Oklab conversion, gamut mapping by reducing chroma, WCAG 2
+  contrast). The accent stays exact; neutrals take the background's hue; text reaches 7:1 on the background and both
+  surfaces, muted text 4.5:1; a missing secondary is split-complementary, moved to magenta when it would land on
+  indigo or violet (hue 255-315); success, warning and danger keep hues 148, 75 and 25. Light mode follows a light
+  background or `mode: "light"`. Twelve curated palettes are seeds for the same generator.
+- **Themes**: the ten names stay, each built from two or three seed colours by the generator (the simulator theme
+  overrides its surfaces with saturated blues), with its own style and title and body fonts. No theme or rarity colour
+  comes from the old utility palette, and no accent is indigo or violet. The default is `minimal-dark`: coral on
+  graphite, flat.
+- **Theme input**: a name, or `{ base, style, palette or palette_from, mode, tokens }`, layered in that order. Unknown
+  theme, style, palette or shadow names are errors that list the valid ones (they used to fall back silently), and so
+  is a token colour that cannot be read. `buttonStyle` is read as `style`; a full token object from before this
+  change still works, with new tokens taken from the base theme.
+- **Nested corners**: a rounded child is less round than its nearest rounded ancestor: `r - max(2, round(r/4))`, 0 at
+  2 px or less. Tracks and switches are pills unless the theme's radius is under 6. An explicit `cornerRadius` is
+  kept as given.
 - **Screens**: main-menu, pause, results, codes and rebirth join the twelve templates.
 - **QA**: besides `emoji-text`, warnings for an unknown icon name (`unknown-icon`, with the closest name), content
   icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), placeholder copy,
@@ -112,8 +144,16 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
   warning, and the whole `mode: "icons"` flow (dry run, render, record, keep or drop the upload, a changed PNG).
   `tests/raster.test.ts`: the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with
   native and atlas icons; their Luau builders run under Lune.
-- Styles, palettes, screens and the remaining QA rules: added in the following Phase 14 steps (`docs/PROGRESS.md`).
-- Not proven yet: how the screens and icons look in Studio, and the atlas upload (`docs/VERIFY-ON-DESKTOP.md`).
+- Styles, palettes and themes: `tests/gui-style.test.ts`: OKLCH conversion and gamut mapping against known values,
+  WCAG contrast, the generator's guarantees (exact accent, 7:1 and 4.5:1 text, hue gaps, semantic hues, light mode,
+  no indigo or violet), the twelve palettes, themes free of the 92 old colours, every style's decorations, the gloss
+  switch, no decoration frame inside a layout and only the icon and label laid out in icon buttons for every theme
+  and style, nested radii across every theme and template, grade A for every style and every palette on every
+  template, theme-input errors, and `UIShadow` read back by `studio_pull`. `tests/motion.test.ts`: Rojo builds a
+  screen in every style and theme; every style's Luau builder runs under Lune and passes luau-lsp `--!strict`.
+- Screens and the remaining QA rules: added in the following Phase 14 steps (`docs/PROGRESS.md`).
+- Not proven yet: how the screens, styles and icons look in Studio, and the atlas upload
+  (`docs/VERIFY-ON-DESKTOP.md` steps 15 and 16).
 
 ## Consequences
 
@@ -123,6 +163,9 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
   itself, and the guard asks before `upload_image` outside handoff (ADR-012).
 - Without an uploaded atlas, content icons are flat shapes. Each screen that uses them carries one
   `icon-atlas-missing` warning (5 points) until the atlas is uploaded, so the gap stays visible.
+- Themes look different from before: blueprints that relied on a theme's old colours, or on a panel gradient in a
+  flat style, change appearance (`gradient: true` brings panel shading back). Misspelt theme, style or palette names
+  now fail instead of falling back to `minimal-dark`.
 - Native icons add GuiObjects (up to 8 per icon); a screen full of icons can reach the `high-gui-count` warning, which
   the atlas avoids (one `ImageLabel` per icon).
 - The `refresh`, `swap`, `paw` and similar shapes are RGblox's own drawings; adding an icon means adding a definition

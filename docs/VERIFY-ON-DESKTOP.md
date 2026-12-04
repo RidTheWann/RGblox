@@ -177,7 +177,24 @@ format (`.model.json` or Luau builder) used.
    id (`atlas_image`, `write: true`). Rebuild the GUI and push. Expected: each icon is one `ImageLabel` showing the
    right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
    colour of the text beside them; no `icon-atlas-missing` warning.
-4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`).
+4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
+   in the default theme and in a glossy theme such as `glam`.
+
+## 16. GUI styles and palettes
+
+1. Ask `ui: shop` five times with the themes `simulator` (chunky), `cartoon` (sticker), `scifi` (tactical),
+   `cyberpunk` (neon) and `cozy` (soft), plus once with `{ "base": "minimal-dark", "style": "pixel" }`. Push each and
+   look at it. Expected: chunky has dark outlines and a hard shadow straight down; sticker has white rims and a soft
+   shadow; tactical has square corners and an accent line along the left edge of the panel; neon glows in the
+   accent colour around panels and buttons; soft has no outlines; pixel has square corners, a shadow down and to the
+   right and the pixel font in titles. Record whether shadows show around `CanvasGroup` panels and toasts or are cut
+   off, and whether any shadow looks offset from its surface.
+2. In `glam`, check a text-only button and an icon button: the text-only button has the gloss highlight; the icon
+   button shows its icon and label side by side, with nothing pushing them aside.
+3. Ask for the shop in your game's own colours (`palette_from` with one to three hex colours). Expected: the accent
+   is exactly your colour, all text is easy to read, and success, warning and danger keep green, amber and red.
+4. Look at rounded elements inside rounded panels (slots in the grid, buttons in a header): inner corners should
+   look concentric, never rounder than their container.
 
 ## Results
 
@@ -200,6 +217,7 @@ format (`.model.json` or Luau builder) used.
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
+| 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 
 ## Owner reports
 

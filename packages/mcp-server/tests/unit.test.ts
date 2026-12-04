@@ -565,6 +565,7 @@ describe("token-saver: compact_prompt and skill_load", () => {
     assert.equal(u.kind, "ui");
     assert.equal(u.suggested_skill, "ui");
     assert.match(u.contract, /icons not emoji or text glyphs/);
+    assert.match(u.contract, /palette from the game's colours/);
   });
 });
 

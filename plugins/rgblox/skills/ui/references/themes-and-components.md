@@ -1,21 +1,68 @@
 # Themes, Screen Templates, and Components (`gui_build`)
 
-Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at runtime.
+Use `gui_build` with `mode: "presets"` to read the live theme tokens, styles and palettes.
 
-## 10 Built-In Base-Frame Themes
+## Choosing a Theme (`theme`)
 
-| Theme | Aesthetic | Button Style | Typical Genre |
-| --- | --- | --- | --- |
-| `simulator` | Bright navy, gold accent, rounded bold borders | `glossy` | Simulator, Pet/Tycoon |
-| `scifi` | Deep space slate, cyan neon stroke | `neon` | Sci-Fi, Shooter, Space |
-| `fantasy` | Warm dark oak, gold bevel trim | `bevel` | RPG, Dungeon, Medieval |
-| `cyberpunk` | Violet obsidian, rose + cyan duotone neon | `neon` | Action, Cyber, Obby |
-| `minimal-dark` | Clean slate dark, indigo accent | `flat` | Lobby, Competitive, Tactical |
-| `minimal-light` | Crisp off-white, cobalt blue accent | `flat` | Casual, Social, Educational |
-| `military` | Olive drab, monospace tactical grid | `bevel` | Mil-Sim, Survival, FPS |
-| `cartoon` | Cream + coral pop, chunky stroke | `glossy` | Obby, Party, Arcade |
-| `glam` | Velvet burgundy, rose-gold & pearl chic | `glossy` | Fashion, Runway, Social |
-| `cozy` | Warm ocean-teal, sage mint & amber bevel | `bevel` | Fishing, Farming, Cozy Sim |
+A theme is a name, or an object layered in this order: `base` theme, then `palette` or `palette_from`, then `style`,
+then `tokens`. Unknown names fail with the list of valid ones; a token colour that cannot be read is an error.
+
+```json
+{ "base": "simulator", "palette_from": ["#2EC27E", "#FFB000"], "style": "chunky", "tokens": { "cornerRadius": 14 } }
+```
+
+- `palette_from`: one to three of the game's own colours: accent, secondary, background (hex). The accent stays
+  exact; every other colour is generated in OKLCH. Text reaches 7:1 contrast on the background and both surfaces,
+  muted text 4.5:1. A missing secondary is split-complementary and kept off indigo and violet. Success, warning and
+  danger keep their meaning. `mode` (`dark` or `light`) defaults to the background's lightness, else dark.
+- `palette`: a curated palette (below). Use one of `palette` or `palette_from`.
+- `style`: how surfaces are drawn (below); also sets the effects, radius or fonts that style depends on.
+- `tokens`: final overrides (`accent`, `cornerRadius`, `font`, `gloss`, `shadow`...). `buttonStyle` is read as `style`.
+
+The result's name records the layers, for example `cartoon+pixel`, `fantasy+lagoon` or `scifi+palette+custom`.
+
+## 10 Built-In Themes
+
+| Theme | Colours | Style | Fonts (title / body) | Typical genre |
+| --- | --- | --- | --- | --- |
+| `simulator` | Saturated blue, warm yellow, sky blue | `chunky` | FredokaOne / GothamBold | Simulator, Pet, Tycoon |
+| `scifi` | Deep navy, aqua, amber | `tactical` | Michroma / GothamMedium | Sci-Fi, Shooter, Space |
+| `fantasy` | Dark walnut, antique gold, jade | `ornate` | Fondamento / Merriweather | RPG, Dungeon, Medieval |
+| `cyberpunk` | Near-black, hot pink, cyan | `neon` | Sarpanch / RobotoMono | Action, Cyber, Obby |
+| `minimal-dark` (default) | Graphite, coral, teal | `flat` | BuilderSansBold / BuilderSansMedium | Lobby, Competitive |
+| `minimal-light` | Cool off-white, cobalt, tangerine | `flat` | BuilderSansBold / BuilderSansMedium | Casual, Social, Educational |
+| `military` | Olive black, brass, field green | `bevel` | Oswald / SourceSansBold | Mil-Sim, Survival, FPS |
+| `cartoon` | Cream, coral, sky blue | `sticker` | LuckiestGuy / GothamBold | Obby, Party, Arcade |
+| `glam` | Plum, rose pink, gold | `glossy` | GothamBlack / GothamMedium | Fashion, Runway, Social |
+| `cozy` | Linen, sage green, apricot | `soft` | FredokaOne / Nunito | Fishing, Farming, Cozy Sim |
+
+## 10 Styles (`style`)
+
+| Style | Look |
+| --- | --- |
+| `flat` | Solid fills, thin neutral strokes, no gradients or shadows |
+| `glossy` | Buttons shaded white to their colour with a top gloss; shaded panels with a soft shadow |
+| `bevel` | Toned buttons sitting on a hard lip in a darker shade of the button; shaded panels |
+| `neon` | Accent strokes and a centred accent glow under panels and buttons |
+| `sticker` | A white rim and a soft shadow on every surface |
+| `chunky` | Thick dark outline, hard drop shadow, two-tone cel shading on buttons and bar fills |
+| `soft` | No strokes, large corners (20), soft shadows |
+| `tactical` | Near-square corners, see-through accent strokes, an accent rail on panels |
+| `pixel` | Square corners, mitred outlines, a stepped shadow down and right, the pixel font for titles |
+| `ornate` | Accent strokes, a thin accent inner border on panels, toned buttons |
+
+- Shadows are `UIShadow` children: they follow `UICorner` and never take a slot in a layout. A hard shadow has no
+  blur; `shadow` is `none`, `hard`, `soft` or `glow`.
+- `gloss` is a switch of its own (`tokens: { "gloss": true }` adds the top highlight to any style). Gloss, the
+  tactical rail and the ornate border are frames, so they are left out of anything that lays its children out (an
+  icon button, a panel with `layout`).
+- Corners nest: a rounded child is always less round than its rounded parent (`r - max(2, r/4)`), so inner corners
+  stay concentric. Tracks and switches are pills except in the square styles. An explicit `cornerRadius` is kept.
+
+## 12 Palettes (`palette`)
+
+Dark: `lagoon`, `ember`, `meadow`, `royal`, `volcano`, `arcade`, `jungle`, `midnight`. Light: `frost`, `candy`,
+`desert`, `sakura`. Each is built from three seed colours by the same generator as `palette_from`.
 
 ## 12 Screen Templates (`template`)
 
@@ -29,22 +76,23 @@ Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at run
 
 ## 19 Node Kinds (`kind`)
 
-- **Containers**: `frame`, `canvas` (`CanvasGroup`), `scroll` (`ScrollingFrame`), `panel` (`CanvasGroup` or 9-slice `ImageLabel` + corner/stroke/gradient)
+- **Containers**: `frame`, `canvas` (`CanvasGroup`), `scroll` (`ScrollingFrame`), `panel` (`CanvasGroup` or 9-slice `ImageLabel`, drawn in the theme's style; `gradient: true` or `gradientColors` force panel shading, `gradient: false` removes it)
 - **Primitives**: `label`, `button` (`TextButton`/`ImageButton` + `UIScale`; `icon` adds a leading icon), `image`, `input` (`TextBox`), `viewport` (`ViewportFrame` + `UIAspectRatioConstraint`), `icon` (one of the 64 icons, `references/icons.md`)
 - **ForgeGUI Kits**: `header` (title + optional `CloseButton` with the `close` icon), `currency` (icon + amount + add button with the `plus` icon), `bar` (HP/XP progress bar, optional `icon`), `slot` (rarity stroke + optional `icon` + badge/qty + action CTA), `grid` (`ScrollingFrame` + `UIGridLayout`; `items[].icon`), `tabs` (row of `Tab_*` buttons), `toggle` (`Toggle_<Name>` switch), `slider` (track + fill + `%`), `toast` (notification `CanvasGroup`, optional leading `icon`)
 
 ## Rarity Accent Presets (`rarity`)
 
-`common` (`#94A3B8`), `uncommon` (`#22C55E`), `rare` (`#38BDF8`), `epic` (`#A855F7`), `legendary` (`#F59E0B`), `mythic` (`#F43F5E`).
+`common` (`#A0A8B3`), `uncommon` (`#4CC35A`), `rare` (`#3A9BEA`), `epic` (`#A65DE8`), `legendary` (`#F5A623`), `mythic` (`#F0455A`).
 
-## Example: Shop Screen with Base-Frame Override + Luau Controller
+## Example: Shop Screen in the Game's Own Colours + Luau Controller
 
 ```json
 {
   "template": "shop",
   "theme": {
     "base": "cyberpunk",
-    "tokens": { "accent": "#22D3EE", "cornerRadius": 10 }
+    "palette_from": ["#FF4F6D", "#2ED3C6", "#120E16"],
+    "tokens": { "cornerRadius": 6 }
   },
   "emit_controller": true,
   "write": true,

@@ -36,7 +36,7 @@ All tools return structured JSON plus a one-line `summary`; lists are paginated 
 | `skill_load` | none | List or load bundled skill/reference docs on demand; strips YAML frontmatter (`compact: true`). Read-only. |
 | `compact_prompt` | none | Compile shorthand prompts (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`) into compact contracts, or strip prose around code fences. Read-only. |
 | `model_build` | writes `.model.json` / `.luau` only with `write: true` | Parametric 3D builder (19 node kinds, 8 genre kits, 12-rule spatial QA). Dry-run by default. |
-| `gui_build` | writes `.model.json` / `.luau` only with `write: true` | ForgeGUI-inspired GUI builder (10 themes, 12 screen kits, 12-rule UX QA). Dry-run by default. |
+| `gui_build` | writes `.model.json` / `.luau` only with `write: true`; `mode: "icons"` writes the icon atlas files under `assets/ui/icons` | ForgeGUI-inspired GUI builder (10 themes, 10 styles, palettes, 12 screen kits, 64 icons, 15-rule UX QA; ADR-013). Dry-run by default. |
 | `world_build` | writes `.model.json` / `.luau` only with `write: true` | AAA world/terrain/lighting builder (6 biomes, 8 lighting moods, 8-rule World QA). Dry-run by default. |
 
 `rojo_detect` from the candidate list is folded into `project_inspect`. `plan_export` is not a tool: in plan-only

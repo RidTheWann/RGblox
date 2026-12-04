@@ -74,6 +74,7 @@ export const CURATED_PROPS: Array<{ class: string; props: string[] }> = [
   { class: "UIScale", props: ["Scale"] },
   { class: "UIFlexItem", props: ["FlexMode", "GrowRatio", "ShrinkRatio", "ItemLineAlignment"] },
   { class: "UIGradient", props: ["Color", "Enabled", "Offset", "Rotation", "Transparency"] },
+  { class: "UIShadow", props: ["BlurRadius", "Color", "Enabled", "Inset", "Offset", "ShowBehindParent", "Spread", "Transparency", "ZIndex"] },
   { class: "ProximityPrompt", props: ["ActionText", "ObjectText", "HoldDuration", "MaxActivationDistance", "KeyboardKeyCode", "RequiresLineOfSight"] },
   { class: "ClickDetector", props: ["MaxActivationDistance"] },
 ];

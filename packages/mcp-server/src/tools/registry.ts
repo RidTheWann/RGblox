@@ -4,7 +4,8 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
 import { serverGuardMode } from "../core/guard-mode.ts";
-import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
+import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
+import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
@@ -520,12 +521,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 15-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 12 viral screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 15-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
         template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
-        theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name or { base, tokens } override."),
+        theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
@@ -544,8 +545,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     async (a) => {
       const mode = (a.mode as "build" | "inspect" | "presets" | "icons" | undefined) ?? "build";
       if (mode === "presets") {
-        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds, ${GUI_QA_RULES.length} QA rules.`, {
+        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_STYLES.length} styles, ${Object.keys(GUI_PALETTES).length} palettes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds, ${GUI_QA_RULES.length} QA rules.`, {
           themes: GUI_THEMES,
+          styles: GUI_STYLES,
+          palettes: GUI_PALETTES,
           templates: GUI_TEMPLATES,
           node_kinds: GUI_NODE_KINDS,
           qa_rules: GUI_QA_RULES,

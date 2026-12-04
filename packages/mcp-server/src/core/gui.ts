@@ -3,11 +3,12 @@ import { isPlainObject } from "../util/json.ts";
 import type { IconAtlasManifest } from "./icon-atlas.ts";
 import { iconNode, type IconPlacement } from "./icon-native.ts";
 import { ICON_NAMES, ICONS, isIconName } from "./icons.ts";
+import { oklchToHex } from "./color.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
+import { GUI_PALETTES, paletteFrom, type GuiPaletteColors, type PaletteMode } from "./palette.ts";
 import { colorSeq, fontFaces, implicitEnums, numSeq } from "./seq.ts";
 
 export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
-export type ButtonStyle = "glossy" | "flat" | "bevel" | "neon";
 export type GuiTemplateName =
   | "hud"
   | "shop"
@@ -49,258 +50,150 @@ export const VIEWPORT_PRESETS = {
 } as const;
 
 export const RARITY_COLORS: Record<RarityTier, string> = {
-  common: "#94A3B8",
-  uncommon: "#22C55E",
-  rare: "#38BDF8",
-  epic: "#A855F7",
-  legendary: "#F59E0B",
-  mythic: "#F43F5E",
+  common: "#A0A8B3",
+  uncommon: "#4CC35A",
+  rare: "#3A9BEA",
+  epic: "#A65DE8",
+  legendary: "#F5A623",
+  mythic: "#F0455A",
 };
 
-export interface GuiThemeTokens {
-  bg: string;
-  surface: string;
-  surfaceAlt: string;
-  accent: string;
-  accent2: string;
-  success: string;
-  warning: string;
-  danger: string;
-  text: string;
-  textMuted: string;
-  stroke: string;
+/**
+ * Visual styles (ADR-013). Each one changes how surfaces are drawn, not their colours:
+ * - glossy: shaded panels, buttons with a white gradient and a top gloss, soft panel shadows;
+ * - bevel: shaded panels, toned buttons on a hard lip in a darker shade of the button;
+ * - neon: solid panels, accent strokes and an accent glow;
+ * - flat: solid fills, thin strokes, no shadows;
+ * - sticker: a white rim and a soft shadow on everything;
+ * - chunky: a thick dark outline, a hard drop shadow and two-tone shading (the look of the default icon finish);
+ * - soft: no strokes, large radii, soft shadows;
+ * - tactical: square corners, thin see-through accent strokes, an accent rail on panels;
+ * - pixel: no rounding, mitred outlines, a stepped drop shadow, a pixel font for titles;
+ * - ornate: shaded panels with an accent inner border, toned buttons, serif fonts.
+ */
+export const GUI_STYLES = ["glossy", "bevel", "neon", "flat", "sticker", "chunky", "soft", "tactical", "pixel", "ornate"] as const;
+export type GuiStyle = (typeof GUI_STYLES)[number];
+/** @deprecated The theme style was called buttonStyle before ADR-013; `tokens.buttonStyle` is still read as `style`. */
+export type ButtonStyle = GuiStyle;
+export type GuiShadow = "none" | "hard" | "soft" | "glow";
+const GUI_SHADOWS: readonly GuiShadow[] = ["none", "hard", "soft", "glow"];
+
+export interface GuiThemeTokens extends GuiPaletteColors {
   cornerRadius: number;
   strokeThickness: number;
+  /** Display font: titles, buttons, amounts. */
   font: string;
+  /** Body font: labels and descriptions. */
   bodyFont: string;
   gradientAngle: number;
-  gradientLight: string;
-  gradientDark: string;
   panelTransparency: number;
-  buttonStyle: ButtonStyle;
+  style: GuiStyle;
+  /** Top gloss highlight on buttons and bar fills. */
+  gloss: boolean;
+  shadow: GuiShadow;
 }
 
-export const GUI_THEMES: Record<string, GuiThemeTokens> = {
+type ThemeShape = Omit<GuiThemeTokens, keyof GuiPaletteColors>;
+
+interface ThemeSpec {
+  /** Seed colours for paletteFrom: accent, then secondary, then background. */
+  colors: string[];
+  mode?: PaletteMode;
+  /** Colours set by hand where the generated ones do not fit the genre. */
+  override?: Partial<GuiPaletteColors>;
+  shape: ThemeShape;
+}
+
+const ok = (l: number, c: number, h: number): string => oklchToHex([l, c, h]);
+
+/** The ten themes: own seed colours run through the palette generator, plus a shape (style, radius, fonts). */
+const THEME_SPECS: Record<string, ThemeSpec> = {
   simulator: {
-    bg: "#172554",
-    surface: "#1E3A8A",
-    surfaceAlt: "#1D4ED8",
-    accent: "#FACC15",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#FB923C",
-    danger: "#EF4444",
-    text: "#FFFFFF",
-    textMuted: "#BFDBFE",
-    stroke: "#0F172A",
-    cornerRadius: 16,
-    strokeThickness: 3,
-    font: "FredokaOne",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#3B82F6",
-    gradientDark: "#1E3A8A",
-    panelTransparency: 0,
-    buttonStyle: "glossy",
+    colors: ["#FFC21A", "#4FC3FF"],
+    // Simulator panels are a bright saturated blue, lighter than the generator's dark steps.
+    override: { bg: ok(0.32, 0.13, 258), surface: ok(0.38, 0.145, 256), surfaceAlt: ok(0.44, 0.155, 253), stroke: ok(0.56, 0.15, 252), outline: ok(0.17, 0.07, 262), textMuted: ok(0.86, 0.05, 250) },
+    shape: { style: "chunky", gloss: false, shadow: "hard", cornerRadius: 16, strokeThickness: 3.5, font: "FredokaOne", bodyFont: "GothamBold", gradientAngle: 90, panelTransparency: 0 },
   },
   scifi: {
-    bg: "#09101D",
-    surface: "#111C33",
-    surfaceAlt: "#172645",
-    accent: "#22D3EE",
-    accent2: "#3B82F6",
-    success: "#10B981",
-    warning: "#F59E0B",
-    danger: "#F43F5E",
-    text: "#ECFEFF",
-    textMuted: "#94A3B8",
-    stroke: "#22D3EE",
-    cornerRadius: 8,
-    strokeThickness: 2,
-    font: "Michroma",
-    bodyFont: "GothamMedium",
-    gradientAngle: 135,
-    gradientLight: "#1E293B",
-    gradientDark: "#0B1324",
-    panelTransparency: 0.06,
-    buttonStyle: "neon",
+    colors: ["#3FE0D0", "#FFB347", "#0A1420"],
+    shape: { style: "tactical", gloss: false, shadow: "none", cornerRadius: 2, strokeThickness: 1, font: "Michroma", bodyFont: "GothamMedium", gradientAngle: 135, panelTransparency: 0.08 },
   },
   fantasy: {
-    bg: "#1F1610",
-    surface: "#2D2118",
-    surfaceAlt: "#3E2D20",
-    accent: "#F59E0B",
-    accent2: "#C084FC",
-    success: "#4ADE80",
-    warning: "#FBBF24",
-    danger: "#DC2626",
-    text: "#FEF3C7",
-    textMuted: "#D6C3A5",
-    stroke: "#B45309",
-    cornerRadius: 12,
-    strokeThickness: 3,
-    font: "Fondamento",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#4A3525",
-    gradientDark: "#241911",
-    panelTransparency: 0.02,
-    buttonStyle: "bevel",
+    colors: ["#E9B949", "#3FA68C", "#22170F"],
+    shape: { style: "ornate", gloss: false, shadow: "soft", cornerRadius: 10, strokeThickness: 2.5, font: "Fondamento", bodyFont: "Merriweather", gradientAngle: 90, panelTransparency: 0.02 },
   },
   cyberpunk: {
-    bg: "#0D071A",
-    surface: "#170F2E",
-    surfaceAlt: "#221644",
-    accent: "#F43F5E",
-    accent2: "#06B6D4",
-    success: "#22C55E",
-    warning: "#FACC15",
-    danger: "#FF2A6D",
-    text: "#F8FAFC",
-    textMuted: "#C4B5FD",
-    stroke: "#06B6D4",
-    cornerRadius: 6,
-    strokeThickness: 2,
-    font: "GothamBold",
-    bodyFont: "RobotoMono",
-    gradientAngle: 120,
-    gradientLight: "#2B1B54",
-    gradientDark: "#120B24",
-    panelTransparency: 0.05,
-    buttonStyle: "neon",
+    colors: ["#FF3D7F", "#19E6E6", "#0E0B10"],
+    shape: { style: "neon", gloss: false, shadow: "glow", cornerRadius: 4, strokeThickness: 1.5, font: "Sarpanch", bodyFont: "RobotoMono", gradientAngle: 120, panelTransparency: 0.06 },
   },
   "minimal-dark": {
-    bg: "#111318",
-    surface: "#181B22",
-    surfaceAlt: "#222631",
-    accent: "#6366F1",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#F8FAFC",
-    textMuted: "#94A3B8",
-    stroke: "#334155",
-    cornerRadius: 12,
-    strokeThickness: 1.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#252A36",
-    gradientDark: "#161920",
-    panelTransparency: 0.04,
-    buttonStyle: "flat",
+    colors: ["#FF7849", "#2BC4B4", "#141517"],
+    shape: { style: "flat", gloss: false, shadow: "none", cornerRadius: 12, strokeThickness: 1, font: "BuilderSansBold", bodyFont: "BuilderSansMedium", gradientAngle: 90, panelTransparency: 0 },
   },
   "minimal-light": {
-    bg: "#E2E8F0",
-    surface: "#F8FAFC",
-    surfaceAlt: "#FFFFFF",
-    accent: "#2563EB",
-    accent2: "#0EA5E9",
-    success: "#16A34A",
-    warning: "#D97706",
-    danger: "#DC2626",
-    text: "#0F172A",
-    textMuted: "#475569",
-    stroke: "#CBD5E1",
-    cornerRadius: 12,
-    strokeThickness: 1.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#FFFFFF",
-    gradientDark: "#F1F5F9",
-    panelTransparency: 0,
-    buttonStyle: "flat",
+    colors: ["#1F7AE0", "#E8743B", "#F2F3F5"],
+    shape: { style: "flat", gloss: false, shadow: "none", cornerRadius: 12, strokeThickness: 1, font: "BuilderSansBold", bodyFont: "BuilderSansMedium", gradientAngle: 90, panelTransparency: 0 },
   },
   military: {
-    bg: "#141812",
-    surface: "#1F261C",
-    surfaceAlt: "#2B3427",
-    accent: "#84CC16",
-    accent2: "#EAB308",
-    success: "#4ADE80",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#ECFCCB",
-    textMuted: "#A3B18A",
-    stroke: "#4D5E44",
-    cornerRadius: 4,
-    strokeThickness: 2,
-    font: "RobotoMono",
-    bodyFont: "SourceSansBold",
-    gradientAngle: 90,
-    gradientLight: "#2F3A2B",
-    gradientDark: "#1A2017",
-    panelTransparency: 0.05,
-    buttonStyle: "bevel",
+    colors: ["#D7A43C", "#8DB65A", "#171A13"],
+    shape: { style: "bevel", gloss: false, shadow: "hard", cornerRadius: 4, strokeThickness: 2, font: "Oswald", bodyFont: "SourceSansBold", gradientAngle: 90, panelTransparency: 0.05 },
   },
   cartoon: {
-    bg: "#FFFBEB",
-    surface: "#FEF3C7",
-    surfaceAlt: "#FFFFFF",
-    accent: "#FF5E7E",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#1E293B",
-    textMuted: "#64748B",
-    stroke: "#1E293B",
-    cornerRadius: 18,
-    strokeThickness: 3.5,
-    font: "FredokaOne",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#FFFFFF",
-    gradientDark: "#FDE68A",
-    panelTransparency: 0,
-    buttonStyle: "glossy",
+    colors: ["#FF5A7A", "#2FB8F0", "#FFF4DC"],
+    shape: { style: "sticker", gloss: false, shadow: "soft", cornerRadius: 18, strokeThickness: 3, font: "LuckiestGuy", bodyFont: "GothamBold", gradientAngle: 90, panelTransparency: 0 },
   },
   glam: {
-    bg: "#261224",
-    surface: "#3B1938",
-    surfaceAlt: "#52224E",
-    accent: "#F472B6",
-    accent2: "#FCD34D",
-    success: "#34D399",
-    warning: "#FBBF24",
-    danger: "#FB7185",
-    text: "#FFF1F2",
-    textMuted: "#FBCFE8",
-    stroke: "#FBCFE8",
-    cornerRadius: 16,
-    strokeThickness: 2.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 120,
-    gradientLight: "#6B2D66",
-    gradientDark: "#2E122B",
-    panelTransparency: 0.02,
-    buttonStyle: "glossy",
+    colors: ["#FF5FA8", "#FFCF5C", "#2A1027"],
+    shape: { style: "glossy", gloss: true, shadow: "soft", cornerRadius: 18, strokeThickness: 2, font: "GothamBlack", bodyFont: "GothamMedium", gradientAngle: 120, panelTransparency: 0.02 },
   },
   cozy: {
-    bg: "#172A2A",
-    surface: "#213E3B",
-    surfaceAlt: "#2C524E",
-    accent: "#34D399",
-    accent2: "#FBBF24",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#ECFDF5",
-    textMuted: "#A7F3D0",
-    stroke: "#A7F3D0",
-    cornerRadius: 14,
-    strokeThickness: 2,
-    font: "FredokaOne",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#376661",
-    gradientDark: "#1D3633",
-    panelTransparency: 0.03,
-    buttonStyle: "bevel",
+    colors: ["#3D976E", "#E89B4F", "#F6F1E7"],
+    shape: { style: "soft", gloss: false, shadow: "soft", cornerRadius: 20, strokeThickness: 2, font: "FredokaOne", bodyFont: "Nunito", gradientAngle: 90, panelTransparency: 0 },
   },
+};
+
+export const GUI_THEMES: Record<string, GuiThemeTokens> = Object.fromEntries(
+  Object.entries(THEME_SPECS).map(([name, spec]) => [name, { ...paletteFrom(spec.colors, spec.mode), ...spec.override, ...spec.shape }]),
+);
+
+/** What choosing a style sets, before explicit tokens: effects, and the radius or fonts the style depends on. */
+const STYLE_TOKENS: Record<GuiStyle, Partial<GuiThemeTokens>> = {
+  glossy: { gloss: true, shadow: "soft" },
+  bevel: { gloss: false, shadow: "hard" },
+  neon: { gloss: false, shadow: "glow", strokeThickness: 1.5 },
+  flat: { gloss: false, shadow: "none", strokeThickness: 1 },
+  sticker: { gloss: false, shadow: "soft", strokeThickness: 3 },
+  chunky: { gloss: false, shadow: "hard", strokeThickness: 3.5 },
+  soft: { gloss: false, shadow: "soft", cornerRadius: 20 },
+  tactical: { gloss: false, shadow: "none", cornerRadius: 2, strokeThickness: 1, font: "Oswald", bodyFont: "RobotoMono" },
+  pixel: { gloss: false, shadow: "hard", cornerRadius: 0, strokeThickness: 3, font: "Arcade", bodyFont: "RobotoMono" },
+  ornate: { gloss: false, shadow: "soft", strokeThickness: 2.5, font: "Fondamento", bodyFont: "Merriweather" },
+};
+
+type Part = "panel" | "card" | "control";
+
+/** How a style draws surfaces. */
+interface StyleLook {
+  panelFill: "gradient" | "solid";
+  controlFill: "gloss" | "tone" | "cel" | "solid";
+  stroke: "stroke" | "outline" | "accent" | "rim" | "none";
+  strokeTransparency: number;
+  /** Parts that cast the theme's shadow. */
+  shadowParts: readonly Part[];
+  extra?: "rail" | "inner";
+}
+
+const STYLE_LOOKS: Record<GuiStyle, StyleLook> = {
+  glossy: { panelFill: "gradient", controlFill: "gloss", stroke: "stroke", strokeTransparency: 0, shadowParts: ["panel"] },
+  bevel: { panelFill: "gradient", controlFill: "tone", stroke: "stroke", strokeTransparency: 0, shadowParts: ["control"] },
+  neon: { panelFill: "solid", controlFill: "solid", stroke: "accent", strokeTransparency: 0, shadowParts: ["panel", "control"] },
+  flat: { panelFill: "solid", controlFill: "solid", stroke: "stroke", strokeTransparency: 0, shadowParts: [] },
+  sticker: { panelFill: "solid", controlFill: "solid", stroke: "rim", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  chunky: { panelFill: "solid", controlFill: "cel", stroke: "outline", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  soft: { panelFill: "solid", controlFill: "solid", stroke: "none", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  tactical: { panelFill: "solid", controlFill: "solid", stroke: "accent", strokeTransparency: 0.35, shadowParts: [], extra: "rail" },
+  pixel: { panelFill: "solid", controlFill: "solid", stroke: "outline", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  ornate: { panelFill: "gradient", controlFill: "tone", stroke: "accent", strokeTransparency: 0, shadowParts: ["panel"], extra: "inner" },
 };
 
 export const GUI_TEMPLATES: readonly GuiTemplateName[] = [
@@ -359,7 +252,22 @@ export const GUI_QA_RULES = [
   "icon-atlas-missing",
 ] as const;
 
-export type GuiThemeInput = string | { base?: string; tokens?: Partial<GuiThemeTokens> };
+/** A theme: a name, or a base theme with a style, a palette and token overrides layered on top in that order. */
+export interface GuiThemeSpec {
+  /** One of the ten themes (default minimal-dark). */
+  base?: string;
+  /** One of GUI_STYLES: sets the style and the effects, radius or fonts it depends on. */
+  style?: string;
+  /** A GUI_PALETTES name: swaps every colour. */
+  palette?: string;
+  /** One to three of the game's colours (accent, secondary, background): generates every colour. */
+  palette_from?: string[];
+  /** Light or dark for palette_from (default: from the background colour, else dark). */
+  mode?: PaletteMode;
+  /** Token overrides, applied last; `buttonStyle` is read as `style`. */
+  tokens?: Partial<GuiThemeTokens> & { buttonStyle?: string };
+}
+export type GuiThemeInput = string | GuiThemeSpec;
 
 export interface NineSliceSpec {
   image?: string;
@@ -552,6 +460,8 @@ interface BuildState {
   fromAtlas: Set<string>;
   /** Unknown icon name to the node that asked for it. */
   unknown: Map<string, string>;
+  /** Corner radius (px) of the nearest rounded ancestor while its children compile. */
+  radius?: number;
 }
 
 const MAX_GUI_NODES = 600;
@@ -579,25 +489,80 @@ function udim2Scale(sx: number, sy: number, ox = 0, oy = 0): { UDim2: [[number, 
   };
 }
 
+const DEFAULT_THEME = "minimal-dark";
+
+/** Theme tokens that hold colours: any form `parseColor` reads (hex, a colour preset name, an RGB triple). */
+const COLOR_TOKENS: ReadonlyArray<keyof GuiPaletteColors> = [
+  "bg",
+  "surface",
+  "surfaceAlt",
+  "accent",
+  "accent2",
+  "success",
+  "warning",
+  "danger",
+  "text",
+  "textMuted",
+  "stroke",
+  "outline",
+  "gradientLight",
+  "gradientDark",
+];
+
+function pickName(kind: "theme" | "style" | "palette", value: unknown, valid: readonly string[]): string {
+  const key = String(value).trim().toLowerCase();
+  if (!valid.includes(key)) throw new Error(`Unknown ${kind} "${String(value)}"; ${kind === "theme" ? "themes" : `${kind}s`}: ${valid.join(", ")}`);
+  return key;
+}
+
+/** Base theme, then palette or generated palette, then style, then explicit tokens. Unknown names are errors. */
 export function resolveTheme(input?: GuiThemeInput): { name: string; tokens: GuiThemeTokens } {
-  const baseDefault = GUI_THEMES["minimal-dark"]!;
-  if (!input) return { name: "minimal-dark", tokens: { ...baseDefault } };
-  if (typeof input === "string") {
-    const key = input.trim().toLowerCase();
-    const found = GUI_THEMES[key];
-    if (found) return { name: key, tokens: { ...found } };
-    return { name: "minimal-dark", tokens: { ...baseDefault } };
+  const raw: unknown = input;
+  if (raw !== undefined && typeof raw !== "string" && !isPlainObject(raw)) {
+    throw new Error("theme must be a theme name or { base, style, palette or palette_from, mode, tokens }");
   }
-  const baseName = (input.base ?? "minimal-dark").trim().toLowerCase();
-  const base = GUI_THEMES[baseName] ?? baseDefault;
-  const overrides = input.tokens ?? {};
-  const merged: GuiThemeTokens = { ...base };
-  for (const [k, v] of Object.entries(overrides)) {
-    if (v !== undefined && k in merged) {
-      (merged as unknown as Record<string, unknown>)[k] = v;
+  const spec: GuiThemeSpec = input === undefined || input === "" ? {} : typeof input === "string" ? { base: input } : input;
+  const baseName = spec.base === undefined ? DEFAULT_THEME : pickName("theme", spec.base, Object.keys(GUI_THEMES));
+  const tokens: GuiThemeTokens = { ...GUI_THEMES[baseName]! };
+  let name = baseName;
+  if (spec.palette !== undefined && spec.palette_from !== undefined) throw new Error("Give either palette or palette_from, not both");
+  if (spec.mode !== undefined && spec.palette_from === undefined) throw new Error("mode applies to palette_from only");
+  if (spec.palette !== undefined) {
+    const pal = pickName("palette", spec.palette, Object.keys(GUI_PALETTES));
+    Object.assign(tokens, paletteFrom(GUI_PALETTES[pal]!.colors, GUI_PALETTES[pal]!.mode));
+    name += `+${pal}`;
+  } else if (spec.palette_from !== undefined) {
+    Object.assign(tokens, paletteFrom(spec.palette_from, spec.mode));
+    name += "+palette";
+  }
+  const overrides: Record<string, unknown> = { ...(isPlainObject(spec.tokens) ? spec.tokens : {}) };
+  if (overrides.buttonStyle !== undefined && overrides.style === undefined) overrides.style = overrides.buttonStyle;
+  delete overrides.buttonStyle;
+  const styleIn = spec.style ?? overrides.style;
+  if (styleIn !== undefined) {
+    const style = pickName("style", styleIn, GUI_STYLES) as GuiStyle;
+    Object.assign(tokens, STYLE_TOKENS[style], { style });
+    if (spec.style !== undefined) name += `+${style}`;
+  }
+  delete overrides.style;
+  if (overrides.shadow !== undefined && !GUI_SHADOWS.includes(overrides.shadow as GuiShadow)) {
+    throw new Error(`Unknown shadow "${String(overrides.shadow)}"; shadows: ${GUI_SHADOWS.join(", ")}`);
+  }
+  const unread: Vec3 = [-1, -1, -1];
+  for (const k of COLOR_TOKENS) {
+    const v = overrides[k];
+    if (v !== undefined && parseColor(v as string, unread) === unread) {
+      throw new Error(`tokens.${k}: ${JSON.stringify(v)} is not a colour (use #RRGGBB)`);
     }
   }
-  return { name: `${baseName}+custom`, tokens: merged };
+  let custom = styleIn !== undefined && spec.style === undefined;
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v === undefined || !(k in tokens)) continue;
+    (tokens as unknown as Record<string, unknown>)[k] = v;
+    custom = true;
+  }
+  if (custom) name += "+custom";
+  return { name, tokens };
 }
 
 function makeCorner(px: number): RojoModelNode {
@@ -886,7 +851,7 @@ function makeTopGloss(cornerPx: number): RojoModelNode {
       ZIndex: 1,
     },
     children: [
-      makeCorner(Math.max(4, cornerPx - 2)),
+      makeCorner(nest(cornerPx)),
       {
         name: "GlossFade",
         className: "UIGradient",
@@ -919,6 +884,205 @@ function variantColor(variant: GuiNode["variant"], tokens: GuiThemeTokens): stri
   }
 }
 
+/** Radius for a child of a rounded surface: always smaller, so nested corners stay concentric. */
+function nest(r: number): number {
+  if (r >= 99) return 99;
+  return r <= 2 ? 0 : r - Math.max(2, Math.round(r * 0.25));
+}
+
+/** A node's radius: as asked at the top level, below its nearest rounded ancestor's inside one. */
+function fitRadius(state: BuildState, desired: number): number {
+  const r = Math.max(0, Math.round(desired));
+  return state.radius === undefined ? r : Math.min(r, nest(state.radius));
+}
+
+/** Radius for a part drawn inside a surface of radius `parent`; a square or pill surface defers to the nearest rounded ancestor. */
+function insideRadius(state: BuildState, parent: number, desired: number): number {
+  return parent > 0 && parent < 99 ? Math.min(Math.max(0, Math.round(desired)), nest(parent)) : fitRadius(state, desired);
+}
+
+/** Tracks and switches: pills, except in the square styles. */
+function pillRadius(tokens: GuiThemeTokens, state: BuildState, parent: number): number {
+  return tokens.cornerRadius >= 6 ? 99 : insideRadius(state, parent, tokens.cornerRadius);
+}
+
+function strokeColorFor(tokens: GuiThemeTokens): string {
+  switch (STYLE_LOOKS[tokens.style].stroke) {
+    case "outline":
+      return tokens.outline;
+    case "accent":
+      return tokens.accent;
+    case "rim":
+      return "#FFFFFF";
+    default:
+      return tokens.stroke;
+  }
+}
+
+/** The style's stroke; an explicit colour (rarity, a node's strokeColor) always draws, even in strokeless styles. */
+function styleStroke(tokens: GuiThemeTokens, part: Part, override?: { color?: string; thickness?: number }): RojoModelNode | undefined {
+  const look = STYLE_LOOKS[tokens.style];
+  if (look.stroke === "none" && !override?.color && override?.thickness === undefined) return undefined;
+  const thickness = override?.thickness ?? (part === "panel" ? tokens.strokeThickness : Math.max(1, tokens.strokeThickness * 0.85));
+  const node = makeStroke(override?.color ?? strokeColorFor(tokens), thickness, look.strokeTransparency);
+  if (tokens.style === "pixel") node.properties!.LineJoinMode = { Enum: "Miter" };
+  return node;
+}
+
+/** Button and bar-fill shading: a white gradient (glossy), a tone (bevel, ornate) or a hard two-tone step (chunky). */
+function controlFill(tokens: GuiThemeTokens, fill: string): RojoModelNode | undefined {
+  switch (STYLE_LOOKS[tokens.style].controlFill) {
+    case "gloss":
+      return makeGradient("#FFFFFF", fill, 90);
+    case "tone":
+      return makeGradient("#FFFFFF", "#B4B4B4", 90);
+    case "cel":
+      return {
+        name: "UIGradient",
+        className: "UIGradient",
+        properties: {
+          Rotation: 90,
+          Color: colorSeq([
+            [0, [1, 1, 1]],
+            [0.6, [1, 1, 1]],
+            [0.605, [0.78, 0.78, 0.78]],
+            [1, [0.78, 0.78, 0.78]],
+          ]),
+        },
+      };
+    default:
+      return undefined;
+  }
+}
+
+const PART_INDEX: Record<Part, 0 | 1 | 2> = { panel: 0, card: 1, control: 2 };
+
+/**
+ * The theme's shadow as a UIShadow, which Roblox draws behind its parent and rounds with its UICorner, so it needs no
+ * sibling frame and never takes a slot in a layout. Hard shadows have no blur; bevel's is a lip in a darker shade of
+ * the surface; glow is a centred blur in the accent colour.
+ */
+function makeShadow(tokens: GuiThemeTokens, part: Part, fill: string): RojoModelNode | undefined {
+  if (tokens.shadow === "none") return undefined;
+  const look = STYLE_LOOKS[tokens.style];
+  const parts: readonly Part[] = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
+  if (!parts.includes(part)) return undefined;
+  const k = PART_INDEX[part];
+  let color = tokens.outline;
+  let blur = 0;
+  let off: [number, number] = [0, 0];
+  let transparency = 0;
+  if (tokens.shadow === "glow") {
+    color = tokens.accent;
+    blur = [0.04, 0.12, 0.25][k]!;
+    transparency = part === "panel" ? 0.65 : 0.45;
+  } else if (tokens.shadow === "hard") {
+    if (tokens.style === "bevel") color = mixHex(fill, "#000000", 0.45);
+    off = [tokens.style === "pixel" ? [0.008, 0.025, 0.03][k]! : 0, [0.012, 0.06, 0.1][k]!];
+  } else {
+    blur = [0.05, 0.15, 0.2][k]!;
+    off = [0, [0.012, 0.04, 0.06][k]!];
+    transparency = tokens.style === "soft" ? 0.72 : 0.55;
+  }
+  return {
+    name: "UIShadow",
+    className: "UIShadow",
+    properties: {
+      Color: color3Val(color, "#000000"),
+      Transparency: transparency,
+      BlurRadius: { UDim: [blur, 0] },
+      Offset: udim2Scale(off[0], off[1]),
+      ShowBehindParent: false,
+    },
+  };
+}
+
+/** Tactical rail or ornate inner border on a panel; never inside a layout, where a frame would take a slot. */
+function panelExtra(tokens: GuiThemeTokens, radius: number): RojoModelNode | undefined {
+  const extra = STYLE_LOOKS[tokens.style].extra;
+  if (extra === "rail") {
+    return {
+      name: "Rail",
+      className: "Frame",
+      properties: {
+        AnchorPoint: { Vector2: [0, 0.5] },
+        Position: udim2Scale(0, 0.5),
+        Size: udim2Scale(0, 1, 3, -16),
+        BackgroundColor3: color3Val(tokens.accent, tokens.accent),
+        BorderSizePixel: 0,
+      },
+    };
+  }
+  if (extra === "inner") {
+    return {
+      name: "InnerBorder",
+      className: "Frame",
+      properties: {
+        AnchorPoint: { Vector2: [0.5, 0.5] },
+        Position: udim2Scale(0.5, 0.5),
+        Size: udim2Scale(1, 1, -12, -12),
+        BackgroundTransparency: 1,
+        BorderSizePixel: 0,
+      },
+      children: [makeCorner(nest(radius)), makeStroke(tokens.accent, 1, 0.45)],
+    };
+  }
+  return undefined;
+}
+
+/** A bar fill: the style's control shading and, with gloss on, the top highlight. */
+function fillShading(tokens: GuiThemeTokens, fill: string, radius: number): RojoModelNode[] {
+  const out: RojoModelNode[] = [];
+  const g = controlFill(tokens, fill);
+  if (g) out.push(g);
+  if (tokens.gloss) out.push(makeTopGloss(radius));
+  return out;
+}
+
+interface DecoOptions {
+  fill: string;
+  radius: number;
+  /** Stroke colour or thickness to use instead of the style's; false for none. */
+  stroke?: { color?: string; thickness?: number } | false;
+  /** Panels: explicit gradient colours, or false for none. */
+  gradient?: [string, string] | false;
+  gradientAngle?: number;
+  /** The node lays its children out, so no decoration frames may be added. */
+  layout?: boolean;
+  /** A 9-slice image draws the surface: corner and stroke only. */
+  image?: boolean;
+  noShadow?: boolean;
+}
+
+/** Corner, stroke, shading, shadow, gloss and extras for one surface, as the theme's style draws it. */
+function decorate(tokens: GuiThemeTokens, part: Part, o: DecoOptions): RojoModelNode[] {
+  const look = STYLE_LOOKS[tokens.style];
+  const out: RojoModelNode[] = [makeCorner(o.radius)];
+  if (o.stroke !== false) {
+    const st = styleStroke(tokens, part, o.stroke);
+    if (st) out.push(st);
+  }
+  if (o.image) return out;
+  if (part === "panel" && o.gradient !== false && (look.panelFill === "gradient" || o.gradient)) {
+    const [a, b] = o.gradient || [tokens.gradientLight, tokens.gradientDark];
+    out.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
+  }
+  if (part === "control") {
+    const g = controlFill(tokens, o.fill);
+    if (g) out.push(g);
+  }
+  if (!o.noShadow) {
+    const sh = makeShadow(tokens, part, o.fill);
+    if (sh) out.push(sh);
+  }
+  if (part === "control" && tokens.gloss && !o.layout) out.push(makeTopGloss(o.radius));
+  if (part === "panel" && !o.layout) {
+    const ex = panelExtra(tokens, o.radius);
+    if (ex) out.push(ex);
+  }
+  return out;
+}
+
 function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState): RojoModelNode {
   state.count += 1;
   if (state.count > MAX_GUI_NODES) {
@@ -948,7 +1112,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     return props;
   };
 
-  const attachModifiers = (target: RojoModelNode, isText = false, isInteractive = false): RojoModelNode => {
+  const attachModifiers = (target: RojoModelNode, isText = false, isInteractive = false, radius?: number): RojoModelNode => {
     target.children ??= [];
     if (node.layout) target.children.push(makeLayoutNode(node.layout));
     if (node.padding !== undefined) target.children.push(makePadding(node.padding));
@@ -965,22 +1129,31 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       });
     }
     if (node.children) {
+      const outer = state.radius;
+      if (radius !== undefined && radius > 0 && radius < 99) state.radius = radius;
       for (const child of node.children) {
         target.children.push(compileGuiNode(child, tokens, state));
       }
+      state.radius = outer;
     }
     return target;
   };
 
+  const R = tokens.cornerRadius;
+  /** This node's corner: as given, else the theme's, kept below the nearest rounded ancestor's. */
+  const ownRadius = (desired = R): number => (node.cornerRadius !== undefined ? Math.max(0, Math.round(node.cornerRadius)) : fitRadius(state, desired));
+  const hasLayout = Boolean(node.layout);
+  const strokeIn = node.strokeColor !== undefined || node.strokeThickness !== undefined ? { color: node.strokeColor, thickness: node.strokeThickness } : undefined;
+
   // --- Composite Components (ForgeGUI Kits) ---
   if (kind === "header") {
+    const r = ownRadius();
     const headerNode: RojoModelNode = {
       name: node.name || "Header",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0),
       children: [
-        makeCorner(Math.max(4, tokens.cornerRadius - 2)),
-        makeStroke(tokens.stroke, Math.max(1, tokens.strokeThickness * 0.75)),
+        ...decorate(tokens, "card", { fill: node.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "TitleLabel",
           className: "TextLabel",
@@ -1016,20 +1189,20 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
           Text: "",
         },
         children: [
-          makeCorner(8),
+          ...decorate(tokens, "control", { fill: tokens.danger, radius: insideRadius(state, r, R) }),
           makeAspect(1),
-          makeStroke(tokens.stroke, 1.5),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
           glyph!,
         ],
       });
     }
-    return attachModifiers(headerNode);
+    return attachModifiers(headerNode, false, false, r);
   }
 
   if (kind === "currency") {
     const pillColor = node.bg ?? tokens.surface;
     const accent = node.barColor ?? tokens.accent;
+    const r = ownRadius();
     const glyph = iconChild(
       state,
       node.icon ?? currencyIcon(node.name),
@@ -1041,8 +1214,12 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       className: "Frame",
       properties: baseProps(pillColor, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(accent, Math.max(1.5, tokens.strokeThickness)),
+        ...decorate(tokens, "card", {
+          fill: pillColor,
+          radius: r,
+          layout: hasLayout,
+          stroke: node.barColor !== undefined ? { color: node.strokeColor ?? node.barColor, thickness: node.strokeThickness } : strokeIn,
+        }),
         ...(glyph ? [glyph] : []),
         {
           name: "AmountLabel",
@@ -1079,10 +1256,15 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
           Selectable: true,
           Text: "",
         },
-        children: [makeCorner(8), makeAspect(1), { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }, plus!],
+        children: [
+          ...decorate(tokens, "control", { fill: tokens.success, radius: insideRadius(state, r, R) }),
+          makeAspect(1),
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+          plus!,
+        ],
       });
     }
-    return attachModifiers(pill);
+    return attachModifiers(pill, false, false, r);
   }
 
   if (kind === "bar") {
@@ -1090,13 +1272,14 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     const max = Math.max(1, node.max ?? 100);
     const ratio = clamp(val / max, 0.02, 1);
     const fillHex = node.barColor ?? tokens.success;
+    const r = ownRadius();
+    const fillR = insideRadius(state, r, r);
     const barNode: RojoModelNode = {
       name: node.name || "ProgressBar",
       className: "Frame",
       properties: baseProps(tokens.bg, 0.1),
       children: [
-        makeCorner(Math.min(14, tokens.cornerRadius)),
-        makeStroke(tokens.stroke, Math.max(1.5, tokens.strokeThickness * 0.8)),
+        ...decorate(tokens, "card", { fill: node.bg ?? tokens.bg, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "Fill",
           className: "Frame",
@@ -1107,10 +1290,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
             BackgroundColor3: color3Val(fillHex, tokens.success),
             BorderSizePixel: 0,
           },
-          children: [
-            makeCorner(Math.min(12, tokens.cornerRadius)),
-            ...(tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(Math.min(10, tokens.cornerRadius))] : []),
-          ],
+          children: [makeCorner(fillR), ...fillShading(tokens, fillHex, fillR)],
         },
         {
           name: "BarLabel",
@@ -1141,7 +1321,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       );
       if (glyph) barNode.children!.push(glyph);
     }
-    return attachModifiers(barNode);
+    return attachModifiers(barNode, false, false, r);
   }
 
   if (kind === "slot") {
@@ -1149,6 +1329,8 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     const rarityHex = RARITY_COLORS[rarity];
     const hasPrice = Boolean(node.price);
     const tile = mixHex(tokens.surfaceAlt, rarityHex, 0.75);
+    const r = ownRadius();
+    const innerR = insideRadius(state, r, R);
     const glyph =
       node.icon && !node.image
         ? iconChild(state, node.icon, { size: [0.84, 0.84], ink: node.iconColor ?? contrastText(tile), surface: tile }, node.name || "ItemSlot")
@@ -1158,8 +1340,12 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.02),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(rarityHex, Math.max(2, tokens.strokeThickness)),
+        ...decorate(tokens, "card", {
+          fill: node.bg ?? tokens.surfaceAlt,
+          radius: r,
+          layout: hasLayout,
+          stroke: { color: node.strokeColor ?? rarityHex, thickness: node.strokeThickness ?? Math.max(2, tokens.strokeThickness) },
+        }),
         {
           name: "IconArea",
           className: node.image ? "ImageLabel" : "Frame",
@@ -1181,7 +1367,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
                 BackgroundTransparency: 0.25,
                 BorderSizePixel: 0,
               },
-          children: [makeCorner(10), makeAspect(1), ...(glyph ? [glyph] : [])],
+          children: [makeCorner(innerR), makeAspect(1), ...(glyph ? [glyph] : [])],
         },
         {
           name: "ItemTitle",
@@ -1218,7 +1404,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
           Font: { Enum: tokens.font },
           TextScaled: true,
         },
-        children: [makeCorner(6), makeTextConstraint(10, 14)],
+        children: [makeCorner(innerR), makeTextConstraint(10, 14)],
       });
     }
     if (hasPrice) {
@@ -1239,15 +1425,13 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
           TextScaled: true,
         },
         children: [
-          makeCorner(8),
-          makeStroke(tokens.stroke, 1.5),
+          ...decorate(tokens, "control", { fill: tokens.success, radius: innerR }),
           makeTextConstraint(11, 20),
-          ...(tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(6)] : []),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
         ],
       });
     }
-    return attachModifiers(slotNode);
+    return attachModifiers(slotNode, false, false, r);
   }
 
   if (kind === "grid") {
@@ -1256,6 +1440,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       cellSize: [0.23, 0.44],
       padding: 0.02,
     };
+    const gridR = ownRadius();
     const scrollNode: RojoModelNode = {
       name: node.name || "ItemGrid",
       className: "ScrollingFrame",
@@ -1266,8 +1451,10 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         ScrollBarThickness: 6,
         ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent),
       },
-      children: [makeCorner(tokens.cornerRadius), makePadding(0.02), makeLayoutNode(gridLayout)],
+      children: [makeCorner(gridR), makePadding(0.02), makeLayoutNode(gridLayout)],
     };
+    const outer = state.radius;
+    if (gridR > 0 && gridR < 99) state.radius = gridR;
     if (node.items) {
       for (const [idx, item] of node.items.entries()) {
         scrollNode.children!.push(
@@ -1289,7 +1476,8 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         );
       }
     }
-    return attachModifiers(scrollNode);
+    state.radius = outer;
+    return attachModifiers(scrollNode, false, false, gridR);
   }
 
   if (kind === "tabs") {
@@ -1297,12 +1485,14 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     const active = node.activeTab ?? 0;
     const count = Math.max(1, tabList.length);
     const tabWidth = round4((1 - 0.02 * (count - 1)) / count);
+    const r = ownRadius();
+    const tabR = insideRadius(state, r, R);
     const tabsNode: RojoModelNode = {
       name: node.name || "TabBar",
       className: "Frame",
       properties: baseProps(tokens.bg, 0.25),
       children: [
-        makeCorner(Math.max(6, tokens.cornerRadius - 2)),
+        makeCorner(r),
         makePadding(0.04),
         makeLayoutNode({ kind: "list", direction: "Horizontal", padding: 0.02, verticalAlignment: "Center" }),
       ],
@@ -1326,24 +1516,25 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
           TextScaled: true,
         },
         children: [
-          makeCorner(8),
+          ...decorate(tokens, "control", { fill: isSelected ? tokens.accent : tokens.surfaceAlt, radius: tabR, noShadow: true }),
           makeTextConstraint(11, 20),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
         ],
       });
     }
-    return attachModifiers(tabsNode);
+    return attachModifiers(tabsNode, false, false, r);
   }
 
   if (kind === "toggle") {
     const isOn = node.enabled ?? true;
+    const r = ownRadius();
+    const switchFill = isOn ? tokens.success : tokens.bg;
     const row: RojoModelNode = {
       name: node.name || "ToggleRow",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.stroke, 1),
+        ...decorate(tokens, "card", { fill: node.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "RowLabel",
           className: "TextLabel",
@@ -1378,27 +1569,27 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
             TextScaled: true,
           },
           children: [
-            makeCorner(8),
-            makeStroke(tokens.stroke, 1),
+            ...decorate(tokens, "control", { fill: switchFill, radius: pillRadius(tokens, state, r) }),
             makeTextConstraint(11, 20),
             { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
           ],
         },
       ],
     };
-    return attachModifiers(row);
+    return attachModifiers(row, false, false, r);
   }
 
   if (kind === "slider") {
     const val = clamp(node.value ?? 0.75, 0, 1);
     const pct = Math.round(val * 100);
+    const r = ownRadius();
+    const trackR = pillRadius(tokens, state, r);
     const row: RojoModelNode = {
       name: node.name || "SliderRow",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.stroke, 1),
+        ...decorate(tokens, "card", { fill: node.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "RowLabel",
           className: "TextLabel",
@@ -1427,7 +1618,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
             BorderSizePixel: 0,
           },
           children: [
-            makeCorner(99),
+            makeCorner(trackR),
             {
               name: "Fill",
               className: "Frame",
@@ -1436,7 +1627,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
                 BackgroundColor3: color3Val(undefined, tokens.accent),
                 BorderSizePixel: 0,
               },
-              children: [makeCorner(99)],
+              children: [makeCorner(trackR >= 99 ? 99 : insideRadius(state, trackR, trackR))],
             },
           ],
         },
@@ -1458,7 +1649,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         },
       ],
     };
-    return attachModifiers(row);
+    return attachModifiers(row, false, false, r);
   }
 
   if (kind === "toast") {
@@ -1479,6 +1670,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       },
       children: [makeTextConstraint(12, 24)],
     };
+    const r = ownRadius();
     const toastNode: RojoModelNode = {
       name: node.name || "ToastBanner",
       className: "CanvasGroup",
@@ -1486,7 +1678,13 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         ...baseProps(tokens.surface, 0.04),
         GroupTransparency: 0,
       },
-      children: [makeCorner(tokens.cornerRadius), makeStroke(tokens.accent, Math.max(1.5, tokens.strokeThickness))],
+      children: decorate(tokens, "card", {
+        fill: toastBg,
+        radius: r,
+        layout: true,
+        // A toast keeps an accent edge where the style's stroke is the quiet neutral one.
+        stroke: strokeIn ?? (STYLE_LOOKS[tokens.style].stroke === "stroke" ? { color: tokens.accent, thickness: Math.max(1.5, tokens.strokeThickness) } : undefined),
+      }),
     };
     const glyph = node.icon
       ? iconChild(state, node.icon, { size: [1, 0.72], ink: node.iconColor ?? tokens.accent, surface: toastBg }, node.name || "ToastBanner")
@@ -1499,7 +1697,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     } else {
       toastNode.children!.push(message);
     }
-    return attachModifiers(toastNode);
+    return attachModifiers(toastNode, false, false, r);
   }
 
   if (kind === "icon") {
@@ -1541,20 +1739,29 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     const props = baseProps(tokens.surface, tokens.panelTransparency);
     if (cls === "CanvasGroup") props.GroupTransparency = 0;
     applyNineSlice(props, node.nineSlice);
+    const r = ownRadius();
     const panelNode: RojoModelNode = {
       name: node.name || "Panel",
       className: cls,
       properties: props,
-      children: [
-        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? tokens.strokeThickness),
-      ],
+      children: decorate(tokens, "panel", {
+        fill: node.bg ?? tokens.surface,
+        radius: r,
+        layout: hasLayout,
+        image: Boolean(node.nineSlice),
+        stroke: strokeIn,
+        gradient:
+          node.gradient === false
+            ? false
+            : node.gradientColors
+              ? [node.gradientColors[0], node.gradientColors[1]]
+              : node.gradient === true
+                ? [tokens.gradientLight, tokens.gradientDark]
+                : undefined,
+        gradientAngle: node.gradientAngle,
+      }),
     };
-    if (node.gradient !== false && !node.nineSlice) {
-      const grad = node.gradientColors ?? [tokens.gradientLight, tokens.gradientDark];
-      panelNode.children!.push(makeGradient(grad[0], grad[1], node.gradientAngle ?? tokens.gradientAngle));
-    }
-    return attachModifiers(panelNode);
+    return attachModifiers(panelNode, false, false, r);
   }
 
   if (kind === "button") {
@@ -1567,6 +1774,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     };
     const textColor = node.textColor ?? contrastText(bgHex);
     const iconOnly = node.text === "";
+    const r = ownRadius();
     const glyph =
       node.icon && cls === "TextButton"
         ? iconChild(
@@ -1582,15 +1790,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         name: node.name || "Button",
         className: cls,
         properties: props,
-        children: [
-          makeCorner(node.cornerRadius ?? tokens.cornerRadius),
-          makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85)),
-        ],
+        // A leading icon row lays the button's children out, so it gets no gloss frame.
+        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || !iconOnly }),
       };
-      if (tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") {
-        btn.children!.push(makeGradient("#FFFFFF", bgHex, 90));
-        btn.children!.push(makeTopGloss(node.cornerRadius ?? tokens.cornerRadius));
-      }
       if (iconOnly) {
         btn.children!.push(glyph);
       } else {
@@ -1607,7 +1809,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         };
         leadingIconRow(btn, glyph, label, node.padding === undefined);
       }
-      return attachModifiers(btn, false, true);
+      return attachModifiers(btn, false, true, r);
     }
     if (cls === "TextButton") {
       Object.assign(
@@ -1625,16 +1827,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       name: node.name || "Button",
       className: cls,
       properties: props,
-      children: [
-        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85)),
-      ],
+      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout, image: Boolean(node.nineSlice) }),
     };
-    if ((tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") && !node.nineSlice) {
-      btn.children!.push(makeGradient("#FFFFFF", bgHex, 90));
-      btn.children!.push(makeTopGloss(node.cornerRadius ?? tokens.cornerRadius));
-    }
-    return attachModifiers(btn, cls === "TextButton", true);
+    return attachModifiers(btn, cls === "TextButton", true, r);
   }
 
   if (kind === "label") {
@@ -1650,6 +1845,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
   }
 
   if (kind === "input") {
+    const inputR = ownRadius();
     const box: RojoModelNode = {
       name: node.name || "InputBox",
       className: "TextBox",
@@ -1659,9 +1855,15 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         ClearTextOnFocus: false,
         ...makeTextProps(node, tokens, { text: node.text ?? "" }),
       },
-      children: [makeCorner(node.cornerRadius ?? 8), makeStroke(node.strokeColor ?? tokens.stroke, 1.5)],
+      children: [makeCorner(inputR)],
     };
-    return attachModifiers(box, true);
+    // A text field keeps a visible edge even in strokeless styles.
+    const edge = styleStroke(tokens, "card", {
+      color: node.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : undefined),
+      thickness: node.strokeThickness,
+    });
+    if (edge) box.children!.push(edge);
+    return attachModifiers(box, true, false, inputR);
   }
 
   if (kind === "image") {
@@ -1677,10 +1879,11 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       properties: props,
     };
     if (node.cornerRadius !== undefined) img.children = [makeCorner(node.cornerRadius)];
-    return attachModifiers(img);
+    return attachModifiers(img, false, false, node.cornerRadius);
   }
 
   if (kind === "viewport") {
+    const vpR = ownRadius();
     const vp: RojoModelNode = {
       name: node.name || "Preview3D",
       className: "ViewportFrame",
@@ -1689,16 +1892,16 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         Ambient: color3Val("#CBD5E1", "#CBD5E1"),
         LightColor: color3Val("#FFFFFF", "#FFFFFF"),
       },
-      children: [
-        makeCorner(node.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node.strokeColor ?? tokens.stroke, 1.5),
-        makeAspect(node.aspectRatio ?? 1),
-      ],
+      children: [makeCorner(vpR)],
     };
-    return attachModifiers(vp);
+    const edge = styleStroke(tokens, "card", strokeIn);
+    if (edge) vp.children!.push(edge);
+    vp.children!.push(makeAspect(node.aspectRatio ?? 1));
+    return attachModifiers(vp, false, false, vpR);
   }
 
   if (kind === "scroll") {
+    const scrollR = ownRadius();
     const sf: RojoModelNode = {
       name: node.name || "ScrollList",
       className: "ScrollingFrame",
@@ -1709,12 +1912,13 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         ScrollBarThickness: 6,
         ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent),
       },
-      children: [makeCorner(node.cornerRadius ?? 10)],
+      children: [makeCorner(scrollR)],
     };
-    return attachModifiers(sf);
+    return attachModifiers(sf, false, false, scrollR);
   }
 
   if (kind === "canvas") {
+    const canvasR = ownRadius();
     const cg: RojoModelNode = {
       name: node.name || "CanvasGroup",
       className: "CanvasGroup",
@@ -1722,9 +1926,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         ...baseProps(tokens.surface, node.bgAlpha ?? 0),
         GroupTransparency: 0,
       },
-      children: [makeCorner(node.cornerRadius ?? tokens.cornerRadius)],
+      children: [makeCorner(canvasR)],
     };
-    return attachModifiers(cg);
+    return attachModifiers(cg, false, false, canvasR);
   }
 
   // Default: "frame"
@@ -1734,7 +1938,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     properties: baseProps(tokens.surface, node.bg ? node.bgAlpha ?? 0 : 1),
   };
   if (node.cornerRadius !== undefined) frame.children = [makeCorner(node.cornerRadius)];
-  return attachModifiers(frame);
+  return attachModifiers(frame, false, false, node.cornerRadius);
 }
 
 export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {

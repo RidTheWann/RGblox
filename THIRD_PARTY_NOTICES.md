@@ -52,6 +52,8 @@ Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the 
 - Claude Code documentation (code.claude.com/docs).
 - Unreal Engine documentation (Animation Sequences and Notifies, Animation Blueprints and Blend Spaces, Control Rig/IK
   Rig, Niagara): concepts only, for ADR-011. No engine code, assets or text are used.
+- W3C Web Content Accessibility Guidelines 2: the relative-luminance and contrast-ratio formulas, reimplemented in
+  `packages/mcp-server/src/core/color.ts` (ADR-013).
 
 VFX presets refer to Roblox's built-in particle textures (`rbxasset://textures/particles/*`) by path; those files ship
 with Roblox Studio and the client, not with RGblox.
@@ -71,6 +73,7 @@ with Roblox Studio and the client, not with RGblox.
 | boshyxd/robloxstudio-mcp | MIT | Not used (superseded by Studio's built-in server) |
 | Material Design iconography (Google) | documentation (concepts only) | 24-unit icon grid, live area and keyline shapes (ADR-013) |
 | Tabler Icons design guide | MIT (guide read, no icon used) | 24 px canvas with round caps and joins (ADR-013) |
+| Oklab colour space (Björn Ottosson, 2020) | reference code described as public domain (Wikipedia, `oklab` npm package); article not reachable from the sandbox | Published Oklab matrices reimplemented for OKLCH palettes and gamut mapping (`src/core/color.ts`, ADR-013) |
 | Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
 | Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
