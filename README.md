@@ -6,6 +6,10 @@
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <img src="https://img.shields.io/badge/version-0.1.0--alpha-fbbf24" alt="Version 0.1.0-alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
+  <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Contributors"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2dd4bf" alt="Pull requests welcome"></a>
+  <br>
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Google%20Antigravity-2dd4bf" alt="Works with Claude Code and Google Antigravity">
 </p>
 
@@ -15,6 +19,8 @@
   <a href="#see-it-in-action">Proof</a> ·
   <a href="#your-place-stays-safe">Safety</a> ·
   <a href="#faq">FAQ</a> ·
+  <a href="#contributing">Contributing</a> ·
+  <a href="#security">Security</a> ·
   <a href="docs/CAPABILITIES.md">Capabilities</a>
 </p>
 
@@ -375,6 +381,7 @@ flowchart LR
 | [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-013) |
 | [`evals/README.md`](evals/README.md) | Eval harness and the 255-case corpus (233 trigger + 22 outcome) |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
 
 **Architecture Decision Records:**
 [001 Language and packaging](docs/adr/ADR-001-language-and-packaging.md) ·
@@ -417,9 +424,50 @@ node scripts/readme-evidence.mjs      # Re-record docs/evidence/headless (needs 
 
 </details>
 
+## Contributing
+
+Contributions are welcome: bug reports, results from testing in Roblox Studio, docs and translation fixes, new presets
+and code. Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**, which covers the setup, the checks to run and the rules
+every change follows. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=bug_report.yml"><b>Report a bug</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=feature_request.yml"><b>Suggest a feature</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22"><b>Good first issues</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://contrib.rocks/image?repo=RidTheWann/RGblox" alt="RGblox contributors"></a>
+</p>
+
+## Security
+
+Found a vulnerability? **Please do not open a public issue.** Report it privately through GitHub's
+**[private vulnerability reporting](https://github.com/RidTheWann/RGblox/security/advisories/new)**. What is in scope,
+which versions get fixes and what to include are in **[SECURITY.md](SECURITY.md)**. How RGblox protects your place is
+explained in [Your place stays safe](#your-place-stays-safe) and the [threat model](docs/threat-model.md).
+
+## Star history
+
+If RGblox helps you, a star helps other Roblox creators find it.
+
+<p align="center">
+  <a href="https://www.star-history.com/#RidTheWann/RGblox&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date&theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date">
+      <img alt="RGblox star history chart" src="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date" width="80%">
+    </picture>
+  </a>
+</p>
+
 ---
 
 <p align="center">
-  <b>MIT licensed</b> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
+  <b>MIT licensed</b> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
   <sub>RGblox is an independent project and is not affiliated with or endorsed by Roblox Corporation, Anthropic or Google. Roblox and Roblox Studio are trademarks of Roblox Corporation.</sub>
 </p>

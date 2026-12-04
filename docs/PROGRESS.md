@@ -234,3 +234,10 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   which drives the bundled server over MCP stdio against MockStudio and records every result verbatim (push dry run,
   refused wrong confirm, applied and verified push, builder dry runs with QA grades, the icon atlas byte for byte) plus
   the `npm test` summary (291 pass, 0 skipped). No capability status changed.
+- 2026-12-04: Community files at the owner's request ("open contributors and security; add star history to the
+  README"): `CONTRIBUTING.md` (setup, checks and the rules from `CLAUDE.md` in contributor form), `SECURITY.md` (private
+  reporting, supported versions, scope drawn from the threat model; handoff behaviour is out of scope by design, a
+  publish in handoff is not), `CODE_OF_CONDUCT.md` (adapted from Contributor Covenant 2.1, CC BY 4.0), issue forms
+  (bug report, feature request, security and setup links) and a pull request template. Both READMEs gain star,
+  contributor and PRs-welcome badges and Contributing, Security and Star history sections. GitHub's private
+  vulnerability reporting must be switched on in the repository settings for the report link to work.

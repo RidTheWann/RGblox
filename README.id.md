@@ -6,6 +6,10 @@
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
   <img src="https://img.shields.io/badge/version-0.1.0--alpha-fbbf24" alt="Versi 0.1.0-alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
+  <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2dd4bf" alt="Pull request dipersilakan"></a>
+  <br>
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Google%20Antigravity-2dd4bf" alt="Bekerja dengan Claude Code dan Google Antigravity">
 </p>
 
@@ -15,6 +19,8 @@
   <a href="#lihat-hasilnya">Bukti</a> ·
   <a href="#place-anda-tetap-aman">Keamanan</a> ·
   <a href="#tanya-jawab">Tanya jawab</a> ·
+  <a href="#kontribusi">Kontribusi</a> ·
+  <a href="#keamanan">Keamanan</a> ·
   <a href="docs/CAPABILITIES.md">Kapabilitas</a>
 </p>
 
@@ -375,6 +381,7 @@ flowchart LR
 | [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-013) |
 | [`evals/README.md`](evals/README.md) | Harness eval dan korpus 255 kasus (233 trigger + 22 outcome) |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
 
 **Architecture Decision Records:**
 [001 Bahasa dan packaging](docs/adr/ADR-001-language-and-packaging.md) ·
@@ -417,9 +424,52 @@ node scripts/readme-evidence.mjs      # Merekam ulang docs/evidence/headless (bu
 
 </details>
 
+## Kontribusi
+
+Kontribusi sangat dipersilakan: laporan bug, hasil uji di Roblox Studio, perbaikan dokumentasi dan terjemahan, preset
+baru, maupun kode. Mulai dari **[CONTRIBUTING.md](CONTRIBUTING.md)** (dalam bahasa Inggris), yang menjelaskan setup,
+pengecekan yang perlu dijalankan, dan aturan untuk setiap perubahan. Issue dan pull request boleh ditulis dalam bahasa
+Indonesia. Semua yang ikut serta mengikuti [Code of Conduct](CODE_OF_CONDUCT.md).
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=bug_report.yml"><b>Laporkan bug</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=feature_request.yml"><b>Usulkan fitur</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22"><b>Issue untuk pemula</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://contrib.rocks/image?repo=RidTheWann/RGblox" alt="Kontributor RGblox"></a>
+</p>
+
+## Keamanan
+
+Menemukan celah keamanan? **Jangan buka issue publik.** Laporkan secara privat lewat
+**[private vulnerability reporting](https://github.com/RidTheWann/RGblox/security/advisories/new)** di GitHub. Cakupan,
+versi yang mendapat perbaikan, dan apa saja yang perlu dicantumkan ada di **[SECURITY.md](SECURITY.md)**. Cara RGblox
+melindungi place Anda dijelaskan di [Place Anda tetap aman](#place-anda-tetap-aman) dan di
+[threat model](docs/threat-model.md).
+
+## Riwayat star
+
+Jika RGblox membantu Anda, beri star agar kreator Roblox lain ikut menemukannya.
+
+<p align="center">
+  <a href="https://www.star-history.com/#RidTheWann/RGblox&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date&theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date">
+      <img alt="Grafik riwayat star RGblox" src="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date" width="80%">
+    </picture>
+  </a>
+</p>
+
 ---
 
 <p align="center">
-  <b>Lisensi MIT</b> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
+  <b>Lisensi MIT</b> ·
+  <a href="CONTRIBUTING.md">Kontribusi</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
+  <a href="SECURITY.md">Keamanan</a> ·
+  <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
   <sub>RGblox adalah proyek independen dan tidak berafiliasi dengan atau didukung oleh Roblox Corporation, Anthropic, maupun Google. Roblox dan Roblox Studio adalah merek dagang Roblox Corporation.</sub>
 </p>
