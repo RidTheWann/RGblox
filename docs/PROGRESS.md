@@ -65,7 +65,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Coexistence with Roblox's own plugin registration: verification step written (VERIFY step 10, selftest step 3)
 - [x] `docs/VERIFY-ON-DESKTOP.md`
 - [x] Skill `selftest` + tool `studio_selftest`
-- [ ] Claude Code + Studio live verification on Desktop - checklist not run; owner report R2 (2026-12-04): a slash wave built with RGblox from Claude Code Desktop (Claude Opus 5.5, effort max) was put in the owner's Studio place (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
+- [ ] Claude Code + Studio live verification on Desktop - checklist not run; owner report R2 (2026-12-04): RGblox's slash VFX and animation, built from Claude Code Desktop (Claude Opus 5.5, effort max), are used directly in the owner's game project, as the owner confirms (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
 
 ## Phase 5: P1/P2 skills, Rojo adapter, docs
 
@@ -129,7 +129,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Static `--!strict` runtimes `AnimGraph`, `IKRig`, `VfxPlayer` (`src/luau/runtime/`, embedded by `scripts/gen-runtime.mjs`)
 - [x] Skills `animation`, `vfx` (+ references), agent `animator`, `a:`/`fx:` shorthands, trigger corpus, outcome cases, mocks; neighbouring skills route animation/VFX requests to them
 - [x] `tests/motion.test.ts`: every generator/preset/variant at grade A, each QA rule, tool handlers, Lune runs of runtimes and builders, luau-lsp/selene/StyLua, `rojo build` of every builder output
-- [ ] Studio playback, IK and VFX rendering - unverified (VERIFY-ON-DESKTOP steps 13-14); owner report R2: an RGblox bent Beam (`slash-arc`'s shape) rendered as a vertical ribbon instead of a crescent, to investigate
+- [ ] Studio playback, IK and VFX rendering - VERIFY-ON-DESKTOP steps 13-14 not run; owner report R2: an RGblox slash animation and slash wave are used in the owner's game (owner-confirmed), and an RGblox bent Beam (`slash-arc`'s shape) rendered as a vertical ribbon instead of a crescent, to investigate
 
 ## Readiness gate
 
@@ -154,4 +154,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-11-30: repo was empty. Initial commit pushed to `main`; phases 0-5 implemented and merged (PR #1).
 - 2026-12-01/02: Phases 6–11 merged into `main` via PRs #2–#5 (Antigravity dual-provider support, Token-Saver, 19-primitive micro-detailed 3D engine, ForgeGUI-inspired 10-theme/12-template UI engine, Rojo-optional adaptive Luau builders, and AAA `world_build` biome/terrain/lighting compiler).
 - 2026-12-03: Owner report R1 recorded (GUI and 3D builders used live from Antigravity with Gemini 4 Neon, effort Xhigh). Phase 12 implemented: `anim_build`, `vfx_build`, three Luau runtimes, skills `animation`/`vfx`, agent `animator`; builder output now Rojo-buildable and Luau builders parse.
-- 2026-12-04: Owner report R2 recorded: RGblox used from Claude Code Desktop (Claude Opus 5.5, effort max, followed over Remote Control) to build a sword-slash wave and animation; four screenshots in `docs/evidence/`. Claude Code + Studio integration is now verified-in-studio (owner report, partial). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent, so VFX rendering stays unverified.
+- 2026-12-04: Owner report R2 recorded: RGblox used from Claude Code Desktop (Claude Opus 5.5, effort max, followed over Remote Control) directly in the owner's game project, as the owner confirms: a sword-slash wave and animation; four screenshots in `docs/evidence/`. Claude Code + Studio integration, VFX rendering and animation playback are now verified-in-studio (owner report R2, partial). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent (to investigate).

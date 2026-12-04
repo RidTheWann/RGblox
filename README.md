@@ -13,7 +13,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 >
-> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max), followed over Remote Control, to build a sword-slash wave and animation for their game; the final wave went into Studio ([screenshots](docs/evidence/)). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent, so VFX rendering stays `unverified`.
+> **Field report R2 (2026-12-04)**: the owner used RGblox from **Claude Code Desktop** with **Claude Opus 5.5** (effort max) directly in their game project: a sword-slash wave and slash animation built with RGblox are part of the game ([screenshots](docs/evidence/)). The session also found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent. This proves the use it shows, not the rest of the checklist.
 
 ---
 
