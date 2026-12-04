@@ -40533,7 +40533,8 @@ var MODEL3D_NODE_KINDS = [
   "dome",
   "frame_trim",
   "prop_cluster",
-  "hinge_door"
+  "hinge_door",
+  "voxel"
 ];
 var MODEL3D_TEMPLATES = [
   "horror-corridor",
@@ -40744,6 +40745,8 @@ function makePartNode(opts) {
   if (opts.transparency !== void 0) props.Transparency = round4(opts.transparency);
   if (opts.reflectance !== void 0) props.Reflectance = round4(opts.reflectance);
   if (opts.castShadow !== void 0) props.CastShadow = opts.castShadow;
+  else if (Math.max(opts.size[0], opts.size[1], opts.size[2]) < 0.5) props.CastShadow = false;
+  if (opts.canCollide === false && opts.canQuery === false) props.CanTouch = false;
   if (opts.shape === "Wedge") cls = "WedgePart";
   else if (opts.shape === "CornerWedge") cls = "CornerWedgePart";
   else if (opts.shape === "Truss") cls = "TrussPart";
@@ -42153,6 +42156,48 @@ function compileModel3d(rawBlueprint) {
       kids.push(makePartNode({ name: "DoorHandle", shape: "Ball", size: [0.35, 0.35, 0.35], pos: knobXf.pos, mat: knobXf.mat, color: hd.handleColor ?? "gold", material: "Metal", canCollide: false, canQuery: false }));
       return [{ name: baseName, className: "Model", children: kids }];
     }
+    if (kind === "voxel") {
+      const v = node2;
+      const lp2 = v.pos ?? [0, 0, 0];
+      const lm = v.rot ? eulerToMat(v.rot[0], v.rot[1], v.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const unit = v.voxel && v.voxel > 0 ? v.voxel : 1;
+      const boxes = greedyVoxelBoxes(v.layers ?? []);
+      const kids = [];
+      const unknown2 = /* @__PURE__ */ new Set();
+      const ny = v.layers.length;
+      const nz = Math.max(0, ...v.layers.map((l) => l.length));
+      const nx = Math.max(0, ...v.layers.flatMap((l) => l.map((r) => r.length)));
+      let i = 0;
+      for (const b of boxes) {
+        const entry = v.palette[b.key];
+        if (entry === void 0) {
+          unknown2.add(b.key);
+          continue;
+        }
+        const spec = typeof entry === "object" && !Array.isArray(entry) ? entry : { color: entry };
+        const local = [(b.x + b.w / 2 - nx / 2) * unit, (b.y + b.h / 2) * unit, (b.z + b.d / 2 - nz / 2) * unit];
+        const at = composeTransform(world, local, IDENTITY_MAT);
+        trackPart();
+        i += 1;
+        kids.push(
+          makePartNode({
+            name: `${baseName}_${i}`,
+            size: [b.w * unit * world.scale[0], b.h * unit * world.scale[1], b.d * unit * world.scale[2]],
+            pos: at.pos,
+            mat: at.mat,
+            color: spec.color,
+            material: spec.material ?? v.material ?? "SmoothPlastic",
+            ...spec.transparency !== void 0 ? { transparency: spec.transparency } : {},
+            ...v.anchored !== void 0 ? { anchored: v.anchored } : {}
+          })
+        );
+      }
+      for (const k of unknown2) designIssues.push({ severity: "error", code: "voxel-unknown-key", part: baseName, message: `Voxel key ${JSON.stringify(k)} is not in the palette; add it or use "." for empty` });
+      if (ny === 0) designIssues.push({ severity: "error", code: "voxel-unknown-key", part: baseName, message: "Voxel node has no layers" });
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
   const rootChildren = [];
@@ -42187,6 +42232,7 @@ function compileModel3d(rawBlueprint) {
     }
   }
   stripInternalFields(preModel);
+  if (blueprint.assembly === "welded") weldAssembly(preModel, blueprint, designIssues);
   scopeRojoRefs(preModel, blueprint.name ?? blueprint.template ?? "Model");
   implicitEnums(preModel);
   const finalQa = analyzeModel3d(preModel);
@@ -42199,6 +42245,74 @@ function shiftModelParts(node2, delta) {
     cf2.position = [round4(cf2.position[0] + delta[0]), round4(cf2.position[1] + delta[1]), round4(cf2.position[2] + delta[2])];
   }
   for (const c of node2.children ?? []) shiftModelParts(c, delta);
+}
+function greedyVoxelBoxes(layers) {
+  const ny = layers.length;
+  const nz = Math.max(0, ...layers.map((l) => l.length));
+  const nx = Math.max(0, ...layers.flatMap((l) => l.map((r) => r.length)));
+  const at = (x, y, z2) => {
+    const ch = layers[y]?.[z2]?.[x] ?? ".";
+    return ch === " " ? "." : ch;
+  };
+  const used = new Uint8Array(nx * ny * nz);
+  const idx = (x, y, z2) => (y * nz + z2) * nx + x;
+  const free = (x, y, z2, key) => at(x, y, z2) === key && !used[idx(x, y, z2)];
+  const boxes = [];
+  for (let y = 0; y < ny; y++) {
+    for (let z2 = 0; z2 < nz; z2++) {
+      for (let x = 0; x < nx; x++) {
+        const key = at(x, y, z2);
+        if (key === "." || used[idx(x, y, z2)]) continue;
+        let w = 1;
+        while (x + w < nx && free(x + w, y, z2, key)) w++;
+        let d = 1;
+        while (z2 + d < nz && Array.from({ length: w }, (_v, i) => free(x + i, y, z2 + d, key)).every(Boolean)) d++;
+        let h = 1;
+        const slabFree = (yy) => {
+          for (let dz = 0; dz < d; dz++) for (let dx = 0; dx < w; dx++) if (!free(x + dx, yy, z2 + dz, key)) return false;
+          return true;
+        };
+        while (y + h < ny && slabFree(y + h)) h++;
+        for (let dy = 0; dy < h; dy++) for (let dz = 0; dz < d; dz++) for (let dx = 0; dx < w; dx++) used[idx(x + dx, y + dy, z2 + dz)] = 1;
+        boxes.push({ key, x, y, z: z2, w, h, d });
+      }
+    }
+  }
+  return boxes;
+}
+function partVolume(n2) {
+  const v = n2.properties?.Size?.Vector3;
+  return v ? v[0] * v[1] * v[2] : 0;
+}
+function weldAssembly(model, bp2, issues) {
+  const parts2 = [];
+  const walkParts = (n2) => {
+    if (BASEPART_CLASSES.has(n2.className)) parts2.push(n2);
+    for (const c of n2.children ?? []) walkParts(c);
+  };
+  walkParts(model);
+  if (parts2.length === 0) return;
+  let root = bp2.rootPart ? parts2.find((p) => p.name === bp2.rootPart) : void 0;
+  if (bp2.rootPart && !root) issues.push({ severity: "warning", code: "unwelded-loose-part", part: bp2.rootPart, message: `rootPart ${bp2.rootPart} not found; the largest part is the root` });
+  root ??= parts2.reduce((a, b) => partVolume(b) > partVolume(a) ? b : a);
+  const idOf = (n2, fallback) => {
+    n2.attributes ??= {};
+    if (typeof n2.attributes.Rojo_Id !== "string") n2.attributes.Rojo_Id = fallback;
+    return n2.attributes.Rojo_Id;
+  };
+  const rootId = idOf(root, "weld-root");
+  root.properties ??= {};
+  if (bp2.anchorRoot === false) root.properties.Anchored = false;
+  else root.properties.Anchored = true;
+  const welds = [];
+  parts2.forEach((p, i) => {
+    if (p === root) return;
+    p.properties ??= {};
+    p.properties.Anchored = false;
+    welds.push({ name: `Weld_${p.name ?? i}_${i}`, className: "WeldConstraint", attributes: { Rojo_Target_Part0: rootId, Rojo_Target_Part1: idOf(p, `weld-${i}`) } });
+  });
+  root.children = [...root.children ?? [], ...welds];
+  model.attributes = { ...model.attributes ?? {}, RGbloxAssembly: "welded", Rojo_Target_PrimaryPart: rootId };
 }
 function stripInternalFields(node2) {
   const rec = node2;
@@ -42246,6 +42360,19 @@ function analyzeModel3d(model) {
   const issues = [];
   let shadowLightCount = 0;
   let neonPartCount = 0;
+  let smallCasters = 0;
+  const assembly = model.attributes?.RGbloxAssembly === "welded";
+  const weldedIds = /* @__PURE__ */ new Set();
+  const collectWelds = (n2) => {
+    if (n2.className === "WeldConstraint" || n2.className === "Weld") {
+      for (const k of ["Rojo_Target_Part0", "Rojo_Target_Part1"]) {
+        const v = n2.attributes?.[k];
+        if (typeof v === "string") weldedIds.add(v);
+      }
+    }
+    for (const c of n2.children ?? []) collectWelds(c);
+  };
+  collectWelds(model);
   const visit2 = (n2, prefix) => {
     const label = prefix ? `${prefix}.${n2.name ?? n2.className}` : n2.name ?? n2.className;
     if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
@@ -42253,6 +42380,8 @@ function analyzeModel3d(model) {
     }
     if (BASEPART_CLASSES.has(n2.className)) {
       const props = n2.properties ?? {};
+      const rojoId = n2.attributes?.Rojo_Id;
+      const welded = typeof rojoId === "string" && weldedIds.has(rojoId);
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
       const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
@@ -42276,14 +42405,15 @@ function analyzeModel3d(model) {
           message: "Part CFrame orientation matrix is not orthonormal"
         });
       }
-      if (!anchored) {
+      if (!anchored && !welded) {
         issues.push({
-          severity: "warning",
-          code: "unanchored-part",
+          severity: assembly ? "error" : "warning",
+          code: assembly ? "unwelded-loose-part" : "unanchored-part",
           part: label,
-          message: "Anchored is false; part will fall or move under physics unless intentional"
+          message: assembly ? "Unanchored and welded to nothing in a welded assembly: it falls off when the model moves; weld it to the root" : "Anchored is false; part will fall or move under physics unless intentional"
         });
       }
+      if (props.CastShadow !== false && Math.max(size[0], size[1], size[2]) < 1 && transparency < 1) smallCasters += 1;
       const hasInteract = (n2.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
       if (n2.className !== "Seat" && n2.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
         issues.push({
@@ -42304,6 +42434,14 @@ function analyzeModel3d(model) {
       code: "missing-streaming-atomic",
       part: model.name ?? model.className,
       message: `Model with ${parts2.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
+    });
+  }
+  if (smallCasters >= 8) {
+    issues.push({
+      severity: "warning",
+      code: "tiny-shadow-caster",
+      part: model.name ?? model.className,
+      message: `${smallCasters} parts under 1 stud cast shadows; set CastShadow=false on small details (Roblox performance guide)`
     });
   }
   if (shadowLightCount > 6) {

@@ -217,6 +217,7 @@ export const MODEL3D_NODE_KINDS = [
   "frame_trim",
   "prop_cluster",
   "hinge_door",
+  "voxel",
 ] as const;
 
 export const MODEL3D_TEMPLATES: readonly Model3dTemplateName[] = [
@@ -838,11 +839,33 @@ export type BlueprintNode =
   | DomeNodeSpec
   | FrameTrimNodeSpec
   | PropClusterNodeSpec
-  | HingeDoorNodeSpec;
+  | HingeDoorNodeSpec
+  | VoxelNodeSpec;
+
+/** Voxel art (ADR-015): layers bottom to top; each layer is rows from back (-Z) to front, characters from left (-X). */
+export interface VoxelNodeSpec extends Modifiers {
+  kind: "voxel";
+  name?: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  /** Studs per voxel (default 1). */
+  voxel?: number;
+  /** Character -> colour, or { color, material, transparency }. "." and " " are empty. */
+  palette: Record<string, string | number[] | { color: string | number[]; material?: string; transparency?: number }>;
+  layers: string[][];
+  material?: string;
+  anchored?: boolean;
+}
 
 export interface Model3dBlueprint {
   name: string;
   className?: "Model" | "Folder";
+  /** "welded" (ADR-015): one root part, every other part welded to it and unanchored, PrimaryPart set. */
+  assembly?: "anchored" | "welded";
+  /** Name of the root part of a welded assembly (default: the largest part). */
+  rootPart?: string;
+  /** Keep the root anchored (default true); false for props that physics or a tool moves. */
+  anchorRoot?: boolean;
   template?: Model3dTemplateName;
   style?: Model3dStyleName;
   streamingMode?: "Default" | "Atomic" | "Persistent" | "PersistentPerPlayer";
@@ -939,7 +962,11 @@ function makePartNode(opts: {
   if (opts.materialVariant) props.MaterialVariant = opts.materialVariant;
   if (opts.transparency !== undefined) props.Transparency = round4(opts.transparency);
   if (opts.reflectance !== undefined) props.Reflectance = round4(opts.reflectance);
+  // Roblox's performance guide: small parts rarely show a shadow worth its cost, and parts with no collision or
+  // queries need no touch events either (ADR-015).
   if (opts.castShadow !== undefined) props.CastShadow = opts.castShadow;
+  else if (Math.max(opts.size[0], opts.size[1], opts.size[2]) < 0.5) props.CastShadow = false;
+  if (opts.canCollide === false && opts.canQuery === false) props.CanTouch = false;
 
   if (opts.shape === "Wedge") cls = "WedgePart";
   else if (opts.shape === "CornerWedge") cls = "CornerWedgePart";
@@ -2404,6 +2431,49 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
       return [{ name: baseName, className: "Model", children: kids }];
     }
 
+    if (kind === "voxel") {
+      const v = node as VoxelNodeSpec;
+      const lp = v.pos ?? [0, 0, 0];
+      const lm = v.rot ? eulerToMat(v.rot[0], v.rot[1], v.rot[2]) : IDENTITY_MAT;
+      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const world = composeTransform(xf, mir.pos, mir.mat);
+      const unit = v.voxel && v.voxel > 0 ? v.voxel : 1;
+      const boxes = greedyVoxelBoxes(v.layers ?? []);
+      const kids: RojoModelNode[] = [];
+      const unknown = new Set<string>();
+      const ny = v.layers.length;
+      const nz = Math.max(0, ...v.layers.map((l) => l.length));
+      const nx = Math.max(0, ...v.layers.flatMap((l) => l.map((r) => r.length)));
+      let i = 0;
+      for (const b of boxes) {
+        const entry = v.palette[b.key];
+        if (entry === undefined) {
+          unknown.add(b.key);
+          continue;
+        }
+        const spec = typeof entry === "object" && !Array.isArray(entry) ? entry : { color: entry };
+        const local: Vec3 = [(b.x + b.w / 2 - nx / 2) * unit, (b.y + b.h / 2) * unit, (b.z + b.d / 2 - nz / 2) * unit];
+        const at = composeTransform(world, local, IDENTITY_MAT);
+        trackPart();
+        i += 1;
+        kids.push(
+          makePartNode({
+            name: `${baseName}_${i}`,
+            size: [b.w * unit * world.scale[0], b.h * unit * world.scale[1], b.d * unit * world.scale[2]],
+            pos: at.pos,
+            mat: at.mat,
+            color: spec.color,
+            material: spec.material ?? v.material ?? "SmoothPlastic",
+            ...(spec.transparency !== undefined ? { transparency: spec.transparency } : {}),
+            ...(v.anchored !== undefined ? { anchored: v.anchored } : {}),
+          }),
+        );
+      }
+      for (const k of unknown) designIssues.push({ severity: "error", code: "voxel-unknown-key", part: baseName, message: `Voxel key ${JSON.stringify(k)} is not in the palette; add it or use "." for empty` });
+      if (ny === 0) designIssues.push({ severity: "error", code: "voxel-unknown-key", part: baseName, message: "Voxel node has no layers" });
+      return [{ name: baseName, className: "Model", children: kids }];
+    }
+
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
 
@@ -2449,6 +2519,7 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
   }
 
   stripInternalFields(preModel);
+  if (blueprint.assembly === "welded") weldAssembly(preModel, blueprint, designIssues);
   scopeRojoRefs(preModel, blueprint.name ?? blueprint.template ?? "Model");
   implicitEnums(preModel);
   const finalQa = analyzeModel3d(preModel);
@@ -2462,6 +2533,89 @@ function shiftModelParts(node: RojoModelNode, delta: Vec3): void {
     cf.position = [round4(cf.position[0] + delta[0]), round4(cf.position[1] + delta[1]), round4(cf.position[2] + delta[2])];
   }
   for (const c of node.children ?? []) shiftModelParts(c, delta);
+}
+
+interface VoxelBox {
+  key: string;
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  d: number;
+}
+
+/** Greedy box merge of a voxel grid: grow each box along X, then Z, then Y while every cell matches (ADR-015). */
+export function greedyVoxelBoxes(layers: string[][]): VoxelBox[] {
+  const ny = layers.length;
+  const nz = Math.max(0, ...layers.map((l) => l.length));
+  const nx = Math.max(0, ...layers.flatMap((l) => l.map((r) => r.length)));
+  const at = (x: number, y: number, z: number): string => {
+    const ch = layers[y]?.[z]?.[x] ?? ".";
+    return ch === " " ? "." : ch;
+  };
+  const used = new Uint8Array(nx * ny * nz);
+  const idx = (x: number, y: number, z: number): number => (y * nz + z) * nx + x;
+  const free = (x: number, y: number, z: number, key: string): boolean => at(x, y, z) === key && !used[idx(x, y, z)];
+  const boxes: VoxelBox[] = [];
+  for (let y = 0; y < ny; y++) {
+    for (let z = 0; z < nz; z++) {
+      for (let x = 0; x < nx; x++) {
+        const key = at(x, y, z);
+        if (key === "." || used[idx(x, y, z)]) continue;
+        let w = 1;
+        while (x + w < nx && free(x + w, y, z, key)) w++;
+        let d = 1;
+        while (z + d < nz && Array.from({ length: w }, (_v, i) => free(x + i, y, z + d, key)).every(Boolean)) d++;
+        let h = 1;
+        const slabFree = (yy: number): boolean => {
+          for (let dz = 0; dz < d; dz++) for (let dx = 0; dx < w; dx++) if (!free(x + dx, yy, z + dz, key)) return false;
+          return true;
+        };
+        while (y + h < ny && slabFree(y + h)) h++;
+        for (let dy = 0; dy < h; dy++) for (let dz = 0; dz < d; dz++) for (let dx = 0; dx < w; dx++) used[idx(x + dx, y + dy, z + dz)] = 1;
+        boxes.push({ key, x, y, z, w, h, d });
+      }
+    }
+  }
+  return boxes;
+}
+
+function partVolume(n: RojoModelNode): number {
+  const v = (n.properties?.Size as { Vector3?: number[] } | undefined)?.Vector3;
+  return v ? v[0]! * v[1]! * v[2]! : 0;
+}
+
+/** Welds every part of the model to one root part with WeldConstraints, unanchors the rest and sets PrimaryPart. */
+function weldAssembly(model: RojoModelNode, bp: Model3dBlueprint, issues: Model3dIssue[]): void {
+  const parts: RojoModelNode[] = [];
+  const walkParts = (n: RojoModelNode): void => {
+    if (BASEPART_CLASSES.has(n.className)) parts.push(n);
+    for (const c of n.children ?? []) walkParts(c);
+  };
+  walkParts(model);
+  if (parts.length === 0) return;
+  let root = bp.rootPart ? parts.find((p) => p.name === bp.rootPart) : undefined;
+  if (bp.rootPart && !root) issues.push({ severity: "warning", code: "unwelded-loose-part", part: bp.rootPart, message: `rootPart ${bp.rootPart} not found; the largest part is the root` });
+  root ??= parts.reduce((a, b) => (partVolume(b) > partVolume(a) ? b : a));
+  const idOf = (n: RojoModelNode, fallback: string): string => {
+    n.attributes ??= {};
+    if (typeof n.attributes.Rojo_Id !== "string") n.attributes.Rojo_Id = fallback;
+    return n.attributes.Rojo_Id as string;
+  };
+  const rootId = idOf(root, "weld-root");
+  root.properties ??= {};
+  if (bp.anchorRoot === false) root.properties.Anchored = false;
+  else root.properties.Anchored = true;
+  const welds: RojoModelNode[] = [];
+  parts.forEach((p, i) => {
+    if (p === root) return;
+    p.properties ??= {};
+    p.properties.Anchored = false;
+    welds.push({ name: `Weld_${p.name ?? i}_${i}`, className: "WeldConstraint", attributes: { Rojo_Target_Part0: rootId, Rojo_Target_Part1: idOf(p, `weld-${i}`) } });
+  });
+  root.children = [...(root.children ?? []), ...welds];
+  model.attributes = { ...(model.attributes ?? {}), RGbloxAssembly: "welded", Rojo_Target_PrimaryPart: rootId };
 }
 
 function stripInternalFields(node: RojoModelNode): void {
@@ -2525,6 +2679,20 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
   const issues: Model3dIssue[] = [];
   let shadowLightCount = 0;
   let neonPartCount = 0;
+  let smallCasters = 0;
+  // Welded assemblies (ADR-015): parts joined by WeldConstraints (Rojo ref attributes) move with their root.
+  const assembly = model.attributes?.RGbloxAssembly === "welded";
+  const weldedIds = new Set<string>();
+  const collectWelds = (n: RojoModelNode): void => {
+    if (n.className === "WeldConstraint" || n.className === "Weld") {
+      for (const k of ["Rojo_Target_Part0", "Rojo_Target_Part1"]) {
+        const v = n.attributes?.[k];
+        if (typeof v === "string") weldedIds.add(v);
+      }
+    }
+    for (const c of n.children ?? []) collectWelds(c);
+  };
+  collectWelds(model);
 
   const visit = (n: RojoModelNode, prefix: string): void => {
     const label = prefix ? `${prefix}.${n.name ?? n.className}` : n.name ?? n.className;
@@ -2533,6 +2701,8 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
     }
     if (BASEPART_CLASSES.has(n.className)) {
       const props = n.properties ?? {};
+      const rojoId = n.attributes?.Rojo_Id;
+      const welded = typeof rojoId === "string" && weldedIds.has(rojoId);
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
       const { pos, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
@@ -2556,14 +2726,17 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
           message: "Part CFrame orientation matrix is not orthonormal",
         });
       }
-      if (!anchored) {
+      if (!anchored && !welded) {
         issues.push({
-          severity: "warning",
-          code: "unanchored-part",
+          severity: assembly ? "error" : "warning",
+          code: assembly ? "unwelded-loose-part" : "unanchored-part",
           part: label,
-          message: "Anchored is false; part will fall or move under physics unless intentional",
+          message: assembly
+            ? "Unanchored and welded to nothing in a welded assembly: it falls off when the model moves; weld it to the root"
+            : "Anchored is false; part will fall or move under physics unless intentional",
         });
       }
+      if (props.CastShadow !== false && Math.max(size[0], size[1], size[2]) < 1 && transparency < 1) smallCasters += 1;
       const hasInteract = (n.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
       if (n.className !== "Seat" && n.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
         issues.push({
@@ -2585,6 +2758,15 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
       code: "missing-streaming-atomic",
       part: model.name ?? model.className,
       message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`,
+    });
+  }
+
+  if (smallCasters >= 8) {
+    issues.push({
+      severity: "warning",
+      code: "tiny-shadow-caster",
+      part: model.name ?? model.className,
+      message: `${smallCasters} parts under 1 stud cast shadows; set CastShadow=false on small details (Roblox performance guide)`,
     });
   }
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { decideGuard, GUARD_MATCHER } from "../src/hooks/guard.ts";
+import { analyzeModel3d, compileModel3d } from "../src/core/model3d.ts";
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
@@ -248,5 +249,123 @@ describe("verify_playtest: allowlisted tools and input steps (ADR-015)", { skip:
     assert.equal(fail.ok, false);
     assert.match(fail.steps[1]!.detail ?? "", /timed out after 1s/);
     assert.ok(Date.now() - started >= 900);
+  });
+});
+
+describe("model_build: voxels, welded assemblies, shadow and touch budgets (ADR-015)", () => {
+  type Node = { name?: string; className: string; properties?: Record<string, unknown>; attributes?: Record<string, unknown>; children?: Node[] };
+  const all = (n: Node): Node[] => [n, ...(n.children ?? []).flatMap(all)];
+  const PART = new Set(["Part", "WedgePart", "CornerWedgePart", "TrussPart", "MeshPart", "Seat", "VehicleSeat", "SpawnLocation"]);
+  const partsOf = (n: Node): Node[] => all(n).filter((x) => PART.has(x.className));
+  const size = (p: Node): number[] => (p.properties!.Size as { Vector3: number[] }).Vector3;
+  const cube = (ch: string, n: number): string[][] => Array.from({ length: n }, () => Array.from({ length: n }, () => ch.repeat(n)));
+
+  it("a solid voxel grid merges into one box; empty cells stay empty; unknown keys are design errors", () => {
+    const one = compileModel3d({ name: "Cube", parts: [{ kind: "voxel", name: "Cube", palette: { a: "#ff0000" }, layers: cube("a", 3) }] });
+    const p = partsOf(one.model as Node);
+    assert.equal(p.length, 1);
+    assert.deepEqual(size(p[0]!), [3, 3, 3]);
+    const half = compileModel3d({ name: "Half", parts: [{ kind: "voxel", name: "Half", voxel: 0.5, palette: { a: "#ff0000" }, layers: cube("a", 3) }] });
+    assert.deepEqual(size(partsOf(half.model as Node)[0]!), [1.5, 1.5, 1.5]);
+    const gaps = compileModel3d({ name: "Gaps", parts: [{ kind: "voxel", name: "Gaps", palette: { a: "#00ff00" }, layers: [["a.a", "a a"]] }] });
+    assert.equal(partsOf(gaps.model as Node).length, 2);
+    const bad = compileModel3d({ name: "Bad", parts: [{ kind: "voxel", name: "Bad", palette: { a: "#00ff00" }, layers: [["ab"]] }] });
+    assert.ok(bad.qa.issues.some((i) => i.code === "voxel-unknown-key" && i.severity === "error"));
+  });
+
+  it("a two-colour creature merges into far fewer boxes than voxels, with no z-fighting", () => {
+    const layer = (rows: string[]): string[] => rows;
+    const slime = compileModel3d({
+      name: "Slime",
+      parts: [
+        {
+          kind: "voxel",
+          name: "Slime",
+          palette: { g: "#4ade80", d: { color: "#166534", material: "SmoothPlastic" }, w: "#ffffff" },
+          layers: [layer(["ggggg", "ggggg", "ggggg", "ggggg", "ggggg"]), layer(["ggggg", "gdgdg", "ggggg", "ggggg", "ggggg"]), layer([".ggg.", "ggwgg", "ggggg", "ggggg", ".ggg."])],
+        },
+      ],
+    });
+    const voxels = 25 + 25 + 21;
+    const parts = partsOf(slime.model as Node);
+    assert.ok(parts.length < voxels / 3, `${parts.length} boxes for ${voxels} voxels`);
+    assert.equal(slime.qa.issues.filter((i) => i.code === "z-fighting" || i.code === "floating-part").length, 0, JSON.stringify(slime.qa.issues));
+  });
+
+  it("a welded assembly unanchors every part but the root, welds them to it and sets PrimaryPart", () => {
+    const cart = compileModel3d({
+      name: "Cart",
+      assembly: "welded",
+      parts: [
+        { kind: "part", name: "Bed", size: [6, 1, 4], pos: [0, 2, 0] },
+        { kind: "part", name: "Wheel", shape: "Cylinder", size: [0.6, 1.6, 1.6], pos: [3, 0.8, 1.5], rot: [0, 90, 0], mirror: "x" },
+        { kind: "part", name: "Handle", size: [0.4, 0.4, 3], pos: [0, 2.6, -3] },
+      ],
+    });
+    const model = cart.model as Node;
+    const parts = partsOf(model);
+    const root = parts.find((p) => p.name === "Bed")!;
+    assert.notEqual(root.properties!.Anchored, false);
+    for (const p of parts.filter((x) => x !== root)) assert.equal(p.properties!.Anchored, false, p.name);
+    const welds = all(model).filter((n) => n.className === "WeldConstraint");
+    assert.equal(welds.length, parts.length - 1);
+    for (const w of welds) assert.ok(w.attributes!.Rojo_Target_Part0 && w.attributes!.Rojo_Target_Part1, JSON.stringify(w));
+    assert.equal(model.attributes!.Rojo_Target_PrimaryPart, root.attributes!.Rojo_Id);
+    assert.equal(cart.qa.issues.filter((i) => i.code === "unanchored-part" || i.code === "unwelded-loose-part").length, 0, JSON.stringify(cart.qa.issues));
+  });
+
+  it("flags a loose unanchored part in a welded assembly", () => {
+    const model = {
+      className: "Model",
+      attributes: { RGbloxAssembly: "welded" },
+      children: [
+        { name: "Root", className: "Part", attributes: { Rojo_Id: "r" }, properties: { Size: { Vector3: [4, 1, 4] }, CFrame: { CFrame: { position: [0, 0.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } }, children: [{ name: "W", className: "WeldConstraint", attributes: { Rojo_Target_Part0: "r", Rojo_Target_Part1: "a" } }] },
+        { name: "Welded", className: "Part", attributes: { Rojo_Id: "a" }, properties: { Anchored: false, Size: { Vector3: [1, 1, 1] }, CFrame: { CFrame: { position: [0, 1.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "Loose", className: "Part", properties: { Anchored: false, Size: { Vector3: [1, 1, 1] }, CFrame: { CFrame: { position: [1, 1.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+      ],
+    };
+    const qa = analyzeModel3d(model);
+    const loose = qa.issues.filter((i) => i.code === "unwelded-loose-part");
+    assert.equal(loose.length, 1);
+    assert.match(loose[0]!.part, /Loose/);
+    assert.equal(loose[0]!.severity, "error");
+  });
+
+  it("tiny parts stop casting shadows, decorative parts stop touching, and small casters are flagged", () => {
+    const m = compileModel3d({
+      name: "Decor",
+      parts: [
+        { kind: "part", name: "Base", size: [10, 1, 10] },
+        { kind: "part", name: "Pebble", size: [0.3, 0.2, 0.3], pos: [0, 1.1, 0] },
+        { kind: "part", name: "Ribbon", size: [2, 0.1, 0.4], pos: [2, 1.05, 0], canCollide: false, canQuery: false },
+        { kind: "part", name: "Bead", size: [0.8, 0.8, 0.8], pos: [-3, 1.4, -3], repeat: { count: 10, step: [0.9, 0, 0] } },
+      ],
+    });
+    const parts = partsOf(m.model as Node);
+    assert.equal(parts.find((p) => p.name === "Pebble")!.properties!.CastShadow, false);
+    assert.equal(parts.find((p) => p.name === "Base")!.properties!.CastShadow, undefined);
+    assert.equal(parts.find((p) => p.name === "Ribbon")!.properties!.CanTouch, false);
+    assert.ok(m.qa.issues.some((i) => i.code === "tiny-shadow-caster"), JSON.stringify(m.qa.issues.map((i) => i.code)));
+  });
+
+  it("voxel and welded outputs build with Rojo", { skip: which("rojo") ? false : "rojo not on PATH" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-rojo-c1-"));
+    try {
+      mkdirSync(join(dir, "src"));
+      const slime = compileModel3d({ name: "Slime", assembly: "welded", parts: [{ kind: "voxel", name: "Body", palette: { g: "#4ade80", w: "#ffffff" }, layers: [["ggg", "ggg"], ["gwg", "ggg"]] }] });
+      writeFileSync(join(dir, "src", "Slime.model.json"), JSON.stringify({ ...slime.model, name: "Slime" }));
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "C1", tree: { $path: "src" } }));
+      const r = await run(which("rojo")!, ["build", "default.project.json", "-o", "out.rbxlx"], { cwd: dir });
+      assert.equal(r.code, 0, r.stderr + r.stdout);
+      const xml = readFileSync(join(dir, "out.rbxlx"), "utf8");
+      // Rojo writes resolved refs as referent numbers ("null" when unresolved); a WeldConstraint saves its parts as
+      // Part0Internal/Part1Internal.
+      assert.match(xml, /<Ref name="Part0Internal">\d+<\/Ref>/);
+      assert.match(xml, /<Ref name="Part1Internal">\d+<\/Ref>/);
+      assert.match(xml, /<Ref name="PrimaryPart">\d+<\/Ref>/);
+      assert.doesNotMatch(xml, /<Ref name="(Part0Internal|Part1Internal|PrimaryPart)">null<\/Ref>/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
