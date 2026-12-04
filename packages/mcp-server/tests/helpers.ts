@@ -3,6 +3,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerTools } from "../src/tools/registry.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { StudioMcpStdioTransport } from "../src/transport/stdio.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
@@ -106,4 +108,12 @@ export function parseResult(r: ToolResult): { summary: string; data: Record<stri
     }
   }
   return { summary, data, isError: r.isError === true };
+}
+
+/** Call a registered tool handler directly (same code path the MCP server uses). */
+export function toolCaller(ctx: ToolContext): (name: string, args: Record<string, unknown>) => Promise<ToolResult> {
+  const server = new McpServer({ name: "t", version: "0" });
+  registerTools(server, ctx);
+  const tools = (server as unknown as { _registeredTools: Record<string, { handler: (a: Record<string, unknown>, extra: unknown) => Promise<ToolResult> }> })._registeredTools;
+  return (name, args) => tools[name]!.handler(args, {});
 }

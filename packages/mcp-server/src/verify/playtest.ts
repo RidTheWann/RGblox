@@ -14,7 +14,15 @@ import { isPlainObject } from "../util/json.ts";
  *   {"luau": {"datamodel": "Server", "code": "...", "expect": "text" | "expect_json": any}}
  *   {"console": {"expect_contains": "...", "expect_not_contains": "..."}}
  *   {"screenshot": {"args": {}}}                      screen_capture; images saved under .rgblox/playtest/
- *   {"call": "<studio tool>", "args": {...}, "expect_contains": "..."}   any other Studio tool, e.g. character_navigation
+ *   {"move_to": "Workspace.Goal" | {"args": {...}}}  character_navigation (args inferred from Studio's live schema)
+ *   {"keys": [...actions] | {"args": {...}}}          user_keyboard_input
+ *   {"mouse": [...actions] | {"args": {...}}}         user_mouse_input
+ *   {"wait_until": {"datamodel": "Server", "code": "return <condition>", "timeout": 10, "interval": 0.5}}
+ *                                                     polls the code until it returns true (timeout at most 60 s)
+ *   {"call": "<studio tool>", "args": {...}, "expect_contains": "..."}   a Studio tool on PLAYTEST_ALLOWED_TOOLS
+ *
+ * Scenarios reach Studio over RGblox's own connection, which the client's guard never sees, so only an allowlist of
+ * read-only, playtest and input tools may be called (ADR-015): tools Roblox adds later stay closed until listed here.
  */
 export interface Scenario {
   name: string;
@@ -37,19 +45,54 @@ export interface ScenarioResult {
   consoleTail?: string;
 }
 
-export const PLAYTEST_BLOCKED_TOOLS = new Set([
-  "execute_luau",
-  "save_place",
-  "open_cloud_invoke",
-  "upload_image",
-  "insert_asset",
-  "multi_edit",
-  "auto_setup_avatar",
-  "segment_mesh",
-  "store_image",
-  "create_skill",
-  "edit_skill",
+/** Studio tools a scenario's `call` step may use (everything else, including future tools, is refused). */
+export const PLAYTEST_ALLOWED_TOOLS: ReadonlySet<string> = new Set([
+  "get_studio_state",
+  "get_console_output",
+  "screen_capture",
+  "character_navigation",
+  "user_keyboard_input",
+  "user_mouse_input",
+  "search_game_tree",
+  "inspect_instance",
+  "script_read",
+  "script_search",
+  "script_grep",
+  "list_roblox_studios",
 ]);
+
+type SchemaProp = { type?: string | string[] };
+
+/**
+ * Arguments for an input tool from a scenario shorthand, using Studio's live schema (it is not published). A string
+ * goes to a string property named like a path or target; a list of actions to an array property; [x, y, z] to an
+ * array or object property named like a position. Undefined when nothing fits: the step then asks for explicit args.
+ */
+export function inferInputArgs(tools: ToolInfo[], tool: string, value: unknown): Record<string, unknown> | undefined {
+  const props = (tools.find((t) => t.name === tool)?.inputSchema?.properties ?? {}) as Record<string, SchemaProp>;
+  const entries = Object.entries(props).filter(([k]) => k !== "studio_id");
+  const typed = (p: SchemaProp, t: string): boolean => (Array.isArray(p.type) ? p.type.includes(t) : p.type === t);
+  const isVec = Array.isArray(value) && value.length === 3 && value.every((v) => typeof v === "number");
+  if (typeof value === "string") {
+    const hit = entries.find(([k, p]) => typed(p, "string") && /path|instance|target|destination/i.test(k));
+    return hit ? { [hit[0]]: value } : undefined;
+  }
+  if (isVec) {
+    const named = entries.filter(([k]) => /position|target|destination|point|location/i.test(k));
+    const arr = named.find(([, p]) => typed(p, "array"));
+    if (arr) return { [arr[0]]: value };
+    const obj = named.find(([, p]) => typed(p, "object"));
+    const [x, y, z] = value as number[];
+    return obj ? { [obj[0]]: { x, y, z } } : undefined;
+  }
+  if (Array.isArray(value)) {
+    const arr = entries.find(([, p]) => typed(p, "array"));
+    return arr ? { [arr[0]]: value } : undefined;
+  }
+  return undefined;
+}
+
+const INPUT_STEPS: Record<string, string> = { move_to: "character_navigation", keys: "user_keyboard_input", mouse: "user_mouse_input" };
 
 export function listScenarios(project: LoadedProject): string[] {
   const rootAbs = resolve(project.root);
@@ -174,10 +217,48 @@ export async function runScenario(session: StudioSession, studio: StudioInfo, pr
         record(i, "screenshot", !r.isError, r.isError ? r.text : `${r.images?.length ?? 0} image(s)`);
         continue;
       }
+      if (INPUT_STEPS[kind]) {
+        const tool = INPUT_STEPS[kind]!;
+        const args = isPlainObject(body) && isPlainObject(body.args) ? (body.args as Record<string, unknown>) : inferInputArgs(tools, tool, body);
+        if (!args) {
+          record(i, kind, false, `Cannot infer ${tool} arguments from Studio's schema; give them explicitly: {"${kind}": {"args": {...}}}`);
+          break;
+        }
+        const r = await session.call(tool, args, studio);
+        record(i, kind, !r.isError, r.text);
+        if (r.isError) break;
+        continue;
+      }
+      if (kind === "wait_until") {
+        const b = (isPlainObject(body) ? body : {}) as { datamodel?: string; code?: string; timeout?: number; interval?: number };
+        const dm = b.datamodel ?? "Server";
+        if (dm !== "Server" && dm !== "Client") {
+          record(i, `wait_until(${dm})`, false, 'wait_until may only target the "Server" or "Client" datamodel');
+          break;
+        }
+        const timeout = Math.min(Math.max(Number(b.timeout) || 10, 0.1), 60);
+        const interval = Math.min(Math.max(Number(b.interval) || 0.5, 0.05), 10);
+        const deadline = Date.now() + timeout * 1000;
+        let last = "";
+        let held = false;
+        for (;;) {
+          const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: dm }, studio);
+          last = r.text.trim();
+          if (!r.isError && last === "true") {
+            held = true;
+            break;
+          }
+          if (Date.now() + interval * 1000 > deadline) break;
+          await sleep(interval * 1000);
+        }
+        record(i, `wait_until(${dm})`, held, held ? undefined : `timed out after ${timeout}s; last result ${JSON.stringify(last.slice(0, 200))}`);
+        if (!held) break;
+        continue;
+      }
       if (kind === "call") {
         const tool = String(body);
-        if (PLAYTEST_BLOCKED_TOOLS.has(tool) || tool.startsWith("generate_")) {
-          record(i, `call ${tool}`, false, "Not allowed in scenarios: use a luau step for code; writes and uploads are out of scope for playtests");
+        if (!PLAYTEST_ALLOWED_TOOLS.has(tool)) {
+          record(i, `call ${tool}`, false, `${tool} is not on the playtest allowlist (${[...PLAYTEST_ALLOWED_TOOLS].join(", ")}); use start_play/stop_play, luau, wait_until or the input steps`);
           break;
         }
         const r = await session.call(tool, (isPlainObject(step.args) ? step.args : {}) as Record<string, unknown>, studio);

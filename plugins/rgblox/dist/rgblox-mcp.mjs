@@ -49492,19 +49492,44 @@ async function runLadder(project, opts = {}) {
 // src/verify/playtest.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
 import { join as join8, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
-var PLAYTEST_BLOCKED_TOOLS = /* @__PURE__ */ new Set([
-  "execute_luau",
-  "save_place",
-  "open_cloud_invoke",
-  "upload_image",
-  "insert_asset",
-  "multi_edit",
-  "auto_setup_avatar",
-  "segment_mesh",
-  "store_image",
-  "create_skill",
-  "edit_skill"
+var PLAYTEST_ALLOWED_TOOLS = /* @__PURE__ */ new Set([
+  "get_studio_state",
+  "get_console_output",
+  "screen_capture",
+  "character_navigation",
+  "user_keyboard_input",
+  "user_mouse_input",
+  "search_game_tree",
+  "inspect_instance",
+  "script_read",
+  "script_search",
+  "script_grep",
+  "list_roblox_studios"
 ]);
+function inferInputArgs(tools, tool, value) {
+  const props = tools.find((t) => t.name === tool)?.inputSchema?.properties ?? {};
+  const entries = Object.entries(props).filter(([k]) => k !== "studio_id");
+  const typed = (p, t) => Array.isArray(p.type) ? p.type.includes(t) : p.type === t;
+  const isVec = Array.isArray(value) && value.length === 3 && value.every((v) => typeof v === "number");
+  if (typeof value === "string") {
+    const hit = entries.find(([k, p]) => typed(p, "string") && /path|instance|target|destination/i.test(k));
+    return hit ? { [hit[0]]: value } : void 0;
+  }
+  if (isVec) {
+    const named = entries.filter(([k]) => /position|target|destination|point|location/i.test(k));
+    const arr = named.find(([, p]) => typed(p, "array"));
+    if (arr) return { [arr[0]]: value };
+    const obj = named.find(([, p]) => typed(p, "object"));
+    const [x, y, z2] = value;
+    return obj ? { [obj[0]]: { x, y, z: z2 } } : void 0;
+  }
+  if (Array.isArray(value)) {
+    const arr = entries.find(([, p]) => typed(p, "array"));
+    return arr ? { [arr[0]]: value } : void 0;
+  }
+  return void 0;
+}
+var INPUT_STEPS = { move_to: "character_navigation", keys: "user_keyboard_input", mouse: "user_mouse_input" };
 function listScenarios(project) {
   const rootAbs = resolve5(project.root);
   const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
@@ -49620,10 +49645,48 @@ async function runScenario(session, studio, project, file2) {
         record2(i, "screenshot", !r.isError, r.isError ? r.text : `${r.images?.length ?? 0} image(s)`);
         continue;
       }
+      if (INPUT_STEPS[kind]) {
+        const tool = INPUT_STEPS[kind];
+        const args = isPlainObject3(body) && isPlainObject3(body.args) ? body.args : inferInputArgs(tools, tool, body);
+        if (!args) {
+          record2(i, kind, false, `Cannot infer ${tool} arguments from Studio's schema; give them explicitly: {"${kind}": {"args": {...}}}`);
+          break;
+        }
+        const r = await session.call(tool, args, studio);
+        record2(i, kind, !r.isError, r.text);
+        if (r.isError) break;
+        continue;
+      }
+      if (kind === "wait_until") {
+        const b = isPlainObject3(body) ? body : {};
+        const dm = b.datamodel ?? "Server";
+        if (dm !== "Server" && dm !== "Client") {
+          record2(i, `wait_until(${dm})`, false, 'wait_until may only target the "Server" or "Client" datamodel');
+          break;
+        }
+        const timeout = Math.min(Math.max(Number(b.timeout) || 10, 0.1), 60);
+        const interval = Math.min(Math.max(Number(b.interval) || 0.5, 0.05), 10);
+        const deadline = Date.now() + timeout * 1e3;
+        let last = "";
+        let held = false;
+        for (; ; ) {
+          const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: dm }, studio);
+          last = r.text.trim();
+          if (!r.isError && last === "true") {
+            held = true;
+            break;
+          }
+          if (Date.now() + interval * 1e3 > deadline) break;
+          await sleep(interval * 1e3);
+        }
+        record2(i, `wait_until(${dm})`, held, held ? void 0 : `timed out after ${timeout}s; last result ${JSON.stringify(last.slice(0, 200))}`);
+        if (!held) break;
+        continue;
+      }
       if (kind === "call") {
         const tool = String(body);
-        if (PLAYTEST_BLOCKED_TOOLS.has(tool) || tool.startsWith("generate_")) {
-          record2(i, `call ${tool}`, false, "Not allowed in scenarios: use a luau step for code; writes and uploads are out of scope for playtests");
+        if (!PLAYTEST_ALLOWED_TOOLS.has(tool)) {
+          record2(i, `call ${tool}`, false, `${tool} is not on the playtest allowlist (${[...PLAYTEST_ALLOWED_TOOLS].join(", ")}); use start_play/stop_play, luau, wait_until or the input steps`);
           break;
         }
         const r = await session.call(tool, isPlainObject3(step.args) ? step.args : {}, studio);

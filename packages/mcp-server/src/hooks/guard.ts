@@ -50,7 +50,7 @@ export interface GuardDecision {
 }
 
 export const GUARD_MATCHER =
-  "^mcp__.+__(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$";
+  "^mcp__.+__(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|subagent|studio_push|studio_pull|snapshot_restore|studio_selftest)$";
 
 const RISKY: Array<[RegExp, string]> = [
   [/:\s*Destroy\s*\(|:\s*ClearAllChildren\s*\(|\.Parent\s*=\s*nil\b|:\s*Remove\s*\(/, "deletes instances"],
@@ -108,7 +108,7 @@ export function inspectPayload(code: string): PayloadInfo | undefined {
 
 const RGBLOX_GUARDED_TOOLS = new Set(["studio_push", "studio_pull", "snapshot_restore", "studio_selftest"]);
 const AGY_TOOL_RE =
-  /^(?:mcp_)?(?:(.+?)[_.])?(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$/;
+  /^(?:mcp_)?(?:(.+?)[_.])?(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|subagent|studio_push|studio_pull|snapshot_restore|studio_selftest)$/;
 
 function splitTool(name: string): { server: string; tool: string } | undefined {
   const m = /^mcp__(.+)__([A-Za-z0-9_]+)$/.exec(name);
@@ -246,6 +246,10 @@ function verdict(input: HookInput, mode: GuardMode): GuardDecision {
     case "create_skill":
     case "edit_skill":
       return { decision: "ask", reason: `${tool} changes a Studio Assistant skill that persists across sessions and affects future agent behaviour.` };
+    case "subagent":
+      // Studio's own agent acts in the place on its own: its writes skip RGblox's plan, snapshot and read-back (T23).
+      if (!isStudioServer(server)) return {};
+      return { decision: "ask", reason: "Studio's subagent works in the open place on its own, outside RGblox's plan, snapshot and read-back: anything it changes has no RGblox undo point. Approve only if you want Studio's agent to act now; for changes, prefer the project folder and studio_push." };
     case "multi_edit":
       return { context: "RGblox: the project folder is the source of truth. A multi_edit in Studio will show up as a Studio-side change (conflict) on the next studio_diff; prefer editing the file and pushing, or pull afterwards." };
     default:

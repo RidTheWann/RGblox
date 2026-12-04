@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
+import { decideGuard, GUARD_MATCHER } from "../src/hooks/guard.ts";
+import type { ToolResult } from "../src/tools/context.ts";
+import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
 import { compileLightingRig, generateTerrainLuau, LIGHTING_PRESETS, TERRAIN_MATERIALS, TERRAIN_PROFILES, terrainBox, WORLD_BIOMES, type LightingMood } from "../src/core/world.ts";
-import { fixtures, LUNE_PRELUDE, luneBin, pkgRoot, runLuneFiles } from "./helpers.ts";
+import { cleanup, copyFixture, fixtures, LUNE_PRELUDE, luneBin, mockContext, parseResult, pkgRoot, runLuneFiles, toolCaller, type MockEnv } from "./helpers.ts";
 
 const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
 
@@ -159,5 +162,91 @@ describe("generated world scripts pass the Luau toolchain", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("guard: Studio's subagent tool (ADR-015, threat model T23)", () => {
+  it("asks before Studio's subagent outside handoff, says nothing in handoff, ignores other servers", () => {
+    const studio = decideGuard({ tool_name: "mcp__plugin_roblox-studio_windows__subagent", tool_input: { type: "playtest", prompt: "check the shop" } });
+    assert.equal(studio.decision, "ask");
+    assert.match(studio.reason!, /outside RGblox's plan, snapshot and read-back/);
+    assert.deepEqual(decideGuard({ tool_name: "mcp__plugin_roblox-studio_windows__subagent", tool_input: {} }, "handoff"), {});
+    assert.deepEqual(decideGuard({ tool_name: "mcp__notes__subagent", tool_input: {} }), {});
+    assert.ok(new RegExp(GUARD_MATCHER).test("mcp__plugin_roblox-studio_macos__subagent"));
+  });
+});
+
+describe("verify_playtest: allowlisted tools and input steps (ADR-015)", { skip: luneBin() ? false : "lune not found" }, () => {
+  let dir: string;
+  let mock: MockEnv;
+  let call: (name: string, args: Record<string, unknown>) => Promise<ToolResult>;
+  const scenario = (name: string, steps: unknown[]): string => {
+    writeFileSync(join(dir, "tests", "playtest", `${name}.json`), JSON.stringify({ name, steps }));
+    return `tests/playtest/${name}.json`;
+  };
+  const runOne = async (file: string): Promise<{ ok: boolean; steps: Array<{ step: string; ok: boolean; detail?: string }> }> => {
+    const r = parseResult(await call("verify_playtest", { scenario: file }));
+    return (r.data.results as Array<{ ok: boolean; steps: Array<{ step: string; ok: boolean; detail?: string }> }>)[0]!;
+  };
+  before(() => {
+    dir = copyFixture("native-basic");
+    mock = mockContext(dir);
+    call = toolCaller(mock.ctx);
+  });
+  after(async () => {
+    await mock.close();
+    cleanup(dir);
+  });
+
+  it("refuses Studio tools outside the allowlist without calling them", async () => {
+    for (const tool of ["subagent", "submit_feedback", "save_place", "generate_mesh", "start_stop_play"]) {
+      const res = await runOne(scenario(`refuse_${tool}`, [{ call: tool, args: {} }]));
+      assert.equal(res.ok, false, tool);
+      assert.match(res.steps[0]!.detail ?? "", /not on the playtest allowlist/, tool);
+    }
+    assert.equal(mock.calls().filter((c) => ["subagent", "submit_feedback", "save_place", "generate_mesh"].includes(c.name)).length, 0);
+    assert.ok(PLAYTEST_ALLOWED_TOOLS.has("user_keyboard_input") && !PLAYTEST_ALLOWED_TOOLS.has("execute_luau"));
+  });
+
+  it("drives the character and input tools, with explicit or inferred arguments", async () => {
+    const res = await runOne(
+      scenario("input", [
+        { start_play: {} },
+        { move_to: "Workspace.Map" },
+        { move_to: { args: { target: "Workspace.Map", speed: 2 } } },
+        { keys: [{ type: "press", key: "Space" }] },
+        { mouse: { args: { actions: [{ type: "click", x: 10, y: 20 }] } } },
+        { stop_play: {} },
+      ]),
+    );
+    assert.equal(res.ok, true, JSON.stringify(res.steps));
+    const calls = mock.calls();
+    const nav = calls.filter((c) => c.name === "character_navigation");
+    assert.deepEqual(nav.map((c) => c.args.target), ["Workspace.Map", "Workspace.Map"]);
+    assert.deepEqual(calls.find((c) => c.name === "user_keyboard_input")!.args.actions, [{ type: "press", key: "Space" }]);
+    assert.deepEqual(calls.find((c) => c.name === "user_mouse_input")!.args.actions, [{ type: "click", x: 10, y: 20 }]);
+  });
+
+  it("says how to give arguments when Studio's schema does not fit the shorthand", async () => {
+    const res = await runOne(scenario("position", [{ start_play: {} }, { move_to: [0, 5, 0] }, { stop_play: {} }]));
+    assert.equal(res.ok, false);
+    assert.match(res.steps[1]!.detail ?? "", /give them explicitly/);
+  });
+
+  it("wait_until polls a Luau condition until it holds, and fails after its timeout", async () => {
+    const pass = await runOne(
+      scenario("wait_pass", [
+        { start_play: {} },
+        { luau: { datamodel: "Server", code: "workspace:SetAttribute('Ready', true) return 'ok'" } },
+        { wait_until: { datamodel: "Server", code: "return workspace:GetAttribute('Ready') == true", timeout: 5, interval: 0.2 } },
+        { stop_play: {} },
+      ]),
+    );
+    assert.equal(pass.ok, true, JSON.stringify(pass.steps));
+    const started = Date.now();
+    const fail = await runOne(scenario("wait_fail", [{ start_play: {} }, { wait_until: { datamodel: "Server", code: "return false", timeout: 1, interval: 0.25 } }, { stop_play: {} }]));
+    assert.equal(fail.ok, false);
+    assert.match(fail.steps[1]!.detail ?? "", /timed out after 1s/);
+    assert.ok(Date.now() - started >= 900);
   });
 });

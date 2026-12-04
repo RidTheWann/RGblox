@@ -91,6 +91,7 @@ for (const name of [
   "mcp__plugin_roblox-studio_macos__save_place",
   "mcp__Roblox_Studio__open_cloud_invoke",
   "mcp__plugin_roblox-studio_windows__generate_mesh",
+  "mcp__plugin_roblox-studio_windows__subagent",
   "mcp__plugin_rgblox_rgblox__studio_push",
 ]) if (!guard.test(name)) err(`guard matcher misses ${name}`);
 for (const name of ["mcp__plugin_roblox-studio_windows__script_read", "mcp__plugin_rgblox_rgblox__studio_diff", "Bash"]) if (guard.test(name)) err(`guard matcher should not match ${name}`);
@@ -151,6 +152,7 @@ if (!existsSync(agyHooksPath)) {
       "save_place",
       "open_cloud_invoke",
       "generate_mesh",
+      "roblox_studio_subagent",
       "mcp__plugin_roblox-studio_windows__execute_luau",
     ]) if (!agyGuard.test(name)) err(`hooks.json guard matcher misses ${name}`);
     for (const name of ["script_read", "studio_diff", "run_command"]) if (agyGuard.test(name)) err(`hooks.json guard matcher should not match ${name}`);
