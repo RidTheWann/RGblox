@@ -10,7 +10,7 @@ Check UI APIs with `rgblox:luau-core`; UI APIs (layouts, styling, text, input) c
 
 ## ForgeGUI-Style Base-Frame Workflow
 
-1. **Adapt to project structure (`project_inspect`)**: keep `format: "auto"` (or explicit `"luau"` / `"model.json"`). Use Rojo `.model.json` workflows only when the project uses Rojo; code-first / Script Sync projects work seamlessly via `--!strict` Luau builders (`format: "luau"`).
+1. **Adapt to project structure (`project_inspect`)**: keep `format: "auto"` (or explicit `"luau"` / `"model.json"`). `auto` writes `.model.json` in native and Rojo projects (in native mode `/rgblox:push` carries it, no Rojo needed) and a `--!strict` Luau builder in Script Sync projects.
 2. **Lock 1 theme** (`gui_build` with `mode: "presets"`): pick one theme (`glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), then make it the game's own: `palette_from` with one to three of the game's colours (or a curated `palette`), a `style` that fits the genre (`chunky` simulators, `sticker` party games, `pixel` retro, `tactical` shooters, `soft` cozy games), and `tokens` last (`references/themes-and-components.md`). Reuse the same theme object on every screen so all menus share one visual identity.
 3. **Generate native vector kits + layered UI juice** (`gui_build` with `mode: "build"`):
    - Use any of **17 screen templates** (`hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`) or custom node trees (`references/themes-and-components.md`). Fill them with the game's own title, items, stats and copy.

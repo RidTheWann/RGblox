@@ -8,7 +8,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__model_build mcp__plugin_rgblox_rgblox_
 
 Follow this pipeline for every 3D request:
 
-1. **Adapt to project structure (`project_inspect`)**: keep `format: "auto"` (or explicit `"luau"` / `"model.json"`). Use Rojo `.model.json` workflows only when the project uses Rojo; non-Rojo projects work natively or with emitted `--!strict` Luau builders.
+1. **Adapt to project structure (`project_inspect`)**: keep `format: "auto"` (or explicit `"luau"` / `"model.json"`). `auto` writes `.model.json` in native and Rojo projects (in native mode `/rgblox:push` carries it, no Rojo needed) and a `--!strict` Luau builder in Script Sync projects.
 2. **Clarify, pick style & scale to R15**: establish silhouette, genre palette (`anime`, `horror`, `cozy`, `tactical`, `cyberpunk`, `simulator`, `glam`, `fantasy`), and stud dimensions (`references/proportions-and-pbr.md`).
    - R15 avatar: `5.5` studs tall, `2` studs wide. Doors >= `4 x 7` studs, stair rise <= `1.2` studs, ceilings ~`10` studs.
 3. **Choose the best build path**:
@@ -21,7 +21,7 @@ Follow this pipeline for every 3D request:
    - **Micro**: `SurfaceAppearance` PBR maps, `MaterialVariant`, `decals`, `textures`, `particles`, `fire`, `catenary` cables/festoon lights, seeded `boulder` & `prop_cluster` (`CanCollide: false, CanQuery: false`), `light_fixture` (volumetric `Beam` shafts + shadow-casting limits), `Highlight`.
 5. **Spatial QA gate (12 rules, before writing or pushing)**:
    - Run `model_build` dry-run (`write: false`, or `mode: "inspect"` on an existing `.model.json`).
-   - Fix **all** `z-fighting`, `floating-part`, `size-out-of-bounds`, `non-orthonormal-cframe`, `door-too-small-for-r15`, `stairs-steep-rise`, `shadow-light-overload` (`> 6` shadow lights), `excessive-neon-bloom` (`> 20` Neon parts), `decorative-collision-waste` (`Detail*`/`Foliage*` clutter keeping `CanCollide`/`CanQuery`), and `missing-streaming-atomic` (20–120 part `Model`s without `ModelStreamingMode`).
+   - Fix **all** `z-fighting`, `floating-part`, `size-out-of-bounds`, `non-orthonormal-cframe`, `door-too-small-for-r15`, `stairs-steep-rise`, `shadow-light-overload` (`> 6` shadow lights), `excessive-neon-bloom` (`> 20` Neon parts), `decorative-collision-waste` (tiny parts, `0.6` studs or less, keeping `CanCollide`), and `missing-streaming-atomic` (20–120 part `Model`s without `ModelStreamingMode`).
    - Check part budget (`<= 25` prop, `<= 100` hero, `<= 250` structure; above `250`, split or switch to `MeshPart`).
 6. **Write, push & inspect visually**:
    - Write under a mapped folder (`src/workspace/...` or `src/shared/...Builder.luau`) with `model_build` (`write: true`).

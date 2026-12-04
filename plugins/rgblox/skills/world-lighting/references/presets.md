@@ -7,13 +7,13 @@ Call `world_build` with `mode: "presets"` to retrieve live JSON values for all *
 | Mood | `ClockTime` | `Brightness` | `AtmoDensity` | `CloudCover` | Best Genre / Biome |
 | --- | --- | --- | --- | --- | --- |
 | `golden-hour` | `17.4` | `2.4` | `0.32` | `0.45` | `tropical-island`, adventure lobbies |
-| `cyberpunk-night` | `22.5` | `0.9` | `0.38` | `0.30` | `cyber-city-hub`, neon simulators |
-| `stylized-day` | `13.5` | `2.6` | `0.24` | `0.35` | `tactical-arena`, obbies, tycoons |
-| `horror-fog` | `23.8` | `0.55` | `0.62` | `0.85` | `haunted-manor-grounds`, survival |
-| `cozy-dusk` | `18.3` | `1.8` | `0.34` | `0.55` | `japanese-sanctuary`, café/RPG |
-| `arctic-crisp` | `11.0` | `2.9` | `0.28` | `0.40` | Snow peaks, glacier obbies |
-| `volcanic-ember` | `19.2` | `1.5` | `0.48` | `0.70` | Boss arenas, caldera raids |
-| `glam-pastel` | `15.5` | `2.5` | `0.22` | `0.25` | `fashion-plaza`, Dress-to-Impress hubs |
+| `cyberpunk-night` | `22.5` | `0.9` | `0.42` | `0.55` | `cyber-city-hub`, neon simulators |
+| `stylized-day` | `13.5` | `2.2` | `0.22` | `0.38` | `tactical-arena`, obbies, tycoons |
+| `horror-fog` | `1.5` | `0.45` | `0.58` | `0.82` | `haunted-manor-grounds`, survival |
+| `cozy-dusk` | `18.2` | `1.8` | `0.34` | `0.50` | `japanese-sanctuary`, café/RPG |
+| `arctic-crisp` | `10.5` | `2.5` | `0.26` | `0.30` | Snow peaks, glacier obbies |
+| `volcanic-ember` | `19.6` | `1.4` | `0.46` | `0.72` | Boss arenas, caldera raids |
+| `glam-pastel` | `15.2` | `2.3` | `0.24` | `0.35` | `fashion-plaza`, Dress-to-Impress hubs |
 
 ## 1. Golden Hour Adventure
 
@@ -24,7 +24,6 @@ Call `world_build` with `mode: "presets"` to retrieve live JSON values for all *
     "Brightness": 2.4,
     "Ambient": { "Color3": [0.28, 0.24, 0.26] },
     "OutdoorAmbient": { "Color3": [0.46, 0.36, 0.32] },
-    "ColorShift_Top": { "Color3": [1.0, 0.78, 0.56] },
     "EnvironmentDiffuseScale": 0.75,
     "EnvironmentSpecularScale": 0.9,
     "GlobalShadows": true,
@@ -48,7 +47,7 @@ Call `world_build` with `mode: "presets"` to retrieve live JSON values for all *
   },
   "Bloom": {
     "className": "BloomEffect",
-    "properties": { "Enabled": true, "Intensity": 0.35, "Size": 20, "Threshold": 0.95 }
+    "properties": { "Enabled": true, "Intensity": 0.35, "Size": 22, "Threshold": 0.95 }
   }
 }
 ```
@@ -81,7 +80,7 @@ Call `world_build` with `mode: "presets"` to retrieve live JSON values for all *
   },
   "Bloom": {
     "className": "BloomEffect",
-    "properties": { "Enabled": true, "Intensity": 0.65, "Size": 28, "Threshold": 0.9 }
+    "properties": { "Enabled": true, "Intensity": 0.6, "Size": 22, "Threshold": 0.9 }
   },
   "ColorCorrection": {
     "className": "ColorCorrectionEffect",

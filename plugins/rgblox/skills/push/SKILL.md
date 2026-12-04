@@ -10,7 +10,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblo
 
 `studio_push` is the only RGblox tool that writes to Studio. It is safe by construction (dry run first, confirm by
 plan hash, snapshot before apply, managed-only deletes, read-back), but the decision to apply belongs to the user:
-plan by plan (the default) or in advance (handoff: the user started Claude Code with bypass permissions, or set
+plan by plan (the default) or in advance (handoff: the user runs Claude Code in bypass permissions, or set
 `RGBLOX_GUARD=handoff` for Antigravity).
 
 ## Steps

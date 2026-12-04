@@ -10,7 +10,7 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
 
 ## Node kinds & modifiers (19 kinds)
 
-- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"SpawnLocation"|"Mesh", color?, material?, transparency?, canCollide?, canQuery?, pbr?, decals?: [{ face, texture, transparency? }], textures?: [{ face, texture, studsPerTileU?, studsPerTileV?, transparency? }], particles?: { texture?, color?, rate?, lifetime?: [min,max], speed?: [min,max], size?: number|[s,e] }, fire?: { color?, secondaryColor?, heat?, size? }, light?, highlight?, prompt?, smoke?, children? }`
+- `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"SpawnLocation"|"Mesh", color?, material?, transparency?, canCollide?, canQuery?, pbr?, decals?: [{ face, texture, transparency? }], textures?: [{ face, texture, studsPerTileU?, studsPerTileV?, transparency? }], particles?: { texture?, color?, rate?, lifetime?: [min,max], speed?: [min,max], size?: number }, fire?: { color?, secondaryColor?, heat?, size? }, light?, highlight?, prompt?, smoke?, children? }`
 - `wedge`: `{ kind: "wedge", size: [x,y,z], pos?, rot?, color?, material?, transparency?, pbr?, light?, highlight? }`
 - `pillar`: `{ kind: "pillar", height?, radius?, round?, color?, trimColor?, material?, pos?, rot? }`
 - `tree`: `{ kind: "tree", height?, style?: "round"|"pine"|"sakura", trunkColor?, canopyColor?, pos?, rot? }`
@@ -29,7 +29,7 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
 - `stack`: `{ kind: "stack", segments, height, bottomSize: [w,d], topSize: [w,d], shape?: "Block"|"Cylinder"|"Ball", twistDeg?, color?, topColor?, material? }`
 - `wheel`: `{ kind: "wheel", radius, width, tireColor?, rimColor?, spokes?, axis?: "x"|"z" }`
 - `tube`: `{ kind: "tube", from: [x,y,z], to: [x,y,z], radius, shape?: "Cylinder"|"Block", color?, material? }`
-- Root-level streaming & LOD options on `Model3dBlueprint`: `streamingMode?: "Default"|"Atomic"|"Persistent"|"PersistentPerPlayer"|"Nonatomic"`, `levelOfDetail?: "Disabled"|"Low"|"Medium"|"High"`. Modifiers on any node: `mirror: "x"|"z"|"xz"`, `repeat: { count, step: [dx,dy,dz], rotStep? }`, `radial: { count, radius, axis?: "y"|"x"|"z", startDeg?, endDeg?, faceCenter? }`.
+- Root-level streaming & LOD options on `Model3dBlueprint`: `streamingMode?: "Default"|"Atomic"|"Persistent"|"PersistentPerPlayer"`, `levelOfDetail?: "Automatic"|"StreamingMesh"|"Disabled"`. Modifiers on any node: `mirror: "x"|"z"|"xz"`, `repeat: { count, step: [dx,dy,dz], rotStep? }`, `radial: { count, radius, axis?: "y"|"x"|"z", startDeg?, endDeg?, faceCenter? }`.
 
 ## Example 1: Cozy Cottage (`room` + gable roof + `stairs` + lantern `light`)
 

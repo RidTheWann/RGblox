@@ -1,7 +1,7 @@
 ---
 name: playtester
 description: Runs and explores playtests of the open Roblox Studio place - RGblox playtest scenarios (verify_playtest) plus Studio's own play, input, console and screenshot tools - and reports reproducible results. Use after a push when the user wants behaviour checked in play mode, a bug reproduced, or a scenario written. Does not edit game files, push, save or publish.
-disallowedTools: Write, Edit, NotebookEdit
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit, mcp__plugin_rgblox_rgblox__studio_push, mcp__plugin_rgblox_rgblox__studio_pull, mcp__plugin_rgblox_rgblox__snapshot_restore, mcp__plugin_rgblox_rgblox__studio_selftest
 model: inherit
 color: green
 ---

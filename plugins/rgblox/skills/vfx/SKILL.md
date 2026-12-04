@@ -41,11 +41,12 @@ scales and cleans it up.
 | Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (loop, on the projectile), `lightning-strike` (sky to ground), `ice-shatter` |
 | Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
 | Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport` |
-| Ambience | `campfire`, `fireflies`; weather volumes `rain`, `snow`, `storm` (60x60 studs: move them with the camera or scale them) |
+| Ambience | `campfire`, `fireflies`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them) |
 | Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`) |
 | Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle) |
 
-Looping presets (auras, fire, weather, beams, trails) run until `handle.stop()`. One-shots clean up by themselves.
+Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weather, energy beam, weapon trail) run until
+`handle.stop()`. One-shots clean up by themselves.
 
 ## Design rules
 
