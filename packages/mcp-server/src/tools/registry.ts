@@ -4,7 +4,9 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
 import { serverGuardMode } from "../core/guard-mode.ts";
-import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
+import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, previewModel, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
+import { GUI_PALETTES } from "../core/palette.ts";
+import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
 import { analyzeWorld, compileLightingRig, compileWorld, LIGHTING_PRESETS, WORLD_BIOMES, type LightingMood, type WorldBiomeName, type WorldBlueprint } from "../core/world.ts";
@@ -23,6 +25,7 @@ import { VERSION } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
+import { checkIconSet, iconSetPaths, iconsMode, readIconAtlas } from "./gui-icons.ts";
 import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
@@ -518,12 +521,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg,
-        mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
-        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
-        theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name or { base, tokens } override."),
+        mode: z.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
+        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
+        theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
@@ -531,22 +534,31 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         emit_controller: z.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+        icon_set: z.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
+        icons: z.array(z.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
+        icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_cell: z.union([z.literal(ICON_CELLS[0]), z.literal(ICON_CELLS[1]), z.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
+        atlas_image: z.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
-      const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
+      const mode = (a.mode as "build" | "inspect" | "presets" | "icons" | undefined) ?? "build";
       if (mode === "presets") {
-        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds.`, {
+        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_STYLES.length} styles, ${Object.keys(GUI_PALETTES).length} palettes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds, ${GUI_QA_RULES.length} QA rules.`, {
           themes: GUI_THEMES,
+          styles: GUI_STYLES,
+          palettes: GUI_PALETTES,
           templates: GUI_TEMPLATES,
           node_kinds: GUI_NODE_KINDS,
+          qa_rules: GUI_QA_RULES,
           rarity_colors: RARITY_COLORS,
           viewports: VIEWPORT_PRESETS,
         });
       }
       const p = openProject(ctx, a.project_dir as string | undefined);
       const rootAbs = resolve(p.root);
+      if (mode === "icons") return iconsMode(rootAbs, a);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target = resolve(rootAbs, a.file);
@@ -563,20 +575,39 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       if (!rawBp.template && (!rawBp.children || rawBp.children.length === 0)) {
         return fail("mode=build requires template or blueprint.children.");
       }
-      const res = compileGui(rawBp);
+      const iconSet = checkIconSet(a.icon_set);
+      if (typeof iconSet !== "string") return fail(iconSet.error);
+      const stored = readIconAtlas(rootAbs, iconSet);
+      const res = compileGui(rawBp, {
+        atlas: stored.manifest,
+        atlasStale: stored.stale,
+        ...(stored.invalid ? { atlasError: `${iconSetPaths(iconSet).manifest}: ${stored.invalid}` } : {}),
+      });
       const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : undefined;
       if (!a.write) {
-        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+        // The preview shows each native icon as one node, and a Luau build by its length: write=true writes everything.
+        const native = res.nativeIcons.size;
+        const luauLines = luauCode ? luauCode.split("\n").length : undefined;
+        const preview = [native > 0 ? `${native} native icon(s) shown as one node each` : "", luauLines ? `write=true writes the ${luauLines}-line --!strict builder` : ""].filter(Boolean).join("; ");
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${preview ? ` Preview: ${preview}.` : ""}`, {
           dry_run: true,
           format: fmt,
           project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          ...(luauCode ? { luau: luauCode } : { model: res.model }),
+          model: previewModel(res),
+          ...(luauLines ? { luau_lines: luauLines } : {}),
           ...(res.controller ? { controller: res.controller } : {}),
         });
+      }
+      const emoji = res.qa.issues.filter((i) => i.code === "emoji-text");
+      if (emoji.length > 0) {
+        return fail(
+          `Not written: emoji or pictographic symbols in ${emoji.map((i) => i.node).join(", ")}. Use plain words or an icon node; RGblox never writes emoji into a GUI.`,
+          { qa: res.qa },
+        );
       }
       const outRel =
         typeof a.output === "string" && a.output.trim()

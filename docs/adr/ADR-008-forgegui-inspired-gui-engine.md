@@ -1,7 +1,7 @@
 # ADR-008: ForgeGUI-Inspired Native GUI Engine (`gui_build`) & UX QA
 
 - Date: 2026-12-02
-- Status: accepted
+- Status: accepted; amended by ADR-013 (2026-12-04: no-emoji rule, original icons, styles, palettes, more screens)
 
 ## Context
 

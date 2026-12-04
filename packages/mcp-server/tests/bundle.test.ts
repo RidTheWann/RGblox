@@ -96,7 +96,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       assert.match((modelQa.content as Array<{ text: string }>)[0]!.text, /QA src\/workspace\/Crate\.model\.json: 1 part/);
       const guiPresets = await client.callTool({ name: "gui_build", arguments: { mode: "presets" } });
-      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 12 templates/);
+      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 10 styles, 12 palettes, 17 templates, 19 node kinds, 19 QA rules/);
       const guiDry = await client.callTool({
         name: "gui_build",
         arguments: { template: "shop", theme: "cyberpunk", emit_controller: true },

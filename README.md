@@ -29,7 +29,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 - **Let Claude work without stopping to ask**: run Claude Code with **bypass permissions** (desktop app: turn it on in Settings, then choose it in the mode menu; terminal: `claude --dangerously-skip-permissions`). RGblox then stops asking too: Claude syncs, runs code and settles conflicts by itself and tells you what it changed; publishing stays blocked. Use it on a place you can restore. In every other mode, Auto included, RGblox asks before it changes your place.
 
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**142 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**246 automated tests**, **228 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
 >
@@ -75,9 +75,11 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 - **8-Rule World QA (`0–100`, Grade `A–F`)**: enforces 10–30s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
 
 ### 5. ForgeGUI-Inspired Native UI Engine (`gui_build`)
-- **10 Base-Frame themes**: `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon` (supports custom `{ base, tokens }` inheritance).
-- **12 viral screen kits & 18 components**: `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
-- **Production polish**: specular gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **12-rule WCAG & multi-viewport UX QA** (`A–F`).
+- **10 Base-Frame themes**: `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`, each with its own colours, style and fonts. None defaults to an indigo or violet accent.
+- **10 styles and 12 palettes**: `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (thick outline, hard drop shadow, cel shading), `soft`, `tactical`, `pixel` and `ornate`, with shadows drawn by `UIShadow`. Use a curated `palette` or `palette_from` with one to three of your game's own colours: the accent stays exact and the rest is generated in OKLCH with readable text contrast. Layer them as `{ base, style, palette or palette_from, tokens }`. Nested corners always shrink inside their parent.
+- **17 screen kits & 19 components**: `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Titles use the theme's display font and body text its body font; bars take their fill from a theme colour (`variant`).
+- **Production polish**: optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG & multi-viewport UX QA** (`A–F`). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
+- **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default: thick icons lit from the top left with white glints and a navy outline, plus `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
 
 ### 6. Character Animation Engine (`anim_build`)
 - **22 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emotes (`wave`, `cheer`, `dance`) and creatures (`pet-hop`, `pet-float`); 6 packs (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
@@ -174,12 +176,12 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-012`) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-013`) |
 | [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
-<summary><strong>Architecture Decision Records (ADR-001 to ADR-012)</strong></summary>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-013)</strong></summary>
 
 1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
 2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
@@ -193,6 +195,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
 11. [ADR-011: Character Animation and Niagara-Style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md)
 12. [ADR-012: Guard Handoff Follows Bypass Permissions](docs/adr/ADR-012-guard-handoff-mode.md)
+13. [ADR-013: GUI Design System, Original Icons and the No-Emoji Rule](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md)
 
 </details>
 

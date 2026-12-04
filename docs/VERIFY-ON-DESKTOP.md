@@ -164,6 +164,54 @@ format (`.model.json` or Luau builder) used.
    band (owner report R2). Orbit the camera and run it again.
 5. Record the frame rate in the Studio performance stats with the aura and rain playing.
 
+## 15. GUI icons and the icon atlas
+
+1. Ask `ui: shop with item icons, a close button and a coin pill`. Approve `write: true`, push, and look at the screen
+   at phone, tablet and desktop sizes. Expected: native icons are square flat shapes in the right places, the close
+   and plus glyphs are centred, half shapes (the lock's shackle, the play triangle) are cut cleanly, and the QA lists
+   one `icon-atlas-missing` warning.
+2. Ask Claude to render the icon atlas (`gui_build` `mode: "icons"`, `write: true`). Expected:
+   `assets/ui/icons/icons.png`, `icons.json` and 64 SVGs. Open the PNG: 3D icons seen from the top left (light from
+   the top left, thin top and left walls, a navy outline, white glints on content icons, grey system icons), nothing
+   cut off at cell edges.
+3. Upload the PNG with Roblox's `upload_image` (the guard asks: the upload is permanent), then have Claude record the
+   id (`atlas_image`, `write: true`). Rebuild the GUI and push. Expected: each icon is one `ImageLabel` showing the
+   right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
+   colour of the text beside them and keep their light and dark sides; at phone size the walls and glints still read
+   (not muddy); no `icon-atlas-missing` warning.
+4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
+   in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
+   and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
+
+## 16. GUI styles and palettes
+
+1. Ask `ui: shop` five times with the themes `simulator` (chunky), `cartoon` (sticker), `scifi` (tactical),
+   `cyberpunk` (neon) and `cozy` (soft), plus once with `{ "base": "minimal-dark", "style": "pixel" }`. Push each and
+   look at it. Expected: chunky has dark outlines and a hard shadow straight down; sticker has white rims and a soft
+   shadow; tactical has square corners and an accent line along the left edge of the panel; neon glows in the
+   accent colour around panels and buttons; soft has no outlines; pixel has square corners, a shadow down and to the
+   right and the pixel font in titles. Record whether shadows show around `CanvasGroup` panels and toasts or are cut
+   off, and whether any shadow looks offset from its surface.
+2. In `glam`, check a text-only button and an icon button: the text-only button has the gloss highlight; the icon
+   button shows its icon and label side by side, with nothing pushing them aside.
+3. Ask for the shop in your game's own colours (`palette_from` with one to three hex colours). Expected: the accent
+   is exactly your colour, all text is easy to read, and success, warning and danger keep green, amber and red.
+4. Look at rounded elements inside rounded panels (slots in the grid, buttons in a header): inner corners should
+   look concentric, never rounder than their container.
+
+## 17. GUI screens
+
+1. Ask `ui:` for the `main-menu`, `pause`, `results`, `codes` and `rebirth` screens in one theme (for example
+   `simulator`), push each, and look at it in Studio's device emulator as a phone in landscape, a tablet and a 1080p
+   screen. Expected: nothing overlaps or runs off the screen; the game title uses the theme's display font and the
+   tagline its body font; PLAY on the main menu and RESUME on the pause screen are the biggest buttons.
+2. On `results` and `rebirth`, look at the bars: each label starts to the right of the bar's icon and stays readable;
+   the level bar is in the accent colour and the rebirth cost bar is amber.
+3. Open `hud` and `combat-hud` in the phone emulator: the bars on the left stay clear of the hotbar and the ability
+   bar along the bottom.
+4. On `codes`, click the text box: it reads "Enter code" until you type, and the status line under REDEEM stays empty
+   until your own script writes the server's answer into it.
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -184,6 +232,9 @@ format (`.model.json` or Luau builder) used.
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
+| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
+| 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
+| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
 
 ## Owner reports
 

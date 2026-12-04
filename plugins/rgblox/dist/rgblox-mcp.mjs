@@ -516,17 +516,17 @@ var require_codegen = __commonJS({
         this.nodes = nodes;
       }
       render(opts) {
-        return this.nodes.reduce((code, n) => code + n.render(opts), "");
+        return this.nodes.reduce((code, n2) => code + n2.render(opts), "");
       }
       optimizeNodes() {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n = nodes[i].optimizeNodes();
-          if (Array.isArray(n))
-            nodes.splice(i, 1, ...n);
-          else if (n)
-            nodes[i] = n;
+          const n2 = nodes[i].optimizeNodes();
+          if (Array.isArray(n2))
+            nodes.splice(i, 1, ...n2);
+          else if (n2)
+            nodes[i] = n2;
           else
             nodes.splice(i, 1);
         }
@@ -536,16 +536,16 @@ var require_codegen = __commonJS({
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n = nodes[i];
-          if (n.optimizeNames(names, constants))
+          const n2 = nodes[i];
+          if (n2.optimizeNames(names, constants))
             continue;
-          subtractNames(names, n.names);
+          subtractNames(names, n2.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n) => addNames(names, n.names), {});
+        return this.nodes.reduce((names, n2) => addNames(names, n2.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -956,8 +956,8 @@ var require_codegen = __commonJS({
       endFunc() {
         return this._endBlockNode(Func);
       }
-      optimize(n = 1) {
-        while (n-- > 0) {
+      optimize(n2 = 1) {
+        while (n2-- > 0) {
           this._root.optimizeNodes();
           this._root.optimizeNames(this._root.names, this._constants);
         }
@@ -971,19 +971,19 @@ var require_codegen = __commonJS({
         this._nodes.push(node2);
       }
       _endBlockNode(N1, N2) {
-        const n = this._currNode;
-        if (n instanceof N1 || N2 && n instanceof N2) {
+        const n2 = this._currNode;
+        if (n2 instanceof N1 || N2 && n2 instanceof N2) {
           this._nodes.pop();
           return this;
         }
         throw new Error(`CodeGen: not in block "${N2 ? `${N1.kind}/${N2.kind}` : N1.kind}"`);
       }
       _elseNode(node2) {
-        const n = this._currNode;
-        if (!(n instanceof If)) {
+        const n2 = this._currNode;
+        if (!(n2 instanceof If)) {
           throw new Error('CodeGen: "else" without "if"');
         }
-        this._currNode = n.else = node2;
+        this._currNode = n2.else = node2;
         return this;
       }
       get _root() {
@@ -1000,8 +1000,8 @@ var require_codegen = __commonJS({
     };
     exports.CodeGen = CodeGen;
     function addNames(names, from) {
-      for (const n in from)
-        names[n] = (names[n] || 0) + (from[n] || 0);
+      for (const n2 in from)
+        names[n2] = (names[n2] || 0) + (from[n2] || 0);
       return names;
     }
     function addExprNames(names, from) {
@@ -1021,11 +1021,11 @@ var require_codegen = __commonJS({
           items.push(c);
         return items;
       }, []));
-      function replaceName(n) {
-        const c = constants[n.str];
-        if (c === void 0 || names[n.str] !== 1)
-          return n;
-        delete names[n.str];
+      function replaceName(n2) {
+        const c = constants[n2.str];
+        if (c === void 0 || names[n2.str] !== 1)
+          return n2;
+        delete names[n2.str];
         return c;
       }
       function canOptimize(e) {
@@ -1033,8 +1033,8 @@ var require_codegen = __commonJS({
       }
     }
     function subtractNames(names, from) {
-      for (const n in from)
-        names[n] = (names[n] || 0) - (from[n] || 0);
+      for (const n2 in from)
+        names[n2] = (names[n2] || 0) - (from[n2] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -2991,7 +2991,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve10.call(this, root, ref);
+      let _sch = resolve11.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3018,7 +3018,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve10(root, ref) {
+    function resolve11(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3210,28 +3210,28 @@ var require_utils = __commonJS({
         if (left.length === 1 && left[0] === "") left.length = 0;
         if (right.length === 1 && right[0] === "") right.length = 0;
       }
-      const parts = left.concat(right);
+      const parts2 = left.concat(right);
       let hextetCount = 0;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
+      for (let i = 0; i < parts2.length; i++) {
+        const part = parts2[i];
         if (part === "") return void 0;
         if (part.indexOf(".") !== -1) {
-          if (i !== parts.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
+          if (i !== parts2.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
           hextetCount += 2;
           continue;
         }
         if (!isHextet(part)) return void 0;
-        parts[i] = parseInt(part, 16).toString(16);
+        parts2[i] = parseInt(part, 16).toString(16);
         hextetCount++;
       }
       if (compression === -1) {
         if (hextetCount !== 8) return void 0;
-        return compressIPv6ZeroRun(parts);
+        return compressIPv6ZeroRun(parts2);
       }
       if (hextetCount >= 8) return void 0;
-      const expanded = parts.slice(0, left.length);
+      const expanded = parts2.slice(0, left.length);
       for (let i = hextetCount; i < 8; i++) expanded.push("0");
-      for (let i = left.length; i < parts.length; i++) expanded.push(parts[i]);
+      for (let i = left.length; i < parts2.length; i++) expanded.push(parts2[i]);
       return compressIPv6ZeroRun(expanded);
     }
     function normalizeIPv6(host) {
@@ -3882,7 +3882,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve10(baseURI, relativeURI, options) {
+    function resolve11(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4273,7 +4273,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve10,
+      resolve: resolve11,
       resolveComponent,
       equal,
       serialize,
@@ -7356,12 +7356,12 @@ var require_isexe = __commonJS({
         if (typeof Promise !== "function") {
           throw new TypeError("callback not provided");
         }
-        return new Promise(function(resolve10, reject) {
+        return new Promise(function(resolve11, reject) {
           isexe(path, options || {}, function(er, is) {
             if (er) {
               reject(er);
             } else {
-              resolve10(is);
+              resolve11(is);
             }
           });
         });
@@ -7427,27 +7427,27 @@ var require_which = __commonJS({
         opt = {};
       const { pathEnv, pathExt, pathExtExe } = getPathInfo(cmd, opt);
       const found = [];
-      const step = (i) => new Promise((resolve10, reject) => {
+      const step = (i) => new Promise((resolve11, reject) => {
         if (i === pathEnv.length)
-          return opt.all && found.length ? resolve10(found) : reject(getNotFoundError(cmd));
+          return opt.all && found.length ? resolve11(found) : reject(getNotFoundError(cmd));
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
         const pCmd = path.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
-        resolve10(subStep(p, i, 0));
+        resolve11(subStep(p, i, 0));
       });
-      const subStep = (p, i, ii) => new Promise((resolve10, reject) => {
+      const subStep = (p, i, ii) => new Promise((resolve11, reject) => {
         if (ii === pathExt.length)
-          return resolve10(step(i + 1));
+          return resolve11(step(i + 1));
         const ext = pathExt[ii];
         isexe(p + ext, { pathExt: pathExtExe }, (er, is) => {
           if (!er && is) {
             if (opt.all)
               found.push(p + ext);
             else
-              return resolve10(p + ext);
+              return resolve11(p + ext);
           }
-          return resolve10(subStep(p, i, ii + 1));
+          return resolve11(subStep(p, i, ii + 1));
         });
       });
       return cb ? step(0).then((res) => cb(null, res), cb) : step(0);
@@ -7976,8 +7976,8 @@ var ZodError = class _ZodError extends Error {
   constructor(issues) {
     super();
     this.issues = [];
-    this.addIssue = (sub) => {
-      this.issues = [...this.issues, sub];
+    this.addIssue = (sub2) => {
+      this.issues = [...this.issues, sub2];
     };
     this.addIssues = (subs = []) => {
       this.issues = [...this.issues, ...subs];
@@ -8059,13 +8059,13 @@ var ZodError = class _ZodError extends Error {
   flatten(mapper = (issue2) => issue2.message) {
     const fieldErrors = /* @__PURE__ */ Object.create(null);
     const formErrors = [];
-    for (const sub of this.issues) {
-      if (sub.path.length > 0) {
-        const firstEl = sub.path[0];
+    for (const sub2 of this.issues) {
+      if (sub2.path.length > 0) {
+        const firstEl = sub2.path[0];
         fieldErrors[firstEl] = fieldErrors[firstEl] || [];
-        fieldErrors[firstEl].push(mapper(sub));
+        fieldErrors[firstEl].push(mapper(sub2));
       } else {
-        formErrors.push(mapper(sub));
+        formErrors.push(mapper(sub2));
       }
     }
     return { formErrors, fieldErrors };
@@ -13063,11 +13063,11 @@ function node(obj, key, make) {
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
-  for (const sub of error62.issues) {
-    if (sub.path.length > 0) {
-      node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
+  for (const sub2 of error62.issues) {
+    if (sub2.path.length > 0) {
+      node(fieldErrors, sub2.path[0], () => []).push(mapper(sub2));
     } else {
-      formErrors.push(mapper(sub));
+      formErrors.push(mapper(sub2));
     }
   }
   return { formErrors, fieldErrors };
@@ -13610,12 +13610,12 @@ var $ZodCheckMultipleOf = /* @__PURE__ */ $constructor("$ZodCheckMultipleOf", (i
 var $ZodCheckNumberFormat = /* @__PURE__ */ $constructor("$ZodCheckNumberFormat", (inst, def) => {
   $ZodCheck.init(inst, def);
   def.format = def.format || "float64";
-  const isInt = def.format?.includes("int");
-  const origin = isInt ? "int" : "number";
+  const isInt2 = def.format?.includes("int");
+  const origin = isInt2 ? "int" : "number";
   const [minimum, maximum] = NUMBER_FORMAT_RANGES[def.format];
   inst._zod.check = (payload) => {
     const input2 = payload.value;
-    if (isInt) {
+    if (isInt2) {
       if (!Number.isInteger(input2)) {
         payload.issues.push({
           expected: origin,
@@ -14428,10 +14428,10 @@ var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 function isValidCIDRv6(value) {
-  const parts = value.split("/");
-  if (parts.length !== 2)
+  const parts2 = value.split("/");
+  if (parts2.length !== 2)
     return false;
-  const [address, prefix] = parts;
+  const [address, prefix] = parts2;
   if (!prefix)
     return false;
   const prefixNum = Number(prefix);
@@ -14814,10 +14814,10 @@ function capSize(inst, size) {
   const cap = Math.min(...caps.map((c) => c[0]));
   const parse3 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
-    const n = size(payload.value);
-    if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
+    const n2 = size(payload.value);
+    if (n2 > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
       for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
-        if (n > max && ch._zod.def.when(payload)) {
+        if (n2 > max && ch._zod.def.when(payload)) {
           const start = payload.issues.length;
           ch._zod.check(payload);
           payload.issues[start].continue = false;
@@ -16278,14 +16278,14 @@ function handleReadonlyResult(payload) {
 function leafPattern(schema) {
   const def = schema._zod.def;
   let pattern = def.pattern;
-  let isInt = !!def.format?.includes("int");
+  let isInt2 = !!def.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
       pattern = d.pattern;
-    isInt || (isInt = !!d.format?.includes("int"));
+    isInt2 || (isInt2 = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
     if (lo !== void 0 && (minimum === void 0 || lo > minimum))
@@ -16300,7 +16300,7 @@ function leafPattern(schema) {
   if (minimum !== void 0 || maximum !== void 0)
     return string({ minimum, maximum }).source;
   const own2 = schema._zod.pattern;
-  return (isInt && own2 === number ? integer : own2)?.source;
+  return (isInt2 && own2 === number ? integer : own2)?.source;
 }
 function partPattern(schema) {
   const def = schema._zod.def;
@@ -16515,7 +16515,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve10) {
+function isRecursive(inst, stack, resolve11) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -16525,7 +16525,7 @@ function isRecursive(inst, stack, resolve10) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve10);
+      const answer = isRecursive(child, stack, resolve11);
       if (answer > result)
         result = answer;
     }
@@ -16536,7 +16536,7 @@ function isRecursive(inst, stack, resolve10) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve10) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve11) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -16600,7 +16600,7 @@ function isRecursive(inst, stack, resolve10) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve10 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve11 ? inst._zod.innerType : void 0);
       merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -20802,9 +20802,9 @@ var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
-  const abs = Math.abs(number4);
-  const last = abs % 10;
-  const last2 = abs % 100;
+  const abs2 = Math.abs(number4);
+  const last = abs2 % 10;
+  const last2 = abs2 % 100;
   if (last2 >= 11 && last2 <= 19 || last === 0)
     return "many";
   if (last === 1)
@@ -26888,10 +26888,10 @@ function _readonly(Class2, innerType) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _templateLiteral(Class2, parts, params) {
+function _templateLiteral(Class2, parts2, params) {
   return new Class2({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...normalizeParams(params)
   });
 }
@@ -27304,15 +27304,15 @@ function foldObjects(members2) {
     for (const key in object3.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
-      const parts = [];
+      const parts2 = [];
       for (const other of objects) {
         const part = other.properties?.[key] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
-        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-          parts.push(part);
+        if (!parts2.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+          parts2.push(part);
       }
-      const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
+      const merged = parts2.length === 1 ? parts2[0] : foldObjects(parts2) ?? { allOf: parts2 };
       assignProp(properties, key, merged);
     }
     for (const key of object3.required ?? [])
@@ -27725,8 +27725,8 @@ var stringProcessor = (schema, ctx, _json, _params) => {
 };
 var numberProcessor = (schema, ctx, _json, params) => {
   const json2 = _json;
-  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-  json2.type = isInt ? "integer" : "number";
+  const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt: isInt2 } = aggregateChecks(schema);
+  json2.type = isInt2 ? "integer" : "number";
   const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
   const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
   const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
@@ -29899,8 +29899,8 @@ var ZodNumber2 = /* @__PURE__ */ $constructor(
       return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
     },
     isInt: (inst) => {
-      const { isInt, multipleOf } = aggregateChecks(inst);
-      return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
+      const { isInt: isInt2, multipleOf } = aggregateChecks(inst);
+      return !!isInt2 || !!multipleOf?.some(Number.isSafeInteger);
     },
     format: (inst) => aggregateChecks(inst).format ?? null
   }, {
@@ -30127,17 +30127,17 @@ var ZodArray2 = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
   inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
   inst.element = def.element;
 }, {
-  min(n, params) {
-    return this.check(_minLength(n, params));
+  min(n2, params) {
+    return this.check(_minLength(n2, params));
   },
   nonempty(params) {
     return this.check(_minLength(1, params));
   },
-  max(n, params) {
-    return this.check(_maxLength(n, params));
+  max(n2, params) {
+    return this.check(_maxLength(n2, params));
   },
-  length(n, params) {
-    return this.check(_length(n, params));
+  length(n2, params) {
+    return this.check(_length(n2, params));
   },
   unwrap() {
     return this.element;
@@ -30688,10 +30688,10 @@ var ZodTemplateLiteral = /* @__PURE__ */ $constructor("ZodTemplateLiteral", (ins
   ZodType2.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json2, params) => templateLiteralProcessor(inst, ctx, json2, params);
 });
-function templateLiteral(parts, params) {
+function templateLiteral(parts2, params) {
   return new ZodTemplateLiteral({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...util_exports.normalizeParams(params)
   });
 }
@@ -31031,24 +31031,24 @@ function canonicalKey(value, seen) {
   seen.add(value);
   try {
     if (Array.isArray(value)) {
-      const parts2 = [];
+      const parts3 = [];
       for (const item of value) {
         const key = canonicalKey(item, seen);
         if (key === null)
           return null;
-        parts2.push(key);
+        parts3.push(key);
       }
-      return `a${parts2.length}:[${parts2.join(",")}]`;
+      return `a${parts3.length}:[${parts3.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
-    const parts = [];
+    const parts2 = [];
     for (const k of keys) {
       const key = canonicalKey(value[k], seen);
       if (key === null)
         return null;
-      parts.push(`${k.length}:${k}=${key}`);
+      parts2.push(`${k.length}:${k}=${key}`);
     }
-    return `o${parts.length}:{${parts.join(",")}}`;
+    return `o${parts2.length}:{${parts2.join(",")}}`;
   } finally {
     seen.delete(value);
   }
@@ -31086,16 +31086,16 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub]) => {
+  return Object.entries(value).some(([key, sub2]) => {
     if (SCHEMA_KEYWORDS.has(key))
-      return containsRef(sub);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub !== "object" || sub === null)
+      return containsRef(sub2);
+    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub2 !== "object" || sub2 === null)
       return false;
-    return Object.values(sub).some(containsRef);
+    return Object.values(sub2).some(containsRef);
   });
 }
-function plural(n) {
-  return n === 1 ? "element" : "elements";
+function plural(n2) {
+  return n2 === 1 ? "element" : "elements";
 }
 function checkArrayGuards(arraySchema, guards) {
   const guard = z.transform((value) => value).check((payload) => {
@@ -35038,7 +35038,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve10) => setTimeout(resolve10, pollInterval));
+        await new Promise((resolve11) => setTimeout(resolve11, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -35055,7 +35055,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve10, reject) => {
+    return new Promise((resolve11, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -35133,7 +35133,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve10(parseResult.data);
+            resolve11(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -35395,12 +35395,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve10, reject) => {
+    return new Promise((resolve11, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve10, interval);
+      const timeoutId = setTimeout(resolve11, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -36540,7 +36540,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve10) => setTimeout(resolve10, pollInterval));
+      await new Promise((resolve11) => setTimeout(resolve11, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -37204,12 +37204,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve10) => {
+    return new Promise((resolve11) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve10();
+        resolve11();
       } else {
-        this._stdout.once("drain", resolve10);
+        this._stdout.once("drain", resolve11);
       }
     });
   }
@@ -37436,8 +37436,8 @@ function loadConfig(root, issues) {
   }
   return { config: config2, hasConfigFile: true };
 }
-function relPath(ctx, abs) {
-  return relative(ctx.root, abs).split(sep).join(posix.sep);
+function relPath(ctx, abs2) {
+  return relative(ctx.root, abs2).split(sep).join(posix.sep);
 }
 function globToRegExp(glob) {
   let re = "";
@@ -37530,10 +37530,10 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
     node2.children.push(child);
   };
   for (const e of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
-    const abs = join(absDir, e.name);
-    const rel3 = relPath(ctx, abs);
+    const abs2 = join(absDir, e.name);
+    const rel3 = relPath(ctx, abs2);
     if (e.isDirectory()) {
-      addChild(buildDir(abs, e.name, path, ctx, conv), rel3);
+      addChild(buildDir(abs2, e.name, path, ctx, conv), rel3);
       continue;
     }
     if (!e.isFile()) continue;
@@ -37544,7 +37544,7 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
       if (info.isInit) continue;
       const child = newNode(info.name, info.className, [...path, info.name]);
       if (info.runContext) child.runContext = info.runContext;
-      child.source = readFileSync(abs, "utf8");
+      child.source = readFileSync(abs2, "utf8");
       child.filePaths.push(rel3);
       const metaName = fname.replace(/(\.(server|client|plugin|local|legacy))?\.(luau|lua)$/, ".meta.json");
       const metaAbs = join(absDir, metaName);
@@ -37564,7 +37564,7 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
     }
     if (fname.endsWith(".model.json")) {
       const nm = fname.slice(0, -".model.json".length);
-      const model = readJson(abs, ctx.issues, rel3);
+      const model = readJson(abs2, ctx.issues, rel3);
       const child = model === void 0 ? void 0 : modelToNode(model, nm, path, rel3, ctx);
       if (child) {
         child.filePaths.push(rel3);
@@ -37579,7 +37579,7 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
     if (fname.endsWith(".txt")) {
       const nm = fname.slice(0, -4);
       const child = newNode(nm, "StringValue", [...path, nm]);
-      child.properties.Value = readFileSync(abs, "utf8");
+      child.properties.Value = readFileSync(abs2, "utf8");
       child.filePaths.push(rel3);
       const metaAbs = join(absDir, `${nm}.meta.json`);
       if (existsSync(metaAbs)) applyMeta(child, metaAbs, ctx, false);
@@ -37598,8 +37598,8 @@ function markSync(node2) {
   node2.scriptSyncOwned = true;
   for (const c of node2.children) markSync(c);
 }
-function isIgnored(ctx, abs) {
-  const rel3 = relPath(ctx, abs);
+function isIgnored(ctx, abs2) {
+  const rel3 = relPath(ctx, abs2);
   const base = rel3.split("/").pop() ?? rel3;
   if (base.startsWith(".")) return true;
   return ctx.ignoreGlobs.some((re) => re.test(rel3));
@@ -37615,40 +37615,40 @@ function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
       return void 0;
     }
     const rootAbs = resolve(ctx.root);
-    const abs = resolve(rootAbs, p);
-    if (abs !== rootAbs && !abs.startsWith(rootAbs + sep)) {
+    const abs2 = resolve(rootAbs, p);
+    if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep)) {
       ctx.issues.push({ severity: "error", code: "path-invalid", message: `"$path" of "${name}" must be a relative path inside the project`, file: projectRel });
       return void 0;
     }
-    if (!existsSync(abs)) {
+    if (!existsSync(abs2)) {
       if (isPlainObject3($path)) return void 0;
       ctx.issues.push({ severity: "error", code: "path-missing", message: `"$path" ${p} of "${name}" does not exist`, file: projectRel });
       return void 0;
     }
-    if (statSync(abs).isDirectory()) {
-      node2 = buildDir(abs, name, parentPath, ctx, "rojo");
+    if (statSync(abs2).isDirectory()) {
+      node2 = buildDir(abs2, name, parentPath, ctx, "rojo");
       node2.path = path;
       reroot(node2, path);
     } else {
-      const fname = abs.split(sep).pop();
+      const fname = abs2.split(sep).pop();
       const info = parseScriptFile(fname, "rojo", ctx.emitLegacyScripts);
       if (info) {
         node2 = newNode(name, info.className, path);
         if (info.runContext) node2.runContext = info.runContext;
-        node2.source = readFileSync(abs, "utf8");
-        node2.filePaths.push(relPath(ctx, abs));
+        node2.source = readFileSync(abs2, "utf8");
+        node2.filePaths.push(relPath(ctx, abs2));
       } else if (fname.endsWith(".model.json")) {
-        const model = readJson(abs, ctx.issues, relPath(ctx, abs));
-        const m = model === void 0 ? void 0 : modelToNode(model, name, parentPath, relPath(ctx, abs), ctx);
+        const model = readJson(abs2, ctx.issues, relPath(ctx, abs2));
+        const m = model === void 0 ? void 0 : modelToNode(model, name, parentPath, relPath(ctx, abs2), ctx);
         if (!m) return void 0;
         node2 = m;
-        node2.filePaths.push(relPath(ctx, abs));
+        node2.filePaths.push(relPath(ctx, abs2));
       } else if (fname.endsWith(".txt")) {
         node2 = newNode(name, "StringValue", path);
-        node2.properties.Value = readFileSync(abs, "utf8");
-        node2.filePaths.push(relPath(ctx, abs));
+        node2.properties.Value = readFileSync(abs2, "utf8");
+        node2.filePaths.push(relPath(ctx, abs2));
       } else {
-        ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `"$path" file type not supported by RGblox native sync`, file: relPath(ctx, abs) });
+        ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `"$path" file type not supported by RGblox native sync`, file: relPath(ctx, abs2) });
         return void 0;
       }
     }
@@ -37735,8 +37735,8 @@ function loadProject(dir) {
   tree.className = "DataModel";
   if (mode === "script-sync") {
     for (const r of config2.scriptSync?.roots ?? []) {
-      const abs = resolve(root, r.path);
-      if (!existsSync(abs)) {
+      const abs2 = resolve(root, r.path);
+      if (!existsSync(abs2)) {
         issues.push({ severity: "error", code: "script-sync-root-missing", message: `Script Sync root ${r.path} does not exist`, file: CONFIG_FILE });
         continue;
       }
@@ -37761,7 +37761,7 @@ function loadProject(dir) {
         issues.push({ severity: "error", code: "script-sync-overlap", message: `Script Sync root ${r.instance} is also defined in the project tree`, file: CONFIG_FILE });
         continue;
       }
-      const node2 = buildDir(abs, leaf, parent.path, { ...ctx, scriptSyncDirs: /* @__PURE__ */ new Map([[abs, r.instance]]) }, "script-sync");
+      const node2 = buildDir(abs2, leaf, parent.path, { ...ctx, scriptSyncDirs: /* @__PURE__ */ new Map([[abs2, r.instance]]) }, "script-sync");
       reroot(node2, [...parent.path, leaf]);
       markSync(node2);
       parent.children.push(node2);
@@ -37788,11 +37788,11 @@ function countNodes(tree) {
   let total = 0;
   let scripts = 0;
   const byClass = {};
-  walk(tree, (n) => {
-    if (n.path.length === 0) return;
+  walk(tree, (n2) => {
+    if (n2.path.length === 0) return;
     total++;
-    if (n.source !== void 0) scripts++;
-    byClass[n.className] = (byClass[n.className] ?? 0) + 1;
+    if (n2.source !== void 0) scripts++;
+    byClass[n2.className] = (byClass[n2.className] ?? 0) + 1;
   });
   return { total, scripts, byClass };
 }
@@ -38486,16 +38486,16 @@ function applyElicitationDefaults(schema, data) {
     }
   }
   if (Array.isArray(schema.anyOf)) {
-    for (const sub of schema.anyOf) {
-      if (typeof sub !== "boolean") {
-        applyElicitationDefaults(sub, data);
+    for (const sub2 of schema.anyOf) {
+      if (typeof sub2 !== "boolean") {
+        applyElicitationDefaults(sub2, data);
       }
     }
   }
   if (Array.isArray(schema.oneOf)) {
-    for (const sub of schema.oneOf) {
-      if (typeof sub !== "boolean") {
-        applyElicitationDefaults(sub, data);
+    for (const sub2 of schema.oneOf) {
+      if (typeof sub2 !== "boolean") {
+        applyElicitationDefaults(sub2, data);
       }
     }
   }
@@ -39030,7 +39030,7 @@ var StdioClientTransport = class {
     if (this._process) {
       throw new Error("StdioClientTransport already started! If using Client class, note that connect() calls start() automatically.");
     }
-    return new Promise((resolve10, reject) => {
+    return new Promise((resolve11, reject) => {
       this._process = (0, import_cross_spawn.default)(this._serverParams.command, this._serverParams.args ?? [], {
         // merge default env with server env because mcp server needs some env vars
         env: {
@@ -39047,7 +39047,7 @@ var StdioClientTransport = class {
         this.onerror?.(error62);
       });
       this._process.on("spawn", () => {
-        resolve10();
+        resolve11();
       });
       this._process.on("close", (_code) => {
         this._process = void 0;
@@ -39112,22 +39112,22 @@ var StdioClientTransport = class {
     if (this._process) {
       const processToClose = this._process;
       this._process = void 0;
-      const closePromise = new Promise((resolve10) => {
+      const closePromise = new Promise((resolve11) => {
         processToClose.once("close", () => {
-          resolve10();
+          resolve11();
         });
       });
       try {
         processToClose.stdin?.end();
       } catch {
       }
-      await Promise.race([closePromise, new Promise((resolve10) => setTimeout(resolve10, 2e3).unref())]);
+      await Promise.race([closePromise, new Promise((resolve11) => setTimeout(resolve11, 2e3).unref())]);
       if (processToClose.exitCode === null) {
         try {
           processToClose.kill("SIGTERM");
         } catch {
         }
-        await Promise.race([closePromise, new Promise((resolve10) => setTimeout(resolve10, 2e3).unref())]);
+        await Promise.race([closePromise, new Promise((resolve11) => setTimeout(resolve11, 2e3).unref())]);
       }
       if (processToClose.exitCode === null) {
         try {
@@ -39139,15 +39139,15 @@ var StdioClientTransport = class {
     this._readBuffer.clear();
   }
   send(message) {
-    return new Promise((resolve10) => {
+    return new Promise((resolve11) => {
       if (!this._process?.stdin) {
         throw new Error("Not connected");
       }
       const json2 = serializeMessage(message);
       if (this._process.stdin.write(json2)) {
-        resolve10();
+        resolve11();
       } else {
-        this._process.stdin.once("drain", resolve10);
+        this._process.stdin.once("drain", resolve11);
       }
     });
   }
@@ -39400,7 +39400,7 @@ var StudioSession = class {
     const names = new Set((await this.tools(true)).map((t) => t.name));
     return {
       missing: EXPECTED_STUDIO_TOOLS.filter((t) => !names.has(t)),
-      extra: [...names].filter((n) => !EXPECTED_STUDIO_TOOLS.includes(n)).sort(),
+      extra: [...names].filter((n2) => !EXPECTED_STUDIO_TOOLS.includes(n2)).sort(),
       total: names.size
     };
   }
@@ -39476,8 +39476,8 @@ function openProject(ctx, dir) {
 function studioLanding(root, relFile, expect) {
   const p = loadProject(root);
   let hit;
-  walk(p.tree, (n) => {
-    if (!hit && n.filePaths.includes(relFile)) hit = n;
+  walk(p.tree, (n2) => {
+    if (!hit && n2.filePaths.includes(relFile)) hit = n2;
   });
   if (!hit) {
     const dir = posix2.dirname(relFile);
@@ -39502,8 +39502,8 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync13, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname4, posix as posix7, relative as relative6, resolve as resolve9, sep as sep7 } from "node:path";
+import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname4, posix as posix7, relative as relative6, resolve as resolve10, sep as sep8 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39571,7 +39571,7 @@ function compileShorthand(input2, defaultLang = "luau") {
       contract = "Design silhouette & R15 scale, compile with model_build, fix QA issues (z-fighting/floating), write .model.json.";
       break;
     case "ui":
-      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch), verify QA grade A.";
+      contract = "Build with gui_build (one theme + style, palette from the game's colours, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, icons not emoji or text glyphs), verify QA grade A.";
       break;
     case "world":
       contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
@@ -39617,33 +39617,581 @@ function stripProse(text) {
   };
 }
 
+// src/util/emoji.ts
+var ALLOWED_MARKS = /* @__PURE__ */ new Set([169, 174, 8482]);
+var PICTOGRAPHIC = new RegExp("\\p{Extended_Pictographic}", "u");
+function isEmojiCodePoint(cp, nextCp) {
+  if (ALLOWED_MARKS.has(cp)) return false;
+  if (cp === 65039 || cp === 8419) return true;
+  if (cp >= 127462 && cp <= 127487) return true;
+  if (cp >= 127995 && cp <= 127999) return true;
+  if (cp >= 917536 && cp <= 917631) return true;
+  if (cp >= 9728 && cp <= 10175) return true;
+  if (cp >= 8592 && cp <= 8703) return nextCp === 65039;
+  return PICTOGRAPHIC.test(String.fromCodePoint(cp));
+}
+function graphemeHasEmoji(g) {
+  const cps = Array.from(g, (c) => c.codePointAt(0));
+  return cps.some((cp, i) => isEmojiCodePoint(cp, cps[i + 1]));
+}
+var segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+function findEmoji(text) {
+  const found = [];
+  if (!text) return found;
+  for (const { segment } of segmenter.segment(text)) {
+    if (graphemeHasEmoji(segment) && !found.includes(segment)) {
+      found.push(segment);
+      if (found.length === 5) break;
+    }
+  }
+  return found;
+}
+
+// src/core/icons.ts
+var ICON_GRID = 24;
+var W = 2.5;
+var circle = (x, y, r, role = "base", half) => ({ role, shape: { k: "circle", c: [x, y], r }, ...half === void 0 ? {} : { half } });
+var rect = (x, y, w, h, r = 0, role = "base", half) => ({ role, shape: { k: "rect", x, y, w, h, r }, ...half === void 0 ? {} : { half } });
+var bar = (x1, y1, x2, y2, w = W, role = "base") => ({ role, shape: { k: "bar", a: [x1, y1], b: [x2, y2], w } });
+var diamond = (x, y, d, r = 0, role = "base", half) => ({ role, shape: { k: "diamond", c: [x, y], d, r }, ...half === void 0 ? {} : { half } });
+var poly = (pts, role = "base", round) => ({ role, shape: { k: "poly", pts }, ...round ? { round } : {} });
+var tone = (l) => ({ ...l, tone: true });
+function starPts(cx, cy, ro, ri, n2 = 5) {
+  const pts = [];
+  for (let i = 0; i < n2 * 2; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / n2;
+    const r = i % 2 === 0 ? ro : ri;
+    pts.push([round3(cx + r * Math.cos(a)), round3(cy + r * Math.sin(a))]);
+  }
+  return pts;
+}
+function eggPts(cx, cy, rx, ryTop, ryBottom, n2 = 48) {
+  const pts = [];
+  for (let i = 0; i < n2; i++) {
+    const a = i / n2 * Math.PI * 2;
+    const s = Math.sin(a);
+    const ry = s < 0 ? ryTop : ryBottom;
+    const squeeze = s < 0 ? 1 - 0.18 * -s : 1;
+    pts.push([round3(cx + rx * squeeze * Math.cos(a)), round3(cy + ry * s)]);
+  }
+  return pts;
+}
+function round3(n2) {
+  return Math.round(n2 * 1e3) / 1e3;
+}
+function onFace(o, u, v, sv, tv) {
+  return [round3(o[0] + sv * u[0] + tv * v[0]), round3(o[1] + sv * u[1] + tv * v[1])];
+}
+function faceQuad(o, u, v, s0, s1, t0, t1) {
+  return [onFace(o, u, v, s0, t0), onFace(o, u, v, s1, t0), onFace(o, u, v, s1, t1), onFace(o, u, v, s0, t1)];
+}
+function faceDot(o, u, v, sv, tv, r, n2 = 20) {
+  return Array.from({ length: n2 }, (_x, i) => {
+    const a = i / n2 * Math.PI * 2;
+    return onFace(o, u, v, sv + r * Math.cos(a), tv + r * Math.sin(a));
+  });
+}
+function wedgePts(cx, cy, r, a0, a1, n2 = 10) {
+  const pts = [[cx, cy]];
+  for (let i = 0; i <= n2; i++) {
+    const a = (a0 + (a1 - a0) * i / n2) * Math.PI / 180;
+    pts.push([round3(cx + r * Math.cos(a)), round3(cy + r * Math.sin(a))]);
+  }
+  return pts;
+}
+function isoBox(top, mid, bottom, halfW) {
+  const rise = (mid - top) / 2;
+  return {
+    T: [12, top],
+    L: [12 - halfW, top + rise],
+    R: [12 + halfW, top + rise],
+    C: [12, mid],
+    B: [12, bottom],
+    LB: [12 - halfW, bottom - rise],
+    RB: [12 + halfW, bottom - rise]
+  };
+}
+var sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+var DICE = isoBox(2.8, 11.8, 21.2, 7.8);
+var CRATE = isoBox(3.6, 12.6, 21, 8.2);
+var SYSTEM = [
+  { name: "close", tags: ["x", "dismiss", "exit"], layers: [bar(6.5, 6.5, 17.5, 17.5), bar(17.5, 6.5, 6.5, 17.5)] },
+  { name: "check", tags: ["ok", "done", "confirm"], layers: [bar(5, 12.5, 9.8, 17.3), bar(9.8, 17.3, 19, 7.2)] },
+  { name: "plus", tags: ["add", "more", "buy"], layers: [bar(12, 5, 12, 19), bar(5, 12, 19, 12)] },
+  { name: "minus", tags: ["remove", "less"], layers: [bar(5, 12, 19, 12)] },
+  { name: "chevron-left", tags: ["back", "previous"], layers: [bar(14.5, 5.5, 8.5, 12), bar(8.5, 12, 14.5, 18.5)] },
+  { name: "chevron-right", tags: ["next", "forward"], layers: [bar(9.5, 5.5, 15.5, 12), bar(15.5, 12, 9.5, 18.5)] },
+  { name: "chevron-up", tags: ["up", "expand"], layers: [bar(5.5, 14.5, 12, 8.5), bar(12, 8.5, 18.5, 14.5)] },
+  { name: "chevron-down", tags: ["down", "collapse"], layers: [bar(5.5, 9.5, 12, 15.5), bar(12, 15.5, 18.5, 9.5)] },
+  { name: "arrow-left", tags: ["back", "return"], layers: [bar(19, 12, 5.5, 12), bar(11, 6.5, 5.5, 12), bar(5.5, 12, 11, 17.5)] },
+  { name: "arrow-right", tags: ["go", "continue"], layers: [bar(5, 12, 18.5, 12), bar(13, 6.5, 18.5, 12), bar(18.5, 12, 13, 17.5)] },
+  { name: "menu", tags: ["hamburger", "list"], layers: [bar(4.5, 6.5, 19.5, 6.5), bar(4.5, 12, 19.5, 12), bar(4.5, 17.5, 19.5, 17.5)] },
+  {
+    name: "settings",
+    tags: ["gear", "options", "cog"],
+    layers: [
+      bar(12, 4.4, 12, 19.6, 4.2),
+      bar(4.4, 12, 19.6, 12, 4.2),
+      bar(6.6, 6.6, 17.4, 17.4, 4.2),
+      bar(17.4, 6.6, 6.6, 17.4, 4.2),
+      circle(12, 12, 6.8),
+      circle(12, 12, 2.9, "knock")
+    ]
+  },
+  { name: "info", tags: ["help", "about"], layers: [circle(12, 12, 9.5), circle(12, 7.6, 1.6, "knock"), bar(12, 11, 12, 16.6, 2.6, "knock")] },
+  { name: "alert", tags: ["warning", "attention"], layers: [diamond(12, 12, 10, 2.2), bar(12, 7.6, 12, 12.8, 2.6, "knock"), circle(12, 16.4, 1.6, "knock")] },
+  {
+    name: "lock",
+    tags: ["locked", "secure"],
+    layers: [
+      circle(12, 9, 6, "base", -90),
+      circle(12, 9, 3.5, "knock", -90),
+      rect(6, 8.5, 2.5, 2.5),
+      rect(15.5, 8.5, 2.5, 2.5),
+      rect(4.5, 10.5, 15, 11, 2.5),
+      circle(12, 14.8, 1.7, "knock"),
+      bar(12, 15.4, 12, 18, 1.6, "knock")
+    ]
+  },
+  { name: "search", tags: ["find", "magnifier"], layers: [circle(10.5, 10.5, 7), circle(10.5, 10.5, 4.4, "knock"), bar(15.6, 15.6, 19.8, 19.8, 3)] },
+  { name: "home", tags: ["lobby", "main"], layers: [rect(6, 10.5, 12, 10.5, 1.5), bar(3.8, 11.2, 12, 3.8, 2.8), bar(12, 3.8, 20.2, 11.2, 2.8), rect(10.3, 15, 3.4, 6, 1, "knock")] },
+  { name: "user", tags: ["profile", "player", "account"], layers: [circle(12, 8, 4.4), circle(12, 22, 8.5, "base", -90)] },
+  {
+    name: "sound",
+    tags: ["audio", "volume", "music"],
+    layers: [
+      rect(2.5, 9, 4.5, 6, 1),
+      diamond(11, 12, 6.5, 0.8, "base", 180),
+      circle(11, 12, 9.6, "base", 0),
+      circle(11, 12, 7.5, "knock", 0),
+      circle(11, 12, 5.6, "base", 0),
+      circle(11, 12, 3.5, "knock", 0)
+    ]
+  },
+  { name: "mute", tags: ["silent", "audio off"], layers: [rect(2.5, 9, 4.5, 6, 1), diamond(11, 12, 6.5, 0.8, "base", 180), bar(14.5, 9.2, 19.8, 14.8, 2.4), bar(19.8, 9.2, 14.5, 14.8, 2.4)] },
+  {
+    name: "play",
+    tags: ["start", "resume"],
+    layers: [diamond(8.5, 12, 8.6, 1.2, "base", 0)],
+    raster: [poly([[7, 4.5], [19.5, 12], [7, 19.5]])]
+  },
+  { name: "pause", tags: ["stop", "hold"], layers: [rect(6, 5, 4.5, 14, 1.2), rect(13.5, 5, 4.5, 14, 1.2)] },
+  {
+    name: "refresh",
+    tags: ["reload", "retry", "restock", "again"],
+    layers: [circle(12, 12.5, 7.6), circle(12, 12.5, 4.9, "knock"), rect(12, 2.5, 10, 10, 0, "knock"), diamond(12.4, 6.25, 4.2, 0.6, "base", 0)]
+  },
+  {
+    name: "swap",
+    tags: ["trade", "exchange", "switch"],
+    layers: [bar(5, 8.5, 16.5, 8.5), diamond(16, 8.5, 4.2, 0.6, "base", 0), bar(7.5, 15.5, 19, 15.5), diamond(8, 15.5, 4.2, 0.6, "base", 180)]
+  },
+  {
+    name: "question",
+    tags: ["help", "hint", "unknown", "faq"],
+    layers: [circle(12, 8.6, 5.4, "base", -90), circle(12, 8.6, 2.9, "knock", -90), circle(7.85, 8.6, 1.25), bar(16.15, 8.6, 12, 12.8), bar(12, 12.8, 12, 14.4), circle(12, 18.6, 1.7)]
+  },
+  {
+    name: "trash",
+    tags: ["delete", "remove", "discard", "bin"],
+    layers: [rect(9.5, 3, 5, 3, 1), bar(4.5, 6.2, 19.5, 6.2, 2.4), rect(6.3, 8.2, 11.4, 13, 1.8), bar(10, 11.2, 10, 18.2, 1.4, "knock"), bar(14, 11.2, 14, 18.2, 1.4, "knock")]
+  },
+  {
+    name: "music",
+    tags: ["song", "sound", "radio", "boombox"],
+    layers: [bar(9.4, 17, 9.4, 6.2, 2.2), bar(18.9, 15, 18.9, 4.2, 2.2), bar(9.4, 6.2, 18.9, 4.2, 3.2), circle(7, 17.5, 2.9), circle(16.5, 15.5, 2.9)]
+  }
+];
+var CONTENT = [
+  {
+    name: "coin",
+    tags: ["gold", "cash", "currency", "money"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [circle(12, 13, 9, "shade"), circle(12, 11.5, 9), circle(12, 11.5, 6.4, "shade"), circle(12, 11.5, 5.1), bar(12, 8.8, 12, 14.2, 2.2, "light"), circle(8.2, 7.4, 1.3, "light")]
+  },
+  {
+    name: "gem",
+    tags: ["diamond", "crystal", "premium", "currency"],
+    colors: { base: "#38C6D6", shade: "#1C8AA3", light: "#BDF4F8", accent: "#0F5E73" },
+    layers: [diamond(12, 12, 9.6, 1.6), diamond(12, 12, 9.6, 1.6, "shade", 0), diamond(9.6, 9.4, 2.3, 0.5, "light")],
+    raster: [
+      poly([[7.5, 4.5], [16.5, 4.5], [21, 9.5], [12, 20.5], [3, 9.5]]),
+      poly([[12, 9.5], [21, 9.5], [12, 20.5]], "shade"),
+      poly([[7.5, 4.5], [12, 4.5], [9.8, 9.5], [3, 9.5]], "light"),
+      poly([[16.5, 4.5], [21, 9.5], [14.2, 9.5]], "shade")
+    ]
+  },
+  {
+    name: "heart",
+    tags: ["health", "life", "love", "like"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#7E1A2B" },
+    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), tone(circle(15.9, 9.4, 4.9, "shade", 0)), tone(diamond(12, 12.6, 8.1, 1.4, "shade", 0)), circle(7.6, 8.4, 1.5, "light")]
+  },
+  {
+    name: "sword",
+    tags: ["attack", "damage", "weapon", "combat"],
+    colors: { base: "#DCE3EA", shade: "#8E9DAB", light: "#FFFFFF", accent: "#C7862F" },
+    layers: [bar(8.5, 15.5, 19, 5, 3.4), bar(8.5, 15.5, 19, 5, 1.2, "shade"), bar(5.3, 12.7, 11.3, 18.7, 2.6, "accent"), bar(4.2, 19.8, 7.2, 16.8, 2.4, "shade"), circle(3.9, 20.1, 1.7, "accent")],
+    raster: [
+      poly([[7.2, 14.4], [17, 4.6], [20.2, 3.8], [19.4, 7], [9.6, 16.8]]),
+      tone(poly([[8.4, 15.6], [18.8, 5.2], [19.4, 7], [9.6, 16.8]], "shade")),
+      bar(5.3, 12.7, 11.3, 18.7, 2.6, "accent"),
+      bar(4.2, 19.8, 7.2, 16.8, 2.4, "shade"),
+      circle(3.9, 20.1, 1.7, "accent")
+    ]
+  },
+  {
+    name: "shield",
+    tags: ["defense", "armor", "protect"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#A9C6FF", accent: "#E8C25A" },
+    layers: [rect(4.5, 3.5, 15, 10.5, 2.4), diamond(12, 13.5, 7.5, 1.6), rect(12, 3.5, 7.5, 10.5, 2.4, "shade"), rect(12, 3.5, 3, 10.5, 0, "shade"), diamond(12, 13.5, 7.5, 1.6, "shade", 0), bar(12, 6, 12, 17.5, 2.2, "accent")],
+    raster: [
+      poly([[4.5, 4.2], [19.5, 4.2], [19.5, 12], [12, 21.5], [4.5, 12]]),
+      tone(poly([[12, 4.2], [19.5, 4.2], [19.5, 12], [12, 21.5]], "shade")),
+      bar(12, 6.5, 12, 17.5, 2.2, "accent")
+    ]
+  },
+  {
+    name: "potion",
+    tags: ["heal", "elixir", "buff", "magic"],
+    colors: { base: "#8E5BD9", shade: "#5E3A9E", light: "#D6BDFF", accent: "#B98348" },
+    layers: [rect(9.5, 4.5, 5, 6, 1, "shade"), circle(12, 15, 6.8), tone(circle(12, 15, 6.8, "shade", 90)), rect(8.8, 2.5, 6.4, 2.8, 1.2, "accent"), circle(9.4, 13.2, 1.5, "light")]
+  },
+  {
+    name: "chest",
+    tags: ["loot", "treasure", "reward", "crate"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3A866", accent: "#F2C14E" },
+    layers: [rect(3, 10, 18, 10, 2, "shade"), rect(3, 5, 18, 6.2, 2.6), rect(3, 10, 18, 1.8, 0.9, "light"), rect(10.4, 8.6, 3.2, 5, 1, "accent")]
+  },
+  {
+    name: "key",
+    tags: ["unlock", "access", "open"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [bar(11, 12, 20, 12, 2.8), bar(16.6, 12, 16.6, 16, 2.4), bar(19.6, 12, 19.6, 15, 2.4), circle(7.5, 12, 5.2), circle(7.5, 12, 2.2, "knock")]
+  },
+  {
+    name: "crown",
+    tags: ["vip", "rank", "king", "premium"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#D9475A" },
+    layers: [diamond(6.2, 13, 4.6, 0.6), diamond(12, 11.2, 5.6, 0.6), diamond(17.8, 13, 4.6, 0.6), rect(4, 13.8, 16, 6.2, 1.2), circle(6.2, 7.6, 1.5, "light"), circle(12, 4.8, 1.6, "light"), circle(17.8, 7.6, 1.5, "light"), circle(12, 17.2, 1.4, "accent")]
+  },
+  {
+    name: "trophy",
+    tags: ["win", "victory", "leaderboard", "achievement"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [circle(5.6, 8, 2.9), circle(5.6, 8, 1.3, "knock"), circle(18.4, 8, 2.9), circle(18.4, 8, 1.3, "knock"), rect(6, 3.5, 12, 6, 0.8), circle(12, 9.4, 6, "base", 90), rect(10.8, 14.5, 2.4, 4, 0, "shade"), rect(7.5, 18.3, 9, 3, 1, "shade")]
+  },
+  {
+    name: "clock",
+    tags: ["time", "timer", "cooldown", "daily"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#F4F7FB", accent: "#223047" },
+    layers: [circle(12, 12, 9.5), circle(12, 12, 7.4, "light"), bar(12, 12, 12, 7, 2, "accent"), bar(12, 12, 15.4, 14, 2, "accent"), circle(12, 12, 1.4, "accent")]
+  },
+  {
+    name: "gift",
+    tags: ["present", "reward", "daily", "bonus"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#F2C14E" },
+    layers: [rect(4.2, 11, 15.6, 10, 1.5), rect(3, 7.8, 18, 4, 1.2, "shade"), rect(10.8, 7.8, 2.4, 13.2, 0, "accent"), circle(9.6, 5.8, 2.4, "accent"), circle(14.4, 5.8, 2.4, "accent")]
+  },
+  {
+    name: "bag",
+    tags: ["inventory", "pouch", "backpack", "money"],
+    colors: { base: "#5FAF5A", shade: "#3D7E3A", light: "#A7DDA2", accent: "#E8C25A" },
+    layers: [circle(12, 14.6, 7.2), tone(circle(12, 14.6, 7.2, "shade", 0)), rect(9.2, 6.4, 5.6, 4, 1.2, "shade"), diamond(12, 4.6, 2.8, 0.4), bar(8.4, 9.8, 15.6, 9.8, 1.8, "accent"), circle(9.4, 13.4, 1.4, "light")]
+  },
+  {
+    name: "cart",
+    tags: ["shop", "store", "buy"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#A9C6FF", accent: "#C9D3DE" },
+    layers: [bar(2.8, 5, 5.6, 5, 2, "accent"), bar(5.6, 5, 7.2, 15, 2, "accent"), rect(6.6, 7, 14, 7.4, 2), bar(7.6, 16.4, 18.6, 16.4, 2, "accent"), circle(8.6, 19.6, 1.9, "accent"), circle(17.4, 19.6, 1.9, "accent")]
+  },
+  {
+    name: "flag",
+    tags: ["checkpoint", "goal", "quest", "report"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#8E9DAB" },
+    layers: [rect(7, 4, 13, 9, 1), diamond(20, 8.5, 3, 0, "knock"), bar(6, 3.6, 6, 21, 2.2, "accent")]
+  },
+  {
+    name: "paw",
+    tags: ["pet", "companion", "animal"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3A866", accent: "#5C3818" },
+    layers: [circle(10.3, 16, 4.2), circle(13.7, 16, 4.2), circle(5.6, 10.6, 2.3), circle(9.4, 6.6, 2.4), circle(14.6, 6.6, 2.4), circle(18.4, 10.6, 2.3)]
+  },
+  {
+    name: "star",
+    tags: ["rating", "favourite", "xp", "rare"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [diamond(12, 12.2, 9.4, 1), rect(5.6, 5.8, 12.8, 12.8, 1), diamond(12, 12.2, 3.2, 0.6, "light")],
+    raster: [poly(starPts(12, 12.8, 8.6, 3.9), "base", 1.3), tone(poly(starPts(12, 12.8, 8.6, 3.9).filter((_p, i) => i <= 5).concat([[12, 12.8]]), "shade", 1.3)), circle(9.6, 9.8, 1.1, "light")]
+  },
+  {
+    name: "bolt",
+    tags: ["energy", "power", "speed", "boost"],
+    colors: { base: "#F2C14E", shade: "#C9921F", light: "#FFF0B8", accent: "#7A5410" },
+    layers: [bar(14.5, 3.5, 8.5, 12.5, 3.4), bar(8.5, 12.5, 15.5, 11.5, 3.4), bar(15.5, 11.5, 9.5, 20.5, 3.4)],
+    raster: [poly([[14.4, 3.2], [6.2, 13.2], [11.6, 13.2], [9.6, 20.8], [17.8, 10.4], [12.6, 10.4]], "base", 0.8)]
+  },
+  {
+    name: "flame",
+    tags: ["fire", "streak", "hot", "burn"],
+    colors: { base: "#F06A2B", shade: "#C2401A", light: "#FFC857", accent: "#8E2A10" },
+    layers: [circle(12, 15, 6.6), diamond(12, 11.4, 6.8, 1.2), circle(12, 16.6, 3.2, "light")],
+    raster: [
+      poly([[12, 2.5], [15.2, 7.2], [18.2, 11], [18.6, 15.6], [16.4, 19.6], [12, 21.5], [7.6, 19.6], [5.4, 15.6], [6.2, 11.4], [8.4, 9.2], [9, 12.2], [10.6, 8]]),
+      poly([[12, 11], [14.6, 14.4], [15, 17.4], [12, 19.8], [9, 17.4], [9.6, 14.6]], "light")
+    ]
+  },
+  {
+    name: "egg",
+    tags: ["hatch", "pet", "gacha", "mystery"],
+    colors: { base: "#F4EBDA", shade: "#CDBE9F", light: "#FFFFFF", accent: "#5FAF5A" },
+    layers: [circle(12, 14.6, 7.2), circle(12, 10.4, 5.8), circle(9, 15.2, 1.6, "accent"), circle(14.8, 11, 1.3, "accent"), circle(14.4, 17.6, 1.1, "accent")],
+    raster: [
+      poly(eggPts(12, 13.2, 7.6, 10.4, 8.3)),
+      circle(9, 15.2, 1.6, "accent"),
+      circle(14.8, 11, 1.3, "accent"),
+      circle(14.4, 17.6, 1.1, "accent")
+    ]
+  },
+  {
+    name: "skull",
+    tags: ["death", "danger", "boss", "kill"],
+    colors: { base: "#ECEDE8", shade: "#BFC3C7", light: "#FFFFFF", accent: "#3A3F4B" },
+    layers: [circle(12, 10.4, 8.2), rect(7.5, 13.5, 9, 7, 2.4), circle(8.8, 11.4, 2.3, "accent"), circle(15.2, 11.4, 2.3, "accent"), diamond(12, 15.1, 1.3, 0.3, "accent"), bar(10.3, 18.3, 10.3, 19.9, 1, "accent"), bar(13.7, 18.3, 13.7, 19.9, 1, "accent")]
+  },
+  {
+    name: "dice",
+    iso: true,
+    tags: ["random", "luck", "roll", "chance"],
+    colors: { base: "#E9ECEF", shade: "#C3C9D2", light: "#FFFFFF", accent: "#3A3F4B" },
+    layers: [rect(4, 4, 16, 16, 3.6), circle(8, 8, 1.6, "accent"), circle(16, 8, 1.6, "accent"), circle(12, 12, 1.6, "accent"), circle(8, 16, 1.6, "accent"), circle(16, 16, 1.6, "accent")],
+    raster: [
+      poly([DICE.T, DICE.R, DICE.C, DICE.L], "light", 0.8),
+      poly([DICE.L, DICE.C, DICE.B, DICE.LB], "base", 0.8),
+      poly([DICE.C, DICE.R, DICE.RB, DICE.B], "shade", 0.8),
+      poly(faceDot(DICE.L, sub(DICE.T, DICE.L), sub(DICE.C, DICE.L), 0.5, 0.5, 0.17), "accent"),
+      poly(faceDot(DICE.L, sub(DICE.C, DICE.L), sub(DICE.LB, DICE.L), 0.3, 0.3, 0.12), "accent"),
+      poly(faceDot(DICE.L, sub(DICE.C, DICE.L), sub(DICE.LB, DICE.L), 0.7, 0.7, 0.12), "accent"),
+      poly(faceDot(DICE.C, sub(DICE.R, DICE.C), sub(DICE.B, DICE.C), 0.25, 0.25, 0.11), "accent"),
+      poly(faceDot(DICE.C, sub(DICE.R, DICE.C), sub(DICE.B, DICE.C), 0.5, 0.5, 0.11), "accent"),
+      poly(faceDot(DICE.C, sub(DICE.R, DICE.C), sub(DICE.B, DICE.C), 0.75, 0.75, 0.11), "accent")
+    ]
+  },
+  {
+    name: "crate",
+    iso: true,
+    tags: ["box", "package", "delivery", "supply"],
+    colors: { base: "#C98B4E", shade: "#A86C38", light: "#E2B07A", accent: "#F2D7A6" },
+    layers: [rect(3.5, 6, 17, 14, 1.8), rect(3.5, 6, 17, 4.2, 1.8, "light"), rect(10.8, 6, 2.4, 8, 0, "accent")],
+    raster: [
+      poly([CRATE.T, CRATE.R, CRATE.C, CRATE.L], "light", 0.6),
+      poly([CRATE.L, CRATE.C, CRATE.B, CRATE.LB], "base", 0.6),
+      poly([CRATE.C, CRATE.R, CRATE.RB, CRATE.B], "shade", 0.6),
+      poly(faceQuad(CRATE.L, sub(CRATE.T, CRATE.L), sub(CRATE.C, CRATE.L), 0, 1, 0.42, 0.58), "accent"),
+      poly(faceQuad(CRATE.L, sub(CRATE.C, CRATE.L), sub(CRATE.LB, CRATE.L), 0.42, 0.58, 0, 0.42), "accent"),
+      poly(faceQuad(CRATE.C, sub(CRATE.R, CRATE.C), sub(CRATE.B, CRATE.C), 0.18, 0.5, 0.58, 0.8), "accent")
+    ]
+  },
+  {
+    name: "clover",
+    tags: ["luck", "lucky", "boost", "charm"],
+    colors: { base: "#4CB050", shade: "#2F7F35", light: "#9BE08F", accent: "#2F7F35" },
+    layers: [bar(12, 13, 13, 21, 1.8, "shade"), circle(8.4, 8.4, 4), circle(15.6, 8.4, 4), circle(8.4, 15.6, 4), circle(15.6, 15.6, 4), circle(12, 12, 2.2, "light")],
+    raster: [
+      bar(12, 13, 13.2, 21.4, 1.8, "shade"),
+      rect(6.4, 6.4, 5, 5, 0.8),
+      circle(8.9, 6.4, 2.5),
+      circle(6.4, 8.9, 2.5),
+      rect(12.6, 6.4, 5, 5, 0.8),
+      circle(15.1, 6.4, 2.5),
+      circle(17.6, 8.9, 2.5),
+      rect(6.4, 12.6, 5, 5, 0.8),
+      circle(6.4, 15.1, 2.5),
+      circle(8.9, 17.6, 2.5),
+      rect(12.6, 12.6, 5, 5, 0.8),
+      circle(17.6, 15.1, 2.5),
+      circle(15.1, 17.6, 2.5),
+      circle(8.2, 6.8, 1, "light"),
+      circle(15.8, 6.8, 1, "light")
+    ]
+  },
+  {
+    name: "book",
+    tags: ["quest", "lore", "guide", "journal", "codex"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#F4F1EA", accent: "#A9C6FF" },
+    layers: [rect(5.5, 17, 13.5, 4, 1.2, "light"), rect(5, 3, 14, 16, 2), rect(5, 3, 3, 16, 1.5, "shade"), rect(10.5, 7, 6, 2.2, 1, "accent"), rect(10.5, 10.6, 4, 1.4, 0.7, "accent")]
+  },
+  {
+    name: "cash",
+    tags: ["money", "bills", "bucks", "currency", "income"],
+    colors: { base: "#5FAF5A", shade: "#3D7E3A", light: "#A7DDA2", accent: "#F2C14E" },
+    layers: [rect(3.5, 14, 17, 5, 1.5, "shade"), rect(3.5, 7, 17, 9, 1.5), circle(10, 11.5, 2.6, "light"), rect(15, 7, 2.8, 12, 0, "accent")]
+  },
+  {
+    name: "rocket",
+    tags: ["launch", "boost", "speed", "rebirth", "space"],
+    colors: { base: "#EEF1F4", shade: "#4F7FD9", light: "#FFC857", accent: "#E9475A" },
+    layers: [circle(12, 19.4, 2.2, "light"), rect(5, 12.5, 4.5, 6.5, 2, "accent"), rect(14.5, 12.5, 4.5, 6.5, 2, "accent"), bar(12, 7, 12, 15, 7), circle(12, 7, 3.5, "accent", -90), circle(12, 11, 2, "shade")],
+    raster: [
+      poly([[12, 17.2], [14, 19], [12, 22], [10, 19]], "light", 0.6),
+      poly([[8.6, 11.8], [8.6, 17.6], [5, 19], [5.4, 15]], "accent", 0.7),
+      poly([[15.4, 11.8], [15.4, 17.6], [19, 19], [18.6, 15]], "accent", 0.7),
+      bar(12, 7, 12, 15, 7),
+      circle(12, 7, 3.5, "accent", -90),
+      circle(12, 11, 2, "shade"),
+      rect(10.2, 15.6, 3.6, 2.4, 0.8, "shade")
+    ]
+  },
+  {
+    name: "gamepad",
+    tags: ["controller", "play", "console", "minigame"],
+    colors: { base: "#4A5160", shade: "#3E8EDB", light: "#E8ECF1", accent: "#E9475A" },
+    layers: [rect(3, 7.5, 18, 11, 5.2), bar(6.6, 13, 10.2, 13, 1.8, "light"), bar(8.4, 11.2, 8.4, 14.8, 1.8, "light"), circle(15.4, 12, 1.4, "accent"), circle(17.6, 14.2, 1.4, "shade")]
+  },
+  {
+    name: "car",
+    tags: ["vehicle", "drive", "race", "garage"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#BFE3F7", accent: "#2C313C" },
+    layers: [rect(6.5, 6.5, 10.5, 6.5, 2.6), rect(3, 11, 18, 6.5, 2.4), rect(8, 8, 3.4, 3.4, 1, "light"), rect(12.6, 8, 3.4, 3.4, 1, "light"), circle(7.6, 17.4, 2.6, "accent"), circle(16.4, 17.4, 2.6, "accent"), circle(7.6, 17.4, 1, "shade"), circle(16.4, 17.4, 1, "shade")]
+  },
+  {
+    name: "wheel",
+    tags: ["spin", "prize", "lucky", "reward", "roulette"],
+    colors: { base: "#F2B33D", shade: "#E9475A", light: "#4F7FD9", accent: "#5FAF5A" },
+    layers: [circle(12, 13, 8.6), circle(12, 13, 8.6, "shade", 0), circle(12, 13, 8.6, "accent", 90), circle(12, 13, 2.2, "light"), diamond(12, 3, 3, 0.4, "shade", 90)],
+    raster: [
+      poly(wedgePts(12, 13, 8.6, -90, -45)),
+      poly(wedgePts(12, 13, 8.6, -45, 0), "shade"),
+      poly(wedgePts(12, 13, 8.6, 0, 45), "light"),
+      poly(wedgePts(12, 13, 8.6, 45, 90), "accent"),
+      poly(wedgePts(12, 13, 8.6, 90, 135)),
+      poly(wedgePts(12, 13, 8.6, 135, 180), "shade"),
+      poly(wedgePts(12, 13, 8.6, 180, 225), "light"),
+      poly(wedgePts(12, 13, 8.6, 225, 270), "accent"),
+      circle(12, 13, 2.2, "light"),
+      poly([[9, 2.6], [15, 2.6], [12, 6.6]], "shade", 0.5)
+    ]
+  },
+  {
+    name: "bell",
+    tags: ["notification", "alert", "news", "reminder"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [circle(12, 3.9, 1.6, "shade"), circle(12, 19.3, 2.1, "shade"), circle(12, 10.6, 6.4, "base", -90), rect(5.6, 10.6, 12.8, 5.6), bar(4.2, 16.5, 19.8, 16.5, 3), circle(9.4, 8.4, 1.3, "light")]
+  },
+  {
+    name: "pin",
+    tags: ["location", "map", "waypoint", "teleport"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FFFFFF", accent: "#7E1A2B" },
+    layers: [diamond(12, 14.4, 5, 1), circle(12, 9.5, 7), circle(12, 9.5, 2.8, "light")]
+  },
+  {
+    name: "hourglass",
+    tags: ["time", "wait", "cooldown", "limited"],
+    colors: { base: "#CFE8F5", shade: "#F2B33D", light: "#FFFFFF", accent: "#A8693A" },
+    layers: [diamond(12, 5, 7, 1, "base", 90), diamond(12, 19, 7, 1, "base", -90), diamond(12, 8.6, 3.4, 0.5, "shade", 90), diamond(12, 19, 4.2, 0.6, "shade", -90), bar(4.8, 4, 19.2, 4, 2.4, "accent"), bar(4.8, 20, 19.2, 20, 2.4, "accent")]
+  },
+  {
+    name: "pickaxe",
+    tags: ["mine", "dig", "tool", "ore"],
+    colors: { base: "#B9C3CE", shade: "#8A96A3", light: "#EEF2F6", accent: "#A8693A" },
+    layers: [bar(13.2, 8.2, 5, 20, 2.6, "accent"), bar(4.6, 10.4, 13.2, 5.4, 3.2), bar(13.2, 5.4, 20, 12.2, 3.2), circle(13.2, 6.6, 2.2, "shade")]
+  },
+  {
+    name: "bomb",
+    tags: ["explosive", "danger", "blast", "trap"],
+    colors: { base: "#3A3F4B", shade: "#8A96A3", light: "#8C95A3", accent: "#F2A93B" },
+    layers: [bar(16.4, 7.2, 19.2, 4.4, 1.4, "shade"), bar(14.6, 9.2, 16.2, 7.6, 3.6, "shade"), circle(11, 14, 7.4), circle(8.2, 11.4, 1.8, "light"), circle(19.6, 3.8, 1.8, "accent")]
+  },
+  {
+    name: "mail",
+    tags: ["inbox", "message", "letter", "gift code"],
+    colors: { base: "#EFE3C8", shade: "#CDB98F", light: "#FFFFFF", accent: "#E9475A" },
+    layers: [rect(3, 6, 18, 12.5, 2), bar(3.8, 6.8, 12, 12.8, 1.6, "shade"), bar(12, 12.8, 20.2, 6.8, 1.6, "shade"), circle(12, 12.6, 2, "accent")]
+  },
+  {
+    name: "face",
+    tags: ["player", "avatar", "friend", "emote", "mood"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF6CF", accent: "#3A2A1E" },
+    layers: [rect(3.5, 3.5, 17, 17, 6), circle(8.8, 10.4, 1.7, "accent"), circle(15.2, 10.4, 1.7, "accent"), circle(12, 13.2, 4.2, "accent", 90), circle(12, 12.4, 3.3, "base", 90), circle(9.3, 9.8, 0.55, "light"), circle(15.7, 9.8, 0.55, "light")]
+  }
+];
+var ICONS = Object.fromEntries([
+  ...SYSTEM.map((d) => [d.name, { ...d, kind: "system" }]),
+  ...CONTENT.map((d) => [d.name, { ...d, kind: "content" }])
+]);
+var ICON_NAMES = Object.keys(ICONS);
+var SYSTEM_ICON_NAMES = SYSTEM.map((d) => d.name);
+var CONTENT_ICON_NAMES = CONTENT.map((d) => d.name);
+function isIconName(name) {
+  return typeof name === "string" && Object.prototype.hasOwnProperty.call(ICONS, name);
+}
+function shapeCenter(s) {
+  switch (s.k) {
+    case "circle":
+    case "diamond":
+      return [s.c[0], s.c[1]];
+    case "rect":
+      return [s.x + s.w / 2, s.y + s.h / 2];
+    case "bar":
+      return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+    case "poly": {
+      const n2 = s.pts.length;
+      return [s.pts.reduce((a, p) => a + p[0], 0) / n2, s.pts.reduce((a, p) => a + p[1], 0) / n2];
+    }
+  }
+}
+function shapeBounds(s) {
+  switch (s.k) {
+    case "circle":
+      return [s.c[0] - s.r, s.c[1] - s.r, s.c[0] + s.r, s.c[1] + s.r];
+    case "rect":
+      return [s.x, s.y, s.x + s.w, s.y + s.h];
+    case "bar": {
+      const h = s.w / 2;
+      return [Math.min(s.a[0], s.b[0]) - h, Math.min(s.a[1], s.b[1]) - h, Math.max(s.a[0], s.b[0]) + h, Math.max(s.a[1], s.b[1]) + h];
+    }
+    case "diamond":
+      return [s.c[0] - s.d, s.c[1] - s.d, s.c[0] + s.d, s.c[1] + s.d];
+    case "poly": {
+      const xs = s.pts.map((p) => p[0]);
+      const ys = s.pts.map((p) => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+  }
+}
+function iconRoleColor(def, role, colors, ink) {
+  if (def.kind === "system") return colors?.base ?? ink ?? "#FFFFFF";
+  const merged = { ...def.colors, ...colors ?? {} };
+  return merged[role];
+}
+
 // src/core/refs.ts
 function scopeRojoRefs(root, scope) {
   const parents = /* @__PURE__ */ new Map();
   const order = [];
-  const walk3 = (n, parent) => {
-    parents.set(n, parent);
-    order.push(n);
-    for (const c of n.children ?? []) walk3(c, n);
+  const walk3 = (n2, parent) => {
+    parents.set(n2, parent);
+    order.push(n2);
+    for (const c of n2.children ?? []) walk3(c, n2);
   };
   walk3(root);
-  const idOf = (n) => {
-    const v = n.attributes?.Rojo_Id;
+  const idOf = (n2) => {
+    const v = n2.attributes?.Rojo_Id;
     return typeof v === "string" ? v : void 0;
   };
-  const findIn = (n, id) => {
-    if (idOf(n) === id) return n;
-    for (const c of n.children ?? []) {
+  const findIn = (n2, id) => {
+    if (idOf(n2) === id) return n2;
+    for (const c of n2.children ?? []) {
       const hit = findIn(c, id);
       if (hit) return hit;
     }
     return void 0;
   };
   const links = [];
-  for (const n of order) {
-    for (const [k, v] of Object.entries(n.attributes ?? {})) {
+  for (const n2 of order) {
+    for (const [k, v] of Object.entries(n2.attributes ?? {})) {
       if (!k.startsWith("Rojo_Target_") || typeof v !== "string") continue;
-      let scopeNode = parents.get(n) ?? n;
+      let scopeNode = parents.get(n2) ?? n2;
       let target2;
       for (; ; ) {
         target2 = findIn(scopeNode, v);
@@ -39652,26 +40200,26 @@ function scopeRojoRefs(root, scope) {
         if (!up) break;
         scopeNode = up;
       }
-      if (target2) links.push({ from: n, attr: k, to: target2 });
-      else delete n.attributes[k];
+      if (target2) links.push({ from: n2, attr: k, to: target2 });
+      else delete n2.attributes[k];
     }
   }
   const prefix = `${scope.replace(/[^A-Za-z0-9_]/g, "_").slice(0, 40) || "rgblox"}-${fnv1a(JSON.stringify(root))}`;
   const newIds = /* @__PURE__ */ new Map();
   let counter = 0;
-  for (const n of order) {
-    if (idOf(n) === void 0) continue;
-    if (links.some((l) => l.to === n)) {
+  for (const n2 of order) {
+    if (idOf(n2) === void 0) continue;
+    if (links.some((l) => l.to === n2)) {
       counter += 1;
-      newIds.set(n, `${prefix}-${counter}`);
+      newIds.set(n2, `${prefix}-${counter}`);
     } else {
-      delete n.attributes.Rojo_Id;
+      delete n2.attributes.Rojo_Id;
     }
   }
-  for (const n of order) {
-    const id = newIds.get(n);
-    if (id) n.attributes.Rojo_Id = id;
-    if (n.attributes && Object.keys(n.attributes).length === 0) delete n.attributes;
+  for (const n2 of order) {
+    const id = newIds.get(n2);
+    if (id) n2.attributes.Rojo_Id = id;
+    if (n2.attributes && Object.keys(n2.attributes).length === 0) delete n2.attributes;
   }
   for (const l of links) {
     l.from.attributes = { ...l.from.attributes ?? {}, [l.attr]: newIds.get(l.to) };
@@ -39688,8 +40236,8 @@ function fnv1a(text) {
 }
 
 // src/core/seq.ts
-function r4(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function r4(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
 function numSeq(points) {
@@ -39995,12 +40543,12 @@ var MODEL3D_TEMPLATES = [
 ];
 var MAX_EXPANDED_PARTS = 2e3;
 var MAX_COPIES = 200;
-function round4(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function round4(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
-function clamp01(n) {
-  return Math.max(0, Math.min(1, n));
+function clamp01(n2) {
+  return Math.max(0, Math.min(1, n2));
 }
 function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
   if (!input2) return fallback;
@@ -40598,48 +41146,48 @@ function compileModel3d(rawBlueprint) {
     const kind = node2.kind ?? "part";
     const baseName = (node2.name ?? kind) + tag;
     if (kind === "part") {
-      const n = node2;
-      const lp = n.pos ?? [0, 0, 0];
-      const lm = n.rot ? eulerToMat(n.rot[0], n.rot[1], n.rot[2]) : IDENTITY_MAT;
+      const n2 = node2;
+      const lp = n2.pos ?? [0, 0, 0];
+      const lm = n2.rot ? eulerToMat(n2.rot[0], n2.rot[1], n2.rot[2]) : IDENTITY_MAT;
       const mir = applyMirrorPosMat(lp, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
-      const sz = [n.size[0] * world.scale[0], n.size[1] * world.scale[1], n.size[2] * world.scale[2]];
+      const sz = [n2.size[0] * world.scale[0], n2.size[1] * world.scale[1], n2.size[2] * world.scale[2]];
       trackPart();
       const childNodes = [];
-      if (n.children?.length) {
-        for (const c of n.children) childNodes.push(...expandModifiers(c, world));
+      if (n2.children?.length) {
+        for (const c of n2.children) childNodes.push(...expandModifiers(c, world));
       }
       return [
         makePartNode({
           name: baseName,
-          ...n.shape ? { shape: n.shape } : {},
+          ...n2.shape ? { shape: n2.shape } : {},
           size: sz,
           pos: world.pos,
           mat: world.mat,
-          ...n.color !== void 0 ? { color: n.color } : {},
-          ...n.material ? { material: n.material } : {},
-          ...n.materialVariant ? { materialVariant: n.materialVariant } : {},
-          ...n.transparency !== void 0 ? { transparency: n.transparency } : {},
-          ...n.reflectance !== void 0 ? { reflectance: n.reflectance } : {},
-          ...n.anchored !== void 0 ? { anchored: n.anchored } : {},
-          ...n.canCollide !== void 0 ? { canCollide: n.canCollide } : {},
-          ...n.canQuery !== void 0 ? { canQuery: n.canQuery } : {},
-          ...n.castShadow !== void 0 ? { castShadow: n.castShadow } : {},
-          ...n.meshId ? { meshId: n.meshId } : {},
-          ...n.textureId ? { textureId: n.textureId } : {},
-          ...n.collisionFidelity ? { collisionFidelity: n.collisionFidelity } : {},
-          ...n.renderFidelity ? { renderFidelity: n.renderFidelity } : {},
-          ...n.doubleSided !== void 0 ? { doubleSided: n.doubleSided } : {},
-          ...n.pbr ? { pbr: n.pbr } : {},
-          ...n.light ? { light: n.light } : {},
-          ...n.highlight ? { highlight: n.highlight } : {},
-          ...n.prompt ? { prompt: n.prompt } : {},
-          ...n.smoke ? { smoke: n.smoke } : {},
-          ...n.decals ? { decals: n.decals } : {},
-          ...n.textures ? { textures: n.textures } : {},
-          ...n.particles ? { particles: n.particles } : {},
-          ...n.fire ? { fire: n.fire } : {},
-          ...n.attributes ? { attributes: n.attributes } : {},
+          ...n2.color !== void 0 ? { color: n2.color } : {},
+          ...n2.material ? { material: n2.material } : {},
+          ...n2.materialVariant ? { materialVariant: n2.materialVariant } : {},
+          ...n2.transparency !== void 0 ? { transparency: n2.transparency } : {},
+          ...n2.reflectance !== void 0 ? { reflectance: n2.reflectance } : {},
+          ...n2.anchored !== void 0 ? { anchored: n2.anchored } : {},
+          ...n2.canCollide !== void 0 ? { canCollide: n2.canCollide } : {},
+          ...n2.canQuery !== void 0 ? { canQuery: n2.canQuery } : {},
+          ...n2.castShadow !== void 0 ? { castShadow: n2.castShadow } : {},
+          ...n2.meshId ? { meshId: n2.meshId } : {},
+          ...n2.textureId ? { textureId: n2.textureId } : {},
+          ...n2.collisionFidelity ? { collisionFidelity: n2.collisionFidelity } : {},
+          ...n2.renderFidelity ? { renderFidelity: n2.renderFidelity } : {},
+          ...n2.doubleSided !== void 0 ? { doubleSided: n2.doubleSided } : {},
+          ...n2.pbr ? { pbr: n2.pbr } : {},
+          ...n2.light ? { light: n2.light } : {},
+          ...n2.highlight ? { highlight: n2.highlight } : {},
+          ...n2.prompt ? { prompt: n2.prompt } : {},
+          ...n2.smoke ? { smoke: n2.smoke } : {},
+          ...n2.decals ? { decals: n2.decals } : {},
+          ...n2.textures ? { textures: n2.textures } : {},
+          ...n2.particles ? { particles: n2.particles } : {},
+          ...n2.fire ? { fire: n2.fire } : {},
+          ...n2.attributes ? { attributes: n2.attributes } : {},
           ...childNodes.length ? { children: childNodes } : {}
         })
       ];
@@ -41605,7 +42153,7 @@ function compileModel3d(rawBlueprint) {
   };
   const rootChildren = [];
   const baseXf = { pos: [0, 0, 0], mat: IDENTITY_MAT, scale: [1, 1, 1] };
-  for (const n of nodes) rootChildren.push(...expandModifiers(n, baseXf));
+  for (const n2 of nodes) rootChildren.push(...expandModifiers(n2, baseXf));
   const autoGround = blueprint.autoGround !== false;
   const origin = blueprint.origin ?? "bottom-center";
   const preProps = {};
@@ -41690,17 +42238,17 @@ function parseCFrameProp(cfRaw, posRaw) {
   return { pos: parseVec3Prop(posRaw) ?? [0, 0, 0], mat: IDENTITY_MAT };
 }
 function analyzeModel3d(model) {
-  const parts = [];
+  const parts2 = [];
   const issues = [];
   let shadowLightCount = 0;
   let neonPartCount = 0;
-  const visit2 = (n, prefix) => {
-    const label = prefix ? `${prefix}.${n.name ?? n.className}` : n.name ?? n.className;
-    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
-      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+  const visit2 = (n2, prefix) => {
+    const label = prefix ? `${prefix}.${n2.name ?? n2.className}` : n2.name ?? n2.className;
+    if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
+      if (n2.properties?.Shadows !== false) shadowLightCount += 1;
     }
-    if (BASEPART_CLASSES.has(n.className)) {
-      const props = n.properties ?? {};
+    if (BASEPART_CLASSES.has(n2.className)) {
+      const props = n2.properties ?? {};
       const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
       const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
       const anchored = props.Anchored !== false;
@@ -41732,8 +42280,8 @@ function analyzeModel3d(model) {
           message: "Anchored is false; part will fall or move under physics unless intentional"
         });
       }
-      const hasInteract = (n.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
-      if (n.className !== "Seat" && n.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
+      const hasInteract = (n2.children ?? []).some((c) => c.className === "ProximityPrompt" || c.className === "ClickDetector");
+      if (n2.className !== "Seat" && n2.className !== "VehicleSeat" && !hasInteract && Math.max(size[0], size[1], size[2]) <= 0.6 && props.CanCollide !== false) {
         issues.push({
           severity: "warning",
           code: "decorative-collision-waste",
@@ -41741,17 +42289,17 @@ function analyzeModel3d(model) {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`
         });
       }
-      parts.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material });
+      parts2.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material });
     }
-    for (const c of n.children ?? []) visit2(c, label);
+    for (const c of n2.children ?? []) visit2(c, label);
   };
   visit2(model, "");
-  if (model.className === "Model" && parts.length >= 20 && parts.length <= 120 && !model.properties?.ModelStreamingMode) {
+  if (model.className === "Model" && parts2.length >= 20 && parts2.length <= 120 && !model.properties?.ModelStreamingMode) {
     issues.push({
       severity: "warning",
       code: "missing-streaming-atomic",
       part: model.name ?? model.className,
-      message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
+      message: `Model with ${parts2.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
     });
   }
   if (shadowLightCount > 6) {
@@ -41770,7 +42318,7 @@ function analyzeModel3d(model) {
       message: `${neonPartCount} Neon parts may cause bloom washout; use Neon sparingly for focal accents`
     });
   }
-  if (parts.length === 0) {
+  if (parts2.length === 0) {
     return {
       partCount: 0,
       bounds: { min: [0, 0, 0], max: [0, 0, 0], size: [0, 0, 0], center: [0, 0, 0] },
@@ -41781,7 +42329,7 @@ function analyzeModel3d(model) {
   }
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-  for (const p of parts) {
+  for (const p of parts2) {
     minX = Math.min(minX, p.aabb.min[0]);
     minY = Math.min(minY, p.aabb.min[1]);
     minZ = Math.min(minZ, p.aabb.min[2]);
@@ -41791,21 +42339,21 @@ function analyzeModel3d(model) {
   }
   const bSize = [round4(maxX - minX), round4(maxY - minY), round4(maxZ - minZ)];
   const bCenter = [round4((minX + maxX) / 2), round4((minY + maxY) / 2), round4((minZ + maxZ) / 2)];
-  if (parts.length > 250) {
+  if (parts2.length > 250) {
     issues.push({
       severity: "warning",
       code: "high-part-count",
       part: model.name ?? model.className,
-      message: `${parts.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
+      message: `${parts2.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
     });
   }
-  const zCheckLimit = Math.min(parts.length, 400);
+  const zCheckLimit = Math.min(parts2.length, 400);
   for (let i = 0; i < zCheckLimit; i++) {
-    const a = parts[i];
+    const a = parts2[i];
     let touchesAny = a.aabb.min[1] <= minY + 0.1;
-    for (let j = 0; j < parts.length; j++) {
+    for (let j = 0; j < parts2.length; j++) {
       if (i === j) continue;
-      const b = parts[j];
+      const b = parts2[j];
       const overlapX = Math.min(a.aabb.max[0], b.aabb.max[0]) - Math.max(a.aabb.min[0], b.aabb.min[0]);
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
@@ -41833,7 +42381,7 @@ function analyzeModel3d(model) {
         }
       }
     }
-    if (parts.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
+    if (parts2.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
       issues.push({
         severity: "warning",
         code: "floating-part",
@@ -41842,9 +42390,9 @@ function analyzeModel3d(model) {
       });
     }
   }
-  const tier = parts.length <= 25 ? "prop" : parts.length <= 100 ? "hero" : parts.length <= 250 ? "structure" : "heavy";
+  const tier = parts2.length <= 25 ? "prop" : parts2.length <= 100 ? "hero" : parts2.length <= 250 ? "structure" : "heavy";
   return {
-    partCount: parts.length,
+    partCount: parts2.length,
     bounds: {
       min: [round4(minX), round4(minY), round4(minZ)],
       max: [round4(maxX), round4(maxY), round4(maxZ)],
@@ -41857,241 +42405,387 @@ function analyzeModel3d(model) {
   };
 }
 
+// src/core/icon-native.ts
+function r42(n2) {
+  const v = Math.round(n2 * 1e4) / 1e4;
+  return Object.is(v, -0) ? 0 : v;
+}
+function color3(hex3) {
+  return { Color3: parseColor(hex3) };
+}
+function u2(sx, sy) {
+  return { UDim2: [[r42(sx), 0], [r42(sy), 0]] };
+}
+function corner(scale) {
+  return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r42(Math.min(0.5, scale)), 0] } } };
+}
+function halfGradient(half, partRotation) {
+  let rot2 = (half - partRotation) % 360;
+  if (rot2 > 180) rot2 -= 360;
+  if (rot2 <= -180) rot2 += 360;
+  return {
+    name: "HalfCut",
+    className: "UIGradient",
+    properties: {
+      Rotation: r42(rot2),
+      Transparency: numSeq([
+        [0, 1],
+        [0.499, 1],
+        [0.501, 0],
+        [1, 0]
+      ])
+    }
+  };
+}
+function pascal(name) {
+  return name.replace(/(^|-)([a-z0-9])/g, (_m, _d, c) => c.toUpperCase());
+}
+function layerFrame(l, index, color2, z2) {
+  const g = ICON_GRID;
+  const props = {
+    BackgroundColor3: color3(color2),
+    BackgroundTransparency: 0,
+    BorderSizePixel: 0,
+    ZIndex: z2
+  };
+  const children = [];
+  let rotation = 0;
+  const s = l.shape;
+  switch (s.k) {
+    case "circle":
+      props.AnchorPoint = { Vector2: [0.5, 0.5] };
+      props.Position = u2(s.c[0] / g, s.c[1] / g);
+      props.Size = u2(2 * s.r / g, 2 * s.r / g);
+      children.push(corner(0.5));
+      break;
+    case "rect":
+      props.AnchorPoint = { Vector2: [0, 0] };
+      props.Position = u2(s.x / g, s.y / g);
+      props.Size = u2(s.w / g, s.h / g);
+      if (s.r > 0) children.push(corner(s.r / Math.min(s.w, s.h)));
+      break;
+    case "bar": {
+      const dx = s.b[0] - s.a[0];
+      const dy = s.b[1] - s.a[1];
+      const len = Math.hypot(dx, dy);
+      rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+      props.AnchorPoint = { Vector2: [0.5, 0.5] };
+      props.Position = u2((s.a[0] + s.b[0]) / 2 / g, (s.a[1] + s.b[1]) / 2 / g);
+      props.Size = u2((len + s.w) / g, s.w / g);
+      children.push(corner(0.5));
+      break;
+    }
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      rotation = 45;
+      props.AnchorPoint = { Vector2: [0.5, 0.5] };
+      props.Position = u2(s.c[0] / g, s.c[1] / g);
+      props.Size = u2(side / g, side / g);
+      if (s.r > 0) children.push(corner(s.r / side));
+      break;
+    }
+    case "poly":
+      throw new Error("polygon layers have no native form");
+  }
+  if (rotation !== 0) props.Rotation = r42(rotation);
+  if (l.half !== void 0) children.push(halfGradient(l.half, rotation));
+  const role = l.role[0].toUpperCase() + l.role.slice(1);
+  return { name: `L${index + 1}${role}`, className: "Frame", properties: props, ...children.length ? { children } : {} };
+}
+function nativeIcon(icon, opts = {}) {
+  const def = ICONS[icon];
+  if (!def) throw new Error(`unknown icon: ${icon}`);
+  const z2 = opts.zIndex ?? 1;
+  const surface = opts.surface ?? "#1B1F27";
+  const parts2 = def.layers.map((l, i) => layerFrame(l, i, l.role === "knock" ? surface : iconRoleColor(def, l.role, opts.colors, opts.ink), z2 + 1 + i));
+  return {
+    name: opts.name ?? `${pascal(icon)}Icon`,
+    className: "Frame",
+    properties: {
+      AnchorPoint: { Vector2: opts.anchor ?? [0.5, 0.5] },
+      Position: u2(opts.pos?.[0] ?? 0.5, opts.pos?.[1] ?? 0.5),
+      Size: u2(opts.size?.[0] ?? 1, opts.size?.[1] ?? 1),
+      BackgroundTransparency: 1,
+      BorderSizePixel: 0,
+      ZIndex: z2,
+      ...opts.layoutOrder !== void 0 ? { LayoutOrder: opts.layoutOrder } : {}
+    },
+    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }, ...parts2]
+  };
+}
+function atlasIcon(icon, manifest, opts = {}) {
+  const def = ICONS[icon];
+  const cell = manifest.icons[icon];
+  if (!def || !cell || !manifest.image) throw new Error(`icon ${icon} is not in an uploaded atlas`);
+  const tint = def.kind === "system" || manifest.finish === "duotone" || manifest.finish === "silhouette" ? opts.ink ?? opts.colors?.base : void 0;
+  return {
+    name: opts.name ?? `${pascal(icon)}Icon`,
+    className: "ImageLabel",
+    properties: {
+      AnchorPoint: { Vector2: opts.anchor ?? [0.5, 0.5] },
+      Position: u2(opts.pos?.[0] ?? 0.5, opts.pos?.[1] ?? 0.5),
+      Size: u2(opts.size?.[0] ?? 1, opts.size?.[1] ?? 1),
+      BackgroundTransparency: 1,
+      BorderSizePixel: 0,
+      ZIndex: opts.zIndex ?? 1,
+      Image: manifest.image,
+      ImageRectOffset: { Vector2: cell.offset },
+      ImageRectSize: { Vector2: cell.size },
+      ScaleType: { Enum: "Fit" },
+      ...tint ? { ImageColor3: color3(tint) } : {},
+      ...opts.layoutOrder !== void 0 ? { LayoutOrder: opts.layoutOrder } : {}
+    },
+    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }]
+  };
+}
+function iconNode(icon, opts = {}) {
+  if (opts.atlas?.image && opts.atlas.icons[icon]) return atlasIcon(icon, opts.atlas, opts);
+  return nativeIcon(icon, opts);
+}
+
+// src/core/color.ts
+var HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+function normalizeHex(input2) {
+  const m = HEX.exec(String(input2).trim());
+  if (!m) throw new Error(`"${input2}" is not a hex colour (use #RRGGBB)`);
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  return `#${h.toUpperCase()}`;
+}
+function hexToRgb(hex3) {
+  const h = normalizeHex(hex3).slice(1);
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+}
+function rgbToHex(rgb) {
+  return `#${rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+var toLinear = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+var fromLinear = (c) => c <= 31308e-7 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+function rgbToOklab(rgb) {
+  const [r, g, b] = rgb.map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ];
+}
+function oklabToRgb(lab) {
+  const [L, a, b] = lab;
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  ];
+  return lin.map((c) => c < 0 ? -fromLinear(-c) : fromLinear(c));
+}
+function hexToOklch(hex3) {
+  const [L, a, b] = rgbToOklab(hexToRgb(hex3));
+  const c = Math.hypot(a, b);
+  const h = c < 1e-4 ? 0 : Math.atan2(b, a) * 180 / Math.PI;
+  return [L, c, (h + 360) % 360];
+}
+function oklchToRgb([l, c, h]) {
+  const rad = h * Math.PI / 180;
+  return oklabToRgb([l, c * Math.cos(rad), c * Math.sin(rad)]);
+}
+var inGamut = (rgb) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+function oklchToHex(color2) {
+  const l = Math.min(1, Math.max(0, color2[0]));
+  const h = (color2[2] % 360 + 360) % 360;
+  let c = Math.max(0, color2[1]);
+  if (!inGamut(oklchToRgb([l, c, h]))) {
+    let lo = 0;
+    let hi = c;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchToRgb([l, mid, h]))) lo = mid;
+      else hi = mid;
+    }
+    c = lo;
+  }
+  return rgbToHex(oklchToRgb([l, c, h]));
+}
+
+// src/core/palette.ts
+var GUI_PALETTES = {
+  lagoon: { colors: ["#FF8A5B", "#2EC4B6", "#0D2A33"], mode: "dark" },
+  ember: { colors: ["#FF6A2B", "#FFC247", "#1C1412"], mode: "dark" },
+  meadow: { colors: ["#7BC950", "#FFD23F", "#14241A"], mode: "dark" },
+  royal: { colors: ["#E8B83A", "#D9465A", "#1E1A16"], mode: "dark" },
+  volcano: { colors: ["#FF3D2E", "#FFB800", "#1A1010"], mode: "dark" },
+  arcade: { colors: ["#FF2E88", "#1EE3CF", "#0B0F14"], mode: "dark" },
+  jungle: { colors: ["#3FBF5A", "#F2A93B", "#0F1F17"], mode: "dark" },
+  midnight: { colors: ["#FFC93C", "#4FB3FF", "#0F1626"], mode: "dark" },
+  frost: { colors: ["#2F9BD8", "#3FBFAE", "#EEF5FA"], mode: "light" },
+  candy: { colors: ["#FF5D8F", "#2FBFAF", "#FFF4F7"], mode: "light" },
+  desert: { colors: ["#E0763C", "#2C8C7A", "#F6EBDD"], mode: "light" },
+  sakura: { colors: ["#E8578A", "#4E9F6E", "#FFF7F5"], mode: "light" }
+};
+var ok2 = (l, c, h) => oklchToHex([l, c, h]);
+var clamp = (n2, lo, hi) => Math.min(hi, Math.max(lo, n2));
+function secondaryHue(h) {
+  const s = (h + 150) % 360;
+  return s >= 255 && s <= 315 ? 330 : s;
+}
+function paletteFrom(colors, mode) {
+  if (!Array.isArray(colors) || colors.length < 1 || colors.length > 3) throw new Error("palette_from takes 1 to 3 colours (accent, secondary, background)");
+  if (mode !== void 0 && mode !== "dark" && mode !== "light") throw new Error(`mode must be dark or light, not "${String(mode)}"`);
+  const [c1, c2, c3] = colors.map((c) => normalizeHex(c));
+  const accent = c1;
+  const p = hexToOklch(accent);
+  const base = c3 ? hexToOklch(c3) : void 0;
+  const m = mode ?? (base && base[0] > 0.6 ? "light" : "dark");
+  const nh = base && base[1] > 5e-3 ? base[2] : p[2];
+  const nc = base ? Math.min(base[1], 0.14) : Math.min(0.03, p[1] * 0.2);
+  let bg;
+  let surface;
+  let surfaceAlt;
+  let stroke;
+  let outline;
+  let text;
+  let textMuted;
+  let gradientDark;
+  if (m === "dark") {
+    bg = c3 && base[0] <= 0.3 ? c3 : ok2(0.18, nc, nh);
+    const L = hexToOklch(bg)[0];
+    surface = ok2(L + 0.05, nc * 1.05, nh);
+    surfaceAlt = ok2(L + 0.1, nc * 1.1, nh);
+    stroke = ok2(L + 0.2, Math.min(nc * 1.2, 0.12), nh);
+    outline = ok2(Math.max(0.08, L - 0.08), nc * 0.8, nh);
+    text = ok2(0.975, Math.min(nc, 0.012), nh);
+    textMuted = ok2(0.8, Math.min(nc * 0.8, 0.03), nh);
+    gradientDark = ok2(0.8, Math.min(nc, 0.02), nh);
+  } else {
+    bg = c3 && base[0] >= 0.9 ? c3 : ok2(0.955, nc * 0.6, nh);
+    const L = hexToOklch(bg)[0];
+    surface = ok2(Math.min(0.995, L + 0.03), nc * 0.4, nh);
+    surfaceAlt = ok2(Math.min(1, L + 0.045), nc * 0.25, nh);
+    stroke = ok2(L - 0.13, Math.min(nc, 0.06), nh);
+    outline = ok2(0.24, Math.min(nc * 0.8, 0.05), nh);
+    text = ok2(0.24, Math.min(nc, 0.03), nh);
+    textMuted = ok2(0.47, Math.min(nc, 0.03), nh);
+    gradientDark = ok2(0.92, Math.min(nc, 0.015), nh);
+  }
+  let accent2;
+  if (c2) accent2 = c2;
+  else {
+    const grey = p[1] < 0.03;
+    const h2 = grey ? 75 : secondaryHue(p[2]);
+    const l2 = m === "dark" ? clamp(p[0], 0.68, 0.82) : clamp(p[0], 0.52, 0.66);
+    accent2 = ok2(l2, grey ? 0.14 : clamp(p[1], 0.09, 0.16), h2);
+  }
+  const dark = m === "dark";
+  return {
+    bg,
+    surface,
+    surfaceAlt,
+    accent,
+    accent2,
+    success: ok2(dark ? 0.74 : 0.58, 0.17, 148),
+    warning: ok2(dark ? 0.8 : 0.7, 0.16, 75),
+    danger: ok2(dark ? 0.66 : 0.56, 0.2, 25),
+    text,
+    textMuted,
+    stroke,
+    outline,
+    gradientLight: "#FFFFFF",
+    gradientDark
+  };
+}
+
 // src/core/gui.ts
 var VIEWPORT_PRESETS = {
   phone: [844, 390],
   tablet: [1024, 768],
   desktop: [1920, 1080]
 };
+var MEDAL_COLORS = { gold: "#F2B33D", silver: "#C3CAD5", bronze: "#C8834A" };
 var RARITY_COLORS = {
-  common: "#94A3B8",
-  uncommon: "#22C55E",
-  rare: "#38BDF8",
-  epic: "#A855F7",
-  legendary: "#F59E0B",
-  mythic: "#F43F5E"
+  common: "#A0A8B3",
+  uncommon: "#4CC35A",
+  rare: "#3A9BEA",
+  epic: "#A65DE8",
+  legendary: "#F5A623",
+  mythic: "#F0455A"
 };
-var GUI_THEMES = {
+var GUI_STYLES = ["glossy", "bevel", "neon", "flat", "sticker", "chunky", "soft", "tactical", "pixel", "ornate"];
+var GUI_SHADOWS = ["none", "hard", "soft", "glow"];
+var ok3 = (l, c, h) => oklchToHex([l, c, h]);
+var THEME_SPECS = {
   simulator: {
-    bg: "#172554",
-    surface: "#1E3A8A",
-    surfaceAlt: "#1D4ED8",
-    accent: "#FACC15",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#FB923C",
-    danger: "#EF4444",
-    text: "#FFFFFF",
-    textMuted: "#BFDBFE",
-    stroke: "#0F172A",
-    cornerRadius: 16,
-    strokeThickness: 3,
-    font: "FredokaOne",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#3B82F6",
-    gradientDark: "#1E3A8A",
-    panelTransparency: 0,
-    buttonStyle: "glossy"
+    colors: ["#FFC21A", "#4FC3FF"],
+    // Simulator panels are a bright saturated blue, lighter than the generator's dark steps.
+    override: { bg: ok3(0.32, 0.13, 258), surface: ok3(0.38, 0.145, 256), surfaceAlt: ok3(0.44, 0.155, 253), stroke: ok3(0.56, 0.15, 252), outline: ok3(0.17, 0.07, 262), textMuted: ok3(0.86, 0.05, 250) },
+    shape: { style: "chunky", gloss: false, shadow: "hard", cornerRadius: 16, strokeThickness: 3.5, font: "FredokaOne", bodyFont: "GothamBold", gradientAngle: 90, panelTransparency: 0 }
   },
   scifi: {
-    bg: "#09101D",
-    surface: "#111C33",
-    surfaceAlt: "#172645",
-    accent: "#22D3EE",
-    accent2: "#3B82F6",
-    success: "#10B981",
-    warning: "#F59E0B",
-    danger: "#F43F5E",
-    text: "#ECFEFF",
-    textMuted: "#94A3B8",
-    stroke: "#22D3EE",
-    cornerRadius: 8,
-    strokeThickness: 2,
-    font: "Michroma",
-    bodyFont: "GothamMedium",
-    gradientAngle: 135,
-    gradientLight: "#1E293B",
-    gradientDark: "#0B1324",
-    panelTransparency: 0.06,
-    buttonStyle: "neon"
+    colors: ["#3FE0D0", "#FFB347", "#0A1420"],
+    shape: { style: "tactical", gloss: false, shadow: "none", cornerRadius: 2, strokeThickness: 1, font: "Michroma", bodyFont: "GothamMedium", gradientAngle: 135, panelTransparency: 0.08 }
   },
   fantasy: {
-    bg: "#1F1610",
-    surface: "#2D2118",
-    surfaceAlt: "#3E2D20",
-    accent: "#F59E0B",
-    accent2: "#C084FC",
-    success: "#4ADE80",
-    warning: "#FBBF24",
-    danger: "#DC2626",
-    text: "#FEF3C7",
-    textMuted: "#D6C3A5",
-    stroke: "#B45309",
-    cornerRadius: 12,
-    strokeThickness: 3,
-    font: "Fondamento",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#4A3525",
-    gradientDark: "#241911",
-    panelTransparency: 0.02,
-    buttonStyle: "bevel"
+    colors: ["#E9B949", "#3FA68C", "#22170F"],
+    shape: { style: "ornate", gloss: false, shadow: "soft", cornerRadius: 10, strokeThickness: 2.5, font: "Fondamento", bodyFont: "Merriweather", gradientAngle: 90, panelTransparency: 0.02 }
   },
   cyberpunk: {
-    bg: "#0D071A",
-    surface: "#170F2E",
-    surfaceAlt: "#221644",
-    accent: "#F43F5E",
-    accent2: "#06B6D4",
-    success: "#22C55E",
-    warning: "#FACC15",
-    danger: "#FF2A6D",
-    text: "#F8FAFC",
-    textMuted: "#C4B5FD",
-    stroke: "#06B6D4",
-    cornerRadius: 6,
-    strokeThickness: 2,
-    font: "GothamBold",
-    bodyFont: "RobotoMono",
-    gradientAngle: 120,
-    gradientLight: "#2B1B54",
-    gradientDark: "#120B24",
-    panelTransparency: 0.05,
-    buttonStyle: "neon"
+    colors: ["#FF3D7F", "#19E6E6", "#0E0B10"],
+    shape: { style: "neon", gloss: false, shadow: "glow", cornerRadius: 4, strokeThickness: 1.5, font: "Sarpanch", bodyFont: "RobotoMono", gradientAngle: 120, panelTransparency: 0.06 }
   },
   "minimal-dark": {
-    bg: "#111318",
-    surface: "#181B22",
-    surfaceAlt: "#222631",
-    accent: "#6366F1",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#F8FAFC",
-    textMuted: "#94A3B8",
-    stroke: "#334155",
-    cornerRadius: 12,
-    strokeThickness: 1.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#252A36",
-    gradientDark: "#161920",
-    panelTransparency: 0.04,
-    buttonStyle: "flat"
+    colors: ["#FF7849", "#2BC4B4", "#141517"],
+    shape: { style: "flat", gloss: false, shadow: "none", cornerRadius: 12, strokeThickness: 1, font: "BuilderSansBold", bodyFont: "BuilderSansMedium", gradientAngle: 90, panelTransparency: 0 }
   },
   "minimal-light": {
-    bg: "#E2E8F0",
-    surface: "#F8FAFC",
-    surfaceAlt: "#FFFFFF",
-    accent: "#2563EB",
-    accent2: "#0EA5E9",
-    success: "#16A34A",
-    warning: "#D97706",
-    danger: "#DC2626",
-    text: "#0F172A",
-    textMuted: "#475569",
-    stroke: "#CBD5E1",
-    cornerRadius: 12,
-    strokeThickness: 1.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#FFFFFF",
-    gradientDark: "#F1F5F9",
-    panelTransparency: 0,
-    buttonStyle: "flat"
+    colors: ["#1F7AE0", "#E8743B", "#F2F3F5"],
+    shape: { style: "flat", gloss: false, shadow: "none", cornerRadius: 12, strokeThickness: 1, font: "BuilderSansBold", bodyFont: "BuilderSansMedium", gradientAngle: 90, panelTransparency: 0 }
   },
   military: {
-    bg: "#141812",
-    surface: "#1F261C",
-    surfaceAlt: "#2B3427",
-    accent: "#84CC16",
-    accent2: "#EAB308",
-    success: "#4ADE80",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#ECFCCB",
-    textMuted: "#A3B18A",
-    stroke: "#4D5E44",
-    cornerRadius: 4,
-    strokeThickness: 2,
-    font: "RobotoMono",
-    bodyFont: "SourceSansBold",
-    gradientAngle: 90,
-    gradientLight: "#2F3A2B",
-    gradientDark: "#1A2017",
-    panelTransparency: 0.05,
-    buttonStyle: "bevel"
+    colors: ["#D7A43C", "#8DB65A", "#171A13"],
+    shape: { style: "bevel", gloss: false, shadow: "hard", cornerRadius: 4, strokeThickness: 2, font: "Oswald", bodyFont: "SourceSansBold", gradientAngle: 90, panelTransparency: 0.05 }
   },
   cartoon: {
-    bg: "#FFFBEB",
-    surface: "#FEF3C7",
-    surfaceAlt: "#FFFFFF",
-    accent: "#FF5E7E",
-    accent2: "#38BDF8",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#1E293B",
-    textMuted: "#64748B",
-    stroke: "#1E293B",
-    cornerRadius: 18,
-    strokeThickness: 3.5,
-    font: "FredokaOne",
-    bodyFont: "GothamBold",
-    gradientAngle: 90,
-    gradientLight: "#FFFFFF",
-    gradientDark: "#FDE68A",
-    panelTransparency: 0,
-    buttonStyle: "glossy"
+    colors: ["#FF5A7A", "#2FB8F0", "#FFF4DC"],
+    shape: { style: "sticker", gloss: false, shadow: "soft", cornerRadius: 18, strokeThickness: 3, font: "LuckiestGuy", bodyFont: "GothamBold", gradientAngle: 90, panelTransparency: 0 }
   },
   glam: {
-    bg: "#261224",
-    surface: "#3B1938",
-    surfaceAlt: "#52224E",
-    accent: "#F472B6",
-    accent2: "#FCD34D",
-    success: "#34D399",
-    warning: "#FBBF24",
-    danger: "#FB7185",
-    text: "#FFF1F2",
-    textMuted: "#FBCFE8",
-    stroke: "#FBCFE8",
-    cornerRadius: 16,
-    strokeThickness: 2.5,
-    font: "GothamBold",
-    bodyFont: "GothamMedium",
-    gradientAngle: 120,
-    gradientLight: "#6B2D66",
-    gradientDark: "#2E122B",
-    panelTransparency: 0.02,
-    buttonStyle: "glossy"
+    colors: ["#FF5FA8", "#FFCF5C", "#2A1027"],
+    shape: { style: "glossy", gloss: true, shadow: "soft", cornerRadius: 18, strokeThickness: 2, font: "GothamBlack", bodyFont: "GothamMedium", gradientAngle: 120, panelTransparency: 0.02 }
   },
   cozy: {
-    bg: "#172A2A",
-    surface: "#213E3B",
-    surfaceAlt: "#2C524E",
-    accent: "#34D399",
-    accent2: "#FBBF24",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    danger: "#EF4444",
-    text: "#ECFDF5",
-    textMuted: "#A7F3D0",
-    stroke: "#A7F3D0",
-    cornerRadius: 14,
-    strokeThickness: 2,
-    font: "FredokaOne",
-    bodyFont: "GothamMedium",
-    gradientAngle: 90,
-    gradientLight: "#376661",
-    gradientDark: "#1D3633",
-    panelTransparency: 0.03,
-    buttonStyle: "bevel"
+    colors: ["#3D976E", "#E89B4F", "#F6F1E7"],
+    shape: { style: "soft", gloss: false, shadow: "soft", cornerRadius: 20, strokeThickness: 2, font: "FredokaOne", bodyFont: "Nunito", gradientAngle: 90, panelTransparency: 0 }
   }
+};
+var GUI_THEMES = Object.fromEntries(
+  Object.entries(THEME_SPECS).map(([name, spec]) => [name, { ...paletteFrom(spec.colors, spec.mode), ...spec.override, ...spec.shape }])
+);
+var STYLE_TOKENS = {
+  glossy: { gloss: true, shadow: "soft" },
+  bevel: { gloss: false, shadow: "hard" },
+  neon: { gloss: false, shadow: "glow", strokeThickness: 1.5 },
+  flat: { gloss: false, shadow: "none", strokeThickness: 1 },
+  sticker: { gloss: false, shadow: "soft", strokeThickness: 3 },
+  chunky: { gloss: false, shadow: "hard", strokeThickness: 3.5 },
+  soft: { gloss: false, shadow: "soft", cornerRadius: 20 },
+  tactical: { gloss: false, shadow: "none", cornerRadius: 2, strokeThickness: 1, font: "Oswald", bodyFont: "RobotoMono" },
+  pixel: { gloss: false, shadow: "hard", cornerRadius: 0, strokeThickness: 3, font: "Arcade", bodyFont: "RobotoMono" },
+  ornate: { gloss: false, shadow: "soft", strokeThickness: 2.5, font: "Fondamento", bodyFont: "Merriweather" }
+};
+var STYLE_LOOKS = {
+  glossy: { panelFill: "gradient", controlFill: "gloss", stroke: "stroke", strokeTransparency: 0, shadowParts: ["panel"] },
+  bevel: { panelFill: "gradient", controlFill: "tone", stroke: "stroke", strokeTransparency: 0, shadowParts: ["control"] },
+  neon: { panelFill: "solid", controlFill: "solid", stroke: "accent", strokeTransparency: 0, shadowParts: ["panel", "control"] },
+  flat: { panelFill: "solid", controlFill: "solid", stroke: "stroke", strokeTransparency: 0, shadowParts: [] },
+  sticker: { panelFill: "solid", controlFill: "solid", stroke: "rim", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  chunky: { panelFill: "solid", controlFill: "cel", stroke: "outline", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  soft: { panelFill: "solid", controlFill: "solid", stroke: "none", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  tactical: { panelFill: "solid", controlFill: "solid", stroke: "accent", strokeTransparency: 0.35, shadowParts: [], extra: "rail" },
+  pixel: { panelFill: "solid", controlFill: "solid", stroke: "outline", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
+  ornate: { panelFill: "gradient", controlFill: "tone", stroke: "accent", strokeTransparency: 0, shadowParts: ["panel"], extra: "inner" }
 };
 var GUI_TEMPLATES = [
   "hud",
@@ -42105,7 +42799,12 @@ var GUI_TEMPLATES = [
   "gacha-summon",
   "battle-pass",
   "combat-hud",
-  "character-loadout"
+  "character-loadout",
+  "main-menu",
+  "pause",
+  "results",
+  "codes",
+  "rebirth"
 ];
 var GUI_NODE_KINDS = [
   "frame",
@@ -42125,15 +42824,37 @@ var GUI_NODE_KINDS = [
   "tabs",
   "toggle",
   "slider",
-  "toast"
+  "toast",
+  "icon"
+];
+var GUI_QA_RULES = [
+  "emoji-text",
+  "high-gui-count",
+  "reset-on-spawn-hud",
+  "zindex-conflict",
+  "pixel-size-root",
+  "missing-aspect-constraint",
+  "missing-text-constraint",
+  "low-contrast-text",
+  "unsafe-top-bar",
+  "nine-slice-missing-center",
+  "scroll-missing-auto-canvas",
+  "unselectable-button",
+  "tiny-touch-target",
+  "unknown-icon",
+  "icon-atlas-missing",
+  "placeholder-copy",
+  "font-overload",
+  "radius-nesting",
+  "text-glyph-button"
 ];
 var MAX_GUI_NODES = 600;
-function round42(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function round42(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
-function clamp(n, min, max) {
-  return Math.max(min, Math.min(max, n));
+function clamp2(n2, min, max) {
+  return Math.max(min, Math.min(max, n2));
 }
 function color3Val(c, fallbackHex) {
   const rgb = parseColor(c ?? fallbackHex, parseColor(fallbackHex));
@@ -42147,25 +42868,75 @@ function udim2Scale(sx, sy, ox = 0, oy = 0) {
     ]
   };
 }
+var DEFAULT_THEME = "minimal-dark";
+var COLOR_TOKENS = [
+  "bg",
+  "surface",
+  "surfaceAlt",
+  "accent",
+  "accent2",
+  "success",
+  "warning",
+  "danger",
+  "text",
+  "textMuted",
+  "stroke",
+  "outline",
+  "gradientLight",
+  "gradientDark"
+];
+function pickName(kind, value, valid) {
+  const key = String(value).trim().toLowerCase();
+  if (!valid.includes(key)) throw new Error(`Unknown ${kind} "${String(value)}"; ${kind === "theme" ? "themes" : `${kind}s`}: ${valid.join(", ")}`);
+  return key;
+}
 function resolveTheme(input2) {
-  const baseDefault = GUI_THEMES["minimal-dark"];
-  if (!input2) return { name: "minimal-dark", tokens: { ...baseDefault } };
-  if (typeof input2 === "string") {
-    const key = input2.trim().toLowerCase();
-    const found = GUI_THEMES[key];
-    if (found) return { name: key, tokens: { ...found } };
-    return { name: "minimal-dark", tokens: { ...baseDefault } };
+  const raw = input2;
+  if (raw !== void 0 && typeof raw !== "string" && !isPlainObject3(raw)) {
+    throw new Error("theme must be a theme name or { base, style, palette or palette_from, mode, tokens }");
   }
-  const baseName = (input2.base ?? "minimal-dark").trim().toLowerCase();
-  const base = GUI_THEMES[baseName] ?? baseDefault;
-  const overrides = input2.tokens ?? {};
-  const merged = { ...base };
-  for (const [k, v] of Object.entries(overrides)) {
-    if (v !== void 0 && k in merged) {
-      merged[k] = v;
+  const spec = input2 === void 0 || input2 === "" ? {} : typeof input2 === "string" ? { base: input2 } : input2;
+  const baseName = spec.base === void 0 ? DEFAULT_THEME : pickName("theme", spec.base, Object.keys(GUI_THEMES));
+  const tokens = { ...GUI_THEMES[baseName] };
+  let name = baseName;
+  if (spec.palette !== void 0 && spec.palette_from !== void 0) throw new Error("Give either palette or palette_from, not both");
+  if (spec.mode !== void 0 && spec.palette_from === void 0) throw new Error("mode applies to palette_from only");
+  if (spec.palette !== void 0) {
+    const pal = pickName("palette", spec.palette, Object.keys(GUI_PALETTES));
+    Object.assign(tokens, paletteFrom(GUI_PALETTES[pal].colors, GUI_PALETTES[pal].mode));
+    name += `+${pal}`;
+  } else if (spec.palette_from !== void 0) {
+    Object.assign(tokens, paletteFrom(spec.palette_from, spec.mode));
+    name += "+palette";
+  }
+  const overrides = { ...isPlainObject3(spec.tokens) ? spec.tokens : {} };
+  if (overrides.buttonStyle !== void 0 && overrides.style === void 0) overrides.style = overrides.buttonStyle;
+  delete overrides.buttonStyle;
+  const styleIn = spec.style ?? overrides.style;
+  if (styleIn !== void 0) {
+    const style = pickName("style", styleIn, GUI_STYLES);
+    Object.assign(tokens, STYLE_TOKENS[style], { style });
+    if (spec.style !== void 0) name += `+${style}`;
+  }
+  delete overrides.style;
+  if (overrides.shadow !== void 0 && !GUI_SHADOWS.includes(overrides.shadow)) {
+    throw new Error(`Unknown shadow "${String(overrides.shadow)}"; shadows: ${GUI_SHADOWS.join(", ")}`);
+  }
+  const unread = [-1, -1, -1];
+  for (const k of COLOR_TOKENS) {
+    const v = overrides[k];
+    if (v !== void 0 && parseColor(v, unread) === unread) {
+      throw new Error(`tokens.${k}: ${JSON.stringify(v)} is not a colour (use #RRGGBB)`);
     }
   }
-  return { name: `${baseName}+custom`, tokens: merged };
+  let custom2 = styleIn !== void 0 && spec.style === void 0;
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v === void 0 || !(k in tokens)) continue;
+    tokens[k] = v;
+    custom2 = true;
+  }
+  if (custom2) name += "+custom";
+  return { name, tokens };
 }
 function makeCorner(px) {
   return {
@@ -42279,12 +43050,17 @@ function applyNineSlice(props, spec) {
   };
   props.SliceScale = round42(spec.sliceScale ?? 1);
 }
+function fontFor(node2, tokens, fallback) {
+  if (node2.font === "display") return tokens.font;
+  if (node2.font === "body") return tokens.bodyFont;
+  return node2.font ?? fallback;
+}
 function makeTextProps(node2, tokens, defaults) {
   const scaled = node2.textScaled ?? defaults.textScaled ?? true;
   const props = {
     Text: node2.text ?? defaults.text ?? "",
     TextColor3: color3Val(node2.textColor, defaults.color ?? tokens.text),
-    Font: { Enum: node2.font ?? defaults.font ?? tokens.bodyFont },
+    Font: { Enum: fontFor(node2, tokens, defaults.font ?? tokens.bodyFont) },
     TextScaled: scaled,
     TextWrapped: true,
     TextXAlignment: { Enum: node2.textX ?? defaults.xAlign ?? "Center" },
@@ -42309,6 +43085,102 @@ function contrastText(bgHex) {
   const lightRgb = parseColor("#FFFFFF");
   return wcagContrast(bgRgb, darkRgb) >= wcagContrast(bgRgb, lightRgb) ? "#0F172A" : "#FFFFFF";
 }
+var ASSET_URI = /^(rbxassetid|rbxasset|rbxthumb|rbxhttp|https?):\/\//i;
+function gridItemArt(art) {
+  if (art === void 0 || art === null || art === "") return {};
+  const v = String(art);
+  if (/^\d{1,20}$/.test(v)) return { image: `rbxassetid://${v}` };
+  return ASSET_URI.test(v) ? { image: v } : { icon: v };
+}
+function editDistance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const up = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = up;
+    }
+  }
+  return row[b.length];
+}
+function suggestIcon(name) {
+  const n2 = name.toLowerCase().trim();
+  let best;
+  let bestScore = Infinity;
+  for (const cand of ICON_NAMES) {
+    const d = editDistance(n2, cand);
+    const prefix = n2.length >= 3 && (n2.startsWith(cand) || cand.startsWith(n2));
+    if (d > 2 && !prefix) continue;
+    const score = prefix ? Math.min(d, 2) : d;
+    if (score < bestScore) {
+      best = cand;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+var CURRENCY_ICONS = [
+  [/\b(gems?|diamonds?|crystals?|jewels?|rub(y|ies)|emeralds?|sapphires?)\b/, "gem"],
+  [/\b(cash|money|bucks?|dollars?|bills?)\b/, "cash"],
+  [/\b(wins?|trophy|trophies|cups?|victor(y|ies))\b/, "trophy"],
+  [/\b(kills?|skulls?|bones?)\b/, "skull"],
+  [/\b(rebirths?|prestiges?)\b/, "refresh"],
+  [/\b(stars?|shards?)\b/, "star"],
+  [/\b(hearts?|lives|life)\b/, "heart"],
+  [/\b(energy|power|volts?|bolts?)\b/, "bolt"],
+  [/\bkeys?\b/, "key"],
+  [/\beggs?\b/, "egg"],
+  [/\b(luck|clovers?)\b/, "clover"]
+];
+function currencyIcon(name) {
+  const words = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+  return CURRENCY_ICONS.find(([re]) => re.test(words))?.[1] ?? "coin";
+}
+function mixHex(a, b, t) {
+  const ca = parseColor(a);
+  const cb = parseColor(b);
+  const hex3 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
+  return `#${hex3(0)}${hex3(1)}${hex3(2)}`.toUpperCase();
+}
+function iconChild(state, raw, placement, at) {
+  const icon = typeof raw === "string" ? raw : String(raw);
+  if (!isIconName(icon)) {
+    if (!state.unknown.has(icon)) state.unknown.set(icon, at);
+    return void 0;
+  }
+  state.used.add(icon);
+  if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
+  const out = iconNode(icon, { ...placement, atlas: state.atlas });
+  if (out.className === "Frame") state.native.set(out, icon);
+  return out;
+}
+function leadingIconRow(target2, glyph, label, padded) {
+  glyph.properties = { ...glyph.properties, LayoutOrder: 1 };
+  label.properties = { ...label.properties, LayoutOrder: 2 };
+  label.children = [{ name: "UIFlexItem", className: "UIFlexItem", properties: { FlexMode: { Enum: "Fill" } } }, ...label.children ?? []];
+  target2.children ??= [];
+  target2.children.push({
+    name: "UIListLayout",
+    className: "UIListLayout",
+    properties: {
+      FillDirection: { Enum: "Horizontal" },
+      HorizontalAlignment: { Enum: "Center" },
+      VerticalAlignment: { Enum: "Center" },
+      SortOrder: { Enum: "LayoutOrder" },
+      Padding: { UDim: [0.03, 0] }
+    }
+  });
+  if (padded) {
+    target2.children.push({
+      name: "UIPadding",
+      className: "UIPadding",
+      properties: { PaddingLeft: { UDim: [0.05, 0] }, PaddingRight: { UDim: [0.05, 0] } }
+    });
+  }
+  target2.children.push(glyph, label);
+}
 function makeTopGloss(cornerPx) {
   return {
     name: "TopGloss",
@@ -42324,7 +43196,7 @@ function makeTopGloss(cornerPx) {
       ZIndex: 1
     },
     children: [
-      makeCorner(Math.max(4, cornerPx - 2)),
+      makeCorner(nest(cornerPx)),
       {
         name: "GlossFade",
         className: "UIGradient",
@@ -42355,9 +43227,186 @@ function variantColor(variant, tokens) {
       return tokens.accent;
   }
 }
-function compileGuiNode(node2, tokens, counter) {
-  counter.count += 1;
-  if (counter.count > MAX_GUI_NODES) {
+function nest(r) {
+  if (r >= 99) return 99;
+  return r <= 2 ? 0 : r - Math.max(2, Math.round(r * 0.25));
+}
+function fitRadius(state, desired) {
+  const r = Math.max(0, Math.round(desired));
+  return state.radius === void 0 ? r : Math.min(r, nest(state.radius));
+}
+function insideRadius(state, parent, desired) {
+  return parent > 0 && parent < 99 ? Math.min(Math.max(0, Math.round(desired)), nest(parent)) : fitRadius(state, desired);
+}
+function pillRadius(tokens, state, parent) {
+  return tokens.cornerRadius >= 6 ? 99 : insideRadius(state, parent, tokens.cornerRadius);
+}
+function strokeColorFor(tokens) {
+  switch (STYLE_LOOKS[tokens.style].stroke) {
+    case "outline":
+      return tokens.outline;
+    case "accent":
+      return tokens.accent;
+    case "rim":
+      return "#FFFFFF";
+    default:
+      return tokens.stroke;
+  }
+}
+function styleStroke(tokens, part, override) {
+  const look = STYLE_LOOKS[tokens.style];
+  if (look.stroke === "none" && !override?.color && override?.thickness === void 0) return void 0;
+  const thickness = override?.thickness ?? (part === "panel" ? tokens.strokeThickness : Math.max(1, tokens.strokeThickness * 0.85));
+  const node2 = makeStroke(override?.color ?? strokeColorFor(tokens), thickness, look.strokeTransparency);
+  if (tokens.style === "pixel") node2.properties.LineJoinMode = { Enum: "Miter" };
+  return node2;
+}
+function controlStops(tokens, fill) {
+  switch (STYLE_LOOKS[tokens.style].controlFill) {
+    case "gloss":
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor(fill)]
+      ];
+    case "tone":
+      return [
+        [0, [1, 1, 1]],
+        [1, parseColor("#B4B4B4")]
+      ];
+    case "cel":
+      return [
+        [0, [1, 1, 1]],
+        [0.6, [1, 1, 1]],
+        [0.605, [0.78, 0.78, 0.78]],
+        [1, [0.78, 0.78, 0.78]]
+      ];
+    default:
+      return void 0;
+  }
+}
+function controlFill(tokens, fill) {
+  const stops = controlStops(tokens, fill);
+  return stops && { name: "UIGradient", className: "UIGradient", properties: { Rotation: 90, Color: colorSeq(stops) } };
+}
+function shownFill(tokens, fill, t) {
+  const stops = controlStops(tokens, fill);
+  if (!stops) return fill;
+  let mult = stops[stops.length - 1][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [ta, ca] = stops[i - 1];
+    const [tb, cb] = stops[i];
+    if (t > tb) continue;
+    const f = tb > ta ? (t - ta) / (tb - ta) : 0;
+    mult = [0, 1, 2].map((j) => ca[j] + (cb[j] - ca[j]) * f);
+    break;
+  }
+  const base = parseColor(fill);
+  const hex3 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
+  return `#${hex3(0)}${hex3(1)}${hex3(2)}`.toUpperCase();
+}
+var PART_INDEX = { panel: 0, card: 1, control: 2 };
+function makeShadow(tokens, part, fill) {
+  if (tokens.shadow === "none") return void 0;
+  const look = STYLE_LOOKS[tokens.style];
+  const parts2 = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
+  if (!parts2.includes(part)) return void 0;
+  const k = PART_INDEX[part];
+  let color2 = tokens.outline;
+  let blur = 0;
+  let off = [0, 0];
+  let transparency = 0;
+  if (tokens.shadow === "glow") {
+    color2 = tokens.accent;
+    blur = [0.04, 0.12, 0.25][k];
+    transparency = part === "panel" ? 0.65 : 0.45;
+  } else if (tokens.shadow === "hard") {
+    if (tokens.style === "bevel") color2 = mixHex(fill, "#000000", 0.45);
+    off = [tokens.style === "pixel" ? [8e-3, 0.025, 0.03][k] : 0, [0.012, 0.06, 0.1][k]];
+  } else {
+    blur = [0.05, 0.15, 0.2][k];
+    off = [0, [0.012, 0.04, 0.06][k]];
+    transparency = tokens.style === "soft" ? 0.72 : 0.55;
+  }
+  return {
+    name: "UIShadow",
+    className: "UIShadow",
+    properties: {
+      Color: color3Val(color2, "#000000"),
+      Transparency: transparency,
+      BlurRadius: { UDim: [blur, 0] },
+      Offset: udim2Scale(off[0], off[1]),
+      ShowBehindParent: false
+    }
+  };
+}
+function panelExtra(tokens, radius) {
+  const extra = STYLE_LOOKS[tokens.style].extra;
+  if (extra === "rail") {
+    return {
+      name: "Rail",
+      className: "Frame",
+      properties: {
+        AnchorPoint: { Vector2: [0, 0.5] },
+        Position: udim2Scale(0, 0.5),
+        Size: udim2Scale(0, 1, 3, -16),
+        BackgroundColor3: color3Val(tokens.accent, tokens.accent),
+        BorderSizePixel: 0
+      }
+    };
+  }
+  if (extra === "inner") {
+    return {
+      name: "InnerBorder",
+      className: "Frame",
+      properties: {
+        AnchorPoint: { Vector2: [0.5, 0.5] },
+        Position: udim2Scale(0.5, 0.5),
+        Size: udim2Scale(1, 1, -12, -12),
+        BackgroundTransparency: 1,
+        BorderSizePixel: 0
+      },
+      children: [makeCorner(nest(radius)), makeStroke(tokens.accent, 1, 0.45)]
+    };
+  }
+  return void 0;
+}
+function fillShading(tokens, fill, radius) {
+  const out = [];
+  const g = controlFill(tokens, fill);
+  if (g) out.push(g);
+  if (tokens.gloss) out.push(makeTopGloss(radius));
+  return out;
+}
+function decorate(tokens, part, o) {
+  const look = STYLE_LOOKS[tokens.style];
+  const out = [makeCorner(o.radius)];
+  if (o.stroke !== false) {
+    const st = styleStroke(tokens, part, o.stroke);
+    if (st) out.push(st);
+  }
+  if (o.image) return out;
+  if (part === "panel" && o.gradient !== false && (look.panelFill === "gradient" || o.gradient)) {
+    const [a, b] = o.gradient || [tokens.gradientLight, tokens.gradientDark];
+    out.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
+  }
+  if (part === "control") {
+    const g = controlFill(tokens, o.fill);
+    if (g) out.push(g);
+  }
+  if (!o.noShadow) {
+    const sh = makeShadow(tokens, part, o.fill);
+    if (sh) out.push(sh);
+  }
+  if (part === "control" && tokens.gloss && !o.layout) out.push(makeTopGloss(o.radius));
+  if (part === "panel" && !o.layout) {
+    const ex = panelExtra(tokens, o.radius);
+    if (ex) out.push(ex);
+  }
+  return out;
+}
+function compileGuiNode(node2, tokens, state) {
+  state.count += 1;
+  if (state.count > MAX_GUI_NODES) {
     throw new Error(`GUI exceeds ${MAX_GUI_NODES} instances; split screens or paginate lists`);
   }
   const kind = node2.kind ?? "frame";
@@ -42381,7 +43430,7 @@ function compileGuiNode(node2, tokens, counter) {
     if (node2.autoSize) props.AutomaticSize = { Enum: node2.autoSize };
     return props;
   };
-  const attachModifiers = (target2, isText = false, isInteractive = false) => {
+  const attachModifiers = (target2, isText = false, isInteractive = false, radius) => {
     target2.children ??= [];
     if (node2.layout) target2.children.push(makeLayoutNode(node2.layout));
     if (node2.padding !== void 0) target2.children.push(makePadding(node2.padding));
@@ -42398,20 +43447,27 @@ function compileGuiNode(node2, tokens, counter) {
       });
     }
     if (node2.children) {
+      const outer = state.radius;
+      if (radius !== void 0 && radius > 0 && radius < 99) state.radius = radius;
       for (const child of node2.children) {
-        target2.children.push(compileGuiNode(child, tokens, counter));
+        target2.children.push(compileGuiNode(child, tokens, state));
       }
+      state.radius = outer;
     }
     return target2;
   };
+  const R = tokens.cornerRadius;
+  const ownRadius = (desired = R) => node2.cornerRadius !== void 0 ? Math.max(0, Math.round(node2.cornerRadius)) : fitRadius(state, desired);
+  const hasLayout = Boolean(node2.layout);
+  const strokeIn = node2.strokeColor !== void 0 || node2.strokeThickness !== void 0 ? { color: node2.strokeColor, thickness: node2.strokeThickness } : void 0;
   if (kind === "header") {
+    const r = ownRadius();
     const headerNode = {
       name: node2.name || "Header",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0),
       children: [
-        makeCorner(Math.max(4, tokens.cornerRadius - 2)),
-        makeStroke(tokens.stroke, Math.max(1, tokens.strokeThickness * 0.75)),
+        ...decorate(tokens, "card", { fill: node2.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "TitleLabel",
           className: "TextLabel",
@@ -42432,6 +43488,7 @@ function compileGuiNode(node2, tokens, counter) {
       ]
     };
     if (node2.showClose !== false) {
+      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: shownFill(tokens, tokens.danger, 0.5) }, "CloseButton");
       headerNode.children.push({
         name: "CloseButton",
         className: "TextButton",
@@ -42443,45 +43500,40 @@ function compileGuiNode(node2, tokens, counter) {
           BorderSizePixel: 0,
           AutoButtonColor: true,
           Selectable: true,
-          Text: "X",
-          TextColor3: color3Val(contrastText(tokens.danger), "#FFFFFF"),
-          Font: { Enum: tokens.font },
-          TextScaled: true,
-          TextWrapped: true
+          Text: ""
         },
         children: [
-          makeCorner(8),
+          ...decorate(tokens, "control", { fill: tokens.danger, radius: insideRadius(state, r, R) }),
           makeAspect(1),
-          makeStroke(tokens.stroke, 1.5),
-          makeTextConstraint(12, 26),
-          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+          glyph
         ]
       });
     }
-    return attachModifiers(headerNode);
+    return attachModifiers(headerNode, false, false, r);
   }
   if (kind === "currency") {
     const pillColor = node2.bg ?? tokens.surface;
     const accent = node2.barColor ?? tokens.accent;
+    const r = ownRadius();
+    const glyph = iconChild(
+      state,
+      node2.icon ?? currencyIcon(node2.name ?? ""),
+      { size: [0.2, 0.86], pos: [0.04, 0.5], anchor: [0, 0.5], ink: node2.iconColor ?? accent, surface: pillColor, zIndex: 2 },
+      node2.name || "CurrencyPill"
+    );
     const pill = {
       name: node2.name || "CurrencyPill",
       className: "Frame",
       properties: baseProps(pillColor, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(accent, Math.max(1.5, tokens.strokeThickness)),
-        {
-          name: "CoinBadge",
-          className: "Frame",
-          properties: {
-            Size: udim2Scale(0.18, 0.72),
-            Position: udim2Scale(0.05, 0.5),
-            AnchorPoint: { Vector2: [0, 0.5] },
-            BackgroundColor3: color3Val(accent, tokens.accent),
-            BorderSizePixel: 0
-          },
-          children: [makeCorner(99), makeAspect(1)]
-        },
+        ...decorate(tokens, "card", {
+          fill: pillColor,
+          radius: r,
+          layout: hasLayout,
+          stroke: node2.barColor !== void 0 ? { color: node2.strokeColor ?? node2.barColor, thickness: node2.strokeThickness } : strokeIn
+        }),
+        ...glyph ? [glyph] : [],
         {
           name: "AmountLabel",
           className: "TextLabel",
@@ -42503,6 +43555,7 @@ function compileGuiNode(node2, tokens, counter) {
       ]
     };
     if (node2.showPlus !== false) {
+      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: shownFill(tokens, tokens.success, 0.5) }, "AddButton");
       pill.children.push({
         name: "AddButton",
         className: "TextButton",
@@ -42514,33 +43567,31 @@ function compileGuiNode(node2, tokens, counter) {
           BorderSizePixel: 0,
           AutoButtonColor: true,
           Selectable: true,
-          Text: "+",
-          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
-          Font: { Enum: tokens.font },
-          TextScaled: true
+          Text: ""
         },
         children: [
-          makeCorner(8),
+          ...decorate(tokens, "control", { fill: tokens.success, radius: insideRadius(state, r, R) }),
           makeAspect(1),
-          makeTextConstraint(12, 24),
-          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
+          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+          plus
         ]
       });
     }
-    return attachModifiers(pill);
+    return attachModifiers(pill, false, false, r);
   }
   if (kind === "bar") {
     const val = node2.value ?? 75;
     const max = Math.max(1, node2.max ?? 100);
-    const ratio = clamp(val / max, 0.02, 1);
-    const fillHex = node2.barColor ?? tokens.success;
+    const ratio = clamp2(val / max, 0.02, 1);
+    const fillHex = node2.barColor ?? (node2.variant ? variantColor(node2.variant, tokens) : tokens.success);
+    const r = ownRadius();
+    const fillR = insideRadius(state, r, r);
     const barNode = {
       name: node2.name || "ProgressBar",
       className: "Frame",
       properties: baseProps(tokens.bg, 0.1),
       children: [
-        makeCorner(Math.min(14, tokens.cornerRadius)),
-        makeStroke(tokens.stroke, Math.max(1.5, tokens.strokeThickness * 0.8)),
+        ...decorate(tokens, "card", { fill: node2.bg ?? tokens.bg, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "Fill",
           className: "Frame",
@@ -42551,17 +43602,15 @@ function compileGuiNode(node2, tokens, counter) {
             BackgroundColor3: color3Val(fillHex, tokens.success),
             BorderSizePixel: 0
           },
-          children: [
-            makeCorner(Math.min(12, tokens.cornerRadius)),
-            ...tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(Math.min(10, tokens.cornerRadius))] : []
-          ]
+          children: [makeCorner(fillR), ...fillShading(tokens, fillHex, fillR)]
         },
         {
+          // With an icon over the bar's left end, the label centres in the rest of the bar so long text clears it.
           name: "BarLabel",
           className: "TextLabel",
           properties: {
-            Size: udim2Scale(0.92, 0.82),
-            Position: udim2Scale(0.5, 0.5),
+            Size: udim2Scale(node2.icon ? 0.82 : 0.92, 0.82),
+            Position: udim2Scale(node2.icon ? 0.55 : 0.5, 0.5),
             AnchorPoint: { Vector2: [0.5, 0.5] },
             BackgroundTransparency: 1,
             BorderSizePixel: 0,
@@ -42576,19 +43625,37 @@ function compileGuiNode(node2, tokens, counter) {
         }
       ]
     };
-    return attachModifiers(barNode);
+    if (node2.icon) {
+      const glyph = iconChild(
+        state,
+        node2.icon,
+        // 1.5 bar heights, but never wider than a quarter of the bar: on chunky bars it ends before the label starts.
+        { size: [0.26, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node2.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
+        node2.name || "ProgressBar"
+      );
+      if (glyph) barNode.children.push(glyph);
+    }
+    return attachModifiers(barNode, false, false, r);
   }
   if (kind === "slot") {
     const rarity = node2.rarity ?? "common";
     const rarityHex = RARITY_COLORS[rarity];
     const hasPrice = Boolean(node2.price);
+    const tile = mixHex(tokens.surfaceAlt, rarityHex, 0.75);
+    const r = ownRadius();
+    const innerR = insideRadius(state, r, R);
+    const glyph = node2.icon && !node2.image ? iconChild(state, node2.icon, { size: [0.84, 0.84], ink: node2.iconColor ?? contrastText(tile), surface: tile }, node2.name || "ItemSlot") : void 0;
     const slotNode = {
       name: node2.name || "ItemSlot",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.02),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(rarityHex, Math.max(2, tokens.strokeThickness)),
+        ...decorate(tokens, "card", {
+          fill: node2.bg ?? tokens.surfaceAlt,
+          radius: r,
+          layout: hasLayout,
+          stroke: { color: node2.strokeColor ?? rarityHex, thickness: node2.strokeThickness ?? Math.max(2, tokens.strokeThickness) }
+        }),
         {
           name: "IconArea",
           className: node2.image ? "ImageLabel" : "Frame",
@@ -42608,7 +43675,7 @@ function compileGuiNode(node2, tokens, counter) {
             BackgroundTransparency: 0.25,
             BorderSizePixel: 0
           },
-          children: [makeCorner(10), makeAspect(1)]
+          children: [makeCorner(innerR), makeAspect(1), ...glyph ? [glyph] : []]
         },
         {
           name: "ItemTitle",
@@ -42645,7 +43712,7 @@ function compileGuiNode(node2, tokens, counter) {
           Font: { Enum: tokens.font },
           TextScaled: true
         },
-        children: [makeCorner(6), makeTextConstraint(10, 14)]
+        children: [makeCorner(innerR), makeTextConstraint(10, 14)]
       });
     }
     if (hasPrice) {
@@ -42666,15 +43733,13 @@ function compileGuiNode(node2, tokens, counter) {
           TextScaled: true
         },
         children: [
-          makeCorner(8),
-          makeStroke(tokens.stroke, 1.5),
+          ...decorate(tokens, "control", { fill: tokens.success, radius: innerR }),
           makeTextConstraint(11, 20),
-          ...tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel" ? [makeTopGloss(6)] : [],
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
         ]
       });
     }
-    return attachModifiers(slotNode);
+    return attachModifiers(slotNode, false, false, r);
   }
   if (kind === "grid") {
     const gridLayout = node2.itemsLayout ?? {
@@ -42682,6 +43747,7 @@ function compileGuiNode(node2, tokens, counter) {
       cellSize: [0.23, 0.44],
       padding: 0.02
     };
+    const gridR = ownRadius();
     const scrollNode = {
       name: node2.name || "ItemGrid",
       className: "ScrollingFrame",
@@ -42692,8 +43758,10 @@ function compileGuiNode(node2, tokens, counter) {
         ScrollBarThickness: 6,
         ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent)
       },
-      children: [makeCorner(tokens.cornerRadius), makePadding(0.02), makeLayoutNode(gridLayout)]
+      children: [makeCorner(gridR), makePadding(0.02), makeLayoutNode(gridLayout)]
     };
+    const outer = state.radius;
+    if (gridR > 0 && gridR < 99) state.radius = gridR;
     if (node2.items) {
       for (const [idx, item] of node2.items.entries()) {
         scrollNode.children.push(
@@ -42705,35 +43773,38 @@ function compileGuiNode(node2, tokens, counter) {
               price: item.price,
               rarity: item.rarity,
               badge: item.badge,
-              image: item.icon,
+              ...gridItemArt(item.icon),
               qty: item.qty,
               layoutOrder: idx + 1
             },
             tokens,
-            counter
+            state
           )
         );
       }
     }
-    return attachModifiers(scrollNode);
+    state.radius = outer;
+    return attachModifiers(scrollNode, false, false, gridR);
   }
   if (kind === "tabs") {
     const tabList = node2.tabs ?? ["Featured", "Gear", "Passes"];
     const active = node2.activeTab ?? 0;
     const count = Math.max(1, tabList.length);
     const tabWidth = round42((1 - 0.02 * (count - 1)) / count);
+    const r = ownRadius();
+    const tabR = insideRadius(state, r, R);
     const tabsNode = {
       name: node2.name || "TabBar",
       className: "Frame",
       properties: baseProps(tokens.bg, 0.25),
       children: [
-        makeCorner(Math.max(6, tokens.cornerRadius - 2)),
+        makeCorner(r),
         makePadding(0.04),
         makeLayoutNode({ kind: "list", direction: "Horizontal", padding: 0.02, verticalAlignment: "Center" })
       ]
     };
     for (const [idx, label] of tabList.entries()) {
-      counter.count += 1;
+      state.count += 1;
       const isSelected = idx === active;
       tabsNode.children.push({
         name: `Tab_${label.replace(/[^A-Za-z0-9_-]/g, "") || idx + 1}`,
@@ -42751,23 +43822,24 @@ function compileGuiNode(node2, tokens, counter) {
           TextScaled: true
         },
         children: [
-          makeCorner(8),
+          ...decorate(tokens, "control", { fill: isSelected ? tokens.accent : tokens.surfaceAlt, radius: tabR, noShadow: true }),
           makeTextConstraint(11, 20),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
         ]
       });
     }
-    return attachModifiers(tabsNode);
+    return attachModifiers(tabsNode, false, false, r);
   }
   if (kind === "toggle") {
     const isOn = node2.enabled ?? true;
+    const r = ownRadius();
+    const switchFill = isOn ? tokens.success : tokens.bg;
     const row = {
       name: node2.name || "ToggleRow",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.stroke, 1),
+        ...decorate(tokens, "card", { fill: node2.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "RowLabel",
           className: "TextLabel",
@@ -42802,26 +43874,26 @@ function compileGuiNode(node2, tokens, counter) {
             TextScaled: true
           },
           children: [
-            makeCorner(8),
-            makeStroke(tokens.stroke, 1),
+            ...decorate(tokens, "control", { fill: switchFill, radius: pillRadius(tokens, state, r) }),
             makeTextConstraint(11, 20),
             { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }
           ]
         }
       ]
     };
-    return attachModifiers(row);
+    return attachModifiers(row, false, false, r);
   }
   if (kind === "slider") {
-    const val = clamp(node2.value ?? 0.75, 0, 1);
+    const val = clamp2(node2.value ?? 0.75, 0, 1);
     const pct = Math.round(val * 100);
+    const r = ownRadius();
+    const trackR = pillRadius(tokens, state, r);
     const row = {
       name: node2.name || "SliderRow",
       className: "Frame",
       properties: baseProps(tokens.surfaceAlt, 0.05),
       children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.stroke, 1),
+        ...decorate(tokens, "card", { fill: node2.bg ?? tokens.surfaceAlt, radius: r, layout: hasLayout, stroke: strokeIn }),
         {
           name: "RowLabel",
           className: "TextLabel",
@@ -42850,7 +43922,7 @@ function compileGuiNode(node2, tokens, counter) {
             BorderSizePixel: 0
           },
           children: [
-            makeCorner(99),
+            makeCorner(trackR),
             {
               name: "Fill",
               className: "Frame",
@@ -42859,7 +43931,7 @@ function compileGuiNode(node2, tokens, counter) {
                 BackgroundColor3: color3Val(void 0, tokens.accent),
                 BorderSizePixel: 0
               },
-              children: [makeCorner(99)]
+              children: [makeCorner(trackR >= 99 ? 99 : insideRadius(state, trackR, trackR))]
             }
           ]
         },
@@ -42881,9 +43953,27 @@ function compileGuiNode(node2, tokens, counter) {
         }
       ]
     };
-    return attachModifiers(row);
+    return attachModifiers(row, false, false, r);
   }
   if (kind === "toast") {
+    const toastBg = node2.bg ?? tokens.surface;
+    const message = {
+      name: "MessageLabel",
+      className: "TextLabel",
+      properties: {
+        Size: udim2Scale(0.92, 0.78),
+        Position: udim2Scale(0.5, 0.5),
+        AnchorPoint: { Vector2: [0.5, 0.5] },
+        BackgroundTransparency: 1,
+        BorderSizePixel: 0,
+        Text: node2.text ?? node2.title ?? "+250 Coins Earned!",
+        TextColor3: color3Val(node2.textColor, tokens.text),
+        Font: { Enum: tokens.font },
+        TextScaled: true
+      },
+      children: [makeTextConstraint(12, 24)]
+    };
+    const r = ownRadius();
     const toastNode = {
       name: node2.name || "ToastBanner",
       className: "CanvasGroup",
@@ -42891,48 +43981,75 @@ function compileGuiNode(node2, tokens, counter) {
         ...baseProps(tokens.surface, 0.04),
         GroupTransparency: 0
       },
-      children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.accent, Math.max(1.5, tokens.strokeThickness)),
-        {
-          name: "MessageLabel",
-          className: "TextLabel",
-          properties: {
-            Size: udim2Scale(0.92, 0.78),
-            Position: udim2Scale(0.5, 0.5),
-            AnchorPoint: { Vector2: [0.5, 0.5] },
-            BackgroundTransparency: 1,
-            BorderSizePixel: 0,
-            Text: node2.text ?? node2.title ?? "+250 Coins Earned!",
-            TextColor3: color3Val(node2.textColor, tokens.text),
-            Font: { Enum: tokens.font },
-            TextScaled: true
-          },
-          children: [makeTextConstraint(12, 24)]
-        }
-      ]
+      children: decorate(tokens, "card", {
+        fill: toastBg,
+        radius: r,
+        layout: true,
+        // A toast keeps an accent edge where the style's stroke is the quiet neutral one.
+        stroke: strokeIn ?? (STYLE_LOOKS[tokens.style].stroke === "stroke" ? { color: tokens.accent, thickness: Math.max(1.5, tokens.strokeThickness) } : void 0)
+      })
     };
-    return attachModifiers(toastNode);
+    const glyph = node2.icon ? iconChild(state, node2.icon, { size: [1, 0.72], ink: node2.iconColor ?? tokens.accent, surface: toastBg }, node2.name || "ToastBanner") : void 0;
+    if (glyph) {
+      message.properties = { ...message.properties, Size: udim2Scale(0, 0.78) };
+      delete message.properties.Position;
+      delete message.properties.AnchorPoint;
+      leadingIconRow(toastNode, glyph, message, node2.padding === void 0);
+    } else {
+      toastNode.children.push(message);
+    }
+    return attachModifiers(toastNode, false, false, r);
+  }
+  if (kind === "icon") {
+    const name = node2.name || "Icon";
+    const glyph = node2.icon ? iconChild(
+      state,
+      node2.icon,
+      {
+        name,
+        ink: node2.iconColor ?? tokens.text,
+        surface: node2.bg ?? tokens.surface,
+        ...node2.zIndex !== void 0 ? { zIndex: Math.round(node2.zIndex) } : {},
+        ...node2.layoutOrder !== void 0 ? { layoutOrder: Math.round(node2.layoutOrder) } : {}
+      },
+      name
+    ) : void 0;
+    if (!node2.icon && !state.unknown.has("")) state.unknown.set("", name);
+    const placed = baseProps(tokens.surface, 1);
+    const out = glyph ?? { name, className: "Frame", properties: {}, children: [] };
+    out.properties = {
+      ...out.properties,
+      Size: placed.Size,
+      Position: placed.Position,
+      AnchorPoint: placed.AnchorPoint ?? { Vector2: [0, 0] },
+      ...placed.Visible !== void 0 ? { Visible: placed.Visible } : {},
+      BackgroundTransparency: 1,
+      BorderSizePixel: 0
+    };
+    if (node2.minSize || node2.maxSize) out.children = [...out.children ?? [], makeSizeConstraint(node2.minSize, node2.maxSize)];
+    return out;
   }
   if (kind === "panel") {
     const cls = node2.nineSlice ? "ImageLabel" : "CanvasGroup";
     const props = baseProps(tokens.surface, tokens.panelTransparency);
     if (cls === "CanvasGroup") props.GroupTransparency = 0;
     applyNineSlice(props, node2.nineSlice);
+    const r = ownRadius();
     const panelNode = {
       name: node2.name || "Panel",
       className: cls,
       properties: props,
-      children: [
-        makeCorner(node2.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node2.strokeColor ?? tokens.stroke, node2.strokeThickness ?? tokens.strokeThickness)
-      ]
+      children: decorate(tokens, "panel", {
+        fill: node2.bg ?? tokens.surface,
+        radius: r,
+        layout: hasLayout,
+        image: Boolean(node2.nineSlice),
+        stroke: strokeIn,
+        gradient: node2.gradient === false ? false : node2.gradientColors ? [node2.gradientColors[0], node2.gradientColors[1]] : node2.gradient === true ? [tokens.gradientLight, tokens.gradientDark] : void 0,
+        gradientAngle: node2.gradientAngle
+      })
     };
-    if (node2.gradient !== false && !node2.nineSlice) {
-      const grad = node2.gradientColors ?? [tokens.gradientLight, tokens.gradientDark];
-      panelNode.children.push(makeGradient(grad[0], grad[1], node2.gradientAngle ?? tokens.gradientAngle));
-    }
-    return attachModifiers(panelNode);
+    return attachModifiers(panelNode, false, false, r);
   }
   if (kind === "button") {
     const cls = node2.nineSlice ? "ImageButton" : "TextButton";
@@ -42942,32 +44059,53 @@ function compileGuiNode(node2, tokens, counter) {
       AutoButtonColor: true,
       Selectable: node2.selectable ?? true
     };
-    if (cls === "TextButton") {
-      Object.assign(
-        props,
-        makeTextProps(node2, tokens, {
-          text: node2.text ?? node2.name,
-          color: node2.textColor ?? contrastText(bgHex),
-          font: tokens.font
-        })
-      );
-    } else {
-      applyNineSlice(props, node2.nineSlice);
+    const textColor = node2.textColor ?? contrastText(bgHex);
+    const iconOnly = node2.text === "";
+    const image = cls === "ImageButton";
+    if (image) applyNineSlice(props, node2.nineSlice);
+    const r = ownRadius();
+    const glyph = node2.icon ? iconChild(
+      state,
+      node2.icon,
+      // Centred vertically, so cut-outs take the colour the button's gradient shows at mid-height.
+      { ...iconOnly ? { size: [0.62, 0.62] } : { size: [1, 0.6] }, ink: node2.iconColor ?? textColor, surface: shownFill(tokens, bgHex, 0.5) },
+      node2.name || "Button"
+    ) : void 0;
+    if (glyph || image) {
+      if (!image) props.Text = "";
+      const row = Boolean(glyph) && !iconOnly;
+      const btn2 = {
+        name: node2.name || "Button",
+        className: cls,
+        properties: props,
+        // A leading icon row lays the button's children out, so it gets no gloss frame.
+        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image })
+      };
+      const label = iconOnly ? void 0 : {
+        name: "Label",
+        className: "TextLabel",
+        properties: {
+          Size: udim2Scale(row ? 0 : 0.86, 0.72),
+          ...row ? {} : { AnchorPoint: { Vector2: [0.5, 0.5] }, Position: udim2Scale(0.5, 0.5) },
+          BackgroundTransparency: 1,
+          BorderSizePixel: 0,
+          ...makeTextProps(node2, tokens, { text: node2.text ?? node2.name, color: textColor, font: tokens.font })
+        },
+        children: [makeTextConstraint(node2.minTextSize ?? 11, node2.maxTextSize ?? 32)]
+      };
+      if (glyph && label) leadingIconRow(btn2, glyph, label, node2.padding === void 0);
+      else if (glyph) btn2.children.push(glyph);
+      else if (label) btn2.children.push(label);
+      return attachModifiers(btn2, false, true, r);
     }
+    Object.assign(props, makeTextProps(node2, tokens, { text: node2.text ?? node2.name, color: textColor, font: tokens.font }));
     const btn = {
       name: node2.name || "Button",
       className: cls,
       properties: props,
-      children: [
-        makeCorner(node2.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node2.strokeColor ?? tokens.stroke, node2.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85))
-      ]
+      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout })
     };
-    if ((tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") && !node2.nineSlice) {
-      btn.children.push(makeGradient("#FFFFFF", bgHex, 90));
-      btn.children.push(makeTopGloss(node2.cornerRadius ?? tokens.cornerRadius));
-    }
-    return attachModifiers(btn, cls === "TextButton", true);
+    return attachModifiers(btn, true, true, r);
   }
   if (kind === "label") {
     const lbl = {
@@ -42981,6 +44119,7 @@ function compileGuiNode(node2, tokens, counter) {
     return attachModifiers(lbl, true);
   }
   if (kind === "input") {
+    const inputR = ownRadius();
     const box = {
       name: node2.name || "InputBox",
       className: "TextBox",
@@ -42990,9 +44129,14 @@ function compileGuiNode(node2, tokens, counter) {
         ClearTextOnFocus: false,
         ...makeTextProps(node2, tokens, { text: node2.text ?? "" })
       },
-      children: [makeCorner(node2.cornerRadius ?? 8), makeStroke(node2.strokeColor ?? tokens.stroke, 1.5)]
+      children: [makeCorner(inputR)]
     };
-    return attachModifiers(box, true);
+    const edge = styleStroke(tokens, "card", {
+      color: node2.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : void 0),
+      thickness: node2.strokeThickness
+    });
+    if (edge) box.children.push(edge);
+    return attachModifiers(box, true, false, inputR);
   }
   if (kind === "image") {
     const props = {
@@ -43007,9 +44151,10 @@ function compileGuiNode(node2, tokens, counter) {
       properties: props
     };
     if (node2.cornerRadius !== void 0) img.children = [makeCorner(node2.cornerRadius)];
-    return attachModifiers(img);
+    return attachModifiers(img, false, false, node2.cornerRadius);
   }
   if (kind === "viewport") {
+    const vpR = ownRadius();
     const vp = {
       name: node2.name || "Preview3D",
       className: "ViewportFrame",
@@ -43018,15 +44163,15 @@ function compileGuiNode(node2, tokens, counter) {
         Ambient: color3Val("#CBD5E1", "#CBD5E1"),
         LightColor: color3Val("#FFFFFF", "#FFFFFF")
       },
-      children: [
-        makeCorner(node2.cornerRadius ?? tokens.cornerRadius),
-        makeStroke(node2.strokeColor ?? tokens.stroke, 1.5),
-        makeAspect(node2.aspectRatio ?? 1)
-      ]
+      children: [makeCorner(vpR)]
     };
-    return attachModifiers(vp);
+    const edge = styleStroke(tokens, "card", strokeIn);
+    if (edge) vp.children.push(edge);
+    vp.children.push(makeAspect(node2.aspectRatio ?? 1));
+    return attachModifiers(vp, false, false, vpR);
   }
   if (kind === "scroll") {
+    const scrollR = ownRadius();
     const sf = {
       name: node2.name || "ScrollList",
       className: "ScrollingFrame",
@@ -43037,11 +44182,12 @@ function compileGuiNode(node2, tokens, counter) {
         ScrollBarThickness: 6,
         ScrollBarImageColor3: color3Val(tokens.accent, tokens.accent)
       },
-      children: [makeCorner(node2.cornerRadius ?? 10)]
+      children: [makeCorner(scrollR)]
     };
-    return attachModifiers(sf);
+    return attachModifiers(sf, false, false, scrollR);
   }
   if (kind === "canvas") {
+    const canvasR = ownRadius();
     const cg = {
       name: node2.name || "CanvasGroup",
       className: "CanvasGroup",
@@ -43049,9 +44195,9 @@ function compileGuiNode(node2, tokens, counter) {
         ...baseProps(tokens.surface, node2.bgAlpha ?? 0),
         GroupTransparency: 0
       },
-      children: [makeCorner(node2.cornerRadius ?? tokens.cornerRadius)]
+      children: [makeCorner(canvasR)]
     };
-    return attachModifiers(cg);
+    return attachModifiers(cg, false, false, canvasR);
   }
   const frame = {
     name: node2.name || "Frame",
@@ -43059,7 +44205,41 @@ function compileGuiNode(node2, tokens, counter) {
     properties: baseProps(tokens.surface, node2.bg ? node2.bgAlpha ?? 0 : 1)
   };
   if (node2.cornerRadius !== void 0) frame.children = [makeCorner(node2.cornerRadius)];
-  return attachModifiers(frame);
+  return attachModifiers(frame, false, false, node2.cornerRadius);
+}
+function pascalName(text) {
+  const words = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+}
+function entryNames(names) {
+  const seen = /* @__PURE__ */ new Set();
+  return names.map((name, idx) => {
+    const base = pascalName(name) || `Entry${idx + 1}`;
+    let out = base;
+    for (let n2 = 2; seen.has(out); n2++) out = `${base}${n2}`;
+    seen.add(out);
+    return out;
+  });
+}
+function statRow(prefix, item, key, idx, height) {
+  const art = gridItemArt(item.icon);
+  const glyph = art.icon ? [{ kind: "icon", name: `${pascalName(art.icon) || key}Icon`, icon: art.icon, size: [0.14, 0.9], layoutOrder: 1 }] : art.image ? [{ kind: "image", name: `${key}Image`, image: art.image, size: [0.14, 0.9], aspectRatio: 1, layoutOrder: 1 }] : [];
+  return {
+    kind: "frame",
+    name: `${prefix}_${key}`,
+    size: [1, height],
+    layoutOrder: idx + 1,
+    layout: { kind: "list", direction: "Horizontal", padding: 0.03, horizontalAlignment: "Left", verticalAlignment: "Center" },
+    children: [
+      ...glyph,
+      { kind: "label", name: "Name", size: [glyph.length > 0 ? 0.53 : 0.69, 0.78], text: item.name, textX: "Left", layoutOrder: 2 },
+      { kind: "label", name: "Value", size: [0.27, 0.86], text: item.value ?? "", textX: "Right", font: "display", layoutOrder: 3 }
+    ]
+  };
+}
+function leadHeights(count, lead, gap, most) {
+  if (count <= 1) return [lead, 0];
+  return [lead, Math.min(most, (1 - lead - gap * (count - 1)) / (count - 1))];
 }
 function buildTemplateBlueprint(bp) {
   const tpl = bp.template ?? "shop";
@@ -43074,18 +44254,18 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "hud") {
     out.name ??= "MainHud";
     const currencies = bp.currencies ?? [
-      { name: "Coins", amount: "2,450", color: "#FACC15" },
-      { name: "Gems", amount: "120", color: "#38BDF8" }
+      { name: "Coins", amount: "2,450" },
+      { name: "Gems", amount: "120" }
     ];
     const bars = bp.bars ?? [
-      { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, color: "#22C55E" },
-      { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, color: "#38BDF8" }
+      { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, variant: "success", icon: "heart" },
+      { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, variant: "primary", icon: "star" }
     ];
     const hotbarItems = bp.items ?? [
-      { name: "Sword", rarity: "rare", badge: "1" },
-      { name: "Shield", rarity: "uncommon", badge: "2" },
-      { name: "Potion", rarity: "common", badge: "3" },
-      { name: "Relic", rarity: "epic", badge: "4" }
+      { name: "Sword", rarity: "rare", badge: "1", icon: "sword" },
+      { name: "Pickaxe", rarity: "uncommon", badge: "2", icon: "pickaxe" },
+      { name: "Potion", rarity: "common", badge: "3", icon: "potion" },
+      { name: "Bomb", rarity: "epic", badge: "4", icon: "bomb" }
     ];
     out.children = [
       {
@@ -43102,15 +44282,17 @@ function buildTemplateBlueprint(bp) {
           name: c.name,
           size: [1, 0.44],
           amount: c.amount ?? "0",
-          barColor: c.color,
+          ...c.color ? { barColor: c.color } : {},
+          ...c.icon ? { icon: c.icon } : {},
           layoutOrder: idx + 1
         }))
       },
       {
         kind: "frame",
         name: "BottomLeftStats",
-        pos: [0.02, 0.96],
-        size: [0.32, 0.16],
+        pos: [0.04, 0.96],
+        // Narrow enough to clear the centred hotbar on phones and tablets.
+        size: [0.23, 0.16],
         anchor: [0, 1],
         bgAlpha: 1,
         maxSize: [380, 110],
@@ -43122,7 +44304,9 @@ function buildTemplateBlueprint(bp) {
           label: b.label,
           value: b.value,
           max: b.max,
-          barColor: b.color,
+          ...b.color ? { barColor: b.color } : {},
+          ...b.variant ? { variant: b.variant } : {},
+          ...b.icon ? { icon: b.icon } : {},
           layoutOrder: idx + 1
         }))
       },
@@ -43143,6 +44327,7 @@ function buildTemplateBlueprint(bp) {
           title: item.name,
           rarity: item.rarity,
           badge: item.badge ?? String(idx + 1),
+          ...gridItemArt(item.icon),
           size: [0.22, 0.92],
           layoutOrder: idx + 1
         }))
@@ -43162,12 +44347,12 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "shop") {
     out.name ??= "ShopGui";
     const items = bp.items ?? [
-      { name: "Cyber Blade", price: "250 Coins", rarity: "rare" },
-      { name: "Plasma Bow", price: "750 Coins", rarity: "epic" },
-      { name: "Dragon Wings", price: "1,500 Coins", rarity: "legendary" },
-      { name: "Starter Pack", price: "99 Gems", rarity: "uncommon", badge: "NEW" },
-      { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT" },
-      { name: "Iron Shield", price: "100 Coins", rarity: "common" }
+      { name: "Cyber Blade", price: "250 Coins", rarity: "rare", icon: "sword" },
+      { name: "Jet Pack", price: "750 Coins", rarity: "epic", icon: "rocket" },
+      { name: "Dragon Egg", price: "1,500 Coins", rarity: "legendary", icon: "egg" },
+      { name: "Starter Pack", price: "99 Gems", rarity: "uncommon", badge: "NEW", icon: "gift" },
+      { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT", icon: "star" },
+      { name: "Iron Shield", price: "100 Coins", rarity: "common", icon: "shield" }
     ];
     out.children = [
       {
@@ -43213,10 +44398,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "inventory") {
     out.name ??= "InventoryGui";
     const items = bp.items ?? [
-      { name: "FrostKatana", rarity: "epic", qty: 1 },
-      { name: "ShadowCloak", rarity: "legendary", qty: 1 },
-      { name: "HealthPotion", rarity: "common", qty: 12 },
-      { name: "BoostChip", rarity: "rare", qty: 3 }
+      { name: "Frost Katana", rarity: "epic", qty: 1, icon: "sword" },
+      { name: "Shadow Crown", rarity: "legendary", qty: 1, icon: "crown" },
+      { name: "Health Potion", rarity: "common", qty: 12, icon: "potion" },
+      { name: "Boost Chip", rarity: "rare", qty: 3, icon: "bolt" }
     ];
     out.children = [
       {
@@ -43473,10 +44658,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "leaderboard") {
     out.name ??= "LeaderboardGui";
     const rows = [
-      { rank: "#1", name: "PixelKnight", score: "98,400", color: "#F59E0B" },
-      { rank: "#2", name: "NovaBuilder", score: "84,120", color: "#94A3B8" },
-      { rank: "#3", name: "BloxCrafter", score: "71,500", color: "#D97706" },
-      { rank: "#4", name: "SkyWalker", score: "54,900", color: "#64748B" }
+      { rank: "#1", name: "PixelKnight", score: "98,400", medal: MEDAL_COLORS.gold },
+      { rank: "#2", name: "NovaBuilder", score: "84,120", medal: MEDAL_COLORS.silver },
+      { rank: "#3", name: "BloxCrafter", score: "71,500", medal: MEDAL_COLORS.bronze },
+      { rank: "#4", name: "SkyWalker", score: "54,900" }
     ];
     out.children = [
       {
@@ -43510,9 +44695,9 @@ function buildTemplateBlueprint(bp) {
               name: `RankRow_${idx + 1}`,
               size: [0.98, 0.21],
               layoutOrder: idx + 1,
-              strokeColor: r.color,
+              ...r.medal ? { strokeColor: r.medal, strokeThickness: 2 } : {},
               children: [
-                { kind: "label", name: "Rank", pos: [0.04, 0.5], size: [0.16, 0.72], anchor: [0, 0.5], text: r.rank, textColor: r.color },
+                { kind: "label", name: "Rank", pos: [0.04, 0.5], size: [0.16, 0.72], anchor: [0, 0.5], text: r.rank, font: "display" },
                 { kind: "label", name: "PlayerName", pos: [0.22, 0.5], size: [0.46, 0.72], anchor: [0, 0.5], text: r.name, textX: "Left" },
                 { kind: "label", name: "Score", pos: [0.96, 0.5], size: [0.26, 0.72], anchor: [1, 0.5], text: r.score, textX: "Right" }
               ]
@@ -43561,11 +44746,11 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "battle-pass") {
     out.name ??= "BattlePassGui";
     const rewards = bp.items ?? [
-      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250" },
-      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost" },
-      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail" },
-      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword" },
-      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!" }
+      { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250", icon: "coin" },
+      { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost", icon: "bolt" },
+      { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail", icon: "flame" },
+      { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword", icon: "sword" },
+      { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!", icon: "paw" }
     ];
     out.children = [
       {
@@ -43579,7 +44764,7 @@ function buildTemplateBlueprint(bp) {
         maxSize: [1120, 710],
         children: [
           { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SEASON PASS" },
-          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, barColor: "#F59E0B" },
+          { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, variant: "warning", icon: "star" },
           {
             kind: "scroll",
             name: "RewardTrack",
@@ -43596,6 +44781,7 @@ function buildTemplateBlueprint(bp) {
               price: r.price,
               rarity: r.rarity,
               badge: r.badge,
+              ...gridItemArt(r.icon),
               size: [0.22, 0.92],
               layoutOrder: idx + 1
             }))
@@ -43622,21 +44808,23 @@ function buildTemplateBlueprint(bp) {
       {
         kind: "frame",
         name: "VitalsDock",
-        pos: [0.02, 0.96],
-        size: [0.3, 0.16],
+        pos: [0.04, 0.96],
+        // Narrow enough to clear the centred ability bar on phones and tablets; capped like the HUD's stats.
+        size: [0.21, 0.16],
         anchor: [0, 1],
         bgAlpha: 1,
+        maxSize: [380, 110],
         layout: { kind: "list", direction: "Vertical", padding: 0.1, verticalAlignment: "Bottom" },
         children: [
-          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, barColor: "#22C55E", layoutOrder: 1 },
-          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, barColor: "#38BDF8", layoutOrder: 2 }
+          { kind: "bar", name: "HpBar", size: [1, 0.44], label: "HP 100 / 100", value: 100, max: 100, variant: "success", icon: "heart", layoutOrder: 1 },
+          { kind: "bar", name: "UltimateBar", size: [1, 0.44], label: "AWAKENING 85%", value: 85, max: 100, variant: "secondary", icon: "bolt", layoutOrder: 2 }
         ]
       },
       {
         kind: "panel",
         name: "AbilityBar",
         pos: [0.5, 0.96],
-        size: [0.56, 0.18],
+        size: [0.46, 0.18],
         anchor: [0.5, 1],
         aspectRatio: 5.5,
         minSize: [300, 56],
@@ -43658,10 +44846,10 @@ function buildTemplateBlueprint(bp) {
   if (tpl === "character-loadout") {
     out.name ??= "LoadoutGui";
     const items = bp.items ?? [
-      { name: "Cyber Helm", rarity: "epic", badge: "ON" },
-      { name: "Neon Katana", rarity: "legendary", badge: "+40" },
-      { name: "Shadow Cape", rarity: "rare" },
-      { name: "Halo Aura", rarity: "mythic" }
+      { name: "Cyber Helm", rarity: "epic", badge: "ON", icon: "shield" },
+      { name: "Neon Katana", rarity: "legendary", badge: "+40", icon: "sword" },
+      { name: "Ember Trail", rarity: "rare", icon: "flame" },
+      { name: "Halo Aura", rarity: "mythic", icon: "star" }
     ];
     out.children = [
       {
@@ -43685,8 +44873,8 @@ function buildTemplateBlueprint(bp) {
             size: [0.28, 0.64],
             anchor: [1, 0],
             children: [
-              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, barColor: "#F43F5E" },
-              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, barColor: "#38BDF8" },
+              { kind: "bar", name: "PowerStat", pos: [0.5, 0.1], size: [0.88, 0.18], anchor: [0.5, 0], label: "POWER  +145", value: 82, max: 100, variant: "danger" },
+              { kind: "bar", name: "SpeedStat", pos: [0.5, 0.34], size: [0.88, 0.18], anchor: [0.5, 0], label: "SPEED  +24%", value: 64, max: 100, variant: "secondary" },
               { kind: "button", name: "EquipBestBtn", pos: [0.5, 0.92], size: [0.88, 0.24], anchor: [0.5, 1], text: "EQUIP BEST", variant: "success" }
             ]
           }
@@ -43695,15 +44883,338 @@ function buildTemplateBlueprint(bp) {
     ];
     return out;
   }
+  if (tpl === "main-menu") {
+    out.name ??= "MainMenuGui";
+    const entries = (bp.items ?? [
+      { name: "Play", icon: "play" },
+      { name: "Shop", icon: "cart" },
+      { name: "Codes", icon: "gift" },
+      { name: "Settings", icon: "settings" }
+    ]).slice(0, 5);
+    const gap = 0.04;
+    const [lead, rest] = leadHeights(entries.length, 0.3, gap, 0.21);
+    out.children = [
+      {
+        kind: "frame",
+        name: "TitleBlock",
+        pos: [0.05, 0.07],
+        size: [0.46, 0.27],
+        maxSize: [620, 260],
+        children: [
+          { kind: "label", name: "GameTitle", size: [1, 0.66], text: bp.title ?? "SKY FORGE", textX: "Left", font: "display", maxTextSize: 72 },
+          { kind: "label", name: "Tagline", pos: [0, 0.7], size: [1, 0.26], text: bp.subtitle ?? "Forge gear, explore the floating isles, climb the ranks.", textX: "Left", font: "body", maxTextSize: 26 }
+        ]
+      },
+      {
+        kind: "frame",
+        name: "MenuButtons",
+        pos: [0.05, 0.38],
+        size: [0.3, 0.56],
+        maxSize: [360, 340],
+        layout: { kind: "list", direction: "Vertical", padding: gap, horizontalAlignment: "Left" },
+        children: ((keys) => entries.map((e, idx) => ({
+          kind: "button",
+          name: `${keys[idx]}Button`,
+          text: e.name.toUpperCase(),
+          size: [idx === 0 ? 1 : 0.86, idx === 0 ? lead : rest],
+          variant: idx === 0 ? "primary" : "surface",
+          // Buttons carry RGblox icons only; an uploaded image on a menu entry is left out.
+          ...gridItemArt(e.icon).icon ? { icon: gridItemArt(e.icon).icon } : {},
+          layoutOrder: idx + 1
+        })))(entryNames(entries.map((e) => e.name)))
+      }
+    ];
+    if (bp.news) out.children.push(
+      {
+        kind: "panel",
+        name: "NewsCard",
+        pos: [0.95, 0.52],
+        size: [0.34, 0.6],
+        anchor: [1, 0.5],
+        aspectRatio: 1.15,
+        minSize: [230, 200],
+        maxSize: [460, 400],
+        children: [
+          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: bp.news.title ?? "NEWS", showClose: false },
+          {
+            kind: "label",
+            name: "NewsBody",
+            pos: [0.5, 0.3],
+            size: [0.86, 0.38],
+            anchor: [0.5, 0],
+            text: bp.news.body ?? "",
+            textX: "Left",
+            textY: "Top",
+            maxTextSize: 24
+          },
+          { kind: "button", name: "PatchNotesButton", pos: [0.07, 0.93], size: [0.6, 0.18], anchor: [0, 1], text: "PATCH NOTES", variant: "secondary" }
+        ]
+      }
+    );
+    return out;
+  }
+  if (tpl === "pause") {
+    out.name ??= "PauseGui";
+    const actions = (bp.items ?? [
+      { name: "Resume", icon: "play" },
+      { name: "Settings", icon: "settings" },
+      { name: "Lobby", icon: "home" }
+    ]).slice(0, 4);
+    const rows = (bp.settings ?? [
+      { name: "Music", kind: "toggle", value: true },
+      { name: "SoundEffects", kind: "toggle", value: true },
+      { name: "CameraShake", kind: "toggle", value: false }
+    ]).slice(0, 4);
+    const gap = 0.06;
+    const [lead, rest] = leadHeights(actions.length, 0.34, gap, 0.24);
+    const rowH = Math.min(0.28, (1 - 0.05 * (rows.length - 1)) / Math.max(1, rows.length));
+    out.children = [
+      {
+        kind: "panel",
+        name: "PauseModal",
+        pos: [0.5, 0.5],
+        size: [0.62, 0.72],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.6,
+        minSize: [340, 212],
+        maxSize: [900, 560],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.16], anchor: [0.5, 0], title: bp.title ?? "PAUSED", showClose: false },
+          {
+            kind: "frame",
+            name: "Actions",
+            pos: [0.03, 0.26],
+            size: [0.44, 0.68],
+            layout: { kind: "list", direction: "Vertical", padding: gap },
+            children: ((keys) => actions.map((a, idx) => ({
+              kind: "button",
+              name: `${keys[idx]}Button`,
+              text: a.name.toUpperCase(),
+              size: [1, idx === 0 ? lead : rest],
+              variant: idx === 0 ? "primary" : /leave|lobby|quit|exit/i.test(a.name) ? "danger" : "surface",
+              ...gridItemArt(a.icon).icon ? { icon: gridItemArt(a.icon).icon } : {},
+              layoutOrder: idx + 1
+            })))(entryNames(actions.map((a) => a.name)))
+          },
+          {
+            kind: "frame",
+            name: "QuickSettings",
+            pos: [0.97, 0.26],
+            size: [0.46, 0.68],
+            anchor: [1, 0],
+            layout: { kind: "list", direction: "Vertical", padding: 0.05 },
+            children: rows.map((r, idx) => {
+              const label = r.name.replace(/([a-z])([A-Z])/g, "$1 $2");
+              return r.kind === "slider" ? { kind: "slider", name: r.name, label, size: [1, rowH], value: typeof r.value === "number" ? r.value : 0.75, layoutOrder: idx + 1 } : { kind: "toggle", name: r.name, label, size: [1, rowH], enabled: typeof r.value === "boolean" ? r.value : true, layoutOrder: idx + 1 };
+            })
+          }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "results") {
+    out.name ??= "ResultsGui";
+    const stats = (bp.items ?? [
+      { name: "Eliminations", value: "12", icon: "skull" },
+      { name: "Damage dealt", value: "4,820", icon: "bolt" },
+      { name: "Time alive", value: "6:41", icon: "clock" }
+    ]).slice(0, 4);
+    const rewards = (bp.currencies ?? [
+      { name: "Coins", amount: "+350" },
+      { name: "Gems", amount: "+15" }
+    ]).slice(0, 3);
+    const level = bp.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
+    const statH = (1 - 0.06 * (stats.length - 1)) / Math.max(1, stats.length);
+    const rewardH = Math.min(0.44, (1 - 0.08 * (rewards.length - 1)) / Math.max(1, rewards.length));
+    out.children = [
+      {
+        kind: "panel",
+        name: "ResultsModal",
+        pos: [0.5, 0.5],
+        size: [0.72, 0.8],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.5,
+        minSize: [350, 233],
+        maxSize: [1020, 680],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.14], anchor: [0.5, 0], title: bp.title ?? "VICTORY", showClose: false },
+          { kind: "label", name: "Placement", pos: [0.035, 0.2], size: [0.45, 0.11], text: bp.subtitle ?? "1ST OF 12", textX: "Left", font: "display", maxTextSize: 40 },
+          {
+            kind: "frame",
+            name: "Stats",
+            pos: [0.035, 0.34],
+            size: [0.45, 0.42],
+            layout: { kind: "list", direction: "Vertical", padding: 0.06 },
+            children: ((keys) => stats.map((st, idx) => statRow("Stat", st, keys[idx], idx, statH)))(entryNames(stats.map((st) => st.name)))
+          },
+          {
+            kind: "panel",
+            name: "RewardsCard",
+            pos: [0.965, 0.2],
+            size: [0.46, 0.56],
+            anchor: [1, 0],
+            children: [
+              { kind: "label", name: "RewardsTitle", pos: [0.06, 0.06], size: [0.88, 0.16], text: "REWARDS", textX: "Left", font: "display" },
+              {
+                kind: "frame",
+                name: "RewardList",
+                pos: [0.06, 0.26],
+                size: [0.88, 0.42],
+                layout: { kind: "list", direction: "Vertical", padding: 0.08, horizontalAlignment: "Left" },
+                children: rewards.map((c, idx) => ({
+                  kind: "currency",
+                  name: c.name,
+                  size: [0.8, rewardH],
+                  amount: c.amount ?? "+0",
+                  showPlus: false,
+                  ...c.color ? { barColor: c.color } : {},
+                  ...c.icon ? { icon: c.icon } : {},
+                  layoutOrder: idx + 1
+                }))
+              },
+              {
+                kind: "bar",
+                name: level.name,
+                pos: [0.5, 0.92],
+                size: [0.8, 0.16],
+                anchor: [0.5, 1],
+                label: level.label,
+                value: level.value,
+                max: level.max,
+                ...level.color ? { barColor: level.color } : {},
+                ...level.variant ? { variant: level.variant } : {},
+                ...level.icon ? { icon: level.icon } : {}
+              }
+            ]
+          },
+          { kind: "button", name: "LobbyButton", pos: [0.035, 0.95], size: [0.3, 0.13], anchor: [0, 1], text: "LOBBY", icon: "home", variant: "surface" },
+          { kind: "button", name: "PlayAgainButton", pos: [0.965, 0.95], size: [0.46, 0.13], anchor: [1, 1], text: "PLAY AGAIN", icon: "refresh", variant: "primary" }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "codes") {
+    out.name ??= "CodesGui";
+    out.children = [
+      {
+        kind: "panel",
+        name: "CodesModal",
+        pos: [0.5, 0.5],
+        size: [0.54, 0.62],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.55,
+        minSize: [330, 213],
+        maxSize: [780, 503],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.17], anchor: [0.5, 0], title: bp.title ?? "CODES" },
+          { kind: "icon", name: "GiftIcon", icon: "gift", pos: [0.16, 0.56], size: [0.22, 0.42], anchor: [0.5, 0.5] },
+          {
+            kind: "label",
+            name: "Hint",
+            pos: [0.32, 0.26],
+            size: [0.64, 0.2],
+            text: bp.subtitle ?? "New codes drop with every update. Type one in for free rewards.",
+            textX: "Left",
+            maxTextSize: 22
+          },
+          { kind: "input", name: "CodeInput", pos: [0.32, 0.5], size: [0.64, 0.17], placeholder: "Enter code" },
+          { kind: "button", name: "RedeemButton", pos: [0.32, 0.71], size: [0.64, 0.17], text: "REDEEM", icon: "check", variant: "success" },
+          { kind: "label", name: "StatusLabel", pos: [0.32, 0.9], size: [0.64, 0.08], text: "", textX: "Left", maxTextSize: 18 }
+        ]
+      }
+    ];
+    return out;
+  }
+  if (tpl === "rebirth") {
+    out.name ??= "RebirthGui";
+    const gains = (bp.items ?? [
+      { name: "Coin multiplier", value: "x2.5", icon: "coin" },
+      { name: "Rebirth tokens", value: "+1", icon: "star" }
+    ]).slice(0, 3);
+    const cost = bp.bars?.[0] ?? { name: "CostBar", label: "742,000 / 1,000,000 Coins", value: 742e3, max: 1e6, variant: "warning", icon: "coin" };
+    const gainH = (1 - 0.06 * (gains.length - 1)) / Math.max(1, gains.length);
+    const card = (name, caption, value, x, anchorX) => ({
+      kind: "panel",
+      name,
+      pos: [x, 0.5],
+      size: [0.4, 1],
+      anchor: [anchorX, 0.5],
+      children: [
+        { kind: "label", name: "Caption", pos: [0.5, 0.08], size: [0.8, 0.3], anchor: [0.5, 0], text: caption, maxTextSize: 18 },
+        { kind: "label", name: "Multiplier", pos: [0.5, 0.92], size: [0.8, 0.52], anchor: [0.5, 1], text: value, font: "display", maxTextSize: 40 }
+      ]
+    });
+    out.children = [
+      {
+        kind: "panel",
+        name: "RebirthModal",
+        pos: [0.5, 0.5],
+        size: [0.6, 0.76],
+        anchor: [0.5, 0.5],
+        aspectRatio: 1.3,
+        minSize: [320, 246],
+        maxSize: [860, 660],
+        children: [
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: bp.title ?? "REBIRTH" },
+          {
+            kind: "frame",
+            name: "MultiplierRow",
+            pos: [0.5, 0.2],
+            size: [0.94, 0.2],
+            anchor: [0.5, 0],
+            children: [
+              card("NowCard", "NOW", bp.multiplier?.[0] ?? "x2", 0, 0),
+              { kind: "icon", name: "ArrowRightIcon", icon: "arrow-right", pos: [0.5, 0.5], size: [0.12, 0.6], anchor: [0.5, 0.5] },
+              card("NextCard", "NEXT", bp.multiplier?.[1] ?? "x3", 1, 1)
+            ]
+          },
+          {
+            kind: "frame",
+            name: "Gains",
+            pos: [0.06, 0.43],
+            size: [0.88, 0.18],
+            layout: { kind: "list", direction: "Vertical", padding: 0.06 },
+            children: ((keys) => gains.map((g, idx) => statRow("Reward", g, keys[idx], idx, gainH)))(entryNames(gains.map((g) => g.name)))
+          },
+          {
+            kind: "bar",
+            name: cost.name,
+            pos: [0.53, 0.65],
+            size: [0.8, 0.08],
+            anchor: [0.5, 0],
+            label: cost.label,
+            value: cost.value,
+            max: cost.max,
+            ...cost.color ? { barColor: cost.color } : {},
+            ...cost.variant ? { variant: cost.variant } : {},
+            ...cost.icon ? { icon: cost.icon } : {}
+          },
+          {
+            kind: "label",
+            name: "ResetNote",
+            pos: [0.5, 0.76],
+            size: [0.88, 0.06],
+            anchor: [0.5, 0],
+            text: bp.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",
+            maxTextSize: 18
+          },
+          { kind: "button", name: "RebirthButton", pos: [0.5, 0.97], size: [0.5, 0.12], anchor: [0.5, 1], text: "REBIRTH", icon: "refresh", variant: "warning" }
+        ]
+      }
+    ];
+    return out;
+  }
   out.name ??= "DailyRewardGui";
   const days = bp.items ?? [
-    { name: "Day 1", rarity: "common", badge: "+100" },
-    { name: "Day 2", rarity: "uncommon", badge: "+250" },
-    { name: "Day 3", rarity: "uncommon", badge: "+500" },
-    { name: "Day 4", rarity: "rare", badge: "x2 XP" },
-    { name: "Day 5", rarity: "rare", badge: "+1,000" },
-    { name: "Day 6", rarity: "epic", badge: "Crate" },
-    { name: "Day 7", rarity: "legendary", badge: "PET!" }
+    { name: "Day 1", rarity: "common", badge: "+100", icon: "coin" },
+    { name: "Day 2", rarity: "uncommon", badge: "+250", icon: "coin" },
+    { name: "Day 3", rarity: "uncommon", badge: "+500", icon: "coin" },
+    { name: "Day 4", rarity: "rare", badge: "x2 XP", icon: "bolt" },
+    { name: "Day 5", rarity: "rare", badge: "+25", icon: "gem" },
+    { name: "Day 6", rarity: "epic", badge: "Crate", icon: "crate" },
+    { name: "Day 7", rarity: "legendary", badge: "PET!", icon: "egg" }
   ];
   out.children = [
     {
@@ -43908,6 +45419,64 @@ var TEXT_CLASSES = /* @__PURE__ */ new Set(["TextLabel", "TextButton", "TextBox"
 var IMAGE_CLASSES = /* @__PURE__ */ new Set(["ImageLabel", "ImageButton"]);
 var ROOT_CONTAINER_CLASSES = /* @__PURE__ */ new Set(["Frame", "CanvasGroup", "ScrollingFrame", "ImageLabel"]);
 var CONSTRAINT_CLASSES = /* @__PURE__ */ new Set(["UIAspectRatioConstraint", "UISizeConstraint", "UITextSizeConstraint", "UICorner", "UIStroke", "UIScale", "UIListLayout", "UIGridLayout", "UIPageLayout", "UIFlexItem"]);
+var FILLER_COPY = [
+  /\blorem ipsum\b|\bdolor sit amet\b/i,
+  /\b(john|jane) doe\b/i,
+  /\bacme\b/i,
+  /\b(placeholder|sample text|your text here|text goes here|insert text|enter text)\b/i,
+  // A leading TODO or FIXME marker; "Your todo list", "Type here to chat" and "TBD" are real game copy.
+  /^\s*(todo|fixme)\b/i,
+  /^(label|button|text|textlabel|textbutton|textbox|panel|title|heading)$/i,
+  /^(item|option|button|label|text|title|card|product|tab|entry|thing|sample)\s*#?\d+$/i
+];
+var MAX_FONT_FAMILIES = 3;
+var GLYPH_ICONS = [
+  [/^[xX\u00D7]$/, "close"],
+  [/^\+$/, "plus"],
+  [/^[-\u2212\u2013]$/, "minus"],
+  [/^(<|<<|\u2039|\u00AB|\u2190)$/, "chevron-left"],
+  [/^(>|>>|\u203A|\u00BB|\u2192)$/, "chevron-right"],
+  [/^(\^|\u2191)$/, "chevron-up"],
+  [/^\u2193$/, "chevron-down"],
+  [/^\?$/, "question"],
+  [/^!$/, "alert"],
+  [/^(\.\.\.|\u2026|=|\u2261)$/, "menu"],
+  [/^\$$/, "cash"],
+  [/^\*$/, "star"]
+];
+var stripTags = (text) => text.replace(/<[^>]*>/g, "").trim();
+function fontFamilyOf(props) {
+  const short = (family) => family.replace(/^.*\//, "").replace(/\.json$/i, "");
+  const face = props.FontFace;
+  if (isPlainObject3(face)) {
+    const inner = isPlainObject3(face.Font) ? face.Font : face;
+    const family = inner.family ?? inner.Family;
+    if (typeof family === "string" && family) return short(family);
+  }
+  const legacy = readEnum(props.Font);
+  if (!legacy) return void 0;
+  const mapped = fontFaceFor(legacy);
+  return mapped ? short(mapped.Font.family) : legacy;
+}
+function offsetRadius(corner2) {
+  const v = corner2?.properties?.CornerRadius;
+  const udim = isPlainObject3(v) && Array.isArray(v.UDim) ? v.UDim : Array.isArray(v) ? v : void 0;
+  if (!udim || udim.length < 2) return void 0;
+  const [scale, offset] = [Number(udim[0]), Number(udim[1])];
+  return scale === 0 && offset > 0 && offset < 99 ? offset : void 0;
+}
+function buttonWords(n2) {
+  const own2 = n2.properties?.Text;
+  if (typeof own2 === "string" && stripTags(own2) !== "") return stripTags(own2);
+  const label = (n2.children ?? []).find((c) => c.className === "TextLabel" && c.name === "Label" && typeof c.properties?.Text === "string");
+  return label ? stripTags(label.properties.Text) : void 0;
+}
+function glyphIcon(words, name) {
+  if (words === "" || findEmoji(words).length > 0) return void 0;
+  const lone = /^[\p{P}\p{S}]{1,3}$/u.test(words) || /^[xX]$/.test(words) && /close|exit|dismiss|cancel/i.test(name);
+  if (!lone) return void 0;
+  return GLYPH_ICONS.find(([re]) => re.test(words))?.[1] ?? "";
+}
 function computeBoxForViewport(sizeUdim, parentBox, aspect, minSize, maxSize) {
   let w = sizeUdim ? sizeUdim[0] * parentBox[0] + sizeUdim[1] : parentBox[0];
   let h = sizeUdim ? sizeUdim[2] * parentBox[1] + sizeUdim[3] : parentBox[1];
@@ -43928,20 +45497,30 @@ function computeBoxForViewport(sizeUdim, parentBox, aspect, minSize, maxSize) {
   }
   return [round42(w), round42(h)];
 }
-function analyzeGui(model) {
+function analyzeGui(model, extra = []) {
   const issues = [];
+  const emojiIssues = [];
   let nodeCount = 0;
   let guiObjectCount = 0;
   let interactiveCount = 0;
   let constraintCount = 0;
-  const countTree = (n) => {
+  const countTree = (n2) => {
     nodeCount += 1;
-    if (GUI_OBJECT_CLASSES.has(n.className)) guiObjectCount += 1;
-    if (BUTTON_CLASSES.has(n.className)) interactiveCount += 1;
-    if (CONSTRAINT_CLASSES.has(n.className)) constraintCount += 1;
-    for (const c of n.children ?? []) countTree(c);
+    if (GUI_OBJECT_CLASSES.has(n2.className)) guiObjectCount += 1;
+    if (BUTTON_CLASSES.has(n2.className)) interactiveCount += 1;
+    if (CONSTRAINT_CLASSES.has(n2.className)) constraintCount += 1;
+    for (const c of n2.children ?? []) countTree(c);
   };
   countTree(model);
+  const rootEmoji = typeof model.name === "string" ? findEmoji(model.name) : [];
+  if (rootEmoji.length > 0) {
+    emojiIssues.push({
+      severity: "error",
+      code: "emoji-text",
+      node: model.name,
+      message: `Name contains emoji or pictographic symbols (${rootEmoji.join(" ")}); use plain words (ADR-013)`
+    });
+  }
   if (guiObjectCount > 150) {
     issues.push({
       severity: "warning",
@@ -43977,9 +45556,50 @@ function analyzeGui(model) {
     desktop: Infinity
   };
   const rootCount = topGuiChildren.length;
-  const walkGui = (n, path, depth, vpBoxes) => {
-    const props = n.properties ?? {};
-    const children = n.children ?? [];
+  const families = /* @__PURE__ */ new Set();
+  const roundedParents = [];
+  const walkGui = (n2, path, depth, vpBoxes, rounded) => {
+    const props = n2.properties ?? {};
+    const children = n2.children ?? [];
+    for (const [field, value] of [["Name", n2.name], ["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
+      const found = typeof value === "string" ? findEmoji(value) : [];
+      if (found.length > 0) {
+        emojiIssues.push({
+          severity: "error",
+          code: "emoji-text",
+          node: path,
+          message: `${field} contains emoji or pictographic symbols (${found.join(" ")}); use plain words or an icon node (ADR-013)`
+        });
+      }
+    }
+    if (TEXT_CLASSES.has(n2.className)) {
+      const family = fontFamilyOf(props);
+      if (family) families.add(family);
+      for (const [field, value] of [["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
+        const text = typeof value === "string" ? stripTags(value) : "";
+        if (text && FILLER_COPY.some((re) => re.test(text))) {
+          issues.push({
+            severity: "warning",
+            code: "placeholder-copy",
+            node: path,
+            message: `${field} "${text.length > 40 ? `${text.slice(0, 37)}...` : text}" reads as filler; write the game's own words (ADR-013)`
+          });
+        }
+      }
+    }
+    const ownRadius = GUI_OBJECT_CLASSES.has(n2.className) ? offsetRadius(children.find((c) => c.className === "UICorner")) : void 0;
+    if (BUTTON_CLASSES.has(n2.className)) {
+      const words = buttonWords(n2);
+      const icon = words === void 0 ? void 0 : glyphIcon(words, n2.name ?? "");
+      if (icon !== void 0) {
+        issues.push({
+          severity: "warning",
+          code: "text-glyph-button",
+          node: path,
+          message: icon ? `Button text "${words}" is a typed symbol; use icon: "${icon}" (with a word where the action needs one) (ADR-013)` : `Button text "${words}" is a typed symbol; use an icon instead (gui_build mode=icons lists them) (ADR-013)`
+        });
+      }
+    }
     const aspectNode = children.find((c) => c.className === "UIAspectRatioConstraint");
     const sizeConstraintNode = children.find((c) => c.className === "UISizeConstraint");
     const gridLayoutNode = children.find((c) => c.className === "UIGridLayout");
@@ -43990,11 +45610,18 @@ function analyzeGui(model) {
     const sizeUdim = readUdim2(props.Size);
     const posUdim = readUdim2(props.Position);
     const nextBoxes = {
-      phone: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.phone, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.phone,
-      tablet: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.tablet, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.tablet,
-      desktop: GUI_OBJECT_CLASSES.has(n.className) ? computeBoxForViewport(sizeUdim, vpBoxes.desktop, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.desktop
+      phone: GUI_OBJECT_CLASSES.has(n2.className) ? computeBoxForViewport(sizeUdim, vpBoxes.phone, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.phone,
+      tablet: GUI_OBJECT_CLASSES.has(n2.className) ? computeBoxForViewport(sizeUdim, vpBoxes.tablet, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.tablet,
+      desktop: GUI_OBJECT_CLASSES.has(n2.className) ? computeBoxForViewport(sizeUdim, vpBoxes.desktop, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.desktop
     };
-    if (depth === 1 && ROOT_CONTAINER_CLASSES.has(n.className) && sizeUdim) {
+    let innerRounded = rounded;
+    if (ownRadius !== void 0) {
+      const pill = ownRadius * 2 >= Math.min(...nextBoxes.phone) - 0.5;
+      if (rounded && ownRadius >= rounded.r && !pill) rounded.offenders.push(`${n2.name ?? n2.className} ${ownRadius}px`);
+      innerRounded = { r: ownRadius, name: n2.name ?? n2.className, path, offenders: [] };
+      roundedParents.push(innerRounded);
+    }
+    if (depth === 1 && ROOT_CONTAINER_CLASSES.has(n2.className) && sizeUdim) {
       const [sx, ox, sy, oy] = sizeUdim;
       if (sx === 0 && ox > 0 || sy === 0 && oy > 0) {
         issues.push({
@@ -44013,7 +45640,7 @@ function analyzeGui(model) {
         });
       }
     }
-    if (n.className === "ViewportFrame" && !aspectNode && !sizeConstraintNode) {
+    if (n2.className === "ViewportFrame" && !aspectNode && !sizeConstraintNode) {
       issues.push({
         severity: "warning",
         code: "missing-aspect-constraint",
@@ -44021,7 +45648,7 @@ function analyzeGui(model) {
         message: "ViewportFrame lacks UIAspectRatioConstraint or UISizeConstraint"
       });
     }
-    if (TEXT_CLASSES.has(n.className) && props.TextScaled === true && !children.some((c) => c.className === "UITextSizeConstraint")) {
+    if (TEXT_CLASSES.has(n2.className) && props.TextScaled === true && !children.some((c) => c.className === "UITextSizeConstraint")) {
       issues.push({
         severity: "warning",
         code: "missing-text-constraint",
@@ -44029,7 +45656,7 @@ function analyzeGui(model) {
         message: "TextScaled=true without UITextSizeConstraint risks oversized text on large monitors"
       });
     }
-    if (TEXT_CLASSES.has(n.className)) {
+    if (TEXT_CLASSES.has(n2.className)) {
       const bgAlpha = typeof props.BackgroundTransparency === "number" ? props.BackgroundTransparency : 0;
       const bgVal = isPlainObject3(props.BackgroundColor3) && Array.isArray(props.BackgroundColor3.Color3) ? props.BackgroundColor3.Color3 : void 0;
       const fgVal = isPlainObject3(props.TextColor3) && Array.isArray(props.TextColor3.Color3) ? props.TextColor3.Color3 : void 0;
@@ -44045,7 +45672,7 @@ function analyzeGui(model) {
         }
       }
     }
-    if (ignoreInset && (depth === 1 || BUTTON_CLASSES.has(n.className)) && posUdim && posUdim[2] < 0.08 && props.Visible !== false) {
+    if (ignoreInset && (depth === 1 || BUTTON_CLASSES.has(n2.className)) && posUdim && posUdim[2] < 0.08 && props.Visible !== false) {
       issues.push({
         severity: "warning",
         code: "unsafe-top-bar",
@@ -44053,7 +45680,7 @@ function analyzeGui(model) {
         message: "Placed inside IgnoreGuiInset top bar zone (posY < 0.08); may collide with CoreGui/notch"
       });
     }
-    if (IMAGE_CLASSES.has(n.className)) {
+    if (IMAGE_CLASSES.has(n2.className)) {
       const scaleType = readEnum(props.ScaleType);
       if (scaleType === "Slice" && !props.SliceCenter) {
         issues.push({
@@ -44064,7 +45691,7 @@ function analyzeGui(model) {
         });
       }
     }
-    if (n.className === "ScrollingFrame" && (gridLayoutNode || listLayoutNode)) {
+    if (n2.className === "ScrollingFrame" && (gridLayoutNode || listLayoutNode)) {
       const autoCanvas = readEnum(props.AutomaticCanvasSize);
       if (!autoCanvas || autoCanvas === "None") {
         issues.push({
@@ -44075,7 +45702,7 @@ function analyzeGui(model) {
         });
       }
     }
-    if (BUTTON_CLASSES.has(n.className)) {
+    if (BUTTON_CLASSES.has(n2.className)) {
       if (props.Selectable === false) {
         issues.push({
           severity: "warning",
@@ -44085,8 +45712,8 @@ function analyzeGui(model) {
         });
       }
       for (const vp of ["phone", "tablet", "desktop"]) {
-        const minSide = Math.min(nextBoxes[vp][0], nextBoxes[vp][1]);
-        minButtonByVp[vp] = Math.min(minButtonByVp[vp], minSide);
+        const minSide2 = Math.min(nextBoxes[vp][0], nextBoxes[vp][1]);
+        minButtonByVp[vp] = Math.min(minButtonByVp[vp], minSide2);
       }
       const phoneMin = Math.min(nextBoxes.phone[0], nextBoxes.phone[1]);
       if (phoneMin < 28) {
@@ -44111,20 +45738,46 @@ function analyzeGui(model) {
     }
     for (const c of children) {
       const label = c.name ? `${path}.${c.name}` : `${path}.${c.className}`;
-      walkGui(c, label, depth + 1, childBoxes);
+      walkGui(c, label, depth + 1, childBoxes, innerRounded);
     }
   };
   for (const child of model.children ?? []) {
     const label = child.name ?? child.className;
-    walkGui(child, label, 1, {
-      phone: [...VIEWPORT_PRESETS.phone],
-      tablet: [...VIEWPORT_PRESETS.tablet],
-      desktop: [...VIEWPORT_PRESETS.desktop]
+    walkGui(
+      child,
+      label,
+      1,
+      {
+        phone: [...VIEWPORT_PRESETS.phone],
+        tablet: [...VIEWPORT_PRESETS.tablet],
+        desktop: [...VIEWPORT_PRESETS.desktop]
+      },
+      void 0
+    );
+  }
+  for (const parent of roundedParents) {
+    if (parent.offenders.length === 0) continue;
+    const list = parent.offenders.length > 4 ? `${parent.offenders.slice(0, 4).join(", ")}...` : parent.offenders.join(", ");
+    issues.push({
+      severity: "warning",
+      code: "radius-nesting",
+      node: parent.path,
+      message: `${parent.offenders.length} rounded ${parent.offenders.length === 1 ? "child" : "children"} of ${parent.name} (${parent.r}px) ${parent.offenders.length === 1 ? "is" : "are"} as round or rounder: ${list}; use its radius minus the gap (ADR-013)`
     });
   }
+  if (families.size > MAX_FONT_FAMILIES) {
+    const list = [...families].sort();
+    issues.push({
+      severity: "warning",
+      code: "font-overload",
+      node: model.name ?? model.className,
+      message: `${list.length} font families (${list.join(", ")}); keep a display and a body font, ${MAX_FONT_FAMILIES} at most (ADR-013)`
+    });
+  }
+  issues.unshift(...emojiIssues, ...extra);
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
-  const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);
+  const score = clamp2(100 - errCount * 15 - warnCount * 5, 0, 100);
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
   return {
     nodeCount,
@@ -44141,7 +45794,48 @@ function analyzeGui(model) {
     issues: issues.slice(0, 60)
   };
 }
-function compileGui(rawBlueprint) {
+function atlasMissingMessage(opts, list) {
+  const set2 = opts.atlas?.set ?? "icons";
+  const again = "render it again (gui_build mode=icons write=true)";
+  if (opts.atlasError) return `The icon atlas manifest is not usable (${opts.atlasError}), so ${list} render as flat native frames; ${again}.`;
+  if (opts.atlasStale && opts.atlas?.image) {
+    return `The "${set2}" atlas PNG changed after its upload was recorded, so ${list} fall back to flat native frames; ${again}, upload it and record the new atlas_image.`;
+  }
+  if (opts.atlasStale) return `The "${set2}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
+  if (!opts.atlas) {
+    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.`;
+  }
+  if (!opts.atlas.image) return `The "${set2}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
+  return `Content icons ${list} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
+}
+function iconIssuesFor(state, screenName, opts) {
+  const out = [];
+  for (const [icon, at] of state.unknown) {
+    const hint = icon ? suggestIcon(icon) : void 0;
+    out.push({
+      severity: "warning",
+      code: "unknown-icon",
+      node: at,
+      message: icon ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
+    });
+  }
+  const native = [...state.used].filter((n2) => ICONS[n2].kind === "content" && !state.fromAtlas.has(n2)).sort();
+  if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
+  return out;
+}
+function previewModel(res) {
+  const collapse = (n2) => {
+    const icon = res.nativeIcons.get(n2);
+    if (icon !== void 0) {
+      const parts2 = (n2.children ?? []).filter((c) => c.className === "Frame").length;
+      const preview = { name: n2.name, className: n2.className, properties: n2.properties, icon, parts: parts2 };
+      return preview;
+    }
+    return n2.children ? { ...n2, children: n2.children.map(collapse) } : n2;
+  };
+  return collapse(res.model);
+}
+function compileGui(rawBlueprint, opts = {}) {
   const blueprint = rawBlueprint.template ? {
     ...buildTemplateBlueprint(rawBlueprint),
     ...rawBlueprint.children && rawBlueprint.children.length > 0 ? {} : {}
@@ -44161,14 +45855,14 @@ function compileGui(rawBlueprint) {
     rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
-  const counter = { count: 1 };
+  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map(), native: /* @__PURE__ */ new Map() };
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
-    rootChildren.push(compileGuiNode(child, tokens, counter));
+    rootChildren.push(compileGuiNode(child, tokens, state));
   }
   if (rawBlueprint.template && rawBlueprint.children && rawBlueprint.children.length > 0) {
     for (const extra of rawBlueprint.children) {
-      rootChildren.push(compileGuiNode(extra, tokens, counter));
+      rootChildren.push(compileGuiNode(extra, tokens, state));
     }
   }
   const model = {
@@ -44179,12 +45873,1267 @@ function compileGui(rawBlueprint) {
   };
   implicitEnums(model);
   fontFaces(model);
-  const qa = analyzeGui(model);
-  const out = { theme: themeName, tokens, model, qa };
+  const qa = analyzeGui(model, iconIssuesFor(state, screenName, opts));
+  const out = {
+    theme: themeName,
+    tokens,
+    model,
+    qa,
+    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) },
+    nativeIcons: state.native
+  };
   if (rawBlueprint.emitController) {
     out.controller = generateGuiController(screenName, model);
   }
   return out;
+}
+
+// src/core/icon-atlas.ts
+import { createHash as createHash2 } from "node:crypto";
+
+// src/core/raster.ts
+import { deflateSync } from "node:zlib";
+var SUBROWS = 64;
+function checkSize(w, h) {
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0) throw new RangeError(`invalid size ${w}x${h}`);
+}
+function sameSize(a, b) {
+  if (a.w !== b.w || a.h !== b.h) throw new RangeError(`mask sizes differ: ${a.w}x${a.h} vs ${b.w}x${b.h}`);
+}
+function clamp012(v) {
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+function newMask(w, h) {
+  checkSize(w, h);
+  return { w, h, a: new Float32Array(w * h) };
+}
+function copyMask(m) {
+  return { w: m.w, h: m.h, a: new Float32Array(m.a) };
+}
+function fillContours(w, h, contours) {
+  const out = newMask(w, h);
+  if (w === 0 || h === 0) return out;
+  const ex = [];
+  const ey = [];
+  const eyMax = [];
+  const eSlope = [];
+  const eDir = [];
+  for (const c of contours) {
+    const n2 = c.length;
+    if (n2 < 2) continue;
+    for (let i = 0; i < n2; i++) {
+      const p = c[i];
+      const q = c[(i + 1) % n2];
+      const x0 = p[0];
+      const y0 = p[1];
+      const x1 = q[0];
+      const y1 = q[1];
+      if (!Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(x1) || !Number.isFinite(y1)) {
+        throw new RangeError("contour point is not finite");
+      }
+      if (y0 === y1) continue;
+      const down = y1 > y0;
+      ex.push(down ? x0 : x1);
+      ey.push(down ? y0 : y1);
+      eyMax.push(down ? y1 : y0);
+      eSlope.push((x1 - x0) / (y1 - y0));
+      eDir.push(down ? 1 : -1);
+    }
+  }
+  const count = ex.length;
+  if (count === 0) return out;
+  const order = Array.from({ length: count }, (_, i) => i).sort((i, j) => ey[i] - ey[j] || i - j);
+  const cov = new Float64Array(w);
+  const delta = new Float64Array(w + 1);
+  const act = [];
+  const xs = [];
+  const weight = 1 / SUBROWS;
+  let next = 0;
+  let rowStarted = -1;
+  const span = (xa, xb) => {
+    if (xa < 0) xa = 0;
+    if (xb > w) xb = w;
+    if (xb <= xa) return;
+    const ia = Math.floor(xa);
+    const ib = Math.floor(xb);
+    if (ia === ib) {
+      cov[ia] = cov[ia] + (xb - xa) * weight;
+      return;
+    }
+    cov[ia] = cov[ia] + (ia + 1 - xa) * weight;
+    delta[ia + 1] = delta[ia + 1] + weight;
+    delta[ib] = delta[ib] - weight;
+    if (ib < w) cov[ib] = cov[ib] + (xb - ib) * weight;
+  };
+  const flushRow = (row) => {
+    let run3 = 0;
+    const base = row * w;
+    for (let x = 0; x < w; x++) {
+      run3 += delta[x];
+      out.a[base + x] = clamp012(cov[x] + run3);
+    }
+    cov.fill(0);
+    delta.fill(0);
+  };
+  const lastSub = h * SUBROWS;
+  let sub2 = Math.max(0, Math.floor(ey[order[0]] * SUBROWS - 0.5));
+  while (sub2 < lastSub) {
+    const ys = (sub2 + 0.5) / SUBROWS;
+    let keep = 0;
+    for (let k = 0; k < act.length; k++) {
+      const e = act[k];
+      if (eyMax[e] > ys) act[keep++] = e;
+    }
+    act.length = keep;
+    while (next < count && ey[order[next]] <= ys) {
+      const e = order[next++];
+      if (eyMax[e] > ys) act.push(e);
+    }
+    if (act.length === 0) {
+      if (next >= count) break;
+      const jump2 = Math.ceil(ey[order[next]] * SUBROWS - 0.5);
+      sub2 = Math.max(sub2 + 1, jump2);
+      continue;
+    }
+    xs.length = act.length;
+    for (let k = 0; k < act.length; k++) {
+      const e = act[k];
+      const x = ex[e] + (ys - ey[e]) * eSlope[e];
+      let j = k - 1;
+      while (j >= 0 && xs[j] > x) {
+        xs[j + 1] = xs[j];
+        act[j + 1] = act[j];
+        j--;
+      }
+      xs[j + 1] = x;
+      act[j + 1] = e;
+    }
+    const row = Math.floor(sub2 / SUBROWS);
+    if (row !== rowStarted) {
+      if (rowStarted >= 0) flushRow(rowStarted);
+      rowStarted = row;
+    }
+    let wind = 0;
+    let start = 0;
+    for (let k = 0; k < act.length; k++) {
+      const before = wind;
+      wind += eDir[act[k]];
+      if (before === 0 && wind !== 0) start = xs[k];
+      else if (before !== 0 && wind === 0) span(start, xs[k]);
+    }
+    sub2++;
+  }
+  if (rowStarted >= 0) flushRow(rowStarted);
+  return out;
+}
+function cutMask(a, b) {
+  sameSize(a, b);
+  const out = newMask(a.w, a.h);
+  for (let i = 0; i < out.a.length; i++) out.a[i] = a.a[i] * (1 - b.a[i]);
+  return out;
+}
+function dilateMask(m, radius) {
+  const out = copyMask(m);
+  if (!(radius > 0)) return out;
+  const reach = Math.ceil(radius + 1);
+  const offX = [];
+  const offY = [];
+  const offK = [];
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      const k = radius - Math.hypot(dx, dy);
+      if (k <= -1) continue;
+      offX.push(dx);
+      offY.push(dy);
+      offK.push(k);
+    }
+  }
+  const { w, h } = m;
+  const full = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m.a[y * w + x] >= 1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const v = m.a[y * w + x];
+      if (v <= 0) continue;
+      if (v >= 1 && full(x - 1, y - 1) && full(x, y - 1) && full(x + 1, y - 1) && full(x - 1, y) && full(x + 1, y) && full(x - 1, y + 1) && full(x, y + 1) && full(x + 1, y + 1)) continue;
+      for (let k = 0; k < offK.length; k++) {
+        const qx = x + offX[k];
+        const qy = y + offY[k];
+        if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
+        const nv = Math.min(1, v + offK[k]);
+        const q = qy * w + qx;
+        if (nv > out.a[q]) out.a[q] = nv;
+      }
+    }
+  }
+  return out;
+}
+function erodeMask(m, radius) {
+  if (!(radius > 0)) return copyMask(m);
+  const outside = newMask(m.w, m.h);
+  for (let i = 0; i < outside.a.length; i++) outside.a[i] = 1 - clamp012(m.a[i]);
+  const grown = dilateMask(outside, radius);
+  const out = newMask(m.w, m.h);
+  for (let i = 0; i < out.a.length; i++) out.a[i] = clamp012(1 - grown.a[i]);
+  return out;
+}
+function shiftMask(m, dx, dy) {
+  const out = newMask(m.w, m.h);
+  const sx = Math.round(dx);
+  const sy = Math.round(dy);
+  const { w, h } = m;
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(w, w + sx);
+  if (x1 <= x0) return out;
+  for (let y = Math.max(0, sy); y < Math.min(h, h + sy); y++) {
+    const src = (y - sy) * w;
+    out.a.set(m.a.subarray(src + x0 - sx, src + x1 - sx), y * w + x0);
+  }
+  return out;
+}
+function gaussBoxes(sigma) {
+  const n2 = 3;
+  const ideal = Math.sqrt(12 * sigma * sigma / n2 + 1);
+  let lo = Math.floor(ideal);
+  if (lo % 2 === 0) lo--;
+  const hi = lo + 2;
+  const mIdeal = (12 * sigma * sigma - n2 * lo * lo - 4 * n2 * lo - 3 * n2) / (-4 * lo - 4);
+  const m = Math.round(mIdeal);
+  return Array.from({ length: n2 }, (_, i) => i < m ? lo : hi);
+}
+function blurReach(radius) {
+  if (!(radius > 0)) return 0;
+  return gaussBoxes(radius).reduce((sum, size) => sum + Math.max(0, (size - 1) / 2), 0);
+}
+function boxLine(src, off, step, len, r, line) {
+  for (let i = 0; i < len; i++) line[i] = src[off + i * step];
+  const inv = 1 / (2 * r + 1);
+  let sum = 0;
+  for (let i = 0; i < Math.min(r, len); i++) sum += line[i];
+  for (let i = 0; i < len; i++) {
+    const add = i + r;
+    if (add < len) sum += line[add];
+    const drop = i - r - 1;
+    if (drop >= 0) sum -= line[drop];
+    src[off + i * step] = Math.max(0, sum * inv);
+  }
+}
+function blurMask(m, radius) {
+  const out = copyMask(m);
+  if (!(radius > 0)) return out;
+  const { w, h } = m;
+  const line = new Float64Array(Math.max(w, h));
+  for (const size of gaussBoxes(radius)) {
+    const r = (size - 1) / 2;
+    if (r <= 0) continue;
+    for (let y = 0; y < h; y++) boxLine(out.a, y * w, 1, w, r, line);
+    for (let x = 0; x < w; x++) boxLine(out.a, x, w, h, r, line);
+  }
+  return out;
+}
+function newImage(w, h) {
+  checkSize(w, h);
+  return { w, h, px: new Float32Array(w * h * 4) };
+}
+function overlap(img, m, x0, y0, fn) {
+  const ox = Math.round(x0);
+  const oy = Math.round(y0);
+  const mxStart = Math.max(0, -ox);
+  const mxEnd = Math.min(m.w, img.w - ox);
+  const myStart = Math.max(0, -oy);
+  const myEnd = Math.min(m.h, img.h - oy);
+  for (let my = myStart; my < myEnd; my++) {
+    for (let mx = mxStart; mx < mxEnd; mx++) fn(my * m.w + mx, ((my + oy) * img.w + mx + ox) * 4);
+  }
+}
+function paintMask(img, m, color2, x0 = 0, y0 = 0) {
+  const r = clamp012(color2.r);
+  const g = clamp012(color2.g);
+  const b = clamp012(color2.b);
+  const alpha = clamp012(color2.a);
+  const px = img.px;
+  overlap(img, m, x0, y0, (mi, pi) => {
+    const c = clamp012(m.a[mi]) * alpha;
+    if (c <= 0) return;
+    const keep = 1 - c;
+    px[pi] = r * c + px[pi] * keep;
+    px[pi + 1] = g * c + px[pi + 1] * keep;
+    px[pi + 2] = b * c + px[pi + 2] * keep;
+    px[pi + 3] = c + px[pi + 3] * keep;
+  });
+}
+function paintAtop(img, m, color2, x0 = 0, y0 = 0) {
+  const r = clamp012(color2.r);
+  const g = clamp012(color2.g);
+  const b = clamp012(color2.b);
+  const alpha = clamp012(color2.a);
+  const px = img.px;
+  overlap(img, m, x0, y0, (mi, pi) => {
+    const c = clamp012(m.a[mi]) * alpha;
+    const below = px[pi + 3];
+    if (c <= 0 || below <= 0) return;
+    const keep = 1 - c;
+    px[pi] = r * c * below + px[pi] * keep;
+    px[pi + 1] = g * c * below + px[pi + 1] * keep;
+    px[pi + 2] = b * c * below + px[pi + 2] * keep;
+  });
+}
+function eraseMask(img, m, x0 = 0, y0 = 0) {
+  const px = img.px;
+  overlap(img, m, x0, y0, (mi, pi) => {
+    const keep = 1 - clamp012(m.a[mi]);
+    if (keep >= 1) return;
+    px[pi] = px[pi] * keep;
+    px[pi + 1] = px[pi + 1] * keep;
+    px[pi + 2] = px[pi + 2] * keep;
+    px[pi + 3] = px[pi + 3] * keep;
+  });
+}
+function toRgba8(img) {
+  const n2 = img.w * img.h;
+  const out = new Uint8Array(n2 * 4);
+  const px = img.px;
+  for (let i = 0; i < n2 * 4; i += 4) {
+    const a = clamp012(px[i + 3]);
+    const a8 = Math.round(a * 255);
+    if (a8 === 0) continue;
+    out[i] = Math.round(clamp012(px[i] / a) * 255);
+    out[i + 1] = Math.round(clamp012(px[i + 1] / a) * 255);
+    out[i + 2] = Math.round(clamp012(px[i + 2] / a) * 255);
+    out[i + 3] = a8;
+  }
+  return out;
+}
+var CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n2 = 0; n2 < 256; n2++) {
+    let c = n2;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    t[n2] = c >>> 0;
+  }
+  return t;
+})();
+function pngChunk(type, data) {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, "latin1");
+  out.set(data, 8);
+  let c = 4294967295;
+  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out[i]) & 255] ^ c >>> 8;
+  out.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
+  return out;
+}
+function encodePng(w, h, rgba8) {
+  checkSize(w, h);
+  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
+  if (rgba8.length !== w * h * 4) throw new RangeError(`expected ${w * h * 4} bytes, got ${rgba8.length}`);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const stride = w * 4;
+  const raw = Buffer.alloc(h * (stride + 1));
+  for (let y = 0; y < h; y++) raw.set(rgba8.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
+}
+function dedupe(c) {
+  const out = [];
+  for (const p of c) {
+    const q = out[out.length - 1];
+    if (!q || q[0] !== p[0] || q[1] !== p[1]) out.push(p);
+  }
+  while (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+  return out;
+}
+function defaultSegments(r) {
+  return Math.max(24, Math.ceil(2 * Math.PI * r / 1.5));
+}
+function arc(out, cx, cy, r, a0, a1, steps) {
+  for (let i = 0; i <= steps; i++) {
+    const t = a0 + (a1 - a0) * i / steps;
+    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+  }
+}
+function circleContour(cx, cy, r, segments) {
+  if (!(r > 0)) return [];
+  const n2 = Math.max(3, Math.round(segments ?? defaultSegments(r)));
+  const out = [];
+  for (let i = 0; i < n2; i++) {
+    const t = 2 * Math.PI * i / n2;
+    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+  }
+  return out;
+}
+function capsuleContour(a, b, width, segments) {
+  const r = width / 2;
+  if (!(r > 0)) return [];
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  if (Math.hypot(dx, dy) < 1e-9) return circleContour(a[0], a[1], r, segments);
+  const n2 = Math.max(4, Math.round(segments ?? defaultSegments(r)));
+  const half = Math.ceil(n2 / 2);
+  const th = Math.atan2(dy, dx);
+  const out = [];
+  arc(out, b[0], b[1], r, th - Math.PI / 2, th + Math.PI / 2, half);
+  arc(out, a[0], a[1], r, th + Math.PI / 2, th + 3 * Math.PI / 2, half);
+  return out;
+}
+function roundRectContour(x, y, w, h, r, segmentsPerCorner) {
+  if (!(w > 0) || !(h > 0)) return [];
+  const rr = Math.min(Math.max(0, r), Math.min(w, h) / 2);
+  if (!(rr > 0)) {
+    return [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h]
+    ];
+  }
+  const s = Math.max(1, Math.round(segmentsPerCorner ?? Math.max(6, Math.ceil(Math.PI * rr / 3))));
+  const q = Math.PI / 2;
+  const out = [];
+  arc(out, x + w - rr, y + rr, rr, -q, 0, s);
+  arc(out, x + w - rr, y + h - rr, rr, 0, q, s);
+  arc(out, x + rr, y + h - rr, rr, q, 2 * q, s);
+  arc(out, x + rr, y + rr, rr, 2 * q, 3 * q, s);
+  return dedupe(out);
+}
+function polygonContour(points) {
+  const out = points.map((p) => [p[0], p[1]]);
+  return contourArea(out) < 0 ? out.reverse() : out;
+}
+function clipContour(c, rect2) {
+  const [rx, ry, rw, rh] = rect2;
+  const planes = [
+    [0, 1, -rx],
+    [0, -1, rx + rw],
+    [1, 1, -ry],
+    [1, -1, ry + rh]
+  ];
+  let poly2 = c.slice();
+  for (const [axis, sign, off] of planes) {
+    if (poly2.length === 0) break;
+    const input2 = poly2;
+    poly2 = [];
+    const side = (p) => sign * p[axis] + off;
+    let prev = input2[input2.length - 1];
+    let ps = side(prev);
+    for (const cur of input2) {
+      const cs = side(cur);
+      if (cs >= 0) {
+        if (ps < 0) poly2.push(cross2(prev, cur, ps, cs));
+        poly2.push(cur);
+      } else if (ps >= 0) {
+        poly2.push(cross2(prev, cur, ps, cs));
+      }
+      prev = cur;
+      ps = cs;
+    }
+  }
+  const out = dedupe(poly2);
+  return out.length < 3 ? [] : out;
+}
+function cross2(p, q, ps, qs) {
+  const t = ps / (ps - qs);
+  return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+}
+function contourArea(c) {
+  let s = 0;
+  const n2 = c.length;
+  for (let i = 0; i < n2; i++) {
+    const p = c[i];
+    const q = c[(i + 1) % n2];
+    s += p[0] * q[1] - q[0] * p[1];
+  }
+  return s / 2;
+}
+function transformContour(c, scale, dx, dy) {
+  return c.map((p) => [p[0] * scale + dx, p[1] * scale + dy]);
+}
+
+// src/core/icon-3d.ts
+var POV = {
+  /** Image direction the depth recedes in: up and a little less to the left, so the top and left walls show. */
+  dir: [-0.6, -1],
+  /** Thickness of the walls, px at 128. */
+  depth: 6,
+  /** Outline width, px at 128. */
+  outline: 5,
+  /** Outline colour: a dark navy, softer than black. */
+  outlineColor: "#1A1A40"
+};
+var norm3 = (x, y, z2) => {
+  const l = Math.hypot(x, y, z2);
+  return [x / l, y / l, z2 / l];
+};
+var LIGHT = norm3(-0.5, -0.7, 0.85);
+var HALF = norm3(LIGHT[0], LIGHT[1], LIGHT[2] + 1);
+var BOUNCE = norm3(0.45, 0.8, 0.4);
+var WALL_LIGHT = (() => {
+  const l = Math.hypot(-0.3, -1);
+  return [-0.3 / l, -1 / l];
+})();
+var CAP = 10;
+var DECAL = 0.35;
+var DOME = 0.15;
+var DOME_BLUR = 0.45;
+var SMOOTH = 0.9;
+var AO_RADIUS = 3;
+var AO = 0.06;
+var SHININESS = 28;
+var SPECULAR = 0.4;
+var BOUNCE_K = 0.18;
+var HOLE_R = 4;
+var SMOOTH_UNION = 3;
+var SIDE_DARK = 0.3;
+var SIDE_SPAN = 0.4;
+var GLINT_INSET = 4;
+var GLINT_WIDTH = 4.5;
+var GLINT_ARC = 70;
+var GLINT_ALPHA = 0.95;
+var SPARK_R = 11;
+var sstep = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+function segmentDist2(x, y, ax, ay, bx, by) {
+  const ex = bx - ax;
+  const ey = by - ay;
+  const l2 = ex * ex + ey * ey;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2)) : 0;
+  return (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2;
+}
+function roundBox(px, py, hx, hy, r) {
+  const qx = Math.abs(px) - hx + r;
+  const qy = Math.abs(py) - hy + r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+function shapeSdf(s, x, y) {
+  switch (s.k) {
+    case "circle":
+      return s.r - Math.hypot(x - s.c[0], y - s.c[1]);
+    case "rect":
+      return -roundBox(x - (s.x + s.w / 2), y - (s.y + s.h / 2), s.w / 2, s.h / 2, Math.min(s.r, s.w / 2, s.h / 2));
+    case "bar":
+      return s.w / 2 - Math.sqrt(segmentDist2(x, y, s.a[0], s.a[1], s.b[0], s.b[1]));
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      const dx = x - s.c[0];
+      const dy = y - s.c[1];
+      return -roundBox((dx + dy) * Math.SQRT1_2, (dy - dx) * Math.SQRT1_2, side / 2, side / 2, Math.min(s.r, side / 2));
+    }
+    case "poly": {
+      const v = s.pts;
+      let d2 = Infinity;
+      let winding = 0;
+      for (let i = 0; i < v.length; i++) {
+        const [ax, ay] = v[i];
+        const [bx, by] = v[(i + 1) % v.length];
+        d2 = Math.min(d2, segmentDist2(x, y, ax, ay, bx, by));
+        if (ay <= y === by <= y) continue;
+        if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1;
+      }
+      return winding !== 0 ? Math.sqrt(d2) : -Math.sqrt(d2);
+    }
+  }
+}
+function prepare(l) {
+  const grow = l.round ?? 0;
+  const b = shapeBounds(l.shape);
+  const p = { shape: l.shape, grow, box: [b[0] - grow, b[1] - grow, b[2] + grow, b[3] + grow] };
+  if (l.half !== void 0) {
+    const [cx, cy] = shapeCenter(l.shape);
+    const q = (Math.round(l.half / 90) % 4 + 4) % 4;
+    p.half = [[1, 0], [0, 1], [-1, 0], [0, -1]][q].concat([cx, cy]);
+  }
+  return p;
+}
+function layerSdf(p, x, y) {
+  const d = shapeSdf(p.shape, x, y) + p.grow;
+  if (!p.half) return d;
+  const [nx, ny, cx, cy] = p.half;
+  return Math.min(d, (x - cx) * nx + (y - cy) * ny);
+}
+function parts(def) {
+  const out = [];
+  let cur;
+  let key = "";
+  for (const l of def.raster ?? def.layers) {
+    if (l.tone) continue;
+    if (l.role === "knock") {
+      const hole = prepare(l);
+      for (const p of out) p.holes.push(hole);
+      cur = void 0;
+      continue;
+    }
+    const k = `${l.role}/${l.round ?? 0}`;
+    if (!cur || k !== key) {
+      cur = { layers: [], holes: [] };
+      out.push(cur);
+      key = k;
+    }
+    cur.layers.push(prepare(l));
+  }
+  return out;
+}
+function prof(t) {
+  const u = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.sqrt(1 - (1 - u) * (1 - u));
+}
+function heightField(def, px, inset) {
+  const scale = (px - 2 * inset) / ICON_GRID;
+  const unit = px / 128;
+  const n2 = px * px;
+  const H = new Float32Array(n2);
+  const under = new Float32Array(n2).fill(-1);
+  const sd = new Float32Array(n2);
+  const hd = new Float32Array(n2);
+  const e = new Float32Array(n2);
+  for (const part of parts(def)) {
+    let [gx0, gy0, gx1, gy1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const l of part.layers) {
+      gx0 = Math.min(gx0, l.box[0]);
+      gy0 = Math.min(gy0, l.box[1]);
+      gx1 = Math.max(gx1, l.box[2]);
+      gy1 = Math.max(gy1, l.box[3]);
+    }
+    const reach = SMOOTH_UNION / 4 + 1 / scale;
+    const x0 = Math.max(0, Math.floor(inset + (gx0 - reach) * scale));
+    const y0 = Math.max(0, Math.floor(inset + (gy0 - reach) * scale));
+    const x1 = Math.min(px - 1, Math.ceil(inset + (gx1 + reach) * scale));
+    const y1 = Math.min(px - 1, Math.ceil(inset + (gy1 + reach) * scale));
+    if (x1 < x0 || y1 < y0) continue;
+    for (let y = y0; y <= y1; y++) sd.fill(-1e9, y * px + x0, y * px + x1 + 1);
+    for (const l of part.layers) {
+      const lx0 = Math.max(x0, Math.floor(inset + (l.box[0] - SMOOTH_UNION) * scale) - 1);
+      const ly0 = Math.max(y0, Math.floor(inset + (l.box[1] - SMOOTH_UNION) * scale) - 1);
+      const lx1 = Math.min(x1, Math.ceil(inset + (l.box[2] + SMOOTH_UNION) * scale) + 1);
+      const ly1 = Math.min(y1, Math.ceil(inset + (l.box[3] + SMOOTH_UNION) * scale) + 1);
+      let overlap2 = false;
+      for (let y = ly0; y <= ly1; y++) {
+        const gy = (y + 0.5 - inset) / scale;
+        for (let x = lx0; x <= lx1; x++) {
+          const i = y * px + x;
+          const v = layerSdf(l, (x + 0.5 - inset) / scale, gy);
+          e[i] = v;
+          if (v > 0 && sd[i] > 0) overlap2 = true;
+        }
+      }
+      for (let y = ly0; y <= ly1; y++) {
+        for (let x = lx0; x <= lx1; x++) {
+          const i = y * px + x;
+          const v = e[i];
+          const d = sd[i];
+          if (overlap2) {
+            const h = Math.max(SMOOTH_UNION - Math.abs(d - v), 0) / SMOOTH_UNION;
+            sd[i] = Math.max(d, v) + h * h * SMOOTH_UNION / 4;
+          } else sd[i] = Math.max(d, v);
+        }
+      }
+    }
+    let maxD = 0;
+    let total = 0;
+    let inside2 = 0;
+    for (let y = y0; y <= y1; y++) {
+      const gy = (y + 0.5 - inset) / scale;
+      for (let x = x0; x <= x1; x++) {
+        const i = y * px + x;
+        let h = Infinity;
+        for (const k of part.holes) h = Math.min(h, -layerSdf(k, (x + 0.5 - inset) / scale, gy));
+        sd[i] = sd[i] * scale;
+        hd[i] = h * scale;
+        const v = Math.min(sd[i], hd[i]);
+        if (v > maxD) maxD = v;
+        if (v > 0) {
+          total++;
+          if (under[i] > 0) inside2++;
+        }
+      }
+    }
+    const relief = total > 0 && inside2 / total > 0.97 ? DECAL : 1;
+    const R = Math.max(1, Math.min(maxD, CAP * unit));
+    const hr = HOLE_R * unit;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * px + x;
+        const d = sd[i];
+        const hole = hd[i];
+        if (d <= 0 || hole <= 0) continue;
+        let h = R * prof(d / R);
+        if (hole < Infinity) h *= prof(hole / hr);
+        H[i] = H[i] + relief * h;
+        under[i] = Math.max(under[i], Math.min(d, hole));
+      }
+    }
+  }
+  let maxU = 0;
+  const um = newMask(px, px);
+  for (let i = 0; i < n2; i++) {
+    if (under[i] > maxU) maxU = under[i];
+    um.a[i] = under[i] > 0 ? 1 : 0;
+  }
+  if (maxU <= 0) return H;
+  const dome = blurMask(um, Math.max(1, DOME_BLUR * maxU)).a;
+  let top = 0;
+  for (let i = 0; i < n2; i++) if (um.a[i] > 0 && dome[i] > top) top = dome[i];
+  if (top > 0) {
+    for (let i = 0; i < n2; i++) if (um.a[i] > 0) H[i] = H[i] + DOME * maxU * dome[i] / top;
+  }
+  return H;
+}
+var toward = (from, to, max) => {
+  const d = (to - from + 540) % 360 - 180;
+  return from + Math.max(-max, Math.min(max, d));
+};
+var toneCache = /* @__PURE__ */ new Map();
+function tones8(key) {
+  const hit = toneCache.get(key);
+  if (hit) return hit;
+  const { dark, light } = shadeTones(`#${key.toString(16).padStart(6, "0")}`);
+  const out = new Float32Array(6);
+  [dark, light].forEach((hex3, k) => [1, 3, 5].forEach((o, j) => out[k * 3 + j] = parseInt(hex3.slice(o, o + 2), 16) / 255));
+  toneCache.set(key, out);
+  return out;
+}
+function shadeTones(hex3) {
+  const [l, c, h] = hexToOklch(hex3);
+  const grey = c < 0.03;
+  return {
+    dark: oklchToHex([Math.min(l, Math.max(0.08, l * 0.7)), grey ? 0 : Math.min(0.32, c * 1.12 + 0.01), grey ? h : toward(h, 290, 14)]),
+    light: oklchToHex([Math.max(l, Math.min(0.985, l + 0.15)), grey ? 0 : c * 0.8, grey ? h : toward(h, 85, 8)])
+  };
+}
+var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+function shadeFace(albedo, height, unit) {
+  const { w, h } = albedo;
+  const smooth = blurMask({ w, h, a: height }, SMOOTH * unit).a;
+  const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
+  const out = newImage(w, h);
+  const flat = LIGHT[2];
+  let lastKey = -1;
+  let tone2 = new Float32Array(6);
+  for (let y = 0; y < h; y++) {
+    const ya = y > 0 ? y - 1 : 0;
+    const yb = y < h - 1 ? y + 1 : h - 1;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const q = i * 4;
+      const a = albedo.px[q + 3];
+      if (a <= 0) continue;
+      const xa = x > 0 ? x - 1 : 0;
+      const xb = x < w - 1 ? x + 1 : w - 1;
+      const gx = (smooth[y * w + xb] - smooth[y * w + xa]) / 2;
+      const gy = (smooth[yb * w + x] - smooth[ya * w + x]) / 2;
+      const nl = Math.sqrt(gx * gx + gy * gy + 1);
+      const nx = -gx / nl;
+      const ny = -gy / nl;
+      const nz = 1 / nl;
+      const ndl = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+      let t = ndl >= flat ? (ndl - flat) / (1 - flat) : (ndl - flat) / (flat + 0.25);
+      t = t < -1 ? -1 : t > 1 ? 1 : t;
+      const ndh = nx * HALF[0] + ny * HALF[1] + nz * HALF[2];
+      const spec = ndh > 0 ? Math.pow(ndh, SHININESS) * SPECULAR : 0;
+      const ndb = nx * BOUNCE[0] + ny * BOUNCE[1] + nz * BOUNCE[2];
+      const bounce = ndb > 0 ? ndb * ndb * BOUNCE_K * (1 - nz) : 0;
+      let ao = (wide[i] - height[i]) * AO;
+      ao = ao < 0 ? 0 : ao > 0.75 ? 0.75 : ao;
+      const kd = 0.55 * sstep(-0.12, -0.32, t) + 0.25 * (t < 0 ? Math.min(1, -t) : 0);
+      const kl = 0.5 * sstep(0.35, 0.55, t);
+      const r0 = albedo.px[q] / a;
+      const g0 = albedo.px[q + 1] / a;
+      const b0 = albedo.px[q + 2] / a;
+      const key = to8(r0) << 16 | to8(g0) << 8 | to8(b0);
+      if (key !== lastKey) {
+        lastKey = key;
+        tone2 = tones8(key);
+      }
+      for (let c = 0; c < 3; c++) {
+        const base = c === 0 ? r0 : c === 1 ? g0 : b0;
+        let v = base + (tone2[c] - base) * kd;
+        v += (tone2[3 + c] - v) * kl;
+        v += (tone2[3 + c] - v) * bounce;
+        v += (tone2[c] - v) * ao;
+        v += (1 - v) * spec;
+        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * a;
+      }
+      out.px[q + 3] = a;
+    }
+  }
+  return out;
+}
+function sample(a, w, h, x, y) {
+  if (x < 0 || y < 0 || x > w - 1 || y > h - 1) return 0;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const x1 = Math.min(w - 1, x0 + 1);
+  const y1 = Math.min(h - 1, y0 + 1);
+  return (a[y0 * w + x0] * (1 - fx) + a[y0 * w + x1] * fx) * (1 - fy) + (a[y1 * w + x0] * (1 - fx) + a[y1 * w + x1] * fx) * fy;
+}
+function extrude(face, albedo, depth, dir) {
+  const { w, h } = face;
+  const out = newImage(w, h);
+  if (!(depth > 0)) return out;
+  const dl = Math.hypot(dir[0], dir[1]);
+  const dx = dir[0] / dl;
+  const dy = dir[1] / dl;
+  const A = face.a;
+  const soft = blurMask(face, 1.2).a;
+  let [bx0, by0, bx1, by1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (A[y * w + x] <= 0) continue;
+      bx0 = Math.min(bx0, x);
+      by0 = Math.min(by0, y);
+      bx1 = Math.max(bx1, x);
+      by1 = Math.max(by1, y);
+    }
+  }
+  if (bx1 < 0) return out;
+  const x0 = Math.max(0, Math.floor(bx0 + Math.min(0, depth * dx)) - 1);
+  const x1 = Math.min(w - 1, Math.ceil(bx1 + Math.max(0, depth * dx)) + 1);
+  const y0 = Math.max(0, Math.floor(by0 + Math.min(0, depth * dy)) - 1);
+  const y1 = Math.min(h - 1, Math.ceil(by1 + Math.max(0, depth * dy)) + 1);
+  const step = 0.5;
+  const col = [0, 0, 0];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      if (A[y * w + x] >= 1) continue;
+      let cov = 0;
+      let hit = -1;
+      for (let k2 = step; k2 <= depth + 1e-9; k2 += step) {
+        const v = sample(A, w, h, x - k2 * dx, y - k2 * dy);
+        if (v > cov) cov = v;
+        if (hit < 0 && v >= 0.5) hit = k2;
+        if (hit >= 0 && cov >= 1) break;
+      }
+      if (cov <= 2e-3) continue;
+      const k = hit < 0 ? depth : hit;
+      const fx = x - k * dx;
+      const fy = y - k * dy;
+      const gx = sample(soft, w, h, fx + 1, fy) - sample(soft, w, h, fx - 1, fy);
+      const gy = sample(soft, w, h, fx, fy + 1) - sample(soft, w, h, fx, fy - 1);
+      const gl = Math.sqrt(gx * gx + gy * gy) || 1;
+      const nx = -gx / gl;
+      const ny = -gy / gl;
+      let qi = (Math.min(h - 1, Math.max(0, Math.round(fy - ny * 1.5))) * w + Math.min(w - 1, Math.max(0, Math.round(fx - nx * 1.5)))) * 4;
+      if (albedo.px[qi + 3] <= 0.01) qi = (Math.min(h - 1, Math.max(0, Math.round(fy))) * w + Math.min(w - 1, Math.max(0, Math.round(fx)))) * 4;
+      const ca = albedo.px[qi + 3] || 1;
+      col[0] = albedo.px[qi] / ca;
+      col[1] = albedo.px[qi + 1] / ca;
+      col[2] = albedo.px[qi + 2] / ca;
+      const tone2 = tones8(to8(col[0]) << 16 | to8(col[1]) << 8 | to8(col[2]));
+      const facing = Math.max(0, nx * WALL_LIGHT[0] + ny * WALL_LIGHT[1]);
+      const kd = Math.min(1, SIDE_DARK + SIDE_SPAN * (1 - facing) + 0.1 * (k / depth));
+      const q = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const v = col[c] + (tone2[c] - col[c]) * kd;
+        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * cov;
+      }
+      out.px[q + 3] = cov;
+    }
+  }
+  return out;
+}
+function sparkle(img, cx, cy, r) {
+  const k = r * 0.2;
+  const pts = [
+    [cx, cy - r],
+    [cx + k, cy - k],
+    [cx + r, cy],
+    [cx + k, cy + k],
+    [cx, cy + r],
+    [cx - k, cy + k],
+    [cx - r, cy],
+    [cx - k, cy - k]
+  ];
+  paintAtop(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
+}
+function addGlints(body, face, unit) {
+  const { w, h } = face;
+  let sx = 0;
+  let sy = 0;
+  let sa = 0;
+  for (let i = 0; i < w * h; i++) {
+    const a = face.a[i];
+    sx += i % w * a;
+    sy += Math.floor(i / w) * a;
+    sa += a;
+  }
+  if (sa <= 0) return;
+  const cx = sx / sa;
+  const cy = sy / sa;
+  const inner = erodeMask(face, GLINT_INSET * unit);
+  const s = GLINT_WIDTH * unit;
+  const moved = shiftMask(inner, s * 0.75, s);
+  const band = newMask(w, h);
+  const toLight = Math.atan2(LIGHT[1], LIGHT[0]);
+  const lo = Math.cos(GLINT_ARC * Math.PI / 180);
+  const hi = Math.cos(GLINT_ARC * 0.45 * Math.PI / 180);
+  let best = 0;
+  let bx = 0;
+  let by = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const v = inner.a[i] * (1 - moved.a[i]);
+      if (v <= 0) continue;
+      const g = v * sstep(lo, hi, Math.cos(Math.atan2(y - cy, x - cx) - toLight));
+      band.a[i] = g;
+      const reach = g * ((x - cx) * LIGHT[0] + (y - cy) * LIGHT[1]);
+      if (reach > best) {
+        best = reach;
+        bx = x + 0.5;
+        by = y + 0.5;
+      }
+    }
+  }
+  paintAtop(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
+  if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
+}
+
+// src/core/icon-atlas.ts
+var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"];
+var ICON_CELLS = [64, 96, 128];
+var ATLAS_COLUMNS = 8;
+var ATLAS_MAX_SIZE = 1024;
+var ATLAS_FORMAT = "rgblox-icon-atlas/1";
+function hexRgba(hex3, a = 1) {
+  const h = hex3.replace("#", "");
+  const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
+  return { r: (n2 >> 16 & 255) / 255, g: (n2 >> 8 & 255) / 255, b: (n2 & 255) / 255, a };
+}
+function luminance(c) {
+  const lin = (v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+}
+function rotateAbout(c, cx, cy, deg) {
+  const t = deg * Math.PI / 180;
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  return c.map((p) => [cx + (p[0] - cx) * cos - (p[1] - cy) * sin, cy + (p[0] - cx) * sin + (p[1] - cy) * cos]);
+}
+function shapeContour(s) {
+  switch (s.k) {
+    case "circle":
+      return circleContour(s.c[0], s.c[1], s.r, 64);
+    case "rect":
+      return s.r > 0 ? roundRectContour(s.x, s.y, s.w, s.h, Math.min(s.r, s.w / 2, s.h / 2), 12) : polygonContour([[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]]);
+    case "bar":
+      return capsuleContour(s.a, s.b, s.w, 32);
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      const sq = s.r > 0 ? roundRectContour(s.c[0] - side / 2, s.c[1] - side / 2, side, side, Math.min(s.r, side / 2), 12) : polygonContour([[s.c[0] - side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] + side / 2], [s.c[0] - side / 2, s.c[1] + side / 2]]);
+      return rotateAbout(sq, s.c[0], s.c[1], 45);
+    }
+    case "poly":
+      return polygonContour(s.pts);
+  }
+}
+var FAR = 1e3;
+function halfRect(half, cx, cy) {
+  const q = (Math.round(half / 90) % 4 + 4) % 4;
+  return [
+    [cx, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy, 2 * FAR, 2 * FAR],
+    [cx - 2 * FAR, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy - 2 * FAR, 2 * FAR, 2 * FAR]
+  ][q];
+}
+function layerContour(l) {
+  const c = shapeContour(l.shape);
+  if (l.half === void 0) return c;
+  const [cx, cy] = shapeCenter(l.shape);
+  return clipContour(c, halfRect(l.half, cx, cy));
+}
+function renderIcon(def, px, opts = {}) {
+  const inset = opts.inset ?? 0;
+  const scale = (px - 2 * inset) / ICON_GRID;
+  const band = Math.max(1, Math.round(px / 40));
+  const img = newImage(px, px);
+  let group;
+  const flush = () => {
+    if (!group) return;
+    let m = fillContours(px, px, group.contours);
+    if (group.round > 0) m = dilateMask(m, group.round * scale);
+    paintMask(img, m, group.color);
+    if (opts.shade && group.shade) paintMask(img, cutMask(m, shiftMask(m, -Math.round(band * 0.4), -band)), darken(group.color, 0.78));
+    group = void 0;
+  };
+  for (const l of def.raster ?? def.layers) {
+    if (opts.form && l.tone) continue;
+    if (l.role === "knock" || l.half !== void 0) {
+      flush();
+      const m = layerMask(l, px, scale, inset);
+      if (!m) continue;
+      if (l.role !== "knock") paintMask(img, m, hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)));
+      else if (opts.knock) paintMask(img, m, hexRgba(opts.knock));
+      else eraseMask(img, m);
+      continue;
+    }
+    const contour = layerContour(l);
+    if (contour.length === 0) continue;
+    const round = l.round ?? 0;
+    if (group && (group.role !== l.role || group.round !== round)) flush();
+    const shade = l.role !== "light" && minSide(l.shape) >= 2.2;
+    const scaled = transformContour(contour, scale, inset, inset);
+    if (group) {
+      group.contours.push(scaled);
+      group.shade = group.shade || shade;
+    } else {
+      group = { role: l.role, contours: [scaled], round, color: hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)), shade };
+    }
+  }
+  flush();
+  return img;
+}
+function layerMask(l, px, scale, inset) {
+  const contour = layerContour(l);
+  if (contour.length === 0) return void 0;
+  const m = fillContours(px, px, [transformContour(contour, scale, inset, inset)]);
+  return l.round ? dilateMask(m, l.round * scale) : m;
+}
+function darken(c, f) {
+  return { r: c.r * f, g: c.g * f, b: c.b * (f + (1 - f) * 0.25), a: c.a };
+}
+function minSide(s) {
+  if (s.k === "bar") return s.w;
+  const [x0, y0, x1, y1] = shapeBounds(s);
+  return Math.min(x1 - x0, y1 - y0);
+}
+function renderSilhouette(def, px, ink, inset) {
+  const scale = (px - 2 * inset) / ICON_GRID;
+  const gap = Math.max(1, px / 128 * 3.2);
+  const img = newImage(px, px);
+  const color2 = hexRgba(ink);
+  let prev;
+  let cutBase;
+  for (const l of def.raster ?? def.layers) {
+    const m = layerMask(l, px, scale, inset);
+    if (!m) continue;
+    if (l.role === "knock") {
+      eraseMask(img, m);
+      continue;
+    }
+    const formPart = l.role !== "light" && !l.tone && (l.half === void 0 || l.role === "accent");
+    if (formPart && prev !== void 0) {
+      if (l.role !== prev) cutBase = erodeMask(alphaMask(img), gap);
+      if (cutBase && insideOf(m, cutBase)) {
+        eraseMask(img, m);
+        prev = l.role;
+        continue;
+      }
+      if (l.role !== prev) eraseMask(img, dilateMask(m, gap));
+    }
+    if (formPart && l.role !== prev) cutBase = void 0;
+    paintMask(img, m, color2);
+    if (formPart) prev = l.role;
+  }
+  return img;
+}
+function insideOf(part, whole) {
+  let total = 0;
+  let inside2 = 0;
+  for (let i = 0; i < part.a.length; i++) {
+    const v = part.a[i];
+    if (v <= 0) continue;
+    total += v;
+    inside2 += Math.min(v, whole.a[i]);
+  }
+  return total > 0 && inside2 / total >= 0.97;
+}
+function alphaMask(img) {
+  const m = newMask(img.w, img.h);
+  for (let i = 0; i < img.w * img.h; i++) m.a[i] = img.px[i * 4 + 3];
+  return m;
+}
+function over(bottom, top) {
+  const b = bottom.px;
+  const t = top.px;
+  for (let i = 0; i < b.length; i += 4) {
+    const keep = 1 - t[i + 3];
+    b[i] = t[i] + b[i] * keep;
+    b[i + 1] = t[i + 1] + b[i + 1] * keep;
+    b[i + 2] = t[i + 2] + b[i + 2] * keep;
+    b[i + 3] = t[i + 3] + b[i + 3] * keep;
+  }
+}
+function shadowDrop(finish, cell) {
+  const unit = cell / 128;
+  if (finish === "chunky") return Math.round(5 * unit);
+  if (finish === "sticker") return Math.round(4 * unit) + blurReach(2.5 * unit);
+  return 0;
+}
+function raise(img, dy) {
+  if (dy <= 0) return img;
+  const out = newImage(img.w, img.h);
+  out.px.set(img.px.subarray(dy * img.w * 4));
+  return out;
+}
+function shiftImage(img, dx, dy) {
+  const out = newImage(img.w, img.h);
+  const sx = Math.round(dx);
+  const sy = Math.round(dy);
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(img.w, img.w + sx);
+  if (x1 <= x0) return out;
+  for (let y = Math.max(0, sy); y < Math.min(img.h, img.h + sy); y++) {
+    const src = ((y - sy) * img.w + x0 - sx) * 4;
+    out.px.set(img.px.subarray(src, src + (x1 - x0) * 4), (y * img.w + x0) * 4);
+  }
+  return out;
+}
+function render3d(def, cell, ink, colors) {
+  const unit = cell / 128;
+  const depth = def.iso ? 0 : POV.depth * unit;
+  const dl = Math.hypot(POV.dir[0], POV.dir[1]);
+  const ex = depth * POV.dir[0] / dl;
+  const ey = depth * POV.dir[1] / dl;
+  const margin = Math.round(cell / 16) + Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 2);
+  const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
+  const face = alphaMask(albedo);
+  const body = extrude(face, albedo, depth, POV.dir);
+  const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
+  const holes = newMask(cell, cell);
+  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid.a[i] - face.a[i]);
+  eraseMask(body, holes);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
+  if (def.kind === "content") addGlints(body, face, unit);
+  const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
+  const out = newImage(cell, cell);
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
+  over(out, centred);
+  return out;
+}
+function renderCell(def, cell, finish, ink, colors) {
+  if (finish === "3d") return render3d(def, cell, ink, colors);
+  const lift = Math.ceil(shadowDrop(finish, cell) / 2);
+  const margin = Math.round(cell / 16) + lift;
+  const unit = cell / 128;
+  if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
+  if (finish === "duotone") {
+    const c = hexRgba(ink);
+    const hex3 = (v) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
+    const soft = `#${hex3(c.r)}${hex3(c.g)}${hex3(c.b)}`;
+    const tones = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
+    return renderIcon(def, cell, { ink, colors: tones, inset: margin });
+  }
+  const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
+  if (finish === "flat" || finish === "shaded") return icon;
+  const silhouette = alphaMask(icon);
+  const out = newImage(cell, cell);
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  const dark = hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : OUTLINE);
+  if (finish === "outlined") {
+    paintMask(out, dilateMask(silhouette, 5 * unit), dark);
+  } else if (finish === "chunky") {
+    const outline = dilateMask(silhouette, 5 * unit);
+    paintMask(out, shiftMask(outline, 0, Math.round(5 * unit)), dark);
+    paintMask(out, outline, dark);
+  } else {
+    const outline = dilateMask(silhouette, 6 * unit);
+    const shadow = blurMask(shiftMask(outline, 0, Math.round(4 * unit)), 2.5 * unit);
+    paintMask(out, shadow, hexRgba("#000000", 0.35));
+    paintMask(out, outline, hexRgba(def.kind === "system" && lightInk ? OUTLINE : "#FFFFFF"));
+  }
+  over(out, icon);
+  return out;
+}
+var OUTLINE = "#1B1D29";
+function atlasColumns(cell) {
+  return Math.min(Math.floor(ATLAS_COLUMNS * 128 / cell), Math.floor(ATLAS_MAX_SIZE / cell));
+}
+function atlasCapacity(cell) {
+  return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
+}
+function renderIconAtlas(opts = {}) {
+  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
+  const unknown2 = names.filter((n2) => !ICONS[n2]);
+  if (unknown2.length > 0) throw new Error(`unknown icon(s): ${unknown2.join(", ")}`);
+  const cell = opts.cell ?? 128;
+  if (!ICON_CELLS.includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
+  const finish = opts.finish ?? "3d";
+  if (!ICON_FINISHES.includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
+  const dup = names.find((n2, i) => names.indexOf(n2) !== i);
+  if (dup) throw new Error(`icon listed twice: ${dup}`);
+  const columns = atlasColumns(cell);
+  const capacity = atlasCapacity(cell);
+  if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
+  const ink = opts.ink ?? "#FFFFFF";
+  const rows = Math.ceil(names.length / columns);
+  const w = Math.min(names.length, columns) * cell;
+  const h = rows * cell;
+  const sheet = newImage(w, h);
+  const icons = {};
+  const svgs = {};
+  names.forEach((name, i) => {
+    const def = ICONS[name];
+    const x = i % columns * cell;
+    const y = Math.floor(i / columns) * cell;
+    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
+    for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
+    icons[name] = { offset: [x, y], size: [cell, cell] };
+    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+  });
+  const rgba = toRgba8(sheet);
+  const png = encodePng(w, h, rgba);
+  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
+  return {
+    png,
+    svgs,
+    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons }
+  };
+}
+function sha256(buf) {
+  return createHash2("sha256").update(buf).digest("hex");
+}
+function n(v) {
+  return String(Math.round(v * 1e3) / 1e3);
+}
+function roundAttrs(round, fill) {
+  return round ? ` stroke="${fill}" stroke-width="${n(round * 2)}" stroke-linejoin="round"` : "";
+}
+function shapeSvg(s, fill, round) {
+  switch (s.k) {
+    case "circle":
+      return `<circle cx="${n(s.c[0])}" cy="${n(s.c[1])}" r="${n(s.r)}" fill="${fill}"/>`;
+    case "rect":
+      return `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r > 0 ? ` rx="${n(Math.min(s.r, s.w / 2, s.h / 2))}"` : ""} fill="${fill}"/>`;
+    case "bar":
+      return `<line x1="${n(s.a[0])}" y1="${n(s.a[1])}" x2="${n(s.b[0])}" y2="${n(s.b[1])}" stroke="${fill}" stroke-width="${n(s.w)}" stroke-linecap="round"/>`;
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      return `<rect x="${n(s.c[0] - side / 2)}" y="${n(s.c[1] - side / 2)}" width="${n(side)}" height="${n(side)}"${s.r > 0 ? ` rx="${n(s.r)}"` : ""} transform="rotate(45 ${n(s.c[0])} ${n(s.c[1])})" fill="${fill}"/>`;
+    }
+    case "poly":
+      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round, fill)}/>`;
+  }
+}
+function iconSvg(name, opts = {}) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  const defs = [];
+  let body = "";
+  (def.raster ?? def.layers).forEach((l, i) => {
+    if (l.half !== void 0) {
+      const [cx, cy] = shapeCenter(l.shape);
+      const [x, y, w, h] = halfRect(l.half, cx, cy);
+      defs.push(`<clipPath id="h${i}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`);
+    }
+    const clip = l.half !== void 0 ? ` clip-path="url(#h${i})"` : "";
+    if (l.role === "knock") {
+      defs.push(`<mask id="k${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g${clip}>${shapeSvg(l.shape, "#000", l.round)}</g></mask>`);
+      body = `<g mask="url(#k${i})">${body}</g>`;
+      return;
+    }
+    const el = shapeSvg(l.shape, iconRoleColor(def, l.role, opts.colors, opts.ink ?? "#FFFFFF"), l.round);
+    body += clip ? `<g${clip}>${el}</g>` : el;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>
+`;
 }
 
 // src/core/values.ts
@@ -44389,8 +47338,8 @@ var CLASS_PROP_ENUM_MAP = {
 function enumTypeFor(className, prop) {
   return (className ? CLASS_PROP_ENUM_MAP[className]?.[prop] : void 0) ?? PROP_ENUM_MAP[prop];
 }
-function fmtNum(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function fmtNum(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return String(Object.is(r, -0) ? 0 : r);
 }
 function fmtAttr(v) {
@@ -44519,20 +47468,23 @@ function emitLuauBuilder(root, headerComment) {
     "",
     "return function(parent: Instance?): Instance"
   ];
+  const bodyStart = lines.length;
   let idx = 0;
   const refIds = /* @__PURE__ */ new Map();
   const refLinks = [];
-  const emitNode = (node2, parentVar) => {
+  const kept = /* @__PURE__ */ new Set();
+  const emitNode = (node2, depth, parentVar) => {
     idx += 1;
     const varName = `n${idx}`;
-    lines.push(`	local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
-    if (node2.name) lines.push(`	${varName}.Name = ${JSON.stringify(node2.name)}`);
+    const ind = "	".repeat(depth);
+    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
+    if (node2.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node2.name)}`);
     if (node2.properties) {
       const propKeys = Object.keys(node2.properties).sort();
       for (const k of propKeys) {
         const expr = fmtValue(k, node2.properties[k], node2.className);
         if (expr !== void 0) {
-          lines.push(`	${varName}${luauIndex(k)} = ${expr}`);
+          lines.push(`${ind}${varName}${luauIndex(k)} = ${expr}`);
         }
       }
     }
@@ -44540,24 +47492,31 @@ function emitLuauBuilder(root, headerComment) {
       for (const k of Object.keys(node2.attributes).sort()) {
         const raw = node2.attributes[k];
         const str2 = typeof raw === "string" ? raw : isPlainObject3(raw) && typeof raw.String === "string" ? raw.String : void 0;
-        if (k === "Rojo_Id" && str2 !== void 0) refIds.set(str2, varName);
-        if (k.startsWith("Rojo_Target_") && str2 !== void 0) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
-        lines.push(`	${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
+        const isTarget = k === "Rojo_Id" && str2 !== void 0;
+        const isReferrer = k.startsWith("Rojo_Target_") && str2 !== void 0;
+        if (isTarget) refIds.set(str2, varName);
+        if (isReferrer) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
+        if ((isTarget || isReferrer) && !kept.has(varName)) {
+          kept.add(varName);
+          lines.push(`${ind}refs.${varName} = ${varName}`);
+        }
+        lines.push(`${ind}${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
       }
     }
     for (const child of node2.children ?? []) {
-      emitNode(child, varName);
+      lines.push(`${ind}do`);
+      emitNode(child, depth + 1, varName);
+      lines.push(`${ind}end`);
     }
     if (parentVar) {
-      lines.push(`	${varName}.Parent = ${parentVar}`);
+      lines.push(`${ind}${varName}.Parent = ${parentVar}`);
     }
     return varName;
   };
-  const rootVar = emitNode(root);
-  for (const link of refLinks) {
-    const target2 = refIds.get(link.id);
-    if (target2 && /^[A-Za-z0-9_]+$/.test(link.prop)) lines.push(`	${link.varName}${luauIndex(link.prop)} = ${target2}`);
-  }
+  const rootVar = emitNode(root, 1);
+  const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
+  for (const link of links) lines.push(`	refs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
+  if (kept.size > 0) lines.splice(bodyStart, 0, "	local refs: { [string]: any } = {}");
   lines.push(`	${rootVar}.Parent = parent`);
   lines.push(`	return ${rootVar}`);
   lines.push("end");
@@ -44982,8 +47941,8 @@ function generateTerrainLuau(opts = {}) {
     ""
   ].join("\n");
 }
-function round43(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function round43(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
 function transformTree(node2, offset, rotYDeg = 0) {
@@ -45326,20 +48285,20 @@ function analyzeWorld(worldModel) {
   const zoneFootprints = [];
   const spawnPositions = [];
   const nonFloorBlocks = [];
-  const inspectWorldNode = (n, topZone) => {
-    if (n.className === "Atmosphere") hasAtmosphere = true;
-    if (n.className === "SpawnLocation") {
+  const inspectWorldNode = (n2, topZone) => {
+    if (n2.className === "Atmosphere") hasAtmosphere = true;
+    if (n2.className === "SpawnLocation") {
       spawnCount += 1;
-      const cf2 = n.properties?.CFrame?.CFrame;
-      if (cf2?.position) spawnPositions.push({ name: n.name ?? "SpawnLocation", pos: cf2.position });
+      const cf2 = n2.properties?.CFrame?.CFrame;
+      if (cf2?.position) spawnPositions.push({ name: n2.name ?? "SpawnLocation", pos: cf2.position });
     }
-    if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
-      if (n.properties?.Shadows !== false) shadowLightCount += 1;
+    if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
+      if (n2.properties?.Shadows !== false) shadowLightCount += 1;
     }
-    if (n.className === "Part" || n.className === "WedgePart" || n.className === "CornerWedgePart" || n.className === "MeshPart" || n.className === "TrussPart" || n.className === "Seat" || n.className === "VehicleSeat") {
+    if (n2.className === "Part" || n2.className === "WedgePart" || n2.className === "CornerWedgePart" || n2.className === "MeshPart" || n2.className === "TrussPart" || n2.className === "Seat" || n2.className === "VehicleSeat") {
       totalParts += 1;
-      const sz = n.properties?.Size?.Vector3 ?? [2, 2, 2];
-      const cf2 = n.properties?.CFrame?.CFrame;
+      const sz = n2.properties?.Size?.Vector3 ?? [2, 2, 2];
+      const cf2 = n2.properties?.CFrame?.CFrame;
       const pos2 = cf2?.position ?? [0, 0, 0];
       const mat = cf2?.orientation ?? [
         [1, 0, 0],
@@ -45349,11 +48308,11 @@ function analyzeWorld(worldModel) {
       const aabb = obbToAabb(pos2, mat, sz);
       if (aabb.max[1] > maxLandmarkHeight) maxLandmarkHeight = round43(aabb.max[1]);
       const isFloorLike = sz[1] <= 2.2 && aabb.min[1] <= 1.5;
-      if (!isFloorLike && (topZone ?? n.name)) {
-        nonFloorBlocks.push({ name: n.name ?? topZone ?? "Block", aabb });
+      if (!isFloorLike && (topZone ?? n2.name)) {
+        nonFloorBlocks.push({ name: n2.name ?? topZone ?? "Block", aabb });
       }
     }
-    for (const ch of n.children ?? []) inspectWorldNode(ch, topZone);
+    for (const ch of n2.children ?? []) inspectWorldNode(ch, topZone);
   };
   let worldMin = [Infinity, Infinity, Infinity];
   let worldMax = [-Infinity, -Infinity, -Infinity];
@@ -45519,8 +48478,8 @@ function contentHash(text) {
   }
   return hex8(h1) + hex8(h2) + ":" + bytes.length.toString(10);
 }
-function hex8(n) {
-  return (n >>> 0).toString(16).padStart(8, "0");
+function hex8(n2) {
+  return (n2 >>> 0).toString(16).padStart(8, "0");
 }
 
 // src/core/live.ts
@@ -45533,25 +48492,25 @@ function asRecord(v) {
 }
 function normalizeNode(raw) {
   if (!isPlainObject3(raw) || !Array.isArray(raw.p) || typeof raw.c !== "string") return void 0;
-  const n = { p: raw.p.map(String), c: raw.c };
-  if (typeof raw.h === "string") n.h = raw.h;
-  if (typeof raw.rc === "string") n.rc = raw.rc;
-  if (raw.m === true) n.m = true;
+  const n2 = { p: raw.p.map(String), c: raw.c };
+  if (typeof raw.h === "string") n2.h = raw.h;
+  if (typeof raw.rc === "string") n2.rc = raw.rc;
+  if (raw.m === true) n2.m = true;
   const a = asRecord(raw.a);
-  if (a) n.a = a;
+  if (a) n2.a = a;
   const pr = asRecord(raw.pr);
-  if (pr) n.pr = pr;
-  if (typeof raw.dup === "number") n.dup = raw.dup;
-  if (raw.cut === true) n.cut = true;
-  if (typeof raw.src === "string") n.src = raw.src;
-  return n;
+  if (pr) n2.pr = pr;
+  if (typeof raw.dup === "number") n2.dup = raw.dup;
+  if (raw.cut === true) n2.cut = true;
+  if (typeof raw.src === "string") n2.src = raw.src;
+  return n2;
 }
 function parseLiveState(result) {
   if (!isPlainObject3(result) || result.kind !== "probe" && result.kind !== "capture") {
     throw new Error("Not an RGblox probe result");
   }
   return {
-    nodes: asArray(result.nodes).map(normalizeNode).filter((n) => n !== void 0),
+    nodes: asArray(result.nodes).map(normalizeNode).filter((n2) => n2 !== void 0),
     missingRoots: asArray(result.missingRoots ?? result.missing),
     truncated: result.truncated === true,
     placeId: typeof result.placeId === "number" ? result.placeId : 0,
@@ -45560,7 +48519,7 @@ function parseLiveState(result) {
 }
 function indexLive(state) {
   const m = /* @__PURE__ */ new Map();
-  for (const n of state.nodes) m.set(pathKey(n.p), n);
+  for (const n2 of state.nodes) m.set(pathKey(n2.p), n2);
   return m;
 }
 
@@ -45650,7 +48609,7 @@ function recognizeMultiEdit(tools) {
   if (!pathKey2 || !editsKey) return void 0;
   const itemProps = props[editsKey]?.items?.properties ?? {};
   const pairs = [["old_string", "new_string"], ["old_text", "new_text"], ["oldText", "newText"], ["search", "replace"], ["old", "new"]];
-  const pair2 = pairs.find(([o, n]) => o in itemProps && n in itemProps);
+  const pair2 = pairs.find(([o, n2]) => o in itemProps && n2 in itemProps);
   if (!pair2) return void 0;
   const adapter = { pathKey: pathKey2, editsKey, oldKey: pair2[0], newKey: pair2[1] };
   if ("datamodel_type" in props) adapter.datamodelKey = "datamodel_type";
@@ -45747,6 +48706,7 @@ var CURATED_PROPS = [
   { class: "UIScale", props: ["Scale"] },
   { class: "UIFlexItem", props: ["FlexMode", "GrowRatio", "ShrinkRatio", "ItemLineAlignment"] },
   { class: "UIGradient", props: ["Color", "Enabled", "Offset", "Rotation", "Transparency"] },
+  { class: "UIShadow", props: ["BlurRadius", "Color", "Enabled", "Inset", "Offset", "ShowBehindParent", "Spread", "Transparency", "ZIndex"] },
   { class: "ProximityPrompt", props: ["ActionText", "ObjectText", "HoldDuration", "MaxActivationDistance", "KeyboardKeyCode", "RequiresLineOfSight"] },
   { class: "ClickDetector", props: ["MaxActivationDistance"] }
 ];
@@ -45853,7 +48813,7 @@ function readSnapshot(root, id) {
 }
 function buildRestorePlan(snap) {
   const notes = [];
-  const beforeIdx = new Map(snap.before.map((n) => [pathKey(n.p), n]));
+  const beforeIdx = new Map(snap.before.map((n2) => [pathKey(n2.p), n2]));
   const deletes = [];
   const creates = [];
   const updates = [];
@@ -45896,21 +48856,21 @@ function buildRestorePlan(snap) {
       }
       updates.push(op);
     } else if (t.kind === "delete") {
-      const subtree = snap.before.filter((n) => n.p.length >= t.p.length && pathKey(n.p.slice(0, t.p.length)) === pathKey(t.p));
+      const subtree = snap.before.filter((n2) => n2.p.length >= t.p.length && pathKey(n2.p.slice(0, t.p.length)) === pathKey(t.p));
       subtree.sort((a, b) => a.p.length - b.p.length);
-      for (const n of subtree) {
-        if (n.dup) {
-          notes.push(`${n.p.join(".")} had duplicate siblings and was not captured; not recreated`);
+      for (const n2 of subtree) {
+        if (n2.dup) {
+          notes.push(`${n2.p.join(".")} had duplicate siblings and was not captured; not recreated`);
           continue;
         }
-        const op = { k: "create", p: n.p, parent: n.p.slice(0, -1), name: n.p[n.p.length - 1], c: n.c };
-        if (n.src !== void 0) op.src = n.src;
-        if (n.rc) op.rc = n.rc;
-        if (n.a) op.attrs = n.a;
-        if (n.m) op.mark = true;
-        if (n.pr) {
+        const op = { k: "create", p: n2.p, parent: n2.p.slice(0, -1), name: n2.p[n2.p.length - 1], c: n2.c };
+        if (n2.src !== void 0) op.src = n2.src;
+        if (n2.rc) op.rc = n2.rc;
+        if (n2.a) op.attrs = n2.a;
+        if (n2.m) op.mark = true;
+        if (n2.pr) {
           const props = {};
-          for (const [k, v] of Object.entries(n.pr)) if (isRestorable(v)) props[k] = v;
+          for (const [k, v] of Object.entries(n2.pr)) if (isRestorable(v)) props[k] = v;
           if (Object.keys(props).length) op.props = props;
         }
         creates.push(op);
@@ -45929,8 +48889,8 @@ async function runSelftest(session, studio) {
   const stamp = Date.now().toString(36);
   const root = ["ServerStorage", `RGbloxSelftest_${stamp}`];
   const mod = [...root, "Probe"];
-  const add = (id, ok2, detail) => {
-    checks.push({ id, ok: ok2, detail });
+  const add = (id, ok4, detail) => {
+    checks.push({ id, ok: ok4, detail });
   };
   const apply = async (ops, plan) => session.execLuau(
     applyPayload({ plan, chunk: "1/1", ops: ops.map((o, i) => ({ ...o, i })), allowDeleteUnmanaged: false, stopOnError: false }),
@@ -45939,7 +48899,7 @@ async function runSelftest(session, studio) {
   );
   const liveHash = async () => {
     const live = parseLiveState(await session.execLuau(probePayload({ roots: [root], points: [], want: [], scanServices: [], maxNodes: 10, maxDepth: 2 }), studio, "Edit"));
-    return live.nodes.find((n) => n.p.join(".") === mod.join("."))?.h;
+    return live.nodes.find((n2) => n2.p.join(".") === mod.join("."))?.h;
   };
   const tools = await session.tools(true);
   facts.toolCount = tools.length;
@@ -46096,7 +49056,7 @@ import { existsSync as existsSync8, readdirSync as readdirSync3, writeFileSync a
 import { join as join7, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
 
 // src/verify/definitions.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { existsSync as existsSync7, mkdirSync as mkdirSync3, readFileSync as readFileSync4, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { join as join6, resolve as resolve3 } from "node:path";
@@ -46131,25 +49091,25 @@ async function resolveDefinitions(opts) {
   const res = await fetch(DEFINITIONS_PIN.url);
   if (!res.ok) return { source: "missing", note: `Download failed: HTTP ${res.status}` };
   const buf = Buffer.from(await res.arrayBuffer());
-  const got = createHash2("sha256").update(buf).digest("hex");
+  const got = createHash3("sha256").update(buf).digest("hex");
   if (got !== DEFINITIONS_PIN.sha256) return { source: "missing", note: `Checksum mismatch for downloaded definitions (got ${got}); not used` };
   mkdirSync3(dir, { recursive: true });
   writeFileSync3(cached2, buf);
   return { path: cached2, source: "downloaded" };
 }
 function sha256File(file2) {
-  return createHash2("sha256").update(readFileSync4(file2)).digest("hex");
+  return createHash3("sha256").update(readFileSync4(file2)).digest("hex");
 }
 
 // src/verify/ladder.ts
 var ALL_STEPS = ["schema", "stylua", "selene", "analyze", "tests"];
-function rel(root, abs) {
-  return relative2(root, abs).split(sep2).join(posix3.sep);
+function rel(root, abs2) {
+  return relative2(root, abs2).split(sep2).join(posix3.sep);
 }
 function projectLuauFiles(project) {
   const files = /* @__PURE__ */ new Set();
-  walk(project.tree, (n) => {
-    for (const f of n.filePaths) if (/\.luau?$/.test(f)) files.add(f);
+  walk(project.tree, (n2) => {
+    for (const f of n2.filePaths) if (/\.luau?$/.test(f)) files.add(f);
   });
   return [...files].sort();
 }
@@ -46159,9 +49119,9 @@ function listTests(project) {
   const visit2 = (d) => {
     if (!existsSync8(d)) return;
     for (const e of readdirSync3(d, { withFileTypes: true })) {
-      const abs = join7(d, e.name);
-      if (e.isDirectory()) visit2(abs);
-      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project.root, abs));
+      const abs2 = join7(d, e.name);
+      if (e.isDirectory()) visit2(abs2);
+      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project.root, abs2));
     }
   };
   visit2(dir);
@@ -46361,9 +49321,9 @@ function listScenarios(project) {
   return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix4.sep));
 }
 function loadScenario(project, file2) {
-  const abs = resolve5(project.root, file2);
-  if (!abs.startsWith(resolve5(project.root) + sep3)) throw new Error("scenario must be inside the project");
-  const raw = JSON.parse(readFileSync5(abs, "utf8"));
+  const abs2 = resolve5(project.root, file2);
+  if (!abs2.startsWith(resolve5(project.root) + sep3)) throw new Error("scenario must be inside the project");
+  const raw = JSON.parse(readFileSync5(abs2, "utf8"));
   if (!isPlainObject3(raw) || !Array.isArray(raw.steps)) throw new Error(`${file2}: a scenario needs "steps": [...]`);
   return { name: typeof raw.name === "string" ? raw.name : file2, steps: raw.steps };
 }
@@ -46388,11 +49348,11 @@ async function runScenario(session, studio, project, file2) {
   const outDir = join8(ensureStateDir(project.root), "playtest", (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-"));
   const result = { name: scenario.name, file: file2, ok: true, steps: [], screenshots: [] };
   let playing = false;
-  const record2 = (index, step, ok2, detail) => {
-    const o = { index, step, ok: ok2 };
+  const record2 = (index, step, ok4, detail) => {
+    const o = { index, step, ok: ok4 };
     if (detail) o.detail = detail.slice(0, 600);
     result.steps.push(o);
-    if (!ok2) result.ok = false;
+    if (!ok4) result.ok = false;
   };
   try {
     for (let i = 0; i < scenario.steps.length; i++) {
@@ -46426,33 +49386,33 @@ async function runScenario(session, studio, project, file2) {
           break;
         }
         const r = await session.call("execute_luau", { code: String(b.code ?? ""), datamodel_type: dm }, studio);
-        let ok2 = !r.isError;
+        let ok4 = !r.isError;
         let detail = r.text;
-        if (ok2 && b.expect !== void 0) {
-          ok2 = r.text.trim() === String(b.expect).trim();
-          if (!ok2) detail = `expected ${JSON.stringify(b.expect)}, got ${JSON.stringify(r.text.trim())}`;
+        if (ok4 && b.expect !== void 0) {
+          ok4 = r.text.trim() === String(b.expect).trim();
+          if (!ok4) detail = `expected ${JSON.stringify(b.expect)}, got ${JSON.stringify(r.text.trim())}`;
         }
-        if (ok2 && b.expect_json !== void 0) {
+        if (ok4 && b.expect_json !== void 0) {
           try {
-            ok2 = JSON.stringify(JSON.parse(r.text)) === JSON.stringify(b.expect_json);
+            ok4 = JSON.stringify(JSON.parse(r.text)) === JSON.stringify(b.expect_json);
           } catch {
-            ok2 = false;
+            ok4 = false;
           }
-          if (!ok2) detail = `expected JSON ${JSON.stringify(b.expect_json)}, got ${r.text.trim().slice(0, 200)}`;
+          if (!ok4) detail = `expected JSON ${JSON.stringify(b.expect_json)}, got ${r.text.trim().slice(0, 200)}`;
         }
-        record2(i, `luau(${dm})`, ok2, detail);
+        record2(i, `luau(${dm})`, ok4, detail);
         continue;
       }
       if (kind === "console") {
         const b = isPlainObject3(body) ? body : {};
         const r = await session.call("get_console_output", {}, studio);
         result.consoleTail = r.text.slice(-2e3);
-        let ok2 = !r.isError;
+        let ok4 = !r.isError;
         const problems = [];
         if (b.expect_contains && !r.text.includes(b.expect_contains)) problems.push(`missing "${b.expect_contains}"`);
         if (b.expect_not_contains && r.text.includes(b.expect_not_contains)) problems.push(`found "${b.expect_not_contains}"`);
-        if (problems.length) ok2 = false;
-        record2(i, "console", ok2, problems.join("; ") || void 0);
+        if (problems.length) ok4 = false;
+        record2(i, "console", ok4, problems.join("; ") || void 0);
         continue;
       }
       if (kind === "screenshot") {
@@ -46475,10 +49435,10 @@ async function runScenario(session, studio, project, file2) {
           break;
         }
         const r = await session.call(tool, isPlainObject3(step.args) ? step.args : {}, studio);
-        let ok2 = !r.isError;
+        let ok4 = !r.isError;
         const expect = step.expect_contains;
-        if (ok2 && typeof expect === "string" && !r.text.includes(expect)) ok2 = false;
-        record2(i, `call ${tool}`, ok2, r.text);
+        if (ok4 && typeof expect === "string" && !r.text.includes(expect)) ok4 = false;
+        record2(i, `call ${tool}`, ok4, r.text);
         continue;
       }
       record2(i, kind, false, `Unknown step "${kind}"`);
@@ -46493,9 +49453,165 @@ async function runScenario(session, studio, project, file2) {
   return result;
 }
 
+// src/tools/gui-icons.ts
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync6, rmSync, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join9, resolve as resolve6, sep as sep4 } from "node:path";
+var ICON_DIR = "assets/ui/icons";
+var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function checkIconSet(raw) {
+  const set2 = raw === void 0 ? "icons" : raw;
+  if (typeof set2 !== "string" || set2.length > 40 || !SET_NAME.test(set2)) return { error: "icon_set must be a kebab-case name such as icons or hud-icons" };
+  return set2;
+}
+function iconSetPaths(set2) {
+  return { png: `${ICON_DIR}/${set2}.png`, manifest: `${ICON_DIR}/${set2}.json`, svg_dir: `${ICON_DIR}/${set2}` };
+}
+function abs(rootAbs, relPath2) {
+  const out = resolve6(rootAbs, relPath2);
+  if (!out.startsWith(rootAbs + sep4)) throw new Error(`${relPath2} leaves the project`);
+  return out;
+}
+var HEX64 = /^[0-9a-f]{64}$/;
+var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
+var isPair = (v, lo, hi) => Array.isArray(v) && v.length === 2 && v.every((n2) => isInt(n2, lo, hi));
+function parseManifest(text) {
+  let m;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    return { error: "it is not JSON" };
+  }
+  if (!isPlainObject3(m)) return { error: "it is not a JSON object" };
+  if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
+  if (typeof m.set !== "string") return { error: "set is missing" };
+  if (!ICON_FINISHES.includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  if (!ICON_CELLS.includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
+  if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
+  if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
+  if (typeof m.pixels !== "string" || !HEX64.test(m.pixels)) return { error: "pixels is not a hex digest" };
+  let image;
+  if (m.image !== void 0) {
+    image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
+    if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
+  }
+  if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
+  const [w, h] = m.size;
+  for (const [name, entry] of Object.entries(m.icons)) {
+    const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
+    if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
+  }
+  return { manifest: { ...m, ...image ? { image } : {} } };
+}
+function readIconAtlas(rootAbs, set2) {
+  const paths = iconSetPaths(set2);
+  const manifestAbs = abs(rootAbs, paths.manifest);
+  if (!existsSync10(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
+  const parsed = parseManifest(readFileSync6(manifestAbs, "utf8"));
+  if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
+  const manifest = parsed.manifest;
+  const pngAbs = abs(rootAbs, paths.png);
+  const stale = existsSync10(pngAbs) && sha256(readFileSync6(pngAbs)) !== manifest.sha256;
+  const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
+  return {
+    manifest,
+    stale,
+    status: { status, finish: manifest.finish, cell: manifest.cell, icons: Object.keys(manifest.icons).length, ...manifest.image ? { image: manifest.image } : {} }
+  };
+}
+function normalizeAtlasImage(raw) {
+  const v = raw.trim();
+  if (/^\d{1,20}$/.test(v)) return `rbxassetid://${v}`;
+  if (/^rbxassetid:\/\/\d{1,20}$/.test(v)) return v;
+  return void 0;
+}
+function withImage(m, image) {
+  const { icons, image: _old, ...head } = m;
+  return { ...head, ...image ? { image } : {}, icons };
+}
+function iconsMode(rootAbs, a) {
+  const set2 = checkIconSet(a.icon_set);
+  if (typeof set2 !== "string") return fail(set2.error);
+  const paths = iconSetPaths(set2);
+  const current = readIconAtlas(rootAbs, set2);
+  if (a.atlas_image !== void 0) {
+    const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
+    if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
+    if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
+    if (!current.manifest) return fail(`No atlas at ${paths.manifest} yet; render it first with mode=icons write=true, then upload ${paths.png}.`);
+    if (current.stale) return fail(`${paths.png} changed after ${paths.manifest} was written; render the atlas again before recording an upload.`);
+    if (a.write !== true) {
+      return ok(`Dry run: would record ${image} as the uploaded image of ${paths.manifest}. Pass write=true to record it.`, { dry_run: true, manifest: paths.manifest, image });
+    }
+    writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(current.manifest, image)));
+    return ok(`Recorded ${image} for ${paths.manifest}; gui_build now draws its ${Object.keys(current.manifest.icons).length} icons from the atlas.`, {
+      manifest: paths.manifest,
+      image
+    });
+  }
+  const icons = a.icons === void 0 ? [...ICON_NAMES] : Array.isArray(a.icons) ? a.icons.map(String) : void 0;
+  if (!icons || icons.length === 0) return fail("icons must be a non-empty list of icon names (omit it for all of them).");
+  const unknown2 = icons.filter((n2) => !isIconName(n2));
+  if (unknown2.length > 0) {
+    const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
+    return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
+  }
+  const finish = a.icon_finish ?? current.manifest?.finish ?? "3d";
+  if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
+  const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
+  if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
+  let atlas;
+  try {
+    atlas = renderIconAtlas({ set: set2, icons, finish, cell });
+  } catch (e) {
+    return fail(e.message);
+  }
+  const previous = current.manifest?.image;
+  const kept = Boolean(previous && !current.stale && current.manifest?.pixels === atlas.manifest.pixels);
+  const dropped = previous && !kept ? previous : void 0;
+  const upload = kept ? "kept" : "needed";
+  const svgDirAbs = abs(rootAbs, paths.svg_dir);
+  const svgsRemoved = existsSync10(svgDirAbs) ? readdirSync5(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !atlas.svgs[file2.slice(0, -4)]).sort() : [];
+  const [w, h] = atlas.manifest.size;
+  if (a.write !== true) {
+    const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
+    const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
+    return ok(
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}`,
+      {
+        dry_run: true,
+        system: SYSTEM_ICON_NAMES,
+        content: CONTENT_ICON_NAMES,
+        finishes: ICON_FINISHES,
+        cells: ICON_CELLS,
+        files: paths,
+        atlas: current.status,
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved }
+      }
+    );
+  }
+  mkdirSync5(svgDirAbs, { recursive: true });
+  writeFileSync6(abs(rootAbs, paths.png), atlas.png);
+  writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : void 0)));
+  for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join9(svgDirAbs, `${name}.svg`), svg);
+  for (const file2 of svgsRemoved) rmSync(join9(svgDirAbs, file2));
+  const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
+  return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
+    files: paths,
+    size: [w, h],
+    bytes: atlas.png.length,
+    sha256: atlas.manifest.sha256,
+    finish,
+    cell,
+    icons: icons.length,
+    upload,
+    ...dropped ? { dropped_image: dropped } : {},
+    svgs_removed: svgsRemoved
+  });
+}
+
 // src/tools/motion.ts
-import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname, posix as posix5, relative as relative4, resolve as resolve6, sep as sep4 } from "node:path";
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync7, writeFileSync as writeFileSync7 } from "node:fs";
+import { dirname, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -46616,8 +49732,8 @@ var R15_JOINT_LIMITS = {
 };
 var R15_THIGH = 1.2;
 var R15_SHIN = 1.2;
-function r42(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function r43(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
 function mul(a, b) {
@@ -46667,8 +49783,8 @@ function toAnglesXYZ(m) {
 function cframe(pos2, m) {
   return {
     CFrame: {
-      position: pos2.map(r42),
-      orientation: m.map((row) => row.map(r42))
+      position: pos2.map(r43),
+      orientation: m.map((row) => row.map(r43))
     }
   };
 }
@@ -46704,11 +49820,11 @@ function resolveRig(spec) {
     for (const [k, v] of Object.entries(spec.jointMap ?? {})) if (names.has(v)) map2[k] = v;
     return { type, root: [...roots][0], parentOf: parentOf2, c0: /* @__PURE__ */ new Map(), map: map2, hipHeight: 0 };
   }
-  const prof = RIG_PROFILES[type];
-  const parentOf = new Map(prof.joints.map((j) => [j.part, j.parent]));
+  const prof2 = RIG_PROFILES[type];
+  const parentOf = new Map(prof2.joints.map((j) => [j.part, j.parent]));
   const c0 = /* @__PURE__ */ new Map();
-  for (const j of prof.joints) if (j.c0) c0.set(j.part, j.c0);
-  return { type, root: prof.root, parentOf, c0, map: { ...prof.map }, hipHeight: prof.hipHeight };
+  for (const j of prof2.joints) if (j.c0) c0.set(j.part, j.c0);
+  return { type, root: prof2.root, parentOf, c0, map: { ...prof2.map }, hipHeight: prof2.hipHeight };
 }
 var DEFAULT_EASING = "CubicV2";
 var DEFAULT_DIRECTION = "InOut";
@@ -46720,7 +49836,7 @@ function legExtent(upperX, lowerX) {
 function groundedRootOffset(poses) {
   const ext = (side) => legExtent(poses[`upperLeg.${side}`]?.rot?.[0] ?? 0, poses[`lowerLeg.${side}`]?.rot?.[0] ?? 0);
   const support = Math.max(ext("L"), ext("R"));
-  return r42(Math.min(0, support - (R15_THIGH + R15_SHIN)));
+  return r43(Math.min(0, support - (R15_THIGH + R15_SHIN)));
 }
 function compileClip(spec) {
   if (!spec.name?.trim()) throw new Error("clip needs a name");
@@ -46744,7 +49860,7 @@ function compileClip(spec) {
     const drop = groundedRootOffset(k.poses);
     const root = k.poses.root ?? {};
     const pos2 = root.pos ?? [0, 0, 0];
-    k.poses.root = { ...root, pos: [pos2[0], r42(pos2[1] + drop), pos2[2]] };
+    k.poses.root = { ...root, pos: [pos2[0], r43(pos2[1] + drop), pos2[2]] };
   }
   const unknown2 = /* @__PURE__ */ new Set();
   const perKf = kfs.map((k) => {
@@ -46835,7 +49951,7 @@ function compileClip(spec) {
     return {
       name: keyNames[i],
       className: "Keyframe",
-      properties: { Time: r42(k.t) },
+      properties: { Time: r43(k.t) },
       children: [
         rootPose,
         ...kfMarkers.map((m) => ({ name: m.name, className: "KeyframeMarker", properties: { Value: m.value ?? "" } }))
@@ -46868,7 +49984,7 @@ function uniqueKeyframeNames(given) {
   return given.map((g, i) => {
     const base = g && g !== "Keyframe" ? g : `Key${String(i + 1).padStart(width, "0")}`;
     let name = base;
-    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    for (let n2 = 2; used.has(name); n2++) name = `${base}_${n2}`;
     used.add(name);
     return name;
   });
@@ -46882,37 +49998,37 @@ function parseSequence(ks, rig) {
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
-    const parts = /* @__PURE__ */ new Map();
+    const parts2 = /* @__PURE__ */ new Map();
     const markers = [];
-    const visit2 = (n) => {
-      if (n.className === "KeyframeMarker") {
-        markers.push(n.name ?? "");
+    const visit2 = (n2) => {
+      if (n2.className === "KeyframeMarker") {
+        markers.push(n2.name ?? "");
         return;
       }
-      if (n.className !== "Pose") return;
-      const cf2 = n.properties?.CFrame?.CFrame;
+      if (n2.className !== "Pose") return;
+      const cf2 = n2.properties?.CFrame?.CFrame;
       let m = cf2?.orientation ?? ID;
       let pos2 = cf2?.position ?? [0, 0, 0];
-      const a = rig?.c0.get(n.name ?? "");
+      const a = rig?.c0.get(n2.name ?? "");
       if (a) {
         m = mul(mul(a, m), transpose(a));
         pos2 = mulVec(a, pos2);
       }
-      const easing = String(n.properties?.EasingStyle ?? "Linear");
-      parts.set(n.name ?? "", { rot: toAnglesXYZ(m), pos: pos2, easing: typeof n.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n.properties?.Weight ?? 1) });
-      for (const c of n.children ?? []) visit2(c);
+      const easing = String(n2.properties?.EasingStyle ?? "Linear");
+      parts2.set(n2.name ?? "", { rot: toAnglesXYZ(m), pos: pos2, easing: typeof n2.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n2.properties?.Weight ?? 1) });
+      for (const c of n2.children ?? []) visit2(c);
     };
     for (const c of kf.children ?? []) visit2(c);
-    out.push({ t, parts, markers });
+    out.push({ t, parts: parts2, markers });
   }
   return out.sort((a, b) => a.t - b.t);
 }
 function inferRig(ks) {
   const tag = ks.attributes?.RGbloxRig;
   const names = /* @__PURE__ */ new Set();
-  const walk3 = (n) => {
-    if (n.className === "Pose" && n.name) names.add(n.name);
-    for (const c of n.children ?? []) walk3(c);
+  const walk3 = (n2) => {
+    if (n2.className === "Pose" && n2.name) names.add(n2.name);
+    for (const c of n2.children ?? []) walk3(c);
   };
   walk3(ks);
   if (tag === "R15" || names.has("UpperTorso")) return resolveRig({ rig: "R15" });
@@ -46941,7 +50057,7 @@ function analyzeAnimation(ks, ctx = {}) {
   };
   if (keys.length < 2) add("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
   if (keys.length >= 1 && length <= 0) add("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
-  for (const m of ctx.outOfRangeMarkers ?? []) add("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r42(length)}s) and was dropped.`);
+  for (const m of ctx.outOfRangeMarkers ?? []) add("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r43(length)}s) and was dropped.`);
   for (const j of ctx.unknownJoints ?? []) add("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
   if (rig && rig.type !== "custom") {
     const valid = /* @__PURE__ */ new Set([rig.root, ...rig.parentOf.keys()]);
@@ -46956,8 +50072,8 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!a || !b) continue;
       const isRoot = rig ? rig.parentOf.get(p) === rig.root : false;
       const posGap = Math.max(...a.pos.map((v, i) => Math.abs(v - b.pos[i])));
-      if (isRoot && posGap > 0.05) add("error", "root-drift", p, `Looping clip ends ${r42(posGap)} studs away from where it starts; the character will pop each loop.`);
-      if (angleDelta(a.rot, b.rot) > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r42(angleDelta(a.rot, b.rot))} deg.`);
+      if (isRoot && posGap > 0.05) add("error", "root-drift", p, `Looping clip ends ${r43(posGap)} studs away from where it starts; the character will pop each loop.`);
+      if (angleDelta(a.rot, b.rot) > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r43(angleDelta(a.rot, b.rot))} deg.`);
     }
   }
   if (rig?.type === "R15") {
@@ -46974,7 +50090,7 @@ function analyzeAnimation(ks, ctx = {}) {
         for (const [ax, val] of axes) {
           const [lo, hi] = lim[ax];
           if (val < lo - 0.5 || val > hi + 0.5) {
-            add("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r42(val)} deg at ${r42(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
+            add("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r43(val)} deg at ${r43(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
             reported.add(p);
             break;
           }
@@ -46993,7 +50109,7 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!prev || prev.easing === "Constant" || snapReported.has(p)) continue;
       const speed = angleDelta(prev.rot, v.rot) / dt;
       if (speed > 2400) {
-        add("warning", "pose-snap", p, `${p} turns ${r42(speed)} deg/s between ${r42(a.t)}s and ${r42(b.t)}s; add an in-between key or more time.`);
+        add("warning", "pose-snap", p, `${p} turns ${r43(speed)} deg/s between ${r43(a.t)}s and ${r43(b.t)}s; add an in-between key or more time.`);
         snapReported.add(p);
       }
     }
@@ -47043,7 +50159,7 @@ function analyzeAnimation(ks, ctx = {}) {
   if (locomotion && ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
   if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
   if (keys.length > 240 || length > 0 && keys.length / length > 30) {
-    add("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r42(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
+    add("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r43(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
   }
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
@@ -47051,7 +50167,7 @@ function analyzeAnimation(ks, ctx = {}) {
   return {
     clip: name,
     rig: rig?.type ?? "custom",
-    length: r42(length),
+    length: r43(length),
     keyframeCount: keys.length,
     jointCount: animatedParts.size,
     markerNames: [...new Set(allMarkers)],
@@ -47143,7 +50259,7 @@ function cycle(period, samples, fn, ground = false) {
 }
 var S = Math.sin;
 var C = Math.cos;
-var pos = (n) => Math.max(0, n);
+var pos = (n2) => Math.max(0, n2);
 var RELAX = merge2(pair("upperArm", 0, 0, 4), pair("lowerArm", 8));
 function idle() {
   return {
@@ -47562,11 +50678,11 @@ var ANIM_PACK_NAMES = Object.keys(ANIM_PACKS);
 var ANIM_STYLE_NAMES = ["smooth", "snappy", "weighty"];
 
 // src/core/anim-build.ts
-function pascal(name) {
+function pascal2(name) {
   return name.replace(/(?:^|[-_\s])([a-z0-9])/g, (_m, ch) => ch.toUpperCase()).replace(/[^A-Za-z0-9_]/g, "");
 }
 function clipNameFor(gen) {
-  return pascal(gen);
+  return pascal2(gen);
 }
 function compileAnim(spec) {
   const rig = spec.rig ?? "R15";
@@ -47597,7 +50713,7 @@ function compileAnim(spec) {
   if (specs.length === 0) throw new Error("anim build needs generator, generators, pack, clip or clips");
   const seen = /* @__PURE__ */ new Set();
   const compiled = specs.map((s) => {
-    const name = pascal(s.name);
+    const name = pascal2(s.name);
     if (seen.has(name)) throw new Error(`duplicate clip name ${name}; give each clip a distinct name`);
     seen.add(name);
     const res = compileClip({ ...s, name, rig: s.rig ?? rig });
@@ -47607,7 +50723,7 @@ function compileAnim(spec) {
     const c = compiled[0];
     return { name: c.name, model: c.model, clips: [{ name: c.name, ...c.generator ? { generator: c.generator } : {}, qa: c.qa }] };
   }
-  const folder = pascal(spec.name ?? (spec.pack ? `${spec.pack}-anims` : "Animations"));
+  const folder = pascal2(spec.name ?? (spec.pack ? `${spec.pack}-anims` : "Animations"));
   return {
     name: folder,
     model: { name: folder, className: "Folder", children: compiled.map((c) => c.model) },
@@ -47631,9 +50747,9 @@ function luauString(s) {
 function luauKey(k) {
   return IDENT.test(k) && !LUAU_KEYWORDS.has(k) ? k : `[${luauString(k)}]`;
 }
-function luauNumber(n) {
-  if (!Number.isFinite(n)) throw new Error("non-finite number in Luau table");
-  const r = Math.round(n * 1e4) / 1e4;
+function luauNumber(n2) {
+  if (!Number.isFinite(n2)) throw new Error("non-finite number in Luau table");
+  const r = Math.round(n2 * 1e4) / 1e4;
   return String(Object.is(r, -0) ? 0 : r);
 }
 function luauValue(v, indent = 0, width = 120) {
@@ -47684,7 +50800,7 @@ function eq(param, value, op = "==") {
 }
 function compileAnimGraph(spec, paths) {
   const rig = spec.rig ?? "R15";
-  const name = pascal(spec.name ?? "Character");
+  const name = pascal2(spec.name ?? "Character");
   const locomotion = spec.locomotion ?? true;
   const actionNames = [];
   const gens = /* @__PURE__ */ new Set();
@@ -47700,7 +50816,7 @@ function compileAnimGraph(spec, paths) {
     if (a in ANIM_GENERATORS) {
       gens.add(a);
       actionNames.push(clipNameFor(a));
-    } else actionNames.push(pascal(a));
+    } else actionNames.push(pascal2(a));
   }
   if (locomotion) for (const g of LOCOMOTION) gens.add(g);
   const animations = {};
@@ -47839,7 +50955,7 @@ function compileAnimGraph(spec, paths) {
   return { name, config: config2, configLuau, driverLuau, clipsNeeded: Object.keys(animations), markers };
 }
 function compileIkDriver(spec, runtimePath) {
-  const name = pascal(spec.name ?? "Character");
+  const name = pascal2(spec.name ?? "Character");
   const footPlant = spec.footPlant ?? true;
   const look = spec.lookAt ?? "camera";
   const weight = Math.min(1, Math.max(0, spec.lookWeight ?? 0.5));
@@ -47888,7 +51004,7 @@ var VFX_TEXTURES = {
   vortex: "rbxasset://textures/particles/forcefield_vortex_main.dds"
 };
 var WHITE = "#ffffff";
-var burstAll = (names) => names.map((n) => ({ t: 0, type: "burst", target: n }));
+var burstAll = (names) => names.map((n2) => ({ t: 0, type: "burst", target: n2 }));
 var RING = (name, color2, from, to, life, flat = true) => ({
   name,
   burst: 1,
@@ -48487,8 +51603,8 @@ var AURA_VARIANTS = {
 };
 var VFX_PRESET_NAMES = Object.keys(VFX_PRESETS);
 var VFX_TIMELINE_TYPES = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker"];
-function r43(n) {
-  const r = Math.round(n * 1e4) / 1e4;
+function r44(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
 var ID2 = [
@@ -48507,12 +51623,12 @@ var AXIS_UP = [
   [0, 0, 1]
 ];
 function cf(pos2, m = ID2) {
-  return { CFrame: { position: pos2.map(r43), orientation: m } };
+  return { CFrame: { position: pos2.map(r44), orientation: m } };
 }
-function safeName(n) {
-  return n.replace(/[^A-Za-z0-9_]/g, "_") || "Vfx";
+function safeName(n2) {
+  return n2.replace(/[^A-Za-z0-9_]/g, "_") || "Vfx";
 }
-function pascal2(name) {
+function pascal3(name) {
   return name.replace(/(?:^|-)([a-z0-9])/g, (_m, ch) => ch.toUpperCase());
 }
 function color(c, ctx) {
@@ -48548,7 +51664,7 @@ function texture(name, emitter, ctx) {
   return VFX_TEXTURES[t] ?? t;
 }
 function scaleVec(v, s) {
-  return (v ?? [0, 0, 0]).map((x) => r43(x * s));
+  return (v ?? [0, 0, 0]).map((x) => r44(x * s));
 }
 function particleNode(e, ctx) {
   const s = ctx.scale;
@@ -48556,9 +51672,9 @@ function particleNode(e, ctx) {
   const speed = e.speed ?? [5, 5];
   const props = {
     Enabled: e.enabled ?? (e.rate ?? 0) > 0,
-    Rate: r43((e.rate ?? 0) * ctx.intensity),
-    Lifetime: { NumberRange: [r43(life[0]), r43(life[1])] },
-    Speed: { NumberRange: [r43(speed[0] * s), r43(speed[1] * s)] },
+    Rate: r44((e.rate ?? 0) * ctx.intensity),
+    Lifetime: { NumberRange: [r44(life[0]), r44(life[1])] },
+    Speed: { NumberRange: [r44(speed[0] * s), r44(speed[1] * s)] },
     SpreadAngle: { Vector2: e.spread ?? [0, 0] },
     Size: curve(e.size, 1, s),
     Transparency: curve(e.transparency, 0),
@@ -48662,10 +51778,10 @@ function emitterNodes(e, ctx) {
         attributes: { Rojo_Target_Attachment0: a0, Rojo_Target_Attachment1: a1 },
         properties: {
           ...common,
-          Width0: r43(w[0] * s),
-          Width1: r43(w[1] * s),
-          CurveSize0: r43((e.curve?.[0] ?? 0) * s),
-          CurveSize1: r43((e.curve?.[1] ?? 0) * s),
+          Width0: r44(w[0] * s),
+          Width1: r44(w[1] * s),
+          CurveSize0: r44((e.curve?.[0] ?? 0) * s),
+          CurveSize1: r44((e.curve?.[1] ?? 0) * s),
           Segments: e.segments ?? 10,
           ...e.textureSpeed !== void 0 ? { TextureSpeed: e.textureSpeed } : {},
           ...e.textureLength !== void 0 ? { TextureLength: e.textureLength } : {}
@@ -48698,11 +51814,11 @@ function lightNode(l, ctx) {
       {
         name: l.name,
         className: cls,
-        attributes: { RGbloxBaseBrightness: r43((l.brightness ?? 1) * ctx.intensity) },
+        attributes: { RGbloxBaseBrightness: r44((l.brightness ?? 1) * ctx.intensity) },
         properties: {
           Color: { Color3: color(l.color ?? "primary", ctx) },
-          Brightness: r43((l.brightness ?? 1) * ctx.intensity),
-          Range: r43(Math.min(60, (l.range ?? 8) * ctx.scale)),
+          Brightness: r44((l.brightness ?? 1) * ctx.intensity),
+          Range: r44(Math.min(60, (l.range ?? 8) * ctx.scale)),
           Enabled: l.enabled ?? true,
           Shadows: l.shadows ?? false,
           ...cls === "SpotLight" ? { Angle: l.angle ?? 60 } : {}
@@ -48757,7 +51873,7 @@ function resolveSpec(spec) {
     intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
     textures: spec.textures ?? {}
   };
-  const name = safeName(spec.name ?? (spec.preset ? `${pascal2(spec.preset)}${spec.variant ? pascal2(spec.variant) : ""}` : "CustomVfx"));
+  const name = safeName(spec.name ?? (spec.preset ? `${pascal3(spec.preset)}${spec.variant ? pascal3(spec.variant) : ""}` : "CustomVfx"));
   return { def, ctx, name };
 }
 function compileVfx(spec) {
@@ -48775,15 +51891,15 @@ function compileVfx(spec) {
     } else if (ev.type === "burst" && ev.count !== void 0) {
       out.count = Math.max(1, Math.round(ev.count * ctx.intensity));
     }
-    if (ev.type === "flash" && ev.brightness !== void 0) out.brightness = r43(ev.brightness * ctx.intensity);
+    if (ev.type === "flash" && ev.brightness !== void 0) out.brightness = r44(ev.brightness * ctx.intensity);
     return out;
   });
   const maxLife = Math.max(0, ...def.emitters.map((e) => e.type === "trail" ? e.trailLifetime ?? 0.3 : e.lifetime?.[1] ?? 0));
   const meta3 = {
     v: 1,
     loop: def.loop,
-    duration: def.loop ? 0 : r43(def.duration),
-    maxLifetime: r43(maxLife),
+    duration: def.loop ? 0 : r44(def.duration),
+    maxLifetime: r44(maxLife),
     cullDistance: def.cullDistance ?? 400,
     scalability: { low: 0.5, medium: 0.8, high: 1, ...def.scalability ?? {} },
     ...def.orient ? { orient: def.orient } : {},
@@ -48852,17 +51968,17 @@ function analyzeVfx(root) {
   }
   const all = [];
   const ids = /* @__PURE__ */ new Set();
-  const walk3 = (n) => {
-    all.push(n);
-    const id = n.attributes?.Rojo_Id;
+  const walk3 = (n2) => {
+    all.push(n2);
+    const id = n2.attributes?.Rojo_Id;
     if (typeof id === "string") ids.add(id);
-    for (const c of n.children ?? []) walk3(c);
+    for (const c of n2.children ?? []) walk3(c);
   };
   walk3(root);
-  const emitters = all.filter((n) => n.className === "ParticleEmitter" || n.className === "Beam" || n.className === "Trail");
-  const particles = all.filter((n) => n.className === "ParticleEmitter");
-  const lights = all.filter((n) => /Light$/.test(n.className));
-  const names = new Set(all.map((n) => n.name ?? ""));
+  const emitters = all.filter((n2) => n2.className === "ParticleEmitter" || n2.className === "Beam" || n2.className === "Trail");
+  const particles = all.filter((n2) => n2.className === "ParticleEmitter");
+  const lights = all.filter((n2) => /Light$/.test(n2.className));
+  const names = new Set(all.map((n2) => n2.name ?? ""));
   const timeline = meta3.timeline ?? [];
   const loop = meta3.loop === true;
   const duration3 = Number(meta3.duration ?? 0);
@@ -48890,14 +52006,14 @@ function analyzeVfx(root) {
     if (rate <= 0 && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
     else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
   }
-  for (const n of all) {
-    const tex = String(n.properties?.Texture ?? "");
-    if ((n.className === "Beam" || n.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", n.name ?? "", "Texture is rbxassetid://0.");
-    if (n.className === "Beam" || n.className === "Trail") {
-      const t0 = n.attributes?.Rojo_Target_Attachment0;
-      const t1 = n.attributes?.Rojo_Target_Attachment1;
-      const ok2 = typeof t0 === "string" && typeof t1 === "string" && ids.has(t0) && ids.has(t1);
-      if (!ok2) add("error", n.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n.name ?? "", `${n.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
+  for (const n2 of all) {
+    const tex = String(n2.properties?.Texture ?? "");
+    if ((n2.className === "Beam" || n2.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", n2.name ?? "", "Texture is rbxassetid://0.");
+    if (n2.className === "Beam" || n2.className === "Trail") {
+      const t0 = n2.attributes?.Rojo_Target_Attachment0;
+      const t1 = n2.attributes?.Rojo_Target_Attachment1;
+      const ok4 = typeof t0 === "string" && typeof t1 === "string" && ids.has(t0) && ids.has(t1);
+      if (!ok4) add("error", n2.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n2.name ?? "", `${n2.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
     }
   }
   const shadowLights = lights.filter((l) => l.properties?.Shadows === true).length;
@@ -48909,8 +52025,8 @@ function analyzeVfx(root) {
   }
   const scal = meta3.scalability;
   if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
-  const solid = all.filter((n) => (n === root || n.className === "Part") && (n.properties?.CanCollide !== false || n.properties?.CanQuery !== false || n.properties?.CanTouch !== false));
-  for (const n of solid) add("warning", "vfx-collision-waste", n.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  const solid = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
+  for (const n2 of solid) add("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -48945,12 +52061,12 @@ var formatArg = external_exports.enum(["auto", "model.json", "luau"]).optional()
 var runtimeDirArg = external_exports.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox).");
 var ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
 var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture"];
-function rel2(rootAbs, abs) {
-  return relative4(rootAbs, abs).split(sep4).join(posix5.sep);
+function rel2(rootAbs, abs2) {
+  return relative4(rootAbs, abs2).split(sep5).join(posix5.sep);
 }
 function inside(rootAbs, relPath2, ext) {
-  const out = resolve6(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep4) || !out.endsWith(ext)) return void 0;
+  const out = resolve7(rootAbs, relPath2);
+  if (!out.startsWith(rootAbs + sep5) || !out.endsWith(ext)) return void 0;
   return out;
 }
 function str(v) {
@@ -48959,9 +52075,9 @@ function str(v) {
 function instancePathForDir(p, relDir) {
   const want = relDir.replace(/\\/g, "/").replace(/\/+$/, "");
   let best;
-  walk(p.tree, (n) => {
-    if (!n.dir) return;
-    if ((want === n.dir || want.startsWith(n.dir + "/")) && (!best || n.dir.length > best.dir.length)) best = { dir: n.dir, path: n.path };
+  walk(p.tree, (n2) => {
+    if (!n2.dir) return;
+    if ((want === n2.dir || want.startsWith(n2.dir + "/")) && (!best || n2.dir.length > best.dir.length)) best = { dir: n2.dir, path: n2.path };
   });
   if (!best) return void 0;
   const found = best;
@@ -48969,18 +52085,18 @@ function instancePathForDir(p, relDir) {
   return [...found.path, ...rest];
 }
 function ownedBy(file2, header) {
-  return !existsSync10(file2) || readFileSync6(file2, "utf8").startsWith(header);
+  return !existsSync11(file2) || readFileSync7(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
-  const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
-  if (!out.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
+  const out = resolve7(rootAbs, runtimeDir, `${name}.luau`);
+  if (!out.startsWith(rootAbs + sep5)) throw new Error("runtime_dir must be inside the project");
   const code = LUAU_RUNTIMES[name];
   const file2 = rel2(rootAbs, out);
-  if (existsSync10(out)) {
-    return { file: file2, status: readFileSync6(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  if (existsSync11(out)) {
+    return { file: file2, status: readFileSync7(out, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync5(dirname(out), { recursive: true });
-  writeFileSync6(out, code);
+  mkdirSync6(dirname(out), { recursive: true });
+  writeFileSync7(out, code);
   return { file: file2, status: "written" };
 }
 function runtimePaths(p, runtimeDir, animDir) {
@@ -49039,18 +52155,18 @@ async function animBuild(ctx, a) {
     });
   }
   const p = openProject(ctx, a.project_dir);
-  const rootAbs = resolve6(p.root);
+  const rootAbs = resolve7(p.root);
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
-    const qa = analyzeAnimationTree(JSON.parse(readFileSync6(target2, "utf8")));
+    if (!existsSync11(target2)) return fail(`File not found: ${f}`);
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync7(target2, "utf8")));
     if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
     const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
-    return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n, q) => n + q.issues.length, 0)} issue(s).`, { file: f, qa });
+    return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n2, q) => n2 + q.issues.length, 0)} issue(s).`, { file: f, qa });
   }
   if (mode === "graph") {
     const spec2 = { ...a.graph ?? {} };
@@ -49067,14 +52183,14 @@ async function animBuild(ctx, a) {
     if (!a.write) {
       return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
     }
-    const driverOut = resolve6(rootAbs, `src/client/${g.name}Animate.client.luau`);
-    if (!driverOut.startsWith(rootAbs + sep4)) return fail("driver path escapes the project");
+    const driverOut = resolve7(rootAbs, `src/client/${g.name}Animate.client.luau`);
+    if (!driverOut.startsWith(rootAbs + sep5)) return fail("driver path escapes the project");
     if (!ownedBy(configOut, "--!nonstrict\n-- RGblox AnimGraph config")) return fail(`${configRel} exists and was not written by anim_build; pick another output.`);
     if (!ownedBy(driverOut, "--!strict\n-- RGblox AnimGraph driver")) return fail(`${rel2(rootAbs, driverOut)} exists and was not written by anim_build.`);
-    mkdirSync5(dirname(configOut), { recursive: true });
-    writeFileSync6(configOut, g.configLuau);
-    mkdirSync5(dirname(driverOut), { recursive: true });
-    writeFileSync6(driverOut, g.driverLuau);
+    mkdirSync6(dirname(configOut), { recursive: true });
+    writeFileSync7(configOut, g.configLuau);
+    mkdirSync6(dirname(driverOut), { recursive: true });
+    writeFileSync7(driverOut, g.driverLuau);
     const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : []];
     return ok(`Wrote AnimGraph ${g.name}: ${rel2(rootAbs, configOut)}, ${rel2(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
       config_file: rel2(rootAbs, configOut),
@@ -49099,8 +52215,8 @@ async function animBuild(ctx, a) {
     if (!out2) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
     if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync5(dirname(out2), { recursive: true });
-    writeFileSync6(out2, ik.driverLuau);
+    mkdirSync6(dirname(out2), { recursive: true });
+    writeFileSync7(out2, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
     return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
   }
@@ -49139,8 +52255,8 @@ async function animBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  mkdirSync6(dirname(out), { recursive: true });
+  writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
     file: rel2(rootAbs, out),
@@ -49172,7 +52288,7 @@ var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPl
 async function vfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
-    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n) => [n, { family: VFX_PRESETS[n].family, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description }]));
+    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n2) => [n2, { family: VFX_PRESETS[n2].family, loop: VFX_PRESETS[n2].loop, description: VFX_PRESETS[n2].description }]));
     return ok(`VFX presets: ${VFX_PRESET_NAMES.length} presets, ${Object.keys(AURA_VARIANTS).length} aura variants, ${VFX_TIMELINE_TYPES.length} timeline events, ${VFX_QA_RULES.length} QA rules.`, {
       presets,
       aura_variants: Object.keys(AURA_VARIANTS),
@@ -49186,15 +52302,15 @@ async function vfxBuild(ctx, a) {
     });
   }
   const p = openProject(ctx, a.project_dir);
-  const rootAbs = resolve6(p.root);
+  const rootAbs = resolve7(p.root);
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
-    const qa2 = analyzeVfxTree(JSON.parse(readFileSync6(target2, "utf8")));
+    if (!existsSync11(target2)) return fail(`File not found: ${f}`);
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync7(target2, "utf8")));
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
@@ -49249,8 +52365,8 @@ async function vfxBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  mkdirSync6(dirname(out), { recursive: true });
+  writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
   const libPath = instancePathForDir(p, rel2(rootAbs, dirname(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
@@ -49269,22 +52385,22 @@ async function vfxBuild(ctx, a) {
 }
 
 // src/tools/skills.ts
-import { existsSync as existsSync11, readdirSync as readdirSync5, readFileSync as readFileSync7 } from "node:fs";
-import { dirname as dirname2, join as join9, resolve as resolve7, sep as sep5 } from "node:path";
+import { existsSync as existsSync12, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
+import { dirname as dirname2, join as join10, resolve as resolve8, sep as sep6 } from "node:path";
 import { fileURLToPath } from "node:url";
 var here = dirname2(fileURLToPath(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
-    env.CLAUDE_PLUGIN_ROOT ? join9(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
-    env.PLUGIN_ROOT ? join9(env.PLUGIN_ROOT, "skills") : void 0,
+    env.CLAUDE_PLUGIN_ROOT ? join10(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
+    env.PLUGIN_ROOT ? join10(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
-    resolve7(here, "..", "skills"),
+    resolve8(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
-    resolve7(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
+    resolve8(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
   ];
   for (const dir of candidates) {
-    if (dir && existsSync11(dir)) return resolve7(dir);
+    if (dir && existsSync12(dir)) return resolve8(dir);
   }
   return void 0;
 }
@@ -49292,16 +52408,16 @@ function stripFrontmatter(md) {
   return md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 function listSkills(skillsDir) {
-  const root = resolve7(skillsDir);
-  if (!existsSync11(root)) return [];
+  const root = resolve8(skillsDir);
+  if (!existsSync12(root)) return [];
   const entries = [];
-  for (const d of readdirSync5(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  for (const d of readdirSync6(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync11(join9(root, d.name, "SKILL.md"))) continue;
-    const refsDir = join9(root, d.name, "references");
+    if (!existsSync12(join10(root, d.name, "SKILL.md"))) continue;
+    const refsDir = join10(root, d.name, "references");
     let refs;
-    if (existsSync11(refsDir)) {
-      const files = readdirSync5(refsDir).filter((f) => f.endsWith(".md")).sort();
+    if (existsSync12(refsDir)) {
+      const files = readdirSync6(refsDir).filter((f) => f.endsWith(".md")).sort();
       if (files.length) refs = files;
     }
     entries.push({ name: d.name, ...refs ? { refs } : {} });
@@ -49315,15 +52431,15 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (reference !== void 0 && !/^[a-z0-9][a-z0-9.-]*\.md$/.test(reference)) {
     throw new Error(`Invalid reference name "${reference}"`);
   }
-  const rootAbs = resolve7(skillsDir);
-  const target2 = reference ? resolve7(rootAbs, name, "references", reference) : resolve7(rootAbs, name, "SKILL.md");
-  if (!target2.startsWith(rootAbs + sep5)) {
+  const rootAbs = resolve8(skillsDir);
+  const target2 = reference ? resolve8(rootAbs, name, "references", reference) : resolve8(rootAbs, name, "SKILL.md");
+  if (!target2.startsWith(rootAbs + sep6)) {
     throw new Error("Refusing to read outside the skills directory");
   }
-  if (!existsSync11(target2)) {
+  if (!existsSync12(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync7(target2, "utf8");
+  const raw = readFileSync8(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -49336,8 +52452,8 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
 // src/core/diff.ts
 function managedRoots(project) {
   const roots = [];
-  const visit2 = (n) => {
-    for (const child of n.children) {
+  const visit2 = (n2) => {
+    for (const child of n2.children) {
       if (child.scriptSyncOwned) continue;
       if (child.isService) visit2(child);
       else roots.push(child);
@@ -49348,25 +52464,25 @@ function managedRoots(project) {
 }
 function dirMappedContainers(project) {
   const out = [];
-  walk(project.tree, (n) => {
-    if (n.isService && n.dir && !n.scriptSyncOwned) out.push(n);
+  walk(project.tree, (n2) => {
+    if (n2.isService && n2.dir && !n2.scriptSyncOwned) out.push(n2);
   });
   return out;
 }
 function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
-  const roots = managedRoots(project).map((n) => n.path);
+  const roots = managedRoots(project).map((n2) => n2.path);
   const want = [];
   const points = [];
-  walk(project.tree, (n) => {
-    if (n.path.length === 0 || n.scriptSyncOwned) return;
-    const props = Object.keys(n.properties);
-    if (props.length > 0) want.push({ p: n.path, props });
-    if (n.isService && (props.length > 0 || Object.keys(n.attributes).length > 0)) points.push(n.path);
+  walk(project.tree, (n2) => {
+    if (n2.path.length === 0 || n2.scriptSyncOwned) return;
+    const props = Object.keys(n2.properties);
+    if (props.length > 0) want.push({ p: n2.path, props });
+    if (n2.isService && (props.length > 0 || Object.keys(n2.attributes).length > 0)) points.push(n2.path);
   });
   const rootKeys = new Set(roots.map(pathKey));
   const serviceLike = /* @__PURE__ */ new Set();
-  walk(project.tree, (n) => {
-    if (n.isService) serviceLike.add(pathKey(n.path));
+  walk(project.tree, (n2) => {
+    if (n2.isService) serviceLike.add(pathKey(n2.path));
   });
   if (last) {
     for (const [key, rec] of Object.entries(last.nodes)) {
@@ -49387,8 +52503,8 @@ function isDescendantKey(path, ancestors) {
 function computePlan(project, live, opts = {}) {
   const liveIdx = indexLive(live);
   const localIdx = /* @__PURE__ */ new Map();
-  walk(project.tree, (n) => {
-    if (n.path.length > 0) localIdx.set(pathKey(n.path), n);
+  walk(project.tree, (n2) => {
+    if (n2.path.length > 0) localIdx.set(pathKey(n2.path), n2);
   });
   const deletes = [];
   const creates = [];
@@ -49398,84 +52514,84 @@ function computePlan(project, live, opts = {}) {
   const blockedKeys = /* @__PURE__ */ new Set();
   const recreated = /* @__PURE__ */ new Set();
   const last = opts.last?.nodes ?? {};
-  const createSubtree = (n, why) => {
-    recreated.add(pathKey(n.path));
-    const wire = { k: "create", p: n.path, parent: n.path.slice(0, -1), name: n.name, c: n.className, mark: true };
-    if (Object.keys(n.properties).length) wire.props = n.properties;
-    if (Object.keys(n.attributes).length) wire.attrs = n.attributes;
-    if (n.source !== void 0) wire.src = n.source;
-    if (n.runContext && n.className === "Script") wire.rc = n.runContext;
-    creates.push({ kind: "create", path: n.path, className: n.className, why: [why], wire });
-    for (const c of n.children) createSubtree(c, "new");
+  const createSubtree = (n2, why) => {
+    recreated.add(pathKey(n2.path));
+    const wire = { k: "create", p: n2.path, parent: n2.path.slice(0, -1), name: n2.name, c: n2.className, mark: true };
+    if (Object.keys(n2.properties).length) wire.props = n2.properties;
+    if (Object.keys(n2.attributes).length) wire.attrs = n2.attributes;
+    if (n2.source !== void 0) wire.src = n2.source;
+    if (n2.runContext && n2.className === "Script") wire.rc = n2.runContext;
+    creates.push({ kind: "create", path: n2.path, className: n2.className, why: [why], wire });
+    for (const c of n2.children) createSubtree(c, "new");
   };
-  const visit2 = (n) => {
-    const key = pathKey(n.path);
-    if (n.scriptSyncOwned) {
-      if (n.path.length === 2) issues.push({ kind: "script-sync", path: n.path, code: "owned-by-script-sync", message: "Scripts here are synced by Studio's Script Sync; RGblox does not write them" });
+  const visit2 = (n2) => {
+    const key = pathKey(n2.path);
+    if (n2.scriptSyncOwned) {
+      if (n2.path.length === 2) issues.push({ kind: "script-sync", path: n2.path, code: "owned-by-script-sync", message: "Scripts here are synced by Studio's Script Sync; RGblox does not write them" });
       return;
     }
     const L = liveIdx.get(key);
-    if (n.isService) {
+    if (n2.isService) {
       const why2 = [];
-      const wire2 = { k: "update", p: n.path };
-      diffFields(n, L, wire2, why2);
-      if (why2.length) updates.push({ kind: "update", path: n.path, className: n.className, why: why2, wire: wire2 });
-      for (const c of n.children) visit2(c);
+      const wire2 = { k: "update", p: n2.path };
+      diffFields(n2, L, wire2, why2);
+      if (why2.length) updates.push({ kind: "update", path: n2.path, className: n2.className, why: why2, wire: wire2 });
+      for (const c of n2.children) visit2(c);
       return;
     }
     if (!L) {
-      createSubtree(n, "new");
+      createSubtree(n2, "new");
       return;
     }
     if (L.dup) {
       blockedKeys.add(key);
-      issues.push({ kind: "blocked", path: n.path, code: "ambiguous", message: `${L.dup} live instances share this path; RGblox will not modify them` });
+      issues.push({ kind: "blocked", path: n2.path, code: "ambiguous", message: `${L.dup} live instances share this path; RGblox will not modify them` });
       return;
     }
-    if (L.c !== n.className) {
+    if (L.c !== n2.className) {
       if (L.m) {
-        deletes.push({ kind: "delete", path: n.path, className: L.c, why: [`class ${L.c} -> ${n.className}`], wire: { k: "delete", p: n.path } });
-        createSubtree(n, `replace ${L.c}`);
+        deletes.push({ kind: "delete", path: n2.path, className: L.c, why: [`class ${L.c} -> ${n2.className}`], wire: { k: "delete", p: n2.path } });
+        createSubtree(n2, `replace ${L.c}`);
       } else {
         blockedKeys.add(key);
-        issues.push({ kind: "conflict", path: n.path, code: "class-mismatch-unmanaged", message: `Live ${L.c} is not managed by RGblox but the folder defines ${n.className}` });
+        issues.push({ kind: "conflict", path: n2.path, code: "class-mismatch-unmanaged", message: `Live ${L.c} is not managed by RGblox but the folder defines ${n2.className}` });
       }
       return;
     }
     const why = [];
-    const wire = { k: "update", p: n.path, c: n.className };
+    const wire = { k: "update", p: n2.path, c: n2.className };
     let conflict;
-    if (n.source !== void 0) {
-      const h = contentHash(n.source);
+    if (n2.source !== void 0) {
+      const h = contentHash(n2.source);
       if (L.h !== h) {
         const rec = last[key];
         if (L.h === "unreadable") {
-          conflict = { kind: "blocked", path: n.path, code: "source-unreadable", message: "Studio did not allow reading this script's Source" };
+          conflict = { kind: "blocked", path: n2.path, code: "source-unreadable", message: "Studio did not allow reading this script's Source" };
         } else if (!L.m && !opts.force) {
-          conflict = { kind: "conflict", path: n.path, code: "unmanaged-differs", message: "Live script is not managed by RGblox and differs from the folder. Pull it first, or push with force" };
+          conflict = { kind: "conflict", path: n2.path, code: "unmanaged-differs", message: "Live script is not managed by RGblox and differs from the folder. Pull it first, or push with force" };
         } else if (L.m && rec?.h && rec.h !== L.h && !opts.force) {
-          conflict = { kind: "conflict", path: n.path, code: "changed-in-studio", message: "Script was edited in Studio since the last push. Pull to keep Studio's version, or push with force" };
+          conflict = { kind: "conflict", path: n2.path, code: "changed-in-studio", message: "Script was edited in Studio since the last push. Pull to keep Studio's version, or push with force" };
         } else {
-          wire.src = n.source;
+          wire.src = n2.source;
           if (L.h) wire.expect = L.h;
           why.push("source");
         }
       }
-      if (n.runContext && n.className === "Script" && L.rc !== n.runContext) {
-        wire.rc = n.runContext;
+      if (n2.runContext && n2.className === "Script" && L.rc !== n2.runContext) {
+        wire.rc = n2.runContext;
         why.push("runContext");
       }
     }
-    diffFields(n, L, wire, why);
+    diffFields(n2, L, wire, why);
     if (conflict) {
       issues.push(conflict);
     } else if (!L.m) {
       wire.mark = true;
       why.push(why.length ? "mark" : "adopt");
     }
-    if (!conflict && why.length) updates.push({ kind: "update", path: n.path, className: n.className, why, wire });
+    if (!conflict && why.length) updates.push({ kind: "update", path: n2.path, className: n2.className, why, wire });
     else if (!conflict) unchanged++;
-    for (const c of n.children) visit2(c);
+    for (const c of n2.children) visit2(c);
   };
   for (const svc of project.tree.children) visit2(svc);
   const deletedKeys = /* @__PURE__ */ new Set();
@@ -49527,9 +52643,9 @@ function computePlan(project, live, opts = {}) {
     }
   };
 }
-function diffFields(n, L, wire, why) {
+function diffFields(n2, L, wire, why) {
   const props = {};
-  for (const [k, v] of Object.entries(n.properties)) {
+  for (const [k, v] of Object.entries(n2.properties)) {
     if (!valuesEqual(v, L?.pr?.[k])) props[k] = v;
   }
   if (Object.keys(props).length) {
@@ -49537,7 +52653,7 @@ function diffFields(n, L, wire, why) {
     why.push("props:" + Object.keys(props).sort().join(","));
   }
   const attrs = {};
-  for (const [k, v] of Object.entries(n.attributes)) {
+  for (const [k, v] of Object.entries(n2.attributes)) {
     if (k === MARKER_ATTRIBUTE) continue;
     if (!valuesEqual(v, L?.a?.[k])) attrs[k] = v;
   }
@@ -49565,12 +52681,12 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync12, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname3, posix as posix6, relative as relative5, resolve as resolve8, sep as sep6 } from "node:path";
+import { existsSync as existsSync13, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname3, posix as posix6, relative as relative5, resolve as resolve9, sep as sep7 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
-  const containers = dirMappedContainers(project).map((n) => n.path);
+  const containers = dirMappedContainers(project).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
-  const roots = only?.length ? only : [...containers, ...managedRoots(project).map((n) => n.path).filter((p) => !under(p))];
+  const roots = only?.length ? only : [...containers, ...managedRoots(project).map((n2) => n2.path).filter((p) => !under(p))];
   return {
     targets: roots.map((p) => ({ p, subtree: true })),
     withProps: scope === "all",
@@ -49579,68 +52695,68 @@ function pullCaptureRequest(project, scope, only) {
     maxDepth: 64
   };
 }
-function toRel(root, abs) {
-  return relative5(root, abs).split(sep6).join(posix6.sep);
+function toRel(root, abs2) {
+  return relative5(root, abs2).split(sep7).join(posix6.sep);
 }
 function safeJoin(root, relDir, name) {
-  const abs = resolve8(root, relDir, name);
-  const rootAbs = resolve8(root);
-  if (abs !== rootAbs && !abs.startsWith(rootAbs + sep6)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
-  return abs;
+  const abs2 = resolve9(root, relDir, name);
+  const rootAbs = resolve9(root);
+  if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep7)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
+  return abs2;
 }
 function computePull(project, captured, scope) {
   const writes = [];
   const skipped = [];
   const localIdx = /* @__PURE__ */ new Map();
-  walk(project.tree, (n) => {
-    if (n.path.length) localIdx.set(pathKey(n.path), n);
+  walk(project.tree, (n2) => {
+    if (n2.path.length) localIdx.set(pathKey(n2.path), n2);
   });
   const liveIdx = /* @__PURE__ */ new Map();
   const childrenOf = /* @__PURE__ */ new Map();
-  for (const n of captured.nodes) {
-    liveIdx.set(pathKey(n.p), n);
-    const pk = pathKey(n.p.slice(0, -1));
+  for (const n2 of captured.nodes) {
+    liveIdx.set(pathKey(n2.p), n2);
+    const pk = pathKey(n2.p.slice(0, -1));
     if (!childrenOf.has(pk)) childrenOf.set(pk, []);
-    childrenOf.get(pk).push(n);
+    childrenOf.get(pk).push(n2);
   }
   const convention = project.mode === "script-sync" ? "script-sync" : "rojo";
-  const hasScriptDescendant = (n) => (childrenOf.get(pathKey(n.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
+  const hasScriptDescendant = (n2) => (childrenOf.get(pathKey(n2.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
-    const abs = safeJoin(project.root, "", relFile);
-    if (existsSync12(abs)) {
-      const cur = readFileSync8(abs, "utf8");
+    const abs2 = safeJoin(project.root, "", relFile);
+    if (existsSync13(abs2)) {
+      const cur = readFileSync9(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
       writes.push({ file: relFile, action: "create", content, instance, ...note ? { note } : {} });
     }
   };
-  const modelJson = (n, includeChildren) => {
-    const m = { className: n.c };
+  const modelJson = (n2, includeChildren) => {
+    const m = { className: n2.c };
     const props = {};
-    for (const [k, v] of Object.entries(n.pr ?? {})) {
+    for (const [k, v] of Object.entries(n2.pr ?? {})) {
       const r = liveToRojo(v);
       if (r !== void 0) props[k] = r;
     }
     if (Object.keys(props).length) m.properties = props;
-    if (n.a && Object.keys(n.a).length) m.attributes = attrsToRojo(n.a);
+    if (n2.a && Object.keys(n2.a).length) m.attributes = attrsToRojo(n2.a);
     if (includeChildren) {
-      const kids = (childrenOf.get(pathKey(n.p)) ?? []).filter((c) => !c.dup).map((c) => ({ name: c.p[c.p.length - 1], ...modelJson(c, true) }));
+      const kids = (childrenOf.get(pathKey(n2.p)) ?? []).filter((c) => !c.dup).map((c) => ({ name: c.p[c.p.length - 1], ...modelJson(c, true) }));
       if (kids.length) m.children = kids;
     }
     return m;
   };
-  const place = (n, relDir) => {
-    const name = n.p[n.p.length - 1];
-    const label = displayPath(n.p);
-    if (n.dup) {
+  const place = (n2, relDir) => {
+    const name = n2.p[n2.p.length - 1];
+    const label = displayPath(n2.p);
+    if (n2.dup) {
       skipped.push({ instance: label, reason: "duplicate sibling names" });
       return;
     }
-    const local = localIdx.get(pathKey(n.p));
-    const kids = childrenOf.get(pathKey(n.p)) ?? [];
-    if (local && local.source !== void 0 && n.src !== void 0 && local.filePaths[0] && !local.dir) {
-      if (contentHash(local.source) !== n.h) writeFile(local.filePaths[0], n.src, label);
+    const local = localIdx.get(pathKey(n2.p));
+    const kids = childrenOf.get(pathKey(n2.p)) ?? [];
+    if (local && local.source !== void 0 && n2.src !== void 0 && local.filePaths[0] && !local.dir) {
+      if (contentHash(local.source) !== n2.h) writeFile(local.filePaths[0], n2.src, label);
       for (const c of kids) {
         if (scope === "all" || isScriptClass(c.c) || hasScriptDescendant(c)) {
           skipped.push({ instance: displayPath(c.p), reason: "parent is a single script file locally; convert it to an init script directory to pull its children" });
@@ -49653,32 +52769,32 @@ function computePull(project, captured, scope) {
       skipped.push({ instance: label, reason: bad });
       return;
     }
-    if (isScriptClass(n.c)) {
-      if (n.src === void 0) {
+    if (isScriptClass(n2.c)) {
+      if (n2.src === void 0) {
         skipped.push({ instance: label, reason: "source not readable" });
         return;
       }
-      const fn = scriptFileName(name, n.c, n.rc, convention, project.emitLegacyScripts);
+      const fn = scriptFileName(name, n2.c, n2.rc, convention, project.emitLegacyScripts);
       if (!fn) {
-        skipped.push({ instance: label, reason: `no file mapping for ${n.c}` });
+        skipped.push({ instance: label, reason: `no file mapping for ${n2.c}` });
         return;
       }
       if (kids.length === 0) {
         const existingInit = local?.dir ? local.filePaths.find((f) => /\/init\.[a-z.]*luau?$/.test(f)) : void 0;
-        writeFile(existingInit ?? posix6.join(relDir, fn.fileName), n.src, label, fn.lossy);
+        writeFile(existingInit ?? posix6.join(relDir, fn.fileName), n2.src, label, fn.lossy);
         return;
       }
       const dir = local?.dir ?? posix6.join(relDir, name);
       const initName = "init" + fn.fileName.slice(name.length);
       const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix6.join(dir, initName);
-      writeFile(initFile, n.src, label, fn.lossy);
+      writeFile(initFile, n2.src, label, fn.lossy);
       for (const c of kids) place(c, dir);
       return;
     }
     if (scope === "scripts") {
-      if (hasScriptDescendant(n)) {
-        if (!local && n.c !== "Folder") {
-          skipped.push({ instance: label, reason: `${n.c} container holding scripts is not written in scope "scripts" (use scope "all")` });
+      if (hasScriptDescendant(n2)) {
+        if (!local && n2.c !== "Folder") {
+          skipped.push({ instance: label, reason: `${n2.c} container holding scripts is not written in scope "scripts" (use scope "all")` });
           return;
         }
         const dir = local?.dir ?? posix6.join(relDir, name);
@@ -49687,13 +52803,13 @@ function computePull(project, captured, scope) {
       }
       return;
     }
-    if (n.c === "Folder" || hasScriptDescendant(n)) {
+    if (n2.c === "Folder" || hasScriptDescendant(n2)) {
       const dir = local?.dir ?? posix6.join(relDir, name);
-      if (!existsSync12(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
-      if (n.c !== "Folder" || n.a || n.pr) {
+      if (!existsSync13(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      if (n2.c !== "Folder" || n2.a || n2.pr) {
         const meta3 = {};
-        if (n.c !== "Folder") meta3.className = n.c;
-        const mj = modelJson(n, false);
+        if (n2.c !== "Folder") meta3.className = n2.c;
+        const mj = modelJson(n2, false);
         if (mj.properties) meta3.properties = mj.properties;
         if (mj.attributes) meta3.attributes = mj.attributes;
         if (Object.keys(meta3).length) writeFile(posix6.join(dir, "init.meta.json"), prettyJson(meta3), label);
@@ -49702,7 +52818,7 @@ function computePull(project, captured, scope) {
       return;
     }
     const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix6.join(relDir, `${name}.model.json`);
-    writeFile(target2, prettyJson(modelJson(n, true)), label, "properties limited to RGblox's curated list");
+    writeFile(target2, prettyJson(modelJson(n2, true)), label, "properties limited to RGblox's curated list");
   };
   const placedRoots = /* @__PURE__ */ new Set();
   for (const container of dirMappedContainers(project)) {
@@ -49723,9 +52839,9 @@ function computePull(project, captured, scope) {
   }
   const localOnly = [];
   for (const root of managedRoots(project)) {
-    walk(root, (n) => {
-      if (n === root) return;
-      if (!liveIdx.has(pathKey(n.path)) && n.filePaths[0]) localOnly.push(n.filePaths[0]);
+    walk(root, (n2) => {
+      if (n2 === root) return;
+      if (!liveIdx.has(pathKey(n2.path)) && n2.filePaths[0]) localOnly.push(n2.filePaths[0]);
     });
   }
   const hash2 = sha256Hex(canonicalJson(writes.map((w) => [w.file, w.action, w.content === void 0 ? null : sha256Hex(w.content)]))).slice(0, 16);
@@ -49747,14 +52863,14 @@ function attrsToRojo(a) {
 function applyPull(project, plan) {
   const written = [];
   for (const w of plan.writes) {
-    const abs = safeJoin(project.root, "", w.file);
+    const abs2 = safeJoin(project.root, "", w.file);
     if (w.dir) {
-      mkdirSync6(abs, { recursive: true });
+      mkdirSync7(abs2, { recursive: true });
     } else {
-      mkdirSync6(dirname3(abs), { recursive: true });
-      writeFileSync7(abs, w.content ?? "");
+      mkdirSync7(dirname3(abs2), { recursive: true });
+      writeFileSync8(abs2, w.content ?? "");
     }
-    written.push(toRel(project.root, abs));
+    written.push(toRel(project.root, abs2));
   }
   return written;
 }
@@ -49816,12 +52932,12 @@ function recordState(project, key, live, planHash) {
   const st = readState(project.root);
   const nodes = {};
   const localKeys = /* @__PURE__ */ new Set();
-  walk(project.tree, (n) => {
-    if (n.path.length >= 2 && !n.scriptSyncOwned) localKeys.add(pathKey(n.path));
+  walk(project.tree, (n2) => {
+    if (n2.path.length >= 2 && !n2.scriptSyncOwned) localKeys.add(pathKey(n2.path));
   });
-  for (const n of live.nodes) {
-    const k = pathKey(n.p);
-    if (n.m && localKeys.has(k)) nodes[k] = n.h ? { h: n.h, c: n.c } : { c: n.c };
+  for (const n2 of live.nodes) {
+    const k = pathKey(n2.p);
+    if (n2.m && localKeys.has(k)) nodes[k] = n2.h ? { h: n2.h, c: n2.c } : { c: n2.c };
   }
   st.places[key] = { updatedAt: (/* @__PURE__ */ new Date()).toISOString(), lastPlan: planHash, nodes };
   writeState(project.root, st);
@@ -49939,7 +53055,7 @@ async function studioPull(ctx, args) {
     const key = placeKey(captured.placeId, studio?.name ?? args.studio_id);
     const st = readState(project.root);
     const place = st.places[key] ?? { updatedAt: "", nodes: {} };
-    for (const n of captured.nodes) if (n.m && n.h) place.nodes[pathKey(n.p)] = { h: n.h, c: n.c };
+    for (const n2 of captured.nodes) if (n2.m && n2.h) place.nodes[pathKey(n2.p)] = { h: n2.h, c: n2.c };
     place.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
     st.places[key] = place;
     writeState(project.root, st);
@@ -49962,7 +53078,7 @@ async function snapshotCreate(ctx, args) {
     studioName = studio.name;
     captured = parseLiveState(await ctx.session().execLuau(capturePayload(req, "snapshot"), studio, "Edit"));
   }
-  const touched = captured.nodes.filter((n) => !n.dup).map((n) => ({ p: n.p, kind: "update", ...n.pr ? { props: Object.keys(n.pr) } : {}, ...n.a ? { attrs: Object.keys(n.a) } : {} }));
+  const touched = captured.nodes.filter((n2) => !n2.dup).map((n2) => ({ p: n2.p, kind: "update", ...n2.pr ? { props: Object.keys(n2.pr) } : {}, ...n2.a ? { attrs: Object.keys(n2.a) } : {} }));
   const snap = {
     version: 1,
     id: newSnapshotId(args.plan ?? args.reason ?? "manual"),
@@ -50107,13 +53223,13 @@ function registerTools(server, ctx) {
       const under = typeof a.under === "string" ? a.under.replace(/^game\./, "").split(".") : [];
       const maxDepth = a.max_depth ?? 4;
       const rows = [];
-      walk(p.tree, (n, depth) => {
-        if (n.path.length === 0 || depth > maxDepth) return;
-        if (under.length && !under.every((s, i) => n.path[i] === s)) return;
-        const row = { path: displayPath(n.path), class: n.className };
-        if (n.filePaths[0]) row.file = n.filePaths[0];
-        if (n.runContext) row.runContext = n.runContext;
-        if (n.scriptSyncOwned) row.scriptSync = true;
+      walk(p.tree, (n2, depth) => {
+        if (n2.path.length === 0 || depth > maxDepth) return;
+        if (under.length && !under.every((s, i) => n2.path[i] === s)) return;
+        const row = { path: displayPath(n2.path), class: n2.className };
+        if (n2.filePaths[0]) row.file = n2.filePaths[0];
+        if (n2.runContext) row.runContext = n2.runContext;
+        if (n2.scriptSyncOwned) row.scriptSync = true;
         rows.push(row);
       });
       const cursor = a.cursor ?? 0;
@@ -50127,7 +53243,7 @@ function registerTools(server, ctx) {
         project_file: p.projectFile,
         has_rgblox_json: p.hasConfigFile,
         emit_legacy_scripts: p.emitLegacyScripts,
-        rojo: { project_file: existsSync13(resolve9(p.root, "default.project.json")), binary: rojoBin ?? null },
+        rojo: { project_file: existsSync14(resolve10(p.root, "default.project.json")), binary: rojoBin ?? null },
         counts,
         issues: p.issues.length,
         tree: rows.slice(cursor, cursor + limit),
@@ -50145,10 +53261,10 @@ function registerTools(server, ctx) {
     async (a) => {
       const p = openProject(ctx, a.project_dir);
       const issues = [...p.issues];
-      walk(p.tree, (n) => {
-        if (n.path.length < 2 || n.isService) return;
-        const bad = unrepresentableName(n.name);
-        if (bad && n.filePaths.length === 0) issues.push({ severity: "warning", code: "name-not-file-safe", message: `${displayPath(n.path)}: ${bad}` });
+      walk(p.tree, (n2) => {
+        if (n2.path.length < 2 || n2.isService) return;
+        const bad = unrepresentableName(n2.name);
+        if (bad && n2.filePaths.length === 0) issues.push({ severity: "warning", code: "name-not-file-safe", message: `${displayPath(n2.path)}: ${bad}` });
       });
       const errors = issues.filter((i) => i.severity === "error").length;
       return ok(errors ? `${errors} error(s), ${issues.length - errors} warning(s).` : `Valid (${issues.length} warning(s)).`, { valid: errors === 0, issues: issues.slice(0, 200), total: issues.length });
@@ -50170,17 +53286,17 @@ function registerTools(server, ctx) {
       const p = openProject(ctx, a.project_dir);
       const sm = buildSourcemap(p.tree, a.include_non_scripts !== false);
       let nodes = 0;
-      const count = (n) => {
+      const count = (n2) => {
         nodes++;
-        for (const c of n.children ?? []) count(c);
+        for (const c of n2.children ?? []) count(c);
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve9(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve9(p.root) + sep7) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync7(dirname4(out), { recursive: true });
-      writeFileSync8(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative6(p.root, out).split(sep7).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep7).join(posix7.sep), nodes });
+      const out = resolve10(p.root, a.output ?? "sourcemap.json");
+      if (!out.startsWith(resolve10(p.root) + sep8) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync8(dirname4(out), { recursive: true });
+      writeFileSync9(out, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative6(p.root, out).split(sep8).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep8).join(posix7.sep), nodes });
     }
   );
   reg(
@@ -50325,9 +53441,9 @@ function registerTools(server, ctx) {
       const report = await runSelftest(session, studio);
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
-        const dir = resolve9(root, ".rgblox");
-        mkdirSync7(dir, { recursive: true });
-        writeFileSync8(resolve9(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
+        const dir = resolve10(root, ".rgblox");
+        mkdirSync8(dir, { recursive: true });
+        writeFileSync9(resolve10(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
       } catch {
       }
       const failedChecks = report.checks.filter((c) => c.ok === false).map((c) => c.id);
@@ -50346,9 +53462,9 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve9(p.root, outRel);
-      if (!out.startsWith(resolve9(p.root) + sep7) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync7(dirname4(out), { recursive: true });
+      const out = resolve10(p.root, outRel);
+      if (!out.startsWith(resolve10(p.root) + sep8) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync8(dirname4(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -50428,13 +53544,13 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve9(p.root);
+      const rootAbs = resolve10(p.root);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve9(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync9(target2, "utf8"));
+        const target2 = resolve10(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync10(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -50457,14 +53573,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve9(rootAbs, outRel);
+      const out = resolve10(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync7(dirname4(out), { recursive: true });
-      writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
+      mkdirSync8(dirname4(out), { recursive: true });
+      writeFileSync9(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa });
     }
@@ -50472,41 +53588,50 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg2,
-        mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
-        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout."),
-        theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name or { base, tokens } override."),
+        mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
+        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
+        theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
         emit_controller: external_exports.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
         controller_output: external_exports.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
-        file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
+        file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+        icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
+        icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
+        atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     },
     async (a) => {
       const mode = a.mode ?? "build";
       if (mode === "presets") {
-        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds.`, {
+        return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_STYLES.length} styles, ${Object.keys(GUI_PALETTES).length} palettes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds, ${GUI_QA_RULES.length} QA rules.`, {
           themes: GUI_THEMES,
+          styles: GUI_STYLES,
+          palettes: GUI_PALETTES,
           templates: GUI_TEMPLATES,
           node_kinds: GUI_NODE_KINDS,
+          qa_rules: GUI_QA_RULES,
           rarity_colors: RARITY_COLORS,
           viewports: VIEWPORT_PRESETS
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve9(p.root);
+      const rootAbs = resolve10(p.root);
+      if (mode === "icons") return iconsMode(rootAbs, a);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve9(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync9(target2, "utf8"));
+        const target2 = resolve10(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync10(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -50517,38 +53642,56 @@ function registerTools(server, ctx) {
       if (!rawBp.template && (!rawBp.children || rawBp.children.length === 0)) {
         return fail("mode=build requires template or blueprint.children.");
       }
-      const res = compileGui(rawBp);
+      const iconSet = checkIconSet(a.icon_set);
+      if (typeof iconSet !== "string") return fail(iconSet.error);
+      const stored = readIconAtlas(rootAbs, iconSet);
+      const res = compileGui(rawBp, {
+        atlas: stored.manifest,
+        atlasStale: stored.stale,
+        ...stored.invalid ? { atlasError: `${iconSetPaths(iconSet).manifest}: ${stored.invalid}` } : {}
+      });
       const fmt = resolveAssetFormat(a.format, p.mode);
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : void 0;
       if (!a.write) {
-        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).`, {
+        const native = res.nativeIcons.size;
+        const luauLines = luauCode ? luauCode.split("\n").length : void 0;
+        const preview = [native > 0 ? `${native} native icon(s) shown as one node each` : "", luauLines ? `write=true writes the ${luauLines}-line --!strict builder` : ""].filter(Boolean).join("; ");
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${preview ? ` Preview: ${preview}.` : ""}`, {
           dry_run: true,
           format: fmt,
           project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          ...luauCode ? { luau: luauCode } : { model: res.model },
+          model: previewModel(res),
+          ...luauLines ? { luau_lines: luauLines } : {},
           ...res.controller ? { controller: res.controller } : {}
         });
       }
+      const emoji3 = res.qa.issues.filter((i) => i.code === "emoji-text");
+      if (emoji3.length > 0) {
+        return fail(
+          `Not written: emoji or pictographic symbols in ${emoji3.map((i) => i.node).join(", ")}. Use plain words or an icon node; RGblox never writes emoji into a GUI.`,
+          { qa: res.qa }
+        );
+      }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve9(rootAbs, outRel);
+      const out = resolve10(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync7(dirname4(out), { recursive: true });
-      writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
+      mkdirSync8(dirname4(out), { recursive: true });
+      writeFileSync9(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
-        const ctrlOut = resolve9(rootAbs, ctrlOutRel);
-        if (!ctrlOut.startsWith(rootAbs + sep7) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync7(dirname4(ctrlOut), { recursive: true });
-        writeFileSync8(ctrlOut, res.controller);
-        controllerRel = relative6(rootAbs, ctrlOut).split(sep7).join(posix7.sep);
+        const ctrlOut = resolve10(rootAbs, ctrlOutRel);
+        if (!ctrlOut.startsWith(rootAbs + sep8) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
+        mkdirSync8(dirname4(ctrlOut), { recursive: true });
+        writeFileSync9(ctrlOut, res.controller);
+        controllerRel = relative6(rootAbs, ctrlOut).split(sep8).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
       return ok(
@@ -50590,7 +53733,7 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve9(p.root);
+      const rootAbs = resolve10(p.root);
       if (mode === "lighting") {
         const rig = compileLightingRig(a.lighting);
         const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
@@ -50604,19 +53747,19 @@ function registerTools(server, ctx) {
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
-        const lOut = resolve9(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync7(dirname4(lOut), { recursive: true });
-        writeFileSync8(lOut, rig.luauApplier);
-        const rel4 = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
+        const lOut = resolve10(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep8) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync8(dirname4(lOut), { recursive: true });
+        writeFileSync9(lOut, rig.luauApplier);
+        const rel4 = relative6(rootAbs, lOut).split(sep8).join(posix7.sep);
         return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
       }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve9(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep7) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync13(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync9(target2, "utf8"));
+        const target2 = resolve10(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync10(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -50645,31 +53788,31 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve9(rootAbs, outRel);
+      const out = resolve10(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep7) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync7(dirname4(out), { recursive: true });
-      writeFileSync8(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep7).join(posix7.sep);
+      mkdirSync8(dirname4(out), { recursive: true });
+      writeFileSync9(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
-        const tOut = resolve9(rootAbs, tOutRel);
-        if (!tOut.startsWith(rootAbs + sep7) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync7(dirname4(tOut), { recursive: true });
-        writeFileSync8(tOut, res.terrainScript);
-        terrainRel = relative6(rootAbs, tOut).split(sep7).join(posix7.sep);
+        const tOut = resolve10(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep8) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync8(dirname4(tOut), { recursive: true });
+        writeFileSync9(tOut, res.terrainScript);
+        terrainRel = relative6(rootAbs, tOut).split(sep8).join(posix7.sep);
       }
       let lightingRel;
       if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
-        const lOut = resolve9(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep7) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync7(dirname4(lOut), { recursive: true });
-        writeFileSync8(lOut, res.lightingRig.luauApplier);
-        lightingRel = relative6(rootAbs, lOut).split(sep7).join(posix7.sep);
+        const lOut = resolve10(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep8) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync8(dirname4(lOut), { recursive: true });
+        writeFileSync9(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative6(rootAbs, lOut).split(sep8).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(

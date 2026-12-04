@@ -140,12 +140,42 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Tests: `tests/unit.test.ts`, `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; ADR-012, threat model T22, READMEs
 - [ ] Live check in Claude Code and Antigravity - VERIFY-ON-DESKTOP step 9b not run
 
+## Phase 14: GUI design system (ADR-013)
+
+- [x] No-emoji rule: `src/util/emoji.ts`, QA error `emoji-text` (text, placeholder, names), `gui_build` refuses to write
+  (`tests/gui-design.test.ts`)
+- [x] 64 original icons (27 system, 37 content) with checked definitions (`src/core/icons.ts`) and a native renderer
+  (`src/core/icon-native.ts`) (`tests/gui-design.test.ts`)
+- [x] Icon atlas: rasterizer and PNG encoder (`src/core/raster.ts`), finishes with `chunky` after the owner's
+  reference images, silhouettes, SVGs, manifest (`src/core/icon-atlas.ts`) (`tests/raster.test.ts`,
+  `tests/gui-design.test.ts`)
+- [x] 3D icon finish `3d`, the new default (`src/core/icon-3d.ts`): exact signed distances of the shapes, lighting from
+  the top left, thin walls toward the top left, glints and sparkles on content icons, grey system icons, open holes,
+  navy outline (`tests/gui-design.test.ts`, "3d icon finish")
+- [x] Icons in `gui_build`: icon nodes, icons in buttons, currency pills, bars, toasts and slots, close and plus icons,
+  `mode: "icons"` (render, record the upload), atlas use in builds, QA `unknown-icon` and `icon-atlas-missing`
+  (`src/tools/gui-icons.ts`) (`tests/gui-design.test.ts`, `tests/motion.test.ts`)
+- [x] Styles and palettes: 10 styles (`flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky`, `soft`, `tactical`,
+  `pixel`, `ornate`) with `UIShadow` shadows, strokes, shading, optional gloss and extras kept out of layouts; OKLCH
+  colour maths and a palette generator (`src/core/color.ts`, `src/core/palette.ts`), 12 palettes, the ten themes
+  retuned, layered theme input with errors for unknown names and unreadable colours, nested corner radii
+  (`tests/gui-style.test.ts`, `tests/motion.test.ts`)
+- [x] Screens: `main-menu`, `pause`, `results`, `codes` and `rebirth` (17 templates) with defaults that read like a real
+  game, font roles (`display`, `body`), bar fills from `variant` with labels clear of the bar's icon, top-level pieces
+  apart at phone, tablet and desktop sizes (`tests/gui-design.test.ts`, `tests/gui-style.test.ts`,
+  `tests/motion.test.ts`)
+- [x] Anti-slop QA: `placeholder-copy`, `font-overload`, `radius-nesting`, `text-glyph-button` (19 rules), and lean dry
+  runs (native icons as one node, `luau_lines`) (`tests/gui-design.test.ts`)
+- [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
+- [ ] Styles and palettes checked in Studio (VERIFY step 16)
+- [ ] Screens checked in Studio (VERIFY step 17)
+
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (142 tests across 37 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -153,7 +183,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-14 for builders, animation and VFX.
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
@@ -167,3 +197,18 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Phase 13: guard mode `handoff` (ADR-012) for full-handoff sessions, at the owner's request ("skip permission"): a user-only plugin option; the guard stops asking but keeps its denies. Live check is VERIFY step 9b.
 - 2026-12-04: Phase 13 revised at the owner's request ("handoff only with bypass; auto must still trigger; make installation simpler"): the plugin option is gone, Claude Code hands off exactly in bypass permissions mode, and the READMEs open with a three-step install. 140 tests.
 - 2026-12-04: Phase 13, third step at the owner's request ("in bypass, skip everything without approval"): Claude no longer asks anything in handoff, and a prompt hook tells it the session is handed off. 142 tests.
+- 2026-12-04: Phase 14 started at the owner's request (more GUI designs, no emoji, a mature icon generator, output that reads as human work). First step: emoji and pictographic symbols are a GUI QA error and `gui_build` will not write them.
+- 2026-12-04: Fixed a pre-existing builder bug found while adding icons: a Luau builder declared one local per instance in one function, so trees over 200 instances (the `locomotion` pack has 718) failed to compile with "Out of local registers". Each child is now built in its own `do` block, and Rojo ref holders go through a `refs` table.
+- 2026-12-04: Phase 14, icons: 64 original icons with a native renderer and an atlas renderer, wired into `gui_build`. The owner sent reference images of a chunky outlined game icon pack ("I want the icon pack to end up looking like this"); the default `chunky` finish matches that look with RGblox's own drawings, and silhouettes cover the white and black variants. 200 tests.
+- 2026-12-04: Phase 14, styles and palettes: ten styles drawn with `UIShadow` shadows, strokes and shading, an OKLCH palette generator that takes the game's own colours, twelve palettes, and the ten themes retuned off the old utility palette with no indigo or violet accent. Corner radii now nest. Misspelt theme, style or palette names are errors instead of a silent fallback. The background review of the icon commits found the gloss frame taking a slot in icon buttons' list layouts in six themes; decoration frames now stay out of layouts, with a test over every theme and style. 236 tests.
+- 2026-12-04: Phase 14, the rest of the icon review: a currency without a name or an icon that is not a string no longer crashes the build; a grid item's bare asset id is an image; 9-slice buttons keep their text (a `Label`) and show their icon; cut-outs in icons on gradient buttons take the colour the gradient shows; every atlas cell keeps a transparent border in every finish and size (sticker shadows were cut off); a recorded upload is kept by pixels, not PNG bytes; malformed manifests are refused with the reason; the `mode: "icons"` dry run reports what a write would do, and `gui_build` is marked destructive. The bundle test still expected the presets line from before styles and palettes; fixed. 246 tests.
+- 2026-12-04: Phase 14, 3D icons at the owner's request ("make the icons 3D illustrations so they look more premium", then a point of view like a reference sheet of Roblox item icons, then "the view from the top left, and the 3D not too thick"): a new default finish `3d` (ADR-013). Each icon's own shapes become a height field from exact signed distances, lit from the top left in two soft steps with OKLCH tones, with thin walls toward the top left, open knock holes, white glints and sparkles on content icons and a navy outline; system icons stay grey for tinting, and the isometric dice and crate get no walls. Baked-in shading halves of heart, potion and bag are now `tone` layers that the 3D light replaces. Outline dilation skips covered interiors (same pixels, faster). A 128 px sheet of all 64 icons renders in under a second. Look in Studio unverified (VERIFY step 15). 258 tests.
+- 2026-12-04: Phase 14, review of the 3D finish: cutting knock holes after the face went on also cut every anti-aliased edge, leaving a dashed navy seam between face and walls on all 64 icons; now only the walls are cut, where a knock opened the icon, before the face goes on (no navy inside any system icon whose drawing has no gap). The sparkle sits where the glint reaches farthest toward the light (at least halfway from the centre on every content icon; before, as low as -6 %) and is painted onto the body only, so no white specks land in the outline. Polygons are signed by winding number, the rasterizer's rule, so self-crossing outlines agree too (same signs as before on every icon; 118 M samples). Rendering an atlas again keeps its recorded finish and cell. One shared erosion and a source-atop paint in `raster.ts`. Inigo Quilez's distance formulas and the owner's 3D reference sheet are credited in `THIRD_PARTY_NOTICES.md`; README finish counts fixed. 265 tests.
+- 2026-12-04: Phase 14, screens and anti-slop QA: five new templates (`main-menu`, `pause`, `results`, `codes`, `rebirth`; 17 in all) whose defaults read like a real game, font roles (`display`, `body`), bar fills from a theme colour (`variant`), and four QA rules for the tells of generated UI: filler copy, more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol (19 rules). Dry runs show each native icon as one node and a Luau build by its line count. Approximate HTML renders of the screens at phone size (not Studio) caught the bar label under its icon and the HUD and combat-HUD left docks overlapping the bottom bars on phones and tablets; both fixed, with a test that lays out every template at phone, tablet and desktop sizes. Look in Studio unverified (VERIFY step 17). 283 tests.
+- 2026-12-04: Phase 14, review of the screens: `radius-nesting` now warns once per rounded parent and names the
+  children (a grid of 20 slots was 20 warnings) and skips corners drawn as pills; entry names in other scripts no
+  longer collapse to duplicate `Item` siblings (accents dropped, `Entry2`, numbered repeats); the main menu's news and
+  the rebirth multipliers come from the blueprint (`news`, `multiplier`), with no made-up news card; stat and reward
+  rows show an uploaded image for an asset id; filler-copy rules leave chat prompts, TBD and "todo list" alone; glyph
+  buttons are read from their own `Label`, not a badge. ADR-013 records the per-parent scoring and the dry-run
+  contract change. 291 tests pass with the full toolchain.

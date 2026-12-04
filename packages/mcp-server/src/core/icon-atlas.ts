@@ -1,0 +1,493 @@
+import { createHash } from "node:crypto";
+import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
+import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
+import {
+  blurMask,
+  blurReach,
+  capsuleContour,
+  circleContour,
+  clipContour,
+  cutMask,
+  dilateMask,
+  encodePng,
+  eraseMask,
+  erodeMask,
+  fillContours,
+  newImage,
+  newMask,
+  paintMask,
+  polygonContour,
+  roundRectContour,
+  shiftMask,
+  toRgba8,
+  transformContour,
+  type Contour,
+  type Image,
+  type Mask,
+  type Rgba,
+} from "./raster.ts";
+
+// Icon atlas (ADR-013): one PNG sprite sheet plus SVGs and a manifest, uploaded once with Roblox's `upload_image`.
+// Rendering is deterministic: the same icons, finish and cell size give the same pixels, and the same bytes while zlib
+// compresses the same way. The manifest's `pixels` hash is the image's identity; its `sha256` is the file's.
+
+/**
+ * 3d (default): a small thick object seen from the top left, lit in two soft steps, with white glints on content icons
+ * and a navy outline (`icon-3d.ts`). flat: colours only. shaded: colours plus a darker band along the bottom of every
+ * part (cel shading). outlined: shaded plus a dark outline. chunky: outlined plus a hard drop shadow below, the
+ * chunky look of hand-made game icon packs. sticker: shaded with a white die-cut rim and a soft shadow. silhouette:
+ * one ink, parts separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000").
+ * duotone: two tones of one ink.
+ */
+export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"] as const;
+export type IconFinish = (typeof ICON_FINISHES)[number];
+export const ICON_CELLS = [64, 96, 128] as const;
+export type IconCell = (typeof ICON_CELLS)[number];
+export const ATLAS_COLUMNS = 8;
+export const ATLAS_MAX_SIZE = 1024;
+export const ATLAS_FORMAT = "rgblox-icon-atlas/1";
+
+export interface IconAtlasManifest {
+  format: typeof ATLAS_FORMAT;
+  set: string;
+  finish: IconFinish;
+  cell: number;
+  size: [number, number];
+  /** sha256 of the PNG bytes; a manifest whose hash differs from the PNG on disk is stale. */
+  sha256: string;
+  /**
+   * sha256 of the decoded pixels and the cell layout: the image's identity whatever the PNG compression, which can
+   * differ between zlib builds. A render with the same `pixels` keeps the recorded upload.
+   */
+  pixels: string;
+  /** `rbxassetid://...` once the PNG is uploaded; absent until then. */
+  image?: string;
+  icons: Record<string, { offset: [number, number]; size: [number, number] }>;
+}
+
+export interface IconAtlasOptions {
+  set?: string;
+  icons?: readonly string[];
+  finish?: IconFinish;
+  cell?: number;
+  /** Colour of system icons and of duotone icons (white by default so `ImageColor3` can tint them). */
+  ink?: string;
+  /** Per-icon colour overrides for content icons. */
+  colors?: Record<string, Partial<IconColors>>;
+}
+
+export interface IconAtlas {
+  png: Buffer;
+  manifest: IconAtlasManifest;
+  svgs: Record<string, string>;
+}
+
+function hexRgba(hex: string, a = 1): Rgba {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
+  return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255, a };
+}
+
+function luminance(c: Rgba): number {
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+}
+
+function rotateAbout(c: Contour, cx: number, cy: number, deg: number): Contour {
+  const t = (deg * Math.PI) / 180;
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  return c.map((p) => [cx + (p[0] - cx) * cos - (p[1] - cy) * sin, cy + (p[0] - cx) * sin + (p[1] - cy) * cos]);
+}
+
+/** Shape outline in grid units. */
+export function shapeContour(s: IconShape): Contour {
+  switch (s.k) {
+    case "circle":
+      return circleContour(s.c[0], s.c[1], s.r, 64);
+    case "rect":
+      return s.r > 0 ? roundRectContour(s.x, s.y, s.w, s.h, Math.min(s.r, s.w / 2, s.h / 2), 12) : polygonContour([[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]]);
+    case "bar":
+      return capsuleContour(s.a, s.b, s.w, 32);
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      const sq = s.r > 0 ? roundRectContour(s.c[0] - side / 2, s.c[1] - side / 2, side, side, Math.min(s.r, side / 2), 12) : polygonContour([[s.c[0] - side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] + side / 2], [s.c[0] - side / 2, s.c[1] + side / 2]]);
+      return rotateAbout(sq, s.c[0], s.c[1], 45);
+    }
+    case "poly":
+      return polygonContour(s.pts);
+  }
+}
+
+const FAR = 1000;
+/** Axis-aligned keep-rect for a half cut (multiples of 90 degrees). */
+export function halfRect(half: number, cx: number, cy: number): [number, number, number, number] {
+  const q = (((Math.round(half / 90) % 4) + 4) % 4) as 0 | 1 | 2 | 3;
+  return [
+    [cx, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy, 2 * FAR, 2 * FAR],
+    [cx - 2 * FAR, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy - 2 * FAR, 2 * FAR, 2 * FAR],
+  ][q] as [number, number, number, number];
+}
+
+function layerContour(l: IconLayer): Contour {
+  const c = shapeContour(l.shape);
+  if (l.half === undefined) return c;
+  const [cx, cy] = shapeCenter(l.shape);
+  return clipContour(c, halfRect(l.half, cx, cy));
+}
+
+/**
+ * The icon painted into a `px`-square image, transparent where knocks cut (or painted `knock` when given). `form`
+ * leaves out shading layers (`tone`), for finishes that light the form themselves.
+ */
+export function renderIcon(
+  def: IconDef,
+  px: number,
+  opts: { ink?: string; colors?: Partial<IconColors>; knock?: string; inset?: number; shade?: boolean; form?: boolean } = {},
+): Image {
+  const inset = opts.inset ?? 0;
+  const scale = (px - 2 * inset) / ICON_GRID;
+  // Cel shading: each run of same-role parts is filled as one shape (nonzero union, so overlaps leave no seams),
+  // then gets a darker band along its bottom edge, as if lit from above.
+  const band = Math.max(1, Math.round(px / 40));
+  const img = newImage(px, px);
+  let group: { role: string; contours: Contour[]; round: number; color: Rgba; shade: boolean } | undefined;
+  const flush = () => {
+    if (!group) return;
+    let m = fillContours(px, px, group.contours);
+    if (group.round > 0) m = dilateMask(m, group.round * scale);
+    paintMask(img, m, group.color);
+    if (opts.shade && group.shade) paintMask(img, cutMask(m, shiftMask(m, -Math.round(band * 0.4), -band)), darken(group.color, 0.78));
+    group = undefined;
+  };
+  for (const l of def.raster ?? def.layers) {
+    if (opts.form && l.tone) continue;
+    if (l.role === "knock" || l.half !== undefined) {
+      flush();
+      const m = layerMask(l, px, scale, inset);
+      if (!m) continue;
+      if (l.role !== "knock") paintMask(img, m, hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)));
+      else if (opts.knock) paintMask(img, m, hexRgba(opts.knock));
+      else eraseMask(img, m);
+      continue;
+    }
+    const contour = layerContour(l);
+    if (contour.length === 0) continue;
+    const round = l.round ?? 0;
+    if (group && (group.role !== l.role || group.round !== round)) flush();
+    const shade = l.role !== "light" && minSide(l.shape) >= 2.2;
+    const scaled = transformContour(contour, scale, inset, inset);
+    if (group) {
+      group.contours.push(scaled);
+      group.shade = group.shade || shade;
+    } else {
+      group = { role: l.role, contours: [scaled], round, color: hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)), shade };
+    }
+  }
+  flush();
+  return img;
+}
+
+/** A layer's coverage mask at `px`, or undefined when it is empty. `round` grows a polygon to soften its corners. */
+function layerMask(l: IconLayer, px: number, scale: number, inset: number): Mask | undefined {
+  const contour = layerContour(l);
+  if (contour.length === 0) return undefined;
+  const m = fillContours(px, px, [transformContour(contour, scale, inset, inset)]);
+  return l.round ? dilateMask(m, l.round * scale) : m;
+}
+
+function darken(c: Rgba, f: number): Rgba {
+  return { r: c.r * f, g: c.g * f, b: c.b * (f + (1 - f) * 0.25), a: c.a };
+}
+
+/** Shorter side of a shape's box, in grid units. */
+function minSide(s: IconShape): number {
+  if (s.k === "bar") return s.w;
+  const [x0, y0, x1, y1] = shapeBounds(s);
+  return Math.min(x1 - x0, y1 - y0);
+}
+
+/**
+ * One ink. A part whose role differs from the part below it reads as a separate piece: a detail that lies inside the
+ * shape (eyes, clock hands, a lock) is cut out as a hole; a piece on the outline (a lid, a wheel) is set off by a thin
+ * transparent gap. Highlights and shading halves describe light, not form, and merge into the silhouette.
+ */
+function renderSilhouette(def: IconDef, px: number, ink: string, inset: number): Image {
+  const scale = (px - 2 * inset) / ICON_GRID;
+  const gap = Math.max(1, (px / 128) * 3.2);
+  const img = newImage(px, px);
+  const color = hexRgba(ink);
+  let prev: string | undefined;
+  // Silhouette before the current run of cut-out details, so the second eye is tested against the face, not the hole.
+  let cutBase: Mask | undefined;
+  for (const l of def.raster ?? def.layers) {
+    const m = layerMask(l, px, scale, inset);
+    if (!m) continue;
+    if (l.role === "knock") {
+      eraseMask(img, m);
+      continue;
+    }
+    const formPart = l.role !== "light" && !l.tone && (l.half === undefined || l.role === "accent");
+    if (formPart && prev !== undefined) {
+      if (l.role !== prev) cutBase = erodeMask(alphaMask(img), gap);
+      if (cutBase && insideOf(m, cutBase)) {
+        eraseMask(img, m);
+        prev = l.role;
+        continue;
+      }
+      if (l.role !== prev) eraseMask(img, dilateMask(m, gap));
+    }
+    if (formPart && l.role !== prev) cutBase = undefined;
+    paintMask(img, m, color);
+    if (formPart) prev = l.role;
+  }
+  return img;
+}
+
+/** True when at least 97 % of `part`'s coverage lies inside `whole`. */
+function insideOf(part: Mask, whole: Mask): boolean {
+  let total = 0;
+  let inside = 0;
+  for (let i = 0; i < part.a.length; i++) {
+    const v = part.a[i]!;
+    if (v <= 0) continue;
+    total += v;
+    inside += Math.min(v, whole.a[i]!);
+  }
+  return total > 0 && inside / total >= 0.97;
+}
+
+function alphaMask(img: Image): Mask {
+  const m = newMask(img.w, img.h);
+  for (let i = 0; i < img.w * img.h; i++) m.a[i] = img.px[i * 4 + 3]!;
+  return m;
+}
+
+/** Composites `top` over `bottom` (both premultiplied, same size). */
+function over(bottom: Image, top: Image): void {
+  const b = bottom.px;
+  const t = top.px;
+  for (let i = 0; i < b.length; i += 4) {
+    const keep = 1 - t[i + 3]!;
+    b[i] = t[i]! + b[i]! * keep;
+    b[i + 1] = t[i + 1]! + b[i + 1]! * keep;
+    b[i + 2] = t[i + 2]! + b[i + 2]! * keep;
+    b[i + 3] = t[i + 3]! + b[i + 3]! * keep;
+  }
+}
+
+/** How far below its rim a finish's shadow hangs, in px: chunky drops a hard copy, sticker a blurred one. */
+function shadowDrop(finish: IconFinish, cell: number): number {
+  const unit = cell / 128;
+  if (finish === "chunky") return Math.round(5 * unit);
+  if (finish === "sticker") return Math.round(4 * unit) + blurReach(2.5 * unit);
+  return 0;
+}
+
+/** The image moved up by `dy` whole pixels; rows that come in at the bottom are transparent. */
+function raise(img: Image, dy: number): Image {
+  if (dy <= 0) return img;
+  const out = newImage(img.w, img.h);
+  out.px.set(img.px.subarray(dy * img.w * 4));
+  return out;
+}
+
+/** The image moved by whole pixels; what comes in at the edges is transparent. */
+function shiftImage(img: Image, dx: number, dy: number): Image {
+  const out = newImage(img.w, img.h);
+  const sx = Math.round(dx);
+  const sy = Math.round(dy);
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(img.w, img.w + sx);
+  if (x1 <= x0) return out;
+  for (let y = Math.max(0, sy); y < Math.min(img.h, img.h + sy); y++) {
+    const src = ((y - sy) * img.w + x0 - sx) * 4;
+    out.px.set(img.px.subarray(src, src + (x1 - x0) * 4), (y * img.w + x0) * 4);
+  }
+  return out;
+}
+
+/**
+ * The 3d finish: walls swept toward the top left under the lit face, knock holes kept open, glints on content icons,
+ * then the whole body centred (shifted back by half the walls' reach) and outlined. Isometric drawings get no walls.
+ */
+function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<IconColors>): Image {
+  const unit = cell / 128;
+  const depth = def.iso ? 0 : POV.depth * unit;
+  const dl = Math.hypot(POV.dir[0], POV.dir[1]);
+  const ex = (depth * POV.dir[0]) / dl;
+  const ey = (depth * POV.dir[1]) / dl;
+  const margin = Math.round(cell / 16) + Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 2);
+  const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
+  const face = alphaMask(albedo);
+  const body = extrude(face, albedo, depth, POV.dir);
+  // Knock holes stay see-through: no wall shows inside them, however thick the icon. Only the walls are cut, and only
+  // where a knock opened the icon (solid minus face), so the face's own anti-aliased edges keep the wall behind them.
+  const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
+  const holes = newMask(cell, cell);
+  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid.a[i]! - face.a[i]!);
+  eraseMask(body, holes);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
+  if (def.kind === "content") addGlints(body, face, unit);
+  const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
+  const out = newImage(cell, cell);
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
+  over(out, centred);
+  return out;
+}
+
+/**
+ * One finished cell: the icon plus the finish's outline, tone or shadow. A finish whose shadow hangs below the icon
+ * shrinks it by the drop and lifts it by half, so icon and shadow sit centred with a clear gutter round the cell.
+ */
+export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: string, colors?: Partial<IconColors>): Image {
+  if (finish === "3d") return render3d(def, cell, ink, colors);
+  const lift = Math.ceil(shadowDrop(finish, cell) / 2);
+  const margin = Math.round(cell / 16) + lift;
+  const unit = cell / 128;
+  if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
+  if (finish === "duotone") {
+    // Two opaque tones of one ink (light roles at 60 %), so `ImageColor3` tints the whole icon and edges stay clean.
+    const c = hexRgba(ink);
+    const hex = (v: number) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
+    const soft = `#${hex(c.r)}${hex(c.g)}${hex(c.b)}`;
+    const tones = def.kind === "system" ? undefined : { base: soft, light: soft, shade: ink, accent: ink };
+    return renderIcon(def, cell, { ink, colors: tones, inset: margin });
+  }
+  const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
+  if (finish === "flat" || finish === "shaded") return icon;
+  const silhouette = alphaMask(icon);
+  const out = newImage(cell, cell);
+  // The rim must contrast with the ink: dark for light or coloured icons, white for a dark system ink.
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  const dark = hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : OUTLINE);
+  if (finish === "outlined") {
+    paintMask(out, dilateMask(silhouette, 5 * unit), dark);
+  } else if (finish === "chunky") {
+    // Outline plus the same outline dropped a few pixels: reads as a thick sticker edge with a hard shadow.
+    const outline = dilateMask(silhouette, 5 * unit);
+    paintMask(out, shiftMask(outline, 0, Math.round(5 * unit)), dark);
+    paintMask(out, outline, dark);
+  } else {
+    const outline = dilateMask(silhouette, 6 * unit);
+    const shadow = blurMask(shiftMask(outline, 0, Math.round(4 * unit)), 2.5 * unit);
+    paintMask(out, shadow, hexRgba("#000000", 0.35));
+    paintMask(out, outline, hexRgba(def.kind === "system" && lightInk ? OUTLINE : "#FFFFFF"));
+  }
+  over(out, icon);
+  return out;
+}
+
+/** Outline and hard-shadow colour: a near-black with a little blue, softer than pure black. */
+export const OUTLINE = "#1B1D29";
+
+/** Columns of an atlas sheet: 8 at 128 px, 10 at 96, 16 at 64 (sheets stay 1024 px wide or less). */
+export function atlasColumns(cell: number): number {
+  return Math.min(Math.floor((ATLAS_COLUMNS * 128) / cell), Math.floor(ATLAS_MAX_SIZE / cell));
+}
+
+/** Most icons one sheet holds at this cell size. */
+export function atlasCapacity(cell: number): number {
+  return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
+}
+
+/** Renders the atlas. Throws when the icons do not fit a 1024 px sheet at the chosen cell size. */
+export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
+  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
+  const unknown = names.filter((n) => !ICONS[n]);
+  if (unknown.length > 0) throw new Error(`unknown icon(s): ${unknown.join(", ")}`);
+  const cell = opts.cell ?? 128;
+  if (!(ICON_CELLS as readonly number[]).includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
+  const finish = opts.finish ?? "3d";
+  if (!(ICON_FINISHES as readonly string[]).includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
+  const dup = names.find((n, i) => names.indexOf(n) !== i);
+  if (dup) throw new Error(`icon listed twice: ${dup}`);
+  const columns = atlasColumns(cell);
+  const capacity = atlasCapacity(cell);
+  if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
+  const ink = opts.ink ?? "#FFFFFF";
+  // Tight sheet: a short set is one row as wide as its icons, so the upload carries no empty cells.
+  const rows = Math.ceil(names.length / columns);
+  const w = Math.min(names.length, columns) * cell;
+  const h = rows * cell;
+  const sheet = newImage(w, h);
+  const icons: IconAtlasManifest["icons"] = {};
+  const svgs: Record<string, string> = {};
+  names.forEach((name, i) => {
+    const def = ICONS[name]!;
+    const x = (i % columns) * cell;
+    const y = Math.floor(i / columns) * cell;
+    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
+    for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
+    icons[name] = { offset: [x, y], size: [cell, cell] };
+    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+  });
+  const rgba = toRgba8(sheet);
+  const png = encodePng(w, h, rgba);
+  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
+  return {
+    png,
+    svgs,
+    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons },
+  };
+}
+
+export function sha256(buf: Uint8Array): string {
+  return createHash("sha256").update(buf).digest("hex");
+}
+
+// ---- SVG ----
+
+function n(v: number): string {
+  return String(Math.round(v * 1000) / 1000);
+}
+
+/** Rounded polygon corners in SVG: a stroke of the fill colour with round joins, as wide as the growth. */
+function roundAttrs(round: number | undefined, fill: string): string {
+  return round ? ` stroke="${fill}" stroke-width="${n(round * 2)}" stroke-linejoin="round"` : "";
+}
+
+function shapeSvg(s: IconShape, fill: string, round?: number): string {
+  switch (s.k) {
+    case "circle":
+      return `<circle cx="${n(s.c[0])}" cy="${n(s.c[1])}" r="${n(s.r)}" fill="${fill}"/>`;
+    case "rect":
+      return `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r > 0 ? ` rx="${n(Math.min(s.r, s.w / 2, s.h / 2))}"` : ""} fill="${fill}"/>`;
+    case "bar":
+      return `<line x1="${n(s.a[0])}" y1="${n(s.a[1])}" x2="${n(s.b[0])}" y2="${n(s.b[1])}" stroke="${fill}" stroke-width="${n(s.w)}" stroke-linecap="round"/>`;
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      return `<rect x="${n(s.c[0] - side / 2)}" y="${n(s.c[1] - side / 2)}" width="${n(side)}" height="${n(side)}"${s.r > 0 ? ` rx="${n(s.r)}"` : ""} transform="rotate(45 ${n(s.c[0])} ${n(s.c[1])})" fill="${fill}"/>`;
+    }
+    case "poly":
+      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round, fill)}/>`;
+  }
+}
+
+/** SVG (viewBox 0 0 24 24) of the atlas layers; knocks become masks over what is below them. */
+export function iconSvg(name: string, opts: { ink?: string; colors?: Partial<IconColors> } = {}): string {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  const defs: string[] = [];
+  let body = "";
+  (def.raster ?? def.layers).forEach((l, i) => {
+    if (l.half !== undefined) {
+      const [cx, cy] = shapeCenter(l.shape);
+      const [x, y, w, h] = halfRect(l.half, cx, cy);
+      defs.push(`<clipPath id="h${i}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`);
+    }
+    const clip = l.half !== undefined ? ` clip-path="url(#h${i})"` : "";
+    if (l.role === "knock") {
+      defs.push(`<mask id="k${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g${clip}>${shapeSvg(l.shape, "#000", l.round)}</g></mask>`);
+      body = `<g mask="url(#k${i})">${body}</g>`;
+      return;
+    }
+    const el = shapeSvg(l.shape, iconRoleColor(def, l.role, opts.colors, opts.ink ?? "#FFFFFF"), l.round);
+    body += clip ? `<g${clip}>${el}</g>` : el;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>\n`;
+}
+
