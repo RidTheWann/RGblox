@@ -17,9 +17,9 @@ allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblo
    Narrow with `paths` (e.g. `["ServerScriptService.Server"]`) for big places.
 3. Show: files to create/update, `skipped` (names that cannot be files, duplicate siblings, lossy class mappings),
    `local_only` (files with no Studio counterpart: pull never deletes them).
-4. Ask before writing. Then `studio_pull` with `confirm: <pull_hash>`. If `rgblox_status` reports
-   `guard: "handoff"`, skip the question when `git status` was clean in step 1 and nothing in `skipped` or a lossy
-   `note` needs the user's choice.
+4. Ask before writing. Then `studio_pull` with `confirm: <pull_hash>`. In handoff (RGblox's guard says so on the dry
+   run, or `rgblox_status` reports `guard: "handoff"`), skip the question when `git status` was clean in step 1 and
+   nothing in `skipped` or a lossy `note` needs the user's choice.
 5. Show `git diff --stat` and point out anything surprising (big rewrites, CRLF changes).
 6. Next: `studio_diff`. After a pull, managed scripts match; scripts RGblox did not manage yet appear as `adopt`
    updates, which `/rgblox:push` applies by marking them (no rewrite).

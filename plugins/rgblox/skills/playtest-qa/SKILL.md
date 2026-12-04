@@ -7,7 +7,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblo
 # Playtest QA
 
 Playtests need a live Studio with the latest code pushed. `studio_diff` should show no pending ops; otherwise you are
-testing stale code (push first, with the user's approval, or by yourself in guard mode `handoff`).
+testing stale code (push first, with the user's approval, or by yourself in handoff).
 
 ## Scenario files (`tests/playtest/*.json`)
 
