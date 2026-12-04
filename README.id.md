@@ -8,8 +8,28 @@
 
 Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*), sementara Roblox Studio bertindak sebagai target *live* yang disinkronkan lewat MCP server bawaan Studio. **Rojo bersifat opsional**—proyek Script-Sync / non-Rojo otomatis menghasilkan modul builder `--!strict` Luau (`format: "auto"`), sedangkan proyek Rojo tetap memakai alur `.model.json` dan `rojo_build`.
 
+## Pasang dalam 3 Langkah
+
+Yang Anda butuhkan: **Roblox Studio** dan **Claude Code** (tab **Code** di aplikasi desktop Claude, atau aplikasi `claude` di terminal). Tidak ada yang perlu diatur.
+
+1. **Pasang Node.js** (gratis; RGblox berjalan di atasnya): unduh installer **LTS** dari [nodejs.org](https://nodejs.org), lalu klik Next sampai selesai. Lewati langkah ini jika `node --version` sudah menunjukkan 22 atau lebih baru.
+2. **Izinkan Studio terhubung ke AI**: di Roblox Studio, buka place Anda, lalu **Assistant > ⋯ > Manage MCP Servers** dan nyalakan **Enable Studio as MCP server**.
+3. **Tambahkan RGblox ke Claude Code**: ketik perintah ini di chat Claude Code, konfirmasi, lalu pilih **User** saat ditanya lokasi pemasangan:
+   ```text
+   /plugin install rgblox --marketplace RidTheWann/RGblox
+   ```
+   Jika aplikasi desktop bilang perintah itu tidak tersedia di sana, jalankan ini di terminal (butuh aplikasi `claude` di terminal; aplikasi desktop ikut memakainya):
+   ```bash
+   claude plugin install rgblox --marketplace RidTheWann/RGblox
+   ```
+
+Selesai. Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RGblox setup"**. Setelah itu minta saja yang Anda mau, misalnya "buatkan HUD koin" atau "tambahkan efek tebasan pedang", lalu setujui rencana yang ditunjukkan RGblox sebelum place Anda diubah.
+
+- **Pakai Google Antigravity** alih-alih Claude Code: `agy plugin install https://github.com/RidTheWann/RGblox`, lalu langkah 2.
+- **Biarkan Claude bekerja tanpa berhenti bertanya**: jalankan Claude Code dengan **bypass permissions** (aplikasi desktop: nyalakan di Settings, lalu pilih di menu mode; terminal: `claude --dangerously-skip-permissions`). RGblox ikut berhenti bertanya dan menerapkan sendiri rencana yang bersih; publish tetap diblokir. Pakai di place yang bisa Anda pulihkan. Di mode lain, termasuk Auto, RGblox tetap bertanya sebelum mengubah place Anda.
+
 > [!NOTE]
-> **Status (`0.1.0-alpha`)**: Seluruh komponen yang dapat diuji tanpa GUI Studio (engine diff/plan, MockStudio/Lune, tangga verifikasi Luau, compiler 3D/UI/World/animasi/VFX, runtime Luau, serta validasi plugin) sudah teruji secara *headless* di CI (**137 automated test**, **222 trigger + 22 outcome eval**). Integrasi Roblox Studio sungguhan tetap berstatus **`unverified`** sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) dijalankan di mesin desktop Anda. Detail lengkap ada di [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+> **Status (`0.1.0-alpha`)**: Seluruh komponen yang dapat diuji tanpa GUI Studio (engine diff/plan, MockStudio/Lune, tangga verifikasi Luau, compiler 3D/UI/World/animasi/VFX, runtime Luau, serta validasi plugin) sudah teruji secara *headless* di CI (**140 automated test**, **222 trigger + 22 outcome eval**). Integrasi Roblox Studio sungguhan tetap berstatus **`unverified`** sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) dijalankan di mesin desktop Anda. Detail lengkap ada di [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Laporan lapangan R1 (2026-12-03)**: owner memakai `gui_build` dan `model_build` dari **Google Antigravity** (Gemini 4 Neon, effort Xhigh) pada game yang sedang dikembangkan, dan HUD serta model voxel hasilnya tampil di Roblox ([screenshot](docs/evidence/)). Laporan ini membuktikan tampilan yang terlihat, bukan seluruh daftar cek.
 >
@@ -71,25 +91,21 @@ Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*),
 
 ---
 
-## Mulai Cepat (Sekitar 5 Menit)
+## Detail Setup
 
-**Prasyarat**: Node.js 22+, Roblox Studio sudah login, serta **Claude Code** (>= `2.1.281`) atau **Google Antigravity** (App, CLI, atau IDE).
+**Kebutuhan**: Node.js 22+, Roblox Studio (sudah login) dengan **Enable Studio as MCP server** menyala, serta **Claude Code** 2.1.281 atau lebih baru atau **Google Antigravity** (App, CLI, atau IDE).
 
-1. **Aktifkan Studio MCP**: Buka place di Studio -> **Assistant > ... > Manage MCP Servers > Enable Studio as MCP server**.
-2. **Pasang plugin RGblox**:
-   - **Claude Code**:
-     ```text
-     /plugin marketplace add RidTheWann/RGblox
-     /plugin install rgblox@rgblox
-     ```
-   - **Google Antigravity**:
-     ```bash
-     agy plugin install https://github.com/RidTheWann/RGblox
-     ```
-   > Disarankan juga memasang plugin resmi **Roblox Studio** untuk alat playtest dan inspeksi interaktif.
-3. **Inisialisasi folder game**: Jalankan `/rgblox:init new NamaGame` (Claude Code) atau `/init new NamaGame` (Antigravity); gunakan `adopt` untuk proyek lama. *(Opsional: pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu `rokit install`.)*
-4. **Cek setup**: Minta agen `"check my RGblox setup"` (`doctor`).
-5. **Kembangkan & push dengan aman**: Buat skrip/3D/GUI/world/animasi/VFX -> jalankan `/rgblox:push` (atau `/push`) -> periksa `plan_hash` dry-run -> setujui perubahan.
+- **Cara pasang lain**: di aplikasi desktop, **+** > **Add plugins** menampilkan plugin dari marketplace yang sudah Anda tambahkan. Di terminal dengan Claude Code lebih lama dari 2.1.292, tambahkan marketplace dulu:
+  ```bash
+  claude plugin marketplace add RidTheWann/RGblox
+  claude plugin install rgblox@rgblox
+  ```
+  Google Antigravity: `agy plugin install https://github.com/RidTheWann/RGblox` (atau salin `plugins/rgblox` ke `.agents/plugins/rgblox`).
+- **Disarankan juga**: plugin/MCP server resmi **Roblox Studio** untuk alat playtest dan inspeksi interaktif.
+- **Mulai folder game**: `/rgblox:init new NamaGame` (Claude Code) atau `/init new NamaGame` (Antigravity); gunakan `adopt` untuk proyek lama.
+- **Cek tambahan (opsional)**: pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu jalankan `rokit install` di folder game untuk StyLua, selene, luau-lsp, dan Lune. RGblox tetap jalan tanpa semua itu.
+- **Cek setup**: minta agen `"check my RGblox setup"` (`doctor`).
+- **Sehari-hari**: buat skrip/3D/GUI/world/animasi/VFX -> jalankan `/rgblox:push` (atau `/push`) -> periksa rencana dry-run dan `plan_hash`-nya -> setujui.
 
 ---
 
@@ -116,6 +132,6 @@ Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*),
 
 - **Dry-run & `plan_hash`**: Penulisan ke Studio selalu menampilkan pratinjau dan meminta persetujuan hash rencana. Tool pembuat (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default `write: false`, memvalidasi path agar tetap berada di dalam root proyek, dan tidak menimpa skrip atau runtime yang bukan buatannya.
 - **Anti-publish tidak sengaja**: RGblox tidak pernah memanggil `save_place` atau endpoint publish, dan tidak pernah meng-upload animasi atau aset; hook guard menolak POST publish Open Cloud dan, pada mode default-nya, meminta izin pada `execute_luau` berisiko, upload permanen, serta aksi tulis Studio.
-- **Mode guard `ask` atau `handoff`**: secara default (`ask`) guard meminta izin sebelum penulisan Studio yang dikonfirmasi, Luau berisiko, save, upload, dan penulisan Open Cloud, dan Claude menunggu "ya" dari Anda sebelum menerapkan rencana. Untuk sesi yang Anda serahkan penuh (*full handoff*), set **Guard mode** ke `handoff`: di Claude Code lewat `/config` (atau `"pluginConfigs": {"rgblox@rgblox": {"options": {"guard_mode": "handoff"}}}` di `~/.claude/settings.json`), di Antigravity lewat `RGBLOX_GUARD=handoff` pada environment yang menjalankannya. RGblox lalu berhenti meminta izin dan mode izin klien Anda yang memutuskan (dengan bypass permissions, tidak ada yang bertanya), dan Claude menerapkan sendiri rencana dry-run yang bersih. Publish tetap diblokir, payload RGblox palsu ditolak, dan Claude tetap bertanya sebelum `force`, menghapus instance yang tidak dikelola, menyelesaikan konflik, dan penulisan permanen di luar place. Opsi ini tersimpan di user settings Anda, yang tidak bisa diatur oleh settings proyek ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)); berlaku penuh di sesi baru.
+- **Handoff hanya saat bypass permissions**: di mode Manual, Accept edits, Plan, dan Auto, guard meminta izin sebelum penulisan Studio yang dikonfirmasi, Luau berisiko, save, upload, dan penulisan Open Cloud (di `dontAsk` permintaan itu menjadi penolakan), dan Claude menunggu "ya" dari Anda sebelum menerapkan rencana. Jalankan Claude Code dengan **bypass permissions** dan RGblox menyerahkan kendali (*handoff*): tanpa prompt RGblox, dan Claude menerapkan sendiri rencana dry-run yang bersih (versi sebelumnya tetap bertanya di sesi bypass). Publish tetap diblokir, payload RGblox palsu ditolak, dan Claude tetap bertanya sebelum `force`, menghapus instance yang tidak dikelola, menyelesaikan konflik, dan penulisan permanen di luar place. Hanya Anda yang bisa memulai sesi dengan bypass permissions (settings proyek tidak bisa), jadi tidak ada yang perlu diatur. Google Antigravity tidak punya mode seperti itu: set `RGBLOX_GUARD=handoff` di environment yang menjalankannya, jangan di file proyek ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)).
 - **Tanpa hapus tak terkelola & tanpa telemetri**: Detail keamanan (T1–T22) tercantum di [`docs/threat-model.md`](docs/threat-model.md).
 - **Lisensi**: **MIT**. Seluruh paket yang dibundel di `dist/` diaudit otomatis hanya berlisensi permisif (`MIT`, `ISC`, `BSD-3-Clause`). Lihat [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) dan daftar lengkap ADR di [`docs/adr/`](docs/adr/).
