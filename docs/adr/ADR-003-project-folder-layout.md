@@ -2,6 +2,9 @@
 
 - Status: accepted (2026-11-30)
 - Related: ADR-002
+- Later (2026-12-03): the `/rgblox:init` template (`plugins/rgblox/skills/init/templates/default.project.json`) maps
+  the optional `src/workspace` to `Workspace.Map` and an optional `src/gui` to `StarterGui`, where builder output
+  lands.
 
 ## Context
 

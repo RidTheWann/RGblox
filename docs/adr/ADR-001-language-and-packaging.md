@@ -2,6 +2,8 @@
 
 - Status: accepted (2026-11-30)
 - Deciders: lead engineer; owner review pending
+- Later: ADR-005 (2026-12-02) serves the same two bundles to Google Antigravity (`mcp_config.json`, root
+  `hooks.json`).
 
 ## Context
 
@@ -43,13 +45,15 @@ or tested in the authoring environment and adds a cross-platform binary release 
 - `node --version` = v22.23.5 here; `curl https://crates.io` -> 403 (see `docs/research/2026-11-30.md`).
 - Claude Code docs, hooks reference: "The `node` plus script-path pattern works on every platform because `node.exe` is a real binary."
 - Claude Code docs, plugin loading: dependency install only runs when the plugin root has `package.json` + lockfile; RGblox avoids it.
-- CI job `bundle-drift` rebuilds and diffs `dist/`.
+- CI job `test`, step "Bundle drift check" (`npm run check-bundle`), rebuilds and diffs `dist/`.
 
 ## Consequences
 
 - Prerequisite: Node.js 22 or later on PATH on the owner's machine. `/rgblox:doctor` checks it; README states it.
   If Node is missing, the RGblox server fails to start (visible in `/mcp`) and the guard hook blocks the Studio
-  tools it covers (`onFailure: "block"`), which is the safe direction.
+  tools it covers (`onFailure: "block"`, Claude Code 2.1.295 or later), which is the safe direction. How Antigravity
+  treats a guard that fails to run is unverified (threat model T16).
 - Hooks start a Node process per matching tool call (~40-80 ms). Matchers are narrow to keep this off the hot path.
+  Since ADR-012 the `UserPromptSubmit` hook (Claude Code only) also starts one per prompt.
 - Revisit if Claude Code documents a bundled JS runtime for plugins, or if crates.io becomes reachable and the owner
   wants a Rust port; the StudioTransport and plan formats are language-neutral JSON.

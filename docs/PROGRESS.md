@@ -218,3 +218,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   use has not shown (push transport, Studio Undo, conflicts, guard prompts, several Studios, and the GUI icons, styles
   and screens of PR #9) stay unverified until the checklist covers them. Skills and the animator agent now say what is
   proven in Studio instead of calling rendering and playback unverified.
+- 2026-12-04: Documentation audit at the owner's request ("audit everything; update whatever is stale"): every README,
+  `docs/` file, ADR, skill and agent checked against the code. Fixed: stale counts (291 tests, 255 eval cases, phases
+  0-14, 20 tools in ADR-002), the Claude Code minimum (2.1.295, where the guard's `onFailure: "block"` arrived; the
+  docs said 2.1.281), wrong lighting mood values and world QA thresholds in `world-lighting`, model QA rule names and
+  blueprint enums in `modeling-3d`, the auto output format (Luau only for Script Sync), threat-model rows (risky
+  patterns, the three Studio-writing tools, `verify_playtest`, icon atlas writes), a CAPABILITIES row for the native
+  push path, supersession lines in the ADRs (ADR records keep the counts of their time), and the `playtester` agent,
+  whose `disallowedTools` now blocks the writes its own text rules out.

@@ -1,6 +1,7 @@
 # ADR-002: RGblox MCP tool surface and StudioTransport
 
-- Status: accepted (2026-11-30); items marked *unverified* await Desktop verification
+- Status: accepted (2026-11-30); items marked *unverified* await Desktop verification. Amended by ADR-006, ADR-007,
+  ADR-008, ADR-010 and ADR-011 (tools added to the table below; ceiling 20 since ADR-011) and ADR-012 (guard handoff)
 - Related: ADR-003 (folder layout), `docs/threat-model.md`
 
 ## Context
@@ -14,13 +15,13 @@ Studio tool facts that shape the design (research doc): every call takes `studio
 its first value; `script_read` can be stale; there is no batch undo; `multi_edit`'s input schema is not published;
 `execute_luau` has occasionally run sandboxed (script creation blocked).
 
-## Decision: tools (18)
+## Decision: tools (20)
 
-All tools return structured JSON plus a one-line `summary`; lists are paginated with `cursor`/`limit`. Ceiling is `<= 18` per CLAUDE.md.
+All tools return structured JSON plus a one-line `summary`; lists are paginated with `cursor`/`limit`. Ceiling is `<= 20` per CLAUDE.md (ADR-011).
 
 | Tool | Side effects | Purpose |
 | --- | --- | --- |
-| `rgblox_status` | none | Transport, Studio instances (`list_roblox_studios`), selected target, play state, `tools/list` diff vs. the tools RGblox expects, project summary, snapshots |
+| `rgblox_status` | none | Transport, Studio instances (`list_roblox_studios`), selected target, play state, `tools/list` diff vs. the tools RGblox expects, project summary, snapshots, guard mode (ADR-012) |
 | `project_inspect` | none | Detect mode (`native`, `rojo`, `script-sync`), summarize the instance tree built from files (Rojo detection is part of this; no separate `rojo_detect`) |
 | `project_validate` | none | Schema and naming checks on project files |
 | `sourcemap_generate` | writes `sourcemap.json` only when `write: true` | Rojo-compatible sourcemap without Rojo, for luau-lsp |
@@ -34,10 +35,12 @@ All tools return structured JSON plus a one-line `summary`; lists are paginated 
 | `studio_selftest` | writes a temporary folder in `ServerStorage` with `confirm` | Desktop selftest of write paths, undo, read-back, coexistence data |
 | `rojo_build` | writes the output place file | Thin adapter over `rojo build` when Rojo is installed |
 | `skill_load` | none | List or load bundled skill/reference docs on demand; strips YAML frontmatter (`compact: true`). Read-only. |
-| `compact_prompt` | none | Compile shorthand prompts (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`) into compact contracts, or strip prose around code fences. Read-only. |
+| `compact_prompt` | none | Compile shorthand prompts (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`) into compact contracts, or strip prose around code fences. Read-only. |
 | `model_build` | writes `.model.json` / `.luau` only with `write: true` | Parametric 3D builder (19 node kinds, 8 genre kits, 12-rule spatial QA). Dry-run by default. |
 | `gui_build` | writes `.model.json` / `.luau` only with `write: true`; `mode: "icons"` writes the icon atlas files under `assets/ui/icons` | ForgeGUI-inspired GUI builder (10 themes, 10 styles, palettes, 17 screen kits, 64 icons, 19-rule UX QA; ADR-013). Dry-run by default; the dry run collapses native icons and reports a Luau build by its line count. |
 | `world_build` | writes `.model.json` / `.luau` only with `write: true` | AAA world/terrain/lighting builder (6 biomes, 8 lighting moods, 8-rule World QA). Dry-run by default. |
+| `anim_build` | writes `.model.json` / `.luau` clips, graph/IK scripts and the static runtimes only with `write: true` | Character animation builder (22 R15/R6 generators, 6 packs, custom clips and rigs, AnimGraph and IK drivers, 13-rule Anim QA; ADR-011). Dry-run by default; publishing animations stays manual. |
+| `vfx_build` | writes `.model.json` / `.luau` and the `VfxPlayer` runtime only with `write: true` | Niagara-style VFX builder (28 presets, 14 aura variants, timeline, quality tiers, 13-rule VFX QA; ADR-011). Dry-run by default. |
 
 `rojo_detect` from the candidate list is folded into `project_inspect`. `plan_export` is not a tool: in plan-only
 mode `studio_diff`/`studio_push` return payloads instead of executing them.
@@ -54,6 +57,9 @@ interface StudioTransport {
 }
 ```
 
+As built (`src/transport/types.ts`), the interface has no `listStudios`: `StudioSession` lists Studios by calling
+`list_roblox_studios` through `call`, and each transport adds `describe()` for `rgblox_status`.
+
 1. **StudioMcpStdioTransport** (default when Studio's server can be spawned): RGblox spawns Studio's own server
    (`%LOCALAPPDATA%\Roblox\mcp.bat` via `cmd.exe /c`, or `StudioMCP` in `/Applications` or `~/Applications`) as an
    MCP *client*, lazily, on the first Studio call. `RGBLOX_STUDIO_COMMAND` overrides the command (tests point it at
@@ -63,7 +69,8 @@ interface StudioTransport {
 2. **PlanOnlyTransport** (fallback, or `RGBLOX_TRANSPORT=plan-only`): RGblox returns the exact
    `execute_luau` payloads (`tool`, `arguments`) for Claude to submit through Roblox's own tools, and accepts the
    probe output back as `live_state`. Payloads start with a header comment
-   `-- rgblox:payload v1 kind=<probe|apply|readback> plan=<hash>` so the guard hook can describe them.
+   `-- rgblox:payload v1 kind=<probe|apply|capture|selftest> plan=<hash>` (a read-back is a probe) so the guard
+   hook can describe them.
 3. **MockTransport / MockStudio** (tests): MockStudio is a stdio MCP server implementing the Studio tool contract
    (schemas copied from the shape Roblox's eval mocks publish). Its `execute_luau` runs the real payload in Lune
    (`@lune/roblox`) against a place file, so RGblox's Luau is executed headlessly, not only string-matched.
@@ -101,11 +108,11 @@ set `RGBLOX_TRANSPORT=plan-only`: RGblox then never opens a Studio connection of
 
 RGblox's internal Studio calls do not pass through Claude Code's permission system or hooks. That is why
 `studio_push`, `studio_pull`, `snapshot_restore` and `studio_selftest` require a `confirm` token that only a prior
-dry-run returns, and why the guard hook asks before those tool calls carry `confirm`.
+dry-run returns, and why the guard hook asks before those tool calls carry `confirm` (outside handoff, ADR-012).
 
 ## Consequences
 
-- Tool count stays at 18 (ceiling <= 18 per CLAUDE.md).
+- Tool count was 13 when this ADR was accepted; it is 20 since ADR-011 (ceiling `<= 20` per CLAUDE.md).
 - Plan hashing makes push idempotent and stale-proof: a confirm token is rejected if Studio or the folder changed
   since the dry-run.
 - RGblox depends on `execute_luau` semantics (single return value, Edit datamodel). The selftest is the gate.

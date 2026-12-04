@@ -39,7 +39,7 @@ What a switch has to respect:
    settings" (settings reference, `permissions.defaultMode`, since Claude Code 2.1.257); a hook's `setMode` to
    `bypassPermissions` "only takes effect if you launched the session with bypass mode already available" (hooks
    reference); and a project subagent's `permissionMode: bypassPermissions` applies "only when the main conversation
-   does" (subagents, since 2.1.267). RGblox requires 2.1.281 (`docs/VERIFY-ON-DESKTOP.md`, step 0).
+   does" (subagents, since 2.1.267). RGblox requires 2.1.295 (`docs/VERIFY-ON-DESKTOP.md`, step 0).
 2. Antigravity's hook input has no permission mode.
 3. Setting it up must be easy: the first version needed a `/config` option, and the owner found the setup confusing
    for non-technical users.

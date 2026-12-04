@@ -2,6 +2,8 @@
 
 - Status: accepted (2026-12-02)
 - Related: ADR-002, ADR-003, ADR-006
+- Later: ADR-009 (13 node kinds, style palettes, genre templates, 2 lighting QA rules, Luau output) and ADR-010 (19
+  node kinds, 12 QA rules) extended the engine; ADR-011 replaced its sequence and enum encoding with Rojo-valid forms.
 
 ## Context
 
@@ -45,7 +47,7 @@ Adopt **Option 2**:
      (with `references/presets.md`), plus `builder-3d` agent (dual-compatible `disallowedTools`).
    - Added `3d:` / `/model` and `ui:` / `/ui` shorthands to `compact_prompt`.
 4. **Tool budget update**:
-   - Raise ADR-002's tool ceiling note from 15 to 18 tools (`_tools.json` stays compact at 16,956 bytes).
+   - Raise ADR-002's tool ceiling note from 15 to 16 tools (`_tools.json` stays compact at 16,956 bytes).
 
 ## Evidence
 
@@ -53,5 +55,5 @@ Adopt **Option 2**:
   QA rule, extended value comparisons, and `3d:` / `ui:` shorthands.
 - `tests/bundle.test.ts` exercises `model_build` (`presets`, `build` dry-run & `write: true`, `inspect`) over real stdio
   against `plugins/rgblox/dist/rgblox-mcp.mjs`.
-- `scripts/check-plugin.mjs` and `agy plugin validate --json plugins/rgblox` pass with 0 errors across all 20 skills,
-  3 agents, and 18 tools.
+- `scripts/check-plugin.mjs` and `agy plugin validate --json plugins/rgblox` passed with 0 errors across all 20
+  skills, 3 agents, and 16 tools.
