@@ -1,139 +1,475 @@
-# RGblox (Dokumentasi Bahasa Indonesia)
+<p align="center">
+  <img src="docs/evidence/headless/banner.png" alt="RGblox: bangun game Roblox dengan meminta ke AI, dan setujui setiap perubahan sebelum masuk ke place Anda" width="100%">
+</p>
 
-**Bangun, desain, dan verifikasi game Roblox langsung dari Git memakai Claude Code atau Google Antigravity.**
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0--alpha-fbbf24" alt="Versi 0.1.0-alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
+  <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2dd4bf" alt="Pull request dipersilakan"></a>
+  <br>
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Google%20Antigravity-2dd4bf" alt="Bekerja dengan Claude Code dan Google Antigravity">
+</p>
 
-`v0.1.0-alpha` · `MIT` · `Claude Code & Google Antigravity` · `Rojo Opsional` · `20 MCP Tools · 22 Skills · 5 Agents`
+<p align="center">
+  <a href="README.md">English</a> · <b>Bahasa Indonesia</b> ·
+  <a href="#mulai-dalam-3-langkah">Pasang</a> ·
+  <a href="#lihat-hasilnya">Bukti</a> ·
+  <a href="#place-anda-tetap-aman">Keamanan</a> ·
+  <a href="#tanya-jawab">Tanya jawab</a> ·
+  <a href="#kontribusi">Kontribusi</a> ·
+  <a href="#keamanan">Keamanan</a> ·
+  <a href="docs/CAPABILITIES.md">Kapabilitas</a>
+</p>
 
-> **[English README (`README.md`)](README.md)** · **[Plugin README](plugins/rgblox/README.md)** · **[Matriks Kapabilitas](docs/CAPABILITIES.md)** · **[Panduan Uji Desktop](docs/VERIFY-ON-DESKTOP.md)** · **[Threat Model](docs/threat-model.md)**
+---
 
-Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*), sementara Roblox Studio bertindak sebagai target *live* yang disinkronkan lewat MCP server bawaan Studio. **Rojo bersifat opsional**—proyek Script-Sync / non-Rojo otomatis menghasilkan modul builder `--!strict` Luau (`format: "auto"`), sedangkan proyek Rojo tetap memakai alur `.model.json` dan `rojo_build`.
+## Apa itu RGblox?
 
-## Pasang dalam 3 Langkah
+**RGblox adalah add-on gratis untuk asisten coding AI ([Claude Code](https://claude.com/claude-code) dan Google Antigravity) yang membuat Anda bisa membangun game Roblox cukup dengan menjelaskan apa yang Anda mau, pakai bahasa sehari-hari.**
 
-Yang Anda butuhkan: **Roblox Studio** dan **Claude Code** (tab **Code** di aplikasi desktop Claude, atau aplikasi `claude` di terminal). Tidak ada yang perlu diatur.
+Anda bilang *"buatkan HUD penghitung koin"* atau *"tambahkan efek tebasan pedang"*. AI membuatnya di folder game Anda, RGblox memeriksa kualitasnya, lalu menunjukkan dengan tepat apa saja yang akan berubah di Roblox Studio. **Tidak ada yang masuk ke place Anda sebelum rencana itu disetujui**, dan RGblox menyimpan titik undo sebelum setiap perubahan.
 
-1. **Pasang Node.js** (gratis; RGblox berjalan di atasnya): unduh installer **LTS** dari [nodejs.org](https://nodejs.org), lalu klik Next sampai selesai. Lewati langkah ini jika `node --version` sudah menunjukkan 22 atau lebih baru.
-2. **Izinkan Studio terhubung ke AI**: di Roblox Studio, buka place Anda, lalu **Assistant > ⋯ > Manage MCP Servers** dan nyalakan **Enable Studio as MCP server**.
-3. **Tambahkan RGblox ke Claude Code**: ketik perintah ini di chat Claude Code, konfirmasi, lalu pilih **User** saat ditanya lokasi pemasangan:
+```mermaid
+flowchart LR
+    A["Anda meminta<br/>dengan bahasa biasa"] --> B["AI + RGblox membuatnya<br/>di folder game Anda"]
+    B --> C["Cek kualitas dan<br/>rencana untuk Studio"]
+    C --> D{"Setujui<br/>rencananya?"}
+    D -- "Ya" --> E["Diterapkan ke Roblox Studio,<br/>dicek, titik undo disimpan"]
+    D -- "Ubah dulu" --> B
+```
+
+**Untuk siapa:** kreator Roblox yang ingin dibantu AI membuat UI, model 3D, world, animasi, efek, dan skrip, tanpa membiarkan AI mengubah game diam-diam. Anda tidak perlu memasang Rojo atau alat lain.
+
+## Lihat hasilnya
+
+### Di game Roblox sungguhan
+
+Screenshot ini diambil dari game milik owner di Roblox Studio dan menunjukkan bagian yang dibuat dengan RGblox ([laporan owner R1 dan R2](docs/VERIFY-ON-DESKTOP.md)).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/evidence/2026-12-03-antigravity-gui-hud.jpg" alt="HUD game dari gui_build: timer badai, penghitung uang, banner peringatan, popup Welcome back, menu samping dan tombol aksi"></td>
+    <td width="50%"><img src="docs/evidence/2026-12-03-antigravity-3d-models.jpg" alt="Makhluk voxel, altar dan papan leaderboard dari model_build"></td>
+  </tr>
+  <tr>
+    <td><b>UI game</b> (<code>gui_build</code>): bar HUD, peringatan, popup "Welcome back", menu samping, dan tombol aksi dengan petunjuk tombol keyboard. Google Antigravity, R1.</td>
+    <td><b>Model 3D</b> (<code>model_build</code>): makhluk voxel, altar, dan papan leaderboard. Google Antigravity, R1.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/evidence/2026-12-04-claude-code-slash-vfx-variants.jpg" alt="Dua varian gelombang tebasan RGblox dibandingkan di lantai gelap, dengan rig dalam pose tebasan"></td>
+    <td><img src="docs/evidence/2026-12-04-claude-code-slash-poses.jpg" alt="Rig dalam pose animasi tebasan pedang dengan bilah bercahaya"></td>
+  </tr>
+  <tr>
+    <td><b>Efek visual</b> (<code>vfx_build</code>): dua versi gelombang tebasan pedang dibandingkan berdampingan. Claude Code, R2.</td>
+    <td><b>Animasi karakter</b> (<code>anim_build</code>): rig dalam pose tebasan pedang. Claude Code, R2.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/evidence/2026-12-04-claude-code-game-play.jpg" alt="Game pedang milik owner dalam mode Play" width="77%">
+  <img src="docs/evidence/2026-12-04-claude-code-session.jpg" alt="Sesi Claude Code yang membuat efek tebasan, dipantau dari HP" width="20%">
+  <br>
+  <sub>Game pedang milik owner dalam mode Play. Gelombang tebasan dan animasi tebasannya dibuat dengan RGblox, di sesi Claude Code sebelah kanan (dipantau dari HP). R2.</sub>
+</p>
+
+### Bukti yang bisa Anda jalankan ulang
+
+Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-evidence.mjs) menjalankan server RGblox yang sama dengan yang ada di plugin, berbicara dengannya lewat protokol MCP sungguhan, mengarahkannya ke **MockStudio** (pengganti Roblox Studio yang menjalankan kode Luau di [Lune](https://github.com/lune-org/lune)), lalu menyalin setiap jawaban apa adanya. Catatan mentahnya ada di [`docs/evidence/headless/`](docs/evidence/headless/).
+
+**Sinkronisasi aman.** Perubahan hanyalah rencana sampai disetujui. Kode persetujuan yang salah ditolak; kode yang benar menerapkan perubahan, membaca ulang Studio untuk mengeceknya, dan menyimpan snapshot untuk undo.
+
+<p align="center"><img src="docs/evidence/headless/safe-push.png" alt="Lima panggilan tercatat: lihat rencana, dry run, persetujuan salah ditolak, rencana yang disetujui diterapkan dan diverifikasi, Studio sinkron" width="92%"></p>
+
+**Cek kualitas bawaan.** Setiap builder menilai hasilnya sendiri sebelum menulis apa pun, dan menampilkan peringatannya (di sini peringatan z-fighting pada model 3D, dan pengingat untuk meng-upload gambar ikon).
+
+<p align="center"><img src="docs/evidence/headless/builders-qa.png" alt="Lima dry run builder dengan nilai kualitasnya: GUI A 95/100, model 3D 1 peringatan, world A 100/100, animasi 100/100, VFX 100/100" width="92%"></p>
+
+<table>
+  <tr>
+    <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon game orisinal yang dirender gui_build dengan finish 3D"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 291 test, 291 lulus, 0 gagal, 0 dilewati, 57 suite"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>64 ikon orisinal</b>, dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
+    <td valign="top"><b>291 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
+  </tr>
+</table>
+
+## Mulai dalam 3 langkah
+
+**Yang Anda butuhkan:** Roblox Studio (Windows atau macOS) dan Claude Code: tab **Code** di aplikasi desktop Claude, atau perintah `claude` di terminal. Tidak ada yang perlu diatur.
+
+1. **Pasang Node.js** (gratis; RGblox berjalan di atasnya). Unduh installer **LTS** dari [nodejs.org](https://nodejs.org), lalu klik Next sampai selesai. Lewati langkah ini jika `node --version` sudah menunjukkan 22 atau lebih baru.
+2. **Izinkan Studio terhubung ke AI.** Di Roblox Studio, buka place Anda, lalu ke **Assistant > ⋯ > Manage MCP Servers** dan nyalakan **Enable Studio as MCP server**.
+3. **Tambahkan RGblox ke Claude Code.** Ketik perintah ini di chat Claude Code, konfirmasi, lalu pilih **User** saat ditanya lokasi pemasangan:
+
    ```text
    /plugin install rgblox --marketplace RidTheWann/RGblox
    ```
-   Jika aplikasi desktop bilang perintah itu tidak tersedia di sana, jalankan ini di terminal (butuh aplikasi `claude` di terminal; aplikasi desktop ikut memakainya):
+
+   Jika aplikasi desktop bilang perintah itu tidak tersedia di sana, jalankan ini di terminal (aplikasi desktop ikut memakainya):
+
    ```bash
    claude plugin install rgblox --marketplace RidTheWann/RGblox
    ```
 
-Selesai. Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RGblox setup"**. Setelah itu minta saja yang Anda mau, misalnya "buatkan HUD koin" atau "tambahkan efek tebasan pedang", lalu setujui rencana yang ditunjukkan RGblox sebelum place Anda diubah.
+**Selesai.** Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RGblox setup"**.
 
-- **Pakai Google Antigravity** alih-alih Claude Code: `agy plugin install https://github.com/RidTheWann/RGblox`, lalu langkah 2.
-- **Biarkan Claude bekerja tanpa berhenti bertanya**: jalankan Claude Code dengan **bypass permissions** (aplikasi desktop: nyalakan di Settings, lalu pilih di menu mode; terminal: `claude --dangerously-skip-permissions`). RGblox ikut berhenti bertanya: Claude menyinkronkan, menjalankan kode, dan menyelesaikan konflik sendiri lalu melaporkan apa yang diubah; publish tetap diblokir. Pakai di place yang bisa Anda pulihkan. Di mode lain, termasuk Auto, RGblox tetap bertanya sebelum mengubah place Anda.
+> [!TIP]
+> **Pakai Google Antigravity?** Jalankan `agy plugin install https://github.com/RidTheWann/RGblox`, lalu lakukan langkah 2.
 
-> [!NOTE]
-> **Status (`0.1.0-alpha`)**: RGblox **sudah dipakai untuk pengembangan game di Roblox Studio sungguhan**, dari Google Antigravity dan Claude Code Desktop (laporan pemilik R1-R3 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md)). Seluruh komponen yang dapat diuji tanpa GUI Studio (engine diff/plan, MockStudio/Lune, tangga verifikasi Luau, compiler 3D/UI/World/animasi/VFX, runtime Luau, serta validasi plugin) sudah teruji secara *headless* di CI (**291 automated test**, **233 trigger + 22 outcome eval**). Pengecekan Studio yang lebih rinci dan belum terlihat dari pemakaian nyata (transport push, Undo Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, style dan layar GUI terbaru) tetap `unverified` sampai daftar cek di file itu mencakupnya. Detail lengkap ada di [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
->
-> **Laporan lapangan R1 (2026-12-03)**: owner memakai `gui_build` dan `model_build` dari **Google Antigravity** (Gemini 4 Neon, effort Xhigh) pada game yang sedang dikembangkan, dan HUD serta model voxel hasilnya tampil di Roblox ([screenshot](docs/evidence/)). Laporan ini membuktikan tampilan yang terlihat, bukan seluruh daftar cek.
->
-> **Laporan lapangan R2 (2026-12-04)**: owner memakai RGblox dari **Claude Code Desktop** dengan **Claude Opus 5.5** (effort max) langsung di project game-nya: gelombang tebasan pedang dan animasi tebasan yang dibuat dengan RGblox sudah menjadi bagian dari game ([screenshot](docs/evidence/)). Sesi itu juga menemukan Beam lengkung RGblox tampil sebagai pita vertikal, bukan bulan sabit (sudah diperbaiki: `slash-arc` kini menghadap kamera; cek ulang di Studio ada di langkah VERIFY 14.4). Laporan ini membuktikan pemakaian yang terlihat, bukan seluruh daftar cek.
+<details>
+<summary><b>Cara pasang lain dan tambahan opsional</b></summary>
 
----
+- **Kebutuhan lengkap:** Node.js 22+, Roblox Studio (sudah login) dengan **Enable Studio as MCP server** menyala, dan **Claude Code 2.1.295 atau lebih baru** (mulai versi itu guard memblokir penulisan Studio jika guard sendiri gagal) atau **Google Antigravity** (App, CLI, atau IDE).
+- **Dari menu aplikasi desktop:** **+** > **Add plugins** menampilkan plugin dari marketplace yang sudah Anda tambahkan.
+- **Claude Code lebih lama dari 2.1.292** di terminal: tambahkan marketplace dulu.
 
-## Arsitektur Singkat
-
-```text
-+-----------------------------------+       +----------------------------------------+       +---------------------+
-|   Claude Code / Antigravity       | <---> |  Plugin RGblox + MCP Server (20 tool)  | <---> | Roblox Studio MCP   |
-|   22 Skill · 5 Agen · Guard Hook  |       |  Diff/Push · Verify · 3D · World · GUI |       | Live Place Target   |
-|                                   |       |  Animasi · VFX · Runtime Luau          |       |                     |
-+-----------------------------------+       +----------------------------------------+       +---------------------+
-                 ^                                              ^
-                 |                                              |
-                 +-------- Folder Proyek Git (Sumber Utama) ----+   (Adapter Rojo opsional: aktif hanya jika proyek memakai Rojo)
-```
-
----
-
-## 8 Pilar Utama RGblox
-
-1. **Sinkronisasi Studio Deterministik & Undo (`studio_diff`, `studio_push`, `studio_pull`, `snapshot_restore`)**
-   - Selalu **dry-run terlebih dahulu**: menghasilkan `plan_hash` persis sebelum menulis ke Studio.
-   - Mendukung penanda kepemilikan (`RGbloxManaged`), snapshot otomatis sebelum push, deteksi konflik suntingan manual di Studio, dan penarikan skrip/objek kembali ke folder.
-
-2. **Tangga Verifikasi Headless & Playtest (`verify_static`, `verify_playtest`)**
-   - Validasi skema proyek, **StyLua**, **selene**, **luau-lsp** (dengan `globalTypes.d.luau` + `sourcemap_generate` tanpa butuh biner Rojo), unit test **Lune**, serta skenario playtest JSON.
-
-3. **Engine 3D Micro-Detailing & QA Spasial (`model_build` + skill `modeling-3d` + agen `builder-3d`)**
-   - **19 primitif parametrik**: `part`, `group`, `room` (plus `detailPass` pilaster & cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
-   - **8 genre kit trending** (`horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`), **8 palet style**, PBR `SurfaceAppearance`, `Decal`/`Texture`/`ParticleEmitter`/`Fire`, `SpawnLocation`, dan `ModelStreamingMode: "Atomic"` otomatis.
-   - **12 Aturan QA Spasial**: mendeteksi *z-fighting*, part melayang, skala avatar R15, kelebihan lampu bayangan (`> 6`), kelebihan `Neon` (`> 20`), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`.
-
-4. **Engine AAA World Building, Terrain & Future Lighting (`world_build` + skill `world-lighting`)**
-   - **6 Bioma Grade-A**: `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`.
-   - **8 Mood `Future` Lighting & `Clouds`**: `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel` lengkap dengan `Atmosphere`, `Sky`, PostFX, dan skrip applier `--!strict`.
-   - **Generator `Workspace.Terrain`**: skrip Luau `--!strict` berbasis `math.noise`, perataan area spawn, air pantai, dan jeda `task.wait()` tiap 160 kolom agar Studio tidak macet.
-   - **8 Aturan World QA (`0–100`, Grade `A–F`)**: aturan jarak pandang (*sightline* 10–30 detik ke landmark tinggi), ruang aman spawn, tumpang tindih zona, anggaran part/cahaya, dan streaming.
-
-5. **Engine UI Native ala ForgeGUI (`gui_build` + skill `ui` + agen `ui-designer`)**
-   - **10 tema Base-Frame** (`glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), **17 screen kit** (termasuk `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`), **19 komponen**, *9-slice skinning*, controller `TweenService` + Esc/gamepad, serta **19 aturan QA WCAG & multi-viewport**. Emoji dan simbol piktografik di teks atau nama GUI dihitung sebagai error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon. Judul memakai font display tema, teks isi memakai font body, dan bar mengambil warna isi dari warna tema (`variant`).
-   - **10 gaya dan 12 palet**: `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`; bayangan digambar dengan `UIShadow`. Pakai `palette` kurasi atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya, dan tidak ada tema yang memakai aksen indigo atau ungu sebagai bawaan.
-   - **64 ikon orisinal** (27 ikon sistem, 37 ikon konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast dan slot item. Ikon digambar secara native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG dan manifest; finish bawaan `3d`: ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `chunky`, siluet dan lima finish lain) yang Anda upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
-
-6. **Engine Animasi Karakter (`anim_build` + skill `animation` + agen `animator`)**
-   - **22 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emote (`wave`, `cheer`, `dance`), dan makhluk (`pet-hop`, `pet-float`); 6 paket (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
-   - **Klip keyframe kustom & rig kustom** dengan marker gameplay (`Hit`, `TrailOn`, `Release`...), layer tubuh atas, mirror, dan intensitas.
-   - **AnimGraph** (state machine ala Anim Blueprint dengan blend space kecepatan, slot aksi, dan VFX dari marker) serta **IKRig** (foot planting, head look-at, hand reach di `IKControl`), keduanya runtime `--!strict` statis.
-   - **13 aturan Anim QA** (`A–F`). Publikasi klip tetap langkah manual di Studio.
-
-7. **Engine VFX ala Niagara (`vfx_build` + skill `vfx`)**
-   - **Sistem, bukan emitter tunggal**: partikel, beam, trail, dan shell dengan modul spawn/shape/init/update/render, lampu, timeline 10 event (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...), dan skalabilitas low/medium/high.
-   - **28 preset** (combat, magic, sci-fi, lingkungan, reward, gerakan) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
-   - **Runtime `VfxPlayer`** (follow target, beam ke target bergerak, tier kualitas, culling jarak, anggaran efek aktif, camera shake yang bisa dimatikan, pembersihan otomatis) dan **13 aturan VFX QA** (`A–F`).
-
-8. **Mode Hemat Token (`compact_prompt` & `skill_load`)**
-   - Skema MCP 1 baris yang padat, `<rgblox_rules>` ringkas, pemuatan skill/referensi sesuai kebutuhan via `skill_load` (tanpa frontmatter), pemangkasan basa-basi, dan 12 awalan *shorthand*.
-
----
-
-## Detail Setup
-
-**Kebutuhan**: Node.js 22+, Roblox Studio (sudah login) dengan **Enable Studio as MCP server** menyala, serta **Claude Code** 2.1.295 atau lebih baru (guard baru bisa memblokir penulisan Studio saat guard itu sendiri gagal mulai 2.1.295) atau **Google Antigravity** (App, CLI, atau IDE).
-
-- **Cara pasang lain**: di aplikasi desktop, **+** > **Add plugins** menampilkan plugin dari marketplace yang sudah Anda tambahkan. Di terminal dengan Claude Code lebih lama dari 2.1.292, tambahkan marketplace dulu:
   ```bash
   claude plugin marketplace add RidTheWann/RGblox
   claude plugin install rgblox@rgblox
   ```
-  Google Antigravity: `agy plugin install https://github.com/RidTheWann/RGblox` (atau salin `plugins/rgblox` ke `.agents/plugins/rgblox`).
-- **Disarankan juga**: plugin/MCP server resmi **Roblox Studio** untuk alat playtest dan inspeksi interaktif.
-- **Mulai folder game**: `/rgblox:init new NamaGame` (Claude Code) atau `/init new NamaGame` (Antigravity); gunakan `adopt` untuk proyek lama.
-- **Cek tambahan (opsional)**: pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu jalankan `rokit install` di folder game untuk StyLua, selene, luau-lsp, dan Lune. RGblox tetap jalan tanpa semua itu.
-- **Cek setup**: minta agen `"check my RGblox setup"` (`doctor`).
-- **Sehari-hari**: buat skrip/3D/GUI/world/animasi/VFX -> jalankan `/rgblox:push` (atau `/push`) -> periksa rencana dry-run dan `plan_hash`-nya -> setujui.
 
----
+- **Google Antigravity secara manual:** salin `plugins/rgblox` ke `.agents/plugins/rgblox`.
+- **Disarankan juga:** plugin/MCP server resmi **Roblox Studio**, untuk playtest dan inspeksi interaktif.
+- **Mulai folder game baru:** `/rgblox:init new NamaGame` (Claude Code) atau `/init new NamaGame` (Antigravity). Pakai `adopt` alih-alih `new` untuk proyek yang sudah ada.
+- **Cek tambahan (opsional):** pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu jalankan `rokit install` di folder game untuk StyLua, selene, luau-lsp, dan Lune. RGblox tetap jalan tanpa semua itu.
 
-## Ringkasan Shorthand Hemat Token
+</details>
 
-| Awalan | Fungsi | Kontrak Output |
+## Cara memakainya
+
+Cukup minta. RGblox memberi AI alat dan pengetahuan yang tepat untuk tiap jenis permintaan:
+
+| Anda ingin... | Coba katakan | Yang dipakai RGblox |
+| --- | --- | --- |
+| Mengecek semua sudah terhubung | "check my RGblox setup" | skill `doctor`, `rgblox_status` |
+| Membuat HUD, toko, menu, atau popup | "buatkan HUD koin bergaya kartun" | `gui_build` |
+| Membuat properti atau bangunan 3D | "buatkan kabin pulau yang nyaman" | `model_build` |
+| Membuat map dengan terrain dan pencahayaan | "buatkan pulau tropis saat golden hour" | `world_build` |
+| Menganimasikan karakter | "tambahkan animasi tebasan pedang" | `anim_build` |
+| Menambah efek visual | "tambahkan efek tebasan pedang" | `vfx_build` |
+| Mengecek skrip dari kesalahan | "cek skrip saya" | `verify_static` |
+| Mengirim perubahan ke Studio | "push perubahan saya" atau `/rgblox:push` | `studio_diff`, `studio_push` |
+| Menarik suntingan di Studio kembali ke folder | "pull dari Studio" atau `/rgblox:pull` | `studio_pull` |
+| Membatalkan sebuah push | "pulihkan snapshot terakhir" | `snapshot_restore` |
+
+**Yang terjadi setelah Anda meminta:**
+
+1. AI membuat yang Anda minta sebagai **pratinjau**, lengkap dengan nilai kualitas (A sampai F).
+2. Hasilnya disimpan sebagai file di folder game Anda, yang bisa Anda simpan di Git.
+3. RGblox membandingkan folder dengan Studio dan menunjukkan **rencana**: apa yang akan dibuat, diubah, atau dihapus.
+4. Rencana disetujui: oleh Anda, atau oleh Claude jika Anda memilih membiarkannya bekerja sendiri (lihat di bawah).
+5. RGblox menerapkan rencana, membaca ulang Studio untuk memastikan berhasil, dan menyimpan **snapshot** agar bisa di-undo.
+
+## Place Anda tetap aman
+
+- **Selalu rencana dulu.** Setiap penulisan ke Studio dimulai sebagai dry run. Untuk menerapkannya, persetujuan harus membawa kode yang dihitung dari rencana yang persis sama, jadi persetujuan yang basi atau tebakan tidak berbuat apa-apa.
+- **Titik undo.** RGblox mengambil snapshot sebelum setiap push; minta pulihkan kapan saja.
+- **Hanya menghapus buatannya sendiri.** RGblox menandai instance yang dibuatnya (`RGbloxManaged`) dan membiarkan yang lain, kecuali Anda (atau Claude, di mode bypass) memutuskan lain.
+- **Tidak ada publish tak sengaja.** RGblox tidak pernah menyimpan atau mem-publish place Anda dan tidak pernah meng-upload animasi atau aset. Guard-nya memblokir publish lewat Open Cloud.
+- **Tanpa pelacakan.** RGblox tidak mengumpulkan telemetri. Satu-satunya unduhannya adalah definisi tipe Roblox untuk cek kode, yang harus Anda aktifkan sendiri dan dicek dengan checksum tetap. (Prompt Anda tetap dikirim ke penyedia AI yang Anda pakai, seperti asisten AI mana pun.)
+
+**Kapan RGblox bertanya sebelum bertindak?**
+
+| Cara Anda menjalankan AI | Yang dilakukan RGblox |
+| --- | --- |
+| Mode biasa mana pun: Manual, Accept edits, Plan, Auto | Bertanya sebelum mengubah place Anda, menjalankan kode berisiko, menyimpan, meng-upload, atau menulis ke Open Cloud. Claude menunggu "ya" dari Anda sebelum menerapkan rencana. |
+| **Bypass permissions** (desktop: nyalakan di Settings, lalu pilih di menu mode; terminal: `claude --dangerously-skip-permissions`) | Menyerahkan kendali sepenuhnya: Claude menyinkronkan, menjalankan kode, dan menyelesaikan konflik sendiri, lalu melaporkan apa yang diubah beserta id snapshot untuk undo. **Publish tetap diblokir.** Pakai di place yang bisa Anda pulihkan. |
+
+Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa. Google Antigravity tidak punya mode seperti itu: set `RGBLOX_GUARD=handoff` di environment yang menjalankannya, jangan di file proyek ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)). Detail lengkap: [threat model](docs/threat-model.md).
+
+## Apa saja yang bisa dibuat RGblox
+
+| Bidang | Yang bisa Anda minta | Cek kualitas bawaan |
+| --- | --- | --- |
+| **UI game** (`gui_build`) | 17 layar siap pakai (HUD, toko, inventori, hadiah harian, battle pass, gacha, menu utama...), 10 tema, 10 gaya, palet dari warna game Anda sendiri, 64 ikon orisinal | 19 aturan, nilai A–F: keterbacaan, ukuran tombol di HP/tablet/desktop, tanpa emoji, tanpa teks pengisi |
+| **Model 3D** (`model_build`) | Properti dan bangunan dari 19 balok dasar, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 12 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
+| **World** (`world_build`) | 6 bioma lengkap, 8 suasana pencahayaan, terrain otomatis | 8 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
+| **Animasi** (`anim_build`) | 22 klip siap pakai (jalan, lari, lompat, tebasan pedang, kombo, emote, pet), 6 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
+| **Efek visual** (`vfx_build`) | 28 preset (combat, sihir, sci-fi, hadiah...) dan 14 varian aura, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 13 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
+| **Kode** (`verify_static`, `verify_playtest`) | Luau bertipe ketat, format, lint, cek tipe, unit test, playtest berskenario | StyLua, selene, luau-lsp, dan Lune |
+| **Sinkronisasi Studio** (`studio_*`, `snapshot_*`) | Kirim ke Studio, tarik suntingan Studio, snapshot dan pemulihan | Kode persetujuan rencana, deteksi konflik, cek baca-ulang |
+
+<details>
+<summary><b>Detail fitur lengkap</b></summary>
+
+### 1. Sinkronisasi Studio deterministik dan undo
+- **Dry run secara default:** `studio_diff` dan `studio_push` menghitung `plan_hash` deterministik sebelum mengubah apa pun di Studio.
+- **Bolak-balik yang aman:** penanda kepemilikan (`RGbloxManaged`), snapshot otomatis sebelum push (`snapshot_create` / `snapshot_restore`), deteksi konflik suntingan di Studio, dan penarikan aman (`studio_pull`).
+
+### 2. Verifikasi headless dan playtest
+- **Tangga `verify_static`:** validasi skema, StyLua, selene, `luau-lsp` (dengan `globalTypes.d.luau` Roblox yang di-pin dan `sourcemap_generate` tanpa Rojo), serta unit test Lune.
+- **`verify_playtest`:** menjalankan skenario playtest JSON terhadap Studio sungguhan atau tiruan.
+
+### 3. Engine pemodelan 3D (`model_build`)
+- **19 primitif parametrik:** `part`, `group`, `room` (plus `detailPass` pilaster dan cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **8 kit genre dan 8 palet gaya:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
+- **Permukaan, VFX, dan metadata streaming:** PBR `SurfaceAppearance`, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, dan `ModelStreamingMode: "Atomic"` otomatis (Model 12–120 part).
+- **12 aturan QA spasial:** mendeteksi z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`.
+
+### 4. World building, terrain, dan pencahayaan (`world_build`)
+- **6 bioma:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`.
+- **8 suasana `Future` lighting dan `Clouds`:** `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, sebagai tree `LightingRig` Rojo maupun skrip `luauApplier` `--!strict`.
+- **Generator `Workspace.Terrain`:** Luau `--!strict` berbasis `math.noise`, perataan area spawn, penyetelan air pantai, dan jeda `task.wait()` bertahap (160 kolom per jeda).
+- **8 aturan World QA (0–100, nilai A–F):** jarak pandang 10–30 detik ke landmark tinggi, ruang aman spawn (`spawn-clutter`), zona tidak tumpang tindih, keberadaan atmosfer, anggaran lampu bayangan, dan mode streaming.
+
+### 5. Engine UI native ala ForgeGUI (`gui_build`)
+- **10 tema dasar:** `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`, masing-masing dengan warna, gaya, dan font sendiri. Tidak ada yang memakai aksen indigo atau ungu sebagai bawaan.
+- **10 gaya dan 12 palet:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`, dengan bayangan dari `UIShadow`. Pakai `palette` kurasi, atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya.
+- **17 screen kit dan 19 komponen:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Judul memakai font display tema dan teks isi font body-nya; bar mengambil warna isi dari warna tema (`variant`).
+- **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **19 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
+- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+
+### 6. Engine animasi karakter (`anim_build`)
+- **22 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emote (`wave`, `cheer`, `dance`), dan makhluk (`pet-hop`, `pet-float`); 6 paket (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
+- **Klip keyframe kustom dan rig kustom** dengan marker gameplay (`Hit`, `TrailOn`, `Release`...), layer tubuh atas, mirror, dan intensitas.
+- **AnimGraph** (state machine ala Anim Blueprint dengan blend space kecepatan, slot aksi, dan VFX dari marker) serta **IKRig** (foot planting, head look-at, hand reach di `IKControl`), keduanya runtime `--!strict` statis.
+- **13 aturan Anim QA** (A–F): loop patah, root drift, batas sendi, pose melompat, antisipasi atau marker hit yang hilang, prioritas. Publikasi klip tetap langkah manual di Studio.
+
+### 7. Engine VFX ala Niagara (`vfx_build`)
+- **Sistem, bukan emitter tunggal:** partikel, beam, trail, dan shell dengan pengaturan spawn/shape/init/update/render, lampu, timeline 10 event (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...), dan skalabilitas low/medium/high.
+- **28 preset** (combat, sihir, sci-fi, lingkungan, hadiah, gerakan) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
+- **Runtime `VfxPlayer`:** putar di part, attachment, model, atau posisi, ikuti target, beam ke target bergerak, tier kualitas, culling jarak, anggaran efek aktif, camera shake yang aksesibel, dan pembersihan otomatis.
+- **13 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder.
+
+### 8. Mode hemat token (`compact_prompt` dan `skill_load`)
+- Skema tool MCP satu baris, `<rgblox_rules>` ringkas, dan `skill_load` sesuai kebutuhan (memuat dokumen skill dan referensi tanpa frontmatter).
+- 12 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
+
+</details>
+
+## Status proyek
+
+RGblox masih **alpha (`0.1.0-alpha`)**. Inilah yang sudah terbukti, dan bagaimana caranya:
+
+| Status | Apa | Bukti |
+| --- | --- | --- |
+| **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R3 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, kelima builder, runtime Luau, dan kontrak plugin | **291 test otomatis**, **233 trigger + 22 outcome eval**, dijalankan di CI |
+| **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
+
+<details>
+<summary><b>Laporan lapangan owner</b></summary>
+
+- **R1 (2026-12-03):** owner memakai `gui_build` dan `model_build` dari **Google Antigravity** (Gemini 4 Neon, effort Xhigh) pada game yang sedang dikembangkan, dan HUD serta model voxel hasilnya tampil di Roblox. Laporan ini membuktikan tampilan yang terlihat, bukan seluruh daftar cek.
+- **R2 (2026-12-04):** owner memakai RGblox dari **Claude Code Desktop** dengan **Claude Opus 5.5** (effort max) langsung di project game-nya: gelombang tebasan pedang dan animasi tebasan yang dibuat dengan RGblox sudah menjadi bagian dari game. Sesi itu juga menemukan Beam lengkung RGblox tampil sebagai pita vertikal, bukan bulan sabit (sudah diperbaiki: `slash-arc` kini menghadap kamera; cek ulang di Studio ada di langkah VERIFY 14.4). Laporan ini membuktikan pemakaian yang terlihat, bukan seluruh daftar cek.
+- **R3 (2026-12-04):** owner menegaskan bahwa RGblox sudah dipakai untuk pengembangan di Roblox Studio.
+
+Tabel kapabilitas lengkap berbasis bukti ada di [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
+
+</details>
+
+## Tanya jawab
+
+<details>
+<summary><b>Apakah saya harus bisa coding?</b></summary>
+
+Tidak, Anda bisa meminta dengan bahasa biasa. Akan membantu jika Anda mengenal panel Explorer di Roblox Studio, karena rencana yang ditunjukkan RGblox mendaftar objek yang akan dibuat, diubah, atau dihapus. Baca daftar itu sebelum menyetujui.
+</details>
+
+<details>
+<summary><b>Apakah gratis?</b></summary>
+
+RGblox sendiri gratis dan open source dengan lisensi MIT. Asisten AI yang Anda pakai bersamanya (Claude Code atau Google Antigravity) punya paket dan ketentuannya sendiri.
+</details>
+
+<details>
+<summary><b>Apakah saya butuh Rojo?</b></summary>
+
+Tidak. Tanpa Rojo, RGblox membuat skrip builder Luau `--!strict` (`format: "auto"`) dan menyinkronkan lewat MCP server bawaan Studio. Proyek Rojo yang sudah ada tetap memakai file `.model.json` dan `rojo_build`.
+</details>
+
+<details>
+<summary><b>Bisakah RGblox merusak atau mem-publish game saya?</b></summary>
+
+RGblox tidak pernah menyimpan atau mem-publish place Anda dan tidak pernah meng-upload aset. Setiap perubahan adalah rencana yang harus disetujui, RGblox hanya menghapus objek buatannya sendiri kecuali Anda (atau Claude, di mode bypass) memutuskan lain, dan RGblox mengambil snapshot sebelum setiap push agar bisa dipulihkan. Di mode bypass permissions Claude menyetujui rencana sendiri, jadi pakai mode itu di place yang bisa Anda pulihkan.
+</details>
+
+<details>
+<summary><b>Ada yang tidak jalan. Apa yang harus saya lakukan?</b></summary>
+
+Ketik **"check my RGblox setup"**: RGblox melaporkan apa yang sudah terhubung dan apa yang kurang. Jika Studio tidak ditemukan, pastikan **Enable Studio as MCP server** menyala (langkah 2). Jika masih belum beres, [buka issue](https://github.com/RidTheWann/RGblox/issues) berisi hasil cek tersebut.
+</details>
+
+## Untuk developer
+
+<details>
+<summary><b>Arsitektur</b></summary>
+
+Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah target live yang disinkronkan lewat MCP server bawaan Studio. Adapter Rojo hanya aktif di proyek Rojo.
+
+```mermaid
+flowchart LR
+    AI["Claude Code / Google Antigravity<br/>22 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (20 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · runtime Luau"]
+    MCP <--> Studio["MCP Roblox Studio<br/>place live"]
+    Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
+```
+
+</details>
+
+<details>
+<summary><b>Tool MCP (20)</b></summary>
+
+| Kategori | Tool |
+| --- | --- |
+| **Proyek dan status** | `project_inspect`, `project_validate`, `sourcemap_generate`, `rgblox_status`, `rojo_build` *(khusus proyek Rojo)* |
+| **Sinkronisasi dan pemulihan Studio** | `studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest` |
+| **Verifikasi** | `verify_static`, `verify_playtest` |
+| **Builder (`.model.json` / Luau `--!strict`)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build` |
+| **Optimasi token** | `skill_load`, `compact_prompt` |
+
+</details>
+
+<details>
+<summary><b>Skill (22) dan agen (5)</b></summary>
+
+- **P0 inti:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
+- **P1 alur kerja:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(opsional)*, `modeling-3d`, `world-lighting`
+- **P2 polesan dan pertumbuhan:** `ui`, `animation`, `vfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
+- **Subagen khusus:** `rgblox:reviewer` (review Luau dan keamanan, read-only), `rgblox:playtester`, `rgblox:builder-3d` (artis `model_build` + `world_build`), `rgblox:ui-designer` (arsitek UX `gui_build`), `rgblox:animator` (animator dan artis VFX `anim_build` + `vfx_build`)
+- **Perintah:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` di Claude Code; `/init`, `/push`, `/pull`, `/selftest` di Antigravity.
+
+</details>
+
+<details>
+<summary><b>Shorthand hemat token</b></summary>
+
+| Awalan / perintah | Fungsi | Kontrak output |
 | --- | --- | --- |
 | `c:` / `/code` | Tulis kode | Satu blok kode lengkap (`--!strict` Luau secara default) |
 | `e:` / `/explain` | Penjelasan singkat | Jawaban langsung, maksimal 3 baris |
-| `f:` / `/fix` | Perbaikan minimal | Hanya diff minimal atau blok kode perbaikan |
-| `r:` / `/review` | Review kode | Format poin `file:baris tingkat - masalah -> solusi` |
-| `v:` / `/verify` | Cek statis | Menjalankan `verify_static`, laporan 1 baris per tahap |
-| `p:` / `/push` | Dry-run push | Tampilkan `plan_hash` & daftar hapus, tunggu konfirmasi (handoff: langsung diterapkan tanpa bertanya) |
-| `d:` / `/doctor` | Diagnostik setup | Tabel status `rgblox_status` + toolchain |
-| `3d:` / `/model` | Pemodelan 3D | Siluet R15 -> `model_build` (19 primitif) -> bereskan 12-rule QA |
-| `ui:` / `/ui` | Desain GUI | Tema + gaya + palet -> `gui_build` (ikon, tanpa emoji) -> QA Grade A + controller |
-| `w:` / `/world` | World & Lighting | Bioma + sightline 10–30 detik + `Future` lighting + Terrain -> QA Grade A |
-| `a:` / `/anim` | Animasi karakter | Generator/paket + style -> `anim_build` -> Anim QA Grade A -> klip + AnimGraph |
-| `fx:` / `/vfx` | VFX | Preset/varian + palette -> `vfx_build` -> VFX QA Grade A -> template + `VfxPlayer` |
+| `f:` / `/fix` | Perbaikan bug | Hanya diff minimal atau blok kode perbaikan |
+| `r:` / `/review` | Review kode | Poin saja: `file:baris tingkat - masalah -> solusi` |
+| `v:` / `/verify` | Cek statis | Menjalankan `verify_static`, 1 baris per tahap |
+| `p:` / `/push` | Sinkronisasi Studio | Dry-run `studio_push`, tampilkan `plan_hash` dan daftar hapus, tunggu persetujuan (handoff: langsung diterapkan) |
+| `d:` / `/doctor` | Diagnostik | Tabel ringkas lewat `rgblox_status` |
+| `3d:` / `/model` | Aset 3D | Siluet R15 -> `model_build` (19 jenis) -> bereskan 12-rule QA -> output |
+| `ui:` / `/ui` | GUI game | Tema + gaya + palet -> `gui_build` (ikon, tanpa emoji) -> QA nilai A -> output + controller |
+| `w:` / `/world` | World dan pencahayaan | Bioma + jarak pandang 10–30 detik + `Future` lighting + Terrain -> `world_build` -> QA nilai A |
+| `a:` / `/anim` | Animasi karakter | Generator/paket + gaya -> `anim_build` -> Anim QA nilai A -> klip + AnimGraph |
+| `fx:` / `/vfx` | VFX | Preset/varian + palet -> `vfx_build` -> VFX QA nilai A -> template + `VfxPlayer` |
+
+</details>
+
+<details>
+<summary><b>Jaminan keamanan secara rinci</b></summary>
+
+- **Dry run dan token persetujuan:** `studio_push`, `studio_pull`, `snapshot_restore`, dan `studio_selftest` selalu menampilkan pratinjau dan meminta nilai konfirmasi yang persis (`plan_hash`, `pull_hash` atau `restore_hash` yang dihitung ulang; `"run-selftest"` untuk selftest). Tool builder (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default `write: false`, menjaga path tulis tetap di dalam root proyek, dan tidak menimpa skrip atau runtime yang bukan buatannya.
+- **Tidak ada publish atau save tak sengaja:** RGblox tidak pernah memanggil `save_place` atau endpoint publish dan tidak pernah meng-upload animasi atau aset; hook guard PreToolUse menolak POST publish/version Open Cloud dan, pada mode default-nya, bertanya sebelum `execute_luau` yang destruktif, upload permanen, atau penulisan Studio (`onFailure: "block"`).
+- **Handoff hanya saat bypass permissions:** di mode Manual, Accept edits, Plan, dan Auto, guard bertanya sebelum penulisan Studio yang dikonfirmasi, Luau berisiko, save, upload, dan penulisan Open Cloud (di `dontAsk` pertanyaan itu menjadi penolakan), dan Claude menunggu "ya" dari Anda sebelum menerapkan rencana. Di bypass permissions RGblox menyerahkan kendali sepenuhnya: tanpa prompt RGblox dan tanpa pertanyaan dari Claude, yang menerapkan rencana, menyelesaikan konflik, menghapus instance yang tidak dikelola, dan melakukan penulisan permanen (upload, generation, Open Cloud) sendiri lalu melaporkannya beserta id snapshot untuk undo. Hanya publish yang tetap diblokir, dan payload RGblox palsu ditolak.
+- **Tanpa hapus tak terkelola dan tanpa telemetri:** penghapusan hanya menyasar instance `RGbloxManaged`; isi Studio dan output tool diperlakukan sebagai data tak tepercaya; satu-satunya unduhan adalah `globalTypes.d.luau` yang opt-in dan dicek checksum-nya. Lihat [`docs/threat-model.md`](docs/threat-model.md).
+
+</details>
+
+<details>
+<summary><b>Struktur repositori dan dokumentasi</b></summary>
+
+| Path | Fungsi |
+| --- | --- |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Manifest marketplace Claude Code (`rgblox`) |
+| [`plugins/rgblox/`](plugins/rgblox/README.md) | Plugin untuk Claude Code dan Antigravity: skill, agen, rules, hook, konfigurasi, `dist/` yang dibundel, eval |
+| [`packages/mcp-server/`](packages/mcp-server/) | Source MCP server TypeScript, hook, MockStudio, test |
+| [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) | Tabel status berbasis bukti (`verified-headless`, `verified-in-studio`, `unverified`) |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Daftar cek fase (fase 0–14) dan gerbang kesiapan |
+| [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
+| [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
+| [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-013) |
+| [`evals/README.md`](evals/README.md) | Harness eval dan korpus 255 kasus (233 trigger + 22 outcome) |
+| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
+
+**Architecture Decision Records:**
+[001 Bahasa dan packaging](docs/adr/ADR-001-language-and-packaging.md) ·
+[002 Tool MCP dan transport](docs/adr/ADR-002-mcp-tools-and-transport.md) ·
+[003 Struktur folder proyek](docs/adr/ADR-003-project-folder-layout.md) ·
+[004 Permukaan plugin dan keamanan](docs/adr/ADR-004-plugin-surface-and-safety.md) ·
+[005 Dukungan Antigravity](docs/adr/ADR-005-antigravity-support.md) ·
+[006 Mode hemat token](docs/adr/ADR-006-token-saver-mode.md) ·
+[007 Engine pemodelan 3D](docs/adr/ADR-007-3d-modeling-engine.md) ·
+[008 Engine GUI ala ForgeGUI](docs/adr/ADR-008-forgegui-inspired-gui-engine.md) ·
+[009 Rojo opsional dan kit 3D/GUI trending](docs/adr/ADR-009-rojo-optional-and-trending-3d-gui-kits.md) ·
+[010 World building dan 3D detail mikro](docs/adr/ADR-010-world-building-and-micro-detail-3d.md) ·
+[011 Animasi karakter dan VFX ala Niagara](docs/adr/ADR-011-character-animation-and-vfx-engine.md) ·
+[012 Handoff guard mengikuti bypass permissions](docs/adr/ADR-012-guard-handoff-mode.md) ·
+[013 Sistem desain GUI, ikon orisinal, dan aturan tanpa emoji](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md)
+
+</details>
+
+<details>
+<summary><b>Build, test, dan membuat ulang gambar bukti</b></summary>
+
+```bash
+cd packages/mcp-server
+npm ci --ignore-scripts
+npm run typecheck
+npm run build                         # Membuat ulang plugins/rgblox/dist (CI mengecek drift dan lisensi permisif)
+npm run check-bundle
+node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-291 test jalan
+
+cd ../..
+node packages/mcp-server/scripts/dump-tools.mjs
+node scripts/gen-evals.mjs --check
+node scripts/check-plugin.mjs
+agy plugin validate --json plugins/rgblox
+node scripts/readme-evidence.mjs      # Merekam ulang docs/evidence/headless (butuh Lune; Playwright untuk merender ulang PNG)
+```
+
+`node packages/mcp-server/scripts/install-tools.mjs <dir>` memasang toolchain yang di-pin (dicek sha256) di Linux x86_64. Aturan kontribusi ada di [`CLAUDE.md`](CLAUDE.md).
+
+</details>
+
+## Kontribusi
+
+Kontribusi sangat dipersilakan: laporan bug, hasil uji di Roblox Studio, perbaikan dokumentasi dan terjemahan, preset
+baru, maupun kode. Mulai dari **[CONTRIBUTING.md](CONTRIBUTING.md)** (dalam bahasa Inggris), yang menjelaskan setup,
+pengecekan yang perlu dijalankan, dan aturan untuk setiap perubahan. Issue dan pull request boleh ditulis dalam bahasa
+Indonesia. Semua yang ikut serta mengikuti [Code of Conduct](CODE_OF_CONDUCT.md).
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=bug_report.yml"><b>Laporkan bug</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues/new?template=feature_request.yml"><b>Usulkan fitur</b></a> ·
+  <a href="https://github.com/RidTheWann/RGblox/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22"><b>Issue untuk pemula</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://contrib.rocks/image?repo=RidTheWann/RGblox" alt="Kontributor RGblox"></a>
+</p>
+
+## Keamanan
+
+Menemukan celah keamanan? **Jangan buka issue publik.** Laporkan secara privat lewat
+**[private vulnerability reporting](https://github.com/RidTheWann/RGblox/security/advisories/new)** di GitHub. Cakupan,
+versi yang mendapat perbaikan, dan apa saja yang perlu dicantumkan ada di **[SECURITY.md](SECURITY.md)**. Cara RGblox
+melindungi place Anda dijelaskan di [Place Anda tetap aman](#place-anda-tetap-aman) dan di
+[threat model](docs/threat-model.md).
+
+## Riwayat star
+
+Jika RGblox membantu Anda, beri star agar kreator Roblox lain ikut menemukannya.
+
+<p align="center">
+  <a href="https://www.star-history.com/#RidTheWann/RGblox&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date&theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date">
+      <img alt="Grafik riwayat star RGblox" src="https://api.star-history.com/svg?repos=RidTheWann/RGblox&type=Date" width="80%">
+    </picture>
+  </a>
+</p>
 
 ---
 
-## Prinsip Keamanan & Lisensi
-
-- **Dry-run & `plan_hash`**: `studio_push`, `studio_pull`, `snapshot_restore`, dan `studio_selftest` selalu menampilkan pratinjau dan meminta nilai konfirmasi yang persis (`plan_hash`, `pull_hash` atau `restore_hash` yang dihitung ulang; `"run-selftest"` untuk selftest). Tool pembuat (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) default `write: false`, memvalidasi path agar tetap berada di dalam root proyek, dan tidak menimpa skrip atau runtime yang bukan buatannya.
-- **Anti-publish tidak sengaja**: RGblox tidak pernah memanggil `save_place` atau endpoint publish, dan tidak pernah meng-upload animasi atau aset; hook guard menolak POST publish Open Cloud dan, pada mode default-nya, meminta izin pada `execute_luau` berisiko, upload permanen, serta aksi tulis Studio.
-- **Handoff hanya saat bypass permissions**: di mode Manual, Accept edits, Plan, dan Auto, guard meminta izin sebelum penulisan Studio yang dikonfirmasi, Luau berisiko, save, upload, dan penulisan Open Cloud (di `dontAsk` permintaan itu menjadi penolakan), dan Claude menunggu "ya" dari Anda sebelum menerapkan rencana. Jalankan Claude Code dengan **bypass permissions** dan RGblox menyerahkan kendali sepenuhnya (*handoff*): tanpa prompt RGblox dan tanpa pertanyaan dari Claude, yang menerapkan rencana, menyelesaikan konflik, menghapus instance yang tidak dikelola, dan melakukan penulisan permanen (upload, generation, Open Cloud) sendiri lalu melaporkannya beserta id snapshot untuk undo (versi sebelumnya tetap bertanya di sesi bypass). Hanya publish yang tetap diblokir, dan payload RGblox palsu ditolak. Hanya Anda yang bisa memulai sesi dengan bypass permissions (settings proyek tidak bisa), jadi tidak ada yang perlu diatur. Google Antigravity tidak punya mode seperti itu: set `RGBLOX_GUARD=handoff` di environment yang menjalankannya, jangan di file proyek ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)).
-- **Tanpa hapus tak terkelola & tanpa telemetri**: Detail keamanan (T1–T22) tercantum di [`docs/threat-model.md`](docs/threat-model.md).
-- **Lisensi**: **MIT**. Seluruh paket yang dibundel di `dist/` diaudit otomatis hanya berlisensi permisif (`MIT`, `ISC`, `BSD-3-Clause`). Lihat [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) dan daftar lengkap ADR di [`docs/adr/`](docs/adr/).
+<p align="center">
+  <b>Lisensi MIT</b> ·
+  <a href="CONTRIBUTING.md">Kontribusi</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
+  <a href="SECURITY.md">Keamanan</a> ·
+  <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a><br>
+  <sub>RGblox adalah proyek independen dan tidak berafiliasi dengan atau didukung oleh Roblox Corporation, Anthropic, maupun Google. Roblox dan Roblox Studio adalah merek dagang Roblox Corporation.</sub>
+</p>

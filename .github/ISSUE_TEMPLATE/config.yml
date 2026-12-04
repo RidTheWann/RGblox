@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/RidTheWann/RGblox/security/advisories/new
+    about: Report security problems privately, never in a public issue. See SECURITY.md.
+  - name: Setup help
+    url: https://github.com/RidTheWann/RGblox#get-started-in-3-steps
+    about: The three-step install and the FAQ answer most setup questions. Ask your AI client "check my RGblox setup" first.
