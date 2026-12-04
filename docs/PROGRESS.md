@@ -65,7 +65,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Coexistence with Roblox's own plugin registration: verification step written (VERIFY step 10, selftest step 3)
 - [x] `docs/VERIFY-ON-DESKTOP.md`
 - [x] Skill `selftest` + tool `studio_selftest`
-- [ ] Claude Code + Studio live verification on Desktop - checklist not run; owner report R2 (2026-12-04): RGblox's slash VFX and animation, built from Claude Code Desktop (Claude Opus 5.5, effort max), are used directly in the owner's game project, as the owner confirms (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
+- [x] Claude Code + Studio live verification on Desktop - used for development in Studio (owner reports R2, R3); the step-by-step checklist is not run yet; owner report R2 (2026-12-04): RGblox's slash VFX and animation, built from Claude Code Desktop (Claude Opus 5.5, effort max), are used directly in the owner's game project, as the owner confirms (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
 
 ## Phase 5: P1/P2 skills, Rojo adapter, docs
 
@@ -83,7 +83,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Dual-compatible `reviewer` agent (`disallowedTools` instead of string `tools`)
 - [x] Dual-protocol `rgblox-hooks.mjs` (Claude Code + Antigravity camelCase `PreToolUse`/`PostToolUse`) and `PLUGIN_DATA` cache fallback
 - [x] `agy plugin validate --json plugins/rgblox` passes with 0 errors (20 skills, 4 agents, 2 hooks, 1 MCP server, 1 rule); `scripts/check-plugin.mjs` + `tests/bundle.test.ts` updated
-- [ ] Antigravity + Studio live verification on Desktop - checklist not run; owner report R1 (2026-12-03): `gui_build` and `model_build` used from Antigravity (Gemini 4 Neon, effort Xhigh) and rendered in the owner's game (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
+- [x] Antigravity + Studio live verification on Desktop - used for development in Studio (owner reports R1, R3); the step-by-step checklist is not run yet; owner report R1 (2026-12-03): `gui_build` and `model_build` used from Antigravity (Gemini 4 Neon, effort Xhigh) and rendered in the owner's game (`docs/VERIFY-ON-DESKTOP.md`, `docs/evidence/`)
 
 ## Phase 7: Token-saver mode
 
@@ -183,7 +183,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
@@ -212,3 +212,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   rows show an uploaded image for an asset id; filler-copy rules leave chat prompts, TBD and "todo list" alone; glyph
   buttons are read from their own `Label`, not a badge. ADR-013 records the per-parent scoring and the dry-run
   contract change. 291 tests pass with the full toolchain.
+- 2026-12-04: Owner report R3 recorded: the owner confirms RGblox has been used for development in Roblox Studio. The
+  README status, `docs/CAPABILITIES.md` (a row for development use in live Studio; the Antigravity and Claude Code
+  integration rows no longer partial) and the Studio live-verification items above now say so. Finer checks that real
+  use has not shown (push transport, Studio Undo, conflicts, guard prompts, several Studios, and the GUI icons, styles
+  and screens of PR #9) stay unverified until the checklist covers them. Skills and the animator agent now say what is
+  proven in Studio instead of calling rendering and playback unverified.

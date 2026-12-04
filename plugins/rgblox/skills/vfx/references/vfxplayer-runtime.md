@@ -103,5 +103,5 @@ return applySettings
 ```
 
 Low quality multiplies burst counts and rates by `scalability.low` (default 0.5) and skips events marked
-`minQuality = "medium"` or `"high"`. In-game rendering, culling and shake are unverified until the owner checks them in
-Studio.
+`minQuality = "medium"` or `"high"`. Culling, shake and quality tiers in a live game are not yet checked in Studio
+(`docs/VERIFY-ON-DESKTOP.md` step 14).
