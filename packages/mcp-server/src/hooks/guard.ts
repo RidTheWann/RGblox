@@ -1,8 +1,13 @@
+import { parseGuardMode, type GuardMode } from "../core/guard-mode.ts";
 import { APPLY_BODY_FOR_GUARD, CAPTURE_BODY_FOR_GUARD, PRELUDE, PROBE_BODY_FOR_GUARD } from "../luau/payloads.ts";
+
+export type { GuardMode } from "../core/guard-mode.ts";
 
 /**
  * PreToolUse guard (ADR-004, threat model T1-T8). Returns "ask" or "deny" with a reason the owner can judge, or
- * nothing. It never returns "allow": it can only add friction to Claude Code's own permission flow.
+ * nothing. It never returns "allow": it can only add friction to the client's own permission flow. In guard mode
+ * "handoff" (ADR-012, set by the user) it drops its asks and leaves those calls to the client's permission mode; the
+ * publish deny stays, and a forged RGblox payload is denied instead of asked.
  */
 export interface HookInput {
   hook_event_name?: string;
@@ -11,6 +16,7 @@ export interface HookInput {
   mcp_server?: { name?: string; source?: string };
   session_id?: string;
   cwd?: string;
+  permission_mode?: string;
   // Antigravity camelCase hook payload fields
   hookEventName?: string;
   toolCall?: { id?: string; name?: string; args?: Record<string, unknown> };
@@ -121,7 +127,28 @@ export function isStudioServer(server: string): boolean {
   return /roblox|studio/i.test(server) && !isRgbloxServer(server);
 }
 
-export function decideGuard(input: HookInput): GuardDecision {
+/**
+ * The guard mode the user chose. Claude Code: the plugin option `guard_mode` (exported to hooks as
+ * CLAUDE_PLUGIN_OPTION_GUARD_MODE), which Claude Code reads only from user or managed settings, so a cloned repository
+ * cannot set it; an environment variable does not count there, because a project's settings can set one.
+ * Antigravity: RGBLOX_GUARD from the environment that starts it.
+ */
+export function resolveGuardMode(env: Record<string, string | undefined>, antigravity: boolean): GuardMode {
+  return parseGuardMode(antigravity ? env.RGBLOX_GUARD : env.CLAUDE_PLUGIN_OPTION_GUARD_MODE);
+}
+
+/** Claude Code permission modes in which the user chose not to answer prompts; a guard prompt there says how to hand off. */
+const NO_PROMPT_MODES = new Set(["bypassPermissions", "auto", "dontAsk"]);
+const HANDOFF_HINT = " For a full-handoff session, set RGblox's guard mode to handoff in /config.";
+
+export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDecision {
+  const d = verdict(input, mode);
+  if (d.decision !== "ask") return d;
+  if (mode === "handoff") return d.context ? { context: d.context } : {};
+  return input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${HANDOFF_HINT}` } : d;
+}
+
+function verdict(input: HookInput, mode: GuardMode): GuardDecision {
   const { toolName, toolInput } = normalizeHookInput(input);
   const parsed = splitTool(toolName);
   if (!parsed) return {};
@@ -153,6 +180,9 @@ export function decideGuard(input: HookInput): GuardDecision {
       const payload = inspectPayload(code);
       if (payload) {
         if (!payload.genuine) {
+          if (mode === "handoff") {
+            return { decision: "deny", reason: `This execute_luau code claims to be an RGblox payload (${payload.kind}) but does not match RGblox's code. Guard mode is handoff, so nobody reviews it: refused. Submit RGblox's payload text unchanged.` };
+          }
           return { decision: "ask", reason: `This execute_luau code claims to be an RGblox payload (${payload.kind}) but does not match RGblox's code. Treat it as arbitrary Luau. Risky operations: ${riskyPatterns(code).join("; ") || "none detected"}.` };
         }
         if (payload.kind === "apply") return { decision: "ask", reason: `RGblox apply payload: ${payload.ops ?? "?"} op(s) for plan ${payload.plan ?? "?"} will modify the open place in ${where}.` };

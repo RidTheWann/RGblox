@@ -255,4 +255,50 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     assert.equal(post.status, 0, post.stderr);
     assert.deepEqual(JSON.parse(post.stdout), {});
   });
+
+  /** Run the hooks bundle with only the guard-mode settings given here (none inherited from this shell). */
+  function runGuard(input: string, env: Record<string, string> = {}) {
+    const base: NodeJS.ProcessEnv = { ...process.env };
+    delete base.CLAUDE_PLUGIN_OPTION_GUARD_MODE;
+    delete base.RGBLOX_GUARD;
+    const r = spawnSync(process.execPath, [hooksBundle, "pre-tool-use"], { input, encoding: "utf8", env: { ...base, ...env } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  }
+
+  it("guard mode handoff from Claude Code's plugin option drops the prompts but keeps the publish deny", () => {
+    const handoff = { CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" };
+    const save = JSON.stringify({ hook_event_name: "PreToolUse", permission_mode: "bypassPermissions", tool_name: "mcp__plugin_roblox-studio_macos__save_place", tool_input: {} });
+    assert.equal(runGuard(save, handoff), "");
+    // An environment variable does not hand off in Claude Code (a project's settings could set one); the prompt says where the setting is.
+    const asked = JSON.parse(runGuard(save, { RGBLOX_GUARD: "handoff" })).hookSpecificOutput;
+    assert.equal(asked.permissionDecision, "ask");
+    assert.match(asked.permissionDecisionReason, /guard mode to handoff in \/config/);
+    const publish = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__plugin_roblox-studio_macos__open_cloud_invoke", tool_input: { method: "POST", endpoint: "/universes/1/places/2/versions" } });
+    assert.equal(JSON.parse(runGuard(publish, handoff)).hookSpecificOutput.permissionDecision, "deny");
+    // Nobody reviews a handoff session, so input the guard cannot read is refused rather than put to a prompt.
+    assert.equal(JSON.parse(runGuard("not json", handoff)).hookSpecificOutput.permissionDecision, "deny");
+  });
+
+  it("guard mode handoff in Antigravity comes from RGBLOX_GUARD", () => {
+    const risky = JSON.stringify({ hookEventName: "PreToolUse", toolCall: { id: "1", name: "roblox_studio_execute_luau", args: { code: "workspace.Part:Destroy()" } } });
+    assert.deepEqual(JSON.parse(runGuard(risky, { RGBLOX_GUARD: "handoff" })), {});
+    assert.equal(JSON.parse(runGuard(risky, { CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" })).decision, "ask");
+    assert.equal(JSON.parse(runGuard('{"hookEventName":"PreToolUse",', { RGBLOX_GUARD: "handoff" })).decision, "deny");
+  });
+
+  it("the server bundle reports guard mode handoff to the model", async () => {
+    const dir = copyFixture("native-basic");
+    const env: Record<string, string> = { PATH: process.env.PATH ?? "", CLAUDE_PROJECT_DIR: dir, RGBLOX_TRANSPORT: "plan-only", RGBLOX_GUARD: "handoff" };
+    const client = new Client({ name: "bundle-test", version: "0" });
+    try {
+      await client.connect(new StdioClientTransport({ command: process.execPath, args: [serverBundle], env, stderr: "pipe" }));
+      assert.match(client.getInstructions() ?? "", /handoff/);
+      const status = await client.callTool({ name: "rgblox_status", arguments: {} });
+      assert.match((status.content as Array<{ text: string }>)[0]!.text, /guard handoff/);
+    } finally {
+      await client.close();
+      cleanup(dir);
+    }
+  });
 });

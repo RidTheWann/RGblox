@@ -5,6 +5,7 @@ import { after, before, describe, it } from "node:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerTools } from "../src/tools/registry.ts";
 import { studioDiff, studioPush } from "../src/tools/studio.ts";
+import { SERVER_INSTRUCTIONS, serverInstructions } from "../src/server.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { cleanup, copyFixture, luneBin, mockContext, parseResult, type MockEnv } from "./helpers.ts";
@@ -153,5 +154,40 @@ describe("plan-only transport", { skip }, () => {
       await mock.close();
       cleanup(dir);
     }
+  });
+});
+
+describe("guard mode in the server (ADR-012)", () => {
+  it("rgblox_status reports the guard mode the user set", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const cases: Array<[NodeJS.ProcessEnv, string]> = [
+        [{}, "ask"],
+        [{ RGBLOX_GUARD: "handoff" }, "handoff"],
+        [{ RGBLOX_GUARD: " HANDOFF " }, "handoff"],
+        // Claude Code substitutes ${user_config.guard_mode}; an unsubstituted or unknown value stays "ask".
+        [{ RGBLOX_GUARD: "${user_config.guard_mode}" }, "ask"],
+        [{ RGBLOX_GUARD: "allow" }, "ask"],
+      ];
+      for (const [env, mode] of cases) {
+        const ctx: ToolContext = { baseDir: dir, env, session: () => new StudioSession(new PlanOnlyTransport("test")) };
+        const r = parseResult(await toolCaller(ctx)("rgblox_status", {}));
+        assert.equal(r.data.guard, mode, JSON.stringify(env));
+        assert.match(r.summary, new RegExp(`guard ${mode}`));
+      }
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("server instructions wait for approval unless the user handed it off", () => {
+    assert.equal(SERVER_INSTRUCTIONS, serverInstructions("ask"));
+    assert.match(serverInstructions("ask"), /after user approval/);
+    assert.doesNotMatch(serverInstructions("ask"), /handoff/);
+    const h = serverInstructions("handoff");
+    assert.match(h, /handoff/);
+    assert.match(h, /Never publish/);
+    assert.match(h, /conflict/);
+    assert.ok(h.length < 700, `instructions stay token-lean (${h.length})`);
   });
 });

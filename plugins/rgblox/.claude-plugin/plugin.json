@@ -27,5 +27,14 @@
       "raw.githubusercontent.com"
     ]
   },
-  "icon": "./assets/icon.png"
+  "icon": "./assets/icon.png",
+  "userConfig": {
+    "guard_mode": {
+      "type": "string",
+      "title": "Guard mode",
+      "description": "ask (default): RGblox's guard asks before confirmed Studio writes, risky Luau, saves, uploads and Open Cloud writes, and Claude waits for your yes before it applies a plan. handoff: for full-handoff sessions. RGblox stops asking, Claude Code's permission mode decides those calls, and Claude applies clean dry-run plans without waiting. Publishing stays blocked in both modes.",
+      "options": ["ask", "handoff"],
+      "default": "ask"
+    }
+  }
 }

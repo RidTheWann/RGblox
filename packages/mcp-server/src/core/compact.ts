@@ -69,7 +69,7 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       contract = "Run verify_static; report 1 line per step.";
       break;
     case "push":
-      contract = "Dry-run studio_push; show plan_hash & deletes; wait for approval.";
+      contract = "Dry-run studio_push; show plan_hash & deletes; wait for approval (guard handoff: confirm a clean plan).";
       break;
     case "doctor":
       contract = "Run rgblox_status + toolchain check; compact table.";

@@ -19,7 +19,7 @@ import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
-import { decideGuard, inspectPayload, riskyPatterns } from "../src/hooks/guard.ts";
+import { decideGuard, inspectPayload, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
@@ -190,6 +190,88 @@ describe("guard hook decisions", () => {
     assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: {} }).decision, undefined);
     assert.equal(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc" } }).decision, "ask");
     assert.match(decideGuard({ tool_name: "mcp__plugin_rgblox_rgblox__studio_push", tool_input: { confirm: "abc", force: true } }).reason!, /OVERWRITING/);
+  });
+});
+
+describe("guard handoff mode (ADR-012)", () => {
+  const studio = (tool: string, input: Record<string, unknown>, mode?: GuardMode, extra: Partial<HookInput> = {}) =>
+    decideGuard({ tool_name: `mcp__plugin_roblox-studio_windows__${tool}`, tool_input: input, ...extra }, mode);
+  const own = (tool: string, input: Record<string, unknown>, mode?: GuardMode) => decideGuard({ tool_name: `mcp__plugin_rgblox_rgblox__${tool}`, tool_input: input }, mode);
+  const apply = applyPayload({ plan: "abc", chunk: "1/1", allowDeleteUnmanaged: false, stopOnError: false, ops: [{ i: 0, k: "delete", p: ["Workspace", "X"] }] });
+  const probe = probePayload({ roots: [], points: [], want: [], scanServices: [], maxNodes: 1, maxDepth: 1 });
+  const forged = probe + "\ngame.Workspace:ClearAllChildren()";
+  const publishes: Array<Record<string, unknown>> = [
+    { method: "POST", endpoint: "/universes/1/places/2/versions?versionType=Published" },
+    { method: "PATCH", endpoint: "/v1/universes/1/publish" },
+  ];
+  // Every call the guard asks about by default: [label, decide(mode)].
+  const asks: Array<[string, (mode?: GuardMode) => GuardDecision]> = [
+    ["studio_push confirm", (m) => own("studio_push", { confirm: "abc", force: true, allow_delete_unmanaged: true }, m)],
+    ["studio_pull confirm", (m) => own("studio_pull", { confirm: "abc" }, m)],
+    ["snapshot_restore confirm", (m) => own("snapshot_restore", { id: "s1", confirm: "abc" }, m)],
+    ["studio_selftest confirm", (m) => own("studio_selftest", { confirm: "run-selftest" }, m)],
+    ["risky execute_luau", (m) => studio("execute_luau", { code: "workspace.Baseplate:Destroy()" }, m)],
+    ["apply payload", (m) => studio("execute_luau", { code: apply }, m)],
+    ["save_place", (m) => studio("save_place", {}, m)],
+    ["Open Cloud write", (m) => studio("open_cloud_invoke", { method: "DELETE", endpoint: "/cloud/v2/universes/1/data-stores/d/entries/k" }, m)],
+    ["Open Cloud without a method", (m) => studio("open_cloud_invoke", { endpoint: "/cloud/v2/universes/1" }, m)],
+    ...["upload_image", "insert_asset", "store_image", "create_skill", "edit_skill", "generate_mesh", "auto_setup_avatar", "segment_mesh"].map(
+      (t): [string, (mode?: GuardMode) => GuardDecision] => [t, (m) => studio(t, {}, m)],
+    ),
+    ["Antigravity confirmed push", (m) => decideGuard({ hookEventName: "PreToolUse", toolCall: { id: "1", name: "rgblox_rgblox_studio_push", args: { confirm: "abc" } } }, m)],
+    ["Antigravity risky Luau", (m) => decideGuard({ hookEventName: "PreToolUse", toolCall: { id: "2", name: "roblox_studio_execute_luau", args: { code: "x:Destroy()" } } }, m)],
+  ];
+
+  it("only the user's own setting turns handoff on", () => {
+    assert.equal(resolveGuardMode({ CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" }, false), "handoff");
+    assert.equal(resolveGuardMode({ CLAUDE_PLUGIN_OPTION_GUARD_MODE: " Handoff " }, false), "handoff");
+    assert.equal(resolveGuardMode({ RGBLOX_GUARD: "handoff" }, true), "handoff");
+    // In Claude Code an environment variable does not count: a project's settings can set one, its plugin options not.
+    assert.equal(resolveGuardMode({ RGBLOX_GUARD: "handoff" }, false), "ask");
+    assert.equal(resolveGuardMode({ CLAUDE_PLUGIN_OPTION_GUARD_MODE: "handoff" }, true), "ask");
+    for (const v of [undefined, "", "ask", "off", "allow", "bypass", "${user_config.guard_mode}"]) {
+      for (const agy of [false, true]) assert.equal(resolveGuardMode({ CLAUDE_PLUGIN_OPTION_GUARD_MODE: v, RGBLOX_GUARD: v }, agy), "ask", `${String(v)} ${agy}`);
+    }
+  });
+
+  it("drops every ask and leaves the call to the client's permission mode", () => {
+    for (const [label, decide] of asks) {
+      assert.equal(decide().decision, "ask", `${label} asks by default`);
+      assert.equal(decide("ask").decision, "ask", `${label} asks in ask mode`);
+      assert.deepEqual(decide("handoff"), {}, `${label} in handoff`);
+    }
+    assert.match(studio("multi_edit", {}, "handoff").context!, /source of truth/);
+  });
+
+  it("keeps the publish deny and refuses forged RGblox payloads instead of asking", () => {
+    for (const p of publishes) assert.equal(studio("open_cloud_invoke", p, "handoff").decision, "deny", JSON.stringify(p));
+    const d = studio("execute_luau", { code: forged }, "handoff");
+    assert.equal(d.decision, "deny");
+    assert.match(d.reason!, /does not match RGblox's code/);
+    assert.equal(studio("execute_luau", { code: forged }).decision, "ask");
+    assert.deepEqual(studio("execute_luau", { code: probe }, "handoff"), {});
+    assert.deepEqual(studio("execute_luau", { code: "return #workspace:GetChildren()" }, "handoff"), {});
+  });
+
+  it("never allows, and never asks in handoff", () => {
+    const decisions = [...asks.map(([, decide]) => decide), ...publishes.map((p) => (m?: GuardMode) => studio("open_cloud_invoke", p, m)), (m?: GuardMode) => studio("execute_luau", { code: forged }, m)];
+    for (const decide of decisions) {
+      for (const mode of [undefined, "ask", "handoff"] as const) {
+        const d = decide(mode);
+        assert.ok(d.decision === undefined || d.decision === "deny" || (mode !== "handoff" && d.decision === "ask"), `${String(mode)}: ${JSON.stringify(d)}`);
+      }
+    }
+  });
+
+  it("points full-handoff users at the setting when it asks in a mode that skips prompts", () => {
+    for (const permission_mode of ["bypassPermissions", "auto", "dontAsk"]) {
+      const d = studio("save_place", {}, "ask", { permission_mode });
+      assert.equal(d.decision, "ask");
+      assert.match(d.reason!, /guard mode to handoff in \/config/);
+      assert.deepEqual(studio("save_place", {}, "handoff", { permission_mode }), {});
+    }
+    for (const permission_mode of ["default", "acceptEdits", "plan", undefined]) assert.doesNotMatch(studio("save_place", {}, "ask", { permission_mode }).reason!, /handoff/);
+    assert.doesNotMatch(studio("open_cloud_invoke", publishes[0]!, "ask", { permission_mode: "bypassPermissions" }).reason!, /handoff/);
   });
 });
 
