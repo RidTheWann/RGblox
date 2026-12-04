@@ -35,7 +35,7 @@ Nothing to configure. Start a new session in your game folder and say "check my 
 ## When RGblox asks, and when it hands off
 
 - **Every mode except bypass permissions** (Manual, Accept edits, Plan, Auto; in `dontAsk` its prompts become refusals): RGblox's guard asks before confirmed pushes, pulls and restores, risky Luau, saves, uploads and Open Cloud writes, and Claude waits for your yes before applying a plan.
-- **Bypass permissions** (desktop app: turn it on in Settings, then pick it in the mode menu; terminal: `claude --dangerously-skip-permissions`): RGblox hands off. No RGblox prompts, and Claude applies clean dry-run plans itself. It still asks you before `force`, deleting unmanaged instances, resolving conflicts and permanent writes outside the place, and publishing stays blocked. Only you can turn bypass on; a project cannot.
+- **Bypass permissions** (desktop app: turn it on in Settings, then pick it in the mode menu; terminal: `claude --dangerously-skip-permissions`): RGblox hands off completely. No RGblox prompts and no questions from Claude: it applies plans, settles conflicts, deletes unmanaged instances and makes permanent writes on its own, then reports them with snapshot ids for undo. Only publishing stays blocked. Only you can turn bypass on; a project cannot.
 - **Google Antigravity** has no bypass mode: set `RGBLOX_GUARD=handoff` in the environment that starts Antigravity, never in a project file. `/rgblox:doctor` (`/doctor`) shows the guard mode.
 
 RGblox never saves or publishes your place, never uploads animations or assets, collects zero telemetry, and keeps every write behind a dry run and `plan_hash` confirmation, approved by you or, in handoff, by Claude. Full documentation: [`../../README.md`](../../README.md).

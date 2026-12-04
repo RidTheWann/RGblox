@@ -134,7 +134,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 ## Phase 13: Handoff under bypass permissions (ADR-012)
 
 - [x] Claude Code hands off only when the hook input says `bypassPermissions` (auto and every other mode still ask; no environment switch); Antigravity uses `RGBLOX_GUARD=handoff`; no plugin option, nothing to configure
-- [x] Handoff drops the guard's asks (client permission mode decides, never `allow`), keeps the publish deny, denies forged payloads and unreadable input; RGblox dry runs carry a handoff note; prompts in auto/dontAsk say only bypass hands off
+- [x] Handoff drops the guard's asks (client permission mode decides, never `allow`), keeps the publish deny, denies forged payloads and unreadable input; RGblox dry runs and every bypass prompt (`UserPromptSubmit` hook) carry a handoff note; prompts in auto/dontAsk say only bypass hands off
+- [x] No approvals at all in handoff: skills, rules and server instructions let Claude settle conflicts, `force`, unmanaged deletes and permanent writes itself and report them
 - [x] `.mcp.json` starts the server with `RGBLOX_GUARD=bypass`; `rgblox_status.guard`, server instructions, rules and skills (push, pull, selftest, doctor, studio-safety, assets, open-cloud, token-saver, playtest-qa) follow the mode
 - [x] Tests: `tests/unit.test.ts`, `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; ADR-012, threat model T22, READMEs
 - [ ] Live check in Claude Code and Antigravity - VERIFY-ON-DESKTOP step 9b not run
@@ -144,7 +145,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (140 tests across 37 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (142 tests across 37 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -165,3 +166,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Owner report R2 recorded: RGblox used from Claude Code Desktop (Claude Opus 5.5, effort max, followed over Remote Control) directly in the owner's game project, as the owner confirms: a sword-slash wave and animation; four screenshots in `docs/evidence/`. Claude Code + Studio integration, VFX rendering and animation playback are now verified-in-studio (owner report R2, partial). The session found that an RGblox bent Beam renders as a vertical ribbon rather than a crescent. Fixed the same day: with FaceCamera off a Beam's width follows the attachments' Y axis, which `bend` left normal to the arc; `slash-arc` is now camera-facing and a test rejects bent beams whose width stands normal to their arc (Studio re-check pending).
 - 2026-12-04: Phase 13: guard mode `handoff` (ADR-012) for full-handoff sessions, at the owner's request ("skip permission"): a user-only plugin option; the guard stops asking but keeps its denies. Live check is VERIFY step 9b.
 - 2026-12-04: Phase 13 revised at the owner's request ("handoff only with bypass; auto must still trigger; make installation simpler"): the plugin option is gone, Claude Code hands off exactly in bypass permissions mode, and the READMEs open with a three-step install. 140 tests.
+- 2026-12-04: Phase 13, third step at the owner's request ("in bypass, skip everything without approval"): Claude no longer asks anything in handoff, and a prompt hook tells it the session is handed off. 142 tests.

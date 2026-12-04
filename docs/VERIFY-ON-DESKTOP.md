@@ -104,7 +104,9 @@ RGblox's prompts. Use a scratch place.
    prompt; the code runs. Undo in Studio afterwards.
 3. Still in bypass: ask for a publish through Open Cloud. Expected: still denied by the guard.
 4. Still in bypass: change a script and `/rgblox:push`. Expected: Claude shows the plan and applies it without asking
-   for a yes (no conflicts, no `force`), with no RGblox prompt. Record whether Claude mentioned RGblox's handoff note.
+   for a yes, with no RGblox prompt. Then edit the same script in Studio, change it in the folder too, and push again:
+   Claude settles the conflict itself (pull or `force`) and reports it with the snapshot id, without asking. Record
+   whether Claude mentioned RGblox's handoff note.
 5. Press Shift+Tab to leave bypass mid-session and push another change. Expected: the RGblox prompt is back.
 6. Antigravity: start it with `RGBLOX_GUARD=handoff` in its environment and repeat items 2-4 (expected the same; the
    doctor table shows guard `handoff`), then without it (expected: prompts as in step 9).
@@ -176,7 +178,7 @@ format (`.model.json` or Luau builder) used.
 | 7 | Conflict + pull | | | | | |
 | 8 | Playtest scenario | | | | | |
 | 9 | Guard prompts / deny | | | | | |
-| 9b | Handoff under bypass permissions (no prompts, publish still denied; auto still asks) | | | | | |
+| 9b | Handoff under bypass permissions (no prompts or questions, publish still denied; auto still asks) | | | | | |
 | 10 | Coexistence with Roblox's plugin | | | | | |
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |

@@ -2,10 +2,12 @@
 
 - Status: accepted (revised the same day; see "History")
 - Date: 2026-12-04
-- Decided by: owner (RidTheWann), 2026-12-04, in two steps: add a "skip permission" feature, because the guard "really
-  demands security, but for users who want a full handoff it falls short"; then: "handoff must turn on only when the
-  user uses bypass; in auto mode the guard must still trigger", and installation must get simpler. The floors below
-  are the maintainer's call, recorded here for the owner's review.
+- Decided by: owner (RidTheWann), 2026-12-04, in three steps: add a "skip permission" feature, because the guard
+  "really demands security, but for users who want a full handoff it falls short"; then: "handoff must turn on only
+  when the user uses bypass; in auto mode the guard must still trigger", and installation must get simpler; then: in
+  bypass, sync and code execution must need no approval at all, "like bypass mode, skipping everything without
+  approval", because the other modes keep RGblox's security. The floors below are the maintainer's call, recorded here
+  for the owner's review.
 - Related: ADR-004 (guard and safety policy), `docs/threat-model.md` (T1, T2, T6-T8, T16, T22)
 
 ## Context
@@ -73,14 +75,19 @@ What a switch has to respect:
   - the tools' own controls, which never depended on the guard: dry run first, `confirm` equal to a plan hash
     recomputed from the current folder and Studio, a snapshot before every apply, managed-only deletes, conflicts that
     block unless `force`, and read-back.
-- Telling Claude: the MCP server cannot see Claude Code's permission mode, so in handoff the guard adds a note to each
-  RGblox dry run (`studio_push`, `studio_pull`, `snapshot_restore`, `studio_selftest` without `confirm`): apply a
-  clean plan without waiting for a yes; ask first for `force`, `allow_delete_unmanaged` or resolving conflicts.
-  Claude Code's `.mcp.json` starts the server with `RGBLOX_GUARD=bypass`, so its instructions and
-  `rgblox_status.guard` (`bypass`) state this rule, and an `RGBLOX_GUARD` meant for Antigravity cannot leak into
-  Claude Code. In Antigravity the server reads `RGBLOX_GUARD` (`ask` or `handoff`) and its instructions say so.
-- Claude still asks before `force`, `allow_delete_unmanaged`, resolving conflicts, and permanent writes outside the
-  place (Open Cloud writes, uploads, generation), as the push, pull, studio-safety, assets and open-cloud skills say.
+- No approvals in handoff: Claude does not ask in chat either. It settles conflicts, `force` and
+  `allow_delete_unmanaged` itself (every apply is snapshotted first), runs risky Luau, uploads, generations and Open
+  Cloud writes, and reports what changed with snapshot ids. The skills (push, pull, studio-safety, assets,
+  open-cloud, monetization, modeling-3d, verify, token-saver), the server's instructions and the Antigravity rules say
+  so. "Never publish" and "never save" are policies, not approvals, and stay.
+- Telling Claude: the MCP server cannot see Claude Code's permission mode. A `UserPromptSubmit` hook (Claude Code only)
+  adds a short note to every prompt while the session runs with bypass permissions, so Claude knows before it plans;
+  the guard also notes handoff on each RGblox dry run (`studio_push`, `studio_pull`, `snapshot_restore`,
+  `studio_selftest` without `confirm`). Both read `permission_mode` from Claude Code's hook input, so a switch out of
+  bypass shows at the next prompt or call; in other modes neither adds anything. Claude Code's `.mcp.json` starts the
+  server with `RGBLOX_GUARD=bypass`, so its instructions and `rgblox_status.guard` (`bypass`) state this rule, and an
+  `RGBLOX_GUARD` meant for Antigravity cannot leak into Claude Code. In Antigravity, which needs no prompt hook, the
+  server reads `RGBLOX_GUARD` (`ask` or `handoff`) and its instructions say so.
 - When the guard asks in `auto` or `dontAsk` mode, its prompt ends with "RGblox's guard asks in every permission mode
   except bypass permissions."
 
@@ -91,35 +98,44 @@ What a switch has to respect:
   input does not count); the same for unreadable input; each of the 19 asked calls in the test table, two of them in
   Antigravity's form, gets no decision in handoff; publish stays denied and a forged payload is denied; no input yields
   `allow`, and none yields `ask` in handoff; RGblox dry runs carry the handoff note only in handoff; the pointer appears
-  only in `auto` and `dontAsk`.
+  only in `auto` and `dontAsk`; the prompt note appears only for Claude Code input in `bypassPermissions`.
 - `tests/bundle.test.ts`: the committed hooks bundle prints nothing for `save_place` under `bypassPermissions`, asks
   (with the pointer) under `auto`, asks under `default` even with `RGBLOX_GUARD=handoff` or
   `CLAUDE_PLUGIN_OPTION_GUARD_MODE=handoff`, denies a publish, adds the note to a dry run, and denies unreadable input
   that says bypass while asking about other unreadable input; Antigravity hands off through `RGBLOX_GUARD`; the server
   bundle started with `.mcp.json`'s own `env` says `bypass` in its instructions and `rgblox_status`, and
-  `mcp_config.json` does not pin the mode.
+  `mcp_config.json` does not pin the mode; the prompt hook prints the note under `bypassPermissions`, nothing under
+  `auto` or for unreadable input, and is registered without `onFailure: "block"`.
+- `tests/studio-tools.test.ts` also checks that no handoff instruction says "still ask".
 - `tests/studio-tools.test.ts`: `rgblox_status.guard` and the instructions for `ask`, `handoff` and `bypass`.
-- Not proven yet (`docs/VERIFY-ON-DESKTOP.md` step 9b): a real Claude Code session's hook receiving
-  `permission_mode: "bypassPermissions"` and `"auto"`, the note reaching Claude, and Antigravity passing
-  `RGBLOX_GUARD` to the hook and the server.
+- Not proven yet (`docs/VERIFY-ON-DESKTOP.md` step 9b): a real Claude Code session's hooks receiving
+  `permission_mode: "bypassPermissions"` and `"auto"`, the notes reaching Claude, Claude acting without asking, and
+  Antigravity passing `RGBLOX_GUARD` to the hook and the server.
 
 ## Consequences
 
-- Users who start Claude Code with bypass permissions get no RGblox prompts and no "Apply this plan?" for clean plans.
-  Bypass mode is then no gate at all for the calls the guard used to ask about, apart from the floors: text injected
-  into place content or tool output that steers Claude can make Studio writes, saves, uploads, generations and Open
-  Cloud writes without a human (threat model T22). The user takes this on by choosing bypass, which Claude Code
-  already warns about when it is turned on; the READMEs say what RGblox does in that mode.
+- Users who start Claude Code with bypass permissions get no RGblox prompts and no questions from Claude: it applies
+  plans, settles conflicts, deletes and overwrites, runs risky Luau and makes permanent writes on its own. Bypass mode
+  is then no gate at all for those calls, apart from the floors: text injected into place content or tool output that
+  steers Claude can make Studio writes, saves, uploads, generations and Open Cloud writes without a human (threat
+  model T22). The user takes this on by choosing bypass, which Claude Code already warns about when it is turned on;
+  the READMEs say what RGblox does in that mode. Snapshots make Studio changes undoable; uploads, Open Cloud writes
+  and money effects are not.
+- Every prompt in a bypass session carries the note (about 50 tokens), also outside Roblox projects while the plugin
+  is enabled.
 - Existing bypass users lose RGblox's prompts on upgrade. That is the owner's decision; the change is listed in the
   READMEs.
 - Auto, Manual, `acceptEdits`, `plan` and `dontAsk` sessions keep every prompt; `dontAsk` keeps refusing what the guard
   asks about.
-- The mode can change mid-session (Shift+Tab); the hook reads it on every call, and a dry run's note reflects the mode
-  at that call. Claude only skips the chat yes after a note, so a stale belief errs toward asking.
+- The mode can change mid-session (Shift+Tab); the hooks read it on every prompt and call, so the notes follow it. If
+  Claude still believes it is handed off after the user leaves bypass, it skips only the chat question: the guard
+  prompts again from the next call.
 - No plugin option and no `/config` step remain, so installing RGblox needs no configuration.
 - The guard's tests cover both modes, and any new guarded tool needs a case in the handoff table.
 
 ## History
 
 - First version (same day): handoff through a `guard_mode` plugin option set in `/config`, independent of the
-  permission mode. Replaced by this version at the owner's request before it was merged.
+  permission mode. Replaced at the owner's request before it was merged.
+- Second version (same day): handoff under bypass permissions, but Claude still asked before `force`, unmanaged
+  deletes, conflicts and permanent writes outside the place. Replaced by this version at the owner's request.
