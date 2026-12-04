@@ -1,4 +1,4 @@
-export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "world" | "anim" | "vfx" | "direct";
+export type ShorthandKind = "code" | "explain" | "fix" | "review" | "verify" | "push" | "doctor" | "model" | "ui" | "world" | "anim" | "vfx" | "sfx" | "direct";
 
 export const OUTPUT_CONTRACT = [
   "<rules>",
@@ -31,6 +31,7 @@ const PREFIXES: Array<{ re: RegExp; kind: Exclude<ShorthandKind, "direct">; skil
   { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" },
   { re: /^(?:a:|\/anim(?:\s+|$))/i, kind: "anim", skill: "animation" },
   { re: /^(?:fx:|\/vfx(?:\s+|$))/i, kind: "vfx", skill: "vfx" },
+  { re: /^(?:sfx:|\/sfx(?:\s+|$))/i, kind: "sfx", skill: "sfx" },
 ];
 
 export function compileShorthand(input: string, defaultLang = "luau"): CompiledPrompt {
@@ -81,13 +82,16 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       contract = "Build with gui_build (one theme + style, palette from the game's colours, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, icons not emoji or text glyphs), verify QA grade A.";
       break;
     case "world":
-      contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
+      contract = "Build biome/zone layout + LightingStyle lighting and wind + smooth voxel terrain with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
       break;
     case "anim":
       contract = "Build character clips with anim_build (generator/pack, R15, style), wire the AnimGraph + markers, verify Anim QA grade A, publish ids by hand.";
       break;
     case "vfx":
       contract = "Build with vfx_build (preset/variant or Niagara-style system, palette, scale), verify VFX QA grade A (particle budget, refs), play via VfxPlayer.";
+      break;
+    case "sfx":
+      contract = "Build a sound kit with sfx_build (packs/presets or recipes, 2D/3D, jitter, buses), verify SFX QA grade A, render the atlas, the owner uploads it once, record the id, play via SfxPlayer.";
       break;
     default:
       contract = OUTPUT_CONTRACT;

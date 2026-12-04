@@ -80,6 +80,9 @@ describe("native MCP path: builders -> studio_push -> Studio, no Rojo (MockStudi
     await build("gui_build", { template: "hud", theme: "cartoon", emit_controller: true });
     await build("model_build", { template: "stylized-weapon" });
     await build("world_build", { biome: "tropical-island" });
+    const sfx = parseResult(await call("sfx_build", { pack: ["ui", "pickups", "footsteps"], write: true }));
+    assert.equal(sfx.isError, false, sfx.summary);
+    assert.equal(sfx.data.studio_path, "game.ReplicatedStorage.Shared.Audio.SfxConfig", JSON.stringify(sfx.data));
 
     const paths = Object.values(landed);
     assert.ok(paths.includes("game.ReplicatedStorage.Shared.Animations.BrawlerAnims"), JSON.stringify(landed));
@@ -172,7 +175,7 @@ out.walk = { loop = walk.Loop, priority = walk.Priority.Name }
 local wave = anims:FindFirstChild("Wave6", true)
 out.r6 = wave and wave.ClassName or "missing"
 out.runtime = {}
-for _, n in { "AnimGraph", "VfxPlayer" } do
+for _, n in { "AnimGraph", "VfxPlayer", "SfxPlayer" } do
 	local m = RS.Shared.RGblox:FindFirstChild(n)
 	out.runtime[n] = m and m.ClassName or "missing"
 end
@@ -200,6 +203,8 @@ if map then
 		out.map[m.Name] = parts
 	end
 end
+local sfxConfig = RS.Shared:FindFirstChild("Audio") and RS.Shared.Audio:FindFirstChild("SfxConfig")
+out.sfx = sfxConfig and { class = sfxConfig.ClassName, header = string.sub(sfxConfig.Source, 1, 30), managed = sfxConfig:GetAttribute("RGbloxManaged") } or "missing"
 out.baseplateKept = workspace:FindFirstChild("Baseplate") ~= nil or #workspace:GetChildren() > 0
 return "RGBLOX<<" .. HttpService:JSONEncode(out) .. ">>RGBLOX"`,
       studio,
@@ -213,7 +218,8 @@ return "RGBLOX<<" .. HttpService:JSONEncode(out) .. ">>RGBLOX"`,
     assert.ok(got.punch.markers.includes("Hit"), JSON.stringify(got.punch));
     assert.equal(got.walk.loop, true);
     assert.equal(got.r6, "KeyframeSequence");
-    assert.deepEqual(got.runtime, { AnimGraph: "ModuleScript", VfxPlayer: "ModuleScript" });
+    assert.deepEqual(got.runtime, { AnimGraph: "ModuleScript", VfxPlayer: "ModuleScript", SfxPlayer: "ModuleScript" });
+    assert.deepEqual(got.sfx, { class: "ModuleScript", header: "--!strict\n-- RGblox SFX config", managed: true }, JSON.stringify(got.sfx));
     assert.equal(got.hit.anchored, true);
     assert.equal(got.hit.transparency, 1);
     assert.equal(got.hit.collide, false);

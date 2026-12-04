@@ -27,6 +27,7 @@ import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
 import { checkIconSet, iconSetPaths, iconsMode, readIconAtlas } from "./gui-icons.ts";
 import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
+import { sfxBuild, sfxBuildSchema } from "./sound.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "./skills.ts";
 import { snapshotCreate, snapshotRestore, studioDiff, studioPull, studioPush } from "./studio.ts";
 
@@ -421,7 +422,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "compact_prompt",
     {
-      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, sfx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       inputSchema: {
         input: z.string().describe("Prompt text to compile, or model output to strip."),
         mode: z.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
@@ -812,6 +813,16 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => vfxBuild(ctx, a),
+  );
+
+  reg(
+    "sfx_build",
+    {
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      inputSchema: sfxBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (a) => sfxBuild(ctx, a),
   );
 
   return names;

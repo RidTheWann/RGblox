@@ -14,7 +14,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 20 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 21 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -41,6 +41,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "project_validate",
           "rgblox_status",
           "rojo_build",
+          "sfx_build",
           "skill_load",
           "snapshot_create",
           "snapshot_restore",
@@ -55,7 +56,11 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "world_build",
         ],
       );
-      assert.ok(tools.length <= 20);
+      assert.ok(tools.length <= 21);
+      const sfxPresets = await client.callTool({ name: "sfx_build", arguments: { mode: "presets" } });
+      assert.match((sfxPresets.content as Array<{ text: string }>)[0]!.text, /^SFX presets: 50 presets, 13 packs, 11 client sounds, 15 QA rules\./);
+      const sfxDry = await client.callTool({ name: "sfx_build", arguments: { pack: "pickups" } });
+      assert.match((sfxDry.content as Array<{ text: string }>)[0]!.text, /^Dry run SFX kit Game: 8 cue\(s\), QA A/);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);

@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakDb, spectralCentroid, type Biquad } from "../src/core/audio/dsp.ts";
 import { renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
+import { compileShorthand } from "../src/core/compact.ts";
+import { CURATED_PROPS } from "../src/core/curated.ts";
 import { run, which } from "../src/util/exec.ts";
-import { fixtures, LUNE_PRELUDE, luneBin, pkgRoot, runLuneFiles } from "./helpers.ts";
+import { cleanup, copyFixture, fixtures, LUNE_PRELUDE, luneBin, parseResult, pkgRoot, runLuneFiles, toolCaller } from "./helpers.ts";
+import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { analyzeSfxKit, analyzeWav, CLIENT_SOUNDS, compileSfxKit, recordAtlas, renderAtlas, renderPresetSound, resolveCue, SFX_PACK_NAMES, SFX_PRESET_NAMES, SFX_PRESETS, SFX_QA_RULES, type SfxCueSpec } from "../src/core/sfx.ts";
 
 const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
@@ -396,5 +399,121 @@ print(require("@lune/serde").encode("json", out))
     assert.equal(out.threeD.mode, "Enum.DistanceAttenuationMode.InverseTapered");
     assert.ok(Math.abs((out.threeD.volume as number) - 0.8) < 1e-6, "3D voices carry bus x master in their own volume");
     assert.equal(out.threeD.parts, 2);
+  });
+});
+
+describe("sfx_build tool (ADR-014)", () => {
+  const ctxFor = (dir: string): ToolContext => ({ baseDir: dir, env: process.env, session: () => { throw new Error("no Studio in this test"); } });
+
+  it("lists presets, packs, client sounds and QA rules", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const r = parseResult(await toolCaller(ctxFor(dir))("sfx_build", { mode: "presets" }));
+      assert.match(r.summary, /SFX presets: 50 presets, 13 packs, 11 client sounds, 15 QA rules\./);
+      assert.equal((r.data.client_sounds as string[]).length, 11);
+      assert.ok((r.data.presets as Record<string, unknown>).coin);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("build dry-runs without writing, then writes the config and SfxPlayer and refuses foreign files", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = (args: Record<string, unknown>): Promise<ToolResult> => toolCaller(ctxFor(dir))("sfx_build", args);
+      const dry = parseResult(await call({ pack: ["ui", "movement"] }));
+      assert.match(dry.summary, /^Dry run SFX kit Game: 14 cue\(s\), QA A/);
+      assert.equal(existsSync(join(dir, "src/shared/Audio/SfxConfig.luau")), false);
+      const sources = Object.fromEntries((dry.data.cues as Array<{ name: string; source: string }>).map((c) => [c.name, c.source]));
+      assert.equal(sources.jump, "native");
+      assert.equal(sources.dash, "silent");
+      const w = parseResult(await call({ pack: ["ui", "movement"], write: true }));
+      assert.equal(w.isError, false, w.summary);
+      assert.ok(readFileSync(join(dir, "src/shared/Audio/SfxConfig.luau"), "utf8").startsWith("--!strict\n-- RGblox SFX config"));
+      assert.deepEqual((w.data.runtimes as Array<{ status: string }>).map((r) => r.status), ["written"]);
+      const again = parseResult(await call({ pack: ["ui", "movement"], write: true }));
+      assert.deepEqual((again.data.runtimes as Array<{ status: string }>).map((r) => r.status), ["unchanged"]);
+      writeFileSync(join(dir, "src/shared/Audio/Mine.luau"), "return {}\n");
+      const refused = parseResult(await call({ pack: "ui", write: true, output: "src/shared/Audio/Mine.luau" }));
+      assert.equal(refused.isError, true);
+      assert.match(refused.summary, /not written by sfx_build/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("render writes one deterministic atlas and manifest (and per-cue WAVs), record stores the id, build then uses it", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = (args: Record<string, unknown>): Promise<ToolResult> => toolCaller(ctxFor(dir))("sfx_build", args);
+      const dry = parseResult(await call({ mode: "render", pack: "combat" }));
+      assert.equal(dry.data.dry_run, true);
+      assert.equal(existsSync(join(dir, "assets/sfx/sfx-atlas.wav")), false);
+      const r1 = parseResult(await call({ mode: "render", pack: "combat", split: true, write: true }));
+      assert.equal(r1.isError, false, r1.summary);
+      const wav1 = readFileSync(join(dir, "assets/sfx/sfx-atlas.wav"));
+      assert.ok(existsSync(join(dir, "assets/sfx/cues/explosion.wav")));
+      const r2 = parseResult(await call({ mode: "render", pack: "combat", write: true }));
+      assert.equal(r2.data.status, "unchanged");
+      assert.ok(Buffer.compare(wav1, readFileSync(join(dir, "assets/sfx/sfx-atlas.wav"))) === 0);
+      const bad = parseResult(await call({ mode: "record", asset: "nope", write: true }));
+      assert.equal(bad.isError, true);
+      const rec = parseResult(await call({ mode: "record", asset: "rbxassetid://4242", write: true }));
+      assert.equal(rec.isError, false, rec.summary);
+      const manifest = JSON.parse(readFileSync(join(dir, "assets/sfx/sfx-atlas.json"), "utf8")) as { asset: string };
+      assert.equal(manifest.asset, "rbxassetid://4242");
+      const built = parseResult(await call({ write: true }));
+      assert.equal(built.isError, false, built.summary);
+      const cfg = readFileSync(join(dir, "src/shared/Audio/SfxConfig.luau"), "utf8");
+      assert.match(cfg, /rbxassetid:\/\/4242/);
+      assert.match(built.summary, /8 cue\(s\)/, "build reuses the kit the atlas was rendered from");
+      const insp = parseResult(await call({ mode: "inspect", file: "assets/sfx/sfx-atlas.wav" }));
+      assert.deepEqual((insp.data.issues as Array<{ severity: string }>).filter((i) => i.severity === "error"), []);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("inspect reports a WAV Roblox would refuse", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const hi = new Uint8Array(encodeWav(new Float32Array(9600).fill(0.1), 48000));
+      new DataView(hi.buffer).setUint32(24, 96000, true);
+      writeFileSync(join(dir, "loud.wav"), hi);
+      const r = parseResult(await toolCaller(ctxFor(dir))("sfx_build", { mode: "inspect", file: "loud.wav" }));
+      assert.ok((r.data.issues as Array<{ code: string }>).some((i) => i.code === "sfx-import-limits"));
+      const outside = parseResult(await toolCaller(ctxFor(dir))("sfx_build", { mode: "inspect", file: "../x.wav" }));
+      assert.equal(outside.isError, true);
+    } finally {
+      cleanup(dir);
+    }
+  });
+});
+
+describe("sfx: shorthand", () => {
+  it("compiles sfx: and /sfx into the sound contract", () => {
+    for (const input of ["sfx: coin and footsteps", "/sfx coin and footsteps"]) {
+      const c = compileShorthand(input);
+      assert.equal(c.kind, "sfx");
+      assert.equal(c.task, "coin and footsteps");
+      assert.equal(c.suggested_skill, "sfx");
+      assert.match(c.contract, /sfx_build/);
+      assert.match(c.contract, /upload/);
+    }
+    assert.doesNotMatch(compileShorthand("w: tropical island").contract, /Future/);
+  });
+});
+
+describe("curated properties for pull and diff (ADR-015)", () => {
+  it("cover the Audio API, SoundService's listener, LightingStyle, grass length and ProceduralModel size", () => {
+    const byClass = new Map(CURATED_PROPS.map((c) => [c.class, c.props]));
+    assert.deepEqual(byClass.get("AudioPlayer"), ["Asset", "Volume", "PlaybackSpeed", "Looping", "PlaybackRegion", "LoopRegion", "AutoPlay"]);
+    assert.ok(byClass.get("AudioEmitter")!.includes("DistanceAttenuationBounds"));
+    assert.ok(byClass.get("AudioFader")!.includes("Volume"));
+    assert.deepEqual(byClass.get("SoundService"), ["DefaultListenerLocation"]);
+    assert.ok(byClass.get("Lighting")!.includes("LightingStyle") && byClass.get("Lighting")!.includes("PrioritizeLightingQuality"));
+    assert.ok(!byClass.get("Lighting")!.includes("Technology"));
+    assert.ok(byClass.get("Terrain")!.includes("GrassLength"));
+    assert.deepEqual(byClass.get("ProceduralModel"), ["Size"]);
   });
 });

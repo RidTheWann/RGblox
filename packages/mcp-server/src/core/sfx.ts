@@ -500,6 +500,8 @@ export interface AtlasManifest {
   /** The uploaded asset id, kept only while `recordedPcm` equals `pcm`. */
   asset?: string;
   recordedPcm?: string;
+  /** The kit the atlas was rendered from, so record and build need not repeat it. */
+  kit?: SfxKitSpec;
 }
 
 const round3 = (n: number): number => Math.round(n * 1000) / 1000;
@@ -539,6 +541,7 @@ export function renderAtlas(spec: SfxKitSpec, previous?: AtlasManifest): { wav: 
     pcm,
     lufs,
     cues: regions,
+    kit: spec,
   };
   let droppedAsset: string | undefined;
   if (previous?.asset) {

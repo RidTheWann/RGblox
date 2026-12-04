@@ -2991,7 +2991,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve11.call(this, root, ref);
+      let _sch = resolve12.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3018,7 +3018,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve11(root, ref) {
+    function resolve12(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3882,7 +3882,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve11(baseURI, relativeURI, options) {
+    function resolve12(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4273,7 +4273,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve11,
+      resolve: resolve12,
       resolveComponent,
       equal,
       serialize,
@@ -7356,12 +7356,12 @@ var require_isexe = __commonJS({
         if (typeof Promise !== "function") {
           throw new TypeError("callback not provided");
         }
-        return new Promise(function(resolve11, reject) {
+        return new Promise(function(resolve12, reject) {
           isexe(path, options || {}, function(er, is) {
             if (er) {
               reject(er);
             } else {
-              resolve11(is);
+              resolve12(is);
             }
           });
         });
@@ -7427,27 +7427,27 @@ var require_which = __commonJS({
         opt = {};
       const { pathEnv, pathExt, pathExtExe } = getPathInfo(cmd, opt);
       const found = [];
-      const step = (i) => new Promise((resolve11, reject) => {
+      const step = (i) => new Promise((resolve12, reject) => {
         if (i === pathEnv.length)
-          return opt.all && found.length ? resolve11(found) : reject(getNotFoundError(cmd));
+          return opt.all && found.length ? resolve12(found) : reject(getNotFoundError(cmd));
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
         const pCmd = path.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
-        resolve11(subStep(p, i, 0));
+        resolve12(subStep(p, i, 0));
       });
-      const subStep = (p, i, ii) => new Promise((resolve11, reject) => {
+      const subStep = (p, i, ii) => new Promise((resolve12, reject) => {
         if (ii === pathExt.length)
-          return resolve11(step(i + 1));
+          return resolve12(step(i + 1));
         const ext = pathExt[ii];
         isexe(p + ext, { pathExt: pathExtExe }, (er, is) => {
           if (!er && is) {
             if (opt.all)
               found.push(p + ext);
             else
-              return resolve11(p + ext);
+              return resolve12(p + ext);
           }
-          return resolve11(subStep(p, i, ii + 1));
+          return resolve12(subStep(p, i, ii + 1));
         });
       });
       return cb ? step(0).then((res) => cb(null, res), cb) : step(0);
@@ -16515,7 +16515,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve11) {
+function isRecursive(inst, stack, resolve12) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -16525,7 +16525,7 @@ function isRecursive(inst, stack, resolve11) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve11);
+      const answer = isRecursive(child, stack, resolve12);
       if (answer > result)
         result = answer;
     }
@@ -16536,7 +16536,7 @@ function isRecursive(inst, stack, resolve11) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve11) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -16600,7 +16600,7 @@ function isRecursive(inst, stack, resolve11) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve11 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve12 ? inst._zod.innerType : void 0);
       merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -35038,7 +35038,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve11) => setTimeout(resolve11, pollInterval));
+        await new Promise((resolve12) => setTimeout(resolve12, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -35055,7 +35055,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve11, reject) => {
+    return new Promise((resolve12, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -35133,7 +35133,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve11(parseResult.data);
+            resolve12(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -35395,12 +35395,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve11, reject) => {
+    return new Promise((resolve12, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve11, interval);
+      const timeoutId = setTimeout(resolve12, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -36540,7 +36540,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve11) => setTimeout(resolve11, pollInterval));
+      await new Promise((resolve12) => setTimeout(resolve12, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -37204,12 +37204,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve11) => {
+    return new Promise((resolve12) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve11();
+        resolve12();
       } else {
-        this._stdout.once("drain", resolve11);
+        this._stdout.once("drain", resolve12);
       }
     });
   }
@@ -39030,7 +39030,7 @@ var StdioClientTransport = class {
     if (this._process) {
       throw new Error("StdioClientTransport already started! If using Client class, note that connect() calls start() automatically.");
     }
-    return new Promise((resolve11, reject) => {
+    return new Promise((resolve12, reject) => {
       this._process = (0, import_cross_spawn.default)(this._serverParams.command, this._serverParams.args ?? [], {
         // merge default env with server env because mcp server needs some env vars
         env: {
@@ -39047,7 +39047,7 @@ var StdioClientTransport = class {
         this.onerror?.(error62);
       });
       this._process.on("spawn", () => {
-        resolve11();
+        resolve12();
       });
       this._process.on("close", (_code) => {
         this._process = void 0;
@@ -39112,22 +39112,22 @@ var StdioClientTransport = class {
     if (this._process) {
       const processToClose = this._process;
       this._process = void 0;
-      const closePromise = new Promise((resolve11) => {
+      const closePromise = new Promise((resolve12) => {
         processToClose.once("close", () => {
-          resolve11();
+          resolve12();
         });
       });
       try {
         processToClose.stdin?.end();
       } catch {
       }
-      await Promise.race([closePromise, new Promise((resolve11) => setTimeout(resolve11, 2e3).unref())]);
+      await Promise.race([closePromise, new Promise((resolve12) => setTimeout(resolve12, 2e3).unref())]);
       if (processToClose.exitCode === null) {
         try {
           processToClose.kill("SIGTERM");
         } catch {
         }
-        await Promise.race([closePromise, new Promise((resolve11) => setTimeout(resolve11, 2e3).unref())]);
+        await Promise.race([closePromise, new Promise((resolve12) => setTimeout(resolve12, 2e3).unref())]);
       }
       if (processToClose.exitCode === null) {
         try {
@@ -39139,15 +39139,15 @@ var StdioClientTransport = class {
     this._readBuffer.clear();
   }
   send(message) {
-    return new Promise((resolve11) => {
+    return new Promise((resolve12) => {
       if (!this._process?.stdin) {
         throw new Error("Not connected");
       }
       const json2 = serializeMessage(message);
       if (this._process.stdin.write(json2)) {
-        resolve11();
+        resolve12();
       } else {
-        this._process.stdin.once("drain", resolve11);
+        this._process.stdin.once("drain", resolve12);
       }
     });
   }
@@ -39502,8 +39502,8 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
-import { dirname as dirname4, posix as posix7, relative as relative6, resolve as resolve10, sep as sep8 } from "node:path";
+import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
+import { dirname as dirname5, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39526,7 +39526,8 @@ var PREFIXES = [
   { re: /^(?:ui:|\/ui(?:\s+|$))/i, kind: "ui", skill: "ui" },
   { re: /^(?:w:|\/world(?:\s+|$))/i, kind: "world", skill: "world-lighting" },
   { re: /^(?:a:|\/anim(?:\s+|$))/i, kind: "anim", skill: "animation" },
-  { re: /^(?:fx:|\/vfx(?:\s+|$))/i, kind: "vfx", skill: "vfx" }
+  { re: /^(?:fx:|\/vfx(?:\s+|$))/i, kind: "vfx", skill: "vfx" },
+  { re: /^(?:sfx:|\/sfx(?:\s+|$))/i, kind: "sfx", skill: "sfx" }
 ];
 function compileShorthand(input2, defaultLang = "luau") {
   const trimmed = input2.trim();
@@ -39574,13 +39575,16 @@ function compileShorthand(input2, defaultLang = "luau") {
       contract = "Build with gui_build (one theme + style, palette from the game's colours, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, icons not emoji or text glyphs), verify QA grade A.";
       break;
     case "world":
-      contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
+      contract = "Build biome/zone layout + LightingStyle lighting and wind + smooth voxel terrain with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
       break;
     case "anim":
       contract = "Build character clips with anim_build (generator/pack, R15, style), wire the AnimGraph + markers, verify Anim QA grade A, publish ids by hand.";
       break;
     case "vfx":
       contract = "Build with vfx_build (preset/variant or Niagara-style system, palette, scale), verify VFX QA grade A (particle budget, refs), play via VfxPlayer.";
+      break;
+    case "sfx":
+      contract = "Build a sound kit with sfx_build (packs/presets or recipes, 2D/3D, jitter, buses), verify SFX QA grade A, render the atlas, the owner uploads it once, record the id, play via SfxPlayer.";
       break;
     default:
       contract = OUTPUT_CONTRACT;
@@ -41147,9 +41151,9 @@ function compileModel3d(rawBlueprint) {
     const baseName = (node2.name ?? kind) + tag;
     if (kind === "part") {
       const n2 = node2;
-      const lp = n2.pos ?? [0, 0, 0];
+      const lp2 = n2.pos ?? [0, 0, 0];
       const lm = n2.rot ? eulerToMat(n2.rot[0], n2.rot[1], n2.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const sz = [n2.size[0] * world.scale[0], n2.size[1] * world.scale[1], n2.size[2] * world.scale[2]];
       trackPart();
@@ -41194,9 +41198,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "group") {
       const g = node2;
-      const lp = g.pos ?? [0, 0, 0];
+      const lp2 = g.pos ?? [0, 0, 0];
       const lm = g.rot ? eulerToMat(g.rot[0], g.rot[1], g.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat, normalizeScale(g.scale));
       const kids = [];
       for (const c of g.children) kids.push(...expandModifiers(c, world));
@@ -41204,9 +41208,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "tube") {
       const t = node2;
-      const lp = t.pos ?? [0, 0, 0];
+      const lp2 = t.pos ?? [0, 0, 0];
       const lm = t.rot ? eulerToMat(t.rot[0], t.rot[1], t.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const shape = t.shape ?? "Cylinder";
       const res = tubeTransform(t.from, t.to, t.radius, shape);
@@ -41226,9 +41230,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "stairs") {
       const s = node2;
-      const lp = s.pos ?? [0, 0, 0];
+      const lp2 = s.pos ?? [0, 0, 0];
       const lm = s.rot ? eulerToMat(s.rot[0], s.rot[1], s.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const steps = Math.max(1, Math.min(200, Math.floor(s.steps)));
       if (s.rise > R15_SCALE_REFERENCE.stairMaxRise) {
@@ -41301,9 +41305,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "arch") {
       const a = node2;
-      const lp = a.pos ?? [0, 0, 0];
+      const lp2 = a.pos ?? [0, 0, 0];
       const lm = a.rot ? eulerToMat(a.rot[0], a.rot[1], a.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const segs = Math.max(4, Math.min(48, Math.floor(a.segments ?? 12)));
       const rx = Math.max(0.5, (a.span - a.thickness) / 2);
@@ -41336,9 +41340,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "stack") {
       const st = node2;
-      const lp = st.pos ?? [0, 0, 0];
+      const lp2 = st.pos ?? [0, 0, 0];
       const lm = st.rot ? eulerToMat(st.rot[0], st.rot[1], st.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const segs = Math.max(1, Math.min(100, Math.floor(st.segments)));
       const segH = st.height / segs;
@@ -41370,9 +41374,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "wheel") {
       const w = node2;
-      const lp = w.pos ?? [0, 0, 0];
+      const lp2 = w.pos ?? [0, 0, 0];
       const lm = w.rot ? eulerToMat(w.rot[0], w.rot[1], w.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const axis = w.axis ?? "x";
       const cylRot = axis === "x" ? IDENTITY_MAT : eulerToMat(0, 90, 0);
@@ -41422,9 +41426,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "room") {
       const r = node2;
-      const lp = r.pos ?? [0, 0, 0];
+      const lp2 = r.pos ?? [0, 0, 0];
       const lm = r.rot ? eulerToMat(r.rot[0], r.rot[1], r.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const [rw, rh, rd] = r.size;
       const wt = Math.max(0.2, r.wallThickness ?? 1);
@@ -41681,9 +41685,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "wedge") {
       const w = node2;
-      const lp = w.pos ?? [0, 0, 0];
+      const lp2 = w.pos ?? [0, 0, 0];
       const lm = w.rot ? eulerToMat(w.rot[0], w.rot[1], w.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const sz = [w.size[0] * world.scale[0], w.size[1] * world.scale[1], w.size[2] * world.scale[2]];
       trackPart();
@@ -41709,9 +41713,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "pillar") {
       const pl = node2;
-      const lp = pl.pos ?? [0, 0, 0];
+      const lp2 = pl.pos ?? [0, 0, 0];
       const lm = pl.rot ? eulerToMat(pl.rot[0], pl.rot[1], pl.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const h = pl.height ?? 10;
       const r = pl.radius ?? 0.8;
@@ -41741,9 +41745,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "tree") {
       const tr = node2;
-      const lp = tr.pos ?? [0, 0, 0];
+      const lp2 = tr.pos ?? [0, 0, 0];
       const lm = tr.rot ? eulerToMat(tr.rot[0], tr.rot[1], tr.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const h = tr.height ?? 12;
       const style = tr.style ?? "round";
@@ -41793,9 +41797,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "fence") {
       const fn = node2;
-      const lp = fn.pos ?? [0, 0, 0];
+      const lp2 = fn.pos ?? [0, 0, 0];
       const lm = fn.rot ? eulerToMat(fn.rot[0], fn.rot[1], fn.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const len = Math.max(2, fn.length ?? 8);
       const fh = Math.max(1.5, fn.height ?? 3.5);
@@ -41819,9 +41823,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "light_fixture") {
       const lf = node2;
-      const lp = lf.pos ?? [0, 0, 0];
+      const lp2 = lf.pos ?? [0, 0, 0];
       const lm = lf.rot ? eulerToMat(lf.rot[0], lf.rot[1], lf.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const fType = lf.fixtureType ?? "lantern";
       const hColor = lf.housingColor ?? "iron";
@@ -41883,9 +41887,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "catenary") {
       const ct = node2;
-      const lp = ct.pos ?? [0, 0, 0];
+      const lp2 = ct.pos ?? [0, 0, 0];
       const lm = ct.rot ? eulerToMat(ct.rot[0], ct.rot[1], ct.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const segs = Math.max(3, Math.min(20, ct.segments ?? 8));
       const sag = ct.sag ?? 1.8;
@@ -41941,9 +41945,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "boulder") {
       const bd = node2;
-      const lp = bd.pos ?? [0, 0, 0];
+      const lp2 = bd.pos ?? [0, 0, 0];
       const lm = bd.rot ? eulerToMat(bd.rot[0], bd.rot[1], bd.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const sz = bd.size ?? [5, 3.5, 4.5];
       const lobes = Math.max(2, Math.min(8, bd.lobes ?? 4));
@@ -41978,9 +41982,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "dome") {
       const dm = node2;
-      const lp = dm.pos ?? [0, 0, 0];
+      const lp2 = dm.pos ?? [0, 0, 0];
       const lm = dm.rot ? eulerToMat(dm.rot[0], dm.rot[1], dm.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const radius = Math.max(1.5, dm.radius ?? 6);
       const dh = Math.max(1.5, dm.height ?? radius * 0.75);
@@ -42014,9 +42018,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "frame_trim") {
       const ft = node2;
-      const lp = ft.pos ?? [0, 0, 0];
+      const lp2 = ft.pos ?? [0, 0, 0];
       const lm = ft.rot ? eulerToMat(ft.rot[0], ft.rot[1], ft.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const w = ft.width;
       const d = ft.depth;
@@ -42051,9 +42055,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "prop_cluster") {
       const pc = node2;
-      const lp = pc.pos ?? [0, 0, 0];
+      const lp2 = pc.pos ?? [0, 0, 0];
       const lm = pc.rot ? eulerToMat(pc.rot[0], pc.rot[1], pc.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const preset = pc.preset ?? "forest-floor";
       const radius = Math.max(2, pc.radius ?? 8);
@@ -42093,9 +42097,9 @@ function compileModel3d(rawBlueprint) {
     }
     if (kind === "hinge_door") {
       const hd = node2;
-      const lp = hd.pos ?? [0, 0, 0];
+      const lp2 = hd.pos ?? [0, 0, 0];
       const lm = hd.rot ? eulerToMat(hd.rot[0], hd.rot[1], hd.rot[2]) : IDENTITY_MAT;
-      const mir = applyMirrorPosMat(lp, lm, mx, mz);
+      const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
       const w = Math.max(R15_SCALE_REFERENCE.doorMinWidth, hd.width ?? 4.5);
       const h = Math.max(R15_SCALE_REFERENCE.doorMinHeight, hd.height ?? 8);
@@ -42572,10 +42576,10 @@ function rgbToOklab(rgb) {
   ];
 }
 function oklabToRgb(lab) {
-  const [L, a, b] = lab;
-  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
-  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
-  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  const [L2, a, b] = lab;
+  const l = Math.pow(L2 + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L2 - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L2 - 0.0894841775 * a - 1.291485548 * b, 3);
   const lin = [
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
@@ -42584,10 +42588,10 @@ function oklabToRgb(lab) {
   return lin.map((c) => c < 0 ? -fromLinear(-c) : fromLinear(c));
 }
 function hexToOklch(hex3) {
-  const [L, a, b] = rgbToOklab(hexToRgb(hex3));
+  const [L2, a, b] = rgbToOklab(hexToRgb(hex3));
   const c = Math.hypot(a, b);
   const h = c < 1e-4 ? 0 : Math.atan2(b, a) * 180 / Math.PI;
-  return [L, c, (h + 360) % 360];
+  return [L2, c, (h + 360) % 360];
 }
 function oklchToRgb([l, c, h]) {
   const rad = h * Math.PI / 180;
@@ -42652,20 +42656,20 @@ function paletteFrom(colors, mode) {
   let gradientDark;
   if (m === "dark") {
     bg = c3 && base[0] <= 0.3 ? c3 : ok2(0.18, nc, nh);
-    const L = hexToOklch(bg)[0];
-    surface = ok2(L + 0.05, nc * 1.05, nh);
-    surfaceAlt = ok2(L + 0.1, nc * 1.1, nh);
-    stroke = ok2(L + 0.2, Math.min(nc * 1.2, 0.12), nh);
-    outline = ok2(Math.max(0.08, L - 0.08), nc * 0.8, nh);
+    const L2 = hexToOklch(bg)[0];
+    surface = ok2(L2 + 0.05, nc * 1.05, nh);
+    surfaceAlt = ok2(L2 + 0.1, nc * 1.1, nh);
+    stroke = ok2(L2 + 0.2, Math.min(nc * 1.2, 0.12), nh);
+    outline = ok2(Math.max(0.08, L2 - 0.08), nc * 0.8, nh);
     text = ok2(0.975, Math.min(nc, 0.012), nh);
     textMuted = ok2(0.8, Math.min(nc * 0.8, 0.03), nh);
     gradientDark = ok2(0.8, Math.min(nc, 0.02), nh);
   } else {
     bg = c3 && base[0] >= 0.9 ? c3 : ok2(0.955, nc * 0.6, nh);
-    const L = hexToOklch(bg)[0];
-    surface = ok2(Math.min(0.995, L + 0.03), nc * 0.4, nh);
-    surfaceAlt = ok2(Math.min(1, L + 0.045), nc * 0.25, nh);
-    stroke = ok2(L - 0.13, Math.min(nc, 0.06), nh);
+    const L2 = hexToOklch(bg)[0];
+    surface = ok2(Math.min(0.995, L2 + 0.03), nc * 0.4, nh);
+    surfaceAlt = ok2(Math.min(1, L2 + 0.045), nc * 0.25, nh);
+    stroke = ok2(L2 - 0.13, Math.min(nc, 0.06), nh);
     outline = ok2(0.24, Math.min(nc * 0.8, 0.05), nh);
     text = ok2(0.24, Math.min(nc, 0.03), nh);
     textMuted = ok2(0.47, Math.min(nc, 0.03), nh);
@@ -44241,27 +44245,27 @@ function leadHeights(count, lead, gap, most) {
   if (count <= 1) return [lead, 0];
   return [lead, Math.min(most, (1 - lead - gap * (count - 1)) / (count - 1))];
 }
-function buildTemplateBlueprint(bp) {
-  const tpl = bp.template ?? "shop";
+function buildTemplateBlueprint(bp2) {
+  const tpl = bp2.template ?? "shop";
   const out = {
-    name: bp.name,
-    theme: bp.theme,
-    resetOnSpawn: bp.resetOnSpawn ?? false,
-    ignoreGuiInset: bp.ignoreGuiInset ?? false,
-    displayOrder: bp.displayOrder ?? 0,
-    emitController: bp.emitController
+    name: bp2.name,
+    theme: bp2.theme,
+    resetOnSpawn: bp2.resetOnSpawn ?? false,
+    ignoreGuiInset: bp2.ignoreGuiInset ?? false,
+    displayOrder: bp2.displayOrder ?? 0,
+    emitController: bp2.emitController
   };
   if (tpl === "hud") {
     out.name ??= "MainHud";
-    const currencies = bp.currencies ?? [
+    const currencies = bp2.currencies ?? [
       { name: "Coins", amount: "2,450" },
       { name: "Gems", amount: "120" }
     ];
-    const bars = bp.bars ?? [
+    const bars = bp2.bars ?? [
       { name: "HealthBar", label: "HP 100 / 100", value: 100, max: 100, variant: "success", icon: "heart" },
       { name: "XpBar", label: "LVL 5 - 420 / 600 XP", value: 420, max: 600, variant: "primary", icon: "star" }
     ];
-    const hotbarItems = bp.items ?? [
+    const hotbarItems = bp2.items ?? [
       { name: "Sword", rarity: "rare", badge: "1", icon: "sword" },
       { name: "Pickaxe", rarity: "uncommon", badge: "2", icon: "pickaxe" },
       { name: "Potion", rarity: "common", badge: "3", icon: "potion" },
@@ -44338,7 +44342,7 @@ function buildTemplateBlueprint(bp) {
         pos: [0.5, 0.04],
         size: [0.34, 0.09],
         anchor: [0.5, 0],
-        text: bp.subtitle ?? "Quest Completed! +250 Coins",
+        text: bp2.subtitle ?? "Quest Completed! +250 Coins",
         visible: false
       }
     ];
@@ -44346,7 +44350,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "shop") {
     out.name ??= "ShopGui";
-    const items = bp.items ?? [
+    const items = bp2.items ?? [
       { name: "Cyber Blade", price: "250 Coins", rarity: "rare", icon: "sword" },
       { name: "Jet Pack", price: "750 Coins", rarity: "epic", icon: "rocket" },
       { name: "Dragon Egg", price: "1,500 Coins", rarity: "legendary", icon: "egg" },
@@ -44371,7 +44375,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.03],
             size: [0.95, 0.13],
             anchor: [0.5, 0],
-            title: bp.title ?? "ITEM SHOP"
+            title: bp2.title ?? "ITEM SHOP"
           },
           {
             kind: "tabs",
@@ -44379,7 +44383,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.18],
             size: [0.95, 0.11],
             anchor: [0.5, 0],
-            tabs: bp.tabs ?? ["Featured", "Weapons", "Cosmetics", "Passes"]
+            tabs: bp2.tabs ?? ["Featured", "Weapons", "Cosmetics", "Passes"]
           },
           {
             kind: "grid",
@@ -44397,7 +44401,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "inventory") {
     out.name ??= "InventoryGui";
-    const items = bp.items ?? [
+    const items = bp2.items ?? [
       { name: "Frost Katana", rarity: "epic", qty: 1, icon: "sword" },
       { name: "Shadow Crown", rarity: "legendary", qty: 1, icon: "crown" },
       { name: "Health Potion", rarity: "common", qty: 12, icon: "potion" },
@@ -44420,7 +44424,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.03],
             size: [0.95, 0.13],
             anchor: [0.5, 0],
-            title: bp.title ?? "INVENTORY"
+            title: bp2.title ?? "INVENTORY"
           },
           {
             kind: "tabs",
@@ -44428,7 +44432,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.18],
             size: [0.95, 0.11],
             anchor: [0.5, 0],
-            tabs: bp.tabs ?? ["All", "Weapons", "Pets", "Materials"]
+            tabs: bp2.tabs ?? ["All", "Weapons", "Pets", "Materials"]
           },
           {
             kind: "grid",
@@ -44478,7 +44482,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "settings") {
     out.name ??= "SettingsGui";
-    const rows = bp.settings ?? [
+    const rows = bp2.settings ?? [
       { name: "Music", kind: "toggle", value: true },
       { name: "SoundEffects", kind: "toggle", value: true },
       { name: "MasterVolume", kind: "slider", value: 0.8 },
@@ -44501,7 +44505,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.03],
             size: [0.94, 0.14],
             anchor: [0.5, 0],
-            title: bp.title ?? "SETTINGS"
+            title: bp2.title ?? "SETTINGS"
           },
           {
             kind: "scroll",
@@ -44553,7 +44557,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.05],
             size: [0.95, 0.24],
             anchor: [0.5, 0],
-            title: bp.title ?? "BLACKSMITH NPC",
+            title: bp2.title ?? "BLACKSMITH NPC",
             showClose: false
           },
           {
@@ -44562,7 +44566,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.34],
             size: [0.92, 0.32],
             anchor: [0.5, 0],
-            text: bp.subtitle ?? "Ready to forge a stronger blade? Bring me 50 Iron Ore!",
+            text: bp2.subtitle ?? "Ready to forge a stronger blade? Bring me 50 Iron Ore!",
             textX: "Left"
           },
           {
@@ -44607,7 +44611,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.03],
             size: [0.94, 0.14],
             anchor: [0.5, 0],
-            title: bp.title ?? "QUEST LOG"
+            title: bp2.title ?? "QUEST LOG"
           },
           {
             kind: "tabs",
@@ -44615,7 +44619,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.19],
             size: [0.94, 0.11],
             anchor: [0.5, 0],
-            tabs: bp.tabs ?? ["Active", "Daily", "Completed"]
+            tabs: bp2.tabs ?? ["Active", "Daily", "Completed"]
           },
           {
             kind: "scroll",
@@ -44680,7 +44684,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.03],
             size: [0.94, 0.14],
             anchor: [0.5, 0],
-            title: bp.title ?? "TOP PLAYERS"
+            title: bp2.title ?? "TOP PLAYERS"
           },
           {
             kind: "scroll",
@@ -44721,7 +44725,7 @@ function buildTemplateBlueprint(bp) {
         minSize: [340, 230],
         maxSize: [1080, 730],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SUMMON BANNER" },
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp2.title ?? "SUMMON BANNER" },
           { kind: "viewport", name: "BannerPreview", pos: [0.04, 0.19], size: [0.42, 0.54] },
           {
             kind: "panel",
@@ -44745,7 +44749,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "battle-pass") {
     out.name ??= "BattlePassGui";
-    const rewards = bp.items ?? [
+    const rewards = bp2.items ?? [
       { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250", icon: "coin" },
       { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost", icon: "bolt" },
       { name: "Tier 3", price: "LOCKED", rarity: "rare", badge: "Trail", icon: "flame" },
@@ -44763,7 +44767,7 @@ function buildTemplateBlueprint(bp) {
         minSize: [340, 215],
         maxSize: [1120, 710],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "SEASON PASS" },
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp2.title ?? "SEASON PASS" },
           { kind: "bar", name: "SeasonXpBar", pos: [0.5, 0.19], size: [0.95, 0.12], anchor: [0.5, 0], label: "TIER 12  \u2022  780 / 1,000 XP", value: 780, max: 1e3, variant: "warning", icon: "star" },
           {
             kind: "scroll",
@@ -44845,7 +44849,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "character-loadout") {
     out.name ??= "LoadoutGui";
-    const items = bp.items ?? [
+    const items = bp2.items ?? [
       { name: "Cyber Helm", rarity: "epic", badge: "ON", icon: "shield" },
       { name: "Neon Katana", rarity: "legendary", badge: "+40", icon: "sword" },
       { name: "Ember Trail", rarity: "rare", icon: "flame" },
@@ -44862,8 +44866,8 @@ function buildTemplateBlueprint(bp) {
         minSize: [340, 212],
         maxSize: [1120, 700],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp.title ?? "CHARACTER LOADOUT" },
-          { kind: "tabs", name: "SlotTabs", pos: [0.5, 0.18], size: [0.95, 0.11], anchor: [0.5, 0], tabs: bp.tabs ?? ["Outfits", "Weapons", "Auras", "Pets"] },
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.13], anchor: [0.5, 0], title: bp2.title ?? "CHARACTER LOADOUT" },
+          { kind: "tabs", name: "SlotTabs", pos: [0.5, 0.18], size: [0.95, 0.11], anchor: [0.5, 0], tabs: bp2.tabs ?? ["Outfits", "Weapons", "Auras", "Pets"] },
           { kind: "grid", name: "LoadoutGrid", pos: [0.025, 0.31], size: [0.35, 0.64], items, itemsLayout: { kind: "grid", cellSize: [0.46, 0.46], padding: 0.03 } },
           { kind: "viewport", name: "CharacterStage3D", pos: [0.54, 0.31], size: [0.28, 0.64], anchor: [0.5, 0] },
           {
@@ -44885,7 +44889,7 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "main-menu") {
     out.name ??= "MainMenuGui";
-    const entries = (bp.items ?? [
+    const entries = (bp2.items ?? [
       { name: "Play", icon: "play" },
       { name: "Shop", icon: "cart" },
       { name: "Codes", icon: "gift" },
@@ -44901,8 +44905,8 @@ function buildTemplateBlueprint(bp) {
         size: [0.46, 0.27],
         maxSize: [620, 260],
         children: [
-          { kind: "label", name: "GameTitle", size: [1, 0.66], text: bp.title ?? "SKY FORGE", textX: "Left", font: "display", maxTextSize: 72 },
-          { kind: "label", name: "Tagline", pos: [0, 0.7], size: [1, 0.26], text: bp.subtitle ?? "Forge gear, explore the floating isles, climb the ranks.", textX: "Left", font: "body", maxTextSize: 26 }
+          { kind: "label", name: "GameTitle", size: [1, 0.66], text: bp2.title ?? "SKY FORGE", textX: "Left", font: "display", maxTextSize: 72 },
+          { kind: "label", name: "Tagline", pos: [0, 0.7], size: [1, 0.26], text: bp2.subtitle ?? "Forge gear, explore the floating isles, climb the ranks.", textX: "Left", font: "body", maxTextSize: 26 }
         ]
       },
       {
@@ -44924,7 +44928,7 @@ function buildTemplateBlueprint(bp) {
         })))(entryNames(entries.map((e) => e.name)))
       }
     ];
-    if (bp.news) out.children.push(
+    if (bp2.news) out.children.push(
       {
         kind: "panel",
         name: "NewsCard",
@@ -44935,14 +44939,14 @@ function buildTemplateBlueprint(bp) {
         minSize: [230, 200],
         maxSize: [460, 400],
         children: [
-          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: bp.news.title ?? "NEWS", showClose: false },
+          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: bp2.news.title ?? "NEWS", showClose: false },
           {
             kind: "label",
             name: "NewsBody",
             pos: [0.5, 0.3],
             size: [0.86, 0.38],
             anchor: [0.5, 0],
-            text: bp.news.body ?? "",
+            text: bp2.news.body ?? "",
             textX: "Left",
             textY: "Top",
             maxTextSize: 24
@@ -44955,12 +44959,12 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "pause") {
     out.name ??= "PauseGui";
-    const actions = (bp.items ?? [
+    const actions = (bp2.items ?? [
       { name: "Resume", icon: "play" },
       { name: "Settings", icon: "settings" },
       { name: "Lobby", icon: "home" }
     ]).slice(0, 4);
-    const rows = (bp.settings ?? [
+    const rows = (bp2.settings ?? [
       { name: "Music", kind: "toggle", value: true },
       { name: "SoundEffects", kind: "toggle", value: true },
       { name: "CameraShake", kind: "toggle", value: false }
@@ -44979,7 +44983,7 @@ function buildTemplateBlueprint(bp) {
         minSize: [340, 212],
         maxSize: [900, 560],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.16], anchor: [0.5, 0], title: bp.title ?? "PAUSED", showClose: false },
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.16], anchor: [0.5, 0], title: bp2.title ?? "PAUSED", showClose: false },
           {
             kind: "frame",
             name: "Actions",
@@ -45015,16 +45019,16 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "results") {
     out.name ??= "ResultsGui";
-    const stats = (bp.items ?? [
+    const stats = (bp2.items ?? [
       { name: "Eliminations", value: "12", icon: "skull" },
       { name: "Damage dealt", value: "4,820", icon: "bolt" },
       { name: "Time alive", value: "6:41", icon: "clock" }
     ]).slice(0, 4);
-    const rewards = (bp.currencies ?? [
+    const rewards = (bp2.currencies ?? [
       { name: "Coins", amount: "+350" },
       { name: "Gems", amount: "+15" }
     ]).slice(0, 3);
-    const level = bp.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
+    const level = bp2.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
     const statH = (1 - 0.06 * (stats.length - 1)) / Math.max(1, stats.length);
     const rewardH = Math.min(0.44, (1 - 0.08 * (rewards.length - 1)) / Math.max(1, rewards.length));
     out.children = [
@@ -45038,8 +45042,8 @@ function buildTemplateBlueprint(bp) {
         minSize: [350, 233],
         maxSize: [1020, 680],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.14], anchor: [0.5, 0], title: bp.title ?? "VICTORY", showClose: false },
-          { kind: "label", name: "Placement", pos: [0.035, 0.2], size: [0.45, 0.11], text: bp.subtitle ?? "1ST OF 12", textX: "Left", font: "display", maxTextSize: 40 },
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.95, 0.14], anchor: [0.5, 0], title: bp2.title ?? "VICTORY", showClose: false },
+          { kind: "label", name: "Placement", pos: [0.035, 0.2], size: [0.45, 0.11], text: bp2.subtitle ?? "1ST OF 12", textX: "Left", font: "display", maxTextSize: 40 },
           {
             kind: "frame",
             name: "Stats",
@@ -45108,14 +45112,14 @@ function buildTemplateBlueprint(bp) {
         minSize: [330, 213],
         maxSize: [780, 503],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.17], anchor: [0.5, 0], title: bp.title ?? "CODES" },
+          { kind: "header", name: "Header", pos: [0.5, 0.04], size: [0.94, 0.17], anchor: [0.5, 0], title: bp2.title ?? "CODES" },
           { kind: "icon", name: "GiftIcon", icon: "gift", pos: [0.16, 0.56], size: [0.22, 0.42], anchor: [0.5, 0.5] },
           {
             kind: "label",
             name: "Hint",
             pos: [0.32, 0.26],
             size: [0.64, 0.2],
-            text: bp.subtitle ?? "New codes drop with every update. Type one in for free rewards.",
+            text: bp2.subtitle ?? "New codes drop with every update. Type one in for free rewards.",
             textX: "Left",
             maxTextSize: 22
           },
@@ -45129,11 +45133,11 @@ function buildTemplateBlueprint(bp) {
   }
   if (tpl === "rebirth") {
     out.name ??= "RebirthGui";
-    const gains = (bp.items ?? [
+    const gains = (bp2.items ?? [
       { name: "Coin multiplier", value: "x2.5", icon: "coin" },
       { name: "Rebirth tokens", value: "+1", icon: "star" }
     ]).slice(0, 3);
-    const cost = bp.bars?.[0] ?? { name: "CostBar", label: "742,000 / 1,000,000 Coins", value: 742e3, max: 1e6, variant: "warning", icon: "coin" };
+    const cost = bp2.bars?.[0] ?? { name: "CostBar", label: "742,000 / 1,000,000 Coins", value: 742e3, max: 1e6, variant: "warning", icon: "coin" };
     const gainH = (1 - 0.06 * (gains.length - 1)) / Math.max(1, gains.length);
     const card = (name, caption, value, x, anchorX) => ({
       kind: "panel",
@@ -45157,7 +45161,7 @@ function buildTemplateBlueprint(bp) {
         minSize: [320, 246],
         maxSize: [860, 660],
         children: [
-          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: bp.title ?? "REBIRTH" },
+          { kind: "header", name: "Header", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: bp2.title ?? "REBIRTH" },
           {
             kind: "frame",
             name: "MultiplierRow",
@@ -45165,9 +45169,9 @@ function buildTemplateBlueprint(bp) {
             size: [0.94, 0.2],
             anchor: [0.5, 0],
             children: [
-              card("NowCard", "NOW", bp.multiplier?.[0] ?? "x2", 0, 0),
+              card("NowCard", "NOW", bp2.multiplier?.[0] ?? "x2", 0, 0),
               { kind: "icon", name: "ArrowRightIcon", icon: "arrow-right", pos: [0.5, 0.5], size: [0.12, 0.6], anchor: [0.5, 0.5] },
-              card("NextCard", "NEXT", bp.multiplier?.[1] ?? "x3", 1, 1)
+              card("NextCard", "NEXT", bp2.multiplier?.[1] ?? "x3", 1, 1)
             ]
           },
           {
@@ -45197,7 +45201,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.5, 0.76],
             size: [0.88, 0.06],
             anchor: [0.5, 0],
-            text: bp.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",
+            text: bp2.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",
             maxTextSize: 18
           },
           { kind: "button", name: "RebirthButton", pos: [0.5, 0.97], size: [0.5, 0.12], anchor: [0.5, 1], text: "REBIRTH", icon: "refresh", variant: "warning" }
@@ -45207,7 +45211,7 @@ function buildTemplateBlueprint(bp) {
     return out;
   }
   out.name ??= "DailyRewardGui";
-  const days = bp.items ?? [
+  const days = bp2.items ?? [
     { name: "Day 1", rarity: "common", badge: "+100", icon: "coin" },
     { name: "Day 2", rarity: "uncommon", badge: "+250", icon: "coin" },
     { name: "Day 3", rarity: "uncommon", badge: "+500", icon: "coin" },
@@ -45233,7 +45237,7 @@ function buildTemplateBlueprint(bp) {
           pos: [0.5, 0.03],
           size: [0.95, 0.14],
           anchor: [0.5, 0],
-          title: bp.title ?? "DAILY REWARDS"
+          title: bp2.title ?? "DAILY REWARDS"
         },
         {
           kind: "grid",
@@ -48159,17 +48163,17 @@ function transformTree(node2, offset, rotYDeg = 0) {
   for (const ch of node2.children ?? []) transformTree(ch, offset, rotYDeg);
 }
 function buildZoneModel(zone, defaultStyle) {
-  const bp = zone.blueprint ? { ...zone.blueprint, name: zone.name } : zone.template ? { name: zone.name, template: zone.template, style: zone.style ?? defaultStyle } : { name: zone.name, parts: [{ kind: "part", name: "Marker", size: [2, 2, 2], pos: [0, 1, 0] }] };
-  const compiled = compileModel3d(bp);
+  const bp2 = zone.blueprint ? { ...zone.blueprint, name: zone.name } : zone.template ? { name: zone.name, template: zone.template, style: zone.style ?? defaultStyle } : { name: zone.name, parts: [{ kind: "part", name: "Marker", size: [2, 2, 2], pos: [0, 1, 0] }] };
+  const compiled = compileModel3d(bp2);
   const model = { ...compiled.model, name: zone.name };
   if (zone.pos[0] !== 0 || zone.pos[1] !== 0 || zone.pos[2] !== 0 || (zone.rotY ?? 0) !== 0) {
     transformTree(model, zone.pos, zone.rotY ?? 0);
   }
   return model;
 }
-function buildBiomeBlueprint(bp) {
-  const biome = bp.biome && WORLD_BIOMES.includes(bp.biome) ? bp.biome : "tropical-island";
-  const seed = bp.seed ?? 101;
+function buildBiomeBlueprint(bp2) {
+  const biome = bp2.biome && WORLD_BIOMES.includes(bp2.biome) ? bp2.biome : "tropical-island";
+  const seed = bp2.seed ?? 101;
   const presets = {
     "tropical-island": { lighting: "golden-hour", style: "cozy" },
     "cyber-city-hub": { lighting: "cyberpunk-night", style: "cyberpunk" },
@@ -48179,10 +48183,10 @@ function buildBiomeBlueprint(bp) {
     "fashion-plaza": { lighting: "glam-pastel", style: "glam" }
   };
   const cfg = presets[biome];
-  const lighting = bp.lighting ?? cfg.lighting;
-  const style = bp.style ?? cfg.style;
-  if (bp.zones && bp.zones.length > 0) {
-    return { biome, lighting, style, zones: bp.zones };
+  const lighting = bp2.lighting ?? cfg.lighting;
+  const style = bp2.style ?? cfg.style;
+  if (bp2.zones && bp2.zones.length > 0) {
+    return { biome, lighting, style, zones: bp2.zones };
   }
   if (biome === "tropical-island") {
     return {
@@ -48842,15 +48846,21 @@ var CURATED_PROPS = [
   { class: "Highlight", props: ["FillColor", "FillTransparency", "OutlineColor", "OutlineTransparency", "DepthMode", "Enabled"] },
   { class: "ValueBase", props: ["Value"] },
   { class: "Sound", props: ["SoundId", "Volume", "Looped", "PlaybackSpeed", "RollOffMaxDistance"] },
+  { class: "AudioPlayer", props: ["Asset", "Volume", "PlaybackSpeed", "Looping", "PlaybackRegion", "LoopRegion", "AutoPlay"] },
+  { class: "AudioEmitter", props: ["DistanceAttenuationMode", "DistanceAttenuationBounds", "AudioInteractionGroup"] },
+  { class: "AudioFader", props: ["Volume", "Bypass"] },
+  { class: "Wire", props: ["SourceName", "TargetName"] },
+  { class: "SoundService", props: ["DefaultListenerLocation"] },
   { class: "Light", props: ["Brightness", "Color", "Enabled", "Shadows"] },
   { class: "PointLight", props: ["Range"] },
   { class: "SpotLight", props: ["Range", "Angle", "Face"] },
   { class: "SurfaceLight", props: ["Range", "Angle", "Face"] },
-  { class: "Lighting", props: ["Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "GeographicLatitude", "ColorShift_Top", "ColorShift_Bottom", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "GlobalShadows", "ShadowSoftness", "ExposureCompensation", "FogColor", "FogEnd", "FogStart"] },
+  { class: "Lighting", props: ["Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "GeographicLatitude", "ColorShift_Top", "ColorShift_Bottom", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "GlobalShadows", "ShadowSoftness", "ExposureCompensation", "FogColor", "FogEnd", "FogStart", "LightingStyle", "PrioritizeLightingQuality"] },
   { class: "Atmosphere", props: ["Density", "Offset", "Color", "Decay", "Glare", "Haze"] },
   { class: "Sky", props: ["SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp", "StarCount", "CelestialBodiesShown", "MoonAngularSize", "SunAngularSize"] },
   { class: "Clouds", props: ["Cover", "Density", "Color", "Enabled"] },
-  { class: "Terrain", props: ["WaterColor", "WaterReflectance", "WaterTransparency", "WaterWaveSize", "WaterWaveSpeed", "Decoration"] },
+  { class: "Terrain", props: ["WaterColor", "WaterReflectance", "WaterTransparency", "WaterWaveSize", "WaterWaveSpeed", "Decoration", "GrassLength"] },
+  { class: "ProceduralModel", props: ["Size"] },
   { class: "BloomEffect", props: ["Enabled", "Intensity", "Size", "Threshold"] },
   { class: "ColorCorrectionEffect", props: ["Enabled", "Brightness", "Contrast", "Saturation", "TintColor"] },
   { class: "DepthOfFieldEffect", props: ["Enabled", "FarIntensity", "FocusDistance", "InFocusRadius", "NearIntensity"] },
@@ -52640,23 +52650,1596 @@ async function vfxBuild(ctx, a) {
   });
 }
 
-// src/tools/skills.ts
-import { existsSync as existsSync12, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
+// src/tools/sound.ts
+import { createHash as createHash5 } from "node:crypto";
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync8 } from "node:fs";
 import { dirname as dirname2, join as join10, resolve as resolve8, sep as sep6 } from "node:path";
+
+// src/core/audio/dsp.ts
+var FILTER_TYPES = ["lowpass", "highpass", "bandpass", "notch", "allpass", "peaking", "lowshelf", "highshelf"];
+function biquadCoeffs(type, f0, fs, q = Math.SQRT1_2, gainDb = 0) {
+  const f = Math.min(Math.max(f0, 1), fs / 2 - 1);
+  const w0 = 2 * Math.PI * f / fs;
+  const cos = Math.cos(w0);
+  const sin = Math.sin(w0);
+  const alpha = sin / (2 * Math.max(q, 1e-4));
+  const A = Math.pow(10, gainDb / 40);
+  const alphaS = sin / 2 * Math.SQRT2;
+  let b0, b1, b2, a0, a1, a2;
+  switch (type) {
+    case "lowpass":
+      b0 = (1 - cos) / 2;
+      b1 = 1 - cos;
+      b2 = (1 - cos) / 2;
+      a0 = 1 + alpha;
+      a1 = -2 * cos;
+      a2 = 1 - alpha;
+      break;
+    case "highpass":
+      b0 = (1 + cos) / 2;
+      b1 = -(1 + cos);
+      b2 = (1 + cos) / 2;
+      a0 = 1 + alpha;
+      a1 = -2 * cos;
+      a2 = 1 - alpha;
+      break;
+    case "bandpass":
+      b0 = alpha;
+      b1 = 0;
+      b2 = -alpha;
+      a0 = 1 + alpha;
+      a1 = -2 * cos;
+      a2 = 1 - alpha;
+      break;
+    case "notch":
+      b0 = 1;
+      b1 = -2 * cos;
+      b2 = 1;
+      a0 = 1 + alpha;
+      a1 = -2 * cos;
+      a2 = 1 - alpha;
+      break;
+    case "allpass":
+      b0 = 1 - alpha;
+      b1 = -2 * cos;
+      b2 = 1 + alpha;
+      a0 = 1 + alpha;
+      a1 = -2 * cos;
+      a2 = 1 - alpha;
+      break;
+    case "peaking":
+      b0 = 1 + alpha * A;
+      b1 = -2 * cos;
+      b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A;
+      a1 = -2 * cos;
+      a2 = 1 - alpha / A;
+      break;
+    case "lowshelf": {
+      const k = 2 * alphaS * Math.sqrt(A);
+      b0 = A * (A + 1 - (A - 1) * cos + k);
+      b1 = 2 * A * (A - 1 - (A + 1) * cos);
+      b2 = A * (A + 1 - (A - 1) * cos - k);
+      a0 = A + 1 + (A - 1) * cos + k;
+      a1 = -2 * (A - 1 + (A + 1) * cos);
+      a2 = A + 1 + (A - 1) * cos - k;
+      break;
+    }
+    case "highshelf": {
+      const k = 2 * alphaS * Math.sqrt(A);
+      b0 = A * (A + 1 + (A - 1) * cos + k);
+      b1 = -2 * A * (A - 1 + (A + 1) * cos);
+      b2 = A * (A + 1 + (A - 1) * cos - k);
+      a0 = A + 1 - (A - 1) * cos + k;
+      a1 = 2 * (A - 1 - (A + 1) * cos);
+      a2 = A + 1 - (A - 1) * cos - k;
+      break;
+    }
+    default:
+      throw new Error(`unknown filter type ${String(type)}`);
+  }
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+}
+var BiquadState = class {
+  x1 = 0;
+  x2 = 0;
+  y1 = 0;
+  y2 = 0;
+  process(c, x) {
+    const y = c.b0 * x + c.b1 * this.x1 + c.b2 * this.x2 - c.a1 * this.y1 - c.a2 * this.y2;
+    this.x2 = this.x1;
+    this.x1 = x;
+    this.y2 = this.y1;
+    this.y1 = Math.abs(y) < 1e-30 ? 0 : y;
+    return this.y1;
+  }
+};
+function kWeighting(fs) {
+  let f0 = 1681.974450955533;
+  const G = 3.999843853973347;
+  let Q = 0.7071752369554196;
+  let K = Math.tan(Math.PI * f0 / fs);
+  const Vh = Math.pow(10, G / 20);
+  const Vb = Math.pow(Vh, 0.4996667741545416);
+  let a0 = 1 + K / Q + K * K;
+  const shelf = {
+    b0: (Vh + Vb * K / Q + K * K) / a0,
+    b1: 2 * (K * K - Vh) / a0,
+    b2: (Vh - Vb * K / Q + K * K) / a0,
+    a1: 2 * (K * K - 1) / a0,
+    a2: (1 - K / Q + K * K) / a0
+  };
+  f0 = 38.13547087602444;
+  Q = 0.5003270373238773;
+  K = Math.tan(Math.PI * f0 / fs);
+  a0 = 1 + K / Q + K * K;
+  const hp2 = { b0: 1, b1: -2, b2: 1, a1: 2 * (K * K - 1) / a0, a2: (1 - K / Q + K * K) / a0 };
+  return [shelf, hp2];
+}
+function integratedLoudness(x, fs) {
+  const [shelf, hp2] = kWeighting(fs);
+  const y = new Float64Array(x.length);
+  const s1 = new BiquadState();
+  const s2 = new BiquadState();
+  for (let i = 0; i < x.length; i++) y[i] = s2.process(hp2, s1.process(shelf, x[i]));
+  const lk = (ms) => ms > 0 ? -0.691 + 10 * Math.log10(ms) : -Infinity;
+  const block2 = Math.round(0.4 * fs);
+  const hop = Math.round(0.1 * fs);
+  if (y.length < block2) {
+    let sum = 0;
+    for (const v of y) sum += v * v;
+    return y.length ? lk(sum / y.length) : -Infinity;
+  }
+  const blocks = [];
+  for (let start = 0; start + block2 <= y.length; start += hop) {
+    let sum = 0;
+    for (let i = start; i < start + block2; i++) sum += y[i] * y[i];
+    blocks.push(sum / block2);
+  }
+  const abs2 = blocks.filter((z2) => lk(z2) > -70);
+  if (!abs2.length) return -Infinity;
+  const rel3 = lk(abs2.reduce((s, z2) => s + z2, 0) / abs2.length) - 10;
+  const kept = abs2.filter((z2) => lk(z2) > rel3);
+  return lk(kept.reduce((s, z2) => s + z2, 0) / kept.length);
+}
+function peakDb(x) {
+  let m = 0;
+  for (const v of x) m = Math.max(m, Math.abs(v));
+  return m > 0 ? 20 * Math.log10(m) : -Infinity;
+}
+function dcOffset(x) {
+  let s = 0;
+  for (const v of x) s += v;
+  return x.length ? s / x.length : 0;
+}
+function loopSeam(x) {
+  const n2 = x.length;
+  if (n2 < 4) return 0;
+  let sum = 0;
+  for (let i = 1; i < n2; i++) sum += (x[i] - x[i - 1]) ** 2;
+  const typical = Math.sqrt(sum / (n2 - 1));
+  if (typical === 0) return x[0] === x[n2 - 1] ? 0 : Infinity;
+  const jump2 = Math.abs(x[0] - x[n2 - 1]);
+  const slope = Math.abs(x[1] - x[0] - (x[n2 - 1] - x[n2 - 2]));
+  return (jump2 + slope / 2) / typical;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// src/core/audio/synth.ts
+var SAMPLE_RATE = 48e3;
+var DEFAULT_LUFS = -18;
+var DEFAULT_PEAK_DB = -1;
+var MAX_SECONDS = 30;
+var WAVES = ["sine", "triangle", "square", "saw", "noise", "pink", "brown", "fm", "pluck", "modal"];
+function layerLength(l) {
+  if (typeof l.duration === "number") return Math.max(5e-3, l.duration);
+  const a = l.attack ?? 4e-3;
+  const h = l.hold ?? 0;
+  const d = l.decay ?? 0.25;
+  const sustained = (l.sustain ?? 0) > 0;
+  return a + h + d + (sustained ? l.release ?? 0.08 : 0);
+}
+function envelope(l, t, len) {
+  const a = Math.max(0, l.attack ?? 4e-3);
+  const h = Math.max(0, l.hold ?? 0);
+  const d = Math.max(1e-4, l.decay ?? 0.25);
+  const s = Math.min(1, Math.max(0, l.sustain ?? 0));
+  const r = Math.max(1e-4, l.release ?? 0.08);
+  const curve2 = Math.max(0.25, l.curve ?? 2);
+  if (t < a) return t / a;
+  if (t < a + h) return 1;
+  const relStart = len - r;
+  let level;
+  if (t < a + h + d) {
+    const u = (t - a - h) / d;
+    level = s + (1 - s) * Math.pow(1 - u, curve2);
+  } else level = s;
+  if (s > 0 && t >= relStart) {
+    const u = Math.min(1, (t - relStart) / r);
+    level *= Math.pow(1 - u, curve2);
+  }
+  return level;
+}
+function blep(t, dt) {
+  if (t < dt) {
+    const x = t / dt;
+    return x + x - x * x - 1;
+  }
+  if (t > 1 - dt) {
+    const x = (t - 1) / dt;
+    return x * x + x + x + 1;
+  }
+  return 0;
+}
+function hashSeed(seed, index) {
+  let h = (seed ^ 2654435769) >>> 0;
+  h = Math.imul(h ^ index + 2135587861, 2246822507) >>> 0;
+  h ^= h >>> 13;
+  return Math.imul(h, 3266489909) >>> 0;
+}
+function renderLayer(l, fs, rng) {
+  const len = Math.min(MAX_SECONDS, layerLength(l));
+  const n2 = Math.max(1, Math.round(len * fs));
+  const out = new Float64Array(n2);
+  const f0 = Math.max(1, l.freq ?? 440);
+  const f1 = Math.max(1, l.freqEnd ?? f0);
+  const slideCurve = Math.max(0.1, l.slideCurve ?? 1);
+  const steps = (l.steps ?? []).slice().sort((x, y) => x[0] - y[0]);
+  const gain = Math.pow(10, (l.gain ?? 0) / 20);
+  let phase = 0;
+  let modPhase = 0;
+  const pinkRows = new Float64Array(8);
+  let pinkCounter = 0;
+  let pinkSum = 0;
+  for (let i = 0; i < 8; i++) {
+    pinkRows[i] = rng() * 2 - 1;
+    pinkSum += pinkRows[i];
+  }
+  let brown = 0;
+  let ring;
+  let ringPos = 0;
+  if (l.wave === "pluck") {
+    const size = Math.max(2, Math.round(fs / f0));
+    ring = new Float64Array(size);
+    for (let i = 0; i < size; i++) ring[i] = rng() * 2 - 1;
+  }
+  const modes = l.wave === "modal" ? (l.modes?.length ? l.modes : [[1, 1, len]]).map(([ratio, amp, t60]) => ({ ratio, amp, k: 6.907755 / Math.max(0.01, t60), ph: rng() * 2 * Math.PI })) : [];
+  const filt = l.filter;
+  const fstate = new BiquadState();
+  let coeffs;
+  let held = 0;
+  const holdN = Math.max(1, Math.round(l.crush?.hold ?? 1));
+  const levels = l.crush?.bits ? Math.pow(2, Math.max(1, Math.min(16, l.crush.bits)) - 1) : 0;
+  const drive = Math.max(0, l.drive ?? 0);
+  const driveNorm = drive > 0 ? Math.tanh(1 + drive) : 1;
+  for (let i = 0; i < n2; i++) {
+    const t = i / fs;
+    const u = n2 > 1 ? i / (n2 - 1) : 0;
+    let freq = f0 * Math.pow(f1 / f0, Math.pow(u, slideCurve));
+    let semis = 0;
+    for (const [at, st] of steps) if (t >= at) semis = st;
+    if (l.vibrato) semis += l.vibrato.depth * Math.sin(2 * Math.PI * l.vibrato.rate * t);
+    if (semis) freq *= Math.pow(2, semis / 12);
+    const dt = Math.min(0.49, freq / fs);
+    let s;
+    switch (l.wave) {
+      case "sine":
+        s = Math.sin(2 * Math.PI * phase);
+        break;
+      case "triangle":
+        s = 2 * Math.abs(2 * phase - 1) - 1;
+        break;
+      case "square": {
+        const duty = Math.min(0.95, Math.max(0.05, (l.duty ?? 0.5) + ((l.dutyEnd ?? l.duty ?? 0.5) - (l.duty ?? 0.5)) * u));
+        s = phase < duty ? 1 : -1;
+        s += blep(phase, dt);
+        s -= blep((phase + 1 - duty) % 1, dt);
+        break;
+      }
+      case "saw":
+        s = 2 * phase - 1 - blep(phase, dt);
+        break;
+      case "noise":
+        s = rng() * 2 - 1;
+        break;
+      case "pink": {
+        pinkCounter = pinkCounter + 1 & 255;
+        let k = 0;
+        while (k < 7 && (pinkCounter >> k & 1) === 0) k++;
+        pinkSum -= pinkRows[k];
+        pinkRows[k] = rng() * 2 - 1;
+        pinkSum += pinkRows[k];
+        s = (pinkSum + (rng() * 2 - 1)) / 9;
+        break;
+      }
+      case "brown":
+        brown = brown * 0.996 + (rng() * 2 - 1) * 0.06;
+        s = brown * 3;
+        break;
+      case "fm": {
+        const idx = (l.fm?.index ?? 2) + ((l.fm?.indexEnd ?? l.fm?.index ?? 2) - (l.fm?.index ?? 2)) * u;
+        s = Math.sin(2 * Math.PI * phase + idx * Math.sin(2 * Math.PI * modPhase));
+        modPhase += freq * (l.fm?.ratio ?? 2) / fs;
+        modPhase -= Math.floor(modPhase);
+        break;
+      }
+      case "pluck": {
+        const r = ring;
+        const next = (ringPos + 1) % r.length;
+        const b = Math.min(1, Math.max(0, l.pluck?.brightness ?? 0.5));
+        const fb = Math.min(0.9999, Math.max(0.9, l.pluck?.decay ?? 0.995));
+        s = r[ringPos];
+        r[ringPos] = fb * (b * r[ringPos] + (1 - b) * 0.5 * (r[ringPos] + r[next]));
+        ringPos = next;
+        break;
+      }
+      case "modal": {
+        s = 0;
+        for (const m of modes) s += m.amp * Math.exp(-m.k * t) * Math.sin(2 * Math.PI * f0 * m.ratio * t + m.ph);
+        break;
+      }
+      default:
+        throw new Error(`unknown wave ${String(l.wave)}`);
+    }
+    phase += freq / fs;
+    phase -= Math.floor(phase);
+    if (filt) {
+      if (i % 16 === 0 || !coeffs) {
+        const fc = filt.freq * Math.pow((filt.freqEnd ?? filt.freq) / filt.freq, u);
+        coeffs = biquadCoeffs(filt.type, fc, fs, filt.q ?? Math.SQRT1_2, filt.gain ?? 0);
+      }
+      s = fstate.process(coeffs, s);
+    }
+    if (drive > 0) s = Math.tanh(s * (1 + drive)) / driveNorm;
+    if (levels) s = Math.round(s * levels) / levels;
+    if (holdN > 1) {
+      if (i % holdN === 0) held = s;
+      s = held;
+    }
+    let amp = envelope(l, t, len) * gain;
+    if (l.tremolo) amp *= 1 - Math.min(1, Math.max(0, l.tremolo.depth)) * (0.5 - 0.5 * Math.cos(2 * Math.PI * l.tremolo.rate * t));
+    out[i] = s * amp;
+  }
+  return out;
+}
+function renderRecipe(recipe, opts = {}) {
+  const fs = opts.sampleRate ?? SAMPLE_RATE;
+  if (!recipe.layers?.length) throw new Error("recipe has no layers");
+  const seed = (recipe.seed ?? opts.seed ?? 1) >>> 0;
+  const end = Math.max(...recipe.layers.map((l) => Math.max(0, l.start ?? 0) + layerLength(l)));
+  const total = Math.min(MAX_SECONDS, Math.max(0.02, recipe.duration ?? end));
+  const n2 = Math.round(total * fs);
+  const mix = new Float64Array(n2);
+  recipe.layers.forEach((l, idx) => {
+    const buf = renderLayer(l, fs, mulberry32(hashSeed(seed, idx)));
+    const at = Math.round(Math.max(0, l.start ?? 0) * fs);
+    for (let i = 0; i < buf.length && at + i < n2; i++) mix[at + i] = mix[at + i] + buf[i];
+  });
+  if (recipe.echo) {
+    const d = Math.max(1, Math.round(Math.max(0.01, recipe.echo.delay) * fs));
+    const fb = Math.min(0.9, Math.max(0, recipe.echo.feedback));
+    const wet = Math.min(1, Math.max(0, recipe.echo.mix));
+    const line = new Float64Array(n2);
+    for (let i = 0; i < n2; i++) {
+      const delayed = i >= d ? mix[i - d] + fb * line[i - d] : 0;
+      line[i] = delayed;
+    }
+    for (let i = 0; i < n2; i++) mix[i] = mix[i] + wet * line[i];
+  }
+  const dc = biquadCoeffs("highpass", 20, fs, Math.SQRT1_2);
+  const dcs = new BiquadState();
+  for (let i = 0; i < n2; i++) mix[i] = dcs.process(dc, mix[i]);
+  let out;
+  if (recipe.loop) {
+    const fade = Math.min(Math.round(0.25 * fs), Math.floor(n2 / 4));
+    out = new Float64Array(n2 - fade);
+    out.set(mix.subarray(0, n2 - fade));
+    for (let i = 0; i < fade; i++) {
+      const w = (i + 0.5) / fade;
+      out[i] = mix[i] * Math.sin(w * Math.PI / 2) + mix[n2 - fade + i] * Math.cos(w * Math.PI / 2);
+    }
+  } else {
+    out = mix;
+    const fin = Math.min(Math.round(2e-3 * fs), n2 >> 2);
+    const fout = Math.min(Math.round(8e-3 * fs), n2 >> 2);
+    for (let i = 0; i < fin; i++) out[i] = out[i] * (i / fin);
+    for (let i = 0; i < fout; i++) out[n2 - 1 - i] = out[n2 - 1 - i] * (i / fout);
+  }
+  const samples = Float32Array.from(out);
+  const raw = integratedLoudness(samples, fs);
+  const rawPeak = peakDb(samples);
+  if (!Number.isFinite(raw) || !Number.isFinite(rawPeak) || rawPeak < -120) throw new Error("recipe renders silence");
+  const target2 = recipe.lufs ?? DEFAULT_LUFS;
+  const ceiling = recipe.peak ?? DEFAULT_PEAK_DB;
+  const gainDb = Math.min(target2 - raw, ceiling - rawPeak);
+  const g = Math.pow(10, gainDb / 20);
+  for (let i = 0; i < samples.length; i++) samples[i] = samples[i] * g;
+  const p = peakDb(samples);
+  if (p > ceiling) {
+    const k = Math.pow(10, (ceiling - p) / 20);
+    for (let i = 0; i < samples.length; i++) samples[i] = samples[i] * k;
+  }
+  return { samples, sampleRate: fs, lufs: integratedLoudness(samples, fs), peakDb: peakDb(samples) };
+}
+
+// src/core/sfx.ts
+import { createHash as createHash4 } from "node:crypto";
+
+// src/core/audio/wav.ts
+function encodeWav(x, sampleRate) {
+  const dataBytes = x.length * 2;
+  const buf = new Uint8Array(44 + dataBytes);
+  const v = new DataView(buf.buffer);
+  const ascii = (off, s) => {
+    for (let i = 0; i < s.length; i++) buf[off + i] = s.charCodeAt(i);
+  };
+  ascii(0, "RIFF");
+  v.setUint32(4, 36 + dataBytes, true);
+  ascii(8, "WAVE");
+  ascii(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true);
+  v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  ascii(36, "data");
+  v.setUint32(40, dataBytes, true);
+  for (let i = 0; i < x.length; i++) {
+    const s = Math.max(-1, Math.min(1, x[i]));
+    v.setInt16(44 + i * 2, Math.round(s * 32767), true);
+  }
+  return buf;
+}
+function decodeWav(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (off2) => String.fromCharCode(bytes[off2], bytes[off2 + 1], bytes[off2 + 2], bytes[off2 + 3]);
+  if (bytes.length < 12 || tag(0) !== "RIFF" || tag(8) !== "WAVE") throw new Error("not a RIFF/WAVE file");
+  let off = 12;
+  let fmt;
+  let data;
+  while (off + 8 <= bytes.length) {
+    const id = tag(off);
+    const size = v.getUint32(off + 4, true);
+    const body = off + 8;
+    if (id === "fmt ") {
+      if (size < 16) throw new Error("fmt chunk too short");
+      let format2 = v.getUint16(body, true);
+      if (format2 === 65534 && size >= 40) format2 = v.getUint16(body + 24, true);
+      fmt = { format: format2, channels: v.getUint16(body + 2, true), sampleRate: v.getUint32(body + 4, true), bits: v.getUint16(body + 14, true) };
+    } else if (id === "data") {
+      data = { start: body, size: Math.min(size, bytes.length - body) };
+    }
+    off = body + size + size % 2;
+  }
+  if (!fmt) throw new Error("missing fmt chunk");
+  if (!data) throw new Error("missing data chunk");
+  const { format, channels, sampleRate, bits } = fmt;
+  const isFloat = format === 3;
+  if (format !== 1 && !isFloat) throw new Error(`unsupported WAV encoding ${format} (PCM or IEEE float only)`);
+  if (channels < 1) throw new Error("WAV has no channels");
+  if (isFloat ? bits !== 32 && bits !== 64 : ![8, 16, 24, 32].includes(bits)) throw new Error(`unsupported bit depth ${bits}`);
+  const bytesPer = bits / 8;
+  const frames = Math.floor(data.size / (bytesPer * channels));
+  const out = Array.from({ length: channels }, () => new Float32Array(frames));
+  for (let f = 0; f < frames; f++) {
+    for (let c = 0; c < channels; c++) {
+      const p = data.start + (f * channels + c) * bytesPer;
+      let s;
+      if (isFloat) s = bits === 32 ? v.getFloat32(p, true) : v.getFloat64(p, true);
+      else if (bits === 8) s = (v.getUint8(p) - 128) / 128;
+      else if (bits === 16) s = v.getInt16(p, true) / 32768;
+      else if (bits === 24) {
+        const u = bytes[p] | bytes[p + 1] << 8 | bytes[p + 2] << 16;
+        s = (u << 8 >> 8) / 8388608;
+      } else s = v.getInt32(p, true) / 2147483648;
+      out[c][f] = s;
+    }
+  }
+  return { sampleRate, channels, bits, float: isFloat, frames, data: out };
+}
+
+// src/core/sfx.ts
+var SFX_CATEGORIES = ["ui", "sfx", "ambience", "music"];
+var SFX_BUS_DEFAULTS = { master: 1, ui: 0.8, sfx: 1, ambience: 0.6, music: 0.5 };
+var CLIENT_SOUNDS = [
+  "action_falling.ogg",
+  "action_footsteps_plastic.mp3",
+  "action_get_up.mp3",
+  "action_jump.mp3",
+  "action_jump_land.mp3",
+  "action_swim.mp3",
+  "impact_explosion_03.mp3",
+  "impact_water.mp3",
+  "oof.ogg",
+  "ouch.ogg",
+  "volume_slider.ogg"
+];
+var IMPORT_LIMITS = { bytes: 20 * 1024 * 1024, seconds: 7 * 60, sampleRate: 48e3, channels: [1, 2, 3, 6] };
+var L = (wave2, o = {}) => ({ wave: wave2, ...o });
+var bp = (freq, q = 1, freqEnd) => ({ type: "bandpass", freq, q, ...freqEnd ? { freqEnd } : {} });
+var lp = (freq, freqEnd, q) => ({ type: "lowpass", freq, ...freqEnd ? { freqEnd } : {}, ...q ? { q } : {} });
+var hp = (freq, freqEnd) => ({ type: "highpass", freq, ...freqEnd ? { freqEnd } : {} });
+var NEAR = { min: 4, max: 40 };
+var MID = { min: 10, max: 120 };
+var FAR2 = { min: 20, max: 300 };
+var PRESETS = {
+  // UI (2D) ---------------------------------------------------------------------------------------------------------
+  "ui-click": {
+    family: "ui",
+    description: "Short bright tick for buttons.",
+    category: "ui",
+    spatial: false,
+    native: "volume_slider.ogg",
+    frequent: true,
+    cooldown: 0.03,
+    maxVoices: 3,
+    pitchJitter: 0.4,
+    volumeJitter: 1,
+    recipe: { layers: [L("sine", { freq: 1900, freqEnd: 1300, attack: 1e-3, decay: 0.045, curve: 3 }), L("noise", { filter: hp(4500), attack: 5e-4, decay: 0.012, curve: 3, gain: -10 })] }
+  },
+  "ui-hover": {
+    family: "ui",
+    description: "Soft high blip when the pointer enters a button.",
+    category: "ui",
+    spatial: false,
+    native: "volume_slider.ogg",
+    frequent: true,
+    cooldown: 0.08,
+    maxVoices: 2,
+    volume: 0.5,
+    pitchJitter: 0.3,
+    recipe: { layers: [L("sine", { freq: 2600, freqEnd: 2900, attack: 2e-3, decay: 0.03, curve: 2.5 })] }
+  },
+  "ui-open": {
+    family: "ui",
+    description: "Rising airy swish with a chime for opening a panel.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.1,
+    recipe: { layers: [L("pink", { filter: bp(700, 1.4, 3200), attack: 0.03, decay: 0.16, curve: 1.6 }), L("sine", { freq: 660, freqEnd: 990, start: 0.04, attack: 5e-3, decay: 0.16 }), L("sine", { freq: 1320, freqEnd: 1980, start: 0.04, decay: 0.1, gain: -12 })] }
+  },
+  "ui-close": {
+    family: "ui",
+    description: "Falling swish for closing a panel.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.1,
+    recipe: { layers: [L("pink", { filter: bp(3e3, 1.4, 650), attack: 0.02, decay: 0.15, curve: 1.6 }), L("sine", { freq: 880, freqEnd: 550, start: 0.02, decay: 0.12 })] }
+  },
+  "ui-confirm": {
+    family: "ui",
+    description: "Two notes up: accepted.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.08,
+    recipe: { layers: [L("triangle", { freq: 660, attack: 3e-3, decay: 0.12 }), L("triangle", { freq: 990, start: 0.075, attack: 3e-3, decay: 0.2 }), L("sine", { freq: 1980, start: 0.075, decay: 0.12, gain: -14 })] }
+  },
+  "ui-error": {
+    family: "ui",
+    description: "Two low buzzy notes down: refused.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.15,
+    recipe: { layers: [L("square", { freq: 220, duty: 0.4, filter: lp(1800), attack: 3e-3, hold: 0.05, decay: 0.08 }), L("square", { freq: 175, duty: 0.4, filter: lp(1600), start: 0.12, attack: 3e-3, hold: 0.06, decay: 0.14 })] }
+  },
+  "ui-notify": {
+    family: "ui",
+    description: "Soft bell for a toast or message.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.25,
+    recipe: { layers: [L("fm", { freq: 880, fm: { ratio: 3.5, index: 2.2, indexEnd: 0.2 }, attack: 2e-3, decay: 0.7 }), L("sine", { freq: 1320, decay: 0.45, gain: -10 })] }
+  },
+  "ui-tick": {
+    // A countdown tick should sound the same every second (a metronome), so it is not a "frequent" cue that varies.
+    family: "ui",
+    description: "Woodblock tick for countdowns and timers.",
+    category: "ui",
+    spatial: false,
+    native: "volume_slider.ogg",
+    cooldown: 0.05,
+    recipe: { layers: [L("modal", { freq: 1150, modes: [[1, 1, 0.06], [2.32, 0.45, 0.035], [4.1, 0.2, 0.02]], decay: 0.08 }), L("noise", { filter: hp(3e3), decay: 6e-3, gain: -20 })] }
+  },
+  "ui-go": {
+    family: "ui",
+    description: "Bright held beep that ends a countdown.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.3,
+    recipe: { layers: [L("square", { freq: 880, duty: 0.5, filter: lp(5e3), attack: 3e-3, hold: 0.25, decay: 0.2 }), L("sine", { freq: 1760, hold: 0.25, decay: 0.15, gain: -10 })] }
+  },
+  "ui-purchase": {
+    family: "ui",
+    description: "Two metal bells and a click: bought.",
+    category: "ui",
+    spatial: false,
+    cooldown: 0.2,
+    recipe: { layers: [L("noise", { filter: hp(3500), decay: 0.01, gain: -6 }), L("modal", { freq: 1400, modes: [[1, 1, 0.45], [2.7, 0.55, 0.3], [5.1, 0.3, 0.18]], decay: 0.5 }), L("modal", { freq: 1870, modes: [[1, 1, 0.5], [2.7, 0.5, 0.3]], start: 0.07, decay: 0.55 })] }
+  },
+  "ui-toggle": {
+    family: "ui",
+    description: "Two-step click for a switch.",
+    category: "ui",
+    spatial: false,
+    native: "volume_slider.ogg",
+    cooldown: 0.05,
+    recipe: { layers: [L("sine", { freq: 1e3, decay: 0.03, curve: 3 }), L("sine", { freq: 1500, start: 0.035, decay: 0.035, curve: 3 })] }
+  },
+  // Pickups and rewards (2D for the local player) --------------------------------------------------------------------
+  coin: {
+    family: "pickup",
+    description: "Classic two-note coin.",
+    category: "sfx",
+    spatial: false,
+    frequent: true,
+    cooldown: 0.02,
+    maxVoices: 4,
+    pitchJitter: 0.3,
+    volumeJitter: 1,
+    recipe: { layers: [L("square", { freq: 988, duty: 0.5, steps: [[0.07, 5]], filter: lp(6e3), attack: 1e-3, hold: 0.07, decay: 0.3 }), L("sine", { freq: 1976, steps: [[0.07, 5]], hold: 0.07, decay: 0.25, gain: -12 })] }
+  },
+  gem: {
+    family: "pickup",
+    description: "Glassy sparkle climbing a fifth and an octave.",
+    category: "sfx",
+    spatial: false,
+    frequent: true,
+    cooldown: 0.03,
+    maxVoices: 4,
+    pitchJitter: 0.3,
+    recipe: { layers: [L("fm", { freq: 1320, fm: { ratio: 2, index: 3, indexEnd: 0.4 }, steps: [[0.06, 7], [0.12, 12]], attack: 2e-3, hold: 0.12, decay: 0.4 }), L("triangle", { freq: 2640, vibrato: { rate: 9, depth: 0.3 }, start: 0.12, decay: 0.3, gain: -12 })] }
+  },
+  "power-up": {
+    family: "pickup",
+    description: "Fast rising arpeggio with an opening filter.",
+    category: "sfx",
+    spatial: false,
+    cooldown: 0.2,
+    recipe: { layers: [L("square", { freq: 330, duty: 0.3, steps: [[0.06, 4], [0.12, 7], [0.18, 12], [0.24, 16]], filter: lp(1200, 6e3), attack: 2e-3, hold: 0.28, decay: 0.2 }), L("saw", { freq: 165, freqEnd: 330, filter: lp(900), hold: 0.3, decay: 0.15, gain: -10 })] }
+  },
+  "key-pickup": {
+    family: "pickup",
+    description: "Small metal jingle.",
+    category: "sfx",
+    spatial: false,
+    cooldown: 0.1,
+    recipe: { layers: [L("modal", { freq: 2200, modes: [[1, 1, 0.25], [2.6, 0.5, 0.15], [4.4, 0.3, 0.1]], decay: 0.3 }), L("modal", { freq: 2650, modes: [[1, 1, 0.25], [2.6, 0.4, 0.15]], start: 0.06, decay: 0.3 })] }
+  },
+  heal: {
+    family: "magic",
+    description: "Soft rising chime with a shimmer.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    cooldown: 0.3,
+    recipe: { layers: [L("sine", { freq: 523, steps: [[0.1, 4], [0.2, 7], [0.3, 12]], attack: 0.02, hold: 0.35, decay: 0.5 }), L("pink", { filter: hp(4e3), attack: 0.2, decay: 0.6, gain: -18 }), L("triangle", { freq: 1046, steps: [[0.1, 4], [0.2, 7], [0.3, 12]], hold: 0.35, decay: 0.4, gain: -14 })] }
+  },
+  "level-up": {
+    family: "pickup",
+    description: "Fanfare arpeggio with an echo.",
+    category: "sfx",
+    spatial: false,
+    cooldown: 0.5,
+    priority: 7,
+    recipe: { echo: { delay: 0.12, feedback: 0.3, mix: 0.25 }, layers: [L("square", { freq: 523, duty: 0.25, steps: [[0.09, 4], [0.18, 7], [0.27, 12]], filter: lp(5e3), attack: 2e-3, hold: 0.36, decay: 0.45 }), L("triangle", { freq: 262, steps: [[0.09, 4], [0.18, 7], [0.27, 12]], hold: 0.36, decay: 0.5, gain: -6 })] }
+  },
+  "reward-chest": {
+    family: "pickup",
+    description: "Lid creak, then a sparkle burst.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    cooldown: 0.5,
+    priority: 6,
+    recipe: { layers: [L("saw", { freq: 95, freqEnd: 140, filter: bp(650, 5), tremolo: { rate: 26, depth: 0.7 }, attack: 0.03, decay: 0.22 }), L("fm", { freq: 1760, fm: { ratio: 2.01, index: 3, indexEnd: 0.3 }, steps: [[0.08, 4], [0.16, 7]], start: 0.18, attack: 2e-3, hold: 0.16, decay: 0.45 }), L("noise", { filter: hp(6e3), start: 0.18, attack: 0.05, decay: 0.4, gain: -16 })] }
+  },
+  "xp-tick": {
+    family: "pickup",
+    description: "Tiny upward blip for counters filling.",
+    category: "sfx",
+    spatial: false,
+    frequent: true,
+    cooldown: 0.015,
+    maxVoices: 3,
+    pitchJitter: 0.5,
+    volume: 0.7,
+    recipe: { layers: [L("sine", { freq: 1400, freqEnd: 1850, attack: 1e-3, decay: 0.035, curve: 2.5 })] }
+  },
+  // Combat (3D) -----------------------------------------------------------------------------------------------------
+  whoosh: {
+    family: "combat",
+    description: "Swing through the air.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    frequent: true,
+    maxVoices: 4,
+    pitchJitter: 1,
+    volumeJitter: 1.5,
+    recipe: { layers: [L("pink", { filter: bp(500, 1.2, 2300), attack: 0.05, decay: 0.17, curve: 1.4 }), L("noise", { filter: bp(1800, 2, 3600), attack: 0.06, decay: 0.12, gain: -10 })] }
+  },
+  "sword-slash": {
+    family: "combat",
+    description: "Blade swish with a metallic ring.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    frequent: true,
+    maxVoices: 4,
+    pitchJitter: 0.8,
+    volumeJitter: 1.5,
+    recipe: { layers: [L("pink", { filter: bp(900, 1.3, 3200), attack: 0.03, decay: 0.18, curve: 1.5 }), L("modal", { freq: 2600, modes: [[1, 0.6, 0.25], [2.4, 0.4, 0.18], [4.1, 0.2, 0.1]], start: 0.05, decay: 0.3, gain: -8 })] }
+  },
+  "punch-hit": {
+    family: "combat",
+    description: "Body thump with a slap of air.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    frequent: true,
+    maxVoices: 4,
+    pitchJitter: 1,
+    volumeJitter: 1.5,
+    recipe: { layers: [L("sine", { freq: 150, freqEnd: 60, attack: 1e-3, decay: 0.12 }), L("noise", { filter: lp(1500), decay: 0.05, gain: -4 }), L("noise", { filter: hp(3e3), decay: 0.012, gain: -10 })] }
+  },
+  slap: {
+    family: "combat",
+    description: "Sharp open-hand crack.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    frequent: true,
+    maxVoices: 4,
+    pitchJitter: 1,
+    volumeJitter: 1.5,
+    recipe: { layers: [L("noise", { filter: bp(2500, 0.8), attack: 5e-4, decay: 0.05, curve: 3 }), L("sine", { freq: 420, freqEnd: 200, decay: 0.04, gain: -6 }), L("noise", { filter: hp(5e3), decay: 0.02, gain: -8 })] }
+  },
+  "hit-heavy": {
+    family: "combat",
+    description: "Big low impact with grit.",
+    category: "sfx",
+    spatial: true,
+    rolloff: FAR2,
+    maxVoices: 3,
+    priority: 7,
+    pitchJitter: 0.8,
+    volumeJitter: 1,
+    recipe: { layers: [L("sine", { freq: 90, freqEnd: 38, attack: 1e-3, decay: 0.38, drive: 1 }), L("brown", { filter: lp(420), decay: 0.3 }), L("noise", { filter: bp(1200, 1), decay: 0.08, gain: -6 })] }
+  },
+  "block-clang": {
+    family: "combat",
+    description: "Metal on metal: a guarded hit.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    maxVoices: 3,
+    pitchJitter: 0.6,
+    recipe: { layers: [L("modal", { freq: 520, modes: [[1, 1, 0.9], [2.32, 0.5, 0.6], [4.25, 0.3, 0.4], [6.63, 0.2, 0.25]], attack: 3e-3, decay: 0.9, drive: 0.6 }), L("noise", { filter: hp(2500), decay: 0.015, gain: -16 })] }
+  },
+  "bow-shot": {
+    family: "combat",
+    description: "String twang and an arrow's hiss.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    maxVoices: 3,
+    pitchJitter: 0.6,
+    recipe: { layers: [L("pluck", { freq: 110, pluck: { decay: 0.994, brightness: 0.25 }, decay: 0.45 }), L("pink", { filter: bp(1500, 1.5, 4200), start: 0.02, attack: 0.02, decay: 0.15, gain: -6 })] }
+  },
+  "laser-shot": {
+    family: "scifi",
+    description: "Zappy descending blaster.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    frequent: true,
+    maxVoices: 4,
+    pitchJitter: 0.7,
+    recipe: { layers: [L("square", { freq: 1800, freqEnd: 260, slideCurve: 0.5, duty: 0.3, filter: lp(7e3), attack: 1e-3, decay: 0.18 }), L("sine", { freq: 1200, freqEnd: 200, slideCurve: 0.5, decay: 0.16, gain: -6 })] }
+  },
+  explosion: {
+    family: "combat",
+    description: "Blast, low boom and crackling tail.",
+    category: "sfx",
+    spatial: true,
+    rolloff: FAR2,
+    native: "impact_explosion_03.mp3",
+    maxVoices: 3,
+    priority: 8,
+    pitchJitter: 0.8,
+    volumeJitter: 1,
+    recipe: { layers: [L("brown", { filter: lp(700, 160), attack: 0.012, decay: 1.25, curve: 1.5, drive: 2 }), L("sine", { freq: 70, freqEnd: 32, attack: 6e-3, decay: 0.8, drive: 1 }), L("noise", { filter: bp(900, 0.8), attack: 4e-3, decay: 0.3, gain: -10 }), L("noise", { filter: bp(1200, 1), crush: { hold: 6 }, start: 0.1, attack: 0.05, decay: 0.8, gain: -22 })] }
+  },
+  thunder: {
+    family: "magic",
+    description: "Crack, then a long rolling rumble.",
+    category: "sfx",
+    spatial: false,
+    priority: 8,
+    cooldown: 1,
+    recipe: { layers: [L("noise", { filter: hp(1200), attack: 1e-3, decay: 0.12, curve: 3 }), L("brown", { filter: lp(300, 120), start: 0.05, attack: 0.1, decay: 1.8, curve: 1.3, tremolo: { rate: 3, depth: 0.5 } })] }
+  },
+  "magic-cast": {
+    family: "magic",
+    description: "Swelling FM shimmer for a spell.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    maxVoices: 3,
+    pitchJitter: 0.5,
+    recipe: { layers: [L("fm", { freq: 440, fm: { ratio: 1.5, index: 6, indexEnd: 1 }, attack: 0.08, decay: 0.65 }), L("triangle", { freq: 1760, vibrato: { rate: 7, depth: 0.4 }, attack: 0.1, decay: 0.5, gain: -12 }), L("pink", { filter: hp(3e3), attack: 0.15, decay: 0.4, gain: -16 })] }
+  },
+  "magic-impact": {
+    family: "magic",
+    description: "Spell landing: FM thump and sparkle.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    maxVoices: 3,
+    pitchJitter: 0.6,
+    recipe: { layers: [L("fm", { freq: 220, fm: { ratio: 0.5, index: 5, indexEnd: 0 }, attack: 1e-3, decay: 0.5 }), L("noise", { filter: bp(900, 1), decay: 0.18, gain: -6 }), L("sine", { freq: 2400, freqEnd: 3200, start: 0.03, decay: 0.2, gain: -14 })] }
+  },
+  "shield-up": {
+    family: "scifi",
+    description: "Rising resonant charge for a shield.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    cooldown: 0.3,
+    recipe: { layers: [L("saw", { freq: 200, freqEnd: 600, filter: { type: "lowpass", freq: 800, freqEnd: 3200, q: 4 }, attack: 0.2, hold: 0.05, decay: 0.3 }), L("sine", { freq: 120, attack: 0.15, hold: 0.1, decay: 0.3, gain: -6 })] }
+  },
+  "ice-shatter": {
+    family: "magic",
+    description: "Crystal break: glassy partials and grit.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    maxVoices: 3,
+    pitchJitter: 0.8,
+    recipe: { echo: { delay: 0.05, feedback: 0.25, mix: 0.2 }, layers: [L("modal", { freq: 3100, modes: [[1, 1, 0.3], [1.37, 0.7, 0.25], [2.1, 0.5, 0.2], [2.9, 0.3, 0.12]], decay: 0.35 }), L("noise", { filter: hp(5e3), decay: 0.12, curve: 3, gain: -4 }), L("modal", { freq: 4300, modes: [[1, 1, 0.2], [1.6, 0.6, 0.15]], start: 0.04, decay: 0.25, gain: -6 })] }
+  },
+  // Movement --------------------------------------------------------------------------------------------------------
+  jump: {
+    family: "movement",
+    description: "Springy hop.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    native: "action_jump.mp3",
+    frequent: true,
+    pitchJitter: 0.6,
+    recipe: { layers: [L("sine", { freq: 300, freqEnd: 720, attack: 2e-3, decay: 0.15 }), L("noise", { filter: hp(2500), attack: 0.01, decay: 0.06, gain: -14 })] }
+  },
+  land: {
+    family: "movement",
+    description: "Soft thud on landing.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    native: "action_jump_land.mp3",
+    frequent: true,
+    pitchJitter: 0.8,
+    volumeJitter: 1.5,
+    recipe: { layers: [L("sine", { freq: 120, freqEnd: 50, attack: 1e-3, decay: 0.15 }), L("noise", { filter: lp(800), decay: 0.08, gain: -4 })] }
+  },
+  "double-jump": {
+    family: "movement",
+    description: "Airy puff with a lift.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    pitchJitter: 0.6,
+    recipe: { layers: [L("pink", { filter: bp(1500, 1.3, 3500), attack: 0.01, decay: 0.18 }), L("sine", { freq: 600, freqEnd: 1100, decay: 0.12, gain: -8 })] }
+  },
+  dash: {
+    family: "movement",
+    description: "Fast falling whoosh.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    pitchJitter: 0.8,
+    recipe: { layers: [L("pink", { filter: bp(2500, 1.2, 800), attack: 0.02, decay: 0.2 }), L("sine", { freq: 200, freqEnd: 100, decay: 0.12, gain: -8 })] }
+  },
+  splash: {
+    family: "movement",
+    description: "Water splash with bubbles.",
+    category: "sfx",
+    spatial: true,
+    rolloff: MID,
+    native: "impact_water.mp3",
+    pitchJitter: 0.8,
+    recipe: { layers: [L("noise", { filter: bp(1200, 0.9, 380), attack: 3e-3, decay: 0.4 }), L("sine", { freq: 700, freqEnd: 1100, start: 0.08, decay: 0.05, gain: -10 }), L("sine", { freq: 900, freqEnd: 1400, start: 0.16, decay: 0.04, gain: -12 }), L("sine", { freq: 620, freqEnd: 980, start: 0.23, decay: 0.05, gain: -14 })] }
+  },
+  // Footsteps (3D, short rolloff) ------------------------------------------------------------------------------------
+  "footstep-grass": {
+    family: "footstep",
+    description: "Soft crunch on grass and dirt.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("noise", { filter: bp(2600, 0.6), attack: 4e-3, decay: 0.09 }), L("noise", { filter: lp(800), decay: 0.05, gain: -6 })] }
+  },
+  "footstep-stone": {
+    family: "footstep",
+    description: "Hard click and a short thud.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    native: "action_footsteps_plastic.mp3",
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("noise", { filter: bp(2500, 0.7), decay: 0.03, curve: 3 }), L("sine", { freq: 180, freqEnd: 90, decay: 0.06, gain: -2 }), L("noise", { filter: bp(900, 1), decay: 0.045, gain: -4 })] }
+  },
+  "footstep-wood": {
+    family: "footstep",
+    description: "Hollow knock on planks.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("modal", { freq: 220, modes: [[1, 1, 0.12], [2.1, 0.5, 0.08], [3.9, 0.2, 0.05]], decay: 0.14 }), L("noise", { filter: lp(2500), decay: 0.03, gain: -6 })] }
+  },
+  "footstep-metal": {
+    family: "footstep",
+    description: "Ringing step on metal.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("modal", { freq: 700, modes: [[1, 1, 0.32], [2.7, 0.45, 0.22], [5.2, 0.25, 0.14]], attack: 2e-3, decay: 0.34, drive: 0.6 }), L("noise", { filter: hp(3e3), decay: 0.012, gain: -14 })] }
+  },
+  "footstep-sand": {
+    family: "footstep",
+    description: "Soft shuffle on sand.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("noise", { filter: lp(2200), attack: 0.012, decay: 0.12, curve: 1.5 })] }
+  },
+  "footstep-snow": {
+    family: "footstep",
+    description: "Squeaky crunch on snow and ice.",
+    category: "sfx",
+    spatial: true,
+    rolloff: NEAR,
+    frequent: true,
+    maxVoices: 6,
+    pitchJitter: 1,
+    volumeJitter: 2,
+    volume: 0.6,
+    recipe: { layers: [L("noise", { filter: bp(1800, 0.8), crush: { hold: 3 }, attack: 8e-3, decay: 0.12 }), L("noise", { filter: lp(4e3), decay: 0.06, gain: -8 })] }
+  },
+  // Ambience loops (2D beds) ----------------------------------------------------------------------------------------
+  "wind-loop": {
+    family: "ambience",
+    description: "Gusting wind bed.",
+    category: "ambience",
+    spatial: false,
+    loop: true,
+    volume: 0.7,
+    maxVoices: 1,
+    recipe: { loop: true, duration: 6, layers: [L("pink", { filter: bp(420, 0.9), tremolo: { rate: 0.17, depth: 0.55 }, attack: 0, sustain: 1, duration: 6 }), L("brown", { filter: lp(300), sustain: 1, duration: 6, gain: -6 })] }
+  },
+  "rain-loop": {
+    family: "ambience",
+    description: "Steady rain hiss with patter.",
+    category: "ambience",
+    spatial: false,
+    loop: true,
+    volume: 0.7,
+    maxVoices: 1,
+    recipe: { loop: true, duration: 5, layers: [L("noise", { filter: bp(4500, 0.4), sustain: 1, duration: 5 }), L("pink", { filter: lp(5e3), sustain: 1, duration: 5, gain: -4 }), L("noise", { filter: bp(3e3, 2), crush: { hold: 5 }, sustain: 1, duration: 5, tremolo: { rate: 11, depth: 0.6 }, gain: -12 })] }
+  },
+  "fire-loop": {
+    family: "ambience",
+    description: "Low roar with crackles.",
+    category: "ambience",
+    spatial: true,
+    rolloff: MID,
+    loop: true,
+    volume: 0.8,
+    maxVoices: 2,
+    recipe: { loop: true, duration: 5, layers: [L("brown", { filter: lp(500), sustain: 1, duration: 5 }), L("noise", { filter: bp(3200, 1.5), crush: { hold: 9 }, tremolo: { rate: 13, depth: 0.9 }, sustain: 1, duration: 5, gain: -8 })] }
+  },
+  "cave-drone": {
+    family: "ambience",
+    description: "Deep slow-breathing drone.",
+    category: "ambience",
+    spatial: false,
+    loop: true,
+    volume: 0.6,
+    maxVoices: 1,
+    recipe: { loop: true, duration: 8, layers: [L("sine", { freq: 55, sustain: 1, duration: 8, tremolo: { rate: 0.125, depth: 0.4 } }), L("sine", { freq: 82.5, sustain: 1, duration: 8, gain: -6, tremolo: { rate: 0.25, depth: 0.5 } }), L("pink", { filter: lp(220), sustain: 1, duration: 8, gain: -10 })] }
+  },
+  "ocean-loop": {
+    family: "ambience",
+    description: "Waves rolling in and out.",
+    category: "ambience",
+    spatial: false,
+    loop: true,
+    volume: 0.7,
+    maxVoices: 1,
+    recipe: { loop: true, duration: 8, layers: [L("brown", { filter: lp(700), tremolo: { rate: 0.125, depth: 0.8 }, sustain: 1, duration: 8 }), L("pink", { filter: hp(1500), tremolo: { rate: 0.125, depth: 0.9 }, sustain: 1, duration: 8, gain: -10 })] }
+  },
+  "machine-hum": {
+    family: "scifi",
+    description: "Electrical hum for machines and bases.",
+    category: "ambience",
+    spatial: true,
+    rolloff: MID,
+    loop: true,
+    volume: 0.6,
+    maxVoices: 2,
+    recipe: { loop: true, duration: 4, layers: [L("saw", { freq: 60, filter: lp(320), sustain: 1, duration: 4 }), L("sine", { freq: 120, sustain: 1, duration: 4, tremolo: { rate: 4, depth: 0.25 }, gain: -6 }), L("square", { freq: 240, duty: 0.1, filter: lp(900), sustain: 1, duration: 4, gain: -18 })] }
+  }
+};
+var SFX_PRESETS = PRESETS;
+var SFX_PRESET_NAMES = Object.keys(PRESETS);
+var SFX_PACKS = {
+  ui: { description: "Menus and buttons.", cues: ["ui-click", "ui-hover", "ui-open", "ui-close", "ui-confirm", "ui-error", "ui-notify", "ui-purchase", "ui-toggle"] },
+  countdown: { description: "Round timers.", cues: ["ui-tick", "ui-go"] },
+  pickups: { description: "Collectables and rewards.", cues: ["coin", "gem", "power-up", "key-pickup", "heal", "level-up", "reward-chest", "xp-tick"] },
+  combat: { description: "Melee, ranged and explosions.", cues: ["whoosh", "sword-slash", "punch-hit", "slap", "hit-heavy", "block-clang", "bow-shot", "explosion"] },
+  magic: { description: "Spells and elements.", cues: ["magic-cast", "magic-impact", "heal", "ice-shatter", "thunder", "shield-up"] },
+  scifi: { description: "Blasters, shields and machines.", cues: ["laser-shot", "shield-up", "machine-hum", "power-up"] },
+  movement: { description: "Jumps, landings, dashes and water.", cues: ["jump", "land", "double-jump", "dash", "splash"] },
+  footsteps: { description: "Footsteps per floor material (SfxPlayer.footstep).", cues: ["footstep-grass", "footstep-stone", "footstep-wood", "footstep-metal", "footstep-sand", "footstep-snow"] },
+  ambience: { description: "Looping beds.", cues: ["wind-loop", "rain-loop", "fire-loop", "cave-drone", "ocean-loop"] },
+  "steal-and-slap": { description: "Slap and steal party games.", cues: ["slap", "whoosh", "hit-heavy", "coin", "ui-purchase", "jump", "land", "ui-click", "reward-chest"] },
+  "sword-fighter": { description: "Sword combat games.", cues: ["sword-slash", "whoosh", "block-clang", "hit-heavy", "punch-hit", "level-up"] },
+  simulator: { description: "Simulators: collect, upgrade, rebirth.", cues: ["coin", "gem", "xp-tick", "level-up", "reward-chest", "ui-click", "ui-purchase", "ui-notify"] },
+  obby: { description: "Obstacle courses.", cues: ["jump", "land", "double-jump", "dash", "splash", "ui-go", "ui-tick", "level-up"] }
+};
+var SFX_PACK_NAMES = Object.keys(SFX_PACKS);
+var FOOTSTEP_MATERIALS = {
+  Grass: "footstep-grass",
+  LeafyGrass: "footstep-grass",
+  Ground: "footstep-grass",
+  Mud: "footstep-grass",
+  Fabric: "footstep-grass",
+  Carpet: "footstep-grass",
+  Sand: "footstep-sand",
+  Salt: "footstep-sand",
+  Snow: "footstep-snow",
+  Glacier: "footstep-snow",
+  Ice: "footstep-snow",
+  Wood: "footstep-wood",
+  WoodPlanks: "footstep-wood",
+  Metal: "footstep-metal",
+  DiamondPlate: "footstep-metal",
+  CorrodedMetal: "footstep-metal",
+  Foil: "footstep-metal",
+  Water: "splash",
+  default: "footstep-stone"
+};
+var SFX_QA_RULES = [
+  "sfx-asset-missing",
+  "sfx-unknown-native",
+  "sfx-placeholder-asset",
+  "sfx-clipping",
+  "sfx-loudness-off",
+  "sfx-loop-seam",
+  "sfx-dc-offset",
+  "sfx-no-variation",
+  "sfx-ui-spatial",
+  "sfx-3d-range",
+  "sfx-voice-budget",
+  "sfx-hot-volume",
+  "sfx-long-oneshot",
+  "sfx-import-limits",
+  "sfx-duplicate-cue"
+];
+var CUE_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
+function resolveCue(raw) {
+  const spec = typeof raw === "string" ? { name: raw, preset: raw } : raw;
+  if (typeof spec.name !== "string" || !CUE_NAME.test(spec.name)) throw new Error(`cue name ${JSON.stringify(spec.name)} must be lowercase letters, digits and dashes`);
+  const presetName = spec.preset ?? (!spec.recipe && !spec.assets && spec.name in SFX_PRESETS ? spec.name : void 0);
+  const preset = presetName ? SFX_PRESETS[presetName] : void 0;
+  if (presetName && !preset) throw new Error(`unknown SFX preset ${presetName} (see sfx_build mode=presets)`);
+  if (!preset && !spec.recipe && !spec.assets?.length) throw new Error(`cue ${spec.name} needs a preset, a recipe or assets`);
+  const category = spec.category ?? preset?.category ?? "sfx";
+  if (!SFX_CATEGORIES.includes(category)) throw new Error(`cue ${spec.name}: category must be one of ${SFX_CATEGORIES.join(", ")}`);
+  const spatial = spec.spatial ?? preset?.spatial ?? false;
+  const loop = spec.loop ?? preset?.loop ?? spec.recipe?.loop ?? false;
+  const rolloffIn = spec.rolloff ?? preset?.rolloff ?? (spatial ? MID : void 0);
+  const native = spec.native === false ? void 0 : spec.native ?? preset?.native;
+  const recipe = spec.recipe ?? (spec.assets?.length && !spec.preset ? void 0 : preset?.recipe);
+  return {
+    name: spec.name,
+    category,
+    spatial,
+    volume: spec.volume ?? preset?.volume ?? 1,
+    pitch: spec.pitch ?? 1,
+    pitchJitter: spec.pitchJitter ?? preset?.pitchJitter ?? 0,
+    volumeJitter: spec.volumeJitter ?? preset?.volumeJitter ?? 0,
+    cooldown: spec.cooldown ?? preset?.cooldown ?? 0,
+    maxVoices: Math.max(1, Math.round(spec.maxVoices ?? preset?.maxVoices ?? (loop ? 1 : 3))),
+    priority: Math.min(10, Math.max(0, spec.priority ?? preset?.priority ?? 5)),
+    loop,
+    ...rolloffIn ? { rolloff: { min: rolloffIn.min, max: rolloffIn.max, mode: rolloffIn.mode ?? "InverseTapered" } } : {},
+    frequent: spec.frequent ?? preset?.frequent ?? false,
+    ...recipe ? { recipe: { ...recipe, loop } } : {},
+    ...spec.assets?.length ? { assets: spec.assets.map(String) } : {},
+    ...native ? { native } : {}
+  };
+}
+function kitCues(spec) {
+  const out = [];
+  const packs = spec.pack === void 0 ? [] : Array.isArray(spec.pack) ? spec.pack : [spec.pack];
+  for (const p of packs) {
+    if (!SFX_PACKS[p]) throw new Error(`unknown SFX pack ${p} (see sfx_build mode=presets)`);
+    for (const c of SFX_PACKS[p].cues) if (!out.some((o) => o.name === c)) out.push(resolveCue(c));
+  }
+  for (const raw of spec.cues ?? []) {
+    const cue = resolveCue(raw);
+    const at = out.findIndex((o) => o.name === cue.name && packs.length > 0);
+    if (at >= 0) out[at] = cue;
+    else out.push(cue);
+  }
+  if (!out.length) throw new Error("the kit has no cues: give pack, cues or both");
+  return out;
+}
+var renderCache = /* @__PURE__ */ new Map();
+function recipeKey(recipe, lufs) {
+  return createHash4("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
+}
+function renderCached(recipe, lufs = DEFAULT_LUFS) {
+  const key = recipeKey(recipe, lufs);
+  let r = renderCache.get(key);
+  if (!r) {
+    r = renderRecipe({ ...recipe, lufs });
+    if (renderCache.size > 256) renderCache.clear();
+    renderCache.set(key, r);
+  }
+  return r;
+}
+function statOf(r, loop) {
+  return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0 };
+}
+var ATLAS_FORMAT2 = "rgblox-sfx-atlas/1";
+var ATLAS_FILE = "sfx-atlas.wav";
+var ATLAS_PREROLL = 0.05;
+var ATLAS_GAP = 0.25;
+var round32 = (n2) => Math.round(n2 * 1e3) / 1e3;
+function renderAtlas(spec, previous) {
+  const lufs = spec.lufs ?? DEFAULT_LUFS;
+  const cues = kitCues(spec).filter((c) => c.recipe);
+  if (!cues.length) throw new Error("no cue in this kit has a recipe to render (own asset ids are not rendered)");
+  const parts2 = cues.map((c) => ({ name: c.name, r: renderCached(c.recipe, lufs), loop: c.loop }));
+  const fs = SAMPLE_RATE;
+  let cursor = ATLAS_PREROLL;
+  const regions = {};
+  const stats = {};
+  for (const p of parts2) {
+    const len = p.r.samples.length / fs;
+    const st = statOf(p.r, p.loop);
+    stats[p.name] = st;
+    regions[p.name] = { start: round32(cursor), end: round32(cursor + len), loop: p.loop, lufs: round32(st.lufs), peak: round32(st.peakDb), dc: round32(st.dc), seam: round32(st.seam), recipe: recipeKey(cues.find((c) => c.name === p.name).recipe, lufs) };
+    cursor = Math.ceil((cursor + len + ATLAS_GAP) * 1e3) / 1e3;
+  }
+  const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
+  const mix = new Float32Array(total);
+  for (const p of parts2) {
+    const at = Math.round(regions[p.name].start * fs);
+    mix.set(p.r.samples, at);
+  }
+  const wav = encodeWav(mix, fs);
+  const pcm = createHash4("sha256").update(wav.subarray(44)).digest("hex");
+  const manifest = {
+    format: ATLAS_FORMAT2,
+    file: ATLAS_FILE,
+    sampleRate: fs,
+    seconds: round32(total / fs),
+    bytes: wav.length,
+    sha256: createHash4("sha256").update(wav).digest("hex"),
+    pcm,
+    lufs,
+    cues: regions,
+    kit: spec
+  };
+  let droppedAsset;
+  if (previous?.asset) {
+    if (previous.recordedPcm === pcm) {
+      manifest.asset = previous.asset;
+      manifest.recordedPcm = pcm;
+    } else droppedAsset = previous.asset;
+  }
+  const files = {};
+  for (const p of parts2) files[p.name] = encodeWav(p.r.samples, fs);
+  return { wav, manifest, files, stats, ...droppedAsset ? { droppedAsset } : {} };
+}
+function normalizeAssetId(id) {
+  const m = /^(?:rbxassetid:\/\/)?(\d{1,20})$/.exec(String(id).trim());
+  if (!m || /^0+$/.test(m[1])) throw new Error(`not an asset id: ${JSON.stringify(id)} (expected rbxassetid://<number> from the upload)`);
+  return `rbxassetid://${m[1]}`;
+}
+function recordAtlas(manifest, wav, assetId) {
+  const id = normalizeAssetId(assetId);
+  const pcm = createHash4("sha256").update(wav.subarray(44)).digest("hex");
+  if (pcm !== manifest.pcm) throw new Error("the atlas WAV does not match its manifest (re-render, upload the new file, then record its id)");
+  return { ...manifest, asset: id, recordedPcm: pcm };
+}
+function atlasUsable(m) {
+  return !!m && typeof m.asset === "string" && m.recordedPcm === m.pcm;
+}
+function playableAssets(c, atlas) {
+  if (c.assets?.length) return c.assets.map((id) => ({ id: /^\d+$/.test(id) ? `rbxassetid://${id}` : id }));
+  if (c.recipe && atlasUsable(atlas) && atlas.cues[c.name]) {
+    const r = atlas.cues[c.name];
+    return [{ id: atlas.asset, region: [r.start, r.end], ...r.loop ? { loopRegion: [r.start, r.end] } : {} }];
+  }
+  if (c.native) return [{ id: `rbxasset://sounds/${c.native}` }];
+  return [];
+}
+function analyzeSfxKit(cues, stats, kit = {}) {
+  const issues = [];
+  const add = (severity, code, cue, message) => {
+    issues.push({ severity, code, cue, message });
+  };
+  const seen = /* @__PURE__ */ new Set();
+  const silent = [];
+  for (const c of cues) {
+    if (seen.has(c.name)) add("error", "sfx-duplicate-cue", c.name, `Two cues are named ${c.name}; SfxPlayer would only keep one`);
+    seen.add(c.name);
+    for (const id of c.assets ?? []) {
+      const nat = /^rbxasset:\/\/sounds\/(.+)$/.exec(id);
+      if (nat) {
+        if (!CLIENT_SOUNDS.includes(nat[1])) add("error", "sfx-unknown-native", c.name, `${id} does not ship with the Roblox client (client 0.749 has ${CLIENT_SOUNDS.length} sounds: see sfx_build mode=presets)`);
+      } else if (!/^(?:rbxassetid:\/\/)?\d+$/.test(id) || /^(?:rbxassetid:\/\/)?0+$/.test(id)) {
+        add("error", "sfx-placeholder-asset", c.name, `${JSON.stringify(id)} is not a Roblox asset id; upload the sound and use rbxassetid://<id>`);
+      }
+    }
+    if (c.native && !CLIENT_SOUNDS.includes(c.native)) add("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
+    if (playableAssets(c, kit.atlas).length === 0) silent.push(c.name);
+    const st = stats[c.name];
+    if (st) {
+      if (st.peakDb > -1 + 0.01) add("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
+      if (Math.abs(st.lufs - DEFAULT_LUFS) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target; it will sound ${st.lufs < DEFAULT_LUFS ? "quiet" : "loud"} next to the others`);
+      if (st.loop && st.seam > 4) add("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
+      if (Math.abs(st.dc) > 5e-3) add("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
+      const limit = c.category === "ui" ? 1.5 : 4;
+      if (!c.loop && st.seconds > limit) add("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
+    }
+    if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
+    if (c.category === "ui" && c.spatial) add("warning", "sfx-ui-spatial", c.name, "UI sounds belong to the player, not a place in the world: make it 2D (spatial: false)");
+    if (c.spatial) {
+      const r = c.rolloff;
+      if (!r || r.min >= r.max) add("warning", "sfx-3d-range", c.name, "3D cue without a valid rolloff (min < max studs)");
+      else if (r.max > 400) add("warning", "sfx-3d-range", c.name, `Heard up to ${r.max} studs away: most of the map hears it; keep 3D cues under 400 studs or make it 2D`);
+    }
+    if (c.volume > 3) add("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
+  }
+  if ((kit.maxVoices ?? 24) > 32) add("warning", "sfx-voice-budget", "*", `maxVoices ${kit.maxVoices} is above 32 voices; phones mix fewer sounds well`);
+  const loops = cues.filter((c) => c.loop).length;
+  if (loops > 8) add("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
+  if ((kit.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add("error", "sfx-import-limits", "*", `The atlas lasts ${kit.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
+  if ((kit.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add("error", "sfx-import-limits", "*", `The atlas is ${(kit.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
+  if (silent.length) add("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
+  const errors = issues.filter((i) => i.severity === "error").length;
+  const warnings = issues.length - errors;
+  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  return { cues: cues.length, silent, score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F", issues };
+}
+var COLUMN_WIDTH = 120;
+var TAB = 4;
+var luauKey2 = (k) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : `[${JSON.stringify(k)}]`;
+function luauScalar(v) {
+  if (v === null || v === void 0) return "nil";
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "number") return Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : "0";
+  if (typeof v === "string") return JSON.stringify(v);
+  return void 0;
+}
+function luauInline(v) {
+  const sc = luauScalar(v);
+  if (sc !== void 0) return sc;
+  if (Array.isArray(v)) return v.length ? `{ ${v.map(luauInline).join(", ")} }` : "{}";
+  const entries = Object.entries(v).filter(([, x]) => x !== void 0);
+  return entries.length ? `{ ${entries.map(([k, x]) => `${luauKey2(k)} = ${luauInline(x)}`).join(", ")} }` : "{}";
+}
+function luauValue2(v, depth, prefix) {
+  const inline = luauInline(v);
+  if (luauScalar(v) !== void 0 || depth * TAB + prefix + inline.length + 1 <= COLUMN_WIDTH) return inline;
+  const ind = "	".repeat(depth + 1);
+  const close = "	".repeat(depth);
+  if (Array.isArray(v)) return `{
+${v.map((x) => `${ind}${luauValue2(x, depth + 1, 0)},`).join("\n")}
+${close}}`;
+  const entries = Object.entries(v).filter(([, x]) => x !== void 0);
+  return `{
+${entries.map(([k, x]) => `${ind}${luauKey2(k)} = ${luauValue2(x, depth + 1, luauKey2(k).length + 3)},`).join("\n")}
+${close}}`;
+}
+var SFX_CONFIG_HEADER = "--!strict\n-- RGblox SFX config";
+function emitSfxConfigLuau(config2) {
+  return `${SFX_CONFIG_HEADER} (generated by sfx_build; SfxPlayer reads it). Regenerate with sfx_build rather than editing.
+local config = ${luauValue2(config2, 0, "local config = ".length)}
+
+return config
+`;
+}
+function compileSfxKit(spec, atlas) {
+  const name = (spec.name ?? "Game").replace(/[^A-Za-z0-9_]/g, "") || "Game";
+  const cues = kitCues(spec);
+  const lufs = spec.lufs ?? DEFAULT_LUFS;
+  const stats = {};
+  for (const c of cues) {
+    if (!c.recipe) continue;
+    const fromAtlas = atlas?.cues[c.name];
+    stats[c.name] = fromAtlas && atlas.lufs === lufs ? { seconds: fromAtlas.end - fromAtlas.start, loop: fromAtlas.loop, peakDb: fromAtlas.peak, lufs: fromAtlas.lufs, dc: fromAtlas.dc, seam: fromAtlas.seam } : statOf(renderCached(c.recipe, lufs), c.loop);
+  }
+  const compiled = cues.map((c) => {
+    const { recipe: _r, assets: _a3, native: _n, frequent: _f, ...rest } = c;
+    return { ...rest, assets: playableAssets(c, atlas) };
+  });
+  const maxVoices = Math.max(1, Math.round(spec.maxVoices ?? 24));
+  const qa = analyzeSfxKit(cues, stats, { maxVoices, atlas, ...atlas ? { atlasSeconds: atlas.seconds, atlasBytes: atlas.bytes } : {} });
+  const buses = { ...SFX_BUS_DEFAULTS, ...spec.buses ?? {} };
+  const config2 = {
+    version: 1,
+    name,
+    maxVoices,
+    buses,
+    materials: { ...FOOTSTEP_MATERIALS, ...spec.materials ?? {} },
+    cues: Object.fromEntries(
+      compiled.map((c) => [
+        c.name,
+        {
+          assets: c.assets.map((a) => ({ id: a.id, ...a.region ? { region: a.region } : {}, ...a.loopRegion ? { loopRegion: a.loopRegion } : {} })),
+          category: c.category,
+          spatial: c.spatial,
+          volume: c.volume,
+          pitch: c.pitch,
+          pitchJitter: c.pitchJitter,
+          volumeJitter: c.volumeJitter,
+          cooldown: c.cooldown,
+          maxVoices: c.maxVoices,
+          priority: c.priority,
+          loop: c.loop,
+          ...c.rolloff ? { rolloff: [c.rolloff.min, c.rolloff.max], rolloffMode: c.rolloff.mode } : {}
+        }
+      ])
+    )
+  };
+  return { name, cues: compiled, config: config2, configLuau: emitSfxConfigLuau(config2), qa, stats };
+}
+function analyzeWav(bytes) {
+  const d = decodeWav(bytes);
+  const mono = new Float32Array(d.frames);
+  for (const ch of d.data) for (let i = 0; i < d.frames; i++) mono[i] = mono[i] + ch[i] / d.channels;
+  const seconds = d.frames / d.sampleRate;
+  const issues = [];
+  if (d.sampleRate > IMPORT_LIMITS.sampleRate) issues.push({ severity: "error", code: "sfx-import-limits", message: `Sample rate ${d.sampleRate} Hz: Roblox imports audio at 48 kHz or less` });
+  if (seconds >= IMPORT_LIMITS.seconds) issues.push({ severity: "error", code: "sfx-import-limits", message: `Lasts ${seconds.toFixed(1)} s: Roblox imports audio shorter than 7 minutes` });
+  if (bytes.length >= IMPORT_LIMITS.bytes) issues.push({ severity: "error", code: "sfx-import-limits", message: `${(bytes.length / 1048576).toFixed(1)} MB: Roblox imports audio under 20 MB` });
+  if (!IMPORT_LIMITS.channels.includes(d.channels)) issues.push({ severity: "error", code: "sfx-import-limits", message: `${d.channels} channels: Roblox imports mono, stereo, 3.0 or 5.1` });
+  const pk = peakDb(mono);
+  const lufs = d.frames ? integratedLoudness(mono, d.sampleRate) : -Infinity;
+  const dc = dcOffset(mono);
+  if (pk > -1 + 0.01) issues.push({ severity: "warning", code: "sfx-clipping", message: `Peak ${pk.toFixed(2)} dBFS: keep peaks at or under -1 dBFS` });
+  if (Number.isFinite(lufs) && Math.abs(lufs - DEFAULT_LUFS) > 6) issues.push({ severity: "warning", code: "sfx-loudness-off", message: `Loudness ${lufs.toFixed(1)} LUFS (RGblox kits sit at ${DEFAULT_LUFS})` });
+  if (Math.abs(dc) > 5e-3) issues.push({ severity: "warning", code: "sfx-dc-offset", message: `DC offset ${dc.toFixed(3)}` });
+  return { sampleRate: d.sampleRate, channels: d.channels, bits: d.bits, seconds: round32(seconds), bytes: bytes.length, peakDb: round32(pk), lufs: Number.isFinite(lufs) ? round32(lufs) : -Infinity, dc: round32(dc), issues };
+}
+
+// src/tools/sound.ts
+var projectDirArg2 = external_exports.string().optional().describe("Game folder (default: cwd).");
+var packEnum = external_exports.enum(SFX_PACK_NAMES);
+var sfxBuildSchema = {
+  project_dir: projectDirArg2,
+  mode: external_exports.enum(["build", "render", "record", "runtime", "inspect", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), presets."),
+  pack: external_exports.union([packEnum, external_exports.array(packEnum)]).optional().describe("Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby."),
+  cues: external_exports.array(external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
+  name: external_exports.string().optional().describe("Kit name (default Game)."),
+  buses: external_exports.record(external_exports.string(), external_exports.number()).optional().describe("Bus volumes: master, ui, sfx, ambience, music."),
+  max_voices: external_exports.number().int().min(1).max(64).optional().describe("Voices playing at once (default 24)."),
+  lufs: external_exports.number().min(-36).max(-8).optional().describe("Loudness of rendered sounds (default -18 LUFS)."),
+  asset: external_exports.string().optional().describe("mode=record: the uploaded atlas id (rbxassetid://...)."),
+  split: external_exports.boolean().optional().describe("mode=render: also write one WAV per cue to audition."),
+  output: external_exports.string().optional().describe("Config .luau path (default src/shared/Audio/SfxConfig.luau)."),
+  assets_dir: external_exports.string().optional().describe("Atlas folder (default assets/sfx)."),
+  runtime_dir: external_exports.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox)."),
+  write: external_exports.boolean().optional().describe("Write files (default false: dry run)."),
+  file: external_exports.string().optional().describe("mode=inspect: .wav path inside the project.")
+};
+var SFX_USAGE = 'local SfxPlayer = require(ReplicatedStorage.Shared.RGblox.SfxPlayer); SfxPlayer.play("coin"); SfxPlayer.play("explosion", part)';
+var UPLOAD_STEP = "Upload the atlas WAV once yourself (Studio: Asset Manager > Import; or the Creator Dashboard; or Open Cloud). RGblox never uploads. Then sfx_build mode=record asset=rbxassetid://<id> write=true, then sfx_build write=true.";
+function kitFromArgs(a) {
+  const spec = {};
+  if (a.pack) spec.pack = a.pack;
+  if (Array.isArray(a.cues)) spec.cues = a.cues;
+  if (!spec.pack && !spec.cues) return void 0;
+  if (str(a.name)) spec.name = str(a.name);
+  if (a.buses) spec.buses = a.buses;
+  if (typeof a.max_voices === "number") spec.maxVoices = a.max_voices;
+  if (typeof a.lufs === "number") spec.lufs = a.lufs;
+  return spec;
+}
+function readManifest(file2) {
+  if (!existsSync12(file2)) return void 0;
+  const m = JSON.parse(readFileSync8(file2, "utf8"));
+  if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
+  return m;
+}
+var sha2562 = (b) => createHash5("sha256").update(b).digest("hex");
+async function sfxBuild(ctx, a) {
+  const mode = a.mode ?? "build";
+  if (mode === "presets") {
+    const presets = Object.fromEntries(
+      SFX_PRESET_NAMES.map((n2) => {
+        const p2 = SFX_PRESETS[n2];
+        return [n2, { family: p2.family, category: p2.category, spatial: p2.spatial, ...p2.loop ? { loop: true } : {}, ...p2.native ? { native: p2.native } : {}, description: p2.description }];
+      })
+    );
+    return ok(`SFX presets: ${SFX_PRESET_NAMES.length} presets, ${SFX_PACK_NAMES.length} packs, ${CLIENT_SOUNDS.length} client sounds, ${SFX_QA_RULES.length} QA rules.`, {
+      presets,
+      packs: Object.fromEntries(SFX_PACK_NAMES.map((n2) => [n2, SFX_PACKS[n2].cues])),
+      client_sounds: CLIENT_SOUNDS.map((f) => `rbxasset://sounds/${f}`),
+      buses: SFX_BUS_DEFAULTS,
+      footstep_materials: FOOTSTEP_MATERIALS,
+      recipe: { waves: WAVES, filters: FILTER_TYPES, layer: "wave, freq, freqEnd, slideCurve, vibrato{rate,depth st}, steps[[t,st]], duty, fm{ratio,index,indexEnd}, modes[[ratio,amp,t60]], pluck{decay,brightness}, attack, hold, decay, sustain, release, curve, gain dB, start, duration, filter{type,freq,freqEnd,q,gain}, tremolo{rate,depth}, drive, crush{bits,hold}", recipe: "layers, duration, echo{delay,feedback,mix}, loop, seed" },
+      import_limits: { max_mb: IMPORT_LIMITS.bytes / 1048576, max_seconds: IMPORT_LIMITS.seconds, max_sample_rate: IMPORT_LIMITS.sampleRate },
+      qa_rules: SFX_QA_RULES,
+      usage: SFX_USAGE
+    });
+  }
+  const p = openProject(ctx, a.project_dir);
+  const rootAbs = resolve8(p.root);
+  const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
+  const assetsDir = resolve8(rootAbs, str(a.assets_dir) ?? "assets/sfx");
+  if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep6)) return fail("assets_dir must be inside the project");
+  const atlasFile = join10(assetsDir, ATLAS_FILE);
+  const manifestFile = join10(assetsDir, "sfx-atlas.json");
+  if (mode === "inspect") {
+    const f = str(a.file);
+    if (!f) return fail("mode=inspect requires file (a .wav path inside the project).");
+    const target2 = inside(rootAbs, f, ".wav");
+    if (!target2) return fail("file must be a .wav path inside the project");
+    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
+    const report = analyzeWav(new Uint8Array(readFileSync8(target2)));
+    const errors = report.issues.filter((i) => i.severity === "error").length;
+    return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
+  }
+  if (mode === "runtime") {
+    if (!a.write) return ok("Dry run SfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/SfxPlayer.luau`, usage: SFX_USAGE, bytes: LUAU_RUNTIMES.SfxPlayer.length });
+    const r = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
+    return ok(`SfxPlayer: ${r.file} (${r.status}).`, { runtimes: [r], usage: SFX_USAGE });
+  }
+  const previous = readManifest(manifestFile);
+  if (mode === "record") {
+    if (!previous) return fail(`No sound atlas yet: run sfx_build mode=render write=true first (${rel2(rootAbs, manifestFile)}).`);
+    if (!existsSync12(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
+    const id = str(a.asset);
+    if (!id) return fail("mode=record requires asset (the id Roblox gave the uploaded atlas, rbxassetid://...).");
+    const recorded = recordAtlas(previous, new Uint8Array(readFileSync8(atlasFile)), id);
+    if (!a.write) return ok(`Dry run: would record ${recorded.asset} for ${rel2(rootAbs, atlasFile)} (${Object.keys(recorded.cues).length} cue(s)).`, { dry_run: true, asset: recorded.asset, cues: Object.keys(recorded.cues) });
+    writeFileSync8(manifestFile, prettyJson(recorded));
+    return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
+  }
+  const kit = kitFromArgs(a) ?? previous?.kit;
+  if (!kit) return fail("Give pack and/or cues (see sfx_build mode=presets), or render a kit first.");
+  if (mode === "render") {
+    const res2 = renderAtlas(kit, previous);
+    const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
+    if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
+    if (existsSync12(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
+    const unchanged = existsSync12(atlasFile) && sha2562(new Uint8Array(readFileSync8(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    mkdirSync7(assetsDir, { recursive: true });
+    if (!unchanged) writeFileSync8(atlasFile, res2.wav);
+    writeFileSync8(manifestFile, prettyJson(res2.manifest));
+    const split = [];
+    if (a.split) {
+      mkdirSync7(join10(assetsDir, "cues"), { recursive: true });
+      for (const [name, wav] of Object.entries(res2.files)) {
+        const f = join10(assetsDir, "cues", `${name}.wav`);
+        writeFileSync8(f, wav);
+        split.push(rel2(rootAbs, f));
+      }
+    }
+    const kept = res2.manifest.asset;
+    return ok(`${unchanged ? "Sound atlas unchanged" : "Wrote sound atlas"} ${rel2(rootAbs, atlasFile)} (${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB)${kept ? `; ${kept} still matches` : ""}.`, {
+      status: unchanged ? "unchanged" : "written",
+      file: rel2(rootAbs, atlasFile),
+      manifest: rel2(rootAbs, manifestFile),
+      ...split.length ? { split } : {},
+      ...summary,
+      ...kept ? { asset: kept } : { next: [UPLOAD_STEP] },
+      ...res2.droppedAsset ? { note: `The atlas changed, so ${res2.droppedAsset} no longer matches it: upload the new file and record its id.` } : {}
+    });
+  }
+  const res = compileSfxKit(kit, previous);
+  const cues = res.cues.map((c) => ({
+    name: c.name,
+    category: c.category,
+    spatial: c.spatial,
+    loop: c.loop,
+    source: c.assets.length === 0 ? "silent" : c.assets[0].region ? "atlas" : c.assets[0].id.startsWith("rbxasset://") ? "native" : "asset"
+  }));
+  const head = `SFX kit ${res.name}: ${cues.length} cue(s), QA ${res.qa.grade} (${res.qa.score}/100)`;
+  const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
+  const out = inside(rootAbs, outRel, ".luau");
+  if (!out) return fail("output must be a .luau path inside the project");
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
+  const notes = [];
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname2(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
+  const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
+  const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
+  if (!a.write) {
+    return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
+  }
+  if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
+  mkdirSync7(dirname2(out), { recursive: true });
+  writeFileSync8(out, res.configLuau);
+  const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  const silent = cues.filter((c) => c.source === "silent").map((c) => c.name);
+  return ok(`Wrote ${rel2(rootAbs, out)} (${head}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out),
+    ...land2.data,
+    runtimes: [runtime],
+    cues,
+    qa: res.qa,
+    ...notes.length ? { notes } : {},
+    usage,
+    next: [
+      ...silent.length ? [`${silent.length} cue(s) are silent until the atlas is uploaded: sfx_build mode=render write=true, then ${UPLOAD_STEP}`] : [],
+      "studio_push (dry run, then confirm) puts the config and SfxPlayer in Studio; Rojo is not needed."
+    ]
+  });
+}
+
+// src/tools/skills.ts
+import { existsSync as existsSync13, readdirSync as readdirSync6, readFileSync as readFileSync9 } from "node:fs";
+import { dirname as dirname3, join as join11, resolve as resolve9, sep as sep7 } from "node:path";
 import { fileURLToPath } from "node:url";
-var here = dirname2(fileURLToPath(import.meta.url));
+var here = dirname3(fileURLToPath(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
-    env.CLAUDE_PLUGIN_ROOT ? join10(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
-    env.PLUGIN_ROOT ? join10(env.PLUGIN_ROOT, "skills") : void 0,
+    env.CLAUDE_PLUGIN_ROOT ? join11(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
+    env.PLUGIN_ROOT ? join11(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
-    resolve8(here, "..", "skills"),
+    resolve9(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
-    resolve8(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
+    resolve9(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
   ];
   for (const dir of candidates) {
-    if (dir && existsSync12(dir)) return resolve8(dir);
+    if (dir && existsSync13(dir)) return resolve9(dir);
   }
   return void 0;
 }
@@ -52664,15 +54247,15 @@ function stripFrontmatter(md) {
   return md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 function listSkills(skillsDir) {
-  const root = resolve8(skillsDir);
-  if (!existsSync12(root)) return [];
+  const root = resolve9(skillsDir);
+  if (!existsSync13(root)) return [];
   const entries = [];
   for (const d of readdirSync6(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync12(join10(root, d.name, "SKILL.md"))) continue;
-    const refsDir = join10(root, d.name, "references");
+    if (!existsSync13(join11(root, d.name, "SKILL.md"))) continue;
+    const refsDir = join11(root, d.name, "references");
     let refs;
-    if (existsSync12(refsDir)) {
+    if (existsSync13(refsDir)) {
       const files = readdirSync6(refsDir).filter((f) => f.endsWith(".md")).sort();
       if (files.length) refs = files;
     }
@@ -52687,15 +54270,15 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (reference !== void 0 && !/^[a-z0-9][a-z0-9.-]*\.md$/.test(reference)) {
     throw new Error(`Invalid reference name "${reference}"`);
   }
-  const rootAbs = resolve8(skillsDir);
-  const target2 = reference ? resolve8(rootAbs, name, "references", reference) : resolve8(rootAbs, name, "SKILL.md");
-  if (!target2.startsWith(rootAbs + sep6)) {
+  const rootAbs = resolve9(skillsDir);
+  const target2 = reference ? resolve9(rootAbs, name, "references", reference) : resolve9(rootAbs, name, "SKILL.md");
+  if (!target2.startsWith(rootAbs + sep7)) {
     throw new Error("Refusing to read outside the skills directory");
   }
-  if (!existsSync12(target2)) {
+  if (!existsSync13(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync8(target2, "utf8");
+  const raw = readFileSync9(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -52786,31 +54369,31 @@ function computePlan(project, live, opts = {}) {
       if (n2.path.length === 2) issues.push({ kind: "script-sync", path: n2.path, code: "owned-by-script-sync", message: "Scripts here are synced by Studio's Script Sync; RGblox does not write them" });
       return;
     }
-    const L = liveIdx.get(key);
+    const L2 = liveIdx.get(key);
     if (n2.isService) {
       const why2 = [];
       const wire2 = { k: "update", p: n2.path };
-      diffFields(n2, L, wire2, why2);
+      diffFields(n2, L2, wire2, why2);
       if (why2.length) updates.push({ kind: "update", path: n2.path, className: n2.className, why: why2, wire: wire2 });
       for (const c of n2.children) visit2(c);
       return;
     }
-    if (!L) {
+    if (!L2) {
       createSubtree(n2, "new");
       return;
     }
-    if (L.dup) {
+    if (L2.dup) {
       blockedKeys.add(key);
-      issues.push({ kind: "blocked", path: n2.path, code: "ambiguous", message: `${L.dup} live instances share this path; RGblox will not modify them` });
+      issues.push({ kind: "blocked", path: n2.path, code: "ambiguous", message: `${L2.dup} live instances share this path; RGblox will not modify them` });
       return;
     }
-    if (L.c !== n2.className) {
-      if (L.m) {
-        deletes.push({ kind: "delete", path: n2.path, className: L.c, why: [`class ${L.c} -> ${n2.className}`], wire: { k: "delete", p: n2.path } });
-        createSubtree(n2, `replace ${L.c}`);
+    if (L2.c !== n2.className) {
+      if (L2.m) {
+        deletes.push({ kind: "delete", path: n2.path, className: L2.c, why: [`class ${L2.c} -> ${n2.className}`], wire: { k: "delete", p: n2.path } });
+        createSubtree(n2, `replace ${L2.c}`);
       } else {
         blockedKeys.add(key);
-        issues.push({ kind: "conflict", path: n2.path, code: "class-mismatch-unmanaged", message: `Live ${L.c} is not managed by RGblox but the folder defines ${n2.className}` });
+        issues.push({ kind: "conflict", path: n2.path, code: "class-mismatch-unmanaged", message: `Live ${L2.c} is not managed by RGblox but the folder defines ${n2.className}` });
       }
       return;
     }
@@ -52819,29 +54402,29 @@ function computePlan(project, live, opts = {}) {
     let conflict;
     if (n2.source !== void 0) {
       const h = contentHash(n2.source);
-      if (L.h !== h) {
+      if (L2.h !== h) {
         const rec = last[key];
-        if (L.h === "unreadable") {
+        if (L2.h === "unreadable") {
           conflict = { kind: "blocked", path: n2.path, code: "source-unreadable", message: "Studio did not allow reading this script's Source" };
-        } else if (!L.m && !opts.force) {
+        } else if (!L2.m && !opts.force) {
           conflict = { kind: "conflict", path: n2.path, code: "unmanaged-differs", message: "Live script is not managed by RGblox and differs from the folder. Pull it first, or push with force" };
-        } else if (L.m && rec?.h && rec.h !== L.h && !opts.force) {
+        } else if (L2.m && rec?.h && rec.h !== L2.h && !opts.force) {
           conflict = { kind: "conflict", path: n2.path, code: "changed-in-studio", message: "Script was edited in Studio since the last push. Pull to keep Studio's version, or push with force" };
         } else {
           wire.src = n2.source;
-          if (L.h) wire.expect = L.h;
+          if (L2.h) wire.expect = L2.h;
           why.push("source");
         }
       }
-      if (n2.runContext && n2.className === "Script" && L.rc !== n2.runContext) {
+      if (n2.runContext && n2.className === "Script" && L2.rc !== n2.runContext) {
         wire.rc = n2.runContext;
         why.push("runContext");
       }
     }
-    diffFields(n2, L, wire, why);
+    diffFields(n2, L2, wire, why);
     if (conflict) {
       issues.push(conflict);
-    } else if (!L.m) {
+    } else if (!L2.m) {
       wire.mark = true;
       why.push(why.length ? "mark" : "adopt");
     }
@@ -52851,26 +54434,26 @@ function computePlan(project, live, opts = {}) {
   };
   for (const svc of project.tree.children) visit2(svc);
   const deletedKeys = /* @__PURE__ */ new Set();
-  for (const L of [...live.nodes].sort((a, b) => a.p.length - b.p.length)) {
-    const key = pathKey(L.p);
+  for (const L2 of [...live.nodes].sort((a, b) => a.p.length - b.p.length)) {
+    const key = pathKey(L2.p);
     if (localIdx.has(key)) continue;
-    if (L.p.length < 2) continue;
-    if (isDescendantKey(L.p, deletedKeys) || isDescendantKey(L.p, blockedKeys) || isDescendantKey(L.p, recreated)) continue;
-    const parentLocal = localIdx.get(pathKey(L.p.slice(0, -1)));
+    if (L2.p.length < 2) continue;
+    if (isDescendantKey(L2.p, deletedKeys) || isDescendantKey(L2.p, blockedKeys) || isDescendantKey(L2.p, recreated)) continue;
+    const parentLocal = localIdx.get(pathKey(L2.p.slice(0, -1)));
     if (parentLocal?.scriptSyncOwned) continue;
-    if (L.dup) {
-      issues.push({ kind: "blocked", path: L.p, code: "ambiguous", message: `${L.dup} live instances share this path; left untouched` });
+    if (L2.dup) {
+      issues.push({ kind: "blocked", path: L2.p, code: "ambiguous", message: `${L2.dup} live instances share this path; left untouched` });
       blockedKeys.add(key);
       continue;
     }
-    if (L.m) {
-      deletes.push({ kind: "delete", path: L.p, className: L.c, why: ["managed-removed"], wire: { k: "delete", p: L.p } });
+    if (L2.m) {
+      deletes.push({ kind: "delete", path: L2.p, className: L2.c, why: ["managed-removed"], wire: { k: "delete", p: L2.p } });
       deletedKeys.add(key);
     } else if (opts.allowDeleteUnmanaged && parentLocal && !parentLocal.isService && !parentLocal.ignoreUnknownInstances) {
-      deletes.push({ kind: "delete", path: L.p, className: L.c, why: ["unmanaged-removed (allow_delete_unmanaged)"], wire: { k: "delete", p: L.p } });
+      deletes.push({ kind: "delete", path: L2.p, className: L2.c, why: ["unmanaged-removed (allow_delete_unmanaged)"], wire: { k: "delete", p: L2.p } });
       deletedKeys.add(key);
     } else {
-      issues.push({ kind: "unmanaged", path: L.p, code: "unmanaged-kept", message: `${L.c} exists in Studio only and is not managed by RGblox; kept` });
+      issues.push({ kind: "unmanaged", path: L2.p, code: "unmanaged-kept", message: `${L2.c} exists in Studio only and is not managed by RGblox; kept` });
       blockedKeys.add(key);
     }
   }
@@ -52899,10 +54482,10 @@ function computePlan(project, live, opts = {}) {
     }
   };
 }
-function diffFields(n2, L, wire, why) {
+function diffFields(n2, L2, wire, why) {
   const props = {};
   for (const [k, v] of Object.entries(n2.properties)) {
-    if (!valuesEqual(v, L?.pr?.[k])) props[k] = v;
+    if (!valuesEqual(v, L2?.pr?.[k])) props[k] = v;
   }
   if (Object.keys(props).length) {
     wire.props = props;
@@ -52911,7 +54494,7 @@ function diffFields(n2, L, wire, why) {
   const attrs = {};
   for (const [k, v] of Object.entries(n2.attributes)) {
     if (k === MARKER_ATTRIBUTE) continue;
-    if (!valuesEqual(v, L?.a?.[k])) attrs[k] = v;
+    if (!valuesEqual(v, L2?.a?.[k])) attrs[k] = v;
   }
   if (Object.keys(attrs).length) {
     wire.attrs = attrs;
@@ -52937,8 +54520,8 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync13, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname3, posix as posix6, relative as relative5, resolve as resolve9, sep as sep7 } from "node:path";
+import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname4, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -52952,12 +54535,12 @@ function pullCaptureRequest(project, scope, only) {
   };
 }
 function toRel(root, abs2) {
-  return relative5(root, abs2).split(sep7).join(posix6.sep);
+  return relative5(root, abs2).split(sep8).join(posix6.sep);
 }
 function safeJoin(root, relDir, name) {
-  const abs2 = resolve9(root, relDir, name);
-  const rootAbs = resolve9(root);
-  if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep7)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
+  const abs2 = resolve10(root, relDir, name);
+  const rootAbs = resolve10(root);
+  if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep8)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
   return abs2;
 }
 function computePull(project, captured, scope) {
@@ -52979,8 +54562,8 @@ function computePull(project, captured, scope) {
   const hasScriptDescendant = (n2) => (childrenOf.get(pathKey(n2.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
     const abs2 = safeJoin(project.root, "", relFile);
-    if (existsSync13(abs2)) {
-      const cur = readFileSync9(abs2, "utf8");
+    if (existsSync14(abs2)) {
+      const cur = readFileSync10(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -53061,7 +54644,7 @@ function computePull(project, captured, scope) {
     }
     if (n2.c === "Folder" || hasScriptDescendant(n2)) {
       const dir = local?.dir ?? posix6.join(relDir, name);
-      if (!existsSync13(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      if (!existsSync14(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n2.c !== "Folder" || n2.a || n2.pr) {
         const meta3 = {};
         if (n2.c !== "Folder") meta3.className = n2.c;
@@ -53121,10 +54704,10 @@ function applyPull(project, plan) {
   for (const w of plan.writes) {
     const abs2 = safeJoin(project.root, "", w.file);
     if (w.dir) {
-      mkdirSync7(abs2, { recursive: true });
+      mkdirSync8(abs2, { recursive: true });
     } else {
-      mkdirSync7(dirname3(abs2), { recursive: true });
-      writeFileSync8(abs2, w.content ?? "");
+      mkdirSync8(dirname4(abs2), { recursive: true });
+      writeFileSync9(abs2, w.content ?? "");
     }
     written.push(toRel(project.root, abs2));
   }
@@ -53384,7 +54967,7 @@ async function snapshotRestore(ctx, args) {
 }
 
 // src/tools/registry.ts
-var projectDirArg2 = external_exports.string().optional().describe("Game folder (default: cwd).");
+var projectDirArg3 = external_exports.string().optional().describe("Game folder (default: cwd).");
 var studioIdArg = external_exports.string().optional().describe("Studio id from rgblox_status (needed if multiple Studios open).");
 var liveStateArg = external_exports.string().optional().describe("Plan-only: raw execute_luau probe output.");
 async function guarded(fn) {
@@ -53415,7 +54998,7 @@ function registerTools(server, ctx) {
     "rgblox_status",
     {
       description: "Connection, open Studios, target, tool drift, project mode, snapshots, guard mode. Read-only.",
-      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg },
+      inputSchema: { project_dir: projectDirArg3, studio_id: studioIdArg },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
     async (a) => {
@@ -53466,7 +55049,7 @@ function registerTools(server, ctx) {
     {
       description: "Summarize project mode (native/script-sync/rojo), counts, and tree outline. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         under: external_exports.string().optional().describe('Subtree path, e.g. "ServerScriptService.Server".'),
         max_depth: external_exports.number().int().min(1).max(20).optional(),
         cursor: external_exports.number().int().min(0).optional(),
@@ -53499,7 +55082,7 @@ function registerTools(server, ctx) {
         project_file: p.projectFile,
         has_rgblox_json: p.hasConfigFile,
         emit_legacy_scripts: p.emitLegacyScripts,
-        rojo: { project_file: existsSync14(resolve10(p.root, "default.project.json")), binary: rojoBin ?? null },
+        rojo: { project_file: existsSync15(resolve11(p.root, "default.project.json")), binary: rojoBin ?? null },
         counts,
         issues: p.issues.length,
         tree: rows.slice(cursor, cursor + limit),
@@ -53511,7 +55094,7 @@ function registerTools(server, ctx) {
     "project_validate",
     {
       description: "Validate rgblox.json, *.project.json, models, meta, names. Read-only.",
-      inputSchema: { project_dir: projectDirArg2 },
+      inputSchema: { project_dir: projectDirArg3 },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
     async (a) => {
@@ -53531,7 +55114,7 @@ function registerTools(server, ctx) {
     {
       description: "Generate sourcemap.json for luau-lsp (no external sync tool required). Writes only if write=true.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         write: external_exports.boolean().optional().describe("Write file (default false)."),
         output: external_exports.string().optional().describe("Output .json inside project (default sourcemap.json)."),
         include_non_scripts: external_exports.boolean().optional()
@@ -53548,11 +55131,11 @@ function registerTools(server, ctx) {
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve10(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve10(p.root) + sep8) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync8(dirname4(out), { recursive: true });
-      writeFileSync9(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative6(p.root, out).split(sep8).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep8).join(posix7.sep), nodes });
+      const out = resolve11(p.root, a.output ?? "sourcemap.json");
+      if (!out.startsWith(resolve11(p.root) + sep9) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync9(dirname5(out), { recursive: true });
+      writeFileSync10(out, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative6(p.root, out).split(sep9).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep9).join(posix7.sep), nodes });
     }
   );
   reg(
@@ -53560,7 +55143,7 @@ function registerTools(server, ctx) {
     {
       description: "Run verify ladder: schema, StyLua, selene, luau-lsp, Lune tests. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         steps: external_exports.array(external_exports.enum(ALL_STEPS)).optional(),
         files: external_exports.array(external_exports.string()).optional().describe("Relative file paths to check."),
         download_definitions: external_exports.boolean().optional().describe("Opt-in download of pinned Roblox type definitions.")
@@ -53583,7 +55166,7 @@ function registerTools(server, ctx) {
     {
       description: "Diff folder vs live Studio DataModel; returns ops and plan_hash. Read-only.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         studio_id: studioIdArg,
         live_state: liveStateArg,
         allow_delete_unmanaged: external_exports.boolean().optional(),
@@ -53600,7 +55183,7 @@ function registerTools(server, ctx) {
     {
       description: "Push folder to Studio. Dry-run by default; confirm=plan_hash snapshots, applies, verifies. Never publishes.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         studio_id: studioIdArg,
         confirm: external_exports.string().optional().describe("Approved plan_hash from dry-run."),
         live_state: liveStateArg,
@@ -53617,7 +55200,7 @@ function registerTools(server, ctx) {
     {
       description: "Pull Studio scripts (or scope=all models) into folder. Dry-run by default; confirm=pull_hash.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         studio_id: studioIdArg,
         scope: external_exports.enum(["scripts", "all"]).optional(),
         paths: external_exports.array(external_exports.string()).optional().describe('Paths to pull, e.g. ["ServerScriptService.Server"].'),
@@ -53633,7 +55216,7 @@ function registerTools(server, ctx) {
     {
       description: "Save live managed tree state to .rgblox/snapshots/.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         studio_id: studioIdArg,
         reason: external_exports.string().max(200).optional(),
         paths: external_exports.array(external_exports.string()).optional(),
@@ -53648,7 +55231,7 @@ function registerTools(server, ctx) {
     "snapshot_restore",
     {
       description: "Restore snapshot. No id=list; id=dry-run restore_hash; confirm=apply.",
-      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, id: external_exports.string().optional(), confirm: external_exports.string().optional() },
+      inputSchema: { project_dir: projectDirArg3, studio_id: studioIdArg, id: external_exports.string().optional(), confirm: external_exports.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     (a) => snapshotRestore(ctx, a)
@@ -53657,7 +55240,7 @@ function registerTools(server, ctx) {
     "verify_playtest",
     {
       description: "Run tests/playtest/*.json in Studio (no scenario=list). Desktop only.",
-      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, scenario: external_exports.string().optional().describe('Scenario file or "all".') },
+      inputSchema: { project_dir: projectDirArg3, studio_id: studioIdArg, scenario: external_exports.string().optional().describe('Scenario file or "all".') },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -53678,7 +55261,7 @@ function registerTools(server, ctx) {
     "studio_selftest",
     {
       description: 'Selftest Studio integration in temp ServerStorage folder. Requires confirm="run-selftest".',
-      inputSchema: { project_dir: projectDirArg2, studio_id: studioIdArg, confirm: external_exports.string().optional() },
+      inputSchema: { project_dir: projectDirArg3, studio_id: studioIdArg, confirm: external_exports.string().optional() },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -53697,9 +55280,9 @@ function registerTools(server, ctx) {
       const report = await runSelftest(session, studio);
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
-        const dir = resolve10(root, ".rgblox");
-        mkdirSync8(dir, { recursive: true });
-        writeFileSync9(resolve10(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
+        const dir = resolve11(root, ".rgblox");
+        mkdirSync9(dir, { recursive: true });
+        writeFileSync10(resolve11(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
       } catch {
       }
       const failedChecks = report.checks.filter((c) => c.ok === false).map((c) => c.id);
@@ -53710,7 +55293,7 @@ function registerTools(server, ctx) {
     "rojo_build",
     {
       description: "Optional Rojo adapter: run `rojo build` only when the project uses Rojo.",
-      inputSchema: { project_dir: projectDirArg2, output: external_exports.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
+      inputSchema: { project_dir: projectDirArg3, output: external_exports.string().optional().describe("Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.") },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (a) => {
@@ -53718,9 +55301,9 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve10(p.root, outRel);
-      if (!out.startsWith(resolve10(p.root) + sep8) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync8(dirname4(out), { recursive: true });
+      const out = resolve11(p.root, outRel);
+      if (!out.startsWith(resolve11(p.root) + sep9) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync9(dirname5(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -53751,7 +55334,7 @@ function registerTools(server, ctx) {
   reg(
     "compact_prompt",
     {
-      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      description: "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, sfx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       inputSchema: {
         input: external_exports.string().describe("Prompt text to compile, or model output to strip."),
         mode: external_exports.enum(["compile", "strip"]).optional().describe("compile (default) or strip."),
@@ -53774,7 +55357,7 @@ function registerTools(server, ctx) {
     {
       description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
         template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
@@ -53800,13 +55383,13 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve10(p.root);
+      const rootAbs = resolve11(p.root);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve10(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync10(target2, "utf8"));
+        const target2 = resolve11(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync11(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -53829,14 +55412,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve10(rootAbs, outRel);
+      const out = resolve11(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync8(dirname4(out), { recursive: true });
-      writeFileSync9(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
+      mkdirSync9(dirname5(out), { recursive: true });
+      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa });
     }
@@ -53846,7 +55429,7 @@ function registerTools(server, ctx) {
     {
       description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
         template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
@@ -53880,14 +55463,14 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve10(p.root);
+      const rootAbs = resolve11(p.root);
       if (mode === "icons") return iconsMode(rootAbs, a);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve10(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync10(target2, "utf8"));
+        const target2 = resolve11(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync11(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -53932,22 +55515,22 @@ function registerTools(server, ctx) {
         );
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve10(rootAbs, outRel);
+      const out = resolve11(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync8(dirname4(out), { recursive: true });
-      writeFileSync9(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
+      mkdirSync9(dirname5(out), { recursive: true });
+      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
-        const ctrlOut = resolve10(rootAbs, ctrlOutRel);
-        if (!ctrlOut.startsWith(rootAbs + sep8) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync8(dirname4(ctrlOut), { recursive: true });
-        writeFileSync9(ctrlOut, res.controller);
-        controllerRel = relative6(rootAbs, ctrlOut).split(sep8).join(posix7.sep);
+        const ctrlOut = resolve11(rootAbs, ctrlOutRel);
+        if (!ctrlOut.startsWith(rootAbs + sep9) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
+        mkdirSync9(dirname5(ctrlOut), { recursive: true });
+        writeFileSync10(ctrlOut, res.controller);
+        controllerRel = relative6(rootAbs, ctrlOut).split(sep9).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
       return ok(
@@ -53961,7 +55544,7 @@ function registerTools(server, ctx) {
     {
       description: "Build AAA Roblox world zones (6 biomes, 8 lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
-        project_dir: projectDirArg2,
+        project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
         biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
         lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
@@ -53989,7 +55572,7 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve10(p.root);
+      const rootAbs = resolve11(p.root);
       if (mode === "lighting") {
         const rig = compileLightingRig(a.lighting);
         const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
@@ -54003,19 +55586,19 @@ function registerTools(server, ctx) {
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
-        const lOut = resolve10(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep8) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync8(dirname4(lOut), { recursive: true });
-        writeFileSync9(lOut, rig.luauApplier);
-        const rel4 = relative6(rootAbs, lOut).split(sep8).join(posix7.sep);
+        const lOut = resolve11(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync9(dirname5(lOut), { recursive: true });
+        writeFileSync10(lOut, rig.luauApplier);
+        const rel4 = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
         return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
       }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve10(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep8) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync14(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync10(target2, "utf8"));
+        const target2 = resolve11(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync11(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -54044,31 +55627,31 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve10(rootAbs, outRel);
+      const out = resolve11(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep8) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync8(dirname4(out), { recursive: true });
-      writeFileSync9(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep8).join(posix7.sep);
+      mkdirSync9(dirname5(out), { recursive: true });
+      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
-        const tOut = resolve10(rootAbs, tOutRel);
-        if (!tOut.startsWith(rootAbs + sep8) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync8(dirname4(tOut), { recursive: true });
-        writeFileSync9(tOut, res.terrainScript);
-        terrainRel = relative6(rootAbs, tOut).split(sep8).join(posix7.sep);
+        const tOut = resolve11(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep9) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync9(dirname5(tOut), { recursive: true });
+        writeFileSync10(tOut, res.terrainScript);
+        terrainRel = relative6(rootAbs, tOut).split(sep9).join(posix7.sep);
       }
       let lightingRel;
       if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
-        const lOut = resolve10(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep8) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync8(dirname4(lOut), { recursive: true });
-        writeFileSync9(lOut, res.lightingRig.luauApplier);
-        lightingRel = relative6(rootAbs, lOut).split(sep8).join(posix7.sep);
+        const lOut = resolve11(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync9(dirname5(lOut), { recursive: true });
+        writeFileSync10(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(
@@ -54104,6 +55687,15 @@ function registerTools(server, ctx) {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
     async (a) => vfxBuild(ctx, a)
+  );
+  reg(
+    "sfx_build",
+    {
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      inputSchema: sfxBuildSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    },
+    async (a) => sfxBuild(ctx, a)
   );
   return names;
 }
