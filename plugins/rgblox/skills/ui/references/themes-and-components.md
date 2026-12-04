@@ -74,12 +74,15 @@ the blueprint:
 
 | Template | Blueprint inputs |
 | --- | --- |
-| `main-menu` | `title` (game name, display font), `subtitle` (tagline), `items` (up to 5 `{ name, icon }`; the first leads) |
+| `main-menu` | `title` (game name, display font), `subtitle` (tagline), `items` (up to 5 `{ name, icon }`; the first leads), `news` (`{ title, body }`; no news card without it) |
 | `pause` | `title`, `items` (up to 4 actions; the first leads, Leave or Lobby turns red), `settings` (up to 4 toggles or sliders) |
 | `results` | `title` (VICTORY, DEFEAT...), `subtitle` (placement), `items` (up to 4 stats `{ name, value, icon }`), `currencies` (rewards), `bars[0]` (level) |
 | `codes` | `title`, `subtitle` (where codes come from); the status line under REDEEM is empty for the server's answer |
-| `rebirth` | `title`, `subtitle` (what resets, what stays), `items` (up to 3 gains `{ name, value, icon }`), `bars[0]` (cost) |
+| `rebirth` | `title`, `subtitle` (what resets, what stays), `items` (up to 3 gains `{ name, value, icon }`), `bars[0]` (cost), `multiplier` (`["x2", "x3"]`: now, next) |
 
+- Entries in any script get unique instance names (`EpeeButton`, `Entry2Button`). A stat or reward `icon` may be an
+  asset id (`rbxassetid://...` or digits) to show an uploaded image. The buttons of `main-menu`, `pause` and
+  `results` are the game's to wire; the controller binds Escape only on screens with a `CloseButton`.
 - Fonts by role: `font: "display"` gives any text node the theme's title font, `font: "body"` its body font. Keep to
   those two; a third family is allowed, a fourth raises `font-overload`.
 - Bars: `variant` (`primary`, `secondary`, `success`, `danger`, `warning`, `surface`) colours the fill from the theme,

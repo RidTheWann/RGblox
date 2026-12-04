@@ -79,6 +79,17 @@ For depth: shadow frames placed beside each surface (rejected: a frame takes a s
 care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its `UICorner`, no layout slot). If
 `UIShadow` does not render somewhere, the surface is simply flat.
 
+For QA warnings that repeat by design: one warning per offending node (rejected: a grid of twenty slots with the
+card's radius costs 100 points for one decision, and buries every other warning) or one per rounded parent that names
+its offending children (chosen). Corners of half the shorter side or more are pills, a shape of their own, and are not
+compared. For template copy: defaults for every text (rejected for news: a made-up update note ships as if it were
+the game's) or defaults only where a neutral value exists (chosen: the main menu has no news card unless `news` is
+given; rebirth multipliers default to x2 and x3 and take `multiplier`).
+
+For dry runs: return the whole model and the Luau code (rejected: a styled screen with icons ran to tens of
+thousands of tokens, past the tools' token budget) or collapse each native icon to one node and report the Luau by
+its line count (chosen). This changes the dry-run contract for existing callers; `write: true` is unchanged.
+
 ## Decision
 
 - **No emoji.** Emoji and pictographic symbols (Unicode Extended_Pictographic except the (c), (R) and TM marks, the
@@ -178,8 +189,12 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   2 px or less. Tracks and switches are pills unless the theme's radius is under 6. An explicit `cornerRadius` is
   kept as given.
 - **Screens**: main-menu, pause, results, codes and rebirth join the twelve templates (17). Each takes the game's
-  title, items, stats, currencies and bars from the blueprint, and its defaults read like a real game (a named world,
-  real stats, an update note), never filler. Every template's top-level pieces stay apart at phone, tablet and desktop
+  title, items, stats, currencies, bars, news (`news: { title, body }`, main menu only; no news card without it) and
+  multipliers (`multiplier`, rebirth) from the blueprint, and its defaults read like a real game (a named world, real
+  stats), never filler or made-up news. Entry names become unique instance names in any script ("Épée" gives
+  `EpeeButton`, a name in Cyrillic or Japanese `Entry2Button`, repeats a number). A stat or reward with an asset id
+  shows that image; a menu or pause button with one keeps its word and no icon. RESUME, close and the menu buttons
+  are the game's to wire: the controller binds Escape only on screens with a `CloseButton`. Every template's top-level pieces stay apart at phone, tablet and desktop
   sizes: the HUD and combat-HUD left docks are narrower so they clear the bottom bars on phones.
 - **Fonts and bars**: any text node can ask for the theme's fonts by role (`font: "display"` for titles, `"body"` for
   text). A bar takes its fill from a theme colour (`variant`, success by default; `barColor` still wins), so template
@@ -187,10 +202,12 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   the rest of the bar, so the two stay apart on bars of any shape.
 - **QA**: besides `emoji-text`, warnings for an unknown icon name (`unknown-icon`, with the closest name), content
   icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), filler copy
-  (`placeholder-copy`: lorem ipsum, John Doe, Acme, "placeholder", TODO, a bare "Label", "Item 1"), more than three
-  font families on one screen (`font-overload`, weights of one family counting once), a rounded child as round as its
-  rounded parent (`radius-nesting`; pills, scale corners and square parents are skipped), and buttons whose label is a
-  lone typed symbol (`text-glyph-button`, naming the icon to use). 19 rules; `GUI_QA_RULES` lists every code and a
+  (`placeholder-copy`: lorem ipsum, John Doe, Acme, "placeholder", a leading TODO or FIXME, a bare "Label", "Item 1";
+  chat prompts, "TBD" and words such as "todo list" pass), more than three
+  font families on one screen (`font-overload`, weights of one family counting once), rounded children as round as
+  their rounded parent (`radius-nesting`, one warning per parent naming them; pills, scale corners and square parents
+  are skipped), and buttons whose own label is a lone typed symbol (`text-glyph-button`, naming the icon to use; a
+  badge such as "!" is not the label). 19 rules; `GUI_QA_RULES` lists every code and a
   test keeps it in step with the source.
 - **Lean dry runs**: a dry run's `model` shows each native icon as one node (its container with `icon` and `parts`)
   and a Luau build by its line count (`luau_lines`) instead of the code, so the answer stays small; `write: true`
@@ -234,7 +251,10 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   screen in every style and theme; every style's Luau builder runs under Lune and passes luau-lsp `--!strict`.
 - Screens and the anti-slop rules: `tests/gui-design.test.ts` ("anti-slop QA rules", "screen templates"): filler copy
   caught in labels, buttons and placeholders while real copy passes; font roles; one `font-overload` per screen with
-  weights of a family counted once; `radius-nesting` with its exceptions; glyph buttons with the icon to use; the five
+  weights of a family counted once; `radius-nesting` once per parent (a grid of 20 same-radius slots is one warning) with its exceptions; filler rules
+  that leave chat prompts, TBD and "todo list" alone; glyph buttons with the icon to use, badges ignored; unique entry
+  names in Russian, Japanese, Thai, Korean and accented Latin; news and multipliers from the blueprint and no news
+  card without news; asset-id images on stat rows; the five
   new screens and their layouts (title and tagline fonts, the leading button, toggles beside the pause actions,
   results without add buttons, the empty codes status line, the rebirth cost bar in the warning colour); every
   template in every theme and style free of filler copy, glyph buttons, font overload and over-round inner corners; the top-level
@@ -263,7 +283,10 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   now fail instead of falling back to `minimal-dark`.
 - A dry run no longer returns the generated Luau or every native icon frame: callers read `luau_lines` and the
   collapsed icon nodes, and write to get the code. Screens with filler copy, symbol buttons, more than three fonts
-  or inner corners as round as their parent's now lose 5 points per warning.
+  or inner corners as round as their parent's now lose 5 points per warning (one per rounded parent).
+- The main menu shows no news card unless the blueprint gives `news`; the rebirth cards take `multiplier`.
+- Text scales per label (`TextScaled` with a size cap), so on phones and tablets labels of one role can differ by a
+  few pixels. Uniform text sizes would need a `UIScale` or a script; not done here.
 - The HUD and combat-HUD left docks are narrower than before (0.23 and 0.21 of the screen width); blueprints that
   relied on the old size change shape.
 - Native icons add GuiObjects (up to 8 per icon); a screen full of icons can reach the `high-gui-count` warning, which
