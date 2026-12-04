@@ -12,6 +12,8 @@ Your project folder (in Git) is the single source of truth; Roblox Studio acts a
 > **Status (`0.1.0-alpha`)**: Everything testable without a GUI client (diff/push plans, MockStudio/Lune payloads, Luau verification ladder, 3D/UI/World/animation/VFX compilers, Luau runtimes, and plugin contracts) is verified headless in CI (**115 automated tests**, **222 trigger + 22 outcome evals**). Live Roblox Studio integration stays **`unverified`** until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is completed on a desktop Studio session. See [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Field report R1 (2026-12-03)**: the owner used `gui_build` and `model_build` from **Google Antigravity** (Gemini 4 Neon, effort Xhigh) on a live game, and the generated HUD and voxel models rendered in Roblox ([screenshots](docs/evidence/)). This proves the rendering it shows, not the rest of the checklist.
+>
+> **Field report R2 (2026-12-04)**: the owner uses RGblox in **Claude Code Desktop** with **Claude Opus 5.5** (effort max). It came without screenshots or tool output, so it records the client, model and effort in use, not a Studio result; live Studio integration stays `unverified`.
 
 ---
 

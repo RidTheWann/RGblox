@@ -65,6 +65,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Coexistence with Roblox's own plugin registration: verification step written (VERIFY step 10, selftest step 3)
 - [x] `docs/VERIFY-ON-DESKTOP.md`
 - [x] Skill `selftest` + tool `studio_selftest`
+- [ ] Claude Code + Studio live verification on Desktop - checklist not run; owner report R2 (2026-12-04): RGblox in use from Claude Code Desktop with Claude Opus 5.5, effort max; statement only (`docs/VERIFY-ON-DESKTOP.md`)
 
 ## Phase 5: P1/P2 skills, Rojo adapter, docs
 
@@ -153,3 +154,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-11-30: repo was empty. Initial commit pushed to `main`; phases 0-5 implemented and merged (PR #1).
 - 2026-12-01/02: Phases 6–11 merged into `main` via PRs #2–#5 (Antigravity dual-provider support, Token-Saver, 19-primitive micro-detailed 3D engine, ForgeGUI-inspired 10-theme/12-template UI engine, Rojo-optional adaptive Luau builders, and AAA `world_build` biome/terrain/lighting compiler).
 - 2026-12-03: Owner report R1 recorded (GUI and 3D builders used live from Antigravity with Gemini 4 Neon, effort Xhigh). Phase 12 implemented: `anim_build`, `vfx_build`, three Luau runtimes, skills `animation`/`vfx`, agent `animator`; builder output now Rojo-buildable and Luau builders parse.
+- 2026-12-04: Owner report R2 recorded (RGblox in use from Claude Code Desktop with Claude Opus 5.5, effort max). Statement only, without screenshots, a tool list or Studio results, so no checklist result or `unverified` label changed.

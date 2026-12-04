@@ -12,6 +12,8 @@ Folder proyek (di Git) adalah sumber kebenaran utama (*single source of truth*),
 > **Status (`0.1.0-alpha`)**: Seluruh komponen yang dapat diuji tanpa GUI Studio (engine diff/plan, MockStudio/Lune, tangga verifikasi Luau, compiler 3D/UI/World/animasi/VFX, runtime Luau, serta validasi plugin) sudah teruji secara *headless* di CI (**115 automated test**, **222 trigger + 22 outcome eval**). Integrasi Roblox Studio sungguhan tetap berstatus **`unverified`** sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) dijalankan di mesin desktop Anda. Detail lengkap ada di [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md).
 >
 > **Laporan lapangan R1 (2026-12-03)**: owner memakai `gui_build` dan `model_build` dari **Google Antigravity** (Gemini 4 Neon, effort Xhigh) pada game yang sedang dikembangkan, dan HUD serta model voxel hasilnya tampil di Roblox ([screenshot](docs/evidence/)). Laporan ini membuktikan tampilan yang terlihat, bukan seluruh daftar cek.
+>
+> **Laporan lapangan R2 (2026-12-04)**: owner sudah memakai RGblox di **Claude Code Desktop** dengan **Claude Opus 5.5** (effort max). Laporan ini tidak disertai screenshot atau output tool, jadi hanya mencatat klien, model, dan effort yang dipakai, bukan hasil di Studio; integrasi Studio sungguhan tetap `unverified`.
 
 ---
 
