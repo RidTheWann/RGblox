@@ -12,7 +12,7 @@ Every capability RGblox claims, with the evidence behind its label.
 - **unverified**: designed and implemented, not proven.
 
 "MockStudio" below means the fake Studio MCP server in `packages/mcp-server/mock-studio`, whose `execute_luau` runs
-RGblox's real Luau payloads in Lune 0.11.1 (`@lune/roblox`) against a place file. It proves RGblox's logic and Luau,
+RGblox's real Luau payloads in Lune 0.11.2 (`@lune/roblox`) against a place file. It proves RGblox's logic and Luau,
 not Studio's behaviour.
 
 | Capability | Status | Evidence |
