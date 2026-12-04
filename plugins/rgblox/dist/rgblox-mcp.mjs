@@ -43629,7 +43629,8 @@ function compileGuiNode(node2, tokens, state) {
       const glyph = iconChild(
         state,
         node2.icon,
-        { size: [1, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node2.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
+        // 1.5 bar heights, but never wider than a quarter of the bar: on chunky bars it ends before the label starts.
+        { size: [0.26, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node2.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
         node2.name || "ProgressBar"
       );
       if (glyph) barNode.children.push(glyph);
@@ -44207,20 +44208,31 @@ function compileGuiNode(node2, tokens, state) {
   return attachModifiers(frame, false, false, node2.cornerRadius);
 }
 function pascalName(text) {
-  const words = text.split(/[^A-Za-z0-9]+/).filter(Boolean);
-  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join("") || "Item";
+  const words = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 }
-function statRow(prefix, item, idx, height) {
-  const glyph = item.icon ? [{ kind: "icon", name: `${pascalName(item.icon)}Icon`, icon: item.icon, size: [0.14, 0.9], layoutOrder: 1 }] : [];
+function entryNames(names) {
+  const seen = /* @__PURE__ */ new Set();
+  return names.map((name, idx) => {
+    const base = pascalName(name) || `Entry${idx + 1}`;
+    let out = base;
+    for (let n2 = 2; seen.has(out); n2++) out = `${base}${n2}`;
+    seen.add(out);
+    return out;
+  });
+}
+function statRow(prefix, item, key, idx, height) {
+  const art = gridItemArt(item.icon);
+  const glyph = art.icon ? [{ kind: "icon", name: `${pascalName(art.icon) || key}Icon`, icon: art.icon, size: [0.14, 0.9], layoutOrder: 1 }] : art.image ? [{ kind: "image", name: `${key}Image`, image: art.image, size: [0.14, 0.9], aspectRatio: 1, layoutOrder: 1 }] : [];
   return {
     kind: "frame",
-    name: `${prefix}_${pascalName(item.name)}`,
+    name: `${prefix}_${key}`,
     size: [1, height],
     layoutOrder: idx + 1,
     layout: { kind: "list", direction: "Horizontal", padding: 0.03, horizontalAlignment: "Left", verticalAlignment: "Center" },
     children: [
       ...glyph,
-      { kind: "label", name: "Name", size: [item.icon ? 0.53 : 0.69, 0.78], text: item.name, textX: "Left", layoutOrder: 2 },
+      { kind: "label", name: "Name", size: [glyph.length > 0 ? 0.53 : 0.69, 0.78], text: item.name, textX: "Left", layoutOrder: 2 },
       { kind: "label", name: "Value", size: [0.27, 0.86], text: item.value ?? "", textX: "Right", font: "display", layoutOrder: 3 }
     ]
   };
@@ -44900,16 +44912,19 @@ function buildTemplateBlueprint(bp) {
         size: [0.3, 0.56],
         maxSize: [360, 340],
         layout: { kind: "list", direction: "Vertical", padding: gap, horizontalAlignment: "Left" },
-        children: entries.map((e, idx) => ({
+        children: ((keys) => entries.map((e, idx) => ({
           kind: "button",
-          name: `${pascalName(e.name)}Button`,
+          name: `${keys[idx]}Button`,
           text: e.name.toUpperCase(),
           size: [idx === 0 ? 1 : 0.86, idx === 0 ? lead : rest],
           variant: idx === 0 ? "primary" : "surface",
-          ...e.icon ? { icon: e.icon } : {},
+          // Buttons carry RGblox icons only; an uploaded image on a menu entry is left out.
+          ...gridItemArt(e.icon).icon ? { icon: gridItemArt(e.icon).icon } : {},
           layoutOrder: idx + 1
-        }))
-      },
+        })))(entryNames(entries.map((e) => e.name)))
+      }
+    ];
+    if (bp.news) out.children.push(
       {
         kind: "panel",
         name: "NewsCard",
@@ -44920,14 +44935,14 @@ function buildTemplateBlueprint(bp) {
         minSize: [230, 200],
         maxSize: [460, 400],
         children: [
-          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: "UPDATE 4", showClose: false },
+          { kind: "header", name: "NewsHeader", pos: [0.5, 0.05], size: [0.9, 0.2], anchor: [0.5, 0], title: bp.news.title ?? "NEWS", showClose: false },
           {
             kind: "label",
             name: "NewsBody",
             pos: [0.5, 0.3],
             size: [0.86, 0.38],
             anchor: [0.5, 0],
-            text: "Frost Peaks is open: ice golems, a frozen market and double coins all weekend.",
+            text: bp.news.body ?? "",
             textX: "Left",
             textY: "Top",
             maxTextSize: 24
@@ -44935,7 +44950,7 @@ function buildTemplateBlueprint(bp) {
           { kind: "button", name: "PatchNotesButton", pos: [0.07, 0.93], size: [0.6, 0.18], anchor: [0, 1], text: "PATCH NOTES", variant: "secondary" }
         ]
       }
-    ];
+    );
     return out;
   }
   if (tpl === "pause") {
@@ -44971,15 +44986,15 @@ function buildTemplateBlueprint(bp) {
             pos: [0.03, 0.26],
             size: [0.44, 0.68],
             layout: { kind: "list", direction: "Vertical", padding: gap },
-            children: actions.map((a, idx) => ({
+            children: ((keys) => actions.map((a, idx) => ({
               kind: "button",
-              name: `${pascalName(a.name)}Button`,
+              name: `${keys[idx]}Button`,
               text: a.name.toUpperCase(),
               size: [1, idx === 0 ? lead : rest],
               variant: idx === 0 ? "primary" : /leave|lobby|quit|exit/i.test(a.name) ? "danger" : "surface",
-              ...a.icon ? { icon: a.icon } : {},
+              ...gridItemArt(a.icon).icon ? { icon: gridItemArt(a.icon).icon } : {},
               layoutOrder: idx + 1
-            }))
+            })))(entryNames(actions.map((a) => a.name)))
           },
           {
             kind: "frame",
@@ -45031,7 +45046,7 @@ function buildTemplateBlueprint(bp) {
             pos: [0.035, 0.34],
             size: [0.45, 0.42],
             layout: { kind: "list", direction: "Vertical", padding: 0.06 },
-            children: stats.map((st, idx) => statRow("Stat", st, idx, statH))
+            children: ((keys) => stats.map((st, idx) => statRow("Stat", st, keys[idx], idx, statH)))(entryNames(stats.map((st) => st.name)))
           },
           {
             kind: "panel",
@@ -45150,23 +45165,23 @@ function buildTemplateBlueprint(bp) {
             size: [0.94, 0.2],
             anchor: [0.5, 0],
             children: [
-              card("NowCard", "NOW", "x2", 0, 0),
+              card("NowCard", "NOW", bp.multiplier?.[0] ?? "x2", 0, 0),
               { kind: "icon", name: "ArrowRightIcon", icon: "arrow-right", pos: [0.5, 0.5], size: [0.12, 0.6], anchor: [0.5, 0.5] },
-              card("NextCard", "NEXT", "x3", 1, 1)
+              card("NextCard", "NEXT", bp.multiplier?.[1] ?? "x3", 1, 1)
             ]
           },
           {
             kind: "frame",
             name: "Gains",
-            pos: [0.06, 0.44],
-            size: [0.88, 0.2],
+            pos: [0.06, 0.43],
+            size: [0.88, 0.18],
             layout: { kind: "list", direction: "Vertical", padding: 0.06 },
-            children: gains.map((g, idx) => statRow("Reward", g, idx, gainH))
+            children: ((keys) => gains.map((g, idx) => statRow("Reward", g, keys[idx], idx, gainH)))(entryNames(gains.map((g) => g.name)))
           },
           {
             kind: "bar",
             name: cost.name,
-            pos: [0.53, 0.68],
+            pos: [0.53, 0.65],
             size: [0.8, 0.08],
             anchor: [0.5, 0],
             label: cost.label,
@@ -45179,7 +45194,7 @@ function buildTemplateBlueprint(bp) {
           {
             kind: "label",
             name: "ResetNote",
-            pos: [0.5, 0.79],
+            pos: [0.5, 0.76],
             size: [0.88, 0.06],
             anchor: [0.5, 0],
             text: bp.subtitle ?? "Coins and upgrades reset. Pets and gems stay.",
@@ -45408,8 +45423,9 @@ var FILLER_COPY = [
   /\blorem ipsum\b|\bdolor sit amet\b/i,
   /\b(john|jane) doe\b/i,
   /\bacme\b/i,
-  /\b(placeholder|sample text|your text here|text goes here|insert text|enter text|type here)\b/i,
-  /\b(todo|tbd|fixme)\b/i,
+  /\b(placeholder|sample text|your text here|text goes here|insert text|enter text)\b/i,
+  // A leading TODO or FIXME marker; "Your todo list", "Type here to chat" and "TBD" are real game copy.
+  /^\s*(todo|fixme)\b/i,
   /^(label|button|text|textlabel|textbutton|textbox|panel|title|heading)$/i,
   /^(item|option|button|label|text|title|card|product|tab|entry|thing|sample)\s*#?\d+$/i
 ];
@@ -45452,7 +45468,7 @@ function offsetRadius(corner2) {
 function buttonWords(n2) {
   const own2 = n2.properties?.Text;
   if (typeof own2 === "string" && stripTags(own2) !== "") return stripTags(own2);
-  const label = (n2.children ?? []).find((c) => c.className === "TextLabel" && typeof c.properties?.Text === "string");
+  const label = (n2.children ?? []).find((c) => c.className === "TextLabel" && c.name === "Label" && typeof c.properties?.Text === "string");
   return label ? stripTags(label.properties.Text) : void 0;
 }
 function glyphIcon(words, name) {
@@ -45541,6 +45557,7 @@ function analyzeGui(model, extra = []) {
   };
   const rootCount = topGuiChildren.length;
   const families = /* @__PURE__ */ new Set();
+  const roundedParents = [];
   const walkGui = (n2, path, depth, vpBoxes, rounded) => {
     const props = n2.properties ?? {};
     const children = n2.children ?? [];
@@ -45570,21 +45587,7 @@ function analyzeGui(model, extra = []) {
         }
       }
     }
-    let innerRounded = rounded;
-    if (GUI_OBJECT_CLASSES.has(n2.className)) {
-      const own2 = offsetRadius(children.find((c) => c.className === "UICorner"));
-      if (own2 !== void 0) {
-        if (rounded && own2 >= rounded.r) {
-          issues.push({
-            severity: "warning",
-            code: "radius-nesting",
-            node: path,
-            message: `Corner radius ${own2}px is not smaller than the ${rounded.r}px of ${rounded.name}; inside a rounded parent use its radius minus the gap (ADR-013)`
-          });
-        }
-        innerRounded = { r: own2, name: n2.name ?? n2.className };
-      }
-    }
+    const ownRadius = GUI_OBJECT_CLASSES.has(n2.className) ? offsetRadius(children.find((c) => c.className === "UICorner")) : void 0;
     if (BUTTON_CLASSES.has(n2.className)) {
       const words = buttonWords(n2);
       const icon = words === void 0 ? void 0 : glyphIcon(words, n2.name ?? "");
@@ -45611,6 +45614,13 @@ function analyzeGui(model, extra = []) {
       tablet: GUI_OBJECT_CLASSES.has(n2.className) ? computeBoxForViewport(sizeUdim, vpBoxes.tablet, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.tablet,
       desktop: GUI_OBJECT_CLASSES.has(n2.className) ? computeBoxForViewport(sizeUdim, vpBoxes.desktop, aspectVal, minSizeVal, maxSizeVal) : vpBoxes.desktop
     };
+    let innerRounded = rounded;
+    if (ownRadius !== void 0) {
+      const pill = ownRadius * 2 >= Math.min(...nextBoxes.phone) - 0.5;
+      if (rounded && ownRadius >= rounded.r && !pill) rounded.offenders.push(`${n2.name ?? n2.className} ${ownRadius}px`);
+      innerRounded = { r: ownRadius, name: n2.name ?? n2.className, path, offenders: [] };
+      roundedParents.push(innerRounded);
+    }
     if (depth === 1 && ROOT_CONTAINER_CLASSES.has(n2.className) && sizeUdim) {
       const [sx, ox, sy, oy] = sizeUdim;
       if (sx === 0 && ox > 0 || sy === 0 && oy > 0) {
@@ -45744,6 +45754,16 @@ function analyzeGui(model, extra = []) {
       },
       void 0
     );
+  }
+  for (const parent of roundedParents) {
+    if (parent.offenders.length === 0) continue;
+    const list = parent.offenders.length > 4 ? `${parent.offenders.slice(0, 4).join(", ")}...` : parent.offenders.join(", ");
+    issues.push({
+      severity: "warning",
+      code: "radius-nesting",
+      node: parent.path,
+      message: `${parent.offenders.length} rounded ${parent.offenders.length === 1 ? "child" : "children"} of ${parent.name} (${parent.r}px) ${parent.offenders.length === 1 ? "is" : "are"} as round or rounder: ${list}; use its radius minus the gap (ADR-013)`
+    });
   }
   if (families.size > MAX_FONT_FAMILIES) {
     const list = [...families].sort();

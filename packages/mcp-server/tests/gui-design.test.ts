@@ -1408,14 +1408,14 @@ describe("anti-slop QA rules", () => {
       ],
     });
     const hits = at(res, "radius-nesting");
-    assert.deepEqual(hits.map((i) => i.node).sort(), ["Card.Rounder", "Card.Same"]);
-    assert.match(hits.find((i) => i.node === "Card.Same")!.message, /12px is not smaller than the 12px of Card/);
+    assert.deepEqual(hits.map((i) => i.node), ["Card"], "one warning per rounded parent");
+    assert.match(hits[0]!.message, /2 rounded children of Card \(12px\) are as round or rounder: Same 12px, Rounder 16px/);
 
     const corner = (udim: [number, number]): RojoModelNode => ({ name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: udim } } });
-    const frame = (name: string, udim: [number, number] | undefined, kids: RojoModelNode[] = []): RojoModelNode => ({
+    const frame = (name: string, udim: [number, number] | undefined, kids: RojoModelNode[] = [], scale: [number, number] = [0.5, 0.3]): RojoModelNode => ({
       name,
       className: "Frame",
-      properties: { Size: { UDim2: [[0.5, 0], [0.3, 0]] } },
+      properties: { Size: { UDim2: [[scale[0], 0], [scale[1], 0]] } },
       children: [...(udim ? [corner(udim)] : []), ...kids],
     });
     const handMade: RojoModelNode = {
@@ -1426,13 +1426,65 @@ describe("anti-slop QA rules", () => {
         frame("Circle", [0.5, 0], [frame("InCircle", [0, 12])]),
         frame("Pill", [0, 99], [frame("InPill", [0, 12])]),
         frame("Square", [0, 0], [frame("InSquare", [0, 12])]),
-        frame("Round", [0, 12], [frame("Gap", undefined, [frame("Deep", [0, 12]), frame("Tucked", [0, 9])])]),
+        frame("Round", [0, 12], [frame("Gap", undefined, [frame("Deep", [0, 12], [], [1, 1]), frame("Tucked", [0, 9])])]),
       ],
     };
     assert.deepEqual(
       analyzeGui(handMade).issues.filter((i) => i.code === "radius-nesting").map((i) => i.node),
-      ["Round.Gap.Deep"],
+      ["Round"],
     );
+  });
+
+  it("keeps a grid of same-radius slots at one radius-nesting warning, and skips pills drawn with an offset radius", () => {
+    const corner = (r: number): RojoModelNode => ({ name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [0, r] } } });
+    const slots: RojoModelNode[] = Array.from({ length: 20 }, (_v, i) => ({ name: `Slot${i + 1}`, className: "Frame", properties: { Size: { UDim2: [[0, 80], [0, 80]] } }, children: [corner(8)] }));
+    const screen: RojoModelNode = {
+      name: "Inv",
+      className: "ScreenGui",
+      properties: { ResetOnSpawn: false, ZIndexBehavior: { Enum: "Sibling" } },
+      children: [
+        {
+          name: "Card",
+          className: "Frame",
+          properties: { Size: { UDim2: [[0.6, 0], [0.7, 0]] }, Position: { UDim2: [[0.2, 0], [0.15, 0]] } },
+          children: [
+            corner(8),
+            { name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1.4 } },
+            { name: "Grid", className: "ScrollingFrame", properties: { Size: { UDim2: [[1, 0], [0.8, 0]] }, AutomaticCanvasSize: { Enum: "Y" } }, children: [{ name: "UIGridLayout", className: "UIGridLayout", properties: {} }, ...slots] },
+            { name: "Buy", className: "TextButton", properties: { Size: { UDim2: [[0, 160], [0, 44]] }, Position: { UDim2: [[0.3, 0], [0.85, 0]] }, Text: "Buy" }, children: [corner(22)] },
+          ],
+        },
+      ],
+    };
+    const qa = analyzeGui(screen);
+    const hits = qa.issues.filter((i) => i.code === "radius-nesting");
+    assert.equal(hits.length, 1, JSON.stringify(hits));
+    assert.match(hits[0]!.message, /^20 rounded children of Card/);
+    assert.ok(!hits[0]!.message.includes("Buy"), "a 44px-tall button with a 22px radius is a pill");
+  });
+
+  it("leaves chat prompts, TBD dates and words that merely contain todo alone", () => {
+    const res = compileGui({
+      name: "Copy",
+      children: [
+        { kind: "input", name: "Chat", pos: [0.05, 0.05], size: [0.5, 0.1], placeholder: "Type here to chat" },
+        { kind: "label", name: "Next", pos: [0.05, 0.2], size: [0.5, 0.1], text: "Next tournament: TBD" },
+        { kind: "label", name: "List", pos: [0.05, 0.35], size: [0.5, 0.1], text: "Your todo list" },
+        { kind: "label", name: "Note", pos: [0.05, 0.5], size: [0.5, 0.1], text: "TODO: write the reward" },
+      ],
+    });
+    assert.deepEqual(at(res, "placeholder-copy").map((i) => i.node), ["Note"]);
+  });
+
+  it("reads a button's own Label, not a notification badge, when looking for a typed symbol", () => {
+    const button: RojoModelNode = {
+      name: "Inbox",
+      className: "ImageButton",
+      properties: { Size: { UDim2: [[0, 60], [0, 60]] }, Image: "rbxassetid://1" },
+      children: [{ name: "Badge", className: "TextLabel", properties: { Text: "!", Size: { UDim2: [[0, 18], [0, 18]] } } }],
+    };
+    const qa = analyzeGui({ name: "S", className: "ScreenGui", properties: { ResetOnSpawn: false, ZIndexBehavior: { Enum: "Sibling" } }, children: [button] });
+    assert.deepEqual(qa.issues.filter((i) => i.code === "text-glyph-button"), []);
   });
 
   it("warns about buttons labelled with a lone symbol and names the icon to use", () => {
@@ -1530,7 +1582,7 @@ describe("screen templates", () => {
   });
 
   it("main-menu: the game's title in the display font, PLAY leading a column of icon buttons, news off to the right", () => {
-    const res = compileGui({ template: "main-menu", title: "PET KINGDOM", theme: "cartoon" });
+    const res = compileGui({ template: "main-menu", title: "PET KINGDOM", theme: "cartoon", news: { title: "SEASON 2", body: "Dragon pets hatch from today." } });
     assert.equal(res.model.name, "MainMenuGui");
     const title = findNode(res.model, "GameTitle")!;
     assert.equal(title.properties?.Text, "PET KINGDOM");
@@ -1635,6 +1687,50 @@ describe("screen templates", () => {
       const gap = rows[i]![1] - rows[i - 1]![2];
       assert.ok(gap >= 0.02, `${rows[i - 1]![0]} to ${rows[i]![0]}: ${gap.toFixed(3)} of the modal's height`);
     }
+  });
+
+  it("names entries in any script uniquely, so native sync can tell them apart", () => {
+    const dupes = (n: RojoModelNode, out: string[] = []): string[] => {
+      const seen = new Set<string>();
+      for (const c of n.children ?? []) {
+        if (seen.has(c.name ?? "")) out.push(`${n.name}/${c.name}`);
+        seen.add(c.name ?? "");
+        dupes(c, out);
+      }
+      return out;
+    };
+    const ru = [{ name: "Играть", icon: "play" }, { name: "Магазин", icon: "cart" }, { name: "Настройки", icon: "settings" }];
+    for (const bp of [
+      { template: "main-menu", items: ru },
+      { template: "pause", items: [{ name: "再開" }, { name: "設定" }, { name: "ロビー" }] },
+      { template: "results", items: [{ name: "สังหาร", value: "3" }, { name: "ความเสียหาย", value: "900" }] },
+      { template: "rebirth", items: [{ name: "코인 배수", value: "x2" }, { name: "환생 토큰", value: "+1" }] },
+      { template: "main-menu", items: [{ name: "Épée", icon: "sword" }, { name: "Été", icon: "star" }] },
+    ] as GuiBlueprint[]) {
+      const res = compileGui(bp);
+      assert.deepEqual(dupes(res.model), [], `${bp.template}`);
+    }
+  });
+
+  it("takes the main menu's news and the rebirth multipliers from the blueprint, and shows no made-up news", () => {
+    const plain = compileGui({ template: "main-menu", title: "PET KINGDOM" });
+    assert.equal(findNode(plain.model, "NewsCard"), undefined, "no news card without news");
+    assert.ok(!JSON.stringify(plain.model).includes("Frost Peaks"));
+    const news = compileGui({ template: "main-menu", news: { title: "SEASON 2", body: "Dragon pets hatch from today." } });
+    assert.equal(findNode(news.model, "NewsHeader")!.children!.some((c) => c.properties?.Text === "SEASON 2"), true);
+    assert.equal(findNode(news.model, "NewsBody")!.properties?.Text, "Dragon pets hatch from today.");
+    const rebirth = compileGui({ template: "rebirth", multiplier: ["x4", "x6"] });
+    assert.equal(findNode(findNode(rebirth.model, "NowCard")!, "Multiplier")!.properties?.Text, "x4");
+    assert.equal(findNode(findNode(rebirth.model, "NextCard")!, "Multiplier")!.properties?.Text, "x6");
+  });
+
+  it("shows an uploaded image for a stat, reward or menu entry given an asset id", () => {
+    const res = compileGui({ template: "results", items: [{ name: "Kills", value: "3", icon: "rbxassetid://999" }] });
+    assert.deepEqual(res.qa.issues.filter((i) => i.code === "unknown-icon"), []);
+    const row = findNode(res.model, "Stat_Kills")!;
+    assert.ok(findNode(row, "KillsImage")?.className === "ImageLabel");
+    const menu = compileGui({ template: "main-menu", items: [{ name: "Play", icon: "rbxassetid://5" }] });
+    assert.deepEqual(menu.qa.issues.filter((i) => i.code === "unknown-icon"), []);
   });
 
   it("gives template bars and items icons: HUD bars a heart and a star, hotbar and shop items their objects", () => {
