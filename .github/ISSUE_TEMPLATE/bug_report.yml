@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in RGblox does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. English or Bahasa Indonesia are both fine.
+        **Security problem?** Do not file it here: use [private reporting](https://github.com/RidTheWann/RGblox/security/advisories/new) (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you asked for, and what RGblox or the AI did instead. Paste the tool's summary line if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a new place in Studio
+        2. Ask "make a coin HUD"
+        3. Approve the plan
+        4. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: setup
+    attributes:
+      label: Output of "check my RGblox setup"
+      description: Ask your AI client "check my RGblox setup" and paste what it prints.
+      render: text
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI client
+      options:
+        - Claude Code (desktop app)
+        - Claude Code (terminal)
+        - Claude Code (IDE extension)
+        - Google Antigravity (App)
+        - Google Antigravity (CLI)
+        - Google Antigravity (IDE)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Permission mode
+      options:
+        - Manual / default
+        - Accept edits
+        - Plan
+        - Auto
+        - Bypass permissions
+        - Antigravity with RGBLOX_GUARD=handoff
+        - Antigravity default
+        - Not sure
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project type
+      options:
+        - Native / Script Sync (no Rojo)
+        - Rojo
+        - Not sure
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and OS
+      placeholder: "RGblox commit or version, Claude Code 2.1.x / Antigravity x.y, Roblox Studio version, Windows 11 / macOS 15"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed API keys, tokens and personal data from everything above.
+          required: true
