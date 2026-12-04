@@ -35,8 +35,8 @@ static runtimes that play them. It works like an engine animation toolset:
    (the graph reply lists `vfx_needed`).
 8. Publishing is manual: in Studio, right-click each KeyframeSequence > Save to Roblox, then paste the ids into
    `config.animations`. Until then Studio previews unpublished clips through temporary ids; live servers cannot.
-9. `/rgblox:push` (dry run first) to sync, then playtest. Studio playback, IK and marker timing are unverified until the
-   owner checks them (`docs/VERIFY-ON-DESKTOP.md`).
+9. `/rgblox:push` (dry run first) to sync, then playtest. RGblox animations play in a live game in Studio (owner report
+   R2); AnimGraph blending, IK and marker timing are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 13).
 
 ## Conventions (degrees, R15 faces -Z)
 

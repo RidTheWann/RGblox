@@ -5,8 +5,10 @@ Every capability RGblox claims, with the evidence behind its label.
 - **verified-headless**: an automated test in this repo proves it without Roblox Studio (`npm test` in
   `packages/mcp-server`, CI job `test`; or `scripts/check-plugin.mjs` / `claude plugin validate`, CI job `plugin`).
 - **verified-in-studio**: proven on a real Studio by `docs/VERIFY-ON-DESKTOP.md`; the results table there is the
-  evidence. No checklist step has been run yet (no Studio in the authoring environment). An **owner report** (table
-  "Owner reports" in that file) proves only what its evidence shows and is labelled as such.
+  evidence. RGblox is used for game development in real Studio (owner reports R1-R3), but the checklist has not been
+  run step by step yet (no Studio in the authoring environment), so the finer checks it lists stay unverified until it
+  is. An **owner report** (table "Owner reports" in that file) proves only what its evidence shows and is labelled as
+  such.
 - **unverified**: designed and implemented, not proven.
 
 "MockStudio" below means the fake Studio MCP server in `packages/mcp-server/mock-studio`, whose `execute_luau` runs
@@ -69,8 +71,9 @@ not Studio's behaviour.
 | Rojo-optional adaptive Luau builders (`luau-emit.ts`: `--!strict` Luau or `.model.json` via `format: "auto"`) | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
 | Extended 3D/PBR/VFX/Lighting/Constraint/GUI codecs (`Rect`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`, refs); Rojo-canonical sequences and implicit enums, both sequence forms accepted on push | verified-headless (value comparison, real `rojo build`) / unverified in Studio | `tests/unit.test.ts`, `tests/motion.test.ts`, `src/luau/payloads.ts`, ADR-011 |
 | Generated GUI and 3D models render in a real Roblox session | verified-in-studio (owner report R1) | `docs/VERIFY-ON-DESKTOP.md` owner report R1: `gui_build` + `model_build` via Antigravity (Gemini 4 Neon, effort Xhigh) in the owner's game; screenshots in `docs/evidence/`. Does not show transport, file format, Studio version or phone/tablet layouts |
-| Antigravity + live Roblox Studio desktop integration | verified-in-studio (owner report R1, partial) / checklist unverified | R1 shows the builders in use from Antigravity; VERIFY steps 1-11 not yet run |
-| Claude Code Desktop + live Roblox Studio desktop integration | verified-in-studio (owner report R2, partial) / checklist unverified | `docs/VERIFY-ON-DESKTOP.md` owner report R2: RGblox's slash VFX and sword-slash animation, built from a Claude Code session (Claude Opus 5.5, effort max), are used directly in the owner's game project, as the owner confirms; screenshots in `docs/evidence/`. Transport not shown; VERIFY steps 1-15 not yet run |
+| RGblox used for game development in live Roblox Studio | verified-in-studio (owner reports R1, R2, R3) | `docs/VERIFY-ON-DESKTOP.md` owner reports: R1 and R2 show RGblox output in the owner's games, R3 is the owner's confirmation that RGblox is used for development in Studio. The finer checks (push transport, Studio Undo, conflicts, guard prompts, several Studios) have rows of their own |
+| Antigravity + live Roblox Studio desktop integration | verified-in-studio (owner reports R1, R3) | R1 shows the builders in use from Antigravity in the owner's game; R3 confirms development use in Studio. VERIFY steps 1-11 not yet run as a checklist |
+| Claude Code Desktop + live Roblox Studio desktop integration | verified-in-studio (owner reports R2, R3) | `docs/VERIFY-ON-DESKTOP.md` owner report R2: RGblox's slash VFX and sword-slash animation, built from a Claude Code session (Claude Opus 5.5, effort max), are used directly in the owner's game project, as the owner confirms; screenshots in `docs/evidence/`. Transport not shown; VERIFY steps 1-15 not yet run |
 | Every builder output builds with `rojo build` 7.7.1 (anim packs, VFX presets and variants, 3D templates, GUI templates in every theme and style, world biomes) | verified-headless (Rojo 7.7.1 in CI) | `tests/motion.test.ts` |
 | Luau builder scripts parse and run (VFX and animation builders execute in Lune, refs and markers wired; trees past Luau's 200-local limit, such as a 718-instance animation pack, build too) | verified-headless | `tests/motion.test.ts` |
 | Character animation compiler: 22 R15/R6 generators x 3 styles, 6 packs, custom clips and custom rigs, markers, 13-rule Anim QA (`anim_build`, `animation`, `animator`) | verified-headless | `tests/motion.test.ts`, `tests/bundle.test.ts`, `scripts/check-plugin.mjs` |

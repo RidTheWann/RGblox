@@ -30,8 +30,8 @@ scales and cleans it up.
 5. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
    cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself.
 6. Marker-driven VFX: `anim_build mode="graph"` maps animation markers to presets (`Hit` -> `hit-spark@RightHand`).
-7. `/rgblox:push` (dry run first), then playtest. Rendering in Studio is unverified until the owner checks it
-   (`docs/VERIFY-ON-DESKTOP.md`).
+7. `/rgblox:push` (dry run first), then playtest. RGblox beams and glow render in Studio and are used in a live game
+   (owner report R2); culling, shake and quality tiers are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 14).
 
 ## Picking presets
 

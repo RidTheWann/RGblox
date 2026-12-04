@@ -126,5 +126,5 @@ return reachFor
 ```
 
 Keep one IKRig per character: this example owns its rig, so do not also run the generated IK driver on the same
-character (each rig creates its own `IKControl`s). IKRig targets R15 (legs, head and arms); on R6 only look-at works. In-game behaviour is unverified until
-the owner checks it in Studio.
+character (each rig creates its own `IKControl`s). IKRig targets R15 (legs, head and arms); on R6 only look-at works. IK in a live game is not yet
+checked in Studio (`docs/VERIFY-ON-DESKTOP.md` step 13).

@@ -27,8 +27,9 @@ animation graph and effects that read clearly at game speed, without pushing, sa
    Folder). Theme them with `palette`; require grade `A`; keep looping effects lean (`particle-budget`,
    `missing-scalability`).
 7. Report files, grades, markers and VFX names, then the owner's manual steps: publish each KeyframeSequence in Studio
-   and paste the ids into the generated config, then `/rgblox:push` (dry run first) and a playtest. Say plainly that
-   Studio playback, IK and VFX rendering are unverified until the owner checks them.
+   and paste the ids into the generated config, then `/rgblox:push` (dry run first) and a playtest. RGblox animations and
+   VFX are used in a live game in Studio (owner report R2); when IK, AnimGraph blending or marker timing matter, say
+   they are not yet checked there.
 
 ## Rules
 
