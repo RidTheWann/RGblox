@@ -403,7 +403,7 @@ describe("Luau runtimes", () => {
   it("runtime.ts is generated from src/luau/runtime/*.luau", () => {
     const r = spawnSync(process.execPath, [join(pkgRoot, "scripts", "gen-runtime.mjs"), "--check"], { encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(Object.keys(LUAU_RUNTIMES).sort(), ["AnimGraph", "IKRig", "VfxPlayer"]);
+    assert.deepEqual(Object.keys(LUAU_RUNTIMES).sort(), ["AnimGraph", "IKRig", "SfxPlayer", "VfxPlayer"]);
     for (const code of Object.values(LUAU_RUNTIMES)) assert.match(code, /^--!strict\n/);
   });
 

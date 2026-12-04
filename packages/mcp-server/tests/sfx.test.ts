@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -8,7 +8,7 @@ import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakD
 import { renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
 import { run, which } from "../src/util/exec.ts";
-import { fixtures, pkgRoot } from "./helpers.ts";
+import { fixtures, LUNE_PRELUDE, luneBin, pkgRoot, runLuneFiles } from "./helpers.ts";
 import { analyzeSfxKit, analyzeWav, CLIENT_SOUNDS, compileSfxKit, recordAtlas, renderAtlas, renderPresetSound, resolveCue, SFX_PACK_NAMES, SFX_PRESET_NAMES, SFX_PRESETS, SFX_QA_RULES, type SfxCueSpec } from "../src/core/sfx.ts";
 
 const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
@@ -304,5 +304,97 @@ describe("SFX config passes the Luau toolchain", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("SfxPlayer runtime (ADR-014)", () => {
+  const source = (): string => readFileSync(join(pkgRoot, "src", "luau", "runtime", "SfxPlayer.luau"), "utf8");
+
+  it("pure helpers: pitch, gain, jitter, voice stealing, cooldown, footstep materials, buses", { skip: luneBin() ? false : "lune not found" }, () => {
+    const r = runLuneFiles(
+      {
+        "SfxPlayer.luau": source(),
+        "check.luau": `local S = require("./SfxPlayer")
+local out = {}
+out.octave = S.semitonesToSpeed(12)
+out.down = S.semitonesToSpeed(-12)
+out.gain = S.dbToGain(-6)
+out.jitter = { S.jitter(2, 0), S.jitter(2, 0.5), S.jitter(2, 0.999999) }
+out.steal = S.pickSteal({ { priority = 5, started = 1 }, { priority = 3, started = 5 }, { priority = 3, started = 2 } }, 5)
+out.none = S.pickSteal({ { priority = 9, started = 1 } }, 5) == nil
+out.cool = { S.coolingDown(1.0, 0.1, 1.05), S.coolingDown(1.0, 0.1, 1.2), S.coolingDown(nil, 0.1, 1) }
+local m = { Grass = "footstep-grass", default = "footstep-stone" }
+out.mat = { S.materialCue(m, "Grass"), S.materialCue(m, "Neon"), S.materialCue({}, "Neon") }
+out.bus = S.busGain({ music = 0.5 }, { music = 0.4 }, "music")
+out.asset = S.pickAsset({ { id = "a" }, { id = "b" } }, 0.99).id
+out.empty = S.pickAsset({}, 0.5) == nil
+print(require("@lune/serde").encode("json", out))
+`,
+      },
+      "check.luau",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    const out = r.json as Record<string, unknown>;
+    assert.equal(out.octave, 2);
+    assert.equal(out.down, 0.5);
+    assert.ok(Math.abs((out.gain as number) - 0.501187) < 1e-5);
+    const j = out.jitter as number[];
+    assert.ok(j[0] === -2 && j[1] === 0 && Math.abs(j[2]! - 2) < 1e-5);
+    assert.equal(out.steal, 3, "lowest priority, then the oldest");
+    assert.equal(out.none, true);
+    assert.deepEqual(out.cool, [true, false, false]);
+    assert.deepEqual(out.mat, ["footstep-grass", "footstep-stone", "footstep-stone"]);
+    assert.ok(Math.abs((out.bus as number) - 0.2) < 1e-9);
+    assert.equal(out.asset, "b");
+    assert.equal(out.empty, true);
+  });
+
+  it("wires a 2D voice through its bus fader and a 3D voice into an emitter with its rolloff", { skip: luneBin() ? false : "lune not found" }, () => {
+    const prelude = `${LUNE_PRELUDE}local game = roblox.Instance.new("DataModel")\nlocal workspace = game:GetService("Workspace")\nlocal warn = function(...) end\n`;
+    const r = runLuneFiles(
+      {
+        "SfxPlayer.luau": prelude + source().replace(/^--!strict\n/, "").replace(/\nreturn SfxPlayer\n$/, "\nSfxPlayer._game = game\nreturn SfxPlayer\n"),
+        "check.luau": `local S = require("./SfxPlayer")
+local game = S._game
+local function cue(spatial, category)
+	return { assets = { { id = "rbxassetid://7", region = { 1.25, 1.5 } } }, category = category, spatial = spatial, volume = 0.8, pitch = 1, pitchJitter = 0, volumeJitter = 0, cooldown = 0, maxVoices = 2, priority = 5, loop = false, rolloff = { 6, 60 } }
+end
+S.setConfig({ version = 1, maxVoices = 8, buses = { master = 1, ui = 0.5, sfx = 1, ambience = 1, music = 1 }, materials = {}, cues = {} })
+local out = {}
+local two = S._buildVoice("click", cue(false, "ui"), nil)
+local w2 = nil
+for _, d in two.player:GetChildren() do if d.ClassName == "Wire" then w2 = d end end
+out.twoD = { parent = two.player.Parent.Name, target = w2 and w2.TargetInstance.Name, region = { two.player.PlaybackRegion.Min, two.player.PlaybackRegion.Max }, asset = two.player.Asset, volume = two.player.Volume }
+local mixer = game:GetService("SoundService"):FindFirstChild("RGbloxAudio")
+local names = {}
+for _, c in mixer:GetChildren() do table.insert(names, c.ClassName .. ":" .. c.Name) end
+table.sort(names)
+out.mixer = names
+local part = require("@lune/roblox").Instance.new("Part")
+part.Parent = game:GetService("Workspace")
+local three = S._buildVoice("boom", cue(true, "sfx"), part)
+local emitter = part:FindFirstChildOfClass("AudioEmitter")
+local w3 = nil
+for _, d in emitter:GetChildren() do if d.ClassName == "Wire" then w3 = d end end
+out.threeD = { emitter = emitter ~= nil, wireFrom = w3 and w3.SourceInstance.ClassName, wireTo = w3 and w3.TargetInstance.ClassName, bounds = { emitter.DistanceAttenuationBounds.Min, emitter.DistanceAttenuationBounds.Max }, mode = tostring(emitter.DistanceAttenuationMode), volume = three.player.Volume, parts = #three.parts }
+print(require("@lune/serde").encode("json", out))
+`,
+      },
+      "check.luau",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    const out = r.json as { twoD: Record<string, unknown>; mixer: string[]; threeD: Record<string, unknown> };
+    const { volume: v2, ...rest2 } = out.twoD;
+    assert.deepEqual(rest2, { parent: "RGbloxAudio", target: "ui", region: [1.25, 1.5], asset: "rbxassetid://7" });
+    assert.ok(Math.abs((v2 as number) - 0.8) < 1e-6, "Volume is a float property");
+    for (const n of ["AudioDeviceOutput:Output", "AudioFader:Master", "AudioFader:ui", "AudioFader:sfx", "AudioFader:ambience", "AudioFader:music"]) assert.ok(out.mixer.includes(n), n);
+    assert.equal(out.mixer.filter((n) => n.startsWith("Wire")).length, 5, "four buses into master, master into the output");
+    assert.equal(out.threeD.emitter, true);
+    assert.equal(out.threeD.wireFrom, "AudioPlayer");
+    assert.equal(out.threeD.wireTo, "AudioEmitter");
+    assert.deepEqual(out.threeD.bounds, [6, 60]);
+    assert.equal(out.threeD.mode, "Enum.DistanceAttenuationMode.InverseTapered");
+    assert.ok(Math.abs((out.threeD.volume as number) - 0.8) < 1e-6, "3D voices carry bus x master in their own volume");
+    assert.equal(out.threeD.parts, 2);
   });
 });
