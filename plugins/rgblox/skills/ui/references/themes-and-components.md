@@ -27,11 +27,11 @@ Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at run
 - `"luau"`: emits a self-contained `--!strict` Luau builder module (no external sync tool required).
 - `"model.json"`: emits declarative `.model.json` GUI tree.
 
-## 18 Node Kinds (`kind`)
+## 19 Node Kinds (`kind`)
 
 - **Containers**: `frame`, `canvas` (`CanvasGroup`), `scroll` (`ScrollingFrame`), `panel` (`CanvasGroup` or 9-slice `ImageLabel` + corner/stroke/gradient)
-- **Primitives**: `label`, `button` (`TextButton`/`ImageButton` + `UIScale`), `image`, `input` (`TextBox`), `viewport` (`ViewportFrame` + `UIAspectRatioConstraint`)
-- **ForgeGUI Kits**: `header` (title + optional `CloseButton`), `currency` (badge + amount + `+` button), `bar` (HP/XP progress bar), `slot` (rarity stroke + badge/qty + action CTA), `grid` (`ScrollingFrame` + `UIGridLayout`), `tabs` (row of `Tab_*` buttons), `toggle` (`Toggle_<Name>` switch), `slider` (track + fill + `%`), `toast` (notification `CanvasGroup`)
+- **Primitives**: `label`, `button` (`TextButton`/`ImageButton` + `UIScale`; `icon` adds a leading icon), `image`, `input` (`TextBox`), `viewport` (`ViewportFrame` + `UIAspectRatioConstraint`), `icon` (one of the 64 icons, `references/icons.md`)
+- **ForgeGUI Kits**: `header` (title + optional `CloseButton` with the `close` icon), `currency` (icon + amount + add button with the `plus` icon), `bar` (HP/XP progress bar, optional `icon`), `slot` (rarity stroke + optional `icon` + badge/qty + action CTA), `grid` (`ScrollingFrame` + `UIGridLayout`; `items[].icon`), `tabs` (row of `Tab_*` buttons), `toggle` (`Toggle_<Name>` switch), `slider` (track + fill + `%`), `toast` (notification `CanvasGroup`, optional leading `icon`)
 
 ## Rarity Accent Presets (`rarity`)
 
@@ -54,8 +54,8 @@ Use `gui_build` with `mode: "presets"` to inspect exact live theme tokens at run
     "title": "CYBER ARMORY",
     "tabs": ["Blades", "Optics", "Boosts"],
     "items": [
-      { "name": "Plasma Edge", "price": "500 Coins", "rarity": "epic", "badge": "NEW" },
-      { "name": "Nova Visor", "price": "1,200 Coins", "rarity": "legendary" }
+      { "name": "Plasma Edge", "price": "500 Coins", "rarity": "epic", "badge": "NEW", "icon": "sword" },
+      { "name": "Nova Visor", "price": "1,200 Coins", "rarity": "legendary", "icon": "shield" }
     ]
   }
 }

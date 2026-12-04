@@ -78,7 +78,7 @@ export function compileShorthand(input: string, defaultLang = "luau"): CompiledP
       contract = "Design silhouette & R15 scale, compile with model_build, fix QA issues (z-fighting/floating), write .model.json.";
       break;
     case "ui":
-      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, no emoji), verify QA grade A.";
+      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, icons not emoji or text glyphs), verify QA grade A.";
       break;
     case "world":
       contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";

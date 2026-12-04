@@ -46,6 +46,8 @@ When combining Studio-uploaded PNG frames/buttons (for example assets exported f
 | `scroll-missing-auto-canvas` | warning | `ScrollingFrame` with layout lacks `AutomaticCanvasSize` |
 | `unselectable-button` | warning | `Selectable = false` breaks gamepad navigation; set `true` |
 | `low-contrast-text` | warning | Opaque text element WCAG contrast < `3.0:1`; use high-contrast text color |
-| `high-gui-count` | warning | `> 150` GuiObjects; paginate lists or reuse pooled slots |
+| `high-gui-count` | warning | `> 150` GuiObjects; paginate lists or reuse pooled slots (native icons count; atlas icons are one each) |
+| `unknown-icon` | warning | `icon` names no RGblox icon; the message suggests the closest name, the icon is left out |
+| `icon-atlas-missing` | warning | Content icons drawn as flat native shapes (no uploaded atlas holds them, or its PNG changed after upload); render and upload the atlas (`references/icons.md`). One per screen |
 
 Scoring: starts at `100`, minus `15` per `error` and `5` per `warning`. Target `grade: "A"` (`>= 90`).

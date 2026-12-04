@@ -1,5 +1,8 @@
 import { findEmoji } from "../util/emoji.ts";
 import { isPlainObject } from "../util/json.ts";
+import type { IconAtlasManifest } from "./icon-atlas.ts";
+import { iconNode, type IconPlacement } from "./icon-native.ts";
+import { ICON_NAMES, ICONS, isIconName } from "./icons.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
 import { colorSeq, fontFaces, implicitEnums, numSeq } from "./seq.ts";
 
@@ -36,7 +39,8 @@ export type GuiNodeKind =
   | "tabs"
   | "toggle"
   | "slider"
-  | "toast";
+  | "toast"
+  | "icon";
 
 export const VIEWPORT_PRESETS = {
   phone: [844, 390] as const,
@@ -333,6 +337,26 @@ export const GUI_NODE_KINDS: readonly GuiNodeKind[] = [
   "toggle",
   "slider",
   "toast",
+  "icon",
+] as const;
+
+/** Every code analyzeGui and compileGui can report (tests keep this list in step with the source). */
+export const GUI_QA_RULES = [
+  "emoji-text",
+  "high-gui-count",
+  "reset-on-spawn-hud",
+  "zindex-conflict",
+  "pixel-size-root",
+  "missing-aspect-constraint",
+  "missing-text-constraint",
+  "low-contrast-text",
+  "unsafe-top-bar",
+  "nine-slice-missing-center",
+  "scroll-missing-auto-canvas",
+  "unselectable-button",
+  "tiny-touch-target",
+  "unknown-icon",
+  "icon-atlas-missing",
 ] as const;
 
 export type GuiThemeInput = string | { base?: string; tokens?: Partial<GuiThemeTokens> };
@@ -358,6 +382,7 @@ export interface GuiItemSpec {
   price?: string;
   rarity?: RarityTier;
   badge?: string;
+  /** An RGblox icon name (coin, sword, ...) or an image asset URI (rbxassetid://...). */
   icon?: string;
   qty?: number;
 }
@@ -372,6 +397,8 @@ export interface GuiCurrencySpec {
   name: string;
   amount?: string;
   color?: string;
+  /** Icon name; default picked from the currency name (Gems: gem, Wins: trophy, anything else: coin). */
+  icon?: string;
 }
 
 export interface GuiBarSpec {
@@ -380,6 +407,7 @@ export interface GuiBarSpec {
   value?: number;
   max?: number;
   color?: string;
+  icon?: string;
 }
 
 export interface GuiNode {
@@ -445,6 +473,10 @@ export interface GuiNode {
   enabled?: boolean;
   itemsLayout?: GuiLayoutSpec;
   variant?: "primary" | "secondary" | "success" | "danger" | "surface" | "warning";
+  /** RGblox icon name: the glyph of an icon node, or the leading icon of a button, currency, bar, toast or slot. */
+  icon?: string;
+  /** Colour of one-colour (system) icons; default the text colour of the surface they sit on. */
+  iconColor?: string;
   children?: GuiNode[];
 }
 
@@ -500,7 +532,26 @@ export interface CompiledGui {
   tokens: GuiThemeTokens;
   model: RojoModelNode;
   qa: GuiQA;
+  /** Icon names used, those drawn from the uploaded atlas, and unknown names that were left out. */
+  icons: { used: string[]; fromAtlas: string[]; unknown: string[] };
   controller?: string;
+}
+
+export interface CompileGuiOptions {
+  /** Icon atlas manifest; icons it holds come from its uploaded image, the rest are drawn natively. */
+  atlas?: IconAtlasManifest;
+  /** The atlas PNG no longer matches its manifest (changed after upload), so the atlas was not used. */
+  atlasStale?: boolean;
+}
+
+/** What one compile collects while it walks the blueprint. */
+interface BuildState {
+  count: number;
+  atlas?: IconAtlasManifest;
+  used: Set<string>;
+  fromAtlas: Set<string>;
+  /** Unknown icon name to the node that asked for it. */
+  unknown: Map<string, string>;
 }
 
 const MAX_GUI_NODES = 600;
@@ -715,6 +766,111 @@ function contrastText(bgHex: string): string {
   return wcagContrast(bgRgb, darkRgb) >= wcagContrast(bgRgb, lightRgb) ? "#0F172A" : "#FFFFFF";
 }
 
+const ASSET_URI = /^(rbxassetid|rbxasset|rbxthumb|rbxhttp|https?):\/\//i;
+
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = row[0]!;
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const up = row[j]!;
+      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = up;
+    }
+  }
+  return row[b.length]!;
+}
+
+/** The closest icon name: a prefix match ("rocketship": rocket) or at most two edits ("coins": coin). */
+export function suggestIcon(name: string): string | undefined {
+  const n = name.toLowerCase().trim();
+  let best: string | undefined;
+  let bestScore = Infinity;
+  for (const cand of ICON_NAMES) {
+    const d = editDistance(n, cand);
+    const prefix = n.length >= 3 && (n.startsWith(cand) || cand.startsWith(n));
+    if (d > 2 && !prefix) continue;
+    const score = prefix ? Math.min(d, 2) : d;
+    if (score < bestScore) {
+      best = cand;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+const CURRENCY_ICONS: Array<[RegExp, string]> = [
+  [/\b(gems?|diamonds?|crystals?|jewels?|rub(y|ies)|emeralds?|sapphires?)\b/, "gem"],
+  [/\b(cash|money|bucks?|dollars?|bills?)\b/, "cash"],
+  [/\b(wins?|trophy|trophies|cups?|victor(y|ies))\b/, "trophy"],
+  [/\b(kills?|skulls?|bones?)\b/, "skull"],
+  [/\b(rebirths?|prestiges?)\b/, "refresh"],
+  [/\b(stars?|shards?)\b/, "star"],
+  [/\b(hearts?|lives|life)\b/, "heart"],
+  [/\b(energy|power|volts?|bolts?)\b/, "bolt"],
+  [/\bkeys?\b/, "key"],
+  [/\beggs?\b/, "egg"],
+  [/\b(luck|clovers?)\b/, "clover"],
+];
+
+/** The icon a currency pill shows when its spec names none: guessed from whole words of its name, coin otherwise. */
+export function currencyIcon(name: string): string {
+  const words = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+  return CURRENCY_ICONS.find(([re]) => re.test(words))?.[1] ?? "coin";
+}
+
+function mixHex(a: string, b: string, t: number): string {
+  const ca = parseColor(a);
+  const cb = parseColor(b);
+  const hex = (i: number) =>
+    Math.round((ca[i]! + (cb[i]! - ca[i]!) * t) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${hex(0)}${hex(1)}${hex(2)}`.toUpperCase();
+}
+
+/**
+ * An icon for a composite: the uploaded atlas cell when the atlas holds it, else native frames. An unknown name is
+ * recorded for a QA warning and yields nothing, so a typo never breaks the build.
+ */
+function iconChild(state: BuildState, icon: string, placement: IconPlacement, at: string): RojoModelNode | undefined {
+  if (!isIconName(icon)) {
+    if (!state.unknown.has(icon)) state.unknown.set(icon, at);
+    return undefined;
+  }
+  state.used.add(icon);
+  if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
+  return iconNode(icon, { ...placement, atlas: state.atlas });
+}
+
+/** Lays a container out as [icon][text filling the rest]: a horizontal list with the label set to fill. */
+function leadingIconRow(target: RojoModelNode, glyph: RojoModelNode, label: RojoModelNode, padded: boolean): void {
+  glyph.properties = { ...glyph.properties, LayoutOrder: 1 };
+  label.properties = { ...label.properties, LayoutOrder: 2 };
+  label.children = [{ name: "UIFlexItem", className: "UIFlexItem", properties: { FlexMode: { Enum: "Fill" } } }, ...(label.children ?? [])];
+  target.children ??= [];
+  target.children.push({
+    name: "UIListLayout",
+    className: "UIListLayout",
+    properties: {
+      FillDirection: { Enum: "Horizontal" },
+      HorizontalAlignment: { Enum: "Center" },
+      VerticalAlignment: { Enum: "Center" },
+      SortOrder: { Enum: "LayoutOrder" },
+      Padding: { UDim: [0.03, 0] },
+    },
+  });
+  if (padded) {
+    target.children.push({
+      name: "UIPadding",
+      className: "UIPadding",
+      properties: { PaddingLeft: { UDim: [0.05, 0] }, PaddingRight: { UDim: [0.05, 0] } },
+    });
+  }
+  target.children.push(glyph, label);
+}
+
 function makeTopGloss(cornerPx: number): RojoModelNode {
   return {
     name: "TopGloss",
@@ -763,9 +919,9 @@ function variantColor(variant: GuiNode["variant"], tokens: GuiThemeTokens): stri
   }
 }
 
-function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count: number }): RojoModelNode {
-  counter.count += 1;
-  if (counter.count > MAX_GUI_NODES) {
+function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState): RojoModelNode {
+  state.count += 1;
+  if (state.count > MAX_GUI_NODES) {
     throw new Error(`GUI exceeds ${MAX_GUI_NODES} instances; split screens or paginate lists`);
   }
 
@@ -810,7 +966,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
     }
     if (node.children) {
       for (const child of node.children) {
-        target.children.push(compileGuiNode(child, tokens, counter));
+        target.children.push(compileGuiNode(child, tokens, state));
       }
     }
     return target;
@@ -845,6 +1001,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
       ],
     };
     if (node.showClose !== false) {
+      const glyph = iconChild(state, "close", { size: [0.56, 0.56], ink: contrastText(tokens.danger), surface: tokens.danger }, "CloseButton");
       headerNode.children!.push({
         name: "CloseButton",
         className: "TextButton",
@@ -856,18 +1013,14 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           BorderSizePixel: 0,
           AutoButtonColor: true,
           Selectable: true,
-          Text: "X",
-          TextColor3: color3Val(contrastText(tokens.danger), "#FFFFFF"),
-          Font: { Enum: tokens.font },
-          TextScaled: true,
-          TextWrapped: true,
+          Text: "",
         },
         children: [
           makeCorner(8),
           makeAspect(1),
           makeStroke(tokens.stroke, 1.5),
-          makeTextConstraint(12, 26),
           { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
+          glyph!,
         ],
       });
     }
@@ -877,6 +1030,12 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
   if (kind === "currency") {
     const pillColor = node.bg ?? tokens.surface;
     const accent = node.barColor ?? tokens.accent;
+    const glyph = iconChild(
+      state,
+      node.icon ?? currencyIcon(node.name),
+      { size: [0.2, 0.86], pos: [0.04, 0.5], anchor: [0, 0.5], ink: node.iconColor ?? accent, surface: pillColor, zIndex: 2 },
+      node.name || "CurrencyPill",
+    );
     const pill: RojoModelNode = {
       name: node.name || "CurrencyPill",
       className: "Frame",
@@ -884,18 +1043,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
       children: [
         makeCorner(tokens.cornerRadius),
         makeStroke(accent, Math.max(1.5, tokens.strokeThickness)),
-        {
-          name: "CoinBadge",
-          className: "Frame",
-          properties: {
-            Size: udim2Scale(0.18, 0.72),
-            Position: udim2Scale(0.05, 0.5),
-            AnchorPoint: { Vector2: [0, 0.5] },
-            BackgroundColor3: color3Val(accent, tokens.accent),
-            BorderSizePixel: 0,
-          },
-          children: [makeCorner(99), makeAspect(1)],
-        },
+        ...(glyph ? [glyph] : []),
         {
           name: "AmountLabel",
           className: "TextLabel",
@@ -917,6 +1065,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
       ],
     };
     if (node.showPlus !== false) {
+      const plus = iconChild(state, "plus", { size: [0.6, 0.6], ink: contrastText(tokens.success), surface: tokens.success }, "AddButton");
       pill.children!.push({
         name: "AddButton",
         className: "TextButton",
@@ -928,17 +1077,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
           BorderSizePixel: 0,
           AutoButtonColor: true,
           Selectable: true,
-          Text: "+",
-          TextColor3: color3Val(contrastText(tokens.success), "#FFFFFF"),
-          Font: { Enum: tokens.font },
-          TextScaled: true,
+          Text: "",
         },
-        children: [
-          makeCorner(8),
-          makeAspect(1),
-          makeTextConstraint(12, 24),
-          { name: "UIScale", className: "UIScale", properties: { Scale: 1 } },
-        ],
+        children: [makeCorner(8), makeAspect(1), { name: "UIScale", className: "UIScale", properties: { Scale: 1 } }, plus!],
       });
     }
     return attachModifiers(pill);
@@ -991,6 +1132,15 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
         },
       ],
     };
+    if (node.icon) {
+      const glyph = iconChild(
+        state,
+        node.icon,
+        { size: [1, 1.5], pos: [0, 0.5], anchor: [0.5, 0.5], ink: node.iconColor ?? fillHex, surface: tokens.bg, zIndex: 3 },
+        node.name || "ProgressBar",
+      );
+      if (glyph) barNode.children!.push(glyph);
+    }
     return attachModifiers(barNode);
   }
 
@@ -998,6 +1148,11 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
     const rarity = node.rarity ?? "common";
     const rarityHex = RARITY_COLORS[rarity];
     const hasPrice = Boolean(node.price);
+    const tile = mixHex(tokens.surfaceAlt, rarityHex, 0.75);
+    const glyph =
+      node.icon && !node.image
+        ? iconChild(state, node.icon, { size: [0.84, 0.84], ink: node.iconColor ?? contrastText(tile), surface: tile }, node.name || "ItemSlot")
+        : undefined;
     const slotNode: RojoModelNode = {
       name: node.name || "ItemSlot",
       className: "Frame",
@@ -1026,7 +1181,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
                 BackgroundTransparency: 0.25,
                 BorderSizePixel: 0,
               },
-          children: [makeCorner(10), makeAspect(1)],
+          children: [makeCorner(10), makeAspect(1), ...(glyph ? [glyph] : [])],
         },
         {
           name: "ItemTitle",
@@ -1124,12 +1279,12 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
               price: item.price,
               rarity: item.rarity,
               badge: item.badge,
-              image: item.icon,
+              ...(item.icon && !ASSET_URI.test(item.icon) ? { icon: item.icon } : { image: item.icon }),
               qty: item.qty,
               layoutOrder: idx + 1,
             },
             tokens,
-            counter,
+            state,
           ),
         );
       }
@@ -1153,7 +1308,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
       ],
     };
     for (const [idx, label] of tabList.entries()) {
-      counter.count += 1;
+      state.count += 1;
       const isSelected = idx === active;
       tabsNode.children!.push({
         name: `Tab_${label.replace(/[^A-Za-z0-9_-]/g, "") || idx + 1}`,
@@ -1307,6 +1462,23 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
   }
 
   if (kind === "toast") {
+    const toastBg = node.bg ?? tokens.surface;
+    const message: RojoModelNode = {
+      name: "MessageLabel",
+      className: "TextLabel",
+      properties: {
+        Size: udim2Scale(0.92, 0.78),
+        Position: udim2Scale(0.5, 0.5),
+        AnchorPoint: { Vector2: [0.5, 0.5] },
+        BackgroundTransparency: 1,
+        BorderSizePixel: 0,
+        Text: node.text ?? node.title ?? "+250 Coins Earned!",
+        TextColor3: color3Val(node.textColor, tokens.text),
+        Font: { Enum: tokens.font },
+        TextScaled: true,
+      },
+      children: [makeTextConstraint(12, 24)],
+    };
     const toastNode: RojoModelNode = {
       name: node.name || "ToastBanner",
       className: "CanvasGroup",
@@ -1314,28 +1486,53 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
         ...baseProps(tokens.surface, 0.04),
         GroupTransparency: 0,
       },
-      children: [
-        makeCorner(tokens.cornerRadius),
-        makeStroke(tokens.accent, Math.max(1.5, tokens.strokeThickness)),
-        {
-          name: "MessageLabel",
-          className: "TextLabel",
-          properties: {
-            Size: udim2Scale(0.92, 0.78),
-            Position: udim2Scale(0.5, 0.5),
-            AnchorPoint: { Vector2: [0.5, 0.5] },
-            BackgroundTransparency: 1,
-            BorderSizePixel: 0,
-            Text: node.text ?? node.title ?? "+250 Coins Earned!",
-            TextColor3: color3Val(node.textColor, tokens.text),
-            Font: { Enum: tokens.font },
-            TextScaled: true,
-          },
-          children: [makeTextConstraint(12, 24)],
-        },
-      ],
+      children: [makeCorner(tokens.cornerRadius), makeStroke(tokens.accent, Math.max(1.5, tokens.strokeThickness))],
     };
+    const glyph = node.icon
+      ? iconChild(state, node.icon, { size: [1, 0.72], ink: node.iconColor ?? tokens.accent, surface: toastBg }, node.name || "ToastBanner")
+      : undefined;
+    if (glyph) {
+      message.properties = { ...message.properties, Size: udim2Scale(0, 0.78) };
+      delete message.properties.Position;
+      delete message.properties.AnchorPoint;
+      leadingIconRow(toastNode, glyph, message, node.padding === undefined);
+    } else {
+      toastNode.children!.push(message);
+    }
     return attachModifiers(toastNode);
+  }
+
+  if (kind === "icon") {
+    const name = node.name || "Icon";
+    const glyph = node.icon
+      ? iconChild(
+          state,
+          node.icon,
+          {
+            name,
+            ink: node.iconColor ?? tokens.text,
+            surface: node.bg ?? tokens.surface,
+            ...(node.zIndex !== undefined ? { zIndex: Math.round(node.zIndex) } : {}),
+            ...(node.layoutOrder !== undefined ? { layoutOrder: Math.round(node.layoutOrder) } : {}),
+          },
+          name,
+        )
+      : undefined;
+    if (!node.icon && !state.unknown.has("")) state.unknown.set("", name);
+    // Placement goes through baseProps so offsets, anchors and visibility behave as on every other node.
+    const placed = baseProps(tokens.surface, 1);
+    const out: RojoModelNode = glyph ?? { name, className: "Frame", properties: {}, children: [] };
+    out.properties = {
+      ...out.properties,
+      Size: placed.Size,
+      Position: placed.Position,
+      AnchorPoint: placed.AnchorPoint ?? { Vector2: [0, 0] },
+      ...(placed.Visible !== undefined ? { Visible: placed.Visible } : {}),
+      BackgroundTransparency: 1,
+      BorderSizePixel: 0,
+    };
+    if (node.minSize || node.maxSize) out.children = [...(out.children ?? []), makeSizeConstraint(node.minSize, node.maxSize)];
+    return out;
   }
 
   // --- Primitive / Styled Nodes ---
@@ -1368,6 +1565,50 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, counter: { count:
       AutoButtonColor: true,
       Selectable: node.selectable ?? true,
     };
+    const textColor = node.textColor ?? contrastText(bgHex);
+    const iconOnly = node.text === "";
+    const glyph =
+      node.icon && cls === "TextButton"
+        ? iconChild(
+            state,
+            node.icon,
+            iconOnly ? { size: [0.62, 0.62], ink: node.iconColor ?? textColor, surface: bgHex } : { size: [1, 0.6], ink: node.iconColor ?? textColor, surface: bgHex },
+            node.name || "Button",
+          )
+        : undefined;
+    if (glyph) {
+      props.Text = "";
+      const btn: RojoModelNode = {
+        name: node.name || "Button",
+        className: cls,
+        properties: props,
+        children: [
+          makeCorner(node.cornerRadius ?? tokens.cornerRadius),
+          makeStroke(node.strokeColor ?? tokens.stroke, node.strokeThickness ?? Math.max(1.5, tokens.strokeThickness * 0.85)),
+        ],
+      };
+      if (tokens.buttonStyle === "glossy" || tokens.buttonStyle === "bevel") {
+        btn.children!.push(makeGradient("#FFFFFF", bgHex, 90));
+        btn.children!.push(makeTopGloss(node.cornerRadius ?? tokens.cornerRadius));
+      }
+      if (iconOnly) {
+        btn.children!.push(glyph);
+      } else {
+        const label: RojoModelNode = {
+          name: "Label",
+          className: "TextLabel",
+          properties: {
+            Size: udim2Scale(0, 0.72),
+            BackgroundTransparency: 1,
+            BorderSizePixel: 0,
+            ...makeTextProps(node, tokens, { text: node.text ?? node.name, color: textColor, font: tokens.font }),
+          },
+          children: [makeTextConstraint(node.minTextSize ?? 11, node.maxTextSize ?? 32)],
+        };
+        leadingIconRow(btn, glyph, label, node.padding === undefined);
+      }
+      return attachModifiers(btn, false, true);
+    }
     if (cls === "TextButton") {
       Object.assign(
         props,
@@ -1539,6 +1780,7 @@ export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
           size: [1, 0.44],
           amount: c.amount ?? "0",
           barColor: c.color,
+          ...(c.icon ? { icon: c.icon } : {}),
           layoutOrder: idx + 1,
         })),
       },
@@ -1559,6 +1801,7 @@ export function buildTemplateBlueprint(bp: GuiBlueprint): GuiBlueprint {
           value: b.value,
           max: b.max,
           barColor: b.color,
+          ...(b.icon ? { icon: b.icon } : {}),
           layoutOrder: idx + 1,
         })),
       },
@@ -2394,7 +2637,8 @@ function computeBoxForViewport(
   return [round4(w), round4(h)];
 }
 
-export function analyzeGui(model: RojoModelNode): GuiQA {
+/** UX QA of a GUI model. `extra` carries build-time findings (icons) that count toward the score like any other. */
+export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA {
   const issues: GuiIssue[] = [];
   const emojiIssues: GuiIssue[] = [];
   let nodeCount = 0;
@@ -2636,8 +2880,8 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
     });
   }
 
-  // Emoji errors lead the list so the 60-issue cap never hides them.
-  issues.unshift(...emojiIssues);
+  // Emoji errors lead the list, then build findings, so the 60-issue cap never hides them.
+  issues.unshift(...emojiIssues, ...extra);
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
   const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);
@@ -2659,7 +2903,36 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
   };
 }
 
-export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
+function iconIssuesFor(state: BuildState, screenName: string, opts: CompileGuiOptions): GuiIssue[] {
+  const out: GuiIssue[] = [];
+  for (const [icon, at] of state.unknown) {
+    const hint = icon ? suggestIcon(icon) : undefined;
+    out.push({
+      severity: "warning",
+      code: "unknown-icon",
+      node: at,
+      message: icon
+        ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : ""} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).`
+        : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists.",
+    });
+  }
+  const native = [...state.used].filter((n) => ICONS[n]!.kind === "content" && !state.fromAtlas.has(n)).sort();
+  if (native.length > 0) {
+    const list = native.join(", ");
+    const set = opts.atlas?.set ?? "icons";
+    const message = opts.atlasStale
+      ? `The atlas PNG changed after upload, so ${list} fall back to flat native frames; upload it again and record the new atlas_image.`
+      : !opts.atlas
+        ? `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`
+        : !opts.atlas.image
+          ? `The "${set}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`
+          : `Content icons ${list} are not in the uploaded "${set}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
+    out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message });
+  }
+  return out;
+}
+
+export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions = {}): CompiledGui {
   const blueprint = rawBlueprint.template
     ? {
         ...buildTemplateBlueprint(rawBlueprint),
@@ -2685,15 +2958,15 @@ export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
   }
 
   const rootChildren: RojoModelNode[] = [];
-  const counter = { count: 1 };
+  const state: BuildState = { count: 1, atlas: opts.atlas, used: new Set(), fromAtlas: new Set(), unknown: new Map() };
 
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
-    rootChildren.push(compileGuiNode(child, tokens, counter));
+    rootChildren.push(compileGuiNode(child, tokens, state));
   }
   if (rawBlueprint.template && rawBlueprint.children && rawBlueprint.children.length > 0) {
     for (const extra of rawBlueprint.children) {
-      rootChildren.push(compileGuiNode(extra, tokens, counter));
+      rootChildren.push(compileGuiNode(extra, tokens, state));
     }
   }
 
@@ -2706,8 +2979,14 @@ export function compileGui(rawBlueprint: GuiBlueprint): CompiledGui {
   implicitEnums(model);
   fontFaces(model);
 
-  const qa = analyzeGui(model);
-  const out: CompiledGui = { theme: themeName, tokens, model, qa };
+  const qa = analyzeGui(model, iconIssuesFor(state, screenName, opts));
+  const out: CompiledGui = {
+    theme: themeName,
+    tokens,
+    model,
+    qa,
+    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) },
+  };
   if (rawBlueprint.emitController) {
     out.controller = generateGuiController(screenName, model);
   }

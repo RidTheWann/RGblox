@@ -618,7 +618,7 @@
     },
     {
       "name": "gui_build",
-      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 13-rule UX QA (no emoji: writes refused), inspect existing GUI, or list presets.",
+      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 15-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -627,12 +627,13 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), inspect (.model.json GUI QA), or presets.",
+            "description": "build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload).",
             "type": "string",
             "enum": [
               "build",
               "inspect",
-              "presets"
+              "presets",
+              "icons"
             ]
           },
           "template": {
@@ -703,6 +704,51 @@
           },
           "file": {
             "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          },
+          "icon_set": {
+            "description": "Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it.",
+            "type": "string"
+          },
+          "icons": {
+            "description": "mode=icons: icon names to render (default all 64).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "icon_finish": {
+            "description": "mode=icons: chunky (default: outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone.",
+            "type": "string",
+            "enum": [
+              "chunky",
+              "outlined",
+              "shaded",
+              "flat",
+              "sticker",
+              "silhouette",
+              "duotone"
+            ]
+          },
+          "icon_cell": {
+            "description": "mode=icons: atlas cell size in px (default 128).",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 64
+              },
+              {
+                "type": "number",
+                "const": 96
+              },
+              {
+                "type": "number",
+                "const": 128
+              }
+            ]
+          },
+          "atlas_image": {
+            "description": "mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).",
             "type": "string"
           }
         },

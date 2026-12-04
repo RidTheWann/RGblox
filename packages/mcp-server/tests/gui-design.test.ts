@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { analyzeGui, compileGui, GUI_TEMPLATES, GUI_THEMES } from "../src/core/gui.ts";
+import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint } from "../src/core/gui.ts";
+import { atlasCapacity, ICON_FINISHES, iconSvg, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
+import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
+import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
 import { registerTools } from "../src/tools/registry.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
@@ -118,6 +123,544 @@ describe("no-emoji rule", () => {
       assert.match(wrote.summary, /emoji/i);
       assert.match(wrote.summary, /Banner/);
       assert.equal(existsSync(join(dir, "src", "gui", "Promo.model.json")), false);
+    } finally {
+      cleanup(dir);
+    }
+  });
+});
+
+/** Test-local PNG reader for RGblox's encoder (8-bit RGBA, filter 0 on every row). */
+function readPng(png: Buffer): { w: number; h: number; rgba: Uint8Array } {
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  let off = 8;
+  let w = 0;
+  let h = 0;
+  const idat: Buffer[] = [];
+  while (off < png.length) {
+    const len = png.readUInt32BE(off);
+    const type = png.toString("latin1", off + 4, off + 8);
+    const data = png.subarray(off + 8, off + 8 + len);
+    if (type === "IHDR") {
+      w = data.readUInt32BE(0);
+      h = data.readUInt32BE(4);
+      assert.equal(data[8], 8);
+      assert.equal(data[9], 6);
+    }
+    if (type === "IDAT") idat.push(data);
+    off += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const rgba = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    assert.equal(raw[y * (w * 4 + 1)], 0, "filter 0");
+    rgba.set(raw.subarray(y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1)), y * w * 4);
+  }
+  return { w, h, rgba };
+}
+
+const alphaAt = (img: { w: number; rgba: Uint8Array }, x: number, y: number): number => img.rgba[(y * img.w + x) * 4 + 3]!;
+
+describe("icon set (ADR-013)", () => {
+  it("has 64 original icons: 27 one-colour system icons and 37 coloured content icons", () => {
+    assert.equal(ICON_NAMES.length, 64);
+    assert.equal(SYSTEM_ICON_NAMES.length, 27);
+    assert.equal(CONTENT_ICON_NAMES.length, 37);
+    assert.equal(new Set(ICON_NAMES).size, ICON_NAMES.length);
+    for (const name of ["close", "check", "plus", "settings", "lock", "play", "refresh", "swap", "question", "trash"]) assert.equal(ICONS[name]?.kind, "system", name);
+    for (const name of ["coin", "gem", "heart", "sword", "chest", "star", "egg", "skull", "dice", "crate", "rocket", "face"]) assert.equal(ICONS[name]?.kind, "content", name);
+  });
+
+  it("every definition stays on the canvas, inside the native part budget and uses only native shapes natively", () => {
+    for (const name of ICON_NAMES) {
+      const def = ICONS[name]!;
+      assert.deepEqual(iconIssues(def), [], name);
+      assert.ok(def.layers.length <= NATIVE_PART_BUDGET, name);
+      assert.ok(def.tags.length > 0, name);
+      assert.equal(hasEmoji(name + def.tags.join(" ")), false, name);
+      if (def.kind === "system") {
+        assert.equal(def.colors, undefined, name);
+        assert.ok(def.layers.every((l) => l.role === "base" || l.role === "knock"), `${name}: system icons are one colour`);
+      } else {
+        assert.ok(def.colors && ["base", "shade", "light", "accent"].every((r) => /^#[0-9A-F]{6}$/.test(def.colors![r as "base"])), name);
+      }
+    }
+  });
+
+  it("flags shapes off the canvas, polygons in native layers and tilted half cuts", () => {
+    const issues = iconIssues({
+      name: "Bad Name",
+      kind: "content",
+      tags: ["x"],
+      layers: [
+        { role: "base", shape: { k: "circle", c: [30, 12], r: 4 } },
+        { role: "base", shape: { k: "poly", pts: [[2, 2], [10, 2], [6, 8]] } },
+        { role: "base", shape: { k: "rect", x: 2, y: 2, w: 10, h: 4, r: 0 }, half: 0 },
+        { role: "base", shape: { k: "circle", c: [12, 12], r: 4 }, half: 45 },
+      ],
+    });
+    assert.equal(issues.length, 6, issues.join("\n"));
+    assert.match(issues.join("\n"), /kebab-case/);
+    assert.match(issues.join("\n"), /leaves the canvas/);
+    assert.match(issues.join("\n"), /polygon/);
+    assert.match(issues.join("\n"), /non-square/);
+    assert.match(issues.join("\n"), /multiple of 90/);
+    assert.match(issues.join("\n"), /default colours/);
+  });
+});
+
+describe("native icons", () => {
+  const color = (n: RojoModelNode) => (n.properties?.BackgroundColor3 as { Color3: number[] }).Color3;
+
+  it("builds a transparent square container with one Frame per layer, painted bottom to top", () => {
+    for (const name of ICON_NAMES) {
+      const node = nativeIcon(name);
+      assert.equal(node.className, "Frame", name);
+      assert.equal(node.properties?.BackgroundTransparency, 1, name);
+      const [aspect, ...parts] = node.children!;
+      assert.equal(aspect!.className, "UIAspectRatioConstraint", name);
+      assert.equal(aspect!.properties?.AspectRatio, 1, name);
+      assert.equal(parts.length, ICONS[name]!.layers.length, name);
+      const z = parts.map((p) => p.properties?.ZIndex as number);
+      assert.ok(z.every((v, i) => i === 0 || v > z[i - 1]!), `${name}: ZIndex ${z}`);
+      assert.ok(z[0]! > (node.properties?.ZIndex as number), name);
+    }
+  });
+
+  it("maps shapes to scale units: circles and capsules round fully, bars rotate, diamonds turn 45 degrees", () => {
+    const close = nativeIcon("close");
+    const bar = close.children![1]!;
+    assert.equal(bar.properties?.Rotation, 45);
+    const len = Math.hypot(11, 11);
+    assert.deepEqual(bar.properties?.Size, { UDim2: [[Math.round(((len + 2.5) / 24) * 1e4) / 1e4, 0], [Math.round((2.5 / 24) * 1e4) / 1e4, 0]] });
+    assert.deepEqual(bar.children?.[0]?.properties?.CornerRadius, { UDim: [0.5, 0] });
+    const alert = nativeIcon("alert").children![1]!;
+    assert.equal(alert.properties?.Rotation, 45);
+    const coinFace = nativeIcon("coin").children![2]!;
+    assert.deepEqual(coinFace.properties?.Position, { UDim2: [[0.5, 0], [Math.round((11.5 / 24) * 1e4) / 1e4, 0]] });
+    assert.deepEqual(coinFace.properties?.AnchorPoint, { Vector2: [0.5, 0.5] });
+  });
+
+  it("cuts half shapes with a transparency step turned toward the kept side", () => {
+    const lock = nativeIcon("lock");
+    const shackle = lock.children![1]!;
+    const grad = shackle.children!.find((c) => c.className === "UIGradient")!;
+    assert.equal(grad.properties?.Rotation, -90);
+    const keys = (grad.properties?.Transparency as { NumberSequence: { keypoints: Array<{ time: number; value: number }> } }).NumberSequence.keypoints;
+    assert.deepEqual(keys.map((k) => [k.time, k.value]), [[0, 1], [0.499, 1], [0.501, 0], [1, 0]]);
+    // A diamond is already turned 45 degrees, so its cut turns 45 degrees less.
+    const play = nativeIcon("play").children![1]!;
+    assert.equal(play.children!.find((c) => c.className === "UIGradient")!.properties?.Rotation, -45);
+  });
+
+  it("paints system icons in the ink, content icons in their colours and knocks in the surface colour", () => {
+    const check = nativeIcon("check", { ink: "#FF0000" });
+    assert.ok(check.children!.slice(1).every((p) => color(p).join() === "1,0,0"));
+    const info = nativeIcon("info", { ink: "#FFFFFF", surface: "#102030" });
+    const knocks = info.children!.slice(1).filter((p) => /Knock$/.test(String(p.name)));
+    assert.equal(knocks.length, 2);
+    assert.ok(knocks.every((p) => color(p).join() === parseColor("#102030").join()));
+    const coin = nativeIcon("coin", { colors: { base: "#00FF00" } }).children!.slice(1);
+    assert.ok(coin.some((p) => color(p).join() === "0,1,0"));
+    assert.ok(coin.some((p) => color(p).join() === parseColor(ICONS.coin!.colors!.shade).join()), "other roles keep their colours");
+    assert.throws(() => nativeIcon("not-an-icon"), /unknown icon/);
+  });
+
+  it("every native icon passes GUI QA inside a ScreenGui", () => {
+    const qa = analyzeGui({
+      name: "Icons",
+      className: "ScreenGui",
+      properties: { ZIndexBehavior: { Enum: "Sibling" }, ResetOnSpawn: false },
+      children: [
+        {
+          name: "Grid",
+          className: "Frame",
+          properties: { Size: { UDim2: [[0.3, 0], [0.3, 0]] } },
+          children: ICON_NAMES.map((name, i) => nativeIcon(name, { size: [0.1, 0.1], pos: [(i % 8) / 8, Math.floor(i / 8) / 8], anchor: [0, 0] })),
+        },
+      ],
+    });
+    assert.deepEqual(qa.issues.filter((i) => i.severity === "error"), []);
+  });
+
+  it("uses the uploaded atlas cell when the manifest has an image, and the native form otherwise", () => {
+    const manifest: IconAtlasManifest = {
+      format: "rgblox-icon-atlas/1",
+      set: "icons",
+      finish: "chunky",
+      cell: 128,
+      size: [1024, 1024],
+      sha256: "0".repeat(64),
+      image: "rbxassetid://123",
+      icons: { coin: { offset: [256, 128], size: [128, 128] }, close: { offset: [0, 0], size: [128, 128] } },
+    };
+    const coin = atlasIcon("coin", manifest);
+    assert.equal(coin.className, "ImageLabel");
+    assert.equal(coin.properties?.Image, "rbxassetid://123");
+    assert.deepEqual(coin.properties?.ImageRectOffset, { Vector2: [256, 128] });
+    assert.deepEqual(coin.properties?.ImageRectSize, { Vector2: [128, 128] });
+    assert.equal(coin.properties?.ImageColor3, undefined, "coloured icons keep their own colours");
+    assert.deepEqual(atlasIcon("close", manifest, { ink: "#FF0000" }).properties?.ImageColor3, { Color3: [1, 0, 0] });
+    assert.equal(iconNode("coin", { atlas: manifest }).className, "ImageLabel");
+    assert.equal(iconNode("gem", { atlas: manifest }).className, "Frame", "not in the sheet: native");
+    assert.equal(iconNode("coin", { atlas: { ...manifest, image: undefined } }).className, "Frame", "not uploaded yet: native");
+  });
+});
+
+describe("icon atlas", () => {
+  const atlas = renderIconAtlas();
+
+  it("renders all 64 icons into one deterministic 1024 px chunky sheet with a matching manifest", () => {
+    assert.equal(atlas.manifest.format, "rgblox-icon-atlas/1");
+    assert.equal(atlas.manifest.finish, "chunky");
+    assert.equal(atlas.manifest.cell, 128);
+    assert.deepEqual(atlas.manifest.size, [1024, 1024]);
+    assert.equal(atlas.manifest.image, undefined);
+    assert.equal(atlas.manifest.sha256, sha256(atlas.png));
+    assert.equal(Object.keys(atlas.manifest.icons).length, 64);
+    assert.ok(ICON_NAMES.length <= atlasCapacity(128));
+    const again = renderIconAtlas();
+    assert.ok(again.png.equals(atlas.png), "same input, same bytes");
+    const png = readPng(atlas.png);
+    assert.deepEqual([png.w, png.h], [1024, 1024]);
+  });
+
+  it("places cells on the grid without overlap and keeps a transparent border round every cell", () => {
+    const png = readPng(atlas.png);
+    const seen = new Set<string>();
+    for (const [name, { offset, size }] of Object.entries(atlas.manifest.icons)) {
+      assert.deepEqual(size, [128, 128]);
+      assert.ok(offset[0] % 128 === 0 && offset[1] % 128 === 0 && offset[0] + 128 <= 1024 && offset[1] + 128 <= 1024, name);
+      assert.ok(!seen.has(offset.join()), name);
+      seen.add(offset.join());
+      for (let i = 0; i < 128; i++) {
+        for (const [x, y] of [[i, 0], [i, 127], [0, i], [127, i], [i, 1], [i, 126], [1, i], [126, i]] as const) {
+          assert.equal(alphaAt(png, offset[0] + x, offset[1] + y), 0, `${name} bleeds at ${x},${y}`);
+        }
+      }
+    }
+  });
+
+  it("supports every finish and cell size, and cuts knocks out as transparent pixels", () => {
+    assert.deepEqual([...ICON_FINISHES], ["chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"]);
+    for (const finish of ICON_FINISHES) {
+      for (const cell of [64, 96, 128]) {
+        const a = renderIconAtlas({ icons: ["info", "coin", "skull"], finish, cell });
+        assert.deepEqual(a.manifest.size, [cell * 3, cell], `${finish}@${cell}`);
+      }
+    }
+    // The dot of "i" is a knock: transparent in the middle (cell 128, margin 8, scale 112/24).
+    const info = renderIconAtlas({ icons: ["info"], finish: "flat" });
+    const px = readPng(info.png);
+    const s = 112 / 24;
+    assert.equal(alphaAt(px, Math.round(8 + 12 * s), Math.round(8 + 7.6 * s)), 0);
+    assert.equal(alphaAt(px, Math.round(8 + 5 * s), Math.round(8 + 12 * s)), 255, "the disc itself is opaque");
+  });
+
+  it("silhouettes use one ink and cut inner details out as holes", () => {
+    const sil = renderCell(ICONS.skull!, 128, "silhouette", "#000000");
+    const s = 112 / 24;
+    const at = (x: number, y: number) => Math.round(8 + y * s) * 128 + Math.round(8 + x * s);
+    assert.equal(sil.px[at(8.8, 11.4) * 4 + 3], 0, "eye is a hole");
+    assert.equal(sil.px[at(15.2, 11.4) * 4 + 3], 0, "both eyes are holes");
+    assert.ok(sil.px[at(12, 6) * 4 + 3]! > 0.99, "skull is solid");
+    for (let i = 0; i < 128 * 128; i++) {
+      const a = sil.px[i * 4 + 3]!;
+      if (a > 0) assert.ok(sil.px[i * 4]! < 1e-6 && sil.px[i * 4 + 1]! < 1e-6 && sil.px[i * 4 + 2]! < 1e-6, "one ink");
+    }
+  });
+
+  it("refuses unknown, repeated or too many icons and unknown finishes or cells, with a clear message", () => {
+    assert.throws(() => renderIconAtlas({ icons: ["coin", "dragon"] }), /unknown icon\(s\): dragon/);
+    assert.throws(() => renderIconAtlas({ icons: ["coin", "coin"] }), /listed twice: coin/);
+    assert.throws(() => renderIconAtlas({ cell: 100 }), /cell must be one of 64, 96, 128/);
+    assert.throws(() => renderIconAtlas({ finish: "glossy" as never }), /finish must be one of/);
+    assert.equal(atlasCapacity(128), 64);
+    assert.equal(atlasCapacity(96), 100);
+    assert.equal(atlasCapacity(64), 256);
+  });
+
+  it("writes one well-formed 24-unit SVG per icon", () => {
+    assert.deepEqual(Object.keys(atlas.svgs).sort(), [...ICON_NAMES].sort());
+    for (const [name, svg] of Object.entries(atlas.svgs)) {
+      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 24"/, name);
+      assert.ok(!/NaN|undefined/.test(svg), name);
+      const opens = (svg.match(/<(svg|g|defs|mask|clipPath)[ >]/g) ?? []).length;
+      const closes = (svg.match(/<\/(svg|g|defs|mask|clipPath)>/g) ?? []).length;
+      assert.equal(opens, closes, name);
+      const ids = [...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(ids).size, ids.length, name);
+    }
+    assert.match(iconSvg("info"), /<mask id="k1"/);
+    assert.match(iconSvg("lock"), /<clipPath id="h0">/);
+    assert.match(iconSvg("star"), /stroke-linejoin="round"/);
+  });
+});
+
+const findNode = (n: RojoModelNode, name: string): RojoModelNode | undefined => {
+  if (n.name === name) return n;
+  for (const c of n.children ?? []) {
+    const f = findNode(c, name);
+    if (f) return f;
+  }
+  return undefined;
+};
+const bgOf = (n: RojoModelNode) => (n.properties?.BackgroundColor3 as { Color3: number[] }).Color3.join();
+
+describe("icons in gui_build", () => {
+  it("an icon node draws the named icon natively, inked in the theme text colour unless iconColor is given", () => {
+    const res = compileGui({
+      name: "T",
+      theme: "fantasy",
+      children: [
+        { kind: "icon", name: "Gear", icon: "settings", pos: [0.9, 0.1], size: [0.06, 0.06], anchor: [1, 0] },
+        { kind: "icon", name: "Dismiss", icon: "close", iconColor: "#FF0000", size: [0.05, 0.05] },
+      ],
+    });
+    const gear = findNode(res.model, "Gear")!;
+    assert.equal(gear.className, "Frame");
+    assert.equal(gear.children![0]!.className, "UIAspectRatioConstraint");
+    assert.deepEqual(gear.properties?.Position, { UDim2: [[0.9, 0], [0.1, 0]] });
+    assert.deepEqual(gear.properties?.AnchorPoint, { Vector2: [1, 0] });
+    const parts = gear.children!.slice(1);
+    assert.ok(parts.filter((p) => !/Knock$/.test(p.name!)).every((p) => bgOf(p) === parseColor(res.tokens.text).join()));
+    assert.ok(parts.filter((p) => /Knock$/.test(p.name!)).every((p) => bgOf(p) === parseColor(res.tokens.surface).join()), "cut-outs take the surface colour");
+    assert.ok(findNode(res.model, "Dismiss")!.children!.slice(1).every((p) => bgOf(p) === "1,0,0"));
+    assert.deepEqual(res.icons, { used: ["close", "settings"], fromAtlas: [], unknown: [] });
+    assert.deepEqual(res.qa.issues, []);
+  });
+
+  it("an unknown icon name is a warning with a suggestion and keeps an empty placeholder, never a crash", () => {
+    const res = compileGui({
+      name: "T",
+      children: [
+        { kind: "icon", name: "Money", icon: "coins", size: [0.05, 0.05] },
+        { kind: "button", name: "Launch", text: "Launch", icon: "rocketship", size: [0.2, 0.1] },
+      ],
+    });
+    const unknown = res.qa.issues.filter((i) => i.code === "unknown-icon");
+    assert.equal(unknown.length, 2, JSON.stringify(res.qa.issues));
+    assert.match(unknown[0]!.message, /"coins".*did you mean coin\b/);
+    assert.match(unknown[1]!.message, /"rocketship".*did you mean rocket\b/);
+    assert.equal(findNode(res.model, "Money")!.className, "Frame");
+    assert.equal(findNode(res.model, "Launch")!.properties?.Text, "Launch", "no icon: a plain text button");
+    assert.deepEqual(res.icons.unknown, ["coins", "rocketship"]);
+  });
+
+  it("close and add buttons carry the close and plus icons instead of X and + text", () => {
+    const shop = compileGui({ template: "shop" });
+    const close = findNode(shop.model, "CloseButton")!;
+    assert.equal(close.properties?.Text, "");
+    assert.equal(findNode(close, "CloseIcon")!.children!.filter((c) => c.className === "Frame").length, 2);
+    const hud = compileGui({ template: "hud" });
+    const add = findNode(hud.model, "AddButton")!;
+    assert.equal(add.properties?.Text, "");
+    assert.ok(findNode(add, "PlusIcon"));
+    assert.ok(findNode(add, "PlusIcon")!.children!.slice(1).every((p) => bgOf(p) === parseColor("#FFFFFF").join() || bgOf(p) === parseColor("#0F172A").join()));
+  });
+
+  it("currency pills pick their icon from the currency name; an explicit icon wins", () => {
+    const res = compileGui({
+      template: "hud",
+      currencies: [
+        { name: "Coins", amount: "10" },
+        { name: "Gems", amount: "5" },
+        { name: "Wins", amount: "3" },
+        { name: "Tickets", amount: "2", icon: "star" },
+      ],
+    });
+    assert.ok(findNode(findNode(res.model, "Coins")!, "CoinIcon"));
+    assert.ok(findNode(findNode(res.model, "Gems")!, "GemIcon"));
+    assert.ok(findNode(findNode(res.model, "Wins")!, "TrophyIcon"));
+    assert.ok(findNode(findNode(res.model, "Tickets")!, "StarIcon"));
+  });
+
+  it("guesses currency icons from whole words of the name, PascalCase included, and falls back to coin", () => {
+    const cases: Array<[string, string]> = [
+      ["Coins", "coin"],
+      ["SuperGems", "gem"],
+      ["Diamonds", "gem"],
+      ["Monkey Bucks", "cash"],
+      ["Wins", "trophy"],
+      ["Wings", "coin"],
+      ["Winter Tokens", "coin"],
+      ["Kills", "skull"],
+      ["Rebirths", "refresh"],
+      ["StarShards", "star"],
+      ["Lives", "heart"],
+      ["Energy", "bolt"],
+      ["Monkeys", "coin"],
+      ["Keys", "key"],
+    ];
+    for (const [name, icon] of cases) assert.equal(currencyIcon(name), icon, name);
+  });
+
+  it("buttons take a leading icon and move their text to a Label that fills the rest; empty text makes an icon-only button", () => {
+    const res = compileGui({
+      name: "T",
+      children: [
+        { kind: "button", name: "Buy", text: "Buy", icon: "cart", size: [0.3, 0.1] },
+        { kind: "button", name: "Options", text: "", icon: "settings", size: [0.08, 0.08] },
+      ],
+    });
+    const buy = findNode(res.model, "Buy")!;
+    assert.equal(buy.properties?.Text, "");
+    const layout = buy.children!.find((c) => c.className === "UIListLayout")!;
+    assert.equal(layout.properties?.FillDirection, "Horizontal");
+    const icon = buy.children!.find((c) => c.name === "CartIcon")!;
+    const label = buy.children!.find((c) => c.name === "Label")!;
+    assert.equal(label.className, "TextLabel");
+    assert.equal(label.properties?.Text, "Buy");
+    assert.ok(label.children!.some((c) => c.className === "UIFlexItem" && c.properties?.FlexMode === "Fill"));
+    assert.ok((icon.properties?.LayoutOrder as number) < (label.properties?.LayoutOrder as number));
+    const options = findNode(res.model, "Options")!;
+    assert.equal(options.properties?.Text, "");
+    assert.ok(!options.children!.some((c) => c.className === "UIListLayout" || c.name === "Label"));
+    assert.ok(findNode(options, "SettingsIcon"));
+    assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), []);
+  });
+
+  it("bars show the icon over their left end, toasts lead with it, slots hold it in the icon area", () => {
+    const res = compileGui({
+      name: "T",
+      children: [
+        { kind: "bar", name: "Health", icon: "heart", size: [0.3, 0.05] },
+        { kind: "toast", name: "Toast", icon: "trophy", text: "Quest complete", size: [0.3, 0.08] },
+        { kind: "slot", name: "Slot", icon: "sword", size: [0.1, 0.15] },
+        { kind: "grid", name: "Grid", size: [0.4, 0.4], items: [{ name: "Gem Pack", icon: "gem" }, { name: "Custom", icon: "rbxassetid://123" }] },
+      ],
+    });
+    const bar = findNode(res.model, "Health")!;
+    const heart = findNode(bar, "HeartIcon")!;
+    assert.deepEqual(heart.properties?.Position, { UDim2: [[0, 0], [0.5, 0]] });
+    assert.ok((heart.properties?.ZIndex as number) > (findNode(bar, "BarLabel")!.properties?.ZIndex as number));
+    assert.ok(findNode(findNode(res.model, "Toast")!, "TrophyIcon"));
+    assert.ok(findNode(findNode(findNode(res.model, "Slot")!, "IconArea")!, "SwordIcon"));
+    assert.ok(findNode(findNode(findNode(res.model, "GemPack")!, "IconArea")!, "GemIcon"));
+    const custom = findNode(findNode(res.model, "Custom")!, "IconArea")!;
+    assert.equal(custom.className, "ImageLabel");
+    assert.equal(custom.properties?.Image, "rbxassetid://123");
+    assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), []);
+  });
+
+  it("an uploaded atlas turns icons into ImageLabels; without one, content icons raise a single icon-atlas-missing warning", () => {
+    const atlas = renderIconAtlas({ icons: ["coin", "gem", "plus"] });
+    const uploadedManifest: IconAtlasManifest = { ...atlas.manifest, image: "rbxassetid://42" };
+    const bp: GuiBlueprint = {
+      name: "T",
+      children: [
+        { kind: "currency", name: "Coins", size: [0.3, 0.12] },
+        { kind: "icon", name: "GemGlyph", icon: "gem", size: [0.05, 0.05] },
+      ],
+    };
+    const native = compileGui(bp);
+    const missing = native.qa.issues.filter((i) => i.code === "icon-atlas-missing");
+    assert.equal(missing.length, 1, JSON.stringify(native.qa.issues));
+    assert.match(missing[0]!.message, /coin, gem/);
+    assert.match(missing[0]!.message, /mode=icons/);
+    assert.equal(native.qa.score, 95);
+    assert.equal(findNode(native.model, "CoinIcon")!.className, "Frame");
+
+    const uploaded = compileGui(bp, { atlas: uploadedManifest });
+    const coin = findNode(uploaded.model, "CoinIcon")!;
+    assert.equal(coin.className, "ImageLabel");
+    assert.equal(coin.properties?.Image, "rbxassetid://42");
+    assert.deepEqual(coin.properties?.ImageRectOffset, { Vector2: uploadedManifest.icons.coin!.offset });
+    assert.ok(findNode(uploaded.model, "PlusIcon")!.properties?.ImageColor3, "system icons are tinted");
+    assert.deepEqual(uploaded.qa.issues, []);
+    assert.deepEqual(uploaded.icons.fromAtlas, ["coin", "gem", "plus"]);
+
+    const notUploaded = compileGui(bp, { atlas: atlas.manifest });
+    assert.match(notUploaded.qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /not uploaded/);
+    const partial = compileGui({ ...bp, children: [...bp.children!, { kind: "icon", name: "Life", icon: "heart" }] }, { atlas: uploadedManifest });
+    assert.match(partial.qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /heart/);
+    assert.deepEqual(compileGui({ name: "T", children: [{ kind: "icon", name: "Dismiss", icon: "close" }] }).qa.issues, [], "system icons look right natively");
+  });
+
+  it("GUI_QA_RULES lists exactly the codes the GUI compiler and QA can report", () => {
+    const source = readFileSync(new URL("../src/core/gui.ts", import.meta.url), "utf8");
+    const codes = new Set([...source.matchAll(/code: "([a-z-]+)"/g)].map((m) => m[1]));
+    assert.deepEqual([...codes].sort(), [...GUI_QA_RULES].sort());
+  });
+
+  it("gui_build mode=icons dry run lists the set and the files it would write, and writes nothing", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const res = parseResult(await toolCaller(dir)("gui_build", { mode: "icons" }));
+      assert.equal(res.isError, false, res.summary);
+      assert.match(res.summary, /64 icons/);
+      assert.equal(res.data.dry_run, true);
+      assert.equal((res.data.system as string[]).length, 27);
+      assert.equal((res.data.content as string[]).length, 37);
+      assert.deepEqual(res.data.files, { png: "assets/ui/icons/icons.png", manifest: "assets/ui/icons/icons.json", svg_dir: "assets/ui/icons/icons" });
+      assert.deepEqual(res.data.atlas, { status: "not-rendered" });
+      assert.equal(existsSync(join(dir, "assets")), false);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build mode=icons writes the atlas, records the upload, keeps it across identical renders and uses it in builds", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      const icons = ["coin", "gem", "plus", "close"];
+      const wrote = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "chunky" }));
+      assert.equal(wrote.isError, false, wrote.summary);
+      assert.ok(JSON.stringify(wrote.data).length < 3000, "no image bytes in the result");
+      const png = readFileSync(join(dir, "assets/ui/icons/icons.png"));
+      const manifestPath = join(dir, "assets/ui/icons/icons.json");
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as IconAtlasManifest;
+      assert.equal(manifest.sha256, sha256(png));
+      assert.deepEqual(Object.keys(manifest.icons).sort(), [...icons].sort());
+      assert.deepEqual(readdirSync(join(dir, "assets/ui/icons/icons")).sort(), ["close.svg", "coin.svg", "gem.svg", "plus.svg"]);
+
+      const planned = parseResult(await call("gui_build", { mode: "icons", atlas_image: "12345" }));
+      assert.equal(planned.data.dry_run, true);
+      assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, undefined);
+      const bad = parseResult(await call("gui_build", { mode: "icons", atlas_image: "my-image", write: true }));
+      assert.equal(bad.isError, true);
+      const recorded = parseResult(await call("gui_build", { mode: "icons", atlas_image: "12345", write: true }));
+      assert.equal(recorded.isError, false, recorded.summary);
+      assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, "rbxassetid://12345");
+
+      const blueprint = { name: "Wallet", children: [{ kind: "currency", name: "Coins", size: [0.3, 0.08] }] };
+      const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
+      const model = built.data.model as RojoModelNode;
+      assert.equal(findNode(model, "CoinIcon")!.className, "ImageLabel");
+      assert.equal(findNode(model, "CoinIcon")!.properties?.Image, "rbxassetid://12345");
+
+      const same = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "chunky" }));
+      assert.match(same.summary, /upload kept/);
+      assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, "rbxassetid://12345");
+      const changed = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "sticker" }));
+      assert.match(changed.summary, /upload again/);
+      assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, undefined);
+
+      await call("gui_build", { mode: "icons", atlas_image: "rbxassetid://777", write: true });
+      appendFileSync(join(dir, "assets/ui/icons/icons.png"), Buffer.from([0]));
+      const stale = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
+      const staleModel = stale.data.model as RojoModelNode;
+      assert.equal(findNode(staleModel, "CoinIcon")!.className, "Frame");
+      const qa = stale.data.qa as { issues: Array<{ code: string; message: string }> };
+      assert.match(qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /changed after/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("gui_build mode=icons refuses unsafe set names, unknown icons and unknown finishes", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller(dir);
+      for (const args of [
+        { mode: "icons", icon_set: "../evil", write: true },
+        { mode: "icons", icon_set: "Hud Icons", write: true },
+        { mode: "icons", icons: ["dragon"], write: true },
+      ]) {
+        const res = parseResult(await call("gui_build", args));
+        assert.equal(res.isError, true, JSON.stringify(args));
+      }
+      assert.equal(existsSync(join(dir, "assets")), false);
     } finally {
       cleanup(dir);
     }

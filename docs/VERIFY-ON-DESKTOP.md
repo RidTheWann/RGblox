@@ -164,6 +164,21 @@ format (`.model.json` or Luau builder) used.
    band (owner report R2). Orbit the camera and run it again.
 5. Record the frame rate in the Studio performance stats with the aura and rain playing.
 
+## 15. GUI icons and the icon atlas
+
+1. Ask `ui: shop with item icons, a close button and a coin pill`. Approve `write: true`, push, and look at the screen
+   at phone, tablet and desktop sizes. Expected: native icons are square flat shapes in the right places, the close
+   and plus glyphs are centred, half shapes (the lock's shackle, the play triangle) are cut cleanly, and the QA lists
+   one `icon-atlas-missing` warning.
+2. Ask Claude to render the icon atlas (`gui_build` `mode: "icons"`, `write: true`). Expected:
+   `assets/ui/icons/icons.png`, `icons.json` and 64 SVGs. Open the PNG: outlined icons with a hard drop shadow,
+   nothing cut off at cell edges.
+3. Upload the PNG with Roblox's `upload_image` (the guard asks: the upload is permanent), then have Claude record the
+   id (`atlas_image`, `write: true`). Rebuild the GUI and push. Expected: each icon is one `ImageLabel` showing the
+   right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
+   colour of the text beside them; no `icon-atlas-missing` warning.
+4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`).
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -184,6 +199,7 @@ format (`.model.json` or Luau builder) used.
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
+| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
 
 ## Owner reports
 

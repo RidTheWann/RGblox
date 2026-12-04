@@ -69,6 +69,9 @@ with Roblox Studio and the client, not with RGblox.
 | joxan2137/ogsync-sync | none found | Token-lean consolidated tools (idea only) |
 | Pugbread/ro-sync | none found | Capturing non-script instances into files (idea only) |
 | boshyxd/robloxstudio-mcp | MIT | Not used (superseded by Studio's built-in server) |
+| Material Design iconography (Google) | documentation (concepts only) | 24-unit icon grid, live area and keyline shapes (ADR-013) |
+| Tabler Icons design guide | MIT (guide read, no icon used) | 24 px canvas with round caps and joins (ADR-013) |
+| Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
 | Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
 Roblox, Roblox Studio and related marks belong to Roblox Corporation. Unreal Engine and Niagara are trademarks of

@@ -8,6 +8,8 @@ import { analyzeAnimation, compileClip, type ClipSpec } from "../src/core/anim.t
 import { compileAnim, compileAnimGraph, compileIkDriver, luauValue } from "../src/core/anim-build.ts";
 import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, ANIM_STYLE_NAMES, generateClip } from "../src/core/anim-generators.ts";
 import { compileGui, GUI_TEMPLATES } from "../src/core/gui.ts";
+import { renderIconAtlas } from "../src/core/icon-atlas.ts";
+import { ICON_NAMES } from "../src/core/icons.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
@@ -471,19 +473,46 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
     }
   });
 
-  it("Luau builders of trees past Luau's 200-local limit still compile and run (animation pack)", { skip: luneBin() ? false : "lune not found" }, () => {
+  it("Luau builders of trees past Luau's 200-local limit still compile and run (animation pack, icon GUI)", { skip: luneBin() ? false : "lune not found" }, () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-big-builders-"));
     try {
       const prelude =
         'local roblox = require("@lune/roblox")\nlocal Instance, CFrame, Vector3, Vector2, Color3, UDim, UDim2, Rect, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum, Font = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.UDim, roblox.UDim2, roblox.Rect, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum, roblox.Font\n';
       const count = (n: RojoModelNode): number => 1 + (n.children ?? []).reduce((sum, c) => sum + count(c), 0);
       const pack = compileAnim({ pack: "locomotion" }).model as RojoModelNode;
-      assert.ok(count(pack) > 600, String(count(pack)));
+      const gui = compileGui({
+        name: "IconSheet",
+        children: [
+          { kind: "button", name: "Buy", text: "Buy", icon: "cart", pos: [0.1, 0.8], size: [0.3, 0.1] },
+          { kind: "toast", name: "Toast", icon: "trophy", text: "Quest complete", pos: [0.5, 0.05], size: [0.3, 0.08] },
+          {
+            kind: "frame",
+            name: "Grid",
+            size: [0.5, 0.5],
+            children: ICON_NAMES.map((icon, i) => ({ kind: "icon" as const, name: `I_${icon}`, icon, pos: [(i % 8) / 8, Math.floor(i / 8) / 8] as [number, number], size: [0.12, 0.12] as [number, number] })),
+          },
+        ],
+      }).model;
+      assert.ok(count(pack) > 600 && count(gui) > 600, `${count(pack)} / ${count(gui)}`);
       writeFileSync(join(dir, "Pack.luau"), prelude + emitLuauBuilder(pack, "pack").replace(/^--!strict\n/, ""));
-      writeFileSync(join(dir, "run.luau"), `local pack = require("./Pack")(nil)\nprint(require("@lune/serde").encode("json", { pack = #pack:GetDescendants() }))\n`);
+      writeFileSync(join(dir, "Gui.luau"), prelude + emitLuauBuilder(gui, "gui").replace(/^--!strict\n/, ""));
+      writeFileSync(
+        join(dir, "run.luau"),
+        `local pack = require("./Pack")(nil)
+local gui = require("./Gui")(nil)
+local flex = 0
+for _, d in gui:GetDescendants() do
+	if d.ClassName == "UIFlexItem" then flex += 1 end
+end
+print(require("@lune/serde").encode("json", { pack = #pack:GetDescendants(), gui = #gui:GetDescendants(), flex = flex }))
+`,
+      );
       const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
       assert.equal(r.status, 0, r.stderr);
-      assert.equal(JSON.parse(r.stdout.trim().split("\n").pop()!).pack, count(pack) - 1);
+      const out = JSON.parse(r.stdout.trim().split("\n").pop()!);
+      assert.equal(out.pack, count(pack) - 1);
+      assert.equal(out.gui, count(gui) - 1);
+      assert.equal(out.flex, 2);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -543,6 +572,18 @@ describe("rojo build of every builder output", () => {
       for (const variant of Object.keys(AURA_VARIANTS)) put(`Aura_${variant}`, compileVfx({ preset: "mutation-aura", variant }).model);
       for (const template of MODEL3D_TEMPLATES) put(`Model_${template}`, compileModel3d({ template, name: template.replace(/-/g, "") }).model);
       for (const template of GUI_TEMPLATES) put(`Gui_${template}`, compileGui({ template }).model);
+      const iconSheet = {
+        name: "IconSheet",
+        children: [
+          { kind: "button" as const, name: "Buy", text: "Buy", icon: "cart", pos: [0.1, 0.8] as [number, number], size: [0.3, 0.1] as [number, number] },
+          { kind: "toast" as const, name: "Toast", icon: "trophy", text: "Quest complete", size: [0.3, 0.08] as [number, number] },
+          { kind: "bar" as const, name: "Health", icon: "heart", size: [0.3, 0.05] as [number, number] },
+          ...ICON_NAMES.map((icon) => ({ kind: "icon" as const, name: `I_${icon}`, icon, size: [0.05, 0.05] as [number, number] })),
+        ],
+      };
+      put("Gui_icons_native", compileGui(iconSheet).model);
+      const atlas = renderIconAtlas({ icons: ICON_NAMES.slice(0, 20) });
+      put("Gui_icons_atlas", compileGui(iconSheet, { atlas: { ...atlas.manifest, image: "rbxassetid://1" } }).model);
       for (const biome of WORLD_BIOMES) put(`World_${biome}`, compileWorld({ biome }).model);
       writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "All", tree: { $path: "src" } }));
       const r = await run(which("rojo")!, ["build", "default.project.json", "-o", "out.rbxm"], { cwd: dir });

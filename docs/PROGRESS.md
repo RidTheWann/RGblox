@@ -144,13 +144,22 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 - [x] No-emoji rule: `src/util/emoji.ts`, QA error `emoji-text` (text, placeholder, names), `gui_build` refuses to write
   (`tests/gui-design.test.ts`)
+- [x] 64 original icons (27 system, 37 content) with checked definitions (`src/core/icons.ts`) and a native renderer
+  (`src/core/icon-native.ts`) (`tests/gui-design.test.ts`)
+- [x] Icon atlas: rasterizer and PNG encoder (`src/core/raster.ts`), 7 finishes with `chunky` as default after the
+  owner's reference images, silhouettes, SVGs, manifest (`src/core/icon-atlas.ts`) (`tests/raster.test.ts`,
+  `tests/gui-design.test.ts`)
+- [x] Icons in `gui_build`: icon nodes, icons in buttons, currency pills, bars, toasts and slots, close and plus icons,
+  `mode: "icons"` (render, record the upload), atlas use in builds, QA `unknown-icon` and `icon-atlas-missing`
+  (`src/tools/gui-icons.ts`) (`tests/gui-design.test.ts`, `tests/motion.test.ts`)
+- [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
 
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (149 tests across 38 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (200 tests across 48 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -158,7 +167,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 ## Owner decisions pending
 
-- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-14 for builders, animation and VFX.
+- Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns `unverified` rows into `verified-in-studio`), including the new steps 12-15 for builders, animation, VFX and GUI icons.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
 - Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
@@ -174,3 +183,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Phase 13, third step at the owner's request ("in bypass, skip everything without approval"): Claude no longer asks anything in handoff, and a prompt hook tells it the session is handed off. 142 tests.
 - 2026-12-04: Phase 14 started at the owner's request (more GUI designs, no emoji, a mature icon generator, output that reads as human work). First step: emoji and pictographic symbols are a GUI QA error and `gui_build` will not write them.
 - 2026-12-04: Fixed a pre-existing builder bug found while adding icons: a Luau builder declared one local per instance in one function, so trees over 200 instances (the `locomotion` pack has 718) failed to compile with "Out of local registers". Each child is now built in its own `do` block, and Rojo ref holders go through a `refs` table.
+- 2026-12-04: Phase 14, icons: 64 original icons with a native renderer and an atlas renderer, wired into `gui_build`. The owner sent reference images of a chunky outlined game icon pack ("I want the icon pack to end up looking like this"); the default `chunky` finish matches that look with RGblox's own drawings, and silhouettes cover the white and black variants. 200 tests.

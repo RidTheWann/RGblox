@@ -5,7 +5,10 @@
 - Decided by: owner (RidTheWann), 2026-12-04: "make the GUI support more designs (apply the rule: no emoji), add a
   more mature icon generator, research to find the answer, because I want this project to turn what may have felt
   like AI slop into something that reads as human work". The owner chose option C for icons (below) and accepted the
-  design playback without corrections.
+  design playback without corrections. The same day the owner sent five reference images of a game icon pack and
+  said "I want the icon pack to end up looking like this": thick dark outlines, a hard drop shadow, two-tone cel
+  shading, chunky rounded colourful shapes, and the same icons as colour, colour with outline, white silhouette and
+  black silhouette. RGblox matches that look with its own drawings; nothing from that pack is copied.
 - Amends: ADR-008 (GUI engine). Related: ADR-002 (20-tool ceiling), ADR-004 (safety), `docs/threat-model.md` T7
 - Research: `docs/research/2026-12-04.md`
 
@@ -40,10 +43,10 @@ For icons:
 
 1. **Native GuiObjects only** (Frames, corners, rotation). Works with no upload, but curves and fills are limited.
 2. **Raster atlas only** (PNG sprite sheet). Any shape, but nothing shows until the user uploads it.
-3. **Chosen (owner: "Ya C"): one vector definition, two renderers.** System icons (close, check, arrows, settings,
-   lock and similar) are native GuiObjects, so they work everywhere with no upload. Content icons (coin, gem, heart,
-   sword, chest and similar) render into a PNG atlas plus SVGs and a manifest, uploaded once with Roblox's
-   `upload_image`; until the manifest records the uploaded asset id, every icon that has a native form falls back to it.
+3. **Chosen (owner: "Ya C"): one vector definition, two renderers.** Every icon has a native form made of GuiObjects,
+   so it works everywhere with no upload. The same definitions render into a PNG atlas plus SVGs and a manifest,
+   uploaded once with Roblox's `upload_image`; once the manifest records the uploaded asset id, the icons it holds come
+   from the atlas, with the full look (outline, shadow, shading) that GuiObjects cannot draw.
 
 For emoji: a warning (rejected: generated text keeps it) or an error that blocks writing (chosen, owner's rule).
 
@@ -54,17 +57,46 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
   modifiers and tag characters) in `Text`, `PlaceholderText` or an instance name are the QA error `emoji-text`.
   `gui_build` refuses `write: true` while any is present and names the nodes. Arrows count only in emoji
   presentation. The skills, the `ui-designer` agent, the Antigravity rules and the `ui:` shorthand contract say so.
-- **Icons**: about 40 original icons drawn for RGblox on a 24-unit grid (live area 2-22; keylines: circle 20,
-  square 18, portrait 16x20, landscape 20x16), never copied from an icon library. System icons render natively in at
-  most 8 parts. Content icons render to an atlas: 128 px cells (64 and 96 allowed), 8 columns, 1024 px wide; finishes
-  flat, duotone, outlined and sticker; files under `assets/ui/icons/`; manifest format `rgblox-icon-atlas/1` with the
-  PNG's sha256 and, once uploaded, its asset id (dropped when the PNG changes).
+- **Icons**: 64 original icons drawn for RGblox on a 24-unit grid (live area 2-22; keylines: circle 20, square 18,
+  portrait 16x20, landscape 20x16), never copied from an icon library or from the owner's reference pack: 27 one-colour
+  system icons (close, check, plus, minus, chevrons, arrows, menu, settings, info, alert, lock, search, home, user,
+  sound, mute, play, pause, refresh, swap, question, trash, music) and 37 coloured content icons (coin, gem, heart,
+  sword, shield, potion, chest, key, crown, trophy, clock, gift, bag, cart, flag, paw, star, bolt, flame, egg, skull,
+  dice, crate, clover, book, cash, rocket, gamepad, car, wheel, bell, pin, hourglass, pickaxe, bomb, mail, face).
+  Each icon is a list of layers (circle, rounded rect, capsule bar, diamond, polygon) with a role (base, accent, shade,
+  light, knock); content icons carry four default colours. `src/core/icons.ts` checks every definition (canvas bounds,
+  native shapes only in native layers, at most 8 parts, half cuts on square shapes at multiples of 90 degrees).
+- **Native renderer** (`src/core/icon-native.ts`): one Frame per layer in 24-grid scale units inside a square
+  container with `UIAspectRatioConstraint`; circles are `UICorner` 0.5, bars rotated capsules, diamonds squares turned
+  45 degrees, half shapes a `UIGradient` transparency step (clipping rotated children needs a `StarterGui` rollout
+  setting, so no clip frames), and knocks are painted in the colour of the surface behind the icon. Native icons are
+  flat: no outline, shadow or shading.
+- **Atlas renderer** (`src/core/icon-atlas.ts`, `src/core/raster.ts`): an own scanline rasterizer (exact nonzero
+  union, 64 sub-rows of anti-aliasing), mask operations and a PNG encoder on `node:zlib`, so no new dependency.
+  Finishes: `chunky` (default, the owner's reference look: dark outline, hard drop shadow, cel shading), `outlined`,
+  `shaded`, `flat`, `sticker`, `silhouette` (one ink; inner details become holes) and `duotone`. Cells of 128 px
+  (64 and 96 allowed), at most 1024 px a side (64, 100 or 256 icons), the sheet only as wide as its icons. Output is
+  deterministic: the same icons, finish and cell give the same bytes.
+- **Files and upload**: `gui_build` `mode: "icons"` lists the set and plans the files (dry run); with `write: true` it
+  writes `assets/ui/icons/<set>.png`, `<set>.json` (manifest `rgblox-icon-atlas/1`: finish, cell, size, the PNG's
+  sha256, the cell of each icon) and `<set>/<icon>.svg`. The owner uploads the PNG once with Roblox's `upload_image`
+  and records the id with `atlas_image`. Re-rendering with the same options keeps the recorded id; a different render
+  drops it. Builds read the manifest: icons it holds become one `ImageLabel` each (`ImageRectOffset`/`ImageRectSize`;
+  one-colour icons tinted with `ImageColor3`), the rest stay native. If the PNG changed after the upload, builds fall
+  back to native icons and say so.
+- **Icons in screens**: a `kind: "icon"` node; `icon` on buttons (leading icon in a horizontal list whose label fills
+  the rest with `UIFlexItem`, or an icon-only button when the text is empty), currency pills (guessed from whole words
+  of the currency name when not given: Gems gem, Bucks cash, Wins trophy, Keys key, otherwise coin, so "Wings" stays a
+  coin), bars, toasts and slots; grid items take an icon name or an image asset URI. Close and add buttons use the
+  close and plus icons, not the letters "X" and "+".
 - **Styles and palettes**: styles flat, sticker, soft, tactical, pixel and ornate join glossy, bevel and neon; gloss
   becomes optional. The ten theme names stay and are retuned off the utility palette (no indigo or violet default).
   A palette generator takes one to three game colours.
 - **Screens**: main-menu, pause, results, codes and rebirth join the twelve templates.
-- **QA**: besides `emoji-text`, warnings for placeholder copy, too many accents or fonts, a child radius not smaller
-  than its parent's, buttons whose label is a lone symbol character, and atlas icons without an uploaded image.
+- **QA**: besides `emoji-text`, warnings for an unknown icon name (`unknown-icon`, with the closest name), content
+  icons drawn natively because no uploaded atlas holds them (`icon-atlas-missing`, one per screen), placeholder copy,
+  too many accents or fonts, a child radius not smaller than its parent's, and buttons whose label is a lone symbol
+  character. `GUI_QA_RULES` lists every code; a test keeps it in step with the source.
 - Everything stays inside `gui_build`: the server keeps 20 tools.
 
 ## Evidence
@@ -73,9 +105,15 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
   sequences, stars, hearts and checks; letters, CJK, arrows, bullets and the (c) (R) TM marks pass; the QA error for
   text, placeholder and names, listed first; the write refusal with nothing written; every built-in template and
   theme free of emoji.
-- Icons, atlas, styles, palettes, screens and the other QA rules: added in the following Phase 14 steps
-  (`docs/PROGRESS.md`).
-- Not proven yet: how the screens look in Studio (`docs/VERIFY-ON-DESKTOP.md`).
+- Icons: `tests/gui-design.test.ts` ("icon set", "native icons", "icon atlas", "icons in gui_build"): 64 valid
+  definitions, native containers and parts (sizes, rotations, half cuts, knock colours, ink), QA of every native icon
+  inside a screen, deterministic atlas bytes with a matching manifest, transparent cell borders, holes for knocks and
+  silhouette details, one-ink silhouettes, well-formed SVGs, icons in every composite, unknown names, the atlas
+  warning, and the whole `mode: "icons"` flow (dry run, render, record, keep or drop the upload, a changed PNG).
+  `tests/raster.test.ts`: the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with
+  native and atlas icons; their Luau builders run under Lune.
+- Styles, palettes, screens and the remaining QA rules: added in the following Phase 14 steps (`docs/PROGRESS.md`).
+- Not proven yet: how the screens and icons look in Studio, and the atlas upload (`docs/VERIFY-ON-DESKTOP.md`).
 
 ## Consequences
 
@@ -83,3 +121,9 @@ For emoji: a warning (rejected: generated text keeps it) or an error that blocks
 - Text that legitimately needs a symbol character (a star rating, a check mark) must use an icon instead.
 - Uploading the atlas is a permanent write to the user's Roblox account (threat model T7); RGblox never uploads it
   itself, and the guard asks before `upload_image` outside handoff (ADR-012).
+- Without an uploaded atlas, content icons are flat shapes. Each screen that uses them carries one
+  `icon-atlas-missing` warning (5 points) until the atlas is uploaded, so the gap stays visible.
+- Native icons add GuiObjects (up to 8 per icon); a screen full of icons can reach the `high-gui-count` warning, which
+  the atlas avoids (one `ImageLabel` per icon).
+- The `refresh`, `swap`, `paw` and similar shapes are RGblox's own drawings; adding an icon means adding a definition
+  that passes `iconIssues`, plus its colours for content icons.
