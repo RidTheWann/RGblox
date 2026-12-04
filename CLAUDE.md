@@ -33,7 +33,7 @@ agy plugin validate ../../plugins/rgblox
 ```
 
 CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha256-checked) and sets
-`RGBLOX_DEFINITIONS`. Locally, `node scripts/install-tools.mjs <dir>` does the same on Linux x86_64.
+`RGBLOX_DEFINITIONS`. Locally, `node scripts/install-tools.mjs <dir>` (in `packages/mcp-server`) does the same on Linux x86_64.
 
 ## Code rules (server and hooks)
 
