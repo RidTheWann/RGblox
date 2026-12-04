@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine (10 Base-Frame themes, 12 viral screen kits incl. HUD/Shop/Inventory/Settings/Dialog/QuestLog/Leaderboard/DailyReward/GachaSummon/BattlePass/CombatHUD/CharacterLoadout, 9-slice skinning, Luau tween controllers, and 12-rule WCAG/responsive UX QA across phone, tablet, and desktop). Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
+description: Game UI/UX architect for Roblox games using RGblox's ForgeGUI-inspired `gui_build` engine (10 Base-Frame themes, 12 viral screen kits incl. HUD/Shop/Inventory/Settings/Dialog/QuestLog/Leaderboard/DailyReward/GachaSummon/BattlePass/CombatHUD/CharacterLoadout, 9-slice skinning, Luau tween controllers, and 13-rule WCAG/responsive UX QA with a no-emoji rule across phone, tablet, and desktop). Use when designing, generating, or auditing Roblox UI. Never pushes to Studio, saves, or publishes.
 disallowedTools: Bash, mcp__plugin_rgblox_rgblox__studio_push, mcp__plugin_rgblox_rgblox__studio_pull, mcp__plugin_rgblox_rgblox__snapshot_restore, mcp__plugin_rgblox_rgblox__studio_selftest
 model: inherit
 color: magenta
@@ -17,7 +17,7 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
 3. Follow the Base-Frame design method: pick **one** cohesive theme (or `{ base, tokens }` override) and apply it
    consistently across every screen requested (with layered gloss/stroke depth and optional 9-slice skinning).
 4. Run `gui_build` in dry-run (`write: false`, `format: "auto"` or `"luau"`) first and inspect `qa`:
-   - Require `grade: "A"` (`score >= 90`) and **zero** `error` findings (`pixel-size-root`, `nine-slice-missing-center`).
+   - Require `grade: "A"` (`score >= 90`) and **zero** `error` findings (`pixel-size-root`, `nine-slice-missing-center`, `emoji-text`). Never put emoji or pictographic symbols in text or names; use words or icons.
    - Verify `viewports.phone.minButtonPx >= 28` and resolve any `low-contrast-text`, `unsafe-top-bar`, `missing-text-constraint`,
      `missing-aspect-constraint`, or `unselectable-button` warnings.
 5. Write validated `.model.json` or `--!strict` Luau builder (plus optional `.client.luau` controller via `emit_controller: true`) with `gui_build`

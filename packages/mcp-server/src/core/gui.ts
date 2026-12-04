@@ -1,3 +1,4 @@
+import { findEmoji } from "../util/emoji.ts";
 import { isPlainObject } from "../util/json.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
 import { colorSeq, fontFaces, implicitEnums, numSeq } from "./seq.ts";
@@ -2395,6 +2396,7 @@ function computeBoxForViewport(
 
 export function analyzeGui(model: RojoModelNode): GuiQA {
   const issues: GuiIssue[] = [];
+  const emojiIssues: GuiIssue[] = [];
   let nodeCount = 0;
   let guiObjectCount = 0;
   let interactiveCount = 0;
@@ -2408,6 +2410,15 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
     for (const c of n.children ?? []) countTree(c);
   };
   countTree(model);
+  const rootEmoji = typeof model.name === "string" ? findEmoji(model.name) : [];
+  if (rootEmoji.length > 0) {
+    emojiIssues.push({
+      severity: "error",
+      code: "emoji-text",
+      node: model.name!,
+      message: `Name contains emoji or pictographic symbols (${rootEmoji.join(" ")}); use plain words (ADR-013)`,
+    });
+  }
 
   if (guiObjectCount > 150) {
     issues.push({
@@ -2457,6 +2468,17 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
   ) => {
     const props = n.properties ?? {};
     const children = n.children ?? [];
+    for (const [field, value] of [["Name", n.name], ["Text", props.Text], ["PlaceholderText", props.PlaceholderText]] as const) {
+      const found = typeof value === "string" ? findEmoji(value) : [];
+      if (found.length > 0) {
+        emojiIssues.push({
+          severity: "error",
+          code: "emoji-text",
+          node: path,
+          message: `${field} contains emoji or pictographic symbols (${found.join(" ")}); use plain words or an icon node (ADR-013)`,
+        });
+      }
+    }
     const aspectNode = children.find((c) => c.className === "UIAspectRatioConstraint");
     const sizeConstraintNode = children.find((c) => c.className === "UISizeConstraint");
     const gridLayoutNode = children.find((c) => c.className === "UIGridLayout");
@@ -2614,6 +2636,8 @@ export function analyzeGui(model: RojoModelNode): GuiQA {
     });
   }
 
+  // Emoji errors lead the list so the 60-issue cap never hides them.
+  issues.unshift(...emojiIssues);
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
   const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);

@@ -73,7 +73,7 @@ Selesai. Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RG
    - **8 Aturan World QA (`0–100`, Grade `A–F`)**: aturan jarak pandang (*sightline* 10–30 detik ke landmark tinggi), ruang aman spawn, tumpang tindih zona, anggaran part/cahaya, dan streaming.
 
 5. **Engine UI Native ala ForgeGUI (`gui_build` + skill `ui` + agen `ui-designer`)**
-   - **10 tema Base-Frame** (`glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), **12 screen kit viral** (termasuk `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`), **18 komponen**, *9-slice skinning*, controller `TweenService` + Esc/gamepad, serta **12 aturan QA WCAG & multi-viewport**.
+   - **10 tema Base-Frame** (`glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`), **12 screen kit viral** (termasuk `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`), **18 komponen**, *9-slice skinning*, controller `TweenService` + Esc/gamepad, serta **13 aturan QA WCAG & multi-viewport**. Emoji dan simbol piktografik di teks atau nama GUI dihitung sebagai error, dan `gui_build` menolak menulisnya.
 
 6. **Engine Animasi Karakter (`anim_build` + skill `animation` + agen `animator`)**
    - **22 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emote (`wave`, `cheer`, `dance`), dan makhluk (`pet-hop`, `pet-float`); 6 paket (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).

@@ -39571,7 +39571,7 @@ function compileShorthand(input2, defaultLang = "luau") {
       contract = "Design silhouette & R15 scale, compile with model_build, fix QA issues (z-fighting/floating), write .model.json.";
       break;
     case "ui":
-      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch), verify QA grade A.";
+      contract = "Build with gui_build (theme/base-frame, scale UDim2 + constraints, 9-slice, ResetOnSpawn=false, gamepad/touch, no emoji), verify QA grade A.";
       break;
     case "world":
       contract = "Build biome/zone layout + Future lighting + terrain Luau with world_build (10-30s sightlines, hero landmark, Atomic streaming), verify World QA grade A.";
@@ -39615,6 +39615,36 @@ function stripProse(text) {
     blocks: 0,
     saved_chars: Math.max(0, text.length - output2.length)
   };
+}
+
+// src/util/emoji.ts
+var ALLOWED_MARKS = /* @__PURE__ */ new Set([169, 174, 8482]);
+var PICTOGRAPHIC = new RegExp("\\p{Extended_Pictographic}", "u");
+function isEmojiCodePoint(cp, nextCp) {
+  if (ALLOWED_MARKS.has(cp)) return false;
+  if (cp === 65039 || cp === 8419) return true;
+  if (cp >= 127462 && cp <= 127487) return true;
+  if (cp >= 127995 && cp <= 127999) return true;
+  if (cp >= 917536 && cp <= 917631) return true;
+  if (cp >= 9728 && cp <= 10175) return true;
+  if (cp >= 8592 && cp <= 8703) return nextCp === 65039;
+  return PICTOGRAPHIC.test(String.fromCodePoint(cp));
+}
+function graphemeHasEmoji(g) {
+  const cps = Array.from(g, (c) => c.codePointAt(0));
+  return cps.some((cp, i) => isEmojiCodePoint(cp, cps[i + 1]));
+}
+var segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+function findEmoji(text) {
+  const found = [];
+  if (!text) return found;
+  for (const { segment } of segmenter.segment(text)) {
+    if (graphemeHasEmoji(segment) && !found.includes(segment)) {
+      found.push(segment);
+      if (found.length === 5) break;
+    }
+  }
+  return found;
 }
 
 // src/core/refs.ts
@@ -43930,6 +43960,7 @@ function computeBoxForViewport(sizeUdim, parentBox, aspect, minSize, maxSize) {
 }
 function analyzeGui(model) {
   const issues = [];
+  const emojiIssues = [];
   let nodeCount = 0;
   let guiObjectCount = 0;
   let interactiveCount = 0;
@@ -43942,6 +43973,15 @@ function analyzeGui(model) {
     for (const c of n.children ?? []) countTree(c);
   };
   countTree(model);
+  const rootEmoji = typeof model.name === "string" ? findEmoji(model.name) : [];
+  if (rootEmoji.length > 0) {
+    emojiIssues.push({
+      severity: "error",
+      code: "emoji-text",
+      node: model.name,
+      message: `Name contains emoji or pictographic symbols (${rootEmoji.join(" ")}); use plain words (ADR-013)`
+    });
+  }
   if (guiObjectCount > 150) {
     issues.push({
       severity: "warning",
@@ -43980,6 +44020,17 @@ function analyzeGui(model) {
   const walkGui = (n, path, depth, vpBoxes) => {
     const props = n.properties ?? {};
     const children = n.children ?? [];
+    for (const [field, value] of [["Name", n.name], ["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
+      const found = typeof value === "string" ? findEmoji(value) : [];
+      if (found.length > 0) {
+        emojiIssues.push({
+          severity: "error",
+          code: "emoji-text",
+          node: path,
+          message: `${field} contains emoji or pictographic symbols (${found.join(" ")}); use plain words or an icon node (ADR-013)`
+        });
+      }
+    }
     const aspectNode = children.find((c) => c.className === "UIAspectRatioConstraint");
     const sizeConstraintNode = children.find((c) => c.className === "UISizeConstraint");
     const gridLayoutNode = children.find((c) => c.className === "UIGridLayout");
@@ -44122,6 +44173,7 @@ function analyzeGui(model) {
       desktop: [...VIEWPORT_PRESETS.desktop]
     });
   }
+  issues.unshift(...emojiIssues);
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
   const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);
@@ -50472,7 +50524,7 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 13-rule UX QA (no emoji: writes refused), inspect existing GUI, or list presets.",
       inputSchema: {
         project_dir: projectDirArg2,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
@@ -50531,6 +50583,13 @@ function registerTools(server, ctx) {
           ...luauCode ? { luau: luauCode } : { model: res.model },
           ...res.controller ? { controller: res.controller } : {}
         });
+      }
+      const emoji3 = res.qa.issues.filter((i) => i.code === "emoji-text");
+      if (emoji3.length > 0) {
+        return fail(
+          `Not written: emoji or pictographic symbols in ${emoji3.map((i) => i.node).join(", ")}. Use plain words or an icon node; RGblox never writes emoji into a GUI.`,
+          { qa: res.qa }
+        );
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
       const out = resolve9(rootAbs, outRel);

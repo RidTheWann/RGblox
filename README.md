@@ -77,7 +77,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 ### 5. ForgeGUI-Inspired Native UI Engine (`gui_build`)
 - **10 Base-Frame themes**: `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon` (supports custom `{ base, tokens }` inheritance).
 - **12 viral screen kits & 18 components**: `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`.
-- **Production polish**: specular gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **12-rule WCAG & multi-viewport UX QA** (`A–F`).
+- **Production polish**: specular gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, `--!strict` `TweenService` + Esc/gamepad controller, and **13-rule WCAG & multi-viewport UX QA** (`A–F`). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them.
 
 ### 6. Character Animation Engine (`anim_build`)
 - **22 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emotes (`wave`, `cheer`, `dance`) and creatures (`pet-hop`, `pet-float`); 6 packs (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
@@ -174,12 +174,12 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook & owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind owner reports (R1: GUI and 3D builders in Antigravity; R2: slash VFX, rig poses and the game in Play from a Claude Code session) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model & security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-012`) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (`ADR-001` through `ADR-013`) |
 | [`evals/README.md`](evals/README.md) | Eval harness & 244-case corpus documentation |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory & prior-art attributions |
 
 <details>
-<summary><strong>Architecture Decision Records (ADR-001 to ADR-012)</strong></summary>
+<summary><strong>Architecture Decision Records (ADR-001 to ADR-013)</strong></summary>
 
 1. [ADR-001: Language and Packaging](docs/adr/ADR-001-language-and-packaging.md)
 2. [ADR-002: MCP Tools and Transport](docs/adr/ADR-002-mcp-tools-and-transport.md)
@@ -193,6 +193,7 @@ That's it. Start a new Claude Code session in your game's folder and say **"chec
 10. [ADR-010: World Building and Micro-Detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md)
 11. [ADR-011: Character Animation and Niagara-Style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md)
 12. [ADR-012: Guard Handoff Follows Bypass Permissions](docs/adr/ADR-012-guard-handoff-mode.md)
+13. [ADR-013: GUI Design System, Original Icons and the No-Emoji Rule](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md)
 
 </details>
 

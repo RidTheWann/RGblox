@@ -618,7 +618,7 @@
     },
     {
       "name": "gui_build",
-      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 13-rule UX QA (no emoji: writes refused), inspect existing GUI, or list presets.",
       "inputSchema": {
         "type": "object",
         "properties": {

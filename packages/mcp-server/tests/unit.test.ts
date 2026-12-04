@@ -564,6 +564,7 @@ describe("token-saver: compact_prompt and skill_load", () => {
     const u = compileShorthand("ui: shop inventory grid");
     assert.equal(u.kind, "ui");
     assert.equal(u.suggested_skill, "ui");
+    assert.match(u.contract, /no emoji/);
   });
 });
 

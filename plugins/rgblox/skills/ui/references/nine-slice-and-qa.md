@@ -34,6 +34,7 @@ When combining Studio-uploaded PNG frames/buttons (for example assets exported f
 
 | Code | Severity | Meaning & Fix |
 | --- | --- | --- |
+| `emoji-text` | error | Emoji or pictographic symbol (star, heart, check) in `Text`, `PlaceholderText` or a name; write words or use an icon. `write: true` is refused |
 | `pixel-size-root` | error | Top-level container uses pure pixel `Offset`; switch to scale `UDim2` |
 | `nine-slice-missing-center` | error | `ScaleType = Slice` missing `SliceCenter` `Rect`; set `sliceCenter` |
 | `reset-on-spawn-hud` | warning | `ResetOnSpawn = true` resets state on death; set `false` |

@@ -140,6 +140,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Tests: `tests/unit.test.ts`, `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; ADR-012, threat model T22, READMEs
 - [ ] Live check in Claude Code and Antigravity - VERIFY-ON-DESKTOP step 9b not run
 
+## Phase 14: GUI design system (ADR-013)
+
+- [x] No-emoji rule: `src/util/emoji.ts`, QA error `emoji-text` (text, placeholder, names), `gui_build` refuses to write
+  (`tests/gui-design.test.ts`)
+
 ## Readiness gate
 
 - [x] All P0 items done
@@ -167,3 +172,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Phase 13: guard mode `handoff` (ADR-012) for full-handoff sessions, at the owner's request ("skip permission"): a user-only plugin option; the guard stops asking but keeps its denies. Live check is VERIFY step 9b.
 - 2026-12-04: Phase 13 revised at the owner's request ("handoff only with bypass; auto must still trigger; make installation simpler"): the plugin option is gone, Claude Code hands off exactly in bypass permissions mode, and the READMEs open with a three-step install. 140 tests.
 - 2026-12-04: Phase 13, third step at the owner's request ("in bypass, skip everything without approval"): Claude no longer asks anything in handoff, and a prompt hook tells it the session is handed off. 142 tests.
+- 2026-12-04: Phase 14 started at the owner's request (more GUI designs, no emoji, a mature icon generator, output that reads as human work). First step: emoji and pictographic symbols are a GUI QA error and `gui_build` will not write them.

@@ -518,7 +518,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 12-rule UX QA, inspect existing GUI, or list presets.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 12 viral screen kits, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 13-rule UX QA (no emoji: writes refused), inspect existing GUI, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json GUI QA), or presets."),
@@ -577,6 +577,13 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           ...(luauCode ? { luau: luauCode } : { model: res.model }),
           ...(res.controller ? { controller: res.controller } : {}),
         });
+      }
+      const emoji = res.qa.issues.filter((i) => i.code === "emoji-text");
+      if (emoji.length > 0) {
+        return fail(
+          `Not written: emoji or pictographic symbols in ${emoji.map((i) => i.node).join(", ")}. Use plain words or an icon node; RGblox never writes emoji into a GUI.`,
+          { qa: res.qa },
+        );
       }
       const outRel =
         typeof a.output === "string" && a.output.trim()
