@@ -471,6 +471,24 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
     }
   });
 
+  it("Luau builders of trees past Luau's 200-local limit still compile and run (animation pack)", { skip: luneBin() ? false : "lune not found" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-big-builders-"));
+    try {
+      const prelude =
+        'local roblox = require("@lune/roblox")\nlocal Instance, CFrame, Vector3, Vector2, Color3, UDim, UDim2, Rect, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum, Font = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.UDim, roblox.UDim2, roblox.Rect, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum, roblox.Font\n';
+      const count = (n: RojoModelNode): number => 1 + (n.children ?? []).reduce((sum, c) => sum + count(c), 0);
+      const pack = compileAnim({ pack: "locomotion" }).model as RojoModelNode;
+      assert.ok(count(pack) > 600, String(count(pack)));
+      writeFileSync(join(dir, "Pack.luau"), prelude + emitLuauBuilder(pack, "pack").replace(/^--!strict\n/, ""));
+      writeFileSync(join(dir, "run.luau"), `local pack = require("./Pack")(nil)\nprint(require("@lune/serde").encode("json", { pack = #pack:GetDescendants() }))\n`);
+      const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(JSON.parse(r.stdout.trim().split("\n").pop()!).pack, count(pack) - 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("runtimes and generated scripts type-check under --!strict, pass selene and are StyLua-formatted", { skip: which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "luau-lsp or RGBLOX_DEFINITIONS missing" }, async () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-runtime-lint-"));
     try {
@@ -488,6 +506,7 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
       put("FeetIK.client.luau", compileIkDriver({ name: "Feet", lookAt: "none" }, PATHS.runtime).driverLuau);
       put("VfxBuilder.luau", emitLuauBuilder(compileVfx({ preset: "lightning-strike" }).model, "vfx"));
       put("AnimBuilder.luau", emitLuauBuilder(compileAnim({ generator: "combo-3" }).model, "anim"));
+      put("PackBuilder.luau", emitLuauBuilder(compileAnim({ pack: "locomotion" }).model, "pack"));
       const r = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", ...files], { cwd: dir });
       const problems = (r.stdout + r.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l));
       assert.deepEqual(problems, []);

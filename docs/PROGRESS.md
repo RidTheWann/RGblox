@@ -150,7 +150,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#5: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (142 tests across 37 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (149 tests across 38 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -173,3 +173,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-04: Phase 13 revised at the owner's request ("handoff only with bypass; auto must still trigger; make installation simpler"): the plugin option is gone, Claude Code hands off exactly in bypass permissions mode, and the READMEs open with a three-step install. 140 tests.
 - 2026-12-04: Phase 13, third step at the owner's request ("in bypass, skip everything without approval"): Claude no longer asks anything in handoff, and a prompt hook tells it the session is handed off. 142 tests.
 - 2026-12-04: Phase 14 started at the owner's request (more GUI designs, no emoji, a mature icon generator, output that reads as human work). First step: emoji and pictographic symbols are a GUI QA error and `gui_build` will not write them.
+- 2026-12-04: Fixed a pre-existing builder bug found while adding icons: a Luau builder declared one local per instance in one function, so trees over 200 instances (the `locomotion` pack has 718) failed to compile with "Out of local registers". Each child is now built in its own `do` block, and Rojo ref holders go through a `refs` table.

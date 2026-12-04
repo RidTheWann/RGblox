@@ -44571,20 +44571,23 @@ function emitLuauBuilder(root, headerComment) {
     "",
     "return function(parent: Instance?): Instance"
   ];
+  const bodyStart = lines.length;
   let idx = 0;
   const refIds = /* @__PURE__ */ new Map();
   const refLinks = [];
-  const emitNode = (node2, parentVar) => {
+  const kept = /* @__PURE__ */ new Set();
+  const emitNode = (node2, depth, parentVar) => {
     idx += 1;
     const varName = `n${idx}`;
-    lines.push(`	local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
-    if (node2.name) lines.push(`	${varName}.Name = ${JSON.stringify(node2.name)}`);
+    const ind = "	".repeat(depth);
+    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
+    if (node2.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node2.name)}`);
     if (node2.properties) {
       const propKeys = Object.keys(node2.properties).sort();
       for (const k of propKeys) {
         const expr = fmtValue(k, node2.properties[k], node2.className);
         if (expr !== void 0) {
-          lines.push(`	${varName}${luauIndex(k)} = ${expr}`);
+          lines.push(`${ind}${varName}${luauIndex(k)} = ${expr}`);
         }
       }
     }
@@ -44592,24 +44595,31 @@ function emitLuauBuilder(root, headerComment) {
       for (const k of Object.keys(node2.attributes).sort()) {
         const raw = node2.attributes[k];
         const str2 = typeof raw === "string" ? raw : isPlainObject3(raw) && typeof raw.String === "string" ? raw.String : void 0;
-        if (k === "Rojo_Id" && str2 !== void 0) refIds.set(str2, varName);
-        if (k.startsWith("Rojo_Target_") && str2 !== void 0) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
-        lines.push(`	${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
+        const isTarget = k === "Rojo_Id" && str2 !== void 0;
+        const isReferrer = k.startsWith("Rojo_Target_") && str2 !== void 0;
+        if (isTarget) refIds.set(str2, varName);
+        if (isReferrer) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
+        if ((isTarget || isReferrer) && !kept.has(varName)) {
+          kept.add(varName);
+          lines.push(`${ind}refs.${varName} = ${varName}`);
+        }
+        lines.push(`${ind}${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
       }
     }
     for (const child of node2.children ?? []) {
-      emitNode(child, varName);
+      lines.push(`${ind}do`);
+      emitNode(child, depth + 1, varName);
+      lines.push(`${ind}end`);
     }
     if (parentVar) {
-      lines.push(`	${varName}.Parent = ${parentVar}`);
+      lines.push(`${ind}${varName}.Parent = ${parentVar}`);
     }
     return varName;
   };
-  const rootVar = emitNode(root);
-  for (const link of refLinks) {
-    const target2 = refIds.get(link.id);
-    if (target2 && /^[A-Za-z0-9_]+$/.test(link.prop)) lines.push(`	${link.varName}${luauIndex(link.prop)} = ${target2}`);
-  }
+  const rootVar = emitNode(root, 1);
+  const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
+  for (const link of links) lines.push(`	refs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
+  if (kept.size > 0) lines.splice(bodyStart, 0, "	local refs: { [string]: any } = {}");
   lines.push(`	${rootVar}.Parent = parent`);
   lines.push(`	return ${rootVar}`);
   lines.push("end");

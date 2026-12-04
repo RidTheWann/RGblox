@@ -220,25 +220,31 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
     "",
     "return function(parent: Instance?): Instance",
   ];
+  const bodyStart = lines.length;
 
   let idx = 0;
-  // Rojo ref attributes (Rojo_Id on the target, Rojo_Target_<Prop> on the referrer) become direct assignments.
+  // Each child is built inside its own do ... end block, so the function holds one local per tree level rather than
+  // one per instance: Luau allows 200 locals per function, and animation packs or icon-heavy GUIs have far more.
+  // Rojo ref attributes (Rojo_Id on the target, Rojo_Target_<Prop> on the referrer) become direct assignments made at
+  // the end, through a refs table that keeps the instances involved reachable after their blocks close.
   const refIds = new Map<string, string>();
   const refLinks: Array<{ varName: string; prop: string; id: string }> = [];
-  const emitNode = (node: RojoModelNode, parentVar?: string): string => {
+  const kept = new Set<string>();
+  const emitNode = (node: RojoModelNode, depth: number, parentVar?: string): string => {
     idx += 1;
     const varName = `n${idx}`;
+    const ind = "\t".repeat(depth);
     // Typed `any` so property writes need no cast: a line that starts with `(` after a statement is a Luau syntax
     // error ("ambiguous syntax"), which is how earlier builders failed to parse.
-    lines.push(`\tlocal ${varName}: any = Instance.new(${JSON.stringify(node.className)})`);
-    if (node.name) lines.push(`\t${varName}.Name = ${JSON.stringify(node.name)}`);
+    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node.className)})`);
+    if (node.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node.name)}`);
 
     if (node.properties) {
       const propKeys = Object.keys(node.properties).sort();
       for (const k of propKeys) {
         const expr = fmtValue(k, node.properties[k], node.className);
         if (expr !== undefined) {
-          lines.push(`\t${varName}${luauIndex(k)} = ${expr}`);
+          lines.push(`${ind}${varName}${luauIndex(k)} = ${expr}`);
         }
       }
     }
@@ -247,27 +253,34 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
       for (const k of Object.keys(node.attributes).sort()) {
         const raw = node.attributes[k];
         const str = typeof raw === "string" ? raw : isPlainObject(raw) && typeof raw.String === "string" ? raw.String : undefined;
-        if (k === "Rojo_Id" && str !== undefined) refIds.set(str, varName);
-        if (k.startsWith("Rojo_Target_") && str !== undefined) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str });
-        lines.push(`\t${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
+        const isTarget = k === "Rojo_Id" && str !== undefined;
+        const isReferrer = k.startsWith("Rojo_Target_") && str !== undefined;
+        if (isTarget) refIds.set(str, varName);
+        if (isReferrer) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str });
+        if ((isTarget || isReferrer) && !kept.has(varName)) {
+          kept.add(varName);
+          lines.push(`${ind}refs.${varName} = ${varName}`);
+        }
+        lines.push(`${ind}${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
       }
     }
 
     for (const child of node.children ?? []) {
-      emitNode(child, varName);
+      lines.push(`${ind}do`);
+      emitNode(child, depth + 1, varName);
+      lines.push(`${ind}end`);
     }
 
     if (parentVar) {
-      lines.push(`\t${varName}.Parent = ${parentVar}`);
+      lines.push(`${ind}${varName}.Parent = ${parentVar}`);
     }
     return varName;
   };
 
-  const rootVar = emitNode(root);
-  for (const link of refLinks) {
-    const target = refIds.get(link.id);
-    if (target && /^[A-Za-z0-9_]+$/.test(link.prop)) lines.push(`\t${link.varName}${luauIndex(link.prop)} = ${target}`);
-  }
+  const rootVar = emitNode(root, 1);
+  const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
+  for (const link of links) lines.push(`\trefs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
+  if (kept.size > 0) lines.splice(bodyStart, 0, "\tlocal refs: { [string]: any } = {}");
   lines.push(`\t${rootVar}.Parent = parent`);
   lines.push(`\treturn ${rootVar}`);
   lines.push("end");
