@@ -5,9 +5,12 @@ import { describe, it } from "node:test";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
-import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { hexToOklch } from "../src/core/color.ts";
+import { extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
+import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
-import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
+import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
+import { fillContours, newImage, newMask, paintMask, toRgba8, transformContour, type Image } from "../src/core/raster.ts";
 import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
 import { registerTools } from "../src/tools/registry.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
@@ -335,9 +338,9 @@ describe("native icons", () => {
 describe("icon atlas", () => {
   const atlas = renderIconAtlas();
 
-  it("renders all 64 icons into one deterministic 1024 px chunky sheet with a matching manifest", () => {
+  it("renders all 64 icons into one deterministic 1024 px sheet in the default 3d finish with a matching manifest", () => {
     assert.equal(atlas.manifest.format, "rgblox-icon-atlas/1");
-    assert.equal(atlas.manifest.finish, "chunky");
+    assert.equal(atlas.manifest.finish, "3d");
     assert.equal(atlas.manifest.cell, 128);
     assert.deepEqual(atlas.manifest.size, [1024, 1024]);
     assert.equal(atlas.manifest.image, undefined);
@@ -396,7 +399,7 @@ describe("icon atlas", () => {
   });
 
   it("supports every finish and cell size, and cuts knocks out as transparent pixels", () => {
-    assert.deepEqual([...ICON_FINISHES], ["chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"]);
+    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"]);
     for (const finish of ICON_FINISHES) {
       for (const cell of [64, 96, 128]) {
         const a = renderIconAtlas({ icons: ["info", "coin", "skull"], finish, cell });
@@ -448,6 +451,247 @@ describe("icon atlas", () => {
     assert.match(iconSvg("info"), /<mask id="k1"/);
     assert.match(iconSvg("lock"), /<clipPath id="h0">/);
     assert.match(iconSvg("star"), /stroke-linejoin="round"/);
+  });
+});
+
+describe("3d icon finish", () => {
+  const CELL = 128;
+  const straight = (img: Image, i: number): [number, number, number, number] => {
+    const a = img.px[i * 4 + 3]!;
+    return a > 0 ? [img.px[i * 4]! / a, img.px[i * 4 + 1]! / a, img.px[i * 4 + 2]! / a, a] : [0, 0, 0, 0];
+  };
+  const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  /** Width and height of the pixels that pass `keep`. */
+  const extent = (img: Image, keep: (r: number, g: number, b: number, a: number) => boolean): [number, number] => {
+    let [x0, y0, x1, y1] = [img.w, img.h, -1, -1];
+    for (let y = 0; y < img.h; y++) {
+      for (let x = 0; x < img.w; x++) {
+        if (!keep(...straight(img, y * img.w + x))) continue;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+    }
+    return [x1 - x0 + 1, y1 - y0 + 1];
+  };
+  /** Transparent pixels the outside cannot reach: holes inside the icon. */
+  const enclosed = (img: Image): number => {
+    const { w, h } = img;
+    const seen = new Uint8Array(w * h);
+    const stack: number[] = [];
+    const push = (i: number) => {
+      if (seen[i] || img.px[i * 4 + 3]! > 0.02) return;
+      seen[i] = 1;
+      stack.push(i);
+    };
+    for (let i = 0; i < w; i++) {
+      push(i);
+      push((h - 1) * w + i);
+    }
+    for (let i = 0; i < h; i++) {
+      push(i * w);
+      push(i * w + w - 1);
+    }
+    while (stack.length > 0) {
+      const i = stack.pop()!;
+      const x = i % w;
+      if (x > 0) push(i - 1);
+      if (x < w - 1) push(i + 1);
+      if (i >= w) push(i - w);
+      if (i < (h - 1) * w) push(i + w);
+    }
+    let holes = 0;
+    for (let i = 0; i < w * h; i++) if (!seen[i] && img.px[i * 4 + 3]! <= 0.02) holes++;
+    return holes;
+  };
+
+  it("is the default finish of the atlas", () => {
+    assert.equal(ICON_FINISHES[0], "3d");
+    assert.equal(renderIconAtlas({ icons: ["coin"] }).manifest.finish, "3d");
+  });
+
+  it("measures signed distances that agree with each shape's filled outline", () => {
+    const shapes: IconShape[] = [
+      { k: "circle", c: [12, 12], r: 6 },
+      { k: "rect", x: 4, y: 6, w: 14, h: 9, r: 2 },
+      { k: "rect", x: 5, y: 5, w: 10, h: 12, r: 0 },
+      { k: "bar", a: [5, 5], b: [18, 15], w: 3 },
+      { k: "diamond", c: [12, 12], d: 7, r: 1 },
+      ICONS.star!.raster![0]!.shape,
+      ICONS.flame!.raster![0]!.shape,
+    ];
+    const s = 4;
+    for (const shape of shapes) {
+      const m = fillContours(96, 96, [transformContour(shapeContour(shape), s, 0, 0)]);
+      for (let y = 0; y < 96; y += 2) {
+        for (let x = 0; x < 96; x += 2) {
+          const d = shapeSdf(shape, (x + 0.5) / s, (y + 0.5) / s);
+          if (Math.abs(d) < 0.3) continue;
+          assert.equal(d > 0, m.a[y * 96 + x]! > 0.5, `${shape.k} at ${x},${y}: distance ${d.toFixed(2)}`);
+        }
+      }
+    }
+    assert.equal(shapeSdf({ k: "circle", c: [12, 12], r: 6 }, 12, 12), 6);
+    assert.ok(Math.abs(shapeSdf({ k: "rect", x: 4, y: 6, w: 14, h: 9, r: 2 }, 11, 10.5) - 4.5) < 1e-9);
+    assert.ok(Math.abs(shapeSdf({ k: "bar", a: [5, 5], b: [18, 15], w: 3 }, 11.5, 10) - 1.5) < 1e-9);
+    assert.ok(Math.abs(shapeSdf({ k: "diamond", c: [12, 12], d: 7, r: 0 }, 12, 12) - 3.5 * Math.SQRT2) < 1e-9);
+    assert.ok(Math.abs(shapeSdf({ k: "circle", c: [12, 12], r: 6 }, 20, 12) + 2) < 1e-9, "negative outside");
+  });
+
+  it("shades a colour toward a darker, cooler tone and lights it toward a lighter, warmer one; greys stay grey", () => {
+    const [l, , h] = hexToOklch("#F2B33D");
+    const tones = shadeTones("#F2B33D");
+    const [dl, , dh] = hexToOklch(tones.dark);
+    const [ll, , lh] = hexToOklch(tones.light);
+    const gap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+    assert.ok(dl < l - 0.1, `shadow ${tones.dark} is darker`);
+    assert.ok(ll > l + 0.05, `light ${tones.light} is lighter`);
+    assert.ok(gap(dh, 290) < gap(h, 290) - 5, "the shadow hue moves toward violet");
+    assert.ok(gap(lh, 85) <= gap(h, 85), "the light hue moves toward warm yellow");
+    for (const grey of ["#FFFFFF", "#808080", "#1A1A1A"]) {
+      for (const tone of Object.values(shadeTones(grey))) assert.ok(tone.slice(1, 3) === tone.slice(3, 5) && tone.slice(3, 5) === tone.slice(5, 7), `${grey} -> ${tone}`);
+    }
+    assert.equal(shadeTones("#FFFFFF").light, "#FFFFFF", "white cannot get lighter");
+  });
+
+  it("lights the face from the top left and keeps the shape's coverage", () => {
+    const disc: IconDef = { name: "disc", kind: "system", tags: [], layers: [{ role: "base", shape: { k: "circle", c: [12, 12], r: 9 } }] };
+    const albedo = renderIcon(disc, CELL, { ink: "#808080", inset: 8 });
+    const face = shadeFace(albedo, heightField(disc, CELL, 8), 1);
+    let tl = 0;
+    let br = 0;
+    let nTl = 0;
+    let nBr = 0;
+    for (let i = 0; i < CELL * CELL; i++) {
+      assert.ok(Math.abs(face.px[i * 4 + 3]! - albedo.px[i * 4 + 3]!) < 1e-6, "same coverage");
+      const [r, g, b, a] = straight(face, i);
+      if (a < 0.999) continue;
+      const d = (i % CELL) + Math.floor(i / CELL) - (CELL - 1);
+      if (d < -24) {
+        tl += lum(r, g, b);
+        nTl++;
+      } else if (d > 24) {
+        br += lum(r, g, b);
+        nBr++;
+      }
+    }
+    assert.ok(nTl > 500 && nBr > 500);
+    assert.ok(tl / nTl > br / nBr + 0.05, `upper left ${(tl / nTl).toFixed(3)} vs lower right ${(br / nBr).toFixed(3)}`);
+  });
+
+  it("sweeps walls up and to the left for `depth` px, darker than the face, top walls lighter than side walls", () => {
+    const w = 64;
+    const face = newMask(w, w);
+    for (let y = 20; y < 44; y++) for (let x = 20; x < 44; x++) face.a[y * w + x] = 1;
+    const albedo = newImage(w, w);
+    paintMask(albedo, face, { r: 0.5, g: 0.5, b: 0.5, a: 1 });
+    const walls = extrude(face, albedo, 6, POV.dir);
+    const at = (x: number, y: number) => straight(walls, y * w + x);
+    assert.ok(at(18, 30)[3] > 0.9, "left wall");
+    assert.ok(at(30, 16)[3] > 0.9, "top wall");
+    assert.equal(at(46, 30)[3], 0, "nothing to the right");
+    assert.equal(at(30, 46)[3], 0, "nothing below");
+    assert.equal(at(30, 12)[3], 0, "no deeper than depth");
+    assert.ok(at(30, 17)[1] < 0.5 && at(18, 30)[1] < 0.5, "walls are darker than the face");
+    assert.ok(at(30, 17)[1] > at(18, 30)[1], "the top wall catches more light than the left one");
+  });
+
+  it("gives icons thickness toward the top left, except drawings that are isometric already", () => {
+    const bar = (w: number, h: number, iso?: boolean): IconDef => ({
+      name: "bar",
+      kind: "system",
+      tags: [],
+      layers: [{ role: "base", shape: { k: "rect", x: 12 - w / 2, y: 12 - h / 2, w, h, r: 0 } }],
+      ...(iso ? { iso } : {}),
+    });
+    const body = (r: number, _g: number, b: number, a: number) => a > 0.5 && r > 0.45 && b - r < 0.03;
+    const [w3, h3] = extent(renderCell(bar(18, 2), CELL, "3d", "#FFFFFF"), body);
+    const [wi, hi] = extent(renderCell(bar(18, 2, true), CELL, "3d", "#FFFFFF"), body);
+    assert.ok(h3 / w3 > (1.3 * hi) / wi, `a flat bar gains height: ${w3}x${h3} vs ${wi}x${hi}`);
+    const [vw3, vh3] = extent(renderCell(bar(2, 18), CELL, "3d", "#FFFFFF"), body);
+    const [vwi, vhi] = extent(renderCell(bar(2, 18, true), CELL, "3d", "#FFFFFF"), body);
+    assert.ok(vw3 / vh3 > (1.15 * vwi) / vhi, `an upright bar gains width: ${vw3}x${vh3} vs ${vwi}x${vhi}`);
+  });
+
+  it("adds a white glint and sparkle inside content icons only", () => {
+    /** Pure white pixels at least `inset` px inside the icon's outer edge: a sparkle, not a white rim. */
+    const white = (img: Image, inset = 8) => {
+      let n = 0;
+      for (let y = 0; y < img.h; y++) {
+        for (let x = 0; x < img.w; x++) {
+          const [r, g, b, a] = straight(img, y * img.w + x);
+          if (!(a > 0.999 && r > 0.99 && g > 0.99 && b > 0.99)) continue;
+          let deep = true;
+          for (let dy = -inset; dy <= inset && deep; dy++) {
+            for (let dx = -inset; dx <= inset; dx++) {
+              const [qx, qy] = [x + dx, y + dy];
+              if (qx < 0 || qy < 0 || qx >= img.w || qy >= img.h || img.px[(qy * img.w + qx) * 4 + 3]! < 0.5) {
+                deep = false;
+                break;
+              }
+            }
+          }
+          if (deep) n++;
+        }
+      }
+      return n;
+    };
+    assert.ok(white(renderCell(ICONS.coin!, CELL, "3d", "#FFFFFF")) >= 15, "the coin sparkles");
+    assert.equal(white(renderCell(ICONS.close!, CELL, "3d", "#FFE08A")), 0, "system icons stay plain");
+    assert.equal(white(renderCell(ICONS.coin!, CELL, "sticker", "#FFFFFF")), 0, "a white rim does not count");
+  });
+
+  it("draws the navy outline, and a white rim round dark system inks", () => {
+    const count = (img: Image, rgb: [number, number, number]) => {
+      const px = toRgba8(img);
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] === rgb[0] && px[i + 1] === rgb[1] && px[i + 2] === rgb[2] && px[i + 3] === 255) n++;
+      return n;
+    };
+    const navy = [0x1a, 0x1a, 0x40] as [number, number, number];
+    assert.equal(POV.outlineColor, "#1A1A40");
+    assert.ok(count(renderCell(ICONS.coin!, CELL, "3d", "#FFFFFF"), navy) > 300);
+    const dark = renderCell(ICONS.close!, CELL, "3d", "#000000");
+    assert.ok(count(dark, [255, 255, 255]) > 300, "white rim");
+    assert.equal(count(dark, navy), 0);
+  });
+
+  it("keeps white system icons grey so ImageColor3 tints them evenly", () => {
+    for (const name of ["settings", "home", "lock"]) {
+      const img = renderCell(ICONS[name]!, CELL, "3d", "#FFFFFF");
+      for (let i = 0; i < CELL * CELL; i++) {
+        if (img.px[i * 4 + 3]! <= 0) continue;
+        // Greys and the navy outline both have red equal to green, and so does every blend of them.
+        assert.ok(Math.abs(img.px[i * 4]! - img.px[i * 4 + 1]!) < 1e-5, `${name} pixel ${i % CELL},${Math.floor(i / CELL)} is tinted`);
+      }
+    }
+  });
+
+  it("keeps knock holes open: no wall shows through the key's ring", () => {
+    assert.ok(enclosed(renderCell(ICONS.key!, CELL, "3d", "#FFFFFF")) >= 30);
+    assert.ok(enclosed(renderCell(ICONS.key!, CELL, "flat", "#FFFFFF")) >= 30, "the flat key has the same hole");
+  });
+
+  it("leaves shading layers out of the albedo when asked for the form only", () => {
+    const def: IconDef = {
+      name: "t",
+      kind: "content",
+      tags: [],
+      colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#A9C6FF", accent: "#E8C25A" },
+      layers: [{ role: "base", shape: { k: "rect", x: 2, y: 2, w: 20, h: 20, r: 0 } }, { role: "shade", shape: { k: "rect", x: 12, y: 2, w: 10, h: 20, r: 0 }, tone: true }],
+    };
+    const right = (img: Image) => straight(img, 32 * 64 + 50).slice(0, 3).map((v) => Math.round(v * 255));
+    assert.deepEqual(right(renderIcon(def, 64)), [0x2f, 0x5a, 0xa8]);
+    assert.deepEqual(right(renderIcon(def, 64, { form: true })), [0x4f, 0x7f, 0xd9]);
+  });
+
+  it("marks the baked-in shading of heart, potion and bag as tone, and the dice and crate drawings as isometric", () => {
+    const toneAt = (name: string) => (ICONS[name]!.raster ?? ICONS[name]!.layers).flatMap((l, i) => (l.tone ? [i] : []));
+    assert.deepEqual(toneAt("heart"), [3, 4]);
+    assert.deepEqual(toneAt("potion"), [2]);
+    assert.deepEqual(toneAt("bag"), [1]);
+    assert.deepEqual(ICON_NAMES.filter((n) => ICONS[n]!.iso), ["dice", "crate"]);
   });
 });
 
@@ -820,7 +1064,7 @@ describe("icons in gui_build", () => {
       const before = readFileSync(manifestPath, "utf8");
       const same = parseResult(await call("gui_build", { mode: "icons", icons: ["coin", "gem", "plus"] }));
       assert.equal(same.data.dry_run, true);
-      assert.deepEqual(same.data.plan, { icons: 3, finish: "chunky", cell: 128, size: [384, 128], upload: "kept", svgs_removed: [] });
+      assert.deepEqual(same.data.plan, { icons: 3, finish: "3d", cell: 128, size: [384, 128], upload: "kept", svgs_removed: [] });
       assert.match(same.summary, /upload stays/);
       const fewer = parseResult(await call("gui_build", { mode: "icons", icons: ["coin"] }));
       const plan = fewer.data.plan as { upload: string; dropped_image?: string; svgs_removed: string[] };

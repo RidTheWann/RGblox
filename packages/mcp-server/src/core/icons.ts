@@ -30,7 +30,10 @@ export interface IconLayer {
   half?: number;
   /** Atlas only: grow the shape by this many grid units to round its corners (stars, bolts, flames). */
   round?: number;
-  /** Shading only: changes colour, not form, so silhouettes merge it instead of setting it off. */
+  /**
+   * Shading only: changes colour, not form, so silhouettes merge it instead of setting it off, and the 3D finish
+   * leaves it out (its own light does that shading).
+   */
   tone?: boolean;
 }
 
@@ -51,6 +54,8 @@ export interface IconDef {
   raster?: readonly IconLayer[];
   /** Default colours (content icons); system icons take one colour from the theme. */
   colors?: IconColors;
+  /** Drawn in isometric view with its own top and sides: the 3D finish lights it but adds no walls. */
+  iso?: boolean;
 }
 
 export const ICON_GRID = 24;
@@ -257,7 +262,7 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
     name: "heart",
     tags: ["health", "life", "love", "like"],
     colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#7E1A2B" },
-    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), circle(15.9, 9.4, 4.9, "shade", 0), diamond(12, 12.6, 8.1, 1.4, "shade", 0), circle(7.6, 8.4, 1.5, "light")],
+    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), tone(circle(15.9, 9.4, 4.9, "shade", 0)), tone(diamond(12, 12.6, 8.1, 1.4, "shade", 0)), circle(7.6, 8.4, 1.5, "light")],
   },
   {
     name: "sword",
@@ -287,7 +292,7 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
     name: "potion",
     tags: ["heal", "elixir", "buff", "magic"],
     colors: { base: "#8E5BD9", shade: "#5E3A9E", light: "#D6BDFF", accent: "#B98348" },
-    layers: [rect(9.5, 4.5, 5, 6, 1, "shade"), circle(12, 15, 6.8), circle(12, 15, 6.8, "shade", 90), rect(8.8, 2.5, 6.4, 2.8, 1.2, "accent"), circle(9.4, 13.2, 1.5, "light")],
+    layers: [rect(9.5, 4.5, 5, 6, 1, "shade"), circle(12, 15, 6.8), tone(circle(12, 15, 6.8, "shade", 90)), rect(8.8, 2.5, 6.4, 2.8, 1.2, "accent"), circle(9.4, 13.2, 1.5, "light")],
   },
   {
     name: "chest",
@@ -329,7 +334,7 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
     name: "bag",
     tags: ["inventory", "pouch", "backpack", "money"],
     colors: { base: "#5FAF5A", shade: "#3D7E3A", light: "#A7DDA2", accent: "#E8C25A" },
-    layers: [circle(12, 14.6, 7.2), circle(12, 14.6, 7.2, "shade", 0), rect(9.2, 6.4, 5.6, 4, 1.2, "shade"), diamond(12, 4.6, 2.8, 0.4), bar(8.4, 9.8, 15.6, 9.8, 1.8, "accent"), circle(9.4, 13.4, 1.4, "light")],
+    layers: [circle(12, 14.6, 7.2), tone(circle(12, 14.6, 7.2, "shade", 0)), rect(9.2, 6.4, 5.6, 4, 1.2, "shade"), diamond(12, 4.6, 2.8, 0.4), bar(8.4, 9.8, 15.6, 9.8, 1.8, "accent"), circle(9.4, 13.4, 1.4, "light")],
   },
   {
     name: "cart",
@@ -393,6 +398,7 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
   },
   {
     name: "dice",
+    iso: true,
     tags: ["random", "luck", "roll", "chance"],
     colors: { base: "#E9ECEF", shade: "#C3C9D2", light: "#FFFFFF", accent: "#3A3F4B" },
     layers: [rect(4, 4, 16, 16, 3.6), circle(8, 8, 1.6, "accent"), circle(16, 8, 1.6, "accent"), circle(12, 12, 1.6, "accent"), circle(8, 16, 1.6, "accent"), circle(16, 16, 1.6, "accent")],
@@ -410,6 +416,7 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
   },
   {
     name: "crate",
+    iso: true,
     tags: ["box", "package", "delivery", "supply"],
     colors: { base: "#C98B4E", shade: "#A86C38", light: "#E2B07A", accent: "#F2D7A6" },
     layers: [rect(3.5, 6, 17, 14, 1.8), rect(3.5, 6, 17, 4.2, 1.8, "light"), rect(10.8, 6, 2.4, 8, 0, "accent")],
@@ -546,6 +553,23 @@ export function isIconName(name: unknown): name is string {
 /** True when the native layers draw the same outline as the atlas (no raster-only refinement). */
 export function isExactNative(name: string): boolean {
   return ICONS[name] !== undefined && ICONS[name]!.raster === undefined;
+}
+
+/** Centre the `half` cut passes through. */
+export function shapeCenter(s: IconShape): [number, number] {
+  switch (s.k) {
+    case "circle":
+    case "diamond":
+      return [s.c[0], s.c[1]];
+    case "rect":
+      return [s.x + s.w / 2, s.y + s.h / 2];
+    case "bar":
+      return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+    case "poly": {
+      const n = s.pts.length;
+      return [s.pts.reduce((a, p) => a + p[0], 0) / n, s.pts.reduce((a, p) => a + p[1], 0) / n];
+    }
+  }
 }
 
 /** Bounding box [x0, y0, x1, y1] of one shape in grid units. */

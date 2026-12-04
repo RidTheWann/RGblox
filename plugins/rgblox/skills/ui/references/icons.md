@@ -39,7 +39,8 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 
 | `icon_finish` | Look |
 | --- | --- |
-| `chunky` (default) | thick dark outline, hard drop shadow, two-tone shading |
+| `3d` (default) | a thick object seen from the top left: lit face in two soft steps, thin top and left walls, navy outline; content icons get a white glint and sparkle, system icons stay grey for tinting |
+| `chunky` | thick dark outline, hard drop shadow, two-tone shading |
 | `outlined` | dark outline, shading |
 | `shaded` | shading, no outline |
 | `flat` | plain colours |
@@ -67,7 +68,8 @@ malformed manifest is never read, and QA names the field that is wrong. Every ce
 
 ## Design rules
 
-- One finish for the whole game, like one theme.
+- One finish for the whole game, like one theme. `3d` suits simulators and other bright games; `flat` or
+  `silhouette` suit minimal and tactical UIs.
 - System icons for actions, content icons for things (currencies, items, rewards).
 - Pair an icon with a word for actions, except universal ones: close, back, settings, play, pause, sound.
 - Never tint content icons; let system icons follow the text colour.

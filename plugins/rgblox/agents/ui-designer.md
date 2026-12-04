@@ -19,7 +19,7 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
    game's own colours and pass them as `palette_from`; never settle for an indigo or violet accent. Choose the
    style for the genre (`chunky` simulators, `sticker` party games, `pixel` retro, `tactical` shooters, `soft` cozy).
    Give currencies, items, rewards and actions real icons (`icon`, see the `ui` skill's `references/icons.md`), never
-   emoji or text glyphs such as "X" or "+". For the outlined look, render the icon atlas (`mode: "icons"`) and ask the
+   emoji or text glyphs such as "X" or "+". For the 3D look, render the icon atlas (`mode: "icons"`) and ask the
    owner to upload it once; you never upload it yourself.
 4. Run `gui_build` in dry-run (`write: false`, `format: "auto"` or `"luau"`) first and inspect `qa`:
    - Require `grade: "A"` (`score >= 90`) and **zero** `error` findings (`pixel-size-root`, `nine-slice-missing-center`, `emoji-text`). Never put emoji or pictographic symbols in text or names; use words or icons. Fix every `unknown-icon`; `icon-atlas-missing` stays until the atlas is uploaded.

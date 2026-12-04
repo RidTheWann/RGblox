@@ -65,7 +65,7 @@ export const RARITY_COLORS: Record<RarityTier, string> = {
  * - neon: solid panels, accent strokes and an accent glow;
  * - flat: solid fills, thin strokes, no shadows;
  * - sticker: a white rim and a soft shadow on everything;
- * - chunky: a thick dark outline, a hard drop shadow and two-tone shading (the look of the default icon finish);
+ * - chunky: a thick dark outline, a hard drop shadow and two-tone shading (the look of the chunky icon finish);
  * - soft: no strokes, large radii, soft shadows;
  * - tactical: square corners, thin see-through accent strokes, an accent rail on panels;
  * - pixel: no rounding, mitred outlines, a stepped drop shadow, a pixel font for titles;
@@ -3152,7 +3152,7 @@ function atlasMissingMessage(opts: CompileGuiOptions, list: string): string {
   }
   if (opts.atlasStale) return `The "${set}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
   if (!opts.atlas) {
-    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`;
+    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.`;
   }
   if (!opts.atlas.image) return `The "${set}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
   return `Content icons ${list} are not in the uploaded "${set}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;

@@ -8,7 +8,11 @@
   design playback without corrections. The same day the owner sent five reference images of a game icon pack and
   said "I want the icon pack to end up looking like this": thick dark outlines, a hard drop shadow, two-tone cel
   shading, chunky rounded colourful shapes, and the same icons as colour, colour with outline, white silhouette and
-  black silhouette. RGblox matches that look with its own drawings; nothing from that pack is copied.
+  black silhouette. RGblox matches that look with its own drawings; nothing from that pack is copied. Later the same
+  day the owner asked for "the icons as 3D illustrations so they look more premium", then to "play with the point of
+  view so the style looks like this" with a reference sheet of Roblox item icons ("like this picture, used a lot in
+  viral Roblox games"), and after a first preview: "the view from the top left is better, and the 3D texture not too
+  thick; make the 3D style and point of view resemble this". The `3d` finish (below) follows that direction.
 - Amends: ADR-008 (GUI engine). Related: ADR-002 (20-tool ceiling), ADR-004 (safety), `docs/threat-model.md` T7
 - Research: `docs/research/2026-12-04.md`
 
@@ -48,6 +52,20 @@ For icons:
    uploaded once with Roblox's `upload_image`; once the manifest records the uploaded asset id, the icons it holds come
    from the atlas, with the full look (outline, shadow, shading) that GuiObjects cannot draw.
 
+For the 3D look of the atlas:
+
+1. **A real 3D render** (a mesh per icon rendered in Blender or a Studio `ViewportFrame`): what creators of such icon
+   sheets describe, but it needs a model per icon and a renderer or Studio, so it is neither headless nor
+   deterministic, and the 64 icons are 2D drawings with no model.
+2. **Front-on 2.5D**: a height field from the 2D shapes, lit, no visible thickness. Tried first; it reads as embossed
+   or pillowed shapes, not as objects.
+3. **Chosen: 2.5D with a point of view.** The lit height field plus thin walls swept toward the camera's side (the top
+   left, at the owner's request), white glints and a navy outline: the reference look, headless, deterministic, no
+   new dependency, from the same 64 drawings.
+
+The height comes from exact signed distances of the icon shapes rather than a raster distance transform: in the spike
+the transform's staircase showed as streaks on round shapes, which exact distances avoid, and they are faster.
+
 For emoji: a warning (rejected: generated text keeps it) or an error that blocks writing (chosen, owner's rule).
 
 For colour: hand-picked values per theme (rejected: nothing to offer a game with its own colours), generation in HSL
@@ -83,12 +101,31 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   flat: no outline, shadow or shading.
 - **Atlas renderer** (`src/core/icon-atlas.ts`, `src/core/raster.ts`): an own scanline rasterizer (exact nonzero
   union, 64 sub-rows of anti-aliasing), mask operations and a PNG encoder on `node:zlib`, so no new dependency.
-  Finishes: `chunky` (default, the owner's reference look: dark outline, hard drop shadow, cel shading), `outlined`,
-  `shaded`, `flat`, `sticker`, `silhouette` (one ink; inner details become holes) and `duotone`. Cells of 128 px
+  Finishes: `3d` (default since the owner asked for 3D icons; below), `chunky` (the owner's first reference look: dark
+  outline, hard drop shadow, cel shading), `outlined`, `shaded`, `flat`, `sticker`, `silhouette` (one ink; inner
+  details become holes) and `duotone`. Cells of 128 px
   (64 and 96 allowed), at most 1024 px a side (64, 100 or 256 icons), the sheet only as wide as its icons. Output is
   deterministic: the same icons, finish and cell give the same pixels (and the same bytes while zlib compresses the
   same way). Every cell keeps a transparent border, outlines and shadows included (2 px at 64, 3 at 96, 4 at 128);
   finishes whose shadow hangs below the icon (chunky, sticker) shrink it by the drop and lift it by half.
+- **3D finish** (`src/core/icon-3d.ts`): each icon as a small thick object seen from the top left.
+  - Height: runs of same-role layers form parts; layers that overlap blend with a polynomial smooth maximum (3 grid
+    units), layers that only sit side by side keep their own edges. Each part rounds over within 10 px of its edge (at
+    128 px; everything scales with the cell), a part lying wholly on what is below it adds a low relief (0.35), knock
+    holes bevel their rims down, and a soft dome spans the icon.
+  - Light: normals from the smoothed heights; a key light from the top left in two soft steps (cel), a small Blinn-Phong
+    highlight, bounce light from below right and contact shade in creases. Shadow and light tones are made in OKLCH:
+    shadows darker, a little more saturated and turned toward violet, lights lighter and turned toward warm yellow;
+    greys stay grey, so white system icons render in greys only and `ImageColor3` tints them evenly.
+  - Walls: the face's coverage swept 6 px toward the top left (direction (-0.6, -1)); each wall takes the colour just
+    inside the face, darkened by the way it faces (the top wall lighter than the side wall). Knock holes stay open,
+    with no wall inside them. The isometric `dice` and `crate` (`iso`) get no walls.
+  - Glints: content icons get a white crescent just inside the rim that faces the light and a four-point sparkle at
+    its brightest point; system icons get none.
+  - Outline: 5 px, navy `#1A1A40`; white round a dark system ink. The drawing shrinks by half the walls' reach and is
+    centred with its walls, so every cell keeps its transparent border.
+  - Shading layers that only describe light (`tone`: the shading halves of heart, potion and bag, and the existing
+    sword, shield and star shading) are left out of the 3D face; other finishes still draw them.
 - **Files and upload**: `gui_build` `mode: "icons"` lists the set and, as a dry run, renders the sheet in memory and
   reports what a write would do: the sheet size, whether a recorded upload stays, and the SVGs of icons that leave the
   set. With `write: true` it writes `assets/ui/icons/<set>.png`, `<set>.json` (manifest `rgblox-icon-atlas/1`: finish,
@@ -154,6 +191,15 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   upload, an upload kept when only the PNG bytes differ, a changed PNG, malformed manifests). `tests/raster.test.ts`:
   the rasterizer, masks and PNG encoder. `tests/motion.test.ts`: Rojo builds screens with native and atlas icons;
   their Luau builders run under Lune.
+- 3D finish: `tests/gui-design.test.ts` ("3d icon finish"): the default finish; signed distances that agree with each
+  shape's filled outline (circle, rounded rect, rect, bar, diamond, star and flame polygons); OKLCH tones (shadow darker
+  and toward violet, light lighter and toward yellow, greys grey, white stays white); a face lit brighter on its upper
+  left than on its lower right with unchanged coverage; walls swept up and left for the given depth only, darker than
+  the face, the top wall lighter than the side; thickness gained by flat and upright bars but not by isometric
+  drawings; white sparkles inside content icons only; the navy outline and the white rim of dark system inks; white
+  system icons in greys only (every pixel has red equal to green); the key's ring hole kept open; `tone` layers left
+  out of the form; `tone` and `iso` flags on the right icons. The gutter test covers `3d` in every cell size. A full
+  128 px sheet of 64 icons renders in under a second (measured headless). Prototype previews were sent to the owner.
 - Styles, palettes and themes: `tests/gui-style.test.ts`: OKLCH conversion and gamut mapping against known values,
   WCAG contrast, the generator's guarantees (exact accent, 7:1 and 4.5:1 text, hue gaps, semantic hues, light mode,
   no indigo or violet), the twelve palettes, themes free of the 92 old colours, every style's decorations, the gloss
@@ -180,3 +226,9 @@ care), or `UIShadow` children (chosen: drawn behind the parent, rounded with its
   the atlas avoids (one `ImageLabel` per icon).
 - The `refresh`, `swap`, `paw` and similar shapes are RGblox's own drawings; adding an icon means adding a definition
   that passes `iconIssues`, plus its colours for content icons.
+- The default atlas look is now `3d`. A project that re-renders its atlas without `icon_finish` gets 3D pixels, so the
+  recorded upload is dropped and the PNG must be uploaded again; `icon_finish: "chunky"` keeps the earlier look.
+- A `3d` cell draws its icon slightly smaller (11 px margin at 128 instead of 8) to make room for the walls. A new
+  icon must look right lit from the top left: shading that only describes light belongs in a `tone` layer, and an
+  icon drawn with its own top and sides sets `iso`.
+- How the 3D finish reads in Studio, at phone size and when tinted, is unverified until VERIFY step 15 is run.

@@ -3210,28 +3210,28 @@ var require_utils = __commonJS({
         if (left.length === 1 && left[0] === "") left.length = 0;
         if (right.length === 1 && right[0] === "") right.length = 0;
       }
-      const parts = left.concat(right);
+      const parts2 = left.concat(right);
       let hextetCount = 0;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
+      for (let i = 0; i < parts2.length; i++) {
+        const part = parts2[i];
         if (part === "") return void 0;
         if (part.indexOf(".") !== -1) {
-          if (i !== parts.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
+          if (i !== parts2.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
           hextetCount += 2;
           continue;
         }
         if (!isHextet(part)) return void 0;
-        parts[i] = parseInt(part, 16).toString(16);
+        parts2[i] = parseInt(part, 16).toString(16);
         hextetCount++;
       }
       if (compression === -1) {
         if (hextetCount !== 8) return void 0;
-        return compressIPv6ZeroRun(parts);
+        return compressIPv6ZeroRun(parts2);
       }
       if (hextetCount >= 8) return void 0;
-      const expanded = parts.slice(0, left.length);
+      const expanded = parts2.slice(0, left.length);
       for (let i = hextetCount; i < 8; i++) expanded.push("0");
-      for (let i = left.length; i < parts.length; i++) expanded.push(parts[i]);
+      for (let i = left.length; i < parts2.length; i++) expanded.push(parts2[i]);
       return compressIPv6ZeroRun(expanded);
     }
     function normalizeIPv6(host) {
@@ -14428,10 +14428,10 @@ var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 function isValidCIDRv6(value) {
-  const parts = value.split("/");
-  if (parts.length !== 2)
+  const parts2 = value.split("/");
+  if (parts2.length !== 2)
     return false;
-  const [address, prefix] = parts;
+  const [address, prefix] = parts2;
   if (!prefix)
     return false;
   const prefixNum = Number(prefix);
@@ -26888,10 +26888,10 @@ function _readonly(Class2, innerType) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _templateLiteral(Class2, parts, params) {
+function _templateLiteral(Class2, parts2, params) {
   return new Class2({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...normalizeParams(params)
   });
 }
@@ -27304,15 +27304,15 @@ function foldObjects(members2) {
     for (const key in object3.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
-      const parts = [];
+      const parts2 = [];
       for (const other of objects) {
         const part = other.properties?.[key] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
-        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-          parts.push(part);
+        if (!parts2.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+          parts2.push(part);
       }
-      const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
+      const merged = parts2.length === 1 ? parts2[0] : foldObjects(parts2) ?? { allOf: parts2 };
       assignProp(properties, key, merged);
     }
     for (const key of object3.required ?? [])
@@ -30688,10 +30688,10 @@ var ZodTemplateLiteral = /* @__PURE__ */ $constructor("ZodTemplateLiteral", (ins
   ZodType2.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json2, params) => templateLiteralProcessor(inst, ctx, json2, params);
 });
-function templateLiteral(parts, params) {
+function templateLiteral(parts2, params) {
   return new ZodTemplateLiteral({
     type: "template_literal",
-    parts,
+    parts: parts2,
     ...util_exports.normalizeParams(params)
   });
 }
@@ -31031,24 +31031,24 @@ function canonicalKey(value, seen) {
   seen.add(value);
   try {
     if (Array.isArray(value)) {
-      const parts2 = [];
+      const parts3 = [];
       for (const item of value) {
         const key = canonicalKey(item, seen);
         if (key === null)
           return null;
-        parts2.push(key);
+        parts3.push(key);
       }
-      return `a${parts2.length}:[${parts2.join(",")}]`;
+      return `a${parts3.length}:[${parts3.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
-    const parts = [];
+    const parts2 = [];
     for (const k of keys) {
       const key = canonicalKey(value[k], seen);
       if (key === null)
         return null;
-      parts.push(`${k.length}:${k}=${key}`);
+      parts2.push(`${k.length}:${k}=${key}`);
     }
-    return `o${parts.length}:{${parts.join(",")}}`;
+    return `o${parts2.length}:{${parts2.join(",")}}`;
   } finally {
     seen.delete(value);
   }
@@ -39825,7 +39825,7 @@ var CONTENT = [
     name: "heart",
     tags: ["health", "life", "love", "like"],
     colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#7E1A2B" },
-    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), circle(15.9, 9.4, 4.9, "shade", 0), diamond(12, 12.6, 8.1, 1.4, "shade", 0), circle(7.6, 8.4, 1.5, "light")]
+    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), tone(circle(15.9, 9.4, 4.9, "shade", 0)), tone(diamond(12, 12.6, 8.1, 1.4, "shade", 0)), circle(7.6, 8.4, 1.5, "light")]
   },
   {
     name: "sword",
@@ -39855,7 +39855,7 @@ var CONTENT = [
     name: "potion",
     tags: ["heal", "elixir", "buff", "magic"],
     colors: { base: "#8E5BD9", shade: "#5E3A9E", light: "#D6BDFF", accent: "#B98348" },
-    layers: [rect(9.5, 4.5, 5, 6, 1, "shade"), circle(12, 15, 6.8), circle(12, 15, 6.8, "shade", 90), rect(8.8, 2.5, 6.4, 2.8, 1.2, "accent"), circle(9.4, 13.2, 1.5, "light")]
+    layers: [rect(9.5, 4.5, 5, 6, 1, "shade"), circle(12, 15, 6.8), tone(circle(12, 15, 6.8, "shade", 90)), rect(8.8, 2.5, 6.4, 2.8, 1.2, "accent"), circle(9.4, 13.2, 1.5, "light")]
   },
   {
     name: "chest",
@@ -39897,7 +39897,7 @@ var CONTENT = [
     name: "bag",
     tags: ["inventory", "pouch", "backpack", "money"],
     colors: { base: "#5FAF5A", shade: "#3D7E3A", light: "#A7DDA2", accent: "#E8C25A" },
-    layers: [circle(12, 14.6, 7.2), circle(12, 14.6, 7.2, "shade", 0), rect(9.2, 6.4, 5.6, 4, 1.2, "shade"), diamond(12, 4.6, 2.8, 0.4), bar(8.4, 9.8, 15.6, 9.8, 1.8, "accent"), circle(9.4, 13.4, 1.4, "light")]
+    layers: [circle(12, 14.6, 7.2), tone(circle(12, 14.6, 7.2, "shade", 0)), rect(9.2, 6.4, 5.6, 4, 1.2, "shade"), diamond(12, 4.6, 2.8, 0.4), bar(8.4, 9.8, 15.6, 9.8, 1.8, "accent"), circle(9.4, 13.4, 1.4, "light")]
   },
   {
     name: "cart",
@@ -39961,6 +39961,7 @@ var CONTENT = [
   },
   {
     name: "dice",
+    iso: true,
     tags: ["random", "luck", "roll", "chance"],
     colors: { base: "#E9ECEF", shade: "#C3C9D2", light: "#FFFFFF", accent: "#3A3F4B" },
     layers: [rect(4, 4, 16, 16, 3.6), circle(8, 8, 1.6, "accent"), circle(16, 8, 1.6, "accent"), circle(12, 12, 1.6, "accent"), circle(8, 16, 1.6, "accent"), circle(16, 16, 1.6, "accent")],
@@ -39978,6 +39979,7 @@ var CONTENT = [
   },
   {
     name: "crate",
+    iso: true,
     tags: ["box", "package", "delivery", "supply"],
     colors: { base: "#C98B4E", shade: "#A86C38", light: "#E2B07A", accent: "#F2D7A6" },
     layers: [rect(3.5, 6, 17, 14, 1.8), rect(3.5, 6, 17, 4.2, 1.8, "light"), rect(10.8, 6, 2.4, 8, 0, "accent")],
@@ -40122,6 +40124,21 @@ var SYSTEM_ICON_NAMES = SYSTEM.map((d) => d.name);
 var CONTENT_ICON_NAMES = CONTENT.map((d) => d.name);
 function isIconName(name) {
   return typeof name === "string" && Object.prototype.hasOwnProperty.call(ICONS, name);
+}
+function shapeCenter(s) {
+  switch (s.k) {
+    case "circle":
+    case "diamond":
+      return [s.c[0], s.c[1]];
+    case "rect":
+      return [s.x + s.w / 2, s.y + s.h / 2];
+    case "bar":
+      return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+    case "poly": {
+      const n2 = s.pts.length;
+      return [s.pts.reduce((a, p) => a + p[0], 0) / n2, s.pts.reduce((a, p) => a + p[1], 0) / n2];
+    }
+  }
 }
 function shapeBounds(s) {
   switch (s.k) {
@@ -42221,7 +42238,7 @@ function parseCFrameProp(cfRaw, posRaw) {
   return { pos: parseVec3Prop(posRaw) ?? [0, 0, 0], mat: IDENTITY_MAT };
 }
 function analyzeModel3d(model) {
-  const parts = [];
+  const parts2 = [];
   const issues = [];
   let shadowLightCount = 0;
   let neonPartCount = 0;
@@ -42272,17 +42289,17 @@ function analyzeModel3d(model) {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`
         });
       }
-      parts.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material });
+      parts2.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material });
     }
     for (const c of n2.children ?? []) visit2(c, label);
   };
   visit2(model, "");
-  if (model.className === "Model" && parts.length >= 20 && parts.length <= 120 && !model.properties?.ModelStreamingMode) {
+  if (model.className === "Model" && parts2.length >= 20 && parts2.length <= 120 && !model.properties?.ModelStreamingMode) {
     issues.push({
       severity: "warning",
       code: "missing-streaming-atomic",
       part: model.name ?? model.className,
-      message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
+      message: `Model with ${parts2.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
     });
   }
   if (shadowLightCount > 6) {
@@ -42301,7 +42318,7 @@ function analyzeModel3d(model) {
       message: `${neonPartCount} Neon parts may cause bloom washout; use Neon sparingly for focal accents`
     });
   }
-  if (parts.length === 0) {
+  if (parts2.length === 0) {
     return {
       partCount: 0,
       bounds: { min: [0, 0, 0], max: [0, 0, 0], size: [0, 0, 0], center: [0, 0, 0] },
@@ -42312,7 +42329,7 @@ function analyzeModel3d(model) {
   }
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-  for (const p of parts) {
+  for (const p of parts2) {
     minX = Math.min(minX, p.aabb.min[0]);
     minY = Math.min(minY, p.aabb.min[1]);
     minZ = Math.min(minZ, p.aabb.min[2]);
@@ -42322,21 +42339,21 @@ function analyzeModel3d(model) {
   }
   const bSize = [round4(maxX - minX), round4(maxY - minY), round4(maxZ - minZ)];
   const bCenter = [round4((minX + maxX) / 2), round4((minY + maxY) / 2), round4((minZ + maxZ) / 2)];
-  if (parts.length > 250) {
+  if (parts2.length > 250) {
     issues.push({
       severity: "warning",
       code: "high-part-count",
       part: model.name ?? model.className,
-      message: `${parts.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
+      message: `${parts2.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
     });
   }
-  const zCheckLimit = Math.min(parts.length, 400);
+  const zCheckLimit = Math.min(parts2.length, 400);
   for (let i = 0; i < zCheckLimit; i++) {
-    const a = parts[i];
+    const a = parts2[i];
     let touchesAny = a.aabb.min[1] <= minY + 0.1;
-    for (let j = 0; j < parts.length; j++) {
+    for (let j = 0; j < parts2.length; j++) {
       if (i === j) continue;
-      const b = parts[j];
+      const b = parts2[j];
       const overlapX = Math.min(a.aabb.max[0], b.aabb.max[0]) - Math.max(a.aabb.min[0], b.aabb.min[0]);
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
@@ -42364,7 +42381,7 @@ function analyzeModel3d(model) {
         }
       }
     }
-    if (parts.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
+    if (parts2.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
       issues.push({
         severity: "warning",
         code: "floating-part",
@@ -42373,9 +42390,9 @@ function analyzeModel3d(model) {
       });
     }
   }
-  const tier = parts.length <= 25 ? "prop" : parts.length <= 100 ? "hero" : parts.length <= 250 ? "structure" : "heavy";
+  const tier = parts2.length <= 25 ? "prop" : parts2.length <= 100 ? "hero" : parts2.length <= 250 ? "structure" : "heavy";
   return {
-    partCount: parts.length,
+    partCount: parts2.length,
     bounds: {
       min: [round4(minX), round4(minY), round4(minZ)],
       max: [round4(maxX), round4(maxY), round4(maxZ)],
@@ -42480,7 +42497,7 @@ function nativeIcon(icon, opts = {}) {
   if (!def) throw new Error(`unknown icon: ${icon}`);
   const z2 = opts.zIndex ?? 1;
   const surface = opts.surface ?? "#1B1F27";
-  const parts = def.layers.map((l, i) => layerFrame(l, i, l.role === "knock" ? surface : iconRoleColor(def, l.role, opts.colors, opts.ink), z2 + 1 + i));
+  const parts2 = def.layers.map((l, i) => layerFrame(l, i, l.role === "knock" ? surface : iconRoleColor(def, l.role, opts.colors, opts.ink), z2 + 1 + i));
   return {
     name: opts.name ?? `${pascal(icon)}Icon`,
     className: "Frame",
@@ -42493,7 +42510,7 @@ function nativeIcon(icon, opts = {}) {
       ZIndex: z2,
       ...opts.layoutOrder !== void 0 ? { LayoutOrder: opts.layoutOrder } : {}
     },
-    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }, ...parts]
+    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }, ...parts2]
   };
 }
 function atlasIcon(icon, manifest, opts = {}) {
@@ -43274,8 +43291,8 @@ var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
   if (tokens.shadow === "none") return void 0;
   const look = STYLE_LOOKS[tokens.style];
-  const parts = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
-  if (!parts.includes(part)) return void 0;
+  const parts2 = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
+  if (!parts2.includes(part)) return void 0;
   const k = PART_INDEX[part];
   let color2 = tokens.outline;
   let blur = 0;
@@ -45284,7 +45301,7 @@ function atlasMissingMessage(opts, list) {
   }
   if (opts.atlasStale) return `The "${set2}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
   if (!opts.atlas) {
-    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the outlined look.`;
+    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.`;
   }
   if (!opts.atlas.image) return `The "${set2}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
   return `Content icons ${list} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
@@ -45517,10 +45534,12 @@ function dilateMask(m, radius) {
     }
   }
   const { w, h } = m;
+  const full = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m.a[y * w + x] >= 1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const v = m.a[y * w + x];
       if (v <= 0) continue;
+      if (v >= 1 && full(x - 1, y - 1) && full(x, y - 1) && full(x + 1, y - 1) && full(x - 1, y) && full(x + 1, y) && full(x - 1, y + 1) && full(x, y + 1) && full(x + 1, y + 1)) continue;
       for (let k = 0; k < offK.length; k++) {
         const qx = x + offX[k];
         const qy = y + offY[k];
@@ -45793,8 +45812,463 @@ function transformContour(c, scale, dx, dy) {
   return c.map((p) => [p[0] * scale + dx, p[1] * scale + dy]);
 }
 
+// src/core/icon-3d.ts
+var POV = {
+  /** Image direction the depth recedes in: up and a little less to the left, so the top and left walls show. */
+  dir: [-0.6, -1],
+  /** Thickness of the walls, px at 128. */
+  depth: 6,
+  /** Outline width, px at 128. */
+  outline: 5,
+  /** Outline colour: a dark navy, softer than black. */
+  outlineColor: "#1A1A40"
+};
+var norm3 = (x, y, z2) => {
+  const l = Math.hypot(x, y, z2);
+  return [x / l, y / l, z2 / l];
+};
+var LIGHT = norm3(-0.5, -0.7, 0.85);
+var HALF = norm3(LIGHT[0], LIGHT[1], LIGHT[2] + 1);
+var BOUNCE = norm3(0.45, 0.8, 0.4);
+var WALL_LIGHT = (() => {
+  const l = Math.hypot(-0.3, -1);
+  return [-0.3 / l, -1 / l];
+})();
+var CAP = 10;
+var DECAL = 0.35;
+var DOME = 0.15;
+var DOME_BLUR = 0.45;
+var SMOOTH = 0.9;
+var AO_RADIUS = 3;
+var AO = 0.06;
+var SHININESS = 28;
+var SPECULAR = 0.4;
+var BOUNCE_K = 0.18;
+var HOLE_R = 4;
+var SMOOTH_UNION = 3;
+var SIDE_DARK = 0.3;
+var SIDE_SPAN = 0.4;
+var GLINT_INSET = 4;
+var GLINT_WIDTH = 4.5;
+var GLINT_ARC = 70;
+var GLINT_ALPHA = 0.95;
+var SPARK_R = 11;
+var sstep = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+function roundBox(px, py, hx, hy, r) {
+  const qx = Math.abs(px) - hx + r;
+  const qy = Math.abs(py) - hy + r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+function shapeSdf(s, x, y) {
+  switch (s.k) {
+    case "circle":
+      return s.r - Math.hypot(x - s.c[0], y - s.c[1]);
+    case "rect":
+      return -roundBox(x - (s.x + s.w / 2), y - (s.y + s.h / 2), s.w / 2, s.h / 2, Math.min(s.r, s.w / 2, s.h / 2));
+    case "bar": {
+      const ex = s.b[0] - s.a[0];
+      const ey = s.b[1] - s.a[1];
+      const wx = x - s.a[0];
+      const wy = y - s.a[1];
+      const l2 = ex * ex + ey * ey;
+      const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
+      return s.w / 2 - Math.hypot(wx - ex * t, wy - ey * t);
+    }
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      const dx = x - s.c[0];
+      const dy = y - s.c[1];
+      return -roundBox((dx + dy) * Math.SQRT1_2, (dy - dx) * Math.SQRT1_2, side / 2, side / 2, Math.min(s.r, side / 2));
+    }
+    case "poly": {
+      const v = s.pts;
+      let d = (x - v[0][0]) ** 2 + (y - v[0][1]) ** 2;
+      let inside2 = false;
+      for (let i = 0, j = v.length - 1; i < v.length; j = i, i++) {
+        const ex = v[j][0] - v[i][0];
+        const ey = v[j][1] - v[i][1];
+        const wx = x - v[i][0];
+        const wy = y - v[i][1];
+        const l2 = ex * ex + ey * ey;
+        const t = l2 > 0 ? Math.max(0, Math.min(1, (wx * ex + wy * ey) / l2)) : 0;
+        d = Math.min(d, (wx - ex * t) ** 2 + (wy - ey * t) ** 2);
+        const c1 = y >= v[i][1];
+        const c2 = y < v[j][1];
+        const c3 = ex * wy > ey * wx;
+        if (c1 && c2 && c3 || !c1 && !c2 && !c3) inside2 = !inside2;
+      }
+      return inside2 ? Math.sqrt(d) : -Math.sqrt(d);
+    }
+  }
+}
+function prepare(l) {
+  const grow = l.round ?? 0;
+  const b = shapeBounds(l.shape);
+  const p = { shape: l.shape, grow, box: [b[0] - grow, b[1] - grow, b[2] + grow, b[3] + grow] };
+  if (l.half !== void 0) {
+    const [cx, cy] = shapeCenter(l.shape);
+    const q = (Math.round(l.half / 90) % 4 + 4) % 4;
+    p.half = [[1, 0], [0, 1], [-1, 0], [0, -1]][q].concat([cx, cy]);
+  }
+  return p;
+}
+function layerSdf(p, x, y) {
+  const d = shapeSdf(p.shape, x, y) + p.grow;
+  if (!p.half) return d;
+  const [nx, ny, cx, cy] = p.half;
+  return Math.min(d, (x - cx) * nx + (y - cy) * ny);
+}
+function parts(def) {
+  const out = [];
+  let cur;
+  let key = "";
+  for (const l of def.raster ?? def.layers) {
+    if (l.tone) continue;
+    if (l.role === "knock") {
+      const hole = prepare(l);
+      for (const p of out) p.holes.push(hole);
+      cur = void 0;
+      continue;
+    }
+    const k = `${l.role}/${l.round ?? 0}`;
+    if (!cur || k !== key) {
+      cur = { layers: [], holes: [] };
+      out.push(cur);
+      key = k;
+    }
+    cur.layers.push(prepare(l));
+  }
+  return out;
+}
+function prof(t) {
+  const u = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.sqrt(1 - (1 - u) * (1 - u));
+}
+function heightField(def, px, inset) {
+  const scale = (px - 2 * inset) / ICON_GRID;
+  const unit = px / 128;
+  const n2 = px * px;
+  const H = new Float32Array(n2);
+  const under = new Float32Array(n2).fill(-1);
+  const sd = new Float32Array(n2);
+  const hd = new Float32Array(n2);
+  const e = new Float32Array(n2);
+  for (const part of parts(def)) {
+    let [gx0, gy0, gx1, gy1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const l of part.layers) {
+      gx0 = Math.min(gx0, l.box[0]);
+      gy0 = Math.min(gy0, l.box[1]);
+      gx1 = Math.max(gx1, l.box[2]);
+      gy1 = Math.max(gy1, l.box[3]);
+    }
+    const reach = SMOOTH_UNION / 4 + 1 / scale;
+    const x0 = Math.max(0, Math.floor(inset + (gx0 - reach) * scale));
+    const y0 = Math.max(0, Math.floor(inset + (gy0 - reach) * scale));
+    const x1 = Math.min(px - 1, Math.ceil(inset + (gx1 + reach) * scale));
+    const y1 = Math.min(px - 1, Math.ceil(inset + (gy1 + reach) * scale));
+    if (x1 < x0 || y1 < y0) continue;
+    for (let y = y0; y <= y1; y++) sd.fill(-1e9, y * px + x0, y * px + x1 + 1);
+    for (const l of part.layers) {
+      const lx0 = Math.max(x0, Math.floor(inset + (l.box[0] - SMOOTH_UNION) * scale) - 1);
+      const ly0 = Math.max(y0, Math.floor(inset + (l.box[1] - SMOOTH_UNION) * scale) - 1);
+      const lx1 = Math.min(x1, Math.ceil(inset + (l.box[2] + SMOOTH_UNION) * scale) + 1);
+      const ly1 = Math.min(y1, Math.ceil(inset + (l.box[3] + SMOOTH_UNION) * scale) + 1);
+      let overlap2 = false;
+      for (let y = ly0; y <= ly1; y++) {
+        const gy = (y + 0.5 - inset) / scale;
+        for (let x = lx0; x <= lx1; x++) {
+          const i = y * px + x;
+          const v = layerSdf(l, (x + 0.5 - inset) / scale, gy);
+          e[i] = v;
+          if (v > 0 && sd[i] > 0) overlap2 = true;
+        }
+      }
+      for (let y = ly0; y <= ly1; y++) {
+        for (let x = lx0; x <= lx1; x++) {
+          const i = y * px + x;
+          const v = e[i];
+          const d = sd[i];
+          if (overlap2) {
+            const h = Math.max(SMOOTH_UNION - Math.abs(d - v), 0) / SMOOTH_UNION;
+            sd[i] = Math.max(d, v) + h * h * SMOOTH_UNION / 4;
+          } else sd[i] = Math.max(d, v);
+        }
+      }
+    }
+    let maxD = 0;
+    let total = 0;
+    let inside2 = 0;
+    for (let y = y0; y <= y1; y++) {
+      const gy = (y + 0.5 - inset) / scale;
+      for (let x = x0; x <= x1; x++) {
+        const i = y * px + x;
+        let h = Infinity;
+        for (const k of part.holes) h = Math.min(h, -layerSdf(k, (x + 0.5 - inset) / scale, gy));
+        sd[i] = sd[i] * scale;
+        hd[i] = h * scale;
+        const v = Math.min(sd[i], hd[i]);
+        if (v > maxD) maxD = v;
+        if (v > 0) {
+          total++;
+          if (under[i] > 0) inside2++;
+        }
+      }
+    }
+    const relief = total > 0 && inside2 / total > 0.97 ? DECAL : 1;
+    const R = Math.max(1, Math.min(maxD, CAP * unit));
+    const hr = HOLE_R * unit;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = y * px + x;
+        const d = sd[i];
+        const hole = hd[i];
+        if (d <= 0 || hole <= 0) continue;
+        let h = R * prof(d / R);
+        if (hole < Infinity) h *= prof(hole / hr);
+        H[i] = H[i] + relief * h;
+        under[i] = Math.max(under[i], Math.min(d, hole));
+      }
+    }
+  }
+  let maxU = 0;
+  const um = newMask(px, px);
+  for (let i = 0; i < n2; i++) {
+    if (under[i] > maxU) maxU = under[i];
+    um.a[i] = under[i] > 0 ? 1 : 0;
+  }
+  if (maxU <= 0) return H;
+  const dome = blurMask(um, Math.max(1, DOME_BLUR * maxU)).a;
+  let top = 0;
+  for (let i = 0; i < n2; i++) if (um.a[i] > 0 && dome[i] > top) top = dome[i];
+  if (top > 0) {
+    for (let i = 0; i < n2; i++) if (um.a[i] > 0) H[i] = H[i] + DOME * maxU * dome[i] / top;
+  }
+  return H;
+}
+var toward = (from, to, max) => {
+  const d = (to - from + 540) % 360 - 180;
+  return from + Math.max(-max, Math.min(max, d));
+};
+var toneCache = /* @__PURE__ */ new Map();
+function tones8(key) {
+  const hit = toneCache.get(key);
+  if (hit) return hit;
+  const { dark, light } = shadeTones(`#${key.toString(16).padStart(6, "0")}`);
+  const out = new Float32Array(6);
+  [dark, light].forEach((hex3, k) => [1, 3, 5].forEach((o, j) => out[k * 3 + j] = parseInt(hex3.slice(o, o + 2), 16) / 255));
+  toneCache.set(key, out);
+  return out;
+}
+function shadeTones(hex3) {
+  const [l, c, h] = hexToOklch(hex3);
+  const grey = c < 0.03;
+  return {
+    dark: oklchToHex([Math.min(l, Math.max(0.08, l * 0.7)), grey ? 0 : Math.min(0.32, c * 1.12 + 0.01), grey ? h : toward(h, 290, 14)]),
+    light: oklchToHex([Math.max(l, Math.min(0.985, l + 0.15)), grey ? 0 : c * 0.8, grey ? h : toward(h, 85, 8)])
+  };
+}
+var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+function shadeFace(albedo, height, unit) {
+  const { w, h } = albedo;
+  const smooth = blurMask({ w, h, a: height }, SMOOTH * unit).a;
+  const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
+  const out = newImage(w, h);
+  const flat = LIGHT[2];
+  let lastKey = -1;
+  let tone2 = new Float32Array(6);
+  for (let y = 0; y < h; y++) {
+    const ya = y > 0 ? y - 1 : 0;
+    const yb = y < h - 1 ? y + 1 : h - 1;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const q = i * 4;
+      const a = albedo.px[q + 3];
+      if (a <= 0) continue;
+      const xa = x > 0 ? x - 1 : 0;
+      const xb = x < w - 1 ? x + 1 : w - 1;
+      const gx = (smooth[y * w + xb] - smooth[y * w + xa]) / 2;
+      const gy = (smooth[yb * w + x] - smooth[ya * w + x]) / 2;
+      const nl = Math.sqrt(gx * gx + gy * gy + 1);
+      const nx = -gx / nl;
+      const ny = -gy / nl;
+      const nz = 1 / nl;
+      const ndl = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+      let t = ndl >= flat ? (ndl - flat) / (1 - flat) : (ndl - flat) / (flat + 0.25);
+      t = t < -1 ? -1 : t > 1 ? 1 : t;
+      const ndh = nx * HALF[0] + ny * HALF[1] + nz * HALF[2];
+      const spec = ndh > 0 ? Math.pow(ndh, SHININESS) * SPECULAR : 0;
+      const ndb = nx * BOUNCE[0] + ny * BOUNCE[1] + nz * BOUNCE[2];
+      const bounce = ndb > 0 ? ndb * ndb * BOUNCE_K * (1 - nz) : 0;
+      let ao = (wide[i] - height[i]) * AO;
+      ao = ao < 0 ? 0 : ao > 0.75 ? 0.75 : ao;
+      const kd = 0.55 * sstep(-0.12, -0.32, t) + 0.25 * (t < 0 ? Math.min(1, -t) : 0);
+      const kl = 0.5 * sstep(0.35, 0.55, t);
+      const r0 = albedo.px[q] / a;
+      const g0 = albedo.px[q + 1] / a;
+      const b0 = albedo.px[q + 2] / a;
+      const key = to8(r0) << 16 | to8(g0) << 8 | to8(b0);
+      if (key !== lastKey) {
+        lastKey = key;
+        tone2 = tones8(key);
+      }
+      for (let c = 0; c < 3; c++) {
+        const base = c === 0 ? r0 : c === 1 ? g0 : b0;
+        let v = base + (tone2[c] - base) * kd;
+        v += (tone2[3 + c] - v) * kl;
+        v += (tone2[3 + c] - v) * bounce;
+        v += (tone2[c] - v) * ao;
+        v += (1 - v) * spec;
+        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * a;
+      }
+      out.px[q + 3] = a;
+    }
+  }
+  return out;
+}
+function sample(a, w, h, x, y) {
+  if (x < 0 || y < 0 || x > w - 1 || y > h - 1) return 0;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const x1 = Math.min(w - 1, x0 + 1);
+  const y1 = Math.min(h - 1, y0 + 1);
+  return (a[y0 * w + x0] * (1 - fx) + a[y0 * w + x1] * fx) * (1 - fy) + (a[y1 * w + x0] * (1 - fx) + a[y1 * w + x1] * fx) * fy;
+}
+function extrude(face, albedo, depth, dir) {
+  const { w, h } = face;
+  const out = newImage(w, h);
+  if (!(depth > 0)) return out;
+  const dl = Math.hypot(dir[0], dir[1]);
+  const dx = dir[0] / dl;
+  const dy = dir[1] / dl;
+  const A = face.a;
+  const soft = blurMask(face, 1.2).a;
+  let [bx0, by0, bx1, by1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (A[y * w + x] <= 0) continue;
+      bx0 = Math.min(bx0, x);
+      by0 = Math.min(by0, y);
+      bx1 = Math.max(bx1, x);
+      by1 = Math.max(by1, y);
+    }
+  }
+  if (bx1 < 0) return out;
+  const x0 = Math.max(0, Math.floor(bx0 + Math.min(0, depth * dx)) - 1);
+  const x1 = Math.min(w - 1, Math.ceil(bx1 + Math.max(0, depth * dx)) + 1);
+  const y0 = Math.max(0, Math.floor(by0 + Math.min(0, depth * dy)) - 1);
+  const y1 = Math.min(h - 1, Math.ceil(by1 + Math.max(0, depth * dy)) + 1);
+  const step = 0.5;
+  const col = [0, 0, 0];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      if (A[y * w + x] >= 1) continue;
+      let cov = 0;
+      let hit = -1;
+      for (let k2 = step; k2 <= depth + 1e-9; k2 += step) {
+        const v = sample(A, w, h, x - k2 * dx, y - k2 * dy);
+        if (v > cov) cov = v;
+        if (hit < 0 && v >= 0.5) hit = k2;
+        if (hit >= 0 && cov >= 1) break;
+      }
+      if (cov <= 2e-3) continue;
+      const k = hit < 0 ? depth : hit;
+      const fx = x - k * dx;
+      const fy = y - k * dy;
+      const gx = sample(soft, w, h, fx + 1, fy) - sample(soft, w, h, fx - 1, fy);
+      const gy = sample(soft, w, h, fx, fy + 1) - sample(soft, w, h, fx, fy - 1);
+      const gl = Math.sqrt(gx * gx + gy * gy) || 1;
+      const nx = -gx / gl;
+      const ny = -gy / gl;
+      let qi = (Math.min(h - 1, Math.max(0, Math.round(fy - ny * 1.5))) * w + Math.min(w - 1, Math.max(0, Math.round(fx - nx * 1.5)))) * 4;
+      if (albedo.px[qi + 3] <= 0.01) qi = (Math.min(h - 1, Math.max(0, Math.round(fy))) * w + Math.min(w - 1, Math.max(0, Math.round(fx)))) * 4;
+      const ca = albedo.px[qi + 3] || 1;
+      col[0] = albedo.px[qi] / ca;
+      col[1] = albedo.px[qi + 1] / ca;
+      col[2] = albedo.px[qi + 2] / ca;
+      const tone2 = tones8(to8(col[0]) << 16 | to8(col[1]) << 8 | to8(col[2]));
+      const facing = Math.max(0, nx * WALL_LIGHT[0] + ny * WALL_LIGHT[1]);
+      const kd = Math.min(1, SIDE_DARK + SIDE_SPAN * (1 - facing) + 0.1 * (k / depth));
+      const q = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const v = col[c] + (tone2[c] - col[c]) * kd;
+        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * cov;
+      }
+      out.px[q + 3] = cov;
+    }
+  }
+  return out;
+}
+function erode(m, r) {
+  const inv = newMask(m.w, m.h);
+  for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - Math.min(1, m.a[i]);
+  const grown = dilateMask(inv, r);
+  const out = newMask(m.w, m.h);
+  for (let i = 0; i < out.a.length; i++) out.a[i] = Math.max(0, 1 - grown.a[i]);
+  return out;
+}
+function sparkle(img, cx, cy, r) {
+  const k = r * 0.2;
+  const pts = [
+    [cx, cy - r],
+    [cx + k, cy - k],
+    [cx + r, cy],
+    [cx + k, cy + k],
+    [cx, cy + r],
+    [cx - k, cy + k],
+    [cx - r, cy],
+    [cx - k, cy - k]
+  ];
+  paintMask(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
+}
+function addGlints(body, face, unit) {
+  const { w, h } = face;
+  let sx = 0;
+  let sy = 0;
+  let sa = 0;
+  for (let i = 0; i < w * h; i++) {
+    const a = face.a[i];
+    sx += i % w * a;
+    sy += Math.floor(i / w) * a;
+    sa += a;
+  }
+  if (sa <= 0) return;
+  const cx = sx / sa;
+  const cy = sy / sa;
+  const inner = erode(face, GLINT_INSET * unit);
+  const s = GLINT_WIDTH * unit;
+  const moved = shiftMask(inner, s * 0.75, s);
+  const band = newMask(w, h);
+  const toLight = Math.atan2(LIGHT[1], LIGHT[0]);
+  const lo = Math.cos(GLINT_ARC * Math.PI / 180);
+  const hi = Math.cos(GLINT_ARC * 0.45 * Math.PI / 180);
+  let best = 0;
+  let bx = 0;
+  let by = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const v = inner.a[i] * (1 - moved.a[i]);
+      if (v <= 0) continue;
+      const c = Math.cos(Math.atan2(y - cy, x - cx) - toLight);
+      band.a[i] = v * sstep(lo, hi, c);
+      if (v * c > best) {
+        best = v * c;
+        bx = x + 0.5;
+        by = y + 0.5;
+      }
+    }
+  }
+  paintMask(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
+  if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
+}
+
 // src/core/icon-atlas.ts
-var ICON_FINISHES = ["chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"];
+var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"];
 var ICON_CELLS = [64, 96, 128];
 var ATLAS_COLUMNS = 8;
 var ATLAS_MAX_SIZE = 1024;
@@ -45831,21 +46305,6 @@ function shapeContour(s) {
       return polygonContour(s.pts);
   }
 }
-function shapeCenter(s) {
-  switch (s.k) {
-    case "circle":
-    case "diamond":
-      return [s.c[0], s.c[1]];
-    case "rect":
-      return [s.x + s.w / 2, s.y + s.h / 2];
-    case "bar":
-      return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
-    case "poly": {
-      const n2 = s.pts.length;
-      return [s.pts.reduce((a, p) => a + p[0], 0) / n2, s.pts.reduce((a, p) => a + p[1], 0) / n2];
-    }
-  }
-}
 var FAR = 1e3;
 function halfRect(half, cx, cy) {
   const q = (Math.round(half / 90) % 4 + 4) % 4;
@@ -45877,6 +46336,7 @@ function renderIcon(def, px, opts = {}) {
     group = void 0;
   };
   for (const l of def.raster ?? def.layers) {
+    if (opts.form && l.tone) continue;
     if (l.role === "knock" || l.half !== void 0) {
       flush();
       const m = layerMask(l, px, scale, inset);
@@ -45932,7 +46392,7 @@ function renderSilhouette(def, px, ink, inset) {
     }
     const formPart = l.role !== "light" && !l.tone && (l.half === void 0 || l.role === "accent");
     if (formPart && prev !== void 0) {
-      if (l.role !== prev) cutBase = erode(alphaMask(img), gap);
+      if (l.role !== prev) cutBase = erode2(alphaMask(img), gap);
       if (cutBase && insideOf(m, cutBase)) {
         eraseMask(img, m);
         prev = l.role;
@@ -45946,7 +46406,7 @@ function renderSilhouette(def, px, ink, inset) {
   }
   return img;
 }
-function erode(m, r) {
+function erode2(m, r) {
   const inv = newMask(m.w, m.h);
   for (let i = 0; i < inv.a.length; i++) inv.a[i] = 1 - m.a[i];
   const grown = dilateMask(inv, r);
@@ -45993,7 +46453,42 @@ function raise(img, dy) {
   out.px.set(img.px.subarray(dy * img.w * 4));
   return out;
 }
+function shiftImage(img, dx, dy) {
+  const out = newImage(img.w, img.h);
+  const sx = Math.round(dx);
+  const sy = Math.round(dy);
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(img.w, img.w + sx);
+  if (x1 <= x0) return out;
+  for (let y = Math.max(0, sy); y < Math.min(img.h, img.h + sy); y++) {
+    const src = ((y - sy) * img.w + x0 - sx) * 4;
+    out.px.set(img.px.subarray(src, src + (x1 - x0) * 4), (y * img.w + x0) * 4);
+  }
+  return out;
+}
+function render3d(def, cell, ink, colors) {
+  const unit = cell / 128;
+  const depth = def.iso ? 0 : POV.depth * unit;
+  const dl = Math.hypot(POV.dir[0], POV.dir[1]);
+  const ex = depth * POV.dir[0] / dl;
+  const ey = depth * POV.dir[1] / dl;
+  const margin = Math.round(cell / 16) + Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 2);
+  const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
+  const face = alphaMask(albedo);
+  const body = extrude(face, albedo, depth, POV.dir);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
+  const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
+  eraseMask(body, cutMask(solid, face));
+  if (def.kind === "content") addGlints(body, face, unit);
+  const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
+  const out = newImage(cell, cell);
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
+  over(out, centred);
+  return out;
+}
 function renderCell(def, cell, finish, ink, colors) {
+  if (finish === "3d") return render3d(def, cell, ink, colors);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
@@ -46039,7 +46534,7 @@ function renderIconAtlas(opts = {}) {
   if (unknown2.length > 0) throw new Error(`unknown icon(s): ${unknown2.join(", ")}`);
   const cell = opts.cell ?? 128;
   if (!ICON_CELLS.includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
-  const finish = opts.finish ?? "chunky";
+  const finish = opts.finish ?? "3d";
   if (!ICON_FINISHES.includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
   const dup = names.find((n2, i) => names.indexOf(n2) !== i);
   if (dup) throw new Error(`icon listed twice: ${dup}`);
@@ -48539,7 +49034,7 @@ function iconsMode(rootAbs, a) {
     const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
     return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
   }
-  const finish = a.icon_finish ?? "chunky";
+  const finish = a.icon_finish ?? "3d";
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
@@ -48804,11 +49299,11 @@ function resolveRig(spec) {
     for (const [k, v] of Object.entries(spec.jointMap ?? {})) if (names.has(v)) map2[k] = v;
     return { type, root: [...roots][0], parentOf: parentOf2, c0: /* @__PURE__ */ new Map(), map: map2, hipHeight: 0 };
   }
-  const prof = RIG_PROFILES[type];
-  const parentOf = new Map(prof.joints.map((j) => [j.part, j.parent]));
+  const prof2 = RIG_PROFILES[type];
+  const parentOf = new Map(prof2.joints.map((j) => [j.part, j.parent]));
   const c0 = /* @__PURE__ */ new Map();
-  for (const j of prof.joints) if (j.c0) c0.set(j.part, j.c0);
-  return { type, root: prof.root, parentOf, c0, map: { ...prof.map }, hipHeight: prof.hipHeight };
+  for (const j of prof2.joints) if (j.c0) c0.set(j.part, j.c0);
+  return { type, root: prof2.root, parentOf, c0, map: { ...prof2.map }, hipHeight: prof2.hipHeight };
 }
 var DEFAULT_EASING = "CubicV2";
 var DEFAULT_DIRECTION = "InOut";
@@ -48982,7 +49477,7 @@ function parseSequence(ks, rig) {
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
-    const parts = /* @__PURE__ */ new Map();
+    const parts2 = /* @__PURE__ */ new Map();
     const markers = [];
     const visit2 = (n2) => {
       if (n2.className === "KeyframeMarker") {
@@ -48999,11 +49494,11 @@ function parseSequence(ks, rig) {
         pos2 = mulVec(a, pos2);
       }
       const easing = String(n2.properties?.EasingStyle ?? "Linear");
-      parts.set(n2.name ?? "", { rot: toAnglesXYZ(m), pos: pos2, easing: typeof n2.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n2.properties?.Weight ?? 1) });
+      parts2.set(n2.name ?? "", { rot: toAnglesXYZ(m), pos: pos2, easing: typeof n2.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n2.properties?.Weight ?? 1) });
       for (const c of n2.children ?? []) visit2(c);
     };
     for (const c of kf.children ?? []) visit2(c);
-    out.push({ t, parts, markers });
+    out.push({ t, parts: parts2, markers });
   }
   return out.sort((a, b) => a.t - b.t);
 }
@@ -52587,7 +53082,7 @@ function registerTools(server, ctx) {
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
-        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: chunky (default: outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone."),
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128)."),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },

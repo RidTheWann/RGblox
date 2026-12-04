@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
+import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
+import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
   blurReach,
@@ -30,13 +31,14 @@ import {
 // compresses the same way. The manifest's `pixels` hash is the image's identity; its `sha256` is the file's.
 
 /**
- * flat: colours only. shaded: colours plus a darker band along the bottom of every part (cel shading). outlined:
- * shaded plus a dark outline. chunky (default): outlined plus a hard drop shadow below, the chunky look of
- * hand-made game icon packs. sticker: shaded with a white die-cut rim and a soft shadow. silhouette: one ink, parts
- * separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000"). duotone: two tones
- * of one ink.
+ * 3d (default): a small thick object seen from the top left, lit in two soft steps, with white glints on content icons
+ * and a navy outline (`icon-3d.ts`). flat: colours only. shaded: colours plus a darker band along the bottom of every
+ * part (cel shading). outlined: shaded plus a dark outline. chunky: outlined plus a hard drop shadow below, the
+ * chunky look of hand-made game icon packs. sticker: shaded with a white die-cut rim and a soft shadow. silhouette:
+ * one ink, parts separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000").
+ * duotone: two tones of one ink.
  */
-export const ICON_FINISHES = ["chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"] as const;
+export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"] as const;
 export type IconFinish = (typeof ICON_FINISHES)[number];
 export const ICON_CELLS = [64, 96, 128] as const;
 export type IconCell = (typeof ICON_CELLS)[number];
@@ -116,23 +118,6 @@ export function shapeContour(s: IconShape): Contour {
   }
 }
 
-/** Centre the `half` cut passes through. */
-export function shapeCenter(s: IconShape): [number, number] {
-  switch (s.k) {
-    case "circle":
-    case "diamond":
-      return [s.c[0], s.c[1]];
-    case "rect":
-      return [s.x + s.w / 2, s.y + s.h / 2];
-    case "bar":
-      return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
-    case "poly": {
-      const n = s.pts.length;
-      return [s.pts.reduce((a, p) => a + p[0], 0) / n, s.pts.reduce((a, p) => a + p[1], 0) / n];
-    }
-  }
-}
-
 const FAR = 1000;
 /** Axis-aligned keep-rect for a half cut (multiples of 90 degrees). */
 export function halfRect(half: number, cx: number, cy: number): [number, number, number, number] {
@@ -152,11 +137,14 @@ function layerContour(l: IconLayer): Contour {
   return clipContour(c, halfRect(l.half, cx, cy));
 }
 
-/** The icon painted into a `px`-square image, transparent where knocks cut. */
+/**
+ * The icon painted into a `px`-square image, transparent where knocks cut (or painted `knock` when given). `form`
+ * leaves out shading layers (`tone`), for finishes that light the form themselves.
+ */
 export function renderIcon(
   def: IconDef,
   px: number,
-  opts: { ink?: string; colors?: Partial<IconColors>; knock?: string; inset?: number; shade?: boolean } = {},
+  opts: { ink?: string; colors?: Partial<IconColors>; knock?: string; inset?: number; shade?: boolean; form?: boolean } = {},
 ): Image {
   const inset = opts.inset ?? 0;
   const scale = (px - 2 * inset) / ICON_GRID;
@@ -174,6 +162,7 @@ export function renderIcon(
     group = undefined;
   };
   for (const l of def.raster ?? def.layers) {
+    if (opts.form && l.tone) continue;
     if (l.role === "knock" || l.half !== undefined) {
       flush();
       const m = layerMask(l, px, scale, inset);
@@ -314,11 +303,54 @@ function raise(img: Image, dy: number): Image {
   return out;
 }
 
+/** The image moved by whole pixels; what comes in at the edges is transparent. */
+function shiftImage(img: Image, dx: number, dy: number): Image {
+  const out = newImage(img.w, img.h);
+  const sx = Math.round(dx);
+  const sy = Math.round(dy);
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(img.w, img.w + sx);
+  if (x1 <= x0) return out;
+  for (let y = Math.max(0, sy); y < Math.min(img.h, img.h + sy); y++) {
+    const src = ((y - sy) * img.w + x0 - sx) * 4;
+    out.px.set(img.px.subarray(src, src + (x1 - x0) * 4), (y * img.w + x0) * 4);
+  }
+  return out;
+}
+
+/**
+ * The 3d finish: walls swept toward the top left under the lit face, knock holes kept open, glints on content icons,
+ * then the whole body centred (shifted back by half the walls' reach) and outlined. Isometric drawings get no walls.
+ */
+function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<IconColors>): Image {
+  const unit = cell / 128;
+  const depth = def.iso ? 0 : POV.depth * unit;
+  const dl = Math.hypot(POV.dir[0], POV.dir[1]);
+  const ex = (depth * POV.dir[0]) / dl;
+  const ey = (depth * POV.dir[1]) / dl;
+  const margin = Math.round(cell / 16) + Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 2);
+  const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
+  const face = alphaMask(albedo);
+  const body = extrude(face, albedo, depth, POV.dir);
+  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
+  // Knock holes stay see-through: no wall shows inside them, however thick the icon.
+  const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
+  eraseMask(body, cutMask(solid, face));
+  if (def.kind === "content") addGlints(body, face, unit);
+  const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
+  const out = newImage(cell, cell);
+  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
+  over(out, centred);
+  return out;
+}
+
 /**
  * One finished cell: the icon plus the finish's outline, tone or shadow. A finish whose shadow hangs below the icon
  * shrinks it by the drop and lifts it by half, so icon and shadow sit centred with a clear gutter round the cell.
  */
 export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: string, colors?: Partial<IconColors>): Image {
+  if (finish === "3d") return render3d(def, cell, ink, colors);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
@@ -375,7 +407,7 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   if (unknown.length > 0) throw new Error(`unknown icon(s): ${unknown.join(", ")}`);
   const cell = opts.cell ?? 128;
   if (!(ICON_CELLS as readonly number[]).includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
-  const finish = opts.finish ?? "chunky";
+  const finish = opts.finish ?? "3d";
   if (!(ICON_FINISHES as readonly string[]).includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
   if (dup) throw new Error(`icon listed twice: ${dup}`);

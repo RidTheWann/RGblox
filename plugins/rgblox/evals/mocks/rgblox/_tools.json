@@ -718,9 +718,10 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: chunky (default: outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone.",
+            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone.",
             "type": "string",
             "enum": [
+              "3d",
               "chunky",
               "outlined",
               "shaded",

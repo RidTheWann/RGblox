@@ -199,7 +199,8 @@
         "Give my shop items and currencies real icons instead of emoji.",
         "Render an icon sprite sheet for my game's HUD so I can upload it once.",
         "Restyle my inventory screen with a pixel-art look: square corners and chunky shadows.",
-        "Use my game's brand colours #2EC27E and #FFB000 for every menu instead of the default purple."
+        "Use my game's brand colours #2EC27E and #FFB000 for every menu instead of the default purple.",
+        "Make my HUD and shop icons look 3D, like the item icons in popular simulator games."
       ],
       "should_not_trigger": [
         "Save player data with DataStores.",
@@ -327,7 +328,8 @@
         "Fix the TypeError in my DataStore service.",
         "Run verify_static on my Luau scripts.",
         "Configure Bloom and Atmosphere for sunset lighting.",
-        "Publish my place to Roblox."
+        "Publish my place to Roblox.",
+        "Render 3D-looking icons for the coins and gems in my shop menu."
       ]
     },
     "world-lighting": {

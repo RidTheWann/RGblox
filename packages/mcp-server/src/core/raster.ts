@@ -226,10 +226,14 @@ export function dilateMask(m: Mask, radius: number): Mask {
     }
   }
   const { w, h } = m;
+  // A full pixel whose 8 neighbours are full adds nothing: for any target, the neighbour one step toward it is
+  // closer, so it gives at least as much. Skipping such pixels keeps the result identical and the cost per edge.
+  const full = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && m.a[y * w + x]! >= 1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const v = m.a[y * w + x]!;
       if (v <= 0) continue;
+      if (v >= 1 && full(x - 1, y - 1) && full(x, y - 1) && full(x + 1, y - 1) && full(x - 1, y) && full(x + 1, y) && full(x - 1, y + 1) && full(x, y + 1) && full(x + 1, y + 1)) continue;
       for (let k = 0; k < offK.length; k++) {
         const qx = x + offX[k]!;
         const qy = y + offY[k]!;

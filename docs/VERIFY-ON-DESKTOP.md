@@ -171,12 +171,14 @@ format (`.model.json` or Luau builder) used.
    and plus glyphs are centred, half shapes (the lock's shackle, the play triangle) are cut cleanly, and the QA lists
    one `icon-atlas-missing` warning.
 2. Ask Claude to render the icon atlas (`gui_build` `mode: "icons"`, `write: true`). Expected:
-   `assets/ui/icons/icons.png`, `icons.json` and 64 SVGs. Open the PNG: outlined icons with a hard drop shadow,
-   nothing cut off at cell edges.
+   `assets/ui/icons/icons.png`, `icons.json` and 64 SVGs. Open the PNG: 3D icons seen from the top left (light from
+   the top left, thin top and left walls, a navy outline, white glints on content icons, grey system icons), nothing
+   cut off at cell edges.
 3. Upload the PNG with Roblox's `upload_image` (the guard asks: the upload is permanent), then have Claude record the
    id (`atlas_image`, `write: true`). Rebuild the GUI and push. Expected: each icon is one `ImageLabel` showing the
    right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
-   colour of the text beside them; no `icon-atlas-missing` warning.
+   colour of the text beside them and keep their light and dark sides; at phone size the walls and glints still read
+   (not muddy); no `icon-atlas-missing` warning.
 4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
    in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
    and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
