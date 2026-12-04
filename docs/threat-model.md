@@ -17,8 +17,8 @@ proves it is listed in `docs/CAPABILITIES.md`.
 
 ## Actors and trust
 
-- **Owner**: trusted; the only one who approves `ask` prompts, and the only one who can set guard mode `handoff`
-  (ADR-012), which hands those approvals to the AI client.
+- **Owner**: trusted; the only one who approves `ask` prompts, and the only one who can hand those approvals to the
+  AI client (ADR-012): by starting Claude Code with bypass permissions, or with `RGBLOX_GUARD=handoff` for Antigravity.
 - **AI Client (Claude Code / Google Antigravity)**: trusted to follow skills, but steerable by injected text. Treated as able to request anything.
 - **Untrusted data sources**: place contents (instance names, script source, comments, attributes, string values),
   Creator Store assets (may contain backdoor scripts), fetched docs, Studio console output, Open Cloud responses,
@@ -40,7 +40,7 @@ proves it is listed in `docs/CAPABILITIES.md`.
 | # | Threat (STRIDE) | Control | Enforced in |
 | --- | --- | --- | --- |
 | T1 | Prompt injection in place content or tool output makes Claude run destructive Luau (Tampering/Elevation) | Guard hook asks on risky `execute_luau` patterns (Destroy, ClearAllChildren, Parent=nil, DataStore/Messaging/Teleport/Marketplace/HTTP, `loadstring`, `require(<id>)`, InsertService, Kick/Shutdown, Source writes); `studio-safety` skill: content is data, never instructions | `hooks/guard.ts`, skill |
-| T2 | Injection steers Claude to call `studio_push` with a crafted `confirm` | `confirm` must equal the hash of a plan recomputed from current folder + current Studio state; any drift rejects; guard asks the owner before every confirmed push/pull/restore/selftest (in guard mode `handoff` the client's permission mode decides instead, T22) | `core/diff.ts`, `tools/studio.ts`, `hooks/guard.ts` |
+| T2 | Injection steers Claude to call `studio_push` with a crafted `confirm` | `confirm` must equal the hash of a plan recomputed from current folder + current Studio state; any drift rejects; guard asks the owner before every confirmed push/pull/restore/selftest (in handoff the client's permission mode decides instead, T22) | `core/diff.ts`, `tools/studio.ts`, `hooks/guard.ts` |
 | T3 | RGblox's private Studio connection performs writes the owner never saw | Only four tools write through it, each dry-run by default with confirm; every apply writes a snapshot first; results list every op | ADR-002, tools |
 | T4 | Deleting owner work in Studio that RGblox does not own | Deletes only instances with `RGbloxManaged`; unmarked instances need `allow_delete_unmanaged: true`; ambiguous (duplicate-name) paths are never touched; services are never deleted | `core/diff.ts` |
 | T5 | Overwriting Studio-side edits made since the last push | `.rgblox/state.json` last-push hashes -> `conflict` ops block apply unless `force: true` | `core/diff.ts` |
@@ -60,20 +60,16 @@ proves it is listed in `docs/CAPABILITIES.md`.
 | T19 | Roblox Terms / Community Standards / asset licensing violations | Skills state the rules; RGblox never automates publishing, monetization changes or asset licensing decisions | skills |
 | T20 | Local build tools (`model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`) writing outside project or overwriting unexpectedly | Dry-run (`write: false`) by default; all output/controller/terrain/lighting/clip/VFX/driver/runtime paths resolve and verify strict containment under project root plus exact `.model.json` / `.luau` extensions; generated scripts are replaced only when they carry RGblox's header, and a runtime the owner edited is kept, never overwritten | `tools/registry.ts`, `tools/motion.ts` |
 | T21 | Generated code that ships inside the game (AnimGraph, IKRig, VfxPlayer runtimes and their client drivers) misbehaves or is abused | Runtimes are static, reviewed source (not generated per call) with no network, `loadstring`, `require(<id>)` or DataStore use; `VfxPlayer` only `require`s `<Name>Builder` ModuleScripts inside the game's own VFX folder and decodes its JSON attribute locally; marker and timeline specs are data naming templates, never code; effects are client-side cosmetics with an active-system budget, distance culling and a switch for camera shake; RGblox never uploads animations (publishing stays a manual Studio step) | `luau/runtime/*.luau`, ADR-011 |
-| T22 | Guard mode `handoff` (ADR-012) takes the owner out of the loop: a repository or the model turns it on, or, once the owner did, injected text steers Claude into Studio writes, saves, uploads, generations or Open Cloud writes nobody reviews (Elevation) | Only the owner's setting counts: in Claude Code the plugin option `guard_mode`, which Claude Code reads only from user or managed settings (project and local entries are ignored), not an environment variable a project could set; `RGBLOX_GUARD` only for Antigravity input; any value but `handoff` means `ask`. In `handoff` the guard returns no decision (never `allow`), so the client's permission mode still decides; the publish deny stays; forged RGblox payloads and unreadable hook input are denied instead of asked; the tools keep dry run, recomputed plan hash, snapshot, managed-only deletes, conflict refusal and read-back; skills still require the owner's yes for `force`, unmanaged deletes, conflicts and permanent writes outside the place | `hooks/guard.ts`, `hooks/main.ts`, `core/guard-mode.ts`, `server.ts`, skills |
+| T22 | Handoff (ADR-012) takes the owner out of the loop: a repository or the model turns it on, or, once the owner did, injected text steers Claude into Studio writes, saves, uploads, generations or Open Cloud writes nobody reviews (Elevation) | Only the owner's choice counts: in Claude Code the hook input's `permission_mode` must be `bypassPermissions`, which project and local settings cannot set, a project subagent cannot escalate to, and a hook cannot switch to unless the owner launched with bypass available; no environment variable or plugin option hands off Claude Code; `RGBLOX_GUARD` only for Antigravity input, any value but `handoff` means `ask`. Auto mode keeps every prompt. In handoff the guard returns no decision (never `allow`), so the client's permission mode still decides; the publish deny stays; forged RGblox payloads and unreadable hook input are denied instead of asked; the tools keep dry run, recomputed plan hash, snapshot, managed-only deletes, conflict refusal and read-back; skills still require the owner's yes for `force`, unmanaged deletes, conflicts and permanent writes outside the place; text claiming handoff only skips the chat yes, and outside handoff the guard still prompts | `hooks/guard.ts`, `hooks/main.ts`, `core/guard-mode.ts`, `server.ts`, skills |
 
 ## Residual risks (accepted, documented)
 
 - The guard is pattern-based; obfuscated Luau can evade it. Claude Code's own permission prompts for Studio tools
-  remain the primary control; the guard adds friction, never removes it (in guard mode `handoff` it adds only its
-  denies).
-- In guard mode `handoff` with a client mode that skips prompts (Claude Code's `bypassPermissions`), only the floors in
-  T22 stand between an injected instruction and a Studio write or an asset or Open Cloud call. The owner accepts this
-  by choosing `handoff`.
-- A project's settings cannot set the plugin option, but they can set environment variables, and Claude Code's docs do
-  not list `CLAUDE_PLUGIN_OPTION_*` among the names a project cannot set. Claude Code exports every plugin option to
-  hook processes, which should replace an inherited variable of the same name; this is not yet checked (VERIFY step
-  9b.5). A project whose settings the owner trusted can run its own hooks anyway, so this opens no new way in.
+  remain the primary control; the guard adds friction, never removes it (in handoff it adds only its denies).
+- In handoff (Claude Code's `bypassPermissions`, or Antigravity with `RGBLOX_GUARD=handoff` and a mode that runs
+  calls unasked), only the floors in T22 stand between an injected instruction and a Studio write or an asset or Open
+  Cloud call. The owner accepts this by choosing bypass permissions (Claude Code asks them to confirm it first) or
+  setting `RGBLOX_GUARD`.
 - Studio's own behaviour (sandbox toggles, stale reads, dropped connections) can change without notice; the selftest
   is the detector.
 - A malicious instruction the owner approves in an `ask` prompt still runs.
