@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { decideGuard, GUARD_MATCHER } from "../src/hooks/guard.ts";
-import { analyzeModel3d, compileModel3d } from "../src/core/model3d.ts";
+import { analyzeModel3d, compileModel3d, proceduralModel } from "../src/core/model3d.ts";
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
@@ -366,6 +366,114 @@ describe("model_build: voxels, welded assemblies, shadow and touch budgets (ADR-
       assert.doesNotMatch(xml, /<Ref name="(Part0Internal|Part1Internal|PrimaryPart)">null<\/Ref>/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("model_build format procedural: ProceduralModel generators (ADR-015)", () => {
+  type Node = { name?: string; className: string; properties?: Record<string, unknown>; attributes?: Record<string, unknown>; children?: Node[] };
+  const crate = (): ReturnType<typeof compileModel3d> =>
+    compileModel3d({
+      name: "Crate",
+      origin: "center",
+      parts: [
+        { kind: "part", name: "Body", size: [4, 3, 4], color: "#8b5a2b", material: "WoodPlanks" },
+        { kind: "part", name: "Band", size: [4.1, 0.4, 4.1], pos: [0, 1, 0], color: "#4b5563", material: "Metal" },
+        { kind: "part", name: "Rivet", shape: "Ball", size: [0.3, 0.3, 0.3], pos: [2.05, 1, 1.5], color: "#d1d5db", material: "Metal", canCollide: false, canQuery: false, repeat: { count: 4, step: [0, 0, -1] } },
+      ],
+    });
+
+  it("wraps the model in a ProceduralModel whose Generator module rebuilds it", () => {
+    const res = crate();
+    const pm = proceduralModel(res.model, "Crate") as Node;
+    assert.equal(pm.className, "ProceduralModel");
+    assert.equal(pm.name, "Crate");
+    assert.deepEqual((pm.properties!.Size as { Vector3: number[] }).Vector3, analyzeModel3d(res.model).bounds.size);
+    const gen = pm.children!.find((c) => c.name === "Generator")!;
+    assert.equal(gen.className, "ModuleScript");
+    assert.equal(pm.attributes!.Rojo_Target_Generator, gen.attributes!.Rojo_Id);
+    const src = String(gen.properties!.Source);
+    assert.match(src, /^--!strict\n-- RGblox procedural generator: Crate/);
+    assert.match(src, /Generator\.Attributes = \{/);
+    assert.match(src, /function Generator\.OnGenerate\(params: any, container: Instance\)/);
+    assert.match(src, /Color1 = Color3\.fromRGB\(139, 90, 43\)/, "the largest colour is the first palette slot");
+  });
+
+  it("regenerates under Lune: recolours from attributes, drops details, scales with Size", { skip: luneBin() ? false : "lune not found" }, () => {
+    const pm = proceduralModel(crate().model, "Crate") as Node;
+    const base = (pm.properties!.Size as { Vector3: number[] }).Vector3;
+    const src = String(pm.children!.find((c) => c.name === "Generator")!.properties!.Source).replace(/^--!strict\n/, "");
+    const r = runLuneFiles(
+      {
+        "Gen.luau": LUNE_PRELUDE + src,
+        "run.luau": `local roblox = require("@lune/roblox")
+local G = require("./Gen")
+local function gen(attrs, size)
+	local folder = roblox.Instance.new("Folder")
+	local a = table.clone(G.Attributes)
+	for k, v in attrs do a[k] = v end
+	G.OnGenerate({ Attributes = a, Size = size }, folder)
+	local parts, wood, body = 0, 0, nil
+	for _, d in folder:GetDescendants() do
+		if d:IsA("BasePart") then
+			parts += 1
+			if d.Name == "Body" then body = d end
+		end
+	end
+	return { parts = parts, color = { math.round(body.Color.R * 255), math.round(body.Color.G * 255), math.round(body.Color.B * 255) }, size = { body.Size.X, body.Size.Y, body.Size.Z } }
+end
+local base = roblox.Vector3.new(${base.join(", ")})
+print(require("@lune/serde").encode("json", {
+	plain = gen({}, base),
+	red = gen({ Color1 = roblox.Color3.fromRGB(200, 30, 30) }, base),
+	lean = gen({ Detail = false }, base),
+	big = gen({}, base * 2),
+}))
+`,
+      },
+      "run.luau",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    const out = r.json as Record<string, { parts: number; color: number[]; size: number[] }>;
+    assert.equal(out.plain!.parts, 6);
+    assert.deepEqual(out.plain!.color, [139, 90, 43]);
+    assert.deepEqual(out.red!.color, [200, 30, 30]);
+    assert.equal(out.lean!.parts, 2, "the four rivets are detail");
+    assert.deepEqual(out.big!.size.map((v) => Math.round(v * 1000) / 1000), [8, 6, 8]);
+  });
+
+  it("the generator type-checks under --!strict and Rojo resolves the Generator ref", { skip: which("rojo") && which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "rojo or luau-lsp missing" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-proc-"));
+    try {
+      mkdirSync(join(dir, "src"));
+      const pm = proceduralModel(crate().model, "Crate") as Node;
+      writeFileSync(join(dir, "src", "Crate.model.json"), JSON.stringify(pm));
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "P", tree: { $path: "src" } }));
+      const r = await run(which("rojo")!, ["build", "default.project.json", "-o", "out.rbxlx"], { cwd: dir });
+      assert.equal(r.code, 0, r.stderr + r.stdout);
+      assert.match(readFileSync(join(dir, "out.rbxlx"), "utf8"), /<Ref name="Generator">\d+<\/Ref>/);
+      for (const f of [".luaurc"]) copyFileSync(join(TEMPLATES, f), join(dir, f));
+      writeFileSync(join(dir, "Gen.luau"), String(pm.children!.find((c) => c.name === "Generator")!.properties!.Source));
+      const a = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", "Gen.luau"], { cwd: dir });
+      assert.deepEqual((a.stdout + a.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l)), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("model_build format=procedural writes the ProceduralModel into the map", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no Studio"); } });
+      const dry = parseResult(await call("model_build", { template: "stylized-weapon", format: "procedural" }));
+      assert.equal(dry.isError, false, dry.summary);
+      assert.match(dry.summary, /procedural/);
+      const w = parseResult(await call("model_build", { template: "stylized-weapon", format: "procedural", write: true }));
+      assert.equal(w.isError, false, w.summary);
+      const file = JSON.parse(readFileSync(join(dir, String(w.data.file)), "utf8")) as Node;
+      assert.equal(file.className, "ProceduralModel");
+    } finally {
+      cleanup(dir);
     }
   });
 });

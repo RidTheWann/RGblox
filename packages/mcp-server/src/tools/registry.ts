@@ -8,7 +8,7 @@ import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_T
 import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
-import { analyzeModel3d, COLOR_PRESETS, compileModel3d, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
+import { analyzeModel3d, COLOR_PRESETS, compileModel3d, proceduralModel, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
 import { analyzeWorld, compileLightingRig, compileWorld, LIGHTING_PRESETS, WORLD_BIOMES, type LightingMood, type WorldBiomeName, type WorldBlueprint } from "../core/world.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
@@ -441,17 +441,46 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     },
   );
 
+  // model_build format=procedural (ADR-015): the model, built around the origin, inside a ProceduralModel whose
+  // generator rebuilds it from attributes (colours, Detail) and Size.
+  const modelBuildProcedural = async (a: Record<string, unknown>): Promise<ToolResult> => {
+    const p = openProject(ctx, a.project_dir as string | undefined);
+    if (p.mode === "script-sync") return fail("format=procedural writes a .model.json; a Script Sync project needs native or Rojo mode for it.");
+    const rootAbs = resolve(p.root);
+    const rawBp = (a.blueprint ? { ...(a.blueprint as Record<string, unknown>) } : {}) as Partial<Model3dBlueprint>;
+    if (a.template && !rawBp.template) rawBp.template = a.template as Model3dTemplateName;
+    if (a.style && !rawBp.style) rawBp.style = a.style as Model3dStyleName;
+    if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
+    if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+    const res = compileModel3d({ ...(rawBp as Model3dBlueprint), origin: "center" });
+    const safeName = String((rawBp.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
+    const node = proceduralModel(res.model, safeName);
+    const gen = (node.children ?? []).find((c) => c.name === "Generator");
+    const source = String(gen?.properties?.Source ?? "");
+    const attrs = [...source.matchAll(/^\t(Color\d+|Detail) = /gm)].map((m) => m[1]);
+    const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node.properties?.Size as { Vector3: number[] }).Vector3, attributes: attrs, generator_lines: source.split("\n").length };
+    if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs.join(", ")}.`, { dry_run: true, ...summary });
+    const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName}.model.json`;
+    const out = resolve(rootAbs, outRel);
+    if (!out.startsWith(rootAbs + sep) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, prettyJson(node));
+    const rel = relative(rootAbs, out).split(sep).join(posix.sep);
+    const land = studioLanding(rootAbs, rel, "Workspace");
+    return ok(`Wrote ${rel} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land.note}`, { file: rel, ...land.data, ...summary });
+  };
+
   reg(
     "model_build",
     {
-      description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
+      description: "Build micro-detailed 3D Roblox models (20 node kinds incl. voxel, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with 14-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
         template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
-        format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        format: z.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
@@ -460,6 +489,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     },
     async (a) => {
       const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
+      if (a.format === "procedural" && mode === "build") return modelBuildProcedural(a);
       if (mode === "presets") {
         return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials, ${MODEL3D_TEMPLATES.length} templates, ${Object.keys(STYLE_PALETTES).length} styles.`, {
           colors: COLOR_PRESETS,
@@ -469,6 +499,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           r15_scale: R15_SCALE_REFERENCE,
           node_kinds: MODEL3D_NODE_KINDS,
           modifiers: ["mirror", "repeat", "radial"],
+          assembly: ["anchored", "welded (rootPart, anchorRoot)"],
+          formats: ["auto", "model.json", "luau", "procedural"],
         });
       }
       const p = openProject(ctx, a.project_dir as string | undefined);

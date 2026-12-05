@@ -347,6 +347,7 @@ pcall(function() CHS = game:GetService("ChangeHistoryService") end)
 local rec = nil
 if CHS then pcall(function() rec = CHS:TryBeginRecording("RGblox push " .. data.plan, "RGblox push " .. data.plan) end) end
 out.recording = rec ~= nil
+local touched = {}
 
 local function runOp(op)
 	if op.k == "create" then
@@ -356,6 +357,7 @@ local function runOp(op)
 		inst.Name = op.name
 		local how = applyFields(inst, op, true)
 		inst.Parent = parent
+		table.insert(touched, inst)
 		return how
 	elseif op.k == "update" then
 		local inst = resolve(op.p)
@@ -365,6 +367,7 @@ local function runOp(op)
 			local h = ok and contentHash(src) or "unreadable"
 			if h ~= op.expect then error("changed since plan: live hash " .. h .. " ~= " .. op.expect, 0) end
 		end
+		table.insert(touched, inst)
 		return applyFields(inst, op, false)
 	elseif op.k == "delete" then
 		local inst = resolve(op.p)
@@ -387,6 +390,39 @@ for _, op in ipairs(data.ops) do
 	end
 	table.insert(out.results, r)
 	if not ok and data.stopOnError then break end
+end
+
+-- Bind Rojo refs the way rojo build does: an attribute Rojo_Target_<Prop> names the Rojo_Id of the instance the
+-- property points at. Each scope (the touched instance's ancestor just below its service) is bound whole, so a ref
+-- whose target landed in an earlier chunk or push still resolves.
+local scopes = {}
+for _, inst in ipairs(touched) do
+	if inst.Parent then
+		local cur = inst
+		while cur.Parent and cur.Parent ~= game and cur.Parent.Parent ~= game do cur = cur.Parent end
+		scopes[cur] = true
+	end
+end
+out.refs = 0
+for root in pairs(scopes) do
+	local all = root:GetDescendants()
+	table.insert(all, root)
+	local byId = {}
+	for _, d in ipairs(all) do
+		local id = d:GetAttribute("Rojo_Id")
+		if type(id) == "string" and byId[id] == nil then byId[id] = d end
+	end
+	for _, d in ipairs(all) do
+		for k, v in pairs(d:GetAttributes()) do
+			if type(v) == "string" and string.sub(k, 1, 12) == "Rojo_Target_" and byId[v] then
+				local target = byId[v]
+				local okSet = pcall(function()
+					if d[string.sub(k, 13)] ~= target then d[string.sub(k, 13)] = target end
+				end)
+				if okSet then out.refs = out.refs + 1 end
+			end
+		end
+	end
 end
 
 if CHS and rec then

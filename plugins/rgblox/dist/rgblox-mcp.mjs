@@ -38154,6 +38154,7 @@ pcall(function() CHS = game:GetService("ChangeHistoryService") end)
 local rec = nil
 if CHS then pcall(function() rec = CHS:TryBeginRecording("RGblox push " .. data.plan, "RGblox push " .. data.plan) end) end
 out.recording = rec ~= nil
+local touched = {}
 
 local function runOp(op)
 	if op.k == "create" then
@@ -38163,6 +38164,7 @@ local function runOp(op)
 		inst.Name = op.name
 		local how = applyFields(inst, op, true)
 		inst.Parent = parent
+		table.insert(touched, inst)
 		return how
 	elseif op.k == "update" then
 		local inst = resolve(op.p)
@@ -38172,6 +38174,7 @@ local function runOp(op)
 			local h = ok and contentHash(src) or "unreadable"
 			if h ~= op.expect then error("changed since plan: live hash " .. h .. " ~= " .. op.expect, 0) end
 		end
+		table.insert(touched, inst)
 		return applyFields(inst, op, false)
 	elseif op.k == "delete" then
 		local inst = resolve(op.p)
@@ -38194,6 +38197,39 @@ for _, op in ipairs(data.ops) do
 	end
 	table.insert(out.results, r)
 	if not ok and data.stopOnError then break end
+end
+
+-- Bind Rojo refs the way rojo build does: an attribute Rojo_Target_<Prop> names the Rojo_Id of the instance the
+-- property points at. Each scope (the touched instance's ancestor just below its service) is bound whole, so a ref
+-- whose target landed in an earlier chunk or push still resolves.
+local scopes = {}
+for _, inst in ipairs(touched) do
+	if inst.Parent then
+		local cur = inst
+		while cur.Parent and cur.Parent ~= game and cur.Parent.Parent ~= game do cur = cur.Parent end
+		scopes[cur] = true
+	end
+end
+out.refs = 0
+for root in pairs(scopes) do
+	local all = root:GetDescendants()
+	table.insert(all, root)
+	local byId = {}
+	for _, d in ipairs(all) do
+		local id = d:GetAttribute("Rojo_Id")
+		if type(id) == "string" and byId[id] == nil then byId[id] = d end
+	end
+	for _, d in ipairs(all) do
+		for k, v in pairs(d:GetAttributes()) do
+			if type(v) == "string" and string.sub(k, 1, 12) == "Rojo_Target_" and byId[v] then
+				local target = byId[v]
+				local okSet = pcall(function()
+					if d[string.sub(k, 13)] ~= target then d[string.sub(k, 13)] = target end
+				end)
+				if okSet then out.refs = out.refs + 1 end
+			end
+		end
+	end
 end
 
 if CHS and rec then
@@ -40167,6 +40203,471 @@ function iconRoleColor(def, role, colors, ink) {
   if (def.kind === "system") return colors?.base ?? ink ?? "#FFFFFF";
   const merged = { ...def.colors, ...colors ?? {} };
   return merged[role];
+}
+
+// src/core/values.ts
+var EPS = 1e-4;
+function numEq(a, b) {
+  return typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= EPS * Math.max(1, Math.abs(a), Math.abs(b));
+}
+function arrEq(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((x, i) => Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]);
+}
+function colorEq(a, b) {
+  if (arrEq(a, b)) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
+  const byte = (x) => Math.round(Number(x) * 255);
+  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
+  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
+}
+var WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"];
+function unwrapScalar(v) {
+  if (isPlainObject3(v)) {
+    const keys = Object.keys(v);
+    if (keys.length === 1 && WRAPPERS.includes(keys[0])) return v[keys[0]];
+  }
+  return v;
+}
+function canonicalSequence(type, v) {
+  const list = Array.isArray(v) ? v : isPlainObject3(v) && Array.isArray(v.keypoints) ? v.keypoints : void 0;
+  if (!list) return void 0;
+  return list.map((kp) => {
+    const k = isPlainObject3(kp) ? kp : {};
+    const time3 = Number(k.Time ?? k.time ?? 0);
+    if (type === "NumberSequence") return { Time: time3, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
+    return { Time: time3, Color: k.Color ?? k.color ?? [0, 0, 0] };
+  });
+}
+function toRojoSequence(type, v) {
+  const kps = canonicalSequence(type, v) ?? [];
+  return {
+    keypoints: kps.map((kp) => {
+      const k = kp;
+      return type === "NumberSequence" ? { time: k.Time, value: k.Value ?? 0, envelope: k.Envelope ?? 0 } : { time: k.Time, color: k.Color ?? [0, 0, 0] };
+    })
+  };
+}
+function valuesEqual(localRaw, live) {
+  const local = unwrapScalar(localRaw);
+  if (live === void 0) return false;
+  if (typeof local === "number") {
+    if (isPlainObject3(live) && "Enum" in live) return live.Enum === local;
+    if (isPlainObject3(live) && "BrickColor" in live) return live.BrickColor === local;
+    return numEq(local, live);
+  }
+  if (typeof local === "boolean") return local === live;
+  if (typeof local === "string") {
+    if (isPlainObject3(live) && "EnumName" in live) return live.EnumName === local;
+    return local === live;
+  }
+  if (Array.isArray(local)) {
+    if (!isPlainObject3(live)) return false;
+    const [type] = Object.keys(live).filter((k) => k !== "EnumName");
+    if (!type) return false;
+    const lv = live[type];
+    if (type === "CFrame" && isPlainObject3(lv)) {
+      const flat = [...lv.position, ...lv.orientation.flat()];
+      return arrEq(local, flat);
+    }
+    if (type === "Color3") return colorEq(local, lv);
+    return arrEq(local, lv);
+  }
+  if (isPlainObject3(local)) {
+    const keys = Object.keys(local);
+    const type = keys[0];
+    if (keys.length !== 1 || !type) return canonicalJson(local) === canonicalJson(live);
+    const lv = local[type];
+    if (!isPlainObject3(live)) return false;
+    if (type === "Enum") return live.Enum === lv || live.EnumName === lv;
+    if (type === "Color3uint8" && "Color3" in live && Array.isArray(lv)) {
+      return arrEq(
+        lv.map((x) => x / 255),
+        live.Color3
+      ) || arrEq(lv, live.Color3.map((x) => Math.round(x * 255)));
+    }
+    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
+    if (type === "CFrame" && isPlainObject3(lv) && isPlainObject3(live.CFrame)) {
+      return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
+    }
+    const seq = type === "NumberSequence" || type === "ColorSequence" ? canonicalSequence(type, lv) : void 0;
+    if (type === "NumberSequence" && seq && Array.isArray(live.NumberSequence)) {
+      const lvs = seq;
+      const b = live.NumberSequence;
+      return lvs.length === b.length && lvs.every((kp, i) => {
+        const a = kp;
+        const o = b[i];
+        return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
+      });
+    }
+    if (type === "ColorSequence" && seq && Array.isArray(live.ColorSequence)) {
+      const lvs = seq;
+      const b = live.ColorSequence;
+      return lvs.length === b.length && lvs.every((kp, i) => {
+        const a = kp;
+        const o = b[i];
+        return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
+      });
+    }
+    if (type === "Font" && isPlainObject3(lv)) {
+      const b = live.Font;
+      return isPlainObject3(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
+    }
+    if (type === "PhysicalProperties" && isPlainObject3(lv) && isPlainObject3(live.PhysicalProperties)) {
+      const a = lv;
+      const b = live.PhysicalProperties;
+      return numEq(a.Density, b.Density) && numEq(a.Friction, b.Friction) && numEq(a.Elasticity, b.Elasticity) && numEq(a.FrictionWeight ?? 1, b.FrictionWeight ?? 1) && numEq(a.ElasticityWeight ?? 1, b.ElasticityWeight ?? 1);
+    }
+    if (!(type in live)) return false;
+    const other = live[type];
+    if (Array.isArray(lv)) return arrEq(lv, other);
+    return numEq(lv, other) || canonicalJson(lv) === canonicalJson(other);
+  }
+  return canonicalJson(local) === canonicalJson(live);
+}
+function liveToRojo(live) {
+  if (!isPlainObject3(live)) return live;
+  if ("Enum" in live) return { Enum: live.Enum };
+  if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return void 0;
+  if (Array.isArray(live.NumberSequence)) return { NumberSequence: toRojoSequence("NumberSequence", live.NumberSequence) };
+  if (Array.isArray(live.ColorSequence)) return { ColorSequence: toRojoSequence("ColorSequence", live.ColorSequence) };
+  return live;
+}
+function isRestorable(live) {
+  return !(isPlainObject3(live) && ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live));
+}
+
+// src/core/luau-emit.ts
+var PROP_ENUM_MAP = {
+  Shape: "PartType",
+  Material: "Material",
+  TopSurface: "SurfaceType",
+  BottomSurface: "SurfaceType",
+  Style: "Style",
+  Face: "NormalId",
+  AlphaMode: "AlphaMode",
+  DepthMode: "HighlightDepthMode",
+  CollisionFidelity: "CollisionFidelity",
+  RenderFidelity: "RenderFidelity",
+  LevelOfDetail: "ModelLevelOfDetail",
+  ModelStreamingMode: "ModelStreamingMode",
+  Technology: "Technology",
+  LightingStyle: "LightingStyle",
+  DefaultListenerLocation: "ListenerLocation",
+  DistanceAttenuationMode: "DistanceAttenuationMode",
+  FilterType: "AudioFilterType",
+  MeshType: "MeshType",
+  KeyboardKeyCode: "KeyCode",
+  ZIndexBehavior: "ZIndexBehavior",
+  ScreenInsets: "ScreenInsets",
+  SafeAreaCompatibility: "SafeAreaCompatibility",
+  Font: "Font",
+  ScaleType: "ScaleType",
+  ResampleMode: "ResamplerMode",
+  TextXAlignment: "TextXAlignment",
+  TextYAlignment: "TextYAlignment",
+  TextTruncate: "TextTruncate",
+  AutomaticSize: "AutomaticSize",
+  AutomaticCanvasSize: "AutomaticSize",
+  ScrollingDirection: "ScrollingDirection",
+  ElasticBehavior: "ElasticBehavior",
+  SizeConstraint: "SizeConstraint",
+  FillDirection: "FillDirection",
+  HorizontalAlignment: "HorizontalAlignment",
+  VerticalAlignment: "VerticalAlignment",
+  SortOrder: "SortOrder",
+  AspectType: "AspectType",
+  DominantAxis: "DominantAxis",
+  ApplyStrokeMode: "ApplyStrokeMode",
+  LineJoinMode: "LineJoinMode",
+  FlexMode: "UIFlexMode",
+  ItemLineAlignment: "ItemLineAlignment",
+  EasingStyle: "EasingStyle",
+  EasingDirection: "EasingDirection",
+  ActuatorType: "ActuatorType",
+  EmissionDirection: "NormalId"
+};
+var CLASS_PROP_ENUM_MAP = {
+  Pose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  NumberPose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
+  KeyframeSequence: { Priority: "AnimationPriority" },
+  Animation: { Priority: "AnimationPriority" },
+  ParticleEmitter: {
+    Shape: "ParticleEmitterShape",
+    ShapeStyle: "ParticleEmitterShapeStyle",
+    ShapeInOut: "ParticleEmitterShapeInOut",
+    Orientation: "ParticleOrientation",
+    FlipbookLayout: "ParticleFlipbookLayout",
+    FlipbookMode: "ParticleFlipbookMode",
+    EmissionDirection: "NormalId"
+  },
+  Beam: { TextureMode: "TextureMode" },
+  Trail: { TextureMode: "TextureMode" },
+  IKControl: { Type: "IKControlType" },
+  Highlight: { DepthMode: "HighlightDepthMode" },
+  SpotLight: { Face: "NormalId" },
+  SurfaceLight: { Face: "NormalId" }
+};
+function enumTypeFor(className, prop) {
+  return (className ? CLASS_PROP_ENUM_MAP[className]?.[prop] : void 0) ?? PROP_ENUM_MAP[prop];
+}
+function fmtNum(n2) {
+  const r = Math.round(n2 * 1e4) / 1e4;
+  return String(Object.is(r, -0) ? 0 : r);
+}
+function fmtAttr(v) {
+  if (typeof v === "boolean" || typeof v === "number") return String(v);
+  if (typeof v === "string") return JSON.stringify(v);
+  if (isPlainObject3(v)) {
+    if (typeof v.String === "string") return JSON.stringify(v.String);
+    if (typeof v.Bool === "boolean") return String(v.Bool);
+    if (typeof v.Float64 === "number") return fmtNum(v.Float64);
+    if (typeof v.Float32 === "number") return fmtNum(v.Float32);
+    if (typeof v.Int32 === "number") return String(Math.round(v.Int32));
+    if (typeof v.Int64 === "number") return String(Math.round(v.Int64));
+  }
+  return JSON.stringify(String(v));
+}
+function fmtValue(prop, val, className) {
+  if (typeof val === "boolean") return String(val);
+  if (typeof val === "number") return fmtNum(val);
+  if (typeof val === "string") {
+    const enumType2 = enumTypeFor(className, prop);
+    if (enumType2 && /^[A-Za-z0-9_]+$/.test(val)) return `Enum.${enumType2}.${val}`;
+    return JSON.stringify(val);
+  }
+  if (Array.isArray(val) && val.length >= 2) {
+    if (val.length === 3 && (prop === "Color" || prop === "Color3" || prop === "BackgroundColor3" || prop === "TextColor3" || prop === "ImageColor3")) {
+      return `Color3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
+    }
+    if (val.length === 3) return `Vector3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
+    if (val.length === 2 && !Array.isArray(val[0])) return `Vector2.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))})`;
+  }
+  if (!isPlainObject3(val)) return void 0;
+  const keys = Object.keys(val);
+  if (keys.length === 0) return void 0;
+  const kind = keys[0];
+  const inner = val[kind];
+  if (kind === "String" && typeof inner === "string") return JSON.stringify(inner);
+  if (kind === "Bool" && typeof inner === "boolean") return String(inner);
+  if ((kind === "Float64" || kind === "Float32" || kind === "Int32" || kind === "Int64") && typeof inner === "number") return fmtNum(inner);
+  if (kind === "Vector3" && Array.isArray(inner) && inner.length >= 3) {
+    return `Vector3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
+  }
+  if (kind === "Vector2" && Array.isArray(inner) && inner.length >= 2) {
+    return `Vector2.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
+  }
+  if (kind === "Color3" && Array.isArray(inner) && inner.length >= 3) {
+    return `Color3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
+  }
+  if (kind === "Color3uint8" && Array.isArray(inner) && inner.length >= 3) {
+    return `Color3.fromRGB(${Math.round(Number(inner[0]))}, ${Math.round(Number(inner[1]))}, ${Math.round(Number(inner[2]))})`;
+  }
+  if (kind === "BrickColor") return `BrickColor.new(${JSON.stringify(String(inner))})`;
+  if (kind === "UDim" && Array.isArray(inner) && inner.length >= 2) {
+    return `UDim.new(${fmtNum(Number(inner[0]))}, ${Math.round(Number(inner[1]))})`;
+  }
+  if (kind === "UDim2" && Array.isArray(inner) && inner.length >= 2 && Array.isArray(inner[0]) && Array.isArray(inner[1])) {
+    return `UDim2.new(${fmtNum(Number(inner[0][0]))}, ${Math.round(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${Math.round(Number(inner[1][1]))})`;
+  }
+  if (kind === "Rect" && Array.isArray(inner)) {
+    if (Array.isArray(inner[0]) && Array.isArray(inner[1])) {
+      return `Rect.new(${fmtNum(Number(inner[0][0]))}, ${fmtNum(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${fmtNum(Number(inner[1][1]))})`;
+    }
+    if (inner.length >= 4) {
+      return `Rect.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))}, ${fmtNum(Number(inner[3]))})`;
+    }
+  }
+  if (kind === "NumberRange" && Array.isArray(inner) && inner.length >= 2) {
+    return `NumberRange.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
+  }
+  if (kind === "NumberSequence") {
+    if (typeof inner === "number") return `NumberSequence.new(${fmtNum(inner)})`;
+    const seq = canonicalSequence("NumberSequence", inner);
+    if (seq) {
+      const kps = seq.map((k) => `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope)})`);
+      return `NumberSequence.new({ ${kps.join(", ")} })`;
+    }
+  }
+  if (kind === "ColorSequence") {
+    if (isPlainObject3(inner) && Array.isArray(inner.Color3)) {
+      const c = inner.Color3;
+      return `ColorSequence.new(Color3.new(${fmtNum(Number(c[0]))}, ${fmtNum(Number(c[1]))}, ${fmtNum(Number(c[2]))}))`;
+    }
+    const seq = canonicalSequence("ColorSequence", inner);
+    if (seq) {
+      const kps = seq.map(
+        (k) => `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`
+      );
+      return `ColorSequence.new({ ${kps.join(", ")} })`;
+    }
+  }
+  if (kind === "Font" && isPlainObject3(inner) && typeof inner.family === "string") {
+    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
+    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
+    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
+  }
+  if (kind === "PhysicalProperties" && isPlainObject3(inner)) {
+    return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
+  }
+  if (kind === "CFrame" && isPlainObject3(inner)) {
+    const pos2 = Array.isArray(inner.position) ? inner.position : [0, 0, 0];
+    const ori = Array.isArray(inner.orientation) ? inner.orientation : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const comps = [...pos2, ...ori[0] ?? [1, 0, 0], ...ori[1] ?? [0, 1, 0], ...ori[2] ?? [0, 0, 1]].map((x) => fmtNum(Number(x)));
+    return `CFrame.new(${comps.join(", ")})`;
+  }
+  if (kind === "Enum") {
+    const enumType2 = enumTypeFor(className, prop) ?? prop;
+    if (typeof inner === "string" && /^[A-Za-z0-9_]+$/.test(inner)) {
+      return `Enum.${enumType2}.${inner}`;
+    }
+    return `Enum.${enumType2}:FromValue(${Math.round(Number(inner))})`;
+  }
+  return void 0;
+}
+function resolveAssetFormat(requested, projectMode) {
+  if (requested === "luau") return "luau";
+  if (requested === "model.json") return "model.json";
+  if (projectMode === "script-sync") return "luau";
+  return "model.json";
+}
+function luauIndex(key) {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+}
+function emitLuauBuilder(root, headerComment) {
+  const lines = [
+    "--!strict",
+    headerComment ? `-- ${headerComment}` : "-- Generated by RGblox adaptive builder (zero external sync tool required).",
+    "",
+    "return function(parent: Instance?): Instance"
+  ];
+  const bodyStart = lines.length;
+  let idx = 0;
+  const refIds = /* @__PURE__ */ new Map();
+  const refLinks = [];
+  const kept = /* @__PURE__ */ new Set();
+  const emitNode = (node2, depth, parentVar) => {
+    idx += 1;
+    const varName = `n${idx}`;
+    const ind = "	".repeat(depth);
+    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
+    if (node2.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node2.name)}`);
+    if (node2.properties) {
+      const propKeys = Object.keys(node2.properties).sort();
+      for (const k of propKeys) {
+        const expr = fmtValue(k, node2.properties[k], node2.className);
+        if (expr !== void 0) {
+          lines.push(`${ind}${varName}${luauIndex(k)} = ${expr}`);
+        }
+      }
+    }
+    if (node2.attributes) {
+      for (const k of Object.keys(node2.attributes).sort()) {
+        const raw = node2.attributes[k];
+        const str2 = typeof raw === "string" ? raw : isPlainObject3(raw) && typeof raw.String === "string" ? raw.String : void 0;
+        const isTarget = k === "Rojo_Id" && str2 !== void 0;
+        const isReferrer = k.startsWith("Rojo_Target_") && str2 !== void 0;
+        if (isTarget) refIds.set(str2, varName);
+        if (isReferrer) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
+        if ((isTarget || isReferrer) && !kept.has(varName)) {
+          kept.add(varName);
+          lines.push(`${ind}refs.${varName} = ${varName}`);
+        }
+        lines.push(`${ind}${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
+      }
+    }
+    for (const child of node2.children ?? []) {
+      lines.push(`${ind}do`);
+      emitNode(child, depth + 1, varName);
+      lines.push(`${ind}end`);
+    }
+    if (parentVar) {
+      lines.push(`${ind}${varName}.Parent = ${parentVar}`);
+    }
+    return varName;
+  };
+  const rootVar = emitNode(root, 1);
+  const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
+  for (const link of links) lines.push(`	refs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
+  if (kept.size > 0) lines.splice(bodyStart, 0, "	local refs: { [string]: any } = {}");
+  lines.push(`	${rootVar}.Parent = parent`);
+  lines.push(`	return ${rootVar}`);
+  lines.push("end");
+  lines.push("");
+  return lines.join("\n");
+}
+function emitProceduralGenerator(model, opts) {
+  const builder = emitLuauBuilder(model, `RGblox procedural body: ${opts.name}`).replace(/^--!strict\n/, "");
+  const c3 = (rgb) => `Color3.fromRGB(${rgb.map((v) => Math.round(v * 255)).join(", ")})`;
+  const r = (n2) => Math.round(n2 * 1e4) / 1e4;
+  return [
+    "--!strict",
+    `-- RGblox procedural generator: ${opts.name} (generated by model_build; see ADR-015).`,
+    "-- Its ProceduralModel regenerates when an attribute or Size changes: Color1..ColorN each replace one of the",
+    "-- model's palette colours, Detail = false drops small decorative parts, and a new Size scales the model.",
+    "local Generator = {}",
+    "",
+    "Generator.Attributes = {",
+    ...opts.palette.map((rgb, i) => `	Color${i + 1} = ${c3(rgb)},`),
+    "	Detail = true,",
+    "}",
+    "",
+    `local BASE_SIZE = Vector3.new(${opts.baseSize.map(r).join(", ")})`,
+    `local PALETTE = { ${opts.palette.map(c3).join(", ")} }`,
+    "",
+    `local build = (function()
+${builder}
+end)()`,
+    "",
+    "local function sameColor(a: Color3, b: Color3): boolean",
+    "	return math.abs(a.R - b.R) < 0.004 and math.abs(a.G - b.G) < 0.004 and math.abs(a.B - b.B) < 0.004",
+    "end",
+    "",
+    "local function scaleTree(root: Instance, k: number)",
+    "	for _, d in root:GetDescendants() do",
+    '		if d:IsA("BasePart") then',
+    "			local cf = d.CFrame",
+    "			d.Size *= k",
+    "			d.CFrame = (cf - cf.Position) + cf.Position * k",
+    '		elseif d:IsA("Attachment") then',
+    "			d.Position *= k",
+    '		elseif d:IsA("Light") then',
+    "			local light: any = d",
+    "			light.Range = math.min(60, light.Range * k)",
+    "		end",
+    "	end",
+    "end",
+    "",
+    "function Generator.OnGenerate(params: any, container: Instance)",
+    "	local attrs = params.Attributes or {}",
+    "	local model = build(container)",
+    "	for _, d in model:GetDescendants() do",
+    '		if d:IsA("BasePart") then',
+    '			if attrs.Detail == false and d:GetAttribute("RGbloxDetail") then',
+    "				d:Destroy()",
+    "			else",
+    "				for i, base in PALETTE do",
+    "					if sameColor(d.Color, base) then",
+    '						local want = attrs["Color" .. i]',
+    '						if typeof(want) == "Color3" then',
+    "							d.Color = want",
+    "						end",
+    "						break",
+    "					end",
+    "				end",
+    "			end",
+    "		end",
+    "	end",
+    "	local size: Vector3 = params.Size or BASE_SIZE",
+    "	local k = math.min(size.X / BASE_SIZE.X, size.Y / BASE_SIZE.Y, size.Z / BASE_SIZE.Z)",
+    "	if k > 0 and math.abs(k - 1) > 1e-3 then",
+    "		scaleTree(model, k)",
+    "	end",
+    "end",
+    "",
+    "return Generator",
+    ""
+  ].join("\n");
 }
 
 // src/core/refs.ts
@@ -42313,6 +42814,42 @@ function weldAssembly(model, bp2, issues) {
   });
   root.children = [...root.children ?? [], ...welds];
   model.attributes = { ...model.attributes ?? {}, RGbloxAssembly: "welded", Rojo_Target_PrimaryPart: rootId };
+}
+function proceduralModel(model, name) {
+  const tree = JSON.parse(JSON.stringify(model));
+  tree.name = name;
+  delete tree.attributes?.Rojo_Target_PrimaryPart;
+  const volumes = /* @__PURE__ */ new Map();
+  const visit2 = (n2) => {
+    if (BASEPART_CLASSES.has(n2.className)) {
+      const props = n2.properties ?? {};
+      const size = parseVec3Prop(props.Size) ?? [1, 1, 1];
+      const rgb = props.Color?.Color3;
+      if (rgb) {
+        const key = rgb.map((v) => Math.round(v * 255)).join(",");
+        const e = volumes.get(key) ?? { rgb, volume: 0 };
+        e.volume += size[0] * size[1] * size[2];
+        volumes.set(key, e);
+      }
+      if (props.CanCollide === false && props.CanQuery === false || Math.max(size[0], size[1], size[2]) < 0.6) {
+        n2.attributes = { ...n2.attributes ?? {}, RGbloxDetail: true };
+      }
+    }
+    for (const c of n2.children ?? []) visit2(c);
+  };
+  visit2(tree);
+  const palette = [...volumes.values()].sort((a, b) => b.volume - a.volume).slice(0, 4).map((e) => e.rgb);
+  const baseSize = analyzeModel3d(model).bounds.size;
+  const source = emitProceduralGenerator(tree, { name, palette, baseSize });
+  const node2 = {
+    name,
+    className: "ProceduralModel",
+    properties: { Size: { Vector3: baseSize } },
+    attributes: { Rojo_Target_Generator: "generator" },
+    children: [{ name: "Generator", className: "ModuleScript", properties: { Source: source }, attributes: { Rojo_Id: "generator" } }]
+  };
+  scopeRojoRefs(node2, name);
+  return node2;
 }
 function stripInternalFields(node2) {
   const rec = node2;
@@ -47276,398 +47813,6 @@ function iconSvg(name, opts = {}) {
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>
 `;
-}
-
-// src/core/values.ts
-var EPS = 1e-4;
-function numEq(a, b) {
-  return typeof a === "number" && typeof b === "number" && Math.abs(a - b) <= EPS * Math.max(1, Math.abs(a), Math.abs(b));
-}
-function arrEq(a, b) {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-  return a.every((x, i) => Array.isArray(x) ? arrEq(x, b[i]) : numEq(x, b[i]) || x === b[i]);
-}
-function colorEq(a, b) {
-  if (arrEq(a, b)) return true;
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 3 || b.length !== 3) return false;
-  const byte = (x) => Math.round(Number(x) * 255);
-  const quantized = b.every((x) => typeof x === "number" && Math.abs(x * 255 - Math.round(x * 255)) < 1e-3);
-  return quantized && a.every((x, i) => typeof x === "number" && byte(x) === byte(b[i]));
-}
-var WRAPPERS = ["String", "Bool", "Float64", "Float32", "Int32", "Int64"];
-function unwrapScalar(v) {
-  if (isPlainObject3(v)) {
-    const keys = Object.keys(v);
-    if (keys.length === 1 && WRAPPERS.includes(keys[0])) return v[keys[0]];
-  }
-  return v;
-}
-function canonicalSequence(type, v) {
-  const list = Array.isArray(v) ? v : isPlainObject3(v) && Array.isArray(v.keypoints) ? v.keypoints : void 0;
-  if (!list) return void 0;
-  return list.map((kp) => {
-    const k = isPlainObject3(kp) ? kp : {};
-    const time3 = Number(k.Time ?? k.time ?? 0);
-    if (type === "NumberSequence") return { Time: time3, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
-    return { Time: time3, Color: k.Color ?? k.color ?? [0, 0, 0] };
-  });
-}
-function toRojoSequence(type, v) {
-  const kps = canonicalSequence(type, v) ?? [];
-  return {
-    keypoints: kps.map((kp) => {
-      const k = kp;
-      return type === "NumberSequence" ? { time: k.Time, value: k.Value ?? 0, envelope: k.Envelope ?? 0 } : { time: k.Time, color: k.Color ?? [0, 0, 0] };
-    })
-  };
-}
-function valuesEqual(localRaw, live) {
-  const local = unwrapScalar(localRaw);
-  if (live === void 0) return false;
-  if (typeof local === "number") {
-    if (isPlainObject3(live) && "Enum" in live) return live.Enum === local;
-    if (isPlainObject3(live) && "BrickColor" in live) return live.BrickColor === local;
-    return numEq(local, live);
-  }
-  if (typeof local === "boolean") return local === live;
-  if (typeof local === "string") {
-    if (isPlainObject3(live) && "EnumName" in live) return live.EnumName === local;
-    return local === live;
-  }
-  if (Array.isArray(local)) {
-    if (!isPlainObject3(live)) return false;
-    const [type] = Object.keys(live).filter((k) => k !== "EnumName");
-    if (!type) return false;
-    const lv = live[type];
-    if (type === "CFrame" && isPlainObject3(lv)) {
-      const flat = [...lv.position, ...lv.orientation.flat()];
-      return arrEq(local, flat);
-    }
-    if (type === "Color3") return colorEq(local, lv);
-    return arrEq(local, lv);
-  }
-  if (isPlainObject3(local)) {
-    const keys = Object.keys(local);
-    const type = keys[0];
-    if (keys.length !== 1 || !type) return canonicalJson(local) === canonicalJson(live);
-    const lv = local[type];
-    if (!isPlainObject3(live)) return false;
-    if (type === "Enum") return live.Enum === lv || live.EnumName === lv;
-    if (type === "Color3uint8" && "Color3" in live && Array.isArray(lv)) {
-      return arrEq(
-        lv.map((x) => x / 255),
-        live.Color3
-      ) || arrEq(lv, live.Color3.map((x) => Math.round(x * 255)));
-    }
-    if (type === "Color3" && Array.isArray(lv) && Array.isArray(live.Color3)) return colorEq(lv, live.Color3);
-    if (type === "CFrame" && isPlainObject3(lv) && isPlainObject3(live.CFrame)) {
-      return arrEq(lv.position, live.CFrame.position) && arrEq(lv.orientation, live.CFrame.orientation);
-    }
-    const seq = type === "NumberSequence" || type === "ColorSequence" ? canonicalSequence(type, lv) : void 0;
-    if (type === "NumberSequence" && seq && Array.isArray(live.NumberSequence)) {
-      const lvs = seq;
-      const b = live.NumberSequence;
-      return lvs.length === b.length && lvs.every((kp, i) => {
-        const a = kp;
-        const o = b[i];
-        return numEq(a.Time, o.Time) && numEq(a.Value, o.Value) && numEq(a.Envelope ?? 0, o.Envelope ?? 0);
-      });
-    }
-    if (type === "ColorSequence" && seq && Array.isArray(live.ColorSequence)) {
-      const lvs = seq;
-      const b = live.ColorSequence;
-      return lvs.length === b.length && lvs.every((kp, i) => {
-        const a = kp;
-        const o = b[i];
-        return numEq(a.Time, o.Time) && arrEq(a.Color, o.Color);
-      });
-    }
-    if (type === "Font" && isPlainObject3(lv)) {
-      const b = live.Font;
-      return isPlainObject3(b) && lv.family === b.family && (lv.weight ?? "Regular") === b.weight && (lv.style ?? "Normal") === b.style;
-    }
-    if (type === "PhysicalProperties" && isPlainObject3(lv) && isPlainObject3(live.PhysicalProperties)) {
-      const a = lv;
-      const b = live.PhysicalProperties;
-      return numEq(a.Density, b.Density) && numEq(a.Friction, b.Friction) && numEq(a.Elasticity, b.Elasticity) && numEq(a.FrictionWeight ?? 1, b.FrictionWeight ?? 1) && numEq(a.ElasticityWeight ?? 1, b.ElasticityWeight ?? 1);
-    }
-    if (!(type in live)) return false;
-    const other = live[type];
-    if (Array.isArray(lv)) return arrEq(lv, other);
-    return numEq(lv, other) || canonicalJson(lv) === canonicalJson(other);
-  }
-  return canonicalJson(local) === canonicalJson(live);
-}
-function liveToRojo(live) {
-  if (!isPlainObject3(live)) return live;
-  if ("Enum" in live) return { Enum: live.Enum };
-  if ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live) return void 0;
-  if (Array.isArray(live.NumberSequence)) return { NumberSequence: toRojoSequence("NumberSequence", live.NumberSequence) };
-  if (Array.isArray(live.ColorSequence)) return { ColorSequence: toRojoSequence("ColorSequence", live.ColorSequence) };
-  return live;
-}
-function isRestorable(live) {
-  return !(isPlainObject3(live) && ("Special" in live || "Unsupported" in live || "Ref" in live || "Unreadable" in live));
-}
-
-// src/core/luau-emit.ts
-var PROP_ENUM_MAP = {
-  Shape: "PartType",
-  Material: "Material",
-  TopSurface: "SurfaceType",
-  BottomSurface: "SurfaceType",
-  Style: "Style",
-  Face: "NormalId",
-  AlphaMode: "AlphaMode",
-  DepthMode: "HighlightDepthMode",
-  CollisionFidelity: "CollisionFidelity",
-  RenderFidelity: "RenderFidelity",
-  LevelOfDetail: "ModelLevelOfDetail",
-  ModelStreamingMode: "ModelStreamingMode",
-  Technology: "Technology",
-  LightingStyle: "LightingStyle",
-  DefaultListenerLocation: "ListenerLocation",
-  DistanceAttenuationMode: "DistanceAttenuationMode",
-  FilterType: "AudioFilterType",
-  MeshType: "MeshType",
-  KeyboardKeyCode: "KeyCode",
-  ZIndexBehavior: "ZIndexBehavior",
-  ScreenInsets: "ScreenInsets",
-  SafeAreaCompatibility: "SafeAreaCompatibility",
-  Font: "Font",
-  ScaleType: "ScaleType",
-  ResampleMode: "ResamplerMode",
-  TextXAlignment: "TextXAlignment",
-  TextYAlignment: "TextYAlignment",
-  TextTruncate: "TextTruncate",
-  AutomaticSize: "AutomaticSize",
-  AutomaticCanvasSize: "AutomaticSize",
-  ScrollingDirection: "ScrollingDirection",
-  ElasticBehavior: "ElasticBehavior",
-  SizeConstraint: "SizeConstraint",
-  FillDirection: "FillDirection",
-  HorizontalAlignment: "HorizontalAlignment",
-  VerticalAlignment: "VerticalAlignment",
-  SortOrder: "SortOrder",
-  AspectType: "AspectType",
-  DominantAxis: "DominantAxis",
-  ApplyStrokeMode: "ApplyStrokeMode",
-  LineJoinMode: "LineJoinMode",
-  FlexMode: "UIFlexMode",
-  ItemLineAlignment: "ItemLineAlignment",
-  EasingStyle: "EasingStyle",
-  EasingDirection: "EasingDirection",
-  ActuatorType: "ActuatorType",
-  EmissionDirection: "NormalId"
-};
-var CLASS_PROP_ENUM_MAP = {
-  Pose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
-  NumberPose: { EasingStyle: "PoseEasingStyle", EasingDirection: "PoseEasingDirection" },
-  KeyframeSequence: { Priority: "AnimationPriority" },
-  Animation: { Priority: "AnimationPriority" },
-  ParticleEmitter: {
-    Shape: "ParticleEmitterShape",
-    ShapeStyle: "ParticleEmitterShapeStyle",
-    ShapeInOut: "ParticleEmitterShapeInOut",
-    Orientation: "ParticleOrientation",
-    FlipbookLayout: "ParticleFlipbookLayout",
-    FlipbookMode: "ParticleFlipbookMode",
-    EmissionDirection: "NormalId"
-  },
-  Beam: { TextureMode: "TextureMode" },
-  Trail: { TextureMode: "TextureMode" },
-  IKControl: { Type: "IKControlType" },
-  Highlight: { DepthMode: "HighlightDepthMode" },
-  SpotLight: { Face: "NormalId" },
-  SurfaceLight: { Face: "NormalId" }
-};
-function enumTypeFor(className, prop) {
-  return (className ? CLASS_PROP_ENUM_MAP[className]?.[prop] : void 0) ?? PROP_ENUM_MAP[prop];
-}
-function fmtNum(n2) {
-  const r = Math.round(n2 * 1e4) / 1e4;
-  return String(Object.is(r, -0) ? 0 : r);
-}
-function fmtAttr(v) {
-  if (typeof v === "boolean" || typeof v === "number") return String(v);
-  if (typeof v === "string") return JSON.stringify(v);
-  if (isPlainObject3(v)) {
-    if (typeof v.String === "string") return JSON.stringify(v.String);
-    if (typeof v.Bool === "boolean") return String(v.Bool);
-    if (typeof v.Float64 === "number") return fmtNum(v.Float64);
-    if (typeof v.Float32 === "number") return fmtNum(v.Float32);
-    if (typeof v.Int32 === "number") return String(Math.round(v.Int32));
-    if (typeof v.Int64 === "number") return String(Math.round(v.Int64));
-  }
-  return JSON.stringify(String(v));
-}
-function fmtValue(prop, val, className) {
-  if (typeof val === "boolean") return String(val);
-  if (typeof val === "number") return fmtNum(val);
-  if (typeof val === "string") {
-    const enumType2 = enumTypeFor(className, prop);
-    if (enumType2 && /^[A-Za-z0-9_]+$/.test(val)) return `Enum.${enumType2}.${val}`;
-    return JSON.stringify(val);
-  }
-  if (Array.isArray(val) && val.length >= 2) {
-    if (val.length === 3 && (prop === "Color" || prop === "Color3" || prop === "BackgroundColor3" || prop === "TextColor3" || prop === "ImageColor3")) {
-      return `Color3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
-    }
-    if (val.length === 3) return `Vector3.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))}, ${fmtNum(Number(val[2]))})`;
-    if (val.length === 2 && !Array.isArray(val[0])) return `Vector2.new(${fmtNum(Number(val[0]))}, ${fmtNum(Number(val[1]))})`;
-  }
-  if (!isPlainObject3(val)) return void 0;
-  const keys = Object.keys(val);
-  if (keys.length === 0) return void 0;
-  const kind = keys[0];
-  const inner = val[kind];
-  if (kind === "String" && typeof inner === "string") return JSON.stringify(inner);
-  if (kind === "Bool" && typeof inner === "boolean") return String(inner);
-  if ((kind === "Float64" || kind === "Float32" || kind === "Int32" || kind === "Int64") && typeof inner === "number") return fmtNum(inner);
-  if (kind === "Vector3" && Array.isArray(inner) && inner.length >= 3) {
-    return `Vector3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
-  }
-  if (kind === "Vector2" && Array.isArray(inner) && inner.length >= 2) {
-    return `Vector2.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
-  }
-  if (kind === "Color3" && Array.isArray(inner) && inner.length >= 3) {
-    return `Color3.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))})`;
-  }
-  if (kind === "Color3uint8" && Array.isArray(inner) && inner.length >= 3) {
-    return `Color3.fromRGB(${Math.round(Number(inner[0]))}, ${Math.round(Number(inner[1]))}, ${Math.round(Number(inner[2]))})`;
-  }
-  if (kind === "BrickColor") return `BrickColor.new(${JSON.stringify(String(inner))})`;
-  if (kind === "UDim" && Array.isArray(inner) && inner.length >= 2) {
-    return `UDim.new(${fmtNum(Number(inner[0]))}, ${Math.round(Number(inner[1]))})`;
-  }
-  if (kind === "UDim2" && Array.isArray(inner) && inner.length >= 2 && Array.isArray(inner[0]) && Array.isArray(inner[1])) {
-    return `UDim2.new(${fmtNum(Number(inner[0][0]))}, ${Math.round(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${Math.round(Number(inner[1][1]))})`;
-  }
-  if (kind === "Rect" && Array.isArray(inner)) {
-    if (Array.isArray(inner[0]) && Array.isArray(inner[1])) {
-      return `Rect.new(${fmtNum(Number(inner[0][0]))}, ${fmtNum(Number(inner[0][1]))}, ${fmtNum(Number(inner[1][0]))}, ${fmtNum(Number(inner[1][1]))})`;
-    }
-    if (inner.length >= 4) {
-      return `Rect.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))}, ${fmtNum(Number(inner[2]))}, ${fmtNum(Number(inner[3]))})`;
-    }
-  }
-  if (kind === "NumberRange" && Array.isArray(inner) && inner.length >= 2) {
-    return `NumberRange.new(${fmtNum(Number(inner[0]))}, ${fmtNum(Number(inner[1]))})`;
-  }
-  if (kind === "NumberSequence") {
-    if (typeof inner === "number") return `NumberSequence.new(${fmtNum(inner)})`;
-    const seq = canonicalSequence("NumberSequence", inner);
-    if (seq) {
-      const kps = seq.map((k) => `NumberSequenceKeypoint.new(${fmtNum(k.Time)}, ${fmtNum(k.Value)}, ${fmtNum(k.Envelope)})`);
-      return `NumberSequence.new({ ${kps.join(", ")} })`;
-    }
-  }
-  if (kind === "ColorSequence") {
-    if (isPlainObject3(inner) && Array.isArray(inner.Color3)) {
-      const c = inner.Color3;
-      return `ColorSequence.new(Color3.new(${fmtNum(Number(c[0]))}, ${fmtNum(Number(c[1]))}, ${fmtNum(Number(c[2]))}))`;
-    }
-    const seq = canonicalSequence("ColorSequence", inner);
-    if (seq) {
-      const kps = seq.map(
-        (k) => `ColorSequenceKeypoint.new(${fmtNum(k.Time)}, Color3.new(${fmtNum(Number(k.Color[0]))}, ${fmtNum(Number(k.Color[1]))}, ${fmtNum(Number(k.Color[2]))}))`
-      );
-      return `ColorSequence.new({ ${kps.join(", ")} })`;
-    }
-  }
-  if (kind === "Font" && isPlainObject3(inner) && typeof inner.family === "string") {
-    const weight = typeof inner.weight === "string" && /^[A-Za-z]+$/.test(inner.weight) ? inner.weight : "Regular";
-    const style = typeof inner.style === "string" && /^[A-Za-z]+$/.test(inner.style) ? inner.style : "Normal";
-    return `Font.new(${JSON.stringify(inner.family)}, Enum.FontWeight.${weight}, Enum.FontStyle.${style})`;
-  }
-  if (kind === "PhysicalProperties" && isPlainObject3(inner)) {
-    return `PhysicalProperties.new(${fmtNum(Number(inner.Density ?? 1))}, ${fmtNum(Number(inner.Friction ?? 0.3))}, ${fmtNum(Number(inner.Elasticity ?? 0.5))}, ${fmtNum(Number(inner.FrictionWeight ?? 1))}, ${fmtNum(Number(inner.ElasticityWeight ?? 1))})`;
-  }
-  if (kind === "CFrame" && isPlainObject3(inner)) {
-    const pos2 = Array.isArray(inner.position) ? inner.position : [0, 0, 0];
-    const ori = Array.isArray(inner.orientation) ? inner.orientation : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-    const comps = [...pos2, ...ori[0] ?? [1, 0, 0], ...ori[1] ?? [0, 1, 0], ...ori[2] ?? [0, 0, 1]].map((x) => fmtNum(Number(x)));
-    return `CFrame.new(${comps.join(", ")})`;
-  }
-  if (kind === "Enum") {
-    const enumType2 = enumTypeFor(className, prop) ?? prop;
-    if (typeof inner === "string" && /^[A-Za-z0-9_]+$/.test(inner)) {
-      return `Enum.${enumType2}.${inner}`;
-    }
-    return `Enum.${enumType2}:FromValue(${Math.round(Number(inner))})`;
-  }
-  return void 0;
-}
-function resolveAssetFormat(requested, projectMode) {
-  if (requested === "luau") return "luau";
-  if (requested === "model.json") return "model.json";
-  if (projectMode === "script-sync") return "luau";
-  return "model.json";
-}
-function luauIndex(key) {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
-}
-function emitLuauBuilder(root, headerComment) {
-  const lines = [
-    "--!strict",
-    headerComment ? `-- ${headerComment}` : "-- Generated by RGblox adaptive builder (zero external sync tool required).",
-    "",
-    "return function(parent: Instance?): Instance"
-  ];
-  const bodyStart = lines.length;
-  let idx = 0;
-  const refIds = /* @__PURE__ */ new Map();
-  const refLinks = [];
-  const kept = /* @__PURE__ */ new Set();
-  const emitNode = (node2, depth, parentVar) => {
-    idx += 1;
-    const varName = `n${idx}`;
-    const ind = "	".repeat(depth);
-    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node2.className)})`);
-    if (node2.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node2.name)}`);
-    if (node2.properties) {
-      const propKeys = Object.keys(node2.properties).sort();
-      for (const k of propKeys) {
-        const expr = fmtValue(k, node2.properties[k], node2.className);
-        if (expr !== void 0) {
-          lines.push(`${ind}${varName}${luauIndex(k)} = ${expr}`);
-        }
-      }
-    }
-    if (node2.attributes) {
-      for (const k of Object.keys(node2.attributes).sort()) {
-        const raw = node2.attributes[k];
-        const str2 = typeof raw === "string" ? raw : isPlainObject3(raw) && typeof raw.String === "string" ? raw.String : void 0;
-        const isTarget = k === "Rojo_Id" && str2 !== void 0;
-        const isReferrer = k.startsWith("Rojo_Target_") && str2 !== void 0;
-        if (isTarget) refIds.set(str2, varName);
-        if (isReferrer) refLinks.push({ varName, prop: k.slice("Rojo_Target_".length), id: str2 });
-        if ((isTarget || isReferrer) && !kept.has(varName)) {
-          kept.add(varName);
-          lines.push(`${ind}refs.${varName} = ${varName}`);
-        }
-        lines.push(`${ind}${varName}:SetAttribute(${JSON.stringify(k)}, ${fmtAttr(raw)})`);
-      }
-    }
-    for (const child of node2.children ?? []) {
-      lines.push(`${ind}do`);
-      emitNode(child, depth + 1, varName);
-      lines.push(`${ind}end`);
-    }
-    if (parentVar) {
-      lines.push(`${ind}${varName}.Parent = ${parentVar}`);
-    }
-    return varName;
-  };
-  const rootVar = emitNode(root, 1);
-  const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
-  for (const link of links) lines.push(`	refs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
-  if (kept.size > 0) lines.splice(bodyStart, 0, "	local refs: { [string]: any } = {}");
-  lines.push(`	${rootVar}.Parent = parent`);
-  lines.push(`	return ${rootVar}`);
-  lines.push("end");
-  lines.push("");
-  return lines.join("\n");
 }
 
 // src/core/world.ts
@@ -55532,17 +55677,43 @@ function registerTools(server, ctx) {
       return ok(`Compiled ${res.kind} (${res.lang}).`, { ...res });
     }
   );
+  const modelBuildProcedural = async (a) => {
+    const p = openProject(ctx, a.project_dir);
+    if (p.mode === "script-sync") return fail("format=procedural writes a .model.json; a Script Sync project needs native or Rojo mode for it.");
+    const rootAbs = resolve11(p.root);
+    const rawBp = a.blueprint ? { ...a.blueprint } : {};
+    if (a.template && !rawBp.template) rawBp.template = a.template;
+    if (a.style && !rawBp.style) rawBp.style = a.style;
+    if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
+    if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+    const res = compileModel3d({ ...rawBp, origin: "center" });
+    const safeName2 = String((rawBp.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
+    const node2 = proceduralModel(res.model, safeName2);
+    const gen = (node2.children ?? []).find((c) => c.name === "Generator");
+    const source = String(gen?.properties?.Source ?? "");
+    const attrs = [...source.matchAll(/^\t(Color\d+|Detail) = /gm)].map((m) => m[1]);
+    const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs, generator_lines: source.split("\n").length };
+    if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs.join(", ")}.`, { dry_run: true, ...summary });
+    const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
+    const out = resolve11(rootAbs, outRel);
+    if (!out.startsWith(rootAbs + sep9) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
+    mkdirSync9(dirname5(out), { recursive: true });
+    writeFileSync10(out, prettyJson(node2));
+    const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
+    const land2 = studioLanding(rootAbs, rel3, "Workspace");
+    return ok(`Wrote ${rel3} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel3, ...land2.data, ...summary });
+  };
   reg(
     "model_build",
     {
-      description: "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
+      description: "Build micro-detailed 3D Roblox models (20 node kinds incl. voxel, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with 14-rule spatial QA, inspect existing models, or list presets.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
         template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
-        format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
+        format: external_exports.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
@@ -55551,6 +55722,7 @@ function registerTools(server, ctx) {
     },
     async (a) => {
       const mode = a.mode ?? "build";
+      if (a.format === "procedural" && mode === "build") return modelBuildProcedural(a);
       if (mode === "presets") {
         return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials, ${MODEL3D_TEMPLATES.length} templates, ${Object.keys(STYLE_PALETTES).length} styles.`, {
           colors: COLOR_PRESETS,
@@ -55559,7 +55731,9 @@ function registerTools(server, ctx) {
           templates: MODEL3D_TEMPLATES,
           r15_scale: R15_SCALE_REFERENCE,
           node_kinds: MODEL3D_NODE_KINDS,
-          modifiers: ["mirror", "repeat", "radial"]
+          modifiers: ["mirror", "repeat", "radial"],
+          assembly: ["anchored", "welded (rootPart, anchorRoot)"],
+          formats: ["auto", "model.json", "luau", "procedural"]
         });
       }
       const p = openProject(ctx, a.project_dir);

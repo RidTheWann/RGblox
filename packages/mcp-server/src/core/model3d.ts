@@ -1,4 +1,5 @@
 import { isPlainObject } from "../util/json.ts";
+import { emitProceduralGenerator } from "./luau-emit.ts";
 import { scopeRojoRefs } from "./refs.ts";
 import { colorSeq, numSeq, implicitEnums } from "./seq.ts";
 
@@ -2616,6 +2617,48 @@ function weldAssembly(model: RojoModelNode, bp: Model3dBlueprint, issues: Model3
   });
   root.children = [...(root.children ?? []), ...welds];
   model.attributes = { ...(model.attributes ?? {}), RGbloxAssembly: "welded", Rojo_Target_PrimaryPart: rootId };
+}
+
+/**
+ * Wraps a compiled model (built around the origin) in a ProceduralModel whose Generator ModuleScript rebuilds it
+ * (ADR-015). The four colours covering the most part volume become Color1..Color4 attributes; parts with no
+ * collision and no queries, or under 0.6 studs, are details that Detail = false drops; Size is the model's bounds.
+ */
+export function proceduralModel(model: RojoModelNode, name: string): RojoModelNode {
+  const tree = JSON.parse(JSON.stringify(model)) as RojoModelNode;
+  tree.name = name;
+  delete tree.attributes?.Rojo_Target_PrimaryPart;
+  const volumes = new Map<string, { rgb: Vec3; volume: number }>();
+  const visit = (n: RojoModelNode): void => {
+    if (BASEPART_CLASSES.has(n.className)) {
+      const props = n.properties ?? {};
+      const size = parseVec3Prop(props.Size) ?? [1, 1, 1];
+      const rgb = (props.Color as { Color3?: Vec3 } | undefined)?.Color3;
+      if (rgb) {
+        const key = rgb.map((v) => Math.round(v * 255)).join(",");
+        const e = volumes.get(key) ?? { rgb, volume: 0 };
+        e.volume += size[0] * size[1] * size[2];
+        volumes.set(key, e);
+      }
+      if ((props.CanCollide === false && props.CanQuery === false) || Math.max(size[0], size[1], size[2]) < 0.6) {
+        n.attributes = { ...(n.attributes ?? {}), RGbloxDetail: true };
+      }
+    }
+    for (const c of n.children ?? []) visit(c);
+  };
+  visit(tree);
+  const palette = [...volumes.values()].sort((a, b) => b.volume - a.volume).slice(0, 4).map((e) => e.rgb);
+  const baseSize = analyzeModel3d(model).bounds.size;
+  const source = emitProceduralGenerator(tree, { name, palette, baseSize });
+  const node: RojoModelNode = {
+    name,
+    className: "ProceduralModel",
+    properties: { Size: { Vector3: baseSize } },
+    attributes: { Rojo_Target_Generator: "generator" },
+    children: [{ name: "Generator", className: "ModuleScript", properties: { Source: source }, attributes: { Rojo_Id: "generator" } }],
+  };
+  scopeRojoRefs(node, name);
+  return node;
 }
 
 function stripInternalFields(node: RojoModelNode): void {
