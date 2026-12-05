@@ -154,6 +154,7 @@ Cukup minta. RGblox memberi AI alat dan pengetahuan yang tepat untuk tiap jenis 
 | Membuat map dengan terrain dan pencahayaan | "buatkan pulau tropis saat golden hour" | `world_build` |
 | Menganimasikan karakter | "tambahkan animasi tebasan pedang" | `anim_build` |
 | Menambah efek visual | "tambahkan efek tebasan pedang" | `vfx_build` |
+| Menambah suara dan musik | "tambahkan suara langkah, suara koin, dan musik lofi untuk lobby" | `sfx_build` |
 | Mengecek skrip dari kesalahan | "cek skrip saya" | `verify_static` |
 | Mengirim perubahan ke Studio | "push perubahan saya" atau `/rgblox:push` | `studio_diff`, `studio_push` |
 | Menarik suntingan di Studio kembali ke folder | "pull dari Studio" atau `/rgblox:pull` | `studio_pull` |
@@ -189,10 +190,11 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 | Bidang | Yang bisa Anda minta | Cek kualitas bawaan |
 | --- | --- | --- |
 | **UI game** (`gui_build`) | 17 layar siap pakai (HUD, toko, inventori, hadiah harian, battle pass, gacha, menu utama...), 10 tema, 10 gaya, palet dari warna game Anda sendiri, 64 ikon orisinal | 19 aturan, nilai A–F: keterbacaan, ukuran tombol di HP/tablet/desktop, tanpa emoji, tanpa teks pengisi |
-| **Model 3D** (`model_build`) | Properti dan bangunan dari 19 balok dasar, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 12 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
-| **World** (`world_build`) | 6 bioma lengkap, 8 suasana pencahayaan, terrain otomatis | 8 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
-| **Animasi** (`anim_build`) | 22 klip siap pakai (jalan, lari, lompat, tebasan pedang, kombo, emote, pet), 6 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
-| **Efek visual** (`vfx_build`) | 28 preset (combat, sihir, sci-fi, hadiah...) dan 14 varian aura, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 13 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
+| **Model 3D** (`model_build`) | Properti dan bangunan dari 20 balok dasar (termasuk voxel), di-weld atau sebagai model prosedural yang bisa diubah, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 14 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
+| **World** (`world_build`) | 10 bioma lengkap, 8 suasana pencahayaan dengan angin, terrain halus otomatis | 10 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
+| **Animasi** (`anim_build`) | 37 klip siap pakai (jalan, strafe, jongkok, berenang, roll, tebasan pedang, tendangan, sihir, kombo, emote, pet), 9 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
+| **Efek visual** (`vfx_build`) | 36 preset (combat, sihir, efek status, cuaca, hadiah...) dan 14 varian aura, tekstur partikel buatan sendiri, proyektil, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 15 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
+| **Suara dan musik** (`sfx_build`) | 50 efek suara dalam 13 paket, loop musik dalam 6 genre, langkah kaki sesuai material lantai, mixer; semuanya dibuat RGblox dan diupload sebagai satu file | 15 aturan, nilai A–F: kekerasan suara, clipping, sambungan loop, jumlah suara, batas import |
 | **Kode** (`verify_static`, `verify_playtest`) | Luau bertipe ketat, format, lint, cek tipe, unit test, playtest berskenario | StyLua, selene, luau-lsp, dan Lune |
 | **Sinkronisasi Studio** (`studio_*`, `snapshot_*`) | Kirim ke Studio, tarik suntingan Studio, snapshot dan pemulihan | Kode persetujuan rencana, deteksi konflik, cek baca-ulang |
 
@@ -208,16 +210,17 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **`verify_playtest`:** menjalankan skenario playtest JSON terhadap Studio sungguhan atau tiruan.
 
 ### 3. Engine pemodelan 3D (`model_build`)
-- **19 primitif parametrik:** `part`, `group`, `room` (plus `detailPass` pilaster dan cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **20 jenis node parametrik:** `voxel` (grid warna berlapis yang digabung menjadi sedikit balok), `part`, `group`, `room` (plus `detailPass` pilaster dan cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
 - **8 kit genre dan 8 palet gaya:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Permukaan, VFX, dan metadata streaming:** PBR `SurfaceAppearance`, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, dan `ModelStreamingMode: "Atomic"` otomatis (Model 12–120 part).
-- **12 aturan QA spasial:** mendeteksi z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`.
+- **Rakitan weld dan model prosedural:** `assembly: "welded"` me-weld semua part ke satu root sehingga properti bergerak sebagai satu kesatuan; `format: "procedural"` menulis `ProceduralModel` yang atributnya mengganti warna, membuang detail, dan mengubah ukuran di Studio.
+- **14 aturan QA spasial:** mendeteksi part lepas di rakitan weld, part kecil yang memberi bayangan, z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`.
 
 ### 4. World building, terrain, dan pencahayaan (`world_build`)
-- **6 bioma:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`.
-- **8 suasana `Future` lighting dan `Clouds`:** `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, sebagai tree `LightingRig` Rojo maupun skrip `luauApplier` `--!strict`.
-- **Generator `Workspace.Terrain`:** Luau `--!strict` berbasis `math.noise`, perataan area spawn, penyetelan air pantai, dan jeda `task.wait()` bertahap (160 kolom per jeda).
-- **8 aturan World QA (0–100, nilai A–F):** jarak pandang 10–30 detik ke landmark tinggi, ruang aman spawn (`spawn-clutter`), zona tidak tumpang tindih, keberadaan atmosfer, anggaran lampu bayangan, dan mode streaming.
+- **10 bioma:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`, `desert-canyon`, `snowy-peaks`, `volcanic-crater`, `enchanted-forest`.
+- **8 suasana pencahayaan dan `Clouds`** (masing-masing mengatur `LightingStyle`, `PrioritizeLightingQuality`, dan `Workspace.GlobalWind`; `Technology` yang sudah deprecated tidak pernah ditulis): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, sebagai tree `LightingRig` Rojo maupun skrip `luauApplier` `--!strict`.
+- **Generator `Workspace.Terrain`:** Luau `--!strict` yang menulis voxel halus 4 stud dengan `WriteVoxels` per potongan, material dan warna per bioma, air, dan hanya membersihkan kotaknya sendiri (tidak pernah seluruh map).
+- **10 aturan World QA (0–100, nilai A–F):** bayangan lembut pada gaya pencahayaan yang mengabaikannya, upaya mengatur `Technology`, jarak pandang 10–30 detik ke landmark tinggi, ruang aman spawn (`spawn-clutter`), zona tidak tumpang tindih, keberadaan atmosfer, anggaran lampu bayangan, dan mode streaming.
 
 ### 5. Engine UI native ala ForgeGUI (`gui_build`)
 - **10 tema dasar:** `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`, masing-masing dengan warna, gaya, dan font sendiri. Tidak ada yang memakai aksen indigo atau ungu sebagai bawaan.
@@ -227,20 +230,29 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
 
 ### 6. Engine animasi karakter (`anim_build`)
-- **22 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emote (`wave`, `cheer`, `dance`), dan makhluk (`pet-hop`, `pet-float`); 6 paket (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
+- **37 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), gerakan (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emote (`wave`, `cheer`, `dance`, `victory`), dan makhluk (`pet-hop`, `pet-float`); 9 paket (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
 - **Klip keyframe kustom dan rig kustom** dengan marker gameplay (`Hit`, `TrailOn`, `Release`...), layer tubuh atas, mirror, dan intensitas.
-- **AnimGraph** (state machine ala Anim Blueprint dengan blend space kecepatan, slot aksi, dan VFX dari marker) serta **IKRig** (foot planting, head look-at, hand reach di `IKControl`), keduanya runtime `--!strict` statis.
+- **AnimGraph** (state machine ala Anim Blueprint dengan blend space kecepatan, strafe terarah untuk kamera shift-lock, state jongkok, berenang, dan duduk, slot aksi, serta VFX dan suara dari marker) serta **IKRig** (foot planting, head look-at, hand reach di `IKControl`), keduanya runtime `--!strict` statis.
 - **13 aturan Anim QA** (A–F): loop patah, root drift, batas sendi, pose melompat, antisipasi atau marker hit yang hilang, prioritas. Publikasi klip tetap langkah manual di Studio.
 
 ### 7. Engine VFX ala Niagara (`vfx_build`)
 - **Sistem, bukan emitter tunggal:** partikel, beam, trail, dan shell dengan pengaturan spawn/shape/init/update/render, lampu, timeline 10 event (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...), dan skalabilitas low/medium/high.
-- **28 preset** (combat, sihir, sci-fi, lingkungan, hadiah, gerakan) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
+- **36 preset** (combat, efek status, sihir, sci-fi, lingkungan dengan hujan, salju, dan badai yang mengikuti angin, hadiah seperti loot beam dan kembang api, gerakan) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
 - **Runtime `VfxPlayer`:** putar di part, attachment, model, atau posisi, ikuti target, beam ke target bergerak, tier kualitas, culling jarak, anggaran efek aktif, camera shake yang aksesibel, dan pembersihan otomatis.
-- **13 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder.
+- **`VfxPlayer.projectile`** menerbangkan fireball (atau efek loop apa pun) ke sebuah titik atau target yang bergerak, melengkung, lalu memutar efek tumbukan saat tiba.
+- **Tekstur partikel buatan sendiri** (`mode: "textures"`): delapan lembar flipbook (bintang, tetesan air, pecahan, daun, kepulan asap, api...) digambar RGblox, masing-masing diupload sekali.
+- **15 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder. Juga goresan yang terjepit ke arah yang salah dan angin tanpa drag.
+
+### 7b. Engine suara dan musik (`sfx_build`)
+- **RGblox membuat suaranya sendiri:** synthesizer offline (osilator, noise, FM, senar petik, lonceng, filter) me-render 50 preset dalam 13 paket (UI, pickup, combat, sihir, sci-fi, gerakan, langkah kaki sesuai material lantai, ambience) dan resep Anda sendiri.
+- **Loop musik dalam 6 genre** (`lofi`, `chiptune`, `upbeat`, `epic`, `ambient`, `spooky`), disusun dari teori musik dan seed: sesuai kunci nada, bar utuh, tanpa sambungan terdengar.
+- **Sekali upload:** semua suara dan loop masuk ke satu sound atlas yang Anda upload sekali; RGblox tidak pernah mengupload. Sebelum itu, suara yang punya padanan suara bawaan client Roblox sudah berbunyi.
+- **`SfxPlayer` di Audio API:** bus dan mixer volume, batas jumlah suara, cooldown, ducking, suara 3D di part, langkah kaki, suara tombol, event dari server ke client, crossfade musik; marker animasi dan timeline VFX juga bisa membunyikan suara.
+- **15 aturan SFX QA** (A–F): kekerasan suara, clipping, sambungan loop, DC offset, variasi, anggaran suara, batas import Roblox.
 
 ### 8. Mode hemat token (`compact_prompt` dan `skill_load`)
 - Skema tool MCP satu baris, `<rgblox_rules>` ringkas, dan `skill_load` sesuai kebutuhan (memuat dokumen skill dan referensi tanpa frontmatter).
-- 12 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
+- 13 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
 
 </details>
 
@@ -306,7 +318,7 @@ Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah 
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>22 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (20 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · runtime Luau"]
+    AI["Claude Code / Google Antigravity<br/>23 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
     MCP <--> Studio["MCP Roblox Studio<br/>place live"]
     Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
 ```
@@ -321,7 +333,7 @@ flowchart LR
 | **Proyek dan status** | `project_inspect`, `project_validate`, `sourcemap_generate`, `rgblox_status`, `rojo_build` *(khusus proyek Rojo)* |
 | **Sinkronisasi dan pemulihan Studio** | `studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest` |
 | **Verifikasi** | `verify_static`, `verify_playtest` |
-| **Builder (`.model.json` / Luau `--!strict`)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build` |
+| **Builder (`.model.json` / Luau `--!strict`)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`, `sfx_build` |
 | **Optimasi token** | `skill_load`, `compact_prompt` |
 
 </details>
@@ -349,11 +361,12 @@ flowchart LR
 | `v:` / `/verify` | Cek statis | Menjalankan `verify_static`, 1 baris per tahap |
 | `p:` / `/push` | Sinkronisasi Studio | Dry-run `studio_push`, tampilkan `plan_hash` dan daftar hapus, tunggu persetujuan (handoff: langsung diterapkan) |
 | `d:` / `/doctor` | Diagnostik | Tabel ringkas lewat `rgblox_status` |
-| `3d:` / `/model` | Aset 3D | Siluet R15 -> `model_build` (19 jenis) -> bereskan 12-rule QA -> output |
+| `3d:` / `/model` | Aset 3D | Siluet R15 -> `model_build` (20 jenis) -> bereskan 14-rule QA -> output |
 | `ui:` / `/ui` | GUI game | Tema + gaya + palet -> `gui_build` (ikon, tanpa emoji) -> QA nilai A -> output + controller |
-| `w:` / `/world` | World dan pencahayaan | Bioma + jarak pandang 10–30 detik + `Future` lighting + Terrain -> `world_build` -> QA nilai A |
+| `w:` / `/world` | World dan pencahayaan | Bioma + jarak pandang 10–30 detik + gaya pencahayaan dan angin + Terrain -> `world_build` -> QA nilai A |
 | `a:` / `/anim` | Animasi karakter | Generator/paket + gaya -> `anim_build` -> Anim QA nilai A -> klip + AnimGraph |
 | `fx:` / `/vfx` | VFX | Preset/varian + palet -> `vfx_build` -> VFX QA nilai A -> template + `VfxPlayer` |
+| `sfx:` / `/sfx` | Suara | Paket/cue/musik -> `sfx_build` -> SFX QA nilai A -> atlas (sekali upload) + `SfxPlayer` |
 
 </details>
 

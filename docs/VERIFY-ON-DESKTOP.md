@@ -24,8 +24,8 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 /plugin install rgblox@rgblox
 ```
 
-Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 22 skills,
-5 agents, hooks and 1 MCP server (20 tools).
+Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 23 skills,
+5 agents, hooks and 1 MCP server (21 tools).
 
 ## 2. Doctor
 
@@ -213,6 +213,75 @@ format (`.model.json` or Luau builder) used.
 4. On `codes`, click the text box: it reads "Enter code" until you type, and the status line under REDEEM stays empty
    until your own script writes the server's answer into it.
 
+## 18. Sound kit and atlas
+
+1. Ask `sfx: ui, pickups and movement packs plus a lofi lobby theme`. Check the dry run (QA `A`, the silent cues
+   listed), approve `sfx_build mode="render" write=true`, and listen to `assets/sfx/sfx-atlas.wav` outside Studio.
+2. Upload the WAV (Asset Manager > Import), then `sfx_build mode="record" asset="rbxassetid://<id>" write=true` and
+   `sfx_build write=true`; push.
+3. Play (F5). In the client command bar:
+   `local S = require(game.ReplicatedStorage.Shared.RGblox.SfxPlayer) S.play("coin") task.wait(1) S.play("level-up")`.
+   Expected: each cue plays only its own slice of the atlas (no neighbouring sound before or after it).
+4. `local S = require(game.ReplicatedStorage.Shared.RGblox.SfxPlayer) S.playMusic("lobby-theme", 2)`. Expected: the
+   loop fades in and repeats with no click or gap at the loop point (listen for a minute); `S.setVolume("music", 0.2, 1)`
+   lowers it smoothly; `S.stopMusic(2)` fades it out.
+5. Before step 2 (atlas not recorded), `ui-click`, `jump` and `land` play their client sounds and `coin` stays silent.
+
+## 19. 3D sound, listener and footsteps
+
+1. With the kit from step 18, run `local S = require(game.ReplicatedStorage.Shared.RGblox.SfxPlayer) S.play("explosion", workspace.Baseplate.Position + Vector3.new(40, 4, 0))`
+   while turning the camera. Expected: the sound pans with direction and is quieter far away.
+2. Repeat with `SoundService.DefaultListenerLocation` set to `Character`, `Camera` and `None`. Expected: positional
+   sound in all three (SfxPlayer makes a camera listener for `None`).
+3. Add the `footsteps` pack, call `S.bindFootsteps(game.Players.LocalPlayer.Character)` and walk over Grass, Wood and
+   Metal parts. Expected: steps at walking pace, a different sound per material, none while standing or jumping.
+
+## 20. World lighting, wind and terrain
+
+1. Ask `w: desert-canyon with terrain`. Push and run the lighting applier and the terrain script.
+2. Expected: `Lighting.LightingStyle` and `PrioritizeLightingQuality` match the mood and `Technology` was not touched;
+   `Workspace.GlobalWind` is set and grass and clouds drift with it.
+3. Expected: smooth terrain inside the build box only; terrain the place already had outside the box is untouched.
+
+## 21. 3D: welded, voxel and procedural models
+
+1. Ask `3d: a welded treasure chest` and push. Unanchor nothing by hand; move the model with its PrimaryPart in a
+   script. Expected: every part moves together and nothing falls apart in play mode.
+2. Ask for a voxel creature. Expected: few parts, no flicker where faces meet.
+3. Ask for the chest with `format: "procedural"` and push. Change `Color1` and `Detail` in the ProceduralModel's
+   attributes and resize it. Expected: the model regenerates with the new colour, without detail parts, at the new size.
+
+## 22. Animation: movement, martial, mage
+
+1. Ask `a: graph with locomotion, movement-plus and martial packs, with sounds`. Push and play.
+2. Turn on Shift Lock and walk backwards and sideways. Expected: WalkBack and the strafes play instead of the forward
+   walk; turning Shift Lock off returns to the normal walk.
+3. Swim in terrain water and sit on a Seat. Expected: Swim and Sit play. From the command bar,
+   `require(game.ReplicatedStorage.Shared.RGblox.AnimGraph).get(game.Players.LocalPlayer.Character):setParam("crouching", true)`
+   crouches; walking then plays CrouchWalk.
+4. `...:playAction("Roll")` and `...:playAction("SpinAttack")`. Expected: one full forward roll and one full turn, no
+   part spinning the wrong way. Set `Humanoid.BreakJointsOnDeath = false`, reset the character: Death plays and stays
+   down. Footsteps and hits play their sounds.
+
+## 23. VFX: new presets, wind, streaks, projectiles and texture sheets
+
+1. Ask `fx: bundle rain, storm, stun-stars, burn, electric-shock, poof, loot-beam, fireworks, water-splash, charge-up`.
+   Push and play each (`VfxPlayer.play`).
+2. Expected: rain and storm fill their whole 60x60 and 70x70 area (not one point in the sky), drops and sparks are thin
+   streaks along their travel, and with `Workspace.GlobalWind` set the rain slants with it.
+3. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.projectile("fireball", workspace.Baseplate.Position + Vector3.new(0, 5, 0), workspace.Baseplate.Position + Vector3.new(60, 5, 0), { arc = 6, impact = "explosion" })`.
+   Expected: the fireball flies in an arc, faces its travel and explodes on arrival.
+4. `vfx_build mode="textures" write=true`; upload `flame.png`, `star.png` and `smoke-puff.png`; record their ids; rebuild
+   `burn`, `stun-stars` and `poof`. Expected: upright flickering flames, each star particle keeps one star shape (the
+   frame may change slowly), puffs swell and break up over their life.
+
+## 24. Playtest input steps and the subagent guard
+
+1. Run a `verify_playtest` scenario with `move_to`, `keys` and `wait_until` steps. Expected: the character walks and
+   jumps; `wait_until` passes once its condition holds and fails after its timeout.
+2. A scenario `call` step naming a Studio tool outside the allowlist is refused without running.
+3. Ask Claude to use Studio's `subagent`. Expected: RGblox's guard asks first (outside handoff).
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -236,6 +305,13 @@ format (`.model.json` or Luau builder) used.
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
+| 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |
+| 19 | 3D sound, listener locations and footsteps by material | | | | | |
+| 20 | World lighting (LightingStyle, wind) and terrain kept inside its box | | | | | |
+| 21 | Welded, voxel and procedural models | | | | | |
+| 22 | Animation: strafes in shift-lock, crouch, swim, sit, roll, spin, held death, sounds | | | | | |
+| 23 | VFX: area weather, streaks, wind, projectiles, generated texture sheets | | | | | |
+| 24 | Playtest input steps and the subagent guard | | | | | |
 
 ## Owner reports
 

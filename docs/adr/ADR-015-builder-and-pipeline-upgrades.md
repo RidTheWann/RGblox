@@ -96,7 +96,23 @@ defects in what RGblox ships, platform features RGblox does not use yet, and new
 
 ## Evidence
 
-Filled in as the work lands (tests per item in `tests/`; `docs/CAPABILITIES.md` rows; `docs/PROGRESS.md` Phase 15).
+Tests in `tests/upgrades.test.ts` unless noted; Studio behaviour stays unverified until `docs/VERIFY-ON-DESKTOP.md`
+steps 20-24 report back.
+
+- World: no mood emits `Technology`; every mood's Luau applier runs under Lune and sets style, quality and wind;
+  terrain writes smooth voxels inside its box, clears only that box and names documented materials; scripts pass
+  luau-lsp `--!strict` and selene; four new biomes compile at grade A; the two lighting QA rules fire.
+- Guard: Studio's `subagent` is asked about outside handoff and passes in handoff. Playtest: tools outside the
+  allowlist are refused without being called; `move_to`, `keys`, `mouse` and `wait_until` drive the mocked tools.
+- 3D: voxel grids merge greedily without z-fighting; welded assemblies unanchor all but the root and weld to it; QA
+  flags loose parts and tiny shadow casters; `format: "procedural"` regenerates under Lune and Rojo resolves its ref.
+- Animation: all 37 generators compile with no QA issues in every style on R15 and R6 (`tests/motion.test.ts`); gaits
+  mark foot contacts and mirroring swaps them; full turns ignore intensity; QA measures the arc between keys
+  (a quarter turn read as 2,571 deg/s before) and accepts an angle's 360-degree twin; `directionState` under Lune;
+  graphs gain Crouch, Swim, Sit, directional clips and a held Death.
+- VFX: eight presets compile with no issues and name existing cues; weather and smoke follow the wind with drag;
+  every `VelocityParallel` streak has a negative squash; no shaped emitter sits under an Attachment; the two new QA
+  rules fire; `_projectileStep` under Lune; all 36 presets build with Rojo (`tests/motion.test.ts`).
 
 ## Consequences
 

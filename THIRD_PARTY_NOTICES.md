@@ -54,6 +54,13 @@ Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the 
   Rig, Niagara): concepts only, for ADR-011. No engine code, assets or text are used.
 - W3C Web Content Accessibility Guidelines 2: the relative-luminance and contrast-ratio formulas, reimplemented in
   `packages/mcp-server/src/core/color.ts` (ADR-013).
+- W3C Web Audio API (BiquadFilterNode): the biquad filter formulas, reimplemented in
+  `packages/mcp-server/src/core/audio/dsp.ts` (ADR-014).
+- ITU-R BS.1770 loudness (K-weighting, gating): the standard was not reachable from the sandbox; the filter design
+  constants were read from libebur128 (MIT) as numbers and the measurement reimplemented (ADR-014).
+- Published algorithms reimplemented from their descriptions: two-operator FM synthesis (Chowning, 1973), plucked
+  strings (Karplus and Strong, 1983), PolyBLEP band-limited edges, Voss-McCartney pink noise, the mulberry32 generator,
+  FNV-1a hashing and the murmur3 finalizer (both public domain), and free-free bar mode ratios for bells (ADR-014/016).
 
 VFX presets refer to Roblox's built-in particle textures (`rbxasset://textures/particles/*`) by path; those files ship
 with Roblox Studio and the client, not with RGblox.
@@ -77,6 +84,9 @@ with Roblox Studio and the client, not with RGblox.
 | Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
 | Owner-supplied reference sheet of Roblox item icons (source not given) | unknown (style only; nothing traced or copied) | 3D finish: objects seen from the top left with thin walls, two-step cel tones, white glints and four-point sparkles, a navy outline (ADR-013) |
 | Inigo Quilez, "2D distance functions" and "Smooth minimum" (iquilezles.org/articles/distfunctions2d, /articles/smin) | articles (formulas only; no code copied) | The rounded-box distance, distances to a polygon's edges and the polynomial smooth minimum, reimplemented for the 3D finish's height field (`src/core/icon-3d.ts`, ADR-013); polygons are signed by winding number instead, like RGblox's rasterizer |
+| sfxr (Tomas Pettersson, 2007) | MIT | A small parameter set (slide, envelope, filter, arpeggio) for game sound recipes (ADR-014) |
+| libebur128 (Jan Kokemüller) | MIT | BS.1770 K-weighting constants and gating steps, as numbers (ADR-014) |
+| Paid generator services (for example ForgeGUI's generation tools) | proprietary (method only, observed from their tool list) | Prompt to structured spec, generate, check, retry: RGblox's offline music and texture generators (ADR-016) |
 | Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
 Roblox, Roblox Studio and related marks belong to Roblox Corporation. Unreal Engine and Niagara are trademarks of

@@ -73,9 +73,21 @@ the bus faders, the device output and, when the place has none, a listener).
 
 ## Evidence
 
-Filled in as the work lands: tests in `tests/sfx.test.ts` (synth determinism, filter coefficients against the BS.1770
-table, loudness, WAV round trip, atlas layout, QA rules, every preset at grade A, config and runtime with Lune,
-luau-lsp/selene/StyLua, `rojo build`), `tests/bundle.test.ts` (21 tools), `scripts/check-plugin.mjs`.
+- `tests/sfx.test.ts`, "audio DSP core": biquads follow the Web Audio formulas; K-weighting at 48 kHz equals the
+  BS.1770 coefficient tables; a 997 Hz sine at -20 dBFS peak reads -23.0 LUFS; WAV round trips (16-bit, 24-bit,
+  float); renders are deterministic; loudness lands on target under the peak ceiling with no DC; loops are seamless.
+- "sound kits": all 50 presets render on target (peak under -1 dBFS, near -18 LUFS, no DC, seamless loops, short
+  one-shots) and sound like their family (UI ticks short and bright, explosions low and long, by spectral centroid);
+  every pack compiles at grade A; the atlas stays inside Roblox's import limits; client sounds play before the atlas
+  id is recorded and every cue plays from the atlas after; each of the 15 SFX QA rules fires on a kit built to break
+  it; `inspect` flags WAVs Roblox would refuse.
+- The config type-checks under `--!strict`, passes selene and is StyLua-formatted; SfxPlayer's helpers and its voice
+  graphs (2D through a bus fader, 3D through an emitter with its rolloff) run under Lune.
+- `sfx_build` dry-runs, writes, refuses foreign files, renders one deterministic atlas, records the id and builds with
+  it; `sfx:` shorthand; curated properties; VFX cues and animation sound markers reach their runtimes.
+- `tests/bundle.test.ts`: the committed bundle lists 21 tools. `scripts/check-plugin.mjs`: 23 skills, 21 tools.
+- Not verified on the desktop yet: Studio playback of atlas regions, 3D rolloff and listener placement
+  (`docs/VERIFY-ON-DESKTOP.md` steps 18-19).
 
 ## Consequences
 
