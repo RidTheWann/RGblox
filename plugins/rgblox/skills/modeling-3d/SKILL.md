@@ -1,6 +1,6 @@
 ---
 name: modeling-3d
-description: Design and build production-grade 3D models, props, buildings, vehicles, weapons, and trending Roblox genre kits using RGblox's `model_build` engine (19 primitives incl. wedge/pillar/tree/fence/light_fixture/catenary/boulder/dome/frame_trim/prop_cluster/hinge_door, 8 genre templates, 8 style palettes, mirror/radial/repeat, PBR SurfaceAppearance, Decal/Texture/Particles/Fire, ModelStreamingMode, 12-rule Future-lighting spatial QA, `.model.json` or `--!strict` Luau output) or Studio's AI/CSG tools. Use when creating, editing, scaling, or QA-checking 3D objects or structures. Not for 2D ScreenGui layouts (`rgblox:ui`), full multi-zone world layouts (`rgblox:world-lighting`), Creator Store moderation/licensing rules (`rgblox:assets`), or character animation and gameplay VFX (`rgblox:animation`, `rgblox:vfx`).
+description: Design and build production-grade 3D models, props, buildings, vehicles, weapons, and trending Roblox genre kits using RGblox's `model_build` engine (20 node kinds incl. wedge/pillar/tree/fence/light_fixture/catenary/boulder/dome/frame_trim/prop_cluster/hinge_door/voxel, welded assemblies, 8 genre templates, 8 style palettes, mirror/radial/repeat, PBR SurfaceAppearance, Decal/Texture/Particles/Fire, ModelStreamingMode, 14-rule spatial QA, `.model.json`, `--!strict` Luau or ProceduralModel output) or Studio's AI/CSG tools. Use when creating, editing, scaling, or QA-checking 3D objects or structures. Not for 2D ScreenGui layouts (`rgblox:ui`), full multi-zone world layouts (`rgblox:world-lighting`), Creator Store moderation/licensing rules (`rgblox:assets`), or character animation and gameplay VFX (`rgblox:animation`, `rgblox:vfx`).
 allowed-tools: mcp__plugin_rgblox_rgblox__model_build mcp__plugin_rgblox_rgblox__project_inspect mcp__plugin_rgblox_rgblox__project_validate mcp__plugin_rgblox_rgblox__studio_diff Read Glob
 ---
 
@@ -12,10 +12,10 @@ Follow this pipeline for every 3D request:
 2. **Clarify, pick style & scale to R15**: establish silhouette, genre palette (`anime`, `horror`, `cozy`, `tactical`, `cyberpunk`, `simulator`, `glam`, `fantasy`), and stud dimensions (`references/proportions-and-pbr.md`).
    - R15 avatar: `5.5` studs tall, `2` studs wide. Doors >= `4 x 7` studs, stair rise <= `1.2` studs, ceilings ~`10` studs.
 3. **Choose the best build path**:
-   - **Trending Kits & Parametric Builds**: use `model_build` with `template` (`horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`) + `style`, or custom 19-primitive blueprints (`references/blueprints.md`).
+   - **Trending Kits & Parametric Builds**: use `model_build` with `template` (`horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`) + `style`, or custom blueprints of 20 node kinds (`references/blueprints.md`).
    - **Organic/Sculpted Hero Meshes**: use Studio's `generate_mesh` / `generate_procedural_model` + `wait_job_finished` (guard asks), then wrap with `SurfaceAppearance` PBR and `MeshPart` fidelity settings.
    - **Boolean Cuts / Custom Holes**: use Studio's `GeometryService` (`SubtractAsync`/`UnionAsync`) in `execute_luau` only when segmented parts cannot represent the silhouette, then audit/pull.
-4. **Detail & Future-lighting pass (Macro -> Meso -> Micro)**:
+4. **Detail & lighting pass (Macro -> Meso -> Micro)**:
    - **Macro**: primary bounding volume and recognizable silhouette from 50+ studs away; set `streamingMode: "Atomic"` for 12–120 part hero/structure assemblies.
    - **Meso**: structural trim, `room` with `detailPass: true` (interior pilasters & cornices), `pillar`, `wedge`, `dome`, `arch`, `fence`, `frame_trim`, `hinge_door` (Servo + `ProximityPrompt`), wheels/spokes.
    - **Micro**: `SurfaceAppearance` PBR maps, `MaterialVariant`, `decals`, `textures`, `particles`, `fire`, `catenary` cables/festoon lights, seeded `boulder` & `prop_cluster` (`CanCollide: false, CanQuery: false`), `light_fixture` (volumetric `Beam` shafts + shadow-casting limits), `Highlight`.

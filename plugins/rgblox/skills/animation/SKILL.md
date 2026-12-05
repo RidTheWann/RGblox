@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox. It offers 22 procedural R15/R6 clips (idle, walk, run, jump, fall, land, climb, punch, 3-hit combo, sword slash, slap, throw, grab, carry, block, hit react, knockdown, wave, cheer, dance, pet hop/float) in smooth, snappy or weighty timing, and 6 packs (locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet). It also covers custom keyframe clips with markers, upper-body layering, an AnimGraph state machine with a speed blend space and marker-driven VFX, IK (foot planting, head look-at, hand reach), and a 13-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk/run cycles, emotes, an animation state machine, animation markers, or IK. Not for particle/beam effects (`rgblox:vfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading/publishing animations, which the owner does by hand in Studio.
+description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox: 37 procedural R15/R6 clips in smooth, snappy or weighty timing (locomotion, crouch, swim, sit, strafes and backpedal, roll, dash, punches, combos, kicks, sword, slaps, spin attack, ground slam, spellcasting, reactions, death, emotes, pets) in 9 packs, custom keyframe clips with markers, upper-body layering, an AnimGraph state machine (speed blend space, directional strafes for shift-lock cameras, crouch, swim, sit, marker VFX and sounds), IK (foot planting, head look-at, hand reach) and a 13-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk, run or strafe cycles, emotes, an animation state machine, animation markers, or IK. Not for particle effects (`rgblox:vfx`), sounds (`rgblox:sfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading or publishing animations, which the owner does by hand in Studio.
 allowed-tools: mcp__plugin_rgblox_rgblox__anim_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -32,11 +32,33 @@ static runtimes that play them. It works like an engine animation toolset:
    look-at on R15.
 7. Marker VFX: the graph maps markers to `vfx_build` presets (`Hit` -> `hit-spark@RightHand`, `TrailOn` ->
    `weapon-trail@RightHand`, `TrailOff` -> `stop:weapon-trail`). Build them with `vfx_build bundle=[...] write=true`
-   (the graph reply lists `vfx_needed`).
+   (the graph reply lists `vfx_needed`). `graph: { sfx: true }` also adds sound markers (`Footstep` -> `sfx:footstep`
+   by floor material, `Hit` -> `sfx:punch-hit@RightHand`...) played through SfxPlayer (`rgblox:sfx`).
 8. Publishing is manual: in Studio, right-click each KeyframeSequence > Save to Roblox, then paste the ids into
    `config.animations`. Until then Studio previews unpublished clips through temporary ids; live servers cannot.
 9. `/rgblox:push` (dry run first) to sync, then playtest. RGblox animations play in a live game in Studio (owner report
    R2); AnimGraph blending, IK and marker timing are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 13).
+
+## Packs and graph states
+
+| Pack | Clips |
+| --- | --- |
+| `locomotion` | idle, walk, run, jump, fall, land, climb |
+| `movement-plus` | crouch, crouch-walk, strafe-left, strafe-right, walk-back, swim, sit, roll, dash |
+| `brawler`, `martial` | punch, combo-3, block, hit-react, knockdown; kick, spin-attack, ground-slam, death |
+| `sword-fighter`, `steal-and-slap`, `mage` | sword-slash; slap, grab, carry, throw; cast (Charge, Release), victory |
+| `emotes`, `pet` | wave, cheer, dance; pet-hop, pet-float |
+
+With `locomotion` in the graph, movement clips become states, the rest actions (`playAction("Roll")`):
+
+- `Ground` blends Idle/Walk/Run by speed. With `walk-back` and the strafes it also holds `directional` clips: while
+  the character faces the camera (shift-lock, shooter cameras) and moves back or sideways,
+  `AnimGraph.directionState(Humanoid.MoveDirection, LookVector)` picks `WalkBack`, `StrafeLeft` or `StrafeRight`.
+- `Crouch` follows `graph:setParam("crouching", true)` from gameplay and blends Crouch into CrouchWalk at half the
+  walk speed. `Swim` and `Sit` follow the Humanoid's Swimming and Seated states.
+- `Death` plays on `Humanoid.Died` and freezes at its `Hold` marker; it needs `Humanoid.BreakJointsOnDeath = false`.
+- `roll` and `spin-attack` turn a full circle in quarter keys, because poses interpolate along the shortest rotation;
+  more than 180 degrees between two keys would turn the wrong way.
 
 ## Conventions (degrees, R15 faces -Z)
 

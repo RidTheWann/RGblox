@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Build Niagara-style game VFX with `vfx_build`: emitters (particles, beams, trails, shells) with spawn, shape, init, update and render settings, lights, a timeline (burst, enable, disable, tween, flash, shake, highlight, sound, jitter, flicker) and low/medium/high scalability. 28 presets: combat (hit spark, slap, slash, shockwave, explosion, muzzle flash), magic (aura, heal, portal, fireball, lightning, ice, poison), sci-fi (beam, teleport, shield), environment (campfire, rain, snow, fireflies, storm), rewards (cash, level-up, confetti, mutation aura in 14 variants) and movement (dash, footstep dust, weapon trail). Palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 13-rule VFX QA. Use when the user wants particles, hit or impact effects, ability VFX, auras, trails, beams, explosions, weather particles or reward bursts. Not for character animation clips (`rgblox:animation`), global Lighting/Atmosphere/post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Build Niagara-style game VFX with `vfx_build`: emitters (particles, beams, trails, shells), lights, a timeline and quality tiers. 36 presets: combat (hit spark, slap, slash, shockwave, explosion, muzzle flash, stun stars, burn, electric shock), magic (aura, heal, portal, fireball, lightning, ice, poison, charge-up, poof), sci-fi (beam, teleport, shield), environment (campfire, wind-following rain, snow and storm, fireflies, water splash), rewards (cash, level-up, confetti, loot beam, fireworks, mutation aura in 14 variants) and movement. Generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Use when the user wants particles, hit or impact effects, ability VFX, auras, trails, beams, explosions, weather or reward bursts. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -37,16 +37,37 @@ scales and cleans it up.
 
 | Need | Preset |
 | --- | --- |
-| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `impact-shockwave` |
-| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (loop, on the projectile), `lightning-strike` (sky to ground), `ice-shatter` |
+| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `impact-shockwave` (ground slam) |
+| Status effects | `stun-stars` (on the Head), `burn`, `electric-shock`, `poison-cloud` |
+| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (fly it with `VfxPlayer.projectile`), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
 | Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
 | Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport` |
-| Ambience | `campfire`, `fireflies`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them) |
+| Ambience | `campfire`, `fireflies`, `water-splash`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them); they follow `Workspace.GlobalWind` |
+| Spawning, items | `poof` (pets, NPCs, items appearing), `loot-beam` (drops; recolour per rarity), `fireworks` |
 | Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`) |
 | Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle) |
 
 Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weather, energy beam, weapon trail) run until
 `handle.stop()`. One-shots clean up by themselves.
+
+## Projectiles
+
+`VfxPlayer.projectile("fireball", hand, target, { speed = 70, arc = 4, impact = "explosion", onArrive = fn })` flies a
+looping system from a part or point to a point, or homes on a part, faces its travel, then stops it and plays the
+impact. Stopping the returned handle cancels the impact. Damage stays on the server; this is the client's picture.
+
+## Generated textures
+
+Built-in particle textures are a short list. `vfx_build mode="textures"` renders eight more (ADR-016): `star`,
+`dot`, `droplet`, `ring`, `shard`, `leaf` (random variants), `smoke-puff` (plays once over a particle's life) and
+`flame` (loops, kept upright). Each is one flipbook sheet, because a ParticleEmitter cannot use part of an image.
+
+1. `vfx_build mode="textures" write=true` writes `assets/vfx/textures/<name>.png` and `vfx-textures.json`.
+2. The owner uploads each PNG (Asset Manager > Import) and gives you its image id (not a decal id).
+3. `vfx_build mode="textures" texture="flame" asset="rbxassetid://<id>" write=true` records it; the id is kept only
+   while the pixels match.
+4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`, set on 24 preset emitters) use it with its
+   flipbook settings; unrecorded sheets fall back to the built-in texture.
 
 ## Design rules
 
@@ -56,8 +77,12 @@ Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weathe
 - Size curves grow then fade; transparency curves start near 0 and end at 1. Never pop out at full opacity.
 - Use `palette` instead of editing colors per emitter, so one preset serves every team, element or rarity.
 - Budget: under about 400 live particles per system on phones, at most 2 lights, no shadows, 10 emitters at most.
+- Streaks: with `orientation: "VelocityParallel"` use a negative `squash`; a positive one squeezes the particle along
+  its travel. Wind: `windAffectsDrag` needs a `drag` above 0, and drag slows falling particles, so add downward
+  `acceleration`. Area emitters need a shape on the root (or an offset volume part); under an Attachment a particle
+  spawns from one point.
 
-## VFX QA (13 rules)
+## VFX QA (15 rules)
 
 | Code | Severity | Fix |
 | --- | --- | --- |
@@ -73,6 +98,8 @@ Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weathe
 | `long-lifetime` | warning | Over 10 s in a one-shot delays cleanup |
 | `vfx-collision-waste` | warning | VFX parts: CanCollide, CanQuery, CanTouch false |
 | `placeholder-texture` | error | Replace `rbxassetid://0` with a real id or a built-in texture name |
+| `squash-orientation` | warning | `VelocityParallel` with positive `squash`: make it negative |
+| `wind-without-drag` | warning | `windAffectsDrag` needs `drag` above 0 |
 
 Score: 100 minus 20 per error and 6 per warning; ship grade `A`. `mode="inspect"` re-checks a `.model.json`.
 

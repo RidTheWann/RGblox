@@ -654,3 +654,15 @@ describe("procedural music loops (ADR-016)", () => {
     }
   });
 });
+
+describe("sfx skill references (D1)", () => {
+  it("keeps the JSON cue examples in the sfx references valid and grade A", () => {
+    const md = readFileSync(join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "sfx", "references", "recipes.md"), "utf8");
+    const cues = [...md.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]!) as SfxCueSpec);
+    assert.ok(cues.length >= 2);
+    for (const c of cues) assert.doesNotThrow(() => resolveCue(c), c.name);
+    const atlas = renderAtlas({ cues });
+    const kit = compileSfxKit({ cues }, recordAtlas(atlas.manifest, atlas.wav, "rbxassetid://99"));
+    assert.deepEqual(kit.qa.issues, [], JSON.stringify(kit.qa.issues));
+  });
+});

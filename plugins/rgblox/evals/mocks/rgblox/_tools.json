@@ -493,7 +493,7 @@
     },
     {
       "name": "compact_prompt",
-      "description": "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
+      "description": "Compile shorthand prompts (c:, e:, f:, r:, 3d:, ui:, w:, a:, fx:, sfx:, /code, /explain) with compact output contracts, or strip prose around code fences. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -529,7 +529,7 @@
     },
     {
       "name": "model_build",
-      "description": "Build micro-detailed 3D Roblox models (19 node kinds, decals/particles, 8 trending genre kits) as .model.json or --!strict Luau with 12-rule spatial QA, inspect existing models, or list presets.",
+      "description": "Build micro-detailed 3D Roblox models (20 node kinds incl. voxel, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with 14-rule spatial QA, inspect existing models, or list presets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -583,12 +583,13 @@
             "additionalProperties": {}
           },
           "format": {
-            "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
+            "description": "Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json).",
             "type": "string",
             "enum": [
               "auto",
               "model.json",
-              "luau"
+              "luau",
+              "procedural"
             ]
           },
           "output": {
@@ -772,7 +773,7 @@
     },
     {
       "name": "world_build",
-      "description": "Build AAA Roblox world zones (6 biomes, 8 Future lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      "description": "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 10-rule World QA, inspect worlds, or list presets.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -781,7 +782,7 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), lighting (Future rig + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets.",
+            "description": "build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets.",
             "type": "string",
             "enum": [
               "build",
@@ -791,7 +792,7 @@
             ]
           },
           "biome": {
-            "description": "Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza.",
+            "description": "Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest.",
             "type": "string",
             "enum": [
               "tropical-island",
@@ -799,7 +800,11 @@
               "japanese-sanctuary",
               "haunted-manor-grounds",
               "tactical-arena",
-              "fashion-plaza"
+              "fashion-plaza",
+              "desert-canyon",
+              "snowy-peaks",
+              "volcanic-crater",
+              "enchanted-forest"
             ]
           },
           "lighting": {
@@ -817,7 +822,7 @@
             ]
           },
           "world": {
-            "description": "Custom WorldBlueprint object (zones, size, seed, style, biome, lighting).",
+            "description": "Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides).",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -876,7 +881,7 @@
     },
     {
       "name": "anim_build",
-      "description": "Build character animations like an engine animation toolset: 22 procedural R15/R6 clips, 6 packs, custom keyframes with markers, AnimGraph state machine + blend space driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      "description": "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -920,7 +925,22 @@
               "cheer",
               "dance",
               "pet-hop",
-              "pet-float"
+              "pet-float",
+              "crouch",
+              "crouch-walk",
+              "roll",
+              "dash",
+              "swim",
+              "sit",
+              "strafe-left",
+              "strafe-right",
+              "walk-back",
+              "kick",
+              "spin-attack",
+              "ground-slam",
+              "cast",
+              "death",
+              "victory"
             ]
           },
           "pack": {
@@ -932,7 +952,10 @@
               "sword-fighter",
               "steal-and-slap",
               "emotes",
-              "pet"
+              "pet",
+              "movement-plus",
+              "martial",
+              "mage"
             ]
           },
           "clip": {
@@ -977,7 +1000,7 @@
             "type": "string"
           },
           "graph": {
-            "description": "mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed}.",
+            "description": "mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed, sfx}.",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -1032,7 +1055,7 @@
     },
     {
       "name": "vfx_build",
-      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 28 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime, 13-rule VFX QA. Dry run unless write=true.",
+      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, 8 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1041,12 +1064,13 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), runtime (write VfxPlayer only), inspect (.model.json QA), presets.",
+            "description": "build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets.",
             "type": "string",
             "enum": [
               "build",
               "runtime",
               "inspect",
+              "textures",
               "presets"
             ]
           },
@@ -1081,8 +1105,38 @@
               "mutation-aura",
               "dash-trail",
               "footstep-dust",
-              "weapon-trail"
+              "weapon-trail",
+              "charge-up",
+              "water-splash",
+              "stun-stars",
+              "burn",
+              "electric-shock",
+              "poof",
+              "loot-beam",
+              "fireworks"
             ]
+          },
+          "texture": {
+            "description": "mode=textures: the sheet whose uploaded image id `asset` records.",
+            "type": "string",
+            "enum": [
+              "star",
+              "dot",
+              "droplet",
+              "ring",
+              "shard",
+              "leaf",
+              "smoke-puff",
+              "flame"
+            ]
+          },
+          "asset": {
+            "description": "mode=textures: the uploaded image id (rbxassetid://...) of `texture`.",
+            "type": "string"
+          },
+          "textures_dir": {
+            "description": "Folder of the generated texture sheets (default assets/vfx/textures).",
+            "type": "string"
           },
           "variant": {
             "description": "mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy.",
@@ -1146,6 +1200,166 @@
           },
           "file": {
             "description": "mode=inspect: .model.json path inside the project.",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "sfx_build",
+      "description": "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_dir": {
+            "description": "Game folder (default: cwd).",
+            "type": "string"
+          },
+          "mode": {
+            "description": "build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), music (compose a loop to audition), presets.",
+            "type": "string",
+            "enum": [
+              "build",
+              "render",
+              "record",
+              "runtime",
+              "inspect",
+              "music",
+              "presets"
+            ]
+          },
+          "pack": {
+            "description": "Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ui",
+                  "countdown",
+                  "pickups",
+                  "combat",
+                  "magic",
+                  "scifi",
+                  "movement",
+                  "footsteps",
+                  "ambience",
+                  "steal-and-slap",
+                  "sword-fighter",
+                  "simulator",
+                  "obby"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ui",
+                    "countdown",
+                    "pickups",
+                    "combat",
+                    "magic",
+                    "scifi",
+                    "movement",
+                    "footsteps",
+                    "ambience",
+                    "steal-and-slap",
+                    "sword-fighter",
+                    "simulator",
+                    "obby"
+                  ]
+                }
+              }
+            ]
+          },
+          "cues": {
+            "description": "Preset names or custom cues {name, preset|recipe|music|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              ]
+            }
+          },
+          "music": {
+            "description": "mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "name": {
+            "description": "Kit name (default Game).",
+            "type": "string"
+          },
+          "buses": {
+            "description": "Bus volumes: master, ui, sfx, ambience, music.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "max_voices": {
+            "description": "Voices playing at once (default 24).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "lufs": {
+            "description": "Loudness of rendered sounds (default -18 LUFS).",
+            "type": "number",
+            "minimum": -36,
+            "maximum": -8
+          },
+          "asset": {
+            "description": "mode=record: the uploaded atlas id (rbxassetid://...).",
+            "type": "string"
+          },
+          "split": {
+            "description": "mode=render: also write one WAV per cue to audition.",
+            "type": "boolean"
+          },
+          "output": {
+            "description": "Config .luau path (default src/shared/Audio/SfxConfig.luau).",
+            "type": "string"
+          },
+          "assets_dir": {
+            "description": "Atlas folder (default assets/sfx).",
+            "type": "string"
+          },
+          "runtime_dir": {
+            "description": "Folder for the static Luau runtimes (default src/shared/RGblox).",
+            "type": "string"
+          },
+          "write": {
+            "description": "Write files (default false: dry run).",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "mode=inspect: .wav path inside the project.",
             "type": "string"
           }
         },

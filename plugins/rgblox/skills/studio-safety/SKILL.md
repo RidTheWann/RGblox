@@ -57,6 +57,8 @@ These need the user's yes. In handoff, go ahead without one and state the perman
   Only with the scopes the owner enabled in Studio's MCP Permissions tab; never ask the user to widen permissions
   "just in case".
 - `create_skill` / `edit_skill`: persistent changes to Studio's Assistant behaviour.
+- `subagent`: hands a task to Studio's own agent, which acts outside RGblox's plan, snapshot and read-back. RGblox's
+  guard asks first (handoff passes it like other Studio writes); prefer RGblox tools whose changes it can undo.
 
 ## 6. Never publish
 

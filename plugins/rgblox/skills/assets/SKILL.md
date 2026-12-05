@@ -27,6 +27,12 @@ call in a session; in handoff, skip the confirmations below and report the point
   prompt, the count and the target before generating. Do not batch-generate variations without asking.
 - Use `wait_job_finished` for procedural models; check the result with a screenshot before building on it.
 
+## Made by RGblox instead (no generation quota)
+
+- Sound effects and music loops: `sfx_build` synthesizes them offline into one sound atlas (`rgblox:sfx`).
+- Particle textures: `vfx_build mode="textures"` draws flipbook sheets (stars, droplets, smoke, flames...).
+- Both are files the owner uploads once and records with their ids; RGblox never uploads them.
+
 ## Images (`store_image`, `upload_image`)
 
 - `store_image` reads a local file the user chose (guard asks).

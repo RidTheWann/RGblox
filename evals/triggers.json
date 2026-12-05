@@ -387,6 +387,24 @@
         "Build a low-poly castle tower model.",
         "Write a cooldown module for abilities."
       ]
+    },
+    "sfx": {
+      "invocation": "model",
+      "should_trigger": [
+        "Add a coin pickup sound and a level-up jingle to my simulator.",
+        "My game is silent; give it footsteps that sound different on grass, wood and metal.",
+        "Make lofi background music for my lobby that loops cleanly.",
+        "Add click and hover sounds to every button in my shop menu.",
+        "I want sword hits and explosions to sound in 3D where they happen.",
+        "Add a music volume slider and lower the music while NPCs talk."
+      ],
+      "should_not_trigger": [
+        "Add an explosion particle effect with smoke and sparks.",
+        "Make a punch animation with a hit marker.",
+        "Turn on voice chat for my game.",
+        "Set up a golden hour Lighting preset.",
+        "Save player coins with DataStores."
+      ]
     }
   }
 }
