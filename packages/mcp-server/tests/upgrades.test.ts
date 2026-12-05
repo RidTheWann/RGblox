@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -9,7 +10,8 @@ import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, generateClip } from "../src/core
 import { compileAnim, compileAnimGraph } from "../src/core/anim-build.ts";
 import { compileClip, type ClipSpec } from "../src/core/anim.ts";
 import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
-import { compileVfx, VFX_PRESET_NAMES, VFX_PRESETS } from "../src/core/vfx.ts";
+import { compileVfx, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
+import { FLIPBOOK_GRID, GEN_TEXTURE_NAMES, generatedTextures, recordTexture, renderTextureSet, renderTextureSheet } from "../src/core/vfx-textures.ts";
 import { SFX_PRESET_NAMES } from "../src/core/sfx.ts";
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
@@ -683,5 +685,115 @@ print(require("@lune/serde").encode("json", out))
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(r.json, { half: [5, 0, 0, 5, false], arrive: [10, 0, 0, 10, true], arc: [5, 4, 0, 5, false], here: [0, 0, 0, 0, true] });
     assert.match(LUAU_RUNTIMES.VfxPlayer, /function VfxPlayer\.projectile\(/);
+  });
+});
+
+describe("vfx_build: generated particle texture sheets (ADR-016)", () => {
+  const sha = (b: Uint8Array): string => createHash("sha256").update(b).digest("hex");
+  const nodesOf = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodesOf)];
+  const emitter = (model: RojoModelNode, name: string): RojoModelNode => nodesOf(model).find((n) => n.className === "ParticleEmitter" && n.name === name)!;
+
+  it("every texture is a deterministic sheet: an exact grid multiple, transparent cell borders, soft alpha, distinct frames", () => {
+    for (const name of GEN_TEXTURE_NAMES) {
+      const a = renderTextureSheet(name);
+      assert.equal(sha(a.png), sha(renderTextureSheet(name).png), `${name}: same bytes`);
+      const [cols, rows] = FLIPBOOK_GRID[a.layout];
+      assert.equal(a.width, cols * a.cell, name);
+      assert.equal(a.height, rows * a.cell, name);
+      assert.ok(a.pad >= 4, `${name}: spacing between frames`);
+      const cellHashes: string[] = [];
+      for (let cy = 0; cy < rows; cy++) {
+        for (let cx = 0; cx < cols; cx++) {
+          let max = 0;
+          let soft = 0;
+          let lit = 0;
+          const alphas: number[] = [];
+          for (let y = 0; y < a.cell; y++) {
+            for (let x = 0; x < a.cell; x++) {
+              const al = a.rgba[((cy * a.cell + y) * a.width + cx * a.cell + x) * 4 + 3]!;
+              alphas.push(al);
+              const border = x < a.pad || y < a.pad || x >= a.cell - a.pad || y >= a.cell - a.pad;
+              if (border) assert.equal(al, 0, `${name} cell ${cx},${cy}: border pixel ${x},${y} must be transparent`);
+              if (al > 0) lit++;
+              if (al > 0 && al < 255) soft++;
+              max = Math.max(max, al);
+            }
+          }
+          assert.ok(max >= 200, `${name} cell ${cx},${cy}: peak alpha ${max}`);
+          assert.ok(soft / lit > 0.05, `${name} cell ${cx},${cy}: edges fall off softly (${soft}/${lit})`);
+          cellHashes.push(sha(Uint8Array.from(alphas)));
+        }
+      }
+      assert.equal(new Set(cellHashes).size, cellHashes.length, `${name}: every frame differs`);
+    }
+  });
+
+  it("the manifest records each sheet's grid and pixels; record keeps an id only for the same pixels", () => {
+    const set = renderTextureSet();
+    assert.deepEqual(Object.keys(set.manifest.textures).sort(), [...GEN_TEXTURE_NAMES].sort());
+    const flame = set.manifest.textures.flame!;
+    assert.equal(flame.layout, "Grid4x4");
+    assert.equal(flame.frames, 16);
+    assert.equal(flame.png, sha(set.files.flame!));
+    const rec = recordTexture(set.manifest, "flame", set.files.flame!, "555");
+    assert.equal(rec.textures.flame!.asset, "rbxassetid://555");
+    assert.throws(() => recordTexture(set.manifest, "flame", set.files.star!, "rbxassetid://1"), /does not match/);
+    assert.throws(() => recordTexture(set.manifest, "flame", set.files.flame!, "rbxassetid://0"), /not an asset id/);
+    assert.equal(renderTextureSet(rec).manifest.textures.flame!.asset, "rbxassetid://555", "unchanged pixels keep the id");
+    const stale = { ...rec, textures: { ...rec.textures, flame: { ...rec.textures.flame!, recordedPixels: "0".repeat(64) } } };
+    const redone = renderTextureSet(stale);
+    assert.equal(redone.manifest.textures.flame!.asset, undefined);
+    assert.deepEqual(redone.dropped, ["flame"]);
+  });
+
+  it("presets use a recorded sheet with its flipbook settings, else their built-in texture", () => {
+    const set = renderTextureSet();
+    let m = recordTexture(set.manifest, "flame", set.files.flame!, "rbxassetid://555");
+    m = recordTexture(m, "star", set.files.star!, "rbxassetid://777");
+    m = recordTexture(m, "smoke-puff", set.files["smoke-puff"]!, "rbxassetid://888");
+    const generated = generatedTextures(m);
+    assert.deepEqual(Object.keys(generated).sort(), ["flame", "smoke-puff", "star"]);
+    const burn = compileVfx({ preset: "burn", generated });
+    const flames = emitter(burn.model, "Flames");
+    assert.equal(flames.properties?.Texture, "rbxassetid://555");
+    assert.equal(flames.properties?.FlipbookLayout, "Grid4x4");
+    assert.equal(flames.properties?.FlipbookMode, "Loop");
+    assert.deepEqual(burn.qa.issues, []);
+    const stars = emitter(compileVfx({ preset: "stun-stars", generated }).model, "Stars");
+    assert.equal(stars.properties?.Texture, "rbxassetid://777");
+    assert.equal(stars.properties?.FlipbookLayout, "Grid2x2");
+    assert.equal(stars.properties?.FlipbookStartRandom, true);
+    const puffs = emitter(compileVfx({ preset: "poof", generated }).model, "Puffs");
+    assert.equal(puffs.properties?.FlipbookMode, "OneShot");
+    assert.equal(emitter(compileVfx({ preset: "burn" }).model, "Flames").properties?.Texture, VFX_TEXTURES.fire, "unrecorded: built-in fire");
+    let uses = 0;
+    for (const preset of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[preset].emitters) if (e.generated) uses++;
+    assert.ok(uses >= 10, `presets that can use generated sheets: ${uses}`);
+  });
+
+  it("vfx_build mode=textures renders the sheets, records an id, and builds use it", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no Studio"); } });
+      const dry = parseResult(await call("vfx_build", { mode: "textures" }));
+      assert.equal(dry.isError, false, dry.summary);
+      assert.match(dry.summary, new RegExp(`^Dry run particle textures: ${GEN_TEXTURE_NAMES.length} sheets`));
+      assert.equal(existsSync(join(dir, "assets/vfx/textures/flame.png")), false);
+      const w = parseResult(await call("vfx_build", { mode: "textures", write: true }));
+      assert.equal(w.isError, false, w.summary);
+      assert.ok(existsSync(join(dir, "assets/vfx/textures/flame.png")));
+      const rec = parseResult(await call("vfx_build", { mode: "textures", texture: "flame", asset: "rbxassetid://4242", write: true }));
+      assert.equal(rec.isError, false, rec.summary);
+      const built = parseResult(await call("vfx_build", { preset: "burn" }));
+      const flames = nodesOf(built.data.model as RojoModelNode).find((n) => n.name === "Flames")!;
+      assert.equal(flames.properties?.Texture, "rbxassetid://4242");
+      writeFileSync(join(dir, "assets/vfx/textures/ring.png"), "not ours");
+      rmSync(join(dir, "assets/vfx/textures/vfx-textures.json"));
+      const refused = parseResult(await call("vfx_build", { mode: "textures", write: true }));
+      assert.equal(refused.isError, true);
+      assert.match(refused.summary, /not written by vfx_build/);
+    } finally {
+      cleanup(dir);
+    }
   });
 });

@@ -32,7 +32,8 @@ that ship with the client.
    request into a spec (genre, key, tempo, seed; or texture kind, palette, frames). A deterministic generator built on
    domain rules renders the asset: music theory and synthesis for music, signed-distance shapes and seeded noise for
    textures. QA grades it (loudness, peak, loop seam, key; coverage, alpha falloff, cell borders). Iteration changes
-   the seed or the spec instead of re-rolling a model. Results go into the single-upload atlases of ADR-013/014.
+   the seed or the spec instead of re-rolling a model. Music joins the single-upload sound atlas of ADR-014;
+   each texture becomes one flipbook sheet, recorded like the icon atlas of ADR-013.
 
 ## Decision
 
@@ -53,12 +54,18 @@ that ship with the client.
   sidecar for auditioning.
 
 **Particle textures (`vfx_build`).**
-- Procedural textures (glow, spark, star, smoke puff, flame, ring, droplet, shard, leaf and others) drawn as
-  signed-distance shapes with alpha falloff and seeded noise, packed into one PNG atlas with transparent borders
-  around every cell (the creator docs warn that mip filtering bleeds between flipbook frames otherwise).
-- The atlas follows the icon-atlas pattern: rendered deterministically, uploaded once by the owner, its id recorded
-  only while the pixels match. With a recorded atlas, presets that name a generated texture use it with the right
-  flipbook grid; without one they keep the built-in textures.
+- Eight generated textures: `star`, `dot`, `droplet`, `ring`, `shard`, `leaf`, `smoke-puff` and `flame`, drawn as
+  signed-distance shapes with soft alpha falloff and seeded noise, in white so that `ParticleEmitter.Color` tints
+  them. Variant sheets (stars, droplets, shards, leaves) give each particle one random shape; `smoke-puff` plays once
+  over a particle's life as it swells and breaks up; `flame` loops.
+- One flipbook sheet per texture, not one shared atlas: a `ParticleEmitter` has no property that picks part of an
+  image (the icon atlas works because `ImageLabel` has `ImageRectOffset`), and a flipbook plays every cell of its
+  texture. Each sheet's size is an exact multiple of its grid, which Roblox requires, and every cell keeps a
+  transparent border, because the docs warn that mip filtering bleeds between frames otherwise. Sheets stay at 512 px
+  or less, as the docs advise smaller flipbooks for memory on phones.
+- Recording follows the atlas pattern: rendered deterministically, uploaded once per sheet by the owner, the image id
+  kept only while the pixels match. Preset emitters that name a sheet (24 of them) use the recorded id with its
+  flipbook settings and keep flames upright; until a sheet is recorded they use their built-in texture.
 
 ## Evidence
 
@@ -71,7 +78,14 @@ that ship with the client.
   with a murmur3 finalizer.
 - Mix balance was measured, not assumed: 72-85% of the energy of four genres sat below 120 Hz, a band phone speakers
   barely play. After rebalancing, the share is 29-67%.
-- Particle textures: evidence follows with their tests (plan Task C7).
+- `tests/upgrades.test.ts`, "generated particle texture sheets (ADR-016)": every sheet renders to the same bytes twice,
+  measures an exact multiple of its grid, keeps every cell border fully transparent, peaks above alpha 200 with soft
+  edges in every cell, and has no two identical frames; the manifest records grid and pixel hashes; `record` refuses
+  a PNG that differs from its manifest and an id survives a re-render only for unchanged pixels; presets switch to a
+  recorded sheet with its flipbook settings and keep their built-in texture otherwise; `vfx_build mode=textures`
+  renders, records, refuses foreign files, and builds pick the recorded id up.
+- The sheets were checked by eye on a contact sheet during development; that review removed needle-thin droplet
+  tips, flat-based flames and a hairline the soft edge left past each tip.
 
 ## Consequences
 

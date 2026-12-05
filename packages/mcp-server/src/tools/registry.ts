@@ -840,7 +840,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, 8 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

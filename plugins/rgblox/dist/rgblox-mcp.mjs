@@ -1068,10 +1068,10 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash2 = {};
+      const hash3 = {};
       for (const item of arr)
-        hash2[item] = true;
-      return hash2;
+        hash3[item] = true;
+      return hash3;
     }
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema) {
@@ -41602,18 +41602,18 @@ function compileModel3d(rawBlueprint) {
         const rad = deg * Math.PI / 180;
         const r = node2.radial.radius;
         let offset;
-        let rot2 = IDENTITY_MAT;
+        let rot3 = IDENTITY_MAT;
         if (axis === "y") {
           offset = [Math.cos(rad) * r, 0, Math.sin(rad) * r];
-          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(0, -deg, 0);
+          if (node2.radial.faceCenter !== false) rot3 = eulerToMat(0, -deg, 0);
         } else if (axis === "x") {
           offset = [0, Math.cos(rad) * r, Math.sin(rad) * r];
-          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(deg, 0, 0);
+          if (node2.radial.faceCenter !== false) rot3 = eulerToMat(deg, 0, 0);
         } else {
           offset = [Math.cos(rad) * r, Math.sin(rad) * r, 0];
-          if (node2.radial.faceCenter !== false) rot2 = eulerToMat(0, 0, deg);
+          if (node2.radial.faceCenter !== false) rot3 = eulerToMat(0, 0, deg);
         }
-        instances.push({ xf: composeTransform(xf, offset, rot2), tag: `${suffix}_${i + 1}` });
+        instances.push({ xf: composeTransform(xf, offset, rot3), tag: `${suffix}_${i + 1}` });
       }
     } else {
       instances.push({ xf, tag: suffix });
@@ -43099,14 +43099,14 @@ function corner(scale) {
   return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r42(Math.min(0.5, scale)), 0] } } };
 }
 function halfGradient(half, partRotation) {
-  let rot2 = (half - partRotation) % 360;
-  if (rot2 > 180) rot2 -= 360;
-  if (rot2 <= -180) rot2 += 360;
+  let rot3 = (half - partRotation) % 360;
+  if (rot3 > 180) rot3 -= 360;
+  if (rot3 <= -180) rot3 += 360;
   return {
     name: "HalfCut",
     className: "UIGradient",
     properties: {
-      Rotation: r42(rot2),
+      Rotation: r42(rot3),
       Transparency: numSeq([
         [0, 1],
         [0.499, 1],
@@ -47286,7 +47286,7 @@ function shadeTones(hex3) {
 var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
 function shadeFace(albedo, height, unit) {
   const { w, h } = albedo;
-  const smooth = blurMask({ w, h, a: height }, SMOOTH * unit).a;
+  const smooth2 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
   const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
   const out = newImage(w, h);
   const flat = LIGHT[2];
@@ -47302,8 +47302,8 @@ function shadeFace(albedo, height, unit) {
       if (a <= 0) continue;
       const xa = x > 0 ? x - 1 : 0;
       const xb = x < w - 1 ? x + 1 : w - 1;
-      const gx = (smooth[y * w + xb] - smooth[y * w + xa]) / 2;
-      const gy = (smooth[yb * w + x] - smooth[ya * w + x]) / 2;
+      const gx = (smooth2[y * w + xb] - smooth2[y * w + xa]) / 2;
+      const gy = (smooth2[yb * w + x] - smooth2[ya * w + x]) / 2;
       const nl = Math.sqrt(gx * gx + gy * gy + 1);
       const nx = -gx / nl;
       const ny = -gy / nl;
@@ -50393,8 +50393,9 @@ function iconsMode(rootAbs, a) {
 }
 
 // src/tools/motion.ts
+import { createHash as createHash5 } from "node:crypto";
 import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync7, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
+import { dirname, join as join10, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -50661,9 +50662,9 @@ function compileClip(spec) {
       const prev = out.get(part);
       const ez = easingDefault(k, pk);
       if (prev) {
-        const rot2 = prev.rot && pk.rot ? toAnglesXYZ(mul(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
+        const rot3 = prev.rot && pk.rot ? toAnglesXYZ(mul(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
         const pos2 = prev.pos && pk.pos ? lerpVec(prev.pos, pk.pos, 0.5) : pk.pos ?? prev.pos;
-        out.set(part, { ...rot2 ? { rot: rot2 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
+        out.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
       } else {
         out.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
       }
@@ -52316,6 +52317,7 @@ var RING = (name, color2, from, to, life, flat = true) => ({
   ],
   color: color2,
   texture: "shockwave",
+  generated: "ring",
   lightEmission: 1,
   ...flat ? { orientation: "VelocityPerpendicular" } : {},
   zOffset: 0.2
@@ -52397,7 +52399,7 @@ var VFX_PRESETS = {
     loop: false,
     duration: 0.5,
     emitters: [
-      { name: "Sparks", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
+      { name: "Sparks", generated: "dot", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
       FLASH("Flash", "primary", 3)
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
@@ -52410,7 +52412,7 @@ var VFX_PRESETS = {
     loop: false,
     duration: 0.7,
     emitters: [
-      { name: "Stars", burst: 10, rate: 0, lifetime: [0.35, 0.5], speed: [10, 16], spread: [180, 180], size: [[0, 1.2], [0.2, 1.6], [1, 0]], rotSpeed: [-360, 360], rotation: [0, 360], color: [[0, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Stars", generated: "star", burst: 10, rate: 0, lifetime: [0.35, 0.5], speed: [10, 16], spread: [180, 180], size: [[0, 1.2], [0.2, 1.6], [1, 0]], rotSpeed: [-360, 360], rotation: [0, 360], color: [[0, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, drag: 5 },
       RING("Ring", "accent", 0.5, 6, 0.3, false),
       { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 }
     ],
@@ -52453,7 +52455,7 @@ var VFX_PRESETS = {
     emitters: [
       FLASH("Core", [[0, "accent"], [0.3, "primary"], [1, "secondary"]], 9, 0.25),
       { name: "Fireball", burst: 14, rate: 0, lifetime: [0.5, 0.9], speed: [8, 16], spread: [180, 180], size: [[0, 3], [0.4, 6], [1, 2]], transparency: [[0, 0], [0.7, 0.4], [1, 1]], color: [[0, "primary"], [0.5, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.8, rotSpeed: [-120, 120], rotation: [0, 360], drag: 4 },
-      { name: "Smoke", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [1, 9]], transparency: [[0, 0.25], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2 },
+      { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [1, 9]], transparency: [[0, 0.25], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2 },
       { name: "Debris", burst: 30, rate: 0, lifetime: [0.6, 1.2], speed: [25, 45], spread: [180, 180], size: [[0, 0.4], [1, 0]], squash: [[0, -1], [1, -0.2]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, orientation: "VelocityParallel", acceleration: [0, -40, 0], drag: 1 },
       RING("Ring", "primary", 2, 22, 0.5)
     ],
@@ -52524,7 +52526,7 @@ var VFX_PRESETS = {
     duration: 0,
     size: [1, 1, 1],
     emitters: [
-      { name: "Core", rate: 40, lifetime: [0.2, 0.35], speed: [0.5, 1], spread: [180, 180], size: [[0, 1.6], [1, 0.2]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotSpeed: [-200, 200], rotation: [0, 360] },
+      { name: "Core", generated: "flame", rate: 40, lifetime: [0.2, 0.35], speed: [0.5, 1], spread: [180, 180], size: [[0, 1.6], [1, 0.2]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotSpeed: [-200, 200], rotation: [0, 360] },
       { name: "Embers", rate: 15, lifetime: [0.4, 0.7], speed: [1, 3], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0] },
       { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1 }
     ],
@@ -52563,7 +52565,7 @@ var VFX_PRESETS = {
     loop: false,
     duration: 1.2,
     emitters: [
-      { name: "Shards", burst: 16, rate: 0, lifetime: [0.6, 1], speed: [12, 22], spread: [180, 180], size: [[0, 0.5], [1, 0.3]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, acceleration: [0, -45, 0] },
+      { name: "Shards", generated: "shard", burst: 16, rate: 0, lifetime: [0.6, 1], speed: [12, 22], spread: [180, 180], size: [[0, 0.5], [1, 0.3]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, acceleration: [0, -45, 0] },
       { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6 },
       RING("Frost", "primary", 1, 9, 0.5)
     ],
@@ -52578,7 +52580,7 @@ var VFX_PRESETS = {
     size: [8, 3, 8],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
-      { name: "Cloud", rate: 10, shape: "sphere", shapeStyle: "Volume", lifetime: [2.5, 3.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 2], [1, 4]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightEmission: 0.2, lightInfluence: 0.7, rotSpeed: [-30, 30], rotation: [0, 360] },
+      { name: "Cloud", generated: "smoke-puff", rate: 10, shape: "sphere", shapeStyle: "Volume", lifetime: [2.5, 3.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 2], [1, 4]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightEmission: 0.2, lightInfluence: 0.7, rotSpeed: [-30, 30], rotation: [0, 360] },
       { name: "Bubbles", rate: 6, shape: "box", lifetime: [1, 1.6], speed: [1, 2], direction: "Top", size: [[0, 0.2], [0.8, 0.35], [1, 0]], color: "accent", texture: "glow", lightEmission: 0.6 }
     ]
   },
@@ -52634,7 +52636,7 @@ var VFX_PRESETS = {
     size: [1.6, 0.4, 1.6],
     scalability: { low: 0.5, medium: 0.8, high: 1 },
     emitters: [
-      { name: "Flames", rate: 18, shape: "box", direction: "Top", lifetime: [0.7, 1.1], speed: [2, 3.5], spread: [8, 8], size: [[0, 1.4], [0.6, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
+      { name: "Flames", generated: "flame", rate: 18, shape: "box", direction: "Top", lifetime: [0.7, 1.1], speed: [2, 3.5], spread: [8, 8], size: [[0, 1.4], [0.6, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 6, shape: "box", direction: "Top", lifetime: [1.2, 2], speed: [3, 6], spread: [25, 25], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0], drag: 1, windAffectsDrag: true },
       { name: "Smoke", rate: 4, offset: [0, 2.5, 0], direction: "Top", lifetime: [3, 4], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 4]], transparency: [[0, 0.6], [1, 1]], color: "#5a5550", texture: "smoke", lightInfluence: 1, rotSpeed: [-20, 20], rotation: [0, 360], drag: 0.4, acceleration: [0, 0.6, 0], windAffectsDrag: true }
     ],
@@ -52721,7 +52723,7 @@ var VFX_PRESETS = {
     size: [3, 6, 3],
     emitters: [
       { name: "Column", rate: 80, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], size: [[0, 0.5], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
-      { name: "Stars", burst: 20, rate: 0, offset: [0, 2.5, 0], lifetime: [0.8, 1.2], speed: [6, 12], spread: [180, 180], size: [[0, 0.6], [0.5, 0.8], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-200, 200], drag: 3 },
+      { name: "Stars", generated: "star", burst: 20, rate: 0, offset: [0, 2.5, 0], lifetime: [0.8, 1.2], speed: [6, 12], spread: [180, 180], size: [[0, 0.6], [0.5, 0.8], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-200, 200], drag: 3 },
       RING("Ring", "primary", 1, 9, 0.5)
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14, offset: [0, 3, 0] }],
@@ -52788,7 +52790,7 @@ var VFX_PRESETS = {
     loop: false,
     duration: 0.8,
     emitters: [
-      { name: "Dust", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3, windAffectsDrag: true }
+      { name: "Dust", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3, windAffectsDrag: true }
     ],
     timeline: burstAll(["Dust"])
   },
@@ -52825,7 +52827,7 @@ var VFX_PRESETS = {
     duration: 1.2,
     size: [2, 0.2, 2],
     emitters: [
-      { name: "Crown", burst: 28, rate: 0, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.55, 0.85], speed: [10, 17], spread: [28, 28], size: [[0, 0.3], [1, 0.12]], transparency: [[0, 0.15], [0.7, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
+      { name: "Crown", generated: "droplet", burst: 28, rate: 0, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.55, 0.85], speed: [10, 17], spread: [28, 28], size: [[0, 0.3], [1, 0.12]], transparency: [[0, 0.15], [0.7, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
       { name: "Spray", burst: 10, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [5, 9], spread: [60, 60], size: [[0, 0.15], [1, 0]], color: "accent", texture: "spark", lightInfluence: 1, acceleration: [0, -30, 0] },
       RING("Ring", "secondary", 1.5, 7, 0.6),
       { name: "Mist", burst: 6, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.8, 1.1], speed: [1, 2.5], spread: [70, 70], size: [[0, 1.4], [1, 3.4]], transparency: [[0, 0.55], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, drag: 1.5, windAffectsDrag: true }
@@ -52840,7 +52842,7 @@ var VFX_PRESETS = {
     duration: 0,
     size: [2.6, 0.2, 2.6],
     emitters: [
-      { name: "Stars", rate: 7, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [0.8, 1.2], size: [[0, 0], [0.25, 0.55], [0.75, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotation: [0, 360], rotSpeed: [-220, 220], lockedToPart: true },
+      { name: "Stars", generated: "star", rate: 7, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [0.8, 1.2], size: [[0, 0], [0.25, 0.55], [0.75, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotation: [0, 360], rotSpeed: [-220, 220], lockedToPart: true },
       { name: "Twinkle", rate: 10, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [0.4, 0.8], size: [[0, 0.22], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
     ]
   },
@@ -52853,7 +52855,7 @@ var VFX_PRESETS = {
     size: [2, 4.5, 1.2],
     scalability: { low: 0.5, medium: 0.8, high: 1 },
     emitters: [
-      { name: "Flames", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
+      { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
       { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#4a423c", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true }
     ],
@@ -52871,7 +52873,7 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Arc1", type: "beam", from: [-0.9, 1.6, 0.3], to: [0.8, -1.2, -0.3], width: [0.18, 0.12], segments: 8, curve: [1.2, -1], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Arc2", type: "beam", from: [0.9, 1.2, -0.2], to: [-0.7, -1.6, 0.2], width: [0.15, 0.1], segments: 8, curve: [-1, 1.2], color: [[0, "accent"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
-      { name: "Sparks", burst: 14, rate: 18, enabled: false, shape: "box", shapeStyle: "Surface", lifetime: [0.12, 0.25], speed: [6, 12], spread: [180, 180], size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+      { name: "Sparks", generated: "dot", burst: 14, rate: 18, enabled: false, shape: "box", shapeStyle: "Surface", lifetime: [0.12, 0.25], speed: [6, 12], spread: [180, 180], size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
     ],
     lights: [{ name: "Zap", color: "primary", brightness: 0, range: 10 }],
     timeline: [
@@ -52897,7 +52899,7 @@ var VFX_PRESETS = {
     duration: 1,
     size: [2, 2, 2],
     emitters: [
-      { name: "Puffs", burst: 14, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.55, 0.85], speed: [5, 8], spread: [180, 180], size: [[0, 1], [0.35, 2.2], [1, 2.6]], transparency: [[0, 0.05], [0.55, 0.25], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke-dense", lightInfluence: 0.6, drag: 5, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Puffs", generated: "smoke-puff", burst: 14, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.55, 0.85], speed: [5, 8], spread: [180, 180], size: [[0, 1], [0.35, 2.2], [1, 2.6]], transparency: [[0, 0.05], [0.55, 0.25], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke-dense", lightInfluence: 0.6, drag: 5, rotation: [0, 360], rotSpeed: [-60, 60] },
       { name: "Sparkles", burst: 10, rate: 0, lifetime: [0.4, 0.65], speed: [7, 11], spread: [180, 180], size: [[0, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, drag: 4, rotSpeed: [-200, 200] },
       FLASH("Flash", WHITE, 3, 0.1)
     ],
@@ -53127,8 +53129,13 @@ function particleNode(e, ctx) {
     ZOffset: e.zOffset ?? 0,
     LockedToPart: e.lockedToPart ?? false
   };
-  const tex = texture(e.texture, e.name, ctx);
+  const gen = e.generated && !ctx.textures[e.name] ? ctx.generated[e.generated] : void 0;
+  const tex = gen ? gen.id : texture(e.texture, e.name, ctx);
   if (tex) props.Texture = tex;
+  if (gen?.upright) {
+    props.Rotation = { NumberRange: [-6, 6] };
+    props.RotSpeed = { NumberRange: [-12, 12] };
+  }
   if (e.squash !== void 0) props.Squash = curve(e.squash, 0);
   if (e.orientation) props.Orientation = e.orientation;
   if (e.brightness !== void 0) props.Brightness = e.brightness;
@@ -53140,6 +53147,12 @@ function particleNode(e, ctx) {
     props.ShapeStyle = e.shapeStyle ?? "Volume";
     props.ShapeInOut = e.shapeInOut ?? "Outward";
     if (e.shapePartial !== void 0) props.ShapePartial = e.shapePartial;
+  }
+  if (gen && !e.flipbook && gen.layout !== "None") {
+    props.FlipbookLayout = gen.layout;
+    props.FlipbookMode = gen.mode;
+    props.FlipbookFramerate = { NumberRange: gen.fps };
+    props.FlipbookStartRandom = gen.startRandom;
   }
   if (e.flipbook) {
     props.FlipbookLayout = e.flipbook.layout;
@@ -53324,7 +53337,8 @@ function resolveSpec(spec) {
     scale,
     intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
     textures: spec.textures ?? {},
-    size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v))
+    size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v)),
+    generated: spec.generated ?? {}
   };
   const name = safeName(spec.name ?? (spec.preset ? `${pascal3(spec.preset)}${spec.variant ? pascal3(spec.variant) : ""}` : "CustomVfx"));
   return { def, ctx, name };
@@ -53512,6 +53526,305 @@ function analyzeVfx(root) {
 function analyzeVfxTree(node2) {
   if (node2.attributes?.RGbloxVfx !== void 0 || node2.className === "Part" && (node2.children ?? []).some((c) => /ParticleEmitter|Beam|Trail|Attachment/.test(c.className))) return [analyzeVfx(node2)];
   return (node2.children ?? []).flatMap((c) => analyzeVfxTree(c));
+}
+
+// src/core/vfx-textures.ts
+import { createHash as createHash4 } from "node:crypto";
+var FLIPBOOK_GRID = { None: [1, 1], Grid2x2: [2, 2], Grid4x4: [4, 4] };
+var PAD = 6;
+var smooth = (e0, e1, x) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+var clamp013 = (x) => Math.min(1, Math.max(0, x));
+function hash2(x, y, seed) {
+  let h = Math.imul(x, 668265261) ^ Math.imul(y, 374761393) ^ Math.imul(seed, 2654435769);
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489909);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function valueNoise(seed) {
+  const one = (x, y, periodY) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const wrap = (k) => periodY > 0 ? (k % periodY + periodY) % periodY : k;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, wrap(iy), seed);
+    const b = hash2(ix + 1, wrap(iy), seed);
+    const c = hash2(ix, wrap(iy + 1), seed);
+    const d = hash2(ix + 1, wrap(iy + 1), seed);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  return (x, y, octaves = 3, periodY = 0) => {
+    let sum = 0;
+    let amp = 1;
+    let norm2 = 0;
+    let f = 1;
+    for (let o = 0; o < octaves; o++) {
+      sum += amp * one(x * f, y * f, periodY > 0 ? periodY * f : 0);
+      norm2 += amp;
+      amp *= 0.5;
+      f *= 2;
+    }
+    return sum / norm2;
+  };
+}
+function sdPolygon(u, v, pts) {
+  let d = Infinity;
+  let inside2 = true;
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[(i + 1) % pts.length];
+    const ex = bx - ax;
+    const ey = by - ay;
+    const wx = u - ax;
+    const wy = v - ay;
+    const t = clamp013((wx * ex + wy * ey) / (ex * ex + ey * ey));
+    d = Math.min(d, Math.hypot(wx - ex * t, wy - ey * t));
+    if (ex * wy - ey * wx < 0) inside2 = false;
+  }
+  return inside2 ? -d : d;
+}
+var rot2 = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), -u * Math.sin(a) + v * Math.cos(a)];
+var GEN_TEXTURES = {
+  star: {
+    description: "Four soft-glow stars (4, 5, 6 and 8 points) as random variants: stun stars, sparkles, rewards.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    alpha: (u, v, c) => {
+      const points = [4, 5, 6, 8][c.frame];
+      const [ru, rv] = rot2(u, v, (c.rnd(1) - 0.5) * 0.6);
+      const r = Math.hypot(ru, rv);
+      const th = Math.atan2(rv, ru) + Math.PI / 2;
+      const edge = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.cos(points * th), 2.5);
+      const core = smooth(edge + 0.05, edge - 0.03, r);
+      const glow = 0.4 * Math.exp(-(r * r) / 0.12);
+      return Math.max(core, glow) * smooth(1, 0.9, r);
+    }
+  },
+  dot: {
+    description: "A crisp round dot with a soft rim: cartoon sparks, bubbles, confetti circles, bokeh.",
+    layout: "None",
+    cell: 128,
+    play: "single",
+    fps: [0, 0],
+    fallback: "glow",
+    alpha: (u, v) => {
+      const r = Math.hypot(u, v);
+      return Math.max(smooth(0.74, 0.66, r), 0.25 * smooth(0.98, 0.7, r));
+    }
+  },
+  droplet: {
+    description: "Four water droplets (teardrops of different sizes and tilts) as random variants: splashes, rain hits.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "glow",
+    alpha: (u, v, c) => {
+      const s = 0.75 + 0.2 * c.rnd(1);
+      const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 0.8);
+      const r0 = 0.42;
+      const cy = -0.28;
+      const w = rv < cy ? Math.sqrt(Math.max(0, r0 * r0 - (rv - cy) * (rv - cy))) : r0 * Math.pow(clamp013(1 - (rv - cy) / 0.9), 0.8);
+      return smooth(w + 0.05, w - 0.04, Math.abs(ru)) * smooth(-0.78, -0.66, rv) * smooth(cy + 0.9, cy + 0.74, rv);
+    },
+    light: (u, v) => 0.8 + 0.2 * smooth(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
+  },
+  ring: {
+    description: "A clean ring with soft edges: shockwaves, ripples, pulses (lay it flat with VelocityPerpendicular).",
+    layout: "None",
+    cell: 128,
+    play: "single",
+    fps: [0, 0],
+    fallback: "shockwave",
+    alpha: (u, v) => {
+      const r = Math.hypot(u, v);
+      return smooth(0.88, 0.8, r) * smooth(0.58, 0.68, r) + 0.12 * smooth(0.8, 0.3, r) * smooth(0.3, 0.6, r);
+    }
+  },
+  shard: {
+    description: "Four angular shards with lit facets as random variants: ice, glass, crystal and rock debris.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    alpha: (u, v, c) => {
+      const n2 = 5 + Math.floor(c.rnd(1) * 3);
+      const pts = [];
+      for (let i = 0; i < n2; i++) {
+        const a = i / n2 * Math.PI * 2 + (c.rnd(10 + i) - 0.5) * 0.5;
+        const r = 0.45 + 0.35 * c.rnd(20 + i);
+        pts.push([Math.cos(a) * r * 0.55, Math.sin(a) * r]);
+      }
+      const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
+      return smooth(0.04, -0.02, sdPolygon(ru, rv, pts));
+    },
+    light: (u, v, c) => {
+      const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
+      return 0.65 + 0.35 * clamp013(0.5 + 0.9 * (ru > 0 ? rv * 0.6 + ru : rv * 0.6 - ru * 0.3));
+    }
+  },
+  leaf: {
+    description: "Four leaves with a central vein as random variants: falling leaves, petals, forest ambience.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    alpha: (u, v, c) => {
+      const s = 0.8 + 0.15 * c.rnd(1);
+      const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 1.6);
+      const w = 0.4 * Math.pow(clamp013(1 - rv * rv), 0.75) * (1 + 0.18 * rv);
+      const body = smooth(w + 0.04, w - 0.03, Math.abs(ru)) * smooth(-0.95, -0.85, rv) * smooth(0.95, 0.85, rv);
+      const stem = smooth(0.035, 0.015, Math.abs(ru)) * smooth(-1, -0.92, rv) * smooth(-0.8, -0.86, rv);
+      return Math.max(body, stem);
+    },
+    light: (u, v, c) => {
+      const [ru] = rot2(u, v, (c.rnd(2) - 0.5) * 1.6);
+      return 0.75 + 0.25 * smooth(0.012, 0.04, Math.abs(ru));
+    }
+  },
+  "smoke-puff": {
+    description: "A billowing puff over 16 frames that swells and breaks into patches (play once over each particle's life): poofs, dust, explosions.",
+    layout: "Grid4x4",
+    cell: 128,
+    play: "oneshot",
+    fps: [24, 24],
+    fallback: "smoke",
+    alpha: (u, v, c) => {
+      const t = c.frame / (c.frames - 1);
+      const th = Math.atan2(v, u);
+      const lobes = 0.82 + 0.36 * c.noise(Math.cos(th) * 1.6 + 4 + t, Math.sin(th) * 1.6 + 4, 2);
+      const radius = (0.46 + 0.36 * Math.sqrt(t)) * lobes;
+      const r = Math.hypot(u, v) / radius;
+      const n2 = c.noise(u * 2.8 + 7, v * 2.8 - t * 1.5, 4);
+      const density = 1 - 0.18 * t;
+      const body = clamp013((smooth(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
+      return body * density * smooth(1, 0.86, Math.hypot(u, v));
+    },
+    light: (u, v, c) => 0.75 + 0.25 * c.noise(u * 3 + 3, v * 3 + 9, 2)
+  },
+  flame: {
+    description: "A flickering flame tongue over 16 looping frames: fires, burning status, torches, fireballs.",
+    layout: "Grid4x4",
+    cell: 128,
+    play: "loop",
+    fps: [18, 24],
+    fallback: "fire",
+    upright: true,
+    alpha: (u, v, c) => {
+      const phase = 2 * Math.PI * c.frame / c.frames;
+      const tip = 0.86 + 0.1 * Math.sin(2 * phase);
+      const h = (v + 0.92) / (tip + 0.92);
+      const scroll = c.frame / c.frames * 4;
+      const n2 = c.noise(u * 2.2 + 11, v * 2 - scroll, 3, 4);
+      const sway = 0.08 * Math.sin(phase) * h * h;
+      const du = 0.34 * (n2 - 0.5) * h * h + sway;
+      const base = Math.pow(smooth(-0.02, 0.28, h), 0.5);
+      const width = 0.5 * Math.pow(clamp013(1 - h), 0.85) * base * (0.85 + 0.3 * c.noise(u + 5, v * 1.5 - scroll, 2, 4));
+      return smooth(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth(0.98, 0.86, v) * smooth(1.02, 0.9, h);
+    },
+    light: (u, v) => 0.7 + 0.3 * smooth(0.6, -0.6, v) * smooth(0.5, 0, Math.abs(u))
+  }
+};
+var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
+var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37 };
+function renderTextureSheet(name) {
+  const def = GEN_TEXTURES[name];
+  if (!def) throw new Error(`unknown generated texture ${String(name)} (${GEN_TEXTURE_NAMES.join(", ")})`);
+  const [cols, rows] = FLIPBOOK_GRID[def.layout];
+  const frames = cols * rows;
+  const width = cols * def.cell;
+  const height = rows * def.cell;
+  const rgba = new Uint8Array(width * height * 4);
+  const seed = SEED_OF[name];
+  const noise = valueNoise(seed);
+  const inner = def.cell - 2 * PAD;
+  const half = inner / 2;
+  const sub2 = [0.25, 0.75];
+  for (let frame = 0; frame < frames; frame++) {
+    const ctx = { frame, frames, rnd: (k) => hash2(frame, k, seed), noise };
+    const ox = frame % cols * def.cell;
+    const oy = Math.floor(frame / cols) * def.cell;
+    for (let y = PAD; y < def.cell - PAD; y++) {
+      for (let x = PAD; x < def.cell - PAD; x++) {
+        let a = 0;
+        let l = 0;
+        for (const sy of sub2) {
+          for (const sx of sub2) {
+            const u = (x + sx - PAD - half) / half;
+            const v = -(y + sy - PAD - half) / half;
+            const al = clamp013(def.alpha(u, v, ctx));
+            a += al;
+            l += al * clamp013(def.light ? def.light(u, v, ctx) : 1);
+          }
+        }
+        a /= 4;
+        const a8 = Math.round(a * 255);
+        if (a8 === 0) continue;
+        const lum = Math.round(clamp013(l / 4 / a) * 255);
+        const i = ((oy + y) * width + ox + x) * 4;
+        rgba[i] = lum;
+        rgba[i + 1] = lum;
+        rgba[i + 2] = lum;
+        rgba[i + 3] = a8;
+      }
+    }
+  }
+  return { name, layout: def.layout, frames, cell: def.cell, pad: PAD, width, height, play: def.play, fps: def.fps, rgba, png: encodePng(width, height, rgba) };
+}
+var TEXTURE_FORMAT = "rgblox-vfx-textures/1";
+var sha2562 = (b) => createHash4("sha256").update(b).digest("hex");
+function renderTextureSet(previous, names = GEN_TEXTURE_NAMES) {
+  const manifest = { format: TEXTURE_FORMAT, textures: {} };
+  const files = {};
+  const dropped = [];
+  for (const name of names) {
+    const sheet = renderTextureSheet(name);
+    const entry = { file: `${name}.png`, width: sheet.width, height: sheet.height, layout: sheet.layout, frames: sheet.frames, cell: sheet.cell, pad: sheet.pad, play: sheet.play, fps: sheet.fps, pixels: sha2562(sheet.rgba), png: sha2562(sheet.png) };
+    const old = previous?.textures[name];
+    if (old?.asset) {
+      if (old.recordedPixels === entry.pixels) {
+        entry.asset = old.asset;
+        entry.recordedPixels = entry.pixels;
+      } else dropped.push(name);
+    }
+    manifest.textures[name] = entry;
+    files[name] = sheet.png;
+  }
+  return { manifest, files, dropped };
+}
+function assetId(id) {
+  const m = /^(?:rbxassetid:\/\/)?(\d{1,20})$/.exec(String(id).trim());
+  if (!m || /^0+$/.test(m[1])) throw new Error(`not an asset id: ${JSON.stringify(id)} (expected rbxassetid://<number> of the uploaded image)`);
+  return `rbxassetid://${m[1]}`;
+}
+function recordTexture(manifest, name, png, id) {
+  const entry = manifest.textures[name];
+  if (!entry) throw new Error(`the manifest has no texture ${name}; render it first`);
+  const asset = assetId(id);
+  if (sha2562(png) !== entry.png) throw new Error(`${name}.png does not match its manifest (render again, upload the new file, then record its id)`);
+  return { ...manifest, textures: { ...manifest.textures, [name]: { ...entry, asset, recordedPixels: entry.pixels } } };
+}
+function generatedTextures(manifest) {
+  const out = {};
+  for (const name of GEN_TEXTURE_NAMES) {
+    const e = manifest?.textures[name];
+    if (!e?.asset || e.recordedPixels !== e.pixels) continue;
+    out[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
+  }
+  return out;
 }
 
 // src/luau/runtime.ts
@@ -53739,8 +54052,11 @@ async function animBuild(ctx, a) {
 }
 var vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: external_exports.enum(["build", "runtime", "inspect", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), presets."),
+  mode: external_exports.enum(["build", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
   preset: external_exports.enum(VFX_PRESET_NAMES).optional().describe("VFX preset (see presets)."),
+  texture: external_exports.enum(GEN_TEXTURE_NAMES).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
+  asset: external_exports.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
+  textures_dir: external_exports.string().optional().describe("Folder of the generated texture sheets (default assets/vfx/textures)."),
   variant: external_exports.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy."),
   system: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
   bundle: external_exports.array(external_exports.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
@@ -53755,6 +54071,65 @@ var vfxBuildSchema = {
   file: external_exports.string().optional().describe("mode=inspect: .model.json path inside the project.")
 };
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
+var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
+function readTextureManifest(file2) {
+  if (!existsSync11(file2)) return void 0;
+  const m = JSON.parse(readFileSync7(file2, "utf8"));
+  if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file2} is not an RGblox texture manifest`);
+  return m;
+}
+function texturePresets() {
+  const out = {};
+  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated].push(p);
+  return out;
+}
+function textureSheets(rootAbs, dir, manifestFile, previous, a) {
+  const name = str(a.texture);
+  const id = str(a.asset);
+  if (name || id) {
+    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
+    if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
+    const png = join10(dir, previous.textures[name].file);
+    if (!existsSync11(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync7(png)), id);
+    const asset = rec.textures[name].asset;
+    if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
+    writeFileSync7(manifestFile, prettyJson(rec));
+    return ok(`Recorded ${asset} for ${rel2(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel2(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
+  }
+  const set2 = renderTextureSet(previous);
+  const users = texturePresets();
+  const list = GEN_TEXTURE_NAMES.map((n2) => {
+    const e = set2.manifest.textures[n2];
+    return { name: n2, file: rel2(rootAbs, join10(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
+  });
+  const recordedCount = list.filter((t) => t.asset).length;
+  const head = `${list.length} sheets (${recordedCount} recorded)`;
+  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list, next: ["write=true writes the PNG sheets and their manifest", TEXTURE_UPLOAD] });
+  if (!previous) {
+    for (const t of list) if (existsSync11(resolve7(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+  }
+  mkdirSync6(dir, { recursive: true });
+  let written = 0;
+  for (const n2 of GEN_TEXTURE_NAMES) {
+    const file2 = join10(dir, set2.manifest.textures[n2].file);
+    const bytes = set2.files[n2];
+    const same = existsSync11(file2) && createHash5("sha256").update(readFileSync7(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    if (!same) {
+      writeFileSync7(file2, bytes);
+      written++;
+    }
+  }
+  writeFileSync7(manifestFile, prettyJson(set2.manifest));
+  return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel2(rootAbs, dir)}: ${head}.`, {
+    dir: rel2(rootAbs, dir),
+    manifest: rel2(rootAbs, manifestFile),
+    written,
+    textures: list,
+    ...set2.dropped.length ? { note: `Changed pixels dropped the recorded id of ${set2.dropped.join(", ")}: upload the new files and record their ids.` } : {},
+    next: recordedCount === list.length ? ["vfx_build write=true rebuilds effects with the uploaded sheets"] : [TEXTURE_UPLOAD]
+  });
+}
 async function vfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
@@ -53767,6 +54142,7 @@ async function vfxBuild(ctx, a) {
       timeline_events: VFX_TIMELINE_TYPES,
       palette_tokens: ["primary", "secondary", "accent"],
       quality_tiers: ["low", "medium", "high"],
+      generated_textures: Object.fromEntries(GEN_TEXTURE_NAMES.map((n2) => [n2, { layout: GEN_TEXTURES[n2].layout, play: GEN_TEXTURES[n2].play, until_recorded: GEN_TEXTURES[n2].fallback, description: GEN_TEXTURES[n2].description }])),
       qa_rules: VFX_QA_RULES,
       usage: VFX_USAGE
     });
@@ -53784,12 +54160,19 @@ async function vfxBuild(ctx, a) {
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
+  const texturesDir = resolve7(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
+  if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep5)) return fail("textures_dir must be inside the project");
+  const texManifestFile = join10(texturesDir, "vfx-textures.json");
+  const texManifest = readTextureManifest(texManifestFile);
+  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
   if (mode === "runtime") {
     if (!a.write) return ok("Dry run VfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/VfxPlayer.luau`, usage: VFX_USAGE, bytes: LUAU_RUNTIMES.VfxPlayer.length });
     const r = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
     return ok(`VfxPlayer: ${r.file} (${r.status}).`, { runtimes: [r], usage: VFX_USAGE });
   }
   const shared = {};
+  const recorded = generatedTextures(texManifest);
+  if (Object.keys(recorded).length) shared.generated = recorded;
   if (a.palette) shared.palette = a.palette;
   if (typeof a.scale === "number") shared.scale = a.scale;
   if (typeof a.intensity === "number") shared.intensity = a.intensity;
@@ -53855,9 +54238,9 @@ async function vfxBuild(ctx, a) {
 }
 
 // src/tools/sound.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname2, join as join10, resolve as resolve8, sep as sep6 } from "node:path";
+import { dirname as dirname2, join as join11, resolve as resolve8, sep as sep6 } from "node:path";
 
 // src/core/audio/dsp.ts
 var FILTER_TYPES = ["lowpass", "highpass", "bandpass", "notch", "allpass", "peaking", "lowshelf", "highshelf"];
@@ -54927,7 +55310,7 @@ function renderMusic(spec, opts = {}) {
 }
 
 // src/core/sfx.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 var SFX_CATEGORIES = ["ui", "sfx", "ambience", "music"];
 var SFX_BUS_DEFAULTS = { master: 1, ui: 0.8, sfx: 1, ambience: 0.6, music: 0.5 };
 var CLIENT_SOUNDS = [
@@ -55606,7 +55989,7 @@ function kitCues(spec) {
 }
 var renderCache = /* @__PURE__ */ new Map();
 function recipeKey(recipe, lufs) {
-  return createHash4("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
+  return createHash6("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
 }
 function renderCached(recipe, lufs = DEFAULT_LUFS) {
   const key = recipeKey(recipe, lufs);
@@ -55668,14 +56051,14 @@ function renderAtlas(spec, previous) {
     mix.set(p.r.samples, at);
   }
   const wav = encodeWav(mix, fs);
-  const pcm = createHash4("sha256").update(wav.subarray(44)).digest("hex");
+  const pcm = createHash6("sha256").update(wav.subarray(44)).digest("hex");
   const manifest = {
     format: ATLAS_FORMAT2,
     file: ATLAS_FILE,
     sampleRate: fs,
     seconds: round32(total / fs),
     bytes: wav.length,
-    sha256: createHash4("sha256").update(wav).digest("hex"),
+    sha256: createHash6("sha256").update(wav).digest("hex"),
     pcm,
     lufs,
     cues: regions,
@@ -55697,9 +56080,9 @@ function normalizeAssetId(id) {
   if (!m || /^0+$/.test(m[1])) throw new Error(`not an asset id: ${JSON.stringify(id)} (expected rbxassetid://<number> from the upload)`);
   return `rbxassetid://${m[1]}`;
 }
-function recordAtlas(manifest, wav, assetId) {
-  const id = normalizeAssetId(assetId);
-  const pcm = createHash4("sha256").update(wav.subarray(44)).digest("hex");
+function recordAtlas(manifest, wav, assetId2) {
+  const id = normalizeAssetId(assetId2);
+  const pcm = createHash6("sha256").update(wav.subarray(44)).digest("hex");
   if (pcm !== manifest.pcm) throw new Error("the atlas WAV does not match its manifest (re-render, upload the new file, then record its id)");
   return { ...manifest, asset: id, recordedPcm: pcm };
 }
@@ -55907,7 +56290,7 @@ function readManifest(file2) {
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
-var sha2562 = (b) => createHash5("sha256").update(b).digest("hex");
+var sha2563 = (b) => createHash7("sha256").update(b).digest("hex");
 async function sfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
@@ -55939,8 +56322,8 @@ async function sfxBuild(ctx, a) {
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   const assetsDir = resolve8(rootAbs, str(a.assets_dir) ?? "assets/sfx");
   if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep6)) return fail("assets_dir must be inside the project");
-  const atlasFile = join10(assetsDir, ATLAS_FILE);
-  const manifestFile = join10(assetsDir, "sfx-atlas.json");
+  const atlasFile = join11(assetsDir, ATLAS_FILE);
+  const manifestFile = join11(assetsDir, "sfx-atlas.json");
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (a .wav path inside the project).");
@@ -55964,14 +56347,14 @@ async function sfxBuild(ctx, a) {
     const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
     const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
     if (!a.write) return ok(`Dry run music loop ${head2}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
-    const dir = join10(assetsDir, "music");
-    const wavFile = join10(dir, `${name}.wav`);
-    const sideFile = join10(dir, `${name}.json`);
+    const dir = join11(assetsDir, "music");
+    const wavFile = join11(dir, `${name}.wav`);
+    const sideFile = join11(dir, `${name}.json`);
     if (existsSync12(wavFile) && !existsSync12(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
     const wav = encodeWav(r.samples, r.sampleRate);
     mkdirSync7(dir, { recursive: true });
     writeFileSync8(wavFile, wav);
-    writeFileSync8(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2562(wav), ...data }));
+    writeFileSync8(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2563(wav), ...data }));
     return ok(`Wrote music loop ${rel2(rootAbs, wavFile)} (${head2}).`, { file: rel2(rootAbs, wavFile), ...data, next: [addToKit] });
   }
   if (mode === "runtime") {
@@ -55997,15 +56380,15 @@ async function sfxBuild(ctx, a) {
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
     if (existsSync12(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync12(atlasFile) && sha2562(new Uint8Array(readFileSync8(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    const unchanged = existsSync12(atlasFile) && sha2563(new Uint8Array(readFileSync8(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
     mkdirSync7(assetsDir, { recursive: true });
     if (!unchanged) writeFileSync8(atlasFile, res2.wav);
     writeFileSync8(manifestFile, prettyJson(res2.manifest));
     const split = [];
     if (a.split) {
-      mkdirSync7(join10(assetsDir, "cues"), { recursive: true });
+      mkdirSync7(join11(assetsDir, "cues"), { recursive: true });
       for (const [name, wav] of Object.entries(res2.files)) {
-        const f = join10(assetsDir, "cues", `${name}.wav`);
+        const f = join11(assetsDir, "cues", `${name}.wav`);
         writeFileSync8(f, wav);
         split.push(rel2(rootAbs, f));
       }
@@ -56065,14 +56448,14 @@ async function sfxBuild(ctx, a) {
 
 // src/tools/skills.ts
 import { existsSync as existsSync13, readdirSync as readdirSync6, readFileSync as readFileSync9 } from "node:fs";
-import { dirname as dirname3, join as join11, resolve as resolve9, sep as sep7 } from "node:path";
+import { dirname as dirname3, join as join12, resolve as resolve9, sep as sep7 } from "node:path";
 import { fileURLToPath } from "node:url";
 var here = dirname3(fileURLToPath(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
-    env.CLAUDE_PLUGIN_ROOT ? join11(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
-    env.PLUGIN_ROOT ? join11(env.PLUGIN_ROOT, "skills") : void 0,
+    env.CLAUDE_PLUGIN_ROOT ? join12(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
+    env.PLUGIN_ROOT ? join12(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
     resolve9(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
@@ -56092,8 +56475,8 @@ function listSkills(skillsDir) {
   const entries = [];
   for (const d of readdirSync6(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync13(join11(root, d.name, "SKILL.md"))) continue;
-    const refsDir = join11(root, d.name, "references");
+    if (!existsSync13(join12(root, d.name, "SKILL.md"))) continue;
+    const refsDir = join12(root, d.name, "references");
     let refs;
     if (existsSync13(refsDir)) {
       const files = readdirSync6(refsDir).filter((f) => f.endsWith(".md")).sort();
@@ -56523,8 +56906,8 @@ function computePull(project, captured, scope) {
       if (!liveIdx.has(pathKey(n2.path)) && n2.filePaths[0]) localOnly.push(n2.filePaths[0]);
     });
   }
-  const hash2 = sha256Hex(canonicalJson(writes.map((w) => [w.file, w.action, w.content === void 0 ? null : sha256Hex(w.content)]))).slice(0, 16);
-  return { writes, skipped, localOnly, hash: hash2 };
+  const hash3 = sha256Hex(canonicalJson(writes.map((w) => [w.file, w.action, w.content === void 0 ? null : sha256Hex(w.content)]))).slice(0, 16);
+  return { writes, skipped, localOnly, hash: hash3 };
 }
 function attrsToRojo(a) {
   const out = {};
@@ -57551,7 +57934,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, 8 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

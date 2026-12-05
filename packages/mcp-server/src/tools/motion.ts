@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, posix, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import { analyzeAnimationTree, R15_JOINT_LIMITS, SEMANTIC_JOINTS, type AnimStyle, type ClipSpec } from "../core/anim.ts";
 import { compileAnim, compileAnimGraph, compileIkDriver, type AnimBuildSpec, type AnimGraphSpec, type IkSpec } from "../core/anim-build.ts";
@@ -7,6 +8,7 @@ import { ANIM_GENERATOR_NAMES, ANIM_GENERATORS, ANIM_PACK_NAMES, ANIM_PACKS, ANI
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import type { RojoModelNode } from "../core/model3d.ts";
 import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
+import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
 import { LUAU_RUNTIMES, type RuntimeName } from "../luau/runtime.ts";
 import { walk } from "../project/load.ts";
 import type { LoadedProject } from "../project/types.ts";
@@ -257,8 +259,11 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
 
 export const vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: z.enum(["build", "runtime", "inspect", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), presets."),
+  mode: z.enum(["build", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
   preset: z.enum(VFX_PRESET_NAMES as [string, ...string[]]).optional().describe("VFX preset (see presets)."),
+  texture: z.enum(GEN_TEXTURE_NAMES as [string, ...string[]]).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
+  asset: z.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
+  textures_dir: z.string().optional().describe("Folder of the generated texture sheets (default assets/vfx/textures)."),
   variant: z.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy."),
   system: z.record(z.string(), z.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
   bundle: z.array(z.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
@@ -274,6 +279,69 @@ export const vfxBuildSchema = {
 };
 
 const VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
+const TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
+
+function readTextureManifest(file: string): TextureManifest | undefined {
+  if (!existsSync(file)) return undefined;
+  const m = JSON.parse(readFileSync(file, "utf8")) as TextureManifest;
+  if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file} is not an RGblox texture manifest`);
+  return m;
+}
+
+/** Presets whose emitters switch to each generated sheet once it is recorded. */
+function texturePresets(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated]!.push(p);
+  return out;
+}
+
+function textureSheets(rootAbs: string, dir: string, manifestFile: string, previous: TextureManifest | undefined, a: Record<string, unknown>): ToolResult {
+  const name = str(a.texture) as GenTextureName | undefined;
+  const id = str(a.asset);
+  if (name || id) {
+    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
+    if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
+    const png = join(dir, previous.textures[name]!.file);
+    if (!existsSync(png)) return fail(`${rel(rootAbs, png)} is missing: render the sheets again.`);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync(png)), id);
+    const asset = rec.textures[name]!.asset!;
+    if (!a.write) return ok(`Dry run: would record ${asset} for ${rel(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
+    writeFileSync(manifestFile, prettyJson(rec));
+    return ok(`Recorded ${asset} for ${rel(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
+  }
+  const set = renderTextureSet(previous);
+  const users = texturePresets();
+  const list = GEN_TEXTURE_NAMES.map((n) => {
+    const e = set.manifest.textures[n]!;
+    return { name: n, file: rel(rootAbs, join(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...(e.asset ? { asset: e.asset } : {}), used_by: users[n] ?? [] };
+  });
+  const recordedCount = list.filter((t) => t.asset).length;
+  const head = `${list.length} sheets (${recordedCount} recorded)`;
+  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel(rootAbs, dir), textures: list, next: ["write=true writes the PNG sheets and their manifest", TEXTURE_UPLOAD] });
+  if (!previous) {
+    for (const t of list) if (existsSync(resolve(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+  }
+  mkdirSync(dir, { recursive: true });
+  let written = 0;
+  for (const n of GEN_TEXTURE_NAMES) {
+    const file = join(dir, set.manifest.textures[n]!.file);
+    const bytes = set.files[n]!;
+    const same = existsSync(file) && createHash("sha256").update(readFileSync(file)).digest("hex") === set.manifest.textures[n]!.png;
+    if (!same) {
+      writeFileSync(file, bytes);
+      written++;
+    }
+  }
+  writeFileSync(manifestFile, prettyJson(set.manifest));
+  return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel(rootAbs, dir)}: ${head}.`, {
+    dir: rel(rootAbs, dir),
+    manifest: rel(rootAbs, manifestFile),
+    written,
+    textures: list,
+    ...(set.dropped.length ? { note: `Changed pixels dropped the recorded id of ${set.dropped.join(", ")}: upload the new files and record their ids.` } : {}),
+    next: recordedCount === list.length ? ["vfx_build write=true rebuilds effects with the uploaded sheets"] : [TEXTURE_UPLOAD],
+  });
+}
 
 export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Promise<ToolResult> {
   const mode = (a.mode as string | undefined) ?? "build";
@@ -287,6 +355,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       timeline_events: VFX_TIMELINE_TYPES,
       palette_tokens: ["primary", "secondary", "accent"],
       quality_tiers: ["low", "medium", "high"],
+      generated_textures: Object.fromEntries(GEN_TEXTURE_NAMES.map((n) => [n, { layout: GEN_TEXTURES[n].layout, play: GEN_TEXTURES[n].play, until_recorded: GEN_TEXTURES[n].fallback, description: GEN_TEXTURES[n].description }])),
       qa_rules: VFX_QA_RULES,
       usage: VFX_USAGE,
     });
@@ -306,6 +375,13 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
     return ok(`VFX QA ${f}: ${qa.length} system(s), lowest ${qa.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa });
   }
 
+  const texturesDir = resolve(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
+  if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep)) return fail("textures_dir must be inside the project");
+  const texManifestFile = join(texturesDir, "vfx-textures.json");
+  const texManifest = readTextureManifest(texManifestFile);
+
+  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
+
   if (mode === "runtime") {
     if (!a.write) return ok("Dry run VfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/VfxPlayer.luau`, usage: VFX_USAGE, bytes: LUAU_RUNTIMES.VfxPlayer.length });
     const r = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
@@ -313,6 +389,8 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   }
 
   const shared: VfxSystemSpec = {};
+  const recorded = generatedTextures(texManifest);
+  if (Object.keys(recorded).length) shared.generated = recorded;
   if (a.palette) shared.palette = a.palette as VfxSystemSpec["palette"];
   if (typeof a.scale === "number") shared.scale = a.scale;
   if (typeof a.intensity === "number") shared.intensity = a.intensity;
