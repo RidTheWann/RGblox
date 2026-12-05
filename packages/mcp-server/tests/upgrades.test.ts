@@ -554,6 +554,8 @@ describe("anim_build: fifteen generators, three packs, directional locomotion (A
     const reach = (x: number): ClipSpec => ({ name: "Reach", rig: "R15", keyframes: [{ t: 0, poses: { "upperArm.R": { rot: [0, 0, 0] } } }, { t: 1, poses: { "upperArm.R": { rot: [x, 0, 0] } } }] });
     assert.deepEqual(compileClip(reach(185)).qa.issues, [], "an arm range of -110..190 includes 185, which reads back as -175");
     assert.ok(compileClip(reach(200)).qa.issues.some((i) => i.code === "joint-limit"));
+    const smash: ClipSpec = { name: "Smash", rig: "R15", category: "combat", priority: "Action", keyframes: [{ t: 0, poses: { "upperArm.R": { rot: [0, 0, 0] } } }, { t: 0.3, poses: { "upperArm.R": { rot: [120, 0, 0] } } }], markers: [{ t: 0.3, name: "Slam" }] };
+    assert.deepEqual(compileClip(smash).qa.issues.map((i) => i.code), ["missing-anticipation"], "Slam marks a strike like Hit");
   });
 
   it("directionState reads movement against the facing direction", { skip: luneBin() ? false : "lune not found" }, () => {

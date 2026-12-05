@@ -50909,7 +50909,7 @@ function analyzeAnimation(ks, ctx = {}) {
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
     if (allMarkers.length === 0) add("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
-    const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab)/i.test(m)));
+    const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab|slam)/i.test(m)));
     if (hitIdx > 0) {
       const start = keys[0];
       const hit = keys[hitIdx];
