@@ -5,6 +5,10 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { decideGuard, GUARD_MATCHER } from "../src/hooks/guard.ts";
 import { analyzeModel3d, compileModel3d, proceduralModel } from "../src/core/model3d.ts";
+import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, generateClip } from "../src/core/anim-generators.ts";
+import { compileAnim, compileAnimGraph } from "../src/core/anim-build.ts";
+import { compileClip, type ClipSpec } from "../src/core/anim.ts";
+import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
@@ -503,5 +507,89 @@ describe("world_build: four new biomes and lighting QA (ADR-015)", () => {
     assert.doesNotMatch(tech.lightingRig.luauApplier, /Technology/);
     const clean = compileWorld({ biome: "tropical-island" });
     assert.equal(clean.qa.issues.filter((i) => i.code === "shadow-softness-ignored" || i.code === "deprecated-lighting-technology").length, 0);
+  });
+});
+
+describe("anim_build: fifteen generators, three packs, directional locomotion (ADR-015)", () => {
+  const NEW_GENS = ["crouch", "crouch-walk", "roll", "dash", "swim", "sit", "strafe-left", "strafe-right", "walk-back", "kick", "spin-attack", "ground-slam", "cast", "death", "victory"] as const;
+
+  it("every new generator reaches grade A in every style on R15 and R6", () => {
+    for (const gen of NEW_GENS) {
+      assert.ok((ANIM_GENERATOR_NAMES as string[]).includes(gen), gen);
+      for (const style of ["smooth", "snappy", "weighty"] as const) {
+        for (const rig of ["R15", "R6"] as const) {
+          const res = compileAnim({ generator: gen, style, rig });
+          const qa = res.clips[0]!.qa;
+          assert.equal(qa.grade, "A", `${gen} ${style} ${rig}: ${JSON.stringify(qa.issues)}`);
+        }
+      }
+    }
+  });
+
+  it("gaits mark each foot contact, attacks mark their hit, and the new packs compile", () => {
+    for (const gen of ["crouch-walk", "strafe-left", "strafe-right", "walk-back"] as const) {
+      assert.deepEqual((generateClip(gen).markers ?? []).filter((m) => m.name === "Footstep").map((m) => m.value).sort(), ["L", "R"], gen);
+    }
+    assert.deepEqual((generateClip("walk", { mirror: true }).markers ?? []).map((m) => m.value), ["L", "R"], "mirroring swaps the foot");
+    for (const gen of ["kick", "spin-attack"] as const) assert.ok((generateClip(gen).markers ?? []).some((m) => m.name === "Hit"), gen);
+    assert.ok((generateClip("ground-slam").markers ?? []).some((m) => m.name === "Slam"));
+    assert.deepEqual((generateClip("cast").markers ?? []).map((m) => m.name), ["Charge", "Release"]);
+    assert.ok((generateClip("death").markers ?? []).some((m) => m.name === "Hold"), "death freezes on its last pose");
+    for (const pack of ["movement-plus", "martial", "mage"] as const) {
+      assert.ok((ANIM_PACK_NAMES as string[]).includes(pack), pack);
+      const res = compileAnim({ pack });
+      assert.ok(res.clips.length >= 3, pack);
+      for (const c of res.clips) assert.equal(c.qa.grade, "A", `${pack}/${c.name}`);
+    }
+  });
+
+  it("full turns stay one turn at any intensity, and QA measures the rotation a key-to-key slerp turns through", () => {
+    const rootAxis = (gen: "roll" | "spin-attack", axis: 0 | 1, intensity: number): number[] =>
+      generateClip(gen, { intensity }).keyframes.map((k) => k.poses.root?.rot?.[axis] ?? 0);
+    assert.equal(Math.min(...rootAxis("roll", 0, 2)), -360);
+    assert.equal(Math.max(...rootAxis("spin-attack", 1, 0.5)), 360);
+    const spin = (dt: number): ClipSpec => ({ name: "Spin", rig: "R15", keyframes: [0, 90, 180, 270, 360].map((y, i) => ({ t: i * dt, poses: { root: { rot: [0, y, 0] } } })) });
+    assert.deepEqual(compileClip(spin(0.07)).qa.issues, [], "90 degrees per 0.07 s is 1286 deg/s");
+    assert.ok(compileClip(spin(0.03)).qa.issues.some((i) => i.code === "pose-snap"), "90 degrees per 0.03 s is 3000 deg/s");
+    const reach = (x: number): ClipSpec => ({ name: "Reach", rig: "R15", keyframes: [{ t: 0, poses: { "upperArm.R": { rot: [0, 0, 0] } } }, { t: 1, poses: { "upperArm.R": { rot: [x, 0, 0] } } }] });
+    assert.deepEqual(compileClip(reach(185)).qa.issues, [], "an arm range of -110..190 includes 185, which reads back as -175");
+    assert.ok(compileClip(reach(200)).qa.issues.some((i) => i.code === "joint-limit"));
+  });
+
+  it("directionState reads movement against the facing direction", { skip: luneBin() ? false : "lune not found" }, () => {
+    const r = runLuneFiles(
+      {
+        "AnimGraph.luau": LUAU_RUNTIMES.AnimGraph,
+        "check.luau": `local A = require("./AnimGraph")
+local V = require("@lune/roblox").Vector3
+local look = V.new(0, 0, -1)
+print(require("@lune/serde").encode("json", {
+	A.directionState(V.new(0, 0, -1), look),
+	A.directionState(V.new(0, 0, 1), look),
+	A.directionState(V.new(1, 0, 0), look),
+	A.directionState(V.new(-1, 0, 0), look),
+	A.directionState(V.new(0, 0, 0), look),
+	A.directionState(V.new(0.3, 0, -0.95), look),
+}))
+`,
+      },
+      "check.luau",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.json, ["forward", "back", "right", "left", "idle", "forward"]);
+  });
+
+  it("a graph with movement-plus swims, crouches, sits, strafes and backpedals; rolls and dashes are actions", () => {
+    const g = compileAnimGraph({ name: "Hero", packs: ["locomotion", "movement-plus"] }, { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] });
+    const states = g.config.states as Record<string, { directional?: Record<string, string> }>;
+    assert.deepEqual(states.Ground!.directional, { back: "WalkBack", left: "StrafeLeft", right: "StrafeRight" });
+    for (const s of ["Swim", "Crouch", "Sit"]) assert.ok(states[s], s);
+    assert.deepEqual(Object.keys(g.config.actions as object).sort(), ["Dash", "Roll"]);
+    assert.match(g.configLuau, /directional: \{ \[string\]: string \}\?/);
+    assert.equal((states.Ground as { directionalSpeed?: number }).directionalSpeed, 8);
+    const martial = compileAnimGraph({ packs: ["locomotion", "martial"], sfx: true }, { runtime: ["ReplicatedStorage", "RGblox"], animations: ["ReplicatedStorage", "Animations"] });
+    assert.equal((martial.config.actions as Record<string, { hold?: boolean }>).Death!.hold, true);
+    assert.match(martial.markers.Slam!, /^impact-shockwave@LeftFoot;sfx:hit-heavy@LeftFoot$/);
+    assert.match(LUAU_RUNTIMES.AnimGraph, /GetMarkerReachedSignal\("Hold"\)/);
   });
 });

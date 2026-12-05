@@ -182,7 +182,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         assert.match(diffText, /game\.Workspace\.Map\.Crate\.Body/);
       }
       const animPresets = await client.callTool({ name: "anim_build", arguments: { mode: "presets" } });
-      assert.match((animPresets.content as Array<{ text: string }>)[0]!.text, /Animation presets: 22 generators, 6 packs/);
+      assert.match((animPresets.content as Array<{ text: string }>)[0]!.text, /Animation presets: 37 generators, 9 packs/);
       const animWrite = await client.callTool({ name: "anim_build", arguments: { generator: "slap", style: "snappy", write: true } });
       assert.match((animWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/shared\/Animations\/Slap\.model\.json \(1 clip\(s\), lowest QA 100\/100/);
       const vfxWrite = await client.callTool({ name: "vfx_build", arguments: { preset: "slap-impact", write: true } });

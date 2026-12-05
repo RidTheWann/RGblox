@@ -352,7 +352,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await animBuild(ctx, { mode: "presets" })), /22 generators, 6 packs, 3 styles, 13 QA rules/);
+      assert.match(text(await animBuild(ctx, { mode: "presets" })), /37 generators, 9 packs, 3 styles, 13 QA rules/);
       const dry = await animBuild(ctx, { generator: "punch", style: "snappy" });
       assert.match(text(dry), /Dry run animation Punch \(model\.json\): 1 clip\(s\), lowest QA 100\/100/);
       assert.ok(!existsSync(join(dir, "src/shared/Animations")));
