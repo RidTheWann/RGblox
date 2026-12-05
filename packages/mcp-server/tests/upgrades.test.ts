@@ -4,11 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { decideGuard, GUARD_MATCHER } from "../src/hooks/guard.ts";
-import { analyzeModel3d, compileModel3d, proceduralModel } from "../src/core/model3d.ts";
+import { analyzeModel3d, compileModel3d, proceduralModel, type RojoModelNode } from "../src/core/model3d.ts";
 import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, generateClip } from "../src/core/anim-generators.ts";
 import { compileAnim, compileAnimGraph } from "../src/core/anim-build.ts";
 import { compileClip, type ClipSpec } from "../src/core/anim.ts";
 import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
+import { compileVfx, VFX_PRESET_NAMES, VFX_PRESETS } from "../src/core/vfx.ts";
+import { SFX_PRESET_NAMES } from "../src/core/sfx.ts";
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
@@ -593,5 +595,93 @@ print(require("@lune/serde").encode("json", {
     assert.equal((martial.config.actions as Record<string, { hold?: boolean }>).Death!.hold, true);
     assert.match(martial.markers.Slam!, /^impact-shockwave@LeftFoot;sfx:hit-heavy@LeftFoot$/);
     assert.match(LUAU_RUNTIMES.AnimGraph, /GetMarkerReachedSignal\("Hold"\)/);
+    const mage = compileAnimGraph({ packs: ["mage"], sfx: true }, { runtime: ["ReplicatedStorage", "RGblox"], animations: ["ReplicatedStorage", "Animations"] });
+    assert.equal(mage.markers.Charge, "charge-up@RightHand");
+    assert.equal(mage.markers.Release, "stop:charge-up;sfx:magic-cast@RightHand");
+  });
+});
+
+describe("vfx_build: eight presets, wind-following weather, projectiles (ADR-015)", () => {
+  const NEW_VFX = ["charge-up", "water-splash", "stun-stars", "burn", "electric-shock", "poof", "loot-beam", "fireworks"] as const;
+  const nodesOf = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodesOf)];
+  const particlesOf = (n: RojoModelNode): RojoModelNode[] => nodesOf(n).filter((x) => x.className === "ParticleEmitter");
+  const keyValues = (seq: unknown): number[] => ((seq as { NumberSequence?: { keypoints?: Array<{ value: number }> } } | undefined)?.NumberSequence?.keypoints ?? []).map((k) => k.value);
+
+  it("adds eight presets that compile with no QA issues and name SFX cues that exist", () => {
+    for (const preset of NEW_VFX) {
+      assert.ok((VFX_PRESET_NAMES as string[]).includes(preset), preset);
+      const res = compileVfx({ preset });
+      assert.deepEqual(res.qa.issues, [], preset);
+      for (const ev of VFX_PRESETS[preset].timeline ?? []) if (ev.cue) assert.ok((SFX_PRESET_NAMES as string[]).includes(ev.cue), `${preset}: cue ${ev.cue}`);
+    }
+  });
+
+  it("weather and smoke follow Workspace.GlobalWind, and VelocityParallel streaks stretch along their travel", () => {
+    for (const [preset, emitter] of [["rain", "Drops"], ["snow", "Flakes"], ["storm", "Rain"], ["campfire", "Smoke"], ["burn", "Smoke"]] as const) {
+      const e = particlesOf(compileVfx({ preset }).model).find((n) => n.name === emitter);
+      assert.ok(e, `${preset}.${emitter}`);
+      assert.equal(e.properties?.WindAffectsDrag, true, `${preset}.${emitter}`);
+      assert.ok(Number(e.properties?.Drag) > 0, `${preset}.${emitter}: wind applies only with Drag > 0`);
+    }
+    let streaks = 0;
+    for (const preset of VFX_PRESET_NAMES) {
+      for (const e of particlesOf(compileVfx({ preset }).model)) {
+        if (e.properties?.Orientation !== "VelocityParallel" || e.properties?.Squash === undefined) continue;
+        streaks++;
+        assert.ok(Math.max(...keyValues(e.properties.Squash)) <= 0, `${preset}.${e.name}: VelocityParallel needs a negative Squash`);
+      }
+    }
+    assert.ok(streaks >= 6, `expected the streak emitters to be checked, found ${streaks}`);
+  });
+
+  it("area emitters spawn from a part: no shaped emitter sits under an Attachment (it would emit from a point)", () => {
+    let volumes = 0;
+    for (const preset of VFX_PRESET_NAMES) {
+      const visit = (n: RojoModelNode, parent?: RojoModelNode): void => {
+        if (n.className === "ParticleEmitter" && n.properties?.Shape !== undefined) assert.equal(parent?.className, "Part", `${preset}.${n.name} must sit on a part`);
+        for (const c of n.children ?? []) visit(c, n);
+      };
+      const model = compileVfx({ preset }).model;
+      visit(model);
+      volumes += nodesOf(model).filter((n) => n.className === "Part" && /Volume$/.test(n.name ?? "")).length;
+    }
+    assert.equal(volumes, 3, "rain Drops, storm Rain and storm Wind emit from welded volume parts");
+    const rain = nodesOf(compileVfx({ preset: "rain" }).model);
+    const vol = rain.find((n) => n.name === "DropsVolume")!;
+    assert.deepEqual((vol.properties?.Size as { Vector3: number[] }).Vector3, [60, 1, 60]);
+    assert.deepEqual((vol.properties?.CFrame as { CFrame: { position: number[] } }).CFrame.position, [0, 30, 0]);
+    assert.ok(rain.some((n) => n.className === "WeldConstraint" && n.name === "DropsVolumeWeld"));
+  });
+
+  it("QA flags squash against VelocityParallel and wind without drag; flipbooks can blend frames", () => {
+    const sq = compileVfx({ name: "Streak", loop: true, emitters: [{ name: "Streak", rate: 5, orientation: "VelocityParallel", squash: 2 }] });
+    assert.deepEqual(sq.qa.issues.map((i) => i.code), ["squash-orientation"]);
+    const wind = compileVfx({ name: "Drift", loop: true, emitters: [{ name: "Drift", rate: 5, windAffectsDrag: true }] });
+    assert.deepEqual(wind.qa.issues.map((i) => i.code), ["wind-without-drag"]);
+    const flip = compileVfx({ name: "Flip", loop: true, emitters: [{ name: "Flip", rate: 5, flipbook: { layout: "Grid4x4", blend: true } }] });
+    assert.equal(particlesOf(flip.model)[0]!.properties?.FlipbookBlendFrames, true);
+    assert.deepEqual(flip.qa.issues, []);
+  });
+
+  it("VfxPlayer._projectileStep moves toward the target, arcs, and reports arrival", { skip: luneBin() ? false : "lune not found" }, () => {
+    const r = runLuneFiles(
+      {
+        "VfxPlayer.luau": LUAU_RUNTIMES.VfxPlayer,
+        "check.luau": `local V = require("./VfxPlayer")
+local Vector3 = require("@lune/roblox").Vector3
+local from, to = Vector3.new(0, 0, 0), Vector3.new(10, 0, 0)
+local out = {}
+out.half = { V._projectileStep(from, to, 0, 20, 0.25, 0) }
+out.arrive = { V._projectileStep(from, to, 5, 20, 0.3, 0) }
+out.arc = { V._projectileStep(from, to, 0, 20, 0.25, 4) }
+out.here = { V._projectileStep(from, from, 0, 20, 0.1, 0) }
+print(require("@lune/serde").encode("json", out))
+`,
+      },
+      "check.luau",
+    );
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.json, { half: [5, 0, 0, 5, false], arrive: [10, 0, 0, 10, true], arc: [5, 4, 0, 5, false], here: [0, 0, 0, 0, true] });
+    assert.match(LUAU_RUNTIMES.VfxPlayer, /function VfxPlayer\.projectile\(/);
   });
 });

@@ -199,8 +199,8 @@ function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, st
   else if (gens.has("spin-attack")) out.Hit = `slash-arc@${p.torso}`;
   if (gens.has("ground-slam")) out.Slam = `impact-shockwave@${p.leftFoot}`;
   if (gens.has("cast")) {
-    out.Charge = `magic-aura@${p.rightHand}`;
-    out.Release = "stop:magic-aura";
+    out.Charge = `charge-up@${p.rightHand}`;
+    out.Release = "stop:charge-up";
   }
   if (gens.has("dash")) out.Burst = "dash-trail@HumanoidRootPart";
   if (gens.has("combo-3")) {

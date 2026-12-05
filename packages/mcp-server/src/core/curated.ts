@@ -37,7 +37,7 @@ export const CURATED_PROPS: Array<{ class: string; props: string[] }> = [
   { class: "ColorCorrectionEffect", props: ["Enabled", "Brightness", "Contrast", "Saturation", "TintColor"] },
   { class: "DepthOfFieldEffect", props: ["Enabled", "FarIntensity", "FocusDistance", "InFocusRadius", "NearIntensity"] },
   { class: "SunRaysEffect", props: ["Enabled", "Intensity", "Spread"] },
-  { class: "ParticleEmitter", props: ["Enabled", "Texture", "Color", "Transparency", "Size", "Lifetime", "Rate", "Speed", "SpreadAngle", "RotSpeed", "Rotation", "LightEmission", "LightInfluence", "Acceleration", "Drag", "EmissionDirection", "ZOffset"] },
+  { class: "ParticleEmitter", props: ["Enabled", "Texture", "Color", "Transparency", "Size", "Lifetime", "Rate", "Speed", "SpreadAngle", "RotSpeed", "Rotation", "LightEmission", "LightInfluence", "Acceleration", "Drag", "WindAffectsDrag", "Squash", "Orientation", "EmissionDirection", "ZOffset"] },
   { class: "Beam", props: ["Enabled", "Texture", "Color", "Transparency", "Width0", "Width1", "CurveSize0", "CurveSize1", "Segments", "FaceCamera", "LightEmission", "LightInfluence", "TextureSpeed", "TextureLength"] },
   { class: "Trail", props: ["Enabled", "Texture", "Color", "Transparency", "Lifetime", "MinLength", "MaxLength", "WidthScale", "FaceCamera", "LightEmission", "LightInfluence"] },
   { class: "Fire", props: ["Enabled", "Color", "SecondaryColor", "Heat", "Size"] },

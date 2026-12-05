@@ -8,6 +8,7 @@
 --   local fx = VfxPlayer.play("hit-spark", enemy.HumanoidRootPart, { scale = 1.5 })
 --   local aura = VfxPlayer.play("MutationAuraGold", pet.PrimaryPart, { follow = true })
 --   aura.stop()
+--   VfxPlayer.projectile("fireball", hand, enemy.HumanoidRootPart, { speed = 70, impact = "explosion" })
 
 local VfxPlayer = {}
 
@@ -59,6 +60,20 @@ export type PlayOptions = {
 	to: (Vector3 | BasePart)?,
 	parent: Instance?,
 	quality: Quality?,
+}
+
+export type ProjectileOptions = {
+	speed: number?,
+	arc: number?,
+	impact: string?,
+	impactOptions: PlayOptions?,
+	maxTime: number?,
+	onArrive: ((position: Vector3) -> ())?,
+	scale: number?,
+	intensity: number?,
+	color: Color3?,
+	quality: Quality?,
+	parent: Instance?,
 }
 
 export type Handle = {
@@ -177,6 +192,28 @@ local sfxModule: any = nil
 local sfxLooked = false
 
 -- Lets VfxPlayer play sound cues through a SfxPlayer other than the one next to it.
+-- One step of a projectile flying from `from` to `to` at `speed` studs/s: returns the new position (x, y, z), the
+-- distance travelled along the line, and whether it arrived. `arc` lifts the path into a parabola that peaks `arc`
+-- studs above the line halfway. Reads only X/Y/Z, so `to` may move between steps (homing).
+function VfxPlayer._projectileStep(
+	from: Vector3,
+	to: Vector3,
+	travelled: number,
+	speed: number,
+	dt: number,
+	arc: number
+): (number, number, number, number, boolean)
+	local dx, dy, dz = to.X - from.X, to.Y - from.Y, to.Z - from.Z
+	local distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+	local moved = travelled + math.max(0, speed) * math.max(0, dt)
+	if distance < 1e-3 or moved >= distance then
+		return to.X, to.Y, to.Z, distance, true
+	end
+	local f = moved / distance
+	local lift = arc * 4 * f * (1 - f)
+	return from.X + dx * f, from.Y + dy * f + lift, from.Z + dz * f, moved, false
+end
+
 function VfxPlayer.setSfx(module: any)
 	sfxModule = module
 	sfxLooked = true
@@ -834,6 +871,81 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 		end)
 	end
 	return handle
+end
+
+-- Flies a looping system (fireball, energy orb) from `from` to `to` at opts.speed studs/s (default 60), facing its
+-- travel; a BasePart target is homed on. On arrival (or after opts.maxTime, default 5 s) the system stops, opts.impact
+-- plays at the arrival point and opts.onArrive(position) runs. Stopping the returned handle cancels the impact.
+function VfxPlayer.projectile(name: string, from: any, to: Vector3 | BasePart, opts: ProjectileOptions?): Handle?
+	local o: ProjectileOptions = opts or {}
+	local start = placementOf(from)
+	if not start then
+		warn(`[RGblox VfxPlayer] cannot launch {name}: from must be a BasePart, Attachment, Model, Vector3 or CFrame`)
+		return nil
+	end
+	local origin = start.Position
+	local handle = VfxPlayer.play(name, CFrame.new(origin), {
+		scale = o.scale,
+		intensity = o.intensity,
+		color = o.color,
+		quality = o.quality,
+		parent = o.parent,
+		follow = false,
+	})
+	if not handle then
+		return nil
+	end
+	local flying: Handle = handle
+	local root = flying.root
+	root.Anchored = true
+	local speed = math.max(1, o.speed or 60)
+	local arc = o.arc or 0
+	local maxTime = o.maxTime or 5
+	local travelled, elapsed = 0, 0
+	local last = origin
+	local aim = if typeof(to) == "Vector3" then to else (to :: BasePart).Position
+	local cancelled = false
+	local innerStop = flying.stop
+	flying.stop = function(immediate: boolean?)
+		cancelled = true
+		innerStop(immediate)
+	end
+	local connection: RBXScriptConnection? = nil
+	connection = game:GetService("RunService").Heartbeat:Connect(function(dt: number)
+		if cancelled or not flying.isPlaying() then
+			if connection then
+				connection:Disconnect()
+			end
+			return
+		end
+		if typeof(to) ~= "Vector3" then
+			local part = to :: BasePart
+			if part.Parent then
+				aim = part.Position
+			end
+		end
+		local x, y, z, moved, arrived = VfxPlayer._projectileStep(origin, aim, travelled, speed, dt, arc)
+		travelled = moved
+		elapsed += dt
+		local pos = Vector3.new(x, y, z)
+		local dir = pos - last
+		root.CFrame = if dir.Magnitude > 1e-4 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)
+		last = pos
+		if arrived or elapsed >= maxTime then
+			if connection then
+				connection:Disconnect()
+			end
+			innerStop(false)
+			if o.impact then
+				VfxPlayer.play(o.impact, pos, o.impactOptions)
+			end
+			local onArrive = o.onArrive
+			if onArrive then
+				task.spawn(onArrive, pos)
+			end
+		end
+	end)
+	return flying
 end
 
 -- Stops every playing effect (for example on round end).

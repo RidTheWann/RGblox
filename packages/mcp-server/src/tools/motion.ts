@@ -20,7 +20,7 @@ const formatArg = z.enum(["auto", "model.json", "luau"]).optional().describe("au
 const runtimeDirArg = z.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox).");
 
 export const ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
-export const VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture"];
+export const VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag"];
 
 export function rel(rootAbs: string, abs: string): string {
   return relative(rootAbs, abs).split(sep).join(posix.sep);

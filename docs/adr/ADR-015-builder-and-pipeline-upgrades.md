@@ -69,10 +69,21 @@ defects in what RGblox ships, platform features RGblox does not use yet, and new
   through `SfxPlayer` (ADR-014).
 
 **VFX (`vfx_build`).**
-- New presets: `fireball`, `portal`, `teleport`, `charge-up`, `ground-slam`, `water-splash`, `confetti`, `snowfall`.
-- Weather and dust presets follow `Workspace.GlobalWind` (`WindAffectsDrag`); flipbook emitters may blend frames.
+- New presets: `charge-up`, `water-splash`, `stun-stars`, `burn`, `electric-shock`, `poof`, `loot-beam` and
+  `fireworks`. (The first draft listed `fireball`, `portal`, `teleport` and `confetti`, which already existed, and
+  `ground-slam` and `snowfall`, which `impact-shockwave` and `snow` already are.)
+- Weather, smoke and dust follow `Workspace.GlobalWind`: `WindAffectsDrag` with a `Drag` above 0, which the docs
+  require; rain gains downward acceleration because drag also slows its fall.
+- Streaks: with `Orientation = VelocityParallel` the docs prescribe a negative `Squash`. Six presets (`hit-spark`,
+  `explosion`, `ice-shatter`, `teleport`, `rain`, `storm`) had it positive, which squeezes each particle along its
+  travel; they now stretch.
+- An emitter under an `Attachment` spawns from the attachment's point, so `rain` and `storm` emitted from one point
+  30 studs up. A shaped emitter away from the root now sits on its own invisible volume part welded to the root.
+- QA rules `squash-orientation` and `wind-without-drag` (15 rules). Flipbook emitters may blend frames
+  (`FlipbookBlendFrames`).
 - Timeline `sound` events take a `cue` played through `SfxPlayer`; presets name their matching cues.
-- `VfxPlayer.projectile(name, from, to, opts)`: moves a looping system to a target and plays its impact on arrival.
+- `VfxPlayer.projectile(name, from, to, opts)`: flies a looping system to a point or homes on a part, optionally in
+  an arc, then plays its impact on arrival.
 
 **Sync and verification.**
 - `verify_playtest`: scenarios may call only a fixed list of read-only, playtest and input tools; new steps `move_to`
