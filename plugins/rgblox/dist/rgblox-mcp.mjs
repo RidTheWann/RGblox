@@ -50204,8 +50204,9 @@ async function runScenario(session, studio, project, file2) {
             held = true;
             break;
           }
-          if (Date.now() + interval * 1e3 > deadline) break;
-          await sleep(interval * 1e3);
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) break;
+          await sleep(Math.min(interval * 1e3, remaining));
         }
         record2(i, `wait_until(${dm})`, held, held ? void 0 : `timed out after ${timeout}s; last result ${JSON.stringify(last.slice(0, 200))}`);
         if (!held) break;

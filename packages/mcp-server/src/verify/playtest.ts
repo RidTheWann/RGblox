@@ -248,8 +248,11 @@ export async function runScenario(session: StudioSession, studio: StudioInfo, pr
             held = true;
             break;
           }
-          if (Date.now() + interval * 1000 > deadline) break;
-          await sleep(interval * 1000);
+          // Poll until the deadline itself, with a last check at it: breaking when the next sleep would pass the
+          // deadline gave up a whole interval early (a 1 s timeout at 0.25 s steps stopped checking at 0.75 s).
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) break;
+          await sleep(Math.min(interval * 1000, remaining));
         }
         record(i, `wait_until(${dm})`, held, held ? undefined : `timed out after ${timeout}s; last result ${JSON.stringify(last.slice(0, 200))}`);
         if (!held) break;
