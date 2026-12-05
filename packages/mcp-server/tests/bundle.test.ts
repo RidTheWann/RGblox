@@ -14,7 +14,7 @@ const serverBundle = join(dist, "rgblox-mcp.mjs");
 const hooksBundle = join(dist, "rgblox-hooks.mjs");
 
 describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run npm run build first" }, () => {
-  it("the MCP server bundle speaks MCP over stdio and exposes the 20 tools", async () => {
+  it("the MCP server bundle speaks MCP over stdio and exposes the 21 tools", async () => {
     const dir = copyFixture("native-basic");
     const state = mkdtempSync(join(tmpdir(), "rgblox-bundle-"));
     const env: Record<string, string> = {
@@ -41,6 +41,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "project_validate",
           "rgblox_status",
           "rojo_build",
+          "sfx_build",
           "skill_load",
           "snapshot_create",
           "snapshot_restore",
@@ -55,7 +56,11 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
           "world_build",
         ],
       );
-      assert.ok(tools.length <= 20);
+      assert.ok(tools.length <= 21);
+      const sfxPresets = await client.callTool({ name: "sfx_build", arguments: { mode: "presets" } });
+      assert.match((sfxPresets.content as Array<{ text: string }>)[0]!.text, /^SFX presets: 50 presets, 13 packs, 11 client sounds, 15 QA rules\./);
+      const sfxDry = await client.callTool({ name: "sfx_build", arguments: { pack: "pickups" } });
+      assert.match((sfxDry.content as Array<{ text: string }>)[0]!.text, /^Dry run SFX kit Game: 8 cue\(s\), QA A/);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
       const text = (inspect.content as Array<{ text: string }>)[0]!.text;
       assert.match(text, /^native project "NativeBasic"/);
@@ -138,14 +143,15 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       assert.match((stripped.content as Array<{ text: string }>)[0]!.text, /1 block\(s\)/);
       const worldPresets = await client.callTool({ name: "world_build", arguments: { mode: "presets" } });
-      assert.match((worldPresets.content as Array<{ text: string }>)[0]!.text, /World presets: 6 biomes, 8 lighting moods, 19 3D node kinds/);
+      assert.match((worldPresets.content as Array<{ text: string }>)[0]!.text, /World presets: 10 biomes, 8 lighting moods, 20 3D node kinds/);
       const worldLighting = await client.callTool({
         name: "world_build",
         arguments: { mode: "lighting", lighting: "cyberpunk-night" },
       });
       const worldLightingText = (worldLighting.content as Array<{ text: string }>)[0]!.text;
-      assert.match(worldLightingText, /Dry run Future lighting rig \(cyberpunk-night\):/);
-      assert.match(worldLightingText, /Enum\.LightingTechnology\.Future/);
+      assert.match(worldLightingText, /Dry run lighting rig \(cyberpunk-night, LightingStyle Realistic\):/);
+      assert.match(worldLightingText, /Enum\.LightingStyle\.Realistic/);
+      assert.doesNotMatch(worldLightingText, /Technology/);
       const worldDry = await client.callTool({
         name: "world_build",
         arguments: { biome: "tropical-island", format: "luau", emit_terrain: true },
@@ -176,7 +182,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
         assert.match(diffText, /game\.Workspace\.Map\.Crate\.Body/);
       }
       const animPresets = await client.callTool({ name: "anim_build", arguments: { mode: "presets" } });
-      assert.match((animPresets.content as Array<{ text: string }>)[0]!.text, /Animation presets: 22 generators, 6 packs/);
+      assert.match((animPresets.content as Array<{ text: string }>)[0]!.text, /Animation presets: 37 generators, 9 packs/);
       const animWrite = await client.callTool({ name: "anim_build", arguments: { generator: "slap", style: "snappy", write: true } });
       assert.match((animWrite.content as Array<{ text: string }>)[0]!.text, /Wrote src\/shared\/Animations\/Slap\.model\.json \(1 clip\(s\), lowest QA 100\/100/);
       const vfxWrite = await client.callTool({ name: "vfx_build", arguments: { preset: "slap-impact", write: true } });

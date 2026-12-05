@@ -1,7 +1,8 @@
 # ADR-002: RGblox MCP tool surface and StudioTransport
 
 - Status: accepted (2026-11-30); items marked *unverified* await Desktop verification. Amended by ADR-006, ADR-007,
-  ADR-008, ADR-010 and ADR-011 (tools added to the table below; ceiling 20 since ADR-011) and ADR-012 (guard handoff)
+  ADR-008, ADR-010 and ADR-011 (tools added to the table below; ceiling 20 since ADR-011), ADR-012 (guard handoff)
+  and ADR-014 (`sfx_build`, ceiling 21 since 2026-12-04)
 - Related: ADR-003 (folder layout), `docs/threat-model.md`
 
 ## Context
@@ -36,11 +37,12 @@ All tools return structured JSON plus a one-line `summary`; lists are paginated 
 | `rojo_build` | writes the output place file | Thin adapter over `rojo build` when Rojo is installed |
 | `skill_load` | none | List or load bundled skill/reference docs on demand; strips YAML frontmatter (`compact: true`). Read-only. |
 | `compact_prompt` | none | Compile shorthand prompts (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`) into compact contracts, or strip prose around code fences. Read-only. |
-| `model_build` | writes `.model.json` / `.luau` only with `write: true` | Parametric 3D builder (19 node kinds, 8 genre kits, 12-rule spatial QA). Dry-run by default. |
+| `model_build` | writes `.model.json` / `.luau` only with `write: true` | Parametric 3D builder (20 node kinds, 8 genre kits, welded and procedural outputs, 14-rule spatial QA; ADR-015). Dry-run by default. |
 | `gui_build` | writes `.model.json` / `.luau` only with `write: true`; `mode: "icons"` writes the icon atlas files under `assets/ui/icons` | ForgeGUI-inspired GUI builder (10 themes, 10 styles, palettes, 17 screen kits, 64 icons, 19-rule UX QA; ADR-013). Dry-run by default; the dry run collapses native icons and reports a Luau build by its line count. |
-| `world_build` | writes `.model.json` / `.luau` only with `write: true` | AAA world/terrain/lighting builder (6 biomes, 8 lighting moods, 8-rule World QA). Dry-run by default. |
-| `anim_build` | writes `.model.json` / `.luau` clips, graph/IK scripts and the static runtimes only with `write: true` | Character animation builder (22 R15/R6 generators, 6 packs, custom clips and rigs, AnimGraph and IK drivers, 13-rule Anim QA; ADR-011). Dry-run by default; publishing animations stays manual. |
-| `vfx_build` | writes `.model.json` / `.luau` and the `VfxPlayer` runtime only with `write: true` | Niagara-style VFX builder (28 presets, 14 aura variants, timeline, quality tiers, 13-rule VFX QA; ADR-011). Dry-run by default. |
+| `world_build` | writes `.model.json` / `.luau` only with `write: true` | AAA world/terrain/lighting builder (10 biomes, 8 lighting moods, 10-rule World QA; ADR-015). Dry-run by default. |
+| `anim_build` | writes `.model.json` / `.luau` clips, graph/IK scripts and the static runtimes only with `write: true` | Character animation builder (37 R15/R6 generators, 9 packs, custom clips and rigs, AnimGraph and IK drivers, 13-rule Anim QA; ADR-011). Dry-run by default; publishing animations stays manual. |
+| `vfx_build` | writes `.model.json` / `.luau` and the `VfxPlayer` runtime only with `write: true` | Niagara-style VFX builder (36 presets, 14 aura variants, timeline, quality tiers, generated texture sheets under `assets/vfx/textures` with `mode: "textures"`, 15-rule VFX QA; ADR-011/015/016). Dry-run by default. |
+| `sfx_build` | writes the sound atlas under `assets/sfx`, the kit config and the `SfxPlayer` runtime only with `write: true` | Sound engine on the Audio API (50 presets, 13 packs, music loops, one atlas upload, 15-rule SFX QA; ADR-014/016). Dry-run by default; uploading stays manual. |
 
 `rojo_detect` from the candidate list is folded into `project_inspect`. `plan_export` is not a tool: in plan-only
 mode `studio_diff`/`studio_push` return payloads instead of executing them.
@@ -112,7 +114,8 @@ dry-run returns, and why the guard hook asks before those tool calls carry `conf
 
 ## Consequences
 
-- Tool count was 13 when this ADR was accepted; it is 20 since ADR-011 (ceiling `<= 20` per CLAUDE.md).
+- Tool count was 13 when this ADR was accepted; it was 20 after ADR-011 and is 21 since ADR-014 (ceiling `<= 21` per
+  CLAUDE.md).
 - Plan hashing makes push idempotent and stale-proof: a confirm token is rejected if Studio or the folder changed
   since the dry-run.
 - RGblox depends on `execute_luau` semantics (single return value, Edit datamodel). The selftest is the gate.

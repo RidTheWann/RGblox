@@ -154,6 +154,7 @@ Just ask. RGblox gives the AI the right tools and know-how for each kind of requ
 | Make a map with terrain and lighting | "make a tropical island at golden hour" | `world_build` |
 | Animate characters | "add a sword slash animation" | `anim_build` |
 | Add visual effects | "add a sword slash effect" | `vfx_build` |
+| Add sound and music | "add footsteps, coin sounds and lofi lobby music" | `sfx_build` |
 | Check your scripts for mistakes | "verify my scripts" | `verify_static` |
 | Send your changes to Studio | "push my changes" or `/rgblox:push` | `studio_diff`, `studio_push` |
 | Bring edits made in Studio back to the folder | "pull from Studio" or `/rgblox:pull` | `studio_pull` |
@@ -189,10 +190,11 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 | Area | What you can ask for | Built-in quality check |
 | --- | --- | --- |
 | **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 64 original icons | 19 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
-| **3D models** (`model_build`) | Props and buildings from 19 building blocks, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...) | 12 rules: z-fighting, floating parts, character scale, too many lights or neon |
-| **Worlds** (`world_build`) | 6 complete biomes, 8 lighting moods, generated terrain | 8 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
-| **Animation** (`anim_build`) | 22 ready clips (walk, run, jump, sword slash, combos, emotes, pets), 6 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
-| **Visual effects** (`vfx_build`) | 28 presets (combat, magic, sci-fi, rewards...) and 14 aura variants, plus a player script for culling, quality levels and cleanup | 13 rules, grade A–F: particle budget, overdraw, effects that never end |
+| **3D models** (`model_build`) | Props and buildings from 20 building blocks (voxels too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...) | 14 rules: z-fighting, floating parts, character scale, too many lights or neon |
+| **Worlds** (`world_build`) | 10 complete biomes, 8 lighting moods with wind, smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
+| **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
+| **Visual effects** (`vfx_build`) | 36 presets (combat, magic, status effects, weather, rewards...) and 14 aura variants, generated particle textures, projectiles, plus a player script for culling, quality levels and cleanup | 15 rules, grade A–F: particle budget, overdraw, effects that never end |
+| **Sound and music** (`sfx_build`) | 50 sound effects in 13 packs, music loops in 6 genres, footsteps by floor material, a mixer, all made by RGblox and uploaded as one file | 15 rules, grade A–F: loudness, clipping, loop seams, voices, import limits |
 | **Code** (`verify_static`, `verify_playtest`) | Strict-typed Luau, formatting, linting, type checking, unit tests, scripted playtests | StyLua, selene, luau-lsp and Lune |
 | **Studio sync** (`studio_*`, `snapshot_*`) | Send to Studio, pull Studio edits back, snapshots and restore | Plan approval code, conflict detection, read-back check |
 
@@ -208,16 +210,17 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **`verify_playtest`:** runs JSON playtest scenarios against live or mock Studio instances.
 
 ### 3. 3D modeling engine (`model_build`)
-- **19 parametric primitives:** `part`, `group`, `room` (with `detailPass` interior pilasters and cornices), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (volumetric beams), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), and `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **20 parametric node kinds:** `voxel` (layered colour grids merged into few boxes), `part`, `group`, `room` (with `detailPass` interior pilasters and cornices), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (volumetric beams), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), and `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
 - **8 genre kits and 8 style palettes:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Surfaces, VFX and streaming metadata:** `SurfaceAppearance` PBR, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, and automatic `ModelStreamingMode: "Atomic"` (12–120 part Models).
-- **12-rule spatial QA:** catches z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming.
+- **Welded assemblies and procedural models:** `assembly: "welded"` welds every part to one root so a prop moves as one; `format: "procedural"` writes a `ProceduralModel` whose attributes recolour, trim detail and resize it in Studio.
+- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming.
 
 ### 4. World building, terrain and lighting (`world_build`)
-- **6 biomes:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`.
-- **8 `Future` lighting and `Clouds` moods:** `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, emitted both as Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
-- **Procedural `Workspace.Terrain` generator:** `--!strict` Luau using `math.noise`, spawn flattening, shoreline water tuning, and chunked `task.wait()` yields (160 columns per yield).
-- **8-rule world QA (0–100, grade A–F):** 10–30 s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
+- **10 biomes:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`, `desert-canyon`, `snowy-peaks`, `volcanic-crater`, `enchanted-forest`.
+- **8 lighting and `Clouds` moods** (each sets `LightingStyle`, `PrioritizeLightingQuality` and `Workspace.GlobalWind`; the deprecated `Technology` is never written): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, emitted both as Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
+- **Procedural `Workspace.Terrain` generator:** `--!strict` Luau writing smooth 4-stud voxels with `WriteVoxels` in chunks, per-biome materials and colours, water, and clearing only its own box (never the whole map).
+- **10-rule world QA (0–100, grade A–F):** soft shadows on a lighting style that ignores them, attempts to set `Technology`, 10–30 s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
 
 ### 5. ForgeGUI-inspired native UI engine (`gui_build`)
 - **10 base themes:** `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`, each with its own colours, style and fonts. None defaults to an indigo or violet accent.
@@ -227,20 +230,29 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
 
 ### 6. Character animation engine (`anim_build`)
-- **22 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`), emotes (`wave`, `cheer`, `dance`) and creatures (`pet-hop`, `pet-float`); 6 packs (`locomotion`, `brawler`, `sword-fighter`, `steal-and-slap`, `emotes`, `pet`).
+- **37 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), moves (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emotes (`wave`, `cheer`, `dance`, `victory`) and creatures (`pet-hop`, `pet-float`); 9 packs (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
 - **Custom keyframe clips and custom rigs** with gameplay markers (`Hit`, `TrailOn`, `Release`...), upper-body layering, mirroring and intensity.
-- **AnimGraph** (an Anim Blueprint-style state machine with a speed blend space, action slots and marker-driven VFX) and **IKRig** (foot planting, head look-at, hand reach on `IKControl`), both static `--!strict` runtimes.
+- **AnimGraph** (an Anim Blueprint-style state machine with a speed blend space, directional strafes for shift-lock cameras, crouch, swim and sit states, action slots and marker-driven VFX and sounds) and **IKRig** (foot planting, head look-at, hand reach on `IKControl`), both static `--!strict` runtimes.
 - **13-rule anim QA** (A–F): loop pops, root drift, joint limits, pose snaps, missing anticipation or hit markers, priorities. Publishing clips stays a manual Studio step.
 
 ### 7. Niagara-style VFX engine (`vfx_build`)
 - **Systems, not single emitters:** particles, beams, trails and shells with spawn/shape/init/update/render settings, lights, a 10-event timeline (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...) and low/medium/high scalability.
-- **28 presets** across combat, magic, sci-fi, environment, rewards and movement, plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
+- **36 presets** across combat, status effects, magic, sci-fi, environment (wind-following rain, snow and storm), rewards (loot beam, fireworks) and movement, plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
 - **`VfxPlayer` runtime:** play at a part, attachment, model or position, follow targets, beams to moving targets, quality tiers, distance culling, an active budget, accessible camera shake and automatic cleanup.
-- **13-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures.
+- **`VfxPlayer.projectile`** flies a fireball (or any looping effect) to a point or a moving target, in an arc, and plays its impact on arrival.
+- **Generated particle textures** (`mode: "textures"`): eight flipbook sheets (stars, droplets, shards, leaves, smoke puffs, flames...) drawn by RGblox, uploaded once each.
+- **15-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag.
+
+### 7b. Sound and music engine (`sfx_build`)
+- **RGblox makes the sound:** an offline synthesizer (oscillators, noise, FM, plucked strings, bells, filters) renders 50 presets in 13 packs (UI, pickups, combat, magic, sci-fi, movement, footsteps by floor material, ambience) and your own recipes.
+- **Music loops in 6 genres** (`lofi`, `chiptune`, `upbeat`, `epic`, `ambient`, `spooky`), composed from music theory and a seed: in key, whole bars, seamless.
+- **One upload:** every sound and loop goes into one sound atlas you upload once; RGblox never uploads. Until then, sounds with a Roblox client sound already play.
+- **`SfxPlayer` on the Audio API:** buses and a volume mixer, voice limits, cooldowns, ducking, 3D sound at parts, footsteps, button sounds, server-to-client events, music crossfades; animation markers and VFX timelines play sounds too.
+- **15-rule SFX QA** (A–F): loudness, clipping, loop seams, DC offset, variation, voice budget, Roblox import limits.
 
 ### 8. Token-saver mode (`compact_prompt` and `skill_load`)
 - Minimal one-line MCP tool schemas, concise `<rgblox_rules>`, and on-demand `skill_load` (loads skill and reference docs without frontmatter overhead).
-- 12 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, and more) and automatic prose stripping around code fences, while every dry-run and confirmation gate stays enforced.
+- 13 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, and more) and automatic prose stripping around code fences, while every dry-run and confirmation gate stays enforced.
 
 </details>
 
@@ -306,7 +318,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>22 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (20 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>23 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```
@@ -321,7 +333,7 @@ flowchart LR
 | **Project and status** | `project_inspect`, `project_validate`, `sourcemap_generate`, `rgblox_status`, `rojo_build` *(Rojo projects only)* |
 | **Studio sync and recovery** | `studio_diff`, `studio_push`, `studio_pull`, `snapshot_create`, `snapshot_restore`, `studio_selftest` |
 | **Verification** | `verify_static`, `verify_playtest` |
-| **Builders (`.model.json` / `--!strict` Luau)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build` |
+| **Builders (`.model.json` / `--!strict` Luau)** | `model_build`, `gui_build`, `world_build`, `anim_build`, `vfx_build`, `sfx_build` |
 | **Token optimization** | `skill_load`, `compact_prompt` |
 
 </details>
@@ -349,11 +361,12 @@ flowchart LR
 | `v:` / `/verify` | Static checks | Runs `verify_static`, 1 line per step |
 | `p:` / `/push` | Studio sync | Dry-run `studio_push`, prints `plan_hash` and deletes, waits for approval (handoff: applies without asking) |
 | `d:` / `/doctor` | Diagnostics | Compact table via `rgblox_status` |
-| `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (19 kinds) -> fix 12-rule QA -> output |
+| `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (20 kinds) -> fix 14-rule QA -> output |
 | `ui:` / `/ui` | Game GUI | Theme + style + palette -> `gui_build` (icons, no emoji) -> QA grade A -> output + controller |
-| `w:` / `/world` | World and lighting | Biome + 10–30 s sightlines + `Future` lighting + Terrain -> `world_build` -> QA grade A |
+| `w:` / `/world` | World and lighting | Biome + 10–30 s sightlines + lighting style and wind + Terrain -> `world_build` -> QA grade A |
 | `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` -> Anim QA grade A -> clips + AnimGraph |
 | `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` -> VFX QA grade A -> template + `VfxPlayer` |
+| `sfx:` / `/sfx` | Sound | Pack/cues/music -> `sfx_build` -> SFX QA grade A -> atlas (one upload) + `SfxPlayer` |
 
 </details>
 

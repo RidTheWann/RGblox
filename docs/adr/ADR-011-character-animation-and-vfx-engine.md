@@ -4,6 +4,8 @@
 - Date: 2026-12-03
 - Decided by: owner (RidTheWann), 2026-12-03: widen the tools (cap 18 -> 20), character animation first, all-rounder
   VFX that many users can adapt, built directly at full quality
+- Amended by: ADR-014 (sound cues in timelines and markers; tool ceiling 21), ADR-015 (new generators, packs, presets,
+  QA rules), ADR-016 (generated texture sheets)
 
 ## Context
 

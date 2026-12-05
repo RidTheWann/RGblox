@@ -1,6 +1,6 @@
 # Parametric 3D Blueprint Reference (`model_build`)
 
-Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, 8 style palettes, 8 trending genre templates, and 19 node kinds.
+Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox materials, 8 style palettes, 8 trending genre templates, and 20 node kinds.
 
 ## Trending Genre Templates (`template` + `style`)
 

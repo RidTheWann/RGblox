@@ -170,12 +170,30 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Styles and palettes checked in Studio (VERIFY step 16)
 - [ ] Screens checked in Studio (VERIFY step 17)
 
+## Phase 15: sound, music, textures and every builder upgraded (ADR-014, ADR-015, ADR-016)
+
+- [x] Research from primary sources (`docs/research/2026-12-04-sfx-and-builders.md`); the owner raised the tool cap to 21
+- [x] `sfx_build` (tool #21): own synthesizer, 50 presets, 13 packs, one sound atlas, `SfxPlayer` on the Audio API,
+  15-rule SFX QA; standards-checked filters and loudness
+- [x] Sound cues in VFX timelines and animation markers (`sfx:` specs, `Footstep` by floor material)
+- [x] Procedural music loops: 6 genres, seeded, in key, seamless whole bars (ADR-016)
+- [x] World: LightingStyle and wind instead of the deprecated Technology (the old applier failed on its first line),
+  smooth terrain scoped to its own box, four biomes, two QA rules
+- [x] 3D: voxel kind, welded assemblies, ProceduralModel output, shadow and touch budgets; native push binds Rojo refs
+- [x] Animation: 15 generators, 3 packs, directional strafes, Crouch/Swim/Sit, held Death; QA by rotation arc
+- [x] VFX: 8 presets, wind-following weather, streak and area-emitter fixes from the docs, projectiles, 2 QA rules
+- [x] Generated particle texture sheets (8 flipbooks; ADR-016)
+- [x] Playtest allowlist and input steps; guard asks before Studio's `subagent`; selene 0.33.0, Lune 0.11.2
+- [x] Plugin: `sfx` skill (23 skills), evals, rules and stale skill text updated
+- [ ] Sound checked in Studio (VERIFY steps 18-19)
+- [ ] Upgrades checked in Studio (VERIFY steps 20-24)
+
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (359 tests with the full toolchain, 0 skipped; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -241,3 +259,13 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   (bug report, feature request, security and setup links) and a pull request template. Both READMEs gain star,
   contributor and PRs-welcome badges and Contributing, Security and Star history sections. GitHub's private
   vulnerability reporting must be switched on in the repository settings for the report link to work.
+- 2026-12-04/05: Phase 15 at the owner's request ("upgrade every capability except GUI and icons; I raise the cap by
+  one, SFX; research deeply and apply it"; then "replicate how paid generators generate"). New `sfx_build` (tool #21)
+  with its own synthesizer, a sound atlas uploaded once and `SfxPlayer` on the Audio API; procedural music in six
+  genres; generated particle texture sheets; upgrades to every builder. Research found and fixed: the world lighting
+  applier used the nonexistent `Enum.LightingTechnology` (it failed on its first line), terrain called
+  `Terrain:Clear()` on the whole map, six VFX presets squeezed their streaks (positive `Squash` with
+  `VelocityParallel`), rain and storm emitted from one point (shaped emitters under an Attachment), native push left
+  Rojo refs unbound, Anim QA read quarter turns past 180 degrees as half turns, and the joint-limit rule ignored
+  wrapped angles. A seeding bug that made every single-digit music seed identical was caught by its own test. Studio
+  behaviour of all of it stays unverified (VERIFY steps 18-24). 359 tests, 0 skipped.

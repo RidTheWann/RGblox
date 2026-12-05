@@ -231,7 +231,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 28);
+    assert.equal(VFX_PRESET_NAMES.length, 36);
     assert.equal(Object.keys(AURA_VARIANTS).length, 14);
   });
 
@@ -326,6 +326,8 @@ describe("vfx engine", () => {
       ["timeline-unknown-target", { emitters: [p({})], loop: true, timeline: [{ t: 0, type: "burst", target: "Nope" }] }],
       ["long-lifetime", { emitters: [p({ lifetime: [12, 12] })], loop: false, duration: 1 }],
       ["placeholder-texture", { emitters: [p({ texture: "rbxassetid://0" })], loop: true }],
+      ["squash-orientation", { emitters: [p({ orientation: "VelocityParallel", squash: 2 })], loop: true }],
+      ["wind-without-drag", { emitters: [p({ windAffectsDrag: true })], loop: true }],
     ];
     for (const [code, spec] of compiled) {
       const res = compileVfx(spec);
@@ -352,7 +354,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await animBuild(ctx, { mode: "presets" })), /22 generators, 6 packs, 3 styles, 13 QA rules/);
+      assert.match(text(await animBuild(ctx, { mode: "presets" })), /37 generators, 9 packs, 3 styles, 13 QA rules/);
       const dry = await animBuild(ctx, { generator: "punch", style: "snappy" });
       assert.match(text(dry), /Dry run animation Punch \(model\.json\): 1 clip\(s\), lowest QA 100\/100/);
       assert.ok(!existsSync(join(dir, "src/shared/Animations")));
@@ -380,7 +382,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /28 presets, 14 aura variants, 10 timeline events, 13 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /36 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
@@ -403,7 +405,7 @@ describe("Luau runtimes", () => {
   it("runtime.ts is generated from src/luau/runtime/*.luau", () => {
     const r = spawnSync(process.execPath, [join(pkgRoot, "scripts", "gen-runtime.mjs"), "--check"], { encoding: "utf8" });
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(Object.keys(LUAU_RUNTIMES).sort(), ["AnimGraph", "IKRig", "VfxPlayer"]);
+    assert.deepEqual(Object.keys(LUAU_RUNTIMES).sort(), ["AnimGraph", "IKRig", "SfxPlayer", "VfxPlayer"]);
     for (const code of Object.values(LUAU_RUNTIMES)) assert.match(code, /^--!strict\n/);
   });
 

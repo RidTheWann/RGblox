@@ -1017,8 +1017,8 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
     assert.ok(qa.issues.some((i) => i.code === "missing-streaming-atomic"), JSON.stringify(qa.issues));
   });
 
-  it("compiles all 6 WORLD_BIOMES with Grade A (100/100) and zero QA issues", () => {
-    assert.equal(WORLD_BIOMES.length, 6);
+  it("compiles all 10 WORLD_BIOMES with Grade A (100/100) and zero QA issues", () => {
+    assert.equal(WORLD_BIOMES.length, 10);
     for (const biome of WORLD_BIOMES) {
       const res = compileWorld({ biome });
       assert.equal(res.qa.grade, "A", `${biome} got ${res.qa.score}: ${JSON.stringify(res.qa.issues)}`);
@@ -1042,7 +1042,8 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
       assert.ok(classes.has("ColorCorrectionEffect"), mood);
       assert.ok(classes.has("SunRaysEffect"), mood);
       assert.match(rig.luauApplier, /^--!strict/);
-      assert.match(rig.luauApplier, /Enum\.LightingTechnology\.Future/);
+      assert.match(rig.luauApplier, /Enum\.LightingStyle\.(Realistic|Soft)/);
+      assert.doesNotMatch(rig.luauApplier, /Technology/);
     }
 
     const terrainLuau = generateTerrainLuau({ biome: "tropical-island", size: 120, seed: 42 });

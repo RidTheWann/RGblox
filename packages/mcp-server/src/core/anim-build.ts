@@ -155,6 +155,8 @@ export interface AnimGraphSpec {
   animations?: Record<string, string>;
   walkSpeed?: number;
   runSpeed?: number;
+  /** Add sound markers played through SfxPlayer (ADR-014): footsteps, jump, landing and hits. */
+  sfx?: boolean;
 }
 
 export interface AnimGraphPaths {
@@ -174,20 +176,33 @@ export interface CompiledAnimGraph {
 }
 
 const LOCOMOTION = ["idle", "walk", "run", "jump", "fall", "land", "climb"] as const;
+/** Clips the graph drives as states (from Humanoid state, speed, facing or the crouching param), never as actions. */
+const STATE_CLIPS: ReadonlySet<string> = new Set([...LOCOMOTION, "crouch", "crouch-walk", "strafe-left", "strafe-right", "walk-back", "swim", "sit"]);
+/** Actions that stay on their last pose (frozen at their Hold marker) until stopAction. */
+const HOLD_ACTIONS: ReadonlySet<string> = new Set(["death"]);
 
-function partNames(rig: "R15" | "R6"): Record<"rightHand" | "leftHand" | "leftFoot" | "torso", string> {
+function partNames(rig: "R15" | "R6"): Record<"rightHand" | "leftHand" | "rightFoot" | "leftFoot" | "torso", string> {
   return rig === "R6"
-    ? { rightHand: "Right Arm", leftHand: "Left Arm", leftFoot: "Left Leg", torso: "Torso" }
-    : { rightHand: "RightHand", leftHand: "LeftHand", leftFoot: "LeftFoot", torso: "UpperTorso" };
+    ? { rightHand: "Right Arm", leftHand: "Left Arm", rightFoot: "Right Leg", leftFoot: "Left Leg", torso: "Torso" }
+    : { rightHand: "RightHand", leftHand: "LeftHand", rightFoot: "RightFoot", leftFoot: "LeftFoot", torso: "UpperTorso" };
 }
 
 function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, string> {
   const p = partNames(rig);
   const out: Record<string, string> = {};
-  if (gens.has("land")) out.Land = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("land") || gens.has("roll")) out.Land = `footstep-dust@${p.leftFoot}`;
   if (gens.has("jump")) out.Launch = `footstep-dust@${p.leftFoot}`;
+  // One spec per marker name: when several attacks share Hit, the first match below places its effect.
   if (gens.has("slap")) out.Hit = `slap-impact@${p.rightHand}`;
   else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("kick")) out.Hit = `hit-spark@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out.Hit = `slash-arc@${p.torso}`;
+  if (gens.has("ground-slam")) out.Slam = `impact-shockwave@${p.leftFoot}`;
+  if (gens.has("cast")) {
+    out.Charge = `charge-up@${p.rightHand}`;
+    out.Release = "stop:charge-up";
+  }
+  if (gens.has("dash")) out.Burst = "dash-trail@HumanoidRootPart";
   if (gens.has("combo-3")) {
     out.Hit1 = `hit-spark@${p.leftHand}`;
     out.Hit2 = `hit-spark@${p.rightHand}`;
@@ -197,8 +212,34 @@ function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, st
     out.TrailOn = `weapon-trail@${p.rightHand}`;
     out.TrailOff = "stop:weapon-trail";
   }
-  if (gens.has("knockdown")) out.Ground = `footstep-dust@${p.torso}`;
-  if (gens.has("cheer")) out.Peak = `confetti@${p.torso}`;
+  if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;
+  if (gens.has("cheer") || gens.has("victory")) out.Peak = `confetti@${p.torso}`;
+  return out;
+}
+
+/** Sound marker specs (sfx_build cues) for the clips in a graph; joined after any VFX spec of the same marker. */
+function soundMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, string> {
+  const p = partNames(rig);
+  const out: Record<string, string> = {};
+  if (["walk", "run", "crouch-walk", "strafe-left", "strafe-right", "walk-back"].some((g) => gens.has(g))) out.Footstep = "sfx:footstep";
+  if (gens.has("jump")) out.Launch = "sfx:jump";
+  if (gens.has("land") || gens.has("roll")) out.Land = "sfx:land";
+  if (gens.has("slap")) out.Hit = `sfx:slap@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `sfx:punch-hit@${p.rightHand}`;
+  else if (gens.has("kick")) out.Hit = `sfx:punch-hit@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out.Hit = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("sword-slash")) out.TrailOn = `sfx:sword-slash@${p.rightHand}`;
+  if (gens.has("combo-3")) {
+    out.Hit1 = `sfx:punch-hit@${p.leftHand}`;
+    out.Hit2 = `sfx:punch-hit@${p.rightHand}`;
+    out.Hit3 = `sfx:hit-heavy@${p.rightHand}`;
+  }
+  if (gens.has("ground-slam")) out.Slam = `sfx:hit-heavy@${p.leftFoot}`;
+  if (gens.has("cast")) out.Release = `sfx:magic-cast@${p.rightHand}`;
+  else if (gens.has("throw")) out.Release = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("dash")) out.Burst = "sfx:dash";
+  if (gens.has("swim")) out.Stroke = "sfx:splash";
+  if (gens.has("knockdown") || gens.has("death")) out.Ground = `sfx:hit-heavy@${p.torso}`;
   return out;
 }
 
@@ -217,7 +258,7 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     if (!def) throw new Error(`unknown pack ${pack}`);
     for (const g of def.clips) {
       gens.add(g);
-      if (!(LOCOMOTION as readonly string[]).includes(g)) actionNames.push(clipNameFor(g));
+      if (!STATE_CLIPS.has(g)) actionNames.push(clipNameFor(g));
     }
   }
   for (const a of spec.actions ?? []) {
@@ -232,10 +273,23 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     animations[clip] = spec.animations?.[clip] ?? "rbxassetid://0";
   };
   const states: Record<string, unknown> = {};
+  const anyState: Array<Record<string, unknown>> = [];
+  const params: Record<string, number | boolean> = { speed: 0, airborne: false, jumping: false, climbing: false, verticalSpeed: 0 };
   const walk = spec.walkSpeed ?? 8;
   const run = spec.runSpeed ?? 16;
   if (locomotion) {
     for (const g of LOCOMOTION) add(clipNameFor(g));
+    // Shift-lock and shooter cameras keep the character facing the camera: moving back or sideways plays these.
+    const directional: Record<string, string> = {};
+    if (gens.has("walk-back")) directional.back = clipNameFor("walk-back");
+    if (gens.has("strafe-left")) directional.left = clipNameFor("strafe-left");
+    if (gens.has("strafe-right")) directional.right = clipNameFor("strafe-right");
+    for (const clip of Object.values(directional)) add(clip);
+    const toAir = [
+      { to: "Jump", when: [eq("jumping", true)], fade: 0.1 },
+      { to: "Fall", when: [eq("airborne", true), eq("verticalSpeed", -4, "<")], fade: 0.25 },
+    ];
+    const crouchClips = (["crouch", "crouch-walk"] as const).filter((g) => gens.has(g));
     states.Ground = {
       blend: {
         param: "speed",
@@ -245,12 +299,35 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
           { at: run, anim: "Run", speed: run },
         ],
       },
+      ...(Object.keys(directional).length ? { directional, directionalSpeed: walk } : {}),
       fade: 0.2,
-      transitions: [
-        { to: "Jump", when: [eq("jumping", true)], fade: 0.1 },
-        { to: "Fall", when: [eq("airborne", true), eq("verticalSpeed", -4, "<")], fade: 0.25 },
-      ],
+      transitions: [...toAir, ...(crouchClips.length ? [{ to: "Crouch", when: [eq("crouching", true)], fade: 0.2 }] : [])],
     };
+    if (crouchClips.length) {
+      // Gameplay sets it: graph:setParam("crouching", true). The sneak blends in at half the walk speed.
+      const sneak = Math.round(walk * 50) / 100;
+      for (const g of crouchClips) add(clipNameFor(g));
+      states.Crouch = {
+        ...(crouchClips.length === 2
+          ? { blend: { param: "speed", points: [{ at: 0, anim: "Crouch" }, { at: sneak, anim: "CrouchWalk", speed: sneak }] } }
+          : { anim: clipNameFor(crouchClips[0]!) }),
+        fade: 0.2,
+        transitions: [{ to: "Ground", when: [eq("crouching", false)], fade: 0.2 }, ...toAir],
+      };
+      params.crouching = false;
+    }
+    if (gens.has("swim")) {
+      add("Swim");
+      states.Swim = { anim: "Swim", fade: 0.25, transitions: [{ to: "Ground", when: [eq("swimming", false)], fade: 0.25 }] };
+      anyState.push({ to: "Swim", when: [eq("swimming", true)], fade: 0.25 });
+      params.swimming = false;
+    }
+    if (gens.has("sit")) {
+      add("Sit");
+      states.Sit = { anim: "Sit", fade: 0.3, transitions: [{ to: "Ground", when: [eq("seated", false)], fade: 0.3 }] };
+      anyState.push({ to: "Sit", when: [eq("seated", true)], fade: 0.3 });
+      params.seated = false;
+    }
     states.Jump = { anim: "Jump", fade: 0.1, transitions: [{ to: "Fall", when: [eq("verticalSpeed", 0, "<")], after: 0.2, fade: 0.3 }, { to: "Land", when: [eq("airborne", false)], after: 0.1, fade: 0.08 }] };
     states.Fall = { anim: "Fall", fade: 0.3, transitions: [{ to: "Land", when: [eq("airborne", false)], fade: 0.08 }] };
     states.Land = {
@@ -267,28 +344,36 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     add("Idle");
   }
   const actions: Record<string, unknown> = {};
+  const holds = new Set([...HOLD_ACTIONS].map((g) => clipNameFor(g as GeneratorName)));
   for (const a of [...new Set(actionNames)]) {
     add(a);
-    actions[a] = { anim: a, fade: 0.08 };
+    actions[a] = { anim: a, fade: 0.08, ...(holds.has(a) ? { hold: true } : {}) };
   }
-  const markers = { ...defaultMarkers(gens, rig), ...(spec.markers ?? {}) };
+  const markers: Record<string, string> = { ...defaultMarkers(gens, rig) };
+  if (spec.sfx) {
+    for (const [m, sound] of Object.entries(soundMarkers(gens, rig))) markers[m] = markers[m] ? `${markers[m]};${sound}` : sound;
+  }
+  Object.assign(markers, spec.markers ?? {});
   const config: Record<string, unknown> = {
     name,
     rig,
     animations,
     initial: locomotion ? "Ground" : "Idle",
     states,
-    ...(locomotion ? { anyState: [{ to: "Climb", when: [eq("climbing", true)], fade: 0.15 }] } : {}),
+    ...(locomotion ? { anyState: [{ to: "Climb", when: [eq("climbing", true)], fade: 0.15 }, ...anyState] } : {}),
     ...(Object.keys(actions).length ? { actions } : {}),
     ...(Object.keys(markers).length ? { markers } : {}),
-    params: { speed: 0, airborne: false, jumping: false, climbing: false, verticalSpeed: 0 },
+    params,
   };
   const configLuau = [
     "--!nonstrict",
     `-- RGblox AnimGraph config: ${name} (generated by anim_build; see ADR-011). A plain data module: nonstrict because`,
     "-- strict mode cannot infer mixed literal tables (number and boolean condition values) without casts.",
     "-- animations: replace rbxassetid://0 with published ids (right-click each KeyframeSequence > Save to Roblox).",
-    "-- Unpublished clips preview in Studio only. markers: marker name -> \"vfx-preset@PartName\" or \"stop:vfx-preset\".",
+    "-- Unpublished clips preview in Studio only. markers: marker name -> \"vfx-preset@PartName\", \"stop:vfx-preset\" or",
+    "-- \"sfx:cue@PartName\" (SfxPlayer; \"sfx:footstep\" follows the floor material), several joined with \";\".",
+    ...((states.Ground as { directional?: unknown } | undefined)?.directional ? ["-- Ground.directional: clips for moving back or sideways while facing the camera (shift-lock, shooter cameras)."] : []),
+    ...(states.Crouch ? ['-- Crouch follows params.crouching, which gameplay sets: graph:setParam("crouching", true).'] : []),
     "",
     "type Param = number | boolean",
     "type Condition = { param: string, op: string, value: Param }",
@@ -297,11 +382,13 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     "type StateDef = {",
     "\tanim: string?,",
     "\tblend: { param: string, points: { BlendPoint } }?,",
+    "\tdirectional: { [string]: string }?,",
+    "\tdirectionalSpeed: number?,",
     "\tspeed: number?,",
     "\tfade: number?,",
     "\ttransitions: { Transition }?,",
     "}",
-    "type ActionDef = { anim: string, fade: number?, speed: number?, weight: number?, priority: string? }",
+    "type ActionDef = { anim: string, fade: number?, speed: number?, weight: number?, priority: string?, hold: boolean? }",
     "export type Config = {",
     "\tname: string?,",
     "\trig: string?,",
@@ -337,6 +424,11 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     'if vfxModule and vfxModule:IsA("ModuleScript") then',
     "\tVfxPlayer = require(vfxModule) :: any",
     "end",
+    'local sfxModule = runtime:FindFirstChild("SfxPlayer")',
+    "local SfxPlayer: any = nil",
+    'if sfxModule and sfxModule:IsA("ModuleScript") then',
+    "\tSfxPlayer = require(sfxModule) :: any",
+    "end",
     "",
     "local function onCharacter(character: Model)",
     '\tlocal humanoid = character:WaitForChild("Humanoid") :: Humanoid',
@@ -348,7 +440,11 @@ export function compileAnimGraph(spec: AnimGraphSpec, paths: AnimGraphPaths): Co
     "\t\t\ttrack:Stop(0)",
     "\t\tend",
     "\tend",
-    "\tlocal graph = AnimGraph.new(animator, config, { library = animations, vfx = VfxPlayer, character = character })",
+    "\tlocal graph = AnimGraph.new(",
+    "\t\tanimator,",
+    "\t\tconfig,",
+    "\t\t{ library = animations, vfx = VfxPlayer, sfx = SfxPlayer, character = character }",
+    "\t)",
     "\tgraph:bindHumanoid(humanoid)",
     "\tgraph:start()",
     "end",

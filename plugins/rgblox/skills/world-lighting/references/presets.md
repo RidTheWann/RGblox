@@ -1,6 +1,6 @@
 # AAA Lighting, Clouds & Atmosphere Presets (`world_build`)
 
-Call `world_build` with `mode: "presets"` to retrieve live JSON values for all **8 lighting moods** and **6 biome kits**, or `mode: "lighting"` to generate both a Rojo-compatible LightingRig tree and a `--!strict` Luau applier script (`Clouds`, `Atmosphere`, `Sky`, `PostFX`). For terrain, zoning, and sightlines see `world-building-and-terrain.md`.
+Call `world_build` with `mode: "presets"` to retrieve live JSON values for all **8 lighting moods** and **10 biome kits**, or `mode: "lighting"` to generate both a Rojo-compatible LightingRig tree and a `--!strict` Luau applier script (`Clouds`, `Atmosphere`, `Sky`, `PostFX`). For terrain, zoning, and sightlines see `world-building-and-terrain.md`.
 
 ## All 8 Mood Matrix (Quick Comparison)
 

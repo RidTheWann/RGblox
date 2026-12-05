@@ -26,11 +26,12 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 | `v:` / `/verify` | Run ladder | Call `verify_static`, report 1 line per step |
 | `p:` / `/push` | Dry-run push | Diff/dry-run `studio_push`, show `plan_hash` & deletes, wait for yes (handoff: apply without asking) |
 | `d:` / `/doctor` | Setup check | `rgblox_status` + toolchain table |
-| `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` (19 kinds) -> fix 12-rule QA -> `.model.json` / Luau |
+| `3d:` / `/model` | 3D modeling | Silhouette + R15 scale -> `model_build` (20 kinds) -> fix 14-rule QA -> `.model.json` / Luau / ProceduralModel |
 | `ui:` / `/ui` | Game UI | Base-Frame theme -> `gui_build` -> QA grade A -> `.model.json` + optional Luau tween controller |
-| `w:` / `/world` | World & lighting | Biome + 10–30s sightline + Future lighting + Terrain -> `world_build` -> World QA grade A |
+| `w:` / `/world` | World & lighting | Biome + 10–30s sightline + LightingStyle lighting + Terrain -> `world_build` -> World QA grade A |
 | `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` dry run -> Anim QA grade A -> clips + AnimGraph |
 | `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` dry run -> VFX QA grade A -> template + VfxPlayer |
+| `sfx:` / `/sfx` | Sound | Pack/cues/music -> `sfx_build` dry run -> SFX QA grade A -> atlas render, one upload, config + SfxPlayer |
 
 ## Tools
 

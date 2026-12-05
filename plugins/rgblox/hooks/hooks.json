@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^mcp__.+__(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|studio_push|studio_pull|snapshot_restore|studio_selftest)$",
+        "matcher": "^mcp__.+__(execute_luau|save_place|open_cloud_invoke|upload_image|insert_asset|generate_[a-z_]+|auto_setup_avatar|segment_mesh|store_image|create_skill|edit_skill|multi_edit|subagent|studio_push|studio_pull|snapshot_restore|studio_selftest)$",
         "hooks": [
           {
             "type": "command",

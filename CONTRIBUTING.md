@@ -68,7 +68,7 @@ On macOS or Windows, install the tools with [Rokit](https://github.com/rojo-rbx/
 - Runtime dependencies stay `@modelcontextprotocol/sdk` and `zod`, with exact pins. Bundled packages must be
   permissive (MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD) and listed in
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the build fails otherwise.
-- Tools stay token-lean: one summary line plus compact JSON, paginated lists, at most 20 tools.
+- Tools stay token-lean: one summary line plus compact JSON, paginated lists, at most 21 tools.
 - Do not copy code from prior art; reimplement the idea and credit it in `THIRD_PARTY_NOTICES.md`.
 
 **Plugin**

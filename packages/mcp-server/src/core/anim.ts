@@ -544,7 +544,7 @@ function partOrder(rig: ResolvedRig): (a: string, b: string) => number {
 
 interface ParsedKey {
   t: number;
-  parts: Map<string, { rot: Vec3; pos: Vec3; easing: string; weight: number }>;
+  parts: Map<string, { rot: Vec3; m: Mat3; pos: Vec3; easing: string; weight: number }>;
   markers: string[];
 }
 
@@ -553,7 +553,7 @@ function parseSequence(ks: RojoModelNode, rig: ResolvedRig | undefined): ParsedK
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
-    const parts = new Map<string, { rot: Vec3; pos: Vec3; easing: string; weight: number }>();
+    const parts = new Map<string, { rot: Vec3; m: Mat3; pos: Vec3; easing: string; weight: number }>();
     const markers: string[] = [];
     const visit = (n: RojoModelNode): void => {
       if (n.className === "KeyframeMarker") {
@@ -570,7 +570,7 @@ function parseSequence(ks: RojoModelNode, rig: ResolvedRig | undefined): ParsedK
         pos = mulVec(a, pos);
       }
       const easing = String(n.properties?.EasingStyle ?? "Linear");
-      parts.set(n.name ?? "", { rot: toAnglesXYZ(m), pos, easing: typeof n.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n.properties?.Weight ?? 1) });
+      parts.set(n.name ?? "", { rot: toAnglesXYZ(m), m, pos, easing: typeof n.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n.properties?.Weight ?? 1) });
       for (const c of n.children ?? []) visit(c);
     };
     for (const c of kf.children ?? []) visit(c);
@@ -595,8 +595,15 @@ function inferRig(ks: RojoModelNode): ResolvedRig | undefined {
 const COMBAT_NAME = /punch|slash|slap|attack|hit|strike|kick|throw|swing|stab|combo|smash/i;
 const ACTION_PRIORITIES = new Set(["Action", "Action2", "Action3", "Action4"]);
 
-function angleDelta(a: Vec3, b: Vec3): number {
-  return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+/**
+ * Angle (degrees) of the rotation between two orientations: the arc an animation turns through between two keys,
+ * since poses interpolate along the shortest rotation. Euler differences would read a quarter turn past 180 degrees
+ * as a half turn. Uses ||A - B|| = 2*sqrt(2)*sin(angle/2), which stays accurate near zero.
+ */
+function rotationAngle(a: Mat3, b: Mat3): number {
+  let sum = 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sum += (a[i]![j]! - b[i]![j]!) ** 2;
+  return (2 * Math.asin(Math.min(1, Math.sqrt(sum) / (2 * Math.SQRT2))) * 180) / Math.PI;
 }
 
 export function analyzeAnimation(
@@ -639,7 +646,8 @@ export function analyzeAnimation(
       const isRoot = rig ? rig.parentOf.get(p) === rig.root : false;
       const posGap = Math.max(...a.pos.map((v, i) => Math.abs(v - b.pos[i]!)));
       if (isRoot && posGap > 0.05) add("error", "root-drift", p, `Looping clip ends ${r4(posGap)} studs away from where it starts; the character will pop each loop.`);
-      if (angleDelta(a.rot, b.rot) > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r4(angleDelta(a.rot, b.rot))} deg.`);
+      const gap = rotationAngle(a.m, b.m);
+      if (gap > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r4(gap)} deg.`);
     }
   }
 
@@ -656,7 +664,8 @@ export function analyzeAnimation(
         ];
         for (const [ax, val] of axes) {
           const [lo, hi] = lim[ax];
-          if (val < lo - 0.5 || val > hi + 0.5) {
+          // Angles read back in -180..180; ranges such as an arm's -110..190 also hold their 360-degree twins.
+          if (![val, val - 360, val + 360].some((v) => v >= lo - 0.5 && v <= hi + 0.5)) {
             add("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r4(val)} deg at ${r4(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
             reported.add(p);
             break;
@@ -675,7 +684,7 @@ export function analyzeAnimation(
     for (const [p, v] of b.parts) {
       const prev = a.parts.get(p);
       if (!prev || prev.easing === "Constant" || snapReported.has(p)) continue;
-      const speed = angleDelta(prev.rot, v.rot) / dt;
+      const speed = rotationAngle(prev.m, v.m) / dt;
       if (speed > 2400) {
         add("warning", "pose-snap", p, `${p} turns ${r4(speed)} deg/s between ${r4(a.t)}s and ${r4(b.t)}s; add an in-between key or more time.`);
         snapReported.add(p);
@@ -693,7 +702,7 @@ export function analyzeAnimation(
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
     if (allMarkers.length === 0) add("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
-    const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab)/i.test(m)));
+    const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab|slam)/i.test(m)));
     if (hitIdx > 0) {
       const start = keys[0]!;
       const hit = keys[hitIdx]!;

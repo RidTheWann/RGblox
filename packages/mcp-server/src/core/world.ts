@@ -31,7 +31,11 @@ export type WorldBiomeName =
   | "japanese-sanctuary"
   | "haunted-manor-grounds"
   | "tactical-arena"
-  | "fashion-plaza";
+  | "fashion-plaza"
+  | "desert-canyon"
+  | "snowy-peaks"
+  | "volcanic-crater"
+  | "enchanted-forest";
 
 export const WORLD_BIOMES: readonly WorldBiomeName[] = [
   "tropical-island",
@@ -40,6 +44,10 @@ export const WORLD_BIOMES: readonly WorldBiomeName[] = [
   "haunted-manor-grounds",
   "tactical-arena",
   "fashion-plaza",
+  "desert-canyon",
+  "snowy-peaks",
+  "volcanic-crater",
+  "enchanted-forest",
 ] as const;
 
 export interface LightingMoodSpec {
@@ -67,6 +75,12 @@ export interface LightingMoodSpec {
   ccTint: string;
   sunRaysIntensity: number;
   dofFarIntensity?: number;
+  /** Lighting.LightingStyle: Realistic (soft shadows, depth) or Soft (flat, stylized). Replaces the deprecated Technology. */
+  style: "Realistic" | "Soft";
+  /** Lighting.PrioritizeLightingQuality: keep shadows and shading before view distance as quality drops. */
+  prioritizeQuality: boolean;
+  /** Workspace.GlobalWind (studs/s): drives clouds, terrain grass and particles with WindAffectsDrag. */
+  wind: Vec3;
 }
 
 export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
@@ -94,6 +108,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.12,
     ccTint: "#FFF7ED",
     sunRaysIntensity: 0.14,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [6, 0, 3],
   },
   "cyberpunk-night": {
     clockTime: 22.5,
@@ -119,6 +136,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.18,
     ccTint: "#E0E7FF",
     sunRaysIntensity: 0.04,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [3, 0, 1],
   },
   "stylized-day": {
     clockTime: 13.5,
@@ -144,6 +164,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.1,
     ccTint: "#FFFFFF",
     sunRaysIntensity: 0.08,
+    style: "Soft",
+    prioritizeQuality: false,
+    wind: [8, 0, 4],
   },
   "horror-fog": {
     clockTime: 1.5,
@@ -170,6 +193,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccTint: "#CBD5E1",
     sunRaysIntensity: 0.02,
     dofFarIntensity: 0.25,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [2, 0, -1],
   },
   "cozy-dusk": {
     clockTime: 18.2,
@@ -195,6 +221,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.14,
     ccTint: "#FDF2F8",
     sunRaysIntensity: 0.12,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [3, 0, 2],
   },
   "arctic-crisp": {
     clockTime: 10.5,
@@ -220,6 +249,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.04,
     ccTint: "#F0F9FF",
     sunRaysIntensity: 0.1,
+    style: "Realistic",
+    prioritizeQuality: false,
+    wind: [14, 0, -6],
   },
   "volcanic-ember": {
     clockTime: 19.6,
@@ -245,6 +277,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.15,
     ccTint: "#FFEDD5",
     sunRaysIntensity: 0.08,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [5, 0, 5],
   },
   "glam-pastel": {
     clockTime: 15.2,
@@ -270,6 +305,9 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     ccSaturation: 0.12,
     ccTint: "#FFF1F2",
     sunRaysIntensity: 0.1,
+    style: "Soft",
+    prioritizeQuality: false,
+    wind: [2, 0, 1],
   },
 };
 
@@ -284,8 +322,11 @@ export function compileLightingRig(moodName: LightingMood = "golden-hour", overr
   const mood = LIGHTING_PRESETS[moodName] ? moodName : "golden-hour";
   const spec: LightingMoodSpec = { ...LIGHTING_PRESETS[mood], ...(overrides ?? {}) };
 
+  // ADR-015: Lighting.Technology is deprecated, non-scriptable and Studio-only; LightingStyle and
+  // PrioritizeLightingQuality replace it. ShadowSoftness only applies with LightingStyle = Realistic.
   const lightingProps: Record<string, unknown> = {
-    Technology: { Enum: "Future" },
+    LightingStyle: spec.style,
+    PrioritizeLightingQuality: spec.prioritizeQuality,
     ClockTime: spec.clockTime,
     Brightness: spec.brightness,
     Ambient: { Color3: parseColor(spec.ambient) },
@@ -293,7 +334,7 @@ export function compileLightingRig(moodName: LightingMood = "golden-hour", overr
     EnvironmentDiffuseScale: spec.envDiffuse,
     EnvironmentSpecularScale: spec.envSpecular,
     GlobalShadows: true,
-    ShadowSoftness: spec.shadowSoftness,
+    ...(spec.style === "Realistic" ? { ShadowSoftness: spec.shadowSoftness } : {}),
     ExposureCompensation: spec.exposure,
   };
 
@@ -379,11 +420,13 @@ export function compileLightingRig(moodName: LightingMood = "golden-hour", overr
   const fxBuilder = emitLuauBuilder(lightingFolder, `Lighting effects builder (${mood})`);
   const luauApplier = [
     "--!strict",
-    `-- Auto-generated by RGblox world_build (${mood} lighting + Future tech + Atmosphere/Clouds/PostFX).`,
+    `-- Auto-generated by RGblox world_build (${mood} lighting: LightingStyle ${spec.style}, wind, Atmosphere/Clouds/PostFX).`,
     'local Lighting = game:GetService("Lighting")',
     'local Workspace = game:GetService("Workspace")',
     "",
-    '(Lighting :: any).Technology = Enum.LightingTechnology.Future',
+    `Lighting.LightingStyle = Enum.LightingStyle.${spec.style}`,
+    `Lighting.PrioritizeLightingQuality = ${spec.prioritizeQuality}`,
+    `Workspace.GlobalWind = Vector3.new(${spec.wind.join(", ")})`,
     `Lighting.ClockTime = ${spec.clockTime}`,
     `Lighting.Brightness = ${spec.brightness}`,
     `Lighting.Ambient = Color3.new(${parseColor(spec.ambient).join(", ")})`,
@@ -391,7 +434,7 @@ export function compileLightingRig(moodName: LightingMood = "golden-hour", overr
     `Lighting.EnvironmentDiffuseScale = ${spec.envDiffuse}`,
     `Lighting.EnvironmentSpecularScale = ${spec.envSpecular}`,
     "Lighting.GlobalShadows = true",
-    `Lighting.ShadowSoftness = ${spec.shadowSoftness}`,
+    ...(spec.style === "Realistic" ? [`Lighting.ShadowSoftness = ${spec.shadowSoftness}`] : []),
     `Lighting.ExposureCompensation = ${spec.exposure}`,
     "",
     `local buildEffects = (function()\n${fxBuilder.replace(/^--!strict\n/, "")}\nend)()`,
@@ -417,89 +460,269 @@ export interface TerrainGenOptions {
   waterLevel?: number;
 }
 
+/** Terrain materials Roblox documents (creator docs `parts/terrain.md`), plus Water and Air. */
+export const TERRAIN_MATERIALS: readonly string[] = [
+  "Asphalt", "Basalt", "Brick", "Cobblestone", "Concrete", "CrackedLava", "Glacier", "Grass", "Ground", "Ice", "LeafyGrass",
+  "Limestone", "Mud", "Pavement", "Rock", "Salt", "Sand", "Sandstone", "Slate", "Snow", "WoodPlanks", "Water", "Air",
+];
+
+export type TerrainMode = "island" | "hills" | "plaza" | "canyon" | "peaks" | "crater";
+
+/** How a biome's terrain is shaped and painted (ADR-015). Heights are studs; slope is rise per stud. */
+export interface TerrainProfile {
+  mode: TerrainMode;
+  /** Relief height above the level centre. */
+  amp: number;
+  /** Base noise frequency (cycles per stud) and octaves of fractal noise. */
+  freq: number;
+  octaves: number;
+  /** Fraction of the half-size kept level around the centre for the spawn and the zones. */
+  flat: number;
+  /** Top of the level centre. */
+  base: number;
+  water?: { level: number; color: string; transparency: number; waveSize: number; waveSpeed: number };
+  /** flat: level centre; low/mid/high/peak: bands by surface height; slope: steep faces; under: below the surface. */
+  materials: { flat: string; low: string; mid: string; high: string; peak: string; slope: string; under: string };
+  bands: { low: number; high: number; peak: number };
+  slope: number;
+  /** Terrain:SetMaterialColor per material. */
+  colors: Record<string, string>;
+  /** Terrain.GrassLength; grass decoration only renders on Grass. Omit for no decoration. */
+  grass?: number;
+}
+
+export const TERRAIN_PROFILES: Record<WorldBiomeName, TerrainProfile> = {
+  "tropical-island": {
+    mode: "island", amp: 26, freq: 0.011, octaves: 4, flat: 0.62, base: -1,
+    water: { level: -4, color: "#0EA5E9", transparency: 0.85, waveSize: 0.25, waveSpeed: 8 },
+    materials: { flat: "Grass", low: "Sand", mid: "Grass", high: "Rock", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -1.5, high: 12, peak: 20 }, slope: 0.9,
+    colors: { Grass: "#6BB34A", Sand: "#E8D3A2", Rock: "#8C8A84", Ground: "#6E5A43" }, grass: 0.6,
+  },
+  "cyber-city-hub": {
+    mode: "plaza", amp: 10, freq: 0.02, octaves: 3, flat: 0.66, base: -2,
+    materials: { flat: "Pavement", low: "Concrete", mid: "Asphalt", high: "Slate", peak: "Slate", slope: "Concrete", under: "Concrete" },
+    bands: { low: -3, high: 4, peak: 8 }, slope: 1.2,
+    colors: { Pavement: "#3A3F4B", Concrete: "#4B5160", Asphalt: "#2B2F38", Slate: "#3C4250" },
+  },
+  "japanese-sanctuary": {
+    mode: "hills", amp: 18, freq: 0.014, octaves: 4, flat: 0.62, base: -1,
+    water: { level: -4, color: "#38BDF8", transparency: 0.85, waveSize: 0.15, waveSpeed: 6 },
+    materials: { flat: "Grass", low: "Ground", mid: "Grass", high: "Slate", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -2, high: 12, peak: 18 }, slope: 0.85,
+    colors: { Grass: "#7FA650", Ground: "#5E4B3A", Slate: "#5D6470", Rock: "#7C7A76" }, grass: 0.45,
+  },
+  "haunted-manor-grounds": {
+    mode: "hills", amp: 16, freq: 0.016, octaves: 5, flat: 0.6, base: -1,
+    water: { level: -4, color: "#334155", transparency: 0.55, waveSize: 0.05, waveSpeed: 2 },
+    materials: { flat: "Ground", low: "Mud", mid: "Grass", high: "Slate", peak: "Rock", slope: "Rock", under: "Mud" },
+    bands: { low: -2, high: 10, peak: 16 }, slope: 0.8,
+    colors: { Grass: "#3F4A2E", Ground: "#3B342C", Mud: "#2E2822", Slate: "#3A3F47", Rock: "#4A4846" }, grass: 0.8,
+  },
+  "tactical-arena": {
+    mode: "plaza", amp: 8, freq: 0.02, octaves: 3, flat: 0.7, base: -2,
+    materials: { flat: "Concrete", low: "Ground", mid: "Ground", high: "Rock", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -3, high: 4, peak: 7 }, slope: 1,
+    colors: { Concrete: "#6B6F73", Ground: "#7A6A55", Rock: "#6E6B66" },
+  },
+  "fashion-plaza": {
+    mode: "plaza", amp: 6, freq: 0.02, octaves: 3, flat: 0.72, base: -2,
+    materials: { flat: "Limestone", low: "Grass", mid: "Grass", high: "Limestone", peak: "Limestone", slope: "Limestone", under: "Ground" },
+    bands: { low: -3, high: 3, peak: 6 }, slope: 1,
+    colors: { Limestone: "#EEE5D8", Grass: "#8CCB6A", Ground: "#A08B72" }, grass: 0.3,
+  },
+  "desert-canyon": {
+    mode: "canyon", amp: 28, freq: 0.012, octaves: 4, flat: 0.6, base: -1,
+    materials: { flat: "Sand", low: "Sand", mid: "Sandstone", high: "Sandstone", peak: "Rock", slope: "Sandstone", under: "Sandstone" },
+    bands: { low: 1, high: 10, peak: 20 }, slope: 0.7,
+    colors: { Sand: "#E8C88E", Sandstone: "#C2703D", Rock: "#9A5A35" },
+  },
+  "snowy-peaks": {
+    mode: "peaks", amp: 40, freq: 0.01, octaves: 5, flat: 0.6, base: -1,
+    materials: { flat: "Snow", low: "Snow", mid: "Snow", high: "Glacier", peak: "Ice", slope: "Rock", under: "Rock" },
+    bands: { low: -3, high: 16, peak: 28 }, slope: 1,
+    colors: { Snow: "#F1F5F9", Glacier: "#BFDBFE", Ice: "#E0F2FE", Rock: "#64748B" },
+  },
+  "volcanic-crater": {
+    mode: "crater", amp: 30, freq: 0.014, octaves: 4, flat: 0.55, base: -1,
+    materials: { flat: "Basalt", low: "CrackedLava", mid: "Basalt", high: "Rock", peak: "Basalt", slope: "Rock", under: "Basalt" },
+    bands: { low: 0, high: 14, peak: 24 }, slope: 0.8,
+    colors: { Basalt: "#3F3F46", CrackedLava: "#EA580C", Rock: "#52525B" },
+  },
+  "enchanted-forest": {
+    mode: "hills", amp: 14, freq: 0.015, octaves: 5, flat: 0.62, base: -1,
+    water: { level: -4, color: "#14B8A6", transparency: 0.75, waveSize: 0.1, waveSpeed: 4 },
+    materials: { flat: "Grass", low: "Mud", mid: "LeafyGrass", high: "Grass", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -2, high: 9, peak: 16 }, slope: 0.85,
+    colors: { Grass: "#4D7C0F", LeafyGrass: "#3F6212", Mud: "#3B2F2F", Rock: "#57534E", Ground: "#4A3728" }, grass: 0.9,
+  },
+};
+
+const VOXEL = 4;
+
+/** The box a terrain script owns: it clears this box and writes voxels only inside it. */
+export function terrainBox(opts: TerrainGenOptions = {}): { min: Vec3; max: Vec3 } {
+  const profile = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
+  const half = Math.max(32, Math.round((opts.size ?? 160) / 2 / VOXEL) * VOXEL);
+  const water = opts.waterLevel ?? profile.water?.level ?? profile.base;
+  const floor = Math.floor((Math.min(water, profile.base) - 20) / VOXEL) * VOXEL;
+  const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
+  return { min: [-half, floor, -half], max: [half, top, half] };
+}
+
+function luauColor(hex: string): string {
+  const [r, g, b] = parseColor(hex);
+  return `Color3.fromRGB(${Math.round(r! * 255)}, ${Math.round(g! * 255)}, ${Math.round(b! * 255)})`;
+}
+
+/**
+ * Smooth voxel terrain (ADR-015): fractal noise heights shaped by the biome's mode, written with Terrain:WriteVoxels at
+ * the 4-stud voxel size with fractional occupancy at the surface, in 32x32-column chunks with a yield between them.
+ * It clears only its own box (FillBlock with Air), never Terrain:Clear(), which erases all terrain in the place.
+ */
 export function generateTerrainLuau(opts: TerrainGenOptions = {}): string {
   const biome = opts.biome ?? "tropical-island";
-  const half = Math.round((opts.size ?? 160) / 2);
-  const seed = opts.seed ?? 1337;
-  const waterY = opts.waterLevel ?? -4;
-
-  const waterHex =
-    biome === "tropical-island"
-      ? "#0EA5E9"
-      : biome === "haunted-manor-grounds"
-        ? "#334155"
-        : biome === "japanese-sanctuary"
-          ? "#38BDF8"
-          : "#0284C7";
-  const waterTransp = biome === "haunted-manor-grounds" ? 0.55 : 0.85;
-  const amp = biome === "tactical-arena" || biome === "fashion-plaza" ? 6 : biome === "tropical-island" ? 26 : 18;
-  const shapeMode = biome === "tropical-island" ? "island" : biome === "tactical-arena" || biome === "fashion-plaza" ? "plaza" : "hills";
-
-  const [wr, wg, wb] = parseColor(waterHex);
+  const p = TERRAIN_PROFILES[biome];
+  const box = terrainBox(opts);
+  const seed = ((opts.seed ?? 1337) % 10_000) * 0.0131;
+  const water = opts.waterLevel ?? p.water?.level;
+  const m = p.materials;
+  const colorLines = Object.entries(p.colors).map(([mat, hex]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex)})`);
   return [
     "--!strict",
-    `-- Auto-generated by RGblox world_build procedural Workspace.Terrain generator (${biome}).`,
+    `-- Auto-generated by RGblox world_build: smooth voxel terrain (${biome}), written with WriteVoxels inside its own box.`,
+    "-- It clears only that box (never Terrain:Clear(), which would erase all terrain in the place).",
     'local Workspace = game:GetService("Workspace")',
-    "",
     "local terrain = Workspace.Terrain",
-    "terrain:Clear()",
-    `terrain.WaterColor = Color3.new(${wr}, ${wg}, ${wb})`,
-    `terrain.WaterTransparency = ${waterTransp}`,
-    "terrain.WaterWaveSize = 0.25",
-    "terrain.WaterWaveSpeed = 8",
-    "(terrain :: any).Decoration = true",
+    // Decoration and GrassLength are missing from luau-lsp's Roblox types; an `any` alias keeps --!strict quiet.
+    ...(p.grass !== undefined ? ["local terrainAny: any = terrain"] : []),
     "",
-    `local HALF = ${half}`,
-    "local STEP = 8",
-    `local SEED = ${seed * 0.013}`,
-    `local WATER_Y = ${waterY}`,
-    `local AMP = ${amp}`,
-    `local MODE = "${shapeMode}"`,
+    `local MIN = Vector3.new(${box.min.join(", ")})`,
+    `local MAX = Vector3.new(${box.max.join(", ")})`,
+    `local RES = ${VOXEL}`,
+    `local HALF = ${box.max[0]}`,
+    `local SEED = ${seed}`,
+    `local MODE = "${p.mode}"`,
+    `local AMP = ${p.amp}`,
+    `local FREQ = ${p.freq}`,
+    `local OCTAVES = ${p.octaves}`,
+    `local FLAT = ${p.flat}`,
+    `local BASE = ${p.base}`,
+    `local WATER: number? = ${water === undefined ? "nil" : water}`,
+    `local LOW, HIGH, PEAK, SLOPE = ${p.bands.low}, ${p.bands.high}, ${p.bands.peak}, ${p.slope}`,
+    `local M_FLAT, M_LOW, M_MID, M_HIGH = Enum.Material.${m.flat}, Enum.Material.${m.low}, Enum.Material.${m.mid}, Enum.Material.${m.high}`,
+    `local M_PEAK, M_SLOPE, M_UNDER = Enum.Material.${m.peak}, Enum.Material.${m.slope}, Enum.Material.${m.under}`,
     "",
-    "-- Ring/outer terrain generation keeps center hub level for clean building & SpawnLocation pads:",
-    "local count = 0",
-    "for x = -HALF, HALF, STEP do",
-    "\tfor z = -HALF, HALF, STEP do",
-    "\t\tlocal dist = math.sqrt(x * x + z * z)",
-    "\t\tlocal n = math.noise(x * 0.022 + SEED, z * 0.022 + SEED)",
-    "\t\tlocal yTop = WATER_Y",
-    "\t\tlocal mat = Enum.Material.Grass",
-    '\t\tif MODE == "plaza" then',
-    "\t\t\tif dist < HALF * 0.65 then",
-    "\t\t\t\tyTop = -2",
-    "\t\t\t\tmat = Enum.Material.Pavement",
-    "\t\t\telse",
-    "\t\t\t\tyTop = -2 + math.max(0, n) * AMP",
-    "\t\t\t\tmat = Enum.Material.Rock",
+    "terrain:FillBlock(CFrame.new((MIN + MAX) / 2), MAX - MIN, Enum.Material.Air)",
+    ...(p.water
+      ? [
+          `terrain.WaterColor = ${luauColor(p.water.color)}`,
+          `terrain.WaterTransparency = ${p.water.transparency}`,
+          `terrain.WaterWaveSize = ${p.water.waveSize}`,
+          `terrain.WaterWaveSpeed = ${p.water.waveSpeed}`,
+        ]
+      : []),
+    ...(p.grass !== undefined ? ["terrainAny.Decoration = true", `terrainAny.GrassLength = ${p.grass}`] : []),
+    ...colorLines,
+    "",
+    "local function fbm(x: number, z: number): number",
+    "\tlocal total, amp, freq, norm = 0, 1, FREQ, 0",
+    "\tfor _ = 1, OCTAVES do",
+    "\t\ttotal += math.noise(x * freq + SEED, z * freq - SEED, SEED * 0.5) * amp",
+    "\t\tnorm += amp",
+    "\t\tamp *= 0.5",
+    "\t\tfreq *= 2",
+    "\tend",
+    "\treturn total / norm",
+    "end",
+    "",
+    "local function heightAt(x: number, z: number): number",
+    "\tlocal d = math.sqrt(x * x + z * z) / HALF",
+    "\tlocal n = fbm(x, z)",
+    "\tlocal h",
+    '\tif MODE == "island" then',
+    "\t\tlocal fall = math.clamp(1 - d * d, 0, 1)",
+    "\t\th = (WATER or BASE) - 6 + fall * (BASE + 6 - (WATER or BASE) + AMP * (0.55 + 0.45 * n))",
+    '\telseif MODE == "plaza" then',
+    "\t\th = BASE + math.max(0, n) * AMP * math.clamp((d - FLAT) * 3, 0, 1)",
+    '\telseif MODE == "canyon" then',
+    "\t\tlocal ridge = 1 - math.abs(n)",
+    "\t\th = BASE + math.floor(ridge * ridge * AMP / 4) * 4",
+    '\telseif MODE == "peaks" then',
+    "\t\tlocal ridge = 1 - math.abs(n)",
+    "\t\th = BASE + ridge * ridge * AMP * math.clamp(d * 1.4, 0, 1)",
+    '\telseif MODE == "crater" then',
+    "\t\tlocal rim = math.exp(-((d - 0.8) * (d - 0.8)) / 0.02)",
+    "\t\th = BASE + rim * AMP * (0.8 + 0.2 * n) + n * 3",
+    "\telse",
+    "\t\th = BASE + 1 + n * AMP * 1.8",
+    "\tend",
+    "\tif d < FLAT + 0.1 then",
+    "\t\tlocal k = math.clamp((FLAT + 0.1 - d) / 0.1, 0, 1)",
+    "\t\th += (BASE - h) * k",
+    "\tend",
+    "\treturn math.clamp(h, MIN.Y + RES, MAX.Y - RES)",
+    "end",
+    "",
+    "local function surfaceMaterial(x: number, z: number, h: number): Enum.Material",
+    "\tif math.sqrt(x * x + z * z) / HALF < FLAT and math.abs(h - BASE) < 0.5 then",
+    "\t\treturn M_FLAT",
+    "\tend",
+    "\tlocal slope = (math.abs(heightAt(x + RES, z) - heightAt(x - RES, z)) + math.abs(heightAt(x, z + RES) - heightAt(x, z - RES))) / (4 * RES)",
+    "\tif slope > SLOPE then",
+    "\t\treturn M_SLOPE",
+    "\tend",
+    "\tif h <= LOW then",
+    "\t\treturn M_LOW",
+    "\telseif h >= PEAK then",
+    "\t\treturn M_PEAK",
+    "\telseif h >= HIGH then",
+    "\t\treturn M_HIGH",
+    "\tend",
+    "\treturn M_MID",
+    "end",
+    "",
+    "local CHUNK = 32",
+    "local NY = (MAX.Y - MIN.Y) // RES",
+    "for cx = MIN.X, MAX.X - RES, CHUNK * RES do",
+    "\tfor cz = MIN.Z, MAX.Z - RES, CHUNK * RES do",
+    "\t\tlocal nx = math.min(CHUNK, (MAX.X - cx) // RES)",
+    "\t\tlocal nz = math.min(CHUNK, (MAX.Z - cz) // RES)",
+    "\t\tlocal materials: { { { Enum.Material } } } = {}",
+    "\t\tlocal occupancy: { { { number } } } = {}",
+    "\t\tfor ix = 1, nx do",
+    "\t\t\tlocal x = cx + (ix - 0.5) * RES",
+    "\t\t\tlocal mx: { { Enum.Material } } = {}",
+    "\t\t\tlocal ox: { { number } } = {}",
+    "\t\t\tfor iy = 1, NY do",
+    "\t\t\t\tmx[iy] = {}",
+    "\t\t\t\tox[iy] = {}",
     "\t\t\tend",
-    '\t\telseif MODE == "island" then',
-    "\t\t\tlocal falloff = math.clamp(1 - (dist / (HALF * 0.92)) ^ 2, 0, 1)",
-    "\t\t\tif dist < HALF * 0.55 then",
-    "\t\t\t\tyTop = -1",
-    "\t\t\t\tmat = Enum.Material.Grass",
-    "\t\t\telse",
-    "\t\t\t\tyTop = WATER_Y - 4 + falloff * (AMP * (0.55 + 0.45 * n))",
-    "\t\t\t\tif yTop <= WATER_Y + 2 then mat = Enum.Material.Sand elseif yTop > 12 then mat = Enum.Material.Rock end",
+    "\t\t\tfor iz = 1, nz do",
+    "\t\t\t\tlocal z = cz + (iz - 0.5) * RES",
+    "\t\t\t\tlocal h = heightAt(x, z)",
+    "\t\t\t\tlocal surface = surfaceMaterial(x, z, h)",
+    "\t\t\t\tfor iy = 1, NY do",
+    "\t\t\t\t\tlocal y0 = MIN.Y + (iy - 1) * RES",
+    "\t\t\t\t\tlocal solid = math.clamp((h - y0) / RES, 0, 1)",
+    "\t\t\t\t\tif solid > 0 then",
+    "\t\t\t\t\t\tmx[iy][iz] = if h - y0 > RES * 2 then M_UNDER else surface",
+    "\t\t\t\t\t\tox[iy][iz] = solid",
+    "\t\t\t\t\telseif WATER and y0 < WATER then",
+    "\t\t\t\t\t\tmx[iy][iz] = Enum.Material.Water",
+    "\t\t\t\t\t\tox[iy][iz] = math.clamp((WATER - y0) / RES, 0, 1)",
+    "\t\t\t\t\telse",
+    "\t\t\t\t\t\tmx[iy][iz] = Enum.Material.Air",
+    "\t\t\t\t\t\tox[iy][iz] = 0",
+    "\t\t\t\t\tend",
+    "\t\t\t\tend",
     "\t\t\tend",
-    "\t\telse",
-    "\t\t\tif dist < HALF * 0.5 then",
-    "\t\t\t\tyTop = -1",
-    "\t\t\t\tmat = Enum.Material.Grass",
-    "\t\t\telse",
-    "\t\t\t\tyTop = 2 + n * AMP",
-    "\t\t\t\tif yTop > 12 then mat = Enum.Material.Slate end",
-    "\t\t\tend",
+    "\t\t\tmaterials[ix] = mx",
+    "\t\t\toccupancy[ix] = ox",
     "\t\tend",
-    "\t\tif yTop < WATER_Y then",
-    "\t\t\tterrain:FillBlock(CFrame.new(x, WATER_Y - 6, z), Vector3.new(STEP, 12, STEP), Enum.Material.Water)",
-    "\t\telse",
-    "\t\t\tlocal h = math.max(4, yTop + 12)",
-    "\t\t\tterrain:FillBlock(CFrame.new(x, yTop - h / 2, z), Vector3.new(STEP, h, STEP), mat)",
-    "\t\tend",
-    "\t\tcount += 1",
-    "\t\tif count % 160 == 0 then",
-    "\t\t\ttask.wait()",
-    "\t\tend",
+    "\t\tlocal low = Vector3.new(cx, MIN.Y, cz)",
+    "\t\tterrain:WriteVoxels(Region3.new(low, low + Vector3.new(nx * RES, NY * RES, nz * RES)), RES, materials, occupancy)",
+    "\t\ttask.wait()",
     "\tend",
     "end",
     "",
@@ -526,6 +749,8 @@ export interface WorldBlueprint {
   emitTerrain?: boolean;
   emitLightingScript?: boolean;
   zones?: WorldZoneSpec[];
+  /** Per-property changes to the mood (ADR-015). `technology` is accepted only to be refused: it is deprecated. */
+  lightingOverrides?: Partial<LightingMoodSpec> & { technology?: string; Technology?: string };
 }
 
 export interface WorldIssue {
@@ -615,6 +840,10 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
     "haunted-manor-grounds": { lighting: "horror-fog", style: "horror" },
     "tactical-arena": { lighting: "stylized-day", style: "tactical" },
     "fashion-plaza": { lighting: "glam-pastel", style: "glam" },
+    "desert-canyon": { lighting: "golden-hour", style: "fantasy" },
+    "snowy-peaks": { lighting: "arctic-crisp", style: "cozy" },
+    "volcanic-crater": { lighting: "volcanic-ember", style: "fantasy" },
+    "enchanted-forest": { lighting: "cozy-dusk", style: "anime" },
   };
   const cfg = presets[biome];
   const lighting = bp.lighting ?? cfg.lighting;
@@ -820,6 +1049,176 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
               { kind: "dome", name: "SpireCap", pos: [0, 32, 0], radius: 4.5, height: 8, color: "obsidian", trimColor: "iron", finial: true },
               { kind: "tree", name: "DeadPine_L", pos: [-14, 0, 4], height: 16, style: "pine", canopyColor: "slate" },
               { kind: "prop_cluster", name: "CryptClutter", pos: [12, 0, 6], preset: "dungeon-clutter", radius: 6, count: 5, seed },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "desert-canyon") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "OasisCamp",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "OasisCamp",
+            parts: [
+              { kind: "part", name: "SandPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#E8C88E", material: "Sand" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#F59E0B", material: "Sandstone" },
+              { kind: "tree", name: "OasisTree", pos: [-7, 1, 7], height: 9, style: "round", canopyColor: "#4D7C0F", trunkColor: "#8B5A2B" },
+            ],
+          },
+        },
+        {
+          name: "CanyonPass",
+          role: "midground",
+          pos: [0, 0, 2],
+          blueprint: {
+            name: "CanyonPass",
+            parts: [
+              { kind: "arch", name: "SandstoneArch", pos: [0, 0, 0], span: 14, height: 12, thickness: 2.5, depth: 4, color: "#C2703D", material: "Sandstone" },
+              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#B45F35", material: "Sandstone", seed },
+              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#B45F35", material: "Sandstone", seed: seed + 1 },
+            ],
+          },
+        },
+        {
+          name: "MesaSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "MesaSpire",
+            parts: [
+              { kind: "stack", name: "Mesa", pos: [0, 0, 0], segments: 5, height: 34, bottomSize: [16, 14], topSize: [10, 9], color: "#C2703D", topColor: "#E0A060", material: "Sandstone" },
+              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#B45F35", material: "Sandstone", seed: seed + 2 },
+              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#B45F35", material: "Sandstone", seed: seed + 3 },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "snowy-peaks") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SkiLodgeDeck",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SkiLodgeDeck",
+            parts: [
+              { kind: "part", name: "WoodDeck", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#8B5A2B", material: "WoodPlanks" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#E0F2FE", material: "Ice" },
+              { kind: "fence", name: "DeckRail", pos: [0, 1, -8], length: 12, height: 3, color: "#6B4423", material: "Wood" },
+            ],
+          },
+        },
+        { name: "AlpineCabin", role: "midground", pos: [0, 0, 2], template: "cozy-island-cabin", style },
+        {
+          name: "IceSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "IceSpire",
+            parts: [
+              { kind: "stack", name: "Spire", pos: [0, 0, 0], segments: 5, height: 36, bottomSize: [14, 14], topSize: [5, 5], color: "#BFDBFE", topColor: "#F8FAFC", material: "Glacier" },
+              { kind: "tree", name: "Pine_L", pos: [-12, 0, 5], height: 14, style: "pine", canopyColor: "#1E3A2B" },
+              { kind: "tree", name: "Pine_R", pos: [12, 0, 3], height: 12, style: "pine", canopyColor: "#1E3A2B" },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "volcanic-crater") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "BasaltLanding",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "BasaltLanding",
+            parts: [
+              { kind: "part", name: "BasaltPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#3F3F46", material: "Basalt" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#F97316", material: "Slate" },
+            ],
+          },
+        },
+        {
+          name: "LavaBridge",
+          role: "midground",
+          pos: [0, 0, 2],
+          blueprint: {
+            name: "LavaBridge",
+            parts: [
+              { kind: "part", name: "LavaPool", size: [22, 0.4, 10], pos: [0, 0.2, 0], color: "#F97316", material: "CrackedLava", canCollide: true },
+              { kind: "arch", name: "ObsidianBridge", pos: [0, 0.4, 0], span: 16, height: 6, thickness: 2, depth: 6, color: "#27272A", material: "Basalt" },
+              { kind: "boulder", name: "Basalt_L", pos: [-14, 0, 4], size: [5, 4, 5], color: "#3F3F46", material: "Basalt", seed },
+            ],
+          },
+        },
+        {
+          name: "VolcanoCone",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "VolcanoCone",
+            parts: [
+              { kind: "stack", name: "Cone", pos: [0, 0, 0], segments: 6, height: 30, bottomSize: [26, 26], topSize: [10, 10], color: "#3F3F46", topColor: "#7C2D12", material: "Basalt" },
+              { kind: "part", name: "CraterGlow", size: [8, 0.6, 8], pos: [0, 30.3, 0], color: "#FB923C", material: "Neon", canCollide: false, canQuery: false, fire: { heat: 15, size: 10, color: "#F97316", secondaryColor: "#7C2D12" } },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  if (biome === "enchanted-forest") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "FairyRing",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "FairyRing",
+            parts: [
+              { kind: "part", name: "MossPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#3F6212", material: "Grass" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#A78BFA", material: "SmoothPlastic" },
+              { kind: "catenary", name: "Fireflies", from: [-8, 6.5, -7], to: [8, 6.5, -7], sag: 1.6, segments: 6, bulbs: true, bulbColor: "#FDE68A" },
+            ],
+          },
+        },
+        { name: "ForestShrine", role: "midground", pos: [0, 0, 2], template: "anime-shrine", style },
+        {
+          name: "AncientTree",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "AncientTree",
+            parts: [
+              { kind: "tree", name: "WorldTree", pos: [0, 0, 0], height: 34, style: "round", canopyColor: "#15803D", trunkColor: "#5B3A1E" },
+              { kind: "prop_cluster", name: "GlowCrystals", pos: [10, 0, 6], preset: "crystal-outcrop", radius: 4, count: 5, seed, color: "#C4B5FD" },
+              { kind: "prop_cluster", name: "ForestFloor", pos: [-10, 0, 5], preset: "forest-floor", radius: 5, count: 6, seed: seed + 1 },
             ],
           },
         },
@@ -1095,7 +1494,8 @@ export function analyzeWorld(worldModel: RojoModelNode): WorldQA {
 export function compileWorld(raw: WorldBlueprint): CompiledWorld {
   const cfg = buildBiomeBlueprint(raw);
   const name = raw.name?.trim() || `${cfg.biome.replace(/(?:^|-)([a-z])/g, (_m, ch: string) => ch.toUpperCase())}World`;
-  const lightingRig = compileLightingRig(cfg.lighting);
+  const { technology, Technology, ...moodOverrides } = raw.lightingOverrides ?? {};
+  const lightingRig = compileLightingRig(cfg.lighting, moodOverrides);
   const children: RojoModelNode[] = [];
   for (const zone of cfg.zones) {
     children.push(buildZoneModel(zone, cfg.style));
@@ -1103,7 +1503,7 @@ export function compileWorld(raw: WorldBlueprint): CompiledWorld {
   children.push({
     name: "LightingRig",
     className: "Folder",
-    attributes: { LightingMood: cfg.lighting, Technology: "Future" },
+    attributes: { LightingMood: cfg.lighting, LightingStyle: LIGHTING_PRESETS[cfg.lighting].style },
     children: lightingRig.children,
   });
 
@@ -1117,6 +1517,17 @@ export function compileWorld(raw: WorldBlueprint): CompiledWorld {
   scopeRojoRefs(model, name);
   implicitEnums(model);
   const qa = analyzeWorld(model);
+  // Lighting QA (ADR-015): ShadowSoftness only applies with LightingStyle = Realistic; Technology is deprecated.
+  const mood = { ...LIGHTING_PRESETS[cfg.lighting], ...moodOverrides };
+  if (moodOverrides.shadowSoftness !== undefined && mood.style === "Soft") {
+    qa.issues.push({ severity: "warning", code: "shadow-softness-ignored", target: "Lighting", message: "ShadowSoftness only applies with LightingStyle = Realistic; this mood is Soft, so set style to Realistic or drop it" });
+  }
+  if (technology !== undefined || Technology !== undefined) {
+    qa.issues.push({ severity: "warning", code: "deprecated-lighting-technology", target: "Lighting", message: "Lighting.Technology is deprecated and not scriptable; RGblox writes LightingStyle and PrioritizeLightingQuality instead" });
+  }
+  const errs = qa.issues.filter((i) => i.severity === "error").length;
+  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 10));
+  qa.grade = qa.score >= 90 ? "A" : qa.score >= 80 ? "B" : qa.score >= 70 ? "C" : qa.score >= 60 ? "D" : "F";
   const terrainScript =
     raw.emitTerrain !== false
       ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 })

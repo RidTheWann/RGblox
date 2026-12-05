@@ -2,23 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { registerTools } from "../src/tools/registry.ts";
 import { studioDiff, studioPush } from "../src/tools/studio.ts";
 import { SERVER_INSTRUCTIONS, serverInstructions } from "../src/server.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
-import { cleanup, copyFixture, luneBin, mockContext, parseResult, type MockEnv } from "./helpers.ts";
+import { cleanup, copyFixture, luneBin, mockContext, parseResult, toolCaller, type MockEnv } from "./helpers.ts";
 
 const skip = luneBin() ? false : "lune not found";
 
-/** Call a registered tool handler directly (same code path the MCP server uses). */
-function toolCaller(ctx: ToolContext): (name: string, args: Record<string, unknown>) => Promise<ToolResult> {
-  const server = new McpServer({ name: "t", version: "0" });
-  registerTools(server, ctx);
-  const tools = (server as unknown as { _registeredTools: Record<string, { handler: (a: Record<string, unknown>, extra: unknown) => Promise<ToolResult> }> })._registeredTools;
-  return (name, args) => tools[name]!.handler(args, {});
-}
 
 describe("studio tools against MockStudio", { skip }, () => {
   let dir: string;

@@ -44,9 +44,24 @@ export type GeneratorName =
   | "cheer"
   | "dance"
   | "pet-hop"
-  | "pet-float";
+  | "pet-float"
+  | "crouch"
+  | "crouch-walk"
+  | "roll"
+  | "dash"
+  | "swim"
+  | "sit"
+  | "strafe-left"
+  | "strafe-right"
+  | "walk-back"
+  | "kick"
+  | "spin-attack"
+  | "ground-slam"
+  | "cast"
+  | "death"
+  | "victory";
 
-export type PackName = "locomotion" | "brawler" | "sword-fighter" | "steal-and-slap" | "emotes" | "pet";
+export type PackName = "locomotion" | "brawler" | "sword-fighter" | "steal-and-slap" | "emotes" | "pet" | "movement-plus" | "martial" | "mage";
 
 export interface GeneratorMeta {
   category: AnimCategory;
@@ -59,8 +74,8 @@ export interface GeneratorMeta {
 
 export const ANIM_GENERATORS: Record<GeneratorName, GeneratorMeta> = {
   idle: { category: "locomotion", loop: true, priority: "Idle", layer: "full", markers: [], description: "Breathing idle with arm sway and weight shift (2.6s)." },
-  walk: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Walk cycle with planted feet, hip bob, pelvis/shoulder counter-rotation (1.0s at WalkSpeed ~8-10)." },
-  run: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Run cycle with forward lean, bent elbows and high knee swing (0.66s at WalkSpeed ~16-20)." },
+  walk: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Walk cycle with planted feet, hip bob, pelvis/shoulder counter-rotation (1.0s at WalkSpeed ~8-10)." },
+  run: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Run cycle with forward lean, bent elbows and high knee swing (0.66s at WalkSpeed ~16-20)." },
   jump: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Launch"], description: "Crouch anticipation, launch extension, airborne tuck." },
   fall: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Airborne flail loop." },
   land: { category: "locomotion", loop: false, priority: "Movement", layer: "full", markers: ["Land"], description: "Impact crouch and recovery." },
@@ -80,6 +95,21 @@ export const ANIM_GENERATORS: Record<GeneratorName, GeneratorMeta> = {
   dance: { category: "emote", loop: true, priority: "Action", layer: "full", markers: [], description: "Two-beat groove: bounce on the beat, hip sway, arm pumps." },
   "pet-hop": { category: "creature", loop: true, priority: "Movement", layer: "full", markers: [], description: "Cartoon hop for pets and creatures (root + head; limbs if mapped)." },
   "pet-float": { category: "creature", loop: true, priority: "Idle", layer: "full", markers: [], description: "Hover bob with lagging head and flapping limbs/wings." },
+  crouch: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Crouched idle: deep knees with feet planted, low torso, slow breathing (2.0s)." },
+  "crouch-walk": { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Sneak in a deep crouch with short, soft steps (1.2s at about half WalkSpeed)." },
+  roll: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Land"], description: "Forward dodge roll: dip, dive, tucked full turn in quarter keys, land in a crouch (Land). Stays in place: move the character in gameplay." },
+  dash: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Burst"], description: "Burst dash: low lunge with arms swept back (Burst marker for the trail and sound), then recover." },
+  swim: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Stroke"], description: "Front crawl: body level, alternating strokes with body roll and a flutter kick (Stroke marker per hand, 1.6s)." },
+  sit: { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: [], description: "Seated with hands on the thighs and slow breathing, for Seat and VehicleSeat (Humanoid Seated state)." },
+  "strafe-left": { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Side-step to the left while facing forward, for shift-lock and shooter cameras (0.9s at WalkSpeed)." },
+  "strafe-right": { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Side-step to the right while facing forward, for shift-lock and shooter cameras (0.9s at WalkSpeed)." },
+  "walk-back": { category: "locomotion", loop: true, priority: "Movement", layer: "full", markers: ["Footstep"], description: "Backpedal: the walk cycle run backwards with shorter strides, toes landing first (1.0s at WalkSpeed)." },
+  kick: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Rear-leg front kick: chamber the knee over a dipping support leg, snap out (Hit), re-chamber, set down." },
+  "spin-attack": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Spinning sweep: coil the other way, one full turn in quarter keys with the arm out (Hit mid-turn), recover." },
+  "ground-slam": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Slam"], description: "Leap with both fists overhead and slam into a deep crouch (Slam marker for area damage and the shockwave)." },
+  cast: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Charge", "Release"], description: "Spellcast: gather energy at the hip (Charge marker), thrust both palms forward (Release marker for the projectile)." },
+  death: { category: "combat", loop: false, priority: "Action2", layer: "full", markers: ["Ground", "Hold"], description: "Stagger, knees buckle, fall forward (Ground) and stay down: AnimGraph freezes the clip at Hold. Needs Humanoid.BreakJointsOnDeath = false." },
+  victory: { category: "emote", loop: false, priority: "Action", layer: "full", markers: ["Peak"], description: "Victory: double fist pump (Peak marker) into a hand-on-hip pose." },
 };
 
 export const ANIM_PACKS: Record<PackName, { description: string; clips: GeneratorName[] }> = {
@@ -89,6 +119,12 @@ export const ANIM_PACKS: Record<PackName, { description: string; clips: Generato
   "steal-and-slap": { description: "Steal/slap party games: slap, grab, carry overhead, throw, reactions.", clips: ["slap", "grab", "carry", "throw", "hit-react", "knockdown"] },
   emotes: { description: "Social emotes.", clips: ["wave", "cheer", "dance"] },
   pet: { description: "Pets and creatures on custom rigs.", clips: ["pet-hop", "pet-float"] },
+  "movement-plus": {
+    description: "More AnimGraph movement: crouch and sneak, strafes and backpedal (shift-lock, shooter cameras), swim, sit, and roll and dash actions.",
+    clips: ["crouch", "crouch-walk", "strafe-left", "strafe-right", "walk-back", "swim", "sit", "roll", "dash"],
+  },
+  martial: { description: "Martial arts: front kick, spin attack, ground slam, block, reactions and death.", clips: ["kick", "spin-attack", "ground-slam", "block", "hit-react", "death"] },
+  mage: { description: "Spellcaster: cast with Charge and Release markers, reactions, death and a victory pose.", clips: ["cast", "hit-react", "death", "victory"] },
 };
 
 export interface GeneratorParams {
@@ -202,44 +238,66 @@ function idle(): Pick<ClipSpec, "keyframes" | "markers"> {
   };
 }
 
-function gait(period: number, k: { thigh: number; bias: number; knee: number; kneeStance: number; foot: number; arm: number; elbow: number; elbowSwing: number; lean: number; yaw: number; bob: number }): KeyframeSpec[] {
-  return cycle(
-    period,
-    8,
-    (p) => {
-      const side = (ph: number): { thigh: number; knee: number; foot: number } => ({
-        thigh: k.thigh * S(ph) + k.bias,
-        knee: -(k.kneeStance + k.knee * pos(C(ph)) ** 2),
-        foot: k.foot * S(ph) - k.foot * 0.2,
-      });
-      const r = side(p);
-      const l = side(p + Math.PI);
-      return {
-        root: { rot: [0, k.yaw * S(p), 0], pos: [0, k.bob * C(2 * p), 0] },
-        chest: rot(k.lean + 1.5 * C(2 * p), -1.8 * k.yaw * S(p)),
-        head: rot(-k.lean * 0.7, 0.8 * k.yaw * S(p)),
-        "upperLeg.R": rot(r.thigh),
-        "lowerLeg.R": rot(r.knee),
-        "foot.R": rot(r.foot),
-        "upperLeg.L": rot(l.thigh),
-        "lowerLeg.L": rot(l.knee),
-        "foot.L": rot(l.foot),
-        "upperArm.R": rot(-k.arm * S(p) + k.elbow * 0.08, 0, 5),
-        "upperArm.L": rot(k.arm * S(p) + k.elbow * 0.08, 0, -5),
-        "lowerArm.R": rot(k.elbow + k.elbowSwing * pos(-S(p))),
-        "lowerArm.L": rot(k.elbow + k.elbowSwing * pos(S(p))),
-      };
-    },
-    true,
-  );
+interface GaitParams {
+  thigh: number;
+  bias: number;
+  knee: number;
+  kneeStance: number;
+  foot: number;
+  arm: number;
+  elbow: number;
+  elbowSwing: number;
+  lean: number;
+  yaw: number;
+  bob: number;
+}
+
+/** Pose of a gait at phase p: each thigh swings forward through the swing phase while its knee flexes. */
+function gaitPose(k: GaitParams): (p: number) => P {
+  return (p) => {
+    const side = (ph: number): { thigh: number; knee: number; foot: number } => ({
+      thigh: k.thigh * S(ph) + k.bias,
+      knee: -(k.kneeStance + k.knee * pos(C(ph)) ** 2),
+      foot: k.foot * S(ph) - k.foot * 0.2,
+    });
+    const r = side(p);
+    const l = side(p + Math.PI);
+    return {
+      root: { rot: [0, k.yaw * S(p), 0], pos: [0, k.bob * C(2 * p), 0] },
+      chest: rot(k.lean + 1.5 * C(2 * p), -1.8 * k.yaw * S(p)),
+      head: rot(-k.lean * 0.7, 0.8 * k.yaw * S(p)),
+      "upperLeg.R": rot(r.thigh),
+      "lowerLeg.R": rot(r.knee),
+      "foot.R": rot(r.foot),
+      "upperLeg.L": rot(l.thigh),
+      "lowerLeg.L": rot(l.knee),
+      "foot.L": rot(l.foot),
+      "upperArm.R": rot(-k.arm * S(p) + k.elbow * 0.08, 0, 5),
+      "upperArm.L": rot(k.arm * S(p) + k.elbow * 0.08, 0, -5),
+      "lowerArm.R": rot(k.elbow + k.elbowSwing * pos(-S(p))),
+      "lowerArm.L": rot(k.elbow + k.elbowSwing * pos(S(p))),
+    };
+  };
+}
+
+function gait(period: number, k: GaitParams): KeyframeSpec[] {
+  return cycle(period, 8, gaitPose(k), true);
+}
+
+/** Foot contacts of a gait cycle: each thigh swings furthest forward (heel strike) a quarter period apart from rest. */
+function footsteps(period: number): MarkerSpec[] {
+  return [
+    { t: period / 4, name: "Footstep", value: "R" },
+    { t: (3 * period) / 4, name: "Footstep", value: "L" },
+  ];
 }
 
 function walk(): Pick<ClipSpec, "keyframes" | "markers"> {
-  return { keyframes: gait(1.0, { thigh: 24, bias: 3, knee: 40, kneeStance: 6, foot: 14, arm: 20, elbow: 12, elbowSwing: 14, lean: -3, yaw: 5, bob: 0.03 }) };
+  return { keyframes: gait(1.0, { thigh: 24, bias: 3, knee: 40, kneeStance: 6, foot: 14, arm: 20, elbow: 12, elbowSwing: 14, lean: -3, yaw: 5, bob: 0.03 }), markers: footsteps(1.0) };
 }
 
 function run(): Pick<ClipSpec, "keyframes" | "markers"> {
-  return { keyframes: gait(0.66, { thigh: 40, bias: 12, knee: 80, kneeStance: 18, foot: 20, arm: 42, elbow: 78, elbowSwing: 18, lean: -12, yaw: 8, bob: 0.08 }) };
+  return { keyframes: gait(0.66, { thigh: 40, bias: 12, knee: 80, kneeStance: 18, foot: 20, arm: 42, elbow: 78, elbowSwing: 18, lean: -12, yaw: 8, bob: 0.08 }), markers: footsteps(0.66) };
 }
 
 function climb(): Pick<ClipSpec, "keyframes" | "markers"> {
@@ -551,7 +609,416 @@ function petFloat(): Pick<ClipSpec, "keyframes" | "markers"> {
   };
 }
 
-const IMPL: Record<GeneratorName, (t: StyleTiming) => Pick<ClipSpec, "keyframes" | "markers">> = {
+// ---------------------------------------------------------------------------------------------------------------
+// Movement, martial and mage generators (ADR-015)
+
+/** A generator's clip before post-processing. fixedRoot: the root rotation is a target (a full turn, lying flat). */
+type RawClip = Pick<ClipSpec, "keyframes" | "markers"> & { fixedRoot?: boolean };
+
+const STAND: P = merge(RELAX, { root: { rot: [0, 0, 0], pos: [0, 0, 0] }, chest: rot(0), head: rot(0) }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), pair("hand", 0));
+
+/** Seconds per quarter turn: spins and rolls keep every key-to-key rotation under 180 degrees and under 1200 deg/s. */
+function quarter(t: StyleTiming): number {
+  return Math.max(0.08, t.s * 0.8);
+}
+
+const CROUCH: P = merge(pair("upperLeg", 56, 0, 6), pair("lowerLeg", -96), pair("foot", 40), pair("lowerArm", 34), { root: { rot: [0, 0, 0], pos: [0, 0, 0] } });
+
+function crouch(): RawClip {
+  return {
+    keyframes: cycle(
+      2.0,
+      8,
+      (p) =>
+        merge(CROUCH, {
+          root: { rot: [0, 0, 1 * S(p)], pos: [0, 0.02 * S(p), 0] },
+          chest: rot(-18 + 2 * S(p)),
+          head: rot(14 - 1.5 * S(p), 0, -0.8 * S(p)),
+          "upperArm.R": rot(22 + 1.5 * S(p + 0.6), 0, 10),
+          "upperArm.L": rot(22 + 1.5 * S(p + 0.9), 0, -10),
+        }),
+      true,
+    ),
+  };
+}
+
+function crouchWalk(): RawClip {
+  const period = 1.2;
+  return {
+    keyframes: cycle(
+      period,
+      8,
+      (p) => {
+        const side = (ph: number): { thigh: number; knee: number; foot: number } => {
+          const thigh = 50 + 20 * S(ph);
+          const knee = -(84 + 26 * pos(C(ph)) ** 2);
+          return { thigh, knee, foot: Math.min(48, -(thigh + knee) * 0.9) };
+        };
+        const r = side(p);
+        const l = side(p + Math.PI);
+        return {
+          root: { rot: [0, 4 * S(p), 0], pos: [0, 0.03 * C(2 * p), 0] },
+          chest: rot(-20 + 1.5 * C(2 * p), -6 * S(p)),
+          head: rot(16, 3 * S(p)),
+          "upperLeg.R": rot(r.thigh, 0, 5),
+          "lowerLeg.R": rot(r.knee),
+          "foot.R": rot(r.foot),
+          "upperLeg.L": rot(l.thigh, 0, -5),
+          "lowerLeg.L": rot(l.knee),
+          "foot.L": rot(l.foot),
+          "upperArm.R": rot(24 - 14 * S(p), 0, 10),
+          "upperArm.L": rot(24 + 14 * S(p), 0, -10),
+          "lowerArm.R": rot(40 + 10 * pos(-S(p))),
+          "lowerArm.L": rot(40 + 10 * pos(S(p))),
+        };
+      },
+      true,
+    ),
+    markers: footsteps(period),
+  };
+}
+
+/**
+ * Side-step to the right. Z rotation moves either foot toward +X: the right leg reaches out while its knee lifts and
+ * lands at P/4; the left leg follows in and lands at 3P/4 (feet spread, then together). Abducted legs are shorter
+ * than the knee-only grounding assumes, so the root drops by the less-spread leg's lost height.
+ */
+function strafeRight(): RawClip {
+  const period = 0.9;
+  return {
+    keyframes: cycle(
+      period,
+      8,
+      (p) => {
+        const leg = (ph: number, out: 1 | -1): { thigh: number; z: number; knee: number; foot: number } => {
+          const swing = pos(C(ph)) ** 2;
+          const thigh = 12 + 8 * swing;
+          const knee = -(10 + 34 * swing);
+          return { thigh, z: out * 10 + 13 * S(ph), knee, foot: -(thigh + knee) * 0.8 };
+        };
+        const r = leg(p, 1);
+        const l = leg(p + Math.PI, -1);
+        const spread = Math.min(Math.abs(r.z), Math.abs(l.z));
+        const drop = -2.4 * (1 - Math.cos((spread * Math.PI) / 180));
+        return {
+          root: { rot: [0, 0, 3 * S(p)], pos: [0, drop - 0.03 * S(p), 0] },
+          chest: rot(-4, 0, -3 * S(p)),
+          head: rot(-2, 0, 1.5 * S(p)),
+          "upperLeg.R": rot(r.thigh, 0, r.z),
+          "lowerLeg.R": rot(r.knee),
+          "foot.R": rot(r.foot),
+          "upperLeg.L": rot(l.thigh, 0, l.z),
+          "lowerLeg.L": rot(l.knee),
+          "foot.L": rot(l.foot),
+          "upperArm.R": rot(18, 0, 10 + 4 * S(p)),
+          "upperArm.L": rot(18, 0, -10 + 4 * S(p)),
+          "lowerArm.R": rot(30),
+          "lowerArm.L": rot(30),
+        };
+      },
+      true,
+    ),
+    markers: footsteps(period),
+  };
+}
+
+/** The walk run backwards in time: the swing carries each foot back and the toes land first (contact at P/4, 3P/4). */
+function walkBack(): RawClip {
+  const pose = gaitPose({ thigh: 18, bias: 4, knee: 34, kneeStance: 8, foot: 10, arm: 12, elbow: 14, elbowSwing: 8, lean: -2, yaw: 3, bob: 0.025 });
+  return { keyframes: cycle(1.0, 8, (p) => pose(-p), true), markers: footsteps(1.0) };
+}
+
+/**
+ * Front crawl. With the body level (root pitched -78), arm X 180 points ahead and 0 at the hip: each arm enters at
+ * X 180 (right at P/4, left at 3P/4), pulls under the body to the hip, and recovers out to the side (Z) with a high
+ * elbow while the body rolls about its long axis. Two flutter kicks per stroke.
+ */
+function swim(): RawClip {
+  const period = 1.6;
+  return {
+    keyframes: cycle(period, 12, (p) => {
+      const arm = (ph: number): { x: number; z: number; elbow: number } => ({
+        x: 90 + 90 * S(ph),
+        z: 75 * pos(C(ph)),
+        elbow: 25 + 12.5 * (1 - S(ph)) + 20 * pos(C(ph)),
+      });
+      const r = arm(p);
+      const l = arm(p + Math.PI);
+      const kick = (ph: number): { thigh: number; knee: number } => ({ thigh: -4 + 12 * S(ph), knee: -(8 + 14 * pos(S(ph + 0.8))) });
+      const kr = kick(2 * p);
+      const kl = kick(2 * p + Math.PI);
+      return {
+        root: { rot: [-78, 22 * C(p), 0], pos: [0, 0.4 + 0.04 * S(2 * p), 0] },
+        chest: rot(-4, 8 * C(p)),
+        head: rot(38, -12 * C(p)),
+        "upperArm.R": rot(r.x, 0, r.z),
+        "lowerArm.R": rot(r.elbow),
+        "upperArm.L": rot(l.x, 0, -l.z),
+        "lowerArm.L": rot(l.elbow),
+        "upperLeg.R": rot(kr.thigh),
+        "lowerLeg.R": rot(kr.knee),
+        "foot.R": rot(-40),
+        "upperLeg.L": rot(kl.thigh),
+        "lowerLeg.L": rot(kl.knee),
+        "foot.L": rot(-40),
+      };
+    }),
+    markers: [
+      { t: period / 4, name: "Stroke", value: "R" },
+      { t: (3 * period) / 4, name: "Stroke", value: "L" },
+    ],
+  };
+}
+
+function sit(): RawClip {
+  return {
+    keyframes: cycle(3.0, 6, (p) => ({
+      root: { rot: [0, 0, 0], pos: [0, 0, 0] },
+      chest: rot(-4 + 1.5 * S(p)),
+      head: rot(2 - S(p)),
+      "upperLeg.R": rot(90, 0, 6),
+      "upperLeg.L": rot(90, 0, -6),
+      "lowerLeg.R": rot(-90),
+      "lowerLeg.L": rot(-90),
+      "foot.R": rot(0),
+      "foot.L": rot(0),
+      "upperArm.R": rot(32 + S(p + 0.5), 0, 8),
+      "upperArm.L": rot(32 + S(p + 0.8), 0, -8),
+      "lowerArm.R": rot(48),
+      "lowerArm.L": rot(48),
+      "hand.R": rot(-10),
+      "hand.L": rot(-10),
+    })),
+  };
+}
+
+function roll(t: StyleTiming): RawClip {
+  const q = quarter(t);
+  const tuck = (rx: number): P =>
+    merge({ root: { rot: [rx, 0, 0], pos: [0, -1.6, 0] }, chest: rot(-38), head: rot(-35) }, pair("upperLeg", 118, 0, 4), pair("lowerLeg", -140), pair("foot", 25), pair("upperArm", 70, 0, 12), pair("lowerArm", 95));
+  const linear: Ease = ["Linear", "In"];
+  return {
+    ...fromBeats([
+      { dur: 0, poses: STAND, ease: t.settle },
+      { dur: t.a * 0.7, poses: merge(STAND, { root: { rot: [-12, 0, 0], pos: [0, 0, 0] }, chest: rot(-20), head: rot(-8) }, pair("upperLeg", 50), pair("lowerLeg", -85), pair("foot", 35), pair("upperArm", 35, 0, 10), pair("lowerArm", 40)), ease: t.into, ground: true },
+      { dur: q, poses: merge({ root: { rot: [-90, 0, 0], pos: [0, -1.0, 0] }, chest: rot(-30), head: rot(-30), "hand.R": rot(0), "hand.L": rot(0) }, pair("upperLeg", 95), pair("lowerLeg", -110), pair("foot", 20), pair("upperArm", 110, 0, 10), pair("lowerArm", 30)), ease: linear },
+      { dur: q, poses: tuck(-180), ease: linear },
+      { dur: q, poses: tuck(-270), ease: linear },
+      { dur: q * 1.2, poses: merge(STAND, { root: { rot: [-360, 0, 0], pos: [0, 0, 0] }, chest: rot(-18), head: rot(-4) }, pair("upperLeg", 62), pair("lowerLeg", -100), pair("foot", 38), pair("upperArm", 45, 0, 14), pair("lowerArm", 35)), ease: t.recover, markers: ["Land"], ground: true },
+      { dur: t.r, poses: merge(STAND, { root: { rot: [-360, 0, 0], pos: [0, 0, 0] } }), ease: t.settle },
+    ]),
+    fixedRoot: true,
+  };
+}
+
+function dash(t: StyleTiming): RawClip {
+  const lunge: P = merge(
+    STAND,
+    { chest: rot(-32), head: rot(28) },
+    { "upperLeg.L": rot(48), "lowerLeg.L": rot(-64), "foot.L": rot(16), "upperLeg.R": rot(-34), "lowerLeg.R": rot(-36), "foot.R": rot(20) },
+    pair("upperArm", -62, 0, 16),
+    pair("lowerArm", 14),
+  );
+  return fromBeats(
+    [
+      { dur: 0, poses: STAND, ease: t.settle },
+      { dur: t.a * 0.6, poses: merge(STAND, { chest: rot(-10) }, pair("upperLeg", 30), pair("lowerLeg", -52), pair("foot", 22), pair("upperArm", 24, 0, 10), pair("lowerArm", 50)), ease: t.into, ground: true },
+      { dur: Math.max(0.08, t.s), poses: lunge, ease: t.out, markers: ["Burst"], ground: true },
+      { dur: 0.22 * (t.a / 0.26), poses: merge(lunge, { chest: rot(-26) }, pair("upperArm", -55, 0, 18)), ease: t.settle, ground: true },
+      { dur: t.r, poses: STAND, ease: t.settle, ground: true },
+    ],
+    { endRest: true },
+  );
+}
+
+function kick(t: StyleTiming): RawClip {
+  const chamber = merge(GUARD, {
+    chest: rot(6),
+    head: rot(-6),
+    "upperLeg.R": rot(96, 0, 4),
+    "lowerLeg.R": rot(-118),
+    "foot.R": rot(20),
+    "upperLeg.L": rot(18, 0, -4),
+    "lowerLeg.L": rot(-34),
+    "foot.L": rot(16),
+    "upperArm.L": rot(55, 0, -20),
+    "lowerArm.L": rot(100),
+  });
+  const extend = merge(GUARD, {
+    chest: rot(14, -6),
+    head: rot(-12, 4),
+    "upperLeg.R": rot(92, 0, 2),
+    "lowerLeg.R": rot(-6),
+    "foot.R": rot(-18),
+    "upperLeg.L": rot(14, 0, -4),
+    "lowerLeg.L": rot(-26),
+    "foot.L": rot(12),
+    "upperArm.R": rot(20, 0, 30),
+    "lowerArm.R": rot(90),
+    "upperArm.L": rot(60, 0, -24),
+    "lowerArm.L": rot(96),
+  });
+  const follow = merge(extend, { chest: rot(16, -8), "upperLeg.R": rot(96, 0, 2), "lowerLeg.R": rot(-4) });
+  return fromBeats([
+    { dur: 0, poses: merge(GUARD, pair("foot", 0)), ease: t.settle, ground: true },
+    ...strikeBeats(t, chamber, extend, follow, ["Hit"]),
+    { dur: Math.max(0.1, t.r * 0.5), poses: chamber, ease: t.settle, ground: true },
+    { dur: t.r, poses: merge(GUARD, pair("foot", 0)), ease: t.settle, ground: true },
+  ]);
+}
+
+function spinAttack(t: StyleTiming): RawClip {
+  const q = quarter(t);
+  const out = (y: number): P =>
+    merge(GUARD, {
+      root: { rot: [0, y, 0], pos: [0, 0, 0] },
+      chest: rot(-6, 14),
+      head: rot(-4, -10),
+      "upperArm.R": rot(10, 0, 88),
+      "lowerArm.R": rot(8),
+      "upperArm.L": rot(30, 0, -70),
+      "lowerArm.L": rot(40),
+      "upperLeg.R": rot(10, 0, 8),
+      "lowerLeg.R": rot(-26),
+      "upperLeg.L": rot(10, 0, -8),
+      "lowerLeg.L": rot(-26),
+    });
+  const linear: Ease = ["Linear", "In"];
+  const coil = merge(GUARD, {
+    root: { rot: [0, -32, 0], pos: [0, 0, 0] },
+    chest: rot(4, -24),
+    head: rot(-4, 30),
+    "upperArm.R": rot(30, 0, 10),
+    "lowerArm.R": rot(115),
+    "upperArm.L": rot(50, 0, -24),
+    "lowerArm.L": rot(110),
+    "upperLeg.R": rot(24, 0, 8),
+    "lowerLeg.R": rot(-50),
+    "upperLeg.L": rot(26, 0, -8),
+    "lowerLeg.L": rot(-52),
+  });
+  return {
+    ...fromBeats([
+      { dur: 0, poses: GUARD, ease: t.settle, ground: true },
+      { dur: t.a * 1.1, poses: coil, ease: t.into, ground: true },
+      { dur: q, poses: out(58), ease: linear, ground: true },
+      { dur: q, poses: out(148), ease: linear, markers: ["Hit"], ground: true },
+      { dur: q, poses: out(238), ease: linear, ground: true },
+      { dur: q, poses: out(328), ease: t.out, ground: true },
+      { dur: t.f + t.hold + 0.06, poses: merge(out(360), { chest: rot(-4, 6), "upperArm.R": rot(30, 0, 60), "lowerArm.R": rot(30) }), ease: t.settle, ground: true },
+      { dur: t.r, poses: merge(GUARD, { root: { rot: [0, 360, 0], pos: [0, 0, 0] } }), ease: t.settle, ground: true },
+    ]),
+    fixedRoot: true,
+  };
+}
+
+function groundSlam(t: StyleTiming): RawClip {
+  const slam = merge({ root: { rot: [0, 0, 0], pos: [0, 0, 0] }, chest: rot(-40), head: rot(28) }, pair("upperLeg", 74, 0, 10), pair("lowerLeg", -118), pair("foot", 44), pair("upperArm", 40, 0, 12), pair("lowerArm", 12), pair("hand", -20));
+  const settled = merge(slam, { chest: rot(-36), head: rot(24) }, pair("upperArm", 36, 0, 14));
+  const ready = merge(GUARD, pair("foot", 0), pair("hand", 0));
+  return fromBeats([
+    { dur: 0, poses: ready, ease: t.settle, ground: true },
+    { dur: t.a, poses: merge(ready, { chest: rot(-18), head: rot(10) }, pair("upperLeg", 44, 0, 6), pair("lowerLeg", -80), pair("foot", 36), pair("upperArm", 10, 0, 14), pair("lowerArm", 30)), ease: t.into, ground: true },
+    { dur: 0.16 * (t.a / 0.26), poses: merge({ root: { rot: [0, 0, 0], pos: [0, 0.9, 0] }, chest: rot(12), head: rot(14) }, pair("upperLeg", 30, 0, 6), pair("lowerLeg", -56), pair("foot", -10), pair("upperArm", 165, 0, 16), pair("lowerArm", 28), pair("hand", 0)), ease: t.into },
+    { dur: Math.max(0.1, t.s * 1.2), poses: slam, ease: t.out, markers: ["Slam"], ground: true },
+    { dur: t.f, poses: settled, ease: t.hold > 0 ? ["Constant", "In"] : t.settle, ground: true },
+    ...(t.hold > 0 ? [{ dur: t.hold, poses: settled, ease: t.settle, ground: true }] : []),
+    { dur: t.r * 1.4, poses: ready, ease: t.settle, ground: true },
+  ]);
+}
+
+function cast(t: StyleTiming): RawClip {
+  const ready = merge(STAND, pair("upperLeg", 4), pair("lowerLeg", -8), pair("foot", 4));
+  const gather = merge(ready, {
+    root: { rot: [0, -12, 0], pos: [0, 0, 0] },
+    chest: rot(6, -22),
+    head: rot(-4, 26),
+    "upperArm.R": rot(-18, 0, 18),
+    "lowerArm.R": rot(108),
+    "hand.R": rot(20),
+    "upperArm.L": rot(25, 0, 35),
+    "lowerArm.L": rot(84),
+    "hand.L": rot(20),
+    "upperLeg.R": rot(18, 0, 8),
+    "lowerLeg.R": rot(-36),
+    "foot.R": rot(18),
+    "upperLeg.L": rot(18, 0, -8),
+    "lowerLeg.L": rot(-36),
+    "foot.L": rot(18),
+  });
+  const thrust = merge(ready, {
+    root: { rot: [0, 8, 0], pos: [0, 0, 0] },
+    chest: rot(-8, 14),
+    head: rot(-6, -10),
+    "upperArm.R": rot(88, 0, 8),
+    "lowerArm.R": rot(8),
+    "hand.R": rot(55),
+    "upperArm.L": rot(88, 0, -8),
+    "lowerArm.L": rot(8),
+    "hand.L": rot(55),
+    "upperLeg.L": rot(22, 0, -6),
+    "lowerLeg.L": rot(-20),
+    "foot.L": rot(0),
+    "upperLeg.R": rot(-12, 0, 6),
+    "lowerLeg.R": rot(-12),
+    "foot.R": rot(14),
+  });
+  return fromBeats(
+    [
+      { dur: 0, poses: ready, ease: t.settle, ground: true },
+      { dur: t.a * 1.4, poses: gather, ease: t.into, markers: ["Charge"], ground: true },
+      { dur: Math.max(0.08, t.s * 1.2), poses: thrust, ease: t.out, markers: ["Release"], ground: true },
+      { dur: t.f * 1.5 + t.hold, poses: merge(thrust, { chest: rot(-10, 16) }), ease: t.settle, ground: true },
+      { dur: t.r * 1.3, poses: ready, ease: t.settle, ground: true },
+    ],
+    { endRest: true },
+  );
+}
+
+/** Falls forward and stays down: Hold sits 0.1 s before the end so AnimGraph can freeze the lying pose. */
+function death(t: StyleTiming): RawClip {
+  const k = t.a / 0.26;
+  const lying = (rx: number, y: number, z: number): P =>
+    merge(
+      { root: { rot: [rx, 0, 6], pos: [0, y, z] }, chest: rot(-4, 0, 4), head: rot(10, 70) },
+      { "upperArm.R": rot(150, 0, 30), "lowerArm.R": rot(20), "upperArm.L": rot(20, 0, -40), "lowerArm.L": rot(30) },
+      pair("upperLeg", 4, 0, 8),
+      pair("lowerLeg", -10),
+      pair("foot", -30),
+    );
+  return {
+    ...fromBeats([
+      { dur: 0, poses: STAND, ease: ["CubicV2", "Out"] },
+      { dur: 0.1, poses: merge(STAND, { root: { rot: [8, 0, 0], pos: [0, 0, 0.2] }, chest: rot(14), head: rot(20) }, pair("upperArm", -18, 0, 36), pair("lowerArm", 26)), ease: t.settle },
+      { dur: 0.32 * k, poses: merge({ root: { rot: [-6, 0, 3], pos: [0, 0, 0] }, chest: rot(-28), head: rot(-32) }, pair("upperLeg", 22, 0, 6), pair("lowerLeg", -108), pair("foot", 40), pair("upperArm", 12, 0, 10), pair("lowerArm", 18)), ease: ["CubicV2", "In"], ground: true },
+      { dur: 0.4, poses: lying(-90, -2.35, -1.65), ease: ["Bounce", "Out"], markers: ["Ground"] },
+      { dur: 0.45, poses: lying(-86, -2.3, -1.6), ease: t.settle },
+      { dur: 0.1, poses: lying(-86, -2.3, -1.6), ease: t.settle, markers: ["Hold"] },
+      { dur: 0.1, poses: lying(-86, -2.3, -1.6), ease: t.settle },
+    ]),
+    fixedRoot: true,
+  };
+}
+
+function victory(t: StyleTiming): RawClip {
+  const up = merge(STAND, { chest: rot(10, 8), head: rot(16, -6), "upperArm.R": rot(18, 0, 160), "lowerArm.R": rot(14) });
+  const pump = merge(STAND, { chest: rot(-4, 10), head: rot(6, -4), "upperArm.R": rot(46, 0, 112), "lowerArm.R": rot(96) });
+  const strike = Math.max(0.1, t.s * 1.5);
+  return fromBeats(
+    [
+      { dur: 0, poses: STAND, ease: t.settle },
+      { dur: t.a * 0.8, poses: merge(STAND, { chest: rot(-8), head: rot(-4), "upperArm.R": rot(30, 0, 22), "lowerArm.R": rot(120) }, pair("upperLeg", 16), pair("lowerLeg", -30), pair("foot", 14)), ease: t.into, ground: true },
+      { dur: strike, poses: up, ease: t.out, markers: ["Peak"], ground: true },
+      { dur: 0.2, poses: pump, ease: t.into, ground: true },
+      { dur: strike, poses: up, ease: t.out, ground: true },
+      { dur: 0.5, poses: merge(up, { chest: rot(8, 12), "upperArm.L": rot(12, 0, -38), "lowerArm.L": rot(104), "hand.L": rot(0, 0, 10) }), ease: t.settle, ground: true },
+      { dur: 0.45 * (t.r / 0.34), poses: STAND, ease: t.settle },
+    ],
+    { endRest: true },
+  );
+}
+
+const IMPL: Record<GeneratorName, (t: StyleTiming) => RawClip> = {
   idle,
   walk,
   run,
@@ -574,6 +1041,21 @@ const IMPL: Record<GeneratorName, (t: StyleTiming) => Pick<ClipSpec, "keyframes"
   dance,
   "pet-hop": petHop,
   "pet-float": petFloat,
+  crouch,
+  "crouch-walk": crouchWalk,
+  roll,
+  dash,
+  swim,
+  sit,
+  "strafe-left": () => mirrorRaw(strafeRight()),
+  "strafe-right": strafeRight,
+  "walk-back": walkBack,
+  kick,
+  "spin-attack": spinAttack,
+  "ground-slam": groundSlam,
+  cast,
+  death,
+  victory,
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -590,6 +1072,23 @@ function clampToLimit(joint: string, r: Vec3): Vec3 {
 
 function mirrorKey(k: string): string {
   return k.endsWith(".R") ? `${k.slice(0, -2)}.L` : k.endsWith(".L") ? `${k.slice(0, -2)}.R` : k;
+}
+
+/** Marker values naming a side ("R"/"L", e.g. Footstep) swap when a clip is mirrored. */
+function mirrorSide(value: string): string {
+  return value === "R" ? "L" : value === "L" ? "R" : value;
+}
+
+/** Left-right mirror of a raw clip: joints swap sides, Y/Z rotations and X offsets negate, side markers swap. */
+function mirrorRaw(raw: RawClip): RawClip {
+  const keyframes = raw.keyframes.map((k) => {
+    const poses: Record<string, PoseKey> = {};
+    for (const [joint, pk] of Object.entries(k.poses)) {
+      poses[mirrorKey(joint)] = { ...pk, ...(pk.rot ? { rot: [pk.rot[0], -pk.rot[1], -pk.rot[2]] as Vec3 } : {}), ...(pk.pos ? { pos: [-pk.pos[0], pk.pos[1], pk.pos[2]] as Vec3 } : {}) };
+    }
+    return { ...k, poses };
+  });
+  return { ...raw, keyframes, markers: (raw.markers ?? []).map((m) => (m.value ? { ...m, value: mirrorSide(m.value) } : m)) };
 }
 
 function camel(name: string): string {
@@ -612,7 +1111,8 @@ export function generateClip(gen: GeneratorName, params: GeneratorParams = {}): 
       let r = pk.rot;
       let p = pk.pos;
       if (r) {
-        r = r.map((v) => v * intensity) as Vec3;
+        // A full turn (roll, spin) or a lying pose is a target, not an amplitude: intensity leaves that root alone.
+        if (!(raw.fixedRoot && joint === "root")) r = r.map((v) => v * intensity) as Vec3;
         if (params.mirror) r = [r[0], -r[1], -r[2]];
         r = clampToLimit(target, r).map((v) => Math.round(v * 100) / 100) as Vec3;
       }
@@ -621,7 +1121,7 @@ export function generateClip(gen: GeneratorName, params: GeneratorParams = {}): 
     }
     return { ...k, t: Math.round((k.t / speed) * 10_000) / 10_000, poses };
   });
-  const markers = (raw.markers ?? []).map((m) => ({ ...m, t: Math.round((m.t / speed) * 10_000) / 10_000 }));
+  const markers = (raw.markers ?? []).map((m) => ({ ...m, t: Math.round((m.t / speed) * 10_000) / 10_000, ...(params.mirror && m.value ? { value: mirrorSide(m.value) } : {}) }));
   return {
     name: params.name ?? camel(gen),
     loop: params.loop ?? meta.loop,

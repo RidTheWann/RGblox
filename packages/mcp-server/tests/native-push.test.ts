@@ -80,6 +80,12 @@ describe("native MCP path: builders -> studio_push -> Studio, no Rojo (MockStudi
     await build("gui_build", { template: "hud", theme: "cartoon", emit_controller: true });
     await build("model_build", { template: "stylized-weapon" });
     await build("world_build", { biome: "tropical-island" });
+    const sfx = parseResult(await call("sfx_build", { pack: ["ui", "pickups", "footsteps"], write: true }));
+    assert.equal(sfx.isError, false, sfx.summary);
+    assert.equal(sfx.data.studio_path, "game.ReplicatedStorage.Shared.Audio.SfxConfig", JSON.stringify(sfx.data));
+    const proc = parseResult(await call("model_build", { template: "stylized-weapon", name: "ProcBlade", blueprint: { name: "ProcBlade" }, format: "procedural", write: true }));
+    assert.equal(proc.isError, false, proc.summary);
+    assert.equal(proc.data.studio_path, "game.Workspace.Map.ProcBlade", JSON.stringify(proc.data));
 
     const paths = Object.values(landed);
     assert.ok(paths.includes("game.ReplicatedStorage.Shared.Animations.BrawlerAnims"), JSON.stringify(landed));
@@ -172,7 +178,7 @@ out.walk = { loop = walk.Loop, priority = walk.Priority.Name }
 local wave = anims:FindFirstChild("Wave6", true)
 out.r6 = wave and wave.ClassName or "missing"
 out.runtime = {}
-for _, n in { "AnimGraph", "VfxPlayer" } do
+for _, n in { "AnimGraph", "VfxPlayer", "SfxPlayer" } do
 	local m = RS.Shared.RGblox:FindFirstChild(n)
 	out.runtime[n] = m and m.ClassName or "missing"
 end
@@ -183,6 +189,7 @@ out.hit = { anchored = hs.Anchored, transparency = hs.Transparency, collide = hs
 	rate = sparks.Rate, sizeKeys = #sparks.Size.Keypoints, colorKeys = #sparks.Color.Keypoints, burst = sparks:GetAttribute("RGbloxBurst") }
 local beam = vfx.EnergyBeam:FindFirstChildWhichIsA("Beam", true)
 out.beamTarget = beam and beam:GetAttribute("Rojo_Target_Attachment0") ~= nil
+out.beamLinked = beam ~= nil and beam.Attachment0 ~= nil and beam.Attachment1 ~= nil
 out.aura = vfx:FindFirstChild("MutationAuraMythic") ~= nil
 local gui
 for _, g in game:GetService("StarterGui"):GetChildren() do
@@ -193,6 +200,8 @@ local map = workspace:FindFirstChild("Map")
 out.map = {}
 if map then
 	for _, m in map:GetChildren() do
+		-- A ProceduralModel holds only its generator until Studio runs it (Lune does not), so it is checked apart.
+		if m.ClassName == "ProceduralModel" then continue end
 		local parts = 0
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then parts += 1 end
@@ -200,6 +209,11 @@ if map then
 		out.map[m.Name] = parts
 	end
 end
+local procModel = workspace.Map:FindFirstChild("ProcBlade")
+local procGen = procModel and procModel:FindFirstChild("Generator")
+out.proc = procModel and { class = procModel.ClassName, linked = procModel.Generator == procGen, gen = procGen and procGen.ClassName, onGenerate = procGen ~= nil and string.find(procGen.Source, "OnGenerate", 1, true) ~= nil } or "missing"
+local sfxConfig = RS.Shared:FindFirstChild("Audio") and RS.Shared.Audio:FindFirstChild("SfxConfig")
+out.sfx = sfxConfig and { class = sfxConfig.ClassName, header = string.sub(sfxConfig.Source, 1, 30), managed = sfxConfig:GetAttribute("RGbloxManaged") } or "missing"
 out.baseplateKept = workspace:FindFirstChild("Baseplate") ~= nil or #workspace:GetChildren() > 0
 return "RGBLOX<<" .. HttpService:JSONEncode(out) .. ">>RGBLOX"`,
       studio,
@@ -213,7 +227,9 @@ return "RGBLOX<<" .. HttpService:JSONEncode(out) .. ">>RGBLOX"`,
     assert.ok(got.punch.markers.includes("Hit"), JSON.stringify(got.punch));
     assert.equal(got.walk.loop, true);
     assert.equal(got.r6, "KeyframeSequence");
-    assert.deepEqual(got.runtime, { AnimGraph: "ModuleScript", VfxPlayer: "ModuleScript" });
+    assert.deepEqual(got.runtime, { AnimGraph: "ModuleScript", VfxPlayer: "ModuleScript", SfxPlayer: "ModuleScript" });
+    assert.deepEqual(got.proc, { class: "ProceduralModel", linked: true, gen: "ModuleScript", onGenerate: true }, JSON.stringify(got.proc));
+    assert.deepEqual(got.sfx, { class: "ModuleScript", header: "--!strict\n-- RGblox SFX config", managed: true }, JSON.stringify(got.sfx));
     assert.equal(got.hit.anchored, true);
     assert.equal(got.hit.transparency, 1);
     assert.equal(got.hit.collide, false);
@@ -221,6 +237,7 @@ return "RGBLOX<<" .. HttpService:JSONEncode(out) .. ">>RGBLOX"`,
     assert.ok(got.hit.sizeKeys >= 2 && got.hit.colorKeys >= 2, JSON.stringify(got.hit));
     assert.ok(got.hit.burst > 0, JSON.stringify(got.hit));
     assert.equal(got.beamTarget, true);
+    assert.equal(got.beamLinked, true, "studio_push binds Rojo refs (Rojo_Target_<Prop> -> Rojo_Id) like rojo build does");
     assert.equal(got.aura, true);
     assert.notEqual(got.gui, "missing");
     assert.ok(got.gui.objects > 10, JSON.stringify(got.gui));

@@ -1,7 +1,10 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerTools } from "../src/tools/registry.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { StudioMcpStdioTransport } from "../src/transport/stdio.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
@@ -16,6 +19,35 @@ export const mockServer = join(pkgRoot, "mock-studio", "server.ts");
 export function luneBin(): string | undefined {
   if (process.env.RGBLOX_LUNE && existsSync(process.env.RGBLOX_LUNE)) return process.env.RGBLOX_LUNE;
   return which("lune");
+}
+
+/** Roblox globals for Luau run under Lune (generated scripts expect them as globals, as in Studio). */
+export const LUNE_PRELUDE =
+  'local roblox = require("@lune/roblox")\n' +
+  "local Instance, CFrame, Vector3, Vector2, Color3, UDim, UDim2, Rect, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum, Font, Region3, PhysicalProperties = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.UDim, roblox.UDim2, roblox.Rect, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum, roblox.Font, roblox.Region3, roblox.PhysicalProperties\n";
+
+/**
+ * Writes `files` into a temp dir and runs `main` with Lune. The last stdout line is parsed as JSON when it can be.
+ * Callers check `luneBin()` first and skip without it.
+ */
+export function runLuneFiles(files: Record<string, string>, main: string): { status: number | null; stdout: string; stderr: string; json: unknown } {
+  const dir = mkdtempSync(join(tmpdir(), "rgblox-lune-"));
+  try {
+    for (const [name, code] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), code);
+    }
+    const r = spawnSync(luneBin()!, ["run", join(dir, main)], { encoding: "utf8", timeout: 120_000 });
+    let json: unknown;
+    try {
+      json = JSON.parse(r.stdout.trim().split("\n").pop() ?? "");
+    } catch {
+      json = undefined;
+    }
+    return { status: r.status, stdout: r.stdout, stderr: r.stderr, json };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 export function copyFixture(name: string): string {
@@ -76,4 +108,12 @@ export function parseResult(r: ToolResult): { summary: string; data: Record<stri
     }
   }
   return { summary, data, isError: r.isError === true };
+}
+
+/** Call a registered tool handler directly (same code path the MCP server uses). */
+export function toolCaller(ctx: ToolContext): (name: string, args: Record<string, unknown>) => Promise<ToolResult> {
+  const server = new McpServer({ name: "t", version: "0" });
+  registerTools(server, ctx);
+  const tools = (server as unknown as { _registeredTools: Record<string, { handler: (a: Record<string, unknown>, extra: unknown) => Promise<ToolResult> }> })._registeredTools;
+  return (name, args) => tools[name]!.handler(args, {});
 }
