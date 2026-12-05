@@ -206,3 +206,24 @@ lines, ADR evidence sections.
 
 - [ ] `npm run build`, `npm run check-bundle`, `node scripts/gen-runtime.mjs --check`, full `npm test`.
 - [ ] Commit `docs: Phase 15 records, capabilities and verification steps`; push the branch.
+
+### Task C6: Procedural music (owner, 2026-12-05: replicate how paid generators make assets)
+
+**Files:** Create `src/core/audio/music.ts`; modify `src/core/sfx.ts` (music cues), `src/tools/sound.ts`
+(`mode: "music"` preview). Test `tests/sfx.test.ts`. Spec: ADR-016.
+
+- [ ] Tests: each genre renders a seamless loop (`loopSeam` < 4) of whole bars at its tempo, on target loudness;
+  the same seed gives the same bytes and another seed another melody; notes stay in the chosen key; a kit cue
+  `{ name, music: { genre, seed } }` renders into the atlas as a looping music cue.
+- [ ] Implement; run; commit `feat(sfx): procedural music loops`.
+
+### Task C7: VFX texture atlas (owner, 2026-12-05)
+
+**Files:** Create `src/core/vfx-textures.ts`; modify `src/core/vfx.ts`, `src/tools/motion.ts` (`mode: "textures"`).
+Test `tests/motion.test.ts` or `tests/upgrades.test.ts`. Spec: ADR-016.
+
+- [ ] Tests: the atlas is a deterministic PNG with transparent cell borders; every texture fills its cell with
+  alpha falloff; the manifest records cells and a pixel hash; `record` keeps the id only for the same pixels; with a
+  recorded atlas, presets that name a generated texture use `rbxassetid://<id>` with a flipbook grid, else the
+  built-in texture.
+- [ ] Implement; run; commit `feat(vfx): generated particle texture atlas`.
