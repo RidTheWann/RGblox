@@ -47822,7 +47822,11 @@ var WORLD_BIOMES = [
   "japanese-sanctuary",
   "haunted-manor-grounds",
   "tactical-arena",
-  "fashion-plaza"
+  "fashion-plaza",
+  "desert-canyon",
+  "snowy-peaks",
+  "volcanic-crater",
+  "enchanted-forest"
 ];
 var LIGHTING_PRESETS = {
   "golden-hour": {
@@ -48259,6 +48263,56 @@ var TERRAIN_PROFILES = {
     slope: 1,
     colors: { Limestone: "#EEE5D8", Grass: "#8CCB6A", Ground: "#A08B72" },
     grass: 0.3
+  },
+  "desert-canyon": {
+    mode: "canyon",
+    amp: 28,
+    freq: 0.012,
+    octaves: 4,
+    flat: 0.6,
+    base: -1,
+    materials: { flat: "Sand", low: "Sand", mid: "Sandstone", high: "Sandstone", peak: "Rock", slope: "Sandstone", under: "Sandstone" },
+    bands: { low: 1, high: 10, peak: 20 },
+    slope: 0.7,
+    colors: { Sand: "#E8C88E", Sandstone: "#C2703D", Rock: "#9A5A35" }
+  },
+  "snowy-peaks": {
+    mode: "peaks",
+    amp: 40,
+    freq: 0.01,
+    octaves: 5,
+    flat: 0.6,
+    base: -1,
+    materials: { flat: "Snow", low: "Snow", mid: "Snow", high: "Glacier", peak: "Ice", slope: "Rock", under: "Rock" },
+    bands: { low: -3, high: 16, peak: 28 },
+    slope: 1,
+    colors: { Snow: "#F1F5F9", Glacier: "#BFDBFE", Ice: "#E0F2FE", Rock: "#64748B" }
+  },
+  "volcanic-crater": {
+    mode: "crater",
+    amp: 30,
+    freq: 0.014,
+    octaves: 4,
+    flat: 0.55,
+    base: -1,
+    materials: { flat: "Basalt", low: "CrackedLava", mid: "Basalt", high: "Rock", peak: "Basalt", slope: "Rock", under: "Basalt" },
+    bands: { low: 0, high: 14, peak: 24 },
+    slope: 0.8,
+    colors: { Basalt: "#3F3F46", CrackedLava: "#EA580C", Rock: "#52525B" }
+  },
+  "enchanted-forest": {
+    mode: "hills",
+    amp: 14,
+    freq: 0.015,
+    octaves: 5,
+    flat: 0.62,
+    base: -1,
+    water: { level: -4, color: "#14B8A6", transparency: 0.75, waveSize: 0.1, waveSpeed: 4 },
+    materials: { flat: "Grass", low: "Mud", mid: "LeafyGrass", high: "Grass", peak: "Rock", slope: "Rock", under: "Ground" },
+    bands: { low: -2, high: 9, peak: 16 },
+    slope: 0.85,
+    colors: { Grass: "#4D7C0F", LeafyGrass: "#3F6212", Mud: "#3B2F2F", Rock: "#57534E", Ground: "#4A3728" },
+    grass: 0.9
   }
 };
 var VOXEL = 4;
@@ -48463,7 +48517,11 @@ function buildBiomeBlueprint(bp2) {
     "japanese-sanctuary": { lighting: "cozy-dusk", style: "anime" },
     "haunted-manor-grounds": { lighting: "horror-fog", style: "horror" },
     "tactical-arena": { lighting: "stylized-day", style: "tactical" },
-    "fashion-plaza": { lighting: "glam-pastel", style: "glam" }
+    "fashion-plaza": { lighting: "glam-pastel", style: "glam" },
+    "desert-canyon": { lighting: "golden-hour", style: "fantasy" },
+    "snowy-peaks": { lighting: "arctic-crisp", style: "cozy" },
+    "volcanic-crater": { lighting: "volcanic-ember", style: "fantasy" },
+    "enchanted-forest": { lighting: "cozy-dusk", style: "anime" }
   };
   const cfg = presets[biome];
   const lighting = bp2.lighting ?? cfg.lighting;
@@ -48663,6 +48721,172 @@ function buildBiomeBlueprint(bp2) {
               { kind: "dome", name: "SpireCap", pos: [0, 32, 0], radius: 4.5, height: 8, color: "obsidian", trimColor: "iron", finial: true },
               { kind: "tree", name: "DeadPine_L", pos: [-14, 0, 4], height: 16, style: "pine", canopyColor: "slate" },
               { kind: "prop_cluster", name: "CryptClutter", pos: [12, 0, 6], preset: "dungeon-clutter", radius: 6, count: 5, seed }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "desert-canyon") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "OasisCamp",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "OasisCamp",
+            parts: [
+              { kind: "part", name: "SandPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#E8C88E", material: "Sand" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#F59E0B", material: "Sandstone" },
+              { kind: "tree", name: "OasisTree", pos: [-7, 1, 7], height: 9, style: "round", canopyColor: "#4D7C0F", trunkColor: "#8B5A2B" }
+            ]
+          }
+        },
+        {
+          name: "CanyonPass",
+          role: "midground",
+          pos: [0, 0, 2],
+          blueprint: {
+            name: "CanyonPass",
+            parts: [
+              { kind: "arch", name: "SandstoneArch", pos: [0, 0, 0], span: 14, height: 12, thickness: 2.5, depth: 4, color: "#C2703D", material: "Sandstone" },
+              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#B45F35", material: "Sandstone", seed },
+              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#B45F35", material: "Sandstone", seed: seed + 1 }
+            ]
+          }
+        },
+        {
+          name: "MesaSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "MesaSpire",
+            parts: [
+              { kind: "stack", name: "Mesa", pos: [0, 0, 0], segments: 5, height: 34, bottomSize: [16, 14], topSize: [10, 9], color: "#C2703D", topColor: "#E0A060", material: "Sandstone" },
+              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#B45F35", material: "Sandstone", seed: seed + 2 },
+              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#B45F35", material: "Sandstone", seed: seed + 3 }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "snowy-peaks") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "SkiLodgeDeck",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "SkiLodgeDeck",
+            parts: [
+              { kind: "part", name: "WoodDeck", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#8B5A2B", material: "WoodPlanks" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#E0F2FE", material: "Ice" },
+              { kind: "fence", name: "DeckRail", pos: [0, 1, -8], length: 12, height: 3, color: "#6B4423", material: "Wood" }
+            ]
+          }
+        },
+        { name: "AlpineCabin", role: "midground", pos: [0, 0, 2], template: "cozy-island-cabin", style },
+        {
+          name: "IceSpire",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "IceSpire",
+            parts: [
+              { kind: "stack", name: "Spire", pos: [0, 0, 0], segments: 5, height: 36, bottomSize: [14, 14], topSize: [5, 5], color: "#BFDBFE", topColor: "#F8FAFC", material: "Glacier" },
+              { kind: "tree", name: "Pine_L", pos: [-12, 0, 5], height: 14, style: "pine", canopyColor: "#1E3A2B" },
+              { kind: "tree", name: "Pine_R", pos: [12, 0, 3], height: 12, style: "pine", canopyColor: "#1E3A2B" }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "volcanic-crater") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "BasaltLanding",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "BasaltLanding",
+            parts: [
+              { kind: "part", name: "BasaltPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#3F3F46", material: "Basalt" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#F97316", material: "Slate" }
+            ]
+          }
+        },
+        {
+          name: "LavaBridge",
+          role: "midground",
+          pos: [0, 0, 2],
+          blueprint: {
+            name: "LavaBridge",
+            parts: [
+              { kind: "part", name: "LavaPool", size: [22, 0.4, 10], pos: [0, 0.2, 0], color: "#F97316", material: "CrackedLava", canCollide: true },
+              { kind: "arch", name: "ObsidianBridge", pos: [0, 0.4, 0], span: 16, height: 6, thickness: 2, depth: 6, color: "#27272A", material: "Basalt" },
+              { kind: "boulder", name: "Basalt_L", pos: [-14, 0, 4], size: [5, 4, 5], color: "#3F3F46", material: "Basalt", seed }
+            ]
+          }
+        },
+        {
+          name: "VolcanoCone",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "VolcanoCone",
+            parts: [
+              { kind: "stack", name: "Cone", pos: [0, 0, 0], segments: 6, height: 30, bottomSize: [26, 26], topSize: [10, 10], color: "#3F3F46", topColor: "#7C2D12", material: "Basalt" },
+              { kind: "part", name: "CraterGlow", size: [8, 0.6, 8], pos: [0, 30.3, 0], color: "#FB923C", material: "Neon", canCollide: false, canQuery: false, fire: { heat: 15, size: 10, color: "#F97316", secondaryColor: "#7C2D12" } }
+            ]
+          }
+        }
+      ]
+    };
+  }
+  if (biome === "enchanted-forest") {
+    return {
+      biome,
+      lighting,
+      style,
+      zones: [
+        {
+          name: "FairyRing",
+          role: "spawn",
+          pos: [0, 0, 46],
+          blueprint: {
+            name: "FairyRing",
+            parts: [
+              { kind: "part", name: "MossPad", size: [18, 1, 18], pos: [0, 0.5, 0], color: "#3F6212", material: "Grass" },
+              { kind: "part", name: "SpawnLocation", shape: "SpawnLocation", size: [6, 0.5, 6], pos: [0, 1.25, 0], color: "#A78BFA", material: "SmoothPlastic" },
+              { kind: "catenary", name: "Fireflies", from: [-8, 6.5, -7], to: [8, 6.5, -7], sag: 1.6, segments: 6, bulbs: true, bulbColor: "#FDE68A" }
+            ]
+          }
+        },
+        { name: "ForestShrine", role: "midground", pos: [0, 0, 2], template: "anime-shrine", style },
+        {
+          name: "AncientTree",
+          role: "landmark",
+          pos: [0, 0, -48],
+          blueprint: {
+            name: "AncientTree",
+            parts: [
+              { kind: "tree", name: "WorldTree", pos: [0, 0, 0], height: 34, style: "round", canopyColor: "#15803D", trunkColor: "#5B3A1E" },
+              { kind: "prop_cluster", name: "GlowCrystals", pos: [10, 0, 6], preset: "crystal-outcrop", radius: 4, count: 5, seed, color: "#C4B5FD" },
+              { kind: "prop_cluster", name: "ForestFloor", pos: [-10, 0, 5], preset: "forest-floor", radius: 5, count: 6, seed: seed + 1 }
             ]
           }
         }
@@ -48914,7 +49138,8 @@ function analyzeWorld(worldModel) {
 function compileWorld(raw) {
   const cfg = buildBiomeBlueprint(raw);
   const name = raw.name?.trim() || `${cfg.biome.replace(/(?:^|-)([a-z])/g, (_m, ch) => ch.toUpperCase())}World`;
-  const lightingRig = compileLightingRig(cfg.lighting);
+  const { technology, Technology, ...moodOverrides } = raw.lightingOverrides ?? {};
+  const lightingRig = compileLightingRig(cfg.lighting, moodOverrides);
   const children = [];
   for (const zone of cfg.zones) {
     children.push(buildZoneModel(zone, cfg.style));
@@ -48934,6 +49159,16 @@ function compileWorld(raw) {
   scopeRojoRefs(model, name);
   implicitEnums(model);
   const qa = analyzeWorld(model);
+  const mood = { ...LIGHTING_PRESETS[cfg.lighting], ...moodOverrides };
+  if (moodOverrides.shadowSoftness !== void 0 && mood.style === "Soft") {
+    qa.issues.push({ severity: "warning", code: "shadow-softness-ignored", target: "Lighting", message: "ShadowSoftness only applies with LightingStyle = Realistic; this mood is Soft, so set style to Realistic or drop it" });
+  }
+  if (technology !== void 0 || Technology !== void 0) {
+    qa.issues.push({ severity: "warning", code: "deprecated-lighting-technology", target: "Lighting", message: "Lighting.Technology is deprecated and not scriptable; RGblox writes LightingStyle and PrioritizeLightingQuality instead" });
+  }
+  const errs = qa.issues.filter((i) => i.severity === "error").length;
+  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 10));
+  qa.grade = qa.score >= 90 ? "A" : qa.score >= 80 ? "B" : qa.score >= 70 ? "C" : qa.score >= 60 ? "D" : "F";
   const terrainScript = raw.emitTerrain !== false ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 }) : void 0;
   return {
     biome: cfg.biome,
@@ -55896,13 +56131,13 @@ function registerTools(server, ctx) {
   reg(
     "world_build",
     {
-      description: "Build AAA Roblox world zones (6 biomes, 8 lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 10-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
-        biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
+        biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
         lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
-        world: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting)."),
+        world: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: external_exports.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
         emit_lighting_script: external_exports.boolean().optional().describe("Also emit --!strict Lighting/Atmosphere/Clouds/PostFX setup Luau script."),

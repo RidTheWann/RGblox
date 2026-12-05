@@ -679,13 +679,13 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "world_build",
     {
-      description: "Build AAA Roblox world zones (6 biomes, 8 lighting/Clouds moods, procedural Terrain Luau, sightlines) as .model.json or --!strict Luau with 8-rule World QA, inspect worlds, or list presets.",
+      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 10-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
-        biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza."),
+        biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
         lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
-        world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting)."),
+        world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: z.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
         emit_lighting_script: z.boolean().optional().describe("Also emit --!strict Lighting/Atmosphere/Clouds/PostFX setup Luau script."),

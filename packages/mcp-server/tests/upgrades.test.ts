@@ -8,7 +8,7 @@ import { analyzeModel3d, compileModel3d, proceduralModel } from "../src/core/mod
 import type { ToolResult } from "../src/tools/context.ts";
 import { PLAYTEST_ALLOWED_TOOLS } from "../src/verify/playtest.ts";
 import { run, which } from "../src/util/exec.ts";
-import { compileLightingRig, generateTerrainLuau, LIGHTING_PRESETS, TERRAIN_MATERIALS, TERRAIN_PROFILES, terrainBox, WORLD_BIOMES, type LightingMood } from "../src/core/world.ts";
+import { compileLightingRig, compileWorld, generateTerrainLuau, LIGHTING_PRESETS, TERRAIN_MATERIALS, TERRAIN_PROFILES, terrainBox, WORLD_BIOMES, type LightingMood } from "../src/core/world.ts";
 import { cleanup, copyFixture, fixtures, LUNE_PRELUDE, luneBin, mockContext, parseResult, pkgRoot, runLuneFiles, toolCaller, type MockEnv } from "./helpers.ts";
 
 const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
@@ -475,5 +475,33 @@ print(require("@lune/serde").encode("json", {
     } finally {
       cleanup(dir);
     }
+  });
+});
+
+describe("world_build: four new biomes and lighting QA (ADR-015)", () => {
+  const NEW = ["desert-canyon", "snowy-peaks", "volcanic-crater", "enchanted-forest"] as const;
+
+  it("adds four biomes that compile at grade A with a spawn, a landmark, terrain and a mood", () => {
+    assert.equal(WORLD_BIOMES.length, 10);
+    for (const biome of NEW) {
+      assert.ok(WORLD_BIOMES.includes(biome), biome);
+      const w = compileWorld({ biome });
+      assert.equal(w.qa.grade, "A", `${biome}: ${JSON.stringify(w.qa.issues)}`);
+      assert.equal(w.biome, biome);
+      assert.ok(w.terrainScript && /WriteVoxels/.test(w.terrainScript), biome);
+      assert.ok(TERRAIN_PROFILES[biome], biome);
+    }
+    assert.equal(compileWorld({ biome: "snowy-peaks" }).lightingMood, "arctic-crisp");
+    assert.equal(compileWorld({ biome: "volcanic-crater" }).lightingMood, "volcanic-ember");
+  });
+
+  it("flags ShadowSoftness on Soft lighting and any attempt to set the deprecated Technology", () => {
+    const soft = compileWorld({ biome: "fashion-plaza", lightingOverrides: { shadowSoftness: 0.7 } });
+    assert.ok(soft.qa.issues.some((i) => i.code === "shadow-softness-ignored"), JSON.stringify(soft.qa.issues));
+    const tech = compileWorld({ biome: "tropical-island", lightingOverrides: { technology: "Future" } });
+    assert.ok(tech.qa.issues.some((i) => i.code === "deprecated-lighting-technology"));
+    assert.doesNotMatch(tech.lightingRig.luauApplier, /Technology/);
+    const clean = compileWorld({ biome: "tropical-island" });
+    assert.equal(clean.qa.issues.filter((i) => i.code === "shadow-softness-ignored" || i.code === "deprecated-lighting-technology").length, 0);
   });
 });
