@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { dcOffset, integratedLoudness, loopSeam, peakDb } from "./audio/dsp.ts";
+import { normalizeMusicSpec, renderMusic, type MusicSpec } from "./audio/music.ts";
 import { DEFAULT_LUFS, renderRecipe, SAMPLE_RATE, type Rendered, type SynthLayer, type SynthRecipe } from "./audio/synth.ts";
 import { decodeWav, encodeWav } from "./audio/wav.ts";
 
@@ -329,6 +330,8 @@ export interface SfxCueSpec {
   name: string;
   preset?: SfxPresetName;
   recipe?: SynthRecipe;
+  /** A procedural music loop (ADR-016): genre, seed, key, mode, bpm, bars. Plays on the music bus, looped. */
+  music?: MusicSpec;
   /** Own asset ids (rbxassetid://123, a bare number or rbxasset://sounds/<client file>); several = variants. */
   assets?: string[];
   category?: SfxCategory;
@@ -362,6 +365,7 @@ export interface ResolvedCue {
   rolloff?: { min: number; max: number; mode: RolloffMode };
   frequent: boolean;
   recipe?: SynthRecipe;
+  music?: MusicSpec;
   assets?: string[];
   native?: string;
 }
@@ -371,14 +375,16 @@ const CUE_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
 export function resolveCue(raw: SfxCueSpec | string): ResolvedCue {
   const spec: SfxCueSpec = typeof raw === "string" ? { name: raw, preset: raw as SfxPresetName } : raw;
   if (typeof spec.name !== "string" || !CUE_NAME.test(spec.name)) throw new Error(`cue name ${JSON.stringify(spec.name)} must be lowercase letters, digits and dashes`);
-  const presetName = spec.preset ?? (!spec.recipe && !spec.assets && spec.name in SFX_PRESETS ? (spec.name as SfxPresetName) : undefined);
+  const music = spec.music ? musicOf(spec.music) : undefined;
+  const presetName = spec.preset ?? (!spec.recipe && !spec.assets && !music && spec.name in SFX_PRESETS ? (spec.name as SfxPresetName) : undefined);
   const preset = presetName ? SFX_PRESETS[presetName] : undefined;
   if (presetName && !preset) throw new Error(`unknown SFX preset ${presetName} (see sfx_build mode=presets)`);
-  if (!preset && !spec.recipe && !spec.assets?.length) throw new Error(`cue ${spec.name} needs a preset, a recipe or assets`);
-  const category = spec.category ?? preset?.category ?? "sfx";
+  if (!preset && !spec.recipe && !spec.assets?.length && !music) throw new Error(`cue ${spec.name} needs a preset, a recipe, music or assets`);
+  if (music && (spec.recipe || preset)) throw new Error(`cue ${spec.name}: music replaces preset and recipe; give one`);
+  const category = spec.category ?? preset?.category ?? (music ? "music" : "sfx");
   if (!SFX_CATEGORIES.includes(category)) throw new Error(`cue ${spec.name}: category must be one of ${SFX_CATEGORIES.join(", ")}`);
   const spatial = spec.spatial ?? preset?.spatial ?? false;
-  const loop = spec.loop ?? preset?.loop ?? spec.recipe?.loop ?? false;
+  const loop = spec.loop ?? preset?.loop ?? spec.recipe?.loop ?? (music ? true : false);
   const rolloffIn = spec.rolloff ?? preset?.rolloff ?? (spatial ? MID : undefined);
   const native = spec.native === false ? undefined : (spec.native ?? preset?.native);
   const recipe = spec.recipe ?? (spec.assets?.length && !spec.preset ? undefined : preset?.recipe);
@@ -397,9 +403,22 @@ export function resolveCue(raw: SfxCueSpec | string): ResolvedCue {
     ...(rolloffIn ? { rolloff: { min: rolloffIn.min, max: rolloffIn.max, mode: (rolloffIn as { mode?: RolloffMode }).mode ?? "InverseTapered" } } : {}),
     frequent: spec.frequent ?? preset?.frequent ?? false,
     ...(recipe ? { recipe: { ...recipe, loop } } : {}),
+    ...(music && !spec.assets?.length ? { music } : {}),
     ...(spec.assets?.length ? { assets: spec.assets.map(String) } : {}),
     ...(native ? { native } : {}),
   };
+}
+
+/** A checked music spec with only its known fields, in a fixed order (it is stored in the atlas manifest). */
+function musicOf(m: MusicSpec): MusicSpec {
+  normalizeMusicSpec(m);
+  const out: MusicSpec = { genre: m.genre };
+  if (m.seed !== undefined) out.seed = m.seed;
+  if (m.key !== undefined) out.key = m.key;
+  if (m.mode !== undefined) out.mode = m.mode;
+  if (m.bpm !== undefined) out.bpm = m.bpm;
+  if (m.bars !== undefined) out.bars = m.bars;
+  return out;
 }
 
 export interface SfxKitSpec {
@@ -460,6 +479,30 @@ function renderCached(recipe: SynthRecipe, lufs = DEFAULT_LUFS): Rendered {
   return r;
 }
 
+function renderMusicCached(music: MusicSpec, lufs: number): Rendered {
+  const key = `music:${recipeKey(music as unknown as SynthRecipe, lufs)}`;
+  let r = renderCache.get(key);
+  if (!r) {
+    r = renderMusic(music, { lufs });
+    if (renderCache.size > 256) renderCache.clear();
+    renderCache.set(key, r);
+  }
+  return r;
+}
+
+/** Whether RGblox renders this cue into the atlas (a synthesized recipe or a music loop). */
+function rendered(c: ResolvedCue): boolean {
+  return !!(c.recipe || c.music);
+}
+
+function renderCue(c: ResolvedCue, lufs: number): Rendered {
+  return c.music ? renderMusicCached(c.music, lufs) : renderCached(c.recipe!, lufs);
+}
+
+function cueKey(c: ResolvedCue, lufs: number): string {
+  return c.music ? recipeKey({ music: c.music } as unknown as SynthRecipe, lufs) : recipeKey(c.recipe!, lufs);
+}
+
 export function renderPresetSound(name: SfxPresetName, lufs = DEFAULT_LUFS): Rendered {
   const p = SFX_PRESETS[name];
   if (!p) throw new Error(`unknown SFX preset ${String(name)}`);
@@ -509,9 +552,9 @@ const round3 = (n: number): number => Math.round(n * 1000) / 1000;
 /** Renders every synthesized cue of the kit into one WAV with silent gaps, plus per-cue WAVs. */
 export function renderAtlas(spec: SfxKitSpec, previous?: AtlasManifest): { wav: Uint8Array; manifest: AtlasManifest; files: Record<string, Uint8Array>; stats: Record<string, RenderStat>; droppedAsset?: string } {
   const lufs = spec.lufs ?? DEFAULT_LUFS;
-  const cues = kitCues(spec).filter((c) => c.recipe);
-  if (!cues.length) throw new Error("no cue in this kit has a recipe to render (own asset ids are not rendered)");
-  const parts: Array<{ name: string; r: Rendered; loop: boolean }> = cues.map((c) => ({ name: c.name, r: renderCached(c.recipe!, lufs), loop: c.loop }));
+  const cues = kitCues(spec).filter(rendered);
+  if (!cues.length) throw new Error("no cue in this kit has a recipe or music to render (own asset ids are not rendered)");
+  const parts: Array<{ name: string; r: Rendered; loop: boolean }> = cues.map((c) => ({ name: c.name, r: renderCue(c, lufs), loop: c.loop }));
   const fs = SAMPLE_RATE;
   let cursor = ATLAS_PREROLL;
   const regions: Record<string, AtlasCue> = {};
@@ -520,7 +563,7 @@ export function renderAtlas(spec: SfxKitSpec, previous?: AtlasManifest): { wav: 
     const len = p.r.samples.length / fs;
     const st = statOf(p.r, p.loop);
     stats[p.name] = st;
-    regions[p.name] = { start: round3(cursor), end: round3(cursor + len), loop: p.loop, lufs: round3(st.lufs), peak: round3(st.peakDb), dc: round3(st.dc), seam: round3(st.seam), recipe: recipeKey(cues.find((c) => c.name === p.name)!.recipe!, lufs) };
+    regions[p.name] = { start: round3(cursor), end: round3(cursor + len), loop: p.loop, lufs: round3(st.lufs), peak: round3(st.peakDb), dc: round3(st.dc), seam: round3(st.seam), recipe: cueKey(cues.find((c) => c.name === p.name)!, lufs) };
     cursor = Math.ceil((cursor + len + ATLAS_GAP) * 1000) / 1000;
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
@@ -603,7 +646,7 @@ export interface SfxQA {
 
 function playableAssets(c: ResolvedCue, atlas: AtlasManifest | undefined): CueAsset[] {
   if (c.assets?.length) return c.assets.map((id) => ({ id: /^\d+$/.test(id) ? `rbxassetid://${id}` : id }));
-  if (c.recipe && atlasUsable(atlas) && atlas.cues[c.name]) {
+  if (rendered(c) && atlasUsable(atlas) && atlas.cues[c.name]) {
     const r = atlas.cues[c.name]!;
     return [{ id: atlas.asset, region: [r.start, r.end], ...(r.loop ? { loopRegion: [r.start, r.end] as [number, number] } : {}) }];
   }
@@ -611,7 +654,8 @@ function playableAssets(c: ResolvedCue, atlas: AtlasManifest | undefined): CueAs
   return [];
 }
 
-export function analyzeSfxKit(cues: ResolvedCue[], stats: Record<string, RenderStat>, kit: { maxVoices?: number; atlasSeconds?: number; atlasBytes?: number; atlas?: AtlasManifest } = {}): SfxQA {
+export function analyzeSfxKit(cues: ResolvedCue[], stats: Record<string, RenderStat>, kit: { maxVoices?: number; atlasSeconds?: number; atlasBytes?: number; atlas?: AtlasManifest; lufs?: number } = {}): SfxQA {
+  const target = kit.lufs ?? DEFAULT_LUFS;
   const issues: SfxIssue[] = [];
   const add = (severity: SfxIssue["severity"], code: SfxIssue["code"], cue: string, message: string): void => {
     issues.push({ severity, code, cue, message });
@@ -634,7 +678,7 @@ export function analyzeSfxKit(cues: ResolvedCue[], stats: Record<string, RenderS
     const st = stats[c.name];
     if (st) {
       if (st.peakDb > -1 + 0.01) add("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
-      if (Math.abs(st.lufs - DEFAULT_LUFS) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target; it will sound ${st.lufs < DEFAULT_LUFS ? "quiet" : "loud"} next to the others`);
+      if (Math.abs(st.lufs - target) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target}); it will sound ${st.lufs < target ? "quiet" : "loud"} next to the others`);
       if (st.loop && st.seam > 4) add("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
       if (Math.abs(st.dc) > 0.005) add("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
@@ -705,16 +749,16 @@ export function compileSfxKit(spec: SfxKitSpec, atlas?: AtlasManifest): { name: 
   const lufs = spec.lufs ?? DEFAULT_LUFS;
   const stats: Record<string, RenderStat> = {};
   for (const c of cues) {
-    if (!c.recipe) continue;
+    if (!rendered(c)) continue;
     const fromAtlas = atlas?.cues[c.name];
-    stats[c.name] = fromAtlas && atlas!.lufs === lufs ? { seconds: fromAtlas.end - fromAtlas.start, loop: fromAtlas.loop, peakDb: fromAtlas.peak, lufs: fromAtlas.lufs, dc: fromAtlas.dc, seam: fromAtlas.seam } : statOf(renderCached(c.recipe, lufs), c.loop);
+    stats[c.name] = fromAtlas && atlas!.lufs === lufs ? { seconds: fromAtlas.end - fromAtlas.start, loop: fromAtlas.loop, peakDb: fromAtlas.peak, lufs: fromAtlas.lufs, dc: fromAtlas.dc, seam: fromAtlas.seam } : statOf(renderCue(c, lufs), c.loop);
   }
   const compiled: CompiledCue[] = cues.map((c) => {
-    const { recipe: _r, assets: _a, native: _n, frequent: _f, ...rest } = c;
+    const { recipe: _r, music: _m, assets: _a, native: _n, frequent: _f, ...rest } = c;
     return { ...rest, assets: playableAssets(c, atlas) };
   });
   const maxVoices = Math.max(1, Math.round(spec.maxVoices ?? 24));
-  const qa = analyzeSfxKit(cues, stats, { maxVoices, atlas, ...(atlas ? { atlasSeconds: atlas.seconds, atlasBytes: atlas.bytes } : {}) });
+  const qa = analyzeSfxKit(cues, stats, { maxVoices, atlas, lufs, ...(atlas ? { atlasSeconds: atlas.seconds, atlasBytes: atlas.bytes } : {}) });
   const buses = { ...SFX_BUS_DEFAULTS, ...(spec.buses ?? {}) };
   const config: Record<string, unknown> = {
     version: 1,

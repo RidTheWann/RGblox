@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakDb, spectralCentroid, type Biquad } from "../src/core/audio/dsp.ts";
-import { renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
+import { DEFAULT_LUFS, renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
+import { composeMusic, MUSIC_GENRES, renderMusic } from "../src/core/audio/music.ts";
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
 import { compileShorthand } from "../src/core/compact.ts";
 import { CURATED_PROPS } from "../src/core/curated.ts";
@@ -576,5 +577,80 @@ print(require("@lune/serde").encode("json", out))
     assert.match(g.driverLuau, /SfxPlayer/);
     const quiet = compileAnimGraph({ name: "Quiet", packs: ["locomotion"] }, { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] });
     assert.equal(quiet.markers.Footstep, undefined, "no sound markers unless asked");
+  });
+});
+
+describe("procedural music loops (ADR-016)", () => {
+  it("each genre renders a seamless loop of whole bars at its tempo, on the loudness target", () => {
+    for (const genre of MUSIC_GENRES) {
+      const r = renderMusic({ genre, seed: 7 });
+      const c = r.composition;
+      const expected = (c.bars * c.beatsPerBar * 60) / c.bpm;
+      assert.ok(Math.abs(r.samples.length / r.sampleRate - expected) <= 1 / r.sampleRate, `${genre}: ${r.samples.length / r.sampleRate} s is not ${c.bars} bars at ${c.bpm} bpm`);
+      assert.ok(loopSeam(r.samples) < 4, `${genre}: loop seam ${loopSeam(r.samples)}`);
+      assert.ok(Math.abs(r.lufs - DEFAULT_LUFS) <= 1, `${genre}: ${r.lufs} LUFS`);
+      assert.ok(r.peakDb <= -1 + 1e-3, `${genre}: peak ${r.peakDb} dBFS`);
+      assert.ok(Math.abs(dcOffset(r.samples)) < 0.005, `${genre}: DC`);
+      assert.ok(c.bpm >= 50 && c.bpm <= 180, `${genre}: tempo ${c.bpm}`);
+    }
+  });
+
+  it("the same seed gives the same bytes, another seed another melody, and every note stays in the key", () => {
+    const a = renderMusic({ genre: "lofi", seed: 3, bars: 4 });
+    const b = renderMusic({ genre: "lofi", seed: 3, bars: 4 });
+    const c = renderMusic({ genre: "lofi", seed: 4, bars: 4 });
+    assert.deepEqual(createHash("sha256").update(encodeWav(a.samples, a.sampleRate)).digest("hex"), createHash("sha256").update(encodeWav(b.samples, b.sampleRate)).digest("hex"));
+    const melody = (m: typeof a): string => m.composition.notes.filter((n) => n.voice === m.composition.melodyVoice).map((n) => `${n.t}:${n.midi}`).join(" ");
+    assert.ok(melody(a).length > 0);
+    assert.notEqual(melody(a), melody(c));
+    for (const genre of MUSIC_GENRES) {
+      for (const key of ["C", "F#", "Bb"]) {
+        const comp = composeMusic({ genre, seed: 11, key, bars: 4 });
+        assert.equal(comp.tonic, { C: 0, "F#": 6, Bb: 10 }[key]);
+        for (const n of comp.notes) assert.ok(comp.scale.includes(((n.midi % 12) + 12) % 12), `${genre} in ${key} ${comp.mode}: MIDI ${n.midi} (${n.voice}) is out of key`);
+      }
+    }
+    assert.throws(() => composeMusic({ genre: "polka" as never }), /unknown music genre/);
+    assert.throws(() => composeMusic({ genre: "lofi", key: "H" }), /key/);
+  });
+
+  it("a kit cue { name, music } renders into the atlas as a looping music cue on the music bus", () => {
+    const kit = { cues: [{ name: "theme", music: { genre: "chiptune" as const, seed: 2, bars: 4 } }, "coin"] };
+    const atlas = renderAtlas(kit);
+    const theme = atlas.manifest.cues.theme!;
+    assert.equal(theme.loop, true);
+    const comp = composeMusic({ genre: "chiptune", seed: 2, bars: 4 });
+    assert.ok(Math.abs(theme.end - theme.start - comp.seconds) < 0.002, `${theme.end - theme.start} vs ${comp.seconds}`);
+    assert.ok(theme.seam < 4);
+    const compiled = compileSfxKit(kit, recordAtlas(atlas.manifest, atlas.wav, "rbxassetid://777"));
+    const cue = compiled.cues.find((x) => x.name === "theme")!;
+    assert.equal(cue.category, "music");
+    assert.equal(cue.loop, true);
+    assert.equal(cue.spatial, false);
+    assert.deepEqual(cue.assets[0]!.loopRegion, [theme.start, theme.end]);
+    assert.ok(!("music" in cue), "the config carries no generator spec");
+    assert.deepEqual(compiled.qa.issues, []);
+    assert.throws(() => resolveCue({ name: "bad", music: { genre: "lofi", bars: 40 } }), /bars/);
+  });
+
+  it("sfx_build mode=music previews a loop and writes it for audition", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = (args: Record<string, unknown>): Promise<ToolResult> => toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no Studio"); } })("sfx_build", args);
+      const dry = parseResult(await call({ mode: "music", music: { genre: "ambient", seed: 5, bars: 4 } }));
+      assert.equal(dry.isError, false, dry.summary);
+      assert.match(dry.summary, /^Dry run music loop ambient-5: \d+ bars? at \d+ bpm in [A-G][#b]? [a-z-]+, [\d.]+ s/);
+      assert.ok(Array.isArray(dry.data.chords));
+      assert.equal(existsSync(join(dir, "assets/sfx/music/ambient-5.wav")), false);
+      const w = parseResult(await call({ mode: "music", music: { genre: "ambient", seed: 5, bars: 4 }, write: true }));
+      assert.equal(w.isError, false, w.summary);
+      const wav = decodeWav(new Uint8Array(readFileSync(join(dir, "assets/sfx/music/ambient-5.wav"))));
+      assert.equal(wav.sampleRate, SAMPLE_RATE);
+      assert.match(JSON.stringify(w.data.cue), /"music":\{"genre":"ambient","seed":5,"bars":4\}/);
+      const presets = parseResult(await call({ mode: "presets" }));
+      assert.deepEqual(Object.keys((presets.data.music as { genres: Record<string, unknown> }).genres).sort(), [...MUSIC_GENRES].sort());
+    } finally {
+      cleanup(dir);
+    }
   });
 });

@@ -850,7 +850,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "sfx_build",
     {
-      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
       inputSchema: sfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

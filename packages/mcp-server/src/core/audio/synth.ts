@@ -133,7 +133,8 @@ function hashSeed(seed: number, index: number): number {
   return Math.imul(h, 0xc2b2ae35) >>> 0;
 }
 
-function renderLayer(l: SynthLayer, fs: number, rng: () => number): Float64Array {
+/** Renders one layer (a voice) at `fs`; music.ts plays its notes through this. */
+export function renderLayer(l: SynthLayer, fs: number, rng: () => number): Float64Array {
   const len = Math.min(MAX_SECONDS, layerLength(l));
   const n = Math.max(1, Math.round(len * fs));
   const out = new Float64Array(n);

@@ -41168,10 +41168,10 @@ function composeTransform(parent, pos2, mat, scale = [1, 1, 1]) {
 function obbToAabb(pos2, mat, size) {
   const hx = size[0] / 2;
   const hy = size[1] / 2;
-  const hz = size[2] / 2;
-  const ex = Math.abs(mat[0][0]) * hx + Math.abs(mat[0][1]) * hy + Math.abs(mat[0][2]) * hz;
-  const ey = Math.abs(mat[1][0]) * hx + Math.abs(mat[1][1]) * hy + Math.abs(mat[1][2]) * hz;
-  const ez = Math.abs(mat[2][0]) * hx + Math.abs(mat[2][1]) * hy + Math.abs(mat[2][2]) * hz;
+  const hz2 = size[2] / 2;
+  const ex = Math.abs(mat[0][0]) * hx + Math.abs(mat[0][1]) * hy + Math.abs(mat[0][2]) * hz2;
+  const ey = Math.abs(mat[1][0]) * hx + Math.abs(mat[1][1]) * hy + Math.abs(mat[1][2]) * hz2;
+  const ez = Math.abs(mat[2][0]) * hx + Math.abs(mat[2][1]) * hy + Math.abs(mat[2][2]) * hz2;
   return {
     min: [round4(pos2[0] - ex), round4(pos2[1] - ey), round4(pos2[2] - ez)],
     max: [round4(pos2[0] + ex), round4(pos2[1] + ey), round4(pos2[2] + ez)]
@@ -54275,9 +54275,6 @@ function renderRecipe(recipe, opts = {}) {
   return { samples, sampleRate: fs, lufs: integratedLoudness(samples, fs), peakDb: peakDb(samples) };
 }
 
-// src/core/sfx.ts
-import { createHash as createHash4 } from "node:crypto";
-
 // src/core/audio/wav.ts
 function encodeWav(x, sampleRate) {
   const dataBytes = x.length * 2;
@@ -54353,7 +54350,584 @@ function decodeWav(bytes) {
   return { sampleRate, channels, bits, float: isFloat, frames, data: out };
 }
 
+// src/core/audio/music.ts
+var MUSIC_MODES = {
+  major: [0, 2, 4, 5, 7, 9, 11],
+  minor: [0, 2, 3, 5, 7, 8, 10],
+  dorian: [0, 2, 3, 5, 7, 9, 10],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10],
+  lydian: [0, 2, 4, 6, 7, 9, 11],
+  phrygian: [0, 1, 3, 5, 7, 8, 10],
+  "harmonic-minor": [0, 2, 3, 5, 7, 8, 11]
+};
+var MUSIC_MAX_SECONDS = 64;
+var BEATS_PER_BAR = 4;
+var RHYTHMS = {
+  sparse: [
+    [[0, 1.5], [2, 0.5], [2.5, 1.5]],
+    [[0.5, 1], [1.5, 0.5], [3, 1]],
+    [[0, 2], [2.5, 1.5]],
+    [[1, 1], [2, 0.5], [2.5, 0.5], [3, 1]],
+    [[0, 0.75], [0.75, 0.75], [1.5, 2.5]]
+  ],
+  straight: [
+    [[0, 1], [1, 0.5], [1.5, 0.5], [2, 1], [3, 1]],
+    [[0, 0.5], [0.5, 1], [1.5, 0.5], [2, 1.5], [3.5, 0.5]],
+    [[0, 1.5], [1.5, 0.5], [2, 0.5], [2.5, 1.5]],
+    [[0.5, 0.5], [1, 0.5], [1.5, 1], [2.5, 0.5], [3, 1]]
+  ],
+  busy: [
+    [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 0.5], [3.5, 0.5]],
+    [[0, 0.75], [0.75, 0.25], [1, 0.5], [1.5, 0.5], [2, 1], [3, 0.5], [3.5, 0.5]],
+    [[0, 0.5], [0.5, 0.25], [0.75, 0.25], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 1]],
+    [[0, 1], [1, 0.5], [1.5, 0.25], [1.75, 0.25], [2, 0.5], [2.5, 0.5], [3, 0.5], [3.5, 0.5]]
+  ],
+  long: [
+    [[0, 2], [2, 2]],
+    [[0, 3], [3, 1]],
+    [[0, 1.5], [1.5, 0.5], [2, 2]],
+    [[0, 4]]
+  ],
+  "sparse-long": [
+    [[0, 3]],
+    [[1, 2], [3, 1]],
+    [[0, 2], [2, 2]],
+    [],
+    [[2, 2]]
+  ]
+};
+var MUSIC_GENRE_PROFILES = {
+  lofi: {
+    description: "Lo-fi hip hop: swung boom-bap drums, dusty electric-piano seventh chords, warm bass, sparse pentatonic lead, tape tone and vinyl crackle.",
+    bpm: [72, 86],
+    keys: ["C", "D", "Eb", "F", "G", "A", "Bb"],
+    mode: "dorian",
+    progressions: [
+      [0, 3, 6, 2],
+      [0, 3, 0, 4],
+      [2, 6, 0, 0],
+      [0, 6, 3, 4]
+    ],
+    chordBars: 1,
+    sevenths: true,
+    swing: 0.2,
+    chords: { voice: "epiano", style: "comp", center: 60 },
+    bass: { voice: "warm-bass", center: 40, pattern: [[0, 1.5, "root"], [2.5, 0.5, "fifth"], [3, 1, "root"]] },
+    melody: { voice: "soft-lead", range: [67, 84], rhythm: "sparse", pentatonic: true },
+    drums: [
+      { voice: "lofi-kick", patterns: ["x.........x.....", "x......x..x.....", "x.........x..x.."] },
+      { voice: "lofi-snare", patterns: ["....x.......x...", "....x.......x..o"] },
+      { voice: "lofi-hat", patterns: ["x.x.x.x.x.x.x.x.", "x.xox.x.x.xox.x."] }
+    ],
+    master: { echo: { beats: 0.75, feedback: 0.25, mix: 0.16 }, lowpass: 5200, crackle: true }
+  },
+  chiptune: {
+    description: "Chiptune: fast square-wave lead, sixteenth-note chord arpeggios, triangle bass jumping octaves, crunchy noise drums.",
+    bpm: [138, 160],
+    keys: ["C", "D", "E", "F", "G", "A"],
+    mode: "major",
+    progressions: [
+      [0, 4, 5, 3],
+      [5, 3, 0, 4],
+      [0, 3, 4, 3],
+      [0, 5, 3, 4]
+    ],
+    chordBars: 1,
+    sevenths: false,
+    swing: 0,
+    chords: { voice: "chip-arp", style: "arp", center: 72 },
+    bass: { voice: "chip-bass", center: 43, pattern: [[0, 0.5, "root"], [0.5, 0.5, "oct"], [1, 0.5, "root"], [1.5, 0.5, "oct"], [2, 0.5, "root"], [2.5, 0.5, "oct"], [3, 0.5, "fifth"], [3.5, 0.5, "oct"]] },
+    melody: { voice: "chip-lead", range: [72, 88], rhythm: "busy", pentatonic: false },
+    drums: [
+      { voice: "chip-kick", patterns: ["x...x...x...x...", "x.......x.x....."] },
+      { voice: "chip-snare", patterns: ["....x.......x...", "....x.......x.x."] },
+      { voice: "chip-hat", patterns: ["x.x.x.x.x.x.x.x.", "xxx.xxx.xxx.xxx."] }
+    ],
+    master: { echo: { beats: 0.5, feedback: 0.2, mix: 0.08 } }
+  },
+  upbeat: {
+    description: "Upbeat pop for simulators and lobbies: four-on-the-floor kick, claps, off-beat pluck chords, bouncy bass and a bright major-pentatonic lead.",
+    bpm: [112, 128],
+    keys: ["C", "D", "E", "F", "G", "A", "Bb"],
+    mode: "major",
+    progressions: [
+      [0, 4, 5, 3],
+      [0, 5, 3, 4],
+      [3, 0, 4, 5],
+      [5, 3, 0, 4]
+    ],
+    chordBars: 1,
+    sevenths: false,
+    swing: 0,
+    chords: { voice: "pluck", style: "stabs", center: 64 },
+    bass: { voice: "pop-bass", center: 40, pattern: [[0, 0.5, "root"], [1, 0.5, "root"], [1.5, 0.5, "oct"], [2, 0.5, "root"], [3, 0.5, "fifth"], [3.5, 0.5, "oct"]] },
+    melody: { voice: "saw-lead", range: [69, 86], rhythm: "straight", pentatonic: true },
+    drums: [
+      { voice: "kick", patterns: ["x...x...x...x..."] },
+      { voice: "clap", patterns: ["....x.......x...", "....x.......x..x"] },
+      { voice: "hat", patterns: ["..x...x...x...x.", "..x.o.x...x.o.x."] }
+    ],
+    master: { echo: { beats: 0.75, feedback: 0.25, mix: 0.12 } }
+  },
+  epic: {
+    description: "Epic battle: string pads, a driving eighth-note ostinato, a heroic brass melody, taiko drums and a cymbal swell into every fourth bar.",
+    bpm: [88, 104],
+    keys: ["C", "D", "E", "G", "A"],
+    mode: "minor",
+    progressions: [
+      [0, 5, 2, 6],
+      [0, 6, 5, 6],
+      [0, 3, 5, 4],
+      [0, 5, 6, 4]
+    ],
+    chordBars: 1,
+    sevenths: false,
+    swing: 0,
+    chords: { voice: "strings", style: "pad", center: 57 },
+    bass: { voice: "ostinato", center: 45, pattern: [[0, 0.5, "root"], [0.5, 0.5, "root"], [1, 0.5, "oct"], [1.5, 0.5, "root"], [2, 0.5, "fifth"], [2.5, 0.5, "root"], [3, 0.5, "oct"], [3.5, 0.5, "fifth"]] },
+    melody: { voice: "brass", range: [60, 77], rhythm: "long", pentatonic: false },
+    drums: [
+      { voice: "taiko", patterns: ["x.....x...x.x...", "x.....x.x...x..."] },
+      { voice: "taiko-hi", patterns: ["....x.......x...", "....x.......xx.."] }
+    ],
+    extras: [{ voice: "swell", everyBars: 4, atBeat: 12 }],
+    master: { echo: { beats: 1, feedback: 0.3, mix: 0.18 } }
+  },
+  ambient: {
+    description: "Calm ambient: slow Lydian pads changing every two bars, a sub bass, sparse glassy bells and a long echo. No drums.",
+    bpm: [60, 72],
+    keys: ["C", "D", "Eb", "F", "G", "A"],
+    mode: "lydian",
+    progressions: [
+      [0, 1, 0, 4],
+      [0, 1, 5, 4],
+      [5, 1, 0, 4]
+    ],
+    chordBars: 2,
+    sevenths: true,
+    swing: 0,
+    chords: { voice: "pad", style: "pad", center: 60 },
+    bass: { voice: "sub", center: 38, pattern: [[0, 8, "root"]] },
+    melody: { voice: "bell", range: [72, 88], rhythm: "sparse-long", pentatonic: true },
+    master: { echo: { beats: 1.5, feedback: 0.45, mix: 0.3 } }
+  },
+  spooky: {
+    description: "Spooky: harmonic-minor music box over a dark tremolo pad, a sub drone and a heartbeat; for horror maps and night levels.",
+    bpm: [66, 80],
+    keys: ["C", "D", "E", "F", "A"],
+    mode: "harmonic-minor",
+    progressions: [
+      [0, 1, 0, 4],
+      [0, 5, 1, 4],
+      [0, 3, 1, 4]
+    ],
+    chordBars: 1,
+    sevenths: true,
+    swing: 0,
+    chords: { voice: "dark-pad", style: "pad", center: 55 },
+    bass: { voice: "sub", center: 36, pattern: [[0, 4, "root"]] },
+    melody: { voice: "music-box", range: [79, 93], rhythm: "sparse", pentatonic: false },
+    drums: [{ voice: "heartbeat", patterns: ["xo..............", "xo......xo......"] }],
+    master: { echo: { beats: 1.5, feedback: 0.4, mix: 0.28 }, lowpass: 6500 }
+  }
+};
+var MUSIC_GENRES = Object.keys(MUSIC_GENRE_PROFILES);
+var NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function parseKey(key) {
+  const m = /^([A-Ga-g])([#b]?)$/.exec(String(key).trim());
+  if (!m) throw new Error(`key ${JSON.stringify(key)} must be a note name such as C, F# or Bb`);
+  const letter = m[1].toUpperCase();
+  const acc = m[2] ?? "";
+  return { name: `${letter}${acc}`, pc: (NOTE_PC[letter] + (acc === "#" ? 1 : acc === "b" ? -1 : 0) + 12) % 12 };
+}
+function streamSeed(seed, part) {
+  let h = 2166136261;
+  for (const ch of `${seed >>> 0}:${part}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 16;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489909);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+function normalizeMusicSpec(spec) {
+  if (!spec || typeof spec !== "object") throw new Error("music needs {genre, seed, key, mode, bpm, bars}");
+  const profile = MUSIC_GENRE_PROFILES[spec.genre];
+  if (!profile) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
+  const seed = Number.isFinite(spec.seed) ? Math.abs(Math.trunc(spec.seed)) >>> 0 : 1;
+  const rng = mulberry32(streamSeed(seed, "setup"));
+  const keyRoll = rng();
+  const bpmRoll = rng();
+  const key = parseKey(spec.key ?? profile.keys[Math.floor(keyRoll * profile.keys.length)]);
+  const mode = spec.mode ?? profile.mode;
+  if (!MUSIC_MODES[mode]) throw new Error(`unknown mode ${JSON.stringify(mode)} (${Object.keys(MUSIC_MODES).join(", ")})`);
+  const bpm = spec.bpm ?? Math.round(profile.bpm[0] + bpmRoll * (profile.bpm[1] - profile.bpm[0]));
+  if (typeof bpm !== "number" || !Number.isFinite(bpm) || bpm < 50 || bpm > 180) throw new Error("bpm must be a number from 50 to 180");
+  const bars = spec.bars ?? 8;
+  if (!Number.isInteger(bars) || bars < 2 || bars > 16) throw new Error("bars must be a whole number from 2 to 16");
+  if (bars * BEATS_PER_BAR * 60 / bpm > MUSIC_MAX_SECONDS) throw new Error(`the loop would last over ${MUSIC_MAX_SECONDS} s: use fewer bars or a faster bpm`);
+  return { genre: spec.genre, seed, key: key.name, keyName: key.name, tonic: key.pc, mode, bpm, bars };
+}
+var NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"];
+function numeralFor(intervals, degree, seventh) {
+  const at = (k) => intervals[k % 7] + 12 * Math.floor(k / 7);
+  const third = at(degree + 2) - at(degree);
+  const fifth = at(degree + 4) - at(degree);
+  const base = NUMERALS[degree];
+  let name = third === 4 ? base : base.toLowerCase();
+  if (third === 3 && fifth === 6) name += "\xB0";
+  else if (third === 4 && fifth === 8) name += "+";
+  if (seventh) name += at(degree + 6) - at(degree) === 11 ? "maj7" : "7";
+  return name;
+}
+function nearestWithPc(pc, center) {
+  const base = center - ((center - pc) % 12 + 12) % 12;
+  return center - base > 6 ? base + 12 : base;
+}
+function composeMusic(spec) {
+  const s = normalizeMusicSpec(spec);
+  const profile = MUSIC_GENRE_PROFILES[s.genre];
+  const intervals = MUSIC_MODES[s.mode];
+  const scale = intervals.map((iv) => (s.tonic + iv) % 12);
+  const at = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
+  const rngChords = mulberry32(streamSeed(s.seed, "chords"));
+  const rngMelody = mulberry32(streamSeed(s.seed, "melody"));
+  const rngDrums = mulberry32(streamSeed(s.seed, "drums"));
+  const rngFeel = mulberry32(streamSeed(s.seed, "feel"));
+  const progression = profile.progressions[Math.floor(rngChords() * profile.progressions.length)];
+  const swingAt = (beat) => {
+    const frac = beat - Math.floor(beat);
+    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile.swing * 0.5;
+    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile.swing * 0.25;
+    return beat;
+  };
+  const notes = [];
+  const hits = [];
+  const chords = [];
+  let prevVoicing;
+  for (let bar2 = 0; bar2 < s.bars; bar2++) {
+    const degree = progression[Math.floor(bar2 / profile.chordBars) % progression.length];
+    const tonesPc = [0, 2, 4, ...profile.sevenths ? [6] : []].map((k) => (at(degree + k) % 12 + 12) % 12);
+    let best = [];
+    let bestCost = Infinity;
+    for (let inv = 0; inv < tonesPc.length; inv++) {
+      const order = [...tonesPc.slice(inv), ...tonesPc.slice(0, inv)];
+      const voicing = [];
+      let cur = nearestWithPc(order[0], profile.chords.center - 5);
+      for (const pc of order) {
+        while ((cur % 12 + 12) % 12 !== pc) cur++;
+        voicing.push(cur);
+        cur++;
+      }
+      const mean = voicing.reduce((x, y) => x + y, 0) / voicing.length;
+      const move = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
+      const cost = Math.abs(mean - profile.chords.center) * 2 + move;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = voicing;
+      }
+    }
+    prevVoicing = best;
+    chords.push({ bar: bar2, degree, numeral: numeralFor(intervals, degree, profile.sevenths), midi: best });
+  }
+  const chordVoice = profile.chords.voice;
+  for (const ch of chords) {
+    const t0 = ch.bar * BEATS_PER_BAR;
+    if (profile.chords.style === "pad") {
+      if (ch.bar % profile.chordBars !== 0) continue;
+      const len = Math.min(profile.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
+      for (const m of ch.midi) notes.push({ t: t0, dur: len, midi: m, vel: 0.8, voice: chordVoice });
+    } else if (profile.chords.style === "comp") {
+      for (const [on, dur, vel] of [
+        [0, 2.5, 0.85],
+        [2.75, 1.25, 0.65]
+      ]) {
+        for (const m of ch.midi) notes.push({ t: swingAt(t0 + on), dur, midi: m, vel: vel * (0.92 + rngFeel() * 0.08), voice: chordVoice });
+      }
+    } else if (profile.chords.style === "stabs") {
+      for (let k = 0; k < 4; k++) for (const m of ch.midi) notes.push({ t: t0 + k + 0.5, dur: 0.35, midi: m, vel: 0.75, voice: chordVoice });
+    } else {
+      const tones = [...ch.midi, ch.midi[0] + 12];
+      for (let k = 0; k < 16; k++) notes.push({ t: t0 + k * 0.25, dur: 0.22, midi: tones[k % tones.length], vel: k % 4 === 0 ? 0.85 : 0.65, voice: chordVoice });
+    }
+  }
+  if (profile.bass) {
+    for (const ch of chords) {
+      const span = profile.chordBars;
+      if (ch.bar % span !== 0 && profile.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
+      const root = nearestWithPc((at(ch.degree) % 12 + 12) % 12, profile.bass.center);
+      const fifthPc = (at(ch.degree + 4) % 12 + 12) % 12;
+      const fifth = nearestWithPc(fifthPc, root + 7);
+      for (const [on, dur, role] of profile.bass.pattern) {
+        const len = Math.min(dur, (s.bars - ch.bar) * BEATS_PER_BAR - on);
+        if (len <= 0) continue;
+        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile.bass.voice });
+      }
+    }
+  }
+  const melodyPcs = profile.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale;
+  const [lo, hi] = profile.melody.range;
+  const pool = [];
+  for (let m = lo; m <= hi; m++) if (melodyPcs.includes(m % 12)) pool.push(m);
+  const rhythms = RHYTHMS[profile.melody.rhythm];
+  const pickBar = () => rhythms[Math.floor(rngMelody() * rhythms.length)];
+  const pickMotif = () => {
+    const motif = [pickBar(), pickBar()];
+    while (motif[0].length === 0) motif[0] = pickBar();
+    return motif;
+  };
+  const motifA = pickMotif();
+  const motifB = pickMotif();
+  const chordPcsAt = (bar2) => chords[bar2].midi.map((m) => (m % 12 + 12) % 12);
+  const nearestIndex = (midi) => {
+    let best = 0;
+    for (let i = 1; i < pool.length; i++) if (Math.abs(pool[i] - midi) < Math.abs(pool[best] - midi)) best = i;
+    return best;
+  };
+  const toChordTone = (idx2, bar2, way, prev) => {
+    const pcs = chordPcsAt(bar2);
+    let fallback = -1;
+    for (let d = 0; d < pool.length; d++) {
+      for (const cand of d === 0 ? [idx2] : [idx2 + d * way, idx2 - d * way]) {
+        if (cand < 0 || cand >= pool.length || !pcs.includes(pool[cand] % 12)) continue;
+        if (cand !== prev) return cand;
+        if (fallback < 0) fallback = cand;
+      }
+    }
+    return fallback >= 0 ? fallback : idx2;
+  };
+  let idx = nearestIndex((lo + hi) / 2);
+  let prevIdx = -1;
+  let dir = rngMelody() < 0.5 ? -1 : 1;
+  const phraseA = [];
+  const phrases = Math.ceil(s.bars / 2);
+  for (let p = 0; p < phrases; p++) {
+    const letter = ["A", "A", "B", "A"][p % 4];
+    const motif = letter === "A" ? motifA : motifB;
+    let k = 0;
+    for (let half = 0; half < 2; half++) {
+      const bar2 = p * 2 + half;
+      if (bar2 >= s.bars) break;
+      for (const [on, dur] of motif[half]) {
+        const strong = on === 0 || on === 2 || dur >= 1.5;
+        if (letter === "A" && p > 0 && phraseA[k] !== void 0) {
+          idx = phraseA[k];
+          if (rngMelody() < 0.25) idx = Math.max(0, Math.min(pool.length - 1, idx + (rngMelody() < 0.5 ? -1 : 1)));
+        } else {
+          const step = rngMelody() < 0.7 ? 1 : 2;
+          if (rngMelody() < 0.3) dir = -dir;
+          idx += dir * step;
+          if (idx < 0 || idx >= pool.length) {
+            dir = -dir;
+            idx = Math.max(0, Math.min(pool.length - 1, idx + 2 * dir * step));
+          }
+        }
+        if (strong) idx = toChordTone(idx, bar2, dir, prevIdx);
+        prevIdx = idx;
+        if (letter === "A" && p === 0) phraseA.push(idx);
+        k++;
+        notes.push({ t: swingAt(bar2 * BEATS_PER_BAR + on), dur, midi: pool[idx], vel: (strong ? 0.95 : 0.8) * (0.94 + rngMelody() * 0.06), voice: profile.melody.voice });
+      }
+    }
+  }
+  for (const lane of profile.drums ?? []) {
+    const pattern = lane.patterns[Math.floor(rngDrums() * lane.patterns.length)];
+    for (let bar2 = 0; bar2 < s.bars; bar2++) {
+      for (let step = 0; step < 16; step++) {
+        const c = pattern[step];
+        if (c !== "x" && c !== "o") continue;
+        const beat = swingAt(bar2 * BEATS_PER_BAR + step / 4);
+        hits.push({ t: beat + (rngDrums() - 0.5) * 0.01, vel: c === "x" ? 0.9 + rngDrums() * 0.1 : 0.45, voice: lane.voice });
+      }
+    }
+  }
+  for (const ex of profile.extras ?? []) {
+    for (let bar2 = 0; bar2 + ex.everyBars <= s.bars; bar2 += ex.everyBars) hits.push({ t: bar2 * BEATS_PER_BAR + ex.atBeat, vel: 1, voice: ex.voice });
+  }
+  if (profile.master.crackle) {
+    const beats = s.bars * BEATS_PER_BAR;
+    const count = Math.round(beats * 60 / s.bpm * 5);
+    for (let i = 0; i < count; i++) hits.push({ t: rngFeel() * beats, vel: 0.3 + rngFeel() * 0.7, voice: "crackle" });
+  }
+  notes.sort((a, b) => a.t - b.t || a.midi - b.midi);
+  hits.sort((a, b) => a.t - b.t);
+  return {
+    genre: s.genre,
+    seed: s.seed,
+    key: s.keyName,
+    tonic: s.tonic,
+    mode: s.mode,
+    scale,
+    bpm: s.bpm,
+    bars: s.bars,
+    beatsPerBar: BEATS_PER_BAR,
+    seconds: s.bars * BEATS_PER_BAR * 60 / s.bpm,
+    chords,
+    melodyVoice: profile.melody.voice,
+    notes,
+    hits
+  };
+}
+function pentatonicOf(intervals) {
+  const family = intervals.includes(4) ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10];
+  const kept = family.filter((iv) => intervals.includes(iv));
+  return kept.length === 5 ? kept : [...intervals];
+}
+var hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+var vdb = (vel) => 20 * Math.log10(Math.max(0.05, vel));
+var cents = (f, c) => f * Math.pow(2, c / 1200);
+var VOICES = {
+  epiano: (m, s, v) => [{ wave: "fm", freq: hz(m), fm: { ratio: 1, index: 1.3, indexEnd: 0.3 }, attack: 4e-3, decay: 0.9, sustain: 0.25, release: 0.35, duration: s + 0.35, gain: -15 + vdb(v), tremolo: { rate: 4.5, depth: 0.15 } }],
+  "soft-lead": (m, s, v) => [
+    { wave: "triangle", freq: hz(m), vibrato: { rate: 5, depth: 0.06 }, attack: 0.02, decay: 0.3, sustain: 0.6, release: 0.25, duration: s + 0.25, gain: -10 + vdb(v), filter: { type: "lowpass", freq: 2600 } },
+    { wave: "sine", freq: hz(m + 12), attack: 0.02, decay: 0.2, sustain: 0.2, release: 0.2, duration: s + 0.2, gain: -24 + vdb(v) }
+  ],
+  pluck: (m, s, v) => [{ wave: "pluck", freq: hz(m), pluck: { decay: 0.996, brightness: 0.45 }, attack: 2e-3, decay: Math.max(0.3, s + 0.15), curve: 1.5, gain: -12 + vdb(v) }],
+  bell: (m, _s, v) => [{ wave: "modal", freq: hz(m), modes: [[1, 1, 2.2], [2.756, 0.45, 1.2], [5.404, 0.22, 0.6], [8.933, 0.1, 0.35]], attack: 2e-3, decay: 2.2, curve: 1, gain: -12 + vdb(v) }],
+  "music-box": (m, _s, v) => [{ wave: "modal", freq: hz(m), modes: [[1, 1, 1.4], [3.01, 0.35, 0.7], [5.95, 0.18, 0.35]], attack: 1e-3, decay: 1.4, curve: 1, gain: -12 + vdb(v) }],
+  "chip-lead": (m, s, v) => [{ wave: "square", freq: hz(m), duty: 0.25, vibrato: { rate: 6, depth: 0.1 }, attack: 4e-3, decay: 0.08, sustain: 0.75, release: 0.03, duration: Math.max(0.05, s), gain: -17 + vdb(v) }],
+  "chip-arp": (m, s, v) => [{ wave: "square", freq: hz(m), duty: 0.125, attack: 2e-3, decay: 0.06, sustain: 0.5, release: 0.02, duration: Math.max(0.04, s), gain: -26 + vdb(v) }],
+  "chip-bass": (m, s, v) => [{ wave: "triangle", freq: hz(m), attack: 3e-3, decay: 0.05, sustain: 0.9, release: 0.02, duration: Math.max(0.05, s * 0.9), gain: -9 + vdb(v) }],
+  "warm-bass": (m, s, v) => [{ wave: "triangle", freq: hz(m), attack: 6e-3, decay: 0.3, sustain: 0.7, release: 0.08, duration: s + 0.08, gain: -12 + vdb(v), filter: { type: "lowpass", freq: 700 } }],
+  "pop-bass": (m, s, v) => [{ wave: "saw", freq: hz(m), attack: 3e-3, decay: 0.15, sustain: 0.5, release: 0.05, duration: s + 0.05, gain: -15 + vdb(v), filter: { type: "lowpass", freq: 650, q: 1.1 } }],
+  sub: (m, s, v) => [{ wave: "sine", freq: hz(m), attack: 0.08, decay: 0.2, sustain: 0.9, release: 0.4, duration: s + 0.4, gain: -15 + vdb(v) }],
+  ostinato: (m, s, v) => [{ wave: "saw", freq: hz(m), attack: 4e-3, decay: 0.12, sustain: 0.3, release: 0.04, duration: s + 0.04, gain: -17 + vdb(v), filter: { type: "lowpass", freq: 1600 } }],
+  strings: (m, s, v) => [-6, 6].map((c) => ({ wave: "saw", freq: cents(hz(m), c), vibrato: { rate: 5, depth: 0.05 }, attack: 0.35, decay: 0.3, sustain: 0.85, release: 0.5, duration: s + 0.5, gain: -23 + vdb(v), filter: { type: "lowpass", freq: 2200 } })),
+  pad: (m, s, v) => [-8, 8].map((c) => ({ wave: "saw", freq: cents(hz(m), c), attack: 0.9, decay: 0.5, sustain: 0.9, release: 1.6, duration: s + 1.6, gain: -25 + vdb(v), filter: { type: "lowpass", freq: 1300 } })),
+  "dark-pad": (m, s, v) => [-7, 7].map((c) => ({ wave: "saw", freq: cents(hz(m), c), attack: 0.8, decay: 0.5, sustain: 0.9, release: 1.4, duration: s + 1.4, gain: -24 + vdb(v), filter: { type: "lowpass", freq: 800 }, tremolo: { rate: 3, depth: 0.3 } })),
+  brass: (m, s, v) => [
+    { wave: "saw", freq: hz(m), attack: 0.06, decay: 0.3, sustain: 0.75, release: 0.15, duration: s + 0.15, gain: -16 + vdb(v), filter: { type: "lowpass", freq: 600, freqEnd: 2400 }, vibrato: { rate: 5, depth: 0.04 } },
+    { wave: "square", freq: hz(m), duty: 0.5, attack: 0.06, decay: 0.3, sustain: 0.6, release: 0.15, duration: s + 0.15, gain: -24 + vdb(v), filter: { type: "lowpass", freq: 900 } }
+  ],
+  "saw-lead": (m, s, v) => [{ wave: "saw", freq: hz(m), vibrato: { rate: 5.5, depth: 0.08 }, attack: 0.01, decay: 0.1, sustain: 0.7, release: 0.06, duration: s + 0.06, gain: -17 + vdb(v), filter: { type: "lowpass", freq: 3200 } }]
+};
+var DRUMS = {
+  kick: (v) => [
+    { wave: "sine", freq: 130, freqEnd: 45, slideCurve: 0.35, attack: 1e-3, decay: 0.3, curve: 1.5, gain: -9 + vdb(v) },
+    { wave: "noise", attack: 5e-4, decay: 8e-3, gain: -18 + vdb(v), filter: { type: "highpass", freq: 3e3 } }
+  ],
+  "lofi-kick": (v) => [{ wave: "sine", freq: 110, freqEnd: 48, slideCurve: 0.4, attack: 2e-3, decay: 0.35, curve: 1.5, gain: -9 + vdb(v) }],
+  "lofi-snare": (v) => [
+    { wave: "noise", attack: 1e-3, decay: 0.16, gain: -13 + vdb(v), filter: { type: "bandpass", freq: 1500, q: 0.6 } },
+    { wave: "triangle", freq: 180, freqEnd: 160, attack: 1e-3, decay: 0.08, gain: -15 + vdb(v) }
+  ],
+  "lofi-hat": (v) => [{ wave: "noise", attack: 5e-4, decay: 0.03, curve: 1.5, gain: -22 + vdb(v), filter: { type: "highpass", freq: 5500 } }],
+  clap: (v) => [0, 0.011, 0.023].map((start, i) => ({ wave: "noise", start, attack: 5e-4, decay: i === 2 ? 0.12 : 0.02, gain: -13 + vdb(v), filter: { type: "bandpass", freq: 1400, q: 1 } })),
+  hat: (v) => [{ wave: "noise", attack: 5e-4, decay: 0.035, curve: 1.5, gain: -19 + vdb(v), filter: { type: "highpass", freq: 7500 } }],
+  "chip-kick": (v) => [{ wave: "square", duty: 0.5, freq: 180, freqEnd: 50, slideCurve: 0.5, attack: 1e-3, decay: 0.07, gain: -15 + vdb(v), crush: { bits: 6 } }],
+  "chip-snare": (v) => [{ wave: "noise", attack: 1e-3, decay: 0.09, gain: -17 + vdb(v), crush: { bits: 4, hold: 3 } }],
+  "chip-hat": (v) => [{ wave: "noise", attack: 5e-4, decay: 0.025, gain: -22 + vdb(v), crush: { bits: 4, hold: 2 }, filter: { type: "highpass", freq: 6e3 } }],
+  taiko: (v) => [
+    { wave: "sine", freq: 78, freqEnd: 52, slideCurve: 0.6, attack: 2e-3, decay: 0.6, curve: 1.5, gain: -10 + vdb(v) },
+    { wave: "noise", attack: 1e-3, decay: 0.12, gain: -15 + vdb(v), filter: { type: "lowpass", freq: 500 } }
+  ],
+  "taiko-hi": (v) => [
+    { wave: "noise", attack: 1e-3, decay: 0.12, gain: -13 + vdb(v), filter: { type: "bandpass", freq: 900, q: 0.8 } },
+    { wave: "triangle", freq: 220, freqEnd: 180, attack: 1e-3, decay: 0.07, gain: -17 + vdb(v) }
+  ],
+  swell: (v, spb) => [{ wave: "noise", attack: 4 * spb * 0.92, decay: 0.35, curve: 1.5, gain: -24 + vdb(v), filter: { type: "highpass", freq: 3500 } }],
+  heartbeat: (v) => [{ wave: "sine", freq: 62, freqEnd: 46, slideCurve: 0.5, attack: 4e-3, decay: 0.2, curve: 1.5, gain: -12 + vdb(v), filter: { type: "lowpass", freq: 200 } }],
+  crackle: (v) => [{ wave: "noise", attack: 2e-4, decay: 2e-3, gain: -34 + vdb(v), filter: { type: "highpass", freq: 2500 } }]
+};
+function addWrapped(buf, x, at) {
+  const n2 = buf.length;
+  let j = (at % n2 + n2) % n2;
+  for (let i = 0; i < x.length; i++) {
+    buf[j] = buf[j] + x[i];
+    if (++j === n2) j = 0;
+  }
+}
+function steadyState(x, passes, step) {
+  const n2 = x.length;
+  const out = new Float64Array(n2);
+  for (let p = 0; p < passes; p++) {
+    const last = p === passes - 1;
+    for (let i = 0; i < n2; i++) {
+      const y = step(x[i]);
+      if (last) out[i] = y;
+    }
+  }
+  return out;
+}
+function echoWrapped(x, delay, feedback, mix) {
+  const n2 = x.length;
+  const d = Math.max(1, Math.min(n2 - 1, delay));
+  const fb = Math.min(0.9, Math.max(0, feedback));
+  const tail = fb > 0 ? d * Math.log(1e3) / Math.log(1 / fb) : d;
+  const passes = Math.min(8, 2 + Math.ceil(tail / n2));
+  const line = new Float64Array(d);
+  let pos2 = 0;
+  return steadyState(x, passes, (v) => {
+    const delayed = line[pos2];
+    line[pos2] = v + fb * delayed;
+    pos2 = (pos2 + 1) % d;
+    return v + mix * delayed;
+  });
+}
+function filterWrapped(x, type, freq, fs) {
+  const c = biquadCoeffs(type, freq, fs, Math.SQRT1_2);
+  const st = new BiquadState();
+  return steadyState(x, 3, (v) => st.process(c, v));
+}
+function softLimit(x, ceiling) {
+  const k = ceiling * 0.7;
+  const room = ceiling - k;
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i];
+    const a = Math.abs(v);
+    if (a > k) x[i] = Math.sign(v) * (k + room * Math.tanh((a - k) / room));
+  }
+}
+function renderMusic(spec, opts = {}) {
+  const comp = composeMusic(spec);
+  const profile = MUSIC_GENRE_PROFILES[comp.genre];
+  const fs = opts.sampleRate ?? SAMPLE_RATE;
+  const spb = 60 / comp.bpm;
+  const n2 = Math.round(comp.seconds * fs);
+  const buf = new Float64Array(n2);
+  let voiceIndex = 0;
+  const rngFor = () => mulberry32(streamSeed(comp.seed, `voice-${voiceIndex++}`));
+  for (const note of comp.notes) {
+    const voice = VOICES[note.voice];
+    if (!voice) throw new Error(`no voice ${note.voice}`);
+    for (const layer of voice(note.midi, note.dur * spb, note.vel)) {
+      const x = renderLayer(layer, fs, rngFor());
+      addWrapped(buf, x, Math.round((note.t * spb + (layer.start ?? 0)) * fs));
+    }
+  }
+  for (const hit of comp.hits) {
+    const drum = DRUMS[hit.voice];
+    if (!drum) throw new Error(`no drum ${hit.voice}`);
+    for (const layer of drum(hit.vel, spb)) {
+      const x = renderLayer(layer, fs, rngFor());
+      addWrapped(buf, x, Math.round((hit.t * spb + (layer.start ?? 0)) * fs));
+    }
+  }
+  let mix = buf;
+  if (profile.master.echo) mix = echoWrapped(mix, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
+  if (profile.master.lowpass) mix = filterWrapped(mix, "lowpass", profile.master.lowpass, fs);
+  mix = filterWrapped(mix, "highpass", 30, fs);
+  const samples = Float32Array.from(mix);
+  const target2 = opts.lufs ?? DEFAULT_LUFS;
+  const ceilingDb = opts.peak ?? DEFAULT_PEAK_DB;
+  const ceiling = Math.pow(10, ceilingDb / 20);
+  if (!(peakDb(samples) > -120)) throw new Error("music renders silence");
+  for (let pass = 0; pass < 6; pass++) {
+    const g = Math.pow(10, (target2 - integratedLoudness(samples, fs)) / 20);
+    for (let i = 0; i < n2; i++) samples[i] = samples[i] * g;
+    if (peakDb(samples) <= ceilingDb) break;
+    softLimit(samples, ceiling);
+  }
+  const p = peakDb(samples);
+  if (p > ceilingDb) {
+    const k = Math.pow(10, (ceilingDb - p) / 20);
+    for (let i = 0; i < n2; i++) samples[i] = samples[i] * k;
+  }
+  return { samples, sampleRate: fs, lufs: integratedLoudness(samples, fs), peakDb: peakDb(samples), composition: comp };
+}
+
 // src/core/sfx.ts
+import { createHash as createHash4 } from "node:crypto";
 var SFX_CATEGORIES = ["ui", "sfx", "ambience", "music"];
 var SFX_BUS_DEFAULTS = { master: 1, ui: 0.8, sfx: 1, ambience: 0.6, music: 0.5 };
 var CLIENT_SOUNDS = [
@@ -54971,14 +55545,16 @@ var CUE_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
 function resolveCue(raw) {
   const spec = typeof raw === "string" ? { name: raw, preset: raw } : raw;
   if (typeof spec.name !== "string" || !CUE_NAME.test(spec.name)) throw new Error(`cue name ${JSON.stringify(spec.name)} must be lowercase letters, digits and dashes`);
-  const presetName = spec.preset ?? (!spec.recipe && !spec.assets && spec.name in SFX_PRESETS ? spec.name : void 0);
+  const music = spec.music ? musicOf(spec.music) : void 0;
+  const presetName = spec.preset ?? (!spec.recipe && !spec.assets && !music && spec.name in SFX_PRESETS ? spec.name : void 0);
   const preset = presetName ? SFX_PRESETS[presetName] : void 0;
   if (presetName && !preset) throw new Error(`unknown SFX preset ${presetName} (see sfx_build mode=presets)`);
-  if (!preset && !spec.recipe && !spec.assets?.length) throw new Error(`cue ${spec.name} needs a preset, a recipe or assets`);
-  const category = spec.category ?? preset?.category ?? "sfx";
+  if (!preset && !spec.recipe && !spec.assets?.length && !music) throw new Error(`cue ${spec.name} needs a preset, a recipe, music or assets`);
+  if (music && (spec.recipe || preset)) throw new Error(`cue ${spec.name}: music replaces preset and recipe; give one`);
+  const category = spec.category ?? preset?.category ?? (music ? "music" : "sfx");
   if (!SFX_CATEGORIES.includes(category)) throw new Error(`cue ${spec.name}: category must be one of ${SFX_CATEGORIES.join(", ")}`);
   const spatial = spec.spatial ?? preset?.spatial ?? false;
-  const loop = spec.loop ?? preset?.loop ?? spec.recipe?.loop ?? false;
+  const loop = spec.loop ?? preset?.loop ?? spec.recipe?.loop ?? (music ? true : false);
   const rolloffIn = spec.rolloff ?? preset?.rolloff ?? (spatial ? MID : void 0);
   const native = spec.native === false ? void 0 : spec.native ?? preset?.native;
   const recipe = spec.recipe ?? (spec.assets?.length && !spec.preset ? void 0 : preset?.recipe);
@@ -54997,9 +55573,20 @@ function resolveCue(raw) {
     ...rolloffIn ? { rolloff: { min: rolloffIn.min, max: rolloffIn.max, mode: rolloffIn.mode ?? "InverseTapered" } } : {},
     frequent: spec.frequent ?? preset?.frequent ?? false,
     ...recipe ? { recipe: { ...recipe, loop } } : {},
+    ...music && !spec.assets?.length ? { music } : {},
     ...spec.assets?.length ? { assets: spec.assets.map(String) } : {},
     ...native ? { native } : {}
   };
+}
+function musicOf(m) {
+  normalizeMusicSpec(m);
+  const out = { genre: m.genre };
+  if (m.seed !== void 0) out.seed = m.seed;
+  if (m.key !== void 0) out.key = m.key;
+  if (m.mode !== void 0) out.mode = m.mode;
+  if (m.bpm !== void 0) out.bpm = m.bpm;
+  if (m.bars !== void 0) out.bars = m.bars;
+  return out;
 }
 function kitCues(spec) {
   const out = [];
@@ -55031,6 +55618,25 @@ function renderCached(recipe, lufs = DEFAULT_LUFS) {
   }
   return r;
 }
+function renderMusicCached(music, lufs) {
+  const key = `music:${recipeKey(music, lufs)}`;
+  let r = renderCache.get(key);
+  if (!r) {
+    r = renderMusic(music, { lufs });
+    if (renderCache.size > 256) renderCache.clear();
+    renderCache.set(key, r);
+  }
+  return r;
+}
+function rendered(c) {
+  return !!(c.recipe || c.music);
+}
+function renderCue(c, lufs) {
+  return c.music ? renderMusicCached(c.music, lufs) : renderCached(c.recipe, lufs);
+}
+function cueKey(c, lufs) {
+  return c.music ? recipeKey({ music: c.music }, lufs) : recipeKey(c.recipe, lufs);
+}
 function statOf(r, loop) {
   return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0 };
 }
@@ -55041,9 +55647,9 @@ var ATLAS_GAP = 0.25;
 var round32 = (n2) => Math.round(n2 * 1e3) / 1e3;
 function renderAtlas(spec, previous) {
   const lufs = spec.lufs ?? DEFAULT_LUFS;
-  const cues = kitCues(spec).filter((c) => c.recipe);
-  if (!cues.length) throw new Error("no cue in this kit has a recipe to render (own asset ids are not rendered)");
-  const parts2 = cues.map((c) => ({ name: c.name, r: renderCached(c.recipe, lufs), loop: c.loop }));
+  const cues = kitCues(spec).filter(rendered);
+  if (!cues.length) throw new Error("no cue in this kit has a recipe or music to render (own asset ids are not rendered)");
+  const parts2 = cues.map((c) => ({ name: c.name, r: renderCue(c, lufs), loop: c.loop }));
   const fs = SAMPLE_RATE;
   let cursor = ATLAS_PREROLL;
   const regions = {};
@@ -55052,7 +55658,7 @@ function renderAtlas(spec, previous) {
     const len = p.r.samples.length / fs;
     const st = statOf(p.r, p.loop);
     stats[p.name] = st;
-    regions[p.name] = { start: round32(cursor), end: round32(cursor + len), loop: p.loop, lufs: round32(st.lufs), peak: round32(st.peakDb), dc: round32(st.dc), seam: round32(st.seam), recipe: recipeKey(cues.find((c) => c.name === p.name).recipe, lufs) };
+    regions[p.name] = { start: round32(cursor), end: round32(cursor + len), loop: p.loop, lufs: round32(st.lufs), peak: round32(st.peakDb), dc: round32(st.dc), seam: round32(st.seam), recipe: cueKey(cues.find((c) => c.name === p.name), lufs) };
     cursor = Math.ceil((cursor + len + ATLAS_GAP) * 1e3) / 1e3;
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
@@ -55102,7 +55708,7 @@ function atlasUsable(m) {
 }
 function playableAssets(c, atlas) {
   if (c.assets?.length) return c.assets.map((id) => ({ id: /^\d+$/.test(id) ? `rbxassetid://${id}` : id }));
-  if (c.recipe && atlasUsable(atlas) && atlas.cues[c.name]) {
+  if (rendered(c) && atlasUsable(atlas) && atlas.cues[c.name]) {
     const r = atlas.cues[c.name];
     return [{ id: atlas.asset, region: [r.start, r.end], ...r.loop ? { loopRegion: [r.start, r.end] } : {} }];
   }
@@ -55110,6 +55716,7 @@ function playableAssets(c, atlas) {
   return [];
 }
 function analyzeSfxKit(cues, stats, kit = {}) {
+  const target2 = kit.lufs ?? DEFAULT_LUFS;
   const issues = [];
   const add = (severity, code, cue, message) => {
     issues.push({ severity, code, cue, message });
@@ -55132,7 +55739,7 @@ function analyzeSfxKit(cues, stats, kit = {}) {
     const st = stats[c.name];
     if (st) {
       if (st.peakDb > -1 + 0.01) add("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
-      if (Math.abs(st.lufs - DEFAULT_LUFS) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target; it will sound ${st.lufs < DEFAULT_LUFS ? "quiet" : "loud"} next to the others`);
+      if (Math.abs(st.lufs - target2) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target2}); it will sound ${st.lufs < target2 ? "quiet" : "loud"} next to the others`);
       if (st.loop && st.seam > 4) add("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
       if (Math.abs(st.dc) > 5e-3) add("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
@@ -55202,16 +55809,16 @@ function compileSfxKit(spec, atlas) {
   const lufs = spec.lufs ?? DEFAULT_LUFS;
   const stats = {};
   for (const c of cues) {
-    if (!c.recipe) continue;
+    if (!rendered(c)) continue;
     const fromAtlas = atlas?.cues[c.name];
-    stats[c.name] = fromAtlas && atlas.lufs === lufs ? { seconds: fromAtlas.end - fromAtlas.start, loop: fromAtlas.loop, peakDb: fromAtlas.peak, lufs: fromAtlas.lufs, dc: fromAtlas.dc, seam: fromAtlas.seam } : statOf(renderCached(c.recipe, lufs), c.loop);
+    stats[c.name] = fromAtlas && atlas.lufs === lufs ? { seconds: fromAtlas.end - fromAtlas.start, loop: fromAtlas.loop, peakDb: fromAtlas.peak, lufs: fromAtlas.lufs, dc: fromAtlas.dc, seam: fromAtlas.seam } : statOf(renderCue(c, lufs), c.loop);
   }
   const compiled = cues.map((c) => {
-    const { recipe: _r, assets: _a3, native: _n, frequent: _f, ...rest } = c;
+    const { recipe: _r, music: _m, assets: _a3, native: _n, frequent: _f, ...rest } = c;
     return { ...rest, assets: playableAssets(c, atlas) };
   });
   const maxVoices = Math.max(1, Math.round(spec.maxVoices ?? 24));
-  const qa = analyzeSfxKit(cues, stats, { maxVoices, atlas, ...atlas ? { atlasSeconds: atlas.seconds, atlasBytes: atlas.bytes } : {} });
+  const qa = analyzeSfxKit(cues, stats, { maxVoices, atlas, lufs, ...atlas ? { atlasSeconds: atlas.seconds, atlasBytes: atlas.bytes } : {} });
   const buses = { ...SFX_BUS_DEFAULTS, ...spec.buses ?? {} };
   const config2 = {
     version: 1,
@@ -55265,9 +55872,10 @@ var projectDirArg2 = external_exports.string().optional().describe("Game folder 
 var packEnum = external_exports.enum(SFX_PACK_NAMES);
 var sfxBuildSchema = {
   project_dir: projectDirArg2,
-  mode: external_exports.enum(["build", "render", "record", "runtime", "inspect", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), presets."),
+  mode: external_exports.enum(["build", "render", "record", "runtime", "inspect", "music", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), music (compose a loop to audition), presets."),
   pack: external_exports.union([packEnum, external_exports.array(packEnum)]).optional().describe("Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby."),
-  cues: external_exports.array(external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
+  cues: external_exports.array(external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|music|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
+  music: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}."),
   name: external_exports.string().optional().describe("Kit name (default Game)."),
   buses: external_exports.record(external_exports.string(), external_exports.number()).optional().describe("Bus volumes: master, ui, sfx, ambience, music."),
   max_voices: external_exports.number().int().min(1).max(64).optional().describe("Voices playing at once (default 24)."),
@@ -55316,6 +55924,11 @@ async function sfxBuild(ctx, a) {
       buses: SFX_BUS_DEFAULTS,
       footstep_materials: FOOTSTEP_MATERIALS,
       recipe: { waves: WAVES, filters: FILTER_TYPES, layer: "wave, freq, freqEnd, slideCurve, vibrato{rate,depth st}, steps[[t,st]], duty, fm{ratio,index,indexEnd}, modes[[ratio,amp,t60]], pluck{decay,brightness}, attack, hold, decay, sustain, release, curve, gain dB, start, duration, filter{type,freq,freqEnd,q,gain}, tremolo{rate,depth}, drive, crush{bits,hold}", recipe: "layers, duration, echo{delay,feedback,mix}, loop, seed" },
+      music: {
+        genres: Object.fromEntries(MUSIC_GENRES.map((g) => [g, { bpm: MUSIC_GENRE_PROFILES[g].bpm, mode: MUSIC_GENRE_PROFILES[g].mode, description: MUSIC_GENRE_PROFILES[g].description }])),
+        modes: Object.keys(MUSIC_MODES),
+        spec: "genre, seed (same seed = same loop), key (C, F#, Bb...), mode, bpm 50-180, bars 2-16; loops are whole bars and seamless"
+      },
       import_limits: { max_mb: IMPORT_LIMITS.bytes / 1048576, max_seconds: IMPORT_LIMITS.seconds, max_sample_rate: IMPORT_LIMITS.sampleRate },
       qa_rules: SFX_QA_RULES,
       usage: SFX_USAGE
@@ -55337,6 +55950,29 @@ async function sfxBuild(ctx, a) {
     const report = analyzeWav(new Uint8Array(readFileSync8(target2)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
+  }
+  if (mode === "music") {
+    const raw = a.music;
+    if (!raw || typeof raw !== "object") return fail(`mode=music requires music: {genre, seed, key, mode, bpm, bars} (genres: ${MUSIC_GENRES.join(", ")}).`);
+    const spec = normalizeMusicSpec(raw);
+    const music = { genre: spec.genre, ...raw.seed !== void 0 ? { seed: raw.seed } : {}, ...raw.key !== void 0 ? { key: raw.key } : {}, ...raw.mode !== void 0 ? { mode: raw.mode } : {}, ...raw.bpm !== void 0 ? { bpm: raw.bpm } : {}, ...raw.bars !== void 0 ? { bars: raw.bars } : {} };
+    const r = renderMusic(music, { lufs: typeof a.lufs === "number" ? a.lufs : DEFAULT_LUFS });
+    const c = r.composition;
+    const name = (str(a.name) ?? `${c.genre}-${c.seed}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "music";
+    const r1 = (n2) => Math.round(n2 * 10) / 10;
+    const head2 = `${name}: ${c.bars} bar${c.bars === 1 ? "" : "s"} at ${c.bpm} bpm in ${c.key} ${c.mode}, ${r1(c.seconds)} s, ${r1(r.lufs)} LUFS`;
+    const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
+    const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
+    if (!a.write) return ok(`Dry run music loop ${head2}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
+    const dir = join10(assetsDir, "music");
+    const wavFile = join10(dir, `${name}.wav`);
+    const sideFile = join10(dir, `${name}.json`);
+    if (existsSync12(wavFile) && !existsSync12(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
+    const wav = encodeWav(r.samples, r.sampleRate);
+    mkdirSync7(dir, { recursive: true });
+    writeFileSync8(wavFile, wav);
+    writeFileSync8(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2562(wav), ...data }));
+    return ok(`Wrote music loop ${rel2(rootAbs, wavFile)} (${head2}).`, { file: rel2(rootAbs, wavFile), ...data, next: [addToKit] });
   }
   if (mode === "runtime") {
     if (!a.write) return ok("Dry run SfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/SfxPlayer.luau`, usage: SFX_USAGE, bytes: LUAU_RUNTIMES.SfxPlayer.length });
@@ -56924,7 +57560,7 @@ function registerTools(server, ctx) {
   reg(
     "sfx_build",
     {
-      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
       inputSchema: sfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

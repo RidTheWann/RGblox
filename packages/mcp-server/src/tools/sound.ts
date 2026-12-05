@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { z } from "zod";
-import { WAVES } from "../core/audio/synth.ts";
+import { DEFAULT_LUFS, WAVES } from "../core/audio/synth.ts";
+import { encodeWav } from "../core/audio/wav.ts";
+import { loopSeam } from "../core/audio/dsp.ts";
+import { MUSIC_GENRE_PROFILES, MUSIC_GENRES, MUSIC_MODES, normalizeMusicSpec, renderMusic, type MusicSpec } from "../core/audio/music.ts";
 import { FILTER_TYPES } from "../core/audio/dsp.ts";
 import {
   analyzeWav,
@@ -37,9 +40,10 @@ const packEnum = z.enum(SFX_PACK_NAMES as [string, ...string[]]);
 
 export const sfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: z.enum(["build", "render", "record", "runtime", "inspect", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), presets."),
+  mode: z.enum(["build", "render", "record", "runtime", "inspect", "music", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), music (compose a loop to audition), presets."),
   pack: z.union([packEnum, z.array(packEnum)]).optional().describe("Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby."),
-  cues: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
+  cues: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|music|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
+  music: z.record(z.string(), z.unknown()).optional().describe("mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}."),
   name: z.string().optional().describe("Kit name (default Game)."),
   buses: z.record(z.string(), z.number()).optional().describe("Bus volumes: master, ui, sfx, ambience, music."),
   max_voices: z.number().int().min(1).max(64).optional().describe("Voices playing at once (default 24)."),
@@ -93,6 +97,11 @@ export async function sfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       buses: SFX_BUS_DEFAULTS,
       footstep_materials: FOOTSTEP_MATERIALS,
       recipe: { waves: WAVES, filters: FILTER_TYPES, layer: "wave, freq, freqEnd, slideCurve, vibrato{rate,depth st}, steps[[t,st]], duty, fm{ratio,index,indexEnd}, modes[[ratio,amp,t60]], pluck{decay,brightness}, attack, hold, decay, sustain, release, curve, gain dB, start, duration, filter{type,freq,freqEnd,q,gain}, tremolo{rate,depth}, drive, crush{bits,hold}", recipe: "layers, duration, echo{delay,feedback,mix}, loop, seed" },
+      music: {
+        genres: Object.fromEntries(MUSIC_GENRES.map((g) => [g, { bpm: MUSIC_GENRE_PROFILES[g].bpm, mode: MUSIC_GENRE_PROFILES[g].mode, description: MUSIC_GENRE_PROFILES[g].description }])),
+        modes: Object.keys(MUSIC_MODES),
+        spec: "genre, seed (same seed = same loop), key (C, F#, Bb...), mode, bpm 50-180, bars 2-16; loops are whole bars and seamless",
+      },
       import_limits: { max_mb: IMPORT_LIMITS.bytes / 1048576, max_seconds: IMPORT_LIMITS.seconds, max_sample_rate: IMPORT_LIMITS.sampleRate },
       qa_rules: SFX_QA_RULES,
       usage: SFX_USAGE,
@@ -115,6 +124,30 @@ export async function sfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
     const report = analyzeWav(new Uint8Array(readFileSync(target)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
+  }
+
+  if (mode === "music") {
+    const raw = a.music as MusicSpec | undefined;
+    if (!raw || typeof raw !== "object") return fail(`mode=music requires music: {genre, seed, key, mode, bpm, bars} (genres: ${MUSIC_GENRES.join(", ")}).`);
+    const spec = normalizeMusicSpec(raw);
+    const music: MusicSpec = { genre: spec.genre, ...(raw.seed !== undefined ? { seed: raw.seed } : {}), ...(raw.key !== undefined ? { key: raw.key } : {}), ...(raw.mode !== undefined ? { mode: raw.mode } : {}), ...(raw.bpm !== undefined ? { bpm: raw.bpm } : {}), ...(raw.bars !== undefined ? { bars: raw.bars } : {}) };
+    const r = renderMusic(music, { lufs: typeof a.lufs === "number" ? a.lufs : DEFAULT_LUFS });
+    const c = r.composition;
+    const name = (str(a.name) ?? `${c.genre}-${c.seed}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "music";
+    const r1 = (n: number): number => Math.round(n * 10) / 10;
+    const head = `${name}: ${c.bars} bar${c.bars === 1 ? "" : "s"} at ${c.bpm} bpm in ${c.key} ${c.mode}, ${r1(c.seconds)} s, ${r1(r.lufs)} LUFS`;
+    const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1000) / 1000, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
+    const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
+    if (!a.write) return ok(`Dry run music loop ${head}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
+    const dir = join(assetsDir, "music");
+    const wavFile = join(dir, `${name}.wav`);
+    const sideFile = join(dir, `${name}.json`);
+    if (existsSync(wavFile) && !existsSync(sideFile)) return fail(`${rel(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
+    const wav = encodeWav(r.samples, r.sampleRate);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(wavFile, wav);
+    writeFileSync(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha256(wav), ...data }));
+    return ok(`Wrote music loop ${rel(rootAbs, wavFile)} (${head}).`, { file: rel(rootAbs, wavFile), ...data, next: [addToKit] });
   }
 
   if (mode === "runtime") {
