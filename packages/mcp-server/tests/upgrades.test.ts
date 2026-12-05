@@ -256,7 +256,9 @@ describe("verify_playtest: allowlisted tools and input steps (ADR-015)", { skip:
     const fail = await runOne(scenario("wait_fail", [{ start_play: {} }, { wait_until: { datamodel: "Server", code: "return false", timeout: 1, interval: 0.25 } }, { stop_play: {} }]));
     assert.equal(fail.ok, false);
     assert.match(fail.steps[1]!.detail ?? "", /timed out after 1s/);
-    assert.ok(Date.now() - started >= 900);
+    // It keeps checking until the deadline itself, so a 1 s timeout never gives up early.
+    const waited = Date.now() - started;
+    assert.ok(waited >= 1000, `gave up after ${waited} ms`);
   });
 });
 
