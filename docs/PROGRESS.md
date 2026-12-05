@@ -269,3 +269,4 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   Rojo refs unbound, Anim QA read quarter turns past 180 degrees as half turns, and the joint-limit rule ignored
   wrapped angles. A seeding bug that made every single-digit music seed identical was caught by its own test. Studio
   behaviour of all of it stays unverified (VERIFY steps 18-24). 359 tests, 0 skipped.
+- 2026-12-05: Owner report R4: three Studio screenshots of voxel pets on display pedestals in the owner's game, added to `docs/evidence/`, both README galleries and the owner-report table. An icon sheet sent with them was not added: none of its sixteen icons is in RGblox's 64-icon set and `gui_build` takes no custom icon shapes, so it does not show RGblox output; it can be added once its source is known. No capability status changed beyond R4 joining the development-use row.

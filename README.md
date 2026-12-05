@@ -49,7 +49,7 @@ flowchart LR
 
 ### In real Roblox games
 
-These screenshots come from the owner's own games in Roblox Studio and show parts made with RGblox ([owner reports R1 and R2](docs/VERIFY-ON-DESKTOP.md)).
+These screenshots come from the owner's own games in Roblox Studio and show parts made with RGblox ([owner reports R1, R2 and R4](docs/VERIFY-ON-DESKTOP.md)).
 
 <table>
   <tr>
@@ -75,6 +75,14 @@ These screenshots come from the owner's own games in Roblox Studio and show part
   <img src="docs/evidence/2026-12-04-claude-code-session.jpg" alt="The Claude Code session that built the slash effect, followed from a phone" width="20%">
   <br>
   <sub>The owner's sword game in Play. Its slash wave and slash animation were built with RGblox, in the Claude Code session on the right (followed from a phone). R2.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/evidence/2026-12-05-voxel-pets-wolf.jpg" alt="A voxel white wolf with a red collar on a display pedestal, with a three-headed black hound and a golden bird behind it" width="32%">
+  <img src="docs/evidence/2026-12-05-voxel-pets-hound.jpg" alt="A three-headed black voxel hound with glowing lava cracks on a display pedestal" width="32%">
+  <img src="docs/evidence/2026-12-05-voxel-pets-bird.jpg" alt="A golden voxel bird with spread wings and a glowing halo on a display pedestal" width="32%">
+  <br>
+  <sub><b>3D models</b> in the owner's game in Studio: voxel pets (a white wolf, a three-headed lava hound and a golden bird with a halo) on display pedestals, with stalls behind them. Made with RGblox, per the owner. R4.</sub>
 </p>
 
 ### Proof you can re-run yourself

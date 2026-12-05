@@ -49,7 +49,7 @@ flowchart LR
 
 ### Di game Roblox sungguhan
 
-Screenshot ini diambil dari game milik owner di Roblox Studio dan menunjukkan bagian yang dibuat dengan RGblox ([laporan owner R1 dan R2](docs/VERIFY-ON-DESKTOP.md)).
+Screenshot ini diambil dari game milik owner di Roblox Studio dan menunjukkan bagian yang dibuat dengan RGblox ([laporan owner R1, R2, dan R4](docs/VERIFY-ON-DESKTOP.md)).
 
 <table>
   <tr>
@@ -75,6 +75,14 @@ Screenshot ini diambil dari game milik owner di Roblox Studio dan menunjukkan ba
   <img src="docs/evidence/2026-12-04-claude-code-session.jpg" alt="Sesi Claude Code yang membuat efek tebasan, dipantau dari HP" width="20%">
   <br>
   <sub>Game pedang milik owner dalam mode Play. Gelombang tebasan dan animasi tebasannya dibuat dengan RGblox, di sesi Claude Code sebelah kanan (dipantau dari HP). R2.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/evidence/2026-12-05-voxel-pets-wolf.jpg" alt="Serigala putih voxel berkalung merah di atas podium pajangan, dengan anjing hitam berkepala tiga dan burung emas di belakangnya" width="32%">
+  <img src="docs/evidence/2026-12-05-voxel-pets-hound.jpg" alt="Anjing hitam voxel berkepala tiga dengan retakan lava menyala di atas podium pajangan" width="32%">
+  <img src="docs/evidence/2026-12-05-voxel-pets-bird.jpg" alt="Burung emas voxel dengan sayap terbentang dan lingkaran cahaya di atas podium pajangan" width="32%">
+  <br>
+  <sub><b>Model 3D</b> di game milik owner di Studio: pet voxel (serigala putih, anjing lava berkepala tiga, dan burung emas berhalo) di atas podium pajangan, dengan kios di belakangnya. Dibuat dengan RGblox, menurut owner. R4.</sub>
 </p>
 
 ### Bukti yang bisa Anda jalankan ulang
