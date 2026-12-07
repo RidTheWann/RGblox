@@ -11,6 +11,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   at the look of ForgeGUI's item icons within the bands measured in
   [`docs/research/2026-12-07-forgegui-icons.md`](docs/research/2026-12-07-forgegui-icons.md). Other icons render as
   their drawing extruded. `3d` stays the default. How `render` icons look in Studio is unverified (VERIFY step 15).
+- **Skills**: `game-ui-pipeline` ([ADR-020](docs/adr/ADR-020-game-interface-pipeline-skill.md)), the owner's
+  whole-interface workflow: project analysis, a style spec and an asset registry under `assets/ui/`, an asset plan
+  with RGblox's free offline sources first and paid generation only after the owner approves its cost (also rule 8),
+  native `gui_build` screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison
+  with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified. 24
+  skills. The blocker's behaviour in a game is unverified (VERIFY step 17.5).
 
 ## 0.1.0 (2026-12-07)
 

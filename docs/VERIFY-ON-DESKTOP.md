@@ -24,7 +24,7 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 /plugin install rgblox@rgblox
 ```
 
-Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 23 skills,
+Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 24 skills,
 5 agents, hooks and 1 MCP server (21 tools).
 
 ## 1b. Update an older install (ADR-017)
@@ -234,6 +234,13 @@ format (`.model.json` or Luau builder) used.
    bar along the bottom.
 4. On `codes`, click the text box: it reads "Enter code" until you type, and the status line under REDEEM stays empty
    until your own script writes the server's answer into it.
+5. Ask for a whole interface (`game-ui-pipeline`), for example "HUD, shop and settings for my simulator, in one style".
+   Expected: before generating or writing anything, Claude presents a plan (screens, assets by source, the cost of
+   anything paid) and asks; once approved it writes `assets/ui/style.json` and `assets/ui/registry.json` beside the
+   screens. Give the shop a `DisplayOrder` above the HUD's and its blocker (the skill's reference), push, and play.
+   With the shop open, click and tap where HUD buttons sit behind it: nothing behind reacts. With a gamepad the
+   selection never leaves the shop; in first person the mouse is free while it is open. After closing, the dimmed
+   backdrop is gone and the HUD reacts again. Record what got through, if anything.
 
 ## 18. Sound kit and atlas
 
@@ -327,7 +334,7 @@ format (`.model.json` or Luau builder) used.
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `render` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
-| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
+| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan and modal blocker) | | | | | |
 | 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |
 | 19 | 3D sound, listener locations and footsteps by material | | | | | |
 | 20 | World lighting (LightingStyle, wind) and terrain kept inside its box | | | | | |

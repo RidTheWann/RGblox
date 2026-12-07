@@ -167,6 +167,7 @@ Cukup minta. RGblox memberi AI alat dan pengetahuan yang tepat untuk tiap jenis 
 | --- | --- | --- |
 | Mengecek semua sudah terhubung | "check my RGblox setup" | skill `doctor`, `rgblox_status` |
 | Membuat HUD, toko, menu, atau popup | "buatkan HUD koin bergaya kartun" | `gui_build` |
+| Membuat seluruh antarmuka dalam satu gaya, termasuk asetnya | "buatkan seluruh UI game saya dari gambar referensi ini" | skill `game-ui-pipeline`, `gui_build` |
 | Membuat properti atau bangunan 3D | "buatkan kabin pulau yang nyaman" | `model_build` |
 | Membuat map dengan terrain dan pencahayaan | "buatkan pulau tropis saat golden hour" | `world_build` |
 | Menganimasikan karakter | "tambahkan animasi tebasan pedang" | `anim_build` |
@@ -244,7 +245,8 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **10 gaya dan 12 palet:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`, dengan bayangan dari `UIShadow`. Pakai `palette` kurasi, atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya.
 - **17 screen kit dan 19 komponen:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Judul memakai font display tema dan teks isi font body-nya; bar mengambil warna isi dari warna tema (`variant`).
 - **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **19 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
-- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **Pipeline seluruh antarmuka** (skill `game-ui-pipeline`, ADR-020): untuk sistem HUD dan menu yang lengkap, sering dari gambar referensi. Spesifikasi gaya dan registri aset disimpan di proyek, rencana aset (ikon, panel, tekstur, dan suara offline gratis dari RGblox lebih dulu; generate berbayar hanya setelah Anda menyetujui biayanya), layar native, pemblokir di belakang setiap modal, pengecekan di ponsel, tablet, dan desktop, perbandingan screenshot dengan referensi, dan laporan yang menandai setiap item sebagai Generated, Imported, Implemented, Tested, atau Verified.
 
 ### 6. Engine animasi karakter (`anim_build`)
 - **37 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), gerakan (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emote (`wave`, `cheer`, `dance`, `victory`), dan makhluk (`pet-hop`, `pet-float`); 9 paket (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -280,7 +282,7 @@ RGblox **0.1.0** adalah rilis pertamanya ([changelog](CHANGELOG.md)). Inilah yan
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **364 test otomatis**, **244 trigger + 23 outcome eval**, dijalankan di CI |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **401 test otomatis**, **256 trigger + 24 outcome eval**, dijalankan di CI |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
 <details>
@@ -335,7 +337,7 @@ Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah 
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>23 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
+    AI["Claude Code / Google Antigravity<br/>24 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
     MCP <--> Studio["MCP Roblox Studio<br/>place live"]
     Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
 ```

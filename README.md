@@ -167,6 +167,7 @@ Just ask. RGblox gives the AI the right tools and know-how for each kind of requ
 | --- | --- | --- |
 | Check that everything is connected | "check my RGblox setup" | `doctor` skill, `rgblox_status` |
 | Make a HUD, shop, menu or popup | "make a coin HUD in a cartoon style" | `gui_build` |
+| Make the whole interface in one style, assets included | "build my game's whole UI from this reference image" | `game-ui-pipeline` skill, `gui_build` |
 | Make a 3D prop or building | "build a cozy island cabin" | `model_build` |
 | Make a map with terrain and lighting | "make a tropical island at golden hour" | `world_build` |
 | Animate characters | "add a sword slash animation" | `anim_build` |
@@ -245,6 +246,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **17 screen kits and 19 components:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Titles use the theme's display font and body text its body font; bars take their fill from a theme colour (`variant`).
 - **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
 - **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
+- **Whole-interface pipeline** (`game-ui-pipeline` skill, ADR-020): for a complete HUD and menu system, often from a reference image. A style spec and an asset registry kept in the project, an asset plan (RGblox's free offline icons, panels, textures and sounds first; paid generation only after you approve its cost), native screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified.
 
 ### 6. Character animation engine (`anim_build`)
 - **37 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), moves (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emotes (`wave`, `cheer`, `dance`, `victory`) and creatures (`pet-hop`, `pet-float`); 9 packs (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -280,7 +282,7 @@ RGblox **0.1.0** is its first release ([changelog](CHANGELOG.md)). Here is exact
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **398 automated tests**, **244 trigger + 23 outcome evals**, run in CI |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **401 automated tests**, **256 trigger + 24 outcome evals**, run in CI |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
 <details>
@@ -335,7 +337,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>23 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>24 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```

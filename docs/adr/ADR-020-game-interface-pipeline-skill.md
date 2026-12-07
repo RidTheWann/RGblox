@@ -1,0 +1,86 @@
+# ADR-020: The whole-interface workflow as a skill (`game-ui-pipeline`)
+
+- Status: accepted
+- Date: 2026-12-07
+- Decided by: maintainer, on the owner's (RidTheWann) "MASTER WORKFLOW: game asset, HUD and GUI generation" of
+  2026-12-07 (nine phases: project analysis, reference analysis and a persistent style spec, asset generation, asset
+  processing and a registry, native GUI, motion, responsive checks, a screenshot-based fidelity pass, and a delivery
+  report that separates Generated, Imported, Implemented, Tested and Verified). The owner opted out of further
+  questions for this work.
+- Amends: ADR-008 and ADR-013 (no change to `gui_build`; a skill and a rule above them)
+- Related: ADR-012 (handoff), ADR-016 (procedural assets), ADR-019 (the `render` icon finish)
+
+## Context
+
+The workflow arrived as instructions for an agent, not as a request for one game: this session has no game project,
+no Studio and no reference images, so it cannot be run end to end here. What RGblox can do is make every later
+session run it the same way, with the tools RGblox has.
+
+Several of its rules sit on top of what RGblox already does or already forbids: native screens from `gui_build`, the
+icon atlas, particle textures and sounds made offline, uploads left to the owner (rules 3 and 7), the guard and
+handoff (ADR-012), and "never claim a status you did not earn" (`docs/CAPABILITIES.md`). Others are new:
+
+- a style spec and an asset registry kept in the project, so sessions do not drift from the look;
+- an asset plan, with its cost, approved before any paid generation, also in handoff;
+- a status ladder for delivered items, each step tied to its evidence;
+- modals that stop input reaching the interface below. `gui_build`'s controller fades a modal, closes it on Escape
+  or ButtonB and gives gamepads a first selection, but nothing sits between the modal and the HUD;
+- screenshots at 16:9, a second ratio and a phone, compared with the reference, before any claim of fidelity.
+
+The workflow also names screens `gui_build` has no template for (upgrades, notifications, loading) and steps RGblox
+has no tool for (sprite separation, trimming, background removal), and it asks to inspect a generator's live schema
+before calling it. The skill has to say what to do in each case without inventing tools or parameters.
+
+## Options
+
+1. **Answer in chat only.** Lost at the end of the session; the next session would improvise again.
+2. **Extend `rgblox:ui`.** The `ui` skill is about one screen and stays short (39 lines); the workflow is about the
+   whole system, its assets and its proof. Mixing them would load the pipeline for every button fix and blur the
+   trigger boundary between a quick GUI fix and a full interface.
+3. **A new tool (for example `ui_pipeline`).** The phases are judgement and coordination across existing tools,
+   Studio's tools and the owner; a tool would hide decisions that need the owner, and RGblox keeps to 21 tools.
+4. **A new model-invocable skill, a reference, a rule and an eval (chosen).** The skill sequences the phases over the
+   tools that exist, the reference holds the file shapes, the statuses, the report and the modal blocker, rule 8
+   carries the spending rule to sessions that never load the skill, and the evals keep its trigger boundary honest.
+
+## Decision
+
+- `plugins/rgblox/skills/game-ui-pipeline/SKILL.md` (model-invocable, read-only `allowed-tools`): hard rules, then
+  phases 0-8 mapped to real tools. Screens without a template: upgrades from a custom blueprint (or `rebirth` for
+  resets), notifications from `toast` nodes, loading from a custom blueprint with a `bar` and a `label`. Steps with no
+  RGblox tool say so and fall back to the session's tools or the owner. Generators are called only with the
+  parameters their live schema lists, one asset per call, with the registered reference when the schema takes one.
+- `references/registry-and-report.md`: `assets/ui/style.json` (the `gui_build` theme object plus the notes a
+  generator needs), `assets/ui/registry.json` (source, file, hash, nine-slice data, status, asset id, users), the
+  status ladder with the evidence each step needs, the delivery report, and a modal blocker in `--!strict` Luau.
+- The blocker follows the panel's `Visible` (so it works with the controller's fades): a dimmed full-screen button
+  under the panel with `Modal` set, gamepad selection held inside the panel, and an optional list of keys sunk at a
+  high `ContextActionService` priority. The modal's screen gets a `DisplayOrder` above the HUD's through
+  `blueprint.displayOrder`.
+- Paid generation waits for the owner's approval of the plan and its cost in every mode, handoff included: handing
+  over Studio approvals does not hand over money. Studio's quota-metered tools keep `rgblox:assets`' rules.
+- `rules/AGENTS.md` rule 8; pointers from `rgblox:ui` (its "Not for") and the `ui-designer` agent.
+
+## Evidence
+
+- `scripts/check-plugin.mjs`: 24 skills; the new skill's description (962 characters) says when to use it and when
+  not, its `allowed-tools` pre-approve no Studio write, its references exist.
+- `evals/triggers.json`: 6 should-trigger and 6 should-not-trigger prompts (the latter include two of `ui`'s own
+  prompts, to hold the boundary); `plugins/rgblox/evals/outcome-game-ui-pipeline` checks that the agent plans, prices
+  and asks before generating or writing, and that it invents no `loading` or `upgrade` template.
+- `tests/gui-design.test.ts`, "game-ui-pipeline skill": the screen table names only real templates and node kinds;
+  the example style builds all 17 templates at grade A with no errors; every `...Modal` panel is a direct child of
+  its `ScreenGui` and `blueprint.displayOrder` reaches `DisplayOrder`. Mutating the table (`"upgrade"`, a `popup`
+  node) or the example's finish made these tests fail.
+- `tests/templates.test.ts`: the blocker type-checks under `--!strict` with the Roblox definitions and is
+  StyLua-formatted. Whether it stops clicks, taps, gamepad selection and keys in a real game is not proven:
+  VERIFY step 17.5.
+
+## Consequences
+
+- Sessions asked for a whole interface load one skill and leave a style spec, a registry and a report behind, so the
+  next session continues instead of restarting.
+- The skill does not make anything work by itself: what it promises still rests on `gui_build` (verified-headless),
+  the owner's uploads, and Studio checks (unverified until VERIFY step 17.5 and the owner's screenshots).
+- If `gui_build` gains loading or upgrade templates, or a modal backdrop, the screen table and the blocker change
+  with it; the tests above fail when the table names something `gui_build` does not have.

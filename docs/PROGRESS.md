@@ -169,9 +169,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Offline 3D icon renderer, the `render` finish (ADR-019): signed-distance solids, studio rig, 37 content models,
   extruded drawings for the rest, the content set inside the research bands (`tests/icon-render.test.ts`,
   `tests/gui-design.test.ts`)
+- [x] Whole-interface workflow skill `game-ui-pipeline` (ADR-020): phases, style spec and registry shapes, status
+  ladder and report, modal blocker, rule 8 (`scripts/check-plugin.mjs`, `tests/gui-design.test.ts`
+  "game-ui-pipeline skill", `tests/templates.test.ts`, trigger and outcome evals)
 - [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
 - [ ] Styles and palettes checked in Studio (VERIFY step 16)
-- [ ] Screens checked in Studio (VERIFY step 17)
+- [ ] Screens checked in Studio, including the whole-interface plan and the modal blocker (VERIFY step 17)
 
 ## Phase 15: sound, music, textures and every builder upgraded (ADR-014, ADR-015, ADR-016)
 
@@ -196,7 +199,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (398 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-019; 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (401 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-020; 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -315,3 +318,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   inside ForgeGUI's measured bands (long side 76.2 %, edge 1.71 px, outer ring 0.94, luminance spread 0.13); the
   potion's pale glass and the sword's thin blade are the outliers. `3d` stays the default until the owner decides.
   Look in Studio unverified (VERIFY step 15.5). 398 tests, 0 skipped.
+- 2026-12-07: The owner's "MASTER WORKFLOW: game asset, HUD and GUI generation" (nine phases, from project analysis
+  to a delivery report) became the model-invocable skill `game-ui-pipeline` (ADR-020), since this session has no
+  game, Studio or reference images to run it on. It maps every phase to RGblox's tools, keeps a style spec and an
+  asset registry under `assets/ui/`, puts RGblox's free offline assets first, holds paid generation until the owner
+  approves the plan and its cost (rule 8, handoff included), builds upgrades and loading screens from blueprints and
+  notifications from toasts (no such templates exist), and adds a `--!strict` blocker that stops input reaching
+  what is behind a modal, which `gui_build`'s controller did not do. Tests tie the skill's screen table, its
+  example style and its modal claims to `gui_build`; the blocker type-checks. Its behaviour in a game is unverified
+  (VERIFY step 17.5). 401 tests, 0 skipped; 256 trigger and 24 outcome eval cases.
