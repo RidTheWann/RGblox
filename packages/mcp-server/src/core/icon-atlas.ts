@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
+import { iconScene } from "./icon-models.ts";
+import { renderScene } from "./icon-render.ts";
 import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
@@ -37,9 +39,10 @@ import {
  * part (cel shading). outlined: shaded plus a dark outline. chunky: outlined plus a hard drop shadow below, the
  * chunky look of hand-made game icon packs. sticker: shaded with a white die-cut rim and a soft shadow. silhouette:
  * one ink, parts separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000").
- * duotone: two tones of one ink.
+ * duotone: two tones of one ink. render: an offline 3D render (`icon-render.ts`) of the icon's hand-built model, or of
+ * its drawing extruded for icons without one: three-quarter camera, studio light, materials, no outline (ADR-019).
  */
-export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"] as const;
+export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"] as const;
 export type IconFinish = (typeof ICON_FINISHES)[number];
 export const ICON_CELLS = [64, 96, 128] as const;
 export type IconCell = (typeof ICON_CELLS)[number];
@@ -345,6 +348,8 @@ function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<Icon
  */
 export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: string, colors?: Partial<IconColors>): Image {
   if (finish === "3d") return render3d(def, cell, ink, colors);
+  // The render finish (ADR-019): the icon's 3D model, or its drawing extruded, ray-marched under the studio rig.
+  if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;

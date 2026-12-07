@@ -8,6 +8,8 @@ import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEM
 import { hexToOklch } from "../src/core/color.ts";
 import { addGlints, extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
 import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { iconScene } from "../src/core/icon-models.ts";
+import { renderScene } from "../src/core/icon-render.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
 import { fillContours, newImage, newMask, paintMask, toRgba8, transformContour, type Image } from "../src/core/raster.ts";
@@ -400,7 +402,7 @@ describe("icon atlas", () => {
   });
 
   it("supports every finish and cell size, and cuts knocks out as transparent pixels", () => {
-    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"]);
+    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"]);
     for (const finish of ICON_FINISHES) {
       for (const cell of [64, 96, 128]) {
         const a = renderIconAtlas({ icons: ["info", "coin", "skull"], finish, cell });
@@ -506,6 +508,16 @@ describe("3d icon finish", () => {
     for (let i = 0; i < w * h; i++) if (!seen[i] && img.px[i * 4 + 3]! <= 0.02) holes++;
     return holes;
   };
+
+  it("offers a render finish: the offline 3D render of the icon's model, or of its drawing extruded", () => {
+    for (const name of ["coin", "settings"]) {
+      const cell = renderCell(ICONS[name]!, 64, "render", "#FFFFFF");
+      assert.deepEqual(cell.px, renderScene(iconScene(ICONS[name]!, "#FFFFFF"), 64).px, name);
+    }
+    const tinted = renderCell(ICONS.coin!, 64, "render", "#FFFFFF", { base: "#C0C6CC" });
+    assert.deepEqual(tinted.px, renderScene(iconScene(ICONS.coin!, "#FFFFFF", { base: "#C0C6CC" }), 64).px, "colour overrides reach the model");
+    assert.equal(renderIconAtlas({ icons: ["coin"], finish: "render", cell: 64 }).manifest.finish, "render");
+  });
 
   it("is the default finish of the atlas", () => {
     assert.equal(ICON_FINISHES[0], "3d");

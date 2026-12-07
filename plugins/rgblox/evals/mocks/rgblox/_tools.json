@@ -724,7 +724,7 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given.",
+            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given.",
             "type": "string",
             "enum": [
               "3d",
@@ -734,7 +734,8 @@
               "flat",
               "sticker",
               "silhouette",
-              "duotone"
+              "duotone",
+              "render"
             ]
           },
           "icon_cell": {

@@ -47,6 +47,7 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 | `sticker` | white rim and a soft shadow |
 | `silhouette` | one colour (white by default), inner details cut out |
 | `duotone` | two tones of one colour |
+| `render` | an offline 3D render: content icons as modelled objects seen from above and a little to the right, studio light, soft shading and materials, no outline; system icons as grey bevelled shapes that still tint. A sheet takes seconds to render (the dry run renders it too) |
 
 Atlas steps:
 
