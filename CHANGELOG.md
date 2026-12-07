@@ -4,6 +4,14 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Icons**: a ninth icon finish, `render` ([ADR-019](docs/adr/ADR-019-offline-3d-icon-renderer.md)): an offline 3D
+  renderer with hand-built models of the 37 content icons, studio light, soft shading, materials and no outline, aimed
+  at the look of ForgeGUI's item icons within the bands measured in
+  [`docs/research/2026-12-07-forgegui-icons.md`](docs/research/2026-12-07-forgegui-icons.md). Other icons render as
+  their drawing extruded. `3d` stays the default. How `render` icons look in Studio is unverified (VERIFY step 15).
+
 ## 0.1.0 (2026-12-07)
 
 First release, at the owner's request. It is the `0.1.0-alpha.0` line, finished, with the fix below.

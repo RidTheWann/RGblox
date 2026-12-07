@@ -166,6 +166,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `tests/motion.test.ts`)
 - [x] Anti-slop QA: `placeholder-copy`, `font-overload`, `radius-nesting`, `text-glyph-button` (19 rules), and lean dry
   runs (native icons as one node, `luau_lines`) (`tests/gui-design.test.ts`)
+- [x] Offline 3D icon renderer, the `render` finish (ADR-019): signed-distance solids, studio rig, 37 content models,
+  extruded drawings for the rest, the content set inside the research bands (`tests/icon-render.test.ts`,
+  `tests/gui-design.test.ts`)
 - [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
 - [ ] Styles and palettes checked in Studio (VERIFY step 16)
 - [ ] Screens checked in Studio (VERIFY step 17)
@@ -193,7 +196,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (364 tests with the full toolchain, 0 skipped, on 2026-12-07; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (398 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-019; 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -209,9 +212,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - Submit RGblox to the Claude plugin directory at claude.ai/directory/manage, from the owner's paid Claude account:
   steps and suggested answers in `docs/DIRECTORY-SUBMISSION.md` (ADR-018). Expect reviewer holds for the file count
   and the bundle's size; moving `evals/` out and shipping per-module code (ADR-018 option C) is the owner's call.
-- ForgeGUI-like icons (`docs/research/2026-12-07-forgegui-icons.md`): choose the route (1: RGblox's own offline 3D icon
-  renderer; 2: live `ViewportFrame` icons; 3: ForgeGUI itself on the owner's account, post-processed by RGblox), and
-  whether to send 3 `icon_gfx` and 3 `mixed` ForgeGUI outputs from fixed prompts for measurement (phase A).
+- ForgeGUI-like icons: route 1 is built (`render`, ADR-019). Whether `render` replaces `3d` as the default finish, once
+  the owner has seen it; and whether to send 3 `icon_gfx` and 3 `mixed` ForgeGUI outputs from fixed prompts for
+  measurement (research phase A).
 
 ## Log
 
@@ -304,3 +307,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   Measured at 512 px against 8 showcase items: RGblox's `3d` finish already matches the proportions (long side 74.5 %
   against 75.8 %) and differs in outline, cel shading, glints, camera, materials and resolution. Three routes and a
   phased plan (A-E) with target bands await the owner's choice. No code changed.
+- 2026-12-07: Route 1 of the ForgeGUI research at the owner's request ("continue route 1", then "use C, start right
+  away"): a ninth icon finish, `render` (ADR-019). RGblox's own signed-distance solids and sphere tracer render
+  hand-built models of the 37 content icons under a studio rig (soft shadows, occlusion, GGX highlights, studio
+  reflections, clear coat, textures, filmic tone curve) with no outline, framed at 76 % of the cell; every other icon
+  is its drawing extruded, and system icons stay tintable greys. At 512 px on the research's ten icons the medians sit
+  inside ForgeGUI's measured bands (long side 76.2 %, edge 1.71 px, outer ring 0.94, luminance spread 0.13); the
+  potion's pale glass and the sword's thin blade are the outliers. `3d` stays the default until the owner decides.
+  Look in Studio unverified (VERIFY step 15.5). 398 tests, 0 skipped.

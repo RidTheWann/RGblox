@@ -200,6 +200,11 @@ format (`.model.json` or Luau builder) used.
 4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
    in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
    and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
+5. Render the atlas again with `icon_finish: "render"` (`write: true`; it takes several seconds), upload the new PNG
+   and record its id as in 3. Expected: content icons are small 3D objects seen from above and a little to the right,
+   lit from the top left, with soft shading, no outline and nothing cut off at cell edges; system icons are grey
+   bevelled shapes that take the text colour. Record whether the icons read at phone size against a light and a dark
+   panel, and whether the bevels of small system icons look muddy.
 
 ## 16. GUI styles and palettes
 
@@ -320,7 +325,7 @@ format (`.model.json` or Luau builder) used.
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
-| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
+| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `render` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
 | 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |
