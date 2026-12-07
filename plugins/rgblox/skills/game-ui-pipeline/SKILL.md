@@ -23,9 +23,14 @@ you reach phase 4.
 - Present the asset plan (what, how many, which tool, the expected cost or quota) before generating anything. Paid
   generation waits for the owner's approval of that spend, in handoff too: handing over Studio approvals does not
   hand over money. Studio's quota-metered tools follow `rgblox:assets`.
+- Record each approval in the registry (who, when, which plan items, the cost). It covers exactly those items: a
+  retry, an extra variation, another size or one more asset is new spend and needs its own approval.
 - Never regenerate an asset the registry marks verified. Reuse it.
 - Uploads are the owner's call: they are permanent. The owner uploads and gives you the ids to record.
 - No emoji or text glyphs in any GUI text or name (`rgblox:ui`).
+- A status rises only when its evidence is recorded, and any change to the item drops it back
+  (`references/registry-and-report.md`). Verified needs the owner's own acceptance: never set it yourself, whatever
+  your checks and screenshots show.
 - Never call an untested feature complete, and never claim visual fidelity without comparing real screenshots.
 
 ## Phase 0: read the project (no writes)
@@ -37,6 +42,8 @@ you reach phase 4.
 4. Write a short brief for the owner: genre; platforms and input (touch, mouse and keyboard, gamepad); screens that
    exist and work (leave them alone); screens needed; for each screen, the data it shows and where that data comes
    from (server state, never client guesses). Ask only what the project cannot tell you.
+
+Done when the owner has the brief and nothing was written.
 
 ## Phase 1: reference and style spec
 
@@ -52,22 +59,33 @@ you reach phase 4.
 - The spec is the single source of the look. Every screen and asset reuses it as it is; change it only when the
   owner asks, and note why in the spec.
 
+Done when `assets/ui/style.json` is written, every reference is registered, and a `gui_build` dry run of one screen
+with the spec's theme is grade A with no errors.
+
 ## Phase 2: asset plan, then generation
 
 1. List every asset the screens need, by category: icons, panel and button frames, backgrounds, particle textures,
    UI sounds, music. Skip what the registry already holds as verified.
 2. Prefer RGblox's own sources: free, offline and the same every time.
    - Icons: the atlas (`gui_build` `mode: "icons"`, the spec's `icon_finish` and `icon_palette`; 64 icons,
-     transparent cells; `palette_notes` lists colours that change nothing).
+     transparent cells). Dry run first: its `plan` gives the sheet size and whether the recorded upload stays
+     (`upload: "kept"`) or would be dropped (`dropped_image`: the owner uploads again), and `palette_notes` lists
+     colours that change nothing. A write reuses cells rendered before (`cells_reused`; cache in
+     `.rgblox/cache/icons`) and answers `unchanged: true` when nothing changed. `render` is the slowest finish:
+     render once per spec change, not once per screen.
    - Panels, buttons, bars, slots, toasts: drawn natively by the theme and style; no image needed.
    - Particle textures: `vfx_build` `mode: "textures"`. UI sounds and music: `sfx_build` (`rgblox:sfx`).
 3. Anything else comes from a generator: Studio's (`generate_texture`, `generate_material`, ...; quota and
    moderation, see `rgblox:assets`) or a paid service the owner has. Present the plan with its cost or quota; a paid
-   one waits for the owner's approval. Then:
+   one waits for the owner's approval, recorded in the registry. Then:
    - one asset per call, never a whole screen; ask for a transparent background;
    - pass the registered reference image with every call when the generator's schema has a parameter for it; if it
      has none, describe the look from the spec, and say so;
-   - stop and report when a call fails or comes back unknown; do not retry in a loop.
+   - stop and report when a call fails or comes back unknown; do not retry in a loop, and do not retry a paid call
+     without a new approval.
+
+Done when every planned asset is made by RGblox, generated within a recorded approval, or listed as waiting for the
+owner (an approval or an upload), and nothing was generated outside the approved plan.
 
 ## Phase 3: process and register
 
@@ -79,6 +97,9 @@ you reach phase 4.
 - Record each asset in `assets/ui/registry.json` with its source, file, hash, size, nine-slice data, status and, once
   the owner has uploaded it, its asset id (`references/registry-and-report.md`). The icon atlas keeps its own
   manifest (`assets/ui/icons/icons.json`); the registry points to it.
+
+Done when every image a screen will use passed these checks and has a registry entry (Generated, or Imported once
+the owner gives its id).
 
 ## Phase 4: native screens with `gui_build`
 
@@ -104,12 +125,17 @@ Load `rgblox:ui`. Build every screen with the spec's theme object, the game's ow
   (`blueprint: { "displayOrder": 10 }` beside the `template`) and add no second blocker. For a panel `gui_build` did
   not make, use the helper in `references/registry-and-report.md`. Test modals in play (phase 6).
 
+Done when each new screen is written to its own `output` with a dry run at grade A and no errors at phone, tablet
+and desktop, `verify_static` passed on its scripts, and the registry lists it as Implemented with that evidence.
+
 ## Phase 5: motion
 
 - `emit_controller: true` gives hover feedback, fades, gamepad selection and closing. Keep feedback short and
   consistent with the spec's motion feel; reuse one set of timings everywhere.
 - Extra motion is hand-written `--!strict` Luau; check it with `verify_static` and never animate layout properties
   that QA relies on (sizes held by constraints).
+
+Done when every motion script passes `verify_static` and uses the spec's timings.
 
 ## Phase 6: responsive checks
 
@@ -120,6 +146,12 @@ Load `rgblox:ui`. Build every screen with the spec's theme object, the game's ow
   overlap between screens and the HUD, and hitboxes (the clickable area matches what is drawn). A `verify_playtest`
   scenario can capture screenshots and click through (`rgblox:playtest-qa`): include one that opens each modal and
   clicks where a HUD button sits behind it.
+- Playtests need Studio on the owner's machine. Where Studio is not connected, write the scenarios and the checklist
+  for the owner and keep the screens Implemented; a headless Lune spec run by `verify_static` makes an item Tested
+  (Lune, headless), not Tested in Studio.
+
+Done when every screen's dry-run QA passes and each modal screen has a passing playtest scenario, or the owner has the
+scenarios and the checklist to run.
 
 ## Phase 7: visual fidelity
 
@@ -127,9 +159,14 @@ Put each real screenshot beside the reference. List the differences (palette, ou
 finish, spacing, type, shadows), fix them in the spec or the theme rather than screen by screen, rebuild, and capture
 again. Only a screenshot comparison supports a claim that a screen matches the reference.
 
+Done when each screen with a reference has a real screenshot beside it and every listed difference is fixed or left
+as it is by the owner's choice. Without screenshots this phase is not done, and the report says so.
+
 ## Phase 8: delivery
 
 Report every asset and screen with one status and its evidence, using the table in
 `references/registry-and-report.md`: Generated, Imported, Implemented, Tested, Verified. Say what remains unverified,
-what the owner must do (uploads, pushes, playtests), and what was spent. An item without its evidence keeps the lower
-status.
+what the owner must do (uploads, pushes, playtests, acceptance), and what was spent against which approval. An item
+without its evidence keeps the lower status; Verified items name the owner's acceptance.
+
+Done when the registry and the report agree, item by item.

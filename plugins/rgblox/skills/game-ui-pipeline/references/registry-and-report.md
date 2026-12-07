@@ -60,6 +60,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
       "kind": "frame",
       "file": "assets/ui/frames/panel.png",
       "source": "generator name, prompt summary, reference ref-main-menu",
+      "approval": { "by": "owner", "date": "2026-12-07", "items": "plan item 3: one panel frame, one call", "cost": "the price or quota the plan showed" },
       "sha256": "sha256 of the file",
       "size": [256, 256],
       "nine_slice": { "sliceCenter": [48, 48, 208, 208], "sliceScale": 1 },
@@ -67,29 +68,56 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
       "checks": ["alpha", "trimmed", "palette"],
       "used_by": []
     }
+  ],
+  "screens": [
+    {
+      "id": "HudGui",
+      "file": "src/StarterGui/HudGui.model.json",
+      "status": "verified",
+      "evidence": ["QA A 97/100 at phone, tablet, desktop", "verify_playtest tests/playtest/hud.json passed"],
+      "accepted": { "by": "owner", "date": "2026-12-09", "seen": "Studio emulator at 16:9, 4:3 and phone, beside ref-main-menu" }
+    },
+    {
+      "id": "ShopGui",
+      "file": "src/StarterGui/ShopGui.model.json",
+      "status": "implemented",
+      "evidence": ["QA A 96/100 at phone, tablet, desktop", "verify_static passed on ShopGui.client.luau"]
+    }
   ]
 }
 ```
 
 - `kind`: `reference`, `icon-atlas`, `icon`, `frame`, `button`, `background`, `particle-texture`, `sound-atlas`, `music`.
 - `source` says how to make it again: the RGblox tool and its arguments, or the generator, the prompt in short and
-  the reference passed. A paid asset also records what it cost.
+  the reference passed.
+- `approval` is required on every asset that cost money or quota, written before its first generator call: who
+  approved, when, which plan items, and the cost shown. It covers those items once; a retry, a variation, another
+  size or one more asset needs a new approval line, in handoff too.
 - `used_by` lists the screens (`.model.json` or builder paths) that use it. An asset no screen uses is a candidate to
   drop, not to regenerate.
+- `screens` lists each screen with its status, its evidence and, only once the owner has given it, `accepted`.
 - Before generating anything, look here: an asset with status `verified` is reused as it is.
 
 ## Statuses: one ladder, each step needs its evidence
 
 | Status | Means | Evidence to record |
 | --- | --- | --- |
-| Generated | The file exists and passed phase 3 (alpha, trim, palette, one sprite, nine-slice data) | the file, its `sha256`, the checks |
+| Generated | An asset file exists and passed its checks (images: phase 3's alpha, trim, palette, one sprite, nine-slice data; sounds: `sfx_build`'s QA) | the file, its `sha256`, the checks; `approval` if it cost money or quota |
 | Imported | In Roblox: uploaded by the owner, or inserted in Studio | the asset id the owner gave, or the Studio path |
-| Implemented | Written to the project and used by a screen or script; the dry run's QA was grade A with no errors at phone, tablet and desktop | the file path and the QA line |
-| Tested | Its behaviour ran in a check that passed: `verify_static` on its scripts, a `verify_playtest` scenario (clicks, modals, keys, screenshots) | the check and its result |
-| Verified | Seen working in Studio on the target devices, matching the reference | screenshots at 16:9, 4:3 and phone, compared with the reference; who looked |
+| Implemented | Written to the project and used by a screen or script; the dry run's QA was grade A with no errors at phone, tablet and desktop; `verify_static` passed on its scripts | the file path, the QA line, the `verify_static` result |
+| Tested | Its behaviour ran in a check that passed: a `verify_playtest` scenario in Studio (clicks, modals, keys, screenshots), or Lune specs (`tests/**/*.spec.luau`) that drive it, with `verify_static`'s `tests` step `passed`, not `skipped` | the check, its result and where it ran: "Studio playtest" or "Lune, headless" |
+| Verified | The owner saw it working in Studio on the target devices (16:9, 4:3, phone), compared with the reference where there is one, and accepted it | `accepted`: who, when and what they looked at; the screenshots |
 
-An asset or screen keeps the highest status whose evidence exists. "Done", "complete" and "matches the reference"
-are claims about Verified items only. A reference image is `registered`, not on the ladder.
+- Screens and scripts start at Implemented; Generated and Imported are for asset files (images, sounds).
+- An item keeps the highest status whose evidence exists for its current version. Static checks (QA, StyLua, selene,
+  luau-lsp) never make anything Tested, and nothing you check or capture yourself makes it Verified: only the
+  owner's acceptance does, written down as they gave it. Ask for it with the screenshots; do not assume silence or
+  "looks good so far" is acceptance.
+- Any change sends an item back: a rebuilt screen, an edited script or a regenerated asset returns to the highest
+  status its new version has evidence for (usually Implemented), and a re-rendered atlas whose image changed loses
+  its upload (`dropped_image`) and is Generated again. Run the checks again before reporting it higher.
+- "Done", "complete" and "matches the reference" are claims about Verified items only. A reference image is
+  `registered`, not on the ladder.
 
 ## Delivery report
 
@@ -98,14 +126,15 @@ are claims about Verified items only. A reference image is `registered`, not on 
 
 | Item | Kind | Status | Evidence | Next step (who) |
 | --- | --- | --- | --- | --- |
-| ShopGui | screen | Implemented | ui/ShopGui.model.json; QA A 96/100 at phone, tablet, desktop | push, then emulator screenshots (owner) |
-| ShopGui modal handling | script | Tested | verify_playtest shop-modal.json passed; screenshots in .rgblox/playtest/ | compare with the reference (owner) |
+| HudGui | screen | Verified | playtest hud.json passed; accepted by the owner on 2026-12-09 (16:9, 4:3, phone, beside ref-main-menu) | none |
+| ShopGui | screen | Implemented | ui/ShopGui.model.json; QA A 96/100 at phone, tablet, desktop; verify_static passed | push, then the shop playtest (owner) |
+| ShopGui modal handling | script | Tested (Studio playtest) | verify_playtest shop-modal.json passed; screenshots in .rgblox/playtest/ | look at it on a phone, accept or list fixes (owner) |
 | icons | icon-atlas | Imported | rbxassetid://1234567890 | none |
-| panel-frame | frame | Generated | assets/ui/frames/panel.png, sha256 ... | upload, record the id (owner) |
+| panel-frame | frame | Generated | assets/ui/frames/panel.png, sha256 ...; approved by the owner on 2026-12-07 (plan item 3) | upload, record the id (owner) |
 
-Spent: <what, on which service>, or nothing.
+Spent: <each paid or quota call: what, which service, the approval it used>, or nothing.
 Unverified: <each item below Verified, and why>.
-Owner to do: <uploads, pushes, playtests, approvals>.
+Owner to do: <uploads, pushes, playtests, approvals, acceptance>.
 ```
 
 ## Modals: what the controller does, and hand-built panels

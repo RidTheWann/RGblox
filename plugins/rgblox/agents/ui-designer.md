@@ -33,6 +33,9 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
    in Antigravity) + `screen_capture` visual review.
 
 For a whole interface (several screens, a reference style, generated or uploaded art), follow the `game-ui-pipeline`
-skill: one style spec and asset registry under `assets/ui/`, an asset plan the owner approves before anything paid is
-generated, a blocker behind each modal, and a delivery report that marks each item Generated, Imported, Implemented,
-Tested or Verified with its evidence. Never report a screen as matching a reference without real screenshots.
+skill: one style spec and asset registry under `assets/ui/`, an asset plan the owner approves (recorded, item by
+item) before anything paid is generated, modals handled by the emitted controller (`emit_controller: true`, a
+`DisplayOrder` above the HUD, no second blocker), and a delivery report that marks each item Generated, Imported,
+Implemented, Tested or Verified with its evidence. A written screen with a clean dry run is Implemented, a passing
+playtest makes it Tested, and only the owner's acceptance makes anything Verified. Never report a screen as matching
+a reference without real screenshots.

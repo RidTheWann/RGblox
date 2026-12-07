@@ -1835,6 +1835,26 @@ describe("game-ui-pipeline skill (its claims about gui_build)", () => {
     }
   });
 
+  it("keeps its registry example to its own status rules: approvals on generated assets, owner acceptance on Verified", () => {
+    const ladder = ["Generated", "Imported", "Implemented", "Tested", "Verified"];
+    const rows = [...ref.matchAll(/^\| (\w+) \| /gm)].map((m) => m[1]!).filter((s) => ladder.includes(s));
+    assert.deepEqual(rows, ladder);
+    const registry = examples[1] as { assets: Array<Record<string, unknown>>; screens?: Array<Record<string, unknown>> };
+    const items = [...registry.assets, ...(registry.screens ?? [])];
+    assert.ok((registry.screens ?? []).length > 0, "the example shows how screens are tracked");
+    for (const item of items) {
+      const status = String(item.status);
+      assert.ok(["registered", ...ladder.map((s) => s.toLowerCase())].includes(status), `${item.id}: ${status}`);
+      if (/generator/.test(String(item.source ?? ""))) {
+        const approval = item.approval as Record<string, unknown> | undefined;
+        assert.ok(approval && ["by", "date", "items", "cost"].every((k) => typeof approval[k] === "string"), `${item.id} has no approval`);
+      }
+      const accepted = item.accepted as Record<string, unknown> | undefined;
+      if (status === "verified") assert.ok(accepted && ["by", "date", "seen"].every((k) => typeof accepted[k] === "string"), `${item.id} is verified without acceptance`);
+      else assert.equal(accepted, undefined, `${item.id} has an acceptance but is ${status}`);
+    }
+  });
+
   it("is right that modal panels sit straight under their ScreenGui and that blueprint.displayOrder raises the screen", () => {
     let modals = 0;
     for (const template of GUI_TEMPLATES) {

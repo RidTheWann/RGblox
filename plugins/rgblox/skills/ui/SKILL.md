@@ -24,6 +24,7 @@ Check UI APIs with `rgblox:luau-core`; UI APIs (layouts, styling, text, input) c
    - The dry run's `model` shows each native icon as one node, and a Luau dry run reports `luau_lines` instead of the code; `write: true` writes every part.
 7. **Write, push & check visually**:
    - Call `gui_build` with `write: true` (`.model.json` or `--!strict` Luau builder) + `screen_capture` playtest verification.
+   - Report only what was proven: a written screen with a clean dry run is implemented, not tested; it is tested once a playtest that clicks through it passes (`verify_playtest`, `rgblox:playtest-qa`), and verified only when the owner has seen it in Studio on their devices and accepted it.
 
 ## Non-Negotiable Rules
 
