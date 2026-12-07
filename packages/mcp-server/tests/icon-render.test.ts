@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { renderCell } from "../src/core/icon-atlas.ts";
 import { lookMetrics } from "../src/core/icon-look.ts";
 import { RENDER_FILL, renderScene, type Scene } from "../src/core/icon-render.ts";
 import { ICON_MODELS, iconScene } from "../src/core/icon-models.ts";
@@ -389,6 +390,56 @@ describe("3D icon models (icon-models)", () => {
     assert.ok(ring >= 0.6 && ring <= 1.2, `median outer ring ${ring}`);
     const high = median(rows.map((r) => r.m.specularY));
     assert.ok(high < 0.5, `median highlight height ${high}`);
+  });
+
+  it("draws the potion as coloured liquid under tinted glass: under 1 % near-white, like the references (ADR-024)", () => {
+    // The pale glass of the first model read as a milky flask: 37 % of it near-white.
+    const m = lookMetrics(renderScene(iconScene(ICONS.potion!, "#FFFFFF"), 96));
+    assert.ok(m.specular < 0.01, `potion near-white share ${m.specular}`);
+  });
+
+  it("keeps the sword's drawing: as full as the drawing and pointing the same way (ADR-024)", () => {
+    const shape = (img: Image) => {
+      const s = img.w;
+      let x0 = s;
+      let y0 = s;
+      let x1 = -1;
+      let y1 = -1;
+      let n = 0;
+      let mx = 0;
+      let my = 0;
+      const solid = (i: number) => img.px[i * 4 + 3]! >= 0.5;
+      for (let i = 0; i < s * s; i++) {
+        if (!solid(i)) continue;
+        const x = i % s;
+        const y = Math.floor(i / s);
+        [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+        n++;
+        mx += x;
+        my += y;
+      }
+      mx /= n;
+      my /= n;
+      let xy = 0;
+      for (let i = 0; i < s * s; i++) if (solid(i)) xy += ((i % s) - mx) * -(Math.floor(i / s) - my);
+      const long = Math.max(x1 - x0 + 1, y1 - y0 + 1);
+      // Fill: solid share of the square on the long side. Lean: + when the long axis runs up to the right.
+      return { fill: n / (long * long), lean: Math.sign(xy) };
+    };
+    const drawing = shape(renderCell(ICONS.sword!, 96, "flat", "#FFFFFF"));
+    const model = shape(renderScene(iconScene(ICONS.sword!, "#FFFFFF"), 96));
+    assert.ok(model.fill >= 0.9 * drawing.fill, `sword model fill ${model.fill} against the drawing's ${drawing.fill}`);
+    assert.equal(model.lean, drawing.lean, "the model's blade points where the drawing's does");
+  });
+
+  it("measures the sword's edges like any 45-degree edge: the edge metric grows with the angle, not the softness (ADR-024)", () => {
+    const bar = (roll: number) => lookMetrics(renderScene({ solid: box(1, 0.2, 0.1, 0.02), materials: [GREY], view: { yaw: 0, pitch: 0, roll } }, 96)).edge;
+    const level = bar(0);
+    const diagonal = bar(45);
+    // The same bar, the same filter: a level edge reads about 1 px, a 45-degree one about 2.1 px.
+    assert.ok(diagonal > level + 0.5, `level ${level}, diagonal ${diagonal}`);
+    const sword = lookMetrics(renderScene(iconScene(ICONS.sword!, "#FFFFFF"), 96)).edge;
+    assert.ok(sword <= diagonal + 0.05, `sword edge ${sword} against a plain 45-degree bar's ${diagonal}`);
   });
 
   it("extrudes the 2D drawing of an icon without a model, its holes kept open", () => {

@@ -141,14 +141,16 @@ const MODELS: Record<string, Build> = {
     const steel = k.add({ color: c.base, metal: 1, rough: 0.22, tex: { kind: "brushed", scale: 8, amount: 0.06 } });
     const gold = k.add(metal(c.accent, 0.3));
     const grip = k.add({ color: "#5A3A22", rough: 0.75, tex: { kind: "stripes", scale: 14, amount: 0.35 } });
-    const blade = sweep(poly2([[-0.17, -0.1], [0.17, -0.1], [0.17, 1.3], [0, 1.62], [-0.17, 1.3]]), bevel(0.014, 0.42, 0.06));
-    const guard = union(capsule([-0.44, -0.16, 0], [0.44, -0.16, 0], 0.085), mirrorX(move(sphere(0.115), [0.47, -0.16, 0])));
-    const handle = move(cylinder(0.075, 0.25, 0.02), [0, -0.48, 0]);
-    const pommel = move(sphere(0.13), [0, -0.82, 0]);
+    // The drawing's proportions (blade, guard, grip and pommel as wide as it draws them) and its tip to the upper
+    // right: the first model was a fifth thinner than the drawing and pointed the other way (ADR-024).
+    const blade = sweep(poly2([[-0.21, -0.1], [0.21, -0.1], [0.21, 1.3], [0, 1.62], [-0.21, 1.3]]), bevel(0.014, 0.42, 0.075));
+    const guard = union(capsule([-0.46, -0.195, 0], [0.46, -0.195, 0], 0.12), mirrorX(move(sphere(0.15), [0.49, -0.195, 0])));
+    const handle = move(cylinder(0.105, 0.25, 0.02), [0, -0.545, 0]);
+    const pommel = move(sphere(0.17), [0, -0.925, 0]);
     return {
       solid: union(paint(blade, steel), paint(union(guard, pommel), gold), paint(handle, grip)),
       materials: k.mats,
-      view: { yaw: 28, pitch: 8, roll: -45 },
+      view: { yaw: -28, pitch: 8, roll: 45 },
     };
   },
 
@@ -169,9 +171,11 @@ const MODELS: Record<string, Build> = {
   potion(c) {
     const k = kit();
     const liquid = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.12 });
-    const glass = k.add({ color: c.light, rough: 0.05, coat: 1 });
+    // Glass tinted like the drawing's neck, over a flask filled most of the way: glass in the pale light colour read
+    // as a milky flask, a third of it near-white (ADR-024).
+    const glass = k.add({ color: c.shade, rough: 0.05, coat: 1 });
     const cork = k.add({ color: c.accent, rough: 0.85, tex: { kind: "grain", scale: 18, amount: 0.25 } });
-    const flask = zones(blend(0.12, sphere(0.78), move(cylinder(0.22, 0.25, 0.03), [0, 0.85, 0])), (_x, y) => (y < 0.18 ? liquid : glass));
+    const flask = zones(blend(0.12, sphere(0.78), move(cylinder(0.22, 0.25, 0.03), [0, 0.85, 0])), (_x, y) => (y < 0.3 ? liquid : glass));
     const lip = paint(move(torus(0.235, 0.06), [0, 1.08, 0]), glass);
     const stopper = paint(move(cylinder(0.2, 0.14, 0.05), [0, 1.2, 0]), cork);
     return { solid: union(flask, lip, stopper), materials: k.mats, view: { yaw: 20, pitch: 12 } };

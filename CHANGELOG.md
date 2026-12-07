@@ -20,6 +20,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   draws nothing, and a colour change redraws one icon: with the `render` finish at 128 px these went from about 12 s
   to under a quarter of a second. Finished cells are cached in memory and under `.rgblox/cache/icons/`; a first
   render takes as long as before.
+- **Icons**: the `render` potion and sword reworked ([ADR-024](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md)).
+  The potion is purple liquid under glass tinted in its `shade` colour instead of a pale, near-white flask (so in
+  `render` its `light` colour no longer changes it, and `palette_notes` says so); the sword has its drawing's
+  proportions and points the same way as in the other finishes. Every other icon is unchanged, which the tests now
+  check for all 64 icons in all 9 finishes against reviewed fingerprints; `scripts/icon-review.mjs` draws icons
+  before and after for review.
 - **Skills**: `game-ui-pipeline` ([ADR-020](docs/adr/ADR-020-game-interface-pipeline-skill.md)), the owner's
   whole-interface workflow: project analysis, a style spec and an asset registry under `assets/ui/`, an asset plan
   with RGblox's free offline sources first and paid generation only after the owner approves its cost (also rule 8),

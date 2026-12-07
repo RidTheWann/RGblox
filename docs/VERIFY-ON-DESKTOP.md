@@ -204,7 +204,9 @@ format (`.model.json` or Luau builder) used.
    and record its id as in 3. Expected: content icons are small 3D objects seen from above and a little to the right,
    lit from the top left, with soft shading, no outline and nothing cut off at cell edges; system icons are grey
    bevelled shapes that take the text colour. Record whether the icons read at phone size against a light and a dark
-   panel, and whether the bevels of small system icons look muddy.
+   panel, and whether the bevels of small system icons look muddy. Also record: the potion reads as coloured liquid in
+   tinted glass (not a pale flask), and the sword's blade is broad enough to read at phone size and points to the
+   upper right, as in the other finishes (ADR-024).
 
 ## 16. GUI styles and palettes
 

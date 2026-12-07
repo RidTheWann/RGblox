@@ -89,7 +89,9 @@ the 37 content icons and the drawing extruded for everything else. The owner cho
 
   Outside the bands: the sword's thin diagonal blade (1.88 px of edge), and the potion, whose pale glass counts as
   "specular" (0.35; the metric takes any near-white pixel). Saturation follows the subjects (coins and potions against
-  stone and metal), as the snapshot warned.
+  stone and metal), as the snapshot warned. Update: ADR-024 reworks both models (the potion's glass is tinted, under
+  0.001 near-white; the sword has its drawing's proportions and direction) and shows that the sword's edge figure
+  comes from its 45-degree angle, not from softer edges.
 - Speed on the 4-core authoring container: all 64 icons in 4.3 s at 64 px, 8.2 s at 96, 13.4 s at 128 (the `3d`
   finish: under 1 s); the 128 px sheet is 468 KB (the `3d` sheet: 406 KB).
 

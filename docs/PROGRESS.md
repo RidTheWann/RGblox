@@ -169,6 +169,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Offline 3D icon renderer, the `render` finish (ADR-019): signed-distance solids, studio rig, 37 content models,
   extruded drawings for the rest, the content set inside the research bands (`tests/icon-render.test.ts`,
   `tests/gui-design.test.ts`)
+- [x] Golden icon cells and visual review (ADR-024): every icon in every finish compared with reviewed fingerprints,
+  a before-and-after review sheet; the `render` potion and sword reworked, every other cell byte-identical
+  (`tests/icon-goldens.test.ts`, `tests/icon-render.test.ts`)
 - [x] Whole-interface workflow skill `game-ui-pipeline` (ADR-020): phases, style spec and registry shapes, status
   ladder and report, modal blocker, rule 8 (`scripts/check-plugin.mjs`, `tests/gui-design.test.ts`
   "game-ui-pipeline skill", `tests/templates.test.ts`, trigger and outcome evals)
