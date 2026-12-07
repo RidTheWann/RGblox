@@ -215,6 +215,25 @@
         "Write the server code that checks a promo code and grants its reward once per player."
       ]
     },
+    "game-ui-pipeline": {
+      "invocation": "model",
+      "should_trigger": [
+        "Make the complete UI for my simulator: HUD, shop, inventory, upgrades and settings, all matching this reference image.",
+        "Here are three screenshots of the style I want. Build my game's whole interface in that style and keep it consistent.",
+        "Plan every icon, frame and button my game needs, generate what's missing, and wire it all into the menus.",
+        "I can pay for AI-generated GUI art. Plan the assets for my whole interface first and tell me the cost before generating anything.",
+        "Turn this mockup image into my game's real HUD and menus, make the icons and frames it needs, and compare the result with the mockup.",
+        "Set up a style guide and an asset registry for my game's interface so later sessions don't drift from the look."
+      ],
+      "should_not_trigger": [
+        "Make a shop menu GUI with buy buttons for my Roblox game.",
+        "My ScreenGui buttons are cut off on mobile; fix the layout.",
+        "Find a free admin model on the Creator Store and insert it.",
+        "Write the server code that validates shop purchases.",
+        "Model a low-poly sword for my game.",
+        "Save player data with DataStores."
+      ]
+    },
     "assets": {
       "invocation": "model",
       "should_trigger": [
