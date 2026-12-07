@@ -11,6 +11,10 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   at the look of ForgeGUI's item icons within the bands measured in
   [`docs/research/2026-12-07-forgegui-icons.md`](docs/research/2026-12-07-forgegui-icons.md). Other icons render as
   their drawing extruded. `3d` stays the default. How `render` icons look in Studio is unverified (VERIFY step 15).
+- **Icons**: the atlas takes the game's colours ([ADR-022](docs/adr/ADR-022-icon-palette.md)): `gui_build
+  mode: "icons"` accepts `icon_ink` and per-icon `icon_colors`, and reads `icon_palette` from `assets/ui/style.json`
+  when they are not given; the manifest records the palette used. Malformed colours are refused, colours that change
+  nothing are listed in `palette_notes`, and atlases rendered without a palette come out exactly as before.
 - **Skills**: `game-ui-pipeline` ([ADR-020](docs/adr/ADR-020-game-interface-pipeline-skill.md)), the owner's
   whole-interface workflow: project analysis, a style spec and an asset registry under `assets/ui/`, an asset plan
   with RGblox's free offline sources first and paid generation only after the owner approves its cost (also rule 8),

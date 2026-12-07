@@ -17,6 +17,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
     "tokens": { "cornerRadius": 18, "strokeThickness": 3 }
   },
   "icon_finish": "render",
+  "icon_palette": { "colors": { "coin": { "base": "#FFB703", "accent": "#9A5E12" } } },
   "fonts": { "display": "FredokaOne", "body": "GothamBold" },
   "light": "top left, warm key, soft shadow down and right",
   "motion": { "feel": "snappy", "hover_scale": 1.04, "open_seconds": 0.22 },
@@ -26,8 +27,9 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
 }
 ```
 
-- `theme` is passed to `gui_build` exactly as it is; `icon_finish` goes to `mode: "icons"`. Everything else is for
-  people and generators: write it from the reference, not from taste.
+- `theme` is passed to `gui_build` exactly as it is; `icon_finish` goes to `mode: "icons"`. `gui_build` reads
+  `icon_palette` (`ink` and per-icon `colors`, see the `ui` skill's `references/icons.md`) by itself on every
+  `mode: "icons"` render. Everything else is for people and generators: write it from the reference, not from taste.
 - Change it only when the owner asks, and add a `changes` line saying what and why.
 
 ## `assets/ui/registry.json`: every asset, its source and its status

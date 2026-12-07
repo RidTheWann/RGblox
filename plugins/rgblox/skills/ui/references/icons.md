@@ -54,19 +54,36 @@ Atlas steps:
 1. `gui_build` `{ "mode": "icons" }`: dry run; lists the names and the atlas status (`not-rendered`, `rendered`,
    `uploaded`, `changed`, or `invalid` with the reason). It renders the sheet in memory and reports the `plan`: its
    size, whether a recorded upload stays or would be dropped, and the SVGs of icons that leave the set, which a write
-   deletes.
-2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_finish`, `icon_cell` 64/96/128, `icon_set`): writes
-   `assets/ui/icons/icons.png`, `icons.json` and `icons/<name>.svg`.
+   deletes; and the `palette` it would use.
+2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_finish`, `icon_cell` 64/96/128, `icon_set`,
+   `icon_ink`, `icon_colors`): writes `assets/ui/icons/icons.png`, `icons.json` and `icons/<name>.svg`.
 3. The owner uploads the PNG once with Roblox's `upload_image`. The asset is permanent, so ask first.
 4. `{ "mode": "icons", "atlas_image": "rbxassetid://123", "write": true }` records the id. Later builds read the
    manifest by themselves.
 
-Rendering again keeps the finish and cell the manifest records unless `icon_finish` or `icon_cell` asks for others.
+Rendering again keeps the finish, cell and palette the manifest records unless arguments (or, for the palette, the
+style spec) ask for others.
 With the same icons, finish and cell it gives the same pixels and keeps the recorded id. Pixels and cell
 layout are compared, not PNG bytes, so another zlib build does not force a new upload; any other render drops the id
 (upload again). If the PNG changes after its manifest was written, builds fall back to native icons and say so; a
 malformed manifest is never read, and QA names the field that is wrong. Every cell keeps a clear transparent border
 (2 px at 64, 3 at 96, 4 at 128), outlines and shadows included, so cells never bleed into each other.
+
+### Colours: `icon_ink` and `icon_colors`
+
+- `icon_ink` (`#RRGGBB` or `#RGB`): system icons, and every icon in `silhouette` and `duotone`. White by default so
+  `ImageColor3` tints it in Studio; set another only when those icons must not be tinted.
+- `icon_colors`: per-icon role colours, `{ "coin": { "base": "#FFB703", "accent": "#9A5E12" } }`. Roles are `base`,
+  `accent`, `shade`, `light`; a system icon reads only `base`. It replaces the per-icon colours for this render, and
+  `{}` clears them.
+- Without arguments each field comes from `assets/ui/style.json` `icon_palette` (`{ "ink", "colors" }`, same shape),
+  else the palette the manifest recorded, else the defaults; `palette.source` in the reply says which. Keep the
+  game's icon colours in the style spec so every session renders the same atlas.
+- A value that changes nothing in this finish (a role the icon does not use there, an icon outside the set, an ink
+  no icon uses) is listed in `palette_notes`. Some `render` model parts keep their own colours (a sword's grip, wheel
+  hubs, a bomb's rope).
+- Malformed colours, unknown icons or roles, and a broken style spec are refused before anything is written. New
+  colours mean new pixels, so check the dry run's `plan.upload` before asking the owner for another upload.
 
 ## Design rules
 

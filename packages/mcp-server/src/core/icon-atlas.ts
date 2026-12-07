@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
 import { iconScene } from "./icon-models.ts";
+import { DEFAULT_ICON_INK, parseIconColors, parseIconInk, type IconColorMap, type IconPalette } from "./icon-palette.ts";
 import { renderScene } from "./icon-render.ts";
 import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
@@ -63,6 +64,11 @@ export interface IconAtlasManifest {
    * differ between zlib builds. A render with the same `pixels` keeps the recorded upload.
    */
   pixels: string;
+  /**
+   * The colours the sheet was rendered with (ADR-022): the ink, and per-icon role colours when any were set. Absent in
+   * manifests written before palettes, which were all rendered with the default ink and colours.
+   */
+  palette?: IconPalette;
   /** `rbxassetid://...` once the PNG is uploaded; absent until then. */
   image?: string;
   icons: Record<string, { offset: [number, number]; size: [number, number] }>;
@@ -73,9 +79,12 @@ export interface IconAtlasOptions {
   icons?: readonly string[];
   finish?: IconFinish;
   cell?: number;
-  /** Colour of system icons and of duotone icons (white by default so `ImageColor3` can tint them). */
+  /**
+   * Colour of system icons, and of every icon in the silhouette and duotone finishes: #RRGGBB or #RGB, white by default
+   * so `ImageColor3` can tint them.
+   */
   ink?: string;
-  /** Per-icon colour overrides for content icons. */
+  /** Per-icon role colours (base, accent, shade, light) over the icon's own; a system icon reads only base. */
   colors?: Record<string, Partial<IconColors>>;
 }
 
@@ -399,7 +408,10 @@ export function atlasCapacity(cell: number): number {
   return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
 }
 
-/** Renders the atlas. Throws when the icons do not fit a 1024 px sheet at the chosen cell size. */
+/**
+ * Renders the atlas. Throws when the icons do not fit a 1024 px sheet at the chosen cell size, or when the ink or a
+ * per-icon colour is not a hex colour (or names an unknown icon or role). The manifest records the palette used.
+ */
 export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
   const unknown = names.filter((n) => !ICONS[n]);
@@ -413,7 +425,15 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   const columns = atlasColumns(cell);
   const capacity = atlasCapacity(cell);
   if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
-  const ink = opts.ink ?? "#FFFFFF";
+  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
+  if ("error" in inkOk) throw new Error(inkOk.error);
+  const ink = inkOk.ink;
+  let colors: IconColorMap = {};
+  if (opts.colors !== undefined) {
+    const parsed = parseIconColors(opts.colors, "colors");
+    if ("error" in parsed) throw new Error(parsed.error);
+    colors = parsed.colors;
+  }
   // Tight sheet: a short set is one row as wide as its icons, so the upload carries no empty cells.
   const rows = Math.ceil(names.length / columns);
   const w = Math.min(names.length, columns) * cell;
@@ -425,10 +445,10 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
     const def = ICONS[name]!;
     const x = (i % columns) * cell;
     const y = Math.floor(i / columns) * cell;
-    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
+    const img = renderCell(def, cell, finish, ink, colors[name]);
     for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
     icons[name] = { offset: [x, y], size: [cell, cell] };
-    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+    svgs[name] = iconSvg(name, { ink, colors: colors[name] });
   });
   const rgba = toRgba8(sheet);
   const png = encodePng(w, h, rgba);
@@ -436,7 +456,17 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   return {
     png,
     svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons },
+    manifest: {
+      format: ATLAS_FORMAT,
+      set: opts.set ?? "icons",
+      finish,
+      cell,
+      size: [w, h],
+      sha256: sha256(png),
+      pixels,
+      palette: { ink, ...(Object.keys(colors).length > 0 ? { colors } : {}) },
+      icons,
+    },
   };
 }
 

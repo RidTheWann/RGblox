@@ -48780,6 +48780,7 @@ var MODELS = {
     return { solid: zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z2) => z2 > 0.4 && marks(x, y) ? ink : skin), materials: k.mats, view: { yaw: 18, pitch: 8 } };
   }
 };
+var ICON_MODELS = MODELS;
 var SLAB_DEPTH = 0.16;
 var SLAB_BEVEL = 0.1;
 var SLAB_VIEW = { yaw: 16, pitch: -14 };
@@ -48828,6 +48829,132 @@ function iconScene(def, ink, colors) {
   const build2 = def.kind === "content" ? MODELS[def.name] : void 0;
   if (build2 && def.colors) return build2({ ...def.colors, ...colors ?? {} });
   return extrudedScene(def, ink, colors);
+}
+
+// src/core/icon-palette.ts
+var ICON_ROLES = ["base", "accent", "shade", "light"];
+var DEFAULT_ICON_INK = "#FFFFFF";
+var HEX2 = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+function normalizeHex2(raw) {
+  if (typeof raw !== "string") return void 0;
+  const v = raw.trim();
+  if (!HEX2.test(v)) return void 0;
+  const h = v.slice(1).toUpperCase();
+  return `#${h.length === 3 ? [...h].map((c) => c + c).join("") : h}`;
+}
+var badHex = (where, raw) => `${where} must be a colour like #RRGGBB or #RGB, not ${JSON.stringify(raw) ?? String(raw)}`;
+function parseIconInk(raw, where) {
+  const ink = normalizeHex2(raw);
+  return ink ? { ink } : { error: badHex(where, raw) };
+}
+function parseIconColors(raw, where, suggest) {
+  if (!isPlainObject3(raw)) return { error: `${where} must be an object of icon names to role colours, e.g. {"coin":{"base":"#FFB703"}}` };
+  const colors = {};
+  for (const name of Object.keys(raw).sort()) {
+    if (!isIconName(name)) {
+      const hint = suggest?.(name);
+      return { error: `${where} has an unknown icon ${JSON.stringify(name)}${hint ? ` (did you mean ${hint}?)` : ""}` };
+    }
+    const roles = raw[name];
+    if (!isPlainObject3(roles)) return { error: `${where}.${name} must be an object of role colours, e.g. {"base":"#FFB703"}` };
+    const unknownRole = Object.keys(roles).find((r) => !ICON_ROLES.includes(r));
+    if (unknownRole !== void 0) return { error: `${where}.${name}.${unknownRole} is not a colour role; use ${ICON_ROLES.join(", ")}` };
+    const entry = {};
+    for (const role of ICON_ROLES) {
+      if (!Object.prototype.hasOwnProperty.call(roles, role)) continue;
+      const hex3 = normalizeHex2(roles[role]);
+      if (!hex3) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
+      entry[role] = hex3;
+    }
+    if (Object.keys(entry).length > 0) colors[name] = entry;
+  }
+  return { colors };
+}
+function parseIconPalette(raw, where, suggest) {
+  if (!isPlainObject3(raw)) return { error: `${where} must be an object with ink and/or colors` };
+  const extra = Object.keys(raw).find((k) => k !== "ink" && k !== "colors");
+  if (extra !== void 0) return { error: `${where}.${extra} is not a palette field; use ink and colors` };
+  const palette = {};
+  if (raw.ink !== void 0) {
+    const r = parseIconInk(raw.ink, `${where}.ink`);
+    if ("error" in r) return r;
+    palette.ink = r.ink;
+  }
+  if (raw.colors !== void 0) {
+    const r = parseIconColors(raw.colors, `${where}.colors`, suggest);
+    if ("error" in r) return r;
+    palette.colors = r.colors;
+  }
+  return { palette };
+}
+var modelRoles = /* @__PURE__ */ new Map();
+function rolesOfModel(name) {
+  const build2 = ICON_MODELS[name];
+  const defaults = ICONS[name]?.colors;
+  if (!build2 || !defaults) return void 0;
+  let used = modelRoles.get(name);
+  if (!used) {
+    const seen = /* @__PURE__ */ new Set();
+    const isRole = (key) => typeof key === "string" && ICON_ROLES.includes(key);
+    build2(
+      new Proxy(
+        { ...defaults },
+        {
+          get(target2, key, receiver) {
+            if (isRole(key)) seen.add(key);
+            return Reflect.get(target2, key, receiver);
+          }
+        }
+      )
+    );
+    used = seen;
+    modelRoles.set(name, used);
+  }
+  return used;
+}
+function iconRolesUsed(name, finish) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  if (finish === "silhouette" || finish === "duotone") return /* @__PURE__ */ new Set();
+  if (def.kind === "system") return /* @__PURE__ */ new Set(["base"]);
+  if (finish === "render") {
+    const model = rolesOfModel(name);
+    if (model) return model;
+  }
+  const form = finish === "3d" || finish === "render";
+  const used = /* @__PURE__ */ new Set();
+  for (const l of def.raster ?? def.layers) {
+    if (l.role === "knock" || form && l.tone) continue;
+    used.add(l.role);
+  }
+  return used;
+}
+function iconUsesInk(name, finish, colors) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  if (finish === "silhouette" || finish === "duotone") return true;
+  if (def.kind !== "system") return false;
+  if (colors?.base === void 0) return true;
+  return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
+}
+function paletteNotes(palette, icons, finish) {
+  const notes = [];
+  const inSet = new Set(icons);
+  for (const [name, roles] of Object.entries(palette.colors ?? {})) {
+    if (!inSet.has(name)) {
+      notes.push(`colors.${name}: ${name} is not in this set; its colours apply once it is`);
+      continue;
+    }
+    const used = iconRolesUsed(name, finish);
+    const idle2 = ICON_ROLES.filter((r) => roles[r] !== void 0 && !used.has(r));
+    if (idle2.length === 0) continue;
+    const why = finish === "silhouette" || finish === "duotone" ? `the ${finish} finish draws every icon in the ink` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
+    notes.push(`colors.${name}: ${idle2.join(", ")} ${idle2.length === 1 ? "has" : "have"} no effect: ${why}`);
+  }
+  if (palette.ink !== void 0 && !icons.some((n2) => iconUsesInk(n2, finish, palette.colors?.[n2]))) {
+    notes.push(`ink ${palette.ink} has no effect: no icon in this set uses it in the ${finish} finish`);
+  }
+  return notes;
 }
 
 // src/core/icon-render.ts
@@ -49564,7 +49691,15 @@ function renderIconAtlas(opts = {}) {
   const columns = atlasColumns(cell);
   const capacity = atlasCapacity(cell);
   if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
-  const ink = opts.ink ?? "#FFFFFF";
+  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
+  if ("error" in inkOk) throw new Error(inkOk.error);
+  const ink = inkOk.ink;
+  let colors = {};
+  if (opts.colors !== void 0) {
+    const parsed = parseIconColors(opts.colors, "colors");
+    if ("error" in parsed) throw new Error(parsed.error);
+    colors = parsed.colors;
+  }
   const rows = Math.ceil(names.length / columns);
   const w = Math.min(names.length, columns) * cell;
   const h = rows * cell;
@@ -49575,10 +49710,10 @@ function renderIconAtlas(opts = {}) {
     const def = ICONS[name];
     const x = i % columns * cell;
     const y = Math.floor(i / columns) * cell;
-    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
+    const img = renderCell(def, cell, finish, ink, colors[name]);
     for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
     icons[name] = { offset: [x, y], size: [cell, cell] };
-    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+    svgs[name] = iconSvg(name, { ink, colors: colors[name] });
   });
   const rgba = toRgba8(sheet);
   const png = encodePng(w, h, rgba);
@@ -49586,7 +49721,17 @@ function renderIconAtlas(opts = {}) {
   return {
     png,
     svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons }
+    manifest: {
+      format: ATLAS_FORMAT,
+      set: opts.set ?? "icons",
+      finish,
+      cell,
+      size: [w, h],
+      sha256: sha256(png),
+      pixels,
+      palette: { ink, ...Object.keys(colors).length > 0 ? { colors } : {} },
+      icons
+    }
   };
 }
 function sha256(buf) {
@@ -52064,6 +52209,7 @@ async function runScenario(session, studio, project, file2) {
 import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync, writeFileSync as writeFileSync6 } from "node:fs";
 import { join as join10, resolve as resolve6, sep as sep4 } from "node:path";
 var ICON_DIR = "assets/ui/icons";
+var STYLE_FILE = "assets/ui/style.json";
 var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function checkIconSet(raw) {
   const set2 = raw === void 0 ? "icons" : raw;
@@ -52101,13 +52247,19 @@ function parseManifest(text) {
     image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
     if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
   }
+  let palette;
+  if (m.palette !== void 0) {
+    const parsed = parseIconPalette(m.palette, "palette");
+    if ("error" in parsed) return { error: parsed.error };
+    palette = parsed.palette;
+  }
   if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
   const [w, h] = m.size;
   for (const [name, entry] of Object.entries(m.icons)) {
     const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
     if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
   }
-  return { manifest: { ...m, ...image ? { image } : {} } };
+  return { manifest: { ...m, ...palette ? { palette } : {}, ...image ? { image } : {} } };
 }
 function readIconAtlas(rootAbs, set2) {
   const paths = iconSetPaths(set2);
@@ -52135,12 +52287,48 @@ function withImage(m, image) {
   const { icons, image: _old, ...head } = m;
   return { ...head, ...image ? { image } : {}, icons };
 }
+function readStylePalette(rootAbs) {
+  const file2 = abs(rootAbs, STYLE_FILE);
+  if (!existsSync10(file2)) return { palette: {} };
+  let style;
+  try {
+    style = JSON.parse(readFileSync7(file2, "utf8"));
+  } catch {
+    return { error: `${STYLE_FILE} is not JSON; fix it before rendering icons (it sets their icon_palette)` };
+  }
+  if (!isPlainObject3(style)) return { error: `${STYLE_FILE} is not a JSON object` };
+  if (style.icon_palette === void 0) return { palette: {} };
+  return parseIconPalette(style.icon_palette, `${STYLE_FILE} icon_palette`, suggestIcon);
+}
+function resolvePalette(rootAbs, a, recorded) {
+  let argInk;
+  let argColors;
+  if (a.icon_ink !== void 0) {
+    const r = parseIconInk(a.icon_ink, "icon_ink");
+    if ("error" in r) return r;
+    argInk = r.ink;
+  }
+  if (a.icon_colors !== void 0) {
+    const r = parseIconColors(a.icon_colors, "icon_colors", suggestIcon);
+    if ("error" in r) return r;
+    argColors = r.colors;
+  }
+  const style = readStylePalette(rootAbs);
+  if ("error" in style) return style;
+  const pick2 = (arg, fromStyle, fromManifest, fallback) => arg !== void 0 ? [arg, "args"] : fromStyle !== void 0 ? [fromStyle, "style"] : fromManifest !== void 0 ? [fromManifest, "manifest"] : [fallback, "default"];
+  const [ink, inkSource] = pick2(argInk, style.palette.ink, recorded?.ink, DEFAULT_ICON_INK);
+  const [colors, colorsSource] = pick2(argColors, style.palette.colors, recorded?.colors, {});
+  return { ink, colors, source: { ink: inkSource, colors: colorsSource } };
+}
 function iconsMode(rootAbs, a) {
   const set2 = checkIconSet(a.icon_set);
   if (typeof set2 !== "string") return fail(set2.error);
   const paths = iconSetPaths(set2);
   const current = readIconAtlas(rootAbs, set2);
   if (a.atlas_image !== void 0) {
+    if (a.icon_ink !== void 0 || a.icon_colors !== void 0) {
+      return fail("icon_ink and icon_colors change the render, and atlas_image only records an upload: render with them first (write=true), upload the PNG, then record atlas_image.");
+    }
     const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
     if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
     if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
@@ -52166,9 +52354,18 @@ function iconsMode(rootAbs, a) {
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
+  const palette = resolvePalette(rootAbs, a, current.manifest?.palette);
+  if ("error" in palette) return fail(palette.error);
+  const explicit = {
+    ...palette.source.ink === "args" || palette.source.ink === "style" ? { ink: palette.ink } : {},
+    ...palette.source.colors === "args" || palette.source.colors === "style" ? { colors: palette.colors } : {}
+  };
+  const notes = paletteNotes(explicit, icons, finish);
+  const paletteData = { palette: { ink: palette.ink, colors: palette.colors, source: palette.source }, ...notes.length > 0 ? { palette_notes: notes } : {} };
+  const notesNote = notes.length > 0 ? ` ${notes.length} palette value(s) change nothing here (palette_notes).` : "";
   let atlas;
   try {
-    atlas = renderIconAtlas({ set: set2, icons, finish, cell });
+    atlas = renderIconAtlas({ set: set2, icons, finish, cell, ink: palette.ink, colors: palette.colors });
   } catch (e) {
     return fail(e.message);
   }
@@ -52183,7 +52380,7 @@ function iconsMode(rootAbs, a) {
     const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
     const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
     return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}`,
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
       {
         dry_run: true,
         system: SYSTEM_ICON_NAMES,
@@ -52192,7 +52389,8 @@ function iconsMode(rootAbs, a) {
         cells: ICON_CELLS,
         files: paths,
         atlas: current.status,
-        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved }
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved },
+        ...paletteData
       }
     );
   }
@@ -52202,7 +52400,7 @@ function iconsMode(rootAbs, a) {
   for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join10(svgDirAbs, `${name}.svg`), svg);
   for (const file2 of svgsRemoved) rmSync(join10(svgDirAbs, file2));
   const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
-  return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
+  return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}${notesNote}`, {
     files: paths,
     size: [w, h],
     bytes: atlas.png.length,
@@ -52212,7 +52410,8 @@ function iconsMode(rootAbs, a) {
     icons: icons.length,
     upload,
     ...dropped ? { dropped_image: dropped } : {},
-    svgs_removed: svgsRemoved
+    svgs_removed: svgsRemoved,
+    ...paletteData
   });
 }
 
@@ -59521,6 +59720,8 @@ function registerTools(server, ctx) {
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
         icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
+        icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
+        icon_colors: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional().describe(`mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.`),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }

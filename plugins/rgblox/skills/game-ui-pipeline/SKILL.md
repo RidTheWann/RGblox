@@ -44,6 +44,7 @@ you reach phase 4.
   (`base`, `style`, `palette_from` with one to three colours taken from the reference, `mode`, `tokens`), the icon
   finish that matches (`render` for lit 3D objects with no outline, `3d` for thick icons with a navy outline, `chunky`
   for outlined packs with a hard shadow; the others in `${CLAUDE_PLUGIN_ROOT}/skills/ui/references/icons.md`),
+  `icon_palette` when the reference's icons have their own colours (per-icon roles, read by `gui_build` itself),
   corner radius, stroke weight, shadow, light direction, the display and body fonts, the motion feel, and a short
   list of what the reference avoids. Register each reference image in the registry as kind `reference`.
 - Without a reference: ask for one, or for one to three of the game's colours and the genre; propose one theme from
@@ -56,7 +57,8 @@ you reach phase 4.
 1. List every asset the screens need, by category: icons, panel and button frames, backgrounds, particle textures,
    UI sounds, music. Skip what the registry already holds as verified.
 2. Prefer RGblox's own sources: free, offline and the same every time.
-   - Icons: the atlas (`gui_build` `mode: "icons"`, the spec's `icon_finish`; 64 icons, transparent cells).
+   - Icons: the atlas (`gui_build` `mode: "icons"`, the spec's `icon_finish` and `icon_palette`; 64 icons,
+     transparent cells; `palette_notes` lists colours that change nothing).
    - Panels, buttons, bars, slots, toasts: drawn natively by the theme and style; no image needed.
    - Particle textures: `vfx_build` `mode: "textures"`. UI sounds and music: `sfx_build` (`rgblox:sfx`).
 3. Anything else comes from a generator: Studio's (`generate_texture`, `generate_material`, ...; quota and

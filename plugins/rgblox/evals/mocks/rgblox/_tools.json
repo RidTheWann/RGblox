@@ -755,6 +755,26 @@
               }
             ]
           },
+          "icon_ink": {
+            "description": "mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3).",
+            "type": "string"
+          },
+          "icon_colors": {
+            "description": "mode=icons: per-icon role colours, e.g. {\"coin\":{\"base\":\"#FFB703\",\"accent\":\"#9A5E12\"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
           "atlas_image": {
             "description": "mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).",
             "type": "string"
