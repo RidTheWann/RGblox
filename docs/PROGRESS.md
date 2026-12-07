@@ -193,7 +193,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (359 tests with the full toolchain, 0 skipped; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (364 tests with the full toolchain, 0 skipped, on 2026-12-07; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -270,3 +270,14 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   wrapped angles. A seeding bug that made every single-digit music seed identical was caught by its own test. Studio
   behaviour of all of it stays unverified (VERIFY steps 18-24). 359 tests, 0 skipped.
 - 2026-12-05: Owner report R4: three Studio screenshots of voxel pets on display pedestals in the owner's game, added to `docs/evidence/`, both README galleries and the owner-report table. An icon sheet sent with them was not added: none of its sixteen icons is in RGblox's 64-icon set and `gui_build` takes no custom icon shapes, so it does not show RGblox output; it can be added once its source is known. No capability status changed beyond R4 joining the development-use row.
+- 2026-12-07: Owner report R5: RGblox's guard still asked before `execute_luau` although Claude Code ran with bypass
+  permissions. Root cause (ADR-017): the plugin's version never changed (`0.1.0-alpha.0` since the first install), so
+  Claude Code never replaced an installed copy, and a copy from before ADR-012 asks in every mode; reproduced headless
+  with Claude Code 2.1.337 (the old copy answers `ask` under `bypassPermissions`, and `claude plugin update` reports
+  "already at the latest version"). Fix: `npm run build` stamps the Claude Code manifest's version with a hash of the
+  plugin's files (`0.1.0-alpha.0+<12 hex>`); `npm run check-bundle` and `check-plugin.mjs` fail while the stamp is
+  stale; `rgblox_status`, the server's MCP version and the doctor show the installed copy's version; both READMEs tell
+  existing users to update once. In Claude Code 2.1.337 against a local git marketplace, an install of the old version
+  updated to the stamped one, and the updated guard stayed silent in bypass and asked in auto. The guard's own
+  behaviour did not change. The same update in Claude Code Desktop and in Antigravity stays unverified (VERIFY step
+  1b). 364 tests, 0 skipped.

@@ -17,7 +17,7 @@ not Studio's behaviour.
 
 | Capability | Status | Evidence |
 | --- | --- | --- |
-| Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.335; again with 2.1.336 on 2026-12-04) |
+| Marketplace + plugin manifests valid (`--strict`) | verified-headless | CI `plugin`; `claude plugin validate --strict` (2.1.335; again with 2.1.336 on 2026-12-04; with 2.1.337 and the content version on 2026-12-07) |
 | Bundled third-party code is permissive-only, license texts shipped | verified-headless | `npm run check-bundle` (CI): allowlist + exact notices rows + `dist/THIRD_PARTY_LICENSES.txt` |
 | Plugin loads its 23 skills, 5 agents, hooks, MCP server | verified-headless | `claude plugin validate` inventory; eval runs loaded the plugin |
 | MCP server speaks MCP over stdio, 21 tools | verified-headless | `tests/bundle.test.ts` (committed bundle) |
@@ -49,6 +49,8 @@ not Studio's behaviour.
 | Guard prompts shown by Claude Code (`[plugin:rgblox]`) | unverified | VERIFY step 9 |
 | Handoff (ADR-012): no asks, publish and forged-payload denies kept, never `allow`; Claude Code hands off only when the hook input says `bypassPermissions` (auto mode still asks, no environment switch), Antigravity only with `RGBLOX_GUARD=handoff`; RGblox dry runs and, in bypass, every prompt carry a handoff note; skills, rules and server instructions leave nothing to approve in handoff; `rgblox_status.guard` and server instructions follow `.mcp.json`'s `bypass` | verified-headless | `tests/unit.test.ts` ("guard handoff mode"), `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; `claude plugin validate --strict` passes |
 | Handoff in a live client (a bypass-permissions session gets no RGblox prompt, the notes, and no questions from Claude; an auto-mode session still gets the prompt; Antigravity's `RGBLOX_GUARD`) | unverified | VERIFY step 9b |
+| Updates reach installed copies (ADR-017): the Claude Code manifest's version is `<base>+<hash of the plugin's files>`, stamped by `npm run build` and checked by `npm run check-bundle` and `check-plugin.mjs`; an install of `0.1.0-alpha.0` updates to it, a later change updates again, an unchanged plugin stays; `rgblox_status`, the MCP server version and the doctor show the installed copy's version | verified-headless | `tests/plugin-version.test.ts`, `tests/bundle.test.ts`; Claude Code CLI 2.1.337 against a local git marketplace (isolated `CLAUDE_CONFIG_DIR`): install at `5593f16`, `claude plugin update` to the fixed tree, the updated guard silent under `bypassPermissions` and asking under `auto` |
+| The same update in the owner's Claude Code Desktop, and Antigravity updates (its manifest keeps the base version) | unverified | VERIFY step 1b |
 | Playtest scenario runner | verified-headless (MockStudio, assumed `start_stop_play` schema) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 8 |
 | Studio selftest tool | verified-headless (MockStudio) / unverified in Studio | `tests/studio-tools.test.ts`; VERIFY step 4 |
 | `rojo_build` adapter, rojo-mode push refusal, sourcemap write containment | verified-headless (Rojo 7.7.1 in CI) | `tests/rojo.test.ts` |

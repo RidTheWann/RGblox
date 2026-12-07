@@ -128,6 +128,14 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 
 **That's it.** Start a new Claude Code session in your game's folder and say **"check my RGblox setup"**.
 
+> [!IMPORTANT]
+> **Installed RGblox before 7 December 2026?** Your copy never updated: Claude Code only replaces a plugin when its version changes, and RGblox's did not. Later fixes are missing from it, such as no guard prompts under bypass permissions. Update once in a terminal, then restart Claude Code ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)):
+>
+> ```bash
+> claude plugin marketplace update rgblox
+> claude plugin update rgblox@rgblox
+> ```
+
 > [!TIP]
 > **Using Google Antigravity instead?** Run `agy plugin install https://github.com/RidTheWann/RGblox`, then do step 2.
 
@@ -144,6 +152,7 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
   ```
 
 - **Google Antigravity by hand:** copy `plugins/rgblox` to `.agents/plugins/rgblox`.
+- **Update:** run `claude plugin marketplace update rgblox` and `claude plugin update rgblox@rgblox`, then restart Claude Code. RGblox's version changes with every change to the plugin, so each update brings the latest one; `/plugin` can also turn on auto-update for the RGblox marketplace (it is off for marketplaces other than Anthropic's). "check my RGblox setup" shows the version you run.
 - **Recommended alongside:** Roblox's official **Roblox Studio** plugin/MCP server, for interactive playtesting and inspection.
 - **Start a new game folder:** `/rgblox:init new MyGame` (Claude Code) or `/init new MyGame` (Antigravity). Use `adopt` instead of `new` for an existing project.
 - **Optional extra checks:** install [Rokit](https://github.com/rojo-rbx/rokit), then run `rokit install` in the game folder to get StyLua, selene, luau-lsp and Lune. RGblox works without them.
@@ -314,7 +323,7 @@ It never saves or publishes your place and never uploads assets. Every change is
 <details>
 <summary><b>Something isn't working. What do I do?</b></summary>
 
-Say **"check my RGblox setup"**: it reports what is connected and what is missing. If it cannot find Studio, check that **Enable Studio as MCP server** is on (step 2). If that does not help, [open an issue](https://github.com/RidTheWann/RGblox/issues) with what the check printed.
+Say **"check my RGblox setup"**: it reports what is connected and what is missing. If it cannot find Studio, check that **Enable Studio as MCP server** is on (step 2). If RGblox still asks under bypass permissions, or a fix you read about is missing, update RGblox (see "Installed RGblox before 7 December 2026?" above). If that does not help, [open an issue](https://github.com/RidTheWann/RGblox/issues) with what the check printed.
 </details>
 
 ## For developers
@@ -419,7 +428,11 @@ flowchart LR
 [010 World building and micro-detail 3D](docs/adr/ADR-010-world-building-and-micro-detail-3d.md) ·
 [011 Character animation and Niagara-style VFX](docs/adr/ADR-011-character-animation-and-vfx-engine.md) ·
 [012 Guard handoff follows bypass permissions](docs/adr/ADR-012-guard-handoff-mode.md) ·
-[013 GUI design system, original icons and the no-emoji rule](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md)
+[013 GUI design system, original icons and the no-emoji rule](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md) ·
+[014 Sound effects engine](docs/adr/ADR-014-sound-effects-engine.md) ·
+[015 Builder and pipeline upgrades](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
+[016 Procedural asset generation](docs/adr/ADR-016-procedural-asset-generation.md) ·
+[017 The plugin's version follows its content](docs/adr/ADR-017-plugin-version-follows-content.md)
 
 </details>
 
@@ -430,7 +443,7 @@ flowchart LR
 cd packages/mcp-server
 npm ci --ignore-scripts
 npm run typecheck
-npm run build                         # Regenerate plugins/rgblox/dist (CI checks drift and permissive licenses)
+npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
 npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 291 tests

@@ -25,12 +25,16 @@ cd packages/mcp-server
 npm ci --ignore-scripts
 npm run typecheck
 npm test                 # needs lune on PATH for MockStudio tests; stylua/selene/luau-lsp/rojo enable the rest
-npm run build            # regenerate plugins/rgblox/dist; commit it (CI checks drift)
+npm run build            # regenerate plugins/rgblox/dist and stamp the plugin version; commit both (CI checks drift)
 node ../../scripts/check-plugin.mjs
 node ../../scripts/gen-evals.mjs        # after editing evals/triggers.json
 claude plugin validate --strict ../.. && claude plugin validate --strict ../../plugins/rgblox
 agy plugin validate ../../plugins/rgblox
 ```
+
+`npm run build` stamps `.claude-plugin/plugin.json`'s version with a hash of every file under `plugins/rgblox`
+(ADR-017: Claude Code only updates installed copies when that version changes). Run it last after any change in that
+folder, including skill text and the eval generators; CI fails while the stamp is stale.
 
 CI installs the pinned toolchain from `packages/mcp-server/tools.lock.json` (sha256-checked) and sets
 `RGBLOX_DEFINITIONS`. Locally, `node scripts/install-tools.mjs <dir>` (in `packages/mcp-server`) does the same on Linux x86_64.

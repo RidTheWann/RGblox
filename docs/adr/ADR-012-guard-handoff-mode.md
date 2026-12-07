@@ -1,6 +1,7 @@
 # ADR-012: Guard handoff follows bypass permissions
 
-- Status: accepted (revised the same day; see "History")
+- Status: accepted (revised the same day; see "History"). Delivery fixed by ADR-017 (2026-12-07): installs from
+  before this ADR never received it, because the plugin's version never changed
 - Date: 2026-12-04
 - Decided by: owner (RidTheWann), 2026-12-04, in three steps: add a "skip permission" feature, because the guard
   "really demands security, but for users who want a full handoff it falls short"; then: "handoff must turn on only
