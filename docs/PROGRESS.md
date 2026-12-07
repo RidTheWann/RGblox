@@ -74,7 +74,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `rojo_build` adapter (tested with Rojo 7.7.1)
 - [x] README quickstart (<= 5 minutes), `README.id.md`
 - [x] `THIRD_PARTY_NOTICES.md` (bundled packages listed from the bundle itself)
-- [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: selftest results table in `docs/VERIFY-ON-DESKTOP.md` (owner: tag after it is filled in)
+- [x] 0.1.0 prepared (2026-12-07, at the owner's request "upgrade to the release version"; ADR-018, `CHANGELOG.md`); the tag `v0.1.0` waits for the merge into `main` and the owner's approval
 
 ## Phase 6: Antigravity support (multi-provider plugin)
 
@@ -204,7 +204,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including step 9b (handoff) and the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
-- Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
+- Tag `v0.1.0` and its GitHub release: after this release merges into `main`, with the owner's approval (the earlier
+  plan tagged `v0.1.0-alpha` after the selftest table; on 2026-12-07 the owner asked for the release version first).
+- Submit RGblox to the Claude plugin directory at claude.ai/directory/manage, from the owner's paid Claude account:
+  steps and suggested answers in `docs/DIRECTORY-SUBMISSION.md` (ADR-018). Expect reviewer holds for the file count
+  and the bundle's size; moving `evals/` out and shipping per-module code (ADR-018 option C) is the owner's call.
 
 ## Log
 
@@ -281,3 +285,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   updated to the stamped one, and the updated guard stayed silent in bypass and asked in auto. The guard's own
   behaviour did not change. The same update in Claude Code Desktop and in Antigravity stays unverified (VERIFY step
   1b). 364 tests, 0 skipped.
+- 2026-12-07: Release 0.1.0 at the owner's request ("upgrade to the release version and upload to the Claude
+  marketplace"; ADR-018): `VERSION`, `package.json` and the Antigravity manifest say `0.1.0`, the Claude Code manifest
+  `0.1.0+<hash>`; `CHANGELOG.md` starts. The Claude plugin directory (claude.ai/directory/manage) takes submissions only
+  from the owner's account, so RGblox was made ready for it: the plugin folder's README says what RGblox runs, reads,
+  writes and sends and that it is not affiliated with Roblox, CI runs `claude plugin validate --strict --profile
+  directory plugins/rgblox` (nothing to report with Claude Code 2.1.337), and `docs/DIRECTORY-SUBMISSION.md` gives the
+  owner every form value. Reviewer holds are expected for 659 files (588 eval cases) and the 2.3 MiB server bundle.
+  README status rows updated to 364 tests, 244 trigger + 23 outcome evals and owner reports R1-R4. 364 tests, 0
+  skipped.
