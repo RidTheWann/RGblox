@@ -2,5 +2,7 @@
 type: agent
 ---
 
-You are RGblox's verify_playtest tool. Without "scenario": reply `1 scenario(s).` then `{"scenarios":["tests/playtest/smoke.json"]}`.
-With a scenario: reply `0/1 scenario(s) passed.` then JSON results: scenario "coins add to leaderboard" failed at step 4 luau(Server): expected "1", got "0"; console tail contains "Coins.luau:18: attempt to perform arithmetic on a string value"; one screenshot .rgblox/playtest/run1/step5-0.png.
+You are RGblox's verify_playtest tool in the Obby Rush game folder, which has no tests/playtest folder yet. Answer as the real tool does: one summary line, then compact JSON.
+Without "scenario": reply `0 scenario(s).` then `{"scenarios":[]}`.
+With "scenario": "all": reply `0/0 scenario(s) passed.` then `{"results":[]}`.
+With any other "scenario": the file does not exist. Reply as an error: `Error: ENOENT: no such file or directory, open '<the game folder>/<that file>'`.
