@@ -183,7 +183,7 @@ Claude Code 2.1.337, its default eval model, `--ablation none` (no baseline arm)
 
 | Run | Tree | Should trigger | Should not trigger | Outcome | All | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `311e6ef`, before this ADR | 98/131 | 125/125 | 18/24 | 241/280 | USD 23.26 |
+| 1 | `311e6ef`, before this ADR | 98/131 | 125/125 | 18/24 | 241/280 | USD 23.24 |
 | 2 | `0f1172d`, first round | 119/131 | 125/125 | 19/24 | 263/280 | USD 25.48 |
 | 3 | second round, in two parts (usage limit) | 123/131 | 127/127 | 19/24 | 269/282 | USD 27.33 |
 
@@ -192,7 +192,7 @@ Repeated runs (transcripts kept unless noted):
 | Run | Tree | What | Passed runs | Cost |
 | --- | --- | --- | --- | --- |
 | Misses of run 1, once more (no transcripts) | `311e6ef` | 29 cases x 1 | 4/29 | USD 2.23 |
-| Pilots of the fixture and the descriptions | first-round drafts | 33 and 26 cases x 1 | 9/33, 18/26 | USD 5.34 |
+| Pilots of the fixture and the descriptions | first-round drafts | 33 and 26 cases x 1 | 9/33, 18/26 | USD 5.35 |
 | Misses of run 2 | `0f1172d` | 17 cases x 3 | 17/51 | USD 4.13 |
 | Second-round fixes | second-round draft | 20 cases x 3 | 49/60 | USD 5.67 |
 | Misses of run 3 and two outcome fixes | third round, before causes 13-16 | 9 cases x 3 | 17/27 | USD 2.64 |

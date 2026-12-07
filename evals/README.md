@@ -55,7 +55,7 @@ Evals call the model with your credentials (cost). Start small:
 cd plugins/rgblox
 # one skill, one run, no baseline arm
 claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Write
-# everything, once, four at a time (about 21 minutes and USD 27 with Claude Code 2.1.337, 2026-12-07)
+# everything, once, four at a time (16 to 21 minutes and USD 23 to 27 per run with Claude Code 2.1.337, 2026-12-07)
 claude plugin eval . --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Write -j 4 --max-cost-usd 45
 # keep the run folders to read transcripts (/tmp/claude-eval-*/out/trace.jsonl); delete them afterwards
 claude plugin eval . --case trigger-ui-pos-4 --runs 3 --ablation none --trust-plugin --scaffold --keep-temp
@@ -75,7 +75,7 @@ Claude Code 2.1.337, its default eval model, `--runs 1 --ablation none --scaffol
 
 | Run | Tree | Should trigger | Should not trigger | Outcome | All | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `311e6ef` (fixture and descriptions not yet changed) | 98/131 | 125/125 | 18/24 | 241/280 | USD 23.26 |
+| 1 | `311e6ef` (fixture and descriptions not yet changed) | 98/131 | 125/125 | 18/24 | 241/280 | USD 23.24 |
 | 2 | `0f1172d` (ADR-025, first round) | 119/131 | 125/125 | 19/24 | 263/280 | USD 25.48 |
 | 3 | second round (in two parts: the usage limit stopped 160 cases, run again after the reset) | 123/131 | 127/127 | 19/24 | 269/282 | USD 27.33 |
 
