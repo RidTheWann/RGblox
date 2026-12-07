@@ -1,0 +1,14 @@
+{
+  "className": "Model",
+  "children": [
+    { "name": "Floor", "className": "Part", "properties": { "Anchored": true, "Size": [20, 1, 16], "Position": [0, 0.5, 0], "Material": "WoodPlanks" } },
+    { "name": "WallFront", "className": "Part", "properties": { "Anchored": true, "Size": [20, 10, 1], "Position": [0, 6, -7.5], "Material": "Brick" } },
+    { "name": "WallBack", "className": "Part", "properties": { "Anchored": true, "Size": [20, 10, 1], "Position": [0, 6, 7.5], "Material": "Brick" } },
+    { "name": "WallLeft", "className": "Part", "properties": { "Anchored": true, "Size": [1, 10, 14], "Position": [-9.5, 6, 0], "Material": "Brick" } },
+    { "name": "WallRight", "className": "Part", "properties": { "Anchored": true, "Size": [1, 10, 14], "Position": [9.5, 6, 0], "Material": "Brick" } },
+    { "name": "Roof", "className": "Part", "properties": { "Anchored": true, "Size": [22, 1, 18], "Position": [0, 11.5, 0], "Material": "Slate" } },
+    { "name": "Chimney", "className": "Part", "properties": { "Anchored": true, "Size": [2, 4, 2], "Position": [6, 14.5, 4], "Material": "Brick" } },
+    { "name": "Door", "className": "Part", "properties": { "Anchored": true, "Size": [4, 7, 0.4], "Position": [0, 4.5, -8.2], "Material": "Wood" } },
+    { "name": "Window", "className": "Part", "properties": { "Anchored": true, "Size": [4, 3, 0.2], "Position": [-5, 6, -8.1], "Material": "Glass", "Transparency": 0.5 } }
+  ]
+}

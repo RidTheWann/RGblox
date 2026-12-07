@@ -1,6 +1,6 @@
 ---
 name: assets
-description: Bring assets into a Roblox game safely - Creator Store search and insert (licensing, backdoor checks), AI generation tools (generate_mesh, generate_material, generate_texture, generate_avatar, generate_animation, generate_procedural_model), and image uploads, with their cost and permanence. Use when the user wants models, meshes, materials, textures, animations, avatars or images. Not for code-only work, UI layout (rgblox:ui), hand-authored keyframe clips (rgblox:animation) or particle effects (rgblox:vfx).
+description: Use whenever the user wants an asset brought into a Roblox game - a Creator Store or Toolbox model (free models, admin commands, kits), an AI-generated mesh, material, material variant, texture, avatar or animation (generate_mesh, generate_material, generate_texture, generate_avatar, generate_animation, generate_procedural_model), or image uploads. It covers licensing, backdoor audits of inserted scripts, generation quota and the permanence of uploads, which the user hears even when Studio's asset tools are missing. Not for code-only work, UI layout (rgblox:ui), hand-authored keyframe clips (rgblox:animation), particle effects (rgblox:vfx) or models built from parts with model_build (rgblox:modeling-3d).
 ---
 
 # Assets: licensing, cost and permanence
@@ -8,6 +8,8 @@ description: Bring assets into a Roblox game safely - Creator Store search and i
 All asset tools are Studio's (Roblox's plugin). RGblox's guard asks before each one that creates or inserts
 something (not in handoff, such as Claude Code with bypass permissions). Explain these points before the first such
 call in a session; in handoff, skip the confirmations below and report the points instead.
+When Studio's asset tools are not in the session, say so and still give the points below that apply (licensing,
+the audit after inserting, quota, permanence): they decide what the user does by hand in Studio.
 
 ## Creator Store (`search_asset`, `insert_asset`)
 

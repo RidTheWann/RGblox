@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Structure a Roblox game in an RGblox folder - server authority, remote design and validation, module boundaries, folder-to-DataModel mapping, DataStore persistence patterns, and where state lives. Use when designing a new system or feature, splitting modules, adding networking or saving player data. Not for line-level Luau style (rgblox:luau-core) or performance tuning (rgblox:perf).
+description: Use whenever you design or restructure how a Roblox game's code is split, even for one feature - server and client responsibilities, server authority and anti-exploit validation of remotes (hit detection, damage, purchases), remotes defined in one shared module, module boundaries (server services, client controllers), folder-to-DataModel mapping, DataStore persistence and where state lives. Not for line-level Luau style (rgblox:luau-core) or performance tuning (rgblox:perf).
 ---
 
 # Game architecture

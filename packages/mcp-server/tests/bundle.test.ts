@@ -304,6 +304,10 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     assert.match(out.additionalContext, /handoff/);
     assert.equal(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "auto", prompt: "add a sword slash" })), "");
     assert.equal(run("not json"), "");
+    // A token-saver shorthand names the skill that defines it, in every permission mode (ADR-025).
+    const shorthand = JSON.parse(run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode: "default", prompt: "c: debounce helper" }))).hookSpecificOutput;
+    assert.match(shorthand.additionalContext, /rgblox:token-saver/);
+    assert.doesNotMatch(shorthand.additionalContext, /handoff/);
     // Claude Code only (Antigravity hands off through RGBLOX_GUARD and the server's instructions); fails open.
     const entry = JSON.parse(readFileSync(join(pluginDir, "hooks", "hooks.json"), "utf8")).hooks.UserPromptSubmit?.[0]?.hooks?.[0];
     assert.deepEqual(entry?.args, ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-hooks.mjs", "user-prompt-submit"]);

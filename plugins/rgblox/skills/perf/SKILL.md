@@ -1,6 +1,6 @@
 ---
 name: perf
-description: Find and fix performance problems in a Roblox game built with RGblox - frame time, script activity, memory, network replication, physics and part count - using Studio's profiling skills and playtest measurements. Use when the game lags, stutters, uses too much memory, or before a release. Not for correctness bugs (rgblox:playtest-qa) or code style (rgblox:luau-core).
+description: Use whenever a Roblox game built with RGblox lags, stutters, drops frames, leaks or keeps growing memory, sends too much over the network, or the user asks to profile or optimize it, even when the cause already looks obvious in the code - load it before reading the code for a cause - and before a release. It reproduces the problem and measures before and after each change (frame time, script activity, memory, network replication, physics and part count) with Studio's profiling skills and playtest measurements, so a fix is shown to help. Not for correctness bugs (rgblox:playtest-qa) or code style (rgblox:luau-core).
 ---
 
 # Performance

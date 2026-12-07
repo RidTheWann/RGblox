@@ -1,0 +1,11 @@
+{
+  "className": "SpawnLocation",
+  "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Size": [12, 1, 12],
+    "Position": [0, 20, -40],
+    "Material": "Neon",
+    "Duration": 0
+  }
+}

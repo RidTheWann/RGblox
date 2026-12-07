@@ -72,6 +72,18 @@ for (const s of skills) {
 }
 for (const s of Object.keys(corpus)) if (!skills.includes(s)) err(`corpus lists unknown skill ${s}`);
 
+// The skill_load eval mock answers from a written-out list of the bundled skills and their references.
+const skillLoadMock = readFileSync(join(plugin, "evals", "mocks", "rgblox", "skill_load.md"), "utf8");
+if (!skillLoadMock.includes(`${skills.length} skill(s)`)) err(`evals/mocks/rgblox/skill_load.md: must report ${skills.length} skill(s)`);
+for (const s of skills) {
+  if (!new RegExp(`(^|[\\s,])${s}([\\s,(.]|$)`).test(skillLoadMock)) err(`evals/mocks/rgblox/skill_load.md: does not list skill ${s}`);
+  const refsDir = join(skillsDir, s, "references");
+  if (!existsSync(refsDir)) continue;
+  for (const r of readdirSync(refsDir).filter((f) => f.endsWith(".md"))) {
+    if (!skillLoadMock.includes(r)) err(`evals/mocks/rgblox/skill_load.md: does not list ${s}/references/${r}`);
+  }
+}
+
 const agentsDir = join(plugin, "agents");
 for (const a of readdirSync(agentsDir).filter((f) => f.endsWith(".md"))) {
   const { fm } = frontmatter(join(agentsDir, a));

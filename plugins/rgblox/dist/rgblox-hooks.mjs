@@ -582,8 +582,15 @@ var NO_PROMPT_MODES = /* @__PURE__ */ new Set(["auto", "dontAsk"]);
 var BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
 var HANDOFF_DRY_RUN = "RGblox handoff (the user runs this session without permission prompts): apply this dry run's plan with the confirm value it returns, without asking. Settle conflicts, force and allow_delete_unmanaged yourself, then report what you applied and the snapshot id.";
 var HANDOFF_PROMPT_NOTE = "RGblox handoff (bypass permissions): Don't ask the user to approve RGblox or Studio actions (push, pull, restore, Luau, assets, Open Cloud). Decide, act, then report what changed and snapshot ids for undo. Never publish.";
+var SHORTHAND = /^\s*(?:(?:c|e|f|r|v|p|d|3d|ui|w|a|fx|sfx):\s+\S|\/(?:code|explain|fix|world|anim)(?:\s|$))/;
+var SHORTHAND_NOTE = "RGblox shorthand: load the rgblox:token-saver skill first; it defines what this prefix asks for.";
 function promptNote(input) {
-  return !isAntigravityInput(input) && input.permission_mode === "bypassPermissions" ? HANDOFF_PROMPT_NOTE : void 0;
+  if (isAntigravityInput(input)) return void 0;
+  const notes = [
+    typeof input.prompt === "string" && SHORTHAND.test(input.prompt) ? SHORTHAND_NOTE : void 0,
+    input.permission_mode === "bypassPermissions" ? HANDOFF_PROMPT_NOTE : void 0
+  ].filter((n) => n !== void 0);
+  return notes.length ? notes.join("\n") : void 0;
 }
 function decideGuard(input, mode = "ask") {
   const d = verdict(input, mode);

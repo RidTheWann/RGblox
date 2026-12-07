@@ -1,6 +1,6 @@
 ---
 name: playtest-qa
-description: Plan and run playtests of a Roblox game in Studio with RGblox - write JSON playtest scenarios, run them with verify_playtest, drive Studio's play/input/console/screenshot tools, and turn a bug report into a reproducible check. Use when the user wants behaviour tested in play mode, a gameplay bug reproduced, or a regression check added. Not for static checks without Studio (rgblox:verify) or for code review (rgblox:reviewer agent).
+description: Use whenever a gameplay bug should be reproduced, behaviour checked in play mode, or a regression check added, even when the likely cause is already visible in the code. Plans and runs playtests of a Roblox game in Studio with RGblox - write JSON playtest scenarios, run them with verify_playtest, drive Studio's play/input/console/screenshot tools, and turn a bug report into a reproducible check. Not for static checks without Studio (rgblox:verify) or for code review (rgblox:reviewer agent).
 allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblox__studio_diff Read Glob
 ---
 

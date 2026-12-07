@@ -14,8 +14,9 @@ Proves on a real Studio what CI can only prove against MockStudio. It touches on
 
 1. **Status.** `rgblox_status`. Record: RGblox version, Node version, transport (`stdio` expected), Studio name,
    tool count, missing/extra Studio tools, guard mode. If several Studios are open, ask which one and pass `studio_id`.
-2. **Selftest.** Explain what it does in one sentence, then call `studio_selftest` with `confirm: "run-selftest"`
-   (the guard asks unless the session is in handoff; approve it). Keep the full JSON result.
+2. **Selftest.** First tell the owner, in one sentence, what it does (creates, edits and deletes a temporary folder in
+   `ServerStorage`); only then call `studio_selftest` with `confirm: "run-selftest"` (the guard asks unless the
+   session is in handoff; approve it). Keep the full JSON result.
 3. **Coexistence.** Right after, use Roblox's own plugin tools (not RGblox): `list_roblox_studios`, then
    `get_studio_state` for the same Studio. Both must answer. Record whether the RGblox connection and Roblox's
    connection worked side by side. Check `/mcp` mentally: both `plugin:rgblox:rgblox` and the Roblox server listed.
