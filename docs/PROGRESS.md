@@ -74,7 +74,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `rojo_build` adapter (tested with Rojo 7.7.1)
 - [x] README quickstart (<= 5 minutes), `README.id.md`
 - [x] `THIRD_PARTY_NOTICES.md` (bundled packages listed from the bundle itself)
-- [ ] 0.1.0-alpha prepared (tag only with owner approval) - blocked on: selftest results table in `docs/VERIFY-ON-DESKTOP.md` (owner: tag after it is filled in)
+- [x] 0.1.0 prepared (2026-12-07, at the owner's request "upgrade to the release version"; ADR-018, `CHANGELOG.md`); the tag `v0.1.0` waits for the merge into `main` and the owner's approval
 
 ## Phase 6: Antigravity support (multi-provider plugin)
 
@@ -193,7 +193,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (359 tests with the full toolchain, 0 skipped; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (364 tests with the full toolchain, 0 skipped, on 2026-12-07; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -204,7 +204,14 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including step 9b (handoff) and the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
 - Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
-- Tag `v0.1.0-alpha`: approved for after the selftest table is filled in.
+- Tag `v0.1.0` and its GitHub release: after this release merges into `main`, with the owner's approval (the earlier
+  plan tagged `v0.1.0-alpha` after the selftest table; on 2026-12-07 the owner asked for the release version first).
+- Submit RGblox to the Claude plugin directory at claude.ai/directory/manage, from the owner's paid Claude account:
+  steps and suggested answers in `docs/DIRECTORY-SUBMISSION.md` (ADR-018). Expect reviewer holds for the file count
+  and the bundle's size; moving `evals/` out and shipping per-module code (ADR-018 option C) is the owner's call.
+- ForgeGUI-like icons (`docs/research/2026-12-07-forgegui-icons.md`): choose the route (1: RGblox's own offline 3D icon
+  renderer; 2: live `ViewportFrame` icons; 3: ForgeGUI itself on the owner's account, post-processed by RGblox), and
+  whether to send 3 `icon_gfx` and 3 `mixed` ForgeGUI outputs from fixed prompts for measurement (phase A).
 
 ## Log
 
@@ -270,3 +277,30 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   wrapped angles. A seeding bug that made every single-digit music seed identical was caught by its own test. Studio
   behaviour of all of it stays unverified (VERIFY steps 18-24). 359 tests, 0 skipped.
 - 2026-12-05: Owner report R4: three Studio screenshots of voxel pets on display pedestals in the owner's game, added to `docs/evidence/`, both README galleries and the owner-report table. An icon sheet sent with them was not added: none of its sixteen icons is in RGblox's 64-icon set and `gui_build` takes no custom icon shapes, so it does not show RGblox output; it can be added once its source is known. No capability status changed beyond R4 joining the development-use row.
+- 2026-12-07: Owner report R5: RGblox's guard still asked before `execute_luau` although Claude Code ran with bypass
+  permissions. Root cause (ADR-017): the plugin's version never changed (`0.1.0-alpha.0` since the first install), so
+  Claude Code never replaced an installed copy, and a copy from before ADR-012 asks in every mode; reproduced headless
+  with Claude Code 2.1.337 (the old copy answers `ask` under `bypassPermissions`, and `claude plugin update` reports
+  "already at the latest version"). Fix: `npm run build` stamps the Claude Code manifest's version with a hash of the
+  plugin's files (`0.1.0-alpha.0+<12 hex>`); `npm run check-bundle` and `check-plugin.mjs` fail while the stamp is
+  stale; `rgblox_status`, the server's MCP version and the doctor show the installed copy's version; both READMEs tell
+  existing users to update once. In Claude Code 2.1.337 against a local git marketplace, an install of the old version
+  updated to the stamped one, and the updated guard stayed silent in bypass and asked in auto. The guard's own
+  behaviour did not change. The same update in Claude Code Desktop and in Antigravity stays unverified (VERIFY step
+  1b). 364 tests, 0 skipped.
+- 2026-12-07: Release 0.1.0 at the owner's request ("upgrade to the release version and upload to the Claude
+  marketplace"; ADR-018): `VERSION`, `package.json` and the Antigravity manifest say `0.1.0`, the Claude Code manifest
+  `0.1.0+<hash>`; `CHANGELOG.md` starts. The Claude plugin directory (claude.ai/directory/manage) takes submissions only
+  from the owner's account, so RGblox was made ready for it: the plugin folder's README says what RGblox runs, reads,
+  writes and sends and that it is not affiliated with Roblox, CI runs `claude plugin validate --strict --profile
+  directory plugins/rgblox` (nothing to report with Claude Code 2.1.337), and `docs/DIRECTORY-SUBMISSION.md` gives the
+  owner every form value. Reviewer holds are expected for 659 files (588 eval cases) and the 2.3 MiB server bundle.
+  README status rows updated to 364 tests, 244 trigger + 23 outcome evals and owner reports R1-R4. 364 tests, 0
+  skipped.
+- 2026-12-07: Research snapshot at the owner's request ("analyse in depth how ForgeGUI generates icons, so RGblox's
+  icons can later look 1:1 like ForgeGUI's"): `docs/research/2026-12-07-forgegui-icons.md`. ForgeGUI's icons come
+  from hosted image models driven by prompts, with no seed and no outline, shadow or padding parameters, so not even
+  ForgeGUI reproduces an icon 1:1; parity means using ForgeGUI itself or matching its look within measured bands.
+  Measured at 512 px against 8 showcase items: RGblox's `3d` finish already matches the proportions (long side 74.5 %
+  against 75.8 %) and differs in outline, cel shading, glints, camera, materials and resolution. Three routes and a
+  phased plan (A-E) with target bands await the owner's choice. No code changed.

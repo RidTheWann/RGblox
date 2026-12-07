@@ -332,6 +332,25 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     }
   });
 
+  it("the server bundle reports the installed plugin's version, so a stale copy shows (ADR-017)", async () => {
+    const version = (JSON.parse(readFileSync(join(pluginDir, ".claude-plugin", "plugin.json"), "utf8")) as { version: string }).version;
+    assert.match(version, /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\+[0-9a-f]{12}$/);
+    const dir = copyFixture("native-basic");
+    const env: Record<string, string> = { PATH: process.env.PATH ?? "", CLAUDE_PROJECT_DIR: dir, RGBLOX_TRANSPORT: "plan-only" };
+    const client = new Client({ name: "bundle-test", version: "0" });
+    try {
+      await client.connect(new StdioClientTransport({ command: process.execPath, args: [serverBundle], env, stderr: "pipe" }));
+      assert.equal(client.getServerVersion()?.version, version);
+      const status = await client.callTool({ name: "rgblox_status", arguments: {} });
+      const text = (status.content as Array<{ text: string }>)[0]!.text;
+      assert.ok(text.startsWith(`RGblox ${version},`), text.split("\n")[0]);
+      assert.equal((JSON.parse(text.slice(text.indexOf("\n") + 1)) as { rgblox: string }).rgblox, version);
+    } finally {
+      await client.close();
+      cleanup(dir);
+    }
+  });
+
   it("the server bundle started as Claude Code's .mcp.json starts it follows bypass permissions", async () => {
     const mcp = JSON.parse(readFileSync(join(pluginDir, ".mcp.json"), "utf8")).mcpServers.rgblox;
     assert.deepEqual(mcp.env, { RGBLOX_GUARD: "bypass" });

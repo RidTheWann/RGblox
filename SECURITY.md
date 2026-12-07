@@ -28,8 +28,10 @@ fix is ready, and when the advisory is published, and you will be credited in it
 
 ## Supported versions
 
-RGblox is in alpha. Only the latest commit on `main` (currently `0.1.0-alpha`) receives security fixes; there are no
-maintained older releases. Update the plugin before reporting, in case the problem is already fixed.
+Only the latest commit on `main` (release `0.1.0` and the fixes after it) receives security fixes; there are no
+maintained older releases. Update the plugin before reporting, in case the problem is already fixed: `rgblox_status`
+shows the installed copy's version, and a version without `+` and a 12-digit hash predates 2026-12-07 and never updated
+(see the README's update commands).
 
 ## Scope
 

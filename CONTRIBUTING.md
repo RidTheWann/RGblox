@@ -38,7 +38,7 @@ export PATH="/tmp/rgblox-tools/bin:$PATH" RGBLOX_DEFINITIONS=/tmp/rgblox-tools/g
 
 npm run typecheck
 npm test
-npm run build                                      # regenerate plugins/rgblox/dist and commit it (CI checks drift)
+npm run build                                      # regenerate plugins/rgblox/dist, stamp the plugin version; commit both (CI checks drift)
 
 cd ../..
 node scripts/check-plugin.mjs

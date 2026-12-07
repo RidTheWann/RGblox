@@ -15,6 +15,12 @@ without asking. Do not install anything or change settings yourself; give the ex
 2. **Claude Code version** (`claude --version`). RGblox needs >= 2.1.295 (the guard blocks a Studio write when the guard itself fails only from there; plugin MCP validation needs >= 2.1.281); WARN if older.
 3. **RGblox server**: call `rgblox_status`. If the tool is missing, the RGblox MCP server did not start: tell the
    user to run `/mcp` and look at `plugin:rgblox:rgblox` (usually Node missing from PATH).
+   **Installed copy** (`rgblox_status.rgblox`): Claude Code replaces an installed copy only when its version changes,
+   and every RGblox build since 2026-12-07 ends in `+` and 12 hex digits. A version without them (such as
+   `0.1.0-alpha.0`) is an older copy that never updated (fixes such as the guard's bypass handoff are missing from
+   it): WARN, with the fix `claude plugin marketplace update rgblox` then `claude plugin update rgblox@rgblox` in a
+   terminal, then restart Claude Code. Give the same fix when the user says RGblox still asks under bypass
+   permissions. In Antigravity, update RGblox through its plugin manager or run the README's install command again.
 4. **Transport** (from `rgblox_status.transport`):
    - `stdio`: RGblox found Studio's MCP server. Good.
    - `plan-only`: Studio's server was not found (or `RGBLOX_TRANSPORT=plan-only`). RGblox still works, but every

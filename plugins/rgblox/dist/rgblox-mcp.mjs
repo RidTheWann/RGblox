@@ -38348,7 +38348,7 @@ function parsePayloadResult(text) {
 // src/transport/stdio.ts
 import { existsSync as existsSync2 } from "node:fs";
 import { homedir } from "node:os";
-import { join as join2 } from "node:path";
+import { join as join3 } from "node:path";
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
 var ExperimentalClientTasks = class {
@@ -39190,7 +39190,21 @@ var StdioClientTransport = class {
 };
 
 // src/version.ts
-var VERSION = "0.1.0-alpha.0";
+import { readFileSync as readFileSync2 } from "node:fs";
+import { dirname, join as join2 } from "node:path";
+import { fileURLToPath } from "node:url";
+var VERSION = "0.1.0";
+function installedVersion(bundleUrl = import.meta.url) {
+  const root = join2(dirname(fileURLToPath(bundleUrl)), "..");
+  for (const rel3 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
+    try {
+      const version2 = JSON.parse(readFileSync2(join2(root, rel3), "utf8")).version;
+      if (typeof version2 === "string" && version2) return version2;
+    } catch {
+    }
+  }
+  return VERSION;
+}
 
 // src/transport/types.ts
 var PlanOnlyRequired = class extends Error {
@@ -39271,13 +39285,13 @@ function resolveStudioCommand(env = process.env, platform = process.platform) {
   if (platform === "win32") {
     const local = env.LOCALAPPDATA;
     if (!local) return void 0;
-    const dir = join2(local, "Roblox");
-    if (!existsSync2(join2(dir, "mcp.bat"))) return void 0;
+    const dir = join3(local, "Roblox");
+    if (!existsSync2(join3(dir, "mcp.bat"))) return void 0;
     return { command: "cmd.exe", args: ["/c", "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"], cwd: dir, source: "windows" };
   }
   if (platform === "darwin") {
-    for (const base of ["/Applications", join2(homedir(), "Applications")]) {
-      const bin = join2(base, "RobloxStudio.app", "Contents", "MacOS", "StudioMCP");
+    for (const base of ["/Applications", join3(homedir(), "Applications")]) {
+      const bin = join3(base, "RobloxStudio.app", "Contents", "MacOS", "StudioMCP");
       if (existsSync2(bin)) return { command: bin, args: [], source: "macos" };
     }
   }
@@ -39538,8 +39552,8 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
-import { dirname as dirname5, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
+import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
+import { dirname as dirname6, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -49345,8 +49359,8 @@ async function multiEditReplace(session, studio, a, path, newSource) {
 }
 
 // src/core/snapshot.ts
-import { existsSync as existsSync5, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync3, writeFileSync as writeFileSync2 } from "node:fs";
-import { join as join4 } from "node:path";
+import { existsSync as existsSync5, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
+import { join as join5 } from "node:path";
 
 // src/core/curated.ts
 var CURATED_PROPS = [
@@ -49432,17 +49446,17 @@ var CURATED_PROPS = [
 ];
 
 // src/core/state.ts
-import { existsSync as existsSync4, mkdirSync, readFileSync as readFileSync2, renameSync, writeFileSync } from "node:fs";
-import { join as join3 } from "node:path";
+import { existsSync as existsSync4, mkdirSync, readFileSync as readFileSync3, renameSync, writeFileSync } from "node:fs";
+import { join as join4 } from "node:path";
 var STATE_DIR = ".rgblox";
 function stateDir(root) {
-  return join3(root, STATE_DIR);
+  return join4(root, STATE_DIR);
 }
 function readState(root) {
-  const file2 = join3(stateDir(root), "state.json");
+  const file2 = join4(stateDir(root), "state.json");
   if (!existsSync4(file2)) return { version: 1, places: {} };
   try {
-    const raw = JSON.parse(readFileSync2(file2, "utf8"));
+    const raw = JSON.parse(readFileSync3(file2, "utf8"));
     if (isPlainObject3(raw) && raw.version === 1 && isPlainObject3(raw.places)) return raw;
   } catch {
   }
@@ -49451,7 +49465,7 @@ function readState(root) {
 function writeState(root, state) {
   const dir = stateDir(root);
   ensureStateDir(root);
-  const file2 = join3(dir, "state.json");
+  const file2 = join4(dir, "state.json");
   const tmp = file2 + ".tmp";
   writeFileSync(tmp, JSON.stringify(state, null, 2) + "\n");
   renameSync(tmp, file2);
@@ -49460,7 +49474,7 @@ function ensureStateDir(root) {
   const dir = stateDir(root);
   if (!existsSync4(dir)) {
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join3(dir, ".gitignore"), "*\n");
+    writeFileSync(join4(dir, ".gitignore"), "*\n");
   }
   return dir;
 }
@@ -49499,18 +49513,18 @@ function newSnapshotId(planOrReason, now = /* @__PURE__ */ new Date()) {
   return `${ts}-${sha256Hex(planOrReason + now.getTime()).slice(0, 6)}`;
 }
 function writeSnapshot(root, snap) {
-  const dir = join4(ensureStateDir(root), "snapshots");
+  const dir = join5(ensureStateDir(root), "snapshots");
   if (!existsSync5(dir)) mkdirSync2(dir, { recursive: true });
-  const file2 = join4(dir, `${snap.id}.json`);
+  const file2 = join5(dir, `${snap.id}.json`);
   writeFileSync2(file2, JSON.stringify(snap) + "\n");
   return file2;
 }
 function listSnapshots(root) {
-  const dir = join4(root, ".rgblox", "snapshots");
+  const dir = join5(root, ".rgblox", "snapshots");
   if (!existsSync5(dir)) return [];
   return readdirSync2(dir).filter((f) => f.endsWith(".json")).sort().reverse().map((f) => {
     try {
-      const s = JSON.parse(readFileSync3(join4(dir, f), "utf8"));
+      const s = JSON.parse(readFileSync4(join5(dir, f), "utf8"));
       const item = {
         id: s.id,
         createdAt: s.createdAt,
@@ -49527,9 +49541,9 @@ function listSnapshots(root) {
 }
 function readSnapshot(root, id) {
   if (!/^[0-9A-Za-z-]+$/.test(id)) throw new Error("Invalid snapshot id");
-  const file2 = join4(root, ".rgblox", "snapshots", `${id}.json`);
+  const file2 = join5(root, ".rgblox", "snapshots", `${id}.json`);
   if (!existsSync5(file2)) throw new Error(`Snapshot ${id} not found`);
-  return JSON.parse(readFileSync3(file2, "utf8"));
+  return JSON.parse(readFileSync4(file2, "utf8"));
 }
 function buildRestorePlan(snap) {
   const notes = [];
@@ -49716,7 +49730,7 @@ function convert(node2, includeNonScripts) {
 // src/util/exec.ts
 import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync6 } from "node:fs";
-import { delimiter, isAbsolute as isAbsolute3, join as join5 } from "node:path";
+import { delimiter, isAbsolute as isAbsolute3, join as join6 } from "node:path";
 function run(cmd, args, opts) {
   const start = Date.now();
   return new Promise((resolvePromise) => {
@@ -49753,11 +49767,11 @@ function which(name, env = process.env) {
   const exts = process.platform === "win32" ? (env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").map((e) => e.toLowerCase()) : [""];
   const dirs = (env.PATH ?? env.Path ?? "").split(delimiter).filter(Boolean);
   const home = env.HOME ?? env.USERPROFILE;
-  if (home) dirs.push(join5(home, ".rokit", "bin"), join5(home, ".aftman", "bin"), join5(home, ".cargo", "bin"));
+  if (home) dirs.push(join6(home, ".rokit", "bin"), join6(home, ".aftman", "bin"), join6(home, ".cargo", "bin"));
   for (const dir of dirs) {
     if (!isAbsolute3(dir)) continue;
     for (const ext of exts) {
-      const candidate = join5(dir, name + ext);
+      const candidate = join6(dir, name + ext);
       if (existsSync6(candidate)) return candidate;
     }
   }
@@ -49773,13 +49787,13 @@ var INSTALL_HINTS = {
 
 // src/verify/ladder.ts
 import { existsSync as existsSync8, readdirSync as readdirSync3, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join7, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
+import { join as join8, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
 
 // src/verify/definitions.ts
 import { createHash as createHash3 } from "node:crypto";
-import { existsSync as existsSync7, mkdirSync as mkdirSync3, readFileSync as readFileSync4, writeFileSync as writeFileSync3 } from "node:fs";
+import { existsSync as existsSync7, mkdirSync as mkdirSync3, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { join as join6, resolve as resolve3 } from "node:path";
+import { join as join7, resolve as resolve3 } from "node:path";
 var DEFINITIONS_PIN = {
   tag: "1.70.1",
   url: "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau",
@@ -49787,8 +49801,8 @@ var DEFINITIONS_PIN = {
 };
 function definitionsCacheDir(env = process.env) {
   const pluginData = env.CLAUDE_PLUGIN_DATA ?? env.PLUGIN_DATA;
-  if (pluginData) return join6(pluginData, "definitions");
-  return join6(homedir2(), ".rgblox", "definitions");
+  if (pluginData) return join7(pluginData, "definitions");
+  return join7(homedir2(), ".rgblox", "definitions");
 }
 async function resolveDefinitions(opts) {
   const env = opts.env ?? process.env;
@@ -49800,7 +49814,7 @@ async function resolveDefinitions(opts) {
     return existsSync7(env.RGBLOX_DEFINITIONS) ? { path: env.RGBLOX_DEFINITIONS, source: "env" } : { source: "missing", note: "RGBLOX_DEFINITIONS points to a missing file" };
   }
   const dir = definitionsCacheDir(env);
-  const cached2 = join6(dir, `globalTypes-${DEFINITIONS_PIN.tag}.d.luau`);
+  const cached2 = join7(dir, `globalTypes-${DEFINITIONS_PIN.tag}.d.luau`);
   if (existsSync7(cached2) && sha256File(cached2) === DEFINITIONS_PIN.sha256) return { path: cached2, source: "cache" };
   if (!opts.allowDownload) {
     return {
@@ -49818,7 +49832,7 @@ async function resolveDefinitions(opts) {
   return { path: cached2, source: "downloaded" };
 }
 function sha256File(file2) {
-  return createHash3("sha256").update(readFileSync4(file2)).digest("hex");
+  return createHash3("sha256").update(readFileSync5(file2)).digest("hex");
 }
 
 // src/verify/ladder.ts
@@ -49834,12 +49848,12 @@ function projectLuauFiles(project) {
   return [...files].sort();
 }
 function listTests(project) {
-  const dir = join7(project.root, "tests");
+  const dir = join8(project.root, "tests");
   const out = [];
   const visit2 = (d) => {
     if (!existsSync8(d)) return;
     for (const e of readdirSync3(d, { withFileTypes: true })) {
-      const abs2 = join7(d, e.name);
+      const abs2 = join8(d, e.name);
       if (e.isDirectory()) visit2(abs2);
       else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project.root, abs2));
     }
@@ -49948,7 +49962,7 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], `selene not found. Install: ${INSTALL_HINTS.selene}`);
         continue;
       }
-      if (!existsSync8(join7(project.root, "selene.toml"))) {
+      if (!existsSync8(join8(project.root, "selene.toml"))) {
         finish(step, start, "skipped", [], 'No selene.toml; add one with std = "roblox" (/rgblox:init writes it)');
         continue;
       }
@@ -49977,10 +49991,10 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], defs.note);
         continue;
       }
-      const smPath = join7(ensureStateDir(project.root), "sourcemap.json");
+      const smPath = join8(ensureStateDir(project.root), "sourcemap.json");
       writeFileSync4(smPath, JSON.stringify(buildSourcemap(project.tree, true)));
       const args = ["analyze", `--sourcemap=${smPath}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
-      if (existsSync8(join7(project.root, ".luaurc"))) args.push(`--base-luaurc=${join7(project.root, ".luaurc")}`);
+      if (existsSync8(join8(project.root, ".luaurc"))) args.push(`--base-luaurc=${join8(project.root, ".luaurc")}`);
       const r = await run(bin, [...args, ...files], { cwd: project.root, env, timeoutMs: 3e5 });
       const f = parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project.root);
       if (r.code !== 0 && r.code !== 1 && f.length === 0) {
@@ -50018,8 +50032,8 @@ async function runLadder(project, opts = {}) {
 }
 
 // src/verify/playtest.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join8, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
+import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync6, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join9, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
 var PLAYTEST_ALLOWED_TOOLS = /* @__PURE__ */ new Set([
   "get_studio_state",
   "get_console_output",
@@ -50063,12 +50077,12 @@ function listScenarios(project) {
   const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
   if (dir !== rootAbs && !dir.startsWith(rootAbs + sep3)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync9(dir)) return [];
-  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join8(dir, f)).split(sep3).join(posix4.sep));
+  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join9(dir, f)).split(sep3).join(posix4.sep));
 }
 function loadScenario(project, file2) {
   const abs2 = resolve5(project.root, file2);
   if (!abs2.startsWith(resolve5(project.root) + sep3)) throw new Error("scenario must be inside the project");
-  const raw = JSON.parse(readFileSync5(abs2, "utf8"));
+  const raw = JSON.parse(readFileSync6(abs2, "utf8"));
   if (!isPlainObject3(raw) || !Array.isArray(raw.steps)) throw new Error(`${file2}: a scenario needs "steps": [...]`);
   return { name: typeof raw.name === "string" ? raw.name : file2, steps: raw.steps };
 }
@@ -50090,7 +50104,7 @@ var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function runScenario(session, studio, project, file2) {
   const scenario = loadScenario(project, file2);
   const tools = await session.tools();
-  const outDir = join8(ensureStateDir(project.root), "playtest", (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-"));
+  const outDir = join9(ensureStateDir(project.root), "playtest", (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-"));
   const result = { name: scenario.name, file: file2, ok: true, steps: [], screenshots: [] };
   let playing = false;
   const record2 = (index, step, ok4, detail) => {
@@ -50166,7 +50180,7 @@ async function runScenario(session, studio, project, file2) {
         for (const img of r.images ?? []) {
           mkdirSync4(outDir, { recursive: true });
           const ext = img.mimeType.includes("png") ? "png" : img.mimeType.includes("jpeg") ? "jpg" : "bin";
-          const file3 = join8(outDir, `step${i}-${result.screenshots.length}.${ext}`);
+          const file3 = join9(outDir, `step${i}-${result.screenshots.length}.${ext}`);
           writeFileSync5(file3, Buffer.from(img.data, "base64"));
           result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix4.sep));
         }
@@ -50238,8 +50252,8 @@ async function runScenario(session, studio, project, file2) {
 }
 
 // src/tools/gui-icons.ts
-import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync6, rmSync, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join9, resolve as resolve6, sep as sep4 } from "node:path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join10, resolve as resolve6, sep as sep4 } from "node:path";
 var ICON_DIR = "assets/ui/icons";
 var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function checkIconSet(raw) {
@@ -50290,11 +50304,11 @@ function readIconAtlas(rootAbs, set2) {
   const paths = iconSetPaths(set2);
   const manifestAbs = abs(rootAbs, paths.manifest);
   if (!existsSync10(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
-  const parsed = parseManifest(readFileSync6(manifestAbs, "utf8"));
+  const parsed = parseManifest(readFileSync7(manifestAbs, "utf8"));
   if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
   const manifest = parsed.manifest;
   const pngAbs = abs(rootAbs, paths.png);
-  const stale = existsSync10(pngAbs) && sha256(readFileSync6(pngAbs)) !== manifest.sha256;
+  const stale = existsSync10(pngAbs) && sha256(readFileSync7(pngAbs)) !== manifest.sha256;
   const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
   return {
     manifest,
@@ -50376,8 +50390,8 @@ function iconsMode(rootAbs, a) {
   mkdirSync5(svgDirAbs, { recursive: true });
   writeFileSync6(abs(rootAbs, paths.png), atlas.png);
   writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : void 0)));
-  for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join9(svgDirAbs, `${name}.svg`), svg);
-  for (const file2 of svgsRemoved) rmSync(join9(svgDirAbs, file2));
+  for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join10(svgDirAbs, `${name}.svg`), svg);
+  for (const file2 of svgsRemoved) rmSync(join10(svgDirAbs, file2));
   const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
   return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
     files: paths,
@@ -50395,8 +50409,8 @@ function iconsMode(rootAbs, a) {
 
 // src/tools/motion.ts
 import { createHash as createHash5 } from "node:crypto";
-import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync7, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname, join as join10, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { dirname as dirname2, join as join11, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -53866,7 +53880,7 @@ function instancePathForDir(p, relDir) {
   return [...found.path, ...rest];
 }
 function ownedBy(file2, header) {
-  return !existsSync11(file2) || readFileSync7(file2, "utf8").startsWith(header);
+  return !existsSync11(file2) || readFileSync8(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
   const out = resolve7(rootAbs, runtimeDir, `${name}.luau`);
@@ -53874,9 +53888,9 @@ function writeRuntime(rootAbs, runtimeDir, name) {
   const code = LUAU_RUNTIMES[name];
   const file2 = rel2(rootAbs, out);
   if (existsSync11(out)) {
-    return { file: file2, status: readFileSync7(out, "utf8") === code ? "unchanged" : "kept-existing" };
+    return { file: file2, status: readFileSync8(out, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync6(dirname(out), { recursive: true });
+  mkdirSync6(dirname2(out), { recursive: true });
   writeFileSync7(out, code);
   return { file: file2, status: "written" };
 }
@@ -53944,7 +53958,7 @@ async function animBuild(ctx, a) {
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
     if (!existsSync11(target2)) return fail(`File not found: ${f}`);
-    const qa = analyzeAnimationTree(JSON.parse(readFileSync7(target2, "utf8")));
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync8(target2, "utf8")));
     if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
     const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
     return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n2, q) => n2 + q.issues.length, 0)} issue(s).`, { file: f, qa });
@@ -53957,7 +53971,7 @@ async function animBuild(ctx, a) {
     const configRel = str(a.output) ?? `src/shared/Animations/${(spec2.name ?? "Character").replace(/[^A-Za-z0-9_]/g, "")}AnimConfig.luau`;
     const configOut = inside(rootAbs, configRel, ".luau");
     if (!configOut) return fail("output must be a .luau path inside the project");
-    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname(configOut)));
+    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname2(configOut)));
     const g = compileAnimGraph(spec2, paths);
     const items = Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim()).filter(Boolean));
     const vfxNeeded = [...new Set(items.filter((x) => !x.startsWith("sfx:")).map((x) => x.replace(/^stop:/, "").split("@")[0]))].filter(Boolean);
@@ -53970,9 +53984,9 @@ async function animBuild(ctx, a) {
     if (!driverOut.startsWith(rootAbs + sep5)) return fail("driver path escapes the project");
     if (!ownedBy(configOut, "--!nonstrict\n-- RGblox AnimGraph config")) return fail(`${configRel} exists and was not written by anim_build; pick another output.`);
     if (!ownedBy(driverOut, "--!strict\n-- RGblox AnimGraph driver")) return fail(`${rel2(rootAbs, driverOut)} exists and was not written by anim_build.`);
-    mkdirSync6(dirname(configOut), { recursive: true });
+    mkdirSync6(dirname2(configOut), { recursive: true });
     writeFileSync7(configOut, g.configLuau);
-    mkdirSync6(dirname(driverOut), { recursive: true });
+    mkdirSync6(dirname2(driverOut), { recursive: true });
     writeFileSync7(driverOut, g.driverLuau);
     const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : [], ...sfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "SfxPlayer")] : []];
     return ok(`Wrote AnimGraph ${g.name}: ${rel2(rootAbs, configOut)}, ${rel2(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
@@ -53999,7 +54013,7 @@ async function animBuild(ctx, a) {
     if (!out2) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
     if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync6(dirname(out2), { recursive: true });
+    mkdirSync6(dirname2(out2), { recursive: true });
     writeFileSync7(out2, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
     return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
@@ -54039,7 +54053,7 @@ async function animBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync6(dirname(out), { recursive: true });
+  mkdirSync6(dirname2(out), { recursive: true });
   writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
@@ -54075,7 +54089,7 @@ var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPl
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
 function readTextureManifest(file2) {
   if (!existsSync11(file2)) return void 0;
-  const m = JSON.parse(readFileSync7(file2, "utf8"));
+  const m = JSON.parse(readFileSync8(file2, "utf8"));
   if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file2} is not an RGblox texture manifest`);
   return m;
 }
@@ -54090,9 +54104,9 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
   if (name || id) {
     if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
-    const png = join10(dir, previous.textures[name].file);
+    const png = join11(dir, previous.textures[name].file);
     if (!existsSync11(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
-    const rec = recordTexture(previous, name, new Uint8Array(readFileSync7(png)), id);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync8(png)), id);
     const asset = rec.textures[name].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
     writeFileSync7(manifestFile, prettyJson(rec));
@@ -54102,7 +54116,7 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
   const users = texturePresets();
   const list = GEN_TEXTURE_NAMES.map((n2) => {
     const e = set2.manifest.textures[n2];
-    return { name: n2, file: rel2(rootAbs, join10(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
+    return { name: n2, file: rel2(rootAbs, join11(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
   });
   const recordedCount = list.filter((t) => t.asset).length;
   const head = `${list.length} sheets (${recordedCount} recorded)`;
@@ -54113,9 +54127,9 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
   mkdirSync6(dir, { recursive: true });
   let written = 0;
   for (const n2 of GEN_TEXTURE_NAMES) {
-    const file2 = join10(dir, set2.manifest.textures[n2].file);
+    const file2 = join11(dir, set2.manifest.textures[n2].file);
     const bytes = set2.files[n2];
-    const same = existsSync11(file2) && createHash5("sha256").update(readFileSync7(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    const same = existsSync11(file2) && createHash5("sha256").update(readFileSync8(file2)).digest("hex") === set2.manifest.textures[n2].png;
     if (!same) {
       writeFileSync7(file2, bytes);
       written++;
@@ -54157,13 +54171,13 @@ async function vfxBuild(ctx, a) {
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
     if (!existsSync11(target2)) return fail(`File not found: ${f}`);
-    const qa2 = analyzeVfxTree(JSON.parse(readFileSync7(target2, "utf8")));
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync8(target2, "utf8")));
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
   const texturesDir = resolve7(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
   if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep5)) return fail("textures_dir must be inside the project");
-  const texManifestFile = join10(texturesDir, "vfx-textures.json");
+  const texManifestFile = join11(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
   if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
   if (mode === "runtime") {
@@ -54219,10 +54233,10 @@ async function vfxBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync6(dirname(out), { recursive: true });
+  mkdirSync6(dirname2(out), { recursive: true });
   writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
@@ -54240,8 +54254,8 @@ async function vfxBuild(ctx, a) {
 
 // src/tools/sound.ts
 import { createHash as createHash7 } from "node:crypto";
-import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname2, join as join11, resolve as resolve8, sep as sep6 } from "node:path";
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname3, join as join12, resolve as resolve8, sep as sep6 } from "node:path";
 
 // src/core/audio/dsp.ts
 var FILTER_TYPES = ["lowpass", "highpass", "bandpass", "notch", "allpass", "peaking", "lowshelf", "highshelf"];
@@ -56287,7 +56301,7 @@ function kitFromArgs(a) {
 }
 function readManifest(file2) {
   if (!existsSync12(file2)) return void 0;
-  const m = JSON.parse(readFileSync8(file2, "utf8"));
+  const m = JSON.parse(readFileSync9(file2, "utf8"));
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
@@ -56323,15 +56337,15 @@ async function sfxBuild(ctx, a) {
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   const assetsDir = resolve8(rootAbs, str(a.assets_dir) ?? "assets/sfx");
   if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep6)) return fail("assets_dir must be inside the project");
-  const atlasFile = join11(assetsDir, ATLAS_FILE);
-  const manifestFile = join11(assetsDir, "sfx-atlas.json");
+  const atlasFile = join12(assetsDir, ATLAS_FILE);
+  const manifestFile = join12(assetsDir, "sfx-atlas.json");
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (a .wav path inside the project).");
     const target2 = inside(rootAbs, f, ".wav");
     if (!target2) return fail("file must be a .wav path inside the project");
     if (!existsSync12(target2)) return fail(`File not found: ${f}`);
-    const report = analyzeWav(new Uint8Array(readFileSync8(target2)));
+    const report = analyzeWav(new Uint8Array(readFileSync9(target2)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
   }
@@ -56348,9 +56362,9 @@ async function sfxBuild(ctx, a) {
     const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
     const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
     if (!a.write) return ok(`Dry run music loop ${head2}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
-    const dir = join11(assetsDir, "music");
-    const wavFile = join11(dir, `${name}.wav`);
-    const sideFile = join11(dir, `${name}.json`);
+    const dir = join12(assetsDir, "music");
+    const wavFile = join12(dir, `${name}.wav`);
+    const sideFile = join12(dir, `${name}.json`);
     if (existsSync12(wavFile) && !existsSync12(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
     const wav = encodeWav(r.samples, r.sampleRate);
     mkdirSync7(dir, { recursive: true });
@@ -56369,7 +56383,7 @@ async function sfxBuild(ctx, a) {
     if (!existsSync12(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
     const id = str(a.asset);
     if (!id) return fail("mode=record requires asset (the id Roblox gave the uploaded atlas, rbxassetid://...).");
-    const recorded = recordAtlas(previous, new Uint8Array(readFileSync8(atlasFile)), id);
+    const recorded = recordAtlas(previous, new Uint8Array(readFileSync9(atlasFile)), id);
     if (!a.write) return ok(`Dry run: would record ${recorded.asset} for ${rel2(rootAbs, atlasFile)} (${Object.keys(recorded.cues).length} cue(s)).`, { dry_run: true, asset: recorded.asset, cues: Object.keys(recorded.cues) });
     writeFileSync8(manifestFile, prettyJson(recorded));
     return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
@@ -56381,15 +56395,15 @@ async function sfxBuild(ctx, a) {
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
     if (existsSync12(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync12(atlasFile) && sha2563(new Uint8Array(readFileSync8(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    const unchanged = existsSync12(atlasFile) && sha2563(new Uint8Array(readFileSync9(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
     mkdirSync7(assetsDir, { recursive: true });
     if (!unchanged) writeFileSync8(atlasFile, res2.wav);
     writeFileSync8(manifestFile, prettyJson(res2.manifest));
     const split = [];
     if (a.split) {
-      mkdirSync7(join11(assetsDir, "cues"), { recursive: true });
+      mkdirSync7(join12(assetsDir, "cues"), { recursive: true });
       for (const [name, wav] of Object.entries(res2.files)) {
-        const f = join11(assetsDir, "cues", `${name}.wav`);
+        const f = join12(assetsDir, "cues", `${name}.wav`);
         writeFileSync8(f, wav);
         split.push(rel2(rootAbs, f));
       }
@@ -56417,9 +56431,9 @@ async function sfxBuild(ctx, a) {
   const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
   const out = inside(rootAbs, outRel, ".luau");
   if (!out) return fail("output must be a .luau path inside the project");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname3(out)));
   const notes = [];
-  if (!libPath) notes.push(`${rel2(rootAbs, dirname2(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname3(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
   else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
   const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
   const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
@@ -56427,7 +56441,7 @@ async function sfxBuild(ctx, a) {
     return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
   }
   if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
-  mkdirSync7(dirname2(out), { recursive: true });
+  mkdirSync7(dirname3(out), { recursive: true });
   writeFileSync8(out, res.configLuau);
   const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
@@ -56448,15 +56462,15 @@ async function sfxBuild(ctx, a) {
 }
 
 // src/tools/skills.ts
-import { existsSync as existsSync13, readdirSync as readdirSync6, readFileSync as readFileSync9 } from "node:fs";
-import { dirname as dirname3, join as join12, resolve as resolve9, sep as sep7 } from "node:path";
-import { fileURLToPath } from "node:url";
-var here = dirname3(fileURLToPath(import.meta.url));
+import { existsSync as existsSync13, readdirSync as readdirSync6, readFileSync as readFileSync10 } from "node:fs";
+import { dirname as dirname4, join as join13, resolve as resolve9, sep as sep7 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+var here = dirname4(fileURLToPath2(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
-    env.CLAUDE_PLUGIN_ROOT ? join12(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
-    env.PLUGIN_ROOT ? join12(env.PLUGIN_ROOT, "skills") : void 0,
+    env.CLAUDE_PLUGIN_ROOT ? join13(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
+    env.PLUGIN_ROOT ? join13(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
     resolve9(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
@@ -56476,8 +56490,8 @@ function listSkills(skillsDir) {
   const entries = [];
   for (const d of readdirSync6(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync13(join12(root, d.name, "SKILL.md"))) continue;
-    const refsDir = join12(root, d.name, "references");
+    if (!existsSync13(join13(root, d.name, "SKILL.md"))) continue;
+    const refsDir = join13(root, d.name, "references");
     let refs;
     if (existsSync13(refsDir)) {
       const files = readdirSync6(refsDir).filter((f) => f.endsWith(".md")).sort();
@@ -56502,7 +56516,7 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (!existsSync13(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync9(target2, "utf8");
+  const raw = readFileSync10(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -56744,8 +56758,8 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
-import { dirname as dirname4, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
+import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync11, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname5, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -56787,7 +56801,7 @@ function computePull(project, captured, scope) {
   const writeFile = (relFile, content, instance, note) => {
     const abs2 = safeJoin(project.root, "", relFile);
     if (existsSync14(abs2)) {
-      const cur = readFileSync10(abs2, "utf8");
+      const cur = readFileSync11(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -56930,7 +56944,7 @@ function applyPull(project, plan) {
     if (w.dir) {
       mkdirSync8(abs2, { recursive: true });
     } else {
-      mkdirSync8(dirname4(abs2), { recursive: true });
+      mkdirSync8(dirname5(abs2), { recursive: true });
       writeFileSync9(abs2, w.content ?? "");
     }
     written.push(toRel(project.root, abs2));
@@ -57226,11 +57240,12 @@ function registerTools(server, ctx) {
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
     async (a) => {
-      const out = { rgblox: VERSION, node: process.version };
+      const version2 = installedVersion();
+      const out = { rgblox: version2, node: process.version };
       const session = ctx.session();
       out.transport = session.transport.describe();
       out.guard = serverGuardMode(ctx.env);
-      let summary = `RGblox ${VERSION}, transport ${session.transport.kind}, guard ${out.guard}`;
+      let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
@@ -57357,7 +57372,7 @@ function registerTools(server, ctx) {
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
       const out = resolve11(p.root, a.output ?? "sourcemap.json");
       if (!out.startsWith(resolve11(p.root) + sep9) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync9(dirname5(out), { recursive: true });
+      mkdirSync9(dirname6(out), { recursive: true });
       writeFileSync10(out, JSON.stringify(sm) + "\n");
       return ok(`Wrote ${relative6(p.root, out).split(sep9).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep9).join(posix7.sep), nodes });
     }
@@ -57527,7 +57542,7 @@ function registerTools(server, ctx) {
       const outRel = a.output ?? "build/place.rbxl";
       const out = resolve11(p.root, outRel);
       if (!out.startsWith(resolve11(p.root) + sep9) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync9(dirname5(out), { recursive: true });
+      mkdirSync9(dirname6(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -57596,7 +57611,7 @@ function registerTools(server, ctx) {
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
     const out = resolve11(rootAbs, outRel);
     if (!out.startsWith(rootAbs + sep9) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
-    mkdirSync9(dirname5(out), { recursive: true });
+    mkdirSync9(dirname6(out), { recursive: true });
     writeFileSync10(out, prettyJson(node2));
     const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
     const land2 = studioLanding(rootAbs, rel3, "Workspace");
@@ -57642,7 +57657,7 @@ function registerTools(server, ctx) {
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync11(target2, "utf8"));
+        const model = JSON.parse(readFileSync12(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -57670,7 +57685,7 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname5(out), { recursive: true });
+      mkdirSync9(dirname6(out), { recursive: true });
       writeFileSync10(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
@@ -57723,7 +57738,7 @@ function registerTools(server, ctx) {
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync11(target2, "utf8"));
+        const model = JSON.parse(readFileSync12(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -57773,7 +57788,7 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname5(out), { recursive: true });
+      mkdirSync9(dirname6(out), { recursive: true });
       writeFileSync10(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let controllerRel;
@@ -57781,7 +57796,7 @@ function registerTools(server, ctx) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
         const ctrlOut = resolve11(rootAbs, ctrlOutRel);
         if (!ctrlOut.startsWith(rootAbs + sep9) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync9(dirname5(ctrlOut), { recursive: true });
+        mkdirSync9(dirname6(ctrlOut), { recursive: true });
         writeFileSync10(ctrlOut, res.controller);
         controllerRel = relative6(rootAbs, ctrlOut).split(sep9).join(posix7.sep);
       }
@@ -57841,7 +57856,7 @@ function registerTools(server, ctx) {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
         const lOut = resolve11(rootAbs, lOutRel);
         if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync9(dirname5(lOut), { recursive: true });
+        mkdirSync9(dirname6(lOut), { recursive: true });
         writeFileSync10(lOut, rig.luauApplier);
         const rel4 = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
         return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
@@ -57851,7 +57866,7 @@ function registerTools(server, ctx) {
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync11(target2, "utf8"));
+        const model = JSON.parse(readFileSync12(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -57885,7 +57900,7 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname5(out), { recursive: true });
+      mkdirSync9(dirname6(out), { recursive: true });
       writeFileSync10(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let terrainRel;
@@ -57893,7 +57908,7 @@ function registerTools(server, ctx) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
         const tOut = resolve11(rootAbs, tOutRel);
         if (!tOut.startsWith(rootAbs + sep9) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync9(dirname5(tOut), { recursive: true });
+        mkdirSync9(dirname6(tOut), { recursive: true });
         writeFileSync10(tOut, res.terrainScript);
         terrainRel = relative6(rootAbs, tOut).split(sep9).join(posix7.sep);
       }
@@ -57902,7 +57917,7 @@ function registerTools(server, ctx) {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
         const lOut = resolve11(rootAbs, lOutRel);
         if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync9(dirname5(lOut), { recursive: true });
+        mkdirSync9(dirname6(lOut), { recursive: true });
         writeFileSync10(lOut, res.lightingRig.luauApplier);
         lightingRel = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
       }
@@ -57971,7 +57986,7 @@ function serverInstructions(mode) {
 }
 var SERVER_INSTRUCTIONS = serverInstructions("ask");
 function createServer(ctx = defaultContext()) {
-  const server = new McpServer({ name: "rgblox", version: VERSION }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
+  const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
   const tools = registerTools(server, ctx);
   return { server, tools };
 }

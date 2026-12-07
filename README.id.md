@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
-  <img src="https://img.shields.io/badge/version-0.1.0--alpha-fbbf24" alt="Versi 0.1.0-alpha">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-2dd4bf" alt="Versi 0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
@@ -128,6 +128,14 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 
 **Selesai.** Buka sesi Claude Code baru di folder game Anda dan ketik **"check my RGblox setup"**.
 
+> [!IMPORTANT]
+> **Memasang RGblox sebelum 7 Desember 2026?** Salinan Anda tidak pernah ter-update: Claude Code hanya mengganti plugin jika versinya berubah, dan versi RGblox tidak pernah berubah. Perbaikan setelahnya tidak ada di salinan itu, misalnya guard yang tidak bertanya lagi di mode bypass permissions. Update sekali di terminal, lalu restart Claude Code ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)):
+>
+> ```bash
+> claude plugin marketplace update rgblox
+> claude plugin update rgblox@rgblox
+> ```
+
 > [!TIP]
 > **Pakai Google Antigravity?** Jalankan `agy plugin install https://github.com/RidTheWann/RGblox`, lalu lakukan langkah 2.
 
@@ -144,6 +152,7 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
   ```
 
 - **Google Antigravity secara manual:** salin `plugins/rgblox` ke `.agents/plugins/rgblox`.
+- **Update:** jalankan `claude plugin marketplace update rgblox` dan `claude plugin update rgblox@rgblox`, lalu restart Claude Code. Versi RGblox berubah setiap kali isi plugin berubah, jadi setiap update membawa versi terbaru; `/plugin` juga bisa menyalakan auto-update untuk marketplace RGblox (mati secara default untuk marketplace selain milik Anthropic). "check my RGblox setup" menampilkan versi yang Anda jalankan.
 - **Disarankan juga:** plugin/MCP server resmi **Roblox Studio**, untuk playtest dan inspeksi interaktif.
 - **Mulai folder game baru:** `/rgblox:init new NamaGame` (Claude Code) atau `/init new NamaGame` (Antigravity). Pakai `adopt` alih-alih `new` untuk proyek yang sudah ada.
 - **Cek tambahan (opsional):** pasang [Rokit](https://github.com/rojo-rbx/rokit), lalu jalankan `rokit install` di folder game untuk StyLua, selene, luau-lsp, dan Lune. RGblox tetap jalan tanpa semua itu.
@@ -266,12 +275,12 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 ## Status proyek
 
-RGblox masih **alpha (`0.1.0-alpha`)**. Inilah yang sudah terbukti, dan bagaimana caranya:
+RGblox **0.1.0** adalah rilis pertamanya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
 
 | Status | Apa | Bukti |
 | --- | --- | --- |
-| **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R3 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, kelima builder, runtime Luau, dan kontrak plugin | **291 test otomatis**, **233 trigger + 22 outcome eval**, dijalankan di CI |
+| **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **364 test otomatis**, **244 trigger + 23 outcome eval**, dijalankan di CI |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
 <details>
@@ -314,7 +323,7 @@ RGblox tidak pernah menyimpan atau mem-publish place Anda dan tidak pernah meng-
 <details>
 <summary><b>Ada yang tidak jalan. Apa yang harus saya lakukan?</b></summary>
 
-Ketik **"check my RGblox setup"**: RGblox melaporkan apa yang sudah terhubung dan apa yang kurang. Jika Studio tidak ditemukan, pastikan **Enable Studio as MCP server** menyala (langkah 2). Jika masih belum beres, [buka issue](https://github.com/RidTheWann/RGblox/issues) berisi hasil cek tersebut.
+Ketik **"check my RGblox setup"**: RGblox melaporkan apa yang sudah terhubung dan apa yang kurang. Jika Studio tidak ditemukan, pastikan **Enable Studio as MCP server** menyala (langkah 2). Jika RGblox masih bertanya di mode bypass permissions, atau perbaikan yang Anda baca belum ada, update RGblox (lihat "Memasang RGblox sebelum 7 Desember 2026?" di atas). Jika masih belum beres, [buka issue](https://github.com/RidTheWann/RGblox/issues) berisi hasil cek tersebut.
 </details>
 
 ## Untuk developer
@@ -419,7 +428,11 @@ flowchart LR
 [010 World building dan 3D detail mikro](docs/adr/ADR-010-world-building-and-micro-detail-3d.md) ·
 [011 Animasi karakter dan VFX ala Niagara](docs/adr/ADR-011-character-animation-and-vfx-engine.md) ·
 [012 Handoff guard mengikuti bypass permissions](docs/adr/ADR-012-guard-handoff-mode.md) ·
-[013 Sistem desain GUI, ikon orisinal, dan aturan tanpa emoji](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md)
+[013 Sistem desain GUI, ikon orisinal, dan aturan tanpa emoji](docs/adr/ADR-013-gui-design-system-icons-no-emoji.md) ·
+[014 Engine efek suara](docs/adr/ADR-014-sound-effects-engine.md) ·
+[015 Peningkatan builder dan pipeline](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
+[016 Pembuatan aset prosedural](docs/adr/ADR-016-procedural-asset-generation.md) ·
+[017 Versi plugin mengikuti isinya](docs/adr/ADR-017-plugin-version-follows-content.md)
 
 </details>
 
@@ -430,7 +443,7 @@ flowchart LR
 cd packages/mcp-server
 npm ci --ignore-scripts
 npm run typecheck
-npm run build                         # Membuat ulang plugins/rgblox/dist (CI mengecek drift dan lisensi permisif)
+npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
 npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-291 test jalan

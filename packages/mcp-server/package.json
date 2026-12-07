@@ -1,6 +1,6 @@
 {
   "name": "@rgblox/mcp-server",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0",
   "private": true,
   "description": "RGblox MCP server and hooks (bundled into plugins/rgblox/dist), plus the test-only MockStudio.",
   "type": "module",

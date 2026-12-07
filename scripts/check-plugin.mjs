@@ -4,6 +4,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { CLAUDE_MANIFEST, pluginContentVersion } from "../packages/mcp-server/scripts/plugin-version.ts";
+import { VERSION } from "../packages/mcp-server/src/version.ts";
 
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const plugin = join(root, "plugins", "rgblox");
@@ -97,8 +99,15 @@ for (const name of [
 for (const name of ["mcp__plugin_roblox-studio_windows__script_read", "mcp__plugin_rgblox_rgblox__studio_diff", "Bash"]) if (guard.test(name)) err(`guard matcher should not match ${name}`);
 if (hooks.PreToolUse[0].hooks[0].onFailure !== "block") err("guard hook must use onFailure: block");
 
-// Antigravity plugin parity checks (.antigravity-plugin/plugin.json, mcp_config.json, hooks.json, rules/AGENTS.md).
+// Claude Code updates an installed copy only when the manifest's version changes (ADR-017): it must be the content
+// version that `npm run build` stamps, or users keep an old copy (owner report R5: an old guard still asked in bypass).
 const claudeManifest = JSON.parse(readFileSync(join(plugin, ".claude-plugin", "plugin.json"), "utf8"));
+const contentVersion = pluginContentVersion(plugin, VERSION);
+if (claudeManifest.version !== contentVersion) {
+  err(`${CLAUDE_MANIFEST}: version ${JSON.stringify(claudeManifest.version)} is stale; the plugin's files give "${contentVersion}". Run npm run build in packages/mcp-server`);
+}
+
+// Antigravity plugin parity checks (.antigravity-plugin/plugin.json, mcp_config.json, hooks.json, rules/AGENTS.md).
 const agyManifestPath = join(plugin, ".antigravity-plugin", "plugin.json");
 if (!existsSync(agyManifestPath)) {
   err("missing .antigravity-plugin/plugin.json");
@@ -108,7 +117,8 @@ if (!existsSync(agyManifestPath)) {
     if (!agyManifest[k]) err(`.antigravity-plugin/plugin.json: missing ${k}`);
   }
   if (agyManifest.name !== claudeManifest.name) err(".antigravity-plugin/plugin.json: name must match .claude-plugin/plugin.json");
-  if (agyManifest.version !== claudeManifest.version) err(".antigravity-plugin/plugin.json: version must match .claude-plugin/plugin.json");
+  // ADR-017: Antigravity keeps the base version; Claude Code's carries the content hash after "+".
+  if (agyManifest.version !== VERSION) err(`.antigravity-plugin/plugin.json: version must be the base version ${VERSION} (packages/mcp-server/src/version.ts)`);
   if (agyManifest.logo && !existsSync(join(plugin, agyManifest.logo))) err(`.antigravity-plugin/plugin.json: logo ${agyManifest.logo} not found`);
   if (!Array.isArray(agyManifest.suggestedPrompts) || agyManifest.suggestedPrompts.length < 1 || agyManifest.suggestedPrompts.length > 3 || agyManifest.suggestedPrompts.some((p) => typeof p !== "string" || !p.trim())) {
     err(".antigravity-plugin/plugin.json: suggestedPrompts must be 1-3 non-empty strings");

@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { serverGuardMode, type ServerGuard } from "./core/guard-mode.ts";
 import { defaultContext, type ToolContext } from "./tools/context.ts";
 import { registerTools } from "./tools/registry.ts";
-import { VERSION } from "./version.ts";
+import { installedVersion } from "./version.ts";
 
 const FLOW: Record<ServerGuard, string> = {
   ask: "Flow: edit->verify_static->studio_diff->studio_push(dry-run, then confirm=plan_hash after user approval).",
@@ -31,7 +31,7 @@ export function serverInstructions(mode: ServerGuard): string {
 export const SERVER_INSTRUCTIONS = serverInstructions("ask");
 
 export function createServer(ctx: ToolContext = defaultContext()): { server: McpServer; tools: string[] } {
-  const server = new McpServer({ name: "rgblox", version: VERSION }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
+  const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
   const tools = registerTools(server, ctx);
   return { server, tools };
 }

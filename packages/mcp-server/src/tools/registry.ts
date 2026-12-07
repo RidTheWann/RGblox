@@ -21,7 +21,7 @@ import { PlanOnlyRequired, StudioUnavailable } from "../transport/types.ts";
 import { TargetAmbiguous } from "../transport/session.ts";
 import { run, which } from "../util/exec.ts";
 import { prettyJson } from "../util/json.ts";
-import { VERSION } from "../version.ts";
+import { installedVersion } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
@@ -73,13 +73,15 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (a) => {
-      const out: Record<string, unknown> = { rgblox: VERSION, node: process.version };
+      // The installed copy's version (ADR-017): a copy that missed updates shows here.
+      const version = installedVersion();
+      const out: Record<string, unknown> = { rgblox: version, node: process.version };
       const session = ctx.session();
       out.transport = session.transport.describe();
       // ADR-012: "handoff" (Antigravity) lets the agent confirm clean dry runs without a yes; "bypass" (Claude Code) does
       // so only while the session runs with bypass permissions, as the guard notes on each dry run.
       out.guard = serverGuardMode(ctx.env);
-      let summary = `RGblox ${VERSION}, transport ${session.transport.kind}, guard ${out.guard}`;
+      let summary = `RGblox ${version}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject: LoadedProject | undefined;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir as string | undefined));

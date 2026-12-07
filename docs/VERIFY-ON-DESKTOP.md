@@ -27,6 +27,22 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 23 skills,
 5 agents, hooks and 1 MCP server (21 tools).
 
+## 1b. Update an older install (ADR-017)
+
+Until 2026-12-07 RGblox's version was always `0.1.0-alpha.0`, so Claude Code never replaced a copy installed before
+then. In a terminal:
+
+```
+claude plugin marketplace update rgblox
+claude plugin update rgblox@rgblox
+```
+
+Expected: `Plugin "rgblox" updated from 0.1.0-alpha.0 to 0.1.0+<12 hex digits>` (or "already at the latest version"
+with that same `+<hash>` version; a copy updated between the fix and the release shows `0.1.0-alpha.0+<hash>` first). Restart Claude Code. The doctor table (step 2) shows the same version as
+`plugins/rgblox/.claude-plugin/plugin.json` on GitHub's main. After a later RGblox change, the same commands update
+again. Antigravity: update or reinstall RGblox and record what its plugin manager did (its manifest keeps the base
+version, `0.1.0`).
+
 ## 2. Doctor
 
 In any folder: ask "check my RGblox setup" (or `/rgblox:doctor`).
@@ -95,7 +111,8 @@ versions endpoint, the guard **denies** it.
 ### 9b. Handoff under bypass permissions
 
 Claude Code hands off only when the session runs with bypass permissions; every other mode, auto included, keeps
-RGblox's prompts. Use a scratch place.
+RGblox's prompts. Use a scratch place. Do step 1b first: a copy installed before 2026-12-04 has no handoff at all, and
+before 2026-12-07 no update could replace it (owner report R5).
 
 1. Start Claude Code in auto mode (or Manual). Repeat step 9's `workspace.Baseplate:Destroy()`. Expected: the RGblox
    `ask` prompt appears; in auto mode it ends with "RGblox's guard asks in every permission mode except bypass
@@ -287,6 +304,7 @@ format (`.model.json` or Luau builder) used.
 | # | Check | Date | Studio version | OS | Result | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Install from marketplace | | | | | |
+| 1b | Update an older install (version gains `+<hash>`; a later change updates again) | | | | | See owner report R5 |
 | 2 | Doctor | | | | | |
 | 3 | Init + verify | | | | | |
 | 4 | Selftest (paste checks) | | | | | |
@@ -324,3 +342,4 @@ does not cover.
 | R2 | 2026-12-04 | Claude Code Desktop (followed from the Claude app over Remote Control), Claude Opus 5.5, effort max | RGblox's slash VFX and sword-slash animation, used directly in the owner's game project (the sword game shown in Play). Built in the session "Animasi tebasan dengan RGblox" (sword-slash animation with RGblox): an RGblox slash wave (bent Beam and RGblox glow) tried in two variants on a dark floor, and rigs in sword-slash poses | Used directly in the game project, as the owner confirms; the session put the final slash wave in Studio. It reported that RGblox's bent Beam rendered as a vertical ribbon instead of a crescent, and that the particles did not run in Edit mode (expected: burst emitters have `Rate` 0 until `VfxPlayer` emits them in Play). It kept a reworked variant: a thinned vertical ribbon with a neon core, RGblox's glow and a -16° tilt that matches the new animation | The owner's confirmation; `docs/evidence/2026-12-04-claude-code-session.jpg`, `docs/evidence/2026-12-04-claude-code-slash-vfx-variants.jpg`, `docs/evidence/2026-12-04-claude-code-slash-poses.jpg`, `docs/evidence/2026-12-04-claude-code-game-play.jpg` | Transport (native push, plan-only or Roblox's tools), AnimGraph blending, marker events and IK, Claude Code and Studio versions, OS, and steps 1-14 |
 | R3 | 2026-12-04 | Not stated (the owner uses Google Antigravity and Claude Code Desktop, as in R1 and R2) | RGblox in the development of the owner's games in Roblox Studio | Used for development in Roblox Studio, as the owner confirms | The owner's statement in a Claude Code session on 2026-12-04 that RGblox has been used for development in Roblox Studio, together with R1 and R2 | Which tools, transport and project mode were used; Studio Undo, conflicts, guard prompts, handoff and several Studios (steps 6-11); the GUI icons, styles and screens merged on 2026-12-04 in PR #9 (steps 15-17) |
 | R4 | 2026-12-05 | Not stated | RGblox 3D output in the owner's game, as the owner reports: voxel pets (a white wolf with a red collar, a three-headed black hound with lava cracks, a golden bird with a halo) on display pedestals, with stalls, a torii-style frame and a light beam around them. The tool is not stated; the voxel creatures match R1's `model_build` output | The models render in Roblox Studio with lighting and shadows, per the owner's screenshots | `docs/evidence/2026-12-05-voxel-pets-wolf.jpg`, `docs/evidence/2026-12-05-voxel-pets-hound.jpg`, `docs/evidence/2026-12-05-voxel-pets-bird.jpg` | Which tool and version built them (the `voxel` node kind and welded assemblies merged on 2026-12-05 in PR #14 are not shown to be used), transport, project mode, Studio version, OS, and steps 1-24 |
+| R5 | 2026-12-07 | Claude Code (with bypass permissions, as the owner reports) | Roblox Studio's `execute_luau` through Claude Code, with RGblox's guard | RGblox's guard still asked before running code although the session ran with bypass permissions. Cause (ADR-017): Claude Code kept the copy from the first install because RGblox's version never changed, and a copy from before ADR-012 asks in every mode. Reproduced headless with Claude Code 2.1.337: such a copy answers `ask` ("execute_luau (Edit) in Roblox Studio: this code deletes instances...") under `bypassPermissions`, and `claude plugin update` kept it ("already at the latest version (0.1.0-alpha.0)") until the version carried the content hash | The owner's report in a Claude Code session on 2026-12-07; ADR-017's reproduction | The owner's installed version and its date, Claude Code Desktop's version and the hook input it sends; whether the update (step 1b) removes the prompt on the owner's machine |
