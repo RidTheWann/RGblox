@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/version-0.1.0--alpha-fbbf24" alt="Version 0.1.0-alpha">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-2dd4bf" alt="Version 0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Contributors"></a>
@@ -275,12 +275,12 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 ## Project status
 
-RGblox is **alpha (`0.1.0-alpha`)**. Here is exactly what has been proven, and how:
+RGblox **0.1.0** is its first release ([changelog](CHANGELOG.md)). Here is exactly what has been proven, and how:
 
 | Status | What | Evidence |
 | --- | --- | --- |
-| **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R3 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all five builders, the Luau runtimes and the plugin contracts | **291 automated tests**, **233 trigger + 22 outcome evals**, run in CI |
+| **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **364 automated tests**, **244 trigger + 23 outcome evals**, run in CI |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
 <details>

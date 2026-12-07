@@ -62,9 +62,9 @@ git marketplace served over smart HTTP (the same code path as a GitHub marketpla
 - The installed copy says which build it is: the MCP server reads the manifest beside its bundle and reports that
   version in `rgblox_status` (`rgblox` and the summary line) and as its MCP server version. The doctor skill warns
   when the version has no hash (a copy from before this change) and gives the update commands.
-- Antigravity's manifest keeps the base version (`0.1.0-alpha.0`): `agy` was not available to validate a version with
-  build metadata, and how Antigravity decides to update a plugin is not documented. `check-plugin.mjs` checks it
-  against `VERSION`.
+- Antigravity's manifest keeps the base version (`VERSION` in `src/version.ts`: `0.1.0-alpha.0` when this was
+  decided, `0.1.0` from ADR-018): `agy` was not available to validate a version with build metadata, and how
+  Antigravity decides to update a plugin is not documented. `check-plugin.mjs` checks it against `VERSION`.
 - Users who installed before this change must update once by hand, as the README says:
   `claude plugin marketplace update rgblox`, `claude plugin update rgblox@rgblox`, then restart Claude Code. From then
   on each update that finds a changed plugin installs it.

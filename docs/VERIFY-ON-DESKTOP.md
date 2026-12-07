@@ -37,11 +37,11 @@ claude plugin marketplace update rgblox
 claude plugin update rgblox@rgblox
 ```
 
-Expected: `Plugin "rgblox" updated from 0.1.0-alpha.0 to 0.1.0-alpha.0+<12 hex digits>` (or "already at the latest
-version" with that same `+<hash>` version). Restart Claude Code. The doctor table (step 2) shows the same version as
+Expected: `Plugin "rgblox" updated from 0.1.0-alpha.0 to 0.1.0+<12 hex digits>` (or "already at the latest version"
+with that same `+<hash>` version; a copy updated between the fix and the release shows `0.1.0-alpha.0+<hash>` first). Restart Claude Code. The doctor table (step 2) shows the same version as
 `plugins/rgblox/.claude-plugin/plugin.json` on GitHub's main. After a later RGblox change, the same commands update
-again. Antigravity: update or reinstall RGblox and record what its plugin manager did (its manifest keeps
-`0.1.0-alpha.0`).
+again. Antigravity: update or reinstall RGblox and record what its plugin manager did (its manifest keeps the base
+version, `0.1.0`).
 
 ## 2. Doctor
 

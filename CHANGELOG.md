@@ -1,0 +1,39 @@
+# Changelog
+
+Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.org). In Claude Code the plugin's
+version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
+update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
+
+## 0.1.0 (2026-12-07)
+
+First release, at the owner's request. It is the `0.1.0-alpha.0` line, finished, with the fix below.
+
+- **Studio sync**: `studio_diff`, `studio_push` and `studio_pull` with a dry run by default, a `plan_hash` confirmation
+  and snapshots for undo; a selftest in a temporary folder.
+- **Checks**: a headless Luau ladder (StyLua, selene, luau-lsp, Lune), playtest scenarios, project inspection and
+  validation, Rojo builds (Rojo is optional).
+- **Builders**: 3D models, GUI (themes, styles, palettes, screen templates, 64 original icons), worlds and terrain,
+  character animation (clips, AnimGraph, IK), VFX and SFX, each with its own QA rules.
+- **Plugin**: 21 MCP tools, 23 skills, 5 agents, token-saver shorthands, and hooks: a fail-closed guard before Studio
+  writes that hands off in bypass permissions ([ADR-012](docs/adr/ADR-012-guard-handoff-mode.md)), and Luau formatting
+  and linting after edits. One plugin folder serves Claude Code and Google Antigravity.
+- **Fixed**: installed copies never updated, because the plugin's version never changed; a copy from before ADR-012
+  kept asking before running code under bypass permissions (owner report R5). The version now follows the plugin's
+  files, and `rgblox_status` and the doctor show which copy is installed.
+- **Plugin directory**: the plugin folder's README says what RGblox runs, reads, writes and sends, and CI runs the
+  directory's pre-checks ([ADR-018](docs/adr/ADR-018-release-and-plugin-directory.md)).
+
+What is proven, and what is not yet: [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md). Studio behaviour beyond the
+owner reports stays unverified until [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) is run.
+
+### Updating from 0.1.0-alpha.0
+
+Claude Code kept copies installed before 2026-12-07 on `0.1.0-alpha.0`. Update once in a terminal, then restart
+Claude Code:
+
+```
+claude plugin marketplace update rgblox
+claude plugin update rgblox@rgblox
+```
+
+Google Antigravity: update RGblox through its plugin manager, or run the README's install command again.
