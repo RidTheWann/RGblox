@@ -701,7 +701,7 @@
             "type": "boolean"
           },
           "emit_controller": {
-            "description": "Also generate --!strict Luau TweenService + gamepad controller.",
+            "description": "Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus.",
             "type": "boolean"
           },
           "controller_output": {

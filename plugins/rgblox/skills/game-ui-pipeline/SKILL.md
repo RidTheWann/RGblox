@@ -96,10 +96,11 @@ Load `rgblox:ui`. Build every screen with the spec's theme object, the game's ow
 - Dry run first (`write: false`). Write only screens that are new or that the owner asked to replace, each to its own
   `output`.
 - The UI shows server state and sends requests; purchases, rewards and upgrades are checked on the server.
-- Modals: with `emit_controller: true` a modal panel fades, closes on Escape or ButtonB and gives gamepads a first
-  selection, but nothing stops input reaching what is behind it. Give each modal screen a `DisplayOrder` above the
-  HUD's (`blueprint: { "displayOrder": 10 }` beside the `template`) and add the blocker in
-  `references/registry-and-report.md`; check it with `verify_static` and test it in play (phase 6).
+- Modals: with `emit_controller: true` every panel straight under its screen that holds a `CloseButton` is a modal.
+  The controller adds a backdrop that takes clicks and taps, closes only the topmost modal on Escape or ButtonB, keeps
+  gamepad focus inside it and hands it back on close. Give each modal screen a `DisplayOrder` above the HUD's
+  (`blueprint: { "displayOrder": 10 }` beside the `template`) and add no second blocker. For a panel `gui_build` did
+  not make, use the helper in `references/registry-and-report.md`. Test modals in play (phase 6).
 
 ## Phase 5: motion
 

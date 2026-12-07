@@ -1,4 +1,4 @@
-# Style spec, asset registry, statuses and the modal blocker
+# Style spec, asset registry, statuses and modals
 
 Both files live in the project, beside the icon atlas, so every session and every helper reads the same look and the
 same list of assets. They are plain JSON: keep them sorted and small, and update them in the same step as the work.
@@ -97,7 +97,7 @@ are claims about Verified items only. A reference image is `registered`, not on 
 | Item | Kind | Status | Evidence | Next step (who) |
 | --- | --- | --- | --- | --- |
 | ShopGui | screen | Implemented | ui/ShopGui.model.json; QA A 96/100 at phone, tablet, desktop | push, then emulator screenshots (owner) |
-| ShopModal blocker | script | Tested | verify_playtest shop-modal.json passed; screenshots in .rgblox/playtest/ | compare with the reference (owner) |
+| ShopGui modal handling | script | Tested | verify_playtest shop-modal.json passed; screenshots in .rgblox/playtest/ | compare with the reference (owner) |
 | icons | icon-atlas | Imported | rbxassetid://1234567890 | none |
 | panel-frame | frame | Generated | assets/ui/frames/panel.png, sha256 ... | upload, record the id (owner) |
 
@@ -106,43 +106,62 @@ Unverified: <each item below Verified, and why>.
 Owner to do: <uploads, pushes, playtests, approvals>.
 ```
 
-## Modal blocker: stop input reaching what is behind a modal
+## Modals: what the controller does, and hand-built panels
 
-`gui_build`'s screens put the modal panel straight under its `ScreenGui` (`ShopGui` > `ShopModal`), and its controller
-fades the panel in and out by its `Visible` property. To make a modal block the interface below it:
+With `emit_controller: true`, `gui_build`'s controller treats every panel that sits straight under its `ScreenGui` and
+holds a `CloseButton` as a modal (`ShopGui` > `ShopModal`). Open one by making it `Visible` or by enabling its screen.
+While it is shown, the controller:
 
-1. Give the modal's screen a `DisplayOrder` above the HUD's: `blueprint: { "displayOrder": 10 }` beside its
-   `template` (screens default to 0).
-2. Call the function below once from the screen's client script, with the panel and the gameplay keys to hold while
-   it is open (an empty list sinks none). It adds a dimmed full-screen button under the panel that takes clicks and
-   taps, frees the mouse in first person, keeps gamepad selection inside the panel, and sinks the listed keys for
-   `ContextActionService` bindings of a lower priority. Scripts that read `UserInputService` directly still see those
-   keys: they should check that no modal is open.
-3. Test it in play (phase 6): with the modal open, click and tap where HUD buttons sit, move the gamepad selection
-   to every edge, and press the sunk keys. Until that run passes, the blocker is Implemented, not Tested.
+- puts a dimmed full-screen backdrop just under it that takes clicks and taps, so the HUD and anything else drawn
+  under it get none. A tap on the backdrop does not close the modal; `CLOSE_ON_BACKDROP` at the top of the script
+  turns that on.
+- binds Escape and ButtonB through `ContextActionService` at High priority. The latest binding runs first and sinks
+  the key, so one press closes only the topmost modal, across screens too, and HUD bindings to those keys stay quiet.
+- closes the modal on the ButtonB press the engine uses to clear a gamepad selection inside it (Roblox's gamepad
+  guide says ButtonB cancels GUI selections, so that press may never reach `ContextActionService`).
+- starts gamepad focus on the modal's first content button, keeps it inside (`SelectionGroup`, `Stop` on every edge)
+  and hands it back when the modal closes. HUD screens (`hud`, `combat-hud`) never take gamepad focus on start.
+- releases its key bindings, connections and backdrop when the screen is destroyed, and attaches to the screen that
+  replaces it (`ResetOnSpawn`).
+
+So do not add a second blocker to a `gui_build` screen. Do give each modal screen a `DisplayOrder` above the HUD's,
+`blueprint: { "displayOrder": 10 }` beside its `template` (screens default to 0): a backdrop only covers screens drawn
+under its own. Scripts that read `UserInputService` directly still see Escape and ButtonB; they should check that no
+modal is open.
+
+Test it in play (phase 6): with one modal open and then two, click and tap where HUD buttons sit, press Escape and
+ButtonB, and move the gamepad selection to every edge. RGblox's own tests type-check the controller and drive it
+through those inputs on a simulated engine; Roblox has not run it. Until a playtest passes, the modal handling is
+Implemented, not Tested.
+
+For a panel `gui_build` did not make, the function below does the same, except the engine-taken ButtonB case: with a
+gamepad selection inside the panel, the first ButtonB may only clear the selection and the second closes it. Call it
+once per panel with the function that closes it, and call what it returns when the panel goes.
 
 ```luau
 --!strict
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
 
--- Makes a modal panel block what is behind it while it is visible. The panel must sit directly in its ScreenGui,
--- and that ScreenGui's DisplayOrder must be above the HUD's. Returns the connection that keeps the blocker in step.
-local function blockBehind(panel: GuiObject, sinkKeys: { Enum.KeyCode }): RBXScriptConnection
-	local blocker = Instance.new("TextButton")
-	blocker.Name = panel.Name .. "Blocker"
-	blocker.Text = ""
-	blocker.AutoButtonColor = false
-	blocker.Selectable = false
-	blocker.Modal = true
-	blocker.BackgroundColor3 = Color3.new(0, 0, 0)
-	blocker.BackgroundTransparency = 0.45
-	blocker.BorderSizePixel = 0
-	blocker.Size = UDim2.fromScale(1, 1)
-	blocker.ZIndex = panel.ZIndex - 1
-	blocker.Visible = false
-	blocker.Parent = panel.Parent
+-- Turns a hand-built panel (one gui_build did not make) into a modal while it is Visible: a backdrop under it takes
+-- clicks and taps, Esc and ButtonB call `close` for the topmost modal only, gamepad focus stays inside it.
+-- The panel must sit directly in its ScreenGui. Returns a function that undoes all of it; call that when the panel goes.
+local function makeModal(panel: GuiObject, close: () -> ()): () -> ()
+	local screen = panel.Parent :: Instance
+	local backdrop = Instance.new("TextButton")
+	backdrop.Name = panel.Name .. "Backdrop"
+	backdrop.Text = ""
+	backdrop.AutoButtonColor = false
+	backdrop.Selectable = false
+	backdrop.Modal = true
+	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
+	backdrop.BackgroundTransparency = 0.6
+	backdrop.BorderSizePixel = 0
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.Visible = false
+	backdrop.Parent = screen
 
 	panel.SelectionGroup = true
 	panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
@@ -150,17 +169,35 @@ local function blockBehind(panel: GuiObject, sinkKeys: { Enum.KeyCode }): RBXScr
 	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 
-	local action = panel.Name .. "ModalSink"
+	local action = "CloseModal/" .. panel.Name .. "/" .. HttpService:GenerateGUID(false)
+	local shown = false
 	local function sync()
-		blocker.Visible = panel.Visible
-		local selected = GuiService.SelectedObject
-		if panel.Visible then
-			if #sinkKeys > 0 then
-				ContextActionService:BindActionAtPriority(action, function()
-					return Enum.ContextActionResult.Sink
-				end, false, Enum.ContextActionPriority.High.Value, table.unpack(sinkKeys))
+		if panel.Visible == shown then
+			return
+		end
+		shown = panel.Visible
+		backdrop.Visible = shown
+		if shown then
+			local top = 0
+			for _, child in screen:GetChildren() do
+				if child ~= panel and child ~= backdrop and child:IsA("GuiObject") then
+					top = math.max(top, child.ZIndex)
+				end
 			end
-			if UserInputService.GamepadEnabled and (selected == nil or not selected:IsDescendantOf(panel)) then
+			backdrop.ZIndex = top + 1
+			panel.ZIndex = top + 2
+			-- The latest binding runs first and sinks the key: only the topmost modal closes, nothing under it hears it.
+			ContextActionService:BindActionAtPriority(action, function(_, state)
+				if state == Enum.UserInputState.Begin then
+					close()
+				end
+				return Enum.ContextActionResult.Sink
+			end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB, Enum.KeyCode.Escape)
+			local selected = GuiService.SelectedObject
+			if
+				string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+				and (selected == nil or not selected:IsDescendantOf(panel))
+			then
 				for _, item in panel:GetDescendants() do
 					if item:IsA("GuiButton") and item.Selectable then
 						GuiService.SelectedObject = item
@@ -170,15 +207,21 @@ local function blockBehind(panel: GuiObject, sinkKeys: { Enum.KeyCode }): RBXScr
 			end
 		else
 			ContextActionService:UnbindAction(action)
+			local selected = GuiService.SelectedObject
 			if selected ~= nil and selected:IsDescendantOf(panel) then
 				GuiService.SelectedObject = nil
 			end
 		end
 	end
 
+	local visible = panel:GetPropertyChangedSignal("Visible"):Connect(sync)
 	sync()
-	return panel:GetPropertyChangedSignal("Visible"):Connect(sync)
+	return function()
+		visible:Disconnect()
+		ContextActionService:UnbindAction(action)
+		backdrop:Destroy()
+	end
 end
 
-return blockBehind
+return makeModal
 ```

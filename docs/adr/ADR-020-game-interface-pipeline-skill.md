@@ -9,6 +9,7 @@
   questions for this work.
 - Amends: ADR-008 and ADR-013 (no change to `gui_build`; a skill and a rule above them)
 - Related: ADR-012 (handoff), ADR-016 (procedural assets), ADR-019 (the `render` icon finish)
+- Amended by: ADR-021 (the controller now isolates modal input; the reference blocker became `makeModal`)
 
 ## Context
 

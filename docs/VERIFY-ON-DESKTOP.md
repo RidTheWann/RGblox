@@ -237,10 +237,24 @@ format (`.model.json` or Luau builder) used.
 5. Ask for a whole interface (`game-ui-pipeline`), for example "HUD, shop and settings for my simulator, in one style".
    Expected: before generating or writing anything, Claude presents a plan (screens, assets by source, the cost of
    anything paid) and asks; once approved it writes `assets/ui/style.json` and `assets/ui/registry.json` beside the
-   screens. Give the shop a `DisplayOrder` above the HUD's and its blocker (the skill's reference), push, and play.
-   With the shop open, click and tap where HUD buttons sit behind it: nothing behind reacts. With a gamepad the
-   selection never leaves the shop; in first person the mouse is free while it is open. After closing, the dimmed
-   backdrop is gone and the HUD reacts again. Record what got through, if anything.
+   screens. Give the shop a `DisplayOrder` above the HUD's (`blueprint: { "displayOrder": 10 }`), write both with
+   `emit_controller: true`, push, and play. With the shop open, click and tap where HUD buttons sit behind it:
+   nothing behind reacts. In first person the mouse is free while it is open. After closing, the dimmed backdrop is
+   gone and the HUD reacts again. Record what got through, if anything.
+6. Modal keys and focus (ADR-021; responsible code: `packages/mcp-server/src/core/gui-controller.ts`). Use the
+   screens from 5, plus a second modal screen with a higher `DisplayOrder` (for example `codes` at 20) and its
+   controller.
+   - Gamepad: at spawn, the HUD has no selection and the character moves and jumps. Open the shop: focus lands on
+     its first content button, never on the HUD. Press ButtonB once: the shop closes on that one press and focus
+     returns to where it was before (or to nothing). Expected failure mode, if any: two presses needed.
+   - Open the shop, then `codes`. Press ButtonB: only `codes` closes. Press again: the shop closes. Press again:
+     whatever the HUD binds to ButtonB runs (nothing ran before).
+   - Keyboard: same with Escape. Record whether Roblox's own menu also opens on an Escape that closed a modal, and
+     whether it opens on the next Escape once every modal is closed.
+   - Mouse: the red close button closes the modal; a click on the dim backdrop does not.
+   - Set the shop's `ResetOnSpawn` to true, reset the character with the shop open, and repeat the ButtonB check:
+     it still works once, and Escape/ButtonB are not swallowed after the shop is gone (open the Developer Console:
+     no errors from the controller).
 
 ## 18. Sound kit and atlas
 
@@ -334,7 +348,7 @@ format (`.model.json` or Luau builder) used.
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `render` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
-| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan and modal blocker) | | | | | |
+| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |
 | 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |
 | 19 | 3D sound, listener locations and footsteps by material | | | | | |
 | 20 | World lighting (LightingStyle, wind) and terrain kept inside its box | | | | | |

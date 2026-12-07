@@ -566,7 +566,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: z.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
-        emit_controller: z.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
+        emit_controller: z.boolean().optional().describe("Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus."),
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: z.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
