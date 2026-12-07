@@ -231,7 +231,9 @@
         "Find a free admin model on the Creator Store and insert it.",
         "Write the server code that validates shop purchases.",
         "Model a low-poly sword for my game.",
-        "Save player data with DataStores."
+        "Save player data with DataStores.",
+        "Refactor my round system into a state machine module with typed states.",
+        "Fix the bug where my leaderboard sorts players in the wrong order."
       ]
     },
     "assets": {
