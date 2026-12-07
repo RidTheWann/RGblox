@@ -42,6 +42,18 @@ testing stale code (push first, with the user's approval, or by yourself in hand
   (`playtest`) can help too, but confirm its claims with console output or state reads.
 - Prefer screenshots; record video only when motion or timing is the question.
 
+## Reporting a run
+
+Say how many scenarios passed. For each failing one, give:
+
+- its file and the failing step: the step's index, what it expected and what came back;
+- the console lines that explain it (`consoleTail`), quoted;
+- the screenshot paths from the result, so the user can open what the camera saw;
+- the file and line to fix in the folder: the console names Studio's instance path
+  (`ServerScriptService.Server.Coins:18`), which maps to a file through the project.
+
+A failing scenario is fixed only when a re-run passes; until then, say it fails.
+
 ## From bug report to regression check
 
 1. Reproduce manually with Studio's tools; capture the console lines and a screenshot.

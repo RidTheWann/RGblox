@@ -1,6 +1,6 @@
 ---
 name: luau-core
-description: Use whenever you write, refactor or fix Roblox Luau in an RGblox game, however small the change - a debounce, a typed module, swapping wait() for task.wait, a bug fix in one script. It holds RGblox's code rules (--!strict, typed signatures, the task library, no deprecated APIs, engine-free logic in pure modules tested with Lune) and the API-currency protocol, which checks Studio's skill/http_get tools or the Roblox docs before relying on any engine API from memory. Not for game architecture decisions (rgblox:architecture), UI layout (rgblox:ui) or non-Roblox Lua (Neovim, LOVE, plain Lua 5.x).
+description: Use whenever you write, refactor or fix Roblox Luau in an RGblox game, however small the change (a debounce, a typed module, swapping wait() for task.wait, a bug fix in one script) - load it before the first edit. It holds RGblox's code rules (--!strict, typed signatures, the task library, no deprecated APIs, engine-free logic in pure modules tested with Lune) and the API-currency protocol, which checks Studio's skill/http_get tools or the Roblox docs before relying on any engine API from memory. Not for game architecture decisions (rgblox:architecture), UI layout (rgblox:ui) or non-Roblox Lua (Neovim, LOVE, plain Lua 5.x).
 ---
 
 # Roblox Luau, strict and current

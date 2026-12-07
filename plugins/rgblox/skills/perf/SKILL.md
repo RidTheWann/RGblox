@@ -19,6 +19,10 @@ Measure before changing anything. Roblox ships profiling guidance in Studio: loa
    never disconnected.
 4. **Fix one thing at a time**, push, re-measure. Keep the scenario as a regression check if it can assert a bound.
 
+When you answer before anything can run (no Studio session or no code yet), keep this order in the reply: first how to
+reproduce the problem and what to measure before any change, then the likely causes as things to check, then the
+fixes to try one at a time, each followed by the same measurement.
+
 ## Common fixes
 
 - Cache instance references and services; event-driven updates instead of polling.

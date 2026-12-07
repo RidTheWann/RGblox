@@ -1,6 +1,6 @@
 ---
 name: token-saver
-description: Use when a message starts with an RGblox shorthand (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, `/code`, `/explain`, `/fix`, `/world`, `/anim`, `/vfx`, `/sfx`), when the user wants terse replies to save tokens (no preamble, code only, short answers), or wants one skill or reference doc loaded on demand with `skill_load`. Compact zero-preamble mode, shorthand compiler (`compact_prompt`) and output stripping. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
+description: Use whenever the user asks for short or terse replies to save tokens (no preamble, code only, keep answers short) - load it before the next reply: its contract keeps confirmations, dry runs and check results in the short form - when a message starts with an RGblox shorthand (`c:`, `e:`, `f:`, `r:`, `v:`, `p:`, `d:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, `/code`, `/explain`, `/fix`, `/world`, `/anim`, `/vfx`, `/sfx`), or when they want one skill or reference doc loaded on demand with `skill_load`. Compact zero-preamble mode, shorthand compiler (`compact_prompt`) and output stripping. Not for bypassing safety confirmations, skipping verify checks, or long design discussions the user asked for.
 allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__compact_prompt Read
 ---
 
@@ -19,7 +19,7 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 
 | Prefix | Meaning | Contract |
 | --- | --- | --- |
-| `c:` / `/code` | Generate code | One complete fenced block (`--!strict` Luau by default); load `luau-core` if API checks needed |
+| `c:` / `/code` | Generate code | One complete fenced block (`--!strict` Luau by default) and nothing after it; write a file only when the prompt names one; load `luau-core` if API checks needed |
 | `e:` / `/explain` | Explain briefly | Answer first, <= 3 lines |
 | `f:` / `/fix` | Minimal fix | Fenced code or minimal diff only |
 | `r:` / `/review` | Concise review | Bullets only: `file:line severity - issue -> fix` |

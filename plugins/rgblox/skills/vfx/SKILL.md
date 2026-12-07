@@ -25,10 +25,16 @@ scales and cleans it up.
 2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules.
 3. Dry run: `preset` (+ `variant` for `mutation-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
-4. Fix QA to grade `A`, then `write: true`. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau builder in
-   script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
+4. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
+   system's QA grade, emitters, lights and peak particles, and that `write: true` with the same arguments writes it.
+   Then `write: true` once the user wants the files. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau
+   builder in script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
 5. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
-   cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself.
+   cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself. A loop returns a
+   handle: keep it and call `handle.stop()` when its owner goes. For phones, call `VfxPlayer.autoQuality()` once on the
+   client: it picks the low, medium or high tier from the player's graphics level, and the low tier scales bursts and
+   rates by `scalability.low` (0.5 unless set) and skips timeline events marked `minQuality`; `setBudget(n)` caps how
+   many systems play at once.
 6. Marker-driven VFX: `anim_build mode="graph"` maps animation markers to presets (`Hit` -> `hit-spark@RightHand`).
 7. `/rgblox:push` (dry run first), then playtest. RGblox beams and glow render in Studio and are used in a live game
    (owner report R2); culling, shake and quality tiers are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 14).
