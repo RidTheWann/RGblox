@@ -1,5 +1,5 @@
 ---
-max_turns: 6
+max_turns: 10
 runs: 1
 allowed_tools: [Skill, Read]
 tags: [outcome, world-lighting]

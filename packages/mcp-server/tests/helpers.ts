@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerTools } from "../src/tools/registry.ts";
 import { StudioSession } from "../src/transport/session.ts";
@@ -116,4 +117,31 @@ export function toolCaller(ctx: ToolContext): (name: string, args: Record<string
   registerTools(server, ctx);
   const tools = (server as unknown as { _registeredTools: Record<string, { handler: (a: Record<string, unknown>, extra: unknown) => Promise<ToolResult> }> })._registeredTools;
   return (name, args) => tools[name]!.handler(args, {});
+}
+
+/** Decodes a PNG written by RGblox's encoder (8-bit RGBA, filter 0 on every row) to straight RGBA8 bytes. */
+export function decodePng(png: Uint8Array): { w: number; h: number; rgba: Uint8Array } {
+  const buf = Buffer.from(png.buffer, png.byteOffset, png.byteLength);
+  let w = 0;
+  let h = 0;
+  const idat: Buffer[] = [];
+  for (let off = 8; off < buf.length; ) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.toString("latin1", off + 4, off + 8);
+    const data = buf.subarray(off + 8, off + 8 + len);
+    if (type === "IHDR") {
+      w = data.readUInt32BE(0);
+      h = data.readUInt32BE(4);
+      if (data[8] !== 8 || data[9] !== 6) throw new Error("decodePng reads 8-bit RGBA only");
+    }
+    if (type === "IDAT") idat.push(data);
+    off += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const rgba = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    if (raw[y * (w * 4 + 1)] !== 0) throw new Error("decodePng reads filter 0 only");
+    rgba.set(raw.subarray(y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1)), y * w * 4);
+  }
+  return { w, h, rgba };
 }

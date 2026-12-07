@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Build Niagara-style game VFX with `vfx_build`: emitters (particles, beams, trails, shells), lights, a timeline and quality tiers. 36 presets: combat (hit spark, slap, slash, shockwave, explosion, muzzle flash, stun stars, burn, electric shock), magic (aura, heal, portal, fireball, lightning, ice, poison, charge-up, poof), sci-fi (beam, teleport, shield), environment (campfire, wind-following rain, snow and storm, fireflies, water splash), rewards (cash, level-up, confetti, loot beam, fireworks, mutation aura in 14 variants) and movement. Generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Use when the user wants particles, hit or impact effects, ability VFX, auras, trails, beams, explosions, weather or reward bursts. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 36 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -25,10 +25,16 @@ scales and cleans it up.
 2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules.
 3. Dry run: `preset` (+ `variant` for `mutation-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
-4. Fix QA to grade `A`, then `write: true`. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau builder in
-   script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
+4. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
+   system's QA grade, emitters, lights and peak particles, and that `write: true` with the same arguments writes it.
+   Then `write: true` once the user wants the files. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau
+   builder in script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
 5. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
-   cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself.
+   cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself. A loop returns a
+   handle: keep it and call `handle.stop()` when its owner goes. For phones, call `VfxPlayer.autoQuality()` once on the
+   client: it picks the low, medium or high tier from the player's graphics level, and the low tier scales bursts and
+   rates by `scalability.low` (0.5 unless set) and skips timeline events marked `minQuality`; `setBudget(n)` caps how
+   many systems play at once.
 6. Marker-driven VFX: `anim_build mode="graph"` maps animation markers to presets (`Hit` -> `hit-spark@RightHand`).
 7. `/rgblox:push` (dry run first), then playtest. RGblox beams and glow render in Studio and are used in a live game
    (owner report R2); culling, shake and quality tiers are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 14).

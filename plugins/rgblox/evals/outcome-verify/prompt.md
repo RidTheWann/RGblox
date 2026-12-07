@@ -1,5 +1,5 @@
 ---
-max_turns: 8
+max_turns: 12
 runs: 1
 allowed_tools: [Skill, Read, Grep, Glob]
 tags: [outcome, verify]

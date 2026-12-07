@@ -100,11 +100,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon game orisinal yang dirender gui_build dengan finish 3D"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 291 test, 291 lulus, 0 gagal, 0 dilewati, 57 suite"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 448 test, 448 lulus, 0 gagal, 0 dilewati, 94 suite"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 ikon orisinal</b>, dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
-    <td valign="top"><b>291 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
+    <td valign="top"><b>448 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
 
@@ -167,6 +167,7 @@ Cukup minta. RGblox memberi AI alat dan pengetahuan yang tepat untuk tiap jenis 
 | --- | --- | --- |
 | Mengecek semua sudah terhubung | "check my RGblox setup" | skill `doctor`, `rgblox_status` |
 | Membuat HUD, toko, menu, atau popup | "buatkan HUD koin bergaya kartun" | `gui_build` |
+| Membuat seluruh antarmuka dalam satu gaya, termasuk asetnya | "buatkan seluruh UI game saya dari gambar referensi ini" | skill `game-ui-pipeline`, `gui_build` |
 | Membuat properti atau bangunan 3D | "buatkan kabin pulau yang nyaman" | `model_build` |
 | Membuat map dengan terrain dan pencahayaan | "buatkan pulau tropis saat golden hour" | `world_build` |
 | Menganimasikan karakter | "tambahkan animasi tebasan pedang" | `anim_build` |
@@ -244,7 +245,8 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **10 gaya dan 12 palet:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`, dengan bayangan dari `UIShadow`. Pakai `palette` kurasi, atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya.
 - **17 screen kit dan 19 komponen:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Judul memakai font display tema dan teks isi font body-nya; bar mengambil warna isi dari warna tema (`variant`).
 - **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **19 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
-- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **Pipeline seluruh antarmuka** (skill `game-ui-pipeline`, ADR-020): untuk sistem HUD dan menu yang lengkap, sering dari gambar referensi. Spesifikasi gaya dan registri aset disimpan di proyek, rencana aset (ikon, panel, tekstur, dan suara offline gratis dari RGblox lebih dulu; generate berbayar hanya setelah Anda menyetujui biayanya), layar native, pemblokir di belakang setiap modal, pengecekan di ponsel, tablet, dan desktop, perbandingan screenshot dengan referensi, dan laporan yang menandai setiap item sebagai Generated, Imported, Implemented, Tested, atau Verified.
 
 ### 6. Engine animasi karakter (`anim_build`)
 - **37 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), gerakan (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emote (`wave`, `cheer`, `dance`, `victory`), dan makhluk (`pet-hop`, `pet-float`); 9 paket (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -280,7 +282,8 @@ RGblox **0.1.0** adalah rilis pertamanya ([changelog](CHANGELOG.md)). Inilah yan
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **364 test otomatis**, **244 trigger + 23 outcome eval**, dijalankan di CI |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **448 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
 <details>
@@ -335,7 +338,7 @@ Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah 
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>23 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
+    AI["Claude Code / Google Antigravity<br/>24 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
     MCP <--> Studio["MCP Roblox Studio<br/>place live"]
     Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
 ```
@@ -410,8 +413,8 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-013) |
-| [`evals/README.md`](evals/README.md) | Harness eval dan korpus 255 kasus (233 trigger + 22 outcome) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-025) |
+| [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
 
@@ -432,7 +435,15 @@ flowchart LR
 [014 Engine efek suara](docs/adr/ADR-014-sound-effects-engine.md) ·
 [015 Peningkatan builder dan pipeline](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
 [016 Pembuatan aset prosedural](docs/adr/ADR-016-procedural-asset-generation.md) ·
-[017 Versi plugin mengikuti isinya](docs/adr/ADR-017-plugin-version-follows-content.md)
+[017 Versi plugin mengikuti isinya](docs/adr/ADR-017-plugin-version-follows-content.md) ·
+[018 Rilis pertama dan direktori plugin Claude](docs/adr/ADR-018-release-and-plugin-directory.md) ·
+[019 Renderer ikon 3D offline](docs/adr/ADR-019-offline-3d-icon-renderer.md) ·
+[020 Skill alur kerja seluruh antarmuka](docs/adr/ADR-020-game-interface-pipeline-skill.md) ·
+[021 Isolasi input modal](docs/adr/ADR-021-modal-input-isolation.md) ·
+[022 Palet ikon](docs/adr/ADR-022-icon-palette.md) ·
+[023 Perencanaan atlas ikon dan cache sel](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
+[024 Model potion dan pedang, sel ikon golden](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
+[025 Workspace eval dan deskripsi yang mendahulukan pemicu](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)
 
 </details>
 
@@ -446,7 +457,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-291 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-448 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

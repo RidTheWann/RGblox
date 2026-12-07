@@ -3,7 +3,7 @@ import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
-import { serverGuardMode } from "../core/guard-mode.ts";
+import { guardNote, serverGuardMode, type ServerGuard } from "../core/guard-mode.ts";
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, previewModel, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
@@ -81,6 +81,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       // ADR-012: "handoff" (Antigravity) lets the agent confirm clean dry runs without a yes; "bypass" (Claude Code) does
       // so only while the session runs with bypass permissions, as the guard notes on each dry run.
       out.guard = serverGuardMode(ctx.env);
+      out.guard_note = guardNote(out.guard as ServerGuard);
       let summary = `RGblox ${version}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject: LoadedProject | undefined;
       try {
@@ -566,13 +567,18 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: z.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
-        emit_controller: z.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
+        emit_controller: z.boolean().optional().describe("Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus."),
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: z.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: z.array(z.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
-        icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: z.union([z.literal(ICON_CELLS[0]), z.literal(ICON_CELLS[1]), z.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
+        icon_ink: z.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
+        icon_colors: z
+          .record(z.string(), z.record(z.string(), z.string()))
+          .optional()
+          .describe('mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest\'s recorded palette.'),
         atlas_image: z.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },

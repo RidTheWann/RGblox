@@ -1068,10 +1068,10 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash3 = {};
+      const hash4 = {};
       for (const item of arr)
-        hash3[item] = true;
-      return hash3;
+        hash4[item] = true;
+      return hash4;
     }
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema) {
@@ -1785,14 +1785,14 @@ var require_code2 = __commonJS({
     }
     exports.callValidateCode = callValidateCode;
     var newRegExp = (0, codegen_1._)`new RegExp`;
-    function usePattern({ gen, it: { opts } }, pattern) {
+    function usePattern({ gen, it: { opts } }, pattern2) {
       const u = opts.unicodeRegExp ? "u" : "";
       const { regExp } = opts.code;
-      const rx = regExp(pattern, u);
+      const rx = regExp(pattern2, u);
       return gen.scopeValue("pattern", {
         key: rx.toString(),
         ref: rx,
-        code: (0, codegen_1._)`${regExp.code === "new RegExp" ? newRegExp : (0, util_2.useFunc)(gen, regExp)}(${pattern}, ${u})`
+        code: (0, codegen_1._)`${regExp.code === "new RegExp" ? newRegExp : (0, util_2.useFunc)(gen, regExp)}(${pattern2}, ${u})`
       });
     }
     exports.usePattern = usePattern;
@@ -10089,9 +10089,9 @@ var ZodObject = class _ZodObject extends ZodType {
   _getCached() {
     if (this._cached !== null)
       return this._cached;
-    const shape = this._def.shape();
-    const keys = util.objectKeys(shape);
-    this._cached = { shape, keys };
+    const shape2 = this._def.shape();
+    const keys = util.objectKeys(shape2);
+    this._cached = { shape: shape2, keys };
     return this._cached;
   }
   _parse(input2) {
@@ -10106,7 +10106,7 @@ var ZodObject = class _ZodObject extends ZodType {
       return INVALID;
     }
     const { status, ctx } = this._processInputParams(input2);
-    const { shape, keys: shapeKeys } = this._getCached();
+    const { shape: shape2, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
       for (const key in ctx.data) {
@@ -10117,7 +10117,7 @@ var ZodObject = class _ZodObject extends ZodType {
     }
     const pairs = [];
     for (const key of shapeKeys) {
-      const keyValidator = shape[key];
+      const keyValidator = shape2[key];
       const value = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
@@ -10323,27 +10323,27 @@ var ZodObject = class _ZodObject extends ZodType {
     });
   }
   pick(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(mask)) {
       if (mask[key] && this.shape[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   omit(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(this.shape)) {
       if (!mask[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   /**
@@ -10390,27 +10390,27 @@ var ZodObject = class _ZodObject extends ZodType {
     return createZodEnum(util.objectKeys(this.shape));
   }
 };
-ZodObject.create = (shape, params) => {
+ZodObject.create = (shape2, params) => {
   return new ZodObject({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.strictCreate = (shape, params) => {
+ZodObject.strictCreate = (shape2, params) => {
   return new ZodObject({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strict",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.lazycreate = (shape, params) => {
+ZodObject.lazycreate = (shape2, params) => {
   return new ZodObject({
-    shape,
+    shape: shape2,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
@@ -12469,9 +12469,9 @@ function stringifyPrimitive(value) {
     return `"${value}"`;
   return `${value}`;
 }
-function optionalKeys(shape) {
-  return Object.keys(shape).filter((k) => {
-    return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
+function optionalKeys(shape2) {
+  return Object.keys(shape2).filter((k) => {
+    return shape2[k]._zod.optin !== void 0 && shape2[k]._zod.optout === "optional";
   });
 }
 var NUMBER_FORMAT_RANGES = /* @__PURE__ */ (() => ({
@@ -12520,33 +12520,33 @@ function omit(schema, mask) {
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function extend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function extend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const checks = schema._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape)) {
+    for (const key of Reflect.ownKeys(shape2)) {
       if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
 }
-function extended(schema, shape) {
+function extended(schema, shape2) {
   const newShape = {};
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
-  mirrorProps(newShape, shape);
+  mirrorProps(newShape, shape2);
   return newShape;
 }
-function safeExtend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function safeExtend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
 }
 function merge(a, b) {
   if (!b?._zod?.def) {
@@ -13885,8 +13885,8 @@ var $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (ins
 var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst, def) => {
   $ZodCheck.init(inst, def);
   const escapedRegex = escapeRegex(def.includes);
-  const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
-  def.pattern = pattern;
+  const pattern2 = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
+  def.pattern = pattern2;
   inst._zod.check = (payload) => {
     if (payload.value.includes(def.includes, def.position))
       return;
@@ -13903,8 +13903,8 @@ var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst,
 });
 var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
-  def.pattern ?? (def.pattern = pattern);
+  const pattern2 = new RegExp(`^${escapeRegex(def.prefix)}.*`);
+  def.pattern ?? (def.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.startsWith(def.prefix))
       return;
@@ -13921,8 +13921,8 @@ var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (i
 });
 var $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
-  def.pattern ?? (def.pattern = pattern);
+  const pattern2 = new RegExp(`.*${escapeRegex(def.suffix)}$`);
+  def.pattern ?? (def.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.endsWith(def.suffix))
       return;
@@ -14994,10 +14994,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   }
   const _normalized = cached(() => normalizeDef(def));
   defineLazyInternal(inst, "propValues", (zod) => {
-    const shape = zod.def.shape;
+    const shape2 = zod.def.shape;
     const propValues = {};
-    for (const key in shape) {
-      const field = shape[key]._zod;
+    for (const key in shape2) {
+      const field = shape2[key]._zod;
       if (field.values) {
         if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
           assignProp(propValues, key, /* @__PURE__ */ new Set());
@@ -15029,7 +15029,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
     const proms = [];
-    const shape = value.shape;
+    const shape2 = value.shape;
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
     for (const key of value.allKeys) {
@@ -15040,7 +15040,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       }
       if (key === "__proto__")
         continue;
-      const el = shape[key];
+      const el = shape2[key];
       const optin = el._zod.optin;
       const optout = el._zod.optout;
       const r = el._zod.run({ value: input2[key], issues: [] }, ctx);
@@ -15061,10 +15061,10 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   const superParse = inst._zod.parse;
   const _normalized = cached(() => normalizeDef(def));
   const memo2 = globalConfig.memoizer;
-  const generateFastpass = (shape) => {
+  const generateFastpass = (shape2) => {
     const normalized = _normalized.value;
     const syms = normalized.symbolKeys;
-    const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
+    const doc = new Doc(["payload", "ctx"], { shape: shape2, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     const prefixStr = (id, k) => `
           let ${id}_ab = false;
@@ -15091,7 +15091,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const id = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
-      const schema = shape[key];
+      const schema = shape2[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
@@ -15306,8 +15306,8 @@ var $ZodXor = /* @__PURE__ */ $constructor("$ZodXor", (inst, def) => {
     });
   };
 });
-function getDiscriminatedOption(union2, value) {
-  const internals = union2._zod;
+function getDiscriminatedOption(union4, value) {
+  const internals = union4._zod;
   let map2 = internals.bag.optionsMap;
   if (!map2) {
     map2 = discriminatorMap(internals.def);
@@ -16003,8 +16003,8 @@ var $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def) => {
     return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
   });
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)})?$`) : void 0;
   });
   inst._zod.parse = (payload, ctx) => {
     if (payload.value === void 0) {
@@ -16031,8 +16031,8 @@ var $ZodNullable = /* @__PURE__ */ $constructor("$ZodNullable", (inst, def) => {
   defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
   defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)}|null)$`) : void 0;
   });
   defineLazyInternal(inst, "values", (zod) => {
     return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
@@ -16277,14 +16277,14 @@ function handleReadonlyResult(payload) {
 }
 function leafPattern(schema) {
   const def = schema._zod.def;
-  let pattern = def.pattern;
+  let pattern2 = def.pattern;
   let isInt2 = !!def.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
-      pattern = d.pattern;
+      pattern2 = d.pattern;
     isInt2 || (isInt2 = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
@@ -16293,8 +16293,8 @@ function leafPattern(schema) {
     if (hi !== void 0 && (maximum === void 0 || hi < maximum))
       maximum = hi;
   }
-  if (pattern)
-    return pattern.source;
+  if (pattern2)
+    return pattern2.source;
   if (minimum !== void 0 && maximum !== void 0 && minimum > maximum)
     return "(?!)";
   if (minimum !== void 0 || maximum !== void 0)
@@ -16530,7 +16530,7 @@ function isRecursive(inst, stack, resolve12) {
         result = answer;
     }
   };
-  const shape = (sh, spread) => {
+  const shape2 = (sh, spread) => {
     let answer = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
@@ -16551,7 +16551,7 @@ function isRecursive(inst, stack, resolve12) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def);
-      merge3(raw ? shape(raw, true) : ASSUMED);
+      merge3(raw ? shape2(raw, true) : ASSUMED);
       check2(def.catchall);
       break;
     }
@@ -24762,12 +24762,12 @@ function generatePropertiesChecks(doc, ctx, def, accessor) {
     throw new ZodCompileUnsupportedError(`check with a custom "when" condition`);
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
-  const shape = def.shape;
-  for (const key of Reflect.ownKeys(shape)) {
+  const shape2 = def.shape;
+  for (const key of Reflect.ownKeys(shape2)) {
     const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape[key], inputVar, false);
+    compileChild(doc, ctx, shape2[key], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def, accessor) {
@@ -25149,13 +25149,13 @@ function generateDateCheck(doc, accessor) {
 function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
   doc.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
-  const shape = def.shape;
-  const keys = Object.keys(shape);
-  const symbolKeys = Object.getOwnPropertySymbols(shape);
+  const shape2 = def.shape;
+  const keys = Object.keys(shape2);
+  const symbolKeys = Object.getOwnPropertySymbols(shape2);
   const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
   const keyExpr = (k) => typeof k === "symbol" ? addConstant(ctx, k) : esc(k);
   const propKey = (k) => typeof k === "symbol" ? `[${keyExpr(k)}]` : esc(k);
-  const propShape = shape;
+  const propShape = shape2;
   if (keys.includes("__proto__")) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
@@ -25873,9 +25873,9 @@ function generateFileCheck(doc, accessor) {
 }
 function generateTemplateLiteralCheck(doc, ctx, schema, accessor) {
   doc.write(`if (typeof ${accessor} !== "string") return INVALID;`);
-  const pattern = schema._zod.pattern;
-  if (pattern) {
-    const patternConst = addConstant(ctx, pattern);
+  const pattern2 = schema._zod.pattern;
+  if (pattern2) {
+    const patternConst = addConstant(ctx, pattern2);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
   }
@@ -26601,12 +26601,12 @@ function _length(length, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _regex(pattern, params) {
+function _regex(pattern2, params) {
   return new $ZodCheckRegex({
     check: "string_format",
     format: "regex",
     ...normalizeParams(params),
-    pattern
+    pattern: pattern2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -26662,10 +26662,10 @@ function _property(property, schema, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _properties(shape, params) {
+function _properties(shape2, params) {
   return new $ZodCheckProperties({
     check: "properties",
-    shape,
+    shape: shape2,
     ...normalizeParams(params)
   });
 }
@@ -26911,13 +26911,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm2 = normalizeParams(_params);
-  norm2.abort ?? (norm2.abort = true);
+  const norm4 = normalizeParams(_params);
+  norm4.abort ?? (norm4.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm2
+    ...norm4
   });
   return schema;
 }
@@ -27349,12 +27349,12 @@ function foldIntersection(json2) {
   if (!unions.length) {
     folded = foldObjects(allOf);
   } else {
-    const union2 = unions[0];
-    const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
-    if (Object.keys(union2).length !== 1)
+    const union4 = unions[0];
+    const keyword = UNION_KEYS.find((k) => Array.isArray(union4[k]));
+    if (Object.keys(union4).length !== 1)
       return;
-    const rest = allOf.filter((m) => m !== union2);
-    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+    const rest = allOf.filter((m) => m !== union4);
+    const branches = union4[keyword].map((branch) => foldObjects([...rest, branch]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -27607,9 +27607,9 @@ var addDivisor = (agg, value) => {
   if (!agg.multipleOf.includes(value))
     agg.multipleOf.push(value);
 };
-var addPattern = (agg, pattern) => {
+var addPattern = (agg, pattern2) => {
   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
-  agg.patterns.add(pattern);
+  agg.patterns.add(pattern2);
 };
 var intersectMime = (agg, mime) => {
   agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
@@ -27674,8 +27674,8 @@ function aggregateChecks(schema) {
   }
   if (bag.mime)
     intersectMime(agg, bag.mime);
-  for (const pattern of bag.patterns ?? [])
-    addPattern(agg, pattern);
+  for (const pattern2 of bag.patterns ?? [])
+    addPattern(agg, pattern2);
   return agg;
 }
 var formatMap = {
@@ -27857,11 +27857,11 @@ var nanProcessor = (schema, ctx, json2, params) => {
 };
 var templateLiteralProcessor = (schema, _ctx, json2, _params) => {
   const _json = json2;
-  const pattern = schema._zod.pattern;
-  if (!pattern)
+  const pattern2 = schema._zod.pattern;
+  if (!pattern2)
     throw new Error("Pattern not found in template literal");
   _json.type = "string";
-  _json.pattern = pattern.source;
+  _json.pattern = pattern2.source;
 };
 var fileProcessor = (schema, _ctx, json2, _params) => {
   const _json = json2;
@@ -27927,21 +27927,21 @@ function inputOptin(schema) {
 var objectProcessor = (schema, ctx, _json, params) => {
   const json2 = _json;
   const def = schema._zod.def;
-  const shape = def.shape;
-  const symbolKeys = Object.getOwnPropertySymbols(shape);
+  const shape2 = def.shape;
+  const symbolKeys = Object.getOwnPropertySymbols(shape2);
   if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
     return;
   }
   json2.type = "object";
   json2.properties = {};
-  for (const key in shape) {
-    assignProp(json2.properties, key, processSchema(shape[key], ctx, {
+  for (const key in shape2) {
+    assignProp(json2.properties, key, processSchema(shape2[key], ctx, {
       ...params,
       path: [...params.path, "properties", key]
     }));
   }
   const requiredKeys = [];
-  for (const key of Object.keys(shape)) {
+  for (const key of Object.keys(shape2)) {
     const field = def.shape[key];
     if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
       requiredKeys.push(key);
@@ -28132,8 +28132,8 @@ var recordProcessor = (schema, ctx, _json, params) => {
       path: [...params.path, "patternProperties", "*"]
     });
     json2.patternProperties = {};
-    for (const pattern of patterns) {
-      assignProp(json2.patternProperties, exactPattern(pattern).source, valueSchema);
+    for (const pattern2 of patterns) {
+      assignProp(json2.patternProperties, exactPattern(pattern2).source, valueSchema);
     }
   } else {
     if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
@@ -28475,10 +28475,10 @@ var ZodMiniObject = /* @__PURE__ */ $constructor("ZodMiniObject", (inst, def) =>
   installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
 });
 // @__NO_SIDE_EFFECTS__
-function object(shape, params) {
+function object(shape2, params) {
   const def = {
     type: "object",
-    shape: shape ?? {},
+    shape: shape2 ?? {},
     ...normalizeParams(params)
   };
   return new ZodMiniObject(def);
@@ -28644,16 +28644,16 @@ function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
 }
-function objectFromShape(shape) {
-  const values = Object.values(shape);
+function objectFromShape(shape2) {
+  const values = Object.values(shape2);
   if (values.length === 0)
     return object({});
   const allV4 = values.every(isZ4Schema);
   const allV3 = values.every((s) => !isZ4Schema(s));
   if (allV4)
-    return object(shape);
+    return object(shape2);
   if (allV3)
-    return objectType(shape);
+    return objectType(shape2);
   throw new Error("Mixed Zod versions detected in object shape.");
 }
 function safeParse2(schema, data) {
@@ -30147,8 +30147,8 @@ function array(element, params) {
   return _array(ZodArray2, element, params);
 }
 function keyof(schema) {
-  const shape = schema._zod.def.shape;
-  return _enum2(Object.keys(shape));
+  const shape2 = schema._zod.def.shape;
+  return _enum2(Object.keys(shape2));
 }
 var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   _ensureDefaultMemoizer();
@@ -30200,26 +30200,26 @@ var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
     return util_exports.required(ZodNonOptional, this, args[0]);
   }
 });
-function object2(shape, params) {
+function object2(shape2, params) {
   const def = {
     type: "object",
-    shape: shape ?? {},
+    shape: shape2 ?? {},
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject2(def);
 }
-function strictObject(shape, params) {
+function strictObject(shape2, params) {
   return new ZodObject2({
     type: "object",
-    shape,
+    shape: shape2,
     catchall: never(),
     ...util_exports.normalizeParams(params)
   });
 }
-function looseObject(shape, params) {
+function looseObject(shape2, params) {
   return new ZodObject2({
     type: "object",
-    shape,
+    shape: shape2,
     catchall: unknown(),
     ...util_exports.normalizeParams(params)
   });
@@ -30758,8 +30758,8 @@ var meta2 = meta;
 var ZodInstanceOf = /* @__PURE__ */ $constructor("ZodInstanceOf", (inst, def) => {
   ZodCustom.init(inst, def);
 }, {
-  properties(shape, params) {
-    return this.check(_properties(shape, params));
+  properties(shape2, params) {
+    return this.check(_properties(shape2, params));
   }
 });
 function _instanceof(cls, params = {}) {
@@ -31345,26 +31345,26 @@ function convertBaseSchema(schema, ctx) {
       break;
     }
     case "object": {
-      const shape = {};
+      const shape2 = {};
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
       for (const [key, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape2, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
         const patternKeys = Object.keys(patternProps);
         const looseRecords = [];
-        for (const pattern of patternKeys) {
-          const patternValue = convertSchema(patternProps[pattern], ctx);
-          const keySchema = z.string().regex(new RegExp(pattern));
+        for (const pattern2 of patternKeys) {
+          const patternValue = convertSchema(patternProps[pattern2], ctx);
+          const keySchema = z.string().regex(new RegExp(pattern2));
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
         const schemasToIntersect = [];
-        if (Object.keys(shape).length > 0) {
-          schemasToIntersect.push(z.object(shape).passthrough());
+        if (Object.keys(shape2).length > 0) {
+          schemasToIntersect.push(z.object(shape2).passthrough());
         }
         schemasToIntersect.push(...looseRecords);
         if (schemasToIntersect.length === 0) {
@@ -31379,7 +31379,7 @@ function convertBaseSchema(schema, ctx) {
           zodSchema = result;
         }
         if (schema.additionalProperties === false) {
-          const propertyKeys = Object.keys(shape);
+          const propertyKeys = Object.keys(shape2);
           const patterns = patternKeys.map((p) => new RegExp(p));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
@@ -31404,7 +31404,7 @@ function convertBaseSchema(schema, ctx) {
           });
         }
       } else {
-        const objectSchema = z.object(shape);
+        const objectSchema = z.object(shape2);
         if (schema.additionalProperties === false) {
           zodSchema = objectSchema.strict();
         } else if (additionalSchema) {
@@ -33776,13 +33776,13 @@ function stringifyRegExpWithFlags(regex, refs) {
     // `.` matches newlines
   };
   const source = flags.i ? regex.source.toLowerCase() : regex.source;
-  let pattern = "";
+  let pattern2 = "";
   let isEscaped = false;
   let inCharGroup = false;
   let inCharRange = false;
   for (let i = 0; i < source.length; i++) {
     if (isEscaped) {
-      pattern += source[i];
+      pattern2 += source[i];
       isEscaped = false;
       continue;
     }
@@ -33790,40 +33790,40 @@ function stringifyRegExpWithFlags(regex, refs) {
       if (inCharGroup) {
         if (source[i].match(/[a-z]/)) {
           if (inCharRange) {
-            pattern += source[i];
-            pattern += `${source[i - 2]}-${source[i]}`.toUpperCase();
+            pattern2 += source[i];
+            pattern2 += `${source[i - 2]}-${source[i]}`.toUpperCase();
             inCharRange = false;
           } else if (source[i + 1] === "-" && source[i + 2]?.match(/[a-z]/)) {
-            pattern += source[i];
+            pattern2 += source[i];
             inCharRange = true;
           } else {
-            pattern += `${source[i]}${source[i].toUpperCase()}`;
+            pattern2 += `${source[i]}${source[i].toUpperCase()}`;
           }
           continue;
         }
       } else if (source[i].match(/[a-z]/)) {
-        pattern += `[${source[i]}${source[i].toUpperCase()}]`;
+        pattern2 += `[${source[i]}${source[i].toUpperCase()}]`;
         continue;
       }
     }
     if (flags.m) {
       if (source[i] === "^") {
-        pattern += `(^|(?<=[\r
+        pattern2 += `(^|(?<=[\r
 ]))`;
         continue;
       } else if (source[i] === "$") {
-        pattern += `($|(?=[\r
+        pattern2 += `($|(?=[\r
 ]))`;
         continue;
       }
     }
     if (flags.s && source[i] === ".") {
-      pattern += inCharGroup ? `${source[i]}\r
+      pattern2 += inCharGroup ? `${source[i]}\r
 ` : `[${source[i]}\r
 ]`;
       continue;
     }
-    pattern += source[i];
+    pattern2 += source[i];
     if (source[i] === "\\") {
       isEscaped = true;
     } else if (inCharGroup && source[i] === "]") {
@@ -33833,12 +33833,12 @@ function stringifyRegExpWithFlags(regex, refs) {
     }
   }
   try {
-    new RegExp(pattern);
+    new RegExp(pattern2);
   } catch {
     console.warn(`Could not convert regex pattern at ${refs.currentPath.join("/")} to a flag-independent form! Falling back to the flag-ignorant source`);
     return regex.source;
   }
-  return pattern;
+  return pattern2;
 }
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/record.js
@@ -34109,9 +34109,9 @@ function parseObjectDef(def, refs) {
     properties: {}
   };
   const required2 = [];
-  const shape = def.shape();
-  for (const propName in shape) {
-    let propDef = shape[propName];
+  const shape2 = def.shape();
+  for (const propName in shape2) {
+    let propDef = shape2[propName];
     if (propDef === void 0 || propDef._def === void 0) {
       continue;
     }
@@ -34497,8 +34497,8 @@ function toJsonSchemaCompat(schema, opts) {
   });
 }
 function getMethodLiteral(schema) {
-  const shape = getObjectShape(schema);
-  const methodSchema = shape?.method;
+  const shape2 = getObjectShape(schema);
+  const methodSchema = shape2?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -35870,8 +35870,8 @@ var Server = class extends Protocol {
    * Override request handler registration to enforce server-side validation for tools/call.
    */
   setRequestHandler(requestSchema, handler) {
-    const shape = getObjectShape(requestSchema);
-    const methodSchema = shape?.method;
+    const shape2 = getObjectShape(requestSchema);
+    const methodSchema = shape2?.method;
     if (!methodSchema) {
       throw new Error("Schema is missing a method literal");
     }
@@ -37067,10 +37067,10 @@ function getZodSchemaObject(schema) {
   return schema;
 }
 function promptArgumentsFromSchema(schema) {
-  const shape = getObjectShape(schema);
-  if (!shape)
+  const shape2 = getObjectShape(schema);
+  if (!shape2)
     return [];
-  return Object.entries(shape).map(([name, field]) => {
+  return Object.entries(shape2).map(([name, field]) => {
     const description = getSchemaDescription(field);
     const isOptional = isSchemaOptional(field);
     return {
@@ -37081,8 +37081,8 @@ function promptArgumentsFromSchema(schema) {
   });
 }
 function getMethodValue(schema) {
-  const shape = getObjectShape(schema);
-  const methodSchema = shape?.method;
+  const shape2 = getObjectShape(schema);
+  const methodSchema = shape2?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -37221,6 +37221,13 @@ function parseGuardMode(raw) {
 }
 function serverGuardMode(env) {
   return env.RGBLOX_GUARD?.trim().toLowerCase() === "bypass" ? "bypass" : parseGuardMode(env.RGBLOX_GUARD);
+}
+function guardNote(mode) {
+  if (mode === "bypass") {
+    return `RGblox's guard asks before risky calls unless Claude Code runs with bypass permissions; only then does an "RGblox handoff" note come with each prompt and dry run, and the agent confirms clean dry runs itself. Without that note, wait for the user's yes before confirming a plan.`;
+  }
+  if (mode === "handoff") return "The user handed approvals to the agent: RGblox's guard does not ask, and the agent confirms clean dry runs itself and reports what ran.";
+  return "RGblox's guard asks before risky calls, and the agent waits for the user's yes before it confirms a plan.";
 }
 
 // src/tools/context.ts
@@ -38619,8 +38626,8 @@ var Client = class extends Protocol {
    * Override request handler registration to enforce client-side validation for elicitation.
    */
   setRequestHandler(requestSchema, handler) {
-    const shape = getObjectShape(requestSchema);
-    const methodSchema = shape?.method;
+    const shape2 = getObjectShape(requestSchema);
+    const methodSchema = shape2?.method;
     if (!methodSchema) {
       throw new Error("Schema is missing a method literal");
     }
@@ -39552,8 +39559,8 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
-import { dirname as dirname6, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
+import { existsSync as existsSync16, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync11 } from "node:fs";
+import { dirname as dirname7, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39699,6 +39706,461 @@ function findEmoji(text) {
     }
   }
   return found;
+}
+
+// src/core/gui-controller.ts
+function guiControllerSource(screenName, opts = {}) {
+  const safeName2 = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
+  return `--!strict
+-- Auto-generated by RGblox gui_build: hover and press tweens, Toggle_ buttons and a modal stack.
+-- A modal is a direct child of the screen that holds a button named CloseButton. Open one by making it
+-- Visible (or by enabling the screen); this script closes it by fading it out and setting Visible = false.
+-- While a modal is shown:
+--   * a backdrop just under it takes clicks and taps, so nothing behind it (a HUD included) receives them;
+--   * Esc and ButtonB close the topmost modal only: each open modal binds them through ContextActionService,
+--     the latest binding runs first and sinks the key, so the modal under it and the HUD never see it;
+--   * gamepad selection starts inside it, cannot leave it, and is handed back when it closes.
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local SCREEN_NAME = "${safeName2}"
+-- Put the first button in gamepad focus when the screen starts (never on a HUD: focus there takes the stick).
+local FOCUS_ON_START = ${opts.focusOnStart === true ? "true" : "false"}
+-- A click or tap on the backdrop closes the modal when true. Off by default: a stray tap should not cancel a purchase.
+local CLOSE_ON_BACKDROP = false
+local BACKDROP_TRANSPARENCY = 0.6
+local CLOSE_KEYS = { Enum.KeyCode.ButtonB, Enum.KeyCode.Escape }
+-- Seconds within which a ButtonB press and the engine clearing the gamepad selection count as one press.
+local BACK_PRESS_WINDOW = 0.3
+-- PlayerGui attribute: when a back press last closed a modal, so a second screen's script does not close another.
+local BACK_CLOSE_ATTRIBUTE = "RGbloxBackCloseClock"
+
+local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local MODAL_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+type Modal = {
+	root: GuiObject,
+	backdrop: TextButton,
+	action: string,
+	open: boolean,
+	closing: Tween?,
+	hiddenByScript: boolean,
+	returnTo: GuiObject?,
+}
+
+local function usingGamepad(): boolean
+	return string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad"
+end
+
+local function firstSelectable(root: Instance): GuiObject?
+	local fallback: GuiObject? = nil
+	for _, desc in root:GetDescendants() do
+		if desc:IsA("GuiButton") and desc.Selectable and desc.Visible then
+			if desc.Name ~= "CloseButton" then
+				return desc
+			end
+			fallback = fallback or desc
+		end
+	end
+	return fallback
+end
+
+local function playClick(screen: Instance)
+	local sound = screen:FindFirstChild("ClickSound", true)
+	if sound and sound:IsA("Sound") then
+		sound:Play()
+	end
+end
+
+local function tweenScale(btn: GuiObject, target: number, rot: number?)
+	local uiScale = btn:FindFirstChildOfClass("UIScale")
+	if uiScale then
+		TweenService:Create(uiScale, HOVER_INFO, { Scale = target }):Play()
+	end
+	if rot ~= nil then
+		TweenService:Create(btn, HOVER_INFO, { Rotation = rot }):Play()
+	end
+end
+
+local function attach(screen: LayerCollector): () -> ()
+	local connections: { RBXScriptConnection } = {}
+	local modals: { Modal } = {}
+	local stack: { Modal } = {}
+	local backdrops: { [Instance]: boolean } = {}
+	local bound: { [Instance]: boolean } = {}
+
+	local function bindButton(btn: GuiButton)
+		if bound[btn] or backdrops[btn] then
+			return
+		end
+		bound[btn] = true
+		table.insert(
+			connections,
+			btn.MouseEnter:Connect(function()
+				tweenScale(btn, 1.04, 1)
+			end)
+		)
+		table.insert(
+			connections,
+			btn.MouseLeave:Connect(function()
+				tweenScale(btn, 1.0, 0)
+			end)
+		)
+		table.insert(
+			connections,
+			btn.MouseButton1Down:Connect(function()
+				tweenScale(btn, 0.95, 0)
+			end)
+		)
+		table.insert(
+			connections,
+			btn.MouseButton1Up:Connect(function()
+				tweenScale(btn, 1.04, 0)
+			end)
+		)
+		table.insert(
+			connections,
+			btn.Activated:Connect(function()
+				playClick(screen)
+				if string.sub(btn.Name, 1, 7) == "Toggle_" and btn:IsA("TextButton") then
+					btn.Text = if btn.Text == "ON" then "OFF" else "ON"
+					-- Fire a RemoteEvent here for settings the server keeps.
+				end
+			end)
+		)
+	end
+
+	local function topModal(): Modal?
+		return stack[#stack]
+	end
+
+	local function raise(m: Modal)
+		local top = 0
+		for _, child in screen:GetChildren() do
+			if child ~= m.root and child ~= m.backdrop and child:IsA("GuiObject") then
+				top = math.max(top, child.ZIndex)
+			end
+		end
+		m.backdrop.ZIndex = top + 1
+		m.root.ZIndex = top + 2
+	end
+
+	local function focus(target: GuiObject?)
+		if GuiService.SelectedObject ~= target then
+			GuiService.SelectedObject = target
+		end
+	end
+
+	local close: (m: Modal) -> ()
+
+	-- One back press closes one modal, whichever path saw it first (here or a second screen's script).
+	local function backClose(m: Modal)
+		local last = playerGui:GetAttribute(BACK_CLOSE_ATTRIBUTE)
+		if type(last) == "number" and os.clock() - last < BACK_PRESS_WINDOW then
+			return
+		end
+		playerGui:SetAttribute(BACK_CLOSE_ATTRIBUTE, os.clock())
+		close(m)
+	end
+
+	local function activate(m: Modal)
+		if m.open then
+			return
+		end
+		m.open = true
+		m.hiddenByScript = false
+		if m.closing then
+			m.closing:Cancel()
+			m.closing = nil
+		end
+		local root = m.root
+		if root:IsA("CanvasGroup") then
+			root.GroupTransparency = 1
+			TweenService:Create(root, MODAL_INFO, { GroupTransparency = 0 }):Play()
+		end
+		raise(m)
+		m.backdrop.Visible = true
+		table.insert(stack, m)
+		ContextActionService:BindActionAtPriority(
+			m.action,
+			function(_: string, state: Enum.UserInputState, _: InputObject): Enum.ContextActionResult?
+				if not m.open or not root:IsDescendantOf(game) then
+					ContextActionService:UnbindAction(m.action)
+					return Enum.ContextActionResult.Pass
+				end
+				if state == Enum.UserInputState.Begin then
+					backClose(m)
+				end
+				return Enum.ContextActionResult.Sink
+			end,
+			false,
+			Enum.ContextActionPriority.High.Value,
+			table.unpack(CLOSE_KEYS)
+		)
+		local selected = GuiService.SelectedObject
+		if selected == nil or not selected:IsDescendantOf(root) then
+			m.returnTo = selected
+			if usingGamepad() then
+				focus(firstSelectable(root))
+			end
+		end
+	end
+
+	local function deactivate(m: Modal)
+		if not m.open then
+			return
+		end
+		m.open = false
+		local at = table.find(stack, m)
+		if at then
+			table.remove(stack, at)
+		end
+		ContextActionService:UnbindAction(m.action)
+		m.backdrop.Visible = false
+		local selected = GuiService.SelectedObject
+		if (selected ~= nil and selected:IsDescendantOf(m.root)) or (selected == nil and usingGamepad()) then
+			local below = topModal()
+			local back = m.returnTo
+			m.returnTo = nil
+			if below then
+				focus(firstSelectable(below.root))
+			elseif back and back:IsDescendantOf(game) and back.Visible then
+				focus(back)
+			else
+				focus(nil)
+			end
+		end
+	end
+
+	close = function(m: Modal)
+		if not m.open then
+			return
+		end
+		m.hiddenByScript = true
+		deactivate(m)
+		local root = m.root
+		if root:IsA("CanvasGroup") then
+			local fade = TweenService:Create(root, HOVER_INFO, { GroupTransparency = 1 })
+			m.closing = fade
+			fade.Completed:Connect(function(state: Enum.PlaybackState)
+				if state == Enum.PlaybackState.Completed and m.closing == fade then
+					m.closing = nil
+					root.Visible = false
+				end
+			end)
+			fade:Play()
+		else
+			root.Visible = false
+		end
+	end
+
+	local function sync(m: Modal)
+		if m.closing then
+			return
+		end
+		if screen.Enabled and m.root.Visible then
+			activate(m)
+		else
+			deactivate(m)
+		end
+	end
+
+	for _, child in screen:GetChildren() do
+		local closeButton = child:FindFirstChild("CloseButton", true)
+		if child:IsA("GuiObject") and closeButton and closeButton:IsA("GuiButton") then
+			local backdrop = Instance.new("TextButton")
+			backdrop.Name = child.Name .. "Backdrop"
+			backdrop.Text = ""
+			backdrop.AutoButtonColor = false
+			backdrop.Selectable = false
+			backdrop.Modal = true
+			backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
+			backdrop.BackgroundTransparency = BACKDROP_TRANSPARENCY
+			backdrop.BorderSizePixel = 0
+			backdrop.Size = UDim2.fromScale(1, 1)
+			backdrop.Visible = false
+			backdrops[backdrop] = true
+			backdrop.Parent = screen
+			local m: Modal = {
+				root = child,
+				backdrop = backdrop,
+				action = "RGbloxCloseModal/" .. child.Name .. "/" .. HttpService:GenerateGUID(false),
+				open = false,
+				closing = nil,
+				hiddenByScript = false,
+				returnTo = nil,
+			}
+			table.insert(modals, m)
+			child.SelectionGroup = true
+			child.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+			child.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+			child.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+			child.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+			for _, desc in child:GetDescendants() do
+				if desc.Name == "CloseButton" and desc:IsA("GuiButton") then
+					table.insert(
+						connections,
+						desc.Activated:Connect(function()
+							close(m)
+						end)
+					)
+				end
+			end
+			table.insert(
+				connections,
+				backdrop.Activated:Connect(function()
+					if CLOSE_ON_BACKDROP and topModal() == m then
+						close(m)
+					end
+				end)
+			)
+			table.insert(
+				connections,
+				child:GetPropertyChangedSignal("Visible"):Connect(function()
+					sync(m)
+				end)
+			)
+		end
+	end
+
+	for _, desc in screen:GetDescendants() do
+		if desc:IsA("GuiButton") then
+			bindButton(desc)
+		end
+	end
+	table.insert(
+		connections,
+		screen.DescendantAdded:Connect(function(desc: Instance)
+			if desc:IsA("GuiButton") then
+				bindButton(desc)
+			end
+		end)
+	)
+
+	if #modals > 0 then
+		table.insert(
+			connections,
+			screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+				for _, m in modals do
+					if screen.Enabled and m.hiddenByScript and not m.closing then
+						-- The game opened the screen again: show the modal this script hid.
+						m.hiddenByScript = false
+						m.root.Visible = true
+					end
+					sync(m)
+				end
+			end)
+		)
+
+		-- When a gamepad selection is active the engine may take ButtonB to cancel it, so the key never
+		-- reaches ContextActionService. If the selection it cancelled was in the topmost modal, close that.
+		local lastBack = -math.huge
+		local pending: Modal? = nil
+		local pendingAt = -math.huge
+		local lastSelected: GuiObject? = GuiService.SelectedObject
+		table.insert(
+			connections,
+			UserInputService.InputBegan:Connect(function(input: InputObject, _: boolean)
+				if input.KeyCode ~= Enum.KeyCode.ButtonB then
+					return
+				end
+				lastBack = os.clock()
+				local m = pending
+				pending = nil
+				if m and m.open and lastBack - pendingAt < BACK_PRESS_WINDOW then
+					backClose(m)
+				end
+			end)
+		)
+		table.insert(
+			connections,
+			GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(function()
+				local now = GuiService.SelectedObject
+				local before = lastSelected
+				lastSelected = now
+				if now ~= nil or before == nil then
+					return
+				end
+				local m = topModal()
+				if not m or not before:IsDescendantOf(m.root) then
+					return
+				end
+				if os.clock() - lastBack < BACK_PRESS_WINDOW then
+					backClose(m)
+				else
+					pending = m
+					pendingAt = os.clock()
+				end
+			end)
+		)
+		table.insert(
+			connections,
+			UserInputService.LastInputTypeChanged:Connect(function()
+				local m = topModal()
+				if m and usingGamepad() and GuiService.SelectedObject == nil then
+					focus(firstSelectable(m.root))
+				end
+			end)
+		)
+	end
+
+	for _, m in modals do
+		sync(m)
+	end
+	if FOCUS_ON_START and #stack == 0 and screen.Enabled and usingGamepad() then
+		focus(firstSelectable(screen))
+	end
+
+	return function()
+		for _, c in connections do
+			c:Disconnect()
+		end
+		table.clear(connections)
+		for _, m in modals do
+			ContextActionService:UnbindAction(m.action)
+			m.open = false
+			if m.closing then
+				m.closing:Cancel()
+				m.closing = nil
+			end
+			m.backdrop:Destroy()
+		end
+		table.clear(stack)
+	end
+end
+
+local holder = script.Parent
+local screen: Instance = if holder and holder:IsA("LayerCollector") then holder else playerGui:WaitForChild(SCREEN_NAME)
+while screen:IsA("LayerCollector") do
+	local detach = attach(screen)
+	local done = false
+	local gone = screen.Destroying:Connect(function()
+		if not done then
+			done = true
+			detach()
+		end
+	end)
+	while screen:IsDescendantOf(playerGui) do
+		screen.AncestryChanged:Wait()
+	end
+	gone:Disconnect()
+	if not done then
+		done = true
+		detach()
+	end
+	if holder == screen then
+		break
+	end
+	-- ResetOnSpawn (or the game) replaced the screen: attach to the new one.
+	screen = playerGui:WaitForChild(SCREEN_NAME)
+end
+`;
 }
 
 // src/core/icons.ts
@@ -41199,7 +41661,7 @@ function norm(v) {
   if (len < 1e-9) return [1, 0, 0];
   return [v[0] / len, v[1] / len, v[2] / len];
 }
-function tubeTransform(from, to, radius, shape) {
+function tubeTransform(from, to, radius, shape2) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -41207,7 +41669,7 @@ function tubeTransform(from, to, radius, shape) {
   const dir = norm([dx, dy, dz]);
   const pos2 = [round4((from[0] + to[0]) / 2), round4((from[1] + to[1]) / 2), round4((from[2] + to[2]) / 2)];
   const ref = Math.abs(dir[1]) < 0.99 ? [0, 1, 0] : [0, 0, 1];
-  if (shape === "Cylinder") {
+  if (shape2 === "Cylinder") {
     const back = norm(cross(dir, ref));
     const up2 = cross(back, dir);
     const mat2 = [
@@ -41730,14 +42192,14 @@ function compileModel3d(rawBlueprint) {
       const lm = t.rot ? eulerToMat(t.rot[0], t.rot[1], t.rot[2]) : IDENTITY_MAT;
       const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
-      const shape = t.shape ?? "Cylinder";
-      const res = tubeTransform(t.from, t.to, t.radius, shape);
+      const shape2 = t.shape ?? "Cylinder";
+      const res = tubeTransform(t.from, t.to, t.radius, shape2);
       const partWorld = composeTransform(world, res.pos, res.mat);
       trackPart();
       return [
         makePartNode({
           name: baseName,
-          shape,
+          shape: shape2,
           size: [res.size[0] * partWorld.scale[0], res.size[1] * partWorld.scale[1], res.size[2] * partWorld.scale[2]],
           pos: partWorld.pos,
           mat: partWorld.mat,
@@ -41762,10 +42224,10 @@ function compileModel3d(rawBlueprint) {
         });
       }
       const kids = [];
-      const solid = s.solid !== false;
+      const solid2 = s.solid !== false;
       for (let i = 0; i < steps; i++) {
-        const h = solid ? (i + 1) * s.rise : Math.min(s.rise, 0.35);
-        const y = solid ? h / 2 : (i + 1) * s.rise - h / 2;
+        const h = solid2 ? (i + 1) * s.rise : Math.min(s.rise, 0.35);
+        const y = solid2 ? h / 2 : (i + 1) * s.rise - h / 2;
         const z2 = (i - (steps - 1) / 2) * s.run;
         const pXf = composeTransform(world, [0, y, z2], IDENTITY_MAT);
         trackPart();
@@ -43480,6 +43942,7 @@ var STYLE_LOOKS = {
   pixel: { panelFill: "solid", controlFill: "solid", stroke: "outline", strokeTransparency: 0, shadowParts: ["panel", "card", "control"] },
   ornate: { panelFill: "gradient", controlFill: "tone", stroke: "accent", strokeTransparency: 0, shadowParts: ["panel"], extra: "inner" }
 };
+var FOCUS_ON_START_TEMPLATES = /* @__PURE__ */ new Set(["main-menu", "pause", "results", "dialog"]);
 var GUI_TEMPLATES = [
   "hud",
   "shop",
@@ -43622,13 +44085,13 @@ function resolveTheme(input2) {
       throw new Error(`tokens.${k}: ${JSON.stringify(v)} is not a colour (use #RRGGBB)`);
     }
   }
-  let custom2 = styleIn !== void 0 && spec.style === void 0;
+  let custom3 = styleIn !== void 0 && spec.style === void 0;
   for (const [k, v] of Object.entries(overrides)) {
     if (v === void 0 || !(k in tokens)) continue;
     tokens[k] = v;
-    custom2 = true;
+    custom3 = true;
   }
-  if (custom2) name += "+custom";
+  if (custom3) name += "+custom";
   return { name, tokens };
 }
 function makeCorner(px) {
@@ -44813,7 +45276,7 @@ function compileGuiNode(node2, tokens, state) {
   }
   if (kind === "input") {
     const inputR = ownRadius();
-    const box = {
+    const box2 = {
       name: node2.name || "InputBox",
       className: "TextBox",
       properties: {
@@ -44828,8 +45291,8 @@ function compileGuiNode(node2, tokens, state) {
       color: node2.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : void 0),
       thickness: node2.strokeThickness
     });
-    if (edge) box.children.push(edge);
-    return attachModifiers(box, true, false, inputR);
+    if (edge) box2.children.push(edge);
+    return attachModifiers(box2, true, false, inputR);
   }
   if (kind === "image") {
     const props = {
@@ -45951,125 +46414,8 @@ function buildTemplateBlueprint(bp2) {
   ];
   return out;
 }
-function generateGuiController(screenName, model) {
-  const safeName2 = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
-  const hasClose = JSON.stringify(model).includes('"CloseButton"');
-  return [
-    "--!strict",
-    "-- Auto-generated by RGblox gui_build (TweenService + Gamepad + Esc/B close + Server-Authoritative Intent hooks).",
-    'local GuiService = game:GetService("GuiService")',
-    'local Players = game:GetService("Players")',
-    'local TweenService = game:GetService("TweenService")',
-    'local UserInputService = game:GetService("UserInputService")',
-    "",
-    `local SCREEN_NAME = "${safeName2}"`,
-    "local localPlayer = Players.LocalPlayer",
-    'local playerGui = localPlayer:WaitForChild("PlayerGui")',
-    "local screen = script.Parent",
-    'if not screen or not screen:IsA("LayerCollector") then',
-    "	screen = playerGui:WaitForChild(SCREEN_NAME)",
-    "end",
-    "",
-    "local HOVER_INFO = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)",
-    "local MODAL_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)",
-    "",
-    "local function playClick()",
-    '	local sound = screen:FindFirstChild("ClickSound", true)',
-    '	if sound and sound:IsA("Sound") then',
-    "		sound:Play()",
-    "	end",
-    "end",
-    "",
-    "local function tweenScale(btn: GuiObject, target: number, rot: number?)",
-    '	local uiScale = btn:FindFirstChildOfClass("UIScale")',
-    "	if uiScale then",
-    "		TweenService:Create(uiScale, HOVER_INFO, { Scale = target }):Play()",
-    "	end",
-    "	if rot ~= nil then",
-    "		TweenService:Create(btn, HOVER_INFO, { Rotation = rot }):Play()",
-    "	end",
-    "end",
-    "",
-    "local function setModalOpen(modal: GuiObject, isOpen: boolean)",
-    '	if modal:IsA("CanvasGroup") then',
-    "		if isOpen then",
-    "			modal.Visible = true",
-    "			modal.GroupTransparency = 1",
-    "			TweenService:Create(modal, MODAL_INFO, { GroupTransparency = 0 }):Play()",
-    "		else",
-    "			local tw = TweenService:Create(modal, HOVER_INFO, { GroupTransparency = 1 })",
-    "			tw.Completed:Connect(function()",
-    "				modal.Visible = false",
-    "			end)",
-    "			tw:Play()",
-    "		end",
-    "	else",
-    "		modal.Visible = isOpen",
-    "	end",
-    "end",
-    "",
-    "local function bindButton(btn: GuiButton)",
-    "	btn.MouseEnter:Connect(function()",
-    "		tweenScale(btn, 1.04, 1)",
-    "	end)",
-    "	btn.MouseLeave:Connect(function()",
-    "		tweenScale(btn, 1.0, 0)",
-    "	end)",
-    "	btn.MouseButton1Down:Connect(function()",
-    "		tweenScale(btn, 0.95, 0)",
-    "	end)",
-    "	btn.MouseButton1Up:Connect(function()",
-    "		tweenScale(btn, 1.04, 0)",
-    "	end)",
-    "	btn.Activated:Connect(function()",
-    "		playClick()",
-    '		if string.sub(btn.Name, 1, 7) == "Toggle_" then',
-    '			local on = btn.Text == "ON"',
-    '			btn.Text = if on then "OFF" else "ON"',
-    "			-- Fire RemoteEvent here for persistent server settings",
-    "		end",
-    "	end)",
-    "end",
-    "",
-    "local firstSelectable: GuiButton? = nil",
-    "for _, desc in ipairs(screen:GetDescendants()) do",
-    '	if desc:IsA("GuiButton") then',
-    "		bindButton(desc)",
-    "		if not firstSelectable and desc.Selectable then",
-    "			firstSelectable = desc",
-    "		end",
-    "	end",
-    "end",
-    ...hasClose ? [
-      "",
-      'local closeBtn = screen:FindFirstChild("CloseButton", true)',
-      'if closeBtn and closeBtn:IsA("GuiButton") then',
-      "	closeBtn.Activated:Connect(function()",
-      '		local rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
-      '		if rootModal and rootModal:IsA("GuiObject") then',
-      "			setModalOpen(rootModal, false)",
-      "		end",
-      "	end)",
-      "	UserInputService.InputBegan:Connect(function(input, processed)",
-      "		if processed then",
-      "			return",
-      "		end",
-      "		if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then",
-      '			local rootModal = screen:FindFirstChildOfClass("CanvasGroup") or screen:FindFirstChildOfClass("ImageLabel")',
-      '			if rootModal and rootModal:IsA("GuiObject") and rootModal.Visible then',
-      "				setModalOpen(rootModal, false)",
-      "			end",
-      "		end",
-      "	end)",
-      "end"
-    ] : [],
-    "",
-    "-- Set default gamepad focus when visible modal opens:",
-    'if screen:IsA("ScreenGui") and screen.Enabled and firstSelectable then',
-    "	GuiService.SelectedObject = firstSelectable",
-    "end",
-    ""
-  ].join("\n");
+function generateGuiController(screenName, opts = {}) {
+  return guiControllerSource(screenName, opts);
 }
 function readUdim2(val) {
   if (isPlainObject3(val) && Array.isArray(val.UDim2) && val.UDim2.length >= 2) {
@@ -46576,7 +46922,7 @@ function compileGui(rawBlueprint, opts = {}) {
     nativeIcons: state.native
   };
   if (rawBlueprint.emitController) {
-    out.controller = generateGuiController(screenName, model);
+    out.controller = generateGuiController(screenName, { focusOnStart: rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template) });
   }
   return out;
 }
@@ -46996,35 +47342,35 @@ function polygonContour(points) {
   const out = points.map((p) => [p[0], p[1]]);
   return contourArea(out) < 0 ? out.reverse() : out;
 }
-function clipContour(c, rect2) {
-  const [rx, ry, rw, rh] = rect2;
+function clipContour(c, rect3) {
+  const [rx, ry, rw, rh] = rect3;
   const planes = [
     [0, 1, -rx],
     [0, -1, rx + rw],
     [1, 1, -ry],
     [1, -1, ry + rh]
   ];
-  let poly2 = c.slice();
+  let poly3 = c.slice();
   for (const [axis, sign, off] of planes) {
-    if (poly2.length === 0) break;
-    const input2 = poly2;
-    poly2 = [];
+    if (poly3.length === 0) break;
+    const input2 = poly3;
+    poly3 = [];
     const side = (p) => sign * p[axis] + off;
     let prev = input2[input2.length - 1];
     let ps = side(prev);
     for (const cur of input2) {
       const cs = side(cur);
       if (cs >= 0) {
-        if (ps < 0) poly2.push(cross2(prev, cur, ps, cs));
-        poly2.push(cur);
+        if (ps < 0) poly3.push(cross2(prev, cur, ps, cs));
+        poly3.push(cur);
       } else if (ps >= 0) {
-        poly2.push(cross2(prev, cur, ps, cs));
+        poly3.push(cross2(prev, cur, ps, cs));
       }
       prev = cur;
       ps = cs;
     }
   }
-  const out = dedupe(poly2);
+  const out = dedupe(poly3);
   return out.length < 3 ? [] : out;
 }
 function cross2(p, q, ps, qs) {
@@ -47300,7 +47646,7 @@ function shadeTones(hex3) {
 var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
 function shadeFace(albedo, height, unit) {
   const { w, h } = albedo;
-  const smooth2 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
+  const smooth3 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
   const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
   const out = newImage(w, h);
   const flat = LIGHT[2];
@@ -47316,8 +47662,8 @@ function shadeFace(albedo, height, unit) {
       if (a <= 0) continue;
       const xa = x > 0 ? x - 1 : 0;
       const xb = x < w - 1 ? x + 1 : w - 1;
-      const gx = (smooth2[y * w + xb] - smooth2[y * w + xa]) / 2;
-      const gy = (smooth2[yb * w + x] - smooth2[ya * w + x]) / 2;
+      const gx = (smooth3[y * w + xb] - smooth3[y * w + xa]) / 2;
+      const gy = (smooth3[yb * w + x] - smooth3[ya * w + x]) / 2;
       const nl = Math.sqrt(gx * gx + gy * gy + 1);
       const nx = -gx / nl;
       const ny = -gy / nl;
@@ -47487,8 +47833,1604 @@ function addGlints(body, face, unit) {
   if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
 }
 
+// src/core/sdf3.ts
+var NONE2 = () => 0;
+function solid(d, lo, hi, m = NONE2) {
+  return { d, m, lo, hi };
+}
+function shape(d, lo, hi) {
+  return { d, lo, hi };
+}
+function gap2(s, x, y, z2) {
+  const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
+  const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
+  const dz = Math.max(s.lo[2] - z2, 0, z2 - s.hi[2]);
+  return dx * dx + dy * dy + dz * dz;
+}
+function gap2d(s, x, y) {
+  const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
+  const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
+  return dx * dx + dy * dy;
+}
+var beyond = (g22, limit) => g22 > 0 && (limit <= 0 || g22 >= limit * limit);
+var box3 = (lo, hi, grow = 0) => [
+  [lo[0] - grow, lo[1] - grow, lo[2] - grow],
+  [hi[0] + grow, hi[1] + grow, hi[2] + grow]
+];
+function circle2(r, cx = 0, cy = 0) {
+  return shape((x, y) => Math.hypot(x - cx, y - cy) - r, [cx - r, cy - r], [cx + r, cy + r]);
+}
+function rect2(hw, hh, r = 0, cx = 0, cy = 0) {
+  const rr = Math.min(r, hw, hh);
+  return shape(
+    (x, y) => {
+      const qx = Math.abs(x - cx) - hw + rr;
+      const qy = Math.abs(y - cy) - hh + rr;
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr;
+    },
+    [cx - hw, cy - hh],
+    [cx + hw, cy + hh]
+  );
+}
+function segDist2(x, y, ax, ay, bx, by) {
+  const ux = bx - ax;
+  const uy = by - ay;
+  const len2 = ux * ux + uy * uy;
+  const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / len2)) : 0;
+  const dx = x - ax - t * ux;
+  const dy = y - ay - t * uy;
+  return dx * dx + dy * dy;
+}
+function seg2(a, b, w) {
+  const r = w / 2;
+  return shape(
+    (x, y) => Math.sqrt(segDist2(x, y, a[0], a[1], b[0], b[1])) - r,
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r]
+  );
+}
+function poly2(pts) {
+  const n2 = pts.length;
+  const xs = new Float64Array(n2);
+  const ys = new Float64Array(n2);
+  pts.forEach((p, i) => {
+    xs[i] = p[0];
+    ys[i] = p[1];
+  });
+  return shape(
+    (x, y) => {
+      let d2 = Infinity;
+      let winding = 0;
+      for (let i = 0, j = n2 - 1; i < n2; j = i++) {
+        const ax = xs[j];
+        const ay = ys[j];
+        const bx = xs[i];
+        const by = ys[i];
+        const e = segDist2(x, y, ax, ay, bx, by);
+        if (e < d2) d2 = e;
+        if (ay <= y === by <= y) continue;
+        if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1;
+      }
+      const dist = Math.sqrt(d2);
+      return winding !== 0 ? -dist : dist;
+    },
+    [Math.min(...xs), Math.min(...ys)],
+    [Math.max(...xs), Math.max(...ys)]
+  );
+}
+function union2(...parts2) {
+  if (parts2.length === 1) return parts2[0];
+  const n2 = parts2.length;
+  return shape(
+    (x, y) => {
+      let best = Infinity;
+      for (let i = 0; i < n2; i++) {
+        const p = parts2[i];
+        if (beyond(gap2d(p, x, y), best)) continue;
+        const v = p.d(x, y);
+        if (v < best) best = v;
+      }
+      return best;
+    },
+    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1]))],
+    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1]))]
+  );
+}
+function cut2(a, b) {
+  return shape((x, y) => Math.max(a.d(x, y), -b.d(x, y)), a.lo, a.hi);
+}
+function inter2(a, b) {
+  return shape(
+    (x, y) => Math.max(a.d(x, y), b.d(x, y)),
+    [Math.max(a.lo[0], b.lo[0]), Math.max(a.lo[1], b.lo[1])],
+    [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1])]
+  );
+}
+function offset2(s, r) {
+  const g = Math.max(r, 0);
+  return shape((x, y) => s.d(x, y) - r, [s.lo[0] - g, s.lo[1] - g], [s.hi[0] + g, s.hi[1] + g]);
+}
+function smin(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k / 4;
+}
+function move2(s, t) {
+  return shape((x, y) => s.d(x - t[0], y - t[1]), [s.lo[0] + t[0], s.lo[1] + t[1]], [s.hi[0] + t[0], s.hi[1] + t[1]]);
+}
+function turn2(s, deg) {
+  const t = deg * Math.PI / 180;
+  const c = Math.cos(t);
+  const sn = Math.sin(t);
+  const xs = [];
+  const ys = [];
+  for (const [x, y] of [[s.lo[0], s.lo[1]], [s.hi[0], s.lo[1]], [s.lo[0], s.hi[1]], [s.hi[0], s.hi[1]]]) {
+    xs.push(x * c - y * sn);
+    ys.push(x * sn + y * c);
+  }
+  return shape((x, y) => s.d(x * c + y * sn, -x * sn + y * c), [Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]);
+}
+function sphere(r) {
+  return solid((x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r, [-r, -r, -r], [r, r, r]);
+}
+function box(hx, hy, hz2, r = 0) {
+  const rr = Math.min(r, hx, hy, hz2);
+  return solid(
+    (x, y, z2) => {
+      const qx = Math.abs(x) - hx + rr;
+      const qy = Math.abs(y) - hy + rr;
+      const qz = Math.abs(z2) - hz2 + rr;
+      const ox = Math.max(qx, 0);
+      const oy = Math.max(qy, 0);
+      const oz = Math.max(qz, 0);
+      return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0) - rr;
+    },
+    [-hx, -hy, -hz2],
+    [hx, hy, hz2]
+  );
+}
+function ellipsoid(rx, ry, rz) {
+  const m = Math.min(rx, ry, rz);
+  return solid(
+    (x, y, z2) => {
+      const ax = x / rx;
+      const ay = y / ry;
+      const az = z2 / rz;
+      const k0 = Math.sqrt(ax * ax + ay * ay + az * az);
+      const bx = ax / rx;
+      const by = ay / ry;
+      const bz = az / rz;
+      const k1 = Math.sqrt(bx * bx + by * by + bz * bz);
+      return k1 > 0 ? k0 * (k0 - 1) / k1 : -m;
+    },
+    [-rx, -ry, -rz],
+    [rx, ry, rz]
+  );
+}
+function cylinder(r, h, round = 0) {
+  const rr = Math.min(round, r, h);
+  return solid(
+    (x, y, z2) => {
+      const dx = Math.sqrt(x * x + z2 * z2) - r + rr;
+      const dy = Math.abs(y) - h + rr;
+      return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - rr;
+    },
+    [-r, -h, -r],
+    [r, h, r]
+  );
+}
+function torus(R, r) {
+  const o = R + r;
+  return solid(
+    (x, y, z2) => {
+      const q = Math.sqrt(x * x + z2 * z2) - R;
+      return Math.sqrt(q * q + y * y) - r;
+    },
+    [-o, -r, -o],
+    [o, r, o]
+  );
+}
+function capsule(a, b, r) {
+  const ux = b[0] - a[0];
+  const uy = b[1] - a[1];
+  const uz = b[2] - a[2];
+  const len2 = ux * ux + uy * uy + uz * uz;
+  return solid(
+    (x, y, z2) => {
+      const px = x - a[0];
+      const py = y - a[1];
+      const pz = z2 - a[2];
+      const t = len2 > 0 ? Math.max(0, Math.min(1, (px * ux + py * uy + pz * uz) / len2)) : 0;
+      const dx = px - t * ux;
+      const dy = py - t * uy;
+      const dz = pz - t * uz;
+      return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+    },
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]
+  );
+}
+function lathe(profile2) {
+  const R = Math.max(profile2.hi[0], 0);
+  return solid((x, y, z2) => profile2.d(Math.sqrt(x * x + z2 * z2), y), [-R, profile2.lo[1], -R], [R, profile2.hi[1], R]);
+}
+function extrude2(s, h, round = 0) {
+  const rr = Math.min(round, h);
+  return solid(
+    (x, y, z2) => {
+      const u = s.d(x, y) + rr;
+      const w = Math.abs(z2) - h + rr;
+      return Math.min(Math.max(u, w), 0) + Math.hypot(Math.max(u, 0), Math.max(w, 0)) - rr;
+    },
+    [s.lo[0], s.lo[1], -h],
+    [s.hi[0], s.hi[1], h]
+  );
+}
+function sweep(outline, section) {
+  const g = Math.max(section.hi[0], 0);
+  return solid(
+    (x, y, z2) => section.d(outline.d(x, y), z2),
+    [outline.lo[0] - g, outline.lo[1] - g, section.lo[1]],
+    [outline.hi[0] + g, outline.hi[1] + g, section.hi[1]]
+  );
+}
+function hull(planes) {
+  const P = planes.map(([a, b, c, o]) => {
+    const l = Math.hypot(a, b, c);
+    return [a / l, b / l, c / l, o / l];
+  });
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i++) {
+    for (let j = i + 1; j < P.length; j++) {
+      for (let k = j + 1; k < P.length; k++) {
+        const [a, b, c] = [P[i], P[j], P[k]];
+        const det = a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+        if (Math.abs(det) < 1e-9) continue;
+        const x = (a[3] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[3] * c[2] - b[2] * c[3]) + a[2] * (b[3] * c[1] - b[1] * c[3])) / det;
+        const y = (a[0] * (b[3] * c[2] - b[2] * c[3]) - a[3] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[3] - b[3] * c[0])) / det;
+        const z2 = (a[0] * (b[1] * c[3] - b[3] * c[1]) - a[1] * (b[0] * c[3] - b[3] * c[0]) + a[3] * (b[0] * c[1] - b[1] * c[0])) / det;
+        if (P.some((q) => q[0] * x + q[1] * y + q[2] * z2 > q[3] + 1e-7)) continue;
+        lo[0] = Math.min(lo[0], x);
+        lo[1] = Math.min(lo[1], y);
+        lo[2] = Math.min(lo[2], z2);
+        hi[0] = Math.max(hi[0], x);
+        hi[1] = Math.max(hi[1], y);
+        hi[2] = Math.max(hi[2], z2);
+      }
+    }
+  }
+  if (!(lo[0] <= hi[0])) throw new Error("the planes enclose nothing");
+  const n2 = P.length;
+  const flat = Float64Array.from(P.flat());
+  return solid(
+    (x, y, z2) => {
+      let d = -Infinity;
+      for (let i = 0; i < n2; i++) {
+        const v = flat[i * 4] * x + flat[i * 4 + 1] * y + flat[i * 4 + 2] * z2 - flat[i * 4 + 3];
+        if (v > d) d = v;
+      }
+      return d;
+    },
+    [lo[0], lo[1], lo[2]],
+    [hi[0], hi[1], hi[2]]
+  );
+}
+function custom2(d, lo, hi) {
+  return solid(d, lo, hi);
+}
+function union3(...parts2) {
+  if (parts2.length === 1) return parts2[0];
+  const n2 = parts2.length;
+  const nearest = (x, y, z2) => {
+    let best = Infinity;
+    let k = 0;
+    for (let i = 0; i < n2; i++) {
+      const p = parts2[i];
+      if (beyond(gap2(p, x, y, z2), best)) continue;
+      const v = p.d(x, y, z2);
+      if (v < best) {
+        best = v;
+        k = i;
+      }
+    }
+    return k;
+  };
+  return solid(
+    (x, y, z2) => {
+      let best = Infinity;
+      for (let i = 0; i < n2; i++) {
+        const p = parts2[i];
+        if (beyond(gap2(p, x, y, z2), best)) continue;
+        const v = p.d(x, y, z2);
+        if (v < best) best = v;
+      }
+      return best;
+    },
+    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1])), Math.min(...parts2.map((p) => p.lo[2]))],
+    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1])), Math.max(...parts2.map((p) => p.hi[2]))],
+    (x, y, z2) => parts2[nearest(x, y, z2)].m(x, y, z2)
+  );
+}
+function blend(k, ...parts2) {
+  const n2 = parts2.length;
+  const [lo, hi] = box3(
+    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1])), Math.min(...parts2.map((p) => p.lo[2]))],
+    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1])), Math.max(...parts2.map((p) => p.hi[2]))],
+    k / 4
+  );
+  return solid(
+    (x, y, z2) => {
+      let best = Infinity;
+      for (let i = 0; i < n2; i++) {
+        const p = parts2[i];
+        if (beyond(gap2(p, x, y, z2), best + k)) continue;
+        const v = p.d(x, y, z2);
+        best = best === Infinity ? v : smin(best, v, k);
+      }
+      return best;
+    },
+    lo,
+    hi,
+    (x, y, z2) => {
+      let best = Infinity;
+      let k2 = 0;
+      for (let i = 0; i < n2; i++) {
+        const p = parts2[i];
+        if (beyond(gap2(p, x, y, z2), best)) continue;
+        const v = p.d(x, y, z2);
+        if (v < best) {
+          best = v;
+          k2 = i;
+        }
+      }
+      return parts2[k2].m(x, y, z2);
+    }
+  );
+}
+function cut(a, b, mat) {
+  return solid(
+    (x, y, z2) => {
+      const av = a.d(x, y, z2);
+      const g22 = gap2(b, x, y, z2);
+      if (g22 > 0 && av * Math.abs(av) >= -g22) return av;
+      return Math.max(av, -b.d(x, y, z2));
+    },
+    a.lo,
+    a.hi,
+    (x, y, z2) => mat !== void 0 && -b.d(x, y, z2) >= a.d(x, y, z2) ? mat : a.m(x, y, z2)
+  );
+}
+function inter(a, b) {
+  return solid(
+    (x, y, z2) => Math.max(a.d(x, y, z2), b.d(x, y, z2)),
+    [Math.max(a.lo[0], b.lo[0]), Math.max(a.lo[1], b.lo[1]), Math.max(a.lo[2], b.lo[2])],
+    [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1]), Math.min(a.hi[2], b.hi[2])],
+    (x, y, z2) => a.m(x, y, z2)
+  );
+}
+function inflate(s, r) {
+  const [lo, hi] = box3(s.lo, s.hi, Math.max(r, 0));
+  return solid((x, y, z2) => s.d(x, y, z2) - r, lo, hi, s.m);
+}
+function shell(s, t) {
+  const [lo, hi] = box3(s.lo, s.hi, t);
+  return solid((x, y, z2) => Math.abs(s.d(x, y, z2)) - t, lo, hi, s.m);
+}
+function paint(s, mat) {
+  return solid(s.d, s.lo, s.hi, () => mat);
+}
+function zones(s, mat) {
+  return solid(s.d, s.lo, s.hi, mat);
+}
+function move(s, t) {
+  const [tx, ty, tz] = t;
+  return solid(
+    (x, y, z2) => s.d(x - tx, y - ty, z2 - tz),
+    [s.lo[0] + tx, s.lo[1] + ty, s.lo[2] + tz],
+    [s.hi[0] + tx, s.hi[1] + ty, s.hi[2] + tz],
+    (x, y, z2) => s.m(x - tx, y - ty, z2 - tz)
+  );
+}
+function turn(s, axis, deg) {
+  const t = deg * Math.PI / 180;
+  const c = Math.abs(Math.cos(t)) < 1e-15 ? 0 : Math.cos(t);
+  const sn = Math.abs(Math.sin(t)) < 1e-15 ? 0 : Math.sin(t);
+  const R = axis === "x" ? [1, 0, 0, 0, c, -sn, 0, sn, c] : axis === "y" ? [c, 0, sn, 0, 1, 0, -sn, 0, c] : [c, -sn, 0, sn, c, 0, 0, 0, 1];
+  const [r0, r1, r2, r3, r45, r5, r6, r7, r8] = R;
+  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r1 * x + r45 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const x of [s.lo[0], s.hi[0]]) {
+    for (const y of [s.lo[1], s.hi[1]]) {
+      for (const z2 of [s.lo[2], s.hi[2]]) {
+        const p = [r0 * x + r1 * y + r2 * z2, r3 * x + r45 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
+        for (let i = 0; i < 3; i++) {
+          lo[i] = Math.min(lo[i], p[i]);
+          hi[i] = Math.max(hi[i], p[i]);
+        }
+      }
+    }
+  }
+  return solid(back(s.d), [lo[0], lo[1], lo[2]], [hi[0], hi[1], hi[2]], back(s.m));
+}
+function mirrorX(s) {
+  const h = Math.max(Math.abs(s.lo[0]), Math.abs(s.hi[0]));
+  return solid(
+    (x, y, z2) => s.d(Math.abs(x), y, z2),
+    [-h, s.lo[1], s.lo[2]],
+    [h, s.hi[1], s.hi[2]],
+    (x, y, z2) => s.m(Math.abs(x), y, z2)
+  );
+}
+function mirrorZ(s) {
+  const h = Math.max(Math.abs(s.lo[2]), Math.abs(s.hi[2]));
+  return solid(
+    (x, y, z2) => s.d(x, y, Math.abs(z2)),
+    [s.lo[0], s.lo[1], -h],
+    [s.hi[0], s.hi[1], h],
+    (x, y, z2) => s.m(x, y, Math.abs(z2))
+  );
+}
+function around(s, n2) {
+  const sector = 2 * Math.PI / n2;
+  let R = 0;
+  for (const x of [s.lo[0], s.hi[0]]) for (const z2 of [s.lo[2], s.hi[2]]) R = Math.max(R, Math.hypot(x, z2));
+  const fold = (f) => (x, y, z2) => {
+    const r = Math.sqrt(x * x + z2 * z2);
+    let a = Math.atan2(z2, x) + sector / 2;
+    a -= sector * Math.floor(a / sector);
+    a -= sector / 2;
+    return f(r * Math.cos(a), y, r * Math.sin(a));
+  };
+  return solid(fold(s.d), [-R, s.lo[1], -R], [R, s.hi[1], R], fold(s.m));
+}
+
+// src/core/icon-models.ts
+function kit() {
+  const mats = [];
+  return {
+    mats,
+    add: (m) => {
+      mats.push(m);
+      return mats.length - 1;
+    }
+  };
+}
+var g2 = (x, y) => [(x - 12) / 10, (12 - y) / 10];
+function profile(pts) {
+  return poly2([...pts, ...[...pts].reverse().map(([r, y]) => [-r, y])]);
+}
+function smooth(pts, n2 = 6) {
+  const out = [];
+  const at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let k = 0; k < n2; k++) {
+      const t = k / n2;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const c = (a, b, d, e) => 0.5 * (2 * b + (-a + d) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (-a + 3 * b - 3 * d + e) * t3);
+      out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function starPts2(cx, cy, ro, ri, n2 = 5) {
+  return Array.from({ length: n2 * 2 }, (_x, i) => {
+    const a = Math.PI / 2 + i * Math.PI / n2;
+    const r = i % 2 === 0 ? ro : ri;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+}
+function bevel(edge, slope, top) {
+  const run3 = (top - edge) / slope;
+  return poly2([[0, edge], [-run3, top], [-50, top], [-50, -top], [-run3, -top], [0, -edge]]);
+}
+var metal = (color2, rough = 0.28) => ({ color: color2, metal: 1, rough });
+var gloss = (color2, rough = 0.35, coat = 0.5) => ({ color: color2, rough, coat });
+var MODELS = {
+  coin(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.26));
+    const face = k.add(metal(c.base, 0.36));
+    const T = 0.17;
+    const disc = turn(cylinder(1, T, 0.07), "x", 90);
+    const well = mirrorZ(move(turn(cylinder(0.8, 0.045), "x", 90), [0, 0, T]));
+    const mark = move(extrude2(seg2([0, -0.42], [0, 0.42], 0.22), 0.05, 0.035), [0, 0, T - 0.04]);
+    return { solid: union3(cut(paint(disc, gold), well, face), paint(mark, gold)), materials: k.mats, view: { yaw: 32, pitch: 12 } };
+  },
+  gem(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.06 });
+    const planes = [[0, 1, 0, 0.45]];
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      const b = a + Math.PI / 8;
+      planes.push([0.6 * Math.cos(a), 0.8, 0.6 * Math.sin(a), 0.72]);
+      planes.push([0.669 * Math.cos(b), -0.743, 0.669 * Math.sin(b), 0.632]);
+    }
+    for (let i = 0; i < 16; i++) planes.push([Math.cos(i * Math.PI / 8), 0, Math.sin(i * Math.PI / 8), 1]);
+    return { solid: paint(hull(planes), stone), materials: k.mats, view: { yaw: 20, pitch: 24 } };
+  },
+  heart(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.32, 0.6));
+    const outline = union2(circle2(0.49, -0.39, 0.26), circle2(0.49, 0.39, 0.26), move2(turn2(rect2(0.573, 0.573, 0.14), 45), [0, -0.06]));
+    return { solid: paint(extrude2(outline, 0.34, 0.33), red), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+  sword(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.22, tex: { kind: "brushed", scale: 8, amount: 0.06 } });
+    const gold = k.add(metal(c.accent, 0.3));
+    const grip = k.add({ color: "#5A3A22", rough: 0.75, tex: { kind: "stripes", scale: 14, amount: 0.35 } });
+    const blade = sweep(poly2([[-0.21, -0.1], [0.21, -0.1], [0.21, 1.3], [0, 1.62], [-0.21, 1.3]]), bevel(0.014, 0.42, 0.075));
+    const guard = union3(capsule([-0.46, -0.195, 0], [0.46, -0.195, 0], 0.12), mirrorX(move(sphere(0.15), [0.49, -0.195, 0])));
+    const handle = move(cylinder(0.105, 0.25, 0.02), [0, -0.545, 0]);
+    const pommel = move(sphere(0.17), [0, -0.925, 0]);
+    return {
+      solid: union3(paint(blade, steel), paint(union3(guard, pommel), gold), paint(handle, grip)),
+      materials: k.mats,
+      view: { yaw: -28, pitch: 8, roll: 45 }
+    };
+  },
+  shield(c) {
+    const k = kit();
+    const enamel = k.add({ color: c.base, rough: 0.45, coat: 0.35, tex: { kind: "grain", scale: 7, amount: 0.05 } });
+    const gold = k.add(metal(c.accent, 0.3));
+    const side = smooth([[0.75, 0.05], [0.66, -0.45], [0.36, -0.78], [0, -0.96]], 4);
+    const outline = poly2([[-0.75, 0.78], [0.75, 0.78], ...side, ...[...side].reverse().slice(1).map(([x, y]) => [-x, y])]);
+    const dome = move(sphere(2.2), [0, 0, -1.9]);
+    const plate = inter(shell(dome, 0.07), extrude2(outline, 1.5));
+    const rim = inter(shell(dome, 0.1), extrude2(cut2(offset2(outline, 0.012), offset2(outline, -0.11)), 1.5));
+    const stripe = inter(shell(dome, 0.095), extrude2(inter2(rect2(0.11, 2), offset2(outline, -0.05)), 1.5));
+    return { solid: union3(paint(plate, enamel), paint(union3(rim, stripe), gold)), materials: k.mats, view: { yaw: 24, pitch: 10 } };
+  },
+  potion(c) {
+    const k = kit();
+    const liquid = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.12 });
+    const glass = k.add({ color: c.shade, rough: 0.05, coat: 1 });
+    const cork = k.add({ color: c.accent, rough: 0.85, tex: { kind: "grain", scale: 18, amount: 0.25 } });
+    const flask = zones(blend(0.12, sphere(0.78), move(cylinder(0.22, 0.25, 0.03), [0, 0.85, 0])), (_x, y) => y < 0.3 ? liquid : glass);
+    const lip = paint(move(torus(0.235, 0.06), [0, 1.08, 0]), glass);
+    const stopper = paint(move(cylinder(0.2, 0.14, 0.05), [0, 1.2, 0]), cork);
+    return { solid: union3(flask, lip, stopper), materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+  chest(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.7, tex: { kind: "wood", scale: 2.2, amount: 0.3 } });
+    const gold = k.add(metal(c.accent, 0.32));
+    const dark = k.add({ color: "#2A1A0E", rough: 0.9 });
+    const W2 = 1;
+    const D = 0.62;
+    const base = move(box(W2, 0.42, D, 0.04), [0, -0.3, 0]);
+    const lid = inter(move(turn(cylinder(0.64, W2, 0.04), "z", 90), [0, 0.12, 0]), move(box(W2 + 0.05, 0.4, 0.7), [0, 0.5, 0]));
+    const body = union3(base, lid);
+    const grooves = inter(shell(base, 0.02), union3(move(box(2, 0.012, 2), [0, -0.3, 0]), move(box(2, 0.012, 2), [0, -0.02, 0])));
+    const straps = inter(inflate(body, 0.025), mirrorX(move(box(0.08, 2, 2), [0.6, 0, 0])));
+    const trim = inter(inflate(body, 0.02), move(box(2, 0.035, 2), [0, 0.12, 0]));
+    const lock = move(box(0.15, 0.17, 0.05, 0.03), [0, 0.04, D + 0.03]);
+    const keyhole = move(extrude2(union2(circle2(0.045, 0, 0.03), rect2(0.022, 0.06, 0, 0, -0.04)), 0.1), [0, 0.04, D + 0.1]);
+    return {
+      solid: union3(cut(paint(body, wood), grooves), paint(union3(straps, trim), gold), cut(paint(lock, gold), keyhole, dark)),
+      materials: k.mats,
+      view: { yaw: 28, pitch: 22 }
+    };
+  },
+  key(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.28));
+    const ring = extrude2(cut2(circle2(0.44, -0.62, 0), circle2(0.2, -0.62, 0)), 0.085, 0.06);
+    const shaft = capsule([-0.2, 0, 0], [1.02, 0, 0], 0.085);
+    const collar = move(turn(torus(0.1, 0.045), "z", 90), [-0.16, 0, 0]);
+    const teeth = union3(move(box(0.075, 0.17, 0.07, 0.025), [0.62, -0.2, 0]), move(box(0.075, 0.12, 0.07, 0.025), [0.92, -0.15, 0]));
+    return { solid: paint(union3(ring, shaft, collar, teeth), gold), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+  crown(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.28));
+    const gem = k.add({ color: c.accent, rough: 0.06, coat: 1, emit: 0.08 });
+    const velvet = k.add({ color: c.accent, rough: 0.95, tex: { kind: "grain", scale: 10, amount: 0.15 } });
+    const band = lathe(rect2(0.08, 0.24, 0.03, 0.92, -0.12));
+    const spike = move(turn(extrude2(poly2([[-0.36, 0], [0.36, 0], [0, 0.62]]), 0.05, 0.03), "y", 90), [0.92, 0.08, 0]);
+    const tip = move(sphere(0.1), [0.92, 0.74, 0]);
+    const metalPart = paint(union3(band, around(spike, 5), around(tip, 5)), gold);
+    const gems = paint(around(move(ellipsoid(0.06, 0.1, 0.1), [1, -0.12, 0]), 5), gem);
+    const cushion = paint(move(ellipsoid(0.84, 0.42, 0.84), [0, 0.02, 0]), velvet);
+    return { solid: turn(union3(metalPart, gems, cushion), "y", -18), materials: k.mats, view: { yaw: 25, pitch: 24 } };
+  },
+  trophy(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.26));
+    const plinth = k.add({ color: c.accent, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 3, amount: 0.2 } });
+    const cup = lathe(profile([[0, 0], [0.18, 0.02], [0.5, 0.25], [0.7, 0.6], [0.76, 1], [0.78, 1.06], [0.7, 1.06], [0.66, 0.68], [0.48, 0.38], [0.2, 0.18], [0, 0.15]]));
+    const stem = blend(0.1, move(cylinder(0.09, 0.28), [0, -0.22, 0]), move(sphere(0.15), [0, -0.2, 0]));
+    const foot = lathe(rect2(0.42, 0.05, 0.03, 0, -0.55));
+    const handle = mirrorX(inter(move(turn(torus(0.28, 0.06), "x", 90), [0.76, 0.62, 0]), move(box(0.4, 0.5, 0.2), [1.12, 0.62, 0])));
+    const base = move(box(0.56, 0.16, 0.42, 0.04), [0, -0.76, 0]);
+    return { solid: union3(paint(union3(cup, stem, foot, handle), gold), paint(base, plinth)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+  clock(c) {
+    const k = kit();
+    const case_ = k.add(gloss(c.base, 0.32, 0.6));
+    const dial = k.add({ color: c.light, rough: 0.55 });
+    const ink = k.add({ color: c.accent, rough: 0.4 });
+    const body = cut(cylinder(1, 0.16, 0.08), move(cylinder(0.86, 0.1), [0, 0.2, 0]), dial);
+    const bezel = move(torus(0.9, 0.09), [0, 0.13, 0]);
+    const ticks = around(move(box(0.07, 0.015, 0.025), [0.7, 0.115, 0]), 12);
+    const hands = union3(move(box(0.045, 0.015, 0.22), [0, 0.13, -0.2]), move(box(0.3, 0.015, 0.035), [0.28, 0.145, 0]), move(cylinder(0.06, 0.03), [0, 0.15, 0]));
+    const model = union3(paint(body, case_), paint(bezel, case_), paint(union3(ticks, hands), ink));
+    return { solid: turn(model, "x", 90), materials: k.mats, view: { yaw: 24, pitch: 12 } };
+  },
+  gift(c) {
+    const k = kit();
+    const wrap = k.add(gloss(c.base, 0.5, 0.35));
+    const ribbon = k.add({ color: c.accent, rough: 0.3, metal: 0.4, coat: 0.4 });
+    const crate = move(box(0.82, 0.58, 0.82, 0.04), [0, -0.3, 0]);
+    const lid = move(box(0.9, 0.14, 0.9, 0.05), [0, 0.38, 0]);
+    const skin = inflate(union3(crate, lid), 0.015);
+    const ribbons = union3(inter(skin, box(0.14, 2, 2)), inter(skin, box(2, 2, 0.14)));
+    const loop = (s) => move(turn(turn(torus(0.2, 0.07), "x", 90), "z", s * 35), [s * 0.22, 0.68, 0]);
+    const bow = union3(loop(1), loop(-1), move(sphere(0.12), [0, 0.58, 0]));
+    return { solid: union3(paint(union3(crate, lid), wrap), paint(union3(ribbons, bow), ribbon)), materials: k.mats, view: { yaw: 28, pitch: 24 } };
+  },
+  bag(c) {
+    const k = kit();
+    const cloth = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 12, amount: 0.12 } });
+    const cord = k.add({ color: c.accent, rough: 0.55, metal: 0.3 });
+    const sack = blend(0.3, move(ellipsoid(0.86, 0.74, 0.8), [0, -0.28, 0]), move(cylinder(0.24, 0.22), [0, 0.42, 0]));
+    const top = blend(0.12, move(ellipsoid(0.36, 0.16, 0.36), [0, 0.72, 0]), around(move(ellipsoid(0.16, 0.12, 0.12), [0.26, 0.7, 0]), 5));
+    const tie = move(torus(0.27, 0.07), [0, 0.5, 0]);
+    return { solid: union3(paint(blend(0.12, sack, top), cloth), paint(tie, cord)), materials: k.mats, view: { yaw: 20, pitch: 16 } };
+  },
+  cart(c) {
+    const k = kit();
+    const basket = k.add(gloss(c.base, 0.4, 0.4));
+    const frame = k.add(metal(c.accent, 0.3));
+    const rubber = k.add({ color: "#2C313C", rough: 0.7 });
+    const outer = extrude2(poly2([[-0.55, -0.2], [0.72, -0.2], [0.92, 0.55], [-0.62, 0.55]]), 0.48, 0.05);
+    const inner = extrude2(poly2([[-0.47, -0.12], [0.66, -0.12], [0.86, 0.75], [-0.56, 0.75]]), 0.4);
+    const slots = union3(move(box(0.5, 0.035, 0.6), [0.15, 0.08, 0]), move(box(0.55, 0.035, 0.6), [0.17, 0.3, 0]));
+    const tub = cut(cut(outer, inner), slots);
+    const handle = union3(mirrorZ(capsule([-0.6, 0.5, 0.42], [-0.82, 0.85, 0.42], 0.045)), capsule([-0.82, 0.85, -0.5], [-0.82, 0.85, 0.5], 0.055));
+    const rails = mirrorZ(union3(capsule([-0.45, -0.38, 0.38], [0.7, -0.38, 0.38], 0.04), capsule([-0.4, -0.2, 0.38], [-0.4, -0.38, 0.38], 0.035), capsule([0.62, -0.2, 0.38], [0.62, -0.38, 0.38], 0.035)));
+    const wheels = mirrorZ(union3(move(turn(cylinder(0.11, 0.045, 0.02), "x", 90), [-0.38, -0.5, 0.38]), move(turn(cylinder(0.11, 0.045, 0.02), "x", 90), [0.62, -0.5, 0.38])));
+    return { solid: union3(paint(tub, basket), paint(union3(handle, rails), frame), paint(wheels, rubber)), materials: k.mats, view: { yaw: 30, pitch: 18 } };
+  },
+  flag(c) {
+    const k = kit();
+    const cloth = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 14, amount: 0.08 } });
+    const pole = k.add(metal(c.accent, 0.3));
+    const flat = extrude2(cut2(rect2(0.79, 0.38, 0.02, 0.07, 0.62), poly2([[0.9, 0.24], [0.9, 1], [0.6, 0.62]])), 0.025, 0.02);
+    const wave2 = (x, y) => (0.22 * Math.sin(5 * (x + 0.72)) + 0.05 * Math.sin(3 * y)) * Math.min(1, (x + 0.72) / 0.4);
+    const sheet = custom2((x, y, z2) => flat.d(x, y, z2 - wave2(x, y)) / 1.9, [flat.lo[0], flat.lo[1], -0.32], [flat.hi[0], flat.hi[1], 0.32]);
+    const staff = union3(move(cylinder(0.055, 1.05, 0.02), [-0.76, 0, 0]), move(sphere(0.1), [-0.76, 1.12, 0]));
+    return { solid: union3(paint(sheet, cloth), paint(staff, pole)), materials: k.mats, view: { yaw: 34, pitch: 12 } };
+  },
+  paw(c) {
+    const k = kit();
+    const pad = k.add({ color: c.base, rough: 0.5, coat: 0.3, tex: { kind: "grain", scale: 10, amount: 0.06 } });
+    const lobe = (x, y, r, depth) => move(ellipsoid(r, r, depth), [x, y, 0]);
+    const palm = blend(0.16, lobe(-0.17, -0.4, 0.42, 0.26), lobe(0.17, -0.4, 0.42, 0.26), lobe(0, -0.18, 0.3, 0.22));
+    const toe = (x, y, r) => move(ellipsoid(r, r * 1.08, r * 0.8), [x, y, 0]);
+    const toes = union3(toe(-0.64, 0.14, 0.23), toe(-0.26, 0.54, 0.24), toe(0.26, 0.54, 0.24), toe(0.64, 0.14, 0.23));
+    return { solid: paint(union3(palm, toes), pad), materials: k.mats, view: { yaw: 16, pitch: 14 } };
+  },
+  star(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.3));
+    const outline = offset2(poly2(starPts2(0, -0.08, 0.8, 0.36)), 0.06);
+    return { solid: paint(inflate(sweep(outline, bevel(0.06, 0.7, 0.3)), 0.015), gold), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  bolt(c) {
+    const k = kit();
+    const charge = k.add({ color: c.base, rough: 0.3, coat: 0.6, emit: 0.05 });
+    const pts = [g2(14.4, 3.2), g2(6.2, 13.2), g2(11.6, 13.2), g2(9.6, 20.8), g2(17.8, 10.4), g2(12.6, 10.4)];
+    return { solid: paint(sweep(offset2(poly2(pts), 0.05), bevel(0.08, 0.6, 0.2)), charge), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  flame(c) {
+    const k = kit();
+    const outer = k.add({ color: c.base, rough: 0.5, emit: 0.55 });
+    const inner = k.add({ color: c.light, rough: 0.5, emit: 0.9 });
+    const big = [g2(12, 2.5), g2(15.2, 7.2), g2(18.2, 11), g2(18.6, 15.6), g2(16.4, 19.6), g2(12, 21.5), g2(7.6, 19.6), g2(5.4, 15.6), g2(6.2, 11.4), g2(8.4, 9.2), g2(9, 12.2), g2(10.6, 8)];
+    const small = [g2(12, 11), g2(14.6, 14.4), g2(15, 17.4), g2(12, 19.8), g2(9, 17.4), g2(9.6, 14.6)];
+    return {
+      solid: union3(paint(extrude2(poly2(big), 0.22, 0.21), outer), paint(move(extrude2(poly2(small), 0.16, 0.15), [0, 0, 0.12]), inner)),
+      materials: k.mats,
+      view: { yaw: 16, pitch: 8 }
+    };
+  },
+  egg(c) {
+    const k = kit();
+    const shellM = k.add({ color: c.base, rough: 0.45, coat: 0.3 });
+    const spotM = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
+    const radius = (y) => {
+      const t = Math.acos(Math.max(-1, Math.min(1, y)));
+      return 0.72 * Math.sin(t) * (1 - 0.13 * Math.cos(t));
+    };
+    const pts = [];
+    for (let i = 0; i <= 40; i++) pts.push([radius(Math.cos(i / 40 * Math.PI)), Math.cos(i / 40 * Math.PI)]);
+    const spots = [[-25, -0.32, 0.17], [24, 0.1, 0.14], [20, -0.56, 0.12], [72, 0.38, 0.13], [80, -0.3, 0.11], [-75, 0.3, 0.11], [-10, 0.62, 0.09]].map(([a, y, r]) => {
+      const t = a * Math.PI / 180;
+      return [radius(y) * Math.sin(t), y, radius(y) * Math.cos(t), r];
+    });
+    const spotted = zones(lathe(profile(pts)), (x, y, z2) => spots.some(([sx, sy, sz, r]) => (x - sx) ** 2 + (y - sy) ** 2 + (z2 - sz) ** 2 < r * r) ? spotM : shellM);
+    return { solid: spotted, materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+  skull(c) {
+    const k = kit();
+    const bone = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 9, amount: 0.06 } });
+    const hole = k.add({ color: c.accent, rough: 0.9 });
+    const head = blend(0.25, move(ellipsoid(0.82, 0.76, 0.8), [0, 0.2, -0.04]), move(box(0.6, 0.3, 0.5, 0.26), [0, -0.22, 0.12]), move(box(0.4, 0.2, 0.36, 0.16), [0, -0.6, 0.16]));
+    const holes = union3(mirrorX(move(ellipsoid(0.21, 0.23, 0.3), [0.3, -0.06, 0.6])), move(ellipsoid(0.07, 0.11, 0.3), [0, -0.3, 0.62]));
+    const teeth = union3(...[-0.15, 0, 0.15].map((x) => move(box(0.012, 0.1, 0.3), [x, -0.62, 0.5])));
+    return { solid: cut(cut(paint(head, bone), holes, hole), teeth, hole), materials: k.mats, view: { yaw: 18, pitch: 6 } };
+  },
+  dice(c) {
+    const k = kit();
+    const body = k.add(gloss(c.base, 0.3, 0.6));
+    const pip = k.add({ color: c.accent, rough: 0.5 });
+    const s = 0.8;
+    const off = 0.065;
+    const dent = (x, y, z2, r = 0.12) => move(sphere(r), [x, y, z2]);
+    const pips = union3(
+      dent(0, s + 0.06, 0, 0.17),
+      dent(-0.35, 0.35, s + off),
+      dent(0.35, -0.35, s + off),
+      dent(s + off, 0.38, -0.38),
+      dent(s + off, 0, 0),
+      dent(s + off, -0.38, 0.38)
+    );
+    return { solid: cut(paint(box(s, s, s, 0.17), body), pips, pip), materials: k.mats, view: { yaw: 32, pitch: 26 } };
+  },
+  crate(c) {
+    const k = kit();
+    const card = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 16, amount: 0.08 } });
+    const tape = k.add(gloss(c.accent, 0.35, 0.3));
+    const body = box(0.9, 0.62, 0.72, 0.03);
+    const seam = move(box(0.95, 0.04, 8e-3), [0, 0.62, 0]);
+    const strip = inter(inter(inflate(body, 0.012), box(2, 2, 0.15)), move(box(2, 0.6, 2), [0, 0.5, 0]));
+    return { solid: union3(cut(paint(body, card), seam), paint(strip, tape)), materials: k.mats, view: { yaw: 32, pitch: 26 } };
+  },
+  clover(c) {
+    const k = kit();
+    const leafM = k.add(gloss(c.base, 0.45, 0.35));
+    const stem = k.add({ color: c.shade, rough: 0.6 });
+    const leaf = blend(0.14, move(ellipsoid(0.25, 0.25, 0.11), [-0.16, 0.56, 0]), move(ellipsoid(0.25, 0.25, 0.11), [0.16, 0.56, 0]), move(ellipsoid(0.13, 0.3, 0.08), [0, 0.24, 0]));
+    const leaves = union3(...[45, 135, 225, 315].map((a) => turn(leaf, "z", a)));
+    const stalk = union3(capsule([0.02, -0.1, -0.04], [0.14, -0.6, -0.04], 0.06), capsule([0.14, -0.6, -0.04], [0.3, -1, -0.04], 0.06));
+    return { solid: union3(paint(leaves, leafM), paint(stalk, stem)), materials: k.mats, view: { yaw: 14, pitch: 16 } };
+  },
+  book(c) {
+    const k = kit();
+    const cover = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 10, amount: 0.08 } });
+    const pages = k.add({ color: c.light, rough: 0.7, tex: { kind: "stripes", scale: 40, amount: 0.25, axis: "z" } });
+    const label = k.add({ color: c.accent, rough: 0.5 });
+    const boards = union3(mirrorZ(move(box(0.7, 0.95, 0.045, 0.02), [0, 0, 0.19])), move(box(0.12, 0.95, 0.235, 0.1), [-0.66, 0, 0]));
+    const block2 = move(box(0.66, 0.91, 0.15, 0.01), [0.02, 0, 0]);
+    const plate = move(box(0.36, 0.2, 0.012, 0.01), [0.05, 0.35, 0.235]);
+    return { solid: union3(paint(boards, cover), paint(block2, pages), paint(plate, label)), materials: k.mats, view: { yaw: 34, pitch: 14 } };
+  },
+  cash(c) {
+    const k = kit();
+    const note = k.add({ color: c.base, rough: 0.75, tex: { kind: "grain", scale: 14, amount: 0.06 } });
+    const edges = k.add({ color: c.base, rough: 0.8, tex: { kind: "stripes", scale: 40, amount: 0.25 } });
+    const print = k.add({ color: c.light, rough: 0.7 });
+    const band = k.add(gloss(c.accent, 0.4, 0.3));
+    const stack = paint(move(box(0.95, 0.14, 0.52, 0.02), [0, -0.05, 0]), edges);
+    const tilt = 7 * Math.PI / 180;
+    const top = zones(turn(move(box(0.95, 0.014, 0.52, 0.01), [0, 0.105, 0]), "y", 7), (x, _y, z2) => {
+      const lx = x * Math.cos(tilt) - z2 * Math.sin(tilt);
+      const lz = x * Math.sin(tilt) + z2 * Math.cos(tilt);
+      const framed = Math.abs(lx) > 0.82 || Math.abs(lz) > 0.4;
+      const seal = (lx / 0.22) ** 2 + (lz / 0.2) ** 2 < 1;
+      return framed || seal ? print : note;
+    });
+    const strap = paint(inter(inflate(union3(stack, top), 0.012), move(box(0.16, 1, 1), [-0.45, 0, 0])), band);
+    return { solid: union3(stack, top, strap), materials: k.mats, view: { yaw: 22, pitch: 34 } };
+  },
+  rocket(c) {
+    const k = kit();
+    const hullM = k.add(gloss(c.base, 0.35, 0.5));
+    const red = k.add(gloss(c.accent, 0.35, 0.5));
+    const glass = k.add({ color: c.shade, rough: 0.06, coat: 1 });
+    const steel = k.add(metal("#8A96A3", 0.35));
+    const fire = k.add({ color: c.light, rough: 0.6, emit: 1.1 });
+    const body = zones(lathe(profile(smooth([[0, 1.15], [0.12, 1.08], [0.25, 0.9], [0.34, 0.65], [0.38, 0.35], [0.38, -0.35], [0.33, -0.58], [0.26, -0.68], [0, -0.68]], 5))), (_x, y) => y > 0.62 ? red : hullM);
+    const fins = paint(around(extrude2(poly2([[0.3, -0.05], [0.62, -0.42], [0.66, -0.82], [0.3, -0.55]]), 0.045, 0.03), 3), red);
+    const port = paint(move(turn(cylinder(0.14, 0.05, 0.03), "x", 90), [0, 0.22, 0.35]), glass);
+    const rim = paint(move(turn(torus(0.15, 0.035), "x", 90), [0, 0.22, 0.37]), steel);
+    const nozzle = paint(lathe(profile([[0, -0.66], [0.2, -0.66], [0.25, -0.82], [0, -0.82]])), steel);
+    const flame = paint(lathe(profile(smooth([[0, -0.8], [0.18, -0.88], [0.15, -1], [0.06, -1.15], [0, -1.25]], 4))), fire);
+    return { solid: union3(body, fins, port, rim, nozzle, flame), materials: k.mats, view: { yaw: 25, pitch: 10, roll: -35 } };
+  },
+  gamepad(c) {
+    const k = kit();
+    const shellM = k.add(gloss(c.base, 0.4, 0.45));
+    const pad = k.add(gloss(c.light, 0.4, 0.3));
+    const red = k.add(gloss(c.accent, 0.25, 0.8));
+    const blue = k.add(gloss(c.shade, 0.25, 0.8));
+    const stick = k.add({ color: "#2B2F38", rough: 0.6 });
+    const body = blend(0.22, box(0.6, 0.12, 0.3, 0.11), mirrorX(capsule([0.42, -0.06, 0], [0.64, -0.1, 0.42], 0.2)));
+    const top = 0.12;
+    const dpad = move(union3(box(0.17, 0.04, 0.055, 0.02), box(0.055, 0.04, 0.17, 0.02)), [-0.4, top + 0.02, -0.02]);
+    const button = (x, z2) => move(cylinder(0.062, 0.045, 0.02), [x, top + 0.03, z2]);
+    const sticks = union3(...[-0.17, 0.17].map((x) => move(union3(cylinder(0.05, 0.05), move(cylinder(0.085, 0.025, 0.02), [0, 0.05, 0])), [x, top + 0.03, 0.17])));
+    return {
+      solid: union3(
+        paint(body, shellM),
+        paint(union3(dpad, button(0.4, -0.15), button(0.4, 0.11)), pad),
+        paint(button(0.53, -0.02), red),
+        paint(button(0.27, -0.02), blue),
+        paint(sticks, stick)
+      ),
+      materials: k.mats,
+      view: { yaw: 8, pitch: 38 }
+    };
+  },
+  car(c) {
+    const k = kit();
+    const paintM = k.add(gloss(c.base, 0.25, 0.8));
+    const glass = k.add({ color: c.light, rough: 0.05, coat: 1 });
+    const tire = k.add({ color: c.accent, rough: 0.75 });
+    const hub = k.add(metal("#C9D3DE", 0.3));
+    const lamp = k.add({ color: "#FFF4C2", rough: 0.2, emit: 0.6 });
+    const arches = mirrorX(mirrorZ(move(turn(cylinder(0.29, 0.2), "x", 90), [0.6, -0.22, 0.5])));
+    const shellS = cut(blend(0.12, box(1, 0.24, 0.5, 0.18), move(box(0.52, 0.24, 0.42, 0.16), [-0.1, 0.38, 0])), arches);
+    const bodyS = zones(shellS, (x, y) => y > 0.3 && y < 0.56 && Math.abs(x + 0.1) < 0.5 ? glass : paintM);
+    const tires = mirrorX(mirrorZ(move(turn(cylinder(0.24, 0.1, 0.06), "x", 90), [0.6, -0.22, 0.45])));
+    const hubs = mirrorX(mirrorZ(move(turn(cylinder(0.12, 0.112, 0.02), "x", 90), [0.6, -0.22, 0.45])));
+    const lamps = mirrorZ(move(sphere(0.07), [0.98, 0.05, 0.3]));
+    return { solid: union3(bodyS, paint(tires, tire), paint(hubs, hub), paint(lamps, lamp)), materials: k.mats, view: { yaw: 40, pitch: 20 } };
+  },
+  wheel(c) {
+    const k = kit();
+    const segs = [k.add(gloss(c.base)), k.add(gloss(c.shade)), k.add(gloss(c.light)), k.add(gloss(c.accent))];
+    const gold = k.add(metal("#E8B93E", 0.28));
+    const bulb = k.add({ color: "#FFF6D8", rough: 0.3, emit: 0.7 });
+    const pointerM = k.add(gloss(c.shade, 0.3, 0.6));
+    const disc = zones(cylinder(0.92, 0.09, 0.02), (x, _y, z2) => segs[(Math.floor(Math.atan2(z2, x) / (2 * Math.PI) * 8) % 8 + 8) % 8 % 4]);
+    const rim = torus(0.95, 0.07);
+    const dividers = around(move(box(0.42, 0.105, 0.012), [0.5, 0, 0]), 8);
+    const hubS = cylinder(0.16, 0.13, 0.04);
+    const bulbs = paint(around(move(sphere(0.045), [0.95, 0.07, 0]), 16), bulb);
+    const face = turn(union3(disc, paint(union3(rim, dividers, hubS), gold), bulbs), "x", 90);
+    const pointer = paint(move(extrude2(poly2([[-0.16, 0.14], [0.16, 0.14], [0, -0.16]]), 0.06, 0.03), [0, 1, 0.12]), pointerM);
+    return { solid: union3(face, pointer), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  bell(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.26));
+    const clapperM = k.add(metal(c.accent, 0.35));
+    const body = lathe(profile([...smooth([[0, 0.95], [0.26, 0.92], [0.44, 0.74], [0.52, 0.44], [0.56, 0.06], [0.68, -0.3], [0.88, -0.54], [0.97, -0.66]], 4), [0.93, -0.72], [0.62, -0.6], [0, -0.52]]));
+    const loop = move(turn(torus(0.16, 0.055), "x", 90), [0, 1.07, 0]);
+    const clapper = move(sphere(0.17), [0, -0.72, 0]);
+    return { solid: union3(paint(union3(body, loop), gold), paint(clapper, clapperM)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+  pin(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.3, 0.7));
+    const white = k.add(gloss(c.light, 0.4, 0.3));
+    const body = blend(0.25, move(sphere(0.62), [0, 0.3, 0]), lathe(profile([[0, -1.05], [0.4, -0.05], [0, -0.05]])));
+    const dot = move(turn(cylinder(0.25, 0.06, 0.03), "x", 90), [0, 0.3, 0.57]);
+    return { solid: union3(paint(body, red), paint(dot, white)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
+  },
+  hourglass(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.05, coat: 1 });
+    const sand = k.add({ color: c.shade, rough: 0.8, tex: { kind: "grain", scale: 25, amount: 0.15 } });
+    const wood = k.add({ color: c.accent, rough: 0.6, tex: { kind: "wood", scale: 3, amount: 0.25 } });
+    const pts = smooth([[0, 0.92], [0.32, 0.9], [0.45, 0.72], [0.42, 0.42], [0.24, 0.16], [0.07, 0.02], [0.07, -0.02], [0.24, -0.16], [0.42, -0.42], [0.45, -0.72], [0.32, -0.9], [0, -0.92]], 4);
+    const bulbs = zones(lathe(profile(pts)), (_x, y) => y < -0.55 || y > 0.06 && y < 0.36 ? sand : glass);
+    const frame = union3(move(cylinder(0.58, 0.06, 0.03), [0, 0.98, 0]), move(cylinder(0.58, 0.06, 0.03), [0, -0.98, 0]), around(move(cylinder(0.045, 0.93), [0.5, 0, 0]), 3));
+    return { solid: union3(bulbs, paint(frame, wood)), materials: k.mats, view: { yaw: 22, pitch: 14 } };
+  },
+  pickaxe(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.32, tex: { kind: "brushed", scale: 7, amount: 0.06 } });
+    const dark = k.add(metal(c.shade, 0.4));
+    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
+    const handle = capsule([0, -1.05, 0], [0, 0.78, 0], 0.075);
+    const outerR = 1.42;
+    const cy = -0.55;
+    const span = 50;
+    const outer = [];
+    const innerArc = [];
+    for (let i = 0; i <= 20; i++) {
+      const a = (-span + 2 * span * i / 20) * Math.PI / 180;
+      const t = 0.18 * (1 - Math.abs(a / (span * Math.PI / 180)) ** 1.5);
+      outer.push([outerR * Math.sin(a), cy + outerR * Math.cos(a)]);
+      innerArc.push([(outerR - t) * Math.sin(a), cy + (outerR - t) * Math.cos(a)]);
+    }
+    const head = extrude2(poly2([...outer, ...innerArc.reverse()]), 0.085, 0.05);
+    const collar = move(box(0.11, 0.16, 0.1, 0.03), [0, 0.78, 0]);
+    return { solid: union3(paint(handle, wood), paint(head, steel), paint(collar, dark)), materials: k.mats, view: { yaw: 22, pitch: 10, roll: -40 } };
+  },
+  bomb(c) {
+    const k = kit();
+    const iron = k.add(gloss(c.base, 0.32, 0.6));
+    const capM = k.add(metal(c.shade, 0.35));
+    const rope = k.add({ color: "#C8B48A", rough: 0.9, tex: { kind: "stripes", scale: 30, amount: 0.3 } });
+    const spark = k.add({ color: c.accent, rough: 0.5, emit: 1.3 });
+    const cap = move(turn(cylinder(0.22, 0.12, 0.04), "z", -32), [0.4, 0.7, 0]);
+    const fuse = union3(capsule([0.47, 0.82, 0], [0.6, 1, 0.02], 0.045), capsule([0.6, 1, 0.02], [0.8, 1.08, 0.04], 0.045));
+    const centre = [0.84, 1.1, 0.04];
+    const rays = [0, 60, 120, 180, 240, 300].map((a) => {
+      const t = a * Math.PI / 180;
+      return capsule(centre, [centre[0] + 0.17 * Math.cos(t), centre[1] + 0.17 * Math.sin(t), centre[2]], 0.022);
+    });
+    return {
+      solid: union3(paint(sphere(0.82), iron), paint(cap, capM), paint(fuse, rope), paint(union3(move(sphere(0.09), centre), ...rays), spark)),
+      materials: k.mats,
+      view: { yaw: 16, pitch: 10 }
+    };
+  },
+  mail(c) {
+    const k = kit();
+    const paper = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.05 } });
+    const flapM = k.add({ color: c.base, rough: 0.75 });
+    const wax = k.add(gloss(c.accent, 0.3, 0.6));
+    const env = box(0.95, 0.62, 0.05, 0.04);
+    const flap = move(extrude2(offset2(poly2([[-0.9, 0.58], [0.9, 0.58], [0, -0.1]]), 0.02), 0.018, 0.012), [0, 0, 0.065]);
+    const seal = move(turn(cylinder(0.16, 0.04, 0.03), "x", 90), [0, -0.08, 0.1]);
+    return { solid: union3(paint(env, paper), paint(flap, flapM), paint(seal, wax)), materials: k.mats, view: { yaw: 20, pitch: 14 } };
+  },
+  face(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.35, 0.5));
+    const ink = k.add({ color: c.accent, rough: 0.5 });
+    const marks = (x, y) => {
+      const eye = (ex) => ((x - ex) / 0.1) ** 2 + ((y - 0.18) / 0.15) ** 2 < 1;
+      const smile = y < 0 && Math.abs(Math.hypot(x, y - 0.12) - 0.42) < 0.06 && Math.abs(x) < 0.36;
+      return eye(-0.3) || eye(0.3) || smile;
+    };
+    return { solid: zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z2) => z2 > 0.4 && marks(x, y) ? ink : skin), materials: k.mats, view: { yaw: 18, pitch: 8 } };
+  }
+};
+var ICON_MODELS = MODELS;
+var SLAB_DEPTH = 0.16;
+var SLAB_BEVEL = 0.1;
+var SLAB_VIEW = { yaw: 16, pitch: -14 };
+function layerShape(l) {
+  const s = l.shape;
+  const [x0, y0, x1, y1] = shapeBounds(s);
+  let out = { d: (x, y) => -shapeSdf(s, 12 + x * 10, 12 - y * 10) / 10, lo: [(x0 - 12) / 10, (12 - y1) / 10], hi: [(x1 - 12) / 10, (12 - y0) / 10] };
+  if (l.round) out = offset2(out, l.round / 10);
+  if (l.half !== void 0) {
+    const [cx, cy] = shapeCenter(s);
+    const t = l.half * Math.PI / 180;
+    const [mx, my] = g2(cx, cy);
+    const dx = Math.cos(t);
+    const dy = -Math.sin(t);
+    out = inter2(out, { d: (x, y) => -((x - mx) * dx + (y - my) * dy), lo: [-1e3, -1e3], hi: [1e3, 1e3] });
+  }
+  return out;
+}
+function extrudedScene(def, ink, colors) {
+  const layers = (def.raster ?? def.layers).filter((l) => !l.tone).map((l) => ({ role: l.role, shape: layerShape(l) }));
+  let outline;
+  for (const l of layers) {
+    if (l.role === "knock") outline = outline ? cut2(outline, l.shape) : outline;
+    else outline = outline ? union2(outline, l.shape) : l.shape;
+  }
+  if (!outline) throw new Error(`icon ${def.name} has nothing to extrude`);
+  const k = kit();
+  const byRole = /* @__PURE__ */ new Map();
+  for (const l of layers) {
+    if (l.role === "knock" || byRole.has(l.role)) continue;
+    const color2 = iconRoleColor(def, l.role, colors, ink);
+    byRole.set(l.role, k.add(def.kind === "system" ? { color: color2, rough: 0.38, coat: 0.35 } : gloss(color2, 0.4, 0.4)));
+  }
+  const first = byRole.values().next().value ?? 0;
+  const solid2 = zones(extrude2(outline, SLAB_DEPTH, SLAB_BEVEL), (x, y) => {
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i];
+      if (l.role === "knock") continue;
+      if (l.shape.d(x, y) < 0.01) return byRole.get(l.role) ?? first;
+    }
+    return first;
+  });
+  return { solid: solid2, materials: k.mats, view: SLAB_VIEW, neutral: def.kind === "system" };
+}
+function iconScene(def, ink, colors) {
+  const build2 = def.kind === "content" ? MODELS[def.name] : void 0;
+  if (build2 && def.colors) return build2({ ...def.colors, ...colors ?? {} });
+  return extrudedScene(def, ink, colors);
+}
+
+// src/core/icon-palette.ts
+var ICON_ROLES = ["base", "accent", "shade", "light"];
+var DEFAULT_ICON_INK = "#FFFFFF";
+var HEX2 = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+function normalizeHex2(raw) {
+  if (typeof raw !== "string") return void 0;
+  const v = raw.trim();
+  if (!HEX2.test(v)) return void 0;
+  const h = v.slice(1).toUpperCase();
+  return `#${h.length === 3 ? [...h].map((c) => c + c).join("") : h}`;
+}
+var badHex = (where, raw) => `${where} must be a colour like #RRGGBB or #RGB, not ${JSON.stringify(raw) ?? String(raw)}`;
+function parseIconInk(raw, where) {
+  const ink = normalizeHex2(raw);
+  return ink ? { ink } : { error: badHex(where, raw) };
+}
+function parseIconColors(raw, where, suggest) {
+  if (!isPlainObject3(raw)) return { error: `${where} must be an object of icon names to role colours, e.g. {"coin":{"base":"#FFB703"}}` };
+  const colors = {};
+  for (const name of Object.keys(raw).sort()) {
+    if (!isIconName(name)) {
+      const hint = suggest?.(name);
+      return { error: `${where} has an unknown icon ${JSON.stringify(name)}${hint ? ` (did you mean ${hint}?)` : ""}` };
+    }
+    const roles = raw[name];
+    if (!isPlainObject3(roles)) return { error: `${where}.${name} must be an object of role colours, e.g. {"base":"#FFB703"}` };
+    const unknownRole = Object.keys(roles).find((r) => !ICON_ROLES.includes(r));
+    if (unknownRole !== void 0) return { error: `${where}.${name}.${unknownRole} is not a colour role; use ${ICON_ROLES.join(", ")}` };
+    const entry = {};
+    for (const role of ICON_ROLES) {
+      if (!Object.prototype.hasOwnProperty.call(roles, role)) continue;
+      const hex3 = normalizeHex2(roles[role]);
+      if (!hex3) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
+      entry[role] = hex3;
+    }
+    if (Object.keys(entry).length > 0) colors[name] = entry;
+  }
+  return { colors };
+}
+function parseIconPalette(raw, where, suggest) {
+  if (!isPlainObject3(raw)) return { error: `${where} must be an object with ink and/or colors` };
+  const extra = Object.keys(raw).find((k) => k !== "ink" && k !== "colors");
+  if (extra !== void 0) return { error: `${where}.${extra} is not a palette field; use ink and colors` };
+  const palette = {};
+  if (raw.ink !== void 0) {
+    const r = parseIconInk(raw.ink, `${where}.ink`);
+    if ("error" in r) return r;
+    palette.ink = r.ink;
+  }
+  if (raw.colors !== void 0) {
+    const r = parseIconColors(raw.colors, `${where}.colors`, suggest);
+    if ("error" in r) return r;
+    palette.colors = r.colors;
+  }
+  return { palette };
+}
+var modelRoles = /* @__PURE__ */ new Map();
+function rolesOfModel(name) {
+  const build2 = ICON_MODELS[name];
+  const defaults = ICONS[name]?.colors;
+  if (!build2 || !defaults) return void 0;
+  let used = modelRoles.get(name);
+  if (!used) {
+    const seen = /* @__PURE__ */ new Set();
+    const isRole = (key) => typeof key === "string" && ICON_ROLES.includes(key);
+    build2(
+      new Proxy(
+        { ...defaults },
+        {
+          get(target2, key, receiver) {
+            if (isRole(key)) seen.add(key);
+            return Reflect.get(target2, key, receiver);
+          }
+        }
+      )
+    );
+    used = seen;
+    modelRoles.set(name, used);
+  }
+  return used;
+}
+function iconRolesUsed(name, finish) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  if (finish === "silhouette" || finish === "duotone") return /* @__PURE__ */ new Set();
+  if (def.kind === "system") return /* @__PURE__ */ new Set(["base"]);
+  if (finish === "render") {
+    const model = rolesOfModel(name);
+    if (model) return model;
+  }
+  const form = finish === "3d" || finish === "render";
+  const used = /* @__PURE__ */ new Set();
+  for (const l of def.raster ?? def.layers) {
+    if (l.role === "knock" || form && l.tone) continue;
+    used.add(l.role);
+  }
+  return used;
+}
+function iconUsesInk(name, finish, colors) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  if (finish === "silhouette" || finish === "duotone") return true;
+  if (def.kind !== "system") return false;
+  if (colors?.base === void 0) return true;
+  return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
+}
+function paletteNotes(palette, icons, finish) {
+  const notes = [];
+  const inSet = new Set(icons);
+  for (const [name, roles] of Object.entries(palette.colors ?? {})) {
+    if (!inSet.has(name)) {
+      notes.push(`colors.${name}: ${name} is not in this set; its colours apply once it is`);
+      continue;
+    }
+    const used = iconRolesUsed(name, finish);
+    const idle2 = ICON_ROLES.filter((r) => roles[r] !== void 0 && !used.has(r));
+    if (idle2.length === 0) continue;
+    const why = finish === "silhouette" || finish === "duotone" ? `the ${finish} finish draws every icon in the ink` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
+    notes.push(`colors.${name}: ${idle2.join(", ")} ${idle2.length === 1 ? "has" : "have"} no effect: ${why}`);
+  }
+  if (palette.ink !== void 0 && !icons.some((n2) => iconUsesInk(n2, finish, palette.colors?.[n2]))) {
+    notes.push(`ink ${palette.ink} has no effect: no icon in this set uses it in the ${finish} finish`);
+  }
+  return notes;
+}
+
+// src/core/icon-render.ts
+var RENDER_FILL = 0.76;
+var RENDER_VIEW = { yaw: 25, pitch: 20 };
+var MAX_STEPS = 256;
+var RELAX = 0.9;
+var EXPOSURE = 0.62;
+var norm2 = (x, y, z2) => {
+  const l = Math.hypot(x, y, z2);
+  return [x / l, y / l, z2 / l];
+};
+var KEY = norm2(-0.6, 0.72, 0.55);
+var FILL = norm2(0.8, -0.05, 0.6);
+var RIM = norm2(0.45, 0.55, -0.7);
+var WARM = {
+  key: [2.7, 2.57, 2.38],
+  fill: [0.27, 0.31, 0.39],
+  rim: [0.72, 0.72, 0.76],
+  sky: [0.31, 0.34, 0.4],
+  ground: [0.12, 0.105, 0.09]
+};
+var NEUTRAL = (() => {
+  const grey = (c) => {
+    const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return [l, l, l];
+  };
+  return { key: grey(WARM.key), fill: grey(WARM.fill), rim: grey(WARM.rim), sky: grey(WARM.sky), ground: grey(WARM.ground) };
+})();
+function srgbToLinear(v) {
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+function linearToSrgb(v) {
+  const c = Math.max(0, Math.min(1, v));
+  return c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
+}
+function hexLinear(hex3) {
+  const h = hex3.replace("#", "");
+  const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
+  return [srgbToLinear((n2 >> 16 & 255) / 255), srgbToLinear((n2 >> 8 & 255) / 255), srgbToLinear((n2 & 255) / 255)];
+}
+function filmic(x) {
+  const v = Math.max(0, x);
+  return Math.min(1, v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14));
+}
+function hash3(i, j, k) {
+  let h = Math.imul(i, 668265261) ^ Math.imul(j, 374761393) ^ Math.imul(k, 461845907);
+  h = Math.imul(h ^ h >>> 15, 2246822507);
+  h = Math.imul(h ^ h >>> 13, 3266489909);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+var fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+function noise3(x, y, z2) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const zi = Math.floor(z2);
+  const u = fade(x - xi);
+  const v = fade(y - yi);
+  const w = fade(z2 - zi);
+  const lerp2 = (a, b, t) => a + (b - a) * t;
+  const x00 = lerp2(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), u);
+  const x10 = lerp2(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), u);
+  const x01 = lerp2(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), u);
+  const x11 = lerp2(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), u);
+  return lerp2(lerp2(x00, x10, v), lerp2(x01, x11, v), w);
+}
+function fbm(x, y, z2) {
+  let sum = 0;
+  let amp = 0.5;
+  let f = 1;
+  for (let o = 0; o < 4; o++) {
+    sum += amp * noise3(x * f, y * f, z2 * f);
+    f *= 2.03;
+    amp *= 0.5;
+  }
+  return sum / 0.9375;
+}
+function pattern(t, x, y, z2) {
+  const s = t.scale;
+  switch (t.kind) {
+    case "grain":
+      return fbm(x * s, y * s, z2 * s);
+    case "brushed":
+      return fbm(x * s * 0.08, y * s * 3, z2 * s * 3);
+    case "wood": {
+      const r = Math.hypot(x, z2) * s + 1.6 * fbm(x * s * 0.4, y * s * 0.15, z2 * s * 0.4);
+      const ring = 0.5 + 0.5 * Math.cos(r * 2 * Math.PI);
+      return ring * ring;
+    }
+    case "spots":
+      return Math.min(1, Math.max(0, (fbm(x * s, y * s, z2 * s) - 0.58) / 0.08));
+    case "stripes": {
+      const v = (t.axis === "x" ? x : t.axis === "z" ? z2 : y) * s;
+      const f = v - Math.floor(v);
+      return Math.max(0, 1 - Math.abs(f - 0.5) * 4);
+    }
+  }
+}
+function textured(m, x, y, z2, out) {
+  const t = m.tex;
+  const p = pattern(t, x, y, z2);
+  if (m.texColor) {
+    const k = t.amount * p;
+    for (let i = 0; i < 3; i++) out[i] = m.albedo[i] + (m.texColor[i] - m.albedo[i]) * k;
+    return;
+  }
+  const signed = t.kind === "grain" || t.kind === "brushed";
+  const f = signed ? 1 + t.amount * (p * 2 - 1) : 1 - t.amount * p;
+  for (let i = 0; i < 3; i++) out[i] = m.albedo[i] * f;
+}
+function cameraFor(view) {
+  const yaw = view.yaw * Math.PI / 180;
+  const pitch = view.pitch * Math.PI / 180;
+  const back = norm2(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const f = [-back[0], -back[1], -back[2]];
+  let r = norm2(-f[2], 0, f[0]);
+  if (!Number.isFinite(r[0])) r = [1, 0, 0];
+  let u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const roll2 = (view.roll ?? 0) * Math.PI / 180;
+  if (roll2 !== 0) {
+    const c = Math.cos(roll2);
+    const s = Math.sin(roll2);
+    const r2 = [c * r[0] + s * u[0], c * r[1] + s * u[1], c * r[2] + s * u[2]];
+    u = [-s * r[0] + c * u[0], -s * r[1] + c * u[1], -s * r[2] + c * u[2]];
+    r = r2;
+  }
+  return { r, u, f };
+}
+function toWorld(cam, d) {
+  return norm2(
+    d[0] * cam.r[0] + d[1] * cam.u[0] - d[2] * cam.f[0],
+    d[0] * cam.r[1] + d[1] * cam.u[1] - d[2] * cam.f[1],
+    d[0] * cam.r[2] + d[1] * cam.u[2] - d[2] * cam.f[2]
+  );
+}
+function renderScene(scene, size, opts = {}) {
+  const { solid: solid2 } = scene;
+  const fill = opts.fill ?? RENDER_FILL;
+  const cam = cameraFor(scene.view ?? RENDER_VIEW);
+  const [fx, fy, fz] = cam.f;
+  const lo = solid2.lo;
+  const hi = solid2.hi;
+  const cx = (lo[0] + hi[0]) / 2;
+  const cy = (lo[1] + hi[1]) / 2;
+  const cz = (lo[2] + hi[2]) / 2;
+  const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+  const sd = solid2.d;
+  let minD = Infinity;
+  const pad = 1e-6 * radius;
+  const trace = (ox, oy, oz, eps) => {
+    let t0 = 0;
+    let t1 = Infinity;
+    for (let a = 0; a < 3; a++) {
+      const o = a === 0 ? ox : a === 1 ? oy : oz;
+      const f = a === 0 ? fx : a === 1 ? fy : fz;
+      const l = lo[a] - pad;
+      const h = hi[a] + pad;
+      if (Math.abs(f) < 1e-12) {
+        if (o < l || o > h) {
+          minD = Infinity;
+          return -1;
+        }
+        continue;
+      }
+      let ta = (l - o) / f;
+      let tb = (h - o) / f;
+      if (ta > tb) [ta, tb] = [tb, ta];
+      if (ta > t0) t0 = ta;
+      if (tb < t1) t1 = tb;
+    }
+    minD = Infinity;
+    if (t0 > t1) return -1;
+    let t = t0;
+    for (let i = 0; i < MAX_STEPS; i++) {
+      const d = sd(ox + fx * t, oy + fy * t, oz + fz * t);
+      if (d < minD) minD = d;
+      if (d < eps) return t;
+      t += d * RELAX;
+      if (t > t1) return -1;
+    }
+    return -1;
+  };
+  const origin = (u, v) => [
+    cx + u * cam.r[0] + v * cam.u[0] - fx * radius * 2,
+    cy + u * cam.r[1] + v * cam.u[1] - fy * radius * 2,
+    cz + u * cam.r[2] + v * cam.u[2] - fz * radius * 2
+  ];
+  let pu0 = Infinity;
+  let pu1 = -Infinity;
+  let pv0 = Infinity;
+  let pv1 = -Infinity;
+  for (const x of [lo[0], hi[0]]) {
+    for (const y of [lo[1], hi[1]]) {
+      for (const z2 of [lo[2], hi[2]]) {
+        const u = (x - cx) * cam.r[0] + (y - cy) * cam.r[1] + (z2 - cz) * cam.r[2];
+        const v = (x - cx) * cam.u[0] + (y - cy) * cam.u[1] + (z2 - cz) * cam.u[2];
+        pu0 = Math.min(pu0, u);
+        pu1 = Math.max(pu1, u);
+        pv0 = Math.min(pv0, v);
+        pv1 = Math.max(pv1, v);
+      }
+    }
+  }
+  const grid = Math.max(64, size);
+  const su = (pu1 - pu0) / grid;
+  const sv = (pv1 - pv0) / grid;
+  const coarseEps = 0.25 * Math.min(su, sv);
+  let u0 = Infinity;
+  let u1 = -Infinity;
+  let v0 = Infinity;
+  let v1 = -Infinity;
+  for (let j = 0; j < grid; j++) {
+    const v = pv0 + (j + 0.5) * sv;
+    for (let i = 0; i < grid; i++) {
+      const u = pu0 + (i + 0.5) * su;
+      const [ox, oy, oz] = origin(u, v);
+      if (trace(ox, oy, oz, coarseEps) < 0) continue;
+      u0 = Math.min(u0, u);
+      u1 = Math.max(u1, u);
+      v0 = Math.min(v0, v);
+      v1 = Math.max(v1, v);
+    }
+  }
+  if (u1 < u0) throw new Error("the scene shows nothing from this camera");
+  u0 -= su / 2;
+  u1 += su / 2;
+  v0 -= sv / 2;
+  v1 += sv / 2;
+  const span = Math.max(u1 - u0, v1 - v0);
+  const ps = span / (fill * size);
+  const uc = (u0 + u1) / 2;
+  const vc = (v0 + v1) / 2;
+  const unit = span / 2;
+  const key = toWorld(cam, KEY);
+  const fillDir = toWorld(cam, FILL);
+  const rim = toWorld(cam, RIM);
+  const vx = -fx;
+  const vy = -fy;
+  const vz = -fz;
+  const mats = scene.materials.map((m) => ({
+    albedo: hexLinear(m.color),
+    rough: Math.max(0.04, Math.min(1, m.rough ?? 0.5)),
+    metal: m.metal ?? 0,
+    coat: m.coat ?? 0,
+    emit: m.emit ?? 0,
+    tex: m.tex,
+    texColor: m.tex?.color ? hexLinear(m.tex.color) : void 0
+  }));
+  if (mats.length === 0) mats.push({ albedo: [0.5, 0.5, 0.5], rough: 0.5, metal: 0, coat: 0, emit: 0, tex: void 0, texColor: void 0 });
+  const base = [0, 0, 0];
+  const rig = scene.neutral ? NEUTRAL : WARM;
+  const hitEps = 0.2 * ps;
+  const nh = 0.5 * ps;
+  const env = (rx, ry, rz, rough) => {
+    const up = rx * cam.u[0] + ry * cam.u[1] + rz * cam.u[2];
+    const base2 = up >= 0 ? 0.6 + 0.35 * Math.sqrt(up) : 0.6 - 0.25 * Math.min(1, -up * 2);
+    const toKey = rx * key[0] + ry * key[1] + rz * key[2];
+    const width = 0.06 + 0.5 * rough;
+    const box2 = Math.min(1, Math.max(0, (toKey - (0.9 - width)) / width));
+    const flat = 0.5;
+    const toCam = rx * vx + ry * vy + rz * vz;
+    const cw = Math.min(1, Math.max(0, (toCam + 0.1) / 0.8));
+    const card = cw * cw * (3 - 2 * cw) * (0.7 + 0.25 * Math.max(-1, Math.min(1, up * 2)));
+    return base2 + (flat - base2) * rough * 0.6 + card * (1 - 0.4 * rough) + box2 * box2 * (3 - 2 * box2) * 2.2 * (1 - 0.5 * rough);
+  };
+  const occlusion = (x, y, z2, nx, ny, nz) => {
+    let occ = 0;
+    let w = 1;
+    for (let i = 1; i <= 5; i++) {
+      const h = unit * 0.03 * i;
+      const d = sd(x + nx * h, y + ny * h, z2 + nz * h);
+      occ += w * Math.max(0, h - d) / unit;
+      w *= 0.75;
+    }
+    return Math.max(0, Math.min(1, 1 - 9 * occ));
+  };
+  const shadow = (x, y, z2) => {
+    let res = 1;
+    let t = unit * 0.02;
+    const tmax = unit * 3;
+    for (let i = 0; i < 48 && t < tmax; i++) {
+      const h = sd(x + key[0] * t, y + key[1] * t, z2 + key[2] * t);
+      if (h < unit * 1e-4) return 0;
+      res = Math.min(res, 10 * h / t);
+      t += Math.max(unit * 0.01, Math.min(h, unit * 0.25));
+    }
+    return Math.max(0, Math.min(1, res));
+  };
+  const shade = (ox, oy, oz, t, out, k) => {
+    const x = ox + fx * t;
+    const y = oy + fy * t;
+    const z2 = oz + fz * t;
+    const a = sd(x + nh, y - nh, z2 - nh);
+    const b = sd(x - nh, y - nh, z2 + nh);
+    const c = sd(x - nh, y + nh, z2 - nh);
+    const e = sd(x + nh, y + nh, z2 + nh);
+    let nx = a - b - c + e;
+    let ny = -a - b + c + e;
+    let nz = -a + b - c + e;
+    const nl0 = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl0;
+    ny /= nl0;
+    nz /= nl0;
+    const mat2 = mats[solid2.m(x, y, z2)] ?? mats[0];
+    if (mat2.tex) textured(mat2, x, y, z2, base);
+    const ar = mat2.tex ? base[0] : mat2.albedo[0];
+    const ag = mat2.tex ? base[1] : mat2.albedo[1];
+    const ab = mat2.tex ? base[2] : mat2.albedo[2];
+    const nv = Math.max(1e-4, nx * vx + ny * vy + nz * vz);
+    const ao = occlusion(x, y, z2, nx, ny, nz);
+    const lift = 2 * ps;
+    const sh = shadow(x + nx * lift, y + ny * lift, z2 + nz * lift);
+    const rough = mat2.rough;
+    const alpha = rough * rough;
+    const a2 = alpha * alpha;
+    const kk = (rough + 1) * (rough + 1) / 8;
+    const f0r = 0.04 + (ar - 0.04) * mat2.metal;
+    const f0g = 0.04 + (ag - 0.04) * mat2.metal;
+    const f0b = 0.04 + (ab - 0.04) * mat2.metal;
+    let r = 0;
+    let g = 0;
+    let bl = 0;
+    const light = (L2, rgb, wrap, vis, specK) => {
+      const nl = nx * L2[0] + ny * L2[1] + nz * L2[2];
+      const diff = Math.max(0, (nl + wrap) / (1 + wrap)) * vis * (1 - mat2.metal);
+      r += ar * diff * rgb[0];
+      g += ag * diff * rgb[1];
+      bl += ab * diff * rgb[2];
+      if (nl <= 0 || specK <= 0) return;
+      let hx = L2[0] + vx;
+      let hy = L2[1] + vy;
+      let hz2 = L2[2] + vz;
+      const hl = Math.hypot(hx, hy, hz2) || 1;
+      hx /= hl;
+      hy /= hl;
+      hz2 /= hl;
+      const ndh = Math.max(0, nx * hx + ny * hy + nz * hz2);
+      const vdh = Math.max(0, vx * hx + vy * hy + vz * hz2);
+      const dd = ndh * ndh * (a2 - 1) + 1;
+      const D = a2 / (Math.PI * dd * dd);
+      const G = nl / (nl * (1 - kk) + kk) * (nv / (nv * (1 - kk) + kk));
+      const fw = (1 - vdh) ** 5;
+      const spec = D * G / (4 * nv) * vis * specK;
+      r += spec * (f0r + (1 - f0r) * fw) * rgb[0];
+      g += spec * (f0g + (1 - f0g) * fw) * rgb[1];
+      bl += spec * (f0b + (1 - f0b) * fw) * rgb[2];
+    };
+    light(key, rig.key, 0.1, sh, 1);
+    light(fillDir, rig.fill, 0, 1, 0.5);
+    light(rim, rig.rim, 0, 1, 1);
+    const upn = nx * cam.u[0] + ny * cam.u[1] + nz * cam.u[2];
+    const skyW = 0.5 + 0.5 * upn;
+    const amb = ao * (1 - mat2.metal);
+    r += ar * amb * (rig.sky[0] * skyW + rig.ground[0] * (1 - skyW));
+    g += ag * amb * (rig.sky[1] * skyW + rig.ground[1] * (1 - skyW));
+    bl += ab * amb * (rig.sky[2] * skyW + rig.ground[2] * (1 - skyW));
+    const rx = 2 * nv * nx - vx;
+    const ry = 2 * nv * ny - vy;
+    const rz = 2 * nv * nz - vz;
+    const fres = (1 - nv) ** 5 * (mat2.metal > 0 ? 1 : 0.55);
+    const gloss2 = (1 - rough) * (1 - rough);
+    const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao);
+    const er = envBase * (f0r + (Math.max(1 - rough, f0r) - f0r) * fres) * (mat2.metal > 0 ? 1 : gloss2);
+    const eg = envBase * (f0g + (Math.max(1 - rough, f0g) - f0g) * fres) * (mat2.metal > 0 ? 1 : gloss2);
+    const eb = envBase * (f0b + (Math.max(1 - rough, f0b) - f0b) * fres) * (mat2.metal > 0 ? 1 : gloss2);
+    r += er;
+    g += eg;
+    bl += eb;
+    if (mat2.coat > 0) {
+      const coat = mat2.coat * env(rx, ry, rz, 0.08) * (0.04 + 0.96 * fres) * (0.35 + 0.65 * ao);
+      r += coat;
+      g += coat;
+      bl += coat;
+    }
+    r += ar * mat2.emit;
+    g += ag * mat2.emit;
+    bl += ab * mat2.emit;
+    out[k] = filmic(r * EXPOSURE);
+    out[k + 1] = filmic(g * EXPOSURE);
+    out[k + 2] = filmic(bl * EXPOSURE);
+  };
+  const n2 = size * size;
+  const hitT = new Float64Array(n2).fill(-1);
+  const near = new Float64Array(n2);
+  const mat = new Int32Array(n2).fill(-1);
+  const color2 = new Float64Array(n2 * 3);
+  const pixelOrigin = (pxu, pxv) => origin(uc + (pxu - size / 2) * ps, vc - (pxv - size / 2) * ps);
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const k = j * size + i;
+      const [ox, oy, oz] = pixelOrigin(i + 0.5, j + 0.5);
+      const t = trace(ox, oy, oz, hitEps);
+      near[k] = minD;
+      if (t < 0) continue;
+      hitT[k] = t;
+      mat[k] = solid2.m(ox + fx * t, oy + fy * t, oz + fz * t);
+      shade(ox, oy, oz, t, color2, k * 3);
+    }
+  }
+  const img = newImage(size, size);
+  const OFFS = [-0.75, -0.25, 0.25, 0.75];
+  const W2 = [0.25, 0.75, 0.75, 0.25];
+  const sample2 = new Float64Array(3);
+  const depthStep = 3 * ps;
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const k = j * size + i;
+      const hit = hitT[k] >= 0;
+      let edge = !hit && near[k] < 1.5 * ps;
+      for (let dj = -1; dj <= 1 && !edge; dj++) {
+        for (let di = -1; di <= 1 && !edge; di++) {
+          const ii = i + di;
+          const jj = j + dj;
+          if (ii < 0 || jj < 0 || ii >= size || jj >= size) continue;
+          const q = jj * size + ii;
+          const qHit = hitT[q] >= 0;
+          if (qHit !== hit) edge = true;
+          else if (hit && (mat[q] !== mat[k] || Math.abs(hitT[q] - hitT[k]) > depthStep)) edge = true;
+        }
+      }
+      let cr;
+      let cg;
+      let cb;
+      let cov;
+      if (!edge) {
+        if (!hit) continue;
+        cr = color2[k * 3];
+        cg = color2[k * 3 + 1];
+        cb = color2[k * 3 + 2];
+        cov = 1;
+      } else {
+        cr = 0;
+        cg = 0;
+        cb = 0;
+        cov = 0;
+        let wsum = 0;
+        for (let sj = 0; sj < 4; sj++) {
+          for (let si = 0; si < 4; si++) {
+            const w = W2[si] * W2[sj];
+            wsum += w;
+            const [ox, oy, oz] = pixelOrigin(i + 0.5 + OFFS[si], j + 0.5 + OFFS[sj]);
+            const t = trace(ox, oy, oz, hitEps);
+            if (t < 0) continue;
+            shade(ox, oy, oz, t, sample2, 0);
+            cr += w * sample2[0];
+            cg += w * sample2[1];
+            cb += w * sample2[2];
+            cov += w;
+          }
+        }
+        if (cov <= 0) continue;
+        cr /= cov;
+        cg /= cov;
+        cb /= cov;
+        cov /= wsum;
+      }
+      const o = k * 4;
+      img.px[o] = linearToSrgb(cr) * cov;
+      img.px[o + 1] = linearToSrgb(cg) * cov;
+      img.px[o + 2] = linearToSrgb(cb) * cov;
+      img.px[o + 3] = cov;
+    }
+  }
+  return img;
+}
+
 // src/core/icon-atlas.ts
-var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"];
+var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"];
 var ICON_CELLS = [64, 96, 128];
 var ATLAS_COLUMNS = 8;
 var ATLAS_MAX_SIZE = 1024;
@@ -47688,9 +49630,9 @@ function render3d(def, cell, ink, colors) {
   const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
   const face = alphaMask(albedo);
   const body = extrude(face, albedo, depth, POV.dir);
-  const solid = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
+  const solid2 = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
   const holes = newMask(cell, cell);
-  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid.a[i] - face.a[i]);
+  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid2.a[i] - face.a[i]);
   eraseMask(body, holes);
   over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
   if (def.kind === "content") addGlints(body, face, unit);
@@ -47703,6 +49645,7 @@ function render3d(def, cell, ink, colors) {
 }
 function renderCell(def, cell, finish, ink, colors) {
   if (finish === "3d") return render3d(def, cell, ink, colors);
+  if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
@@ -47742,9 +49685,9 @@ function atlasColumns(cell) {
 function atlasCapacity(cell) {
   return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
 }
-function renderIconAtlas(opts = {}) {
+function planIconAtlas(opts = {}) {
   const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
-  const unknown2 = names.filter((n2) => !ICONS[n2]);
+  const unknown2 = names.filter((n2) => !isIconName(n2));
   if (unknown2.length > 0) throw new Error(`unknown icon(s): ${unknown2.join(", ")}`);
   const cell = opts.cell ?? 128;
   if (!ICON_CELLS.includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
@@ -47755,29 +49698,60 @@ function renderIconAtlas(opts = {}) {
   const columns = atlasColumns(cell);
   const capacity = atlasCapacity(cell);
   if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
-  const ink = opts.ink ?? "#FFFFFF";
-  const rows = Math.ceil(names.length / columns);
-  const w = Math.min(names.length, columns) * cell;
-  const h = rows * cell;
-  const sheet = newImage(w, h);
+  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
+  if ("error" in inkOk) throw new Error(inkOk.error);
+  let colors = {};
+  if (opts.colors !== void 0) {
+    const parsed = parseIconColors(opts.colors, "colors");
+    if ("error" in parsed) throw new Error(parsed.error);
+    colors = parsed.colors;
+  }
   const icons = {};
-  const svgs = {};
   names.forEach((name, i) => {
-    const def = ICONS[name];
-    const x = i % columns * cell;
-    const y = Math.floor(i / columns) * cell;
-    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
-    for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
-    icons[name] = { offset: [x, y], size: [cell, cell] };
-    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+    icons[name] = { offset: [i % columns * cell, Math.floor(i / columns) * cell], size: [cell, cell] };
   });
-  const rgba = toRgba8(sheet);
-  const png = encodePng(w, h, rgba);
-  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
+  const size = [Math.min(names.length, columns) * cell, Math.ceil(names.length / columns) * cell];
+  return { set: opts.set ?? "icons", names, finish, cell, ink: inkOk.ink, colors, size, icons };
+}
+function renderCellRgba(plan, name) {
+  return toRgba8(renderCell(ICONS[name], plan.cell, plan.finish, plan.ink, plan.colors[name]));
+}
+function atlasPixels(plan, cells = renderCellRgba) {
+  const [w, h] = plan.size;
+  const rgba = new Uint8Array(w * h * 4);
+  const stride = plan.cell * 4;
+  for (const name of plan.names) {
+    const img = cells(plan, name);
+    if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
+    const [x, y] = plan.icons[name].offset;
+    for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
+  }
+  const pixels = createHash2("sha256").update(JSON.stringify({ finish: plan.finish, cell: plan.cell, size: plan.size, icons: plan.icons })).update(rgba).digest("hex");
+  return { rgba, pixels };
+}
+function atlasSvgs(plan) {
+  return Object.fromEntries(plan.names.map((name) => [name, iconSvg(name, { ink: plan.ink, colors: plan.colors[name] })]));
+}
+function planPalette(plan) {
+  return { ink: plan.ink, ...Object.keys(plan.colors).length > 0 ? { colors: plan.colors } : {} };
+}
+function encodeIconAtlas(plan, sheet) {
+  const [w, h] = plan.size;
+  const png = encodePng(w, h, sheet.rgba);
   return {
     png,
-    svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons }
+    svgs: atlasSvgs(plan),
+    manifest: {
+      format: ATLAS_FORMAT,
+      set: plan.set,
+      finish: plan.finish,
+      cell: plan.cell,
+      size: [w, h],
+      sha256: sha256(png),
+      pixels: sheet.pixels,
+      palette: planPalette(plan),
+      icons: plan.icons
+    }
   };
 }
 function sha256(buf) {
@@ -48331,11 +50305,11 @@ var TERRAIN_PROFILES = {
 };
 var VOXEL = 4;
 function terrainBox(opts = {}) {
-  const profile = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
+  const profile2 = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
   const half = Math.max(32, Math.round((opts.size ?? 160) / 2 / VOXEL) * VOXEL);
-  const water = opts.waterLevel ?? profile.water?.level ?? profile.base;
-  const floor = Math.floor((Math.min(water, profile.base) - 20) / VOXEL) * VOXEL;
-  const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
+  const water = opts.waterLevel ?? profile2.water?.level ?? profile2.base;
+  const floor = Math.floor((Math.min(water, profile2.base) - 20) / VOXEL) * VOXEL;
+  const top = Math.ceil((profile2.base + profile2.amp + 12) / VOXEL) * VOXEL;
   return { min: [-half, floor, -half], max: [half, top, half] };
 }
 function luauColor(hex3) {
@@ -48345,7 +50319,7 @@ function luauColor(hex3) {
 function generateTerrainLuau(opts = {}) {
   const biome = opts.biome ?? "tropical-island";
   const p = TERRAIN_PROFILES[biome];
-  const box = terrainBox(opts);
+  const box2 = terrainBox(opts);
   const seed = (opts.seed ?? 1337) % 1e4 * 0.0131;
   const water = opts.waterLevel ?? p.water?.level;
   const m = p.materials;
@@ -48359,10 +50333,10 @@ function generateTerrainLuau(opts = {}) {
     // Decoration and GrassLength are missing from luau-lsp's Roblox types; an `any` alias keeps --!strict quiet.
     ...p.grass !== void 0 ? ["local terrainAny: any = terrain"] : [],
     "",
-    `local MIN = Vector3.new(${box.min.join(", ")})`,
-    `local MAX = Vector3.new(${box.max.join(", ")})`,
+    `local MIN = Vector3.new(${box2.min.join(", ")})`,
+    `local MAX = Vector3.new(${box2.max.join(", ")})`,
     `local RES = ${VOXEL}`,
-    `local HALF = ${box.max[0]}`,
+    `local HALF = ${box2.max[0]}`,
     `local SEED = ${seed}`,
     `local MODE = "${p.mode}"`,
     `local AMP = ${p.amp}`,
@@ -48993,7 +50967,7 @@ function buildBiomeBlueprint(bp2) {
 }
 function analyzeWorld(worldModel) {
   const issues = [];
-  const zones = (worldModel.children ?? []).filter((c) => c.className === "Model" || c.className === "Folder" && c.name !== "LightingRig");
+  const zones2 = (worldModel.children ?? []).filter((c) => c.className === "Model" || c.className === "Folder" && c.name !== "LightingRig");
   let spawnCount = 0;
   let shadowLightCount = 0;
   let hasAtmosphere = false;
@@ -49033,7 +51007,7 @@ function analyzeWorld(worldModel) {
   };
   let worldMin = [Infinity, Infinity, Infinity];
   let worldMax = [-Infinity, -Infinity, -Infinity];
-  for (const z2 of zones) {
+  for (const z2 of zones2) {
     inspectWorldNode(z2, z2.name);
     const zQa = analyzeModel3d(z2);
     if (zQa.partCount > 0) {
@@ -49051,7 +51025,7 @@ function analyzeWorld(worldModel) {
     }
   }
   for (const ch of worldModel.children ?? []) {
-    if (!zones.includes(ch)) inspectWorldNode(ch);
+    if (!zones2.includes(ch)) inspectWorldNode(ch);
   }
   if (spawnCount === 0) {
     issues.push({
@@ -49620,8 +51594,8 @@ function buildRestorePlan(snap) {
 async function runSelftest(session, studio) {
   const checks = [];
   const facts = {};
-  const stamp = Date.now().toString(36);
-  const root = ["ServerStorage", `RGbloxSelftest_${stamp}`];
+  const stamp2 = Date.now().toString(36);
+  const root = ["ServerStorage", `RGbloxSelftest_${stamp2}`];
   const mod = [...root, "Probe"];
   const add = (id, ok4, detail) => {
     checks.push({ id, ok: ok4, detail });
@@ -49642,13 +51616,13 @@ async function runSelftest(session, studio) {
   const raw = await session.call("execute_luau", { code: 'return "rgblox-raw-check"', datamodel_type: "Edit" }, studio);
   facts.executeLuauRawOutput = raw.text.slice(0, 200);
   add("execute_luau.returns_value", raw.text.includes("rgblox-raw-check"), `raw output: ${JSON.stringify(raw.text.slice(0, 120))}`);
-  const srcA = `-- RGblox selftest ${stamp}
+  const srcA = `-- RGblox selftest ${stamp2}
 return "A"
 `;
-  const srcB = `-- RGblox selftest ${stamp}
+  const srcB = `-- RGblox selftest ${stamp2}
 return "B" -- ]] ]=] unicode \u2713
 `;
-  const srcC = `-- RGblox selftest ${stamp}
+  const srcC = `-- RGblox selftest ${stamp2}
 return "C"
 `;
   try {
@@ -49657,7 +51631,7 @@ return "C"
         { k: "create", p: root, parent: ["ServerStorage"], name: root[1], c: "Folder", mark: true },
         { k: "create", p: mod, parent: root, name: "Probe", c: "ModuleScript", src: srcA, mark: true, attrs: { Kind: { String: "selftest" } } }
       ],
-      `selftest-${stamp}-1`
+      `selftest-${stamp2}-1`
     );
     const createOk = (r1.results ?? []).every((r) => r.ok);
     add("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
@@ -49665,7 +51639,7 @@ return "C"
     facts.changeHistoryRecording = r1.recording === true;
     const h1 = await liveHash();
     add("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
-    const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp}-2`);
+    const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
     const via = r2.results?.[0]?.via;
     facts.executeLuauSourceWritePath = via ?? null;
     const h2 = await liveHash();
@@ -49681,16 +51655,16 @@ return "C"
       add("write.multi_edit.update", !r3.isError && h3 === contentHash(srcC), `${r3.isError ? "error: " + r3.text.slice(0, 200) : "ok"}; live ${h3}`);
     }
     const before = parseLiveState(await session.execLuau(capturePayload({ targets: [{ p: mod, subtree: false }], withProps: false, propsByClass: [], maxNodes: 5, maxDepth: 0 }, "selftest"), studio, "Edit"));
-    const snap = { version: 1, id: `selftest-${stamp}`, createdAt: (/* @__PURE__ */ new Date()).toISOString(), reason: "selftest", placeKey: "selftest", studioName: studio.name, touched: [{ p: mod, kind: "update" }], before: before.nodes };
+    const snap = { version: 1, id: `selftest-${stamp2}`, createdAt: (/* @__PURE__ */ new Date()).toISOString(), reason: "selftest", placeKey: "selftest", studioName: studio.name, touched: [{ p: mod, kind: "update" }], before: before.nodes };
     const beforeHash = before.nodes[0]?.h;
     await apply([{ k: "update", p: mod, c: "ModuleScript", src: `return "changed"
-` }], `selftest-${stamp}-4`);
+` }], `selftest-${stamp2}-4`);
     const restore = buildRestorePlan(snap);
-    await apply(restore.ops, `selftest-${stamp}-restore`);
+    await apply(restore.ops, `selftest-${stamp2}-restore`);
     const h4 = await liveHash();
     add("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
     await session.execLuau(`local f = Instance.new("Folder") f.Name = "Unmanaged" f.Parent = game:GetService("ServerStorage"):FindFirstChild("${root[1]}") return "RGBLOX<<{}>>RGBLOX"`, studio, "Edit");
-    const r5 = await apply([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp}-5`);
+    const r5 = await apply([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp2}-5`);
     add("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
   } catch (e) {
     add("selftest.exception", false, e.message);
@@ -50252,9 +52226,201 @@ async function runScenario(session, studio, project, file2) {
 }
 
 // src/tools/gui-icons.ts
-import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join10, resolve as resolve6, sep as sep4 } from "node:path";
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readdirSync as readdirSync6, readFileSync as readFileSync8, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
+import { join as join11, resolve as resolve6, sep as sep4 } from "node:path";
+
+// src/core/icon-cache.ts
+import { createHash as createHash4, randomBytes } from "node:crypto";
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, renameSync as renameSync2, rmSync, statSync as statSync2, utimesSync, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname as dirname2, join as join10 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+var CELL_CACHE_DIR = `${STATE_DIR}/cache/icons`;
+var CELL_MEMORY_LIMIT = 32 * 1024 * 1024;
+var CELL_DISK_LIMIT = 64 * 1024 * 1024;
+var MAGIC = Buffer.from("RGBXCEL1");
+var HEADER = MAGIC.length + 2 + 32 + 32;
+var fingerprint;
+function codeFingerprint() {
+  if (fingerprint) return fingerprint;
+  const hash4 = createHash4("sha256");
+  try {
+    const self = fileURLToPath2(import.meta.url);
+    if (self.endsWith(".ts")) {
+      const dir = dirname2(self);
+      for (const file2 of readdirSync5(dir).filter((f) => f.endsWith(".ts")).sort()) hash4.update(file2).update("\0").update(readFileSync7(join10(dir, file2)));
+    } else {
+      hash4.update(readFileSync7(self));
+    }
+  } catch {
+    hash4.update(randomBytes(32));
+  }
+  fingerprint = hash4.digest("hex");
+  return fingerprint;
+}
+function cellKey(parts2, code = codeFingerprint()) {
+  return createHash4("sha256").update(JSON.stringify([code, parts2.name, parts2.finish, parts2.cell, parts2.ink, parts2.colors ?? null])).digest("hex");
+}
+function atlasRenderKey(plan, code = codeFingerprint()) {
+  const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
+  return createHash4("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells })).digest("hex");
+}
+var CellMemory = class {
+  limit;
+  #entries = /* @__PURE__ */ new Map();
+  #bytes = 0;
+  constructor(limit = CELL_MEMORY_LIMIT) {
+    this.limit = limit;
+  }
+  get bytes() {
+    return this.#bytes;
+  }
+  get size() {
+    return this.#entries.size;
+  }
+  get(key) {
+    const v = this.#entries.get(key);
+    if (v) {
+      this.#entries.delete(key);
+      this.#entries.set(key, v);
+    }
+    return v;
+  }
+  set(key, value) {
+    if (value.length > this.limit) return;
+    const old = this.#entries.get(key);
+    if (old) {
+      this.#bytes -= old.length;
+      this.#entries.delete(key);
+    }
+    this.#entries.set(key, value);
+    this.#bytes += value.length;
+    for (const [k, v] of this.#entries) {
+      if (this.#bytes <= this.limit) break;
+      this.#entries.delete(k);
+      this.#bytes -= v.length;
+    }
+  }
+  clear() {
+    this.#entries.clear();
+    this.#bytes = 0;
+  }
+};
+var sessionMemory = new CellMemory();
+var knownOnDisk = /* @__PURE__ */ new Set();
+var lastStamp = 0;
+function stamp() {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return new Date(lastStamp);
+}
+var IconCellCache = class {
+  stats = { rendered: 0, memory: 0, disk: 0, corrupt: 0 };
+  #dir;
+  #root;
+  #persist;
+  #memory;
+  #diskLimit;
+  #code;
+  constructor(opts = {}) {
+    this.#root = opts.root;
+    this.#dir = opts.root ? join10(opts.root, CELL_CACHE_DIR) : void 0;
+    this.#persist = opts.persist === true && opts.root !== void 0;
+    this.#memory = opts.memory ?? sessionMemory;
+    this.#diskLimit = opts.diskLimitBytes ?? CELL_DISK_LIMIT;
+    this.#code = opts.code ?? codeFingerprint();
+  }
+  /** This cache as a cell source for `atlasPixels` / `renderIconAtlas`. */
+  get source() {
+    return (plan, name) => this.cell(plan, name);
+  }
+  /** The finished cell: from memory, else an intact disk entry, else rendered (and stored). */
+  cell(plan, name) {
+    const key = cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, this.#code);
+    const file2 = this.#dir ? join10(this.#dir, `${key}.cell`) : void 0;
+    const inMemory = this.#memory.get(key);
+    if (inMemory) {
+      this.stats.memory++;
+      if (file2 && this.#persist && !knownOnDisk.has(file2)) this.#store(file2, key, plan.cell, inMemory);
+      return inMemory;
+    }
+    if (file2 && existsSync10(file2)) {
+      const fromDisk = readEntry(file2, key, plan.cell);
+      if (fromDisk) {
+        this.stats.disk++;
+        knownOnDisk.add(file2);
+        if (this.#persist) touch(file2);
+        this.#memory.set(key, fromDisk);
+        return fromDisk;
+      }
+      this.stats.corrupt++;
+      knownOnDisk.delete(file2);
+    }
+    const rendered2 = renderCellRgba(plan, name);
+    this.stats.rendered++;
+    this.#memory.set(key, rendered2);
+    if (file2 && this.#persist) this.#store(file2, key, plan.cell, rendered2);
+    return rendered2;
+  }
+  /** After a write run: drops the least recently used disk entries while the cache is over its limit. */
+  flush() {
+    if (!this.#persist || !this.#dir || !existsSync10(this.#dir)) return;
+    const entries = readdirSync5(this.#dir).filter((f) => f.endsWith(".cell") || f.endsWith(".tmp")).map((f) => {
+      const path = join10(this.#dir, f);
+      const st = statSync2(path);
+      return { path, size: st.size, used: st.mtimeMs };
+    }).sort((a, b) => a.used - b.used || (a.path < b.path ? -1 : 1));
+    let total = entries.reduce((n2, e) => n2 + e.size, 0);
+    if (total <= this.#diskLimit) return;
+    for (const e of entries) {
+      if (total <= this.#diskLimit * 0.75) break;
+      rmSync(e.path, { force: true });
+      knownOnDisk.delete(e.path);
+      total -= e.size;
+    }
+  }
+  #store(file2, key, cell, rgba) {
+    try {
+      ensureStateDir(this.#root);
+      mkdirSync5(this.#dir, { recursive: true });
+      const header = Buffer.alloc(HEADER);
+      MAGIC.copy(header, 0);
+      header.writeUInt16BE(cell, MAGIC.length);
+      Buffer.from(key, "hex").copy(header, MAGIC.length + 2);
+      createHash4("sha256").update(rgba).digest().copy(header, MAGIC.length + 2 + 32);
+      const tmp = `${file2}.${process.pid}.tmp`;
+      writeFileSync6(tmp, Buffer.concat([header, rgba]));
+      renameSync2(tmp, file2);
+      touch(file2);
+      knownOnDisk.add(file2);
+    } catch {
+    }
+  }
+};
+function readEntry(file2, key, cell) {
+  let buf;
+  try {
+    buf = readFileSync7(file2);
+  } catch {
+    return void 0;
+  }
+  if (buf.length !== HEADER + cell * cell * 4) return void 0;
+  if (!buf.subarray(0, MAGIC.length).equals(MAGIC)) return void 0;
+  if (buf.readUInt16BE(MAGIC.length) !== cell) return void 0;
+  if (buf.subarray(MAGIC.length + 2, MAGIC.length + 34).toString("hex") !== key) return void 0;
+  const payload = buf.subarray(HEADER);
+  if (!createHash4("sha256").update(payload).digest().equals(buf.subarray(MAGIC.length + 34, HEADER))) return void 0;
+  return new Uint8Array(payload);
+}
+function touch(file2) {
+  try {
+    const t = stamp();
+    utimesSync(file2, t, t);
+  } catch {
+  }
+}
+
+// src/tools/gui-icons.ts
 var ICON_DIR = "assets/ui/icons";
+var STYLE_FILE = "assets/ui/style.json";
 var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function checkIconSet(raw) {
   const set2 = raw === void 0 ? "icons" : raw;
@@ -50292,23 +52458,29 @@ function parseManifest(text) {
     image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
     if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
   }
+  let palette;
+  if (m.palette !== void 0) {
+    const parsed = parseIconPalette(m.palette, "palette");
+    if ("error" in parsed) return { error: parsed.error };
+    palette = parsed.palette;
+  }
   if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
   const [w, h] = m.size;
   for (const [name, entry] of Object.entries(m.icons)) {
     const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
     if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
   }
-  return { manifest: { ...m, ...image ? { image } : {} } };
+  return { manifest: { ...m, ...palette ? { palette } : {}, ...image ? { image } : {} } };
 }
 function readIconAtlas(rootAbs, set2) {
   const paths = iconSetPaths(set2);
   const manifestAbs = abs(rootAbs, paths.manifest);
-  if (!existsSync10(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
-  const parsed = parseManifest(readFileSync7(manifestAbs, "utf8"));
+  if (!existsSync11(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
+  const parsed = parseManifest(readFileSync8(manifestAbs, "utf8"));
   if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
   const manifest = parsed.manifest;
   const pngAbs = abs(rootAbs, paths.png);
-  const stale = existsSync10(pngAbs) && sha256(readFileSync7(pngAbs)) !== manifest.sha256;
+  const stale = existsSync11(pngAbs) && sha256(readFileSync8(pngAbs)) !== manifest.sha256;
   const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
   return {
     manifest,
@@ -50326,12 +52498,48 @@ function withImage(m, image) {
   const { icons, image: _old, ...head } = m;
   return { ...head, ...image ? { image } : {}, icons };
 }
+function readStylePalette(rootAbs) {
+  const file2 = abs(rootAbs, STYLE_FILE);
+  if (!existsSync11(file2)) return { palette: {} };
+  let style;
+  try {
+    style = JSON.parse(readFileSync8(file2, "utf8"));
+  } catch {
+    return { error: `${STYLE_FILE} is not JSON; fix it before rendering icons (it sets their icon_palette)` };
+  }
+  if (!isPlainObject3(style)) return { error: `${STYLE_FILE} is not a JSON object` };
+  if (style.icon_palette === void 0) return { palette: {} };
+  return parseIconPalette(style.icon_palette, `${STYLE_FILE} icon_palette`, suggestIcon);
+}
+function resolvePalette(rootAbs, a, recorded) {
+  let argInk;
+  let argColors;
+  if (a.icon_ink !== void 0) {
+    const r = parseIconInk(a.icon_ink, "icon_ink");
+    if ("error" in r) return r;
+    argInk = r.ink;
+  }
+  if (a.icon_colors !== void 0) {
+    const r = parseIconColors(a.icon_colors, "icon_colors", suggestIcon);
+    if ("error" in r) return r;
+    argColors = r.colors;
+  }
+  const style = readStylePalette(rootAbs);
+  if ("error" in style) return style;
+  const pick2 = (arg, fromStyle, fromManifest, fallback) => arg !== void 0 ? [arg, "args"] : fromStyle !== void 0 ? [fromStyle, "style"] : fromManifest !== void 0 ? [fromManifest, "manifest"] : [fallback, "default"];
+  const [ink, inkSource] = pick2(argInk, style.palette.ink, recorded?.ink, DEFAULT_ICON_INK);
+  const [colors, colorsSource] = pick2(argColors, style.palette.colors, recorded?.colors, {});
+  return { ink, colors, source: { ink: inkSource, colors: colorsSource } };
+}
 function iconsMode(rootAbs, a) {
   const set2 = checkIconSet(a.icon_set);
   if (typeof set2 !== "string") return fail(set2.error);
   const paths = iconSetPaths(set2);
   const current = readIconAtlas(rootAbs, set2);
   if (a.atlas_image !== void 0) {
+    if (a.icon_ink !== void 0 || a.icon_colors !== void 0) {
+      return fail("icon_ink and icon_colors change the render, and atlas_image only records an upload: render with them first (write=true), upload the PNG, then record atlas_image.");
+    }
     const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
     if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
     if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
@@ -50340,7 +52548,7 @@ function iconsMode(rootAbs, a) {
     if (a.write !== true) {
       return ok(`Dry run: would record ${image} as the uploaded image of ${paths.manifest}. Pass write=true to record it.`, { dry_run: true, manifest: paths.manifest, image });
     }
-    writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(current.manifest, image)));
+    writeFileSync7(abs(rootAbs, paths.manifest), prettyJson(withImage(current.manifest, image)));
     return ok(`Recorded ${image} for ${paths.manifest}; gui_build now draws its ${Object.keys(current.manifest.icons).length} icons from the atlas.`, {
       manifest: paths.manifest,
       image
@@ -50357,24 +52565,43 @@ function iconsMode(rootAbs, a) {
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
-  let atlas;
+  const palette = resolvePalette(rootAbs, a, current.manifest?.palette);
+  if ("error" in palette) return fail(palette.error);
+  const explicit = {
+    ...palette.source.ink === "args" || palette.source.ink === "style" ? { ink: palette.ink } : {},
+    ...palette.source.colors === "args" || palette.source.colors === "style" ? { colors: palette.colors } : {}
+  };
+  const notes = paletteNotes(explicit, icons, finish);
+  const paletteData = { palette: { ink: palette.ink, colors: palette.colors, source: palette.source }, ...notes.length > 0 ? { palette_notes: notes } : {} };
+  const notesNote = notes.length > 0 ? ` ${notes.length} palette value(s) change nothing here (palette_notes).` : "";
+  let plan;
   try {
-    atlas = renderIconAtlas({ set: set2, icons, finish, cell });
+    plan = planIconAtlas({ set: set2, icons, finish, cell, ink: palette.ink, colors: palette.colors });
   } catch (e) {
     return fail(e.message);
   }
+  const cache = new IconCellCache({ root: rootAbs, persist: a.write === true });
+  const renderKey = atlasRenderKey(plan);
+  const sameRender = current.manifest !== void 0 && current.manifest.render_key === renderKey;
   const previous = current.manifest?.image;
-  const kept = Boolean(previous && !current.stale && current.manifest?.pixels === atlas.manifest.pixels);
+  const pngAbs = abs(rootAbs, paths.png);
+  const unchanged = a.write === true && sameRender && !current.stale && existsSync11(pngAbs);
+  let sheet;
+  if (previous && !current.stale && !sameRender) sheet = atlasPixels(plan, cache.source);
+  else if (a.write === true && !unchanged) sheet = atlasPixels(plan, cache.source);
+  const kept = Boolean(previous && !current.stale && (sameRender || current.manifest?.pixels === sheet?.pixels));
   const dropped = previous && !kept ? previous : void 0;
   const upload = kept ? "kept" : "needed";
   const svgDirAbs = abs(rootAbs, paths.svg_dir);
-  const svgsRemoved = existsSync10(svgDirAbs) ? readdirSync5(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !atlas.svgs[file2.slice(0, -4)]).sort() : [];
-  const [w, h] = atlas.manifest.size;
+  const inSet = new Set(plan.names);
+  const svgsRemoved = existsSync11(svgDirAbs) ? readdirSync6(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !inSet.has(file2.slice(0, -4))).sort() : [];
+  const [w, h] = plan.size;
+  const drawn = { cells_drawn: cache.stats.rendered, cells_reused: cache.stats.memory + cache.stats.disk };
   if (a.write !== true) {
     const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
     const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
     return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}`,
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
       {
         dry_run: true,
         system: SYSTEM_ICON_NAMES,
@@ -50383,34 +52610,55 @@ function iconsMode(rootAbs, a) {
         cells: ICON_CELLS,
         files: paths,
         atlas: current.status,
-        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved }
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved },
+        ...paletteData,
+        ...drawn
       }
     );
   }
-  mkdirSync5(svgDirAbs, { recursive: true });
-  writeFileSync6(abs(rootAbs, paths.png), atlas.png);
-  writeFileSync6(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : void 0)));
-  for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync6(join10(svgDirAbs, `${name}.svg`), svg);
-  for (const file2 of svgsRemoved) rmSync(join10(svgDirAbs, file2));
+  mkdirSync6(svgDirAbs, { recursive: true });
+  let manifest;
+  let bytes;
+  let svgs;
+  if (unchanged) {
+    const old = current.manifest;
+    manifest = { format: ATLAS_FORMAT, set: plan.set, finish, cell, size: plan.size, sha256: old.sha256, pixels: old.pixels, palette: planPalette(plan), render_key: renderKey, icons: plan.icons };
+    bytes = statSync3(pngAbs).size;
+    svgs = atlasSvgs(plan);
+  } else {
+    const atlas = encodeIconAtlas(plan, sheet);
+    writeFileSync7(pngAbs, atlas.png);
+    manifest = { ...atlas.manifest, render_key: renderKey };
+    bytes = atlas.png.length;
+    svgs = atlas.svgs;
+  }
+  writeFileSync7(abs(rootAbs, paths.manifest), prettyJson(withImage(manifest, kept ? previous : void 0)));
+  for (const [name, svg] of Object.entries(svgs)) writeFileSync7(join11(svgDirAbs, `${name}.svg`), svg);
+  for (const file2 of svgsRemoved) rmSync2(join11(svgDirAbs, file2));
+  cache.flush();
   const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
-  return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}`, {
+  const done = unchanged ? `Unchanged: ${paths.png} already holds these ${icons.length} icons (${finish}, ${cell}px cells, ${w}x${h}); nothing was rendered, and ${paths.manifest} and the SVGs were written again.` : `Rendered ${icons.length} icons (${finish}, ${cell}px cells${drawn.cells_reused > 0 ? `; ${drawn.cells_drawn} drawn, ${drawn.cells_reused} reused` : ""}) into ${paths.png} (${w}x${h}, ${Math.ceil(bytes / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs.`;
+  return ok(`${done} ${next}${notesNote}`, {
     files: paths,
     size: [w, h],
-    bytes: atlas.png.length,
-    sha256: atlas.manifest.sha256,
+    bytes,
+    sha256: manifest.sha256,
     finish,
     cell,
     icons: icons.length,
     upload,
     ...dropped ? { dropped_image: dropped } : {},
-    svgs_removed: svgsRemoved
+    svgs_removed: svgsRemoved,
+    ...paletteData,
+    ...unchanged ? { unchanged: true } : {},
+    ...drawn
   });
 }
 
 // src/tools/motion.ts
-import { createHash as createHash5 } from "node:crypto";
-import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname2, join as join11, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
+import { createHash as createHash6 } from "node:crypto";
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname3, join as join12, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -51083,7 +53331,7 @@ function cycle(period, samples, fn, ground = false) {
 var S = Math.sin;
 var C = Math.cos;
 var pos = (n2) => Math.max(0, n2);
-var RELAX = merge2(pair("upperArm", 0, 0, 4), pair("lowerArm", 8));
+var RELAX2 = merge2(pair("upperArm", 0, 0, 4), pair("lowerArm", 8));
 function idle() {
   return {
     keyframes: cycle(2.6, 8, (p) => ({
@@ -51175,7 +53423,7 @@ function fall() {
 }
 function jump(t) {
   return fromBeats([
-    { dur: 0, poses: RELAX, ease: t.settle },
+    { dur: 0, poses: RELAX2, ease: t.settle },
     { dur: 0.12 * (t.a / 0.26), poses: merge2(pair("upperLeg", 35), pair("lowerLeg", -62), pair("foot", 27), { chest: rot(-14), head: rot(6) }, pair("upperArm", -35, 0, 12), pair("lowerArm", 20)), ease: t.into, ground: true },
     { dur: 0.1, poses: merge2(pair("upperLeg", -4), pair("lowerLeg", -2), pair("foot", -25), { chest: rot(4), head: rot(4), root: { pos: [0, 0.25, 0] } }, pair("upperArm", 130, 0, 18), pair("lowerArm", 15)), ease: t.out, markers: ["Launch"] },
     { dur: 0.33, poses: merge2(pair("upperLeg", 28), pair("lowerLeg", -48), pair("foot", -10), { chest: rot(-4), head: rot(2), root: { pos: [0, 0, 0] } }, pair("upperArm", 95, 0, 30), pair("lowerArm", 30)), ease: t.settle }
@@ -51186,7 +53434,7 @@ function land(t) {
     [
       { dur: 0, poses: merge2(pair("upperLeg", 20), pair("lowerLeg", -30), pair("upperArm", 60, 0, 30), pair("lowerArm", 25), { chest: rot(0), head: rot(4) }), ease: t.out },
       { dur: 0.07, poses: merge2(pair("upperLeg", 42), pair("lowerLeg", -78), pair("foot", 32), { chest: rot(-18), head: rot(-6) }, pair("upperArm", 25, 0, 40), pair("lowerArm", 30)), ease: t.recover, ground: true, markers: ["Land"] },
-      { dur: 0.38 * (t.r / 0.34), poses: merge2(RELAX, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), { chest: rot(0), head: rot(0), root: { pos: [0, 0, 0] } }), ease: t.settle }
+      { dur: 0.38 * (t.r / 0.34), poses: merge2(RELAX2, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), { chest: rot(0), head: rot(0), root: { pos: [0, 0, 0] } }), ease: t.settle }
     ],
     { endRest: true }
   );
@@ -51238,7 +53486,7 @@ function combo3(t) {
   ]);
 }
 function swordSlash(t) {
-  const ready = merge2(RELAX, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
+  const ready = merge2(RELAX2, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
   return fromBeats([
     { dur: 0, poses: ready, ease: t.settle, ground: true },
     ...strikeBeats(
@@ -51254,7 +53502,7 @@ function swordSlash(t) {
   ]);
 }
 function slap(t) {
-  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] }, head: rot(0) }, pair("upperLeg", 4), pair("lowerLeg", -8));
+  const ready = merge2(RELAX2, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] }, head: rot(0) }, pair("upperLeg", 4), pair("lowerLeg", -8));
   return fromBeats(
     [
       { dur: 0, poses: ready, ease: t.settle, ground: true },
@@ -51273,7 +53521,7 @@ function slap(t) {
   );
 }
 function throwClip(t) {
-  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", -6));
+  const ready = merge2(RELAX2, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", -6));
   return fromBeats(
     [
       { dur: 0, poses: ready, ease: t.settle, ground: true },
@@ -51286,7 +53534,7 @@ function throwClip(t) {
   );
 }
 function grab(t) {
-  const ready = merge2(RELAX, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 2), pair("lowerLeg", -6), pair("hand", 0));
+  const ready = merge2(RELAX2, { chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 2), pair("lowerLeg", -6), pair("hand", 0));
   const hold = merge2(ready, pair("upperArm", 45, 0, 16), pair("lowerArm", 100), pair("hand", 0));
   return fromBeats([
     { dur: 0, poses: ready, ease: t.settle, ground: true },
@@ -51372,11 +53620,11 @@ function wave(t) {
 function cheer(t) {
   return fromBeats(
     [
-      { dur: 0, poses: merge2(RELAX, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle },
+      { dur: 0, poses: merge2(RELAX2, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle },
       { dur: 0.22, poses: merge2(pair("upperLeg", 30), pair("lowerLeg", -55), pair("foot", 22), { chest: rot(-12), head: rot(-4) }, pair("upperArm", -30, 0, 10), pair("lowerArm", 20)), ease: t.into, ground: true },
       { dur: 0.25, poses: merge2(pair("upperLeg", 10), pair("lowerLeg", -30), pair("foot", -20), { chest: rot(8), head: rot(12), root: { pos: [0, 0.9, 0] } }, pair("upperArm", 20, 0, 160), pair("lowerArm", 10)), ease: t.settle, markers: ["Peak"] },
       { dur: 0.28, poses: merge2(pair("upperLeg", 28), pair("lowerLeg", -50), pair("foot", 20), { chest: rot(-6), head: rot(6) }, pair("upperArm", 10, 0, 150), pair("lowerArm", 15)), ease: t.settle, ground: true },
-      { dur: 0.45, poses: merge2(RELAX, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle }
+      { dur: 0.45, poses: merge2(RELAX2, { chest: rot(0), head: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0)), ease: t.settle }
     ],
     { endRest: true }
   );
@@ -51426,7 +53674,7 @@ function petFloat() {
     }))
   };
 }
-var STAND = merge2(RELAX, { root: { rot: [0, 0, 0], pos: [0, 0, 0] }, chest: rot(0), head: rot(0) }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), pair("hand", 0));
+var STAND = merge2(RELAX2, { root: { rot: [0, 0, 0], pos: [0, 0, 0] }, chest: rot(0), head: rot(0) }, pair("upperLeg", 0), pair("lowerLeg", 0), pair("foot", 0), pair("hand", 0));
 function quarter(t) {
   return Math.max(0.08, t.s * 0.8);
 }
@@ -53520,8 +55768,8 @@ function analyzeVfx(root) {
   }
   const scal = meta3.scalability;
   if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
-  const solid = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
-  for (const n2 of solid) add("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  const solid2 = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
+  for (const n2 of solid2) add("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -53544,10 +55792,10 @@ function analyzeVfxTree(node2) {
 }
 
 // src/core/vfx-textures.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 var FLIPBOOK_GRID = { None: [1, 1], Grid2x2: [2, 2], Grid4x4: [4, 4] };
 var PAD = 6;
-var smooth = (e0, e1, x) => {
+var smooth2 = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
@@ -53579,15 +55827,15 @@ function valueNoise(seed) {
   return (x, y, octaves = 3, periodY = 0) => {
     let sum = 0;
     let amp = 1;
-    let norm2 = 0;
+    let norm4 = 0;
     let f = 1;
     for (let o = 0; o < octaves; o++) {
       sum += amp * one(x * f, y * f, periodY > 0 ? periodY * f : 0);
-      norm2 += amp;
+      norm4 += amp;
       amp *= 0.5;
       f *= 2;
     }
-    return sum / norm2;
+    return sum / norm4;
   };
 }
 function sdPolygon(u, v, pts) {
@@ -53621,9 +55869,9 @@ var GEN_TEXTURES = {
       const r = Math.hypot(ru, rv);
       const th = Math.atan2(rv, ru) + Math.PI / 2;
       const edge = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.cos(points * th), 2.5);
-      const core = smooth(edge + 0.05, edge - 0.03, r);
+      const core = smooth2(edge + 0.05, edge - 0.03, r);
       const glow = 0.4 * Math.exp(-(r * r) / 0.12);
-      return Math.max(core, glow) * smooth(1, 0.9, r);
+      return Math.max(core, glow) * smooth2(1, 0.9, r);
     }
   },
   dot: {
@@ -53635,7 +55883,7 @@ var GEN_TEXTURES = {
     fallback: "glow",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return Math.max(smooth(0.74, 0.66, r), 0.25 * smooth(0.98, 0.7, r));
+      return Math.max(smooth2(0.74, 0.66, r), 0.25 * smooth2(0.98, 0.7, r));
     }
   },
   droplet: {
@@ -53651,9 +55899,9 @@ var GEN_TEXTURES = {
       const r0 = 0.42;
       const cy = -0.28;
       const w = rv < cy ? Math.sqrt(Math.max(0, r0 * r0 - (rv - cy) * (rv - cy))) : r0 * Math.pow(clamp013(1 - (rv - cy) / 0.9), 0.8);
-      return smooth(w + 0.05, w - 0.04, Math.abs(ru)) * smooth(-0.78, -0.66, rv) * smooth(cy + 0.9, cy + 0.74, rv);
+      return smooth2(w + 0.05, w - 0.04, Math.abs(ru)) * smooth2(-0.78, -0.66, rv) * smooth2(cy + 0.9, cy + 0.74, rv);
     },
-    light: (u, v) => 0.8 + 0.2 * smooth(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
+    light: (u, v) => 0.8 + 0.2 * smooth2(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
   },
   ring: {
     description: "A clean ring with soft edges: shockwaves, ripples, pulses (lay it flat with VelocityPerpendicular).",
@@ -53664,7 +55912,7 @@ var GEN_TEXTURES = {
     fallback: "shockwave",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return smooth(0.88, 0.8, r) * smooth(0.58, 0.68, r) + 0.12 * smooth(0.8, 0.3, r) * smooth(0.3, 0.6, r);
+      return smooth2(0.88, 0.8, r) * smooth2(0.58, 0.68, r) + 0.12 * smooth2(0.8, 0.3, r) * smooth2(0.3, 0.6, r);
     }
   },
   shard: {
@@ -53683,7 +55931,7 @@ var GEN_TEXTURES = {
         pts.push([Math.cos(a) * r * 0.55, Math.sin(a) * r]);
       }
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
-      return smooth(0.04, -0.02, sdPolygon(ru, rv, pts));
+      return smooth2(0.04, -0.02, sdPolygon(ru, rv, pts));
     },
     light: (u, v, c) => {
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
@@ -53701,13 +55949,13 @@ var GEN_TEXTURES = {
       const s = 0.8 + 0.15 * c.rnd(1);
       const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 1.6);
       const w = 0.4 * Math.pow(clamp013(1 - rv * rv), 0.75) * (1 + 0.18 * rv);
-      const body = smooth(w + 0.04, w - 0.03, Math.abs(ru)) * smooth(-0.95, -0.85, rv) * smooth(0.95, 0.85, rv);
-      const stem = smooth(0.035, 0.015, Math.abs(ru)) * smooth(-1, -0.92, rv) * smooth(-0.8, -0.86, rv);
+      const body = smooth2(w + 0.04, w - 0.03, Math.abs(ru)) * smooth2(-0.95, -0.85, rv) * smooth2(0.95, 0.85, rv);
+      const stem = smooth2(0.035, 0.015, Math.abs(ru)) * smooth2(-1, -0.92, rv) * smooth2(-0.8, -0.86, rv);
       return Math.max(body, stem);
     },
     light: (u, v, c) => {
       const [ru] = rot2(u, v, (c.rnd(2) - 0.5) * 1.6);
-      return 0.75 + 0.25 * smooth(0.012, 0.04, Math.abs(ru));
+      return 0.75 + 0.25 * smooth2(0.012, 0.04, Math.abs(ru));
     }
   },
   "smoke-puff": {
@@ -53725,8 +55973,8 @@ var GEN_TEXTURES = {
       const r = Math.hypot(u, v) / radius;
       const n2 = c.noise(u * 2.8 + 7, v * 2.8 - t * 1.5, 4);
       const density = 1 - 0.18 * t;
-      const body = clamp013((smooth(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
-      return body * density * smooth(1, 0.86, Math.hypot(u, v));
+      const body = clamp013((smooth2(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
+      return body * density * smooth2(1, 0.86, Math.hypot(u, v));
     },
     light: (u, v, c) => 0.75 + 0.25 * c.noise(u * 3 + 3, v * 3 + 9, 2)
   },
@@ -53746,11 +55994,11 @@ var GEN_TEXTURES = {
       const n2 = c.noise(u * 2.2 + 11, v * 2 - scroll, 3, 4);
       const sway = 0.08 * Math.sin(phase) * h * h;
       const du = 0.34 * (n2 - 0.5) * h * h + sway;
-      const base = Math.pow(smooth(-0.02, 0.28, h), 0.5);
+      const base = Math.pow(smooth2(-0.02, 0.28, h), 0.5);
       const width = 0.5 * Math.pow(clamp013(1 - h), 0.85) * base * (0.85 + 0.3 * c.noise(u + 5, v * 1.5 - scroll, 2, 4));
-      return smooth(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth(0.98, 0.86, v) * smooth(1.02, 0.9, h);
+      return smooth2(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth2(0.98, 0.86, v) * smooth2(1.02, 0.9, h);
     },
-    light: (u, v) => 0.7 + 0.3 * smooth(0.6, -0.6, v) * smooth(0.5, 0, Math.abs(u))
+    light: (u, v) => 0.7 + 0.3 * smooth2(0.6, -0.6, v) * smooth2(0.5, 0, Math.abs(u))
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
@@ -53800,7 +56048,7 @@ function renderTextureSheet(name) {
   return { name, layout: def.layout, frames, cell: def.cell, pad: PAD, width, height, play: def.play, fps: def.fps, rgba, png: encodePng(width, height, rgba) };
 }
 var TEXTURE_FORMAT = "rgblox-vfx-textures/1";
-var sha2562 = (b) => createHash4("sha256").update(b).digest("hex");
+var sha2562 = (b) => createHash5("sha256").update(b).digest("hex");
 function renderTextureSet(previous, names = GEN_TEXTURE_NAMES) {
   const manifest = { format: TEXTURE_FORMAT, textures: {} };
   const files = {};
@@ -53880,18 +56128,18 @@ function instancePathForDir(p, relDir) {
   return [...found.path, ...rest];
 }
 function ownedBy(file2, header) {
-  return !existsSync11(file2) || readFileSync8(file2, "utf8").startsWith(header);
+  return !existsSync12(file2) || readFileSync9(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
   const out = resolve7(rootAbs, runtimeDir, `${name}.luau`);
   if (!out.startsWith(rootAbs + sep5)) throw new Error("runtime_dir must be inside the project");
   const code = LUAU_RUNTIMES[name];
   const file2 = rel2(rootAbs, out);
-  if (existsSync11(out)) {
-    return { file: file2, status: readFileSync8(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  if (existsSync12(out)) {
+    return { file: file2, status: readFileSync9(out, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync6(dirname2(out), { recursive: true });
-  writeFileSync7(out, code);
+  mkdirSync7(dirname3(out), { recursive: true });
+  writeFileSync8(out, code);
   return { file: file2, status: "written" };
 }
 function runtimePaths(p, runtimeDir, animDir) {
@@ -53957,8 +56205,8 @@ async function animBuild(ctx, a) {
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync11(target2)) return fail(`File not found: ${f}`);
-    const qa = analyzeAnimationTree(JSON.parse(readFileSync8(target2, "utf8")));
+    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync9(target2, "utf8")));
     if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
     const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
     return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n2, q) => n2 + q.issues.length, 0)} issue(s).`, { file: f, qa });
@@ -53971,7 +56219,7 @@ async function animBuild(ctx, a) {
     const configRel = str(a.output) ?? `src/shared/Animations/${(spec2.name ?? "Character").replace(/[^A-Za-z0-9_]/g, "")}AnimConfig.luau`;
     const configOut = inside(rootAbs, configRel, ".luau");
     if (!configOut) return fail("output must be a .luau path inside the project");
-    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname2(configOut)));
+    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname3(configOut)));
     const g = compileAnimGraph(spec2, paths);
     const items = Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim()).filter(Boolean));
     const vfxNeeded = [...new Set(items.filter((x) => !x.startsWith("sfx:")).map((x) => x.replace(/^stop:/, "").split("@")[0]))].filter(Boolean);
@@ -53984,10 +56232,10 @@ async function animBuild(ctx, a) {
     if (!driverOut.startsWith(rootAbs + sep5)) return fail("driver path escapes the project");
     if (!ownedBy(configOut, "--!nonstrict\n-- RGblox AnimGraph config")) return fail(`${configRel} exists and was not written by anim_build; pick another output.`);
     if (!ownedBy(driverOut, "--!strict\n-- RGblox AnimGraph driver")) return fail(`${rel2(rootAbs, driverOut)} exists and was not written by anim_build.`);
-    mkdirSync6(dirname2(configOut), { recursive: true });
-    writeFileSync7(configOut, g.configLuau);
-    mkdirSync6(dirname2(driverOut), { recursive: true });
-    writeFileSync7(driverOut, g.driverLuau);
+    mkdirSync7(dirname3(configOut), { recursive: true });
+    writeFileSync8(configOut, g.configLuau);
+    mkdirSync7(dirname3(driverOut), { recursive: true });
+    writeFileSync8(driverOut, g.driverLuau);
     const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : [], ...sfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "SfxPlayer")] : []];
     return ok(`Wrote AnimGraph ${g.name}: ${rel2(rootAbs, configOut)}, ${rel2(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
       config_file: rel2(rootAbs, configOut),
@@ -54013,8 +56261,8 @@ async function animBuild(ctx, a) {
     if (!out2) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
     if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync6(dirname2(out2), { recursive: true });
-    writeFileSync7(out2, ik.driverLuau);
+    mkdirSync7(dirname3(out2), { recursive: true });
+    writeFileSync8(out2, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
     return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
   }
@@ -54053,8 +56301,8 @@ async function animBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync6(dirname2(out), { recursive: true });
-  writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  mkdirSync7(dirname3(out), { recursive: true });
+  writeFileSync8(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
     file: rel2(rootAbs, out),
@@ -54088,8 +56336,8 @@ var vfxBuildSchema = {
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
 function readTextureManifest(file2) {
-  if (!existsSync11(file2)) return void 0;
-  const m = JSON.parse(readFileSync8(file2, "utf8"));
+  if (!existsSync12(file2)) return void 0;
+  const m = JSON.parse(readFileSync9(file2, "utf8"));
   if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file2} is not an RGblox texture manifest`);
   return m;
 }
@@ -54104,38 +56352,38 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
   if (name || id) {
     if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
-    const png = join11(dir, previous.textures[name].file);
-    if (!existsSync11(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
-    const rec = recordTexture(previous, name, new Uint8Array(readFileSync8(png)), id);
+    const png = join12(dir, previous.textures[name].file);
+    if (!existsSync12(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync9(png)), id);
     const asset = rec.textures[name].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
-    writeFileSync7(manifestFile, prettyJson(rec));
+    writeFileSync8(manifestFile, prettyJson(rec));
     return ok(`Recorded ${asset} for ${rel2(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel2(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
   }
   const set2 = renderTextureSet(previous);
   const users = texturePresets();
   const list = GEN_TEXTURE_NAMES.map((n2) => {
     const e = set2.manifest.textures[n2];
-    return { name: n2, file: rel2(rootAbs, join11(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
+    return { name: n2, file: rel2(rootAbs, join12(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
   });
   const recordedCount = list.filter((t) => t.asset).length;
   const head = `${list.length} sheets (${recordedCount} recorded)`;
   if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list, next: ["write=true writes the PNG sheets and their manifest", TEXTURE_UPLOAD] });
   if (!previous) {
-    for (const t of list) if (existsSync11(resolve7(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+    for (const t of list) if (existsSync12(resolve7(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
   }
-  mkdirSync6(dir, { recursive: true });
+  mkdirSync7(dir, { recursive: true });
   let written = 0;
   for (const n2 of GEN_TEXTURE_NAMES) {
-    const file2 = join11(dir, set2.manifest.textures[n2].file);
+    const file2 = join12(dir, set2.manifest.textures[n2].file);
     const bytes = set2.files[n2];
-    const same = existsSync11(file2) && createHash5("sha256").update(readFileSync8(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    const same = existsSync12(file2) && createHash6("sha256").update(readFileSync9(file2)).digest("hex") === set2.manifest.textures[n2].png;
     if (!same) {
-      writeFileSync7(file2, bytes);
+      writeFileSync8(file2, bytes);
       written++;
     }
   }
-  writeFileSync7(manifestFile, prettyJson(set2.manifest));
+  writeFileSync8(manifestFile, prettyJson(set2.manifest));
   return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel2(rootAbs, dir)}: ${head}.`, {
     dir: rel2(rootAbs, dir),
     manifest: rel2(rootAbs, manifestFile),
@@ -54170,14 +56418,14 @@ async function vfxBuild(ctx, a) {
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync11(target2)) return fail(`File not found: ${f}`);
-    const qa2 = analyzeVfxTree(JSON.parse(readFileSync8(target2, "utf8")));
+    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync9(target2, "utf8")));
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
   const texturesDir = resolve7(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
   if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep5)) return fail("textures_dir must be inside the project");
-  const texManifestFile = join11(texturesDir, "vfx-textures.json");
+  const texManifestFile = join12(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
   if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
   if (mode === "runtime") {
@@ -54233,10 +56481,10 @@ async function vfxBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync6(dirname2(out), { recursive: true });
-  writeFileSync7(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  mkdirSync7(dirname3(out), { recursive: true });
+  writeFileSync8(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname3(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
@@ -54253,9 +56501,9 @@ async function vfxBuild(ctx, a) {
 }
 
 // src/tools/sound.ts
-import { createHash as createHash7 } from "node:crypto";
-import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname3, join as join12, resolve as resolve8, sep as sep6 } from "node:path";
+import { createHash as createHash8 } from "node:crypto";
+import { existsSync as existsSync13, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname4, join as join13, resolve as resolve8, sep as sep6 } from "node:path";
 
 // src/core/audio/dsp.ts
 var FILTER_TYPES = ["lowpass", "highpass", "bandpass", "notch", "allpass", "peaking", "lowshelf", "highshelf"];
@@ -54642,12 +56890,12 @@ function renderRecipe(recipe, opts = {}) {
   for (let i = 0; i < n2; i++) mix[i] = dcs.process(dc, mix[i]);
   let out;
   if (recipe.loop) {
-    const fade = Math.min(Math.round(0.25 * fs), Math.floor(n2 / 4));
-    out = new Float64Array(n2 - fade);
-    out.set(mix.subarray(0, n2 - fade));
-    for (let i = 0; i < fade; i++) {
-      const w = (i + 0.5) / fade;
-      out[i] = mix[i] * Math.sin(w * Math.PI / 2) + mix[n2 - fade + i] * Math.cos(w * Math.PI / 2);
+    const fade2 = Math.min(Math.round(0.25 * fs), Math.floor(n2 / 4));
+    out = new Float64Array(n2 - fade2);
+    out.set(mix.subarray(0, n2 - fade2));
+    for (let i = 0; i < fade2; i++) {
+      const w = (i + 0.5) / fade2;
+      out[i] = mix[i] * Math.sin(w * Math.PI / 2) + mix[n2 - fade2 + i] * Math.cos(w * Math.PI / 2);
     }
   } else {
     out = mix;
@@ -54950,16 +57198,16 @@ function streamSeed(seed, part) {
 }
 function normalizeMusicSpec(spec) {
   if (!spec || typeof spec !== "object") throw new Error("music needs {genre, seed, key, mode, bpm, bars}");
-  const profile = MUSIC_GENRE_PROFILES[spec.genre];
-  if (!profile) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
+  const profile2 = MUSIC_GENRE_PROFILES[spec.genre];
+  if (!profile2) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
   const seed = Number.isFinite(spec.seed) ? Math.abs(Math.trunc(spec.seed)) >>> 0 : 1;
   const rng = mulberry32(streamSeed(seed, "setup"));
   const keyRoll = rng();
   const bpmRoll = rng();
-  const key = parseKey(spec.key ?? profile.keys[Math.floor(keyRoll * profile.keys.length)]);
-  const mode = spec.mode ?? profile.mode;
+  const key = parseKey(spec.key ?? profile2.keys[Math.floor(keyRoll * profile2.keys.length)]);
+  const mode = spec.mode ?? profile2.mode;
   if (!MUSIC_MODES[mode]) throw new Error(`unknown mode ${JSON.stringify(mode)} (${Object.keys(MUSIC_MODES).join(", ")})`);
-  const bpm = spec.bpm ?? Math.round(profile.bpm[0] + bpmRoll * (profile.bpm[1] - profile.bpm[0]));
+  const bpm = spec.bpm ?? Math.round(profile2.bpm[0] + bpmRoll * (profile2.bpm[1] - profile2.bpm[0]));
   if (typeof bpm !== "number" || !Number.isFinite(bpm) || bpm < 50 || bpm > 180) throw new Error("bpm must be a number from 50 to 180");
   const bars = spec.bars ?? 8;
   if (!Number.isInteger(bars) || bars < 2 || bars > 16) throw new Error("bars must be a whole number from 2 to 16");
@@ -54984,7 +57232,7 @@ function nearestWithPc(pc, center) {
 }
 function composeMusic(spec) {
   const s = normalizeMusicSpec(spec);
-  const profile = MUSIC_GENRE_PROFILES[s.genre];
+  const profile2 = MUSIC_GENRE_PROFILES[s.genre];
   const intervals = MUSIC_MODES[s.mode];
   const scale = intervals.map((iv) => (s.tonic + iv) % 12);
   const at = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
@@ -54992,11 +57240,11 @@ function composeMusic(spec) {
   const rngMelody = mulberry32(streamSeed(s.seed, "melody"));
   const rngDrums = mulberry32(streamSeed(s.seed, "drums"));
   const rngFeel = mulberry32(streamSeed(s.seed, "feel"));
-  const progression = profile.progressions[Math.floor(rngChords() * profile.progressions.length)];
+  const progression = profile2.progressions[Math.floor(rngChords() * profile2.progressions.length)];
   const swingAt = (beat) => {
     const frac = beat - Math.floor(beat);
-    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile.swing * 0.5;
-    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile.swing * 0.25;
+    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile2.swing * 0.5;
+    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile2.swing * 0.25;
     return beat;
   };
   const notes = [];
@@ -55004,70 +57252,70 @@ function composeMusic(spec) {
   const chords = [];
   let prevVoicing;
   for (let bar2 = 0; bar2 < s.bars; bar2++) {
-    const degree = progression[Math.floor(bar2 / profile.chordBars) % progression.length];
-    const tonesPc = [0, 2, 4, ...profile.sevenths ? [6] : []].map((k) => (at(degree + k) % 12 + 12) % 12);
+    const degree = progression[Math.floor(bar2 / profile2.chordBars) % progression.length];
+    const tonesPc = [0, 2, 4, ...profile2.sevenths ? [6] : []].map((k) => (at(degree + k) % 12 + 12) % 12);
     let best = [];
     let bestCost = Infinity;
     for (let inv = 0; inv < tonesPc.length; inv++) {
       const order = [...tonesPc.slice(inv), ...tonesPc.slice(0, inv)];
       const voicing = [];
-      let cur = nearestWithPc(order[0], profile.chords.center - 5);
+      let cur = nearestWithPc(order[0], profile2.chords.center - 5);
       for (const pc of order) {
         while ((cur % 12 + 12) % 12 !== pc) cur++;
         voicing.push(cur);
         cur++;
       }
       const mean = voicing.reduce((x, y) => x + y, 0) / voicing.length;
-      const move = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
-      const cost = Math.abs(mean - profile.chords.center) * 2 + move;
+      const move3 = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
+      const cost = Math.abs(mean - profile2.chords.center) * 2 + move3;
       if (cost < bestCost) {
         bestCost = cost;
         best = voicing;
       }
     }
     prevVoicing = best;
-    chords.push({ bar: bar2, degree, numeral: numeralFor(intervals, degree, profile.sevenths), midi: best });
+    chords.push({ bar: bar2, degree, numeral: numeralFor(intervals, degree, profile2.sevenths), midi: best });
   }
-  const chordVoice = profile.chords.voice;
+  const chordVoice = profile2.chords.voice;
   for (const ch of chords) {
     const t0 = ch.bar * BEATS_PER_BAR;
-    if (profile.chords.style === "pad") {
-      if (ch.bar % profile.chordBars !== 0) continue;
-      const len = Math.min(profile.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
+    if (profile2.chords.style === "pad") {
+      if (ch.bar % profile2.chordBars !== 0) continue;
+      const len = Math.min(profile2.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
       for (const m of ch.midi) notes.push({ t: t0, dur: len, midi: m, vel: 0.8, voice: chordVoice });
-    } else if (profile.chords.style === "comp") {
+    } else if (profile2.chords.style === "comp") {
       for (const [on, dur, vel] of [
         [0, 2.5, 0.85],
         [2.75, 1.25, 0.65]
       ]) {
         for (const m of ch.midi) notes.push({ t: swingAt(t0 + on), dur, midi: m, vel: vel * (0.92 + rngFeel() * 0.08), voice: chordVoice });
       }
-    } else if (profile.chords.style === "stabs") {
+    } else if (profile2.chords.style === "stabs") {
       for (let k = 0; k < 4; k++) for (const m of ch.midi) notes.push({ t: t0 + k + 0.5, dur: 0.35, midi: m, vel: 0.75, voice: chordVoice });
     } else {
       const tones = [...ch.midi, ch.midi[0] + 12];
       for (let k = 0; k < 16; k++) notes.push({ t: t0 + k * 0.25, dur: 0.22, midi: tones[k % tones.length], vel: k % 4 === 0 ? 0.85 : 0.65, voice: chordVoice });
     }
   }
-  if (profile.bass) {
+  if (profile2.bass) {
     for (const ch of chords) {
-      const span = profile.chordBars;
-      if (ch.bar % span !== 0 && profile.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
-      const root = nearestWithPc((at(ch.degree) % 12 + 12) % 12, profile.bass.center);
+      const span = profile2.chordBars;
+      if (ch.bar % span !== 0 && profile2.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
+      const root = nearestWithPc((at(ch.degree) % 12 + 12) % 12, profile2.bass.center);
       const fifthPc = (at(ch.degree + 4) % 12 + 12) % 12;
       const fifth = nearestWithPc(fifthPc, root + 7);
-      for (const [on, dur, role] of profile.bass.pattern) {
+      for (const [on, dur, role] of profile2.bass.pattern) {
         const len = Math.min(dur, (s.bars - ch.bar) * BEATS_PER_BAR - on);
         if (len <= 0) continue;
-        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile.bass.voice });
+        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile2.bass.voice });
       }
     }
   }
-  const melodyPcs = profile.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale;
-  const [lo, hi] = profile.melody.range;
+  const melodyPcs = profile2.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale;
+  const [lo, hi] = profile2.melody.range;
   const pool = [];
   for (let m = lo; m <= hi; m++) if (melodyPcs.includes(m % 12)) pool.push(m);
-  const rhythms = RHYTHMS[profile.melody.rhythm];
+  const rhythms = RHYTHMS[profile2.melody.rhythm];
   const pickBar = () => rhythms[Math.floor(rngMelody() * rhythms.length)];
   const pickMotif = () => {
     const motif = [pickBar(), pickBar()];
@@ -55124,25 +57372,25 @@ function composeMusic(spec) {
         prevIdx = idx;
         if (letter === "A" && p === 0) phraseA.push(idx);
         k++;
-        notes.push({ t: swingAt(bar2 * BEATS_PER_BAR + on), dur, midi: pool[idx], vel: (strong ? 0.95 : 0.8) * (0.94 + rngMelody() * 0.06), voice: profile.melody.voice });
+        notes.push({ t: swingAt(bar2 * BEATS_PER_BAR + on), dur, midi: pool[idx], vel: (strong ? 0.95 : 0.8) * (0.94 + rngMelody() * 0.06), voice: profile2.melody.voice });
       }
     }
   }
-  for (const lane of profile.drums ?? []) {
-    const pattern = lane.patterns[Math.floor(rngDrums() * lane.patterns.length)];
+  for (const lane of profile2.drums ?? []) {
+    const pattern2 = lane.patterns[Math.floor(rngDrums() * lane.patterns.length)];
     for (let bar2 = 0; bar2 < s.bars; bar2++) {
       for (let step = 0; step < 16; step++) {
-        const c = pattern[step];
+        const c = pattern2[step];
         if (c !== "x" && c !== "o") continue;
         const beat = swingAt(bar2 * BEATS_PER_BAR + step / 4);
         hits.push({ t: beat + (rngDrums() - 0.5) * 0.01, vel: c === "x" ? 0.9 + rngDrums() * 0.1 : 0.45, voice: lane.voice });
       }
     }
   }
-  for (const ex of profile.extras ?? []) {
+  for (const ex of profile2.extras ?? []) {
     for (let bar2 = 0; bar2 + ex.everyBars <= s.bars; bar2 += ex.everyBars) hits.push({ t: bar2 * BEATS_PER_BAR + ex.atBeat, vel: 1, voice: ex.voice });
   }
-  if (profile.master.crackle) {
+  if (profile2.master.crackle) {
     const beats = s.bars * BEATS_PER_BAR;
     const count = Math.round(beats * 60 / s.bpm * 5);
     for (let i = 0; i < count; i++) hits.push({ t: rngFeel() * beats, vel: 0.3 + rngFeel() * 0.7, voice: "crackle" });
@@ -55161,7 +57409,7 @@ function composeMusic(spec) {
     beatsPerBar: BEATS_PER_BAR,
     seconds: s.bars * BEATS_PER_BAR * 60 / s.bpm,
     chords,
-    melodyVoice: profile.melody.voice,
+    melodyVoice: profile2.melody.voice,
     notes,
     hits
   };
@@ -55278,7 +57526,7 @@ function softLimit(x, ceiling) {
 }
 function renderMusic(spec, opts = {}) {
   const comp = composeMusic(spec);
-  const profile = MUSIC_GENRE_PROFILES[comp.genre];
+  const profile2 = MUSIC_GENRE_PROFILES[comp.genre];
   const fs = opts.sampleRate ?? SAMPLE_RATE;
   const spb = 60 / comp.bpm;
   const n2 = Math.round(comp.seconds * fs);
@@ -55302,8 +57550,8 @@ function renderMusic(spec, opts = {}) {
     }
   }
   let mix = buf;
-  if (profile.master.echo) mix = echoWrapped(mix, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
-  if (profile.master.lowpass) mix = filterWrapped(mix, "lowpass", profile.master.lowpass, fs);
+  if (profile2.master.echo) mix = echoWrapped(mix, Math.round(profile2.master.echo.beats * spb * fs), profile2.master.echo.feedback, profile2.master.echo.mix);
+  if (profile2.master.lowpass) mix = filterWrapped(mix, "lowpass", profile2.master.lowpass, fs);
   mix = filterWrapped(mix, "highpass", 30, fs);
   const samples = Float32Array.from(mix);
   const target2 = opts.lufs ?? DEFAULT_LUFS;
@@ -55325,7 +57573,7 @@ function renderMusic(spec, opts = {}) {
 }
 
 // src/core/sfx.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 var SFX_CATEGORIES = ["ui", "sfx", "ambience", "music"];
 var SFX_BUS_DEFAULTS = { master: 1, ui: 0.8, sfx: 1, ambience: 0.6, music: 0.5 };
 var CLIENT_SOUNDS = [
@@ -56004,7 +58252,7 @@ function kitCues(spec) {
 }
 var renderCache = /* @__PURE__ */ new Map();
 function recipeKey(recipe, lufs) {
-  return createHash6("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
+  return createHash7("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
 }
 function renderCached(recipe, lufs = DEFAULT_LUFS) {
   const key = recipeKey(recipe, lufs);
@@ -56066,14 +58314,14 @@ function renderAtlas(spec, previous) {
     mix.set(p.r.samples, at);
   }
   const wav = encodeWav(mix, fs);
-  const pcm = createHash6("sha256").update(wav.subarray(44)).digest("hex");
+  const pcm = createHash7("sha256").update(wav.subarray(44)).digest("hex");
   const manifest = {
     format: ATLAS_FORMAT2,
     file: ATLAS_FILE,
     sampleRate: fs,
     seconds: round32(total / fs),
     bytes: wav.length,
-    sha256: createHash6("sha256").update(wav).digest("hex"),
+    sha256: createHash7("sha256").update(wav).digest("hex"),
     pcm,
     lufs,
     cues: regions,
@@ -56097,7 +58345,7 @@ function normalizeAssetId(id) {
 }
 function recordAtlas(manifest, wav, assetId2) {
   const id = normalizeAssetId(assetId2);
-  const pcm = createHash6("sha256").update(wav.subarray(44)).digest("hex");
+  const pcm = createHash7("sha256").update(wav.subarray(44)).digest("hex");
   if (pcm !== manifest.pcm) throw new Error("the atlas WAV does not match its manifest (re-render, upload the new file, then record its id)");
   return { ...manifest, asset: id, recordedPcm: pcm };
 }
@@ -56113,8 +58361,8 @@ function playableAssets(c, atlas) {
   if (c.native) return [{ id: `rbxasset://sounds/${c.native}` }];
   return [];
 }
-function analyzeSfxKit(cues, stats, kit = {}) {
-  const target2 = kit.lufs ?? DEFAULT_LUFS;
+function analyzeSfxKit(cues, stats, kit2 = {}) {
+  const target2 = kit2.lufs ?? DEFAULT_LUFS;
   const issues = [];
   const add = (severity, code, cue, message) => {
     issues.push({ severity, code, cue, message });
@@ -56133,7 +58381,7 @@ function analyzeSfxKit(cues, stats, kit = {}) {
       }
     }
     if (c.native && !CLIENT_SOUNDS.includes(c.native)) add("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
-    if (playableAssets(c, kit.atlas).length === 0) silent.push(c.name);
+    if (playableAssets(c, kit2.atlas).length === 0) silent.push(c.name);
     const st = stats[c.name];
     if (st) {
       if (st.peakDb > -1 + 0.01) add("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
@@ -56152,11 +58400,11 @@ function analyzeSfxKit(cues, stats, kit = {}) {
     }
     if (c.volume > 3) add("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
   }
-  if ((kit.maxVoices ?? 24) > 32) add("warning", "sfx-voice-budget", "*", `maxVoices ${kit.maxVoices} is above 32 voices; phones mix fewer sounds well`);
+  if ((kit2.maxVoices ?? 24) > 32) add("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
   const loops = cues.filter((c) => c.loop).length;
   if (loops > 8) add("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
-  if ((kit.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add("error", "sfx-import-limits", "*", `The atlas lasts ${kit.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
-  if ((kit.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add("error", "sfx-import-limits", "*", `The atlas is ${(kit.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
+  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
+  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
   if (silent.length) add("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
@@ -56300,12 +58548,12 @@ function kitFromArgs(a) {
   return spec;
 }
 function readManifest(file2) {
-  if (!existsSync12(file2)) return void 0;
-  const m = JSON.parse(readFileSync9(file2, "utf8"));
+  if (!existsSync13(file2)) return void 0;
+  const m = JSON.parse(readFileSync10(file2, "utf8"));
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
-var sha2563 = (b) => createHash7("sha256").update(b).digest("hex");
+var sha2563 = (b) => createHash8("sha256").update(b).digest("hex");
 async function sfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
@@ -56337,15 +58585,15 @@ async function sfxBuild(ctx, a) {
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   const assetsDir = resolve8(rootAbs, str(a.assets_dir) ?? "assets/sfx");
   if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep6)) return fail("assets_dir must be inside the project");
-  const atlasFile = join12(assetsDir, ATLAS_FILE);
-  const manifestFile = join12(assetsDir, "sfx-atlas.json");
+  const atlasFile = join13(assetsDir, ATLAS_FILE);
+  const manifestFile = join13(assetsDir, "sfx-atlas.json");
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (a .wav path inside the project).");
     const target2 = inside(rootAbs, f, ".wav");
     if (!target2) return fail("file must be a .wav path inside the project");
-    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
-    const report = analyzeWav(new Uint8Array(readFileSync9(target2)));
+    if (!existsSync13(target2)) return fail(`File not found: ${f}`);
+    const report = analyzeWav(new Uint8Array(readFileSync10(target2)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
   }
@@ -56362,14 +58610,14 @@ async function sfxBuild(ctx, a) {
     const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
     const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
     if (!a.write) return ok(`Dry run music loop ${head2}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
-    const dir = join12(assetsDir, "music");
-    const wavFile = join12(dir, `${name}.wav`);
-    const sideFile = join12(dir, `${name}.json`);
-    if (existsSync12(wavFile) && !existsSync12(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
+    const dir = join13(assetsDir, "music");
+    const wavFile = join13(dir, `${name}.wav`);
+    const sideFile = join13(dir, `${name}.json`);
+    if (existsSync13(wavFile) && !existsSync13(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
     const wav = encodeWav(r.samples, r.sampleRate);
-    mkdirSync7(dir, { recursive: true });
-    writeFileSync8(wavFile, wav);
-    writeFileSync8(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2563(wav), ...data }));
+    mkdirSync8(dir, { recursive: true });
+    writeFileSync9(wavFile, wav);
+    writeFileSync9(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2563(wav), ...data }));
     return ok(`Wrote music loop ${rel2(rootAbs, wavFile)} (${head2}).`, { file: rel2(rootAbs, wavFile), ...data, next: [addToKit] });
   }
   if (mode === "runtime") {
@@ -56380,31 +58628,31 @@ async function sfxBuild(ctx, a) {
   const previous = readManifest(manifestFile);
   if (mode === "record") {
     if (!previous) return fail(`No sound atlas yet: run sfx_build mode=render write=true first (${rel2(rootAbs, manifestFile)}).`);
-    if (!existsSync12(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
+    if (!existsSync13(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
     const id = str(a.asset);
     if (!id) return fail("mode=record requires asset (the id Roblox gave the uploaded atlas, rbxassetid://...).");
-    const recorded = recordAtlas(previous, new Uint8Array(readFileSync9(atlasFile)), id);
+    const recorded = recordAtlas(previous, new Uint8Array(readFileSync10(atlasFile)), id);
     if (!a.write) return ok(`Dry run: would record ${recorded.asset} for ${rel2(rootAbs, atlasFile)} (${Object.keys(recorded.cues).length} cue(s)).`, { dry_run: true, asset: recorded.asset, cues: Object.keys(recorded.cues) });
-    writeFileSync8(manifestFile, prettyJson(recorded));
+    writeFileSync9(manifestFile, prettyJson(recorded));
     return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
   }
-  const kit = kitFromArgs(a) ?? previous?.kit;
-  if (!kit) return fail("Give pack and/or cues (see sfx_build mode=presets), or render a kit first.");
+  const kit2 = kitFromArgs(a) ?? previous?.kit;
+  if (!kit2) return fail("Give pack and/or cues (see sfx_build mode=presets), or render a kit first.");
   if (mode === "render") {
-    const res2 = renderAtlas(kit, previous);
+    const res2 = renderAtlas(kit2, previous);
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
-    if (existsSync12(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync12(atlasFile) && sha2563(new Uint8Array(readFileSync9(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
-    mkdirSync7(assetsDir, { recursive: true });
-    if (!unchanged) writeFileSync8(atlasFile, res2.wav);
-    writeFileSync8(manifestFile, prettyJson(res2.manifest));
+    if (existsSync13(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
+    const unchanged = existsSync13(atlasFile) && sha2563(new Uint8Array(readFileSync10(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    mkdirSync8(assetsDir, { recursive: true });
+    if (!unchanged) writeFileSync9(atlasFile, res2.wav);
+    writeFileSync9(manifestFile, prettyJson(res2.manifest));
     const split = [];
     if (a.split) {
-      mkdirSync7(join12(assetsDir, "cues"), { recursive: true });
+      mkdirSync8(join13(assetsDir, "cues"), { recursive: true });
       for (const [name, wav] of Object.entries(res2.files)) {
-        const f = join12(assetsDir, "cues", `${name}.wav`);
-        writeFileSync8(f, wav);
+        const f = join13(assetsDir, "cues", `${name}.wav`);
+        writeFileSync9(f, wav);
         split.push(rel2(rootAbs, f));
       }
     }
@@ -56419,7 +58667,7 @@ async function sfxBuild(ctx, a) {
       ...res2.droppedAsset ? { note: `The atlas changed, so ${res2.droppedAsset} no longer matches it: upload the new file and record its id.` } : {}
     });
   }
-  const res = compileSfxKit(kit, previous);
+  const res = compileSfxKit(kit2, previous);
   const cues = res.cues.map((c) => ({
     name: c.name,
     category: c.category,
@@ -56431,9 +58679,9 @@ async function sfxBuild(ctx, a) {
   const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
   const out = inside(rootAbs, outRel, ".luau");
   if (!out) return fail("output must be a .luau path inside the project");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname3(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname4(out)));
   const notes = [];
-  if (!libPath) notes.push(`${rel2(rootAbs, dirname3(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname4(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
   else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
   const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
   const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
@@ -56441,8 +58689,8 @@ async function sfxBuild(ctx, a) {
     return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
   }
   if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
-  mkdirSync7(dirname3(out), { recursive: true });
-  writeFileSync8(out, res.configLuau);
+  mkdirSync8(dirname4(out), { recursive: true });
+  writeFileSync9(out, res.configLuau);
   const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   const silent = cues.filter((c) => c.source === "silent").map((c) => c.name);
@@ -56462,22 +58710,22 @@ async function sfxBuild(ctx, a) {
 }
 
 // src/tools/skills.ts
-import { existsSync as existsSync13, readdirSync as readdirSync6, readFileSync as readFileSync10 } from "node:fs";
-import { dirname as dirname4, join as join13, resolve as resolve9, sep as sep7 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
-var here = dirname4(fileURLToPath2(import.meta.url));
+import { existsSync as existsSync14, readdirSync as readdirSync7, readFileSync as readFileSync11 } from "node:fs";
+import { dirname as dirname5, join as join14, resolve as resolve9, sep as sep7 } from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
+var here = dirname5(fileURLToPath3(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
-    env.CLAUDE_PLUGIN_ROOT ? join13(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
-    env.PLUGIN_ROOT ? join13(env.PLUGIN_ROOT, "skills") : void 0,
+    env.CLAUDE_PLUGIN_ROOT ? join14(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
+    env.PLUGIN_ROOT ? join14(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
     resolve9(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
     resolve9(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
   ];
   for (const dir of candidates) {
-    if (dir && existsSync13(dir)) return resolve9(dir);
+    if (dir && existsSync14(dir)) return resolve9(dir);
   }
   return void 0;
 }
@@ -56486,15 +58734,15 @@ function stripFrontmatter(md) {
 }
 function listSkills(skillsDir) {
   const root = resolve9(skillsDir);
-  if (!existsSync13(root)) return [];
+  if (!existsSync14(root)) return [];
   const entries = [];
-  for (const d of readdirSync6(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  for (const d of readdirSync7(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync13(join13(root, d.name, "SKILL.md"))) continue;
-    const refsDir = join13(root, d.name, "references");
+    if (!existsSync14(join14(root, d.name, "SKILL.md"))) continue;
+    const refsDir = join14(root, d.name, "references");
     let refs;
-    if (existsSync13(refsDir)) {
-      const files = readdirSync6(refsDir).filter((f) => f.endsWith(".md")).sort();
+    if (existsSync14(refsDir)) {
+      const files = readdirSync7(refsDir).filter((f) => f.endsWith(".md")).sort();
       if (files.length) refs = files;
     }
     entries.push({ name: d.name, ...refs ? { refs } : {} });
@@ -56513,10 +58761,10 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (!target2.startsWith(rootAbs + sep7)) {
     throw new Error("Refusing to read outside the skills directory");
   }
-  if (!existsSync13(target2)) {
+  if (!existsSync14(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync10(target2, "utf8");
+  const raw = readFileSync11(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -56758,8 +59006,8 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync14, mkdirSync as mkdirSync8, readFileSync as readFileSync11, writeFileSync as writeFileSync9 } from "node:fs";
-import { dirname as dirname5, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
+import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
+import { dirname as dirname6, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
 function pullCaptureRequest(project, scope, only) {
   const containers = dirMappedContainers(project).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -56800,8 +59048,8 @@ function computePull(project, captured, scope) {
   const hasScriptDescendant = (n2) => (childrenOf.get(pathKey(n2.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
     const abs2 = safeJoin(project.root, "", relFile);
-    if (existsSync14(abs2)) {
-      const cur = readFileSync11(abs2, "utf8");
+    if (existsSync15(abs2)) {
+      const cur = readFileSync12(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -56882,7 +59130,7 @@ function computePull(project, captured, scope) {
     }
     if (n2.c === "Folder" || hasScriptDescendant(n2)) {
       const dir = local?.dir ?? posix6.join(relDir, name);
-      if (!existsSync14(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      if (!existsSync15(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n2.c !== "Folder" || n2.a || n2.pr) {
         const meta3 = {};
         if (n2.c !== "Folder") meta3.className = n2.c;
@@ -56921,8 +59169,8 @@ function computePull(project, captured, scope) {
       if (!liveIdx.has(pathKey(n2.path)) && n2.filePaths[0]) localOnly.push(n2.filePaths[0]);
     });
   }
-  const hash3 = sha256Hex(canonicalJson(writes.map((w) => [w.file, w.action, w.content === void 0 ? null : sha256Hex(w.content)]))).slice(0, 16);
-  return { writes, skipped, localOnly, hash: hash3 };
+  const hash4 = sha256Hex(canonicalJson(writes.map((w) => [w.file, w.action, w.content === void 0 ? null : sha256Hex(w.content)]))).slice(0, 16);
+  return { writes, skipped, localOnly, hash: hash4 };
 }
 function attrsToRojo(a) {
   const out = {};
@@ -56942,10 +59190,10 @@ function applyPull(project, plan) {
   for (const w of plan.writes) {
     const abs2 = safeJoin(project.root, "", w.file);
     if (w.dir) {
-      mkdirSync8(abs2, { recursive: true });
+      mkdirSync9(abs2, { recursive: true });
     } else {
-      mkdirSync8(dirname5(abs2), { recursive: true });
-      writeFileSync9(abs2, w.content ?? "");
+      mkdirSync9(dirname6(abs2), { recursive: true });
+      writeFileSync10(abs2, w.content ?? "");
     }
     written.push(toRel(project.root, abs2));
   }
@@ -57245,6 +59493,7 @@ function registerTools(server, ctx) {
       const session = ctx.session();
       out.transport = session.transport.describe();
       out.guard = serverGuardMode(ctx.env);
+      out.guard_note = guardNote(out.guard);
       let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject;
       try {
@@ -57321,7 +59570,7 @@ function registerTools(server, ctx) {
         project_file: p.projectFile,
         has_rgblox_json: p.hasConfigFile,
         emit_legacy_scripts: p.emitLegacyScripts,
-        rojo: { project_file: existsSync15(resolve11(p.root, "default.project.json")), binary: rojoBin ?? null },
+        rojo: { project_file: existsSync16(resolve11(p.root, "default.project.json")), binary: rojoBin ?? null },
         counts,
         issues: p.issues.length,
         tree: rows.slice(cursor, cursor + limit),
@@ -57372,8 +59621,8 @@ function registerTools(server, ctx) {
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
       const out = resolve11(p.root, a.output ?? "sourcemap.json");
       if (!out.startsWith(resolve11(p.root) + sep9) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync9(dirname6(out), { recursive: true });
-      writeFileSync10(out, JSON.stringify(sm) + "\n");
+      mkdirSync10(dirname7(out), { recursive: true });
+      writeFileSync11(out, JSON.stringify(sm) + "\n");
       return ok(`Wrote ${relative6(p.root, out).split(sep9).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep9).join(posix7.sep), nodes });
     }
   );
@@ -57520,8 +59769,8 @@ function registerTools(server, ctx) {
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
         const dir = resolve11(root, ".rgblox");
-        mkdirSync9(dir, { recursive: true });
-        writeFileSync10(resolve11(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
+        mkdirSync10(dir, { recursive: true });
+        writeFileSync11(resolve11(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
       } catch {
       }
       const failedChecks = report.checks.filter((c) => c.ok === false).map((c) => c.id);
@@ -57542,7 +59791,7 @@ function registerTools(server, ctx) {
       const outRel = a.output ?? "build/place.rbxl";
       const out = resolve11(p.root, outRel);
       if (!out.startsWith(resolve11(p.root) + sep9) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync9(dirname6(out), { recursive: true });
+      mkdirSync10(dirname7(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -57611,8 +59860,8 @@ function registerTools(server, ctx) {
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
     const out = resolve11(rootAbs, outRel);
     if (!out.startsWith(rootAbs + sep9) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
-    mkdirSync9(dirname6(out), { recursive: true });
-    writeFileSync10(out, prettyJson(node2));
+    mkdirSync10(dirname7(out), { recursive: true });
+    writeFileSync11(out, prettyJson(node2));
     const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
     const land2 = studioLanding(rootAbs, rel3, "Workspace");
     return ok(`Wrote ${rel3} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel3, ...land2.data, ...summary });
@@ -57656,8 +59905,8 @@ function registerTools(server, ctx) {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync12(target2, "utf8"));
+        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync13(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -57685,8 +59934,8 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname6(out), { recursive: true });
-      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      mkdirSync10(dirname7(out), { recursive: true });
+      writeFileSync11(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
       return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa });
@@ -57705,13 +59954,15 @@ function registerTools(server, ctx) {
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
-        emit_controller: external_exports.boolean().optional().describe("Also generate --!strict Luau TweenService + gamepad controller."),
+        emit_controller: external_exports.boolean().optional().describe("Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus."),
         controller_output: external_exports.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
-        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
+        icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
+        icon_colors: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional().describe(`mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.`),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
@@ -57737,8 +59988,8 @@ function registerTools(server, ctx) {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync12(target2, "utf8"));
+        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync13(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -57788,16 +60039,16 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname6(out), { recursive: true });
-      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      mkdirSync10(dirname7(out), { recursive: true });
+      writeFileSync11(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
         const ctrlOut = resolve11(rootAbs, ctrlOutRel);
         if (!ctrlOut.startsWith(rootAbs + sep9) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync9(dirname6(ctrlOut), { recursive: true });
-        writeFileSync10(ctrlOut, res.controller);
+        mkdirSync10(dirname7(ctrlOut), { recursive: true });
+        writeFileSync11(ctrlOut, res.controller);
         controllerRel = relative6(rootAbs, ctrlOut).split(sep9).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
@@ -57856,8 +60107,8 @@ function registerTools(server, ctx) {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
         const lOut = resolve11(rootAbs, lOutRel);
         if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync9(dirname6(lOut), { recursive: true });
-        writeFileSync10(lOut, rig.luauApplier);
+        mkdirSync10(dirname7(lOut), { recursive: true });
+        writeFileSync11(lOut, rig.luauApplier);
         const rel4 = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
         return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
       }
@@ -57865,8 +60116,8 @@ function registerTools(server, ctx) {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target2 = resolve11(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync15(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync12(target2, "utf8"));
+        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync13(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -57900,16 +60151,16 @@ function registerTools(server, ctx) {
       if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync9(dirname6(out), { recursive: true });
-      writeFileSync10(out, luauCode ?? prettyJson(res.model));
+      mkdirSync10(dirname7(out), { recursive: true });
+      writeFileSync11(out, luauCode ?? prettyJson(res.model));
       const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
         const tOut = resolve11(rootAbs, tOutRel);
         if (!tOut.startsWith(rootAbs + sep9) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync9(dirname6(tOut), { recursive: true });
-        writeFileSync10(tOut, res.terrainScript);
+        mkdirSync10(dirname7(tOut), { recursive: true });
+        writeFileSync11(tOut, res.terrainScript);
         terrainRel = relative6(rootAbs, tOut).split(sep9).join(posix7.sep);
       }
       let lightingRel;
@@ -57917,8 +60168,8 @@ function registerTools(server, ctx) {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
         const lOut = resolve11(rootAbs, lOutRel);
         if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync9(dirname6(lOut), { recursive: true });
-        writeFileSync10(lOut, res.lightingRig.luauApplier);
+        mkdirSync10(dirname7(lOut), { recursive: true });
+        writeFileSync11(lOut, res.lightingRig.luauApplier);
         lightingRel = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
       }
       const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");

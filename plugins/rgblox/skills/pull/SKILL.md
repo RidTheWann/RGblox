@@ -17,10 +17,12 @@ allowed-tools: mcp__plugin_rgblox_rgblox__rgblox_status mcp__plugin_rgblox_rgblo
    Narrow with `paths` (e.g. `["ServerScriptService.Server"]`) for big places.
 3. Show: files to create/update, `skipped` (names that cannot be files, duplicate siblings, lossy class mappings),
    `local_only` (files with no Studio counterpart: pull never deletes them).
-4. Ask before writing. Then `studio_pull` with `confirm: <pull_hash>`. In handoff (RGblox notes it on each prompt in
-   Claude Code's bypass permissions and on each dry run, or `rgblox_status` reports `guard: "handoff"`), do not ask:
-   if `git status` was not clean, `git stash push -m "rgblox: before pull"` first (say so); choose lossy mappings
-   yourself and report them.
+4. Ask "Write these files from <place name>?" and end your turn there: wait for a clear yes. The slash command starts
+   this procedure; it is not a yes to these writes, nor does a yes to an earlier dry run carry over. Then
+   `studio_pull` with `confirm: <pull_hash>`; outside handoff RGblox's guard prompt appears too, which is expected.
+   In handoff (RGblox notes it on each prompt in Claude Code's bypass permissions and on each dry run, or
+   `rgblox_status` reports `guard: "handoff"`), do not ask: if `git status` was not clean,
+   `git stash push -m "rgblox: before pull"` first (say so); choose lossy mappings yourself and report them.
 5. Show `git diff --stat` and point out anything surprising (big rewrites, CRLF changes).
 6. Next: `studio_diff`. After a pull, managed scripts match; scripts RGblox did not manage yet appear as `adopt`
    updates, which `/rgblox:push` applies by marking them (no rewrite).

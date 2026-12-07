@@ -1,6 +1,6 @@
 ---
 name: rojo-adapter
-description: Work with Rojo alongside RGblox - read an existing Rojo project as-is, decide whether Rojo or RGblox syncs, build place files with rojo_build, generate sourcemaps, and migrate in either direction. Use when the project has a *.project.json, the user mentions Rojo, rojo serve, syncback or wants a .rbxl build. Not needed for RGblox-native projects that do not use Rojo (RGblox never requires Rojo).
+description: Use whenever a project uses Rojo or the user wants a Rojo action - a .rbxl/.rbxlx/.rbxm build (load it before calling rojo_build), rojo serve, syncback, sourcemaps for luau-lsp, a *.project.json to read as-is, deciding whether Rojo or RGblox syncs, or migrating in either direction. Not needed for RGblox-native projects that do not use Rojo (RGblox never requires Rojo).
 allowed-tools: mcp__plugin_rgblox_rgblox__project_inspect mcp__plugin_rgblox_rgblox__project_validate mcp__plugin_rgblox_rgblox__sourcemap_generate Bash(rojo --version)
 ---
 

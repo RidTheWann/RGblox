@@ -303,11 +303,33 @@ describe("guard handoff mode (ADR-012)", () => {
     assert.equal(promptNote({ hookEventName: "UserPromptSubmit", permission_mode: "bypassPermissions" }), undefined);
   });
 
+  it("names the token-saver skill when a Claude Code prompt starts with one of its shorthands", () => {
+    const prompt = (text: string, permission_mode = "default"): HookInput => ({ hook_event_name: "UserPromptSubmit", permission_mode, prompt: text });
+    for (const text of ["c: debounce helper for Touched events in Luau", "e: what does RunContext Client do?", "  f: nil error in Coins.luau", "3d: watchtower", "ui: shop screen", "fx: blue fireball", "sfx: coin pickup", "/code rate limiter module in Luau", "/explain RunContext", "/world desert biome", "/anim punch combo"]) {
+      const note = promptNote(prompt(text));
+      assert.ok(note, text);
+      assert.match(note, /rgblox:token-saver/, text);
+      assert.ok(note.length < 200, `token-lean (${note.length})`);
+    }
+    // The shorthand is the first word, lowercase, with a space after the colon: not a drive path, a word or a sentence.
+    for (const text of ["C:\\games\\obby is my project folder", "c:debounce", "Fix the coin script: it double-counts.", "Explain e: in this regex", "/codex please", "/rgblox:push", "what does c: mean?", ""]) {
+      assert.equal(promptNote(prompt(text)), undefined, JSON.stringify(text));
+    }
+    // Under bypass permissions both notes apply; Antigravity has the shorthands in its always-on rules/AGENTS.md.
+    const both = promptNote(prompt("c: debounce", "bypassPermissions"))!;
+    assert.match(both, /rgblox:token-saver/);
+    assert.match(both, /handoff/);
+    assert.equal(promptNote({ hookEventName: "UserPromptSubmit", prompt: "c: debounce" }), undefined);
+  });
+
   it("says, when it asks in auto or dontAsk mode, that only bypass permissions hands off", () => {
     for (const permission_mode of ["auto", "dontAsk"]) {
       const d = studio("save_place", {}, "ask", { permission_mode });
       assert.equal(d.decision, "ask");
       assert.match(d.reason!, /every permission mode except bypass permissions/);
+      // Agents read `"guard": "bypass"` in rgblox_status as this session's mode and then could not explain the ask
+      // (selftest eval replies, 2026-12-07): the reason says which mode the session is in.
+      assert.match(d.reason!, new RegExp(`this session runs in ${permission_mode}`));
     }
     for (const permission_mode of ["default", "acceptEdits", "plan", undefined]) assert.doesNotMatch(studio("save_place", {}, "ask", { permission_mode }).reason!, /bypass/);
     assert.doesNotMatch(studio("open_cloud_invoke", publishes[0]!, "ask", { permission_mode: "auto" }).reason!, /bypass/);

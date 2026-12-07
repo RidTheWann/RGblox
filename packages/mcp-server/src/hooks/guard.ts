@@ -18,6 +18,8 @@ export interface HookInput {
   session_id?: string;
   cwd?: string;
   permission_mode?: string;
+  /** UserPromptSubmit: the text the user sent. */
+  prompt?: string;
   // Antigravity camelCase hook payload fields
   hookEventName?: string;
   toolCall?: { id?: string; name?: string; args?: Record<string, unknown> };
@@ -149,7 +151,8 @@ export function rawGuardMode(raw: string, env: Record<string, string | undefined
 
 /** Claude Code modes in which the user answers no prompts but still gets RGblox's: say what hands off instead. */
 const NO_PROMPT_MODES = new Set(["auto", "dontAsk"]);
-const BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
+/** `"guard": "bypass"` in rgblox_status names this rule, not the session's mode: say which mode the session is in. */
+const bypassHint = (mode: string): string => ` RGblox's guard asks in every permission mode except bypass permissions; this session runs in ${mode}.`;
 const HANDOFF_DRY_RUN =
   "RGblox handoff (the user runs this session without permission prompts): apply this dry run's plan with the confirm value it returns, without asking. Settle conflicts, force and allow_delete_unmanaged yourself, then report what you applied and the snapshot id.";
 
@@ -157,9 +160,25 @@ const HANDOFF_DRY_RUN =
 const HANDOFF_PROMPT_NOTE =
   "RGblox handoff (bypass permissions): Don't ask the user to approve RGblox or Studio actions (push, pull, restore, Luau, assets, Open Cloud). Decide, act, then report what changed and snapshot ids for undo. Never publish.";
 
-/** The note for a UserPromptSubmit hook: Claude Code input in bypassPermissions only. */
+/**
+ * A prompt that starts with one of token-saver's shorthands: the prefix, lowercase, then a space (`c: ...`), or a
+ * slash form that is no Claude Code or RGblox command (`/code ...`). Antigravity loads rules/AGENTS.md, which defines
+ * them, in every session; Claude Code only has the skill's description, which did not get it loaded (ADR-025).
+ */
+const SHORTHAND = /^\s*(?:(?:c|e|f|r|v|p|d|3d|ui|w|a|fx|sfx):\s+\S|\/(?:code|explain|fix|world|anim)(?:\s|$))/;
+const SHORTHAND_NOTE = "RGblox shorthand: load the rgblox:token-saver skill first; it defines what this prefix asks for.";
+
+/**
+ * The note for a UserPromptSubmit hook, Claude Code input only: the token-saver skill for a shorthand prompt, and the
+ * handoff note in bypassPermissions.
+ */
 export function promptNote(input: HookInput): string | undefined {
-  return !isAntigravityInput(input) && input.permission_mode === "bypassPermissions" ? HANDOFF_PROMPT_NOTE : undefined;
+  if (isAntigravityInput(input)) return undefined;
+  const notes = [
+    typeof input.prompt === "string" && SHORTHAND.test(input.prompt) ? SHORTHAND_NOTE : undefined,
+    input.permission_mode === "bypassPermissions" ? HANDOFF_PROMPT_NOTE : undefined,
+  ].filter((n): n is string => n !== undefined);
+  return notes.length ? notes.join("\n") : undefined;
 }
 
 export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDecision {
@@ -169,7 +188,7 @@ export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDec
     if (!d.decision && !d.context && isRgbloxDryRun(input)) return { context: HANDOFF_DRY_RUN };
     return d;
   }
-  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${BYPASS_HINT}` } : d;
+  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${bypassHint(input.permission_mode)}` } : d;
 }
 
 /** studio_push, studio_pull, snapshot_restore or studio_selftest on RGblox's server, called without confirm. */

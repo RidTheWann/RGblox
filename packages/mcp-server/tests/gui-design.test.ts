@@ -4,10 +4,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { analyzeGui, compileGui, currencyIcon, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, VIEWPORT_PRESETS, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
+import { analyzeGui, compileGui, currencyIcon, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, VIEWPORT_PRESETS, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
 import { hexToOklch } from "../src/core/color.ts";
 import { addGlints, extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
 import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { iconScene } from "../src/core/icon-models.ts";
+import { renderScene } from "../src/core/icon-render.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
 import { fillContours, newImage, newMask, paintMask, toRgba8, transformContour, type Image } from "../src/core/raster.ts";
@@ -17,7 +19,7 @@ import { registerTools } from "../src/tools/registry.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { findEmoji, hasEmoji } from "../src/util/emoji.ts";
-import { cleanup, copyFixture, parseResult } from "./helpers.ts";
+import { cleanup, copyFixture, parseResult, pkgRoot } from "./helpers.ts";
 
 // GUI design rules (ADR-013): no emoji anywhere in generated GUIs, original icons, styles and palettes.
 
@@ -400,7 +402,7 @@ describe("icon atlas", () => {
   });
 
   it("supports every finish and cell size, and cuts knocks out as transparent pixels", () => {
-    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"]);
+    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"]);
     for (const finish of ICON_FINISHES) {
       for (const cell of [64, 96, 128]) {
         const a = renderIconAtlas({ icons: ["info", "coin", "skull"], finish, cell });
@@ -506,6 +508,16 @@ describe("3d icon finish", () => {
     for (let i = 0; i < w * h; i++) if (!seen[i] && img.px[i * 4 + 3]! <= 0.02) holes++;
     return holes;
   };
+
+  it("offers a render finish: the offline 3D render of the icon's model, or of its drawing extruded", () => {
+    for (const name of ["coin", "settings"]) {
+      const cell = renderCell(ICONS[name]!, 64, "render", "#FFFFFF");
+      assert.deepEqual(cell.px, renderScene(iconScene(ICONS[name]!, "#FFFFFF"), 64).px, name);
+    }
+    const tinted = renderCell(ICONS.coin!, 64, "render", "#FFFFFF", { base: "#C0C6CC" });
+    assert.deepEqual(tinted.px, renderScene(iconScene(ICONS.coin!, "#FFFFFF", { base: "#C0C6CC" }), 64).px, "colour overrides reach the model");
+    assert.equal(renderIconAtlas({ icons: ["coin"], finish: "render", cell: 64 }).manifest.finish, "render");
+  });
 
   it("is the default finish of the atlas", () => {
     assert.equal(ICON_FINISHES[0], "3d");
@@ -1795,5 +1807,68 @@ describe("screen templates", () => {
     } finally {
       cleanup(dir);
     }
+  });
+});
+
+describe("game-ui-pipeline skill (its claims about gui_build)", () => {
+  const dir = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "game-ui-pipeline");
+  const skill = readFileSync(join(dir, "SKILL.md"), "utf8");
+  const ref = readFileSync(join(dir, "references", "registry-and-report.md"), "utf8");
+  const examples = [...ref.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]!) as Record<string, unknown>);
+
+  it("names only real templates and node kinds in its screen table", () => {
+    const table = skill.slice(skill.indexOf("| Screen | Build with |"), skill.indexOf("\n\n", skill.indexOf("| Screen | Build with |")));
+    const templates = [...table.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]!);
+    const kinds = [...table.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]!).filter((k) => k !== "blueprint");
+    assert.ok(templates.length >= 15 && kinds.length >= 3, `${templates.length} templates, ${kinds.length} kinds`);
+    for (const t of templates) assert.ok((GUI_TEMPLATES as readonly string[]).includes(t), `unknown template ${t}`);
+    for (const k of kinds) assert.ok((GUI_NODE_KINDS as readonly string[]).includes(k), `unknown node kind ${k}`);
+  });
+
+  it("gives a style spec whose theme builds every template at grade A with no errors, and a real icon finish", () => {
+    const style = examples[0]!;
+    assert.ok((ICON_FINISHES as readonly string[]).includes(style.icon_finish as string), String(style.icon_finish));
+    for (const template of GUI_TEMPLATES) {
+      const res = compileGui({ template, theme: style.theme as GuiBlueprint["theme"] });
+      assert.equal(res.qa.grade, "A", template);
+      assert.deepEqual(res.qa.issues.filter((i) => i.severity === "error"), [], template);
+    }
+  });
+
+  it("keeps its registry example to its own status rules: approvals on generated assets, owner acceptance on Verified", () => {
+    const ladder = ["Generated", "Imported", "Implemented", "Tested", "Verified"];
+    const rows = [...ref.matchAll(/^\| (\w+) \| /gm)].map((m) => m[1]!).filter((s) => ladder.includes(s));
+    assert.deepEqual(rows, ladder);
+    const registry = examples[1] as { assets: Array<Record<string, unknown>>; screens?: Array<Record<string, unknown>> };
+    const items = [...registry.assets, ...(registry.screens ?? [])];
+    assert.ok((registry.screens ?? []).length > 0, "the example shows how screens are tracked");
+    for (const item of items) {
+      const status = String(item.status);
+      assert.ok(["registered", ...ladder.map((s) => s.toLowerCase())].includes(status), `${item.id}: ${status}`);
+      if (/generator/.test(String(item.source ?? ""))) {
+        const approval = item.approval as Record<string, unknown> | undefined;
+        assert.ok(approval && ["by", "date", "items", "cost"].every((k) => typeof approval[k] === "string"), `${item.id} has no approval`);
+      }
+      const accepted = item.accepted as Record<string, unknown> | undefined;
+      if (status === "verified") assert.ok(accepted && ["by", "date", "seen"].every((k) => typeof accepted[k] === "string"), `${item.id} is verified without acceptance`);
+      else assert.equal(accepted, undefined, `${item.id} has an acceptance but is ${status}`);
+    }
+  });
+
+  it("is right that modal panels sit straight under their ScreenGui and that blueprint.displayOrder raises the screen", () => {
+    let modals = 0;
+    for (const template of GUI_TEMPLATES) {
+      const { model } = compileGui({ template, displayOrder: 10 });
+      assert.equal(model.properties?.DisplayOrder, 10, template);
+      const walk = (n: RojoModelNode, depth: number): void => {
+        if (/Modal$/.test(n.name ?? "")) {
+          assert.equal(depth, 1, `${template}: ${n.name}`);
+          modals++;
+        }
+        for (const c of n.children ?? []) walk(c, depth + 1);
+      };
+      walk(model, 0);
+    }
+    assert.ok(modals >= 10, String(modals));
   });
 });

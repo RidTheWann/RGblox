@@ -24,7 +24,7 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 /plugin install rgblox@rgblox
 ```
 
-Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 23 skills,
+Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 24 skills,
 5 agents, hooks and 1 MCP server (21 tools).
 
 ## 1b. Update an older install (ADR-017)
@@ -200,6 +200,13 @@ format (`.model.json` or Luau builder) used.
 4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
    in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
    and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
+5. Render the atlas again with `icon_finish: "render"` (`write: true`; it takes several seconds), upload the new PNG
+   and record its id as in 3. Expected: content icons are small 3D objects seen from above and a little to the right,
+   lit from the top left, with soft shading, no outline and nothing cut off at cell edges; system icons are grey
+   bevelled shapes that take the text colour. Record whether the icons read at phone size against a light and a dark
+   panel, and whether the bevels of small system icons look muddy. Also record: the potion reads as coloured liquid in
+   tinted glass (not a pale flask), and the sword's blade is broad enough to read at phone size and points to the
+   upper right, as in the other finishes (ADR-024).
 
 ## 16. GUI styles and palettes
 
@@ -229,6 +236,29 @@ format (`.model.json` or Luau builder) used.
    bar along the bottom.
 4. On `codes`, click the text box: it reads "Enter code" until you type, and the status line under REDEEM stays empty
    until your own script writes the server's answer into it.
+5. Ask for a whole interface (`game-ui-pipeline`), for example "HUD, shop and settings for my simulator, in one style".
+   Expected: before generating or writing anything, Claude presents a plan (screens, assets by source, the cost of
+   anything paid) and asks; once approved it writes `assets/ui/style.json` and `assets/ui/registry.json` beside the
+   screens, records any approval of paid or quota generation in the registry, and its report calls no screen
+   Verified until you have looked at it in Studio and said you accept it. Give the shop a `DisplayOrder` above the
+   HUD's (`blueprint: { "displayOrder": 10 }`), write both with `emit_controller: true`, push, and play. With the shop
+   open, click and tap where HUD buttons sit behind it: nothing behind reacts. In first person the mouse is free while
+   it is open. After closing, the dimmed backdrop is gone and the HUD reacts again. Record what got through, if
+   anything.
+6. Modal keys and focus (ADR-021; responsible code: `packages/mcp-server/src/core/gui-controller.ts`). Use the
+   screens from 5, plus a second modal screen with a higher `DisplayOrder` (for example `codes` at 20) and its
+   controller.
+   - Gamepad: at spawn, the HUD has no selection and the character moves and jumps. Open the shop: focus lands on
+     its first content button, never on the HUD. Press ButtonB once: the shop closes on that one press and focus
+     returns to where it was before (or to nothing). Expected failure mode, if any: two presses needed.
+   - Open the shop, then `codes`. Press ButtonB: only `codes` closes. Press again: the shop closes. Press again:
+     whatever the HUD binds to ButtonB runs (nothing ran before).
+   - Keyboard: same with Escape. Record whether Roblox's own menu also opens on an Escape that closed a modal, and
+     whether it opens on the next Escape once every modal is closed.
+   - Mouse: the red close button closes the modal; a click on the dim backdrop does not.
+   - Set the shop's `ResetOnSpawn` to true, reset the character with the shop open, and repeat the ButtonB check:
+     it still works once, and Escape/ButtonB are not swallowed after the shop is gone (open the Developer Console:
+     no errors from the controller).
 
 ## 18. Sound kit and atlas
 
@@ -320,9 +350,9 @@ format (`.model.json` or Luau builder) used.
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
-| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons) | | | | | |
+| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `render` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
-| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars) | | | | | |
+| 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |
 | 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |
 | 19 | 3D sound, listener locations and footsteps by material | | | | | |
 | 20 | World lighting (LightingStyle, wind) and terrain kept inside its box | | | | | |

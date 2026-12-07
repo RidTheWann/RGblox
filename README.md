@@ -100,11 +100,11 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 original game icons rendered by gui_build in the 3D finish"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 291 tests, 291 passed, 0 failed, 0 skipped, 57 suites"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 448 tests, 448 passed, 0 failed, 0 skipped, 94 suites"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 original icons</b>, rendered by <code>gui_build</code> into one image you upload to Roblox once. Shown exactly as the tool wrote it.</td>
-    <td valign="top"><b>291 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
+    <td valign="top"><b>448 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
   </tr>
 </table>
 
@@ -167,6 +167,7 @@ Just ask. RGblox gives the AI the right tools and know-how for each kind of requ
 | --- | --- | --- |
 | Check that everything is connected | "check my RGblox setup" | `doctor` skill, `rgblox_status` |
 | Make a HUD, shop, menu or popup | "make a coin HUD in a cartoon style" | `gui_build` |
+| Make the whole interface in one style, assets included | "build my game's whole UI from this reference image" | `game-ui-pipeline` skill, `gui_build` |
 | Make a 3D prop or building | "build a cozy island cabin" | `model_build` |
 | Make a map with terrain and lighting | "make a tropical island at golden hour" | `world_build` |
 | Animate characters | "add a sword slash animation" | `anim_build` |
@@ -244,7 +245,8 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **10 styles and 12 palettes:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (thick outline, hard drop shadow, cel shading), `soft`, `tactical`, `pixel` and `ornate`, with shadows drawn by `UIShadow`. Use a curated `palette`, or `palette_from` with one to three of your game's own colours: the accent stays exact and the rest is generated in OKLCH with readable text contrast. Layer them as `{ base, style, palette or palette_from, tokens }`. Nested corners always shrink inside their parent.
 - **17 screen kits and 19 components:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Titles use the theme's display font and body text its body font; bars take their fill from a theme colour (`variant`).
 - **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
-- **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
+- **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
+- **Whole-interface pipeline** (`game-ui-pipeline` skill, ADR-020): for a complete HUD and menu system, often from a reference image. A style spec and an asset registry kept in the project, an asset plan (RGblox's free offline icons, panels, textures and sounds first; paid generation only after you approve its cost), native screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified.
 
 ### 6. Character animation engine (`anim_build`)
 - **37 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), moves (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emotes (`wave`, `cheer`, `dance`, `victory`) and creatures (`pet-hop`, `pet-float`); 9 packs (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -280,7 +282,8 @@ RGblox **0.1.0** is its first release ([changelog](CHANGELOG.md)). Here is exact
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **364 automated tests**, **244 trigger + 23 outcome evals**, run in CI |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **448 automated tests**, run in CI on every pull request |
+| **Measured with a model** | Whether Claude loads the right skill and follows it, on a small fixture game with mocked tools | **258 trigger + 24 outcome evals**, run with `claude plugin eval` (not in CI; results in [`evals/README.md`](evals/README.md)) |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
 <details>
@@ -335,7 +338,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>23 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>24 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```
@@ -410,8 +413,8 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-013) |
-| [`evals/README.md`](evals/README.md) | Eval harness and the 255-case corpus (233 trigger + 22 outcome) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-025) |
+| [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
 
@@ -432,7 +435,15 @@ flowchart LR
 [014 Sound effects engine](docs/adr/ADR-014-sound-effects-engine.md) ·
 [015 Builder and pipeline upgrades](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
 [016 Procedural asset generation](docs/adr/ADR-016-procedural-asset-generation.md) ·
-[017 The plugin's version follows its content](docs/adr/ADR-017-plugin-version-follows-content.md)
+[017 The plugin's version follows its content](docs/adr/ADR-017-plugin-version-follows-content.md) ·
+[018 First release and the Claude plugin directory](docs/adr/ADR-018-release-and-plugin-directory.md) ·
+[019 Offline 3D icon renderer](docs/adr/ADR-019-offline-3d-icon-renderer.md) ·
+[020 The whole-interface workflow skill](docs/adr/ADR-020-game-interface-pipeline-skill.md) ·
+[021 Modal input isolation](docs/adr/ADR-021-modal-input-isolation.md) ·
+[022 Icon palette](docs/adr/ADR-022-icon-palette.md) ·
+[023 Icon atlas planning and the cell cache](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
+[024 Potion and sword models, golden icon cells](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
+[025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)
 
 </details>
 
@@ -446,7 +457,7 @@ npm run typecheck
 npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 291 tests
+npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 448 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

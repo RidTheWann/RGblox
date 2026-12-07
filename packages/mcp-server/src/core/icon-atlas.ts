@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
-import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
+import { iconScene } from "./icon-models.ts";
+import { DEFAULT_ICON_INK, parseIconColors, parseIconInk, type IconColorMap, type IconPalette } from "./icon-palette.ts";
+import { renderScene } from "./icon-render.ts";
+import { ICON_GRID, ICONS, iconRoleColor, isIconName, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
   blurReach,
@@ -37,9 +40,10 @@ import {
  * part (cel shading). outlined: shaded plus a dark outline. chunky: outlined plus a hard drop shadow below, the
  * chunky look of hand-made game icon packs. sticker: shaded with a white die-cut rim and a soft shadow. silhouette:
  * one ink, parts separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000").
- * duotone: two tones of one ink.
+ * duotone: two tones of one ink. render: an offline 3D render (`icon-render.ts`) of the icon's hand-built model, or of
+ * its drawing extruded for icons without one: three-quarter camera, studio light, materials, no outline (ADR-019).
  */
-export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone"] as const;
+export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"] as const;
 export type IconFinish = (typeof ICON_FINISHES)[number];
 export const ICON_CELLS = [64, 96, 128] as const;
 export type IconCell = (typeof ICON_CELLS)[number];
@@ -60,6 +64,16 @@ export interface IconAtlasManifest {
    * differ between zlib builds. A render with the same `pixels` keeps the recorded upload.
    */
   pixels: string;
+  /**
+   * The colours the sheet was rendered with (ADR-022): the ink, and per-icon role colours when any were set. Absent in
+   * manifests written before palettes, which were all rendered with the default ink and colours.
+   */
+  palette?: IconPalette;
+  /**
+   * sha256 of the drawing code, the layout and every cell's inputs (ADR-023), written by `gui_build`: a render with the
+   * same key has the same pixels, so it is not drawn again. Absent in manifests written before it.
+   */
+  render_key?: string;
   /** `rbxassetid://...` once the PNG is uploaded; absent until then. */
   image?: string;
   icons: Record<string, { offset: [number, number]; size: [number, number] }>;
@@ -70,9 +84,12 @@ export interface IconAtlasOptions {
   icons?: readonly string[];
   finish?: IconFinish;
   cell?: number;
-  /** Colour of system icons and of duotone icons (white by default so `ImageColor3` can tint them). */
+  /**
+   * Colour of system icons, and of every icon in the silhouette and duotone finishes: #RRGGBB or #RGB, white by default
+   * so `ImageColor3` can tint them.
+   */
   ink?: string;
-  /** Per-icon colour overrides for content icons. */
+  /** Per-icon role colours (base, accent, shade, light) over the icon's own; a system icon reads only base. */
   colors?: Record<string, Partial<IconColors>>;
 }
 
@@ -345,6 +362,8 @@ function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<Icon
  */
 export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: string, colors?: Partial<IconColors>): Image {
   if (finish === "3d") return render3d(def, cell, ink, colors);
+  // The render finish (ADR-019): the icon's 3D model, or its drawing extruded, ray-marched under the studio rig.
+  if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
@@ -394,10 +413,26 @@ export function atlasCapacity(cell: number): number {
   return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
 }
 
-/** Renders the atlas. Throws when the icons do not fit a 1024 px sheet at the chosen cell size. */
-export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
+/** A checked atlas request and its layout: everything that decides the sheet's pixels, before any is drawn. */
+export interface IconAtlasPlan {
+  set: string;
+  names: readonly string[];
+  finish: IconFinish;
+  cell: number;
+  ink: string;
+  colors: IconColorMap;
+  size: [number, number];
+  icons: IconAtlasManifest["icons"];
+}
+
+/**
+ * Checks an atlas request and lays out its sheet without drawing anything. Throws when an icon is unknown or listed
+ * twice, the finish or cell is not one of the known ones, the icons do not fit a 1024 px sheet at that cell size, or
+ * the ink or a per-icon colour is not a hex colour (or names an unknown icon or role).
+ */
+export function planIconAtlas(opts: IconAtlasOptions = {}): IconAtlasPlan {
   const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
-  const unknown = names.filter((n) => !ICONS[n]);
+  const unknown = names.filter((n) => !isIconName(n));
   if (unknown.length > 0) throw new Error(`unknown icon(s): ${unknown.join(", ")}`);
   const cell = opts.cell ?? 128;
   if (!(ICON_CELLS as readonly number[]).includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
@@ -408,31 +443,91 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   const columns = atlasColumns(cell);
   const capacity = atlasCapacity(cell);
   if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
-  const ink = opts.ink ?? "#FFFFFF";
+  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
+  if ("error" in inkOk) throw new Error(inkOk.error);
+  let colors: IconColorMap = {};
+  if (opts.colors !== undefined) {
+    const parsed = parseIconColors(opts.colors, "colors");
+    if ("error" in parsed) throw new Error(parsed.error);
+    colors = parsed.colors;
+  }
   // Tight sheet: a short set is one row as wide as its icons, so the upload carries no empty cells.
-  const rows = Math.ceil(names.length / columns);
-  const w = Math.min(names.length, columns) * cell;
-  const h = rows * cell;
-  const sheet = newImage(w, h);
   const icons: IconAtlasManifest["icons"] = {};
-  const svgs: Record<string, string> = {};
   names.forEach((name, i) => {
-    const def = ICONS[name]!;
-    const x = (i % columns) * cell;
-    const y = Math.floor(i / columns) * cell;
-    const img = renderCell(def, cell, finish, ink, opts.colors?.[name]);
-    for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
-    icons[name] = { offset: [x, y], size: [cell, cell] };
-    svgs[name] = iconSvg(name, { ink, colors: opts.colors?.[name] });
+    icons[name] = { offset: [(i % columns) * cell, Math.floor(i / columns) * cell], size: [cell, cell] };
   });
-  const rgba = toRgba8(sheet);
-  const png = encodePng(w, h, rgba);
-  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
+  const size: [number, number] = [Math.min(names.length, columns) * cell, Math.ceil(names.length / columns) * cell];
+  return { set: opts.set ?? "icons", names, finish, cell, ink: inkOk.ink, colors, size, icons };
+}
+
+/** One finished cell of a plan as straight RGBA8 bytes (`cell` x `cell` x 4): the expensive step. */
+export function renderCellRgba(plan: IconAtlasPlan, name: string): Uint8Array {
+  return toRgba8(renderCell(ICONS[name]!, plan.cell, plan.finish, plan.ink, plan.colors[name]));
+}
+
+/** Where a sheet's cells come from: rendered here, or a cache's copy of the same bytes (`icon-cache.ts`). */
+export type CellSource = (plan: IconAtlasPlan, name: string) => Uint8Array;
+
+/**
+ * The sheet's RGBA8 bytes, cell by cell, and its `pixels` identity: sha256 of the finish, cell, size and layout, then
+ * the bytes. Cells convert to RGBA8 pixel by pixel, so assembling converted cells gives the bytes of converting the
+ * assembled sheet.
+ */
+export function atlasPixels(plan: IconAtlasPlan, cells: CellSource = renderCellRgba): { rgba: Uint8Array; pixels: string } {
+  const [w, h] = plan.size;
+  const rgba = new Uint8Array(w * h * 4);
+  const stride = plan.cell * 4;
+  for (const name of plan.names) {
+    const img = cells(plan, name);
+    if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
+    const [x, y] = plan.icons[name]!.offset;
+    for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
+  }
+  const pixels = createHash("sha256")
+    .update(JSON.stringify({ finish: plan.finish, cell: plan.cell, size: plan.size, icons: plan.icons }))
+    .update(rgba)
+    .digest("hex");
+  return { rgba, pixels };
+}
+
+/** The SVG of every icon in a plan, in its colours (SVGs have no finish). */
+export function atlasSvgs(plan: IconAtlasPlan): Record<string, string> {
+  return Object.fromEntries(plan.names.map((name) => [name, iconSvg(name, { ink: plan.ink, colors: plan.colors[name] })]));
+}
+
+/** The palette a plan renders with, as manifests record it: the ink, and per-icon colours when any are set. */
+export function planPalette(plan: IconAtlasPlan): IconPalette {
+  return { ink: plan.ink, ...(Object.keys(plan.colors).length > 0 ? { colors: plan.colors } : {}) };
+}
+
+/** PNG, SVGs and manifest of an assembled sheet. */
+export function encodeIconAtlas(plan: IconAtlasPlan, sheet: { rgba: Uint8Array; pixels: string }): IconAtlas {
+  const [w, h] = plan.size;
+  const png = encodePng(w, h, sheet.rgba);
   return {
     png,
-    svgs,
-    manifest: { format: ATLAS_FORMAT, set: opts.set ?? "icons", finish, cell, size: [w, h], sha256: sha256(png), pixels, icons },
+    svgs: atlasSvgs(plan),
+    manifest: {
+      format: ATLAS_FORMAT,
+      set: plan.set,
+      finish: plan.finish,
+      cell: plan.cell,
+      size: [w, h],
+      sha256: sha256(png),
+      pixels: sheet.pixels,
+      palette: planPalette(plan),
+      icons: plan.icons,
+    },
   };
+}
+
+/**
+ * Renders the atlas: plan, cells, sheet, PNG. Throws as `planIconAtlas` does. `cells` may serve cells from a cache;
+ * the result is the same bytes either way. The manifest records the palette used.
+ */
+export function renderIconAtlas(opts: IconAtlasOptions = {}, cells?: CellSource): IconAtlas {
+  const plan = planIconAtlas(opts);
+  return encodeIconAtlas(plan, atlasPixels(plan, cells));
 }
 
 export function sha256(buf: Uint8Array): string {

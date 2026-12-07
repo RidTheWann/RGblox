@@ -701,7 +701,7 @@
             "type": "boolean"
           },
           "emit_controller": {
-            "description": "Also generate --!strict Luau TweenService + gamepad controller.",
+            "description": "Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus.",
             "type": "boolean"
           },
           "controller_output": {
@@ -724,7 +724,7 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone. Rendering again keeps the finish recorded in the atlas manifest unless given.",
+            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given.",
             "type": "string",
             "enum": [
               "3d",
@@ -734,7 +734,8 @@
               "flat",
               "sticker",
               "silhouette",
-              "duotone"
+              "duotone",
+              "render"
             ]
           },
           "icon_cell": {
@@ -753,6 +754,26 @@
                 "const": 128
               }
             ]
+          },
+          "icon_ink": {
+            "description": "mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3).",
+            "type": "string"
+          },
+          "icon_colors": {
+            "description": "mode=icons: per-icon role colours, e.g. {\"coin\":{\"base\":\"#FFB703\",\"accent\":\"#9A5E12\"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
           },
           "atlas_image": {
             "description": "mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).",

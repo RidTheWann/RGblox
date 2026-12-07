@@ -25,6 +25,8 @@ cd packages/mcp-server
 npm ci --ignore-scripts
 npm run typecheck
 npm test                 # needs lune on PATH for MockStudio tests; stylua/selene/luau-lsp/rojo enable the rest
+node scripts/icon-review.mjs <icons> --before <old copy>  # after changing icon pixels: look before and after (ADR-024)
+node scripts/icon-goldens.mjs --write                     # then record the reviewed cells; never to silence the test
 npm run build            # regenerate plugins/rgblox/dist and stamp the plugin version; commit both (CI checks drift)
 node ../../scripts/check-plugin.mjs
 node ../../scripts/gen-evals.mjs        # after editing evals/triggers.json

@@ -61,6 +61,11 @@ Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the 
 - Published algorithms reimplemented from their descriptions: two-operator FM synthesis (Chowning, 1973), plucked
   strings (Karplus and Strong, 1983), PolyBLEP band-limited edges, Voss-McCartney pink noise, the mulberry32 generator,
   FNV-1a hashing and the murmur3 finalizer (both public domain), and free-free bar mode ratios for bells (ADR-014/016).
+- Published rendering methods reimplemented from their descriptions for the `render` icon finish
+  (`packages/mcp-server/src/core/icon-render.ts`, `sdf3.ts`, ADR-019): sphere tracing of signed distances (Hart,
+  1996), the GGX microfacet distribution (Walter et al., 2007) with Schlick's Fresnel approximation (1994), the
+  widely published curve fit of the ACES filmic tone curve (Krzysztof Narkowicz), and soft shadows and ambient
+  occlusion estimated from the distance field, as described in Inigo Quilez's articles.
 
 VFX presets refer to Roblox's built-in particle textures (`rbxasset://textures/particles/*`) by path; those files ship
 with Roblox Studio and the client, not with RGblox.

@@ -1,6 +1,6 @@
 ---
 name: perf
-description: Find and fix performance problems in a Roblox game built with RGblox - frame time, script activity, memory, network replication, physics and part count - using Studio's profiling skills and playtest measurements. Use when the game lags, stutters, uses too much memory, or before a release. Not for correctness bugs (rgblox:playtest-qa) or code style (rgblox:luau-core).
+description: Use whenever a Roblox game built with RGblox lags, stutters, drops frames, leaks or keeps growing memory, sends too much over the network, or the user asks to profile or optimize it, even when the cause already looks obvious in the code - load it before reading the code for a cause - and before a release. It reproduces the problem and measures before and after each change (frame time, script activity, memory, network replication, physics and part count) with Studio's profiling skills and playtest measurements, so a fix is shown to help. Not for correctness bugs (rgblox:playtest-qa) or code style (rgblox:luau-core).
 ---
 
 # Performance
@@ -18,6 +18,10 @@ Measure before changing anything. Roblox ships profiling guidance in Studio: loa
    `GetDescendants` in loops, instances created per frame, remotes fired every frame, unbounded tables, connections
    never disconnected.
 4. **Fix one thing at a time**, push, re-measure. Keep the scenario as a regression check if it can assert a bound.
+
+When you answer before anything can run (no Studio session or no code yet), keep this order in the reply: first how to
+reproduce the problem and what to measure before any change, then the likely causes as things to check, then the
+fixes to try one at a time, each followed by the same measurement.
 
 ## Common fixes
 

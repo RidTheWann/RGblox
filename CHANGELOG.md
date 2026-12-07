@@ -4,6 +4,72 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Icons**: a ninth icon finish, `render` ([ADR-019](docs/adr/ADR-019-offline-3d-icon-renderer.md)): an offline 3D
+  renderer with hand-built models of the 37 content icons, studio light, soft shading, materials and no outline, aimed
+  at the look of ForgeGUI's item icons within the bands measured in
+  [`docs/research/2026-12-07-forgegui-icons.md`](docs/research/2026-12-07-forgegui-icons.md). Other icons render as
+  their drawing extruded. `3d` stays the default. How `render` icons look in Studio is unverified (VERIFY step 15).
+- **Icons**: the atlas takes the game's colours ([ADR-022](docs/adr/ADR-022-icon-palette.md)): `gui_build
+  mode: "icons"` accepts `icon_ink` and per-icon `icon_colors`, and reads `icon_palette` from `assets/ui/style.json`
+  when they are not given; the manifest records the palette used. Malformed colours are refused, colours that change
+  nothing are listed in `palette_notes`, and atlases rendered without a palette come out exactly as before.
+- **Icons**: icon renders reuse what is already drawn ([ADR-023](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md)).
+  A dry run no longer renders the sheet unless it must compare pixels with a recorded upload, an unchanged write
+  draws nothing, and a colour change redraws one icon: with the `render` finish at 128 px these went from about 12 s
+  to under a quarter of a second. Finished cells are cached in memory and under `.rgblox/cache/icons/`; a first
+  render takes as long as before.
+- **Icons**: the `render` potion and sword reworked ([ADR-024](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md)).
+  The potion is purple liquid under glass tinted in its `shade` colour instead of a pale, near-white flask (so in
+  `render` its `light` colour no longer changes it, and `palette_notes` says so); the sword has its drawing's
+  proportions and points the same way as in the other finishes. Every other icon is unchanged, which the tests now
+  check for all 64 icons in all 9 finishes against reviewed fingerprints; `scripts/icon-review.mjs` draws icons
+  before and after for review.
+- **GUI**: modals in `gui_build`'s controller (`emit_controller: true`) are isolated
+  ([ADR-021](docs/adr/ADR-021-modal-input-isolation.md)). Every panel straight under its screen that holds a
+  `CloseButton` is a modal; while one is open, a dimmed backdrop under it takes clicks and taps, Escape and ButtonB
+  close only the topmost modal (bound through `ContextActionService` and sunk, so the HUD does not hear them),
+  gamepad focus stays inside and goes back on close, and everything is released when the screen goes. HUDs no
+  longer take gamepad focus on start. Regenerate controllers written before. Checked on a Lune mock of the engine;
+  how it behaves in a game is unverified (VERIFY steps 17.5 and 17.6).
+- **Skills**: `game-ui-pipeline` ([ADR-020](docs/adr/ADR-020-game-interface-pipeline-skill.md)), the owner's
+  whole-interface workflow: project analysis, a style spec and an asset registry under `assets/ui/`, an asset plan
+  with RGblox's free offline sources first and paid generation only after the owner approves its cost (also rule 8),
+  native `gui_build` screens with the controller's modal handling, phone, tablet and desktop checks, a screenshot
+  comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or
+  Verified. Each status needs its recorded evidence: static checks make an item Implemented, a passing playtest (or
+  Lune specs, reported as headless) Tested, and only the owner's recorded acceptance Verified; a change sends an item
+  back. Approvals of paid or quota generation are recorded per plan item, and a retry or a variation needs a new
+  one. Every phase ends with a "done when" check. 24 skills.
+- **Skills**: descriptions say when to load the skill, not only what it covers
+  ([ADR-025](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)), small edits included.
+  `studio-safety` loads as soon as the user asks for something that changes the place or the account (running Luau
+  in Studio, inserting a free model, generating, uploading, Open Cloud writes, saving or publishing), before tools are
+  checked, and `assets` brings it along; "generate a mesh" goes to `assets` (with `model_build` offered as the free
+  alternative), button and menu sounds to `sfx`, which makes sounds without asset ids; `token-saver` loads when the
+  user asks for terse replies, `luau-core` before the first edit, `game-ui-pipeline` before asking for reference
+  images that did not arrive. `perf` answers with the reproduction and measurement plan first; `assets` tells a user
+  without Studio what it will do once connected; `selftest` stops after a declined guard prompt and says what it
+  would have touched.
+- **Skills**: `/rgblox:pull` shows the dry run, asks and ends its turn: the slash command is not a yes to the writes
+  (runs had confirmed pulls unasked, which RGblox's guard stopped). `playtest-qa` says how to report a run (failing
+  step, console lines, screenshot paths, the file and line to fix); `vfx` covers phone quality tiers itself and names
+  the `vfx_build` call it reports; `token-saver`'s `c:` replies are one code block and nothing after it, with a file
+  only when one is named; `studio-safety` sends uploads, inserts and generation to `assets` for the steps.
+- **Hooks**: in Claude Code, a prompt that starts with an RGblox shorthand (`c:`, `fx:`, `/code` ...) gets one line
+  telling Claude to load `rgblox:token-saver`, which defines it (ADR-025). Antigravity keeps its rules file. When the
+  guard asks in auto or dontAsk mode, its reason now names the session's mode.
+- **Server**: `rgblox_status` adds `guard_note`, a line saying when the guard in its mode still asks: `bypass` asks
+  unless Claude Code runs with bypass permissions, which an "RGblox handoff" note on each prompt and dry run shows;
+  without that note the agent waits for the user's yes. `guard` keeps its values.
+- **Evals**: trigger cases start in a copy of a small game, `evals/fixtures/obby-rush` (run with `--scaffold`), and
+  `outcome-verify` and `outcome-playtest-qa` in that game with the faults they ask about (`obby-rush-bugs`); the
+  mocks of RGblox's tools describe those folders as the real tools do, and `/rgblox:init`'s cases an empty folder
+  with the named game open in Studio, which `tests/eval-mocks.test.ts` checks. Two unrelated-coding prompts must not
+  load `game-ui-pipeline` (282 cases). The last full run passed 269 of 282; results and the remaining misses are in
+  [`evals/README.md`](evals/README.md).
+
 ## 0.1.0 (2026-12-07)
 
 First release, at the owner's request. It is the `0.1.0-alpha.0` line, finished, with the fix below.

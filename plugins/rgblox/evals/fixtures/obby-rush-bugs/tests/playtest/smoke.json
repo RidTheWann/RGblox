@@ -1,0 +1,13 @@
+{
+  "name": "coins add to leaderboard",
+  "steps": [
+    { "start_play": {} },
+    { "wait": 3 },
+    { "luau": { "datamodel": "Server", "code": "local p = game:GetService('Players'):GetPlayers()[1] local coin = workspace:FindFirstChild('Coin') if not (p and p.Character and coin) then return 'no player or coin' end p.Character:PivotTo(coin.CFrame) return 'moved'", "expect": "moved" } },
+    { "wait": 1 },
+    { "luau": { "datamodel": "Server", "code": "local p = game:GetService('Players'):GetPlayers()[1] return p.leaderstats.Coins.Value", "expect": "1" } },
+    { "screenshot": {} },
+    { "console": {} },
+    { "stop_play": {} }
+  ]
+}

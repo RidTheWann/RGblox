@@ -31,3 +31,11 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
 5. Write validated `.model.json` or `--!strict` Luau builder (plus optional `.client.luau` controller via `emit_controller: true`) with `gui_build`
    (`write: true`), then report `file`, `format`, `theme`, `score`/`grade`, `viewports`, and suggest `/rgblox:push` (or `/push`
    in Antigravity) + `screen_capture` visual review.
+
+For a whole interface (several screens, a reference style, generated or uploaded art), follow the `game-ui-pipeline`
+skill: one style spec and asset registry under `assets/ui/`, an asset plan the owner approves (recorded, item by
+item) before anything paid is generated, modals handled by the emitted controller (`emit_controller: true`, a
+`DisplayOrder` above the HUD, no second blocker), and a delivery report that marks each item Generated, Imported,
+Implemented, Tested or Verified with its evidence. A written screen with a clean dry run is Implemented, a passing
+playtest makes it Tested, and only the owner's acceptance makes anything Verified. Never report a screen as matching
+a reference without real screenshots.

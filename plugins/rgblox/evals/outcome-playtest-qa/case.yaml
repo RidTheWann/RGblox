@@ -1,0 +1,5 @@
+# Starts in the Obby Rush fixture with the faults this case is about (fixtures/obby-rush-bugs; ADR-025).
+schema_version: "1.0"
+name: outcome-playtest-qa
+context:
+  scaffold_script: scaffold.sh
