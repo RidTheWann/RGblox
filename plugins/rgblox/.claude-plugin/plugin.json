@@ -1,7 +1,7 @@
 {
   "name": "rgblox",
   "displayName": "RGblox",
-  "version": "0.1.0-alpha.0+a0f1090b64ad",
+  "version": "0.1.0-alpha.0+a8ed184da111",
   "description": "Build and iterate a Roblox game from a project folder in Claude Code or Antigravity (Rojo optional). Deterministic diff/push/pull with dry-run and undo, headless Luau verification ladder, playtest scenarios, parametric 3D/GUI/World builders, character animation (clips, AnimGraph, IK) and Niagara-style VFX, token-saver shorthands, and safety guards over Roblox Studio's MCP server.",
   "author": {
     "name": "RidTheWann",
