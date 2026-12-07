@@ -209,6 +209,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - Submit RGblox to the Claude plugin directory at claude.ai/directory/manage, from the owner's paid Claude account:
   steps and suggested answers in `docs/DIRECTORY-SUBMISSION.md` (ADR-018). Expect reviewer holds for the file count
   and the bundle's size; moving `evals/` out and shipping per-module code (ADR-018 option C) is the owner's call.
+- ForgeGUI-like icons (`docs/research/2026-12-07-forgegui-icons.md`): choose the route (1: RGblox's own offline 3D icon
+  renderer; 2: live `ViewportFrame` icons; 3: ForgeGUI itself on the owner's account, post-processed by RGblox), and
+  whether to send 3 `icon_gfx` and 3 `mixed` ForgeGUI outputs from fixed prompts for measurement (phase A).
 
 ## Log
 
@@ -294,3 +297,10 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   owner every form value. Reviewer holds are expected for 659 files (588 eval cases) and the 2.3 MiB server bundle.
   README status rows updated to 364 tests, 244 trigger + 23 outcome evals and owner reports R1-R4. 364 tests, 0
   skipped.
+- 2026-12-07: Research snapshot at the owner's request ("analyse in depth how ForgeGUI generates icons, so RGblox's
+  icons can later look 1:1 like ForgeGUI's"): `docs/research/2026-12-07-forgegui-icons.md`. ForgeGUI's icons come
+  from hosted image models driven by prompts, with no seed and no outline, shadow or padding parameters, so not even
+  ForgeGUI reproduces an icon 1:1; parity means using ForgeGUI itself or matching its look within measured bands.
+  Measured at 512 px against 8 showcase items: RGblox's `3d` finish already matches the proportions (long side 74.5 %
+  against 75.8 %) and differs in outline, cel shading, glints, camera, materials and resolution. Three routes and a
+  phased plan (A-E) with target bands await the owner's choice. No code changed.
