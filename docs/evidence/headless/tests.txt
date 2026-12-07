@@ -1,6 +1,6 @@
-# tests 291
-# suites 57
-# pass 291
+# tests 448
+# suites 94
+# pass 448
 # fail 0
 # cancelled 0
 # skipped 0
@@ -8,6 +8,8 @@
 ok  adopting an existing place (services mapped to folders)
 ok  committed bundles
 ok  end-to-end over stdio: MockStudio + Lune
+ok  eval mocks describe the folder the eval starts in
+ok  gui_build controller (modal input isolation, ADR-021)
 ok  no-emoji rule
 ok  icon set (ADR-013)
 ok  native icons
@@ -16,12 +18,25 @@ ok  3d icon finish
 ok  icons in gui_build
 ok  anti-slop QA rules
 ok  screen templates
+ok  game-ui-pipeline skill (its claims about gui_build)
 ok  colour maths (OKLCH)
 ok  palette generator
 ok  retuned themes
 ok  theme input
 ok  styles
 ok  gui_build presets and errors
+ok  icon cell cache: keys
+ok  icon cell cache: storage
+ok  gui_build mode=icons with the cell cache
+ok  icon atlas assembly
+ok  golden icon cells
+ok  icon palette: values
+ok  icon palette: what each finish uses
+ok  gui_build mode=icons palette
+ok  3D signed distances (sdf3)
+ok  look metrics (icon-look)
+ok  offline 3D render (icon-render)
+ok  3D icon models (icon-models)
 ok  verify_static ladder with the real toolchain
 ok  PostToolUse format hook
 ok  anim engine
@@ -31,6 +46,7 @@ ok  Luau runtimes
 ok  rojo build of every builder output
 ok  native MCP path: builders -> studio_push -> Studio, no Rojo (MockStudio + Lune)
 ok  native sync invariants of builder output (no Studio needed)
+ok  plugin version follows the plugin's content (ADR-017)
 ok  project loading
 ok  plan engine (pure, with synthetic live state)
 ok  raster: PNG encoding
@@ -40,6 +56,16 @@ ok  raster: mask operations
 ok  raster: compositing
 ok  raster: performance
 ok  Rojo adapter
+ok  audio DSP core (ADR-014)
+ok  sound kits: presets, atlas, config and QA (ADR-014)
+ok  SFX config passes the Luau toolchain
+ok  SfxPlayer runtime (ADR-014)
+ok  sfx_build tool (ADR-014)
+ok  sfx: shorthand
+ok  curated properties for pull and diff (ADR-015)
+ok  sound in VFX timelines and animation markers (ADR-014)
+ok  procedural music loops (ADR-016)
+ok  sfx skill references (D1)
 ok  studio tools against MockStudio
 ok  multiple Studios: RGblox never guesses
 ok  execute_luau sandbox: script source writes fall back to multi_edit
@@ -62,3 +88,14 @@ ok  3D modeling engine (model3d) and extended value comparisons
 ok  GUI engine (gui_build) and UX QA
 ok  Rojo-optional Luau builder & Trending 3D kits
 ok  World building engine (world_build) & 3D micro-detailing
+ok  world lighting uses LightingStyle, never the deprecated Technology (ADR-015)
+ok  smooth voxel terrain scoped to its own box (ADR-015)
+ok  generated world scripts pass the Luau toolchain
+ok  guard: Studio's subagent tool (ADR-015, threat model T23)
+ok  verify_playtest: allowlisted tools and input steps (ADR-015)
+ok  model_build: voxels, welded assemblies, shadow and touch budgets (ADR-015)
+ok  model_build format procedural: ProceduralModel generators (ADR-015)
+ok  world_build: four new biomes and lighting QA (ADR-015)
+ok  anim_build: fifteen generators, three packs, directional locomotion (ADR-015)
+ok  vfx_build: eight presets, wind-following weather, projectiles (ADR-015)
+ok  vfx_build: generated particle texture sheets (ADR-016)
