@@ -50,5 +50,7 @@ jobs:
         run: |
           claude plugin validate --strict .
           claude plugin validate --strict plugins/rgblox
+      - name: Claude plugin directory pre-checks (ADR-018)
+        run: claude plugin validate --strict --profile directory plugins/rgblox
       - name: Static checks of skills, agents, hooks and eval corpus
         run: node scripts/check-plugin.mjs

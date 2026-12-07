@@ -29,6 +29,7 @@ npm run build            # regenerate plugins/rgblox/dist and stamp the plugin v
 node ../../scripts/check-plugin.mjs
 node ../../scripts/gen-evals.mjs        # after editing evals/triggers.json
 claude plugin validate --strict ../.. && claude plugin validate --strict ../../plugins/rgblox
+claude plugin validate --strict --profile directory ../../plugins/rgblox   # the Claude plugin directory's pre-checks
 agy plugin validate ../../plugins/rgblox
 ```
 
