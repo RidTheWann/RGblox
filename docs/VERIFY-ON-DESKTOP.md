@@ -239,10 +239,12 @@ format (`.model.json` or Luau builder) used.
 5. Ask for a whole interface (`game-ui-pipeline`), for example "HUD, shop and settings for my simulator, in one style".
    Expected: before generating or writing anything, Claude presents a plan (screens, assets by source, the cost of
    anything paid) and asks; once approved it writes `assets/ui/style.json` and `assets/ui/registry.json` beside the
-   screens. Give the shop a `DisplayOrder` above the HUD's (`blueprint: { "displayOrder": 10 }`), write both with
-   `emit_controller: true`, push, and play. With the shop open, click and tap where HUD buttons sit behind it:
-   nothing behind reacts. In first person the mouse is free while it is open. After closing, the dimmed backdrop is
-   gone and the HUD reacts again. Record what got through, if anything.
+   screens, records any approval of paid or quota generation in the registry, and its report calls no screen
+   Verified until you have looked at it in Studio and said you accept it. Give the shop a `DisplayOrder` above the
+   HUD's (`blueprint: { "displayOrder": 10 }`), write both with `emit_controller: true`, push, and play. With the shop
+   open, click and tap where HUD buttons sit behind it: nothing behind reacts. In first person the mouse is free while
+   it is open. After closing, the dimmed backdrop is gone and the HUD reacts again. Record what got through, if
+   anything.
 6. Modal keys and focus (ADR-021; responsible code: `packages/mcp-server/src/core/gui-controller.ts`). Use the
    screens from 5, plus a second modal screen with a higher `DisplayOrder` (for example `codes` at 20) and its
    controller.

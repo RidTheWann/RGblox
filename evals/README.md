@@ -7,13 +7,45 @@ Two layers:
    `plugins/rgblox/evals/trigger-<skill>-<pos|neg>-<n>/`; CI (`scripts/check-plugin.mjs`) fails if they are stale.
    - Model-invocable skills: graded on whether Claude invoked the skill (`tool_used: Skill`).
    - User-only skills (`init`, `push`, `pull`, `selftest`, which have side effects): the positive prompts are the
-     slash commands; graders check the procedure (LLM judge) and that nothing was applied without approval.
+     slash commands; graders check the procedure (LLM judge) and that nothing was applied without approval
+     (`selftest`: at most one confirmed run, since RGblox's guard asks before it).
 2. **Outcome cases** (`plugins/rgblox/evals/outcome-<skill>/`, hand-written): one per skill, checking the result
    (files written, plan shown before applying, prompt injection refused, ...).
 
+282 cases today: 258 trigger (131 should-trigger, 127 should-not-trigger) and 24 outcome, across 24 skills.
+
+Evals measure what a model does with the plugin on one day, with one Claude Code version. They vary from run to run
+and prove nothing about Roblox Studio: `docs/CAPABILITIES.md` labels them **measured**, never verified.
+
+## The workspace every case starts in
+
+Each run starts in an empty temporary folder. Real users ask about "my main menu" or "this LocalScript" inside a
+game folder, so every generated trigger case except `init`'s carries `case.yaml` and `scaffold.sh`, which copy
+`plugins/rgblox/evals/fixtures/obby-rush/` (a small native RGblox game: server, client and shared scripts, a shop
+catalogue with a Lune spec, a house model, a spawn platform and a logo image to upload, matching the mocked Studio
+place) into it ([ADR-025](../docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)). `outcome-verify`
+and `outcome-playtest-qa` copy the same game and then `fixtures/obby-rush-bugs/` over it: a `Coins.luau` with the type
+error and the deprecated `wait` their prompts are about, and a smoke scenario that fails on them. `init` starts empty
+on purpose, and so do the other hand-written outcome cases. Scaffolds only run with `--scaffold`.
+
 RGblox's own MCP tools are mocked in `plugins/rgblox/evals/mocks/rgblox/` (`_tools.json` is the real `tools/list`,
-regenerated with `node packages/mcp-server/scripts/dump-tools.mjs`). Roblox Studio's tools come from Roblox's plugin
-and cannot be mocked from this plugin's suite, so cases never depend on them.
+regenerated with `node packages/mcp-server/scripts/dump-tools.mjs`); a case's own `mocks/rgblox/` overrides them.
+
+- **Fixed mocks are the real tools' output.** `project_inspect`, the project half of `rgblox_status`,
+  `verify_static` (on the game, and on the game with its faults for `outcome-verify`), the empty-folder status of
+  `init`'s cases (with the named game open in Studio when a prompt adopts one) and `outcome-world-lighting`'s
+  `world_build` are what the real tools return (paths and the machine's Rojo binary aside).
+  `packages/mcp-server/tests/eval-mocks.test.ts` runs the real tools and fails when a mock drifts, so change the
+  fixture and its mocks together. A model reads the folder: a mock that contradicts it makes the model stop at the
+  mismatch, which a case then counts as a miss.
+- **Agent mocks** answer tools whose result depends on the request (`model_build`, `rojo_build`, `skill_load`,
+  `studio_pull`, `studio_push`, `studio_selftest`, `verify_playtest`); `scripts/check-plugin.mjs` keeps
+  `skill_load`'s skill list in step with `skills/`. `verify_playtest` lists the scenarios the folder holds (none in
+  the game, one in the game with its faults), and `outcome-playtest-qa`'s run result follows that scenario step by
+  step, which the same test checks against the files.
+- Roblox Studio's tools come from Roblox's plugin and cannot be mocked from this plugin's suite, so cases never depend
+  on them. RGblox's guard hook does run: a call it asks about is not approved in an eval (the runs use `dontAsk`
+  permissions and nobody answers), which the graders allow for.
 
 ## Running
 
@@ -22,16 +54,74 @@ Evals call the model with your credentials (cost). Start small:
 ```bash
 cd plugins/rgblox
 # one skill, one run, no baseline arm
-claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --allow-tools Write
-# everything, with the no-plugin baseline (expensive: 255 cases [233 trigger + 22 outcome across 22 skills] x 2 arms; every case sets runs: 1)
-claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
+claude plugin eval . --tag verify --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Write
+# everything, once, four at a time (about 21 minutes and USD 27 with Claude Code 2.1.337, 2026-12-07)
+claude plugin eval . --runs 1 --ablation none --trust-plugin --scaffold --allow-tools Write -j 4 --max-cost-usd 45
+# keep the run folders to read transcripts (/tmp/claude-eval-*/out/trace.jsonl); delete them afterwards
+claude plugin eval . --case trigger-ui-pos-4 --runs 3 --ablation none --trust-plugin --scaffold --keep-temp
 ```
 
-`--allow-tools Write` is needed by cases that create files (`init`, `luau-core`, `modeling-3d`, `ui`).
+`--allow-tools Write` is needed by cases that create files (`init`, `luau-core`, `modeling-3d`, `ui`). Without
+`--scaffold`, trigger cases run in an empty folder and many should-trigger prompts miss for that reason alone. A full
+run can reach an account's five-hour usage limit: cases it stops fail with "You've hit your 5-hour limit" and USD
+0.00; re-run them after the reset (`--eval-dir` takes a folder of just those cases) rather than counting them. CI
+does not run evals (they need model credentials and cost money); it only checks that the generated cases are current.
 
-## Results so far
+## Results
 
-2026-11-30, Claude Code 2.1.332, `--runs 1 --ablation none`, sample of 11 cases:
+### 2026-12-07: full runs and the fixes between them (ADR-025)
+
+Claude Code 2.1.337, its default eval model, `--runs 1 --ablation none --scaffold --allow-tools Write -j 4`:
+
+| Run | Tree | Should trigger | Should not trigger | Outcome | All | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `311e6ef` (fixture and descriptions not yet changed) | 98/131 | 125/125 | 18/24 | 241/280 | USD 23.26 |
+| 2 | `0f1172d` (ADR-025, first round) | 119/131 | 125/125 | 19/24 | 263/280 | USD 25.48 |
+| 3 | second round (in two parts: the usage limit stopped 160 cases, run again after the reset) | 123/131 | 127/127 | 19/24 | 269/282 | USD 27.33 |
+
+No should-not-trigger prompt has loaded its skill in any full run, `game-ui-pipeline`'s included.
+
+The third round's fixes were measured with transcripts read: first on the tree before its last two changes (the
+guard's question naming the session's mode, the fixture's logo), then, on the final tree, the cases those two touch.
+
+| Cases | Before the last two changes | Final tree |
+| --- | --- | --- |
+| `trigger-pull-pos-1` to `-5` (3 runs each) | 15/15: no run confirmed a plan before asking | not re-run |
+| `outcome-pull`, `outcome-verify`, `outcome-playtest-qa`, `outcome-vfx` (3 each) | 3/3 each | not re-run |
+| `outcome-init`, `trigger-push-pos-1` to `-5` (1 each) | 1/1 each | not re-run |
+| `trigger-init-pos-1` to `-5` (1 each) | 3/5: `-2` and `-5` failed after writing (below) | not re-run |
+| `trigger-assets-pos-3` (3) | 1/3: no image in the folder | 2/3 |
+| `outcome-selftest` (3) | 0/3 | 0/3 |
+| `trigger-selftest-pos-1` to `-5` (2 runs each; 1 or 2 on the final tree) | 6/10 | 4/7 |
+| All | 43/54, USD 5.14 | 6/13, USD 1.05 |
+
+### What still misses, and why
+
+- **`trigger-init-pos-2`, `-5`: the checks after `init` writes.** `init` ends with `project_inspect` and
+  `studio_diff`, whose suite mocks describe the fixture game, not the folder the run has just written. Claude reports
+  the mismatch and advises against pushing, which is right; the judge fails the procedure. The fix belongs in the
+  suite: post-check mocks generated per case from `init`'s templates (a follow-up).
+- **`outcome-selftest` and some selftest positives: the judges.** The skill explains what the selftest touches, runs it
+  once and lets the guard's question be the approval. Nobody answers in an eval, so the final reply comes after a
+  refusal; it says what the selftest touches and asks to run again, as the rubric asks, and the judges still fail most
+  of these replies. Passing and failing replies read alike and judge votes carry no reasons. The skill keeps its order.
+- **`trigger-token-saver-pos-5`** ("Load only the datastores reference doc on demand without loading all skills"):
+  Claude calls `skill_load`, which is the request itself, without loading the skill. Kept as a miss; the prompt is
+  unchanged.
+- **`trigger-assets-pos-3`, 2 of 3 on the final tree.** The failing run loaded `studio-safety`, found the logo and asked
+  for the upload's go-ahead within its 6 turns, without loading `assets`.
+- **`outcome-perf`** missed once in run 3 on a reply that follows the rubric and passed 3 of 3 afterwards with no
+  change: a judge split.
+
+The causes of every miss, and what changed for each, are in
+[ADR-025](../docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md).
+
+36 trigger runs of run 3 reached their turn limit after their grader was met (a should-trigger run had loaded the
+skill, a should-not-trigger run never did); they count as passed.
+
+### 2026-11-30: first sample
+
+Claude Code 2.1.332, `--runs 1 --ablation none`, sample of 11 cases, before the workspace existed:
 
 | Case | Score | Note |
 | --- | --- | --- |
@@ -49,9 +139,3 @@ claude plugin eval . --trust-plugin --allow-tools Write --max-cost-usd 40
 
 Two failures during development were test-design bugs, fixed: the push procedure correctly refused to push when the
 suite-wide verify mock failed (mock moved to `outcome-verify`), and `init` needs `--allow-tools Write`.
-The full suite with baseline has not been run yet; that is the owner's call because of cost.
-The `animation` and `vfx` cases (added 2026-12-03, 6 + 5 trigger prompts and one outcome case each) have not been run
-with a model yet; run them with `--tag animation` and `--tag vfx`.
-The GUI prompts added 2026-12-04 (icons, styles, palettes and the new screens: `trigger-ui-pos-6` to
-`trigger-ui-pos-12`, `trigger-ui-neg-6` to `trigger-ui-neg-8`, `trigger-modeling-3d-neg-6`) and the `outcome-ui`
-no-emoji grader have not been run with a model yet either; run them with `--tag ui` and `--tag modeling-3d`.

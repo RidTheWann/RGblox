@@ -57,6 +57,10 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Subagent `reviewer` (read-only)
 - [x] Subagent `playtester`
 - [x] Evals: per skill >= 5 should-trigger, >= 5 should-not-trigger, 1 outcome case (187 cases; sample of 11 run, all 1.00)
+- [x] Eval workspace and trigger-first descriptions (ADR-025): trigger cases start in a copy of a small game
+  (`plugins/rgblox/evals/fixtures/obby-rush`, run with `--scaffold`), RGblox's mocked tools answer as the real tools
+  do on it (`tests/eval-mocks.test.ts`), skill descriptions say when to load the skill, and in Claude Code a prompt
+  hook ties shorthands to `token-saver`; the whole suite measured on 2026-12-07 (`evals/README.md`)
 
 ## Phase 4: Studio transport and Desktop verification
 
@@ -173,11 +177,24 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   a before-and-after review sheet; the `render` potion and sword reworked, every other cell byte-identical
   (`tests/icon-goldens.test.ts`, `tests/icon-render.test.ts`)
 - [x] Whole-interface workflow skill `game-ui-pipeline` (ADR-020): phases, style spec and registry shapes, status
-  ladder and report, modal blocker, rule 8 (`scripts/check-plugin.mjs`, `tests/gui-design.test.ts`
-  "game-ui-pipeline skill", `tests/templates.test.ts`, trigger and outcome evals)
+  ladder and report, rule 8 (`scripts/check-plugin.mjs`, `tests/gui-design.test.ts` "game-ui-pipeline skill",
+  `tests/templates.test.ts`, trigger and outcome evals). Hardened on 2026-12-07: each status needs recorded evidence,
+  only the owner's recorded acceptance makes an item Verified, a change sends an item back, approvals of paid or
+  quota generation are recorded per plan item, and every phase has a "done when" check (`tests/gui-design.test.ts`
+  holds the registry example to those rules)
+- [x] Modal input isolation in the `gui_build` controller (ADR-021): backdrop per open modal, Escape and ButtonB
+  close only the topmost modal through `ContextActionService`, focus kept inside and handed back, cleanup on destroy,
+  no HUD focus on start; `makeModal` for hand-built panels (`tests/gui-controller.test.ts` on a Lune mock of the
+  engine, `tests/templates.test.ts`)
+- [x] Icon palette in `gui_build mode: "icons"` (ADR-022): `icon_ink`, `icon_colors`, the style spec's
+  `icon_palette`, `palette_notes`, the upload kept while the pixels hold (`tests/icon-palette.test.ts`)
+- [x] Icon render planning and cell cache (ADR-023): dry runs plan without drawing, unchanged writes draw nothing,
+  finished cells cached in memory and under `.rgblox/cache/icons/` (`tests/icon-cache.test.ts`,
+  `scripts/bench-icons.mjs`)
 - [ ] Icons and the atlas upload checked in Studio (VERIFY step 15)
 - [ ] Styles and palettes checked in Studio (VERIFY step 16)
-- [ ] Screens checked in Studio, including the whole-interface plan and the modal blocker (VERIFY step 17)
+- [ ] Screens checked in Studio, including the whole-interface plan and modal handling (VERIFY step 17, with 17.5
+  and 17.6)
 
 ## Phase 15: sound, music, textures and every builder upgraded (ADR-014, ADR-015, ADR-016)
 
@@ -202,7 +219,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (401 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-020; 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (448 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -212,7 +229,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 
 - Run `docs/VERIFY-ON-DESKTOP.md` on Desktop and fill in its results table (turns the remaining `unverified` rows into `verified-in-studio`), including step 9b (handoff) and the new steps 12-17 for builders, animation, VFX, GUI icons, GUI styles and GUI screens.
 - Publish the generated KeyframeSequences in Studio (Save to Roblox) and paste the ids into the AnimGraph config; RGblox never uploads.
-- Full eval suite: approved per tag, P0 skills first (results in `evals/README.md`); P1/P2 tags later.
+- Evals: the whole suite ran on 2026-12-07 under the owner's audit directive (282 cases, about USD 27 per full run;
+  results and the remaining misses in `evals/README.md`). When to run it again (each release, or only when skills
+  change) is the owner's call, as is moving `evals/` out of the shipped plugin (ADR-018 option B).
 - Tag `v0.1.0` and its GitHub release: after this release merges into `main`, with the owner's approval (the earlier
   plan tagged `v0.1.0-alpha` after the selftest table; on 2026-12-07 the owner asked for the release version first).
 - Submit RGblox to the Claude plugin directory at claude.ai/directory/manage, from the owner's paid Claude account:
@@ -330,3 +349,17 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   what is behind a modal, which `gui_build`'s controller did not do. Tests tie the skill's screen table, its
   example style and its modal claims to `gui_build`; the blocker type-checks. Its behaviour in a game is unverified
   (VERIFY step 17.5). 401 tests, 0 skipped; 256 trigger and 24 outcome eval cases.
+- 2026-12-07: Deep audit remediation at the owner's request ("MASTER DIRECTIVE: RGblox deep audit remediation,
+  engineering hardening and production readiness"), each finding checked against the code before any change.
+  Modal input isolation in `gui_build`'s controller (ADR-021; 57 checks on a Lune mock of the engine). The game's
+  palette in `gui_build mode: "icons"` (ADR-022). Icon atlas planning and a cell cache (ADR-023: with the `render`
+  finish at 128 px an unchanged dry run went from 11,953 ms to 4 ms and a one-icon recolour from 12,050 ms to 140 ms,
+  output byte-identical). The `render` potion and sword reworked, with golden cells for all 64 icons in all 9
+  finishes (ADR-024). `game-ui-pipeline` hardened: recorded evidence per status, only the owner's acceptance makes
+  an item Verified, approvals recorded per plan item, "done when" checks. Every trigger and outcome eval run
+  (ADR-025): three full runs with fixes between them, from 241/280 to 269/282 with every should-not-trigger prompt
+  passing, then the cases the third round touches re-run (43 of 54 runs, then 6 of 13 on the final tree for its last
+  two changes; the residual misses classified in `evals/README.md`); the fixes went into the eval fixture and mocks,
+  skill descriptions and bodies, the prompt hook, `rgblox_status.guard_note` and the guard's ask reason.
+  Nothing here was checked in Studio (VERIFY steps 15, 16, 17, 17.5 and 17.6). 448 tests, 0 skipped; 258 trigger
+  and 24 outcome eval cases.

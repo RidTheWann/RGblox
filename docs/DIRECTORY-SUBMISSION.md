@@ -22,7 +22,7 @@ portal can change, so read the pre-submission checklist again before submitting.
    - Plugin path: `plugins/rgblox`
    - Branch or tag: leave empty (the default branch, `main`)
    - Click **Validate**. Nothing should block. Expect these as "held for a reviewer" (a hold is not a rejection):
-     more than 512 files in the plugin (588 are eval cases in `evals/`), a file over 256 KiB
+     more than 512 files in the plugin (1,149 of its 1,222 are eval cases in `evals/`), a file over 256 KiB
      (`dist/rgblox-mcp.mjs`, 2.3 MiB), possibly the bundled code and possibly the name's likeness to Roblox. What to
      answer about each is under "If the review asks".
 3. **Listing details** (read-only): taken from `plugins/rgblox/.claude-plugin/plugin.json` and
@@ -52,12 +52,15 @@ portal can change, so read the pre-submission checklist again before submitting.
   `dist/SHA256SUMS` holds its hashes and `dist/THIRD_PARTY_LICENSES.txt` the licenses of its 14 bundled packages (MIT,
   ISC, BSD-3-Clause). ADR-001 explains why RGblox bundles; ADR-018 option C is the alternative if the directory needs
   per-module files under 256 KiB.
-- **The file count**: 588 of the 659 files are eval cases (prompts, graders, mock tool results) that `claude plugin
-  eval` reads; no session runs them. ADR-018 option B moves them out of the plugin folder.
+- **The file count**: 1,149 of the 1,222 files are eval cases (prompts, graders, mock tool results, and the small
+  game they start in) that `claude plugin eval` reads; no session runs them. ADR-018 option B moves them out of the
+  plugin folder.
 - **The name**: RGblox is an independent project, not affiliated with Roblox Corporation; the plugin README says so.
 - **The hooks**: the `PreToolUse` guard only asks or denies, never allows; it hands off only in a session the user
   started with bypass permissions, and keeps denying Open Cloud publishing there (ADR-012). The prompt hook adds a
-  note in that same case only.
+  note in that same case, and one line naming the `token-saver` skill when a prompt starts with an RGblox shorthand
+  such as `c:` (ADR-025). It reads only the prompt and the permission mode Claude Code passes it, and makes no
+  network call.
 
 ## After it is published
 

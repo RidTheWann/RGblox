@@ -282,7 +282,8 @@ RGblox **0.1.0** adalah rilis pertamanya ([changelog](CHANGELOG.md)). Inilah yan
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **401 test otomatis**, **256 trigger + 24 outcome eval**, dijalankan di CI |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **448 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
 <details>
@@ -412,8 +413,8 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-013) |
-| [`evals/README.md`](evals/README.md) | Harness eval dan korpus 255 kasus (233 trigger + 22 outcome) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-025) |
+| [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
 
@@ -434,7 +435,15 @@ flowchart LR
 [014 Engine efek suara](docs/adr/ADR-014-sound-effects-engine.md) ·
 [015 Peningkatan builder dan pipeline](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
 [016 Pembuatan aset prosedural](docs/adr/ADR-016-procedural-asset-generation.md) ·
-[017 Versi plugin mengikuti isinya](docs/adr/ADR-017-plugin-version-follows-content.md)
+[017 Versi plugin mengikuti isinya](docs/adr/ADR-017-plugin-version-follows-content.md) ·
+[018 Rilis pertama dan direktori plugin Claude](docs/adr/ADR-018-release-and-plugin-directory.md) ·
+[019 Renderer ikon 3D offline](docs/adr/ADR-019-offline-3d-icon-renderer.md) ·
+[020 Skill alur kerja seluruh antarmuka](docs/adr/ADR-020-game-interface-pipeline-skill.md) ·
+[021 Isolasi input modal](docs/adr/ADR-021-modal-input-isolation.md) ·
+[022 Palet ikon](docs/adr/ADR-022-icon-palette.md) ·
+[023 Perencanaan atlas ikon dan cache sel](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
+[024 Model potion dan pedang, sel ikon golden](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
+[025 Workspace eval dan deskripsi yang mendahulukan pemicu](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)
 
 </details>
 
@@ -448,7 +457,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-291 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-448 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

@@ -282,7 +282,8 @@ RGblox **0.1.0** is its first release ([changelog](CHANGELOG.md)). Here is exact
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **401 automated tests**, **256 trigger + 24 outcome evals**, run in CI |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **448 automated tests**, run in CI on every pull request |
+| **Measured with a model** | Whether Claude loads the right skill and follows it, on a small fixture game with mocked tools | **258 trigger + 24 outcome evals**, run with `claude plugin eval` (not in CI; results in [`evals/README.md`](evals/README.md)) |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
 <details>
@@ -412,8 +413,8 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-013) |
-| [`evals/README.md`](evals/README.md) | Eval harness and the 255-case corpus (233 trigger + 22 outcome) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-025) |
+| [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
 
@@ -434,7 +435,15 @@ flowchart LR
 [014 Sound effects engine](docs/adr/ADR-014-sound-effects-engine.md) ·
 [015 Builder and pipeline upgrades](docs/adr/ADR-015-builder-and-pipeline-upgrades.md) ·
 [016 Procedural asset generation](docs/adr/ADR-016-procedural-asset-generation.md) ·
-[017 The plugin's version follows its content](docs/adr/ADR-017-plugin-version-follows-content.md)
+[017 The plugin's version follows its content](docs/adr/ADR-017-plugin-version-follows-content.md) ·
+[018 First release and the Claude plugin directory](docs/adr/ADR-018-release-and-plugin-directory.md) ·
+[019 Offline 3D icon renderer](docs/adr/ADR-019-offline-3d-icon-renderer.md) ·
+[020 The whole-interface workflow skill](docs/adr/ADR-020-game-interface-pipeline-skill.md) ·
+[021 Modal input isolation](docs/adr/ADR-021-modal-input-isolation.md) ·
+[022 Icon palette](docs/adr/ADR-022-icon-palette.md) ·
+[023 Icon atlas planning and the cell cache](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
+[024 Potion and sword models, golden icon cells](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
+[025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)
 
 </details>
 
@@ -448,7 +457,7 @@ npm run typecheck
 npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 291 tests
+npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 448 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs
