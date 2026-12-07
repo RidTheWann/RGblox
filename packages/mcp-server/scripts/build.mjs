@@ -3,17 +3,22 @@
 // to build if a bundled package is not under a permissive license on the allowlist (no copyleft in the bundle).
 // `node scripts/build.mjs --check` rebuilds into a temp dir and fails if any committed output differs, or if
 // THIRD_PARTY_NOTICES.md does not list a bundled package.
+// A build also stamps the Claude Code manifest's version with a hash of the plugin's files (ADR-017: Claude Code
+// updates an installed copy only when that version changes); --check fails while the stamp is stale.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CLAUDE_MANIFEST, pluginContentVersion, stampVersion } from "./plugin-version.ts";
+import { VERSION } from "../src/version.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = join(here, "..");
 const repo = join(pkg, "..", "..");
-const dist = join(repo, "plugins", "rgblox", "dist");
+const plugin = join(repo, "plugins", "rgblox");
+const dist = join(plugin, "dist");
 const check = process.argv.includes("--check");
 const outDir = check ? mkdtempSync(join(tmpdir(), "rgblox-build-")) : dist;
 
@@ -112,6 +117,11 @@ if (check) {
     }
   }
   rmSync(outDir, { recursive: true, force: true });
+  const want = pluginContentVersion(plugin, VERSION);
+  const have = JSON.parse(readFileSync(join(plugin, CLAUDE_MANIFEST), "utf8")).version;
+  if (have !== want) {
+    problems.push(`plugin version drift: plugins/rgblox/${CLAUDE_MANIFEST} has ${JSON.stringify(have)}, its files give "${want}" (Claude Code updates installed copies only when this version changes, ADR-017). Run: npm run build`);
+  }
 }
 
 if (problems.length) {
@@ -120,7 +130,9 @@ if (problems.length) {
 }
 if (!check) {
   writeFileSync(join(dist, "SHA256SUMS"), Object.entries(sums).map(([f, h]) => `${h}  ${f}`).join("\n") + "\n");
-  console.log(`built ${outputs.join(", ")}; ${sorted.length} bundled packages, licenses: ${[...new Set(sorted.map((p) => p.license))].sort().join(", ")}`);
+  const version = pluginContentVersion(plugin, VERSION);
+  const stamped = stampVersion(plugin, CLAUDE_MANIFEST, version);
+  console.log(`built ${outputs.join(", ")}; ${sorted.length} bundled packages, licenses: ${[...new Set(sorted.map((p) => p.license))].sort().join(", ")}; plugin version ${version}${stamped ? " (stamped)" : ""}`);
 } else {
   console.log(`no drift; ${sorted.length} bundled packages, all on the permissive allowlist`);
 }
