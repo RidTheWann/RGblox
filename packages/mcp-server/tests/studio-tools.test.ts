@@ -172,6 +172,33 @@ describe("guard mode in the server (ADR-012)", () => {
     }
   });
 
+  // A bare "guard bypass" read as "nothing will ask": eval transcripts showed Claude puzzled that the selftest was
+  // still refused in default permissions. The note says when the guard asks; `guard` keeps its values.
+  // An agent cannot see its session's permission mode. A bypass note that only said "unless the session runs with
+  // bypass permissions; then the agent confirms clean dry runs itself" was followed by a pull confirmed in the same
+  // turn as its dry run, unasked (eval runs of 2026-12-07): the note names the signal and the default.
+  it("rgblox_status says when its guard mode still asks", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const notes: Array<[NodeJS.ProcessEnv, RegExp, RegExp | undefined]> = [
+        [{ RGBLOX_GUARD: "bypass" }, /asks before risky calls unless Claude Code runs with bypass permissions/, undefined],
+        [{ RGBLOX_GUARD: "bypass" }, /"RGblox handoff" note/, undefined],
+        [{ RGBLOX_GUARD: "bypass" }, /Without that note, wait for the user's yes before confirming/, undefined],
+        [{}, /asks before risky calls/, /unless/],
+        [{ RGBLOX_GUARD: "handoff" }, /does not ask/, undefined],
+      ];
+      for (const [env, says, never] of notes) {
+        const ctx: ToolContext = { baseDir: dir, env, session: () => new StudioSession(new PlanOnlyTransport("test")) };
+        const r = parseResult(await toolCaller(ctx)("rgblox_status", {}));
+        assert.match(String(r.data.guard_note), says, JSON.stringify(env));
+        if (never) assert.doesNotMatch(String(r.data.guard_note), never, JSON.stringify(env));
+        assert.deepEqual(Object.keys(r.data).slice(3, 5), ["guard", "guard_note"]);
+      }
+    } finally {
+      cleanup(dir);
+    }
+  });
+
   it("server instructions wait for approval unless the session is handed off", () => {
     assert.equal(SERVER_INSTRUCTIONS, serverInstructions("ask"));
     assert.match(serverInstructions("ask"), /after user approval/);

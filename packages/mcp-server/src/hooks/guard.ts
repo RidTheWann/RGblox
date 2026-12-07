@@ -151,7 +151,8 @@ export function rawGuardMode(raw: string, env: Record<string, string | undefined
 
 /** Claude Code modes in which the user answers no prompts but still gets RGblox's: say what hands off instead. */
 const NO_PROMPT_MODES = new Set(["auto", "dontAsk"]);
-const BYPASS_HINT = " RGblox's guard asks in every permission mode except bypass permissions.";
+/** `"guard": "bypass"` in rgblox_status names this rule, not the session's mode: say which mode the session is in. */
+const bypassHint = (mode: string): string => ` RGblox's guard asks in every permission mode except bypass permissions; this session runs in ${mode}.`;
 const HANDOFF_DRY_RUN =
   "RGblox handoff (the user runs this session without permission prompts): apply this dry run's plan with the confirm value it returns, without asking. Settle conflicts, force and allow_delete_unmanaged yourself, then report what you applied and the snapshot id.";
 
@@ -187,7 +188,7 @@ export function decideGuard(input: HookInput, mode: GuardMode = "ask"): GuardDec
     if (!d.decision && !d.context && isRgbloxDryRun(input)) return { context: HANDOFF_DRY_RUN };
     return d;
   }
-  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${BYPASS_HINT}` } : d;
+  return d.decision === "ask" && input.permission_mode && NO_PROMPT_MODES.has(input.permission_mode) ? { ...d, reason: `${d.reason ?? ""}${bypassHint(input.permission_mode)}` } : d;
 }
 
 /** studio_push, studio_pull, snapshot_restore or studio_selftest on RGblox's server, called without confirm. */

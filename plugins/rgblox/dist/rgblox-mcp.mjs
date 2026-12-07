@@ -37222,6 +37222,13 @@ function parseGuardMode(raw) {
 function serverGuardMode(env) {
   return env.RGBLOX_GUARD?.trim().toLowerCase() === "bypass" ? "bypass" : parseGuardMode(env.RGBLOX_GUARD);
 }
+function guardNote(mode) {
+  if (mode === "bypass") {
+    return `RGblox's guard asks before risky calls unless Claude Code runs with bypass permissions; only then does an "RGblox handoff" note come with each prompt and dry run, and the agent confirms clean dry runs itself. Without that note, wait for the user's yes before confirming a plan.`;
+  }
+  if (mode === "handoff") return "The user handed approvals to the agent: RGblox's guard does not ask, and the agent confirms clean dry runs itself and reports what ran.";
+  return "RGblox's guard asks before risky calls, and the agent waits for the user's yes before it confirms a plan.";
+}
 
 // src/tools/context.ts
 import { existsSync as existsSync3 } from "node:fs";
@@ -59486,6 +59493,7 @@ function registerTools(server, ctx) {
       const session = ctx.session();
       out.transport = session.transport.describe();
       out.guard = serverGuardMode(ctx.env);
+      out.guard_note = guardNote(out.guard);
       let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject;
       try {

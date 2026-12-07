@@ -22,3 +22,16 @@ export function parseGuardMode(raw: string | undefined): GuardMode {
 export function serverGuardMode(env: Record<string, string | undefined>): ServerGuard {
   return env.RGBLOX_GUARD?.trim().toLowerCase() === "bypass" ? "bypass" : parseGuardMode(env.RGBLOX_GUARD);
 }
+
+/**
+ * One line for rgblox_status: when the guard in this mode still asks (a bare "bypass" reads as "never asks"). The
+ * agent cannot see its session's permission mode, so the bypass line names the signal it can see: the hook's
+ * "RGblox handoff" note on prompts and dry runs.
+ */
+export function guardNote(mode: ServerGuard): string {
+  if (mode === "bypass") {
+    return 'RGblox\'s guard asks before risky calls unless Claude Code runs with bypass permissions; only then does an "RGblox handoff" note come with each prompt and dry run, and the agent confirms clean dry runs itself. Without that note, wait for the user\'s yes before confirming a plan.';
+  }
+  if (mode === "handoff") return "The user handed approvals to the agent: RGblox's guard does not ask, and the agent confirms clean dry runs itself and reports what ran.";
+  return "RGblox's guard asks before risky calls, and the agent waits for the user's yes before it confirms a plan.";
+}

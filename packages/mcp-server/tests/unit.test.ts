@@ -327,6 +327,9 @@ describe("guard handoff mode (ADR-012)", () => {
       const d = studio("save_place", {}, "ask", { permission_mode });
       assert.equal(d.decision, "ask");
       assert.match(d.reason!, /every permission mode except bypass permissions/);
+      // Agents read `"guard": "bypass"` in rgblox_status as this session's mode and then could not explain the ask
+      // (selftest eval replies, 2026-12-07): the reason says which mode the session is in.
+      assert.match(d.reason!, new RegExp(`this session runs in ${permission_mode}`));
     }
     for (const permission_mode of ["default", "acceptEdits", "plan", undefined]) assert.doesNotMatch(studio("save_place", {}, "ask", { permission_mode }).reason!, /bypass/);
     assert.doesNotMatch(studio("open_cloud_invoke", publishes[0]!, "ask", { permission_mode: "auto" }).reason!, /bypass/);

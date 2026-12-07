@@ -3,7 +3,7 @@ import { dirname, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
-import { serverGuardMode } from "../core/guard-mode.ts";
+import { guardNote, serverGuardMode, type ServerGuard } from "../core/guard-mode.ts";
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, previewModel, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
@@ -81,6 +81,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       // ADR-012: "handoff" (Antigravity) lets the agent confirm clean dry runs without a yes; "bypass" (Claude Code) does
       // so only while the session runs with bypass permissions, as the guard notes on each dry run.
       out.guard = serverGuardMode(ctx.env);
+      out.guard_note = guardNote(out.guard as ServerGuard);
       let summary = `RGblox ${version}, transport ${session.transport.kind}, guard ${out.guard}`;
       let loadedProject: LoadedProject | undefined;
       try {
