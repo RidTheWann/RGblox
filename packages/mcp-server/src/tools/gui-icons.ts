@@ -1,7 +1,22 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { suggestIcon } from "../core/gui.ts";
-import { ATLAS_FORMAT, ATLAS_MAX_SIZE, ICON_CELLS, ICON_FINISHES, renderIconAtlas, sha256, type IconAtlasManifest, type IconFinish } from "../core/icon-atlas.ts";
+import {
+  ATLAS_FORMAT,
+  ATLAS_MAX_SIZE,
+  atlasPixels,
+  atlasSvgs,
+  encodeIconAtlas,
+  ICON_CELLS,
+  ICON_FINISHES,
+  planIconAtlas,
+  planPalette,
+  sha256,
+  type IconAtlasManifest,
+  type IconAtlasPlan,
+  type IconFinish,
+} from "../core/icon-atlas.ts";
+import { atlasRenderKey, IconCellCache } from "../core/icon-cache.ts";
 import { DEFAULT_ICON_INK, paletteNotes, parseIconColors, parseIconInk, parseIconPalette, type IconColorMap, type IconPalette } from "../core/icon-palette.ts";
 import { CONTENT_ICON_NAMES, ICON_NAMES, isIconName, SYSTEM_ICON_NAMES } from "../core/icons.ts";
 import { isPlainObject, prettyJson } from "../util/json.ts";
@@ -246,26 +261,39 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
   const paletteData = { palette: { ink: palette.ink, colors: palette.colors, source: palette.source }, ...(notes.length > 0 ? { palette_notes: notes } : {}) };
   const notesNote = notes.length > 0 ? ` ${notes.length} palette value(s) change nothing here (palette_notes).` : "";
 
-  let atlas;
+  let plan: IconAtlasPlan;
   try {
-    atlas = renderIconAtlas({ set, icons, finish, cell, ink: palette.ink, colors: palette.colors });
+    plan = planIconAtlas({ set, icons, finish, cell, ink: palette.ink, colors: palette.colors });
   } catch (e) {
     return fail((e as Error).message);
   }
+  // Cells come from the cell cache (ADR-023): memory for this session, .rgblox/cache on disk; only write runs store.
+  const cache = new IconCellCache({ root: rootAbs, persist: a.write === true });
+  const renderKey = atlasRenderKey(plan);
+  // The manifest's render_key is compared, never parsed: a malformed one simply never matches.
+  const sameRender = current.manifest !== undefined && current.manifest.render_key === renderKey;
   // The upload holds when the new sheet has the same pixels and layout as the one it was recorded for. PNG bytes are
-  // not compared: another zlib build can deflate the same pixels differently.
+  // not compared: another zlib build can deflate the same pixels differently. Only that question needs pixels: with no
+  // upload recorded, a changed PNG, or the very render recorded, nothing is drawn.
   const previous = current.manifest?.image;
-  const kept = Boolean(previous && !current.stale && current.manifest?.pixels === atlas.manifest.pixels);
+  const pngAbs = abs(rootAbs, paths.png);
+  const unchanged = a.write === true && sameRender && !current.stale && existsSync(pngAbs);
+  let sheet: { rgba: Uint8Array; pixels: string } | undefined;
+  if (previous && !current.stale && !sameRender) sheet = atlasPixels(plan, cache.source);
+  else if (a.write === true && !unchanged) sheet = atlasPixels(plan, cache.source);
+  const kept = Boolean(previous && !current.stale && (sameRender || current.manifest?.pixels === sheet?.pixels));
   const dropped = previous && !kept ? previous : undefined;
   const upload = kept ? "kept" : "needed";
   // SVGs of icons that leave the set were written by an earlier render; nothing else in the folder is touched.
   const svgDirAbs = abs(rootAbs, paths.svg_dir);
+  const inSet = new Set(plan.names);
   const svgsRemoved = existsSync(svgDirAbs)
     ? readdirSync(svgDirAbs)
-        .filter((file) => file.endsWith(".svg") && isIconName(file.slice(0, -4)) && !atlas.svgs[file.slice(0, -4)])
+        .filter((file) => file.endsWith(".svg") && isIconName(file.slice(0, -4)) && !inSet.has(file.slice(0, -4)))
         .sort()
     : [];
-  const [w, h] = atlas.manifest.size;
+  const [w, h] = plan.size;
+  const drawn = { cells_drawn: cache.stats.rendered, cells_reused: cache.stats.memory + cache.stats.disk };
 
   if (a.write !== true) {
     const uploadNote = kept
@@ -286,25 +314,46 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
         atlas: current.status,
         plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...(dropped ? { dropped_image: dropped } : {}), svgs_removed: svgsRemoved },
         ...paletteData,
+        ...drawn,
       },
     );
   }
 
+  // An unchanged atlas keeps its PNG (same pixels by its render key); the manifest and SVGs are written again as they
+  // were, so deleted SVGs come back.
   mkdirSync(svgDirAbs, { recursive: true });
-  writeFileSync(abs(rootAbs, paths.png), atlas.png);
-  writeFileSync(abs(rootAbs, paths.manifest), prettyJson(withImage(atlas.manifest, kept ? previous : undefined)));
-  for (const [name, svg] of Object.entries(atlas.svgs)) writeFileSync(join(svgDirAbs, `${name}.svg`), svg);
+  let manifest: IconAtlasManifest;
+  let bytes: number;
+  let svgs: Record<string, string>;
+  if (unchanged) {
+    const old = current.manifest!;
+    manifest = { format: ATLAS_FORMAT, set: plan.set, finish, cell, size: plan.size, sha256: old.sha256, pixels: old.pixels, palette: planPalette(plan), render_key: renderKey, icons: plan.icons };
+    bytes = statSync(pngAbs).size;
+    svgs = atlasSvgs(plan);
+  } else {
+    const atlas = encodeIconAtlas(plan, sheet!);
+    writeFileSync(pngAbs, atlas.png);
+    manifest = { ...atlas.manifest, render_key: renderKey };
+    bytes = atlas.png.length;
+    svgs = atlas.svgs;
+  }
+  writeFileSync(abs(rootAbs, paths.manifest), prettyJson(withImage(manifest, kept ? previous : undefined)));
+  for (const [name, svg] of Object.entries(svgs)) writeFileSync(join(svgDirAbs, `${name}.svg`), svg);
   for (const file of svgsRemoved) rmSync(join(svgDirAbs, file));
+  cache.flush();
   const next = kept
     ? "Same image as before: upload kept."
     : dropped
       ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.`
       : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
-  return ok(`Rendered ${icons.length} icons (${finish}, ${cell}px cells) into ${paths.png} (${w}x${h}, ${Math.ceil(atlas.png.length / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs. ${next}${notesNote}`, {
+  const done = unchanged
+    ? `Unchanged: ${paths.png} already holds these ${icons.length} icons (${finish}, ${cell}px cells, ${w}x${h}); nothing was rendered, and ${paths.manifest} and the SVGs were written again.`
+    : `Rendered ${icons.length} icons (${finish}, ${cell}px cells${drawn.cells_reused > 0 ? `; ${drawn.cells_drawn} drawn, ${drawn.cells_reused} reused` : ""}) into ${paths.png} (${w}x${h}, ${Math.ceil(bytes / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs.`;
+  return ok(`${done} ${next}${notesNote}`, {
     files: paths,
     size: [w, h],
-    bytes: atlas.png.length,
-    sha256: atlas.manifest.sha256,
+    bytes,
+    sha256: manifest.sha256,
     finish,
     cell,
     icons: icons.length,
@@ -312,5 +361,7 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
     ...(dropped ? { dropped_image: dropped } : {}),
     svgs_removed: svgsRemoved,
     ...paletteData,
+    ...(unchanged ? { unchanged: true } : {}),
+    ...drawn,
   });
 }

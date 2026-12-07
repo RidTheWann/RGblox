@@ -15,6 +15,11 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   mode: "icons"` accepts `icon_ink` and per-icon `icon_colors`, and reads `icon_palette` from `assets/ui/style.json`
   when they are not given; the manifest records the palette used. Malformed colours are refused, colours that change
   nothing are listed in `palette_notes`, and atlases rendered without a palette come out exactly as before.
+- **Icons**: icon renders reuse what is already drawn ([ADR-023](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md)).
+  A dry run no longer renders the sheet unless it must compare pixels with a recorded upload, an unchanged write
+  draws nothing, and a colour change redraws one icon: with the `render` finish at 128 px these went from about 12 s
+  to under a quarter of a second. Finished cells are cached in memory and under `.rgblox/cache/icons/`; a first
+  render takes as long as before.
 - **Skills**: `game-ui-pipeline` ([ADR-020](docs/adr/ADR-020-game-interface-pipeline-skill.md)), the owner's
   whole-interface workflow: project analysis, a style spec and an asset registry under `assets/ui/`, an asset plan
   with RGblox's free offline sources first and paid generation only after the owner approves its cost (also rule 8),

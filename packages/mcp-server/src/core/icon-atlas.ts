@@ -3,7 +3,7 @@ import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
 import { iconScene } from "./icon-models.ts";
 import { DEFAULT_ICON_INK, parseIconColors, parseIconInk, type IconColorMap, type IconPalette } from "./icon-palette.ts";
 import { renderScene } from "./icon-render.ts";
-import { ICON_GRID, ICONS, iconRoleColor, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
+import { ICON_GRID, ICONS, iconRoleColor, isIconName, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
   blurReach,
@@ -69,6 +69,11 @@ export interface IconAtlasManifest {
    * manifests written before palettes, which were all rendered with the default ink and colours.
    */
   palette?: IconPalette;
+  /**
+   * sha256 of the drawing code, the layout and every cell's inputs (ADR-023), written by `gui_build`: a render with the
+   * same key has the same pixels, so it is not drawn again. Absent in manifests written before it.
+   */
+  render_key?: string;
   /** `rbxassetid://...` once the PNG is uploaded; absent until then. */
   image?: string;
   icons: Record<string, { offset: [number, number]; size: [number, number] }>;
@@ -408,13 +413,26 @@ export function atlasCapacity(cell: number): number {
   return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
 }
 
+/** A checked atlas request and its layout: everything that decides the sheet's pixels, before any is drawn. */
+export interface IconAtlasPlan {
+  set: string;
+  names: readonly string[];
+  finish: IconFinish;
+  cell: number;
+  ink: string;
+  colors: IconColorMap;
+  size: [number, number];
+  icons: IconAtlasManifest["icons"];
+}
+
 /**
- * Renders the atlas. Throws when the icons do not fit a 1024 px sheet at the chosen cell size, or when the ink or a
- * per-icon colour is not a hex colour (or names an unknown icon or role). The manifest records the palette used.
+ * Checks an atlas request and lays out its sheet without drawing anything. Throws when an icon is unknown or listed
+ * twice, the finish or cell is not one of the known ones, the icons do not fit a 1024 px sheet at that cell size, or
+ * the ink or a per-icon colour is not a hex colour (or names an unknown icon or role).
  */
-export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
+export function planIconAtlas(opts: IconAtlasOptions = {}): IconAtlasPlan {
   const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
-  const unknown = names.filter((n) => !ICONS[n]);
+  const unknown = names.filter((n) => !isIconName(n));
   if (unknown.length > 0) throw new Error(`unknown icon(s): ${unknown.join(", ")}`);
   const cell = opts.cell ?? 128;
   if (!(ICON_CELLS as readonly number[]).includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
@@ -427,7 +445,6 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
   if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
   const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
   if ("error" in inkOk) throw new Error(inkOk.error);
-  const ink = inkOk.ink;
   let colors: IconColorMap = {};
   if (opts.colors !== undefined) {
     const parsed = parseIconColors(opts.colors, "colors");
@@ -435,39 +452,82 @@ export function renderIconAtlas(opts: IconAtlasOptions = {}): IconAtlas {
     colors = parsed.colors;
   }
   // Tight sheet: a short set is one row as wide as its icons, so the upload carries no empty cells.
-  const rows = Math.ceil(names.length / columns);
-  const w = Math.min(names.length, columns) * cell;
-  const h = rows * cell;
-  const sheet = newImage(w, h);
   const icons: IconAtlasManifest["icons"] = {};
-  const svgs: Record<string, string> = {};
   names.forEach((name, i) => {
-    const def = ICONS[name]!;
-    const x = (i % columns) * cell;
-    const y = Math.floor(i / columns) * cell;
-    const img = renderCell(def, cell, finish, ink, colors[name]);
-    for (let row = 0; row < cell; row++) sheet.px.set(img.px.subarray(row * cell * 4, (row + 1) * cell * 4), ((y + row) * w + x) * 4);
-    icons[name] = { offset: [x, y], size: [cell, cell] };
-    svgs[name] = iconSvg(name, { ink, colors: colors[name] });
+    icons[name] = { offset: [(i % columns) * cell, Math.floor(i / columns) * cell], size: [cell, cell] };
   });
-  const rgba = toRgba8(sheet);
-  const png = encodePng(w, h, rgba);
-  const pixels = sha256(Buffer.concat([Buffer.from(JSON.stringify({ finish, cell, size: [w, h], icons })), rgba]));
+  const size: [number, number] = [Math.min(names.length, columns) * cell, Math.ceil(names.length / columns) * cell];
+  return { set: opts.set ?? "icons", names, finish, cell, ink: inkOk.ink, colors, size, icons };
+}
+
+/** One finished cell of a plan as straight RGBA8 bytes (`cell` x `cell` x 4): the expensive step. */
+export function renderCellRgba(plan: IconAtlasPlan, name: string): Uint8Array {
+  return toRgba8(renderCell(ICONS[name]!, plan.cell, plan.finish, plan.ink, plan.colors[name]));
+}
+
+/** Where a sheet's cells come from: rendered here, or a cache's copy of the same bytes (`icon-cache.ts`). */
+export type CellSource = (plan: IconAtlasPlan, name: string) => Uint8Array;
+
+/**
+ * The sheet's RGBA8 bytes, cell by cell, and its `pixels` identity: sha256 of the finish, cell, size and layout, then
+ * the bytes. Cells convert to RGBA8 pixel by pixel, so assembling converted cells gives the bytes of converting the
+ * assembled sheet.
+ */
+export function atlasPixels(plan: IconAtlasPlan, cells: CellSource = renderCellRgba): { rgba: Uint8Array; pixels: string } {
+  const [w, h] = plan.size;
+  const rgba = new Uint8Array(w * h * 4);
+  const stride = plan.cell * 4;
+  for (const name of plan.names) {
+    const img = cells(plan, name);
+    if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
+    const [x, y] = plan.icons[name]!.offset;
+    for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
+  }
+  const pixels = createHash("sha256")
+    .update(JSON.stringify({ finish: plan.finish, cell: plan.cell, size: plan.size, icons: plan.icons }))
+    .update(rgba)
+    .digest("hex");
+  return { rgba, pixels };
+}
+
+/** The SVG of every icon in a plan, in its colours (SVGs have no finish). */
+export function atlasSvgs(plan: IconAtlasPlan): Record<string, string> {
+  return Object.fromEntries(plan.names.map((name) => [name, iconSvg(name, { ink: plan.ink, colors: plan.colors[name] })]));
+}
+
+/** The palette a plan renders with, as manifests record it: the ink, and per-icon colours when any are set. */
+export function planPalette(plan: IconAtlasPlan): IconPalette {
+  return { ink: plan.ink, ...(Object.keys(plan.colors).length > 0 ? { colors: plan.colors } : {}) };
+}
+
+/** PNG, SVGs and manifest of an assembled sheet. */
+export function encodeIconAtlas(plan: IconAtlasPlan, sheet: { rgba: Uint8Array; pixels: string }): IconAtlas {
+  const [w, h] = plan.size;
+  const png = encodePng(w, h, sheet.rgba);
   return {
     png,
-    svgs,
+    svgs: atlasSvgs(plan),
     manifest: {
       format: ATLAS_FORMAT,
-      set: opts.set ?? "icons",
-      finish,
-      cell,
+      set: plan.set,
+      finish: plan.finish,
+      cell: plan.cell,
       size: [w, h],
       sha256: sha256(png),
-      pixels,
-      palette: { ink, ...(Object.keys(colors).length > 0 ? { colors } : {}) },
-      icons,
+      pixels: sheet.pixels,
+      palette: planPalette(plan),
+      icons: plan.icons,
     },
   };
+}
+
+/**
+ * Renders the atlas: plan, cells, sheet, PNG. Throws as `planIconAtlas` does. `cells` may serve cells from a cache;
+ * the result is the same bytes either way. The manifest records the palette used.
+ */
+export function renderIconAtlas(opts: IconAtlasOptions = {}, cells?: CellSource): IconAtlas {
+  const plan = planIconAtlas(opts);
+  return encodeIconAtlas(plan, atlasPixels(plan, cells));
 }
 
 export function sha256(buf: Uint8Array): string {

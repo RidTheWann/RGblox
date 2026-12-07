@@ -47,14 +47,15 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 | `sticker` | white rim and a soft shadow |
 | `silhouette` | one colour (white by default), inner details cut out |
 | `duotone` | two tones of one colour |
-| `render` | an offline 3D render: content icons as modelled objects seen from above and a little to the right, studio light, soft shading and materials, no outline; system icons as grey bevelled shapes that still tint. A sheet takes seconds to render (the dry run renders it too) |
+| `render` | an offline 3D render: content icons as modelled objects seen from above and a little to the right, studio light, soft shading and materials, no outline; system icons as grey bevelled shapes that still tint. A new sheet takes seconds to render; cells already drawn are reused |
 
 Atlas steps:
 
 1. `gui_build` `{ "mode": "icons" }`: dry run; lists the names and the atlas status (`not-rendered`, `rendered`,
-   `uploaded`, `changed`, or `invalid` with the reason). It renders the sheet in memory and reports the `plan`: its
-   size, whether a recorded upload stays or would be dropped, and the SVGs of icons that leave the set, which a write
-   deletes; and the `palette` it would use.
+   `uploaded`, `changed`, or `invalid` with the reason). It reports the `plan`: its size, whether a recorded upload
+   stays or would be dropped, and the SVGs of icons that leave the set, which a write deletes; and the `palette` it
+   would use. It draws nothing unless an upload is recorded and the request differs from the recorded render, and
+   then only cells not drawn before.
 2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_finish`, `icon_cell` 64/96/128, `icon_set`,
    `icon_ink`, `icon_colors`): writes `assets/ui/icons/icons.png`, `icons.json` and `icons/<name>.svg`.
 3. The owner uploads the PNG once with Roblox's `upload_image`. The asset is permanent, so ask first.
@@ -65,7 +66,10 @@ Rendering again keeps the finish, cell and palette the manifest records unless a
 style spec) ask for others.
 With the same icons, finish and cell it gives the same pixels and keeps the recorded id. Pixels and cell
 layout are compared, not PNG bytes, so another zlib build does not force a new upload; any other render drops the id
-(upload again). If the PNG changes after its manifest was written, builds fall back to native icons and say so; a
+(upload again). Finished cells are cached, in memory for the session and in `.rgblox/cache/icons/` (safe to delete)
+for later ones: a write with nothing changed draws nothing and keeps the PNG (`unchanged: true`), and a colour change
+redraws only that icon; replies count `cells_drawn` and `cells_reused`. If the PNG changes after its manifest was
+written, builds fall back to native icons and say so; a
 malformed manifest is never read, and QA names the field that is wrong. Every cell keeps a clear transparent border
 (2 px at 64, 3 at 96, 4 at 128), outlines and shadows included, so cells never bleed into each other.
 
