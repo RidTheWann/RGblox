@@ -22,7 +22,10 @@ scales and cleans it up.
 ## Workflow
 
 1. `project_inspect` for the folder mapped to `ReplicatedStorage` (default `src/shared`).
-2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules.
+2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules,
+   listed hardest to make by hand first with a `craft` level (`master` to `basic`) and a `craft_ladder`. Match the
+   level to the moment: a big ultimate earns a `master` preset; a frequent small effect wants a `basic` or
+   `intermediate` one.
 3. Dry run: `preset` (+ `variant`: aura variants for `mutation-aura`, `ink` for mesh presets), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
 4. Look at it: `vfx_build mode="preview"` with the same arguments returns PNG frames across the effect (one-shots)
@@ -84,7 +87,7 @@ random variants kept upright), `smoke-puff` (plays once over a particle's life),
 2. The owner uploads each PNG (Asset Manager > Import) and gives you its image id (not a decal id).
 3. `vfx_build mode="textures" texture="flame" asset="rbxassetid://<id>" write=true` records it; the id is kept only
    while the pixels match.
-4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`, set on 36 preset emitters) use it with its
+4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`; 133 preset emitters name one) use it with its
    flipbook settings; unrecorded sheets fall back to the built-in texture.
 
 ## Generated meshes and ink variants

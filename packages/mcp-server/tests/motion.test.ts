@@ -239,6 +239,16 @@ describe("vfx engine", () => {
     assert.equal(Object.keys(AURA_VARIANTS).length, 17);
   });
 
+  it("layers and stages every preset: three or more layers, and one-shots play in beats, not all at once", () => {
+    for (const preset of VFX_PRESET_NAMES) {
+      const meta = JSON.parse(String(compileVfx({ preset }).model.attributes?.RGbloxVfx)) as { loop: boolean; timeline: Array<{ t: number; type: string }> };
+      // Counted without recorded meshes: the particles, beams and trails alone must carry the effect.
+      const layers = compileVfx({ preset }).qa.emitterCount;
+      assert.ok(layers >= 3, `${preset} has ${layers} layer(s)`);
+      if (!meta.loop) assert.ok(new Set(meta.timeline.filter((e) => e.type !== "sound").map((e) => e.t)).size >= 2, `${preset} fires everything at once`);
+    }
+  });
+
   it("gives every mutation-aura variant the flame sheath and a signature of its own, not a recolour", () => {
     const emittersOf = (variant: string): RojoModelNode[] => (compileVfx({ preset: "mutation-aura", variant }).model.children ?? []).flatMap((c) => (c.className === "ParticleEmitter" ? [c] : (c.children ?? []).filter((d) => d.className === "ParticleEmitter")));
     const shapes = new Set<string>();
@@ -497,7 +507,9 @@ describe("vfx engine", () => {
     assert.ok(bursts(timeline("explosion"), "Smoke")[0]! > bursts(timeline("explosion"), "Core")[0]!);
     const smoke = JSON.stringify(boom.model).match(/"name":"Smoke","className":"ParticleEmitter".*?"ZOffset":(-?[\d.]+)/);
     assert.ok(smoke && Number(smoke[1]) < 0, "smoke sorts behind the fire");
-    assert.equal(boom.qa.estimatedPeakParticles, 1 + 14 + 12 + 30 + 1);
+    // At 0.3 s the second smoke puff lands while the core, fireball, sparks, debris, ground ring, first smoke and
+    // embers are still alive (the camera-facing shock ring has gone).
+    assert.equal(boom.qa.estimatedPeakParticles, 1 + 14 + 16 + 30 + 1 + 12 + 14 + 5);
   });
 
   it("puts energy-beam's impact sparks on the beam's moving end", () => {
@@ -509,8 +521,8 @@ describe("vfx engine", () => {
     visit(compileVfx({ preset: "energy-beam", scale: 2 }).model);
     const ends = all.filter((n) => n.className === "Attachment" && n.attributes?.RGbloxEnd === true);
     const pos = (n: RojoModelNode): number[] => (n.properties?.CFrame as { CFrame: { position: number[] } }).CFrame.position;
-    assert.equal(ends.length, 3);
-    assert.ok(ends.some((n) => n.children?.[0]?.name === "Impact"));
+    assert.equal(ends.length, 5);
+    for (const name of ["Impact", "Scorch", "Haze"]) assert.ok(ends.some((n) => n.children?.[0]?.name === name), name);
     for (const e of ends) assert.deepEqual(pos(e), [0, 0, -40], "every end starts at the scaled beam end");
   });
 
@@ -571,8 +583,8 @@ describe("vfx QA peak particles (timeline-aware)", () => {
     assert.equal(peak({ emitters, duration: 2, timeline: [{ t: 0, type: "burst", target: "A" }, { t: 1, type: "burst", target: "B" }] }), 100);
     // The same emitter burst twice (an echo ring) counts both waves.
     assert.equal(peak({ emitters: [burst("Wave", 1, 0.45)], duration: 1, timeline: [{ t: 0, type: "burst", target: "Wave" }, { t: 0.09, type: "burst", target: "Wave" }] }), 2);
-    // fireworks: the rocket tail is still alive when the shell and glitter burst 0.62 s later.
-    assert.equal(compileVfx({ preset: "fireworks" }).qa.estimatedPeakParticles, 34 + 70 + 40 + 1);
+    // fireworks: the rocket tail is still alive when the shell, glitter, flash and ring burst 0.62 s later.
+    assert.equal(compileVfx({ preset: "fireworks" }).qa.estimatedPeakParticles, 34 + 70 + 40 + 1 + 1);
   });
 
   it("uses each emitter's own lifetime", () => {
@@ -684,6 +696,12 @@ describe("motion tools", () => {
     const ctx = ctxFor(dir);
     try {
       assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /47 presets, 17 aura variants, 11 timeline events, 15 QA rules/);
+      const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
+      assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
+      assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
+      for (const [level, names] of Object.entries(listing.craft_ladder)) assert.ok(names.length > 0, `no ${level} preset`);
+      const order = Object.keys(listing.presets);
+      assert.ok(order.indexOf("lightning-dash") < order.indexOf("hit-spark") && order.indexOf("hit-spark") < order.indexOf("rain"));
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
@@ -1089,7 +1107,7 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
       assert.equal(out.beams, 2);
       assert.equal(out.linked, 2);
       // VfxPlayer moves every RGbloxEnd attachment to options.to: both beam ends and the Impact sparks.
-      assert.deepEqual(out.ends, ["Impact", "beam-end", "beam-end"]);
+      assert.deepEqual(out.ends, ["Haze", "Impact", "Scorch", "beam-end", "beam-end"]);
       assert.equal(out.ks, "KeyframeSequence");
       assert.ok(out.keyframes >= 5);
       assert.equal(out.markers, 3);

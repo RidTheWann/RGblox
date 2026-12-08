@@ -7,7 +7,7 @@ import { compileAnim, compileAnimGraph, compileIkDriver, type AnimBuildSpec, typ
 import { ANIM_GENERATOR_NAMES, ANIM_GENERATORS, ANIM_PACK_NAMES, ANIM_PACKS, ANIM_STYLE_NAMES, type GeneratorName, type PackName } from "../core/anim-generators.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import type { RojoModelNode } from "../core/model3d.ts";
-import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
+import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_CRAFT_LEVELS, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
 import { renderVfxPreview, type PreviewView } from "../core/vfx-preview.ts";
 import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, MESH_FORMAT, recordMesh, renderMeshSet, type GenMeshName, type MeshManifest } from "../core/vfx-meshes.ts";
 import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GeneratedTexture, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
@@ -469,8 +469,11 @@ function meshNote(pending: GenMeshName[]): Record<string, unknown> {
 export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Promise<ToolResult> {
   const mode = (a.mode as string | undefined) ?? "build";
   if (mode === "presets") {
-    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n) => [n, { family: VFX_PRESETS[n].family, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description, ...(VFX_PRESETS[n].variants ? { variants: Object.fromEntries(Object.entries(VFX_PRESETS[n].variants!).map(([v, d]) => [v, d.description])) } : {}) }]));
+    const byCraft = [...VFX_PRESET_NAMES].sort((x, y) => presetCraft(y).score - presetCraft(x).score);
+    const presets = Object.fromEntries(byCraft.map((n) => [n, { family: VFX_PRESETS[n].family, craft: presetCraft(n).label, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description, ...(VFX_PRESETS[n].variants ? { variants: Object.fromEntries(Object.entries(VFX_PRESETS[n].variants!).map(([v, d]) => [v, d.description])) } : {}) }]));
     return ok(`VFX presets: ${VFX_PRESET_NAMES.length} presets, ${Object.keys(AURA_VARIANTS).length} aura variants, ${VFX_TIMELINE_TYPES.length} timeline events, ${VFX_QA_RULES.length} QA rules.`, {
+      craft_ladder: Object.fromEntries([...VFX_CRAFT_LEVELS].reverse().map((l) => [l, byCraft.filter((n) => presetCraft(n).label === l)])),
+      craft_note: "Presets are listed hardest to make by hand first. Pick by the moment and the family; a basic preset is the right choice for a small, frequent effect.",
       presets,
       aura_variants: Object.keys(AURA_VARIANTS),
       textures: VFX_TEXTURES,
