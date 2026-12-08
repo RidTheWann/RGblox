@@ -208,6 +208,12 @@ format (`.model.json` or Luau builder) used.
    rise outward from the body (the Cylinder emission assumption) or sideways, and compare with
    `vfx_build mode="preview" preset="power-aura"`. Repeat with `palette` `{"primary":"#5fe3ff","secondary":"#1f6bff","accent":"#ffffff"}`
    (a blue aura with white lightning), and record the frame rate with two auras playing.
+10. Record `swoosh.png` (as in 9) and ask for `cross-slash`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("cross-slash", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
+    Expected (ADR-031): two diagonal blades cut an X in front of the character, the second a beat after the first,
+    each with a hard bright edge and a streaked body (not a flat band) that thins from its tail; a flash and ring
+    where they cross. Record which side of each blade the bright edge is on (the preview assumes the texture's top on
+    the beam's left seen from its tail) and compare with `vfx_build mode="preview" preset="cross-slash"`.
 
 ## 15. GUI icons and the icon atlas
 

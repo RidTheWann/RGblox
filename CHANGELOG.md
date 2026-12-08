@@ -9,6 +9,9 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 - **VFX**: generated sheets can texture Beams and Trails: `swoosh`, a slash blade with a hard edge, streaked body and
   speed lines, stretched along the ribbon once recorded (plain until then); the preview draws it
   ([ADR-031](docs/adr/ADR-031-slash-pack-ribbon-textures.md)).
+- **VFX**: new `cross-slash` preset: two diagonal blades cut an X in front of the character, the second a beat after
+  the first, each a `swoosh`-textured body around a white-hot core that thins tail-first, with a flash, ring, spark
+  streaks and a dark smear where they cross (ADR-031). How it looks in Studio is unverified (VERIFY step 14.10).
 - **VFX**: new `power-aura` preset, an anime power-up aura for a character: a towering sheath of sharp flame spikes
   fanning out around the body, low spikes splaying at the feet, lightning crawling over the body, debris and motes
   rising and a pulsing ground ring; gold with blue lightning by default, any colours through `palette` (`accent`

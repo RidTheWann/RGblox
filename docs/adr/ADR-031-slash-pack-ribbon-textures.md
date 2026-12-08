@@ -32,12 +32,18 @@ Option 2, in stages.
   `TextureMode` `Stretch`. The preview draws a recorded ribbon sheet along the ribbon (texture top on the ribbon's
   left seen from its tail). Existing presets are unchanged: `slash-arc`'s widths taper with the blade's own taper
   into a sliver, and the owner already uses it in a game.
+- Stage 2: `cross-slash` (combat, 0.6 s, facing the root's -Z): two diagonal blade beams with `swoosh` and white-hot
+  core beams, the second enabled 0.07 s after the first, each thinning tail-first as `slash-arc` does; only the tail's
+  curve control point bows the cut, so the head stays a clean point. On the second cut: a flash, a camera-facing ring,
+  spark streaks and star glints, a light pop and a small shake; a dark non-additive smear swells behind.
 
 ## Evidence
 
 - Stage 1: the ADR-016 sheet test covers `swoosh`; a new test checks that a recorded sheet gives a Beam and a Trail
   its id with `Stretch` and that they stay plain until recorded; the preview test checks that a recorded ribbon sheet
   is drawn (no "not drawn" note, less coverage than a flat band).
+- Stage 2: a new test checks the four camera-facing beams, the second cut's timing, the flash on it, tail-first
+  thinning and the recorded blade texture; grade A with no issues, peak 40 particles.
 
 ## Consequences
 

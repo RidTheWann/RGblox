@@ -234,7 +234,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 37);
+    assert.equal(VFX_PRESET_NAMES.length, 38);
     assert.equal(Object.keys(AURA_VARIANTS).length, 14);
   });
 
@@ -274,6 +274,30 @@ describe("vfx engine", () => {
     }
     // magic-aura keeps its own soft glow aura.
     assert.ok(!compileVfx({ preset: "magic-aura" }).model.children?.some((c) => c.name === "Wisps"));
+  });
+
+  it("cross-slash cuts an X: two swoosh blades a beat apart that thin tail-first, with a flash where they cross", () => {
+    const res = compileVfx({ preset: "cross-slash" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const beams = nodes(res.model).filter((n) => n.className === "Beam");
+    assert.deepEqual(beams.map((b) => b.name).sort(), ["Slash1", "Slash1Core", "Slash2", "Slash2Core"]);
+    for (const b of beams) assert.equal(b.properties?.FaceCamera, true, b.name);
+    const at = (type: string, target: string): number => meta.timeline.find((e: { type: string; target?: string }) => e.type === type && e.target === target)?.t;
+    assert.equal(nodes(res.model).find((n) => n.name === "Slash2")!.properties?.Enabled, false);
+    assert.equal(at("enable", "Slash2"), 0.07);
+    assert.equal(at("burst", "Flash"), 0.07, "the flash lands on the second cut");
+    for (const blade of ["Slash1", "Slash2"]) {
+      const tweens = meta.timeline.filter((e: { type: string; target?: string }) => e.type === "tween" && e.target === blade);
+      const end = (prop: string): number => tweens.filter((e: { prop: string }) => e.prop === prop).map((e: { t: number; duration: number }) => e.t + e.duration)[0];
+      assert.ok(end("Width0") < end("Width1"), `${blade} thins from its tail`);
+    }
+    const set = renderTextureSet();
+    const generated = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const up = nodes(compileVfx({ preset: "cross-slash", generated }).model).filter((n) => n.name === "Slash1" || n.name === "Slash2");
+    for (const b of up) assert.equal(b.properties?.Texture, "rbxassetid://47", b.name);
   });
 
   it("power-aura layers spike flames, a foot fan, body lightning, debris and a ground ring, and uses the recorded sheets", () => {
@@ -615,7 +639,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /37 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /38 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });

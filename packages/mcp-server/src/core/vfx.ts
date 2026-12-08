@@ -169,6 +169,7 @@ export type VfxPresetName =
   | "hit-spark"
   | "slap-impact"
   | "slash-arc"
+  | "cross-slash"
   | "impact-shockwave"
   | "explosion"
   | "muzzle-flash"
@@ -589,6 +590,59 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0.3, type: "disable", target: "Arc" },
     ],
   },
+  "cross-slash": (() => {
+    // Two diagonal blades cut an X in front of the root (-Z), the second 0.07 s after the first; each is a textured
+    // body (swoosh once recorded) around a white-hot core and thins tail-first. Where they cross: a flash, a ring, spark
+    // streaks along the cuts and a dark smear behind.
+    const blade = (name: string, from: Vec3, to: Vec3, bow: number, t0: number): { emitters: EmitterSpec[]; timeline: TimelineEvent[] } => ({
+      emitters: [
+        { name, type: "beam", generated: "swoosh", from, to, curve: [bow, 0], width: [0.6, 2.4], segments: 24, transparency: [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]], color: [[0, "secondary"], [0.55, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: t0 === 0 },
+        { name: `${name}Core`, type: "beam", from, to, curve: [bow, 0], width: [0.04, 0.45], segments: 24, transparency: [[0, 1], [0.5, 0], [0.92, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: t0 === 0 },
+      ],
+      timeline: [
+        ...(t0 > 0 ? [{ t: t0, type: "enable" as const, target: name }, { t: t0, type: "enable" as const, target: `${name}Core` }] : []),
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width1", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: t0 + 0.2, type: "disable", target: `${name}Core` },
+        { t: t0 + 0.36, type: "disable", target: name },
+      ],
+    });
+    // The bow pulls only the tail's control point inward along the cut, so the head stays a clean point.
+    const a = blade("Slash1", [-4.5, 3.5, -3], [4.5, -3, -3], 2, 0);
+    const b = blade("Slash2", [4.5, 3.5, -3], [-4.5, -3, -3], -2, 0.07);
+    return {
+      family: "combat",
+      description: "Cross slash: two diagonal blades cut an X in front of the root (-Z), the second a beat after the first, each a textured body around a white-hot core that thins tail-first; a flash, ring and spark streaks where they cross and a dark smear behind. Blades use the swoosh sheet once recorded.",
+      palette: { primary: "#ff3b5c", secondary: "#9c0020", accent: WHITE },
+      loop: false,
+      duration: 0.6,
+      emitters: [
+        ...a.emitters,
+        ...b.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 4.5, 0.14), offset: [0, 0.3, -3] },
+        { ...RING("Ring", "primary", 1, 7, 0.3, false), offset: [0, 0.3, -3] },
+        { name: "Sparks", generated: "dot", burst: 18, rate: 0, offset: [0, 0.3, -3], lifetime: [0.18, 0.4], speed: [18, 34], spread: [180, 180], size: [[0, 0.32], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 5 },
+        { name: "Glints", generated: "star", burst: 6, rate: 0, offset: [0, 0.3, -3], lifetime: [0.3, 0.5], speed: [3, 8], spread: [180, 180], size: [[0, 0.5], [0.3, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1, drag: 4 },
+        { name: "Smear", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, 0.3, -2.6], lifetime: [0.35, 0.55], speed: [2, 5], spread: [180, 180], size: [[0, 1.5], [0.4, 3.6], [1, 4.4]], transparency: [[0, 1], [0.15, 0.35], [1, 1]], color: "#2a0008", texture: "smoke", lightEmission: 0, lightInfluence: 0.3, rotation: [0, 360], zOffset: -1, drag: 3 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 0.3, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...a.timeline,
+        ...b.timeline,
+        { t: 0.07, type: "burst", target: "Flash" },
+        { t: 0.07, type: "burst", target: "Ring" },
+        { t: 0, type: "burst", target: "Sparks", count: 8 },
+        { t: 0.07, type: "burst", target: "Sparks" },
+        { t: 0.07, type: "burst", target: "Glints" },
+        { t: 0.1, type: "burst", target: "Smear" },
+        { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
+        { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
