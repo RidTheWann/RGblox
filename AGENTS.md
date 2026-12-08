@@ -1,9 +1,9 @@
 # Working on RGblox (instructions for AI agents and contributors)
 
-This file is the single source of the repository's rules for every coding agent (Claude Code reads it through
-`CLAUDE.md`; Codex and other agents read it directly) and for human contributors (`CONTRIBUTING.md`). Edit rules here,
-not in copies. `plugins/rgblox/rules/AGENTS.md` is plugin content shipped to users' game projects, not guidance for
-working on this repository.
+This file is the single source of the repository's rules for both supported agents and for human contributors
+(`CONTRIBUTING.md`): Claude Code reads it through `CLAUDE.md`, and Google Antigravity reads it directly as an always-on
+workspace rule. Edit rules here, not in copies. `plugins/rgblox/rules/AGENTS.md` is plugin content shipped to users'
+game projects, not guidance for working on this repository.
 
 RGblox is a dual-provider plugin marketplace and plugin (`plugins/rgblox/`, supporting both Claude Code via
 `.claude-plugin/` and Google Antigravity via `.antigravity-plugin/`) with its MCP server source (`packages/mcp-server/`).
@@ -12,9 +12,11 @@ Studio, files or the network.
 
 ## Engineering philosophy: the smallest correct change
 
-Simplicity first, correctness second, maintainability third; complexity only when proven necessary. The best change
-is the smallest one that correctly meets the actual request and keeps everything that works working. Every
-abstraction, dependency, file and layer is a maintenance cost; add one only with a concrete, current reason.
+Build the simplest correct and safe solution that satisfies the actual requirement. Priorities, in order: correctness
+and safety; simplicity; maintainability and clarity; extensibility only when a demonstrated requirement needs it. The
+best change is the smallest one that correctly and safely meets the actual request and keeps everything that works
+working. Every abstraction, dependency, file and layer is a maintenance cost; add one only with a concrete, current
+reason.
 
 Before changing code:
 
@@ -51,7 +53,8 @@ Scope:
   optimisation first shows the bottleneck (a measurement or other evidence), then changes only that. An architecture
   change states its benefits and costs, proceeds in steps and keeps compatibility.
 - Never widen a task silently. If it seems to need more than five production files or a new subsystem, explain why
-  before doing it.
+  before doing it. Evidence decides, not file count: a larger change that the requirement demonstrably needs is
+  allowed.
 - Tests cover the requirement and its real edge cases. Do not add test frameworks or abstractions just for
   testability. Run the narrowest relevant tests first, then the full suite.
 - Docs change only where behaviour, interfaces or usage change. Keep each rule in one place and link to it.

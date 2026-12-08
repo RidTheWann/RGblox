@@ -9,17 +9,19 @@
 
 ## Context
 
-The repository's rules lived in `CLAUDE.md`, which only Claude Code loads by itself. Codex and other agents read
-`AGENTS.md`, and there was no such file at the root, so they started without the rules. `CONTRIBUTING.md` restates the
+The repository's rules lived in `CLAUDE.md`. RGblox is developed with two agents, Claude Code and Google Antigravity.
+Antigravity reads a workspace `AGENTS.md` or `GEMINI.md`, not `CLAUDE.md`, and there was no such file at the root, so
+it started without the rules. `CONTRIBUTING.md` restates the
 rules for people. Nothing said how large a change should be, so agents could add abstractions, files, dependencies or
 refactors that the task did not need.
 
 ## Options
 
 1. Copy the rules into `AGENTS.md` (and any other entry file) and keep the copies in step by hand.
-2. Keep `CLAUDE.md` as the source and point `AGENTS.md` at it. Codex does not follow imports, so it would get only the
-   pointer.
-3. Move the rules to `AGENTS.md` and make `CLAUDE.md` import it (`@AGENTS.md`, Claude Code's import syntax).
+2. Keep `CLAUDE.md` as the source and point `AGENTS.md` at it. Antigravity's rule docs describe no import syntax, so it
+   would get only the pointer.
+3. Move the rules to `AGENTS.md` and make `CLAUDE.md` import it (`@AGENTS.md`, Claude Code's import syntax). Claude
+   Code reads `AGENTS.md` by itself only when there is no `CLAUDE.md`, so the import is what carries it here.
 
 ## Decision
 
@@ -35,12 +37,19 @@ the section, and the pull request template gets one checklist item that reviewer
 
 - No file under `packages/` or `plugins/` changed, so the plugin's content hash and version stamp (ADR-017) are
   unchanged. `node scripts/check-plugin.mjs` passes.
-- `AGENTS.md` is about 9 KB, well under the 32 KiB Codex reads by default.
-- Not checked in this session: the import comes from Claude Code's documentation and no new session was started to
-  watch it load. Whether other agents read the root `AGENTS.md` depends on each agent's own documentation.
+- Claude Code, documented (code.claude.com/docs/en/memory): `@path` imports resolve relative to the importing file,
+  and a `CLAUDE.md` that imports `@AGENTS.md` is the documented way to share one file. Observed: a Claude Code session
+  restarted on this commit (installed CLI 2.1.339) listed `AGENTS.md`'s contents among its loaded project
+  instructions, next to `CLAUDE.md`, as the import predicts.
+- Antigravity, documented only (antigravity.google `docs/rules` and `docs/customization-discovery`): `AGENTS.md` and
+  `GEMINI.md` in the workspace folder and its parents up to the repository root are always-on rules with no frontmatter,
+  and files in subfolders below the workspace are not loaded. So with the repository root open, the root `AGENTS.md`
+  applies and `plugins/rgblox/rules/AGENTS.md` does not. Not observed in Antigravity, and no `GEMINI.md` is needed.
 
 ## Consequences
 
+- The policy's order is correctness and safety, then simplicity, then maintainability, then extensibility only when a
+  demonstrated requirement needs it.
 - Rules are edited in `AGENTS.md` only. Older ADRs that cite `CLAUDE.md` still hold, because `CLAUDE.md` loads the
   same rules.
 - `plugins/rgblox/rules/AGENTS.md` keeps its name because Antigravity requires it. `AGENTS.md` notes that it is shipped
