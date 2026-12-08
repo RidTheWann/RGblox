@@ -41,6 +41,10 @@ Option 2, in stages.
   flash, a flat ring, a fan of `spike` flames with an echo burst 0.08 s later, `ink` strokes a beat after, two
   `swoosh` arcs bent up over it that thin tail-first, spark streaks, tumbling rocks, rolling dust, a light pop and a
   shake. Blue by default; the reference's orange version is a palette.
+- Stage 4: `star-burst` (combat, 0.7 s, at a hit point): four camera-facing ray beams from the hit point, thick at
+  the centre and pointed at the tip, retracting with the horizontal pair last; big spinning `star` glints and small
+  twinkles, a `swoosh` dome arc bent up over the hit, spark streaks, a camera-facing ring, a light pop and a small
+  shake. Ten emitters, the QA limit; a glow splash layer was dropped to stay within it.
 
 ## Evidence
 
@@ -52,6 +56,8 @@ Option 2, in stages.
 - Stage 3: the ADR-016 sheet test covers `ink`; a new test checks that ink is unlit and velocity-aligned, the beat
   (spikes first, ink and arcs after, a spike echo) and the recorded `spike`, `ink` and `swoosh` textures; grade A with
   no issues, peak 96 particles.
+- Stage 4: a new test checks the four tapering camera-facing rays, the horizontal pair retracting last, the dome arc
+  and the glints; grade A with no issues, peak 41 particles.
 
 ## Consequences
 

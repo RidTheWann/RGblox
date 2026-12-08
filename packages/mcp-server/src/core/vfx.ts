@@ -172,6 +172,7 @@ export type VfxPresetName =
   | "cross-slash"
   | "impact-shockwave"
   | "ground-eruption"
+  | "star-burst"
   | "explosion"
   | "muzzle-flash"
   | "magic-aura"
@@ -681,6 +682,50 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" },
     ],
   },
+  "star-burst": (() => {
+    // A cross flare: four camera-facing rays from the hit point, thick at the centre and sharp at the tip, that
+    // retract quickly; big star glints spin out, a dome arc sweeps over the hit, sparks scatter.
+    const ray = (name: string, to: Vec3): EmitterSpec => ({ name, type: "beam", from: [0, 0, 0], to, width: [0.5, 0], segments: 2, transparency: [[0, 0], [1, 0.2]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true });
+    const rays: Array<[string, Vec3]> = [
+      ["RayRight", [7, 0, 0]],
+      ["RayLeft", [-7, 0, 0]],
+      ["RayUp", [0, 4.5, 0]],
+      ["RayDown", [0, -4.5, 0]],
+    ];
+    return {
+      family: "combat",
+      description: "Star-flare hit: a cross flare of four sharp rays, big spinning star glints, a dome arc sweeping over the hit, spark streaks and a ring (about 0.7 s). Play it at the hit point; blue by default, recolour with palette. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#7cc4ff", secondary: "#3a6bff", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      emitters: [
+        FLASH("Flash", [[0, "accent"], [1, "primary"]], 4, 0.14),
+        ...rays.map(([n, to]) => ray(n, to)),
+        { name: "Glints", generated: "star", burst: 5, rate: 0, lifetime: [0.35, 0.55], speed: [6, 14], spread: [180, 180], drag: 5, size: [[0, 1.2], [0.15, 2.6], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, zOffset: 0.4 },
+        { name: "Twinkles", generated: "star", burst: 14, rate: 0, lifetime: [0.4, 0.7], speed: [8, 18], spread: [180, 180], drag: 4, size: [[0, 0], [0.2, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, lifetime: [0.2, 0.4], speed: [22, 38], spread: [180, 180], drag: 5, size: [[0, 0.28], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dome", type: "beam", generated: "swoosh", from: [-4.5, -1.5, 0.5], to: [4.5, -1.5, -0.5], bend: "up", curve: [5.5, -5.5], width: [0.2, 1.1], segments: 24, transparency: [[0, 1], [0.35, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...RING("Ring", "primary", 0.8, 8, 0.32, false), zOffset: -0.2 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "punch-hit" },
+        ...burstAll(["Flash", "Glints", "Sparks", "Ring"]),
+        { t: 0.04, type: "burst", target: "Twinkles" },
+        // The rays retract toward the centre, horizontal last.
+        ...rays.flatMap(([n]) => [
+          { t: 0.02, type: "tween" as const, target: n, prop: "Width0", to: 0, duration: n === "RayRight" || n === "RayLeft" ? 0.26 : 0.18, easing: "Quad" as const, direction: "In" as const },
+          { t: n === "RayRight" || n === "RayLeft" ? 0.3 : 0.22, type: "disable" as const, target: n },
+        ]),
+        { t: 0.03, type: "enable", target: "Dome" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: 0.38, type: "disable", target: "Dome" },
+        { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",

@@ -219,6 +219,11 @@ format (`.model.json` or Luau builder) used.
     Expected (ADR-031): a flash and a fan of sharp spikes burst up, dark ink strokes fly up just after (dark, not
     glowing), two crescent arcs sweep over, rocks and sparks fall back, dust rolls out and a flat ring crosses the
     floor; everything is gone after about a second. Repeat with an orange `palette`.
+12. Ask for `star-burst`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("star-burst", workspace.Baseplate.Position + Vector3.new(0, 4, 0))`.
+    Expected (ADR-031): a white flash with a cross of four sharp blue rays that pull back in (the horizontal pair last),
+    big spinning stars and small twinkles flying out, a dome arc sweeping over and a ring; it reads from about 60
+    studs. Orbit the camera: the rays keep facing it.
 
 ## 15. GUI icons and the icon atlas
 

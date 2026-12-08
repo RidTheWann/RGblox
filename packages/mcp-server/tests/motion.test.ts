@@ -234,7 +234,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 39);
+    assert.equal(VFX_PRESET_NAMES.length, 40);
     assert.equal(Object.keys(AURA_VARIANTS).length, 14);
   });
 
@@ -323,6 +323,22 @@ describe("vfx engine", () => {
     const up = nodes(compileVfx({ preset: "ground-eruption", generated: generatedTextures(m) }).model);
     const tex = (name: string): unknown => up.find((n) => n.name === name && (n.className === "ParticleEmitter" || n.className === "Beam"))!.properties!.Texture;
     assert.deepEqual([tex("Spikes"), tex("Ink"), tex("Arc1")], ["rbxassetid://41", "rbxassetid://53", "rbxassetid://47"]);
+  });
+
+  it("star-burst flares a cross of four sharp rays that retract, horizontal last, with star glints and a dome arc", () => {
+    const res = compileVfx({ preset: "star-burst" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const rays = nodes(res.model).filter((n) => n.className === "Beam" && n.name.startsWith("Ray"));
+    assert.equal(rays.length, 4);
+    // Thick at the hit point, a sharp tip, facing the camera.
+    for (const r of rays) assert.ok((r.properties!.Width0 as number) > 0 && r.properties!.Width1 === 0 && r.properties!.FaceCamera === true, r.name);
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const off = (n: string): number => meta.timeline.find((e: { type: string; target?: string }) => e.type === "disable" && e.target === n).t;
+    assert.ok(off("RayRight") > off("RayUp") && off("RayLeft") > off("RayDown"));
+    assert.ok(meta.timeline.some((e: { type: string; target?: string }) => e.type === "enable" && e.target === "Dome"));
+    assert.equal(nodes(res.model).find((n) => n.name === "Glints")!.className, "ParticleEmitter");
   });
 
   it("power-aura layers spike flames, a foot fan, body lightning, debris and a ground ring, and uses the recorded sheets", () => {
@@ -664,7 +680,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /39 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /40 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });

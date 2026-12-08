@@ -54948,6 +54948,48 @@ var VFX_PRESETS = {
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" }
     ]
   },
+  "star-burst": (() => {
+    const ray = (name, to) => ({ name, type: "beam", from: [0, 0, 0], to, width: [0.5, 0], segments: 2, transparency: [[0, 0], [1, 0.2]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true });
+    const rays = [
+      ["RayRight", [7, 0, 0]],
+      ["RayLeft", [-7, 0, 0]],
+      ["RayUp", [0, 4.5, 0]],
+      ["RayDown", [0, -4.5, 0]]
+    ];
+    return {
+      family: "combat",
+      description: "Star-flare hit: a cross flare of four sharp rays, big spinning star glints, a dome arc sweeping over the hit, spark streaks and a ring (about 0.7 s). Play it at the hit point; blue by default, recolour with palette. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#7cc4ff", secondary: "#3a6bff", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      emitters: [
+        FLASH("Flash", [[0, "accent"], [1, "primary"]], 4, 0.14),
+        ...rays.map(([n2, to]) => ray(n2, to)),
+        { name: "Glints", generated: "star", burst: 5, rate: 0, lifetime: [0.35, 0.55], speed: [6, 14], spread: [180, 180], drag: 5, size: [[0, 1.2], [0.15, 2.6], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, zOffset: 0.4 },
+        { name: "Twinkles", generated: "star", burst: 14, rate: 0, lifetime: [0.4, 0.7], speed: [8, 18], spread: [180, 180], drag: 4, size: [[0, 0], [0.2, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, lifetime: [0.2, 0.4], speed: [22, 38], spread: [180, 180], drag: 5, size: [[0, 0.28], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dome", type: "beam", generated: "swoosh", from: [-4.5, -1.5, 0.5], to: [4.5, -1.5, -0.5], bend: "up", curve: [5.5, -5.5], width: [0.2, 1.1], segments: 24, transparency: [[0, 1], [0.35, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...RING("Ring", "primary", 0.8, 8, 0.32, false), zOffset: -0.2 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "punch-hit" },
+        ...burstAll(["Flash", "Glints", "Sparks", "Ring"]),
+        { t: 0.04, type: "burst", target: "Twinkles" },
+        // The rays retract toward the centre, horizontal last.
+        ...rays.flatMap(([n2]) => [
+          { t: 0.02, type: "tween", target: n2, prop: "Width0", to: 0, duration: n2 === "RayRight" || n2 === "RayLeft" ? 0.26 : 0.18, easing: "Quad", direction: "In" },
+          { t: n2 === "RayRight" || n2 === "RayLeft" ? 0.3 : 0.22, type: "disable", target: n2 }
+        ]),
+        { t: 0.03, type: "enable", target: "Dome" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: 0.38, type: "disable", target: "Dome" },
+        { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" }
+      ]
+    };
+  })(),
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
@@ -61889,7 +61931,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 39 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 40 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

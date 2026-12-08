@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 39 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 40 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -50,7 +50,7 @@ scales and cleans it up.
 
 | Need | Preset |
 | --- | --- |
-| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default) |
+| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default), `star-burst` (a cross flare of four rays, star glints, a dome arc) |
 | Status effects | `stun-stars` (on the Head), `burn`, `electric-shock`, `poison-cloud` |
 | Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (fly it with `VfxPlayer.projectile`), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
 | Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
