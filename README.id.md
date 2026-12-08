@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-2dd4bf" alt="Versi 0.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-2dd4bf" alt="Versi 0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
@@ -100,11 +100,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon game orisinal yang dirender gui_build dengan finish 3D"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 462 test, 462 lulus, 0 gagal, 0 dilewati, 95 suite"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 466 test, 466 lulus, 0 gagal, 0 dilewati, 95 suite"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 ikon orisinal</b>, dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
-    <td valign="top"><b>462 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
+    <td valign="top"><b>466 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
 
@@ -278,12 +278,12 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 ## Status proyek
 
-RGblox **0.2.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
+RGblox **0.3.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
 
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **462 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **466 test otomatis**, dijalankan di CI pada setiap pull request |
 | **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
@@ -464,7 +464,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-462 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-466 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

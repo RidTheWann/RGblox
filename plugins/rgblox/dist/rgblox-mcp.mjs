@@ -39200,7 +39200,7 @@ var StdioClientTransport = class {
 import { readFileSync as readFileSync2 } from "node:fs";
 import { dirname, join as join2 } from "node:path";
 import { fileURLToPath } from "node:url";
-var VERSION = "0.2.0";
+var VERSION = "0.3.0";
 function installedVersion(bundleUrl = import.meta.url) {
   const root = join2(dirname(fileURLToPath(bundleUrl)), "..");
   for (const rel3 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {

@@ -219,7 +219,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (462 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (466 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -392,3 +392,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   the `MUTATION_AURA` sheath drawn with sharp spikes, a foot fan, lightning over the body, debris, motes and a ground
   ring; two more generated sheets, `spike` and `bolt`; the preview draws recorded sheets and names unrecorded ones.
   Grade A, phone-tier peak 31. 462 tests, 0 skipped. Studio look: VERIFY step 14.9.
+- 2026-12-08: Slash pack at the owner's request, in stages on one pull request (ADR-031): generated ribbon sheets for
+  Beams and Trails (`swoosh`), the `ink` sheet, and the `cross-slash`, `ground-eruption` and `star-burst` presets.
+  Swirl rings and the lightning tornado from the same references need mesh VFX and are not built. 466 tests, 0
+  skipped. Studio look: VERIFY steps 14.10 to 14.12.
+- 2026-12-08: Release 0.3.0 at the owner's request (a new version for this work, after tag and release v0.2.0):
+  `VERSION`, `package.json` and the Antigravity manifest say `0.3.0`, the Claude Code manifest `0.3.0+<hash>`;
+  `CHANGELOG.md` lists the changes since 0.2.0 (ADR-028 to ADR-031). Tag and GitHub release wait for the merge and
+  the owner's approval.

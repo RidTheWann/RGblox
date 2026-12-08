@@ -4,7 +4,7 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.3.0 (2026-12-08)
 
 - **VFX**: generated sheets can texture Beams and Trails: `swoosh`, a slash blade with a hard edge, streaked body and
   speed lines, stretched along the ribbon once recorded (plain until then); the preview draws it

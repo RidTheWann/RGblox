@@ -48,6 +48,7 @@ Option 2, in stages.
 
 ## Evidence
 
+- Before: 462 tests, 0 skipped. After stage 4: 466, 0 skipped (pinned toolchain with Lune and Rojo).
 - Stage 1: the ADR-016 sheet test covers `swoosh`; a new test checks that a recorded sheet gives a Beam and a Trail
   its id with `Stretch` and that they stay plain until recorded; the preview test checks that a recorded ribbon sheet
   is drawn (no "not drawn" note, less coverage than a flat band).
