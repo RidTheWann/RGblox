@@ -330,7 +330,7 @@ describe("vfx engine", () => {
     assert.equal(res.qa.grade, "A");
     assert.deepEqual(res.qa.issues, []);
     const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
-    const rays = nodes(res.model).filter((n) => n.className === "Beam" && n.name.startsWith("Ray"));
+    const rays = nodes(res.model).filter((n) => n.className === "Beam" && (n.name ?? "").startsWith("Ray"));
     assert.equal(rays.length, 4);
     // Thick at the hit point, a sharp tip, facing the camera.
     for (const r of rays) assert.ok((r.properties!.Width0 as number) > 0 && r.properties!.Width1 === 0 && r.properties!.FaceCamera === true, r.name);
