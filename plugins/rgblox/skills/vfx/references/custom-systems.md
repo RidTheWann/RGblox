@@ -25,6 +25,8 @@ Pass `system` to override a preset (emitters, lights and timeline entries merge 
   `textureLength`, `textureMode`, `faceCamera`. `followTarget: true` moves the end to `options.to` every frame.
   `faceCamera` defaults to `true`; keep it for arcs. With `faceCamera: false` Roblox lays the ribbon's width along
   the attachments' Y axis, which `bend` leaves normal to the arc, so a bent beam renders as a wall, not a crescent.
+  `followTarget: true` on a point `particles` emitter (no shape) puts it on the same moving end, for impact sparks
+  where a laser lands; give it the beam's `to` as its `offset`.
 - `trail`: `from`/`to` offsets (the two edges), `trailLifetime`, `minLength`, `widthScale`, `color`, `transparency`.
 - `shell`: a non-colliding mesh-like Part welded to the root (`shellShape`: Ball, Cylinder, Block; `material`:
   ForceField, Neon, Glass, SmoothPlastic; `shellSize`) for shields, domes and pulses.
