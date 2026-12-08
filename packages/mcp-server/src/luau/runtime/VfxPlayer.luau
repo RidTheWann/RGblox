@@ -415,6 +415,10 @@ local function applyScale(root: BasePart, k: number)
 			d.Size *= k
 			local offset = root.CFrame:ToObjectSpace(d.CFrame)
 			d.CFrame = root.CFrame * (offset - offset.Position + offset.Position * k)
+		elseif d:IsA("SpecialMesh") then
+			d.Scale *= k
+		elseif d:IsA("Weld") then
+			d.C0 = d.C0 - d.C0.Position + d.C0.Position * k
 		end
 	end
 end
@@ -427,6 +431,11 @@ local function applyTint(root: BasePart, color: Color3)
 		elseif d:IsA("Light") or d:IsA("BasePart") then
 			local colored = d :: any
 			colored.Color = colored.Color:Lerp(color, 0.7)
+		elseif d:IsA("SpecialMesh") then
+			-- VertexColor is colour times brightness: keep the brightness, move the hue toward the tint.
+			local v = d.VertexColor
+			local bright = math.max(v.X, v.Y, v.Z, 1e-3)
+			d.VertexColor = v:Lerp(Vector3.new(color.R, color.G, color.B) * bright, 0.7)
 		end
 	end
 end
@@ -684,6 +693,9 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 		next: number,
 	}
 	local jitters: { Jitter } = {}
+	-- Mesh spins (ADR-032): a Weld's C0 turned about the mesh's own up axis at `rate` radians per second.
+	type Spin = { weld: Weld, base: CFrame, rate: number, from: number, untilT: number? }
+	local spins: { Spin } = {}
 	local tweenService = game:GetService("TweenService")
 	local connection: RBXScriptConnection? = nil
 
@@ -731,6 +743,8 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 		for _, d in root:GetDescendants() do
 			if d:IsA("Light") then
 				tweenService:Create(d, TweenInfo.new(0.25), { Brightness = 0 }):Play()
+			elseif d:IsA("BasePart") and d:FindFirstChildWhichIsA("SpecialMesh") then
+				tweenService:Create(d, TweenInfo.new(0.25), { Transparency = 1 }):Play()
 			end
 		end
 		task.delay((meta.maxLifetime or 0) + 0.1, finish)
@@ -754,8 +768,23 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 				local style, direction = easing(ev.easing, ev.direction)
 				local reverses = ev.every ~= nil and loop
 				local info = TweenInfo.new(ev.duration or 0.3, style, direction, 0, reverses)
+				local object: Instance = inst
+				local goal: { [string]: any } = { [ev.prop :: string] = ev.to }
+				-- Scale on a mesh part scales its SpecialMesh: `to` is a factor of the size it was built (and played) at.
+				local mesh = if ev.prop == "Scale" and inst:IsA("BasePart")
+					then inst:FindFirstChildWhichIsA("SpecialMesh")
+					else nil
+				if mesh then
+					local base = mesh:GetAttribute("RGbloxBaseScale")
+					if typeof(base) ~= "Vector3" then
+						base = mesh.Scale
+						mesh:SetAttribute("RGbloxBaseScale", base)
+					end
+					object = mesh
+					goal = { Scale = (base :: Vector3) * (ev.to :: number) }
+				end
 				pcall(function()
-					tweenService:Create(inst, info, { [ev.prop :: string] = ev.to }):Play()
+					tweenService:Create(object, info, goal):Play()
 				end)
 			end
 		elseif kind == "flash" then
@@ -810,6 +839,24 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 					next = now,
 				})
 			end
+		elseif kind == "spin" then
+			local weld = if inst then inst:FindFirstChildWhichIsA("Weld") else nil
+			if weld then
+				local now = os.clock() - started
+				-- A new spin on the same mesh replaces the old one and continues from the angle reached.
+				for i = #spins, 1, -1 do
+					if spins[i].weld == weld then
+						table.remove(spins, i)
+					end
+				end
+				table.insert(spins, {
+					weld = weld,
+					base = weld.C0,
+					rate = math.rad(ev.amount or 360),
+					from = now,
+					untilT = if ev.duration then now + ev.duration else nil,
+				})
+			end
 		elseif kind == "flicker" then
 			if inst and inst:IsA("Light") then
 				local base = inst:GetAttribute("RGbloxBaseBrightness")
@@ -840,6 +887,15 @@ function VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handl
 				j.next = now + j.period
 				j.beam.CurveSize0 = j.base0 + (math.random() * 2 - 1) * j.amount
 				j.beam.CurveSize1 = j.base1 + (math.random() * 2 - 1) * j.amount
+			end
+		end
+		for i = #spins, 1, -1 do
+			local sp = spins[i]
+			local stopAt = sp.untilT
+			local t = (if stopAt then math.min(now, stopAt) else now) - sp.from
+			sp.weld.C0 = sp.base * CFrame.Angles(0, sp.rate * t, 0)
+			if stopAt and now >= stopAt then
+				table.remove(spins, i)
 			end
 		end
 		elapsed = now + 1e-6

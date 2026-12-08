@@ -14,8 +14,9 @@ import { ICON_NAMES } from "../src/core/icons.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
-import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_TEXTURES } from "../src/core/vfx.ts";
+import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
 import { generatedTextures, recordTexture, renderTextureSet } from "../src/core/vfx-textures.ts";
+import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, genMesh, meshBounds, meshObj, recordMesh, renderMeshSet } from "../src/core/vfx-meshes.ts";
 import { renderVfxPreview } from "../src/core/vfx-preview.ts";
 import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { animBuild, vfxBuild } from "../src/tools/motion.ts";
@@ -234,8 +235,62 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 40);
-    assert.equal(Object.keys(AURA_VARIANTS).length, 14);
+    assert.equal(VFX_PRESET_NAMES.length, 63);
+    assert.equal(Object.keys(AURA_VARIANTS).length, 17);
+  });
+
+  it("layers and stages every preset: three or more layers, and one-shots play in beats, not all at once", () => {
+    for (const preset of VFX_PRESET_NAMES) {
+      const meta = JSON.parse(String(compileVfx({ preset }).model.attributes?.RGbloxVfx)) as { loop: boolean; timeline: Array<{ t: number; type: string }> };
+      // Counted without recorded meshes: the particles, beams and trails alone must carry the effect.
+      const layers = compileVfx({ preset }).qa.emitterCount;
+      assert.ok(layers >= 3, `${preset} has ${layers} layer(s)`);
+      if (!meta.loop) assert.ok(new Set(meta.timeline.filter((e) => e.type !== "sound").map((e) => e.t)).size >= 2, `${preset} fires everything at once`);
+    }
+  });
+
+  it("new presets span every craft level and keep their beats: meteor lands on time, cuts and spike rows stagger", () => {
+    const counts = new Map<string, number>();
+    for (const n of VFX_PRESET_NAMES) counts.set(presetCraft(n).label, (counts.get(presetCraft(n).label) ?? 0) + 1);
+    for (const level of ["master", "expert", "advanced", "intermediate", "basic"]) assert.ok((counts.get(level) ?? 0) >= 5, `${level}: ${counts.get(level)}`);
+    for (const n of ["sword-storm", "meteor-strike"] as const) assert.ok(presetCraft(n).level >= 4, n);
+    for (const n of ["sparkle", "dust-motes", "ember-float", "falling-leaves"] as const) assert.equal(presetCraft(n).label, "basic", n);
+    const tl = (preset: Parameters<typeof compileVfx>[0]["preset"]): Array<{ t: number; type: string; target?: string; prop?: string; duration?: number }> => JSON.parse(String(compileVfx({ preset }).model.attributes!.RGbloxVfx)).timeline;
+    // meteor-strike: the meteor falls 40 studs in exactly the time before the impact layers burst.
+    const meteor = VFX_PRESETS["meteor-strike"].emitters.find((e) => e.name === "Meteor")!;
+    const land = tl("meteor-strike").find((e) => e.type === "burst" && e.target === "Flash")!.t;
+    assert.equal(meteor.speed![0] * meteor.lifetime![0], 40);
+    assert.equal(meteor.lifetime![0], land);
+    // sword-storm: four cuts a beat apart, each thinning tail-first, then the finale after the last cut.
+    const storm = tl("sword-storm");
+    const starts = ["Cut2", "Cut3", "Cut4"].map((c) => storm.find((e) => e.type === "enable" && e.target === c)!.t);
+    assert.deepEqual(starts, [0.08, 0.16, 0.24]);
+    for (const c of ["Cut1", "Cut2", "Cut3", "Cut4"]) {
+      const end = (prop: string): number => storm.filter((e) => e.target === c && e.prop === prop).map((e) => e.t + e.duration!)[0]!;
+      assert.ok(end("Width0") < end("Width1"), c);
+    }
+    assert.ok(storm.find((e) => e.type === "burst" && e.target === "Flash")!.t > 0.24);
+    // earth-spikes: rows farther from the caster burst later.
+    const rows = tl("earth-spikes").filter((e) => e.type === "burst" && /^Spikes\d$/.test(e.target ?? ""));
+    assert.deepEqual(rows.map((e) => e.target), ["Spikes1", "Spikes2", "Spikes3", "Spikes4"]);
+    assert.ok(rows.every((e, i) => i === 0 || e.t > rows[i - 1]!.t));
+  });
+
+  it("ink variants: eleven presets turn into dark unlit brush strokes with a red accent, still grade A", () => {
+    const inked = VFX_PRESET_NAMES.filter((n) => VFX_PRESETS[n].variants?.ink);
+    assert.deepEqual(inked.sort(), ["crescent-wave", "cross-slash", "drill-thrust", "ground-eruption", "ground-vortex", "lightning-dash", "lightning-tornado", "power-aura", "star-burst", "streak-slash", "swirl"]);
+    for (const preset of inked) {
+      const res = compileVfx({ preset, variant: "ink" });
+      assert.deepEqual(res.qa.issues, [], preset);
+      const all = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(all)];
+      const dark = VFX_PRESETS[preset].variants!.ink!.emitters!.filter((e) => e.lightEmission === 0 && e.lightInfluence === 0).map((e) => e.name);
+      assert.ok(dark.length > 0, preset);
+      for (const name of dark) {
+        const node = all(res.model).find((n) => n.name === name && n.className !== "Part" && n.className !== "Attachment");
+        assert.ok(node?.className === "ParticleEmitter" || node?.className === "Beam", `${preset}.${name}`);
+        assert.equal(node.properties?.LightEmission, 0, `${preset}.${name}`);
+      }
+    }
   });
 
   it("gives every mutation-aura variant the flame sheath and a signature of its own, not a recolour", () => {
@@ -248,13 +303,15 @@ describe("vfx engine", () => {
       const ems = emittersOf(variant);
       const names = ems.map((e) => e.name);
       for (const layer of ["Aura", "Core", "Wisps", "Sparkles"]) assert.ok(names.includes(layer), `${variant} ${layer}`);
-      // Flame tongues: rising, stretched along their travel (negative squash), following the body.
+      // Flame tongues: rising, stretched along their travel (negative squash), following the body. Cloud puffs and
+      // flipbook flames face the camera unstretched instead.
       const flame = ems.find((e) => e.name === "Aura")!.properties!;
-      assert.equal(flame.Orientation, "VelocityParallel", variant);
+      const facing = variant === "cloud" || variant === "blaze";
+      assert.equal(flame.Orientation, facing ? "FacingCamera" : "VelocityParallel", variant);
       assert.equal(flame.EmissionDirection, "Top", variant);
       assert.equal(flame.LockedToPart, true, variant);
       const squash = (flame.Squash as { NumberSequence: { keypoints: Array<{ value: number }> } }).NumberSequence.keypoints;
-      assert.ok(squash.every((k) => k.value < 0), variant);
+      assert.ok(squash.every((k) => (facing ? k.value === 0 : k.value < 0)), variant);
       // With every colour removed, no two variants are the same effect.
       const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
       shapes.add(JSON.stringify([ems.map((e) => ({ ...e.properties, Color: undefined })), meta.timeline]));
@@ -494,7 +551,9 @@ describe("vfx engine", () => {
     assert.ok(bursts(timeline("explosion"), "Smoke")[0]! > bursts(timeline("explosion"), "Core")[0]!);
     const smoke = JSON.stringify(boom.model).match(/"name":"Smoke","className":"ParticleEmitter".*?"ZOffset":(-?[\d.]+)/);
     assert.ok(smoke && Number(smoke[1]) < 0, "smoke sorts behind the fire");
-    assert.equal(boom.qa.estimatedPeakParticles, 1 + 14 + 12 + 30 + 1);
+    // At 0.3 s the second smoke puff lands while the core, fireball, sparks, debris, ground ring, first smoke and
+    // embers are still alive (the camera-facing shock ring has gone).
+    assert.equal(boom.qa.estimatedPeakParticles, 1 + 14 + 16 + 30 + 1 + 12 + 14 + 5);
   });
 
   it("puts energy-beam's impact sparks on the beam's moving end", () => {
@@ -506,8 +565,8 @@ describe("vfx engine", () => {
     visit(compileVfx({ preset: "energy-beam", scale: 2 }).model);
     const ends = all.filter((n) => n.className === "Attachment" && n.attributes?.RGbloxEnd === true);
     const pos = (n: RojoModelNode): number[] => (n.properties?.CFrame as { CFrame: { position: number[] } }).CFrame.position;
-    assert.equal(ends.length, 3);
-    assert.ok(ends.some((n) => n.children?.[0]?.name === "Impact"));
+    assert.equal(ends.length, 5);
+    for (const name of ["Impact", "Scorch", "Haze"]) assert.ok(ends.some((n) => n.children?.[0]?.name === name), name);
     for (const e of ends) assert.deepEqual(pos(e), [0, 0, -40], "every end starts at the scaled beam end");
   });
 
@@ -517,7 +576,7 @@ describe("vfx engine", () => {
     const rate = (n: RojoModelNode): number => Number((n.children ?? []).flatMap((c) => [c, ...(c.children ?? [])]).find((c) => c.name === "Flames")?.properties?.Rate);
     assert.equal(rate(big.model), rate(base.model) * 2);
     assert.deepEqual((big.model.properties?.Size as { Vector3: number[] }).Vector3, [3.2, 0.8, 3.2]);
-    assert.throws(() => compileVfx({ preset: "hit-spark", variant: "gold" }), /variant applies to preset mutation-aura only/);
+    assert.throws(() => compileVfx({ preset: "hit-spark", variant: "gold" }), /variant applies to these presets only: .*mutation-aura/);
     assert.throws(() => compileVfx({ preset: "mutation-aura", variant: "plaid" }), /unknown mutation-aura variant/);
   });
 
@@ -568,8 +627,8 @@ describe("vfx QA peak particles (timeline-aware)", () => {
     assert.equal(peak({ emitters, duration: 2, timeline: [{ t: 0, type: "burst", target: "A" }, { t: 1, type: "burst", target: "B" }] }), 100);
     // The same emitter burst twice (an echo ring) counts both waves.
     assert.equal(peak({ emitters: [burst("Wave", 1, 0.45)], duration: 1, timeline: [{ t: 0, type: "burst", target: "Wave" }, { t: 0.09, type: "burst", target: "Wave" }] }), 2);
-    // fireworks: the rocket tail is still alive when the shell and glitter burst 0.62 s later.
-    assert.equal(compileVfx({ preset: "fireworks" }).qa.estimatedPeakParticles, 34 + 70 + 40 + 1);
+    // fireworks: the rocket tail is still alive when the shell, glitter, flash and ring burst 0.62 s later.
+    assert.equal(compileVfx({ preset: "fireworks" }).qa.estimatedPeakParticles, 34 + 70 + 40 + 1 + 1);
   });
 
   it("uses each emitter's own lifetime", () => {
@@ -680,7 +739,13 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /40 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /63 presets, 17 aura variants, 11 timeline events, 15 QA rules/);
+      const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
+      assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
+      assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
+      for (const [level, names] of Object.entries(listing.craft_ladder)) assert.ok(names.length > 0, `no ${level} preset`);
+      const order = Object.keys(listing.presets);
+      assert.ok(order.indexOf("lightning-dash") < order.indexOf("hit-spark") && order.indexOf("hit-spark") < order.indexOf("rain"));
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
@@ -813,6 +878,168 @@ describe("vfx preview (ADR-029)", () => {
   });
 });
 
+describe("vfx meshes (ADR-032)", () => {
+  const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+  const recorded = { swirl: "rbxassetid://71", tornado: "rbxassetid://72" };
+
+  it("generates deterministic, double-sided OBJ meshes one stud across with the swoosh UV layout", () => {
+    for (const name of GEN_MESH_NAMES) {
+      const obj = meshObj(name);
+      assert.equal(meshObj(name), obj, "same bytes every run");
+      const m = genMesh(name);
+      const v = obj.split("\n").filter((l) => l.startsWith("v ")).length;
+      const f = obj.split("\n").filter((l) => l.startsWith("f ")).length;
+      assert.deepEqual([v, f], [m.positions.length, m.triangles.length]);
+      assert.ok(m.triangles.length <= 10_000, `${name}: ${m.triangles.length} triangles`);
+      for (const t of m.triangles) for (const i of t) assert.ok(i >= 0 && i < m.positions.length);
+      // Every triangle also exists with the opposite winding: a SpecialMesh has no DoubleSided.
+      const key = (t: number[]): string => t.map((i) => m.positions[i]!.map((x) => x.toFixed(4)).join(",")).join("|");
+      const keys = new Set(m.triangles.map(key));
+      for (const [a, b, c] of m.triangles.slice(0, 200)) assert.ok(keys.has(key([a, c, b])), `${name}: back face`);
+      for (const [u, w] of m.uvs) assert.ok(u >= 0 && u <= 1 && w >= 0 && w <= 1);
+      const b = meshBounds(m);
+      const across = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+      assert.ok(across > 0.85 && across < 1.75, `${name} is ${across} at its largest`);
+      if (GEN_MESHES[name].origin === "bottom") assert.ok(Math.abs(b.min[1]) < 0.01, "a funnel's tip sits at the origin");
+    }
+  });
+
+  it("records an uploaded mesh id only for the OBJ the manifest describes", () => {
+    const set = renderMeshSet();
+    assert.deepEqual(Object.keys(set.manifest.meshes), ["swirl", "tornado", "crescent", "vortex", "shock-ring", "drill", "strokes"]);
+    assert.throws(() => recordMesh(set.manifest, "swirl", "# another file\n", "rbxassetid://5"), /does not match its manifest/);
+    assert.throws(() => recordMesh(set.manifest, "swirl", set.files.swirl, "decal 5"), /not an asset id/);
+    const rec = recordMesh(set.manifest, "swirl", set.files.swirl, "71");
+    assert.deepEqual(generatedMeshes(rec), { swirl: "rbxassetid://71" });
+    // A re-render with the same bytes keeps the id; a stale id (other bytes) is dropped and reported.
+    assert.deepEqual(renderMeshSet(rec).dropped, []);
+    assert.equal(renderMeshSet(rec).manifest.meshes.swirl!.asset, "rbxassetid://71");
+    const stale = { ...rec, meshes: { ...rec.meshes, swirl: { ...rec.meshes.swirl!, recordedObj: "0".repeat(64), obj: "0".repeat(64) } } };
+    assert.deepEqual(renderMeshSet(stale).dropped, ["swirl"]);
+  });
+
+  it("compiles mesh emitters to a SpecialMesh part on a Weld once recorded, and leaves them out before", () => {
+    for (const preset of ["swirl", "lightning-tornado"] as const) {
+      const before = compileVfx({ preset });
+      assert.deepEqual(before.qa.issues, [], `${preset} without meshes`);
+      assert.equal(nodes(before.model).filter((n) => n.className === "SpecialMesh").length, 0);
+      const meta = JSON.parse(String(before.model.attributes?.RGbloxVfx));
+      assert.ok(!meta.timeline.some((e: { type: string }) => e.type === "spin"), "events of a left-out mesh are dropped");
+      const after = compileVfx({ preset, meshes: recorded });
+      assert.equal(after.qa.grade, "A");
+      assert.deepEqual(after.qa.issues, []);
+      const parts = nodes(after.model).filter((n) => n.attributes?.RGbloxMesh !== undefined);
+      assert.equal(parts.length, preset === "swirl" ? 3 : 2);
+      for (const p of parts) {
+        const mesh = p.children!.find((c) => c.className === "SpecialMesh")!;
+        const weld = p.children!.find((c) => c.className === "Weld")!;
+        assert.equal(mesh.properties!.MeshType, "FileMesh");
+        assert.equal(mesh.properties!.MeshId, recorded[p.attributes!.RGbloxMesh as "swirl" | "tornado"]);
+        assert.equal(mesh.properties!.TextureId, undefined, "no texture until the swoosh sheet is recorded");
+        assert.deepEqual(weld.properties!.C0, p.properties!.CFrame);
+        assert.equal(weld.attributes!.Rojo_Target_Part1, p.attributes!.Rojo_Id);
+        assert.equal(p.properties!.CanCollide, false);
+        const m = JSON.parse(String(after.model.attributes?.RGbloxVfx));
+        assert.ok(m.timeline.some((e: { type: string; target?: string }) => e.type === "spin" && e.target === p.name), `${p.name} spins`);
+      }
+    }
+    const tornado = compileVfx({ preset: "lightning-tornado", meshes: recorded });
+    assert.equal(JSON.parse(String(tornado.model.attributes?.RGbloxVfx)).loop, true);
+    // The funnels turn in opposite directions.
+    const spins = JSON.parse(String(tornado.model.attributes?.RGbloxVfx)).timeline.filter((e: { type: string }) => e.type === "spin");
+    assert.ok(spins.some((e: { amount: number }) => e.amount > 0) && spins.some((e: { amount: number }) => e.amount < 0));
+    // The swoosh sheet textures the bands once recorded; scale scales the mesh and its offset.
+    const set = renderTextureSet();
+    const generated = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const big = compileVfx({ preset: "swirl", meshes: recorded, generated, scale: 2 });
+    const low = nodes(big.model).find((n) => n.name === "BandLow")!;
+    const mesh = low.children!.find((c) => c.className === "SpecialMesh")!;
+    assert.equal(mesh.properties!.TextureId, "rbxassetid://47");
+    assert.deepEqual((mesh.properties!.Scale as { Vector3: number[] }).Vector3, [7.2, 11.52, 7.2]);
+    assert.deepEqual((low.properties!.CFrame as { CFrame: { position: number[] } }).CFrame.position, [0, -4.6, 0]);
+    // A preview keeps the bands without a MeshId so they can be drawn before upload.
+    const preview = compileVfx({ preset: "swirl", previewMeshes: true });
+    const kept = nodes(preview.model).filter((n) => n.className === "SpecialMesh");
+    assert.equal(kept.length, 3);
+    assert.ok(kept.every((n) => n.properties!.MeshId === undefined));
+  });
+
+  it("previews meshes from their geometry, turned by spin and grown by a Scale tween", () => {
+    const withMeshes = compileVfx({ preset: "swirl", meshes: recorded }).model;
+    const without = compileVfx({ preset: "swirl" }).model;
+    const a = renderVfxPreview(withMeshes, { times: [0.3], reference: false });
+    const b = renderVfxPreview(without, { times: [0.3], reference: false });
+    assert.ok(frameBrightness(a.png, 1, 256)[0]! > frameBrightness(b.png, 1, 256)[0]! + 2, "the bands add light");
+    const notRecorded = renderVfxPreview(compileVfx({ preset: "swirl", previewMeshes: true }).model, { times: [0.3] });
+    assert.ok(notRecorded.notes.some((n) => /no recorded mesh id yet/.test(n)));
+    // The funnel turns between two close frames of the loop; particles are not the only change.
+    const tornado = compileVfx({ preset: "lightning-tornado", meshes: recorded, emitters: ["Strike1", "Strike2", "Arcs", "Debris", "Dust", "Sparks"].map((name) => ({ name, rate: 0, enabled: false })) }).model;
+    const t = renderVfxPreview(tornado, { times: [2, 2.05], ground: 0, reference: false });
+    const { w, px } = decodePreview(t.png);
+    let changed = 0;
+    for (let y = 0; y < 248; y++) for (let x = 0; x < 256; x++) if (Math.abs(px[(y * w + x) * 4]! - px[(y * w + 262 + x) * 4]!) > 8) changed++;
+    assert.ok(changed > 500, `the funnel spins: ${changed} pixels changed`);
+  });
+
+  it("vfx_build writes the OBJ meshes, records their ids and builds them in", async () => {
+    const dir = copyFixture("native-basic");
+    const ctx = ctxFor(dir);
+    try {
+      const dry = await vfxBuild(ctx, { preset: "swirl" });
+      assert.match(text(dry), /"pending_meshes":\["swirl"\]/);
+      const prev = await vfxBuild(ctx, { mode: "preview", preset: "swirl" });
+      assert.match(text(prev), /"pending_meshes":\["swirl"\]/);
+      assert.match(text(prev), /no recorded mesh id yet/);
+      const wrote = await vfxBuild(ctx, { mode: "textures", write: true });
+      assert.match(text(wrote), /7 meshes \(0 recorded\)/);
+      const obj = readFileSync(join(dir, "assets/vfx/textures/swirl.obj"), "utf8");
+      assert.equal(obj, meshObj("swirl"));
+      assert.ok(existsSync(join(dir, "assets/vfx/textures/tornado.obj")));
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl" })), /Recording a mesh needs/);
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71" })), /^Dry run: would record rbxassetid:\/\/71/);
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71", write: true })), /Recorded rbxassetid:\/\/71 for assets\/vfx\/textures\/swirl\.obj; 1 preset\(s\) now build it/);
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", write: true })), /Unchanged: .*7 meshes \(1 recorded\)/);
+      writeFileSync(join(dir, "assets/vfx/textures/tornado.obj"), "# edited\n");
+      await assert.rejects(vfxBuild(ctx, { mode: "textures", mesh: "tornado", asset: "72", write: true }), /tornado\.obj does not match its manifest/);
+      const built = await vfxBuild(ctx, { preset: "swirl", write: true });
+      assert.doesNotMatch(text(built), /pending_meshes/);
+      const model = JSON.parse(readFileSync(join(dir, "src/shared/VFX/Swirl.model.json"), "utf8")) as RojoModelNode;
+      assert.equal(nodes(model).filter((n) => n.className === "SpecialMesh" && n.properties?.MeshId === "rbxassetid://71").length, 3);
+      const presets = await vfxBuild(ctx, { mode: "presets" });
+      assert.match(text(presets), /"emitter_types":\["particles","beam","trail","shell","mesh"\]/);
+      assert.match(text(presets), /"generated_meshes":\{"swirl":\{"origin":"center"/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("the Luau builder of a mesh system runs under Lune with its welds and meshes wired", { skip: luneBin() ? false : "lune not found" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-mesh-"));
+    try {
+      const prelude = 'local roblox = require("@lune/roblox")\nlocal Instance, CFrame, Vector3, Vector2, Color3, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, ColorSequenceKeypoint, Enum = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Vector2, roblox.Color3, roblox.NumberRange, roblox.NumberSequence, roblox.NumberSequenceKeypoint, roblox.ColorSequence, roblox.ColorSequenceKeypoint, roblox.Enum\n';
+      writeFileSync(join(dir, "Vfx.luau"), prelude + emitLuauBuilder(compileVfx({ preset: "lightning-tornado", meshes: recorded }).model, "vfx").replace(/^--!strict\n/, ""));
+      writeFileSync(
+        join(dir, "run.luau"),
+        `local vfx = require("./Vfx")(nil)
+local out = { welds = 0, meshes = {} }
+for _, d in vfx:GetDescendants() do
+	if d.ClassName == "Weld" and d.Part0 == vfx and d.Part1 == d.Parent then out.welds += 1 end
+	if d.ClassName == "SpecialMesh" then table.insert(out.meshes, tostring(d.MeshType) .. " " .. d.MeshId) end
+end
+print(require("@lune/serde").encode("json", out))
+`,
+      );
+      const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      const out = JSON.parse(r.stdout.trim().split("\n").pop()!);
+      assert.equal(out.welds, 2);
+      assert.deepEqual(out.meshes, ["Enum.MeshType.FileMesh rbxassetid://72", "Enum.MeshType.FileMesh rbxassetid://72"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("Luau runtimes", () => {
   it("runtime.ts is generated from src/luau/runtime/*.luau", () => {
     const r = spawnSync(process.execPath, [join(pkgRoot, "scripts", "gen-runtime.mjs"), "--check"], { encoding: "utf8" });
@@ -924,7 +1151,7 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
       assert.equal(out.beams, 2);
       assert.equal(out.linked, 2);
       // VfxPlayer moves every RGbloxEnd attachment to options.to: both beam ends and the Impact sparks.
-      assert.deepEqual(out.ends, ["Impact", "beam-end", "beam-end"]);
+      assert.deepEqual(out.ends, ["Haze", "Impact", "Scorch", "beam-end", "beam-end"]);
       assert.equal(out.ks, "KeyframeSequence");
       assert.ok(out.keyframes >= 5);
       assert.equal(out.markers, 3);

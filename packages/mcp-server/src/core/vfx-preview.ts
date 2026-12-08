@@ -1,6 +1,7 @@
 import { blurMask, encodePng, type Mask } from "./raster.ts";
 import type { RojoModelNode } from "./model3d.ts";
 import { QUALITY_RANK, scaledCount, type Quality } from "./vfx.ts";
+import { genMesh, GEN_MESH_NAMES, meshBounds, type GenMeshName, type MeshData } from "./vfx-meshes.ts";
 import { FLIPBOOK_GRID, renderTextureSheet, type GenTextureName } from "./vfx-textures.ts";
 
 /**
@@ -213,6 +214,21 @@ interface Shell {
   p: Props;
   pos: V3;
 }
+/** A generated mesh (ADR-032): drawn from the same geometry as its OBJ, turned by `spin`, scaled by a Scale tween. */
+interface MeshItem {
+  name: string;
+  /** Part properties, plus Scale (the tweened factor, 1 at build). */
+  p: Props;
+  mesh: MeshData;
+  pos: V3;
+  /** Columns of the placement: right, up, back. */
+  frame: Frame3;
+  size: V3;
+  col: V3;
+  tex?: Float32Array;
+  angle: number;
+  spin?: { rate: number; until: number };
+}
 interface System {
   meta: { loop: boolean; duration: number; maxLifetime: number; timeline: Array<Record<string, unknown>>; scalability?: Partial<Record<Quality, number>> };
   rootSize: V3;
@@ -220,6 +236,7 @@ interface System {
   ribbons: Ribbon[];
   lights: Light[];
   shells: Shell[];
+  meshes: MeshItem[];
   notes: Set<string>;
 }
 
@@ -227,7 +244,7 @@ function readSystem(root: RojoModelNode, generated: Map<string, GenTextureName> 
   const raw = root.attributes?.RGbloxVfx;
   if (typeof raw !== "string") throw new Error(`${root.name ?? "model"} is not an RGblox VFX system (no RGbloxVfx attribute)`);
   const meta = JSON.parse(raw) as System["meta"];
-  const sys: System = { meta, rootSize: vec3(root.properties?.Size, [1, 1, 1]), emitters: [], ribbons: [], lights: [], shells: [], notes: new Set() };
+  const sys: System = { meta, rootSize: vec3(root.properties?.Size, [1, 1, 1]), emitters: [], ribbons: [], lights: [], shells: [], meshes: [], notes: new Set() };
   const ids = new Map<string, Frame3>();
   const pending: Array<{ r: Ribbon; a0: unknown; a1: unknown }> = [];
   const visit = (n: RojoModelNode, frame: Frame3, onRoot: boolean): void => {
@@ -256,9 +273,32 @@ function readSystem(root: RojoModelNode, generated: Map<string, GenTextureName> 
     } else if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
       const base = num(n.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
       sys.lights.push({ name: n.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
+    } else if (n.className === "Part" && n !== root && GEN_MESH_NAMES.includes(n.attributes?.RGbloxMesh as GenMeshName)) {
+      const sm = (n.children ?? []).find((c) => c.className === "SpecialMesh")?.properties ?? {};
+      const texId = String(sm.TextureId ?? "");
+      const gen = generated.get(texId);
+      const f = frameOf(n);
+      sys.meshes.push({
+        name: n.name ?? "",
+        p: { ...p, Scale: 1 },
+        mesh: genMesh(n.attributes!.RGbloxMesh as GenMeshName),
+        pos: f.pos,
+        frame: f,
+        size: vec3(sm.Scale, [1, 1, 1]),
+        // A SpecialMesh tints its texture with VertexColor; without a texture it shows the Part's colour.
+        col: gen ? vec3(sm.VertexColor, [1, 1, 1]) : ((p.Color as { Color3?: V3 } | undefined)?.Color3 ?? [1, 1, 1]),
+        tex: gen ? spriteFor("", sys.notes, gen).a : undefined,
+        angle: 0,
+      });
+      if (!sm.MeshId) sys.notes.add(`Mesh ${n.name} is drawn from its generated geometry but has no recorded mesh id yet: Studio builds leave it out until its OBJ is uploaded and recorded.`);
+      if (texId && !gen) sys.notes.add("Mesh textures other than the recorded generated sheets are not drawn.");
+      return;
     } else if (n.className === "Part" && n !== root) {
       const c = (p.CFrame as { CFrame?: { position: V3 } } | undefined)?.CFrame;
       sys.shells.push({ name: n.name ?? "", p: { ...p }, pos: c?.position ?? [0, 0, 0] });
+      // A shaped emitter with an offset sits in an invisible volume Part at that offset (compileVfx): spawn there.
+      for (const ch of n.children ?? []) visit(ch, { ...ROOT_FRAME, pos: add(frame.pos, c?.position ?? [0, 0, 0]) }, onRoot);
+      return;
     }
     for (const c of n.children ?? []) visit(c, frame, onRoot);
   };
@@ -456,6 +496,7 @@ interface Snapshot {
   ribbons: Array<{ r: Ribbon; width0: number; width1: number; pts: Ribbon["pts"]; a: V3; b: V3; enabled: boolean }>;
   lights: Array<{ l: Light; bright: number; pos: V3 }>;
   shells: Array<{ s: Shell; transparency: number }>;
+  meshes: Array<{ m: MeshItem; transparency: number; scale: number; angle: number }>;
 }
 
 const EASE: Record<string, (x: number) => number> = {
@@ -492,7 +533,7 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
   }
   events.sort((a, b) => a.t - b.t);
   for (const type of ["shake", "jitter", "highlight"]) if (sys.meta.timeline?.some((e) => e.type === type)) sys.notes.add(`Timeline ${type} events are not shown.`);
-  const byName = (n: unknown): Array<Emitter | Ribbon | Light | Shell> => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells].filter((x) => x.name === n);
+  const byName = (n: unknown): Array<Emitter | Ribbon | Light | Shell | MeshItem> => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells, ...sys.meshes].filter((x) => x.name === n);
   const tweens: Array<{ x: { p: Props }; prop: string; from: number; to: number; t0: number; d: number; style: unknown; dir: unknown }> = [];
   const flashes: Array<{ l: Light; b: number; t0: number; d: number; rest: number }> = [];
   const parts: Particle[] = [];
@@ -557,6 +598,9 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
         case "flicker":
           for (const x of targets) if ("base" in x) x.bright = x.base * (1 + (R() * 2 - 1) * num(e.amount, 0.3));
           break;
+        case "spin":
+          for (const x of targets) if ("angle" in x) x.spin = { rate: (num(e.amount, 360) * Math.PI) / 180, until: e.duration === undefined ? Infinity : e.t + num(e.duration, 0) };
+          break;
         default:
           break;
       }
@@ -567,6 +611,7 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
     }
     for (const tw of tweens) if (t >= tw.t0) tw.x.p[tw.prop] = lerp(tw.from, tw.to, ease(tw.style, tw.dir, clamp01((t - tw.t0) / tw.d)));
     for (const f of flashes) if (t >= f.t0) f.l.bright = lerp(f.b, f.rest, clamp01((t - f.t0) / f.d));
+    for (const m of sys.meshes) if (m.spin && t < m.spin.until) m.angle += m.spin.rate * dt;
     for (const em of sys.emitters) {
       const rate = num(em.p.Rate, 0) * mult;
       if (!em.enabled || rate <= 0) continue;
@@ -601,6 +646,7 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
         ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
         shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) })),
+        meshes: sys.meshes.map((m) => ({ m, transparency: num(m.p.Transparency, 0), scale: num(m.p.Scale, 1), angle: m.angle })),
       });
       next++;
     }
@@ -1000,6 +1046,67 @@ function drawShell(cv: Canvas, cam: Camera, sh: Snapshot["shells"][number]): voi
   }
 }
 
+/** World position of a mesh vertex: placement times a turn about the mesh's own up axis, at Scale times its size. */
+function meshPoint(m: MeshItem, v: V3, scale: number, angle: number): V3 {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const x = v[0] * m.size[0] * scale;
+  const y = v[1] * m.size[1] * scale;
+  const z = v[2] * m.size[2] * scale;
+  // CFrame.Angles(0, a, 0): x' = x cos + z sin, z' = -x sin + z cos.
+  const lx = x * c + z * s;
+  const lz = -x * s + z * c;
+  return add(m.pos, add(add(mul(m.frame.right, lx), mul(m.frame.up, y)), mul(m.frame.back, lz)));
+}
+
+/** Front-facing triangles, far to near, with the texture (or flat alpha) and a little facing shade. */
+function drawMesh(cv: Canvas, cam: Camera, sm: Snapshot["meshes"][number]): void {
+  const { m, scale, angle } = sm;
+  const alpha = clamp01(1 - sm.transparency);
+  if (alpha <= 0 || scale <= 0) return;
+  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale, angle));
+  const scr = pts.map((p) => project(cam, p));
+  const tris: Array<{ z: number; i: [number, number, number] }> = [];
+  for (const tri of m.mesh.triangles) {
+    const [a, b, c] = tri.map((i) => scr[i]!) as [Proj, Proj, Proj];
+    if (a.z <= 0.2 || b.z <= 0.2 || c.z <= 0.2) continue;
+    // Screen y is down: a counter-clockwise (front) triangle has a negative signed area here.
+    if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) >= 0) continue;
+    tris.push({ z: (a.z + b.z + c.z) / 3, i: tri });
+  }
+  tris.sort((p, q) => q.z - p.z);
+  const light = norm([0.4, 0.8, 0.3]);
+  for (const { i } of tris) {
+    const [a, b, c] = i.map((k) => scr[k]!) as [Proj, Proj, Proj];
+    const [ua, ub, uc] = i.map((k) => m.mesh.uvs[k]!);
+    const n = norm(cross(sub(pts[i[1]]!, pts[i[0]]!), sub(pts[i[2]]!, pts[i[0]]!)));
+    const shade = 0.72 + 0.28 * Math.abs(dot(n, light));
+    const col: V3 = [m.col[0] * shade, m.col[1] * shade, m.col[2] * shade];
+    const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
+    const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y)));
+    const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5;
+        const py = y + 0.5;
+        const w0 = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) / area;
+        const w1 = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) / area;
+        const w2 = 1 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+        let k = alpha;
+        if (m.tex) {
+          const u = w0 * ua![0] + w1 * ub![0] + w2 * uc![0];
+          const v = w0 * ua![1] + w1 * ub![1] + w2 * uc![1];
+          k *= sample(m.tex, u * 2 - 1, v * 2 - 1);
+        }
+        blend(cv, y * cv.w + x, col, k, 0.5);
+      }
+    }
+  }
+}
+
 function bloom(cv: Canvas): void {
   const n = cv.w * cv.h;
   for (let ch = 0; ch < 3; ch++) {
@@ -1040,6 +1147,14 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
   // Frame every snapshot the same way: centre and radius from the root, attachments and live particles.
   const pts: V3[] = [[0, 0, 0], mul(sys.rootSize, 0.5), mul(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
+  // A mesh's reach at its largest tweened scale: the corners of its bounds, kept in frame below.
+  const meshCorners: V3[] = [];
+  for (const m of sys.meshes) {
+    const big = Math.max(1, ...snaps.flatMap((s) => s.meshes.filter((x) => x.m === m).map((x) => x.scale)));
+    const b = meshBounds(m.mesh);
+    for (const x of [b.min[0], b.max[0]]) for (const y of [b.min[1], b.max[1]]) for (const z of [b.min[2], b.max[2]]) meshCorners.push(meshPoint(m, [x, y, z], big, 0));
+  }
+  pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
   const center = mul(pts.reduce((a, b) => add(a, b), [0, 0, 0] as V3), 1 / pts.length);
@@ -1047,6 +1162,7 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
   let radius = Math.max(2.5, dists[Math.floor(dists.length * 0.75)] ?? 2.5);
   // Keep the whole reference figure, feet to head, in frame.
   if (reference && ground !== null) radius = Math.max(radius, len(sub([0, ground, 0], center)) * 1.1, len(sub([0, ground + 5.2, 0], center)) * 1.1);
+  for (const c of meshCorners) radius = Math.max(radius, len(sub(c, center)) * 0.9);
   const cam = makeCamera(view, center, radius, size);
   const gap = 6;
   const W = snaps.length * size + (snaps.length - 1) * gap;
@@ -1073,6 +1189,7 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
       items.push({ z: dot(sub(mid, cam.pos), cam.fwd), draw: () => (rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t)) });
     }
     for (const sh of snap.shells) items.push({ z: dot(sub(sh.s.pos, cam.pos), cam.fwd), draw: () => drawShell(cv, cam, sh) });
+    for (const sm of snap.meshes) items.push({ z: dot(sub(sm.m.pos, cam.pos), cam.fwd), draw: () => drawMesh(cv, cam, sm) });
     items.sort((a, b) => b.z - a.z);
     for (const it of items) it.draw();
     bloom(cv);

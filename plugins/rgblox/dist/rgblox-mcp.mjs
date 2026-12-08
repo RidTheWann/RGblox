@@ -7976,8 +7976,8 @@ var ZodError = class _ZodError extends Error {
   constructor(issues) {
     super();
     this.issues = [];
-    this.addIssue = (sub3) => {
-      this.issues = [...this.issues, sub3];
+    this.addIssue = (sub4) => {
+      this.issues = [...this.issues, sub4];
     };
     this.addIssues = (subs = []) => {
       this.issues = [...this.issues, ...subs];
@@ -8059,13 +8059,13 @@ var ZodError = class _ZodError extends Error {
   flatten(mapper = (issue2) => issue2.message) {
     const fieldErrors = /* @__PURE__ */ Object.create(null);
     const formErrors = [];
-    for (const sub3 of this.issues) {
-      if (sub3.path.length > 0) {
-        const firstEl = sub3.path[0];
+    for (const sub4 of this.issues) {
+      if (sub4.path.length > 0) {
+        const firstEl = sub4.path[0];
         fieldErrors[firstEl] = fieldErrors[firstEl] || [];
-        fieldErrors[firstEl].push(mapper(sub3));
+        fieldErrors[firstEl].push(mapper(sub4));
       } else {
-        formErrors.push(mapper(sub3));
+        formErrors.push(mapper(sub4));
       }
     }
     return { formErrors, fieldErrors };
@@ -13063,11 +13063,11 @@ function node(obj, key, make) {
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
-  for (const sub3 of error62.issues) {
-    if (sub3.path.length > 0) {
-      node(fieldErrors, sub3.path[0], () => []).push(mapper(sub3));
+  for (const sub4 of error62.issues) {
+    if (sub4.path.length > 0) {
+      node(fieldErrors, sub4.path[0], () => []).push(mapper(sub4));
     } else {
-      formErrors.push(mapper(sub3));
+      formErrors.push(mapper(sub4));
     }
   }
   return { formErrors, fieldErrors };
@@ -14840,8 +14840,8 @@ function handleArrayResult(result, final, index) {
 }
 var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
   $ZodType.init(inst, def);
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!Array.isArray(input2)) {
@@ -14853,7 +14853,7 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
       });
       return payload;
     }
-    payload.value = memo2 ? memo2.alloc(inst, payload, Array(input2.length), ctx) : Array(input2.length);
+    payload.value = memo3 ? memo3.alloc(inst, payload, Array(input2.length), ctx) : Array(input2.length);
     const proms = [];
     const abortEarly = ctx?.abortEarly;
     for (let i = 0; i < input2.length; i++) {
@@ -15013,8 +15013,8 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   const isObject2 = isObject;
   const catchall = def.catchall;
   let value;
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
@@ -15027,7 +15027,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       });
       return payload;
     }
-    payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+    payload.value = memo3 ? memo3.alloc(inst, payload, {}, ctx) : {};
     const proms = [];
     const shape2 = value.shape;
     const abortEarly = ctx?.abortEarly;
@@ -15060,11 +15060,11 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   $ZodObject.init(inst, def);
   const superParse = inst._zod.parse;
   const _normalized = cached(() => normalizeDef(def));
-  const memo2 = globalConfig.memoizer;
+  const memo3 = globalConfig.memoizer;
   const generateFastpass = (shape2) => {
     const normalized = _normalized.value;
     const syms = normalized.symbolKeys;
-    const doc = new Doc(["payload", "ctx"], { shape: shape2, inst, memo: memo2, syms });
+    const doc = new Doc(["payload", "ctx"], { shape: shape2, inst, memo: memo3, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     const prefixStr = (id, k) => `
           let ${id}_ab = false;
@@ -15084,7 +15084,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized.allKeys) {
       ids[key] = `key_${counter++}`;
     }
-    doc.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
+    doc.write(memo3 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
@@ -15518,8 +15518,8 @@ function handleIntersectionResults(result, left, right) {
 var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
   $ZodType.init(inst, def);
   const items = def.items;
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!Array.isArray(input2)) {
@@ -15531,7 +15531,7 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
       });
       return payload;
     }
-    payload.value = memo2 ? memo2.alloc(inst, payload, [], ctx) : [];
+    payload.value = memo3 ? memo3.alloc(inst, payload, [], ctx) : [];
     const proms = [];
     const optinStart = getTupleOptStart(items, "optin");
     const optoutStart = getTupleOptStart(items, "optout");
@@ -15640,8 +15640,8 @@ function handleTupleResults(itemResults, final, items, input2, optoutStart) {
 }
 var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
   $ZodType.init(inst, def);
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!isPlainObject(input2)) {
@@ -15656,7 +15656,7 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     const proms = [];
     const values = def.keyType._zod.values;
     if (values && !def.partial) {
-      payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+      payload.value = memo3 ? memo3.alloc(inst, payload, {}, ctx) : {};
       const recordKeys = /* @__PURE__ */ new Set();
       for (const key of values) {
         if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
@@ -15720,7 +15720,7 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
         });
       }
     } else {
-      payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
+      payload.value = memo3 ? memo3.alloc(inst, payload, {}, ctx) : {};
       let unrecognized;
       for (const key of Reflect.ownKeys(input2)) {
         if (key === "__proto__")
@@ -15795,8 +15795,8 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
 });
 var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
   $ZodType.init(inst, def);
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!(input2 instanceof Map)) {
@@ -15809,7 +15809,7 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
       return payload;
     }
     const proms = [];
-    payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
+    payload.value = memo3 ? memo3.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
     for (const [key, value] of input2) {
@@ -15866,8 +15866,8 @@ function handleMapResult(keyResult, valueResult, final, key, input2, inst, ctx) 
 }
 var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
   $ZodType.init(inst, def);
-  const memo2 = globalConfig.memoizer;
-  memo2?.attach(inst);
+  const memo3 = globalConfig.memoizer;
+  memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!(input2 instanceof Set)) {
@@ -15880,7 +15880,7 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
       return payload;
     }
     const proms = [];
-    payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Set(), ctx) : /* @__PURE__ */ new Set();
+    payload.value = memo3 ? memo3.alloc(inst, payload, /* @__PURE__ */ new Set(), ctx) : /* @__PURE__ */ new Set();
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
     for (const item of input2) {
@@ -16666,15 +16666,15 @@ function bucketFor(state, inst) {
 var handoff;
 var open = [];
 var memo = {
-  alloc(_inst, payload, empty) {
+  alloc(_inst, payload, empty2) {
     const bucket = handoff;
     if (!bucket)
-      return empty;
+      return empty2;
     handoff = void 0;
-    const entry = { value: empty, issues: null };
+    const entry = { value: empty2, issues: null };
     bucket.set(payload.value, entry);
     open.push(entry);
-    return empty;
+    return empty2;
   },
   guard(inst) {
     var _a3;
@@ -26911,13 +26911,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm5 = normalizeParams(_params);
-  norm5.abort ?? (norm5.abort = true);
+  const norm6 = normalizeParams(_params);
+  norm6.abort ?? (norm6.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm5
+    ...norm6
   });
   return schema;
 }
@@ -31086,12 +31086,12 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub3]) => {
+  return Object.entries(value).some(([key, sub4]) => {
     if (SCHEMA_KEYWORDS.has(key))
-      return containsRef(sub3);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub3 !== "object" || sub3 === null)
+      return containsRef(sub4);
+    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub4 !== "object" || sub4 === null)
       return false;
-    return Object.values(sub3).some(containsRef);
+    return Object.values(sub4).some(containsRef);
   });
 }
 function plural(n2) {
@@ -38529,16 +38529,16 @@ function applyElicitationDefaults(schema, data) {
     }
   }
   if (Array.isArray(schema.anyOf)) {
-    for (const sub3 of schema.anyOf) {
-      if (typeof sub3 !== "boolean") {
-        applyElicitationDefaults(sub3, data);
+    for (const sub4 of schema.anyOf) {
+      if (typeof sub4 !== "boolean") {
+        applyElicitationDefaults(sub4, data);
       }
     }
   }
   if (Array.isArray(schema.oneOf)) {
-    for (const sub3 of schema.oneOf) {
-      if (typeof sub3 !== "boolean") {
-        applyElicitationDefaults(sub3, data);
+    for (const sub4 of schema.oneOf) {
+      if (typeof sub4 !== "boolean") {
+        applyElicitationDefaults(sub4, data);
       }
     }
   }
@@ -47015,9 +47015,9 @@ function fillContours(w, h, contours) {
     delta.fill(0);
   };
   const lastSub = h * SUBROWS;
-  let sub3 = Math.max(0, Math.floor(ey[order[0]] * SUBROWS - 0.5));
-  while (sub3 < lastSub) {
-    const ys = (sub3 + 0.5) / SUBROWS;
+  let sub4 = Math.max(0, Math.floor(ey[order[0]] * SUBROWS - 0.5));
+  while (sub4 < lastSub) {
+    const ys = (sub4 + 0.5) / SUBROWS;
     let keep = 0;
     for (let k = 0; k < act.length; k++) {
       const e = act[k];
@@ -47031,7 +47031,7 @@ function fillContours(w, h, contours) {
     if (act.length === 0) {
       if (next >= count) break;
       const jump2 = Math.ceil(ey[order[next]] * SUBROWS - 0.5);
-      sub3 = Math.max(sub3 + 1, jump2);
+      sub4 = Math.max(sub4 + 1, jump2);
       continue;
     }
     xs.length = act.length;
@@ -47047,7 +47047,7 @@ function fillContours(w, h, contours) {
       xs[j + 1] = x;
       act[j + 1] = e;
     }
-    const row = Math.floor(sub3 / SUBROWS);
+    const row = Math.floor(sub4 / SUBROWS);
     if (row !== rowStarted) {
       if (rowStarted >= 0) flushRow(rowStarted);
       rowStarted = row;
@@ -47060,7 +47060,7 @@ function fillContours(w, h, contours) {
       if (before === 0 && wind !== 0) start = xs[k];
       else if (before !== 0 && wind === 0) span(start, xs[k]);
     }
-    sub3++;
+    sub4++;
   }
   if (rowStarted >= 0) flushRow(rowStarted);
   return out;
@@ -47149,8 +47149,8 @@ function boxLine(src, off, step, len2, r, line) {
   let sum = 0;
   for (let i = 0; i < Math.min(r, len2); i++) sum += line[i];
   for (let i = 0; i < len2; i++) {
-    const add2 = i + r;
-    if (add2 < len2) sum += line[add2];
+    const add3 = i + r;
+    if (add3 < len2) sum += line[add3];
     const drop = i - r - 1;
     if (drop >= 0) sum -= line[drop];
     src[off + i * step] = Math.max(0, sum * inv);
@@ -47646,7 +47646,7 @@ function shadeTones(hex3) {
 var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
 function shadeFace(albedo, height, unit) {
   const { w, h } = albedo;
-  const smooth3 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
+  const smooth4 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
   const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
   const out = newImage(w, h);
   const flat = LIGHT[2];
@@ -47662,8 +47662,8 @@ function shadeFace(albedo, height, unit) {
       if (a <= 0) continue;
       const xa = x > 0 ? x - 1 : 0;
       const xb = x < w - 1 ? x + 1 : w - 1;
-      const gx = (smooth3[y * w + xb] - smooth3[y * w + xa]) / 2;
-      const gy = (smooth3[yb * w + x] - smooth3[ya * w + x]) / 2;
+      const gx = (smooth4[y * w + xb] - smooth4[y * w + xa]) / 2;
+      const gy = (smooth4[yb * w + x] - smooth4[ya * w + x]) / 2;
       const nl = Math.sqrt(gx * gx + gy * gy + 1);
       const nx = -gx / nl;
       const ny = -gy / nl;
@@ -48236,14 +48236,14 @@ function turn(s, axis, deg) {
   const c = Math.abs(Math.cos(t)) < 1e-15 ? 0 : Math.cos(t);
   const sn = Math.abs(Math.sin(t)) < 1e-15 ? 0 : Math.sin(t);
   const R = axis === "x" ? [1, 0, 0, 0, c, -sn, 0, sn, c] : axis === "y" ? [c, 0, sn, 0, 1, 0, -sn, 0, c] : [c, -sn, 0, sn, c, 0, 0, 0, 1];
-  const [r0, r1, r2, r3, r45, r5, r6, r7, r8] = R;
-  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r1 * x + r45 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
+  const [r0, r1, r2, r3, r46, r5, r6, r7, r8] = R;
+  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r1 * x + r46 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
   for (const x of [s.lo[0], s.hi[0]]) {
     for (const y of [s.lo[1], s.hi[1]]) {
       for (const z2 of [s.lo[2], s.hi[2]]) {
-        const p = [r0 * x + r1 * y + r2 * z2, r3 * x + r45 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
+        const p = [r0 * x + r1 * y + r2 * z2, r3 * x + r46 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
         for (let i = 0; i < 3; i++) {
           lo[i] = Math.min(lo[i], p[i]);
           hi[i] = Math.max(hi[i], p[i]);
@@ -51597,7 +51597,7 @@ async function runSelftest(session, studio) {
   const stamp2 = Date.now().toString(36);
   const root = ["ServerStorage", `RGbloxSelftest_${stamp2}`];
   const mod = [...root, "Probe"];
-  const add2 = (id, ok4, detail) => {
+  const add3 = (id, ok4, detail) => {
     checks.push({ id, ok: ok4, detail });
   };
   const apply = async (ops, plan) => session.execLuau(
@@ -51615,7 +51615,7 @@ async function runSelftest(session, studio) {
   facts.startStopPlaySchema = tools.find((t) => t.name === "start_stop_play")?.inputSchema ?? null;
   const raw = await session.call("execute_luau", { code: 'return "rgblox-raw-check"', datamodel_type: "Edit" }, studio);
   facts.executeLuauRawOutput = raw.text.slice(0, 200);
-  add2("execute_luau.returns_value", raw.text.includes("rgblox-raw-check"), `raw output: ${JSON.stringify(raw.text.slice(0, 120))}`);
+  add3("execute_luau.returns_value", raw.text.includes("rgblox-raw-check"), `raw output: ${JSON.stringify(raw.text.slice(0, 120))}`);
   const srcA = `-- RGblox selftest ${stamp2}
 return "A"
 `;
@@ -51634,25 +51634,25 @@ return "C"
       `selftest-${stamp2}-1`
     );
     const createOk = (r1.results ?? []).every((r) => r.ok);
-    add2("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
-    add2("undo.change_history_recording", r1.recording === true, r1.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
+    add3("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
+    add3("undo.change_history_recording", r1.recording === true, r1.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
     facts.changeHistoryRecording = r1.recording === true;
     const h1 = await liveHash();
-    add2("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
+    add3("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
     const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
     const via = r2.results?.[0]?.via;
     facts.executeLuauSourceWritePath = via ?? null;
     const h2 = await liveHash();
-    add2("write.execute_luau.update", r2.results?.[0]?.ok === true && h2 === contentHash(srcB), `via ${via ?? "?"}; ${r2.results?.[0]?.err ?? "ok"}; live ${h2}`);
+    add3("write.execute_luau.update", r2.results?.[0]?.ok === true && h2 === contentHash(srcB), `via ${via ?? "?"}; ${r2.results?.[0]?.err ?? "ok"}; live ${h2}`);
     const adapter = recognizeMultiEdit(tools);
     if (!adapter) {
-      add2("write.multi_edit.update", null, "multi_edit schema not recognized by RGblox; schema recorded in facts.multiEditSchema");
+      add3("write.multi_edit.update", null, "multi_edit schema not recognized by RGblox; schema recorded in facts.multiEditSchema");
     } else {
       const args = { [adapter.pathKey]: "game." + mod.join("."), [adapter.editsKey]: [{ [adapter.oldKey]: srcB, [adapter.newKey]: srcC }] };
       if (adapter.datamodelKey) args[adapter.datamodelKey] = "Edit";
       const r3 = await session.call("multi_edit", args, studio);
       const h3 = await liveHash();
-      add2("write.multi_edit.update", !r3.isError && h3 === contentHash(srcC), `${r3.isError ? "error: " + r3.text.slice(0, 200) : "ok"}; live ${h3}`);
+      add3("write.multi_edit.update", !r3.isError && h3 === contentHash(srcC), `${r3.isError ? "error: " + r3.text.slice(0, 200) : "ok"}; live ${h3}`);
     }
     const before = parseLiveState(await session.execLuau(capturePayload({ targets: [{ p: mod, subtree: false }], withProps: false, propsByClass: [], maxNodes: 5, maxDepth: 0 }, "selftest"), studio, "Edit"));
     const snap = { version: 1, id: `selftest-${stamp2}`, createdAt: (/* @__PURE__ */ new Date()).toISOString(), reason: "selftest", placeKey: "selftest", studioName: studio.name, touched: [{ p: mod, kind: "update" }], before: before.nodes };
@@ -51662,12 +51662,12 @@ return "C"
     const restore = buildRestorePlan(snap);
     await apply(restore.ops, `selftest-${stamp2}-restore`);
     const h4 = await liveHash();
-    add2("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
+    add3("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
     await session.execLuau(`local f = Instance.new("Folder") f.Name = "Unmanaged" f.Parent = game:GetService("ServerStorage"):FindFirstChild("${root[1]}") return "RGBLOX<<{}>>RGBLOX"`, studio, "Edit");
     const r5 = await apply([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp2}-5`);
-    add2("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
+    add3("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
   } catch (e) {
-    add2("selftest.exception", false, e.message);
+    add3("selftest.exception", false, e.message);
   } finally {
     try {
       await session.execLuau(
@@ -51676,9 +51676,9 @@ return "C"
         "Edit"
       );
       const gone = parseLiveState(await session.execLuau(probePayload({ roots: [root], points: [], want: [], scanServices: [], maxNodes: 5, maxDepth: 1 }), studio, "Edit"));
-      add2("cleanup", gone.nodes.length === 0, gone.nodes.length === 0 ? "temporary folder removed" : "temporary folder still present; delete ServerStorage." + root[1] + " by hand");
+      add3("cleanup", gone.nodes.length === 0, gone.nodes.length === 0 ? "temporary folder removed" : "temporary folder still present; delete ServerStorage." + root[1] + " by hand");
     } catch (e) {
-      add2("cleanup", false, e.message);
+      add3("cleanup", false, e.message);
     }
   }
   return { ok: checks.every((c) => c.ok !== false), checks, facts };
@@ -52656,7 +52656,7 @@ function iconsMode(rootAbs, a) {
 }
 
 // src/tools/motion.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
 import { dirname as dirname3, join as join12, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
 
@@ -53101,16 +53101,16 @@ function analyzeAnimation(ks, ctx = {}) {
   const allMarkers = keys.flatMap((k) => k.markers);
   const animatedParts = /* @__PURE__ */ new Set();
   for (const k of keys) for (const [p, v] of k.parts) if (v.weight > 0) animatedParts.add(p);
-  const add2 = (severity, code, target2, message) => {
+  const add3 = (severity, code, target2, message) => {
     issues.push({ severity, code, target: target2, message });
   };
-  if (keys.length < 2) add2("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
-  if (keys.length >= 1 && length <= 0) add2("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
-  for (const m of ctx.outOfRangeMarkers ?? []) add2("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r43(length)}s) and was dropped.`);
-  for (const j of ctx.unknownJoints ?? []) add2("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
+  if (keys.length < 2) add3("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
+  if (keys.length >= 1 && length <= 0) add3("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
+  for (const m of ctx.outOfRangeMarkers ?? []) add3("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r43(length)}s) and was dropped.`);
+  for (const j of ctx.unknownJoints ?? []) add3("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
   if (rig && rig.type !== "custom") {
     const valid = /* @__PURE__ */ new Set([rig.root, ...rig.parentOf.keys()]);
-    for (const k of keys) for (const p of k.parts.keys()) if (!valid.has(p)) add2("error", "unknown-joint", p, `Pose "${p}" does not match a ${rig.type} part, so it never plays.`);
+    for (const k of keys) for (const p of k.parts.keys()) if (!valid.has(p)) add3("error", "unknown-joint", p, `Pose "${p}" does not match a ${rig.type} part, so it never plays.`);
   }
   if (loop && keys.length >= 2) {
     const first = keys[0];
@@ -53121,9 +53121,9 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!a || !b) continue;
       const isRoot = rig ? rig.parentOf.get(p) === rig.root : false;
       const posGap = Math.max(...a.pos.map((v, i) => Math.abs(v - b.pos[i])));
-      if (isRoot && posGap > 0.05) add2("error", "root-drift", p, `Looping clip ends ${r43(posGap)} studs away from where it starts; the character will pop each loop.`);
+      if (isRoot && posGap > 0.05) add3("error", "root-drift", p, `Looping clip ends ${r43(posGap)} studs away from where it starts; the character will pop each loop.`);
       const gap = rotationAngle(a.m, b.m);
-      if (gap > 2) add2("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r43(gap)} deg.`);
+      if (gap > 2) add3("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r43(gap)} deg.`);
     }
   }
   if (rig?.type === "R15") {
@@ -53140,7 +53140,7 @@ function analyzeAnimation(ks, ctx = {}) {
         for (const [ax, val] of axes) {
           const [lo, hi] = lim[ax];
           if (![val, val - 360, val + 360].some((v2) => v2 >= lo - 0.5 && v2 <= hi + 0.5)) {
-            add2("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r43(val)} deg at ${r43(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
+            add3("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r43(val)} deg at ${r43(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
             reported.add(p);
             break;
           }
@@ -53159,7 +53159,7 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!prev || prev.easing === "Constant" || snapReported.has(p)) continue;
       const speed = rotationAngle(prev.m, v.m) / dt;
       if (speed > 2400) {
-        add2("warning", "pose-snap", p, `${p} turns ${r43(speed)} deg/s between ${r43(a.t)}s and ${r43(b.t)}s; add an in-between key or more time.`);
+        add3("warning", "pose-snap", p, `${p} turns ${r43(speed)} deg/s between ${r43(a.t)}s and ${r43(b.t)}s; add an in-between key or more time.`);
         snapReported.add(p);
       }
     }
@@ -53167,12 +53167,12 @@ function analyzeAnimation(ks, ctx = {}) {
   const easings = /* @__PURE__ */ new Set();
   for (const k of keys) for (const v of k.parts.values()) if (v.weight > 0) easings.add(v.easing);
   if (!loop && keys.length >= 3 && easings.size === 1 && easings.has("Linear")) {
-    add2("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
+    add3("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
   }
   const isCombat = category === "combat" || COMBAT_NAME.test(name);
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
-    if (allMarkers.length === 0) add2("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
+    if (allMarkers.length === 0) add3("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
     const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab|slam)/i.test(m)));
     if (hitIdx > 0) {
       const start = keys[0];
@@ -53201,15 +53201,15 @@ function analyzeAnimation(ks, ctx = {}) {
         return false;
       });
       if (best && Math.abs(best.delta) > 30 && !counter && !rootDip && !chestCoil) {
-        add2("warning", "missing-anticipation", best.part, `No wind-up before the strike on ${best.part}; add a key that moves the opposite way first.`);
+        add3("warning", "missing-anticipation", best.part, `No wind-up before the strike on ${best.part}; add a key that moves the opposite way first.`);
       }
     }
   }
   const locomotion = category === "locomotion" || /walk|run|idle|jump|fall|climb|swim/i.test(name);
-  if (locomotion && ACTION_PRIORITIES.has(priority)) add2("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
-  if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add2("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
+  if (locomotion && ACTION_PRIORITIES.has(priority)) add3("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
+  if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add3("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
   if (keys.length > 240 || length > 0 && keys.length / length > 30) {
-    add2("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r43(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
+    add3("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r43(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
   }
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
@@ -54326,7 +54326,7 @@ function compileAnimGraph(spec, paths) {
   }
   if (locomotion) for (const g of LOCOMOTION) gens.add(g);
   const animations = {};
-  const add2 = (clip) => {
+  const add3 = (clip) => {
     animations[clip] = spec.animations?.[clip] ?? "rbxassetid://0";
   };
   const states = {};
@@ -54335,12 +54335,12 @@ function compileAnimGraph(spec, paths) {
   const walk3 = spec.walkSpeed ?? 8;
   const run3 = spec.runSpeed ?? 16;
   if (locomotion) {
-    for (const g of LOCOMOTION) add2(clipNameFor(g));
+    for (const g of LOCOMOTION) add3(clipNameFor(g));
     const directional = {};
     if (gens.has("walk-back")) directional.back = clipNameFor("walk-back");
     if (gens.has("strafe-left")) directional.left = clipNameFor("strafe-left");
     if (gens.has("strafe-right")) directional.right = clipNameFor("strafe-right");
-    for (const clip of Object.values(directional)) add2(clip);
+    for (const clip of Object.values(directional)) add3(clip);
     const toAir = [
       { to: "Jump", when: [eq("jumping", true)], fade: 0.1 },
       { to: "Fall", when: [eq("airborne", true), eq("verticalSpeed", -4, "<")], fade: 0.25 }
@@ -54361,7 +54361,7 @@ function compileAnimGraph(spec, paths) {
     };
     if (crouchClips.length) {
       const sneak = Math.round(walk3 * 50) / 100;
-      for (const g of crouchClips) add2(clipNameFor(g));
+      for (const g of crouchClips) add3(clipNameFor(g));
       states.Crouch = {
         ...crouchClips.length === 2 ? { blend: { param: "speed", points: [{ at: 0, anim: "Crouch" }, { at: sneak, anim: "CrouchWalk", speed: sneak }] } } : { anim: clipNameFor(crouchClips[0]) },
         fade: 0.2,
@@ -54370,13 +54370,13 @@ function compileAnimGraph(spec, paths) {
       params.crouching = false;
     }
     if (gens.has("swim")) {
-      add2("Swim");
+      add3("Swim");
       states.Swim = { anim: "Swim", fade: 0.25, transitions: [{ to: "Ground", when: [eq("swimming", false)], fade: 0.25 }] };
       anyState.push({ to: "Swim", when: [eq("swimming", true)], fade: 0.25 });
       params.swimming = false;
     }
     if (gens.has("sit")) {
-      add2("Sit");
+      add3("Sit");
       states.Sit = { anim: "Sit", fade: 0.3, transitions: [{ to: "Ground", when: [eq("seated", false)], fade: 0.3 }] };
       anyState.push({ to: "Sit", when: [eq("seated", true)], fade: 0.3 });
       params.seated = false;
@@ -54394,12 +54394,12 @@ function compileAnimGraph(spec, paths) {
     states.Climb = { anim: "Climb", fade: 0.15, transitions: [{ to: "Ground", when: [eq("climbing", false)], fade: 0.2 }] };
   } else {
     states.Idle = { anim: "Idle" };
-    add2("Idle");
+    add3("Idle");
   }
   const actions = {};
   const holds = new Set([...HOLD_ACTIONS].map((g) => clipNameFor(g)));
   for (const a of [...new Set(actionNames)]) {
-    add2(a);
+    add3(a);
     actions[a] = { anim: a, fade: 0.08, ...holds.has(a) ? { hold: true } : {} };
   }
   const markers = { ...defaultMarkers(gens, rig) };
@@ -54561,6 +54561,41 @@ var VFX_TEXTURES = {
   vortex: "rbxasset://textures/particles/forcefield_vortex_main.dds"
 };
 var WHITE = "#ffffff";
+var INK_PALETTE = { primary: "#16121c", secondary: "#3b3046", accent: "#ff3348" };
+var INK = (description, dark, extra = [], timeline = [], lights = []) => ({
+  description,
+  palette: { ...INK_PALETTE },
+  emitters: [...dark.map((name) => ({ name, lightEmission: 0, lightInfluence: 0 })), ...extra],
+  // A light in the ink colour would add nothing: light the red edge instead.
+  lights: lights.map((name) => ({ name, color: "accent" })),
+  timeline
+});
+var INK_SPLASH = (name, over2 = {}) => ({
+  name,
+  generated: "ink",
+  burst: 10,
+  rate: 0,
+  lifetime: [0.4, 0.7],
+  speed: [10, 18],
+  spread: [180, 180],
+  drag: 3,
+  size: [
+    [0, 0.8],
+    [0.3, 1.7],
+    [1, 0.7]
+  ],
+  transparency: [
+    [0, 0],
+    [0.7, 0.1],
+    [1, 1]
+  ],
+  rotation: [0, 360],
+  color: "primary",
+  texture: "spark",
+  lightEmission: 0,
+  lightInfluence: 0,
+  ...over2
+});
 var burstAll = (names) => names.map((n2) => ({ t: 0, type: "burst", target: n2 }));
 var easeOut = (x) => 1 - (1 - x) ** 3;
 var RING = (name, color2, from, to, life, flat = true) => ({
@@ -54762,6 +54797,55 @@ var FLASH = (name, color2, peak, life = 0.12) => ({
   lightEmission: 1,
   zOffset: 0.5
 });
+var STREAKS = (name, burst, speed, over2 = {}) => ({
+  name,
+  generated: "dot",
+  burst,
+  rate: 0,
+  lifetime: [0.15, 0.35],
+  speed,
+  spread: [180, 180],
+  size: [
+    [0, 0.3],
+    [1, 0]
+  ],
+  squash: [
+    [0, -1.4],
+    [1, -0.4]
+  ],
+  orientation: "VelocityParallel",
+  color: [
+    [0, "accent"],
+    [0.35, "primary"],
+    [1, "secondary"]
+  ],
+  texture: "spark",
+  lightEmission: 1,
+  drag: 5,
+  ...over2
+});
+var GLINTS = (name, burst, size, over2 = {}) => ({
+  name,
+  generated: "star",
+  burst,
+  rate: 0,
+  lifetime: [0.3, 0.55],
+  speed: [2, 6],
+  spread: [180, 180],
+  size: [
+    [0, 0],
+    [0.2, size],
+    [0.6, size * 0.8],
+    [1, 0]
+  ],
+  rotation: [0, 360],
+  rotSpeed: [-240, 240],
+  color: "accent",
+  texture: "spark",
+  lightEmission: 1,
+  drag: 4,
+  ...over2
+});
 var AURA_BASE = (rate) => [
   {
     name: "Aura",
@@ -54814,46 +54898,71 @@ var AURA_BASE = (rate) => [
 var VFX_PRESETS = {
   "hit-spark": {
     family: "combat",
-    description: "Bright impact sparks, a flash, a quick camera-facing ring that still reads at range, and a light pop for melee and bullet hits.",
+    description: "Impact hit: a four-point star flare on contact, a flash, spark streaks that spit out with a second spray a beat later, a camera-facing ring that still reads at range, slower embers falling away, a small smoke puff behind and a light pop. For melee and bullet hits.",
     palette: { primary: "#ffd24d", secondary: "#ff7a1a", accent: WHITE },
     loop: false,
-    duration: 0.5,
+    duration: 0.7,
     emitters: [
       { name: "Sparks", generated: "dot", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
       FLASH("Flash", "primary", 3),
-      RING("Ring", "accent", 0.4, 4.5, 0.16, false)
+      RING("Ring", "accent", 0.4, 4.5, 0.16, false),
+      GLINTS("Glint", 1, 2.6, { speed: [0, 0], lifetime: [0.12, 0.16], rotSpeed: [-90, 90], zOffset: 0.6 }),
+      STREAKS("Embers", 8, [6, 12], { lifetime: [0.35, 0.6], size: [[0, 0.18], [1, 0]], color: [[0, "primary"], [1, "secondary"]], acceleration: [0, -25, 0], drag: 2 }),
+      { name: "Puff", generated: "smoke-puff", burst: 3, rate: 0, lifetime: [0.3, 0.45], speed: [2, 4], spread: [180, 180], size: [[0, 0.6], [1, 1.6]], transparency: [[0, 1], [0.2, 0.6], [1, 1]], color: "#6b5a4a", texture: "smoke", lightEmission: 0, lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 }
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "punch-hit" }, ...burstAll(["Sparks", "Flash", "Ring"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }]
+    timeline: [
+      { t: 0, type: "sound", cue: "punch-hit" },
+      ...burstAll(["Sparks", "Flash", "Ring", "Glint"]),
+      { t: 0.04, type: "burst", target: "Sparks", count: 6 },
+      { t: 0.03, type: "burst", target: "Embers" },
+      { t: 0.05, type: "burst", target: "Puff" },
+      { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }
+    ]
   },
   "slap-impact": {
     family: "combat",
-    description: "Cartoon slap: star burst, white ring, pink puffs, light pop and a small camera shake.",
+    description: "Cartoon slap: a flash, anime impact lines shooting out, a star burst with a smaller echo, a white ring, pink puffs a beat later, a light pop and a small camera shake.",
     palette: { primary: "#ffd93b", secondary: "#ff8cc6", accent: WHITE },
     loop: false,
     duration: 0.7,
     emitters: [
       { name: "Stars", generated: "star", burst: 10, rate: 0, lifetime: [0.35, 0.5], speed: [10, 16], spread: [180, 180], size: [[0, 1.2], [0.2, 1.6], [1, 0]], rotSpeed: [-360, 360], rotation: [0, 360], color: [[0, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, drag: 5 },
       RING("Ring", "accent", 0.5, 6, 0.3, false),
-      { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 }
+      { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 },
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.6, 0.1),
+      STREAKS("Lines", 10, [26, 34], { lifetime: [0.1, 0.16], size: [[0, 0.5], [1, 0.2]], squash: [[0, -3], [1, -2]], color: "accent", drag: 8 })
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12 }],
-    timeline: [{ t: 0, type: "sound", cue: "slap" }, ...burstAll(["Stars", "Ring", "Puffs"]), { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 }, { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }]
+    timeline: [
+      { t: 0, type: "sound", cue: "slap" },
+      ...burstAll(["Flash", "Lines", "Stars", "Ring"]),
+      { t: 0.03, type: "burst", target: "Puffs" },
+      { t: 0.07, type: "burst", target: "Stars", count: 4 },
+      { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 },
+      { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }
+    ]
   },
   "slash-arc": {
     family: "combat",
-    description: "Curved crescent slash (bent Beams: a coloured body around a white-hot core) with forward spark streaks; plays facing the root's -Z and thins tail-first, so it reads as a swing and leaves no sliver behind.",
+    description: "Curved crescent slash (bent Beams: a coloured body around a white-hot core) with forward spark streaks, a glint at the blade's head and fine motes left hanging along the cut; plays facing the root's -Z and thins tail-first, so it reads as a swing and leaves no sliver behind.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: false,
-    duration: 0.45,
+    duration: 0.6,
     emitters: [
       { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.3, 1.6], segments: 24, transparency: [[0, 1], [0.5, 0.1], [0.85, 0.15], [1, 1]], color: [[0, "secondary"], [0.6, "primary"], [1, "primary"]], lightEmission: 0.7, faceCamera: true, enabled: true },
       { name: "Core", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.05, 0.5], segments: 24, transparency: [[0, 1], [0.55, 0], [0.9, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: true },
-      { name: "Spray", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.15, 0.3], speed: [14, 24], spread: [30, 30], size: [[0, 0.3], [1, 0]], squash: [[0, -1.2], [1, -0.4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 6 }
+      { name: "Spray", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.15, 0.3], speed: [14, 24], spread: [30, 30], size: [[0, 0.3], [1, 0]], squash: [[0, -1.2], [1, -0.4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 6 },
+      GLINTS("Glint", 1, 1.4, { offset: [2.6, 0, -1.2], speed: [0, 0], lifetime: [0.16, 0.22] }),
+      { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2.2], lifetime: [0.3, 0.5], speed: [1, 3], spread: [180, 180], size: [[0, 0.16], [0.5, 0.12], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 3, acceleration: [0, 1, 0] }
     ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0, -2] }],
     timeline: [
       { t: 0, type: "sound", cue: "sword-slash" },
       { t: 0, type: "burst", target: "Spray" },
+      { t: 0.02, type: "burst", target: "Glint" },
+      { t: 0.06, type: "burst", target: "Motes" },
+      { t: 0, type: "flash", target: "Pop", brightness: 1.6, duration: 0.15 },
       { t: 0.03, type: "tween", target: "Core", prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
       { t: 0.03, type: "tween", target: "Core", prop: "Width1", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
       { t: 0.05, type: "tween", target: "Arc", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
@@ -54908,7 +55017,22 @@ var VFX_PRESETS = {
         { t: 0.1, type: "burst", target: "Smear" },
         { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
         { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" }
-      ]
+      ],
+      variants: {
+        ink: INK(
+          "Ink cross slash: two black brush blades around red-hot cores, a red flash and dark ring where they cross, red sparks and ink splashing out.",
+          ["Slash1", "Slash2", "Ring"],
+          [
+            { name: "Slash1Core", color: "accent" },
+            { name: "Slash2Core", color: "accent" },
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+            INK_SPLASH("InkSplash", { offset: [0, 0.3, -3] })
+          ],
+          [{ t: 0.08, type: "burst", target: "InkSplash" }],
+          ["Pop"]
+        )
+      }
     };
   })(),
   "ground-eruption": {
@@ -54946,7 +55070,20 @@ var VFX_PRESETS = {
       { t: 0.44, type: "disable", target: "Arc2" },
       { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" }
-    ]
+    ],
+    variants: {
+      ink: INK(
+        "Ink eruption: black brush spikes and arcs burst from the ground with the ink strokes, a dark ring, a red flash, red sparks and ink splashing out.",
+        ["Spikes", "Wave", "Arc1", "Arc2"],
+        [
+          { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+          { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+          INK_SPLASH("InkSplash", { direction: "Top", spread: [60, 60], speed: [12, 20], acceleration: [0, -30, 0] })
+        ],
+        [{ t: 0.06, type: "burst", target: "InkSplash" }],
+        ["Pop"]
+      )
+    }
   },
   "star-burst": (() => {
     const ray = (name, to) => ({ name, type: "beam", from: [0, 0, 0], to, width: [0.5, 0], segments: 2, transparency: [[0, 0], [1, 0.2]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true });
@@ -54987,12 +55124,26 @@ var VFX_PRESETS = {
         { t: 0.38, type: "disable", target: "Dome" },
         { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
         { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" }
-      ]
+      ],
+      variants: {
+        ink: INK(
+          "Ink star burst: four black brush rays and a dark dome arc and ring around a red flash, with red star glints and sparks.",
+          ["RayRight", "RayLeft", "RayUp", "RayDown", "Dome", "Ring"],
+          [
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Glints", color: "accent" },
+            { name: "Twinkles", color: "accent" },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] }
+          ],
+          [],
+          ["Pop"]
+        )
+      }
     };
   })(),
   "impact-shockwave": {
     family: "combat",
-    description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
+    description: "Ground slam: a contact flash with a camera-facing shock ring, a flat expanding ring with a trailing echo, spark streaks and rock chunks thrown up, a dust column, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
     palette: { primary: "#ffe9b0", secondary: "#a08060", accent: WHITE },
     loop: false,
     duration: 1,
@@ -55000,12 +55151,17 @@ var VFX_PRESETS = {
       { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 5, 0.14), offset: [0, 0.8, 0] },
       RING("Wave", "primary", 1, 14, 0.45),
       { name: "Dust", generated: "smoke-puff", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [0.3, 2.4], [1, 3.2]], transparency: [[0, 0.35], [0.4, 0.5], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0] },
-      { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1, rotation: [0, 360], rotSpeed: [-360, 360] }
+      { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1, rotation: [0, 360], rotSpeed: [-360, 360] },
+      { ...RING("Shock", "accent", 0.5, 7, 0.18, false), offset: [0, 0.8, 0] },
+      STREAKS("Sparks", 10, [16, 26], { direction: "Top", spread: [70, 70], acceleration: [0, -30, 0] }),
+      { name: "Rocks", generated: "shard", burst: 6, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [14, 22], spread: [35, 35], size: [[0, 0.7], [1, 0.5]], color: "secondary", texture: "spark", lightEmission: 0, lightInfluence: 1, rotation: [0, 360], rotSpeed: [-300, 300], acceleration: [0, -60, 0] },
+      { name: "Column", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], spread: [15, 15], size: [[0, 1.5], [1, 3.5]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 4, zOffset: -0.5 }
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 1, 0] }],
     timeline: [
       { t: 0, type: "sound", cue: "hit-heavy" },
-      ...burstAll(["Flash", "Wave", "Debris"]),
+      ...burstAll(["Flash", "Shock", "Wave", "Sparks", "Debris", "Rocks"]),
+      { t: 0.02, type: "burst", target: "Column" },
       { t: 0.04, type: "burst", target: "Dust" },
       { t: 0.09, type: "burst", target: "Wave" },
       { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.2 },
@@ -55014,10 +55170,10 @@ var VFX_PRESETS = {
   },
   explosion: {
     family: "combat",
-    description: "Layered explosion: core flash, rising fireball, debris sparks, ground ring, light and shake, then rolling smoke that swells up behind the fire as it fades.",
+    description: "Layered explosion: core flash and a camera-facing shock ring, a rising fireball, fast spark streaks and debris, a ground ring, light and shake, then rolling smoke that swells up behind the fire in two puffs while embers drift up and fade.",
     palette: { primary: "#ffb03a", secondary: "#ff4a12", accent: "#fff6d8" },
     loop: false,
-    duration: 1.2,
+    duration: 1.4,
     cullDistance: 600,
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
@@ -55025,39 +55181,64 @@ var VFX_PRESETS = {
       { name: "Fireball", burst: 14, rate: 0, lifetime: [0.5, 0.9], speed: [8, 16], spread: [180, 180], size: [[0, 3], [0.4, 6], [1, 2]], transparency: [[0, 0], [0.7, 0.4], [1, 1]], color: [[0, "primary"], [0.5, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.8, rotSpeed: [-120, 120], rotation: [0, 360], drag: 4, acceleration: [0, 4, 0], zOffset: 0.3 },
       { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [0.3, 7], [1, 9.5]], transparency: [[0, 1], [0.12, 0.3], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2, zOffset: -0.5 },
       { name: "Debris", burst: 30, rate: 0, lifetime: [0.6, 1.2], speed: [25, 45], spread: [180, 180], size: [[0, 0.4], [1, 0]], squash: [[0, -1], [1, -0.2]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, orientation: "VelocityParallel", acceleration: [0, -40, 0], drag: 1 },
-      RING("Ring", "primary", 2, 22, 0.5)
+      RING("Ring", "primary", 2, 22, 0.5),
+      RING("Shock", "accent", 2, 16, 0.25, false),
+      STREAKS("Sparks", 16, [35, 55], { lifetime: [0.2, 0.45], size: [[0, 0.45], [1, 0]], acceleration: [0, -20, 0], drag: 3 }),
+      { name: "Embers", burst: 14, rate: 0, lifetime: [1, 1.6], speed: [4, 10], spread: [180, 180], size: [[0, 0.22], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "ember", lightEmission: 1, rotation: [0, 360], rotSpeed: [-90, 90], acceleration: [0, 6, 0], drag: 1.5 }
     ],
     lights: [{ name: "Blast", color: "primary", brightness: 0, range: 24 }],
-    timeline: [{ t: 0, type: "sound", cue: "explosion" }, ...burstAll(["Core", "Fireball", "Debris", "Ring"]), { t: 0.1, type: "burst", target: "Smoke" }, { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }]
+    timeline: [
+      { t: 0, type: "sound", cue: "explosion" },
+      ...burstAll(["Core", "Shock", "Fireball", "Sparks", "Debris", "Ring"]),
+      { t: 0.1, type: "burst", target: "Smoke" },
+      { t: 0.15, type: "burst", target: "Embers" },
+      { t: 0.3, type: "burst", target: "Smoke", count: 5 },
+      { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 },
+      { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }
+    ]
   },
   "muzzle-flash": {
     family: "combat",
-    description: "Gun muzzle flash: forward flash, spark cone, smoke wisp, 60 ms light.",
+    description: "Gun muzzle flash: a forward flash with a four-point star and a stretched flame cone, a spark cone, a smoke ring pushed out a beat later, a smoke wisp and a 60 ms light.",
     palette: { primary: "#ffd27a", secondary: "#ff8a2a", accent: WHITE },
     loop: false,
-    duration: 0.3,
+    duration: 0.5,
     emitters: [
       { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 1.6, 0.05), direction: "Front", orientation: "FacingCamera" },
       { name: "Sparks", burst: 6, rate: 0, direction: "Front", lifetime: [0.08, 0.15], speed: [20, 30], spread: [15, 15], size: [[0, 0.2], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, orientation: "VelocityParallel" },
-      { name: "Wisp", burst: 2, rate: 0, direction: "Front", lifetime: [0.4, 0.6], speed: [1, 2], size: [[0, 0.3], [1, 1]], transparency: [[0, 0.6], [1, 1]], color: "#9a9a9a", texture: "smoke", lightInfluence: 1 }
+      { name: "Wisp", burst: 2, rate: 0, direction: "Front", lifetime: [0.4, 0.6], speed: [1, 2], size: [[0, 0.3], [1, 1]], transparency: [[0, 0.6], [1, 1]], color: "#9a9a9a", texture: "smoke", lightInfluence: 1 },
+      GLINTS("Petals", 1, 2, { speed: [0, 0], lifetime: [0.04, 0.06], color: [[0, "accent"], [1, "primary"]], rotSpeed: [0, 0] }),
+      { name: "Cone", burst: 2, rate: 0, direction: "Front", lifetime: [0.05, 0.08], speed: [8, 12], spread: [4, 4], size: [[0, 0.8], [1, 1.4]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "fire", lightEmission: 1 },
+      { name: "SmokeRing", burst: 1, rate: 0, direction: "Front", lifetime: [0.35, 0.5], speed: [3, 4], size: [[0, 0.4], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#b0b0b0", texture: "shockwave", lightEmission: 0, lightInfluence: 1, orientation: "VelocityPerpendicular", drag: 3 }
     ],
     lights: [{ name: "Muzzle", color: "primary", brightness: 0, range: 12 }],
-    timeline: [...burstAll(["Flash", "Sparks", "Wisp"]), { t: 0, type: "flash", target: "Muzzle", brightness: 4, duration: 0.06 }]
+    timeline: [...burstAll(["Flash", "Petals", "Cone", "Sparks", "Wisp"]), { t: 0.02, type: "burst", target: "SmokeRing" }, { t: 0, type: "flash", target: "Muzzle", brightness: 4, duration: 0.06 }]
   },
   "magic-aura": {
     family: "magic",
-    description: "Looping character aura: rising glow, orbiting sparkles, soft light. Use the palette to theme it.",
+    description: "Looping character aura: rising glow with long ribbon streaks, a soft inner glow, drifting sparkles, a rune swirl turning flat at the feet and a ground ring that pulses with the light. Use the palette to theme it.",
     palette: { primary: "#8f6bff", secondary: "#3bc6ff", accent: "#fbe3ff" },
     loop: true,
     duration: 0,
     size: [3, 5.5, 3],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
-    emitters: AURA_BASE(24),
-    lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 8, enabled: true }]
+    emitters: [
+      ...AURA_BASE(24),
+      { name: "Core", rate: 4, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.2], speed: [0.3, 0.8], size: [[0, 2.4], [0.5, 3.2], [1, 2.4]], transparency: [[0, 1], [0.4, 0.7], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Ribbons", rate: 8, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [3, 5], spread: [6, 6], size: [[0, 0.35], [1, 0]], squash: [[0, -2.5], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Runes", rate: 0.8, offset: [0, -2.7, 0], direction: "Top", lifetime: [1.5, 1.5], speed: [0.01, 0.01], size: [[0, 4], [0.5, 4.6], [1, 4.2]], transparency: [[0, 1], [0.3, 0.5], [0.7, 0.5], [1, 1]], color: "secondary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 80], orientation: "VelocityPerpendicular", lockedToPart: true },
+      { ...RING("Base", "primary", 2, 5, 1.2), offset: [0, -2.6, 0] }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 8, enabled: true }],
+    timeline: [
+      { t: 0, type: "burst", target: "Base", count: 1, every: 1.5 },
+      { t: 0, type: "burst", target: "Sparkles", count: 4, every: 1.5 },
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2, duration: 0.75, easing: "Sine", direction: "InOut", every: 1.5 }
+    ]
   },
   "heal-pulse": {
     family: "magic",
-    description: "Green rising sparkles, ground ring and light pulse for heals and buffs.",
+    description: "Heal: a ground ring with an echo, a short column of light streaks, a soft body glow, green sparkles and leaves spiralling up, star glints, a highlight and a light pulse. For heals and buffs; follows the target.",
     palette: { primary: "#5dff8a", secondary: "#c8ffd6", accent: WHITE },
     loop: false,
     follow: true,
@@ -55065,14 +55246,28 @@ var VFX_PRESETS = {
     size: [3, 5, 3],
     emitters: [
       { name: "Rise", burst: 24, rate: 0, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 4], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotSpeed: [-90, 90] },
-      RING("Ring", "primary", 1, 7, 0.6)
+      RING("Ring", "primary", 1, 7, 0.6),
+      { name: "Beams", rate: 30, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [6, 9], size: [[0, 0.3], [1, 0]], squash: [[0, -2], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Glow", burst: 3, rate: 0, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.5, 0.8], speed: [0, 0.5], size: [[0, 2], [0.4, 3], [1, 2.5]], transparency: [[0, 1], [0.25, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      { name: "Leaves", generated: "leaf", burst: 8, rate: 0, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 4], size: [[0, 0], [0.2, 0.5], [0.8, 0.45], [1, 0]], rotation: [0, 360], rotSpeed: [-180, 180], color: [[0, "secondary"], [1, "primary"]], texture: "spark", lightEmission: 0.6, lightInfluence: 0.4, drag: 1, acceleration: [0, 2, 0] },
+      GLINTS("Glints", 8, 0.7, { shape: "cylinder", shapeStyle: "Volume", direction: "Top", speed: [1.5, 3], lifetime: [0.6, 1], color: [[0, "accent"], [1, "primary"]], acceleration: [0, 1.5, 0] })
     ],
     lights: [{ name: "Pulse", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "heal" }, ...burstAll(["Rise", "Ring"]), { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 }]
+    timeline: [
+      { t: 0, type: "sound", cue: "heal" },
+      ...burstAll(["Ring", "Glow"]),
+      { t: 0.05, type: "burst", target: "Rise" },
+      { t: 0.1, type: "burst", target: "Leaves" },
+      { t: 0.15, type: "burst", target: "Glints" },
+      { t: 0.18, type: "burst", target: "Ring" },
+      { t: 0.4, type: "disable", target: "Beams" },
+      { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.5 }
+    ]
   },
   portal: {
     family: "magic",
-    description: "Looping vertical portal: inward swirl on a disc, pulsing core and light.",
+    description: "Looping vertical portal: an inward swirl on a disc, motes pulled in from outside, swirling inner mist, sparks spitting off the rim, a turning core, and a ring that ripples out with the light's pulse.",
     palette: { primary: "#b05cff", secondary: "#45d0ff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55081,14 +55276,21 @@ var VFX_PRESETS = {
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
       { name: "Swirl", rate: 40, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [3, 5], size: [[0, 0.6], [1, 0.1]], transparency: [[0, 0.8], [0.3, 0.1], [1, 0.6]], color: [[0, "secondary"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
-      { name: "Core", rate: 4, lifetime: [1, 1.2], speed: [0, 0], size: [[0, 3], [0.5, 4.2], [1, 3]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 120], lockedToPart: true }
+      { name: "Core", rate: 4, lifetime: [1, 1.2], speed: [0, 0], size: [[0, 3], [0.5, 4.2], [1, 3]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 120], lockedToPart: true },
+      { name: "Mist", rate: 4, shape: "disc", shapeStyle: "Volume", lifetime: [1.2, 1.8], speed: [0.3, 0.6], size: [[0, 3], [1, 4.5]], transparency: [[0, 1], [0.3, 0.7], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.5, lightInfluence: 0.3, rotation: [0, 360], rotSpeed: [40, 80], zOffset: -0.5, lockedToPart: true },
+      { name: "Rim", generated: "dot", rate: 24, shape: "disc", shapeStyle: "Surface", shapeInOut: "Outward", lifetime: [0.3, 0.5], speed: [1, 2], size: [[0, 0.3], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Motes", generated: "dot", rate: 10, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.8], speed: [5, 8], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -2]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      RING("Pulse", "primary", 4, 9, 0.7, false)
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 14, enabled: true }],
-    timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.4, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 }]
+    timeline: [
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.4, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0.6, type: "burst", target: "Pulse", count: 1, every: 1.2 }
+    ]
   },
   fireball: {
     family: "magic",
-    description: "Projectile fireball loop: fire core, ember trail, smoke and moving light. Fly it with VfxPlayer.projectile (impact on arrival) or attach it to a projectile part.",
+    description: "Projectile fireball loop: a flame core inside a hot halo, a fiery ribbon trail, ember and spark streaks left behind, smoke and a flickering moving light. Fly it with VfxPlayer.projectile (impact on arrival) or attach it to a projectile part.",
     palette: { primary: "#ffb23a", secondary: "#ff3d12", accent: "#fff1c4" },
     loop: true,
     duration: 0,
@@ -55096,52 +55298,76 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Core", generated: "flame", rate: 40, lifetime: [0.2, 0.35], speed: [0.5, 1], spread: [180, 180], size: [[0, 1.6], [1, 0.2]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotSpeed: [-200, 200], rotation: [0, 360] },
       { name: "Embers", rate: 15, lifetime: [0.4, 0.7], speed: [1, 3], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0] },
-      { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1 }
+      { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1, zOffset: -0.5 },
+      { name: "Halo", rate: 6, lifetime: [0.2, 0.3], speed: [0, 0], size: [[0, 3], [1, 3.6]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Trail", type: "trail", from: [0, 0.6, 0], to: [0, -0.6, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
+      STREAKS("Sparks", 0, [3, 7], { rate: 12, lifetime: [0.2, 0.4], size: [[0, 0.2], [1, 0]] })
     ],
     lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
     timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.3, every: 0.08 }]
   },
   "lightning-strike": {
     family: "magic",
-    description: "Sky-to-ground lightning: flickering jittered beam, impact sparks, ring, huge flash and shake.",
+    description: "Sky-to-ground lightning: a flickering jittered bolt with a side branch, a white impact flash, sparks in two strikes, ground crackle, a ring, a dust burst, a huge light flash and shake.",
     palette: { primary: "#bfe3ff", secondary: "#6aa8ff", accent: WHITE },
     loop: false,
-    duration: 0.8,
+    duration: 1,
     cullDistance: 800,
     emitters: [
       { name: "Bolt", type: "beam", from: [0, 40, 0], to: [0, 0, 0], width: [0.7, 0.35], segments: 14, curve: [6, -6], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Sparks", burst: 25, rate: 0, lifetime: [0.3, 0.6], speed: [14, 24], spread: [70, 70], direction: "Top", size: [[0, 0.4], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, acceleration: [0, -30, 0] },
-      RING("Ring", "primary", 1, 12, 0.35)
+      RING("Ring", "primary", 1, 12, 0.35),
+      { name: "Branch", type: "beam", from: [0, 30, 0], to: [4, 12, 1.5], width: [0.35, 0.05], segments: 10, curve: [3, -3], color: [[0, "accent"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { ...FLASH("Impact", [[0, "accent"], [1, "primary"]], 6, 0.15), offset: [0, 1, 0] },
+      { name: "Dust", generated: "smoke-puff", burst: 8, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [5, 9], spread: [80, 80], size: [[0, 1.2], [1, 3]], transparency: [[0, 1], [0.2, 0.5], [1, 1]], color: "#5a5f6a", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+      STREAKS("Crackle", 10, [8, 14], { direction: "Top", spread: [85, 85], lifetime: [0.1, 0.25], color: "accent" })
     ],
     lights: [{ name: "Flash", color: "accent", brightness: 0, range: 40, offset: [0, 6, 0] }],
     timeline: [
       { t: 0, type: "sound", cue: "thunder" },
       { t: 0, type: "enable", target: "Bolt" },
       { t: 0, type: "jitter", target: "Bolt", amount: 8, duration: 0.3, frequency: 20 },
+      { t: 0.02, type: "enable", target: "Branch" },
+      { t: 0.02, type: "jitter", target: "Branch", amount: 4, duration: 0.12, frequency: 24 },
       { t: 0.06, type: "disable", target: "Bolt" },
       { t: 0.1, type: "enable", target: "Bolt" },
+      { t: 0.12, type: "disable", target: "Branch" },
       { t: 0.28, type: "disable", target: "Bolt" },
-      ...burstAll(["Sparks", "Ring"]),
+      ...burstAll(["Impact", "Sparks", "Ring"]),
+      { t: 0.03, type: "burst", target: "Dust" },
+      { t: 0.1, type: "burst", target: "Sparks", count: 10 },
+      { t: 0.1, type: "burst", target: "Crackle" },
       { t: 0, type: "flash", target: "Flash", brightness: 8, duration: 0.3 },
       { t: 0, type: "shake", magnitude: 0.8, duration: 0.35, frequency: 24 }
     ]
   },
   "ice-shatter": {
     family: "magic",
-    description: "Freeze break: stretched ice shards, cold mist and frost ring.",
+    description: "Freeze break: a cold flash, stretched ice shards and a few big tumbling chunks, star glints, cold mist a beat later, a frost ring with an echo and a chill light.",
     palette: { primary: "#bff1ff", secondary: "#6cc8ff", accent: WHITE },
     loop: false,
-    duration: 1.2,
+    duration: 1.3,
     emitters: [
       { name: "Shards", generated: "shard", burst: 16, rate: 0, lifetime: [0.6, 1], speed: [12, 22], spread: [180, 180], size: [[0, 0.5], [1, 0.3]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, acceleration: [0, -45, 0] },
-      { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6 },
-      RING("Frost", "primary", 1, 9, 0.5)
+      { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6, zOffset: -0.5 },
+      RING("Frost", "primary", 1, 9, 0.5),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 3.5, 0.1),
+      { name: "Chunks", generated: "shard", burst: 5, rate: 0, lifetime: [0.8, 1.1], speed: [6, 12], spread: [180, 180], size: [[0, 1.1], [1, 0.8]], rotation: [0, 360], rotSpeed: [-240, 240], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.3, lightInfluence: 0.7, acceleration: [0, -50, 0] },
+      GLINTS("Glints", 8, 0.6, { speed: [4, 10], lifetime: [0.4, 0.8] })
     ],
-    timeline: [{ t: 0, type: "sound", cue: "ice-shatter" }, ...burstAll(["Shards", "Mist", "Frost"])]
+    lights: [{ name: "Chill", color: "primary", brightness: 0, range: 12 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "ice-shatter" },
+      ...burstAll(["Flash", "Shards", "Chunks", "Frost"]),
+      { t: 0.04, type: "burst", target: "Mist" },
+      { t: 0.05, type: "burst", target: "Glints" },
+      { t: 0.12, type: "burst", target: "Frost" },
+      { t: 0, type: "flash", target: "Chill", brightness: 2, duration: 0.3 }
+    ]
   },
   "poison-cloud": {
     family: "magic",
-    description: "Looping toxic cloud with rising bubbles; size it with scale.",
+    description: "Looping toxic cloud: swelling puffs over a low ground haze, rising bubbles that pop in small rings, drifting spores and a sickly flickering light; size it with scale.",
     palette: { primary: "#7dff4d", secondary: "#9b4dff", accent: "#e6ffd0" },
     loop: true,
     duration: 0,
@@ -55149,12 +55375,20 @@ var VFX_PRESETS = {
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
       { name: "Cloud", generated: "smoke-puff", rate: 10, shape: "sphere", shapeStyle: "Volume", lifetime: [2.5, 3.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 2], [1, 4]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightEmission: 0.2, lightInfluence: 0.7, rotSpeed: [-30, 30], rotation: [0, 360] },
-      { name: "Bubbles", rate: 6, shape: "box", lifetime: [1, 1.6], speed: [1, 2], direction: "Top", size: [[0, 0.2], [0.8, 0.35], [1, 0]], color: "accent", texture: "glow", lightEmission: 0.6 }
+      { name: "Bubbles", rate: 6, shape: "box", lifetime: [1, 1.6], speed: [1, 2], direction: "Top", size: [[0, 0.2], [0.8, 0.35], [1, 0]], color: "accent", texture: "glow", lightEmission: 0.6 },
+      { name: "Haze", generated: "smoke-puff", rate: 3, shape: "box", direction: "Top", lifetime: [3, 4], speed: [0.1, 0.3], size: [[0, 4], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.1, lightInfluence: 0.8, rotation: [0, 360], rotSpeed: [-15, 15], zOffset: -1 },
+      { ...RING("Pops", "accent", 0.2, 1.2, 0.25, false), shape: "box" },
+      { name: "Spores", rate: 8, shape: "sphere", shapeStyle: "Volume", lifetime: [1.5, 2.5], speed: [0.2, 0.6], spread: [180, 180], size: [[0, 0], [0.3, 0.15], [1, 0]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 }
+    ],
+    lights: [{ name: "Sick", color: "primary", brightness: 0.8, range: 12, enabled: true }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Sick", amount: 0.15, every: 0.3 },
+      { t: 0.2, type: "burst", target: "Pops", count: 2, every: 0.7 }
     ]
   },
   "energy-beam": {
     family: "scifi",
-    description: "Looping laser between the root and options.to: core beam, glow beam, a source glow, spark streaks splashing where it lands (they follow options.to) and a flickering light.",
+    description: "Looping laser between the root and options.to: core beam, glow beam, a source glow with a flare, spark streaks splashing where it lands with a hot glow and drifting smoke there (they follow options.to) and a flickering light.",
     palette: { primary: "#4dfcff", secondary: "#2a6bff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55162,14 +55396,17 @@ var VFX_PRESETS = {
       { name: "CoreBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [0.35, 0.35], segments: 2, color: "accent", lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
       { name: "GlowBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [1.4, 1.4], segments: 2, color: "primary", transparency: 0.55, lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
       { name: "Source", rate: 20, lifetime: [0.2, 0.3], speed: [2, 4], spread: [180, 180], size: [[0, 0.5], [1, 0]], color: "primary", texture: "glow", lightEmission: 1 },
-      { name: "Impact", generated: "dot", rate: 24, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.3], speed: [5, 10], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.3]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 }
+      { name: "Impact", generated: "dot", rate: 24, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.3], speed: [5, 10], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.3]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Flare", rate: 8, lifetime: [0.1, 0.18], speed: [0, 0], size: [[0, 1.8], [1, 2.4]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: 0.5 },
+      { name: "Scorch", rate: 8, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.25], speed: [0, 0], size: [[0, 2.2], [1, 3]], transparency: [[0, 0.35], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Haze", rate: 3, offset: [0, 0, -20], followTarget: true, lifetime: [0.6, 0.9], speed: [1, 2], spread: [180, 180], size: [[0, 1], [1, 2.5]], transparency: [[0, 0.6], [1, 1]], color: "#4a4e58", texture: "smoke", lightInfluence: 1, rotation: [0, 360], zOffset: -0.5 }
     ],
     lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
     timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.15, every: 0.05 }]
   },
   teleport: {
     family: "scifi",
-    description: "Teleport out/in: light column, ground ring, flash and a highlight on the target model.",
+    description: "Teleport out/in: energy pulled in, then a light column with a glyph turning flat at the feet, a ground ring, a flash and a highlight on the target, sparks rising, and a second flash and ring as the column cuts out.",
     palette: { primary: "#5ef0ff", secondary: "#2f7dff", accent: WHITE },
     loop: false,
     follow: true,
@@ -55178,27 +55415,48 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Column", rate: 60, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [6, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -2], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       RING("Ring", "primary", 1, 8, 0.5),
-      FLASH("Flash", "accent", 6, 0.2)
+      FLASH("Flash", "accent", 6, 0.2),
+      { name: "Gather", generated: "dot", burst: 20, rate: 0, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.3], [1, 0.05]], squash: [[0, -2], [1, -1]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      STREAKS("Rise", 16, [6, 12], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], lifetime: [0.4, 0.7], drag: 2 }),
+      { name: "Glyph", burst: 1, rate: 0, offset: [0, -2.9, 0], direction: "Top", lifetime: [0.9, 0.9], speed: [0.01, 0.01], size: [[0, 1], [0.3, 5], [1, 5.5]], transparency: [[0, 0.2], [0.7, 0.5], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [180, 240], orientation: "VelocityPerpendicular" }
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14 }],
-    timeline: [...burstAll(["Ring", "Flash"]), { t: 0.6, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 4, duration: 0.6 }, { t: 0, type: "highlight", color: "primary", duration: 0.6 }]
+    timeline: [
+      ...burstAll(["Gather", "Ring", "Flash", "Glyph"]),
+      { t: 0.2, type: "burst", target: "Rise" },
+      { t: 0.6, type: "disable", target: "Column" },
+      { t: 0.6, type: "burst", target: "Flash", count: 1 },
+      { t: 0.6, type: "burst", target: "Ring", count: 1 },
+      { t: 0, type: "flash", target: "Light", brightness: 4, duration: 0.6 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.6 }
+    ]
   },
   "shield-bubble": {
     family: "scifi",
-    description: "Looping ForceField sphere with surface sparkles and a breathing pulse.",
+    description: "Looping ForceField sphere: a flash as it forms, surface sparkles, motes drifting inside, a ring rippling over its edge and a breathing pulse with a soft light.",
     palette: { primary: "#59c8ff", secondary: "#bdf0ff", accent: WHITE },
     loop: true,
     duration: 0,
     size: [7, 7, 7],
     emitters: [
       { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
-      { name: "Glints", rate: 18, shape: "sphere", shapeStyle: "Surface", lifetime: [0.6, 1], speed: [0, 0], size: [[0, 0], [0.4, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
+      { name: "Glints", rate: 18, shape: "sphere", shapeStyle: "Surface", lifetime: [0.6, 1], speed: [0, 0], size: [[0, 0], [0.4, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Motes", rate: 6, shape: "sphere", shapeStyle: "Volume", lifetime: [1.5, 2.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.3, 0.2], [1, 0]], color: "secondary", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      RING("Ripple", "primary", 6.6, 7.8, 0.5, false),
+      FLASH("Form", "accent", 7, 0.2)
     ],
-    timeline: [{ t: 0, type: "sound", cue: "shield-up" }, { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }]
+    lights: [{ name: "Glow", color: "primary", brightness: 0.8, range: 10, enabled: true }],
+    timeline: [
+      { t: 0, type: "sound", cue: "shield-up" },
+      { t: 0, type: "burst", target: "Form" },
+      { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 },
+      { t: 0.8, type: "burst", target: "Ripple", count: 1, every: 1.6 },
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 1.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }
+    ]
   },
   campfire: {
     family: "environment",
-    description: "Looping campfire: layered flames, rising embers, smoke column and flickering warm light.",
+    description: "Looping campfire: a hot glow at the base, layered flames with fast thin tongues, rising embers, sparks that pop out now and then, a smoke column and a flickering warm light.",
     palette: { primary: "#ffa23a", secondary: "#ff5a1a", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
@@ -55207,14 +55465,20 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Flames", generated: "flame", rate: 18, shape: "box", direction: "Top", lifetime: [0.7, 1.1], speed: [2, 3.5], spread: [8, 8], size: [[0, 1.4], [0.6, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 6, shape: "box", direction: "Top", lifetime: [1.2, 2], speed: [3, 6], spread: [25, 25], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, offset: [0, 2.5, 0], direction: "Top", lifetime: [3, 4], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 4]], transparency: [[0, 0.6], [1, 1]], color: "#5a5550", texture: "smoke", lightInfluence: 1, rotSpeed: [-20, 20], rotation: [0, 360], drag: 0.4, acceleration: [0, 0.6, 0], windAffectsDrag: true }
+      { name: "Smoke", rate: 4, offset: [0, 2.5, 0], direction: "Top", lifetime: [3, 4], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 4]], transparency: [[0, 0.6], [1, 1]], color: "#5a5550", texture: "smoke", lightInfluence: 1, rotSpeed: [-20, 20], rotation: [0, 360], drag: 0.4, acceleration: [0, 0.6, 0], windAffectsDrag: true },
+      { name: "Core", rate: 4, shape: "box", lifetime: [0.5, 0.8], speed: [0, 0.3], size: [[0, 2], [0.5, 2.6], [1, 2]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      { name: "Licks", rate: 10, shape: "box", direction: "Top", lifetime: [0.25, 0.4], speed: [4, 6], spread: [12, 12], size: [[0, 0.45], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 },
+      STREAKS("Pops", 0, [6, 10], { direction: "Top", spread: [35, 35], lifetime: [0.4, 0.8], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], acceleration: [0, -10, 0], drag: 1 })
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.6, range: 16, enabled: true, offset: [0, 1.5, 0] }],
-    timeline: [{ t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.12 }]
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.12 },
+      { t: 0.7, type: "burst", target: "Pops", count: 4, every: 1.3 }
+    ]
   },
   rain: {
     family: "environment",
-    description: "Looping rain volume (60x60 studs, 30 studs up); move it with the camera or scale it to the map.",
+    description: "Looping rain volume (60x60 studs, 30 studs up): streaked drops, splashes and ripple rings where they land, and a low mist; move it with the camera or scale it to the map.",
     palette: { primary: "#c8d8ec", secondary: "#9fb3cc", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55222,12 +55486,15 @@ var VFX_PRESETS = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true }
+      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
+      { name: "Splash", rate: 60, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
+      { name: "Ripples", rate: 30, shape: "box", direction: "Top", lifetime: [0.3, 0.4], speed: [0.01, 0.01], size: [[0, 0.1], [1, 1.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 0.1, lightInfluence: 1, orientation: "VelocityPerpendicular" },
+      { name: "Mist", rate: 1.5, shape: "box", direction: "Top", lifetime: [4, 5], speed: [0.2, 0.5], size: [[0, 6], [1, 8]], transparency: [[0, 1], [0.4, 0.85], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 1, windAffectsDrag: true }
     ]
   },
   snow: {
     family: "environment",
-    description: "Looping snowfall volume with drifting flakes and wind.",
+    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye and tiny glints catching the light, all carried by the wind.",
     palette: { primary: WHITE, secondary: "#dfeaff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55235,23 +55502,28 @@ var VFX_PRESETS = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true }
+      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Drift", rate: 4, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [3, 5], spread: [20, 20], size: [[0, 0.6], [1, 0.5]], transparency: [[0, 1], [0.1, 0.4], [0.9, 0.4], [1, 1]], color: "secondary", texture: "glow", lightInfluence: 1, rotSpeed: [-40, 40], acceleration: [1.5, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Glints", rate: 5, shape: "box", direction: "Bottom", lifetime: [1.5, 2.5], speed: [3, 4], spread: [15, 15], size: [[0, 0], [0.5, 0.15], [1, 0]], color: "accent", texture: "spark", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true }
     ]
   },
   fireflies: {
     family: "environment",
-    description: "Looping fireflies that fade in and out inside a 20-stud sphere.",
+    description: "Looping fireflies that fade in and out inside a 20-stud sphere, a few quick bright blinks, soft out-of-focus glows and drifting pollen.",
     palette: { primary: "#e6ff6a", secondary: "#9bff4d", accent: WHITE },
     loop: true,
     duration: 0,
     size: [20, 8, 20],
     emitters: [
-      { name: "Flies", rate: 4, shape: "sphere", shapeStyle: "Volume", lifetime: [4, 6], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.2, 0.25], [0.8, 0.25], [1, 0]], transparency: [[0, 1], [0.3, 0], [0.7, 0], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5 }
+      { name: "Flies", rate: 4, shape: "sphere", shapeStyle: "Volume", lifetime: [4, 6], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.2, 0.25], [0.8, 0.25], [1, 0]], transparency: [[0, 1], [0.3, 0], [0.7, 0], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5 },
+      { name: "Blink", rate: 3, shape: "sphere", shapeStyle: "Volume", lifetime: [0.4, 0.7], speed: [0.2, 0.5], spread: [180, 180], size: [[0, 0], [0.3, 0.35], [1, 0]], transparency: [[0, 1], [0.3, 0], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Haze", rate: 1, shape: "sphere", shapeStyle: "Volume", lifetime: [3, 4], speed: [0.1, 0.3], spread: [180, 180], size: 1.6, transparency: [[0, 1], [0.4, 0.85], [0.6, 0.85], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Pollen", rate: 6, shape: "sphere", shapeStyle: "Volume", lifetime: [3, 5], speed: [0.1, 0.4], spread: [180, 180], size: [[0, 0], [0.3, 0.08], [1, 0]], color: "secondary", texture: "spark", lightEmission: 0.5, lightInfluence: 0.5, drag: 0.5 }
     ]
   },
   storm: {
     family: "environment",
-    description: "Looping storm: heavy rain, wind-blown dust and periodic lightning flashes with distant shake.",
+    description: "Looping storm: heavy rain splashing on the ground, wind-blown dust and leaves, and periodic lightning: a distant jittered bolt, a double flash and a distant shake.",
     palette: { primary: "#b8c6dc", secondary: "#6b7486", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55260,31 +55532,46 @@ var VFX_PRESETS = {
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
       { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: 0.4, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
-      { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 0.3, windAffectsDrag: true }
+      { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 0.3, windAffectsDrag: true },
+      { name: "Splash", rate: 50, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
+      { name: "Leaves", generated: "leaf", rate: 4, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [14, 22], spread: [15, 15], size: 0.5, rotation: [0, 360], rotSpeed: [-400, 400], color: "#6b5a3a", texture: "spark", lightInfluence: 1, acceleration: [0, -2, 0], drag: 0.5, windAffectsDrag: true },
+      { name: "Bolt", type: "beam", from: [-20, 45, -25], to: [-14, 0, -28], width: [0.8, 0.4], segments: 12, curve: [5, -5], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false }
     ],
     lights: [{ name: "Lightning", color: "accent", brightness: 0, range: 60, offset: [0, 40, 0] }],
     timeline: [
+      { t: 1.5, type: "enable", target: "Bolt", every: 5 },
+      { t: 1.5, type: "jitter", target: "Bolt", amount: 6, duration: 0.2, frequency: 20, every: 5 },
+      { t: 1.62, type: "disable", target: "Bolt", every: 5 },
       { t: 1.5, type: "flash", target: "Lightning", brightness: 10, duration: 0.25, every: 5 },
+      { t: 1.75, type: "flash", target: "Lightning", brightness: 6, duration: 0.15, every: 5 },
       { t: 1.5, type: "shake", magnitude: 0.15, duration: 0.4, frequency: 10, every: 5, minQuality: "medium" }
     ]
   },
   "cash-burst": {
     family: "reward",
-    description: "Money pickup: gold coin fountain, glints, ring flash and warm light.",
+    description: "Money pickup: a flash, a fountain of spinning gold coins with a second toss a beat later, glints and star sparkles, a ring flash and warm light.",
     palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
     loop: false,
     duration: 1.4,
     emitters: [
-      { name: "Coins", burst: 16, rate: 0, direction: "Top", lifetime: [0.9, 1.2], speed: [14, 22], spread: [35, 35], size: [[0, 0.6], [0.8, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, rotSpeed: [-300, 300], acceleration: [0, -45, 0] },
+      { name: "Coins", generated: "dot", burst: 16, rate: 0, direction: "Top", lifetime: [0.9, 1.2], speed: [14, 22], spread: [35, 35], size: [[0, 0.6], [0.8, 0.5], [1, 0]], squash: [[0, 0], [0.25, 2.5], [0.5, 0], [0.75, 2.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, rotSpeed: [-300, 300], acceleration: [0, -45, 0] },
       { name: "Glints", burst: 12, rate: 0, direction: "Top", lifetime: [0.6, 1], speed: [3, 6], spread: [180, 180], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, rotSpeed: [-180, 180] },
-      RING("Ring", "primary", 0.5, 6, 0.35, false)
+      RING("Ring", "primary", 0.5, 6, 0.35, false),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.5, 0.1),
+      GLINTS("Stars", 4, 1, { speed: [4, 8] })
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "coin" }, ...burstAll(["Coins", "Glints", "Ring"]), { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }]
+    timeline: [
+      { t: 0, type: "sound", cue: "coin" },
+      ...burstAll(["Flash", "Coins", "Glints", "Ring"]),
+      { t: 0.05, type: "burst", target: "Stars" },
+      { t: 0.08, type: "burst", target: "Coins", count: 6 },
+      { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }
+    ]
   },
   "level-up": {
     family: "reward",
-    description: "Level-up: rising light column, star burst, ground ring, flash, highlight and tiny shake.",
+    description: "Level-up: a flash, a rising light column with streaks shooting up, a star burst, a ground ring with an echo, a crown ring above the head, glints, a highlight and a tiny shake.",
     palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: WHITE },
     loop: false,
     follow: true,
@@ -55293,40 +55580,64 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Column", rate: 80, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], size: [[0, 0.5], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       { name: "Stars", generated: "star", burst: 20, rate: 0, offset: [0, 2.5, 0], lifetime: [0.8, 1.2], speed: [6, 12], spread: [180, 180], size: [[0, 0.6], [0.5, 0.8], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-200, 200], drag: 3 },
-      RING("Ring", "primary", 1, 9, 0.5)
+      RING("Ring", "primary", 1, 9, 0.5),
+      { ...FLASH("Burst", [[0, "accent"], [1, "primary"]], 5, 0.15), offset: [0, 1, 0] },
+      STREAKS("Rise", 18, [8, 14], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [8, 8], lifetime: [0.5, 0.8], drag: 1 }),
+      { ...RING("Halo", "accent", 1, 4, 0.6), offset: [0, 3.6, 0] },
+      GLINTS("Glints", 8, 0.8, { offset: [0, 2.5, 0], speed: [4, 9] })
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14, offset: [0, 3, 0] }],
-    timeline: [{ t: 0, type: "sound", cue: "level-up" }, ...burstAll(["Stars", "Ring"]), { t: 0.5, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 }, { t: 0, type: "highlight", color: "primary", duration: 0.7 }, { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }]
+    timeline: [
+      { t: 0, type: "sound", cue: "level-up" },
+      ...burstAll(["Burst", "Stars", "Ring"]),
+      { t: 0.1, type: "burst", target: "Rise" },
+      { t: 0.2, type: "burst", target: "Ring" },
+      { t: 0.3, type: "burst", target: "Glints" },
+      { t: 0.4, type: "burst", target: "Halo" },
+      { t: 0.5, type: "disable", target: "Column" },
+      { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.7 },
+      { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }
+    ]
   },
   confetti: {
     family: "reward",
-    description: "Celebration confetti in four colors with flutter (Squash) and drag.",
+    description: "Celebration: a pop flash, confetti in four colors with flutter (Squash) and drag in two waves, long streamers and glitter.",
     palette: { primary: "#ff4d8d", secondary: "#4dd2ff", accent: "#ffe14a" },
     loop: false,
     duration: 2.6,
-    emitters: ["primary", "secondary", "accent", "#7dff6a"].map((c, i) => ({
-      name: `Confetti${i + 1}`,
-      burst: 15,
-      rate: 0,
-      direction: "Top",
-      lifetime: [2, 2.5],
-      speed: [18, 28],
-      spread: [30, 30],
-      size: 0.35,
-      squash: [
-        [0, -0.6],
-        [0.5, 0.6],
-        [1, -0.6]
-      ],
-      rotSpeed: [-400, 400],
-      rotation: [0, 360],
-      color: c,
-      texture: "spark",
-      lightInfluence: 1,
-      acceleration: [0, -20, 0],
-      drag: 2.5
-    })),
-    timeline: burstAll(["Confetti1", "Confetti2", "Confetti3", "Confetti4"])
+    emitters: [
+      ...["primary", "secondary", "accent", "#7dff6a"].map((c, i) => ({
+        name: `Confetti${i + 1}`,
+        burst: 15,
+        rate: 0,
+        direction: "Top",
+        lifetime: [2, 2.5],
+        speed: [18, 28],
+        spread: [30, 30],
+        size: 0.35,
+        squash: [
+          [0, -0.6],
+          [0.5, 0.6],
+          [1, -0.6]
+        ],
+        rotSpeed: [-400, 400],
+        rotation: [0, 360],
+        color: c,
+        texture: "spark",
+        lightInfluence: 1,
+        acceleration: [0, -20, 0],
+        drag: 2.5
+      })),
+      FLASH("Pop", [[0, WHITE], [1, "accent"]], 2.5, 0.1),
+      { name: "Streamers", generated: "dot", burst: 8, rate: 0, direction: "Top", lifetime: [1.8, 2.4], speed: [16, 24], spread: [30, 30], size: 0.4, squash: [[0, -3], [0.5, -1.5], [1, -3]], orientation: "VelocityParallel", color: [[0, "primary"], [0.5, "secondary"], [1, "accent"]], texture: "spark", lightInfluence: 1, acceleration: [0, -20, 0], drag: 2.5 },
+      GLINTS("Glitter", 12, 0.4, { direction: "Top", spread: [40, 40], speed: [10, 18], lifetime: [1, 1.6], acceleration: [0, -10, 0], drag: 2 })
+    ],
+    timeline: [
+      { t: 0, type: "burst", target: "Pop" },
+      ...burstAll(["Confetti1", "Confetti2", "Confetti3", "Confetti4", "Streamers", "Glitter"]),
+      ...["Confetti1", "Confetti2", "Confetti3", "Confetti4"].map((target2) => ({ t: 0.15, type: "burst", target: target2, count: 6 }))
+    ]
   },
   "mutation-aura": {
     family: "reward",
@@ -55493,12 +55804,347 @@ var VFX_PRESETS = {
         }
       ],
       lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
-      timeline: sheath.timeline
+      timeline: sheath.timeline,
+      variants: {
+        ink: INK(
+          "Ink power-up: a black brush flame sheath and foot fan with a dark core and ground ring, red lightning, red sparkles and motes.",
+          ["Aura", "Fan", "Wisps", "Core", "Pulse"],
+          [
+            { name: "Arcs", color: "accent" },
+            { name: "Crackle", color: "accent" },
+            { name: "Sparkles", color: "accent" },
+            { name: "Motes", color: [[0, "accent"], [1, "secondary"]] }
+          ],
+          [],
+          ["Glow"]
+        )
+      }
     };
   })(),
+  swirl: (() => {
+    const bands = [
+      { name: "BandLow", y: -2.3, size: 3.6, angles: [0, 0, 0], color: "primary", spin: 760, at: 0 },
+      { name: "BandMid", y: -0.5, size: 3, angles: [9, 70, 0], color: "secondary", spin: -940, at: 0.07 },
+      { name: "BandHigh", y: 1.3, size: 2.4, angles: [-7, 150, 5], color: "accent", spin: 1120, at: 0.14 }
+    ];
+    return {
+      family: "magic",
+      description: "Wind vortex: three swirl-band meshes at the feet, waist and head that open, spin in alternating directions and fade bottom to top, with rising wind streaks, dust kicked out at the feet and a ground ring (about 1.3 s). Play it at a HumanoidRootPart. The bands are generated meshes: until their OBJ is uploaded and recorded (vfx_build mode=textures) the build leaves them out; they use the swoosh sheet once recorded.",
+      palette: { primary: "#8fe8ff", secondary: "#45a6ff", accent: WHITE },
+      loop: false,
+      duration: 1.3,
+      size: [5, 5, 5],
+      emitters: [
+        ...bands.map((b) => ({ name: b.name, type: "mesh", mesh: "swirl", offset: [0, b.y, 0], meshSize: [b.size, b.size * 1.6, b.size], angles: b.angles, color: b.color, brightness: 1.6, transparency: 1 })),
+        { name: "Streaks", generated: "dot", burst: 26, rate: 0, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.55], speed: [12, 22], spread: [12, 12], drag: 2, size: [[0, 0.24], [1, 0]], squash: [[0, -1.8], [1, -0.8]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dust", generated: "smoke-puff", burst: 12, rate: 0, offset: [0, -2.8, 0], direction: "Top", lifetime: [0.6, 0.9], speed: [8, 13], spread: [82, 82], drag: 3, size: [[0, 1], [0.4, 2.2], [1, 3]], transparency: [[0, 0.45], [0.4, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [-60, 60], color: "#d8ecf5", texture: "smoke", lightInfluence: 1 },
+        { name: "Motes", generated: "star", burst: 10, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.5, 0.9], speed: [3, 7], spread: [180, 180], drag: 2, acceleration: [0, 6, 0], size: [[0, 0], [0.2, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-180, 180], color: "accent", texture: "spark", lightEmission: 1 },
+        { ...RING("Ring", "primary", 1, 11, 0.5), offset: [0, -2.9, 0] }
+      ],
+      lights: [{ name: "Gust", color: "primary", brightness: 0, range: 14 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        ...burstAll(["Dust", "Ring"]),
+        { t: 0.05, type: "burst", target: "Streaks" },
+        { t: 0.12, type: "burst", target: "Motes" },
+        ...bands.flatMap((b) => [
+          { t: b.at, type: "spin", target: b.name, amount: b.spin },
+          { t: b.at, type: "tween", target: b.name, prop: "Transparency", to: 0.1, duration: 0.1, easing: "Quad", direction: "Out" },
+          { t: b.at, type: "tween", target: b.name, prop: "Scale", to: 2.2, duration: 0.95, easing: "Quart", direction: "Out" },
+          { t: b.at + 0.45, type: "tween", target: b.name, prop: "Transparency", to: 1, duration: 0.6, easing: "Quad", direction: "In" }
+        ]),
+        { t: 0, type: "flash", target: "Gust", brightness: 2.5, duration: 0.5 }
+      ],
+      variants: {
+        ink: INK(
+          "Ink vortex: black brush bands with a red top band, ink splashing out at the feet, dark streaks and dust.",
+          ["Streaks"],
+          [{ name: "Dust", color: "secondary" }, INK_SPLASH("InkSplash", { offset: [0, -2.4, 0], direction: "Top", spread: [70, 70], speed: [8, 14], acceleration: [0, -25, 0] })],
+          [{ t: 0.04, type: "burst", target: "InkSplash" }],
+          ["Gust"]
+        )
+      }
+    };
+  })(),
+  "lightning-tornado": {
+    family: "magic",
+    description: "Looping lightning tornado: a spinning funnel mesh with a brighter counter-spinning core, bolts striking down through it in turn with thunder, electric arcs crawling over it, debris whirled upward, dust at its foot and a flickering light. Play it on the ground (its tip is at the root). The funnels are generated meshes: until the tornado OBJ is uploaded and recorded (vfx_build mode=textures) the build leaves them out; they use the swoosh sheet once recorded.",
+    palette: { primary: "#9fb4ff", secondary: "#4d55d8", accent: "#e8f4ff" },
+    loop: true,
+    duration: 0,
+    size: [7, 12, 7],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Funnel", type: "mesh", mesh: "tornado", meshSize: [9, 9, 9], color: "secondary", brightness: 1.3, transparency: 0.35 },
+      { name: "Core", type: "mesh", mesh: "tornado", meshSize: [5.2, 7.6, 5.2], angles: [0, 60, 0], color: "primary", brightness: 1.6, transparency: 0.5 },
+      { name: "Strike1", type: "beam", from: [2.8, 13.5, 0.5], to: [0.6, 0.6, 0.4], width: [0.55, 0.25], segments: 14, curve: [4, -3], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Strike2", type: "beam", from: [-3.2, 12, -1.5], to: [-0.4, 2.2, -0.6], width: [0.45, 0.2], segments: 14, curve: [-3.5, 3], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arcs", generated: "bolt", rate: 26, shape: "cylinder", shapeStyle: "Surface", offset: [0, 6.5, 0], lifetime: [0.08, 0.15], speed: [0, 0], size: [[0, 2], [1, 2.6]], transparency: [[0, 0], [0.7, 0.2], [1, 1]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.5 },
+      { name: "Debris", generated: "shard", rate: 9, shape: "cylinder", shapeStyle: "Volume", offset: [0, 4, 0], direction: "Top", lifetime: [1, 1.6], speed: [5, 10], spread: [25, 25], acceleration: [0, 5, 0], drag: 0.5, size: 0.45, transparency: [[0, 0], [0.8, 0], [1, 1]], rotation: [0, 360], rotSpeed: [-240, 240], color: "#a6a4b8", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", rate: 7, offset: [0, 0.4, 0], direction: "Top", lifetime: [1, 1.5], speed: [5, 8], spread: [80, 80], drag: 2, size: [[0, 1.5], [0.4, 3], [1, 4]], transparency: [[0, 0.55], [0.5, 0.7], [1, 1]], rotation: [0, 360], rotSpeed: [-50, 50], color: "#6c6f86", texture: "smoke", lightInfluence: 1 },
+      { name: "Sparks", generated: "dot", rate: 22, shape: "cylinder", shapeStyle: "Volume", offset: [0, 6.5, 0], direction: "Top", lifetime: [0.25, 0.45], speed: [8, 16], spread: [60, 60], drag: 2, size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 2, range: 20, offset: [0, 7, 0] }],
+    timeline: [
+      { t: 0, type: "spin", target: "Funnel", amount: 420 },
+      { t: 0, type: "spin", target: "Core", amount: -640 },
+      // In a loop, an `every` tween plays forth and back: the funnel breathes.
+      { t: 0, type: "tween", target: "Funnel", prop: "Transparency", to: 0.55, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0, type: "tween", target: "Core", prop: "Scale", to: 1.12, duration: 0.35, easing: "Sine", direction: "InOut", every: 0.7 },
+      { t: 0.4, type: "enable", target: "Strike1", every: 1.4 },
+      { t: 0.4, type: "jitter", target: "Strike1", amount: 3, duration: 0.22, frequency: 22, every: 1.4 },
+      { t: 0.62, type: "disable", target: "Strike1", every: 1.4 },
+      { t: 1.1, type: "enable", target: "Strike2", every: 1.4 },
+      { t: 1.1, type: "jitter", target: "Strike2", amount: 3, duration: 0.2, frequency: 22, every: 1.4 },
+      { t: 1.3, type: "disable", target: "Strike2", every: 1.4 },
+      { t: 0.4, type: "flash", target: "Glow", brightness: 6, duration: 0.25, every: 0.7 },
+      { t: 0.4, type: "sound", cue: "thunder", volume: 0.5, every: 2.8 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.35, every: 0.1 }
+    ],
+    variants: {
+      ink: INK(
+        "Ink tornado: black and dark violet funnels, red lightning, dark dust and ink flecks whirled upward.",
+        ["Debris"],
+        [
+          { name: "Strike1", color: "accent" },
+          { name: "Strike2", color: "accent" },
+          { name: "Sparks", color: "accent" },
+          { name: "Dust", color: "secondary" },
+          INK_SPLASH("InkFlecks", { burst: void 0, rate: 8, shape: "cylinder", shapeStyle: "Volume", offset: [0, 5, 0], direction: "Top", lifetime: [0.6, 1], speed: [4, 8], spread: [30, 30], acceleration: [0, 4, 0], size: [[0, 0.5], [0.3, 1.1], [1, 0.4]] })
+        ],
+        [],
+        ["Glow"]
+      )
+    }
+  },
+  "crescent-wave": {
+    family: "combat",
+    description: "Flying crescent slash wave: a tall glowing crescent blade with a white-hot leading edge, speed lines, sparkles and blue wisps streaming off its back, rock chips and a spark scrape under its lower tip. A loop to fly with VfxPlayer.projectile (it faces its travel; impact-shockwave or hit-spark make a good impact). The blades are generated crescent meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only; they use the swoosh sheet once recorded. Variant ink: a black ink crescent with a red edge.",
+    palette: { primary: "#4aa8ff", secondary: "#1f4fd8", accent: "#e6f6ff" },
+    loop: true,
+    duration: 0,
+    size: [2, 8, 4],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Blade", type: "mesh", mesh: "crescent", meshSize: [9, 9, 14], color: "primary", brightness: 1.7, transparency: 0.15 },
+      { name: "Edge", type: "mesh", mesh: "crescent", meshSize: [5, 9.3, 4.5], offset: [0, 0, -1.1], color: "accent", brightness: 2.2, transparency: 0.3 },
+      { name: "Streaks", generated: "dot", rate: 30, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.2, 0.35], speed: [16, 26], spread: [6, 6], size: [[0, 0.18], [1, 0]], squash: [[0, -2.2], [1, -1.2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Sparkles", generated: "star", rate: 14, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.3, 0.6], speed: [2, 6], spread: [40, 40], size: [[0, 0], [0.3, 0.45], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+      { name: "Wisps", generated: "smoke-puff", rate: 10, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.4, 0.7], speed: [6, 10], spread: [20, 20], size: [[0, 1.5], [1, 3.2]], transparency: [[0, 0.55], [1, 1]], rotation: [0, 360], color: "primary", texture: "smoke", lightEmission: 0.6 },
+      { name: "Rocks", generated: "shard", rate: 8, offset: [0, -4.2, -1], direction: "Back", lifetime: [0.5, 0.9], speed: [4, 9], spread: [40, 40], acceleration: [0, -30, 0], size: 0.35, rotation: [0, 360], rotSpeed: [-200, 200], color: "#5a5560", texture: "spark", lightInfluence: 1 },
+      { name: "Scrape", generated: "dot", rate: 24, offset: [0, -4.3, -1.5], direction: "Back", lifetime: [0.2, 0.4], speed: [10, 20], spread: [35, 35], acceleration: [0, -20, 0], size: [[0, 0.16], [1, 0]], squash: [[0, -1.6], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 3, range: 16 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Blade", prop: "Transparency", to: 0.3, duration: 0.25, easing: "Sine", direction: "InOut", every: 0.5 },
+      { t: 0, type: "tween", target: "Edge", prop: "Scale", to: 1.05, duration: 0.12, easing: "Sine", direction: "InOut", every: 0.24 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.2, every: 0.08 }
+    ],
+    variants: {
+      ink: INK(
+        "Ink crescent: a black brush blade with a red edge, dark speed strokes and ink wash trailing it, ink drops flung off.",
+        ["Streaks", "Wisps"],
+        [{ name: "Streaks", color: "primary" }, INK_SPLASH("InkDrops", { burst: void 0, rate: 10, shape: "box", shapeStyle: "Volume", direction: "Back", speed: [6, 12], spread: [50, 50], acceleration: [0, -20, 0] })],
+        [],
+        ["Glow"]
+      )
+    }
+  },
+  "drill-thrust": (() => {
+    const grow = (name, at2, from, to, d, fade2) => [
+      { t: at2, type: "tween", target: name, prop: "Scale", to: from, duration: 0 },
+      { t: at2, type: "tween", target: name, prop: "Transparency", to: 0.08, duration: 0.05, easing: "Quad", direction: "Out" },
+      { t: at2 + 0.01, type: "tween", target: name, prop: "Scale", to, duration: d, easing: "Quart", direction: "Out" },
+      { t: fade2, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.35, easing: "Quad", direction: "In" }
+    ];
+    return {
+      family: "combat",
+      description: "Drill thrust: a spinning drill of twisting strands shoots 12 studs ahead (-Z) with a white core, and two counter-turning vortex discs open at its tip with a flash, a spray of sparks and speed lines (about 0.9 s). Play it at a hand or the HumanoidRootPart; cyan with an orange and blue vortex by default, recolour with palette. The drill and vortices are generated meshes: until their OBJ files are recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: black brush strands with a red core and vortex.",
+      palette: { primary: "#5ff0ff", secondary: "#ff7a2a", accent: "#7fb2ff" },
+      loop: false,
+      duration: 0.9,
+      size: [2, 2, 2],
+      emitters: [
+        { name: "Drill", type: "mesh", mesh: "drill", angles: [-90, 0, 0], meshSize: [2.6, 12, 2.6], color: "primary", brightness: 1.8, transparency: 1 },
+        { name: "Core", type: "mesh", mesh: "drill", angles: [-90, 45, 0], offset: [0, 0, -0.5], meshSize: [1.1, 11, 1.1], color: "#e8ffff", brightness: 2, transparency: 1 },
+        { name: "VortexA", type: "mesh", mesh: "vortex", angles: [-90, 0, 0], offset: [0, 0, -12], meshSize: [7, 7, 7], color: "secondary", brightness: 1.8, transparency: 1 },
+        { name: "VortexB", type: "mesh", mesh: "vortex", angles: [-90, 50, 0], offset: [0, 0, -11.6], meshSize: [5, 5, 5], color: "accent", brightness: 2, transparency: 1 },
+        { ...FLASH("Flash", [[0, WHITE], [1, "secondary"]], 6, 0.15), offset: [0, 0, -12] },
+        { name: "Sparks", generated: "dot", burst: 22, rate: 0, offset: [0, 0, -12], lifetime: [0.25, 0.45], speed: [18, 30], spread: [180, 180], drag: 4, size: [[0, 0.24], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, WHITE], [0.4, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+        { name: "Lines", generated: "dot", burst: 14, rate: 0, offset: [0, 0, -1], direction: "Front", lifetime: [0.15, 0.25], speed: [40, 60], spread: [6, 6], size: [[0, 0.14], [1, 0]], squash: [[0, -2.6], [1, -2]], orientation: "VelocityParallel", color: "primary", texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Pop", color: "secondary", brightness: 0, range: 16, offset: [0, 0, -12] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.1, type: "sound", cue: "hit-heavy", volume: 0.5 },
+        ...grow("Drill", 0, 0.15, 1, 0.14, 0.42),
+        ...grow("Core", 0, 0.15, 1, 0.12, 0.4),
+        { t: 0, type: "spin", target: "Drill", amount: 1500 },
+        { t: 0, type: "spin", target: "Core", amount: 2100 },
+        ...grow("VortexA", 0.1, 0.3, 1.3, 0.6, 0.48),
+        ...grow("VortexB", 0.12, 0.3, 1.5, 0.6, 0.45),
+        { t: 0.1, type: "spin", target: "VortexA", amount: 720 },
+        { t: 0.12, type: "spin", target: "VortexB", amount: -1e3 },
+        { t: 0.02, type: "burst", target: "Lines" },
+        { t: 0.1, type: "burst", target: "Flash" },
+        { t: 0.1, type: "burst", target: "Sparks" },
+        { t: 0.1, type: "flash", target: "Pop", brightness: 4, duration: 0.3 },
+        { t: 0.1, type: "shake", magnitude: 0.3, duration: 0.2, frequency: 22, minQuality: "medium" }
+      ],
+      variants: {
+        ink: INK(
+          "Ink drill: black brush strands around a red core, a black and red vortex, ink spattered from the tip.",
+          ["Lines"],
+          [{ name: "Core", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { offset: [0, 0, -12] })],
+          [{ t: 0.1, type: "burst", target: "InkSplash" }],
+          ["Pop"]
+        )
+      }
+    };
+  })(),
+  "lightning-dash": (() => {
+    const rings = [-1.5, -4, -6.5, -9, -11.5].map((z2, i) => ({ name: `Ring${i + 1}`, z: z2, size: 3 + i * 0.5, at: 0.03 * i }));
+    return {
+      family: "combat",
+      description: "Lightning dash: five shock rings pop in turn along a 13-stud dash ahead of the root (-Z) around a hot core beam and two jittering bolts, lightning spikes, crackling arcs and sparks flying off (about 0.9 s). Play it at the HumanoidRootPart when the dash starts; yellow with a cyan core by default, recolour with palette. The rings are generated meshes: until the shock-ring OBJ is recorded (vfx_build mode=textures) the build keeps the bolts and particles. Variant ink: black rings and spikes with red bolts.",
+      palette: { primary: "#ffe94a", secondary: "#ffb020", accent: "#8ff0ff" },
+      loop: false,
+      duration: 0.9,
+      size: [2.5, 2.5, 13],
+      emitters: [
+        ...rings.map((r) => ({ name: r.name, type: "mesh", mesh: "shock-ring", angles: [-90, 0, 0], offset: [0, 0, r.z], meshSize: [r.size, r.size * 1.4, r.size], color: "primary", brightness: 2, transparency: 1 })),
+        { name: "Core", type: "beam", from: [0, 0, 1], to: [0, 0, -13], width: [0.3, 0.9], segments: 2, color: [[0, "accent"], [1, WHITE]], transparency: [[0, 0.8], [1, 0.3]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Bolt1", type: "beam", from: [0, 0.4, 0], to: [0, 0.6, -13], width: [0.35, 0.15], segments: 14, curve: [2, -2], color: [[0, "primary"], [1, WHITE]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Bolt2", type: "beam", from: [0, -0.4, 0.5], to: [0, -0.5, -12.5], width: [0.3, 0.12], segments: 14, curve: [-2, 2], color: [[0, "primary"], [1, WHITE]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Spikes", generated: "spike", burst: 14, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], direction: "Back", lifetime: [0.25, 0.4], speed: [8, 16], spread: [70, 70], size: [[0, 1.4], [1, 0.4]], squash: [[0, -1], [1, -1.4]], orientation: "VelocityParallel", color: [[0, WHITE], [0.3, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1 },
+        { name: "Arcs", generated: "bolt", burst: 10, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], lifetime: [0.08, 0.15], speed: [0, 0], size: [[0, 1.6], [1, 2]], rotation: [0, 360], color: "primary", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], lifetime: [0.2, 0.4], speed: [10, 22], spread: [180, 180], drag: 4, size: [[0, 0.2], [1, 0]], squash: [[0, -1.6], [1, -0.6]], orientation: "VelocityParallel", color: [[0, WHITE], [1, "primary"]], texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Flash", color: "primary", brightness: 0, range: 18, offset: [0, 0, -6] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0, type: "sound", cue: "thunder", volume: 0.35 },
+        { t: 0, type: "enable", target: "Core" },
+        { t: 0.12, type: "tween", target: "Core", prop: "Width1", to: 0, duration: 0.25, easing: "Quad", direction: "In" },
+        { t: 0.12, type: "tween", target: "Core", prop: "Width0", to: 0, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: 0.4, type: "disable", target: "Core" },
+        { t: 0, type: "enable", target: "Bolt1" },
+        { t: 0, type: "jitter", target: "Bolt1", amount: 2.5, duration: 0.3, frequency: 22 },
+        { t: 0.3, type: "disable", target: "Bolt1" },
+        { t: 0.05, type: "enable", target: "Bolt2" },
+        { t: 0.05, type: "jitter", target: "Bolt2", amount: 2.5, duration: 0.3, frequency: 22 },
+        { t: 0.35, type: "disable", target: "Bolt2" },
+        ...rings.flatMap((r) => [
+          { t: r.at, type: "tween", target: r.name, prop: "Scale", to: 0.3, duration: 0 },
+          { t: r.at, type: "tween", target: r.name, prop: "Transparency", to: 0, duration: 0.04 },
+          { t: r.at + 0.01, type: "tween", target: r.name, prop: "Scale", to: 1.25, duration: 0.35, easing: "Quart", direction: "Out" },
+          { t: r.at + 0.15, type: "tween", target: r.name, prop: "Transparency", to: 1, duration: 0.3, easing: "Quad", direction: "In" }
+        ]),
+        { t: 0.02, type: "burst", target: "Spikes" },
+        { t: 0, type: "burst", target: "Arcs" },
+        { t: 0.12, type: "burst", target: "Arcs" },
+        { t: 0.03, type: "burst", target: "Sparks" },
+        { t: 0, type: "flash", target: "Flash", brightness: 5, duration: 0.35 }
+      ],
+      variants: {
+        ink: INK(
+          "Ink dash: black rings and brush spikes along the path with red bolts and a dark core, ink spattered along it.",
+          ["Core", "Spikes"],
+          [
+            { name: "Core", color: "primary" },
+            { name: "Spikes", color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]] },
+            { name: "Bolt1", color: "accent" },
+            { name: "Bolt2", color: "accent" },
+            { name: "Arcs", color: "accent" },
+            { name: "Sparks", color: [[0, WHITE], [1, "accent"]] },
+            INK_SPLASH("InkSplash", { shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], burst: 14 })
+          ],
+          [{ t: 0.04, type: "burst", target: "InkSplash" }],
+          ["Flash"]
+        )
+      }
+    };
+  })(),
+  "streak-slash": (() => {
+    const sweep3 = (name, at2, spin) => [
+      { t: at2, type: "tween", target: name, prop: "Scale", to: 0.85, duration: 0 },
+      { t: at2, type: "tween", target: name, prop: "Transparency", to: 0.05, duration: 0.04 },
+      { t: at2, type: "spin", target: name, amount: spin, duration: 0.3 },
+      { t: at2 + 0.01, type: "tween", target: name, prop: "Scale", to: 1.15, duration: 0.4, easing: "Quart", direction: "Out" },
+      { t: at2 + 0.22, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.28, easing: "Quad", direction: "In" }
+    ];
+    return {
+      family: "combat",
+      description: 'Streak slash: a claw of thin glowing strokes sweeps around in front of the root from right to left with a brighter inner claw a beat behind, star glints and sparks thrown out and a faint wake (about 0.7 s). Horizontal by default; stand it up with emitters [{name: "Strokes", angles: [0, 0, 90]}, {name: "Inner", angles: [0, 0, 90]}]. Blue and white by default; recolour with palette. The claws are generated stroke meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: black brush strokes with a red inner claw.',
+      palette: { primary: "#5aa0ff", secondary: "#2a4fe0", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      size: [6, 1.5, 6],
+      emitters: [
+        { name: "Strokes", type: "mesh", mesh: "strokes", angles: [0, 70, 0], meshSize: [10, 6, 10], color: "primary", brightness: 1.8, transparency: 1 },
+        { name: "Inner", type: "mesh", mesh: "strokes", angles: [0, 85, 0], offset: [0, 0.3, 0], meshSize: [7.5, 4, 7.5], color: "accent", brightness: 2.2, transparency: 1 },
+        { name: "Glints", generated: "star", burst: 8, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.3, 0.55], speed: [4, 9], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.2, 0.4], speed: [12, 24], spread: [180, 180], drag: 4, size: [[0, 0.2], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Wake", generated: "smoke-puff", burst: 6, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.4, 0.6], speed: [1, 3], spread: [180, 180], size: [[0, 1.4], [1, 2.6]], transparency: [[0, 0.7], [1, 1]], rotation: [0, 360], color: "primary", texture: "smoke", lightEmission: 0.6 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...sweep3("Strokes", 0, -650),
+        ...sweep3("Inner", 0.04, -800),
+        { t: 0.05, type: "burst", target: "Glints" },
+        { t: 0.05, type: "burst", target: "Sparks" },
+        { t: 0.1, type: "burst", target: "Wake" },
+        { t: 0.02, type: "flash", target: "Pop", brightness: 3, duration: 0.3 }
+      ],
+      variants: {
+        ink: INK(
+          "Ink claw: black brush strokes sweeping round with a red inner claw, ink flung off and a dark wash left behind.",
+          ["Wake"],
+          [{ name: "Wake", color: "secondary" }, { name: "Glints", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { shape: "cylinder", shapeStyle: "Surface", speed: [8, 14] })],
+          [{ t: 0.06, type: "burst", target: "InkSplash" }],
+          ["Pop"]
+        )
+      }
+    };
+  })(),
+  "ground-vortex": {
+    family: "magic",
+    description: "Looping ground vortex: two whirlpools of tapered strokes turning in opposite directions flat on the floor, motes drawn into the centre, sparkles rising, a ripple pulsing out and a glow. Play it on the ground for portals, traps, summoning circles and area spells; pink by default, recolour with palette. The whirlpools are generated vortex meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: a black ink whirlpool with a red centre.",
+    palette: { primary: "#ff5ad8", secondary: "#9b3dff", accent: "#ffd6f6" },
+    loop: true,
+    duration: 0,
+    size: [8, 0.5, 8],
+    emitters: [
+      { name: "Vortex", type: "mesh", mesh: "vortex", offset: [0, 0.15, 0], meshSize: [9, 6, 9], color: "primary", brightness: 1.8, transparency: 0.15 },
+      { name: "Inner", type: "mesh", mesh: "vortex", angles: [0, 90, 0], offset: [0, 0.3, 0], meshSize: [5.5, 4, 5.5], color: "accent", brightness: 2.2, transparency: 0.3 },
+      { name: "Motes", generated: "dot", rate: 14, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [4, 6], size: [[0, 0], [0.3, 0.22], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rise", generated: "star", rate: 6, shape: "disc", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.3], speed: [2, 4], size: [[0, 0], [0.3, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-120, 120], color: "accent", texture: "spark", lightEmission: 1 },
+      { ...RING("Ripple", "primary", 2, 11, 0.8), offset: [0, 0.1, 0] }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 2.5, range: 14, offset: [0, 1, 0] }],
+    timeline: [
+      { t: 0, type: "spin", target: "Vortex", amount: 260 },
+      { t: 0, type: "spin", target: "Inner", amount: -420 },
+      { t: 0, type: "tween", target: "Vortex", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 },
+      { t: 0, type: "tween", target: "Inner", prop: "Scale", to: 1.1, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0, type: "burst", target: "Ripple", every: 1.2 }
+    ],
+    variants: {
+      ink: INK(
+        "Ink whirlpool: black brush strokes turning on the floor around a red centre, ink flecks rising, a dark ripple.",
+        [],
+        [{ name: "Ripple", color: "accent" }, INK_SPLASH("InkFlecks", { burst: void 0, rate: 6, shape: "disc", shapeStyle: "Volume", direction: "Top", speed: [3, 6], spread: [20, 20], acceleration: [0, -6, 0], size: [[0, 0.5], [0.3, 1], [1, 0.4]] })],
+        [],
+        ["Glow"]
+      )
+    }
+  },
   "dash-trail": {
     family: "movement",
-    description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
@@ -55506,34 +56152,47 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
       { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
-      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 }
+      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
+      { ...RING("Burst", "accent", 0.5, 5, 0.2, false), offset: [0, 0, 0.8] },
+      { ...RING("Kick", "#d8d8d8", 0.8, 5, 0.4), offset: [0, -2.8, 0], lightEmission: 0.2, lightInfluence: 1 }
     ],
-    timeline: [{ t: 0, type: "burst", target: "Puff" }, { t: 0, type: "burst", target: "Sparks" }, { t: 0.35, type: "disable", target: "Streak" }]
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
+    timeline: [
+      ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
+      { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
+      { t: 0.3, type: "disable", target: "Lines" },
+      { t: 0.35, type: "disable", target: "Streak" }
+    ]
   },
   "footstep-dust": {
     family: "movement",
-    description: "Small ground dust puff for footsteps and landings (pairs with the Land marker).",
+    description: "Small ground dust puff with a low dust ring and a few pebbles kicked up, for footsteps and landings (pairs with the Land marker).",
     palette: { primary: "#cbb89a", secondary: "#a8957a", accent: WHITE },
     loop: false,
     duration: 0.8,
     emitters: [
-      { name: "Dust", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3, windAffectsDrag: true }
+      { name: "Dust", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3, windAffectsDrag: true },
+      { name: "Pebbles", burst: 4, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [4, 7], spread: [60, 60], size: 0.12, color: "secondary", texture: "spark", lightInfluence: 1, acceleration: [0, -40, 0] },
+      { ...RING("Ring", "primary", 0.4, 2.4, 0.35), lightEmission: 0.1, lightInfluence: 1 }
     ],
-    timeline: burstAll(["Dust"])
+    timeline: [...burstAll(["Pebbles", "Ring"]), { t: 0.03, type: "burst", target: "Dust" }]
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail with a wider faint glow trail behind it and fine sparks left hanging along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
-      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true }
+      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, -0.3, 0], to: [0, 3.3, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.6], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.2, 0.35], speed: [0.5, 2], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 }
     ]
   },
   "charge-up": {
     family: "magic",
-    description: "Looping charge: energy converging on a point, a pulsing core and a light ramp. Play it on a hand at the Charge marker and stop it at Release.",
+    description: "Looping charge: energy and long streaks converging on a point, a pulsing core with crackle, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
     palette: { primary: "#7ad7ff", secondary: "#3d7bff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55541,41 +56200,61 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.35, 0.5], speed: [5, 7], size: [[0, 0.35], [1, 0.05]], transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       { name: "Core", rate: 10, lifetime: [0.25, 0.4], speed: [0, 0], size: [[0, 0.6], [0.5, 1.3], [1, 0.8]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
-      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] }
+      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Streaks", generated: "dot", rate: 16, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.25], [1, 0.05]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      STREAKS("Crackle", 0, [4, 8], { rate: 6, lifetime: [0.06, 0.12], size: [[0, 0.2], [1, 0]], color: "accent" }),
+      RING("Ring", "primary", 5, 0.5, 0.5, false)
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
-    timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 }]
+    timeline: [
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
+      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 }
+    ]
   },
   "water-splash": {
     family: "environment",
-    description: "Water splash: droplet crown, spray, a surface ring and mist. Play where a character or object hits water (pairs with the swim Stroke marker).",
+    description: "Water splash: a droplet crown with a few big blobs thrown high, spray, a surface ring with an echo, a white foam ring and mist a beat later. Play where a character or object hits water (pairs with the swim Stroke marker).",
     palette: { primary: "#d9f3ff", secondary: "#7cc8ff", accent: WHITE },
     loop: false,
-    duration: 1.2,
+    duration: 1.3,
     size: [2, 0.2, 2],
     emitters: [
       { name: "Crown", generated: "droplet", burst: 28, rate: 0, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.55, 0.85], speed: [10, 17], spread: [28, 28], size: [[0, 0.3], [1, 0.12]], transparency: [[0, 0.15], [0.7, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
       { name: "Spray", burst: 10, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [5, 9], spread: [60, 60], size: [[0, 0.15], [1, 0]], color: "accent", texture: "spark", lightInfluence: 1, acceleration: [0, -30, 0] },
       RING("Ring", "secondary", 1.5, 7, 0.6),
-      { name: "Mist", burst: 6, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.8, 1.1], speed: [1, 2.5], spread: [70, 70], size: [[0, 1.4], [1, 3.4]], transparency: [[0, 0.55], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, drag: 1.5, windAffectsDrag: true }
+      { name: "Mist", burst: 6, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.8, 1.1], speed: [1, 2.5], spread: [70, 70], size: [[0, 1.4], [1, 3.4]], transparency: [[0, 0.55], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, drag: 1.5, windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Blobs", generated: "droplet", burst: 6, rate: 0, direction: "Top", lifetime: [0.7, 1], speed: [12, 18], spread: [20, 20], size: [[0, 0.6], [1, 0.3]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
+      { ...RING("Foam", "accent", 1, 4, 0.9), lightEmission: 0.2, lightInfluence: 1 }
     ],
-    timeline: [{ t: 0, type: "sound", cue: "splash" }, ...burstAll(["Crown", "Spray", "Ring", "Mist"])]
+    timeline: [
+      { t: 0, type: "sound", cue: "splash" },
+      ...burstAll(["Crown", "Spray", "Ring", "Foam"]),
+      { t: 0.04, type: "burst", target: "Blobs" },
+      { t: 0.05, type: "burst", target: "Mist" },
+      { t: 0.15, type: "burst", target: "Ring" }
+    ]
   },
   "stun-stars": {
     family: "combat",
-    description: "Looping stun: cartoon stars and sparkles twinkling in a ring around the head and drifting up. Attach to the Head; stop it when the stun ends.",
+    description: "Looping stun: cartoon stars and sparkles twinkling in a ring around the head and drifting up, a dizzy swirl turning flat around the head and a soft halo ring that pulses; stars pop in pairs. Attach to the Head; stop it when the stun ends.",
     palette: { primary: "#ffe14a", secondary: "#ffb31a", accent: WHITE },
     loop: true,
     duration: 0,
     size: [2.6, 0.2, 2.6],
     emitters: [
       { name: "Stars", generated: "star", rate: 7, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [0.8, 1.2], size: [[0, 0], [0.25, 0.55], [0.75, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotation: [0, 360], rotSpeed: [-220, 220], lockedToPart: true },
-      { name: "Twinkle", rate: 10, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [0.4, 0.8], size: [[0, 0.22], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
+      { name: "Twinkle", rate: 10, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [0.4, 0.8], size: [[0, 0.22], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Swirl", rate: 1.4, direction: "Top", lifetime: [0.9, 0.9], speed: [0.01, 0.01], size: [[0, 2.4], [0.5, 2.9], [1, 2.6]], transparency: [[0, 1], [0.3, 0.55], [0.7, 0.55], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [220, 260], orientation: "VelocityPerpendicular", lockedToPart: true },
+      RING("Halo", "primary", 2.2, 3, 0.8)
+    ],
+    timeline: [
+      { t: 0, type: "burst", target: "Halo", count: 1, every: 0.9 },
+      { t: 0.45, type: "burst", target: "Stars", count: 2, every: 0.9 }
     ]
   },
   burn: {
     family: "combat",
-    description: "Looping burn status: flames licking up the body, rising embers and wind-blown smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
+    description: "Looping burn status: flames licking up the body with fast thin tongues, a hot inner glow, rising embers that pop in bursts, and wind-blown char smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
     palette: { primary: "#ffa23a", secondary: "#ff4a12", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
@@ -55584,14 +56263,19 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#4a423c", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true }
+      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#3a322d", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Core", rate: 5, shape: "box", shapeStyle: "Volume", lifetime: [0.4, 0.6], speed: [0.5, 1], size: [[0, 1.6], [0.5, 2.2], [1, 1.6]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Licks", rate: 14, shape: "box", shapeStyle: "Surface", direction: "Top", lifetime: [0.2, 0.35], speed: [5, 8], spread: [10, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 }
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.3, range: 10, enabled: true }],
-    timeline: [{ t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 }]
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 },
+      { t: 0.3, type: "burst", target: "Embers", count: 5, every: 0.7 }
+    ]
   },
   "electric-shock": {
     family: "combat",
-    description: "Electric shock: two crackling jittered arcs over the body, spark streaks and a strobing light (about 1 s). Attach to the HumanoidRootPart.",
+    description: "Electric shock: a flash, three crackling jittered arcs over the body in turns, a flickering body glow, spark streaks in bursts, a highlight on the target and a strobing light (about 1 s). Attach to the HumanoidRootPart.",
     palette: { primary: "#9fd8ff", secondary: "#4d8bff", accent: WHITE },
     loop: false,
     follow: true,
@@ -55600,27 +56284,39 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Arc1", type: "beam", from: [-0.9, 1.6, 0.3], to: [0.8, -1.2, -0.3], width: [0.18, 0.12], segments: 8, curve: [1.2, -1], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Arc2", type: "beam", from: [0.9, 1.2, -0.2], to: [-0.7, -1.6, 0.2], width: [0.15, 0.1], segments: 8, curve: [-1, 1.2], color: [[0, "accent"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
-      { name: "Sparks", generated: "dot", burst: 14, rate: 18, enabled: false, shape: "box", shapeStyle: "Surface", lifetime: [0.12, 0.25], speed: [6, 12], spread: [180, 180], size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+      { name: "Sparks", generated: "dot", burst: 14, rate: 18, enabled: false, shape: "box", shapeStyle: "Surface", lifetime: [0.12, 0.25], speed: [6, 12], spread: [180, 180], size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
+      { name: "Arc3", type: "beam", from: [-1, 0.2, 0], to: [1, 0.6, 0], width: [0.12, 0.08], segments: 8, curve: [0.8, -0.8], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      FLASH("Flash", "accent", 2.5, 0.08),
+      { name: "Glow", rate: 10, enabled: false, shape: "box", shapeStyle: "Volume", lifetime: [0.1, 0.2], speed: [0, 0], size: [[0, 1.5], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true }
     ],
     lights: [{ name: "Zap", color: "primary", brightness: 0, range: 10 }],
     timeline: [
+      { t: 0, type: "burst", target: "Flash" },
       { t: 0, type: "enable", target: "Arc1" },
       { t: 0, type: "enable", target: "Sparks" },
+      { t: 0, type: "enable", target: "Glow" },
       { t: 0, type: "burst", target: "Sparks" },
       { t: 0, type: "jitter", target: "Arc1", amount: 1.6, duration: 0.85, frequency: 24 },
       { t: 0.08, type: "enable", target: "Arc2" },
       { t: 0.08, type: "jitter", target: "Arc2", amount: 1.6, duration: 0.8, frequency: 24 },
       { t: 0.3, type: "disable", target: "Arc1" },
+      { t: 0.3, type: "burst", target: "Sparks", count: 6 },
+      { t: 0.36, type: "enable", target: "Arc3" },
+      { t: 0.36, type: "jitter", target: "Arc3", amount: 1.2, duration: 0.3, frequency: 28 },
       { t: 0.42, type: "enable", target: "Arc1" },
+      { t: 0.6, type: "burst", target: "Sparks", count: 6 },
       { t: 0.62, type: "disable", target: "Arc2" },
+      { t: 0.66, type: "disable", target: "Arc3" },
       { t: 0.85, type: "disable", target: "Arc1" },
       { t: 0.85, type: "disable", target: "Sparks" },
-      { t: 0, type: "flash", target: "Zap", brightness: 3, duration: 0.12, every: 0.2 }
+      { t: 0.85, type: "disable", target: "Glow" },
+      { t: 0, type: "flash", target: "Zap", brightness: 3, duration: 0.12, every: 0.2 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.85 }
     ]
   },
   poof: {
     family: "magic",
-    description: "Cartoon poof: soft smoke puffs, sparkles and a quick flash for spawning, despawning or transforming pets, NPCs and items.",
+    description: "Cartoon poof: a quick flash and ring, soft smoke puffs with a second puff a beat later, low dust rolling out, sparkles and spinning stars. For spawning, despawning or transforming pets, NPCs and items.",
     palette: { primary: "#f4f1ea", secondary: "#c9c3b8", accent: "#ffe14a" },
     loop: false,
     duration: 1,
@@ -55628,13 +56324,21 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Puffs", generated: "smoke-puff", burst: 14, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.55, 0.85], speed: [5, 8], spread: [180, 180], size: [[0, 1], [0.35, 2.2], [1, 2.6]], transparency: [[0, 0.05], [0.55, 0.25], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke-dense", lightInfluence: 0.6, drag: 5, rotation: [0, 360], rotSpeed: [-60, 60] },
       { name: "Sparkles", burst: 10, rate: 0, lifetime: [0.4, 0.65], speed: [7, 11], spread: [180, 180], size: [[0, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, drag: 4, rotSpeed: [-200, 200] },
-      FLASH("Flash", WHITE, 3, 0.1)
+      FLASH("Flash", WHITE, 3, 0.1),
+      RING("Ring", "primary", 0.5, 5, 0.2, false),
+      GLINTS("Stars", 5, 0.8, { speed: [6, 10], lifetime: [0.4, 0.6] }),
+      { name: "Dust", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, -1, 0], direction: "Top", lifetime: [0.4, 0.6], speed: [3, 6], spread: [85, 85], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 4, zOffset: -0.5 }
     ],
-    timeline: [{ t: 0, type: "sound", cue: "whoosh", volume: 0.5 }, ...burstAll(["Puffs", "Sparkles", "Flash"])]
+    timeline: [
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.5 },
+      ...burstAll(["Flash", "Ring", "Puffs", "Sparkles", "Dust"]),
+      { t: 0.04, type: "burst", target: "Stars" },
+      { t: 0.06, type: "burst", target: "Puffs", count: 5 }
+    ]
   },
   "loot-beam": {
     family: "reward",
-    description: "Looping loot beam: a tall light pillar with rising sparkles and a pulsing ground ripple over a dropped item. Recolour it per rarity with palette.",
+    description: "Looping loot beam: a tall light pillar around a thin white-hot core, rising sparkles and star twinkles, a glow at the base and a pulsing ground ripple over a dropped item. Recolour it per rarity with palette.",
     palette: { primary: "#ffd84a", secondary: "#ffb31a", accent: WHITE },
     loop: true,
     duration: 0,
@@ -55643,14 +56347,17 @@ var VFX_PRESETS = {
     emitters: [
       { name: "Pillar", type: "beam", from: [0, 0, 0], to: [0, 18, 0], width: [1.6, 0.5], segments: 2, color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], transparency: [[0, 0.1], [0.6, 0.45], [1, 1]], lightEmission: 1, faceCamera: true, enabled: true },
       { name: "Rise", rate: 10, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [1.4, 2.2], speed: [4, 7], size: [[0, 0.35], [0.7, 0.3], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-90, 90] },
-      { name: "Ripple", rate: 1.2, direction: "Top", lifetime: [1.2, 1.2], speed: [0.01, 0.01], size: [[0, 0.8], [1, 4]], transparency: [[0, 0.3], [0.7, 0.7], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 1, orientation: "VelocityPerpendicular", zOffset: 0.2 }
+      { name: "Ripple", rate: 1.2, direction: "Top", lifetime: [1.2, 1.2], speed: [0.01, 0.01], size: [[0, 0.8], [1, 4]], transparency: [[0, 0.3], [0.7, 0.7], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 1, orientation: "VelocityPerpendicular", zOffset: 0.2 },
+      { name: "Core", type: "beam", from: [0, 0, 0], to: [0, 14, 0], width: [0.4, 0.1], segments: 2, color: "accent", transparency: [[0, 0], [0.7, 0.3], [1, 1]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Halo", rate: 2, offset: [0, 0.5, 0], lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2.5], [0.5, 3.2], [1, 2.5]], transparency: [[0, 1], [0.3, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      GLINTS("Glints", 0, 0.6, { rate: 3, shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], speed: [2, 4], lifetime: [1, 1.6], drag: 0 })
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 10, enabled: true, offset: [0, 2, 0] }],
     timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.2, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 }]
   },
   fireworks: {
     family: "reward",
-    description: "Firework: a rising rocket with a spark tail, a two-colour shell burst 25 studs up and a sky flash (about 3 s). Play it on the ground; recolour with palette.",
+    description: "Firework: a rising rocket with a spark tail, a two-colour shell burst 25 studs up with a ring and a sky flash, glitter that falls and crackles late, and smoke drifting where it burst (about 3 s). Play it on the ground; recolour with palette.",
     palette: { primary: "#ff4d8d", secondary: "#ffd84a", accent: WHITE },
     loop: false,
     duration: 3,
@@ -55661,7 +56368,10 @@ var VFX_PRESETS = {
       { name: "Tail", burst: 34, rate: 0, direction: "Top", lifetime: [0.3, 0.7], speed: [16, 38], spread: [3, 3], size: [[0, 0.3], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, acceleration: [0, -12, 0] },
       { name: "Shell", burst: 70, rate: 0, offset: [0, 25, 0], lifetime: [1.2, 1.8], speed: [14, 20], spread: [180, 180], size: [[0, 0.45], [0.7, 0.35], [1, 0]], transparency: [[0, 0], [0.75, 0.1], [1, 1]], color: [[0, "accent"], [0.2, "primary"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 1.4, acceleration: [0, -8, 0] },
       { name: "Glitter", burst: 40, rate: 0, offset: [0, 25, 0], lifetime: [1.4, 2], speed: [8, 13], spread: [180, 180], size: [[0, 0.3], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 1.2, acceleration: [0, -6, 0], rotSpeed: [-300, 300] },
-      { ...FLASH("Flash", "accent", 8, 0.15), offset: [0, 25, 0] }
+      { ...FLASH("Flash", "accent", 8, 0.15), offset: [0, 25, 0] },
+      { ...RING("Ring", "accent", 2, 30, 0.4, false), offset: [0, 25, 0] },
+      { name: "Crackle", burst: 24, rate: 0, offset: [0, 25, 0], lifetime: [0.12, 0.25], speed: [12, 18], spread: [180, 180], size: [[0, 0.4], [0.5, 0.2], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, drag: 6 },
+      { name: "Smoke", burst: 5, rate: 0, offset: [0, 25, 0], lifetime: [1.8, 2.2], speed: [2, 4], spread: [180, 180], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.2, 0.85], [1, 1]], color: "#7a7480", texture: "smoke", lightEmission: 0.1, lightInfluence: 1, rotation: [0, 360], zOffset: -1 }
     ],
     lights: [{ name: "Sky", color: "primary", brightness: 0, range: 50, offset: [0, 25, 0] }],
     timeline: [
@@ -55671,8 +56381,374 @@ var VFX_PRESETS = {
       { t: 0.62, type: "burst", target: "Shell" },
       { t: 0.64, type: "burst", target: "Glitter" },
       { t: 0.62, type: "burst", target: "Flash" },
+      { t: 0.62, type: "burst", target: "Ring" },
+      { t: 0.7, type: "burst", target: "Smoke" },
+      { t: 1.25, type: "burst", target: "Crackle" },
       { t: 0.62, type: "sound", cue: "explosion", volume: 0.45 },
+      { t: 1.25, type: "sound", cue: "explosion", volume: 0.15 },
       { t: 0.62, type: "flash", target: "Sky", brightness: 5, duration: 0.9 }
+    ]
+  },
+  "meteor-strike": (() => {
+    const hit = 0.5;
+    return {
+      family: "combat",
+      description: "Meteor strike (about 1.8 s): a meteor falls from 40 studs up with a fire streak and a ground light that brightens as it comes, then lands at 0.5 s with a flash, a shock-ring mesh racing out, a fan of flame spikes, flying rocks, a flat ring, smoke rolling up, lingering embers, a big light flash and shake. Play it on the ground. The shock ring is a generated mesh: until its OBJ is recorded the build keeps the particles only.",
+      palette: { primary: "#ff8a2a", secondary: "#c2300f", accent: "#fff0c0" },
+      loop: false,
+      duration: 1.8,
+      cullDistance: 800,
+      scalability: { low: 0.4, medium: 0.7, high: 1 },
+      emitters: [
+        { name: "Meteor", burst: 1, rate: 0, offset: [0, 40, 0], direction: "Bottom", lifetime: [hit, hit], speed: [80, 80], spread: [0, 0], size: 2.5, color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: 1 },
+        { name: "Streak", burst: 40, rate: 0, offset: [0, 40, 0], direction: "Bottom", lifetime: [0.4, hit], speed: [40, 80], spread: [2, 2], size: [[0, 2], [1, 0.6]], transparency: [[0, 0.1], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotation: [0, 360] },
+        { ...FLASH("Flash", [[0, "accent"], [0.4, "primary"], [1, "secondary"]], 10, 0.25), offset: [0, 1, 0] },
+        { name: "Crater", type: "mesh", mesh: "shock-ring", meshSize: [3, 0.8, 3], color: "primary", brightness: 1.6, transparency: 1 },
+        RING("Wave", "primary", 2, 26, 0.6),
+        { name: "Spikes", generated: "spike", burst: 14, rate: 0, direction: "Top", lifetime: [0.35, 0.55], speed: [16, 26], spread: [40, 40], size: [[0, 2], [0.3, 3], [1, 1]], squash: [[0, -1], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, drag: 3 },
+        { name: "Rocks", generated: "shard", burst: 12, rate: 0, direction: "Top", lifetime: [0.7, 1.1], speed: [18, 30], spread: [45, 45], size: [[0, 0.8], [1, 0.6]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#5a4a40", texture: "spark", lightInfluence: 1, acceleration: [0, -60, 0] },
+        { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, direction: "Top", lifetime: [1, 1.3], speed: [6, 12], spread: [70, 70], size: [[0, 3], [0.4, 6], [1, 8]], transparency: [[0, 1], [0.12, 0.35], [1, 1]], color: "#3e3632", texture: "smoke-dense", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], drag: 2.5, acceleration: [0, 3, 0], zOffset: -1 },
+        { name: "Embers", burst: 20, rate: 0, offset: [0, 1, 0], lifetime: [0.8, 1.2], speed: [6, 14], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, rotation: [0, 360], acceleration: [0, 4, 0], drag: 1.5 }
+      ],
+      lights: [{ name: "Glow", color: "primary", brightness: 0, range: 30, offset: [0, 2, 0] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        ...burstAll(["Meteor", "Streak"]),
+        { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2, duration: hit, easing: "Quad", direction: "In" },
+        { t: hit, type: "sound", cue: "explosion" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "Wave" },
+        { t: hit, type: "burst", target: "Spikes" },
+        { t: hit, type: "burst", target: "Rocks" },
+        { t: hit + 0.05, type: "burst", target: "Embers" },
+        { t: hit + 0.06, type: "burst", target: "Smoke" },
+        { t: hit + 0.12, type: "burst", target: "Wave" },
+        { t: hit, type: "tween", target: "Crater", prop: "Scale", to: 1, duration: 0 },
+        { t: hit, type: "tween", target: "Crater", prop: "Transparency", to: 0.1, duration: 0.03 },
+        { t: hit + 0.01, type: "tween", target: "Crater", prop: "Scale", to: 7, duration: 0.45, easing: "Quart", direction: "Out" },
+        { t: hit + 0.15, type: "tween", target: "Crater", prop: "Transparency", to: 1, duration: 0.35, easing: "Quad", direction: "In" },
+        { t: hit, type: "flash", target: "Glow", brightness: 8, duration: 0.5 },
+        { t: hit, type: "shake", magnitude: 1.4, duration: 0.5, frequency: 16 }
+      ]
+    };
+  })(),
+  "black-hole": {
+    family: "magic",
+    description: "Looping black hole: a dark core inside a glowing rim, a vortex disc and a bright accretion ring turning against each other (the ring breathes), streaks and debris falling in, an implosion pulse and a flickering violet light. The disc and ring are generated meshes: until their OBJ files are recorded the build keeps the particles only.",
+    palette: { primary: "#9b4dff", secondary: "#3a1c7a", accent: "#ffd6ff" },
+    loop: true,
+    duration: 0,
+    size: [6, 6, 6],
+    cullDistance: 600,
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: [
+      { name: "Disc", type: "mesh", mesh: "vortex", meshSize: [12, 1, 12], color: "secondary", brightness: 1.4, transparency: 0.3 },
+      { name: "Accretion", type: "mesh", mesh: "shock-ring", meshSize: [7, 0.6, 7], color: "accent", brightness: 2, transparency: 0.2 },
+      { name: "Core", rate: 6, lifetime: [0.4, 0.5], speed: [0, 0], size: 3.2, color: "#05030a", texture: "glow", lightEmission: 0, lightInfluence: 0, zOffset: 1, lockedToPart: true },
+      { name: "Rim", rate: 6, lifetime: [0.4, 0.5], speed: [0, 0], size: [[0, 4.4], [0.5, 4.8], [1, 4.4]], transparency: [[0, 0.3], [1, 0.6]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -0.5, lockedToPart: true },
+      { name: "Infall", generated: "dot", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.5, 0.8], speed: [6, 10], size: [[0, 0.3], [1, 0.05]], squash: [[0, -2], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Debris", generated: "shard", rate: 5, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [3, 5], size: [[0, 0.45], [1, 0.1]], rotation: [0, 360], rotSpeed: [-300, 300], color: "#8a7fa0", texture: "spark", lightInfluence: 1, lockedToPart: true },
+      { name: "Implode", rate: 1.2, lifetime: [0.8, 0.8], speed: [0, 0], size: [[0, 9], [1, 1]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, rotSpeed: [90, 150], lockedToPart: true }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 16, enabled: true }],
+    timeline: [
+      { t: 0, type: "spin", target: "Disc", amount: 160 },
+      { t: 0, type: "spin", target: "Accretion", amount: -260 },
+      { t: 0, type: "tween", target: "Accretion", prop: "Scale", to: 1.08, duration: 0.4, easing: "Sine", direction: "InOut", every: 0.8 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.25, every: 0.1 },
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.4, every: 2.4 }
+    ]
+  },
+  "sword-storm": (() => {
+    const cuts = [
+      ["Cut1", [-4, 2, -2], [4, -1, -3], 2, 0],
+      ["Cut2", [4, 2.5, -2.5], [-4, -0.5, -3], -2, 0.08],
+      ["Cut3", [-4.5, 0, -3.5], [4.5, 0.5, -2.5], 2, 0.16],
+      ["Cut4", [0, 4, -3], [0.5, -3, -3], 1.5, 0.24]
+    ];
+    const finale = 0.36;
+    return {
+      family: "combat",
+      description: "Sword storm (about 1.1 s): four blades cut around the front of the root (-Z) a beat apart, diagonal, diagonal, flat and vertical, each a swoosh band that thins tail-first with sparks on the cut; then a claw of stroke arcs spins out with a flash, ring, star glints, a light pop and a shake. The strokes are a generated mesh: until its OBJ is recorded the build keeps the blades and particles.",
+      palette: { primary: "#9fe8ff", secondary: "#3b6bff", accent: WHITE },
+      loop: false,
+      duration: 1.1,
+      emitters: [
+        ...cuts.map(([name, from, to, bow, t0]) => ({ name, type: "beam", generated: "swoosh", from, to, curve: [bow, 0], width: [0.4, 1.9], segments: 24, transparency: [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]], color: [[0, "secondary"], [0.55, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: t0 === 0 })),
+        { name: "Strokes", type: "mesh", mesh: "strokes", meshSize: [10, 1, 10], offset: [0, 0.5, -1], color: "primary", brightness: 1.8, transparency: 1 },
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 5, 0.14), offset: [0, 0.5, -3] },
+        { ...RING("Ring", "accent", 1, 9, 0.3, false), offset: [0, 0.5, -3] },
+        { ...STREAKS("Sparks", 16, [16, 30]), offset: [0, 0.5, -3] },
+        { ...GLINTS("Glints", 6, 0.9), offset: [0, 0.5, -3] }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 0.5, -3] }],
+      timeline: [
+        ...cuts.flatMap(([name, , , , t0]) => [
+          ...t0 > 0 ? [{ t: t0, type: "enable", target: name }] : [],
+          { t: t0, type: "sound", cue: "sword-slash", volume: 0.6 },
+          { t: t0, type: "burst", target: "Sparks", count: 5 },
+          { t: t0 + 0.06, type: "tween", target: name, prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+          { t: t0 + 0.06, type: "tween", target: name, prop: "Width1", to: 0, duration: 0.22, easing: "Quad", direction: "In" },
+          { t: t0 + 0.3, type: "disable", target: name }
+        ]),
+        { t: finale, type: "tween", target: "Strokes", prop: "Transparency", to: 0.1, duration: 0.04 },
+        { t: finale, type: "spin", target: "Strokes", amount: -720, duration: 0.35 },
+        { t: finale + 0.12, type: "tween", target: "Strokes", prop: "Transparency", to: 1, duration: 0.25, easing: "Quad", direction: "In" },
+        ...["Flash", "Ring", "Sparks", "Glints"].map((target2) => ({ t: finale, type: "burst", target: target2 })),
+        { t: finale, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: finale, type: "shake", magnitude: 0.4, duration: 0.25, frequency: 22, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "fire-breath": {
+    family: "magic",
+    description: "Looping fire breath: a cone of rolling flames toward -Z around a bright inner jet, embers flying, dark smoke rising off the end, a glow at the mouth and a flickering light. Attach to the Head or a hand and stop the handle when the breath ends.",
+    palette: { primary: "#ffa03a", secondary: "#ff3d12", accent: "#fff1c4" },
+    loop: true,
+    duration: 0,
+    cullDistance: 400,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Flames", generated: "flame", rate: 50, direction: "Front", lifetime: [0.45, 0.6], speed: [26, 34], spread: [12, 12], size: [[0, 0.8], [0.5, 2.6], [1, 4]], transparency: [[0, 0.1], [0.6, 0.3], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [0.7, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-90, 90], drag: 1.5 },
+      { name: "Jet", rate: 30, direction: "Front", lifetime: [0.15, 0.25], speed: [30, 36], spread: [4, 4], size: [[0, 0.5], [1, 1.4]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Smoke", rate: 8, direction: "Front", lifetime: [0.9, 1.2], speed: [14, 20], spread: [18, 18], size: [[0, 2], [1, 5]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: "#3a3430", texture: "smoke", lightInfluence: 1, rotation: [0, 360], acceleration: [0, 4, 0], drag: 1, zOffset: -1 },
+      { name: "Embers", rate: 14, direction: "Front", lifetime: [0.6, 1], speed: [20, 30], spread: [20, 20], size: [[0, 0.2], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1 },
+      { name: "Mouth", rate: 6, lifetime: [0.2, 0.3], speed: [0, 0], size: [[0, 1.6], [1, 2.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true }
+    ],
+    lights: [{ name: "Fire", color: "primary", brightness: 2.5, range: 18, enabled: true, offset: [0, 0, -6] }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.08 },
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.5, every: 1.5 }
+    ]
+  },
+  "earth-spikes": (() => {
+    const rows = [1, 2, 3, 4].map((i) => ({
+      name: `Spikes${i}`,
+      generated: "spike",
+      burst: 6,
+      rate: 0,
+      offset: [0, 0, -2.6 * i],
+      direction: "Top",
+      lifetime: [0.5, 0.7],
+      speed: [0.5, 1],
+      spread: [15, 15],
+      size: [[0, 0], [0.12, 2.6 + i * 0.4], [0.7, 2.4 + i * 0.4], [1, 0]],
+      color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]],
+      texture: "fire",
+      lightEmission: 0,
+      lightInfluence: 1
+    }));
+    return {
+      family: "combat",
+      description: "Earth spikes (about 1.2 s): rows of rock spikes burst out of the ground in a line toward -Z, one row a beat after the other, throwing rocks and dust, with a ring cracking out at the far end and a shake. Play it on the ground at the caster's feet, facing the target.",
+      palette: { primary: "#b8865a", secondary: "#6b4a30", accent: "#ffd7a0" },
+      loop: false,
+      duration: 1.2,
+      emitters: [
+        ...rows,
+        { name: "Rocks", generated: "shard", burst: 14, rate: 0, offset: [0, 0, -6], direction: "Top", lifetime: [0.6, 0.9], speed: [12, 20], spread: [50, 50], size: [[0, 0.6], [1, 0.4]], rotation: [0, 360], rotSpeed: [-300, 300], color: "secondary", texture: "spark", lightInfluence: 1, acceleration: [0, -55, 0] },
+        { name: "Dust", generated: "smoke-puff", burst: 12, rate: 0, offset: [0, 0, -6], direction: "Top", lifetime: [0.7, 1], speed: [5, 9], spread: [80, 80], size: [[0, 1.5], [1, 3.5]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+        { ...RING("Crack", "primary", 1, 9, 0.5), offset: [0, 0.1, -10.4], lightEmission: 0.3, lightInfluence: 1 }
+      ],
+      timeline: [
+        { t: 0, type: "sound", cue: "hit-heavy" },
+        ...rows.map((r, i) => ({ t: i * 0.06, type: "burst", target: r.name })),
+        { t: 0.04, type: "burst", target: "Rocks" },
+        { t: 0.08, type: "burst", target: "Dust" },
+        { t: 0.18, type: "burst", target: "Crack" },
+        { t: 0, type: "shake", magnitude: 0.5, duration: 0.4, frequency: 18 }
+      ]
+    };
+  })(),
+  "shield-break": {
+    family: "scifi",
+    description: "Shield break (about 1 s): a ForceField bubble flickers and shatters into glowing shards that fly out and fall, with a flash, a camera-facing ring, spark streaks, star glints, a light pop and a small shake. Play it where a shield-bubble was.",
+    palette: { primary: "#59c8ff", secondary: "#bdf0ff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    size: [7, 7, 7],
+    emitters: [
+      { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
+      { name: "Shards", generated: "shard", burst: 30, rate: 0, shape: "sphere", shapeStyle: "Surface", lifetime: [0.5, 0.8], speed: [14, 24], size: [[0, 0.7], [1, 0.4]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "secondary"], [1, "primary"]], texture: "spark", lightEmission: 0.8, acceleration: [0, -30, 0] },
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.12),
+      RING("Ring", "secondary", 3, 12, 0.3, false),
+      STREAKS("Sparks", 16, [20, 32]),
+      GLINTS("Glints", 10, 0.7, { shape: "sphere", shapeStyle: "Surface", speed: [3, 8] })
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.6, duration: 0.03 },
+      { t: 0.04, type: "tween", target: "Shell", prop: "Transparency", to: 0, duration: 0.03 },
+      { t: 0.08, type: "sound", cue: "ice-shatter" },
+      { t: 0.08, type: "tween", target: "Shell", prop: "Transparency", to: 1, duration: 0.08 },
+      ...["Flash", "Ring", "Shards", "Sparks"].map((target2) => ({ t: 0.08, type: "burst", target: target2 })),
+      { t: 0.12, type: "burst", target: "Glints" },
+      { t: 0.08, type: "flash", target: "Pop", brightness: 3, duration: 0.25 },
+      { t: 0.08, type: "shake", magnitude: 0.3, duration: 0.2, frequency: 22, minQuality: "medium" }
+    ]
+  },
+  revive: {
+    family: "magic",
+    description: "Revive (about 2 s): a pillar of light comes down onto the target, feathers drift down through it, a ground ring with an echo, a soft body glow, sparkles rising, a halo ring above the head, a highlight and a light ramp; the pillar narrows away at the end. Follows the target.",
+    palette: { primary: "#ffe9a8", secondary: "#ffc54d", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 2,
+    size: [3, 6, 3],
+    emitters: [
+      { name: "Pillar", type: "beam", from: [0, 30, 0], to: [0, -3, 0], width: [3, 2.4], segments: 2, color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0.6], [0.5, 0.2], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Feathers", generated: "leaf", rate: 10, enabled: true, shape: "cylinder", shapeStyle: "Volume", offset: [0, 4, 0], direction: "Bottom", lifetime: [1.5, 2], speed: [1, 2], size: [[0, 0], [0.15, 0.6], [0.85, 0.55], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: "accent", texture: "spark", lightEmission: 0.5, lightInfluence: 0.5, drag: 1 },
+      STREAKS("Rise", 20, [4, 8], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], lifetime: [0.6, 1], drag: 1 }),
+      RING("Ring", "primary", 1, 8, 0.6),
+      { ...RING("Halo", "accent", 1, 3.5, 0.8), offset: [0, 3.6, 0] },
+      { name: "Glow", burst: 3, rate: 0, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.8, 1.1], speed: [0, 0.5], size: [[0, 2], [0.4, 3.2], [1, 2.6]], transparency: [[0, 1], [0.25, 0.45], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 }
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 0, range: 16, offset: [0, 3, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "heal" },
+      { t: 0, type: "tween", target: "Light", prop: "Brightness", to: 3, duration: 0.5, easing: "Quad", direction: "Out" },
+      { t: 0, type: "burst", target: "Ring" },
+      { t: 0.2, type: "burst", target: "Glow" },
+      { t: 0.3, type: "burst", target: "Ring" },
+      { t: 0.4, type: "burst", target: "Rise" },
+      { t: 0.6, type: "burst", target: "Halo" },
+      { t: 0, type: "highlight", color: "primary", duration: 1.2 },
+      { t: 1.1, type: "disable", target: "Feathers" },
+      { t: 1.2, type: "tween", target: "Pillar", prop: "Width0", to: 0, duration: 0.4, easing: "Quad", direction: "In" },
+      { t: 1.2, type: "tween", target: "Pillar", prop: "Width1", to: 0, duration: 0.5, easing: "Quad", direction: "In" },
+      { t: 1.2, type: "tween", target: "Light", prop: "Brightness", to: 0, duration: 0.6, easing: "Quad", direction: "In" },
+      { t: 1.75, type: "disable", target: "Pillar" }
+    ]
+  },
+  "wind-slash": {
+    family: "combat",
+    description: "Wind slash (about 0.6 s): a pale green crescent blade cuts in front of the root (-Z) and thins tail-first, speed lines and a flurry of leaves fly forward, a faint gust puffs out and a glint flashes at the blade's head.",
+    palette: { primary: "#b8ffcf", secondary: "#3fbf7a", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    emitters: [
+      { name: "Blade", type: "beam", generated: "swoosh", from: [-4, 0.5, -2.5], to: [4, -0.5, -2.5], bend: "forward", curve: [3, -3], width: [0.3, 1.8], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 1]], color: [[0, "secondary"], [0.6, "primary"], [1, "accent"]], lightEmission: 0.8, faceCamera: true, enabled: true },
+      { name: "Lines", generated: "dot", burst: 14, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.12, 0.2], speed: [30, 40], spread: [25, 25], size: [[0, 0.2], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
+      { name: "Leaves", generated: "leaf", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.5, 0.8], speed: [12, 20], spread: [40, 40], size: 0.45, rotation: [0, 360], rotSpeed: [-500, 500], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.3, lightInfluence: 0.7, drag: 3 },
+      { name: "Gust", generated: "smoke-puff", burst: 4, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.3, 0.5], speed: [8, 12], spread: [30, 30], size: [[0, 1], [1, 3]], transparency: [[0, 1], [0.2, 0.7], [1, 1]], color: "primary", texture: "smoke", lightEmission: 0.3, lightInfluence: 0.7, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+      GLINTS("Glint", 1, 1.4, { offset: [3.4, -0.4, -3.6], speed: [0, 0], lifetime: [0.16, 0.22] })
+    ],
+    timeline: [
+      { t: 0, type: "sound", cue: "sword-slash" },
+      ...burstAll(["Lines", "Gust"]),
+      { t: 0.02, type: "burst", target: "Glint" },
+      { t: 0.04, type: "burst", target: "Leaves" },
+      { t: 0.05, type: "tween", target: "Blade", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+      { t: 0.05, type: "tween", target: "Blade", prop: "Width1", to: 0, duration: 0.24, easing: "Quad", direction: "In" },
+      { t: 0.32, type: "disable", target: "Blade" }
+    ]
+  },
+  "slime-splat": {
+    family: "environment",
+    description: "Slime splat (about 1 s): green goo blobs fly up and fall back, a flat splatter spreads on the floor, small droplets spray and a low ring ripples out. Play it where something lands in or hits slime; recolour with palette for paint or mud.",
+    palette: { primary: "#7dff4d", secondary: "#2f9e2a", accent: "#e6ffd0" },
+    loop: false,
+    duration: 1.1,
+    emitters: [
+      { name: "Blobs", generated: "droplet", burst: 12, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 14], spread: [60, 60], size: [[0, 0.7], [1, 0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 0.3, lightInfluence: 0.8, acceleration: [0, -45, 0] },
+      { name: "Splat", generated: "ink", burst: 3, rate: 0, direction: "Top", lifetime: [0.8, 1], speed: [0.01, 0.01], size: [[0, 0.5], [0.15, 3], [1, 3.2]], transparency: [[0, 0], [0.7, 0.2], [1, 1]], rotation: [0, 360], orientation: "VelocityPerpendicular", color: "primary", texture: "glow", lightEmission: 0.2, lightInfluence: 0.8, zOffset: -0.2 },
+      { name: "Droplets", generated: "droplet", burst: 16, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [6, 12], spread: [80, 80], size: [[0, 0.2], [1, 0.1]], color: "primary", texture: "glow", lightEmission: 0.3, lightInfluence: 0.8, acceleration: [0, -40, 0] },
+      { ...RING("Ripple", "secondary", 1, 6, 0.5), lightEmission: 0.3, lightInfluence: 0.8 }
+    ],
+    timeline: [{ t: 0, type: "sound", cue: "splash" }, ...burstAll(["Splat", "Ripple", "Droplets"]), { t: 0.03, type: "burst", target: "Blobs" }]
+  },
+  "pickup-sparkle": {
+    family: "reward",
+    description: "Item pickup (about 0.8 s): a big star glint, a small flash and camera-facing ring, sparkles rising and a light pop. A light, frequent effect for collecting items, orbs or gems.",
+    palette: { primary: "#7ae0ff", secondary: "#3b8bff", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    emitters: [
+      GLINTS("Glint", 1, 2.2, { speed: [0, 0], lifetime: [0.25, 0.3], rotSpeed: [-120, 120] }),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 1.8, 0.08),
+      RING("Ring", "primary", 0.3, 3, 0.25, false),
+      { name: "Rise", generated: "dot", burst: 10, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [3, 7], spread: [50, 50], size: [[0, 0.2], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 8 }],
+    timeline: [{ t: 0, type: "sound", cue: "coin", volume: 0.6 }, ...burstAll(["Flash", "Ring", "Glint"]), { t: 0.04, type: "burst", target: "Rise" }, { t: 0, type: "flash", target: "Pop", brightness: 1.5, duration: 0.2 }]
+  },
+  "smoke-trail": {
+    family: "movement",
+    description: "Looping smoke trail: puffs that swell and drift behind a moving part, small embers, a hot glow at the source and a faint ribbon. Attach it to a rocket, vehicle exhaust or burning projectile.",
+    palette: { primary: "#6a625c", secondary: "#3a3430", accent: "#ffb23a" },
+    loop: true,
+    duration: 0,
+    emitters: [
+      { name: "Puffs", generated: "smoke-puff", rate: 20, lifetime: [1, 1.5], speed: [0.5, 1.5], spread: [180, 180], size: [[0, 0.6], [1, 2.8]], transparency: [[0, 0.4], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1, 0], drag: 1, windAffectsDrag: true },
+      { name: "Embers", rate: 8, lifetime: [0.3, 0.5], speed: [1, 3], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: "accent", texture: "ember", lightEmission: 1 },
+      { name: "Glow", rate: 6, lifetime: [0.15, 0.25], speed: [0, 0], size: [[0, 1.2], [1, 1.6]], transparency: [[0, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Ribbon", type: "trail", from: [0, 0.4, 0], to: [0, -0.4, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.6], [1, 1]], color: "primary", lightEmission: 0, enabled: true }
+    ]
+  },
+  bubbles: {
+    family: "environment",
+    description: "Looping bubbles rising through a 10-stud area: hollow bubbles that wobble and grow as they rise, tiny fizz and an occasional glint. For water, potions and underwater scenes.",
+    palette: { primary: "#c8f0ff", secondary: "#7cc8ff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [10, 1, 10],
+    emitters: [
+      { name: "Bubbles", generated: "ring", rate: 8, shape: "box", direction: "Top", lifetime: [2, 3], speed: [2, 4], spread: [8, 8], size: [[0, 0], [0.15, 0.4], [0.9, 0.55], [1, 0.7]], transparency: [[0, 0.3], [0.9, 0.3], [1, 1]], squash: [[0, 0], [0.3, 0.2], [0.6, -0.2], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 0.4, lightInfluence: 0.6 },
+      { name: "Fizz", rate: 14, shape: "box", direction: "Top", lifetime: [1, 1.6], speed: [3, 5], spread: [10, 10], size: [[0, 0.08], [1, 0.12]], transparency: [[0, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 0.4, lightInfluence: 0.6 },
+      { name: "Glints", generated: "star", rate: 1.5, shape: "box", direction: "Top", lifetime: [0.4, 0.6], speed: [2, 3], size: [[0, 0], [0.5, 0.35], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 }
+    ]
+  },
+  sparkle: {
+    family: "reward",
+    description: "Looping sparkle around an item: star twinkles popping in and out, a soft glow and drifting motes. The simplest way to say 'this is special' on a pickup, shop item or quest object.",
+    palette: { primary: "#ffe14a", secondary: "#ffb31a", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [3, 3, 3],
+    emitters: [
+      GLINTS("Twinkle", 0, 0.6, { rate: 4, shape: "sphere", shapeStyle: "Volume", speed: [0, 0.5], lifetime: [0.4, 0.7], drag: 0 }),
+      { name: "Glow", rate: 2, lifetime: [0.8, 1.2], speed: [0, 0], size: [[0, 2.4], [0.5, 3], [1, 2.4]], transparency: [[0, 1], [0.4, 0.7], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Motes", rate: 6, shape: "sphere", shapeStyle: "Volume", direction: "Top", lifetime: [1, 1.6], speed: [0.3, 0.8], size: [[0, 0], [0.3, 0.12], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 }
+    ]
+  },
+  "dust-motes": {
+    family: "environment",
+    description: "Looping dust motes floating in a 16-stud area: tiny specks drifting slowly, a few soft out-of-focus flecks and the odd glint catching the light. For sunbeams, attics, ruins and calm interiors.",
+    palette: { primary: "#fff1d0", secondary: "#e8d2a8", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [16, 8, 16],
+    emitters: [
+      { name: "Specks", rate: 10, shape: "box", lifetime: [4, 6], speed: [0.1, 0.4], spread: [180, 180], size: [[0, 0], [0.2, 0.08], [0.8, 0.08], [1, 0]], color: "primary", texture: "glow", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true },
+      { name: "Flecks", rate: 1.5, shape: "box", lifetime: [4, 6], speed: [0.1, 0.3], spread: [180, 180], size: [[0, 0], [0.3, 0.5], [0.7, 0.5], [1, 0]], transparency: 0.75, color: "secondary", texture: "glow", lightEmission: 0.5, lightInfluence: 0.5, drag: 0.5, windAffectsDrag: true },
+      { name: "Glints", generated: "star", rate: 1, shape: "box", lifetime: [0.4, 0.6], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 }
+    ]
+  },
+  "ember-float": {
+    family: "environment",
+    description: "Looping embers floating up through a 12-stud area: glowing sparks rising and swaying, a few larger soft glows and dark ash flakes. For burnt ruins, forges, lava areas and campfire surroundings.",
+    palette: { primary: "#ff9a3a", secondary: "#ff4a12", accent: "#ffe6a8" },
+    loop: true,
+    duration: 0,
+    size: [12, 1, 12],
+    emitters: [
+      { name: "Embers", rate: 10, shape: "box", direction: "Top", lifetime: [2.5, 4], speed: [2, 4], spread: [20, 20], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], texture: "ember", lightEmission: 1, acceleration: [0.5, 0.5, 0], drag: 0.5, windAffectsDrag: true },
+      { name: "Glows", rate: 1.5, shape: "box", direction: "Top", lifetime: [2, 3], speed: [1.5, 3], spread: [15, 15], size: [[0, 0], [0.3, 0.6], [1, 0]], transparency: 0.5, color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5, windAffectsDrag: true },
+      { name: "Ash", rate: 4, shape: "box", direction: "Top", lifetime: [3, 4], speed: [1, 2], spread: [30, 30], size: 0.12, rotation: [0, 360], rotSpeed: [-120, 120], color: "#3a3430", texture: "spark", lightInfluence: 1, drag: 0.5, windAffectsDrag: true }
+    ]
+  },
+  "falling-leaves": {
+    family: "environment",
+    description: "Looping falling leaves in a 30-stud area, 15 studs up: leaves tumbling and drifting down with the wind, a few big leaves close by and small specks. For forests, parks and autumn maps; recolour with palette.",
+    palette: { primary: "#e8a03a", secondary: "#c0502a", accent: "#ffd27a" },
+    loop: true,
+    duration: 0,
+    size: [30, 1, 30],
+    cullDistance: 0,
+    emitters: [
+      { name: "Leaves", generated: "leaf", rate: 6, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [5, 7], speed: [2, 3], spread: [25, 25], size: 0.5, rotation: [0, 360], rotSpeed: [-120, 120], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightInfluence: 1, acceleration: [0.6, 0, 0.3], drag: 0.6, windAffectsDrag: true },
+      { name: "Big", generated: "leaf", rate: 1, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [5, 7], speed: [1.5, 2.5], spread: [30, 30], size: 0.9, rotation: [0, 360], rotSpeed: [-80, 80], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightInfluence: 1, acceleration: [0.8, 0, 0.3], drag: 0.6, windAffectsDrag: true },
+      { name: "Specks", rate: 4, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [4, 6], speed: [2, 3], spread: [30, 30], size: 0.1, color: "secondary", texture: "spark", lightInfluence: 1, drag: 0.6, windAffectsDrag: true }
     ]
   }
 };
@@ -55882,10 +56958,88 @@ var AURA_VARIANTS = {
       { name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true },
       { name: "Nebula", rate: 3, lifetime: [1.2, 1.8], speed: [0, 0], size: [[0, 3], [1, 4]], transparency: [[0, 1], [0.5, 0.7], [1, 1]], rotSpeed: [-30, 30], color: [[0, "primary"], [1, "#ff5de0"]], texture: "vortex", lightEmission: 1, zOffset: -1.5, lockedToPart: true }
     ]
+  },
+  // Red-orange sparkle sheath: short spike flames, four-point stars glinting all over the body and a long cross flare
+  // at the head.
+  sparkle: {
+    palette: { primary: "#ff5a2a", secondary: "#c4180c", accent: "#ffd2a8" },
+    rate: 22,
+    light: 1.4,
+    pulse: 1.3,
+    flicker: 0.25,
+    flame: { generated: "spike", speed: [3, 5], size: [[0, 0.5], [0.3, 1.1], [1, 0.2]] },
+    extra: [
+      { name: "Stars", generated: "star", rate: 16, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.35, 0.6], speed: [0, 0.5], size: [[0, 0], [0.4, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.5, lockedToPart: true },
+      { name: "FlareH", rate: 2, offset: [0, 2.3, 0], lifetime: [0.6, 0.8], speed: [0, 0], size: [[0, 4], [0.5, 6], [1, 4]], squash: 2.8, transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true },
+      { name: "FlareV", rate: 2, offset: [0, 2.3, 0], lifetime: [0.6, 0.8], speed: [0, 0], size: [[0, 3], [0.5, 4.5], [1, 3]], squash: -2.8, transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true }
+    ]
+  },
+  // Comic cloud aura: white-blue puffs billowing up the body instead of flames, big white star sparkles and a star
+  // crown at the head.
+  cloud: {
+    palette: { primary: "#dff2ff", secondary: "#5a9cff", accent: WHITE },
+    rate: 24,
+    light: 1.2,
+    pulse: 1.6,
+    gradient: [
+      [0, WHITE],
+      [0.5, "primary"],
+      [1, "secondary"]
+    ],
+    flame: {
+      generated: "smoke-puff",
+      texture: "smoke",
+      orientation: "FacingCamera",
+      squash: 0,
+      lifetime: [0.7, 1],
+      speed: [2, 3.5],
+      size: [[0, 1], [0.4, 1.9], [1, 1.4]],
+      transparency: [[0, 1], [0.15, 0.05], [0.7, 0.2], [1, 1]],
+      rotation: [0, 360],
+      rotSpeed: [-40, 40],
+      lightEmission: 0.5,
+      lightInfluence: 0.3
+    },
+    extra: [
+      { name: "Stars", generated: "star", rate: 10, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.4, 0.7], speed: [0, 0.5], size: [[0, 0], [0.3, 1.3], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.6, lockedToPart: true },
+      { name: "Crown", generated: "star", rate: 2, offset: [0, 2.4, 0], lifetime: [0.6, 0.9], speed: [0, 0], size: [[0, 1.6], [0.5, 2.6], [1, 1.6]], rotation: [0, 0], color: "accent", texture: "spark", lightEmission: 1, zOffset: 1, lockedToPart: true }
+    ]
+  },
+  // Dense yellow blaze: broad flame tongues from the flipbook, white-hot at the base, a light pillar over the head and
+  // embers.
+  blaze: {
+    palette: { primary: "#ffd21f", secondary: "#ff8a00", accent: "#fff6c8" },
+    rate: 34,
+    light: 1.7,
+    pulse: 1.1,
+    flicker: 0.35,
+    gradient: [
+      [0, "accent"],
+      [0.35, "primary"],
+      [1, "secondary"]
+    ],
+    flame: { generated: "flame", orientation: "FacingCamera", squash: 0, speed: [3, 6], size: [[0, 1.4], [0.3, 2.2], [1, 0.6]], rotation: [-15, 15] },
+    extra: [
+      { name: "Pillar", rate: 4, offset: [0, 2.6, 0], lifetime: [0.4, 0.6], speed: [0, 0], size: [[0, 3], [0.5, 5], [1, 3]], squash: -2.8, transparency: [[0, 1], [0.3, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true },
+      { name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.3], speed: [3, 5], size: [[0, 0.22], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true }
+    ]
   }
 };
 var VFX_PRESET_NAMES = Object.keys(VFX_PRESETS);
-var VFX_TIMELINE_TYPES = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker"];
+var VFX_TIMELINE_TYPES = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker", "spin"];
+var VFX_CRAFT_LEVELS = ["basic", "intermediate", "advanced", "expert", "master"];
+function presetCraft(name) {
+  const p = VFX_PRESETS[name];
+  const em = p.emitters;
+  const tl = p.timeline ?? [];
+  const meshes = new Set(em.filter((e) => e.type === "mesh").map((e) => e.mesh)).size;
+  const ribbons = em.filter((e) => e.type === "beam" || e.type === "trail").length;
+  const sheets = new Set(em.filter((e) => e.generated).map((e) => e.generated)).size;
+  const kinds = new Set(tl.map((t) => t.type)).size;
+  const score = Math.round((em.length + tl.length * 0.4 + kinds * 0.8 + meshes * 3 + ribbons * 1.5 + sheets * 1.5 + (p.lights?.length ?? 0) * 0.5) * 10) / 10;
+  const level = score >= 30 ? 5 : score >= 18 ? 4 : score >= 10 ? 3 : score >= 5 ? 2 : 1;
+  return { level, label: VFX_CRAFT_LEVELS[level - 1], score };
+}
 function r44(n2) {
   const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
@@ -55928,17 +57082,17 @@ function gradient(g, ctx) {
     [1, c]
   ]);
 }
-function curve(c, fallback, mul3 = 1) {
+function curve(c, fallback, mul4 = 1) {
   if (typeof c === "number") {
     return numSeq([
-      [0, c * mul3],
-      [1, c * mul3]
+      [0, c * mul4],
+      [1, c * mul4]
     ]);
   }
-  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul3, (e ?? 0) * mul3]));
+  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul4, (e ?? 0) * mul4]));
   return numSeq([
-    [0, fallback * mul3],
-    [1, fallback * mul3]
+    [0, fallback * mul4],
+    [1, fallback * mul4]
   ]);
 }
 function texture(name, emitter, ctx) {
@@ -56011,6 +57165,66 @@ function particleNode(e, ctx) {
     properties: props
   };
 }
+function anglesMat(a) {
+  const [x, y, z2] = a.map((d) => d * Math.PI / 180);
+  const rx = [
+    [1, 0, 0],
+    [0, Math.cos(x), -Math.sin(x)],
+    [0, Math.sin(x), Math.cos(x)]
+  ];
+  const ry = [
+    [Math.cos(y), 0, Math.sin(y)],
+    [0, 1, 0],
+    [-Math.sin(y), 0, Math.cos(y)]
+  ];
+  const rz = [
+    [Math.cos(z2), -Math.sin(z2), 0],
+    [Math.sin(z2), Math.cos(z2), 0],
+    [0, 0, 1]
+  ];
+  const mm = (p, q) => p.map((row) => [0, 1, 2].map((j) => r44(row[0] * q[0][j] + row[1] * q[1][j] + row[2] * q[2][j])));
+  return mm(mm(rx, ry), rz);
+}
+function meshBuilt(e, ctx) {
+  return (e.type ?? "particles") !== "mesh" || e.mesh !== void 0 && (ctx.meshes[e.mesh] !== void 0 || ctx.previewMeshes);
+}
+function meshNodes(e, ctx) {
+  if (!e.mesh || !meshBuilt(e, ctx)) return [];
+  const s = ctx.scale;
+  const size = scaleVec(e.meshSize ?? [6, 6, 6], s);
+  const place = cf(scaleVec(e.offset, s), anglesMat(e.angles ?? [0, 0, 0]));
+  const g = e.color ?? "primary";
+  const c = color(Array.isArray(g) && Array.isArray(g[0]) ? g[0][1] : g, ctx);
+  const b = e.brightness ?? 1;
+  const sheet = ctx.generated.swoosh;
+  const mesh = { MeshType: "FileMesh", Scale: { Vector3: size }, VertexColor: { Vector3: c.map((v) => r44(v * b)) } };
+  const id = ctx.meshes[e.mesh];
+  if (id) mesh.MeshId = id;
+  if (sheet) mesh.TextureId = sheet.id;
+  return [
+    {
+      name: e.name,
+      className: "Part",
+      attributes: { Rojo_Id: `${e.name}-mesh`, RGbloxMesh: e.mesh },
+      properties: {
+        Size: { Vector3: size.map((v) => Math.max(0.05, v)) },
+        CFrame: place,
+        Color: { Color3: c },
+        Transparency: typeof e.transparency === "number" ? e.transparency : 0,
+        Anchored: false,
+        CanCollide: false,
+        CanQuery: false,
+        CanTouch: false,
+        CastShadow: false,
+        Massless: true
+      },
+      children: [
+        { name: "Mesh", className: "SpecialMesh", properties: mesh },
+        { name: "Weld", className: "Weld", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-mesh` }, properties: { C0: place } }
+      ]
+    }
+  ];
+}
 function emitterNodes(e, ctx) {
   const s = ctx.scale;
   const type = e.type ?? "particles";
@@ -56032,6 +57246,7 @@ function emitterNodes(e, ctx) {
     }
     return [{ name: `${e.name}Att`, className: "Attachment", ...e.followTarget ? { attributes: { RGbloxEnd: true } } : {}, properties: { CFrame: cf(scaleVec(e.offset, s)) }, children: [node2] }];
   }
+  if (type === "mesh") return meshNodes(e, ctx);
   if (type === "shell") {
     const size = scaleVec(e.shellSize ?? [6, 6, 6], s);
     return [
@@ -56141,8 +57356,27 @@ function resolveSpec(spec) {
   if (spec.preset && !base) throw new Error(`unknown VFX preset ${spec.preset} (see vfx_build mode=presets)`);
   if (!base && !spec.emitters?.length) throw new Error("vfx build needs a preset or emitters");
   let def = base ? structuredClone(base) : { family: "combat", description: "custom", palette: { primary: "#ffffff", secondary: "#aaaaaa", accent: "#ffffff" }, loop: false, duration: 1, emitters: [] };
-  if (spec.variant) {
-    if (spec.preset !== "mutation-aura") throw new Error("variant applies to preset mutation-aura only");
+  if (spec.variant && spec.preset !== "mutation-aura") {
+    const v = base?.variants?.[spec.variant];
+    if (!v) {
+      const withVariants = VFX_PRESET_NAMES.filter((n2) => n2 === "mutation-aura" || VFX_PRESETS[n2].variants);
+      throw new Error(base?.variants ? `unknown ${spec.preset} variant ${spec.variant} (${Object.keys(base.variants).join(", ")})` : `variant applies to these presets only: ${withVariants.join(", ")}`);
+    }
+    def.palette = { ...v.palette };
+    const byName = new Map(def.emitters.map((e, i) => [e.name, i]));
+    for (const e of structuredClone(v.emitters ?? [])) {
+      const i = byName.get(e.name);
+      if (i !== void 0) def.emitters[i] = { ...def.emitters[i], ...e };
+      else def.emitters.push(e);
+    }
+    def.timeline = [...def.timeline ?? [], ...structuredClone(v.timeline ?? [])];
+    for (const l of v.lights ?? []) {
+      const lights = def.lights ?? [];
+      const i = lights.findIndex((x) => x.name === l.name);
+      if (i >= 0) lights[i] = { ...lights[i], ...l };
+      def.lights = lights;
+    }
+  } else if (spec.variant) {
     const v = AURA_VARIANTS[spec.variant];
     if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
     def.palette = { ...v.palette };
@@ -56184,7 +57418,9 @@ function resolveSpec(spec) {
     intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
     textures: spec.textures ?? {},
     size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v)),
-    generated: spec.generated ?? {}
+    generated: spec.generated ?? {},
+    meshes: spec.meshes ?? {},
+    previewMeshes: spec.previewMeshes === true
   };
   const name = safeName(spec.name ?? (spec.preset ? `${pascal3(spec.preset)}${spec.variant ? pascal3(spec.variant) : ""}` : "CustomVfx"));
   return { def, ctx, name };
@@ -56195,7 +57431,8 @@ function compileVfx(spec) {
   const children = [];
   for (const e of def.emitters) children.push(...emitterNodes(e, ctx));
   for (const l of def.lights ?? []) children.push(lightNode(l, ctx));
-  const timeline = (def.timeline ?? []).map((ev) => {
+  const unbuilt = new Set(def.emitters.filter((e) => !meshBuilt(e, ctx)).map((e) => e.name));
+  const timeline = (def.timeline ?? []).filter((ev) => !ev.target || !unbuilt.has(ev.target)).map((ev) => {
     const out = { ...ev };
     if (ev.color !== void 0) out.color = color(ev.color, ctx);
     if (ev.type === "burst" && ev.count === void 0) {
@@ -56332,7 +57569,7 @@ function estimatePeak(particles, timeline, loop, duration3, mult, rank) {
 function analyzeVfx(root) {
   const issues = [];
   const name = root.name ?? "Vfx";
-  const add2 = (severity, code, target2, message) => {
+  const add3 = (severity, code, target2, message) => {
     issues.push({ severity, code, target: target2, message });
   };
   let meta3 = {};
@@ -56341,7 +57578,7 @@ function analyzeVfx(root) {
     try {
       meta3 = JSON.parse(raw);
     } catch {
-      add2("error", "bad-vfx-metadata", name, "RGbloxVfx attribute is not valid JSON; the player cannot read its timeline.");
+      add3("error", "bad-vfx-metadata", name, "RGbloxVfx attribute is not valid JSON; the player cannot read its timeline.");
     }
   }
   const all = [];
@@ -56370,49 +57607,49 @@ function analyzeVfx(root) {
     medium: estimatePeak(particles, timeline, loop, duration3, tierMult("medium"), QUALITY_RANK.medium),
     high: estimatePeak(particles, timeline, loop, duration3, tierMult("high"), QUALITY_RANK.high)
   };
-  if (peak > 1200) add2("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
-  else if (peak > 400) add2("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
+  if (peak > 1200) add3("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
+  else if (peak > 400) add3("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
   for (const p of particles) {
     const size = seqMax(p.properties?.Size);
     const rate = Number(p.properties?.Rate ?? 0);
     const life = rangeMax(p.properties?.Lifetime);
     const tex = String(p.properties?.Texture ?? "");
-    if (size > 8 && rate * life > 20 && Number(p.properties?.LightEmission ?? 0) > 0.3) add2("warning", "overdraw-risk", p.name ?? "", `Large (${size} studs), many (${Math.round(rate * life)}) additive particles overlap on screen; this costs fill rate on phones.`);
-    if (/rbxassetid:\/\/0$/.test(tex)) add2("error", "placeholder-texture", p.name ?? "", "Texture is rbxassetid://0; set a real asset id or a built-in texture name.");
-    if (life > 10 && !loop) add2("warning", "long-lifetime", p.name ?? "", `Lifetime ${life}s outlives the one-shot system; cleanup waits for the longest particle.`);
+    if (size > 8 && rate * life > 20 && Number(p.properties?.LightEmission ?? 0) > 0.3) add3("warning", "overdraw-risk", p.name ?? "", `Large (${size} studs), many (${Math.round(rate * life)}) additive particles overlap on screen; this costs fill rate on phones.`);
+    if (/rbxassetid:\/\/0$/.test(tex)) add3("error", "placeholder-texture", p.name ?? "", "Texture is rbxassetid://0; set a real asset id or a built-in texture name.");
+    if (life > 10 && !loop) add3("warning", "long-lifetime", p.name ?? "", `Lifetime ${life}s outlives the one-shot system; cleanup waits for the longest particle.`);
     const hasBurst = timeline.some((ev) => ev.type === "burst" && ev.target === p.name);
     const enabledLater = timeline.some((ev) => ev.type === "enable" && ev.target === p.name);
     const squash = seqValues(p.properties?.Squash);
     if (p.properties?.Orientation === "VelocityParallel" && squash.length > 0 && Math.max(...squash) > 0 && Math.min(...squash) >= 0) {
-      add2("warning", "squash-orientation", p.name ?? "", "Positive Squash squeezes a VelocityParallel particle along its travel; use a negative Squash to stretch it into a streak.");
+      add3("warning", "squash-orientation", p.name ?? "", "Positive Squash squeezes a VelocityParallel particle along its travel; use a negative Squash to stretch it into a streak.");
     }
     if (p.properties?.WindAffectsDrag === true && !(Number(p.properties?.Drag ?? 0) > 0)) {
-      add2("warning", "wind-without-drag", p.name ?? "", "WindAffectsDrag only applies when Drag is greater than 0; set a Drag (about 0.5-2) so particles follow Workspace.GlobalWind.");
+      add3("warning", "wind-without-drag", p.name ?? "", "WindAffectsDrag only applies when Drag is greater than 0; set a Drag (about 0.5-2) so particles follow Workspace.GlobalWind.");
     }
-    if (rate <= 0 && !hasBurst) add2("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
-    else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add2("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
+    if (rate <= 0 && !hasBurst) add3("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
+    else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add3("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
   }
   for (const n2 of all) {
     const tex = String(n2.properties?.Texture ?? "");
-    if ((n2.className === "Beam" || n2.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add2("error", "placeholder-texture", n2.name ?? "", "Texture is rbxassetid://0.");
+    if ((n2.className === "Beam" || n2.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add3("error", "placeholder-texture", n2.name ?? "", "Texture is rbxassetid://0.");
     if (n2.className === "Beam" || n2.className === "Trail") {
       const t0 = n2.attributes?.Rojo_Target_Attachment0;
       const t1 = n2.attributes?.Rojo_Target_Attachment1;
       const ok4 = typeof t0 === "string" && typeof t1 === "string" && ids.has(t0) && ids.has(t1);
-      if (!ok4) add2("error", n2.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n2.name ?? "", `${n2.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
+      if (!ok4) add3("error", n2.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n2.name ?? "", `${n2.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
     }
   }
   const shadowLights = lights.filter((l) => l.properties?.Shadows === true).length;
-  if (lights.length > 2 || shadowLights > 0) add2("warning", "vfx-light-overload", name, `${lights.length} light(s), ${shadowLights} casting shadows; VFX lights should be <= 2 and never cast shadows.`);
-  if (emitters.length > 10) add2("warning", "excessive-emitters", name, `${emitters.length} emitters in one system; merge layers or split into two systems.`);
-  if (!loop && !(duration3 > 0)) add2("error", "oneshot-never-ends", name, "One-shot system without a positive duration never cleans up; set duration or loop.");
+  if (lights.length > 2 || shadowLights > 0) add3("warning", "vfx-light-overload", name, `${lights.length} light(s), ${shadowLights} casting shadows; VFX lights should be <= 2 and never cast shadows.`);
+  if (emitters.length > 10) add3("warning", "excessive-emitters", name, `${emitters.length} emitters in one system; merge layers or split into two systems.`);
+  if (!loop && !(duration3 > 0)) add3("error", "oneshot-never-ends", name, "One-shot system without a positive duration never cleans up; set duration or loop.");
   for (const ev of timeline) {
-    if (ev.target && !names.has(ev.target)) add2("error", "timeline-unknown-target", ev.target, `Timeline ${ev.type} at ${ev.t}s targets "${ev.target}", which is not in the system.`);
+    if (ev.target && !names.has(ev.target)) add3("error", "timeline-unknown-target", ev.target, `Timeline ${ev.type} at ${ev.t}s targets "${ev.target}", which is not in the system.`);
   }
   const scal = meta3.scalability;
-  if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add2("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
+  if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add3("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
   const solid2 = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
-  for (const n2 of solid2) add2("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  for (const n2 of solid2) add3("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -56435,15 +57672,323 @@ function analyzeVfxTree(node2) {
   return (node2.children ?? []).flatMap((c) => analyzeVfxTree(c));
 }
 
-// src/core/vfx-textures.ts
+// src/core/vfx-meshes.ts
 import { createHash as createHash5 } from "node:crypto";
+var clamp013 = (x) => Math.min(1, Math.max(0, x));
+var smooth2 = (a, b, x) => {
+  const t = clamp013((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+var mul2 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+var cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+var norm4 = (a) => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+function sweep2(m, steps, at2, bulge) {
+  const rows = [0, 0.5, 1];
+  const grid = [];
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const { c, across, hw } = at2(s);
+    const ahead = at2(Math.min(1, s + 1e-3)).c;
+    const behind = at2(Math.max(0, s - 1e-3)).c;
+    const n2 = norm4(cross3(sub2(ahead, behind), across));
+    grid.push(rows.map((k) => add(add(c, mul2(across, (k - 0.5) * 2 * hw)), mul2(n2, (k === 0.5 ? bulge : 0) * hw))));
+  }
+  for (const side of [1, -1]) {
+    const base = m.positions.length;
+    for (let i = 0; i <= steps; i++) {
+      for (let r = 0; r < rows.length; r++) {
+        const p = grid[i][r];
+        const du = sub2(grid[Math.min(steps, i + 1)][r], grid[Math.max(0, i - 1)][r]);
+        const dv = sub2(grid[i][Math.min(2, r + 1)], grid[i][Math.max(0, r - 1)]);
+        m.positions.push(p);
+        m.normals.push(mul2(norm4(cross3(du, dv)), side));
+        m.uvs.push([i / steps, rows[r]]);
+      }
+    }
+    for (let i = 0; i < steps; i++) {
+      for (let r = 0; r + 1 < rows.length; r++) {
+        const a = base + i * 3 + r;
+        const b = base + (i + 1) * 3 + r;
+        const quad = [
+          [a, b, b + 1],
+          [a, b + 1, a + 1]
+        ];
+        for (const [x, y, z2] of quad) m.triangles.push(side === 1 ? [x, y, z2] : [x, z2, y]);
+      }
+    }
+  }
+}
+var empty = () => ({ positions: [], normals: [], uvs: [], triangles: [] });
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var taper = (s, peak = 0.7) => Math.sin(Math.PI * (s < peak ? s / peak * 0.5 : 0.5 + (s - peak) / (1 - peak) * 0.5)) ** 0.8 + 0.02;
+var GEN_MESHES = {
+  swirl: {
+    description: "A swirl band: 1.3 turns spiralling outward to a 1-stud diameter and rising slightly, its top edge flared out like a funnel strip, thin at the tail and full at the head. Several at different heights, spun in opposite directions, make a vortex around a character.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      const turns = 1.3;
+      sweep2(
+        m,
+        120,
+        (s) => {
+          const th = s * turns * Math.PI * 2;
+          const out = [Math.cos(th), 0, Math.sin(th)];
+          const r = 0.5 * (0.7 + 0.3 * s) - 0.04;
+          const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth2(0.9, 1, s)) + 4e-3;
+          return { c: add(mul2(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add([0, 1, 0], mul2(out, 0.45))), hw };
+        },
+        0.18
+      );
+      return m;
+    }
+  },
+  tornado: {
+    description: "A tornado funnel: three bands winding 1.6 turns up a cone from a narrow tip at the ground to a 1-stud top 1.6 studs up, widening as they rise, with gaps between them for lightning and debris to show through.",
+    origin: "bottom",
+    build: () => {
+      const m = empty();
+      const height = 1.6;
+      const turns = 1.6;
+      const radius = (s) => 0.06 + 0.44 * s ** 1.35;
+      for (let j = 0; j < 3; j++) {
+        const phase = j * Math.PI * 2 / 3;
+        sweep2(
+          m,
+          140,
+          (s) => {
+            const th = phase + s * turns * Math.PI * 2;
+            const out = [Math.cos(th), 0, Math.sin(th)];
+            const slope = (radius(Math.min(1, s + 1e-3)) - radius(Math.max(0, s - 1e-3))) / (2e-3 * height);
+            const hw = (0.045 + 0.13 * s) * smooth2(0, 0.1, s) * (1 - 0.45 * smooth2(0.9, 1, s)) + 4e-3;
+            return { c: add(mul2(out, radius(s)), [0, height * s, 0]), across: norm4(add([0, 1, 0], mul2(out, slope))), hw };
+          },
+          0.2
+        );
+      }
+      return m;
+    }
+  },
+  crescent: {
+    description: "A crescent blade: a 160-degree arc standing upright, 1 stud tall, its outer edge (the bright edge of the swoosh sheet) bulging toward -Z, the sheet trailing back to points at both tips and slightly cupped. The flying slash wave: launch it with VfxPlayer.projectile, or roll it flat with angles [0, 0, 90].",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      const span = 80 * Math.PI / 180;
+      sweep2(
+        m,
+        96,
+        (s) => {
+          const phi = (s * 2 - 1) * span;
+          const out = [0, Math.sin(phi), -Math.cos(phi)];
+          const depth = 0.4 * Math.cos(phi / span * (Math.PI / 2)) ** 0.75 + 0.01;
+          const edge = mul2(out, 0.5);
+          return { c: add(add(edge, mul2(out, -depth / 2)), [0, 0, 0.29]), across: out, hw: depth / 2 };
+        },
+        0.35
+      );
+      return m;
+    }
+  },
+  vortex: {
+    description: "A flat vortex of seven tapered strokes spiralling inward on a 1-stud disc, each with its own radius, length and turn: a ground whirlpool, a portal, or (stood up with angles [-90, 0, 0]) a swirl at a thrust's tip.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      const rnd = seeded(61);
+      for (let j = 0; j < 7; j++) {
+        const phase = j / 7 * Math.PI * 2 + rnd() * 0.5;
+        const outer = 0.36 + 0.14 * rnd();
+        const turns = 0.45 + 0.35 * rnd();
+        const width = 0.035 + 0.035 * rnd();
+        const lift = 0.04 * (rnd() - 0.5);
+        sweep2(
+          m,
+          56,
+          (s) => {
+            const th = phase + s * turns * Math.PI * 2;
+            const out = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add(mul2(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
+          },
+          0.15
+        );
+      }
+      return m;
+    }
+  },
+  "shock-ring": {
+    description: "A thin ring band 1 stud across, standing like a short cylinder wall with a slight outward flare: shock rings popping along a dash (stand it up with angles [-90, 0, 0]) or pulses on the ground.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      sweep2(
+        m,
+        96,
+        (s) => {
+          const th = s * Math.PI * 2;
+          const out = [Math.cos(th), 0, Math.sin(th)];
+          return { c: mul2(out, 0.48), across: norm4(add([0, 1, 0], mul2(out, 0.3))), hw: 0.06 };
+        },
+        0.25
+      );
+      return m;
+    }
+  },
+  drill: {
+    description: "A drill: four strands twisting 1.25 turns around a spindle 1 stud long (+Y, tail at the origin) and up to 1 stud across, fat behind the middle and sharp at the tip, nearly closing into a solid lens. Point it forward with angles [-90, 0, 0]; spin turns it about its length.",
+    origin: "bottom",
+    build: () => {
+      const m = empty();
+      const radius = (y) => 0.5 * Math.sin(Math.PI * Math.min(1, y * 0.95 + 0.03)) ** 0.85 * (1 - 0.3 * y) + 5e-3;
+      for (let j = 0; j < 4; j++) {
+        const phase = j * Math.PI / 2;
+        const point = (y) => {
+          const th = phase + y * 1.25 * Math.PI * 2;
+          return [Math.cos(th) * radius(y), y, Math.sin(th) * radius(y)];
+        };
+        sweep2(
+          m,
+          90,
+          (y) => {
+            const p = point(y);
+            const t = norm4(sub2(point(Math.min(1, y + 1e-3)), point(Math.max(0, y - 1e-3))));
+            const n2 = norm4([p[0], 0, p[2]]);
+            return { c: p, across: norm4(cross3(n2, t)), hw: 0.62 * radius(y) * (0.4 + 0.6 * Math.sin(Math.PI * y) ** 0.5) };
+          },
+          0.15
+        );
+      }
+      return m;
+    }
+  },
+  strokes: {
+    description: "A claw slash of seven thin strokes on concentric 110-150 degree arcs, flat in the XZ plane, 1 stud across, ahead of the origin (-Z), stacked a little in height: spin it about Y for a sweeping horizontal slash, or stand it up with angles [0, 0, 90].",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      const rnd = seeded(67);
+      for (let j = 0; j < 7; j++) {
+        const r = 0.3 + 0.2 * (j / 6) + 0.02 * (rnd() - 0.5);
+        const span = (110 + 40 * rnd()) * Math.PI / 180;
+        const start = -Math.PI / 2 - span / 2 + 0.3 * (rnd() - 0.5);
+        const width = 0.02 + 0.03 * rnd();
+        const y = 0.12 * (rnd() - 0.5);
+        sweep2(
+          m,
+          48,
+          (s) => {
+            const th = start + s * span;
+            const out = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add(mul2(out, r), [0, y, 0]), across: norm4(add(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
+          },
+          0.12
+        );
+      }
+      return m;
+    }
+  }
+};
+var GEN_MESH_NAMES = Object.keys(GEN_MESHES);
+var memo2 = /* @__PURE__ */ new Map();
+function genMesh(name) {
+  const def = GEN_MESHES[name];
+  if (!def) throw new Error(`unknown generated mesh ${String(name)} (${GEN_MESH_NAMES.join(", ")})`);
+  let m = memo2.get(name);
+  if (!m) {
+    m = def.build();
+    memo2.set(name, m);
+  }
+  return m;
+}
+function meshBounds(m) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (const p of m.positions) {
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k], p[k]);
+      max[k] = Math.max(max[k], p[k]);
+    }
+  }
+  return { min, max };
+}
+var f5 = (n2) => {
+  const s = n2.toFixed(5);
+  return s === "-0.00000" ? "0.00000" : s;
+};
+function meshObj(name) {
+  const m = genMesh(name);
+  const lines = [`# RGblox generated VFX mesh "${name}" (ADR-032). 1 unit = 1 stud; SpecialMesh.Scale sets the size.`, `o ${name}`];
+  for (const p of m.positions) lines.push(`v ${p.map(f5).join(" ")}`);
+  for (const t of m.uvs) lines.push(`vt ${f5(t[0])} ${f5(t[1])}`);
+  for (const n2 of m.normals) lines.push(`vn ${n2.map(f5).join(" ")}`);
+  for (const tri2 of m.triangles) lines.push(`f ${tri2.map((i) => `${i + 1}/${i + 1}/${i + 1}`).join(" ")}`);
+  return `${lines.join("\n")}
+`;
+}
+var MESH_FORMAT = "rgblox-vfx-meshes/1";
+var sha2562 = (b) => createHash5("sha256").update(b).digest("hex");
+var r45 = (n2) => Math.round(n2 * 1e4) / 1e4;
+function renderMeshSet(previous) {
+  const manifest = { format: MESH_FORMAT, meshes: {} };
+  const files = {};
+  const dropped = [];
+  for (const name of GEN_MESH_NAMES) {
+    const obj = meshObj(name);
+    const m = genMesh(name);
+    const b = meshBounds(m);
+    const entry = { file: `${name}.obj`, vertices: m.positions.length, triangles: m.triangles.length, size: [r45(b.max[0] - b.min[0]), r45(b.max[1] - b.min[1]), r45(b.max[2] - b.min[2])], obj: sha2562(obj) };
+    const old = previous?.meshes[name];
+    if (old?.asset) {
+      if (old.recordedObj === entry.obj) {
+        entry.asset = old.asset;
+        entry.recordedObj = entry.obj;
+      } else dropped.push(name);
+    }
+    manifest.meshes[name] = entry;
+    files[name] = obj;
+  }
+  return { manifest, files, dropped };
+}
+function recordMesh(manifest, name, obj, id) {
+  const entry = manifest.meshes[name];
+  if (!entry) throw new Error(`the manifest has no mesh ${name}; write the meshes first`);
+  const m = /^(?:rbxassetid:\/\/)?(\d{1,20})$/.exec(String(id).trim());
+  if (!m || /^0+$/.test(m[1])) throw new Error(`not an asset id: ${JSON.stringify(id)} (expected rbxassetid://<number> of the uploaded mesh)`);
+  if (sha2562(obj) !== entry.obj) throw new Error(`${name}.obj does not match its manifest (write it again, upload the new file, then record its id)`);
+  return { ...manifest, meshes: { ...manifest.meshes, [name]: { ...entry, asset: `rbxassetid://${m[1]}`, recordedObj: entry.obj } } };
+}
+function generatedMeshes(manifest) {
+  const out = {};
+  for (const name of GEN_MESH_NAMES) {
+    const e = manifest?.meshes[name];
+    if (e?.asset && e.recordedObj === e.obj) out[name] = e.asset;
+  }
+  return out;
+}
+
+// src/core/vfx-textures.ts
+import { createHash as createHash6 } from "node:crypto";
 var FLIPBOOK_GRID = { None: [1, 1], Grid2x2: [2, 2], Grid4x4: [4, 4] };
 var PAD = 6;
-var smooth2 = (e0, e1, x) => {
+var smooth3 = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
-var clamp013 = (x) => Math.min(1, Math.max(0, x));
+var clamp014 = (x) => Math.min(1, Math.max(0, x));
 function hash2(x, y, seed) {
   let h = Math.imul(x, 668265261) ^ Math.imul(y, 374761393) ^ Math.imul(seed, 2654435769);
   h ^= h >>> 15;
@@ -56471,15 +58016,15 @@ function valueNoise(seed) {
   return (x, y, octaves = 3, periodY = 0) => {
     let sum = 0;
     let amp = 1;
-    let norm5 = 0;
+    let norm6 = 0;
     let f = 1;
     for (let o = 0; o < octaves; o++) {
       sum += amp * one(x * f, y * f, periodY > 0 ? periodY * f : 0);
-      norm5 += amp;
+      norm6 += amp;
       amp *= 0.5;
       f *= 2;
     }
-    return sum / norm5;
+    return sum / norm6;
   };
 }
 function sdPolygon(u, v, pts) {
@@ -56492,7 +58037,7 @@ function sdPolygon(u, v, pts) {
     const ey = by - ay;
     const wx = u - ax;
     const wy = v - ay;
-    const t = clamp013((wx * ex + wy * ey) / (ex * ex + ey * ey));
+    const t = clamp014((wx * ex + wy * ey) / (ex * ex + ey * ey));
     d = Math.min(d, Math.hypot(wx - ex * t, wy - ey * t));
     if (ex * wy - ey * wx < 0) inside2 = false;
   }
@@ -56501,10 +58046,10 @@ function sdPolygon(u, v, pts) {
 var rot2 = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), -u * Math.sin(a) + v * Math.cos(a)];
 var tri = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) >= 0 ? [a, b, c] : [a, c, b];
 function perCell(make) {
-  const memo2 = /* @__PURE__ */ new WeakMap();
+  const memo3 = /* @__PURE__ */ new WeakMap();
   return (c) => {
-    let v = memo2.get(c);
-    if (v === void 0) memo2.set(c, v = make(c));
+    let v = memo3.get(c);
+    if (v === void 0) memo3.set(c, v = make(c));
     return v;
   };
 }
@@ -56577,7 +58122,7 @@ function nearestOnPath(u, v, path) {
     const [bx, by] = path[i + 1];
     const ex = bx - ax;
     const ey = by - ay;
-    const t = clamp013(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    const t = clamp014(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
     const di = Math.hypot(u - ax - ex * t, v - ay - ey * t);
     if (di < d) {
       d = di;
@@ -56593,7 +58138,7 @@ function distToPath(u, v, path) {
     const [bx, by] = path[i + 1];
     const ex = bx - ax;
     const ey = by - ay;
-    const t = clamp013(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    const t = clamp014(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
     d = Math.min(d, Math.hypot(u - ax - ex * t, v - ay - ey * t));
   }
   return d;
@@ -56613,9 +58158,9 @@ var GEN_TEXTURES = {
       const r = Math.hypot(ru, rv);
       const th = Math.atan2(rv, ru) + Math.PI / 2;
       const edge = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.cos(points * th), 2.5);
-      const core = smooth2(edge + 0.05, edge - 0.03, r);
+      const core = smooth3(edge + 0.05, edge - 0.03, r);
       const glow = 0.4 * Math.exp(-(r * r) / 0.12);
-      return Math.max(core, glow) * smooth2(1, 0.9, r);
+      return Math.max(core, glow) * smooth3(1, 0.9, r);
     }
   },
   dot: {
@@ -56627,7 +58172,7 @@ var GEN_TEXTURES = {
     fallback: "glow",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return Math.max(smooth2(0.74, 0.66, r), 0.25 * smooth2(0.98, 0.7, r));
+      return Math.max(smooth3(0.74, 0.66, r), 0.25 * smooth3(0.98, 0.7, r));
     }
   },
   droplet: {
@@ -56642,10 +58187,10 @@ var GEN_TEXTURES = {
       const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 0.8);
       const r0 = 0.42;
       const cy = -0.28;
-      const w = rv < cy ? Math.sqrt(Math.max(0, r0 * r0 - (rv - cy) * (rv - cy))) : r0 * Math.pow(clamp013(1 - (rv - cy) / 0.9), 0.8);
-      return smooth2(w + 0.05, w - 0.04, Math.abs(ru)) * smooth2(-0.78, -0.66, rv) * smooth2(cy + 0.9, cy + 0.74, rv);
+      const w = rv < cy ? Math.sqrt(Math.max(0, r0 * r0 - (rv - cy) * (rv - cy))) : r0 * Math.pow(clamp014(1 - (rv - cy) / 0.9), 0.8);
+      return smooth3(w + 0.05, w - 0.04, Math.abs(ru)) * smooth3(-0.78, -0.66, rv) * smooth3(cy + 0.9, cy + 0.74, rv);
     },
-    light: (u, v) => 0.8 + 0.2 * smooth2(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
+    light: (u, v) => 0.8 + 0.2 * smooth3(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
   },
   ring: {
     description: "A clean ring with soft edges: shockwaves, ripples, pulses (lay it flat with VelocityPerpendicular).",
@@ -56656,7 +58201,7 @@ var GEN_TEXTURES = {
     fallback: "shockwave",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return smooth2(0.88, 0.8, r) * smooth2(0.58, 0.68, r) + 0.12 * smooth2(0.8, 0.3, r) * smooth2(0.3, 0.6, r);
+      return smooth3(0.88, 0.8, r) * smooth3(0.58, 0.68, r) + 0.12 * smooth3(0.8, 0.3, r) * smooth3(0.3, 0.6, r);
     }
   },
   shard: {
@@ -56675,11 +58220,11 @@ var GEN_TEXTURES = {
         pts.push([Math.cos(a) * r * 0.55, Math.sin(a) * r]);
       }
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
-      return smooth2(0.04, -0.02, sdPolygon(ru, rv, pts));
+      return smooth3(0.04, -0.02, sdPolygon(ru, rv, pts));
     },
     light: (u, v, c) => {
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
-      return 0.65 + 0.35 * clamp013(0.5 + 0.9 * (ru > 0 ? rv * 0.6 + ru : rv * 0.6 - ru * 0.3));
+      return 0.65 + 0.35 * clamp014(0.5 + 0.9 * (ru > 0 ? rv * 0.6 + ru : rv * 0.6 - ru * 0.3));
     }
   },
   leaf: {
@@ -56692,14 +58237,14 @@ var GEN_TEXTURES = {
     alpha: (u, v, c) => {
       const s = 0.8 + 0.15 * c.rnd(1);
       const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 1.6);
-      const w = 0.4 * Math.pow(clamp013(1 - rv * rv), 0.75) * (1 + 0.18 * rv);
-      const body = smooth2(w + 0.04, w - 0.03, Math.abs(ru)) * smooth2(-0.95, -0.85, rv) * smooth2(0.95, 0.85, rv);
-      const stem = smooth2(0.035, 0.015, Math.abs(ru)) * smooth2(-1, -0.92, rv) * smooth2(-0.8, -0.86, rv);
+      const w = 0.4 * Math.pow(clamp014(1 - rv * rv), 0.75) * (1 + 0.18 * rv);
+      const body = smooth3(w + 0.04, w - 0.03, Math.abs(ru)) * smooth3(-0.95, -0.85, rv) * smooth3(0.95, 0.85, rv);
+      const stem = smooth3(0.035, 0.015, Math.abs(ru)) * smooth3(-1, -0.92, rv) * smooth3(-0.8, -0.86, rv);
       return Math.max(body, stem);
     },
     light: (u, v, c) => {
       const [ru] = rot2(u, v, (c.rnd(2) - 0.5) * 1.6);
-      return 0.75 + 0.25 * smooth2(0.012, 0.04, Math.abs(ru));
+      return 0.75 + 0.25 * smooth3(0.012, 0.04, Math.abs(ru));
     }
   },
   "smoke-puff": {
@@ -56717,8 +58262,8 @@ var GEN_TEXTURES = {
       const r = Math.hypot(u, v) / radius;
       const n2 = c.noise(u * 2.8 + 7, v * 2.8 - t * 1.5, 4);
       const density = 1 - 0.18 * t;
-      const body = clamp013((smooth2(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
-      return body * density * smooth2(1, 0.86, Math.hypot(u, v));
+      const body = clamp014((smooth3(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
+      return body * density * smooth3(1, 0.86, Math.hypot(u, v));
     },
     light: (u, v, c) => 0.75 + 0.25 * c.noise(u * 3 + 3, v * 3 + 9, 2)
   },
@@ -56738,11 +58283,11 @@ var GEN_TEXTURES = {
       const n2 = c.noise(u * 2.2 + 11, v * 2 - scroll, 3, 4);
       const sway = 0.08 * Math.sin(phase) * h * h;
       const du = 0.34 * (n2 - 0.5) * h * h + sway;
-      const base = Math.pow(smooth2(-0.02, 0.28, h), 0.5);
-      const width = 0.5 * Math.pow(clamp013(1 - h), 0.85) * base * (0.85 + 0.3 * c.noise(u + 5, v * 1.5 - scroll, 2, 4));
-      return smooth2(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth2(0.98, 0.86, v) * smooth2(1.02, 0.9, h);
+      const base = Math.pow(smooth3(-0.02, 0.28, h), 0.5);
+      const width = 0.5 * Math.pow(clamp014(1 - h), 0.85) * base * (0.85 + 0.3 * c.noise(u + 5, v * 1.5 - scroll, 2, 4));
+      return smooth3(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth3(0.98, 0.86, v) * smooth3(1.02, 0.9, h);
     },
-    light: (u, v) => 0.7 + 0.3 * smooth2(0.6, -0.6, v) * smooth2(0.5, 0, Math.abs(u))
+    light: (u, v) => 0.7 + 0.3 * smooth3(0.6, -0.6, v) * smooth3(0.5, 0, Math.abs(u))
   },
   spike: {
     description: "Four sharp flame spikes with barbs as random variants, pointing up: anime power-up auras, energy flares, spiky fire.",
@@ -56755,9 +58300,9 @@ var GEN_TEXTURES = {
     alpha: (u, v, c) => {
       let d = Infinity;
       for (const t of spikeShape(c).tris) d = Math.min(d, sdPolygon(u, v, t));
-      return Math.max(smooth2(0.025, -0.02, d), 0.3 * smooth2(0.16, 0, d)) * smooth2(-0.97, -0.55, v);
+      return Math.max(smooth3(0.025, -0.02, d), 0.3 * smooth3(0.16, 0, d)) * smooth3(-0.97, -0.55, v);
     },
-    light: (u, v, c) => 0.6 + 0.4 * smooth2(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth2(0.9, 0.2, v)
+    light: (u, v, c) => 0.6 + 0.4 * smooth3(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth3(0.9, 0.2, v)
   },
   swoosh: {
     description: "A slash blade for a Beam or Trail (stretched along it, tail at Attachment0, head at Attachment1): a hard bright edge, a streaked body thinning to a long tail and a pointed head, and loose speed lines. Bent beams make crescents.",
@@ -56772,15 +58317,15 @@ var GEN_TEXTURES = {
       const edge = 0.82;
       const d = (edge - v) / Math.max(th, 1e-3);
       const streak = 0.5 + 0.5 * c.noise(t * 3 + 2, v * 16, 2);
-      const body = Math.pow(clamp013(1 - d), 0.55) * (0.55 + 0.45 * streak);
-      const rim = smooth2(0.12, 0.02, d);
-      const blade = Math.max(rim, body) * smooth2(edge + 0.03, edge - 0.01, v) * smooth2(-0.02, 0.02, d);
-      const lines = 0.55 * smooth2(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth2(1.4, 1, d) * smooth2(0.95, 1.05, d) * Math.min(1, th * 4);
-      return Math.max(blade, lines) * smooth2(1, 0.94, Math.abs(u));
+      const body = Math.pow(clamp014(1 - d), 0.55) * (0.55 + 0.45 * streak);
+      const rim = smooth3(0.12, 0.02, d);
+      const blade = Math.max(rim, body) * smooth3(edge + 0.03, edge - 0.01, v) * smooth3(-0.02, 0.02, d);
+      const lines = 0.55 * smooth3(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth3(1.4, 1, d) * smooth3(0.95, 1.05, d) * Math.min(1, th * 4);
+      return Math.max(blade, lines) * smooth3(1, 0.94, Math.abs(u));
     },
     light: (u, v) => {
       const th = bladeThickness((u + 1) / 2);
-      return 0.65 + 0.35 * smooth2(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
+      return 0.65 + 0.35 * smooth3(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
     }
   },
   ink: {
@@ -56798,10 +58343,10 @@ var GEN_TEXTURES = {
       const rag = 0.7 + 0.6 * c.noise(m.s * 9 + 3, (u + v) * 4, 2);
       const wm = (0.15 * Math.pow(1 - m.s, 0.8) + 8e-3) * rag;
       const wf = (0.09 * (1 - f.s) + 6e-3) * rag;
-      const dry = smooth2(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
-      const stroke = Math.max(smooth2(wm + 0.02, wm - 0.015, m.d) * dry, smooth2(wf + 0.02, wf - 0.015, f.d));
-      const dots = smooth2(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth2(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
-      return clamp013(Math.max(stroke, dots)) * smooth2(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
+      const dry = smooth3(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
+      const stroke = Math.max(smooth3(wm + 0.02, wm - 0.015, m.d) * dry, smooth3(wf + 0.02, wf - 0.015, f.d));
+      const dots = smooth3(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth3(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
+      return clamp014(Math.max(stroke, dots)) * smooth3(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
     }
   },
   bolt: {
@@ -56813,9 +58358,9 @@ var GEN_TEXTURES = {
     fallback: "spark",
     alpha: (u, v, c) => {
       const d = Math.min(...boltPath(c).map((p) => distToPath(u, v, p)));
-      return Math.max(smooth2(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth2(1, 0.9, Math.hypot(u, v));
+      return Math.max(smooth3(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth3(1, 0.9, Math.hypot(u, v));
     },
-    light: (u, v, c) => 0.55 + 0.45 * smooth2(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p))))
+    light: (u, v, c) => 0.55 + 0.45 * smooth3(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p))))
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
@@ -56832,7 +58377,7 @@ function renderTextureSheet(name) {
   const noise2 = valueNoise(seed);
   const inner = def.cell - 2 * PAD;
   const half = inner / 2;
-  const sub3 = [0.25, 0.75];
+  const sub4 = [0.25, 0.75];
   for (let frame = 0; frame < frames; frame++) {
     const ctx = { frame, frames, rnd: (k) => hash2(frame, k, seed), noise: noise2 };
     const ox = frame % cols * def.cell;
@@ -56841,19 +58386,19 @@ function renderTextureSheet(name) {
       for (let x = PAD; x < def.cell - PAD; x++) {
         let a = 0;
         let l = 0;
-        for (const sy of sub3) {
-          for (const sx of sub3) {
+        for (const sy of sub4) {
+          for (const sx of sub4) {
             const u = (x + sx - PAD - half) / half;
             const v = -(y + sy - PAD - half) / half;
-            const al = clamp013(def.alpha(u, v, ctx));
+            const al = clamp014(def.alpha(u, v, ctx));
             a += al;
-            l += al * clamp013(def.light ? def.light(u, v, ctx) : 1);
+            l += al * clamp014(def.light ? def.light(u, v, ctx) : 1);
           }
         }
         a /= 4;
         const a8 = Math.round(a * 255);
         if (a8 === 0) continue;
-        const lum = Math.round(clamp013(l / 4 / a) * 255);
+        const lum = Math.round(clamp014(l / 4 / a) * 255);
         const i = ((oy + y) * width + ox + x) * 4;
         rgba[i] = lum;
         rgba[i + 1] = lum;
@@ -56865,14 +58410,14 @@ function renderTextureSheet(name) {
   return { name, layout: def.layout, frames, cell: def.cell, pad: PAD, width, height, play: def.play, fps: def.fps, rgba, png: encodePng(width, height, rgba) };
 }
 var TEXTURE_FORMAT = "rgblox-vfx-textures/1";
-var sha2562 = (b) => createHash5("sha256").update(b).digest("hex");
+var sha2563 = (b) => createHash6("sha256").update(b).digest("hex");
 function renderTextureSet(previous, names = GEN_TEXTURE_NAMES) {
   const manifest = { format: TEXTURE_FORMAT, textures: {} };
   const files = {};
   const dropped = [];
   for (const name of names) {
     const sheet = renderTextureSheet(name);
-    const entry = { file: `${name}.png`, width: sheet.width, height: sheet.height, layout: sheet.layout, frames: sheet.frames, cell: sheet.cell, pad: sheet.pad, play: sheet.play, fps: sheet.fps, pixels: sha2562(sheet.rgba), png: sha2562(sheet.png) };
+    const entry = { file: `${name}.png`, width: sheet.width, height: sheet.height, layout: sheet.layout, frames: sheet.frames, cell: sheet.cell, pad: sheet.pad, play: sheet.play, fps: sheet.fps, pixels: sha2563(sheet.rgba), png: sha2563(sheet.png) };
     const old = previous?.textures[name];
     if (old?.asset) {
       if (old.recordedPixels === entry.pixels) {
@@ -56894,7 +58439,7 @@ function recordTexture(manifest, name, png, id) {
   const entry = manifest.textures[name];
   if (!entry) throw new Error(`the manifest has no texture ${name}; render it first`);
   const asset = assetId(id);
-  if (sha2562(png) !== entry.png) throw new Error(`${name}.png does not match its manifest (render again, upload the new file, then record its id)`);
+  if (sha2563(png) !== entry.png) throw new Error(`${name}.png does not match its manifest (render again, upload the new file, then record its id)`);
   return { ...manifest, textures: { ...manifest.textures, [name]: { ...entry, asset, recordedPixels: entry.pixels } } };
 }
 function generatedTextures(manifest) {
@@ -56908,22 +58453,22 @@ function generatedTextures(manifest) {
 }
 
 // src/core/vfx-preview.ts
-var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-var mul2 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+var add2 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+var mul3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-var cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+var cross4 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 var len = (a) => Math.hypot(a[0], a[1], a[2]);
-var norm4 = (a) => {
+var norm5 = (a) => {
   const l = len(a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 var lerp2 = (a, b, t) => a + (b - a) * t;
-var clamp014 = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x;
+var clamp015 = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x;
 function rotate(v, axis, ang) {
   const c = Math.cos(ang);
   const s = Math.sin(ang);
-  return add(add(mul2(v, c), mul2(cross3(axis, v), s)), mul2(axis, dot(axis, v) * (1 - c)));
+  return add2(add2(mul3(v, c), mul3(cross4(axis, v), s)), mul3(axis, dot(axis, v) * (1 - c)));
 }
 function rng(seed) {
   let a = seed >>> 0;
@@ -56988,15 +58533,15 @@ var ROOT_FRAME = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], back: [0, 0,
 function faceDir(f, face) {
   switch (face) {
     case "Bottom":
-      return mul2(f.up, -1);
+      return mul3(f.up, -1);
     case "Right":
       return f.right;
     case "Left":
-      return mul2(f.right, -1);
+      return mul3(f.right, -1);
     case "Back":
       return f.back;
     case "Front":
-      return mul2(f.back, -1);
+      return mul3(f.back, -1);
     default:
       return f.up;
   }
@@ -57005,14 +58550,14 @@ function readSystem(root, generated = /* @__PURE__ */ new Map()) {
   const raw = root.attributes?.RGbloxVfx;
   if (typeof raw !== "string") throw new Error(`${root.name ?? "model"} is not an RGblox VFX system (no RGbloxVfx attribute)`);
   const meta3 = JSON.parse(raw);
-  const sys = { meta: meta3, rootSize: vec3(root.properties?.Size, [1, 1, 1]), emitters: [], ribbons: [], lights: [], shells: [], notes: /* @__PURE__ */ new Set() };
+  const sys = { meta: meta3, rootSize: vec3(root.properties?.Size, [1, 1, 1]), emitters: [], ribbons: [], lights: [], shells: [], meshes: [], notes: /* @__PURE__ */ new Set() };
   const ids = /* @__PURE__ */ new Map();
   const pending = [];
   const visit2 = (n2, frame, onRoot) => {
     const p = n2.properties ?? {};
     if (n2.className === "Attachment") {
       const f = frameOf(n2);
-      f.pos = add(frame.pos, f.pos);
+      f.pos = add2(frame.pos, f.pos);
       const id = n2.attributes?.Rojo_Id;
       if (typeof id === "string") ids.set(id, f);
       for (const c of n2.children ?? []) visit2(c, f, false);
@@ -57034,9 +58579,31 @@ function readSystem(root, generated = /* @__PURE__ */ new Map()) {
     } else if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
       const base = num(n2.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
       sys.lights.push({ name: n2.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
+    } else if (n2.className === "Part" && n2 !== root && GEN_MESH_NAMES.includes(n2.attributes?.RGbloxMesh)) {
+      const sm = (n2.children ?? []).find((c) => c.className === "SpecialMesh")?.properties ?? {};
+      const texId = String(sm.TextureId ?? "");
+      const gen = generated.get(texId);
+      const f = frameOf(n2);
+      sys.meshes.push({
+        name: n2.name ?? "",
+        p: { ...p, Scale: 1 },
+        mesh: genMesh(n2.attributes.RGbloxMesh),
+        pos: f.pos,
+        frame: f,
+        size: vec3(sm.Scale, [1, 1, 1]),
+        // A SpecialMesh tints its texture with VertexColor; without a texture it shows the Part's colour.
+        col: gen ? vec3(sm.VertexColor, [1, 1, 1]) : p.Color?.Color3 ?? [1, 1, 1],
+        tex: gen ? spriteFor("", sys.notes, gen).a : void 0,
+        angle: 0
+      });
+      if (!sm.MeshId) sys.notes.add(`Mesh ${n2.name} is drawn from its generated geometry but has no recorded mesh id yet: Studio builds leave it out until its OBJ is uploaded and recorded.`);
+      if (texId && !gen) sys.notes.add("Mesh textures other than the recorded generated sheets are not drawn.");
+      return;
     } else if (n2.className === "Part" && n2 !== root) {
       const c = p.CFrame?.CFrame;
       sys.shells.push({ name: n2.name ?? "", p: { ...p }, pos: c?.position ?? [0, 0, 0] });
+      for (const ch of n2.children ?? []) visit2(ch, { ...ROOT_FRAME, pos: add2(frame.pos, c?.position ?? [0, 0, 0]) }, onRoot);
+      return;
     }
     for (const c of n2.children ?? []) visit2(c, frame, onRoot);
   };
@@ -57072,43 +58639,43 @@ function noise(x, y, s) {
 var SPRITE_ALPHA = {
   glow: (u, v) => {
     const r = Math.hypot(u, v);
-    return clamp014(1 - r) ** 2.2;
+    return clamp015(1 - r) ** 2.2;
   },
   flash: (u, v) => {
     const r = Math.hypot(u, v);
-    return clamp014(1 - r) ** 1.4 * (r < 0.18 ? 1 : 0.9);
+    return clamp015(1 - r) ** 1.4 * (r < 0.18 ? 1 : 0.9);
   },
   ember: (u, v) => {
     const r = Math.hypot(u, v);
-    return Math.max(r < 0.14 ? 1 : 0, clamp014(1 - r) ** 4);
+    return Math.max(r < 0.14 ? 1 : 0, clamp015(1 - r) ** 4);
   },
   spark: (u, v) => {
     const r = Math.hypot(u, v);
-    const core = clamp014(1 - r * 2.2) ** 1.5;
-    const rays = Math.max(clamp014(1 - Math.abs(v) * 14) * clamp014(1 - Math.abs(u)), clamp014(1 - Math.abs(u) * 14) * clamp014(1 - Math.abs(v)));
+    const core = clamp015(1 - r * 2.2) ** 1.5;
+    const rays = Math.max(clamp015(1 - Math.abs(v) * 14) * clamp015(1 - Math.abs(u)), clamp015(1 - Math.abs(u) * 14) * clamp015(1 - Math.abs(v)));
     return Math.min(1, core + rays * 0.9);
   },
   ring: (u, v) => {
     const r = Math.hypot(u, v);
-    return clamp014(1 - Math.abs(r - 0.8) / 0.12) ** 1.5;
+    return clamp015(1 - Math.abs(r - 0.8) / 0.12) ** 1.5;
   },
   vortex: (u, v) => {
     const r = Math.hypot(u, v);
     const a = Math.atan2(v, u);
-    return clamp014(1 - Math.abs(r - 0.6) / 0.35) * (0.55 + 0.45 * Math.sin(a * 3 + r * 9));
+    return clamp015(1 - Math.abs(r - 0.6) / 0.35) * (0.55 + 0.45 * Math.sin(a * 3 + r * 9));
   },
   smoke: (u, v) => {
     const r = Math.hypot(u, v);
     const n2 = noise(u * 2.5 + 7, v * 2.5 + 3, 11) * 0.6 + noise(u * 5 + 1, v * 5 + 9, 12) * 0.4;
-    return clamp014(1 - r) ** 1.3 * clamp014(0.35 + n2) * 0.85;
+    return clamp015(1 - r) ** 1.3 * clamp015(0.35 + n2) * 0.85;
   },
   fire: (u, v) => {
-    const w = 0.55 * clamp014((v + 1) / 1.6) ** 0.5 * clamp014((1 - v) / 0.9);
+    const w = 0.55 * clamp015((v + 1) / 1.6) ** 0.5 * clamp015((1 - v) / 0.9);
     const x = w > 0 ? Math.abs(u) / w : 9;
     const n2 = noise(u * 3 + 2, v * 3 + 5, 21);
-    return clamp014(1 - x) ** 1.2 * clamp014(1 - Math.abs(v + 0.2) / 1.1) * (0.75 + 0.25 * n2);
+    return clamp015(1 - x) ** 1.2 * clamp015(1 - Math.abs(v + 0.2) / 1.1) * (0.75 + 0.25 * n2);
   },
-  disc: (u, v) => clamp014(1 - Math.hypot(u, v)) ** 1.5
+  disc: (u, v) => clamp015(1 - Math.hypot(u, v)) ** 1.5
 };
 var TEXTURE_KINDS = [
   ["sparkles_main", "spark"],
@@ -57219,7 +58786,7 @@ function simulate(sys, times, quality, seed) {
   }
   events.sort((a, b) => a.t - b.t);
   for (const type of ["shake", "jitter", "highlight"]) if (sys.meta.timeline?.some((e) => e.type === type)) sys.notes.add(`Timeline ${type} events are not shown.`);
-  const byName = (n2) => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells].filter((x) => x.name === n2);
+  const byName = (n2) => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells, ...sys.meshes].filter((x) => x.name === n2);
   const tweens = [];
   const flashes = [];
   const parts2 = [];
@@ -57245,19 +58812,19 @@ function simulate(sys, times, quality, seed) {
         if (shape2 === "Cylinder" || shape2 === "Disc") {
           const a = R() * Math.PI * 2;
           const r = sx / 2 * (surf ? 1 : Math.sqrt(R()));
-          pos2 = add(pos2, [Math.cos(a) * r, shape2 === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
+          pos2 = add2(pos2, [Math.cos(a) * r, shape2 === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
         } else if (shape2 === "Sphere") {
-          const d = norm4([R() - 0.5, R() - 0.5, R() - 0.5]);
-          pos2 = add(pos2, mul2(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
-        } else pos2 = add(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
+          const d = norm5([R() - 0.5, R() - 0.5, R() - 0.5]);
+          pos2 = add2(pos2, mul3(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
+        } else pos2 = add2(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
       let dir = faceDir(em.frame, p.EmissionDirection);
-      const ax1 = norm4(cross3(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-      const ax2 = norm4(cross3(dir, ax1));
+      const ax1 = norm5(cross4(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+      const ax2 = norm5(cross4(dir, ax1));
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
       dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
-      if (p.ShapeInOut === "Inward") dir = mul2(dir, -1);
-      parts2.push({ em, pos: pos2, vel: mul2(dir, lerp2(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp2(life[0], life[1], R())), rot: lerp2(rotation[0], rotation[1], R()), rs: lerp2(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+      if (p.ShapeInOut === "Inward") dir = mul3(dir, -1);
+      parts2.push({ em, pos: pos2, vel: mul3(dir, lerp2(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp2(life[0], life[1], R())), rot: lerp2(rotation[0], rotation[1], R()), rs: lerp2(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
@@ -57282,6 +58849,9 @@ function simulate(sys, times, quality, seed) {
         case "flicker":
           for (const x of targets) if ("base" in x) x.bright = x.base * (1 + (R() * 2 - 1) * num(e.amount, 0.3));
           break;
+        case "spin":
+          for (const x of targets) if ("angle" in x) x.spin = { rate: num(e.amount, 360) * Math.PI / 180, until: e.duration === void 0 ? Infinity : e.t + num(e.duration, 0) };
+          break;
         default:
           break;
       }
@@ -57290,8 +58860,9 @@ function simulate(sys, times, quality, seed) {
       ended = true;
       for (const x of [...sys.emitters, ...sys.ribbons]) x.enabled = false;
     }
-    for (const tw of tweens) if (t >= tw.t0) tw.x.p[tw.prop] = lerp2(tw.from, tw.to, ease(tw.style, tw.dir, clamp014((t - tw.t0) / tw.d)));
-    for (const f of flashes) if (t >= f.t0) f.l.bright = lerp2(f.b, f.rest, clamp014((t - f.t0) / f.d));
+    for (const tw of tweens) if (t >= tw.t0) tw.x.p[tw.prop] = lerp2(tw.from, tw.to, ease(tw.style, tw.dir, clamp015((t - tw.t0) / tw.d)));
+    for (const f of flashes) if (t >= f.t0) f.l.bright = lerp2(f.b, f.rest, clamp015((t - f.t0) / f.d));
+    for (const m of sys.meshes) if (m.spin && t < m.spin.until) m.angle += m.spin.rate * dt;
     for (const em of sys.emitters) {
       const rate = num(em.p.Rate, 0) * mult;
       if (!em.enabled || rate <= 0) continue;
@@ -57315,8 +58886,8 @@ function simulate(sys, times, quality, seed) {
         continue;
       }
       const acc = vec3(q.em.p.Acceleration);
-      q.vel = mul2(add(q.vel, mul2(acc, dt * ts)), 2 ** (-num(q.em.p.Drag, 0) * dt * ts));
-      q.pos = add(q.pos, mul2(q.vel, dt * ts));
+      q.vel = mul3(add2(q.vel, mul3(acc, dt * ts)), 2 ** (-num(q.em.p.Drag, 0) * dt * ts));
+      q.pos = add2(q.pos, mul3(q.vel, dt * ts));
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
@@ -57325,7 +58896,8 @@ function simulate(sys, times, quality, seed) {
         parts: parts2.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
         ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
-        shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) }))
+        shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) })),
+        meshes: sys.meshes.map((m) => ({ m, transparency: num(m.p.Transparency, 0), scale: num(m.p.Scale, 1), angle: m.angle }))
       });
       next++;
     }
@@ -57333,26 +58905,26 @@ function simulate(sys, times, quality, seed) {
   return out;
 }
 function project(c, p) {
-  const d = sub2(p, c.pos);
+  const d = sub3(p, c.pos);
   const z2 = dot(d, c.fwd);
   const zz = Math.max(z2, 0.05);
   return { x: c.cx + c.f * dot(d, c.right) / zz, y: c.cy - c.f * dot(d, c.up) / zz, z: z2, k: c.f / zz };
 }
 var VIEW_DIR = {
   // From behind the character (it faces -Z), a little above and to the right: the usual player camera.
-  game: norm4([0.45, 0.42, 1]),
-  front: norm4([0.15, 0.25, -1]),
-  side: norm4([1, 0.2, 0.05]),
-  top: norm4([0.05, 1, 0.25])
+  game: norm5([0.45, 0.42, 1]),
+  front: norm5([0.15, 0.25, -1]),
+  side: norm5([1, 0.2, 0.05]),
+  top: norm5([0.05, 1, 0.25])
 };
 function makeCamera(view, target2, radius, size) {
   const fov = 40 * Math.PI / 180;
   const dir = VIEW_DIR[view];
   const dist = Math.max(4, radius * 1.12 / Math.tan(fov / 2));
-  const pos2 = add(target2, mul2(dir, dist));
-  const fwd = norm4(sub2(target2, pos2));
-  const right = norm4(cross3(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
-  const up = cross3(right, fwd);
+  const pos2 = add2(target2, mul3(dir, dist));
+  const fwd = norm5(sub3(target2, pos2));
+  const right = norm5(cross4(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
+  const up = cross4(right, fwd);
   return { pos: pos2, fwd, right, up, f: size / 2 / Math.tan(fov / 2), cx: size / 2, cy: size / 2 };
 }
 function blend2(cv, i, col, a, emission) {
@@ -57386,11 +58958,11 @@ function drawGrid(cv, cam, ground, center, span) {
   const oz = Math.round(center[2] / step) * step;
   const near = 0.3;
   const clip = (a, b) => {
-    const za = dot(sub2(a, cam.pos), cam.fwd);
-    const zb = dot(sub2(b, cam.pos), cam.fwd);
+    const za = dot(sub3(a, cam.pos), cam.fwd);
+    const zb = dot(sub3(b, cam.pos), cam.fwd);
     if (za < near && zb < near) return void 0;
-    if (za < near) a = add(a, mul2(sub2(b, a), (near - za) / (zb - za)));
-    else if (zb < near) b = add(b, mul2(sub2(a, b), (near - zb) / (za - zb)));
+    if (za < near) a = add2(a, mul3(sub3(b, a), (near - za) / (zb - za)));
+    else if (zb < near) b = add2(b, mul3(sub3(a, b), (near - zb) / (za - zb)));
     return [project(cam, a), project(cam, b)];
   };
   for (let i = -n2; i <= n2; i++) {
@@ -57458,9 +59030,9 @@ function drawFigure(cv, cam, ground) {
     ];
     faces.forEach((f, i) => {
       const n2 = normals[i];
-      const center = add(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
-      if (dot(n2, sub2(cam.pos, center)) <= 0) return;
-      const lit = 0.55 + 0.45 * Math.max(0, dot(n2, norm4([0.4, 0.8, 0.3])));
+      const center = add2(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
+      if (dot(n2, sub3(cam.pos, center)) <= 0) return;
+      const lit = 0.55 + 0.45 * Math.max(0, dot(n2, norm5([0.4, 0.8, 0.3])));
       const g = shade * lit;
       fillPoly(cv, f.map((k) => {
         const p = project(cam, corners[k]);
@@ -57493,12 +59065,12 @@ function drawParticle(cv, cam, q) {
   const p = q.em.p;
   const u = q.age / q.life;
   const size = at(q.em.size, u);
-  const alpha = clamp014(1 - at(q.em.transparency, u));
+  const alpha = clamp015(1 - at(q.em.transparency, u));
   if (size <= 1e-3 || alpha <= 4e-3) return;
   const s = project(cam, q.pos);
   if (s.z <= 0.2) return;
   const col = colAt(q.em.color, u);
-  const emission = clamp014(num(p.LightEmission, 0));
+  const emission = clamp015(num(p.LightEmission, 0));
   const brightness = num(p.Brightness, 1);
   const c = [col[0] * brightness, col[1] * brightness, col[2] * brightness];
   let half = size / 2 * s.k;
@@ -57516,14 +59088,14 @@ function drawParticle(cv, cam, q) {
   const orient = p.Orientation;
   let flat;
   if (orient === "VelocityParallel" && len(q.vel) > 1e-4) {
-    const s2 = project(cam, add(q.pos, mul2(norm4(q.vel), 0.05)));
+    const s2 = project(cam, add2(q.pos, mul3(norm5(q.vel), 0.05)));
     ang = Math.atan2(s2.x - s.x, -(s2.y - s.y));
   } else if (orient === "VelocityPerpendicular") {
-    const n2 = norm4(len(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
-    const a1 = norm4(cross3(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
-    const b1 = cross3(n2, a1);
-    const pa = project(cam, add(q.pos, mul2(a1, size / 2)));
-    const pb = project(cam, add(q.pos, mul2(b1, size / 2)));
+    const n2 = norm5(len(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
+    const a1 = norm5(cross4(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
+    const b1 = cross4(n2, a1);
+    const pa = project(cam, add2(q.pos, mul3(a1, size / 2)));
+    const pb = project(cam, add2(q.pos, mul3(b1, size / 2)));
     flat = { ux: pa.x - s.x, uy: pa.y - s.y, vx: pb.x - s.x, vy: pb.y - s.y };
     half = Math.max(Math.hypot(flat.ux, flat.uy), Math.hypot(flat.vx, flat.vy));
   }
@@ -57581,7 +59153,7 @@ function drawRibbon(cv, pts, emission, tex) {
         const ex = b2.x - a2.x;
         const ey = b2.y - a2.y;
         const l2 = ex * ex + ey * ey;
-        const t = l2 > 0 ? clamp014(((px - a2.x) * ex + (py - a2.y) * ey) / l2) : 0;
+        const t = l2 > 0 ? clamp015(((px - a2.x) * ex + (py - a2.y) * ey) / l2) : 0;
         const d = Math.hypot(px - (a2.x + ex * t), py - (a2.y + ey * t));
         if (d < best) {
           best = d;
@@ -57592,7 +59164,7 @@ function drawRibbon(cv, pts, emission, tex) {
       const a = pts[bi];
       const b = pts[bi + 1];
       const hw = lerp2(a.hw, b.hw, bt);
-      const cover = clamp014(hw + 0.5 - best);
+      const cover = clamp015(hw + 0.5 - best);
       if (cover <= 0) continue;
       let alpha = lerp2(a.a, b.a, bt) * cover;
       if (tex) {
@@ -57615,8 +59187,8 @@ function drawBeam(cv, cam, rb) {
   if (!A || !B) return;
   const P0 = rb.a;
   const P3 = rb.b;
-  const P1 = add(P0, mul2(A.right, num(p.CurveSize0, 0)));
-  const P2 = sub2(P3, mul2(B.right, num(p.CurveSize1, 0)));
+  const P1 = add2(P0, mul3(A.right, num(p.CurveSize0, 0)));
+  const P2 = sub3(P3, mul3(B.right, num(p.CurveSize1, 0)));
   const n2 = Math.max(8, Math.min(48, num(p.Segments, 10)));
   const tr = numSeq2(p.Transparency, 0);
   const cs = colSeq(p.Color);
@@ -57625,13 +59197,13 @@ function drawBeam(cv, cam, rb) {
   for (let i = 0; i <= n2; i++) {
     const u = i / n2;
     const v = 1 - u;
-    const w = add(add(mul2(P0, v * v * v), mul2(P1, 3 * v * v * u)), add(mul2(P2, 3 * v * u * u), mul2(P3, u * u * u)));
+    const w = add2(add2(mul3(P0, v * v * v), mul3(P1, 3 * v * v * u)), add2(mul3(P2, 3 * v * u * u), mul3(P3, u * u * u)));
     const s = project(cam, w);
     if (s.z <= 0.2) continue;
     const col = colAt(cs, u);
-    pts.push({ x: s.x, y: s.y, hw: lerp2(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp014(1 - at(tr, u)), u });
+    pts.push({ x: s.x, y: s.y, hw: lerp2(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp015(1 - at(tr, u)), u });
   }
-  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
+  drawRibbon(cv, pts, clamp015(num(p.LightEmission, 0)), rb.r.tex);
 }
 function drawTrail(cv, cam, rb, t) {
   const p = rb.r.p;
@@ -57640,18 +59212,18 @@ function drawTrail(cv, cam, rb, t) {
   const ws = numSeq2(p.WidthScale, 1);
   const cs = colSeq(p.Color);
   const pts = rb.pts.map((q) => {
-    const age = clamp014((t - q.t) / life);
-    const mid = mul2(add(q.a, q.b), 0.5);
+    const age = clamp015((t - q.t) / life);
+    const mid = mul3(add2(q.a, q.b), 0.5);
     const s = project(cam, mid);
-    return { x: s.x, y: s.y, hw: len(sub2(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp014(1 - at(tr, age)), z: s.z, u: 1 - age };
+    return { x: s.x, y: s.y, hw: len(sub3(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp015(1 - at(tr, age)), z: s.z, u: 1 - age };
   }).filter((q) => q.z > 0.2);
-  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
+  drawRibbon(cv, pts, clamp015(num(p.LightEmission, 0)), rb.r.tex);
 }
 function drawShell(cv, cam, sh) {
   const p = sh.s.p;
   const size = vec3(p.Size, [1, 1, 1]);
   const col = p.Color?.Color3 ?? [1, 1, 1];
-  const a = clamp014(1 - sh.transparency);
+  const a = clamp015(1 - sh.transparency);
   const neon = p.Material === "Neon";
   const s = project(cam, sh.s.pos);
   if (s.z <= 0.2 || a <= 0) return;
@@ -57665,7 +59237,62 @@ function drawShell(cv, cam, sh) {
       const d = Math.hypot(x + 0.5 - s.x, y + 0.5 - s.y) / r;
       if (d >= 1) continue;
       const rim = neon ? 0.85 : 0.12 + 0.88 * d ** 3;
-      blend2(cv, y * cv.w + x, col, a * rim * clamp014((1 - d) * r), neon ? 0.6 : 1);
+      blend2(cv, y * cv.w + x, col, a * rim * clamp015((1 - d) * r), neon ? 0.6 : 1);
+    }
+  }
+}
+function meshPoint(m, v, scale, angle) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const x = v[0] * m.size[0] * scale;
+  const y = v[1] * m.size[1] * scale;
+  const z2 = v[2] * m.size[2] * scale;
+  const lx = x * c + z2 * s;
+  const lz = -x * s + z2 * c;
+  return add2(m.pos, add2(add2(mul3(m.frame.right, lx), mul3(m.frame.up, y)), mul3(m.frame.back, lz)));
+}
+function drawMesh(cv, cam, sm) {
+  const { m, scale, angle } = sm;
+  const alpha = clamp015(1 - sm.transparency);
+  if (alpha <= 0 || scale <= 0) return;
+  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale, angle));
+  const scr = pts.map((p) => project(cam, p));
+  const tris = [];
+  for (const tri2 of m.mesh.triangles) {
+    const [a, b, c] = tri2.map((i) => scr[i]);
+    if (a.z <= 0.2 || b.z <= 0.2 || c.z <= 0.2) continue;
+    if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) >= 0) continue;
+    tris.push({ z: (a.z + b.z + c.z) / 3, i: tri2 });
+  }
+  tris.sort((p, q) => q.z - p.z);
+  const light = norm5([0.4, 0.8, 0.3]);
+  for (const { i } of tris) {
+    const [a, b, c] = i.map((k) => scr[k]);
+    const [ua, ub, uc] = i.map((k) => m.mesh.uvs[k]);
+    const n2 = norm5(cross4(sub3(pts[i[1]], pts[i[0]]), sub3(pts[i[2]], pts[i[0]])));
+    const shade = 0.72 + 0.28 * Math.abs(dot(n2, light));
+    const col = [m.col[0] * shade, m.col[1] * shade, m.col[2] * shade];
+    const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
+    const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y)));
+    const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5;
+        const py = y + 0.5;
+        const w0 = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) / area;
+        const w1 = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) / area;
+        const w2 = 1 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+        let k = alpha;
+        if (m.tex) {
+          const u = w0 * ua[0] + w1 * ub[0] + w2 * uc[0];
+          const v = w0 * ua[1] + w1 * ub[1] + w2 * uc[1];
+          k *= sample2(m.tex, u * 2 - 1, v * 2 - 1);
+        }
+        blend2(cv, y * cv.w + x, col, k, 0.5);
+      }
     }
   }
 }
@@ -57701,14 +59328,22 @@ function renderVfxPreview(model, opts = {}) {
   const sys = readSystem(structuredClone(model), generated);
   const snaps = simulate(sys, times, quality, seed);
   const notes = new Set(sys.notes);
-  const pts = [[0, 0, 0], mul2(sys.rootSize, 0.5), mul2(sys.rootSize, -0.5)];
+  const pts = [[0, 0, 0], mul3(sys.rootSize, 0.5), mul3(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
+  const meshCorners = [];
+  for (const m of sys.meshes) {
+    const big = Math.max(1, ...snaps.flatMap((s) => s.meshes.filter((x) => x.m === m).map((x) => x.scale)));
+    const b = meshBounds(m.mesh);
+    for (const x of [b.min[0], b.max[0]]) for (const y of [b.min[1], b.max[1]]) for (const z2 of [b.min[2], b.max[2]]) meshCorners.push(meshPoint(m, [x, y, z2], big, 0));
+  }
+  pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
-  const center = mul2(pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / pts.length);
-  const dists = pts.map((p) => len(sub2(p, center))).sort((a, b) => a - b);
+  const center = mul3(pts.reduce((a, b) => add2(a, b), [0, 0, 0]), 1 / pts.length);
+  const dists = pts.map((p) => len(sub3(p, center))).sort((a, b) => a - b);
   let radius = Math.max(2.5, dists[Math.floor(dists.length * 0.75)] ?? 2.5);
-  if (reference && ground !== null) radius = Math.max(radius, len(sub2([0, ground, 0], center)) * 1.1, len(sub2([0, ground + 5.2, 0], center)) * 1.1);
+  if (reference && ground !== null) radius = Math.max(radius, len(sub3([0, ground, 0], center)) * 1.1, len(sub3([0, ground + 5.2, 0], center)) * 1.1);
+  for (const c of meshCorners) radius = Math.max(radius, len(sub3(c, center)) * 0.9);
   const cam = makeCamera(view, center, radius, size);
   const gap = 6;
   const W2 = snaps.length * size + (snaps.length - 1) * gap;
@@ -57728,12 +59363,13 @@ function renderVfxPreview(model, opts = {}) {
     }
     if (reference && ground !== null) drawFigure(cv, cam, ground);
     const items = [];
-    for (const q of snap.parts) items.push({ z: dot(sub2(q.pos, cam.pos), cam.fwd) - num(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
+    for (const q of snap.parts) items.push({ z: dot(sub3(q.pos, cam.pos), cam.fwd) - num(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
     for (const rb of snap.ribbons) {
-      const mid = mul2(add(rb.a, rb.b), 0.5);
-      items.push({ z: dot(sub2(mid, cam.pos), cam.fwd), draw: () => rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t) });
+      const mid = mul3(add2(rb.a, rb.b), 0.5);
+      items.push({ z: dot(sub3(mid, cam.pos), cam.fwd), draw: () => rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t) });
     }
-    for (const sh of snap.shells) items.push({ z: dot(sub2(sh.s.pos, cam.pos), cam.fwd), draw: () => drawShell(cv, cam, sh) });
+    for (const sh of snap.shells) items.push({ z: dot(sub3(sh.s.pos, cam.pos), cam.fwd), draw: () => drawShell(cv, cam, sh) });
+    for (const sm of snap.meshes) items.push({ z: dot(sub3(sm.m.pos, cam.pos), cam.fwd), draw: () => drawMesh(cv, cam, sm) });
     items.sort((a, b) => b.z - a.z);
     for (const it of items) it.draw();
     bloom(cv);
@@ -57766,7 +59402,7 @@ var LUAU_RUNTIMES = {
   AnimGraph: '--!strict\n-- RGblox AnimGraph (generated by anim_build, static runtime; see ADR-011).\n-- A small animation state machine in the spirit of an Anim Blueprint: states with single clips or 1D blend spaces,\n-- directional clips for moving back or sideways while facing the camera, parameter-driven transitions, action slots\n-- and animation markers that trigger VFX and sounds.\n--\n--   local graph = AnimGraph.new(animator, config, { library = Animations, vfx = VfxPlayer, character = character })\n--   graph:bindHumanoid(humanoid)\n--   graph:start()\n--   graph:playAction("Punch")\n\nlocal AnimGraph = {}\n\nexport type Param = number | boolean\n\nexport type Condition = { param: string, op: string, value: Param }\n\nexport type Transition = { to: string, when: { Condition }?, after: number?, fade: number? }\n\nexport type BlendPoint = { at: number, anim: string, speed: number? }\n\nexport type StateDef = {\n	anim: string?,\n	blend: { param: string, points: { BlendPoint } }?,\n	directional: { [string]: string }?,\n	directionalSpeed: number?,\n	speed: number?,\n	fade: number?,\n	transitions: { Transition }?,\n}\n\nexport type ActionDef = {\n	anim: string,\n	fade: number?,\n	speed: number?,\n	weight: number?,\n	priority: string?,\n	hold: boolean?,\n}\n\nexport type Config = {\n	name: string?,\n	animations: { [string]: string },\n	initial: string,\n	states: { [string]: StateDef },\n	anyState: { Transition }?,\n	actions: { [string]: ActionDef }?,\n	markers: { [string]: string }?,\n	params: { [string]: Param }?,\n}\n\nexport type Options = { library: Instance?, vfx: any, sfx: any?, character: Instance? }\n\nexport type Graph = {\n	config: Config,\n	animator: Animator,\n	character: Instance?,\n	state: string,\n	stateTime: number,\n	params: { [string]: Param },\n	setParam: (self: Graph, name: string, value: Param) -> (),\n	update: (self: Graph, dt: number) -> (),\n	start: (self: Graph) -> (),\n	playAction: (self: Graph, name: string, speed: number?) -> AnimationTrack?,\n	stopAction: (self: Graph, name: string, fade: number?) -> (),\n	onMarker: (self: Graph, marker: string, callback: (track: AnimationTrack, value: string) -> ()) -> (),\n	bindHumanoid: (self: Graph, humanoid: Humanoid) -> (),\n	destroy: (self: Graph) -> (),\n	_library: Instance?,\n	_vfx: any,\n	_sfx: any,\n	_tracks: { [string]: AnimationTrack },\n	_missing: { [string]: boolean },\n	_handlers: { [string]: { (track: AnimationTrack, value: string) -> () } },\n	_connections: { RBXScriptConnection },\n	_markerFx: { [string]: any },\n	_root: BasePart?,\n	_humanoid: Humanoid?,\n	_direction: string,\n	_destroyed: boolean,\n}\n\nlocal registry: { [Instance]: Graph } = setmetatable({}, { __mode = "k" }) :: any\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (unit-tested under Lune)\n\nfunction AnimGraph.compare(a: Param?, op: string, b: Param): boolean\n	if a == nil then\n		a = if type(b) == "boolean" then false else 0\n	end\n	if op == "==" then\n		return a == b\n	elseif op == "~=" or op == "!=" then\n		return a ~= b\n	end\n	if type(a) ~= "number" or type(b) ~= "number" then\n		return false\n	end\n	if op == ">" then\n		return a > b\n	elseif op == ">=" then\n		return a >= b\n	elseif op == "<" then\n		return a < b\n	elseif op == "<=" then\n		return a <= b\n	end\n	return false\nend\n\nlocal function matches(tr: Transition, params: { [string]: Param }, stateTime: number): boolean\n	if tr.after and stateTime < tr.after then\n		return false\n	end\n	for _, c in tr.when or {} :: { Condition } do\n		if not AnimGraph.compare(params[c.param], c.op, c.value) then\n			return false\n		end\n	end\n	return true\nend\n\n-- First transition that fires from `current` (any-state transitions first), or nil.\nfunction AnimGraph.evaluate(\n	config: Config,\n	current: string,\n	params: { [string]: Param },\n	stateTime: number\n): Transition?\n	for _, tr in config.anyState or {} :: { Transition } do\n		if tr.to ~= current and matches(tr, params, stateTime) then\n			return tr\n		end\n	end\n	local def = config.states[current]\n	if not def then\n		return nil\n	end\n	for _, tr in def.transitions or {} :: { Transition } do\n		if tr.to ~= current and matches(tr, params, stateTime) then\n			return tr\n		end\n	end\n	return nil\nend\n\n-- 1D blend-space weights (sum to 1) for `value` over points sorted by `at`.\nfunction AnimGraph.blendWeights(points: { BlendPoint }, value: number): { [string]: number }\n	local out: { [string]: number } = {}\n	local n = #points\n	if n == 0 then\n		return out\n	end\n	local sorted = table.clone(points)\n	table.sort(sorted, function(a: BlendPoint, b: BlendPoint): boolean\n		return a.at < b.at\n	end)\n	if value <= sorted[1].at then\n		out[sorted[1].anim] = 1\n		return out\n	end\n	if value >= sorted[n].at then\n		out[sorted[n].anim] = 1\n		return out\n	end\n	for i = 1, n - 1 do\n		local a, b = sorted[i], sorted[i + 1]\n		if value >= a.at and value <= b.at then\n			local span = b.at - a.at\n			local w = if span > 0 then (value - a.at) / span else 1\n			out[a.anim] = (out[a.anim] or 0) + (1 - w)\n			out[b.anim] = (out[b.anim] or 0) + w\n			return out\n		end\n	end\n	return out\nend\n\n-- Playback speed that keeps feet from sliding: actual speed / the clip\'s authored speed (clamped).\nfunction AnimGraph.playbackSpeed(point: BlendPoint, value: number): number\n	local authored = point.speed\n	if not authored or authored <= 0 or value <= 0 then\n		return 1\n	end\n	return math.clamp(value / authored, 0.5, 2)\nend\n\n-- Movement relative to facing: "idle", "forward", "back", "left" or "right". Both vectors are flattened onto the\n-- ground plane; facing -Z, the right is +X (look x up). Back wins past 120 degrees, sideways past about 45.\nfunction AnimGraph.directionState(move: Vector3, look: Vector3): string\n	local mx, mz = move.X, move.Z\n	local mag = math.sqrt(mx * mx + mz * mz)\n	if mag < 0.1 then\n		return "idle"\n	end\n	local lx, lz = look.X, look.Z\n	local lmag = math.sqrt(lx * lx + lz * lz)\n	if lmag < 1e-3 then\n		return "forward"\n	end\n	mx, mz, lx, lz = mx / mag, mz / mag, lx / lmag, lz / lmag\n	local forward = mx * lx + mz * lz\n	local side = mz * lx - mx * lz\n	if forward < -0.5 then\n		return "back"\n	elseif side > 0.7 then\n		return "right"\n	elseif side < -0.7 then\n		return "left"\n	end\n	return "forward"\nend\n\n-- Parses a marker spec: "preset@PartName", "preset" or "stop:preset" for VFX, "sfx:cue" or "sfx:cue@PartName" for\n-- sound (ADR-014; "sfx:footstep" plays the step for the floor material); several joined with ";".\nfunction AnimGraph.parseMarkerSpec(spec: string): { { stop: boolean, sfx: boolean, preset: string, part: string? } }\n	local out = {}\n	for _, piece in string.split(spec, ";") do\n		local item = string.gsub(piece, "^%s+", "")\n		item = string.gsub(item, "%s+$", "")\n		if item ~= "" then\n			local stop = string.sub(item, 1, 5) == "stop:"\n			if stop then\n				item = string.sub(item, 6)\n			end\n			local sfx = string.sub(item, 1, 4) == "sfx:"\n			if sfx then\n				item = string.sub(item, 5)\n			end\n			local at = string.find(item, "@", 1, true)\n			local preset = if at then string.sub(item, 1, at - 1) else item\n			local part = if at then string.sub(item, at + 1) else nil\n			table.insert(out, { stop = stop, sfx = sfx, preset = preset, part = if part == "" then nil else part })\n		end\n	end\n	return out\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Runtime\n\nlocal GraphMethods = {}\nGraphMethods.__index = GraphMethods\n\nlocal function animationId(self: Graph, key: string): string?\n	local id = self.config.animations[key]\n	if id and id ~= "" and id ~= "rbxassetid://0" then\n		return id\n	end\n	-- Unpublished clip: Studio can preview the KeyframeSequence through a temporary id.\n	if not game:GetService("RunService"):IsStudio() then\n		return nil\n	end\n	local lib = self._library\n	local ks = if lib then lib:FindFirstChild(key, true) else nil\n	if ks and ks:IsA("KeyframeSequence") then\n		local ok, temp = pcall(function(): string\n			return game:GetService("KeyframeSequenceProvider"):RegisterKeyframeSequence(ks)\n		end)\n		if ok then\n			return temp\n		end\n	end\n	return nil\nend\n\nlocal function connectMarker(self: Graph, track: AnimationTrack, marker: string)\n	local conn = track:GetMarkerReachedSignal(marker):Connect(function(value: string?)\n		local list = self._handlers[marker]\n		if list then\n			for _, fn in list do\n				task.spawn(fn, track, value or "")\n			end\n		end\n	end)\n	table.insert(self._connections, conn)\nend\n\nlocal function getTrack(self: Graph, key: string): AnimationTrack?\n	local cached = self._tracks[key]\n	if cached then\n		return cached\n	end\n	if self._missing[key] then\n		return nil\n	end\n	local id = animationId(self, key)\n	if not id then\n		self._missing[key] = true\n		warn(`[RGblox AnimGraph] animation {key} has no published id; publish it and set config.animations.{key}`)\n		return nil\n	end\n	local anim = Instance.new("Animation")\n	anim.Name = key\n	anim.AnimationId = id\n	local ok, track = pcall(function(): AnimationTrack\n		return self.animator:LoadAnimation(anim)\n	end)\n	if not ok then\n		self._missing[key] = true\n		warn(`[RGblox AnimGraph] could not load {key}: {track}`)\n		return nil\n	end\n	self._tracks[key] = track\n	for marker in self._handlers do\n		connectMarker(self, track, marker)\n	end\n	return track\nend\n\nlocal function stateAnims(def: StateDef?): { [string]: boolean }\n	local out: { [string]: boolean } = {}\n	if not def then\n		return out\n	end\n	if def.anim then\n		out[def.anim] = true\n	end\n	if def.blend then\n		for _, p in def.blend.points do\n			out[p.anim] = true\n		end\n	end\n	for _, key in def.directional or {} :: { [string]: string } do\n		out[key] = true\n	end\n	return out\nend\n\nlocal function applyState(self: Graph, fade: number)\n	local def = self.config.states[self.state]\n	if not def then\n		return\n	end\n	local rate = def.speed or 1\n	if def.blend then\n		local raw = self.params[def.blend.param]\n		local value = if type(raw) == "number" then raw else 0\n		local dirs = def.directional\n		local dirKey = if dirs and value > 0.5 then dirs[self._direction] else nil\n		local dirTrack = if dirKey then getTrack(self, dirKey) else nil\n		for _, key in dirs or {} :: { [string]: string } do\n			local track = self._tracks[key]\n			if track and track ~= dirTrack and track.IsPlaying then\n				track:Stop(fade)\n			end\n		end\n		if dirKey and dirTrack then\n			-- Moving back or sideways while facing the camera: one directional clip replaces the forward blend.\n			for _, p in def.blend.points do\n				local track = self._tracks[p.anim]\n				if track and track.IsPlaying then\n					track:Stop(fade)\n				end\n			end\n			if not dirTrack.IsPlaying then\n				dirTrack:Play(fade, 1, 1)\n			end\n			local point: BlendPoint = { at = 0, anim = dirKey, speed = def.directionalSpeed }\n			dirTrack:AdjustSpeed(AnimGraph.playbackSpeed(point, value) * rate)\n			return\n		end\n		local weights = AnimGraph.blendWeights(def.blend.points, value)\n		for _, p in def.blend.points do\n			local track = getTrack(self, p.anim)\n			if track then\n				local w = weights[p.anim] or 0\n				if w > 0.001 then\n					if not track.IsPlaying then\n						track:Play(fade, w, 1)\n					end\n					track:AdjustWeight(w, 0.12)\n					track:AdjustSpeed(AnimGraph.playbackSpeed(p, value) * rate)\n				elseif track.IsPlaying then\n					track:Stop(fade)\n				end\n			end\n		end\n	elseif def.anim then\n		local track = getTrack(self, def.anim)\n		if track and not track.IsPlaying and self.stateTime == 0 then\n			track:Play(fade, 1, rate)\n		end\n	end\nend\n\nlocal function enter(self: Graph, nextState: string, fade: number?)\n	local old = self.config.states[self.state]\n	local new = self.config.states[nextState]\n	local f = fade or (new and new.fade) or 0.2\n	local keep = stateAnims(new)\n	for key in stateAnims(old) do\n		local track = self._tracks[key]\n		if track and track.IsPlaying and not keep[key] then\n			track:Stop(f)\n		end\n	end\n	self.state = nextState\n	self.stateTime = 0\n	applyState(self, f)\nend\n\nfunction GraphMethods.setParam(self: Graph, name: string, value: Param)\n	self.params[name] = value\nend\n\nfunction GraphMethods.update(self: Graph, dt: number)\n	if self._destroyed then\n		return\n	end\n	local root = self._root\n	if root then\n		self.params.verticalSpeed = root.AssemblyLinearVelocity.Y\n		local humanoid = self._humanoid\n		if humanoid then\n			self._direction = AnimGraph.directionState(humanoid.MoveDirection, root.CFrame.LookVector)\n		end\n	end\n	self.stateTime += dt\n	local tr = AnimGraph.evaluate(self.config, self.state, self.params, self.stateTime)\n	if tr and self.config.states[tr.to] then\n		enter(self, tr.to, tr.fade)\n	else\n		applyState(self, 0.2)\n	end\nend\n\nfunction GraphMethods.start(self: Graph)\n	enter(self, self.state, 0)\n	local conn = game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n		self:update(dt)\n	end)\n	table.insert(self._connections, conn)\nend\n\nfunction GraphMethods.playAction(self: Graph, name: string, speed: number?): AnimationTrack?\n	local actions = self.config.actions or {}\n	local def: ActionDef = actions[name] or { anim = name }\n	local track = getTrack(self, def.anim)\n	if not track then\n		return nil\n	end\n	if def.priority then\n		pcall(function()\n			track.Priority = (Enum.AnimationPriority :: any)[def.priority :: string]\n		end)\n	end\n	track:Play(def.fade or 0.1, def.weight or 1, speed or def.speed or 1)\n	if def.hold then\n		-- Stay on the last pose (death) until stopAction: freeze the track at its Hold marker.\n		track:GetMarkerReachedSignal("Hold"):Once(function()\n			if track.IsPlaying then\n				track:AdjustSpeed(0)\n			end\n		end)\n	end\n	return track\nend\n\nfunction GraphMethods.stopAction(self: Graph, name: string, fade: number?)\n	local actions = self.config.actions or {}\n	local def = actions[name]\n	local track = self._tracks[if def then def.anim else name]\n	if track and track.IsPlaying then\n		track:Stop(fade or 0.15)\n	end\nend\n\nfunction GraphMethods.onMarker(self: Graph, marker: string, callback: (track: AnimationTrack, value: string) -> ())\n	local list = self._handlers[marker]\n	if not list then\n		list = {}\n		self._handlers[marker] = list\n		for _, track in self._tracks do\n			connectMarker(self, track, marker)\n		end\n	end\n	table.insert(list, callback)\nend\n\nfunction GraphMethods.bindHumanoid(self: Graph, humanoid: Humanoid)\n	self._root = humanoid.RootPart\n	self._humanoid = humanoid\n	self.params.speed = 0\n	self.params.airborne = false\n	self.params.jumping = false\n	self.params.climbing = false\n	self.params.swimming = false\n	self.params.seated = false\n	table.insert(\n		self._connections,\n		humanoid.Running:Connect(function(speed: number)\n			self.params.speed = speed\n		end)\n	)\n	table.insert(\n		self._connections,\n		humanoid.Climbing:Connect(function(speed: number)\n			self.params.climbSpeed = speed\n		end)\n	)\n	table.insert(\n		self._connections,\n		humanoid.StateChanged:Connect(function(_old: Enum.HumanoidStateType, new: Enum.HumanoidStateType)\n			local S = Enum.HumanoidStateType\n			self.params.jumping = new == S.Jumping\n			self.params.airborne = new == S.Jumping or new == S.Freefall\n			self.params.climbing = new == S.Climbing\n			self.params.swimming = new == S.Swimming\n			self.params.seated = new == S.Seated\n			if new == S.Landed or new == S.Running then\n				self.params.airborne = false\n			end\n		end)\n	)\n	local actions = self.config.actions\n	if actions and actions.Death then\n		-- Plays only with Humanoid.BreakJointsOnDeath = false; otherwise the joints break first.\n		table.insert(\n			self._connections,\n			humanoid.Died:Connect(function()\n				self:playAction("Death")\n			end)\n		)\n	end\nend\n\nfunction GraphMethods.destroy(self: Graph)\n	if self._destroyed then\n		return\n	end\n	self._destroyed = true\n	for _, c in self._connections do\n		c:Disconnect()\n	end\n	table.clear(self._connections)\n	for _, track in self._tracks do\n		track:Stop(0.1)\n	end\n	for _, h in self._markerFx do\n		pcall(function()\n			h.stop()\n		end)\n	end\n	local character = self.character\n	if character and registry[character] == self then\n		registry[character] = nil\n	end\nend\n\nlocal function partFor(character: Instance?, name: string?): Instance?\n	if not character then\n		return nil\n	end\n	local part = if name then character:FindFirstChild(name, true) else nil\n	if part then\n		return part\n	end\n	return character:FindFirstChild("HumanoidRootPart")\nend\n\n-- Creates a graph for an Animator. Config markers ("Hit" = "hit-spark@RightHand;sfx:punch-hit") play VFX through\n-- opts.vfx and sounds through opts.sfx.\nfunction AnimGraph.new(animator: Animator, config: Config, opts: Options?): Graph\n	local o: Options = opts or { vfx = nil }\n	local params: { [string]: Param } = if config.params then table.clone(config.params) else {}\n	local fields = {\n		config = config,\n		animator = animator,\n		character = o.character,\n		state = config.initial,\n		stateTime = 0,\n		params = params,\n		_library = o.library,\n		_vfx = o.vfx,\n		_sfx = o.sfx,\n		_tracks = {},\n		_missing = {},\n		_handlers = {},\n		_connections = {},\n		_markerFx = {},\n		_root = nil,\n		_humanoid = nil,\n		_direction = "idle",\n		_destroyed = false,\n	}\n	local self = (setmetatable(fields, GraphMethods) :: any) :: Graph\n	for marker, spec in config.markers or {} :: { [string]: string } do\n		local items = AnimGraph.parseMarkerSpec(spec)\n		self:onMarker(marker, function()\n			local vfx = self._vfx\n			local sfx = self._sfx\n			for _, item in items do\n				if item.sfx then\n					local target = partFor(self.character, item.part)\n					if sfx and target then\n						if item.preset == "footstep" then\n							local character = self.character\n							local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil\n							sfx.footstep(if humanoid then humanoid.FloorMaterial else Enum.Material.Plastic, target)\n						else\n							sfx.play(item.preset, target)\n						end\n					end\n				elseif not vfx then\n					continue\n				elseif item.stop then\n					local h = self._markerFx[item.preset]\n					if h then\n						h.stop()\n						self._markerFx[item.preset] = nil\n					end\n				else\n					local target = partFor(self.character, item.part)\n					if target then\n						local h = vfx.play(item.preset, target)\n						if h then\n							self._markerFx[item.preset] = h\n						end\n					end\n				end\n			end\n		end)\n	end\n	if o.character then\n		registry[o.character] = self\n		o.character.AncestryChanged:Connect(function(_child: Instance, parent: Instance?)\n			if parent == nil then\n				self:destroy()\n			end\n		end)\n	end\n	return self\nend\n\n-- The graph driving a character (for gameplay scripts: AnimGraph.get(character):playAction("Punch")).\nfunction AnimGraph.get(character: Instance): Graph?\n	return registry[character]\nend\n\nreturn AnimGraph\n',
   IKRig: '--!strict\n-- RGblox IKRig (generated by anim_build, static runtime; see ADR-011).\n-- Procedural layers on top of keyframed animation, in the spirit of a Control Rig, built on IKControl:\n-- foot planting on uneven ground, head look-at (a point, a part or the camera) and hand reach.\n-- Designed for R15; on R6 only look-at is available.\n--\n--   local rig = IKRig.new(character)\n--   rig:footPlant(true)\n--   rig:lookAtCamera(true, 0.5)\n--   rig:reach("Right", doorHandle, 1)\n\nlocal IKRig = {}\n\nexport type Side = "Left" | "Right"\n\nexport type Rig = {\n	character: Model,\n	humanoid: Humanoid,\n	r15: boolean,\n	lookAt: (self: Rig, target: (Vector3 | BasePart)?, weight: number?) -> (),\n	lookAtCamera: (self: Rig, enabled: boolean, weight: number?) -> (),\n	footPlant: (self: Rig, enabled: boolean) -> (),\n	reach: (self: Rig, side: Side, target: (Vector3 | BasePart)?, weight: number?) -> (),\n	destroy: (self: Rig) -> (),\n	_controls: { [string]: IKControl },\n	_targets: { [string]: Attachment },\n	_goals: { [string]: number },\n	_follow: { [string]: (Vector3 | BasePart)? },\n	_lookCamera: boolean,\n	_feet: boolean,\n	_connections: { RBXScriptConnection },\n	_destroyed: boolean,\n}\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (unit-tested under Lune)\n\n-- How strongly to plant a foot given the gap between its sole and the ground below (negative = sunk in).\nfunction IKRig.plantWeight(gap: number, reach: number): number\n	if gap <= 0 then\n		return 1\n	end\n	if gap >= reach then\n		return 0\n	end\n	local fadeStart = reach * 0.5\n	if gap <= fadeStart then\n		return 1\n	end\n	return 1 - (gap - fadeStart) / (reach - fadeStart)\nend\n\n-- Exponential smoothing that is frame-rate independent.\nfunction IKRig.approach(current: number, goal: number, dt: number, halfLife: number): number\n	if halfLife <= 0 then\n		return goal\n	end\n	local k = 1 - 0.5 ^ (dt / halfLife)\n	return current + (goal - current) * k\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Runtime\n\nlocal RigMethods = {}\nRigMethods.__index = RigMethods\n\nlocal function targetFor(self: Rig, key: string): Attachment\n	local existing = self._targets[key]\n	if existing then\n		return existing\n	end\n	local a = Instance.new("Attachment")\n	a.Name = `RGbloxIK_{self.character.Name}_{key}`\n	a.Parent = workspace.Terrain\n	self._targets[key] = a\n	return a\nend\n\nlocal function controlFor(\n	self: Rig,\n	key: string,\n	kind: Enum.IKControlType,\n	chainRoot: string,\n	endEffector: string\n): IKControl?\n	local existing = self._controls[key]\n	if existing then\n		return existing\n	end\n	local root = self.character:FindFirstChild(chainRoot, true)\n	local effector = self.character:FindFirstChild(endEffector, true)\n	if not root or not effector then\n		return nil\n	end\n	local c = Instance.new("IKControl")\n	c.Name = `RGblox{key}`\n	c.Type = kind\n	c.ChainRoot = root\n	c.EndEffector = effector\n	c.Target = targetFor(self, key)\n	c.Weight = 0\n	c.SmoothTime = 0.05\n	c.Parent = self.humanoid\n	self._controls[key] = c\n	self._goals[key] = 0\n	return c\nend\n\nlocal function positionOf(target: (Vector3 | BasePart)?): Vector3?\n	if target == nil then\n		return nil\n	end\n	if typeof(target) == "Vector3" then\n		return target\n	end\n	return target.Position\nend\n\nlocal function stepFeet(self: Rig)\n	local params = RaycastParams.new()\n	params.FilterType = Enum.RaycastFilterType.Exclude\n	params.FilterDescendantsInstances = { self.character }\n	local state = self.humanoid:GetState()\n	local grounded = state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.Landed\n	local slow = self.humanoid.MoveDirection.Magnitude < 0.1\n	for _, side in { "Left", "Right" } do\n		local key = `{side}Foot`\n		local foot = self.character:FindFirstChild(`{side}Foot`)\n		local c = self._controls[key]\n		if c and foot and foot:IsA("BasePart") then\n			local origin = foot.Position + Vector3.new(0, 1.5, 0)\n			local hit = workspace:Raycast(origin, Vector3.new(0, -4, 0), params)\n			local goal = 0\n			if hit and grounded and slow then\n				local sole = foot.Position.Y - foot.Size.Y / 2\n				goal = IKRig.plantWeight(sole - hit.Position.Y, 1.2)\n				targetFor(self, key).WorldPosition = hit.Position + Vector3.new(0, foot.Size.Y / 2, 0)\n			end\n			self._goals[key] = goal\n		end\n	end\nend\n\nlocal function step(self: Rig, dt: number)\n	if self._destroyed then\n		return\n	end\n	if self._feet then\n		stepFeet(self)\n	end\n	if self._lookCamera then\n		local camera = workspace.CurrentCamera\n		if camera then\n			targetFor(self, "Look").WorldPosition = camera.CFrame.Position + camera.CFrame.LookVector * 60\n		end\n	end\n	for key, target in self._follow do\n		local pos = positionOf(target)\n		if pos then\n			targetFor(self, key).WorldPosition = pos\n		end\n	end\n	for key, c in self._controls do\n		c.Weight = IKRig.approach(c.Weight, self._goals[key] or 0, dt, 0.06)\n	end\nend\n\nfunction RigMethods.lookAt(self: Rig, target: (Vector3 | BasePart)?, weight: number?)\n	local c = controlFor(self, "Look", Enum.IKControlType.LookAt, if self.r15 then "UpperTorso" else "Torso", "Head")\n	if not c then\n		return\n	end\n	self._lookCamera = false\n	self._follow.Look = target\n	self._goals.Look = if target ~= nil then weight or 0.6 else 0\nend\n\nfunction RigMethods.lookAtCamera(self: Rig, enabled: boolean, weight: number?)\n	local c = controlFor(self, "Look", Enum.IKControlType.LookAt, if self.r15 then "UpperTorso" else "Torso", "Head")\n	if not c then\n		return\n	end\n	self._follow.Look = nil\n	self._lookCamera = enabled\n	self._goals.Look = if enabled then weight or 0.5 else 0\nend\n\nfunction RigMethods.footPlant(self: Rig, enabled: boolean)\n	if not self.r15 then\n		warn("[RGblox IKRig] foot planting needs an R15 character")\n		return\n	end\n	for _, side in { "Left", "Right" } do\n		controlFor(self, `{side}Foot`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`)\n		if not enabled then\n			self._goals[`{side}Foot`] = 0\n		end\n	end\n	self._feet = enabled\nend\n\nfunction RigMethods.reach(self: Rig, side: Side, target: (Vector3 | BasePart)?, weight: number?)\n	if not self.r15 then\n		warn("[RGblox IKRig] hand reach needs an R15 character")\n		return\n	end\n	local key = `{side}Hand`\n	local c = controlFor(self, key, Enum.IKControlType.Position, `{side}UpperArm`, `{side}Hand`)\n	if not c then\n		return\n	end\n	self._follow[key] = target\n	self._goals[key] = if target ~= nil then weight or 1 else 0\nend\n\nfunction RigMethods.destroy(self: Rig)\n	if self._destroyed then\n		return\n	end\n	self._destroyed = true\n	for _, conn in self._connections do\n		conn:Disconnect()\n	end\n	for _, c in self._controls do\n		c:Destroy()\n	end\n	for _, a in self._targets do\n		a:Destroy()\n	end\n	table.clear(self._controls)\n	table.clear(self._targets)\nend\n\nfunction IKRig.new(character: Model): Rig\n	local humanoid = character:FindFirstChildOfClass("Humanoid")\n	assert(humanoid, "[RGblox IKRig] character has no Humanoid")\n	local fields = {\n		character = character,\n		humanoid = humanoid,\n		r15 = humanoid.RigType == Enum.HumanoidRigType.R15,\n		_controls = {},\n		_targets = {},\n		_goals = {},\n		_follow = {},\n		_lookCamera = false,\n		_feet = false,\n		_connections = {},\n		_destroyed = false,\n	}\n	local self = (setmetatable(fields, RigMethods) :: any) :: Rig\n	table.insert(\n		self._connections,\n		game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n			step(self, dt)\n		end)\n	)\n	table.insert(\n		self._connections,\n		character.AncestryChanged:Connect(function(_child: Instance, parent: Instance?)\n			if parent == nil then\n				self:destroy()\n			end\n		end)\n	)\n	return self\nend\n\nreturn IKRig\n',
   SfxPlayer: '--!strict\n-- RGblox SfxPlayer (generated by sfx_build, static runtime; see ADR-014).\n-- Plays an RGblox sound kit through Roblox\'s Audio API on the client: each voice is an AudioPlayer wired to a bus\n-- fader (2D) or to an AudioEmitter at a part, attachment, model or position (3D). The kit\'s config ModuleScript\n-- (default ReplicatedStorage.Shared.Audio.SfxConfig) lists the cues; cues from the sound atlas play their region.\n--\n--   local SfxPlayer = require(ReplicatedStorage.Shared.RGblox.SfxPlayer)\n--   SfxPlayer.play("coin")                                -- 2D\n--   SfxPlayer.play("explosion", workspace.Crate)         -- 3D at a part (or an Attachment, Model, Vector3, CFrame)\n--   SfxPlayer.playMusic("theme", 2)                      -- crossfade over 2 s\n--   SfxPlayer.setVolume("music", 0.3, 1)                 -- bus volume, fade seconds\n--   SfxPlayer.duck("music", 0.4, 1.5)                    -- lower a bus for a moment\n--   SfxPlayer.bindButton(button)                         -- ui-click and ui-hover\n--   SfxPlayer.bindFootsteps(player.Character)            -- footsteps by floor material\n--   SfxPlayer.bindRemote(ReplicatedStorage.PlaySfx)      -- server: PlaySfx:FireAllClients("explosion", position)\n\nlocal SfxPlayer = {}\n\nexport type Asset = { id: string, region: { number }?, loopRegion: { number }? }\n\nexport type Cue = {\n	assets: { Asset },\n	category: string,\n	spatial: boolean,\n	volume: number,\n	pitch: number,\n	pitchJitter: number,\n	volumeJitter: number,\n	cooldown: number,\n	maxVoices: number,\n	priority: number,\n	loop: boolean,\n	rolloff: { number }?,\n	rolloffMode: string?,\n}\n\nexport type Config = {\n	version: number,\n	name: string?,\n	maxVoices: number,\n	buses: { [string]: number },\n	materials: { [string]: string },\n	cues: { [string]: Cue },\n}\n\nexport type PlayOptions = {\n	volume: number?,\n	pitch: number?,\n	fadeIn: number?,\n	loop: boolean?,\n}\n\nexport type Handle = {\n	cue: string,\n	stop: (fade: number?) -> (),\n	setVolume: (volume: number, fade: number?) -> (),\n	isPlaying: () -> boolean,\n}\n\nexport type VoiceInfo = { priority: number, started: number }\n\ntype Voice = {\n	cue: string,\n	priority: number,\n	started: number,\n	category: string,\n	spatial: boolean,\n	base: number,\n	player: AudioPlayer,\n	parts: { Instance },\n	done: boolean,\n	handle: Handle,\n}\n\nlocal BUSES = { "ui", "sfx", "ambience", "music" }\n\n-- Pure helpers (exported for tests) -----------------------------------------------------------------------------\n\nfunction SfxPlayer.semitonesToSpeed(semitones: number): number\n	return 2 ^ (semitones / 12)\nend\n\nfunction SfxPlayer.dbToGain(db: number): number\n	return 10 ^ (db / 20)\nend\n\n-- A value spread evenly in [-range, range] from u in [0, 1).\nfunction SfxPlayer.jitter(range: number, u: number): number\n	return (u * 2 - 1) * range\nend\n\n-- Index of the voice to replace for a new one of this priority: the lowest priority, then the oldest; nil when every\n-- voice outranks the new one.\nfunction SfxPlayer.pickSteal(voices: { VoiceInfo }, priority: number): number?\n	local best: number? = nil\n	for i, v in voices do\n		if v.priority <= priority then\n			local b = if best then voices[best] else nil\n			if not b or v.priority < b.priority or (v.priority == b.priority and v.started < b.started) then\n				best = i\n			end\n		end\n	end\n	return best\nend\n\nfunction SfxPlayer.coolingDown(last: number?, cooldown: number, now: number): boolean\n	return last ~= nil and cooldown > 0 and now - last < cooldown\nend\n\nfunction SfxPlayer.materialCue(materials: { [string]: string }, materialName: string): string\n	return materials[materialName] or materials.default or "footstep-stone"\nend\n\n-- Volume a bus applies: its level times any duck in progress.\nfunction SfxPlayer.busGain(buses: { [string]: number }, duck: { [string]: number }, bus: string): number\n	return (buses[bus] or 1) * (duck[bus] or 1)\nend\n\nfunction SfxPlayer.pickAsset(assets: { Asset }, u: number): Asset?\n	if #assets == 0 then\n		return nil\n	end\n	return assets[math.clamp(math.floor(u * #assets) + 1, 1, #assets)]\nend\n\n-- State ------------------------------------------------------------------------------------------------------------\n\nlocal config: Config? = nil\nlocal voices: { Voice } = {}\nlocal lastPlayed: { [string]: number } = {}\nlocal busLevel: { [string]: number } = {}\nlocal duck: { [string]: number } = {}\nlocal warned: { [string]: boolean } = {}\ntype Mixer = { folder: Folder, master: AudioFader, faders: { [string]: AudioFader }, output: AudioDeviceOutput }\n\nlocal mixer: Mixer? = nil\nlocal listenerChecked = false\nlocal music: Handle? = nil\n\nlocal function warnOnce(key: string, message: string)\n	if not warned[key] then\n		warned[key] = true\n		warn("[SfxPlayer] " .. message)\n	end\nend\n\nfunction SfxPlayer.setConfig(cfg: Config)\n	config = cfg\n	for bus, level in cfg.buses do\n		if busLevel[bus] == nil then\n			busLevel[bus] = level\n		end\n	end\nend\n\nlocal function ensureConfig(): Config?\n	if config then\n		return config\n	end\n	local rs = game:GetService("ReplicatedStorage")\n	local shared = rs:FindFirstChild("Shared")\n	local audio = shared and shared:FindFirstChild("Audio")\n	local module = audio and audio:FindFirstChild("SfxConfig")\n	if module and module:IsA("ModuleScript") then\n		local ok, cfg = pcall(require, module)\n		if ok and type(cfg) == "table" then\n			SfxPlayer.setConfig(cfg :: any)\n			return config\n		end\n	end\n	warnOnce("config", "no sound kit: call SfxPlayer.setConfig(require(<your SfxConfig>)) or write one with sfx_build")\n	return nil\nend\n\nlocal function wire(source: Instance, target: Instance, parent: Instance): Wire\n	local w = Instance.new("Wire")\n	w.SourceInstance = source\n	w.TargetInstance = target\n	w.Parent = parent\n	return w\nend\n\nlocal function effectiveBus(bus: string): number\n	return SfxPlayer.busGain(busLevel, duck, bus)\nend\n\nlocal function ensureMixer(): Mixer\n	local existing = mixer\n	if existing then\n		return existing\n	end\n	local soundService = game:GetService("SoundService")\n	local folder = Instance.new("Folder")\n	folder.Name = "RGbloxAudio"\n	local output = Instance.new("AudioDeviceOutput")\n	output.Name = "Output"\n	output.Parent = folder\n	local master = Instance.new("AudioFader")\n	master.Name = "Master"\n	master.Volume = effectiveBus("master")\n	master.Parent = folder\n	wire(master, output, folder)\n	local faders: { [string]: AudioFader } = {}\n	for _, bus in BUSES do\n		local f = Instance.new("AudioFader")\n		f.Name = bus\n		f.Volume = effectiveBus(bus)\n		f.Parent = folder\n		wire(f, master, folder)\n		faders[bus] = f\n	end\n	folder.Parent = soundService\n	local made: Mixer = { folder = folder, master = master, faders = faders, output = output }\n	mixer = made\n	return made\nend\n\n-- 3D needs an AudioListener. The engine makes one when SoundService.DefaultListenerLocation is Character or Camera;\n-- otherwise (None, or Default without voice chat) SfxPlayer makes one on the camera, wired to its own output.\nlocal function ensureListener()\n	if listenerChecked then\n		return\n	end\n	listenerChecked = true\n	local soundService = game:GetService("SoundService")\n	local loc = soundService.DefaultListenerLocation\n	if loc == Enum.ListenerLocation.Character or loc == Enum.ListenerLocation.Camera then\n		return\n	end\n	local camera = workspace.CurrentCamera\n	if not camera or camera:FindFirstChildOfClass("AudioListener") then\n		return\n	end\n	local m = ensureMixer()\n	local listener = Instance.new("AudioListener")\n	listener.Name = "RGbloxListener"\n	listener.Parent = camera\n	wire(listener, m.output, listener)\nend\n\nlocal function emitterParent(target: any): (Instance?, Instance?)\n	if typeof(target) == "Instance" then\n		if target:IsA("BasePart") or target:IsA("Attachment") then\n			return target, nil\n		end\n		if target:IsA("Model") then\n			local p = target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart", true)\n			return p, nil\n		end\n		return nil, nil\n	end\n	local position: Vector3? = nil\n	if typeof(target) == "Vector3" then\n		position = target\n	elseif typeof(target) == "CFrame" then\n		position = target.Position\n	end\n	if position then\n		local holder = Instance.new("Attachment")\n		holder.Name = "RGbloxSfx"\n		holder.WorldPosition = position\n		holder.Parent = workspace.Terrain\n		return holder, holder\n	end\n	return nil, nil\nend\n\nlocal function removeVoice(v: Voice)\n	if v.done then\n		return\n	end\n	v.done = true\n	local i = table.find(voices, v)\n	if i then\n		table.remove(voices, i)\n	end\n	for _, p in v.parts do\n		p:Destroy()\n	end\nend\n\nlocal function tweenVolume(player: AudioPlayer, to: number, fade: number?, after: (() -> ())?)\n	if not fade or fade <= 0 then\n		player.Volume = to\n		if after then\n			after()\n		end\n		return\n	end\n	local tween = game:GetService("TweenService")\n		:Create(player, TweenInfo.new(fade, Enum.EasingStyle.Sine), { Volume = to })\n	if after then\n		tween.Completed:Connect(after)\n	end\n	tween:Play()\nend\n\n-- Builds a voice\'s instance graph without playing it (exported for tests as SfxPlayer._buildVoice).\nlocal function buildVoice(name: string, cue: Cue, target: any, options: PlayOptions?): Voice?\n	local opts: PlayOptions = options or {}\n	local asset = SfxPlayer.pickAsset(cue.assets, math.random())\n	if not asset then\n		warnOnce("silent:" .. name, `cue {name} has no asset yet (record the sound atlas id with sfx_build)`)\n		return nil\n	end\n	local player = Instance.new("AudioPlayer")\n	player.Name = name\n	player.Asset = asset.id\n	local loop = if opts.loop ~= nil then opts.loop else cue.loop\n	player.Looping = loop\n	if asset.region then\n		player.PlaybackRegion = NumberRange.new(asset.region[1], asset.region[2])\n		player.TimePosition = asset.region[1]\n	end\n	if asset.loopRegion then\n		player.LoopRegion = NumberRange.new(asset.loopRegion[1], asset.loopRegion[2])\n	end\n	player.PlaybackSpeed = cue.pitch\n		* (opts.pitch or 1)\n		* SfxPlayer.semitonesToSpeed(SfxPlayer.jitter(cue.pitchJitter, math.random()))\n	local base = cue.volume * (opts.volume or 1) * SfxPlayer.dbToGain(SfxPlayer.jitter(cue.volumeJitter, math.random()))\n	local parts: { Instance } = { player }\n	local spatial = cue.spatial and target ~= nil\n	if spatial then\n		local parent, holder = emitterParent(target)\n		if not parent then\n			player:Destroy()\n			warnOnce("target:" .. name, `cue {name}: target is not a part, attachment, model or position; playing 2D`)\n			return buildVoice(name, cue, nil, options)\n		end\n		ensureListener()\n		local emitter = Instance.new("AudioEmitter")\n		emitter.Name = name\n		local rolloff = cue.rolloff or { 10, 120 }\n		emitter.DistanceAttenuationMode = (Enum.DistanceAttenuationMode :: any)[cue.rolloffMode or "InverseTapered"]\n		emitter.DistanceAttenuationBounds = NumberRange.new(rolloff[1], rolloff[2])\n		emitter.Parent = parent\n		player.Parent = emitter\n		wire(player, emitter, emitter)\n		player.Volume = base * effectiveBus(cue.category) * effectiveBus("master")\n		table.insert(parts, emitter)\n		if holder then\n			table.insert(parts, holder)\n		end\n	else\n		local m = ensureMixer()\n		local fader = m.faders[cue.category] or m.faders.sfx\n		player.Volume = base\n		player.Parent = m.folder\n		wire(player, fader, player)\n	end\n	local voice: Voice\n	voice = {\n		cue = name,\n		priority = cue.priority,\n		started = os.clock(),\n		category = cue.category,\n		spatial = spatial,\n		base = base,\n		player = player,\n		parts = parts,\n		done = false,\n		handle = {\n			cue = name,\n			stop = function(fade: number?)\n				if voice.done then\n					return\n				end\n				tweenVolume(player, 0, fade, function()\n					player:Stop()\n					removeVoice(voice)\n				end)\n			end,\n			setVolume = function(volume: number, fade: number?)\n				voice.base = cue.volume * volume\n				local to = voice.base\n					* (if voice.spatial then effectiveBus(voice.category) * effectiveBus("master") else 1)\n				tweenVolume(player, to, fade)\n			end,\n			isPlaying = function()\n				return not voice.done\n			end,\n		},\n	}\n	return voice\nend\n\nlocal function refreshSpatial()\n	for _, v in voices do\n		if v.spatial and not v.done then\n			v.player.Volume = v.base * effectiveBus(v.category) * effectiveBus("master")\n		end\n	end\nend\n\nlocal function makeRoom(name: string, cue: Cue, cfg: Config): boolean\n	local same: { VoiceInfo } = {}\n	local sameVoices: { Voice } = {}\n	for _, v in voices do\n		if v.cue == name then\n			table.insert(same, { priority = v.priority, started = v.started })\n			table.insert(sameVoices, v)\n		end\n	end\n	if #sameVoices >= math.max(1, cue.maxVoices) then\n		local oldest = SfxPlayer.pickSteal(same, math.huge)\n		if oldest then\n			sameVoices[oldest].handle.stop(0.03)\n		end\n	end\n	if #voices >= math.max(1, cfg.maxVoices) then\n		local all: { VoiceInfo } = {}\n		for _, v in voices do\n			table.insert(all, { priority = v.priority, started = v.started })\n		end\n		local i = SfxPlayer.pickSteal(all, cue.priority)\n		if not i then\n			return false\n		end\n		voices[i].handle.stop(0.03)\n	end\n	return true\nend\n\n-- Playback -----------------------------------------------------------------------------------------------------------\n\nfunction SfxPlayer.play(name: string, target: any?, options: PlayOptions?): Handle?\n	local cfg = ensureConfig()\n	if not cfg then\n		return nil\n	end\n	local cue = cfg.cues[name]\n	if not cue then\n		warnOnce("cue:" .. name, `unknown cue {name}`)\n		return nil\n	end\n	local now = os.clock()\n	if SfxPlayer.coolingDown(lastPlayed[name], cue.cooldown, now) then\n		return nil\n	end\n	if not makeRoom(name, cue, cfg) then\n		return nil\n	end\n	local voice = buildVoice(name, cue, target, options)\n	if not voice then\n		return nil\n	end\n	lastPlayed[name] = now\n	table.insert(voices, voice)\n	local fadeIn = options and options.fadeIn\n	if fadeIn and fadeIn > 0 then\n		local to = voice.player.Volume\n		voice.player.Volume = 0\n		tweenVolume(voice.player, to, fadeIn)\n	end\n	voice.player.Ended:Connect(function()\n		if not voice.player.Looping then\n			removeVoice(voice)\n		end\n	end)\n	voice.player:Play()\n	return voice.handle\nend\n\nfunction SfxPlayer.stopAll(category: string?, fade: number?)\n	for _, v in table.clone(voices) do\n		if category == nil or v.category == category then\n			v.handle.stop(fade)\n		end\n	end\nend\n\nfunction SfxPlayer.setVolume(bus: string, volume: number, fade: number?)\n	busLevel[bus] = math.max(0, volume)\n	local m = mixer\n	if m then\n		local fader = if bus == "master" then m.master else m.faders[bus]\n		if fader then\n			local to = effectiveBus(bus)\n			if fade and fade > 0 then\n				game:GetService("TweenService"):Create(fader, TweenInfo.new(fade), { Volume = to }):Play()\n			else\n				fader.Volume = to\n			end\n		end\n	end\n	refreshSpatial()\nend\n\nfunction SfxPlayer.getVolume(bus: string): number\n	return busLevel[bus] or 1\nend\n\n-- Lowers a bus to `amount` of its level for `duration` seconds (music under a cutscene line, say), then restores it.\nfunction SfxPlayer.duck(bus: string, amount: number, duration: number, fade: number?)\n	duck[bus] = math.clamp(amount, 0, 1)\n	SfxPlayer.setVolume(bus, SfxPlayer.getVolume(bus), fade or 0.2)\n	task.delay(duration, function()\n		duck[bus] = nil\n		SfxPlayer.setVolume(bus, SfxPlayer.getVolume(bus), fade or 0.4)\n	end)\nend\n\nfunction SfxPlayer.playMusic(name: string, fade: number?): Handle?\n	local old = music\n	local h = SfxPlayer.play(name, nil, { loop = true, fadeIn = fade or 1.5 })\n	if h then\n		if old then\n			old.stop(fade or 1.5)\n		end\n		music = h\n	end\n	return h\nend\n\nfunction SfxPlayer.stopMusic(fade: number?)\n	if music then\n		music.stop(fade or 1.5)\n		music = nil\n	end\nend\n\nfunction SfxPlayer.footstep(material: EnumItem | string, target: any?): Handle?\n	local cfg = ensureConfig()\n	if not cfg then\n		return nil\n	end\n	local materialName = if typeof(material) == "EnumItem" then material.Name else tostring(material)\n	return SfxPlayer.play(SfxPlayer.materialCue(cfg.materials, materialName), target)\nend\n\n-- Footsteps from movement: one step per `stride` studs walked on the ground (default 4.5).\nfunction SfxPlayer.bindFootsteps(character: Model, options: { stride: number? }?): () -> ()\n	local humanoid = character:FindFirstChildOfClass("Humanoid")\n	local root = character:FindFirstChild("HumanoidRootPart")\n	if not humanoid or not root or not root:IsA("BasePart") then\n		warnOnce("footsteps", "bindFootsteps needs a character with a Humanoid and a HumanoidRootPart")\n		return function() end\n	end\n	local stride = (options and options.stride) or 4.5\n	local travelled = 0\n	local last = root.Position\n	local conn = game:GetService("RunService").Heartbeat:Connect(function()\n		local pos = root.Position\n		local flat = Vector3.new(pos.X - last.X, 0, pos.Z - last.Z).Magnitude\n		last = pos\n		if humanoid.FloorMaterial == Enum.Material.Air then\n			return\n		end\n		travelled += flat\n		if travelled >= stride then\n			travelled = 0\n			SfxPlayer.footstep(humanoid.FloorMaterial, root)\n		end\n	end)\n	return function()\n		conn:Disconnect()\n	end\nend\n\n-- ui-click on Activated and ui-hover on MouseEnter (or the cues given).\nfunction SfxPlayer.bindButton(button: GuiButton, cues: { click: string?, hover: string? }?): () -> ()\n	local click = (cues and cues.click) or "ui-click"\n	local hover = cues and cues.hover or "ui-hover"\n	local a = button.Activated:Connect(function()\n		SfxPlayer.play(click)\n	end)\n	local b = button.MouseEnter:Connect(function()\n		if hover ~= "" then\n			SfxPlayer.play(hover)\n		end\n	end)\n	return function()\n		a:Disconnect()\n		b:Disconnect()\n	end\nend\n\n-- Plays sounds the server asks for: remote:FireAllClients(cue, target?, options?). Unknown cues are ignored.\nfunction SfxPlayer.bindRemote(remote: RemoteEvent): () -> ()\n	local conn = remote.OnClientEvent:Connect(function(name: any, target: any, options: any)\n		local cfg = ensureConfig()\n		if type(name) == "string" and cfg and cfg.cues[name] then\n			SfxPlayer.play(name, target, if type(options) == "table" then options else nil)\n		end\n	end)\n	return function()\n		conn:Disconnect()\n	end\nend\n\n-- Asks the engine to fetch the assets of these cues (all cues when nil) ahead of time.\nfunction SfxPlayer.preload(names: { string }?)\n	local cfg = ensureConfig()\n	if not cfg then\n		return\n	end\n	local ids: { string } = {}\n	local seen: { [string]: boolean } = {}\n	for name, cue in cfg.cues do\n		if names == nil or table.find(names, name) then\n			for _, a in cue.assets do\n				if not seen[a.id] then\n					seen[a.id] = true\n					table.insert(ids, a.id)\n				end\n			end\n		end\n	end\n	local ok, err = pcall(function()\n		game:GetService("ContentProvider"):PreloadAsync(ids :: any)\n	end)\n	if not ok then\n		warnOnce("preload", "preload failed: " .. tostring(err))\n	end\nend\n\nfunction SfxPlayer.activeCount(): number\n	return #voices\nend\n\nSfxPlayer._buildVoice = function(name: string, cue: Cue, target: any): { player: AudioPlayer, parts: { Instance } }?\n	local v = buildVoice(name, cue, target, nil)\n	return if v then { player = v.player, parts = v.parts } else nil\nend\n\nreturn SfxPlayer\n',
-  VfxPlayer: '--!strict\n-- RGblox VfxPlayer (generated by vfx_build, static runtime; see ADR-011).\n-- Plays RGblox VFX templates: an invisible root Part whose RGbloxVfx attribute holds the timeline, scalability tiers\n-- and cleanup data. Templates live in a library Folder as parts (.model.json) or as Luau builder ModuleScripts.\n--\n--   local VfxPlayer = require(path.to.VfxPlayer)\n--   VfxPlayer.setLibrary(ReplicatedStorage.Shared.VFX)\n--   local fx = VfxPlayer.play("hit-spark", enemy.HumanoidRootPart, { scale = 1.5 })\n--   local aura = VfxPlayer.play("MutationAuraGold", pet.PrimaryPart, { follow = true })\n--   aura.stop()\n--   VfxPlayer.projectile("fireball", hand, enemy.HumanoidRootPart, { speed = 70, impact = "explosion" })\n\nlocal VfxPlayer = {}\n\nexport type Quality = "low" | "medium" | "high"\n\nexport type TimelineEvent = {\n	t: number,\n	type: string,\n	target: string?,\n	count: number?,\n	prop: string?,\n	to: number?,\n	duration: number?,\n	easing: string?,\n	direction: string?,\n	magnitude: number?,\n	frequency: number?,\n	brightness: number?,\n	color: { number }?,\n	soundId: string?,\n	cue: string?,\n	volume: number?,\n	amount: number?,\n	every: number?,\n	minQuality: string?,\n}\n\nexport type Meta = {\n	v: number,\n	loop: boolean,\n	duration: number,\n	maxLifetime: number,\n	cullDistance: number,\n	scalability: { [string]: number },\n	orient: { number }?,\n	follow: boolean?,\n	timeline: { TimelineEvent },\n}\n\nexport type Scheduled = { t: number, every: number?, event: TimelineEvent }\n\nexport type PlayOptions = {\n	scale: number?,\n	intensity: number?,\n	duration: number?,\n	color: Color3?,\n	follow: boolean?,\n	offset: CFrame?,\n	to: (Vector3 | BasePart)?,\n	parent: Instance?,\n	quality: Quality?,\n}\n\nexport type ProjectileOptions = {\n	speed: number?,\n	arc: number?,\n	impact: string?,\n	impactOptions: PlayOptions?,\n	maxTime: number?,\n	onArrive: ((position: Vector3) -> ())?,\n	scale: number?,\n	intensity: number?,\n	color: Color3?,\n	quality: Quality?,\n	parent: Instance?,\n}\n\nexport type Handle = {\n	name: string,\n	root: BasePart,\n	stop: (immediate: boolean?) -> (),\n	setTarget: (to: Vector3 | BasePart) -> (),\n	isPlaying: () -> boolean,\n}\n\ntype Active = {\n	handle: Handle,\n	loop: boolean,\n	started: number,\n}\n\nlocal QUALITY_RANK: { [string]: number } = { low = 1, medium = 2, high = 3 }\n\nlocal library: Instance? = nil\nlocal quality: Quality = "high"\nlocal budget = 24\nlocal shakeEnabled = true\nlocal templates: { [string]: BasePart } = {}\nlocal metaCache: { [BasePart]: Meta } = {}\nlocal active: { Active } = {}\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (no Roblox services; unit-tested under Lune)\n\nfunction VfxPlayer.templateName(name: string): string\n	if not string.find(name, "-", 1, true) then\n		return name\n	end\n	local parts = string.split(name, "-")\n	for i, part in parts do\n		parts[i] = string.upper(string.sub(part, 1, 1)) .. string.sub(part, 2)\n	end\n	return table.concat(parts)\nend\n\nfunction VfxPlayer.qualityMultiplier(meta: Meta, q: Quality): number\n	local m = meta.scalability and meta.scalability[q]\n	if typeof(m) ~= "number" then\n		return 1\n	end\n	return math.clamp(m, 0, 1)\nend\n\nfunction VfxPlayer.scaledCount(count: number, mult: number): number\n	if count <= 0 then\n		return 0\n	end\n	return math.max(1, math.floor(count * mult + 0.5))\nend\n\nfunction VfxPlayer.compileTimeline(meta: Meta, q: Quality): { Scheduled }\n	local rank = QUALITY_RANK[q] or 3\n	local out: { Scheduled } = {}\n	local events: { TimelineEvent } = meta.timeline or {}\n	for _, ev in events do\n		local need = ev.minQuality and QUALITY_RANK[ev.minQuality] or 1\n		if rank >= need then\n			local every = if meta.loop and ev.every and ev.every > 0 then ev.every else nil\n			table.insert(out, { t = math.max(0, ev.t or 0), every = every, event = ev })\n		end\n	end\n	table.sort(out, function(a: Scheduled, b: Scheduled): boolean\n		return a.t < b.t\n	end)\n	return out\nend\n\n-- Events whose occurrence time falls in [from, to). Repeating events can occur more than once per window (capped).\nfunction VfxPlayer.occurrences(timeline: { Scheduled }, from: number, to: number): { TimelineEvent }\n	local out: { TimelineEvent } = {}\n	for _, s in timeline do\n		local every = s.every\n		if every then\n			local k = if from > s.t then math.ceil((from - s.t) / every - 1e-9) else 0\n			local n = 0\n			while s.t + k * every < to and n < 8 do\n				if s.t + k * every >= from then\n					table.insert(out, s.event)\n				end\n				k += 1\n				n += 1\n			end\n		elseif s.t >= from and s.t < to then\n			table.insert(out, s.event)\n		end\n	end\n	return out\nend\n\n-- Seconds after start at which a one-shot system is destroyed (duration plus the longest particle lifetime).\nfunction VfxPlayer.cleanupTime(meta: Meta, duration: number?): number\n	local d = duration or meta.duration or 0\n	return d + (meta.maxLifetime or 0) + 0.1\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Configuration\n\n-- What a timeline sound event plays: a SfxPlayer cue (ADR-014), else a raw sound id; nil when it names neither.\nfunction VfxPlayer.soundAction(ev: TimelineEvent): (string?, string?)\n	if ev.cue and ev.cue ~= "" then\n		return "cue", ev.cue\n	end\n	if ev.soundId and ev.soundId ~= "" then\n		return "id", ev.soundId\n	end\n	return nil, nil\nend\n\nlocal sfxModule: any = nil\nlocal sfxLooked = false\n\n-- Lets VfxPlayer play sound cues through a SfxPlayer other than the one next to it.\n-- One step of a projectile flying from `from` to `to` at `speed` studs/s: returns the new position (x, y, z), the\n-- distance travelled along the line, and whether it arrived. `arc` lifts the path into a parabola that peaks `arc`\n-- studs above the line halfway. Reads only X/Y/Z, so `to` may move between steps (homing).\nfunction VfxPlayer._projectileStep(\n	from: Vector3,\n	to: Vector3,\n	travelled: number,\n	speed: number,\n	dt: number,\n	arc: number\n): (number, number, number, number, boolean)\n	local dx, dy, dz = to.X - from.X, to.Y - from.Y, to.Z - from.Z\n	local distance = math.sqrt(dx * dx + dy * dy + dz * dz)\n	local moved = travelled + math.max(0, speed) * math.max(0, dt)\n	if distance < 1e-3 or moved >= distance then\n		return to.X, to.Y, to.Z, distance, true\n	end\n	local f = moved / distance\n	local lift = arc * 4 * f * (1 - f)\n	return from.X + dx * f, from.Y + dy * f + lift, from.Z + dz * f, moved, false\nend\n\nfunction VfxPlayer.setSfx(module: any)\n	sfxModule = module\n	sfxLooked = true\nend\n\nlocal function sfxPlayer(): any\n	if not sfxLooked then\n		sfxLooked = true\n		local here: any = script\n		local sibling = if typeof(here) == "Instance" and here.Parent\n			then here.Parent:FindFirstChild("SfxPlayer")\n			else nil\n		if sibling and sibling:IsA("ModuleScript") then\n			local ok, m = pcall(require, sibling)\n			if ok then\n				sfxModule = m\n			end\n		end\n	end\n	return sfxModule\nend\n\nfunction VfxPlayer.setLibrary(folder: Instance)\n	library = folder\n	table.clear(templates)\nend\n\nfunction VfxPlayer.setQuality(q: Quality)\n	quality = q\nend\n\nfunction VfxPlayer.getQuality(): Quality\n	return quality\nend\n\n-- Picks a tier from the player\'s graphics level (client only; keeps the current tier elsewhere).\nfunction VfxPlayer.autoQuality(): Quality\n	local ok, level = pcall(function(): number\n		local gameSettings = UserSettings():GetService("UserGameSettings")\n		return gameSettings.SavedQualityLevel.Value\n	end)\n	if ok and typeof(level) == "number" and level > 0 then\n		quality = if level <= 3 then "low" elseif level <= 7 then "medium" else "high"\n	end\n	return quality\nend\n\nfunction VfxPlayer.setBudget(maxActive: number)\n	budget = math.max(1, math.floor(maxActive))\nend\n\n-- Camera shake can be turned off for motion-sensitive players.\nfunction VfxPlayer.setShakeEnabled(enabled: boolean)\n	shakeEnabled = enabled\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Template resolution\n\nlocal function findIn(root: Instance, name: string): Instance?\n	return root:FindFirstChild(name, true)\nend\n\nlocal function defaultLibrary(): Instance?\n	local rs = game:GetService("ReplicatedStorage")\n	local shared = rs:FindFirstChild("Shared")\n	local vfx = shared and shared:FindFirstChild("VFX") or rs:FindFirstChild("VFX")\n	return vfx\nend\n\nlocal function resolve(name: string): BasePart?\n	local key = VfxPlayer.templateName(name)\n	local cached = templates[key]\n	if cached then\n		return cached\n	end\n	local lib = library or defaultLibrary()\n	if not lib then\n		return nil\n	end\n	local found = findIn(lib, key) or findIn(lib, key .. "Builder")\n	local template: BasePart? = nil\n	if found and found:IsA("BasePart") then\n		template = found\n	elseif found and found:IsA("ModuleScript") then\n		local ok, builder = pcall(function(): any\n			return require(found) :: any\n		end)\n		if ok and type(builder) == "function" then\n			local built = (builder :: (Instance?) -> Instance)(nil)\n			if built:IsA("BasePart") then\n				template = built\n			end\n		end\n	end\n	if template then\n		templates[key] = template\n	end\n	return template\nend\n\nlocal function readMeta(template: BasePart): Meta\n	local cached = metaCache[template]\n	if cached then\n		return cached\n	end\n	local raw = template:GetAttribute("RGbloxVfx")\n	local meta: Meta = {\n		v = 1,\n		loop = false,\n		duration = 1,\n		maxLifetime = 1,\n		cullDistance = 400,\n		scalability = {},\n		timeline = {},\n	}\n	if type(raw) == "string" then\n		local ok, decoded = pcall(function(): any\n			return game:GetService("HttpService"):JSONDecode(raw)\n		end)\n		if ok and type(decoded) == "table" then\n			meta = decoded :: Meta\n		end\n	end\n	metaCache[template] = meta\n	return meta\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Instance helpers\n\n-- Clone keeps references inside the copy; the Rojo_* attributes are a fallback when a template lost them.\nlocal function bindRefs(root: Instance)\n	local byId: { [string]: Instance } = {}\n	for _, d in root:GetDescendants() do\n		local id = d:GetAttribute("Rojo_Id")\n		if type(id) == "string" then\n			byId[id] = d\n		end\n	end\n	local rid = root:GetAttribute("Rojo_Id")\n	if type(rid) == "string" then\n		byId[rid] = root\n	end\n	for _, d in root:GetDescendants() do\n		for key, value in d:GetAttributes() do\n			if type(value) == "string" and string.sub(key, 1, 12) == "Rojo_Target_" then\n				local prop = string.sub(key, 13)\n				local target = byId[value]\n				if target then\n					pcall(function()\n						if (d :: any)[prop] == nil then\n							(d :: any)[prop] = target\n						end\n					end)\n				end\n			end\n		end\n	end\nend\n\nlocal function scaleNumberSequence(seq: NumberSequence, k: number): NumberSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, NumberSequenceKeypoint.new(kp.Time, kp.Value * k, kp.Envelope * k))\n	end\n	return NumberSequence.new(points)\nend\n\nlocal function tintSequence(seq: ColorSequence, color: Color3): ColorSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, ColorSequenceKeypoint.new(kp.Time, kp.Value:Lerp(color, 0.7)))\n	end\n	return ColorSequence.new(points)\nend\n\nlocal function applyScale(root: BasePart, k: number)\n	if math.abs(k - 1) < 1e-3 then\n		return\n	end\n	root.Size *= k\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") then\n			d.Position *= k\n		elseif d:IsA("ParticleEmitter") then\n			d.Size = scaleNumberSequence(d.Size, k)\n			d.Speed = NumberRange.new(d.Speed.Min * k, d.Speed.Max * k)\n			d.Acceleration *= k\n		elseif d:IsA("Beam") then\n			d.Width0 *= k\n			d.Width1 *= k\n			d.CurveSize0 *= k\n			d.CurveSize1 *= k\n		elseif d:IsA("PointLight") or d:IsA("SpotLight") then\n			local light = d :: any\n			light.Range = math.min(60, light.Range * k)\n		elseif d:IsA("BasePart") then\n			d.Size *= k\n			local offset = root.CFrame:ToObjectSpace(d.CFrame)\n			d.CFrame = root.CFrame * (offset - offset.Position + offset.Position * k)\n		end\n	end\nend\n\nlocal function applyTint(root: BasePart, color: Color3)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n			local fx = d :: any\n			fx.Color = tintSequence(fx.Color, color)\n		elseif d:IsA("Light") or d:IsA("BasePart") then\n			local colored = d :: any\n			colored.Color = colored.Color:Lerp(color, 0.7)\n		end\n	end\nend\n\nlocal function applyRates(root: BasePart, mult: number, intensity: number)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") then\n			d.Rate *= mult\n		elseif d:IsA("Light") then\n			local base = d:GetAttribute("RGbloxBaseBrightness")\n			local b = (if type(base) == "number" then base else d.Brightness) * intensity\n			d:SetAttribute("RGbloxBaseBrightness", b)\n			if d.Brightness > 0 then\n				d.Brightness = b\n			end\n		end\n	end\n	if math.abs(intensity - 1) > 1e-3 then\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") then\n				d.Rate *= intensity\n			end\n		end\n	end\nend\n\nlocal function findTarget(root: Instance, name: string?): Instance?\n	if not name then\n		return nil\n	end\n	if root.Name == name then\n		return root\n	end\n	return root:FindFirstChild(name, true)\nend\n\nlocal function easing(styleName: string?, directionName: string?): (Enum.EasingStyle, Enum.EasingDirection)\n	local style = Enum.EasingStyle.Quad\n	local direction = Enum.EasingDirection.Out\n	pcall(function()\n		local s = (Enum.EasingStyle :: any)[styleName or "Quad"]\n		if s then\n			style = s\n		end\n	end)\n	pcall(function()\n		local d = (Enum.EasingDirection :: any)[directionName or "Out"]\n		if d then\n			direction = d\n		end\n	end)\n	return style, direction\nend\n\nlocal function modelOf(target: Instance?): Instance?\n	local node = target\n	while node and not node:IsA("Model") do\n		node = node.Parent\n	end\n	return node or target\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Camera shake (client only)\n\ntype Shake = { magnitude: number, frequency: number, started: number, duration: number, seed: number }\nlocal shakes: { Shake } = {}\nlocal shakeBound = false\n\nlocal function stepShake()\n	local camera = workspace.CurrentCamera\n	local now = os.clock()\n	local ox, oy, rz = 0, 0, 0\n	for i = #shakes, 1, -1 do\n		local s = shakes[i]\n		local age = now - s.started\n		if age >= s.duration then\n			table.remove(shakes, i)\n		else\n			local fade = 1 - age / s.duration\n			local t = age * s.frequency\n			ox += math.noise(t, s.seed, 0) * s.magnitude * fade\n			oy += math.noise(s.seed, t, 0) * s.magnitude * fade\n			rz += math.noise(0, s.seed, t) * s.magnitude * fade * 0.02\n		end\n	end\n	if camera and (ox ~= 0 or oy ~= 0) then\n		camera.CFrame = camera.CFrame * CFrame.new(ox, oy, 0) * CFrame.Angles(0, 0, rz)\n	end\n	if #shakes == 0 and shakeBound then\n		shakeBound = false\n		game:GetService("RunService"):UnbindFromRenderStep("RGbloxVfxShake")\n	end\nend\n\nlocal function addShake(origin: Vector3, magnitude: number, duration: number, frequency: number)\n	local runService = game:GetService("RunService")\n	if not shakeEnabled or not runService:IsClient() then\n		return\n	end\n	local camera = workspace.CurrentCamera\n	if not camera then\n		return\n	end\n	local distance = (camera.CFrame.Position - origin).Magnitude\n	local falloff = math.clamp(1 - distance / 80, 0, 1)\n	if falloff <= 0 then\n		return\n	end\n	table.insert(shakes, {\n		magnitude = magnitude * falloff,\n		frequency = frequency,\n		started = os.clock(),\n		duration = duration,\n		seed = math.random() * 100,\n	})\n	if not shakeBound then\n		shakeBound = true\n		runService:BindToRenderStep("RGbloxVfxShake", Enum.RenderPriority.Camera.Value + 1, stepShake)\n	end\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Playback\n\nlocal function container(): Instance\n	local folder = workspace:FindFirstChild("RGbloxVFX")\n	if not folder then\n		local f = Instance.new("Folder")\n		f.Name = "RGbloxVFX"\n		f.Parent = workspace\n		folder = f\n	end\n	return folder :: Instance\nend\n\nlocal function enforceBudget()\n	while #active >= budget do\n		local victim = 1\n		for i, a in active do\n			if not a.loop then\n				victim = i\n				break\n			end\n		end\n		local a = table.remove(active, victim)\n		if a then\n			a.handle.stop(true)\n		end\n	end\nend\n\nlocal function placementOf(target: any): (CFrame?, BasePart?)\n	if typeof(target) == "Vector3" then\n		return CFrame.new(target), nil\n	elseif typeof(target) == "CFrame" then\n		return target, nil\n	elseif typeof(target) == "Instance" then\n		if target:IsA("BasePart") then\n			return target.CFrame, target\n		elseif target:IsA("Attachment") then\n			local parent = target.Parent\n			return target.WorldCFrame, if parent and parent:IsA("BasePart") then parent else nil\n		elseif target:IsA("Model") then\n			return target:GetPivot(), target.PrimaryPart\n		end\n	end\n	return nil, nil\nend\n\n-- Plays a VFX template at a BasePart, Attachment, Model, Vector3 or CFrame. Returns nil when the template is missing\n-- or the effect is culled by distance.\nfunction VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handle?\n	local opts: PlayOptions = options or {}\n	local template = resolve(name)\n	if not template then\n		warn(`[RGblox VfxPlayer] no VFX template named {name} (call VfxPlayer.setLibrary)`)\n		return nil\n	end\n	local meta = readMeta(template)\n	local placement, anchor = placementOf(target)\n	if not placement then\n		warn(`[RGblox VfxPlayer] cannot place {name}: target must be a BasePart, Attachment, Model, Vector3 or CFrame`)\n		return nil\n	end\n	local camera = workspace.CurrentCamera\n	local isClient = game:GetService("RunService"):IsClient()\n	if isClient and camera and meta.cullDistance and meta.cullDistance > 0 then\n		if (camera.CFrame.Position - placement.Position).Magnitude > meta.cullDistance then\n			return nil\n		end\n	end\n	enforceBudget()\n\n	local q: Quality = opts.quality or quality\n	local mult = VfxPlayer.qualityMultiplier(meta, q)\n	local intensity = opts.intensity or 1\n	local root = template:Clone()\n	bindRefs(root)\n	applyScale(root, opts.scale or 1)\n	if opts.color then\n		applyTint(root, opts.color)\n	end\n	applyRates(root, mult, intensity)\n\n	local orient = meta.orient\n	local offset = opts.offset or CFrame.identity\n	if orient then\n		offset *= CFrame.Angles(math.rad(orient[1] or 0), math.rad(orient[2] or 0), math.rad(orient[3] or 0))\n	end\n	root.CFrame = placement * offset\n	local follow = if opts.follow ~= nil then opts.follow else (meta.follow == true or meta.loop == true)\n	if follow and anchor then\n		root.Anchored = false\n		local weld = Instance.new("WeldConstraint")\n		weld.Part0 = anchor\n		weld.Part1 = root\n		weld.Parent = root\n	end\n	root.Parent = opts.parent or container()\n\n	local ends: { Attachment } = {}\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") and d:GetAttribute("RGbloxEnd") == true then\n			table.insert(ends, d)\n		end\n	end\n	local endTarget: (Vector3 | BasePart)? = opts.to\n	local function placeEnds()\n		local et = endTarget\n		if et == nil then\n			return\n		end\n		local pos = if typeof(et) == "Vector3" then et else et.Position\n		for _, a in ends do\n			a.WorldPosition = pos\n		end\n	end\n	placeEnds()\n\n	local timeline = VfxPlayer.compileTimeline(meta, q)\n	local duration = opts.duration or meta.duration or 0\n	local loop = meta.loop == true and opts.duration == nil\n	local started = os.clock()\n	local elapsed = 0\n	local playing = true\n	local stopping = false\n	type Jitter = {\n		beam: Beam,\n		base0: number,\n		base1: number,\n		amount: number,\n		untilT: number,\n		period: number,\n		next: number,\n	}\n	local jitters: { Jitter } = {}\n	local tweenService = game:GetService("TweenService")\n	local connection: RBXScriptConnection? = nil\n\n	local function emitters(): { Instance }\n		local out: { Instance } = {}\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n				table.insert(out, d)\n			end\n		end\n		return out\n	end\n\n	local function finish()\n		playing = false\n		if connection then\n			connection:Disconnect()\n			connection = nil\n		end\n		for i, a in active do\n			if a.handle.root == root then\n				table.remove(active, i)\n				break\n			end\n		end\n		root:Destroy()\n	end\n\n	local handle: Handle\n	local function stop(immediate: boolean?)\n		if not playing then\n			return\n		end\n		if immediate then\n			finish()\n			return\n		end\n		if stopping then\n			return\n		end\n		stopping = true\n		for _, e in emitters() do\n			(e :: any).Enabled = false\n		end\n		for _, d in root:GetDescendants() do\n			if d:IsA("Light") then\n				tweenService:Create(d, TweenInfo.new(0.25), { Brightness = 0 }):Play()\n			end\n		end\n		task.delay((meta.maxLifetime or 0) + 0.1, finish)\n	end\n\n	local function run(ev: TimelineEvent)\n		local kind = ev.type\n		local inst = findTarget(root, ev.target)\n		if kind == "burst" then\n			if inst and inst:IsA("ParticleEmitter") then\n				inst:Emit(VfxPlayer.scaledCount(ev.count or 10, mult))\n			end\n		elseif kind == "enable" or kind == "disable" then\n			if inst then\n				pcall(function()\n					(inst :: any).Enabled = kind == "enable"\n				end)\n			end\n		elseif kind == "tween" then\n			if inst and ev.prop and ev.to ~= nil then\n				local style, direction = easing(ev.easing, ev.direction)\n				local reverses = ev.every ~= nil and loop\n				local info = TweenInfo.new(ev.duration or 0.3, style, direction, 0, reverses)\n				pcall(function()\n					tweenService:Create(inst, info, { [ev.prop :: string] = ev.to }):Play()\n				end)\n			end\n		elseif kind == "flash" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local rest = if loop and type(base) == "number" then base else 0\n				inst.Enabled = true\n				inst.Brightness = (ev.brightness or 2) * intensity\n				local info = TweenInfo.new(ev.duration or 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(inst, info, { Brightness = rest }):Play()\n			end\n		elseif kind == "shake" then\n			addShake(root.Position, (ev.magnitude or 0.3) * (opts.scale or 1), ev.duration or 0.2, ev.frequency or 18)\n		elseif kind == "highlight" then\n			local adornee = modelOf(anchor)\n			if adornee then\n				local c = ev.color\n				local color = if c then Color3.new(c[1] or 1, c[2] or 1, c[3] or 1) else Color3.new(1, 1, 1)\n				local h = Instance.new("Highlight")\n				h.FillColor = opts.color or color\n				h.OutlineColor = opts.color or color\n				h.FillTransparency = 0.45\n				h.OutlineTransparency = 0\n				h.DepthMode = Enum.HighlightDepthMode.Occluded\n				h.Adornee = adornee\n				h.Parent = root\n				local info = TweenInfo.new(ev.duration or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(h, info, { FillTransparency = 1, OutlineTransparency = 1 }):Play()\n			end\n		elseif kind == "sound" then\n			local how, what = VfxPlayer.soundAction(ev)\n			local sfx = if how == "cue" then sfxPlayer() else nil\n			if how == "cue" and sfx then\n				sfx.play(what, root, { volume = ev.volume })\n			elseif how == "id" or (how == "cue" and ev.soundId) then\n				local s = Instance.new("Sound")\n				s.SoundId = if how == "id" then what :: string else ev.soundId :: string\n				s.Volume = ev.volume or 0.6\n				s.Parent = root\n				s:Play()\n			end\n		elseif kind == "jitter" then\n			if inst and inst:IsA("Beam") then\n				local now = os.clock() - started\n				table.insert(jitters, {\n					beam = inst,\n					base0 = inst.CurveSize0,\n					base1 = inst.CurveSize1,\n					amount = (ev.amount or 4) * (opts.scale or 1),\n					untilT = now + (ev.duration or 0.3),\n					period = 1 / math.max(1, ev.frequency or 20),\n					next = now,\n				})\n			end\n		elseif kind == "flicker" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local b = if type(base) == "number" then base else inst.Brightness\n				inst.Brightness = b * (1 + (math.random() * 2 - 1) * (ev.amount or 0.3))\n			end\n		end\n	end\n\n	local function step()\n		if not playing then\n			return\n		end\n		local now = os.clock() - started\n		if endTarget ~= nil and typeof(endTarget) ~= "Vector3" then\n			placeEnds()\n		end\n		for _, ev in VfxPlayer.occurrences(timeline, elapsed, now + 1e-6) do\n			run(ev)\n		end\n		for i = #jitters, 1, -1 do\n			local j = jitters[i]\n			if now >= j.untilT then\n				j.beam.CurveSize0 = j.base0\n				j.beam.CurveSize1 = j.base1\n				table.remove(jitters, i)\n			elseif now >= j.next then\n				j.next = now + j.period\n				j.beam.CurveSize0 = j.base0 + (math.random() * 2 - 1) * j.amount\n				j.beam.CurveSize1 = j.base1 + (math.random() * 2 - 1) * j.amount\n			end\n		end\n		elapsed = now + 1e-6\n		if not loop and not stopping and now >= duration then\n			stop(false)\n		end\n	end\n\n	handle = {\n		name = template.Name,\n		root = root,\n		stop = stop,\n		setTarget = function(to: Vector3 | BasePart)\n			endTarget = to\n			placeEnds()\n		end,\n		isPlaying = function(): boolean\n			return playing\n		end,\n	}\n	table.insert(active, { handle = handle, loop = loop, started = started })\n	step()\n	connection = game:GetService("RunService").Heartbeat:Connect(step)\n	if not loop then\n		task.delay(VfxPlayer.cleanupTime(meta, duration) + 1, function()\n			if playing then\n				finish()\n			end\n		end)\n	end\n	return handle\nend\n\n-- Flies a looping system (fireball, energy orb) from `from` to `to` at opts.speed studs/s (default 60), facing its\n-- travel; a BasePart target is homed on. On arrival (or after opts.maxTime, default 5 s) the system stops, opts.impact\n-- plays at the arrival point and opts.onArrive(position) runs. Stopping the returned handle cancels the impact.\nfunction VfxPlayer.projectile(name: string, from: any, to: Vector3 | BasePart, opts: ProjectileOptions?): Handle?\n	local o: ProjectileOptions = opts or {}\n	local start = placementOf(from)\n	if not start then\n		warn(`[RGblox VfxPlayer] cannot launch {name}: from must be a BasePart, Attachment, Model, Vector3 or CFrame`)\n		return nil\n	end\n	local origin = start.Position\n	local handle = VfxPlayer.play(name, CFrame.new(origin), {\n		scale = o.scale,\n		intensity = o.intensity,\n		color = o.color,\n		quality = o.quality,\n		parent = o.parent,\n		follow = false,\n	})\n	if not handle then\n		return nil\n	end\n	local flying: Handle = handle\n	local root = flying.root\n	root.Anchored = true\n	local speed = math.max(1, o.speed or 60)\n	local arc = o.arc or 0\n	local maxTime = o.maxTime or 5\n	local travelled, elapsed = 0, 0\n	local last = origin\n	local aim = if typeof(to) == "Vector3" then to else (to :: BasePart).Position\n	local cancelled = false\n	local innerStop = flying.stop\n	flying.stop = function(immediate: boolean?)\n		cancelled = true\n		innerStop(immediate)\n	end\n	local connection: RBXScriptConnection? = nil\n	connection = game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n		if cancelled or not flying.isPlaying() then\n			if connection then\n				connection:Disconnect()\n			end\n			return\n		end\n		if typeof(to) ~= "Vector3" then\n			local part = to :: BasePart\n			if part.Parent then\n				aim = part.Position\n			end\n		end\n		local x, y, z, moved, arrived = VfxPlayer._projectileStep(origin, aim, travelled, speed, dt, arc)\n		travelled = moved\n		elapsed += dt\n		local pos = Vector3.new(x, y, z)\n		local dir = pos - last\n		root.CFrame = if dir.Magnitude > 1e-4 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)\n		last = pos\n		if arrived or elapsed >= maxTime then\n			if connection then\n				connection:Disconnect()\n			end\n			innerStop(false)\n			if o.impact then\n				VfxPlayer.play(o.impact, pos, o.impactOptions)\n			end\n			local onArrive = o.onArrive\n			if onArrive then\n				task.spawn(onArrive, pos)\n			end\n		end\n	end)\n	return flying\nend\n\n-- Stops every playing effect (for example on round end).\nfunction VfxPlayer.stopAll(immediate: boolean?)\n	for i = #active, 1, -1 do\n		local a = active[i]\n		a.handle.stop(immediate)\n	end\nend\n\n-- Number of systems currently playing.\nfunction VfxPlayer.activeCount(): number\n	return #active\nend\n\n-- Loads templates and their textures ahead of time (yields; call from a client script).\nfunction VfxPlayer.preload(names: { string })\n	local list: { Instance } = {}\n	for _, n in names do\n		local t = resolve(n)\n		if t then\n			table.insert(list, t)\n		end\n	end\n	pcall(function()\n		game:GetService("ContentProvider"):PreloadAsync(list)\n	end)\nend\n\nreturn VfxPlayer\n'
+  VfxPlayer: '--!strict\n-- RGblox VfxPlayer (generated by vfx_build, static runtime; see ADR-011).\n-- Plays RGblox VFX templates: an invisible root Part whose RGbloxVfx attribute holds the timeline, scalability tiers\n-- and cleanup data. Templates live in a library Folder as parts (.model.json) or as Luau builder ModuleScripts.\n--\n--   local VfxPlayer = require(path.to.VfxPlayer)\n--   VfxPlayer.setLibrary(ReplicatedStorage.Shared.VFX)\n--   local fx = VfxPlayer.play("hit-spark", enemy.HumanoidRootPart, { scale = 1.5 })\n--   local aura = VfxPlayer.play("MutationAuraGold", pet.PrimaryPart, { follow = true })\n--   aura.stop()\n--   VfxPlayer.projectile("fireball", hand, enemy.HumanoidRootPart, { speed = 70, impact = "explosion" })\n\nlocal VfxPlayer = {}\n\nexport type Quality = "low" | "medium" | "high"\n\nexport type TimelineEvent = {\n	t: number,\n	type: string,\n	target: string?,\n	count: number?,\n	prop: string?,\n	to: number?,\n	duration: number?,\n	easing: string?,\n	direction: string?,\n	magnitude: number?,\n	frequency: number?,\n	brightness: number?,\n	color: { number }?,\n	soundId: string?,\n	cue: string?,\n	volume: number?,\n	amount: number?,\n	every: number?,\n	minQuality: string?,\n}\n\nexport type Meta = {\n	v: number,\n	loop: boolean,\n	duration: number,\n	maxLifetime: number,\n	cullDistance: number,\n	scalability: { [string]: number },\n	orient: { number }?,\n	follow: boolean?,\n	timeline: { TimelineEvent },\n}\n\nexport type Scheduled = { t: number, every: number?, event: TimelineEvent }\n\nexport type PlayOptions = {\n	scale: number?,\n	intensity: number?,\n	duration: number?,\n	color: Color3?,\n	follow: boolean?,\n	offset: CFrame?,\n	to: (Vector3 | BasePart)?,\n	parent: Instance?,\n	quality: Quality?,\n}\n\nexport type ProjectileOptions = {\n	speed: number?,\n	arc: number?,\n	impact: string?,\n	impactOptions: PlayOptions?,\n	maxTime: number?,\n	onArrive: ((position: Vector3) -> ())?,\n	scale: number?,\n	intensity: number?,\n	color: Color3?,\n	quality: Quality?,\n	parent: Instance?,\n}\n\nexport type Handle = {\n	name: string,\n	root: BasePart,\n	stop: (immediate: boolean?) -> (),\n	setTarget: (to: Vector3 | BasePart) -> (),\n	isPlaying: () -> boolean,\n}\n\ntype Active = {\n	handle: Handle,\n	loop: boolean,\n	started: number,\n}\n\nlocal QUALITY_RANK: { [string]: number } = { low = 1, medium = 2, high = 3 }\n\nlocal library: Instance? = nil\nlocal quality: Quality = "high"\nlocal budget = 24\nlocal shakeEnabled = true\nlocal templates: { [string]: BasePart } = {}\nlocal metaCache: { [BasePart]: Meta } = {}\nlocal active: { Active } = {}\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Pure helpers (no Roblox services; unit-tested under Lune)\n\nfunction VfxPlayer.templateName(name: string): string\n	if not string.find(name, "-", 1, true) then\n		return name\n	end\n	local parts = string.split(name, "-")\n	for i, part in parts do\n		parts[i] = string.upper(string.sub(part, 1, 1)) .. string.sub(part, 2)\n	end\n	return table.concat(parts)\nend\n\nfunction VfxPlayer.qualityMultiplier(meta: Meta, q: Quality): number\n	local m = meta.scalability and meta.scalability[q]\n	if typeof(m) ~= "number" then\n		return 1\n	end\n	return math.clamp(m, 0, 1)\nend\n\nfunction VfxPlayer.scaledCount(count: number, mult: number): number\n	if count <= 0 then\n		return 0\n	end\n	return math.max(1, math.floor(count * mult + 0.5))\nend\n\nfunction VfxPlayer.compileTimeline(meta: Meta, q: Quality): { Scheduled }\n	local rank = QUALITY_RANK[q] or 3\n	local out: { Scheduled } = {}\n	local events: { TimelineEvent } = meta.timeline or {}\n	for _, ev in events do\n		local need = ev.minQuality and QUALITY_RANK[ev.minQuality] or 1\n		if rank >= need then\n			local every = if meta.loop and ev.every and ev.every > 0 then ev.every else nil\n			table.insert(out, { t = math.max(0, ev.t or 0), every = every, event = ev })\n		end\n	end\n	table.sort(out, function(a: Scheduled, b: Scheduled): boolean\n		return a.t < b.t\n	end)\n	return out\nend\n\n-- Events whose occurrence time falls in [from, to). Repeating events can occur more than once per window (capped).\nfunction VfxPlayer.occurrences(timeline: { Scheduled }, from: number, to: number): { TimelineEvent }\n	local out: { TimelineEvent } = {}\n	for _, s in timeline do\n		local every = s.every\n		if every then\n			local k = if from > s.t then math.ceil((from - s.t) / every - 1e-9) else 0\n			local n = 0\n			while s.t + k * every < to and n < 8 do\n				if s.t + k * every >= from then\n					table.insert(out, s.event)\n				end\n				k += 1\n				n += 1\n			end\n		elseif s.t >= from and s.t < to then\n			table.insert(out, s.event)\n		end\n	end\n	return out\nend\n\n-- Seconds after start at which a one-shot system is destroyed (duration plus the longest particle lifetime).\nfunction VfxPlayer.cleanupTime(meta: Meta, duration: number?): number\n	local d = duration or meta.duration or 0\n	return d + (meta.maxLifetime or 0) + 0.1\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Configuration\n\n-- What a timeline sound event plays: a SfxPlayer cue (ADR-014), else a raw sound id; nil when it names neither.\nfunction VfxPlayer.soundAction(ev: TimelineEvent): (string?, string?)\n	if ev.cue and ev.cue ~= "" then\n		return "cue", ev.cue\n	end\n	if ev.soundId and ev.soundId ~= "" then\n		return "id", ev.soundId\n	end\n	return nil, nil\nend\n\nlocal sfxModule: any = nil\nlocal sfxLooked = false\n\n-- Lets VfxPlayer play sound cues through a SfxPlayer other than the one next to it.\n-- One step of a projectile flying from `from` to `to` at `speed` studs/s: returns the new position (x, y, z), the\n-- distance travelled along the line, and whether it arrived. `arc` lifts the path into a parabola that peaks `arc`\n-- studs above the line halfway. Reads only X/Y/Z, so `to` may move between steps (homing).\nfunction VfxPlayer._projectileStep(\n	from: Vector3,\n	to: Vector3,\n	travelled: number,\n	speed: number,\n	dt: number,\n	arc: number\n): (number, number, number, number, boolean)\n	local dx, dy, dz = to.X - from.X, to.Y - from.Y, to.Z - from.Z\n	local distance = math.sqrt(dx * dx + dy * dy + dz * dz)\n	local moved = travelled + math.max(0, speed) * math.max(0, dt)\n	if distance < 1e-3 or moved >= distance then\n		return to.X, to.Y, to.Z, distance, true\n	end\n	local f = moved / distance\n	local lift = arc * 4 * f * (1 - f)\n	return from.X + dx * f, from.Y + dy * f + lift, from.Z + dz * f, moved, false\nend\n\nfunction VfxPlayer.setSfx(module: any)\n	sfxModule = module\n	sfxLooked = true\nend\n\nlocal function sfxPlayer(): any\n	if not sfxLooked then\n		sfxLooked = true\n		local here: any = script\n		local sibling = if typeof(here) == "Instance" and here.Parent\n			then here.Parent:FindFirstChild("SfxPlayer")\n			else nil\n		if sibling and sibling:IsA("ModuleScript") then\n			local ok, m = pcall(require, sibling)\n			if ok then\n				sfxModule = m\n			end\n		end\n	end\n	return sfxModule\nend\n\nfunction VfxPlayer.setLibrary(folder: Instance)\n	library = folder\n	table.clear(templates)\nend\n\nfunction VfxPlayer.setQuality(q: Quality)\n	quality = q\nend\n\nfunction VfxPlayer.getQuality(): Quality\n	return quality\nend\n\n-- Picks a tier from the player\'s graphics level (client only; keeps the current tier elsewhere).\nfunction VfxPlayer.autoQuality(): Quality\n	local ok, level = pcall(function(): number\n		local gameSettings = UserSettings():GetService("UserGameSettings")\n		return gameSettings.SavedQualityLevel.Value\n	end)\n	if ok and typeof(level) == "number" and level > 0 then\n		quality = if level <= 3 then "low" elseif level <= 7 then "medium" else "high"\n	end\n	return quality\nend\n\nfunction VfxPlayer.setBudget(maxActive: number)\n	budget = math.max(1, math.floor(maxActive))\nend\n\n-- Camera shake can be turned off for motion-sensitive players.\nfunction VfxPlayer.setShakeEnabled(enabled: boolean)\n	shakeEnabled = enabled\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Template resolution\n\nlocal function findIn(root: Instance, name: string): Instance?\n	return root:FindFirstChild(name, true)\nend\n\nlocal function defaultLibrary(): Instance?\n	local rs = game:GetService("ReplicatedStorage")\n	local shared = rs:FindFirstChild("Shared")\n	local vfx = shared and shared:FindFirstChild("VFX") or rs:FindFirstChild("VFX")\n	return vfx\nend\n\nlocal function resolve(name: string): BasePart?\n	local key = VfxPlayer.templateName(name)\n	local cached = templates[key]\n	if cached then\n		return cached\n	end\n	local lib = library or defaultLibrary()\n	if not lib then\n		return nil\n	end\n	local found = findIn(lib, key) or findIn(lib, key .. "Builder")\n	local template: BasePart? = nil\n	if found and found:IsA("BasePart") then\n		template = found\n	elseif found and found:IsA("ModuleScript") then\n		local ok, builder = pcall(function(): any\n			return require(found) :: any\n		end)\n		if ok and type(builder) == "function" then\n			local built = (builder :: (Instance?) -> Instance)(nil)\n			if built:IsA("BasePart") then\n				template = built\n			end\n		end\n	end\n	if template then\n		templates[key] = template\n	end\n	return template\nend\n\nlocal function readMeta(template: BasePart): Meta\n	local cached = metaCache[template]\n	if cached then\n		return cached\n	end\n	local raw = template:GetAttribute("RGbloxVfx")\n	local meta: Meta = {\n		v = 1,\n		loop = false,\n		duration = 1,\n		maxLifetime = 1,\n		cullDistance = 400,\n		scalability = {},\n		timeline = {},\n	}\n	if type(raw) == "string" then\n		local ok, decoded = pcall(function(): any\n			return game:GetService("HttpService"):JSONDecode(raw)\n		end)\n		if ok and type(decoded) == "table" then\n			meta = decoded :: Meta\n		end\n	end\n	metaCache[template] = meta\n	return meta\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Instance helpers\n\n-- Clone keeps references inside the copy; the Rojo_* attributes are a fallback when a template lost them.\nlocal function bindRefs(root: Instance)\n	local byId: { [string]: Instance } = {}\n	for _, d in root:GetDescendants() do\n		local id = d:GetAttribute("Rojo_Id")\n		if type(id) == "string" then\n			byId[id] = d\n		end\n	end\n	local rid = root:GetAttribute("Rojo_Id")\n	if type(rid) == "string" then\n		byId[rid] = root\n	end\n	for _, d in root:GetDescendants() do\n		for key, value in d:GetAttributes() do\n			if type(value) == "string" and string.sub(key, 1, 12) == "Rojo_Target_" then\n				local prop = string.sub(key, 13)\n				local target = byId[value]\n				if target then\n					pcall(function()\n						if (d :: any)[prop] == nil then\n							(d :: any)[prop] = target\n						end\n					end)\n				end\n			end\n		end\n	end\nend\n\nlocal function scaleNumberSequence(seq: NumberSequence, k: number): NumberSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, NumberSequenceKeypoint.new(kp.Time, kp.Value * k, kp.Envelope * k))\n	end\n	return NumberSequence.new(points)\nend\n\nlocal function tintSequence(seq: ColorSequence, color: Color3): ColorSequence\n	local points = {}\n	for _, kp in seq.Keypoints do\n		table.insert(points, ColorSequenceKeypoint.new(kp.Time, kp.Value:Lerp(color, 0.7)))\n	end\n	return ColorSequence.new(points)\nend\n\nlocal function applyScale(root: BasePart, k: number)\n	if math.abs(k - 1) < 1e-3 then\n		return\n	end\n	root.Size *= k\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") then\n			d.Position *= k\n		elseif d:IsA("ParticleEmitter") then\n			d.Size = scaleNumberSequence(d.Size, k)\n			d.Speed = NumberRange.new(d.Speed.Min * k, d.Speed.Max * k)\n			d.Acceleration *= k\n		elseif d:IsA("Beam") then\n			d.Width0 *= k\n			d.Width1 *= k\n			d.CurveSize0 *= k\n			d.CurveSize1 *= k\n		elseif d:IsA("PointLight") or d:IsA("SpotLight") then\n			local light = d :: any\n			light.Range = math.min(60, light.Range * k)\n		elseif d:IsA("BasePart") then\n			d.Size *= k\n			local offset = root.CFrame:ToObjectSpace(d.CFrame)\n			d.CFrame = root.CFrame * (offset - offset.Position + offset.Position * k)\n		elseif d:IsA("SpecialMesh") then\n			d.Scale *= k\n		elseif d:IsA("Weld") then\n			d.C0 = d.C0 - d.C0.Position + d.C0.Position * k\n		end\n	end\nend\n\nlocal function applyTint(root: BasePart, color: Color3)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n			local fx = d :: any\n			fx.Color = tintSequence(fx.Color, color)\n		elseif d:IsA("Light") or d:IsA("BasePart") then\n			local colored = d :: any\n			colored.Color = colored.Color:Lerp(color, 0.7)\n		elseif d:IsA("SpecialMesh") then\n			-- VertexColor is colour times brightness: keep the brightness, move the hue toward the tint.\n			local v = d.VertexColor\n			local bright = math.max(v.X, v.Y, v.Z, 1e-3)\n			d.VertexColor = v:Lerp(Vector3.new(color.R, color.G, color.B) * bright, 0.7)\n		end\n	end\nend\n\nlocal function applyRates(root: BasePart, mult: number, intensity: number)\n	for _, d in root:GetDescendants() do\n		if d:IsA("ParticleEmitter") then\n			d.Rate *= mult\n		elseif d:IsA("Light") then\n			local base = d:GetAttribute("RGbloxBaseBrightness")\n			local b = (if type(base) == "number" then base else d.Brightness) * intensity\n			d:SetAttribute("RGbloxBaseBrightness", b)\n			if d.Brightness > 0 then\n				d.Brightness = b\n			end\n		end\n	end\n	if math.abs(intensity - 1) > 1e-3 then\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") then\n				d.Rate *= intensity\n			end\n		end\n	end\nend\n\nlocal function findTarget(root: Instance, name: string?): Instance?\n	if not name then\n		return nil\n	end\n	if root.Name == name then\n		return root\n	end\n	return root:FindFirstChild(name, true)\nend\n\nlocal function easing(styleName: string?, directionName: string?): (Enum.EasingStyle, Enum.EasingDirection)\n	local style = Enum.EasingStyle.Quad\n	local direction = Enum.EasingDirection.Out\n	pcall(function()\n		local s = (Enum.EasingStyle :: any)[styleName or "Quad"]\n		if s then\n			style = s\n		end\n	end)\n	pcall(function()\n		local d = (Enum.EasingDirection :: any)[directionName or "Out"]\n		if d then\n			direction = d\n		end\n	end)\n	return style, direction\nend\n\nlocal function modelOf(target: Instance?): Instance?\n	local node = target\n	while node and not node:IsA("Model") do\n		node = node.Parent\n	end\n	return node or target\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Camera shake (client only)\n\ntype Shake = { magnitude: number, frequency: number, started: number, duration: number, seed: number }\nlocal shakes: { Shake } = {}\nlocal shakeBound = false\n\nlocal function stepShake()\n	local camera = workspace.CurrentCamera\n	local now = os.clock()\n	local ox, oy, rz = 0, 0, 0\n	for i = #shakes, 1, -1 do\n		local s = shakes[i]\n		local age = now - s.started\n		if age >= s.duration then\n			table.remove(shakes, i)\n		else\n			local fade = 1 - age / s.duration\n			local t = age * s.frequency\n			ox += math.noise(t, s.seed, 0) * s.magnitude * fade\n			oy += math.noise(s.seed, t, 0) * s.magnitude * fade\n			rz += math.noise(0, s.seed, t) * s.magnitude * fade * 0.02\n		end\n	end\n	if camera and (ox ~= 0 or oy ~= 0) then\n		camera.CFrame = camera.CFrame * CFrame.new(ox, oy, 0) * CFrame.Angles(0, 0, rz)\n	end\n	if #shakes == 0 and shakeBound then\n		shakeBound = false\n		game:GetService("RunService"):UnbindFromRenderStep("RGbloxVfxShake")\n	end\nend\n\nlocal function addShake(origin: Vector3, magnitude: number, duration: number, frequency: number)\n	local runService = game:GetService("RunService")\n	if not shakeEnabled or not runService:IsClient() then\n		return\n	end\n	local camera = workspace.CurrentCamera\n	if not camera then\n		return\n	end\n	local distance = (camera.CFrame.Position - origin).Magnitude\n	local falloff = math.clamp(1 - distance / 80, 0, 1)\n	if falloff <= 0 then\n		return\n	end\n	table.insert(shakes, {\n		magnitude = magnitude * falloff,\n		frequency = frequency,\n		started = os.clock(),\n		duration = duration,\n		seed = math.random() * 100,\n	})\n	if not shakeBound then\n		shakeBound = true\n		runService:BindToRenderStep("RGbloxVfxShake", Enum.RenderPriority.Camera.Value + 1, stepShake)\n	end\nend\n\n-- ----------------------------------------------------------------------------------------------------------------\n-- Playback\n\nlocal function container(): Instance\n	local folder = workspace:FindFirstChild("RGbloxVFX")\n	if not folder then\n		local f = Instance.new("Folder")\n		f.Name = "RGbloxVFX"\n		f.Parent = workspace\n		folder = f\n	end\n	return folder :: Instance\nend\n\nlocal function enforceBudget()\n	while #active >= budget do\n		local victim = 1\n		for i, a in active do\n			if not a.loop then\n				victim = i\n				break\n			end\n		end\n		local a = table.remove(active, victim)\n		if a then\n			a.handle.stop(true)\n		end\n	end\nend\n\nlocal function placementOf(target: any): (CFrame?, BasePart?)\n	if typeof(target) == "Vector3" then\n		return CFrame.new(target), nil\n	elseif typeof(target) == "CFrame" then\n		return target, nil\n	elseif typeof(target) == "Instance" then\n		if target:IsA("BasePart") then\n			return target.CFrame, target\n		elseif target:IsA("Attachment") then\n			local parent = target.Parent\n			return target.WorldCFrame, if parent and parent:IsA("BasePart") then parent else nil\n		elseif target:IsA("Model") then\n			return target:GetPivot(), target.PrimaryPart\n		end\n	end\n	return nil, nil\nend\n\n-- Plays a VFX template at a BasePart, Attachment, Model, Vector3 or CFrame. Returns nil when the template is missing\n-- or the effect is culled by distance.\nfunction VfxPlayer.play(name: string, target: any, options: PlayOptions?): Handle?\n	local opts: PlayOptions = options or {}\n	local template = resolve(name)\n	if not template then\n		warn(`[RGblox VfxPlayer] no VFX template named {name} (call VfxPlayer.setLibrary)`)\n		return nil\n	end\n	local meta = readMeta(template)\n	local placement, anchor = placementOf(target)\n	if not placement then\n		warn(`[RGblox VfxPlayer] cannot place {name}: target must be a BasePart, Attachment, Model, Vector3 or CFrame`)\n		return nil\n	end\n	local camera = workspace.CurrentCamera\n	local isClient = game:GetService("RunService"):IsClient()\n	if isClient and camera and meta.cullDistance and meta.cullDistance > 0 then\n		if (camera.CFrame.Position - placement.Position).Magnitude > meta.cullDistance then\n			return nil\n		end\n	end\n	enforceBudget()\n\n	local q: Quality = opts.quality or quality\n	local mult = VfxPlayer.qualityMultiplier(meta, q)\n	local intensity = opts.intensity or 1\n	local root = template:Clone()\n	bindRefs(root)\n	applyScale(root, opts.scale or 1)\n	if opts.color then\n		applyTint(root, opts.color)\n	end\n	applyRates(root, mult, intensity)\n\n	local orient = meta.orient\n	local offset = opts.offset or CFrame.identity\n	if orient then\n		offset *= CFrame.Angles(math.rad(orient[1] or 0), math.rad(orient[2] or 0), math.rad(orient[3] or 0))\n	end\n	root.CFrame = placement * offset\n	local follow = if opts.follow ~= nil then opts.follow else (meta.follow == true or meta.loop == true)\n	if follow and anchor then\n		root.Anchored = false\n		local weld = Instance.new("WeldConstraint")\n		weld.Part0 = anchor\n		weld.Part1 = root\n		weld.Parent = root\n	end\n	root.Parent = opts.parent or container()\n\n	local ends: { Attachment } = {}\n	for _, d in root:GetDescendants() do\n		if d:IsA("Attachment") and d:GetAttribute("RGbloxEnd") == true then\n			table.insert(ends, d)\n		end\n	end\n	local endTarget: (Vector3 | BasePart)? = opts.to\n	local function placeEnds()\n		local et = endTarget\n		if et == nil then\n			return\n		end\n		local pos = if typeof(et) == "Vector3" then et else et.Position\n		for _, a in ends do\n			a.WorldPosition = pos\n		end\n	end\n	placeEnds()\n\n	local timeline = VfxPlayer.compileTimeline(meta, q)\n	local duration = opts.duration or meta.duration or 0\n	local loop = meta.loop == true and opts.duration == nil\n	local started = os.clock()\n	local elapsed = 0\n	local playing = true\n	local stopping = false\n	type Jitter = {\n		beam: Beam,\n		base0: number,\n		base1: number,\n		amount: number,\n		untilT: number,\n		period: number,\n		next: number,\n	}\n	local jitters: { Jitter } = {}\n	-- Mesh spins (ADR-032): a Weld\'s C0 turned about the mesh\'s own up axis at `rate` radians per second.\n	type Spin = { weld: Weld, base: CFrame, rate: number, from: number, untilT: number? }\n	local spins: { Spin } = {}\n	local tweenService = game:GetService("TweenService")\n	local connection: RBXScriptConnection? = nil\n\n	local function emitters(): { Instance }\n		local out: { Instance } = {}\n		for _, d in root:GetDescendants() do\n			if d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then\n				table.insert(out, d)\n			end\n		end\n		return out\n	end\n\n	local function finish()\n		playing = false\n		if connection then\n			connection:Disconnect()\n			connection = nil\n		end\n		for i, a in active do\n			if a.handle.root == root then\n				table.remove(active, i)\n				break\n			end\n		end\n		root:Destroy()\n	end\n\n	local handle: Handle\n	local function stop(immediate: boolean?)\n		if not playing then\n			return\n		end\n		if immediate then\n			finish()\n			return\n		end\n		if stopping then\n			return\n		end\n		stopping = true\n		for _, e in emitters() do\n			(e :: any).Enabled = false\n		end\n		for _, d in root:GetDescendants() do\n			if d:IsA("Light") then\n				tweenService:Create(d, TweenInfo.new(0.25), { Brightness = 0 }):Play()\n			elseif d:IsA("BasePart") and d:FindFirstChildWhichIsA("SpecialMesh") then\n				tweenService:Create(d, TweenInfo.new(0.25), { Transparency = 1 }):Play()\n			end\n		end\n		task.delay((meta.maxLifetime or 0) + 0.1, finish)\n	end\n\n	local function run(ev: TimelineEvent)\n		local kind = ev.type\n		local inst = findTarget(root, ev.target)\n		if kind == "burst" then\n			if inst and inst:IsA("ParticleEmitter") then\n				inst:Emit(VfxPlayer.scaledCount(ev.count or 10, mult))\n			end\n		elseif kind == "enable" or kind == "disable" then\n			if inst then\n				pcall(function()\n					(inst :: any).Enabled = kind == "enable"\n				end)\n			end\n		elseif kind == "tween" then\n			if inst and ev.prop and ev.to ~= nil then\n				local style, direction = easing(ev.easing, ev.direction)\n				local reverses = ev.every ~= nil and loop\n				local info = TweenInfo.new(ev.duration or 0.3, style, direction, 0, reverses)\n				local object: Instance = inst\n				local goal: { [string]: any } = { [ev.prop :: string] = ev.to }\n				-- Scale on a mesh part scales its SpecialMesh: `to` is a factor of the size it was built (and played) at.\n				local mesh = if ev.prop == "Scale" and inst:IsA("BasePart")\n					then inst:FindFirstChildWhichIsA("SpecialMesh")\n					else nil\n				if mesh then\n					local base = mesh:GetAttribute("RGbloxBaseScale")\n					if typeof(base) ~= "Vector3" then\n						base = mesh.Scale\n						mesh:SetAttribute("RGbloxBaseScale", base)\n					end\n					object = mesh\n					goal = { Scale = (base :: Vector3) * (ev.to :: number) }\n				end\n				pcall(function()\n					tweenService:Create(object, info, goal):Play()\n				end)\n			end\n		elseif kind == "flash" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local rest = if loop and type(base) == "number" then base else 0\n				inst.Enabled = true\n				inst.Brightness = (ev.brightness or 2) * intensity\n				local info = TweenInfo.new(ev.duration or 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(inst, info, { Brightness = rest }):Play()\n			end\n		elseif kind == "shake" then\n			addShake(root.Position, (ev.magnitude or 0.3) * (opts.scale or 1), ev.duration or 0.2, ev.frequency or 18)\n		elseif kind == "highlight" then\n			local adornee = modelOf(anchor)\n			if adornee then\n				local c = ev.color\n				local color = if c then Color3.new(c[1] or 1, c[2] or 1, c[3] or 1) else Color3.new(1, 1, 1)\n				local h = Instance.new("Highlight")\n				h.FillColor = opts.color or color\n				h.OutlineColor = opts.color or color\n				h.FillTransparency = 0.45\n				h.OutlineTransparency = 0\n				h.DepthMode = Enum.HighlightDepthMode.Occluded\n				h.Adornee = adornee\n				h.Parent = root\n				local info = TweenInfo.new(ev.duration or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)\n				tweenService:Create(h, info, { FillTransparency = 1, OutlineTransparency = 1 }):Play()\n			end\n		elseif kind == "sound" then\n			local how, what = VfxPlayer.soundAction(ev)\n			local sfx = if how == "cue" then sfxPlayer() else nil\n			if how == "cue" and sfx then\n				sfx.play(what, root, { volume = ev.volume })\n			elseif how == "id" or (how == "cue" and ev.soundId) then\n				local s = Instance.new("Sound")\n				s.SoundId = if how == "id" then what :: string else ev.soundId :: string\n				s.Volume = ev.volume or 0.6\n				s.Parent = root\n				s:Play()\n			end\n		elseif kind == "jitter" then\n			if inst and inst:IsA("Beam") then\n				local now = os.clock() - started\n				table.insert(jitters, {\n					beam = inst,\n					base0 = inst.CurveSize0,\n					base1 = inst.CurveSize1,\n					amount = (ev.amount or 4) * (opts.scale or 1),\n					untilT = now + (ev.duration or 0.3),\n					period = 1 / math.max(1, ev.frequency or 20),\n					next = now,\n				})\n			end\n		elseif kind == "spin" then\n			local weld = if inst then inst:FindFirstChildWhichIsA("Weld") else nil\n			if weld then\n				local now = os.clock() - started\n				-- A new spin on the same mesh replaces the old one and continues from the angle reached.\n				for i = #spins, 1, -1 do\n					if spins[i].weld == weld then\n						table.remove(spins, i)\n					end\n				end\n				table.insert(spins, {\n					weld = weld,\n					base = weld.C0,\n					rate = math.rad(ev.amount or 360),\n					from = now,\n					untilT = if ev.duration then now + ev.duration else nil,\n				})\n			end\n		elseif kind == "flicker" then\n			if inst and inst:IsA("Light") then\n				local base = inst:GetAttribute("RGbloxBaseBrightness")\n				local b = if type(base) == "number" then base else inst.Brightness\n				inst.Brightness = b * (1 + (math.random() * 2 - 1) * (ev.amount or 0.3))\n			end\n		end\n	end\n\n	local function step()\n		if not playing then\n			return\n		end\n		local now = os.clock() - started\n		if endTarget ~= nil and typeof(endTarget) ~= "Vector3" then\n			placeEnds()\n		end\n		for _, ev in VfxPlayer.occurrences(timeline, elapsed, now + 1e-6) do\n			run(ev)\n		end\n		for i = #jitters, 1, -1 do\n			local j = jitters[i]\n			if now >= j.untilT then\n				j.beam.CurveSize0 = j.base0\n				j.beam.CurveSize1 = j.base1\n				table.remove(jitters, i)\n			elseif now >= j.next then\n				j.next = now + j.period\n				j.beam.CurveSize0 = j.base0 + (math.random() * 2 - 1) * j.amount\n				j.beam.CurveSize1 = j.base1 + (math.random() * 2 - 1) * j.amount\n			end\n		end\n		for i = #spins, 1, -1 do\n			local sp = spins[i]\n			local stopAt = sp.untilT\n			local t = (if stopAt then math.min(now, stopAt) else now) - sp.from\n			sp.weld.C0 = sp.base * CFrame.Angles(0, sp.rate * t, 0)\n			if stopAt and now >= stopAt then\n				table.remove(spins, i)\n			end\n		end\n		elapsed = now + 1e-6\n		if not loop and not stopping and now >= duration then\n			stop(false)\n		end\n	end\n\n	handle = {\n		name = template.Name,\n		root = root,\n		stop = stop,\n		setTarget = function(to: Vector3 | BasePart)\n			endTarget = to\n			placeEnds()\n		end,\n		isPlaying = function(): boolean\n			return playing\n		end,\n	}\n	table.insert(active, { handle = handle, loop = loop, started = started })\n	step()\n	connection = game:GetService("RunService").Heartbeat:Connect(step)\n	if not loop then\n		task.delay(VfxPlayer.cleanupTime(meta, duration) + 1, function()\n			if playing then\n				finish()\n			end\n		end)\n	end\n	return handle\nend\n\n-- Flies a looping system (fireball, energy orb) from `from` to `to` at opts.speed studs/s (default 60), facing its\n-- travel; a BasePart target is homed on. On arrival (or after opts.maxTime, default 5 s) the system stops, opts.impact\n-- plays at the arrival point and opts.onArrive(position) runs. Stopping the returned handle cancels the impact.\nfunction VfxPlayer.projectile(name: string, from: any, to: Vector3 | BasePart, opts: ProjectileOptions?): Handle?\n	local o: ProjectileOptions = opts or {}\n	local start = placementOf(from)\n	if not start then\n		warn(`[RGblox VfxPlayer] cannot launch {name}: from must be a BasePart, Attachment, Model, Vector3 or CFrame`)\n		return nil\n	end\n	local origin = start.Position\n	local handle = VfxPlayer.play(name, CFrame.new(origin), {\n		scale = o.scale,\n		intensity = o.intensity,\n		color = o.color,\n		quality = o.quality,\n		parent = o.parent,\n		follow = false,\n	})\n	if not handle then\n		return nil\n	end\n	local flying: Handle = handle\n	local root = flying.root\n	root.Anchored = true\n	local speed = math.max(1, o.speed or 60)\n	local arc = o.arc or 0\n	local maxTime = o.maxTime or 5\n	local travelled, elapsed = 0, 0\n	local last = origin\n	local aim = if typeof(to) == "Vector3" then to else (to :: BasePart).Position\n	local cancelled = false\n	local innerStop = flying.stop\n	flying.stop = function(immediate: boolean?)\n		cancelled = true\n		innerStop(immediate)\n	end\n	local connection: RBXScriptConnection? = nil\n	connection = game:GetService("RunService").Heartbeat:Connect(function(dt: number)\n		if cancelled or not flying.isPlaying() then\n			if connection then\n				connection:Disconnect()\n			end\n			return\n		end\n		if typeof(to) ~= "Vector3" then\n			local part = to :: BasePart\n			if part.Parent then\n				aim = part.Position\n			end\n		end\n		local x, y, z, moved, arrived = VfxPlayer._projectileStep(origin, aim, travelled, speed, dt, arc)\n		travelled = moved\n		elapsed += dt\n		local pos = Vector3.new(x, y, z)\n		local dir = pos - last\n		root.CFrame = if dir.Magnitude > 1e-4 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)\n		last = pos\n		if arrived or elapsed >= maxTime then\n			if connection then\n				connection:Disconnect()\n			end\n			innerStop(false)\n			if o.impact then\n				VfxPlayer.play(o.impact, pos, o.impactOptions)\n			end\n			local onArrive = o.onArrive\n			if onArrive then\n				task.spawn(onArrive, pos)\n			end\n		end\n	end)\n	return flying\nend\n\n-- Stops every playing effect (for example on round end).\nfunction VfxPlayer.stopAll(immediate: boolean?)\n	for i = #active, 1, -1 do\n		local a = active[i]\n		a.handle.stop(immediate)\n	end\nend\n\n-- Number of systems currently playing.\nfunction VfxPlayer.activeCount(): number\n	return #active\nend\n\n-- Loads templates and their textures ahead of time (yields; call from a client script).\nfunction VfxPlayer.preload(names: { string })\n	local list: { Instance } = {}\n	for _, n in names do\n		local t = resolve(n)\n		if t then\n			table.insert(list, t)\n		end\n	end\n	pcall(function()\n		game:GetService("ContentProvider"):PreloadAsync(list)\n	end)\nend\n\nreturn VfxPlayer\n'
 };
 
 // src/tools/motion.ts
@@ -57986,12 +59622,13 @@ async function animBuild(ctx, a) {
 }
 var vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: external_exports.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
+  mode: external_exports.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets and VFX meshes: render, or record an uploaded id), presets."),
   preset: external_exports.enum(VFX_PRESET_NAMES).optional().describe("VFX preset (see presets)."),
   texture: external_exports.enum(GEN_TEXTURE_NAMES).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
-  asset: external_exports.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
-  textures_dir: external_exports.string().optional().describe("Folder of the generated texture sheets (default assets/vfx/textures)."),
-  variant: external_exports.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy."),
+  mesh: external_exports.enum(GEN_MESH_NAMES).optional().describe("mode=textures: the generated mesh whose uploaded mesh id `asset` records."),
+  asset: external_exports.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`, or mesh id of `mesh`."),
+  textures_dir: external_exports.string().optional().describe("Folder of the generated texture sheets and meshes (default assets/vfx/textures)."),
+  variant: external_exports.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy, sparkle, cloud, blaze; ink for cross-slash, ground-eruption, star-burst, power-aura and the mesh presets (swirl, lightning-tornado, crescent-wave, drill-thrust, lightning-dash, streak-slash, ground-vortex)."),
   system: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
   bundle: external_exports.array(external_exports.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
   palette: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("{primary, secondary, accent}: hex, color name or [r,g,b]."),
@@ -58010,6 +59647,22 @@ var vfxBuildSchema = {
 };
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
+var MESH_UPLOAD = "Upload each .obj once yourself (Studio: Asset Manager > Import) and copy its mesh id; RGblox never uploads. Then vfx_build mode=textures mesh=<name> asset=rbxassetid://<id> write=true, and rebuild the effects. Until then mesh emitters are left out of builds.";
+function readMeshManifest(file2) {
+  if (!existsSync12(file2)) return void 0;
+  const m = JSON.parse(readFileSync9(file2, "utf8"));
+  if (m.format !== MESH_FORMAT || typeof m.meshes !== "object") throw new Error(`${file2} is not an RGblox mesh manifest`);
+  return m;
+}
+function meshNeeds(spec) {
+  const all = [...spec.preset ? VFX_PRESETS[spec.preset].emitters : [], ...spec.emitters ?? []];
+  return [...new Set(all.flatMap((e) => e.type === "mesh" && e.mesh ? [e.mesh] : []))];
+}
+function meshPresets() {
+  const out = {};
+  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out[m] ??= []).push(p);
+  return out;
+}
 function readTextureManifest(file2) {
   if (!existsSync12(file2)) return void 0;
   const m = JSON.parse(readFileSync9(file2, "utf8"));
@@ -58019,13 +59672,26 @@ function readTextureManifest(file2) {
 function texturePresets() {
   const out = {};
   for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated].push(p);
+  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out.swoosh ??= []).includes(p)) out.swoosh.push(p);
   return out;
 }
-function textureSheets(rootAbs, dir, manifestFile, previous, a) {
+function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   const name = str(a.texture);
+  const meshName = str(a.mesh);
   const id = str(a.asset);
+  if (meshName) {
+    if (name || !id) return fail("Recording a mesh needs mesh (its name) and asset (its uploaded mesh id), without texture.");
+    if (!meshes.previous?.meshes[meshName]) return fail(`No written ${meshName} mesh yet: run vfx_build mode=textures write=true first.`);
+    const obj = join12(dir, meshes.previous.meshes[meshName].file);
+    if (!existsSync12(obj)) return fail(`${rel2(rootAbs, obj)} is missing: write the meshes again.`);
+    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync9(obj)), id);
+    const asset = rec.meshes[meshName].asset;
+    if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, obj)}.`, { dry_run: true, mesh: meshName, asset });
+    writeFileSync8(meshes.file, prettyJson(rec));
+    return ok(`Recorded ${asset} for ${rel2(rootAbs, obj)}; ${meshPresets()[meshName]?.length ?? 0} preset(s) now build it.`, { mesh: meshName, asset, manifest: rel2(rootAbs, meshes.file), used_by: meshPresets()[meshName] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
+  }
   if (name || id) {
-    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
+    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id), or mesh and asset.");
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
     const png = join12(dir, previous.textures[name].file);
     if (!existsSync12(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
@@ -58036,39 +59702,62 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
     return ok(`Recorded ${asset} for ${rel2(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel2(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
   }
   const set2 = renderTextureSet(previous);
+  const meshSet = renderMeshSet(meshes.previous);
+  const meshUsers = meshPresets();
+  const meshList = GEN_MESH_NAMES.map((n2) => {
+    const e = meshSet.manifest.meshes[n2];
+    return { name: n2, file: rel2(rootAbs, join12(dir, e.file)), triangles: e.triangles, size: e.size, ...e.asset ? { asset: e.asset } : {}, used_by: meshUsers[n2] ?? [] };
+  });
   const users = texturePresets();
   const list = GEN_TEXTURE_NAMES.map((n2) => {
     const e = set2.manifest.textures[n2];
     return { name: n2, file: rel2(rootAbs, join12(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
   });
   const recordedCount = list.filter((t) => t.asset).length;
-  const head = `${list.length} sheets (${recordedCount} recorded)`;
-  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list, next: ["write=true writes the PNG sheets and their manifest", TEXTURE_UPLOAD] });
+  const meshRecorded = meshList.filter((m) => m.asset).length;
+  const head = `${list.length} sheets (${recordedCount} recorded), ${meshList.length} meshes (${meshRecorded} recorded)`;
+  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list, meshes: meshList, next: ["write=true writes the PNG sheets, the OBJ meshes and their manifests", TEXTURE_UPLOAD, MESH_UPLOAD] });
   if (!previous) {
     for (const t of list) if (existsSync12(resolve7(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+  }
+  if (!meshes.previous) {
+    for (const m of meshList) if (existsSync12(resolve7(rootAbs, m.file))) return fail(`${m.file} exists and was not written by vfx_build; pick another textures_dir.`);
   }
   mkdirSync7(dir, { recursive: true });
   let written = 0;
   for (const n2 of GEN_TEXTURE_NAMES) {
     const file2 = join12(dir, set2.manifest.textures[n2].file);
     const bytes = set2.files[n2];
-    const same = existsSync12(file2) && createHash6("sha256").update(readFileSync9(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    const same = existsSync12(file2) && createHash7("sha256").update(readFileSync9(file2)).digest("hex") === set2.manifest.textures[n2].png;
     if (!same) {
       writeFileSync8(file2, bytes);
       written++;
     }
   }
+  for (const n2 of GEN_MESH_NAMES) {
+    const file2 = join12(dir, meshSet.manifest.meshes[n2].file);
+    const text = meshSet.files[n2];
+    if (!(existsSync12(file2) && readFileSync9(file2, "utf8") === text)) {
+      writeFileSync8(file2, text);
+      written++;
+    }
+  }
   writeFileSync8(manifestFile, prettyJson(set2.manifest));
+  writeFileSync8(meshes.file, prettyJson(meshSet.manifest));
+  const dropped = [...set2.dropped, ...meshSet.dropped];
+  const next = [...recordedCount === list.length ? [] : [TEXTURE_UPLOAD], ...meshRecorded === meshList.length ? [] : [MESH_UPLOAD]];
   return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel2(rootAbs, dir)}: ${head}.`, {
     dir: rel2(rootAbs, dir),
     manifest: rel2(rootAbs, manifestFile),
+    mesh_manifest: rel2(rootAbs, meshes.file),
     written,
     textures: list,
-    ...set2.dropped.length ? { note: `Changed pixels dropped the recorded id of ${set2.dropped.join(", ")}: upload the new files and record their ids.` } : {},
-    next: recordedCount === list.length ? ["vfx_build write=true rebuilds effects with the uploaded sheets"] : [TEXTURE_UPLOAD]
+    meshes: meshList,
+    ...dropped.length ? { note: `Changed files dropped the recorded id of ${dropped.join(", ")}: upload the new files and record their ids.` } : {},
+    next: next.length ? next : ["vfx_build write=true rebuilds effects with the uploaded sheets and meshes"]
   });
 }
-function previewResult(rootAbs, model, a, { generated, pending, systems, qa }) {
+function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, systems, qa }) {
   const r = renderVfxPreview(model, {
     times: Array.isArray(a.times) ? a.times : void 0,
     view: a.view,
@@ -58087,6 +59776,7 @@ function previewResult(rootAbs, model, a, { generated, pending, systems, qa }) {
     ...qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {},
     ...systems ? { systems } : {},
     ...pending?.length ? { pending_textures: pending } : {},
+    ...pendingMeshes?.length ? { pending_meshes: pendingMeshes } : {},
     notes: r.notes
   };
   let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
@@ -58102,19 +59792,26 @@ function previewResult(rootAbs, model, a, { generated, pending, systems, qa }) {
   res.content.push({ type: "image", data: r.png.toString("base64"), mimeType: "image/png" });
   return res;
 }
+function meshNote(pending) {
+  return pending.length ? { pending_meshes: pending, mesh_note: `Left out until recorded: the ${pending.join(", ")} mesh layer(s). ${MESH_UPLOAD}` } : {};
+}
 async function vfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
-    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n2) => [n2, { family: VFX_PRESETS[n2].family, loop: VFX_PRESETS[n2].loop, description: VFX_PRESETS[n2].description }]));
+    const byCraft = [...VFX_PRESET_NAMES].sort((x, y) => presetCraft(y).score - presetCraft(x).score);
+    const presets = Object.fromEntries(byCraft.map((n2) => [n2, { family: VFX_PRESETS[n2].family, craft: presetCraft(n2).label, loop: VFX_PRESETS[n2].loop, description: VFX_PRESETS[n2].description, ...VFX_PRESETS[n2].variants ? { variants: Object.fromEntries(Object.entries(VFX_PRESETS[n2].variants).map(([v, d]) => [v, d.description])) } : {} }]));
     return ok(`VFX presets: ${VFX_PRESET_NAMES.length} presets, ${Object.keys(AURA_VARIANTS).length} aura variants, ${VFX_TIMELINE_TYPES.length} timeline events, ${VFX_QA_RULES.length} QA rules.`, {
+      craft_ladder: Object.fromEntries([...VFX_CRAFT_LEVELS].reverse().map((l) => [l, byCraft.filter((n2) => presetCraft(n2).label === l)])),
+      craft_note: "Presets are listed hardest to make by hand first. Pick by the moment and the family; a basic preset is the right choice for a small, frequent effect.",
       presets,
       aura_variants: Object.keys(AURA_VARIANTS),
       textures: VFX_TEXTURES,
-      emitter_types: ["particles", "beam", "trail", "shell"],
+      emitter_types: ["particles", "beam", "trail", "shell", "mesh"],
       timeline_events: VFX_TIMELINE_TYPES,
       palette_tokens: ["primary", "secondary", "accent"],
       quality_tiers: ["low", "medium", "high"],
       generated_textures: Object.fromEntries(GEN_TEXTURE_NAMES.map((n2) => [n2, { layout: GEN_TEXTURES[n2].layout, play: GEN_TEXTURES[n2].play, until_recorded: GEN_TEXTURES[n2].fallback, description: GEN_TEXTURES[n2].description }])),
+      generated_meshes: Object.fromEntries(GEN_MESH_NAMES.map((n2) => [n2, { origin: GEN_MESHES[n2].origin, until_recorded: "left out of builds", description: GEN_MESHES[n2].description }])),
       qa_rules: VFX_QA_RULES,
       usage: VFX_USAGE
     });
@@ -58136,8 +59833,11 @@ async function vfxBuild(ctx, a) {
   if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep5)) return fail("textures_dir must be inside the project");
   const texManifestFile = join12(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
-  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
+  const meshManifestFile = join12(texturesDir, "vfx-meshes.json");
+  const meshManifest = readMeshManifest(meshManifestFile);
+  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a, { file: meshManifestFile, previous: meshManifest });
   const recorded = generatedTextures(texManifest);
+  const recordedMeshes = generatedMeshes(meshManifest);
   if (mode === "preview" && str(a.file)) {
     const f = str(a.file);
     const target2 = inside(rootAbs, f, ".model.json");
@@ -58160,6 +59860,8 @@ async function vfxBuild(ctx, a) {
   }
   const shared = {};
   if (Object.keys(recorded).length) shared.generated = recorded;
+  if (Object.keys(recordedMeshes).length) shared.meshes = recordedMeshes;
+  let pendingMeshes = [];
   if (a.palette) shared.palette = a.palette;
   if (typeof a.scale === "number") shared.scale = a.scale;
   if (typeof a.intensity === "number") shared.intensity = a.intensity;
@@ -58174,6 +59876,7 @@ async function vfxBuild(ctx, a) {
       if (!VFX_PRESET_NAMES.includes(preset)) throw new Error(`unknown VFX preset ${preset}`);
       return { ...shared, preset, ...variant ? { variant } : {} };
     });
+    pendingMeshes = [...new Set(specs.flatMap(meshNeeds))].filter((m) => !recordedMeshes[m]);
     const res = compileVfxBundle(specs, str(a.name) ?? "VFX");
     model = res.model;
     systems = res.systems.map((s) => ({ name: s.name, qa: s.qa }));
@@ -58184,12 +59887,16 @@ async function vfxBuild(ctx, a) {
     if (str(a.variant)) spec.variant = str(a.variant);
     if (str(a.name)) spec.name = str(a.name);
     if (!spec.preset && !spec.emitters?.length) return fail(`mode=${mode} requires preset, bundle or system.emitters.`);
-    const res = compileVfx(spec);
+    pendingMeshes = meshNeeds(spec).filter((m) => !recordedMeshes[m]);
     if (mode === "preview") {
-      const specs = [...spec.preset ? VFX_PRESETS[spec.preset].emitters : [], ...spec.variant ? AURA_VARIANTS[spec.variant]?.extra ?? [] : [], ...spec.emitters ?? []];
+      const res2 = compileVfx({ ...spec, previewMeshes: true });
+      const variantEmitters = spec.variant ? spec.preset === "mutation-aura" ? AURA_VARIANTS[spec.variant]?.extra ?? [] : spec.preset ? VFX_PRESETS[spec.preset].variants?.[spec.variant]?.emitters ?? [] : [] : [];
+      const specs = [...spec.preset ? VFX_PRESETS[spec.preset].emitters : [], ...variantEmitters, ...spec.emitters ?? []];
       const pending = [...new Set(specs.flatMap((e) => e.generated && !recorded[e.generated] && !spec.textures?.[e.name] ? [e.generated] : []))];
-      return previewResult(rootAbs, res.model, a, { generated: recorded, pending, qa: res.qa });
+      if (meshNeeds(spec).length && !recorded.swoosh && !pending.includes("swoosh")) pending.push("swoosh");
+      return previewResult(rootAbs, res2.model, a, { generated: recorded, pending, pendingMeshes, qa: res2.qa });
     }
+    const res = compileVfx(spec);
     model = res.model;
     systems = [{ name: res.name, qa: res.qa }];
     name = res.name;
@@ -58204,6 +59911,7 @@ async function vfxBuild(ctx, a) {
       format: fmt,
       project_mode: p.mode,
       qa,
+      ...meshNote(pendingMeshes),
       ...single ? fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : { model } : { note: "Bundle models omitted to save tokens; write=true writes them." }
     });
   }
@@ -58226,12 +59934,13 @@ async function vfxBuild(ctx, a) {
     runtimes: [runtime],
     library: lib ?? "unmapped",
     qa,
+    ...meshNote(pendingMeshes),
     usage: defaultLib ? VFX_USAGE : `VfxPlayer.setLibrary(${lib ?? "<folder holding the templates>"}) first; then ${VFX_USAGE}`
   });
 }
 
 // src/tools/sound.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 import { existsSync as existsSync13, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
 import { dirname as dirname4, join as join13, resolve as resolve8, sep as sep6 } from "node:path";
 
@@ -59303,7 +61012,7 @@ function renderMusic(spec, opts = {}) {
 }
 
 // src/core/sfx.ts
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 var SFX_CATEGORIES = ["ui", "sfx", "ambience", "music"];
 var SFX_BUS_DEFAULTS = { master: 1, ui: 0.8, sfx: 1, ambience: 0.6, music: 0.5 };
 var CLIENT_SOUNDS = [
@@ -59982,7 +61691,7 @@ function kitCues(spec) {
 }
 var renderCache = /* @__PURE__ */ new Map();
 function recipeKey(recipe, lufs) {
-  return createHash7("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
+  return createHash8("sha256").update(JSON.stringify({ recipe, lufs })).digest("hex").slice(0, 16);
 }
 function renderCached(recipe, lufs = DEFAULT_LUFS) {
   const key = recipeKey(recipe, lufs);
@@ -60044,14 +61753,14 @@ function renderAtlas(spec, previous) {
     mix.set(p.r.samples, at2);
   }
   const wav = encodeWav(mix, fs);
-  const pcm = createHash7("sha256").update(wav.subarray(44)).digest("hex");
+  const pcm = createHash8("sha256").update(wav.subarray(44)).digest("hex");
   const manifest = {
     format: ATLAS_FORMAT2,
     file: ATLAS_FILE,
     sampleRate: fs,
     seconds: round32(total / fs),
     bytes: wav.length,
-    sha256: createHash7("sha256").update(wav).digest("hex"),
+    sha256: createHash8("sha256").update(wav).digest("hex"),
     pcm,
     lufs,
     cues: regions,
@@ -60075,7 +61784,7 @@ function normalizeAssetId(id) {
 }
 function recordAtlas(manifest, wav, assetId2) {
   const id = normalizeAssetId(assetId2);
-  const pcm = createHash7("sha256").update(wav.subarray(44)).digest("hex");
+  const pcm = createHash8("sha256").update(wav.subarray(44)).digest("hex");
   if (pcm !== manifest.pcm) throw new Error("the atlas WAV does not match its manifest (re-render, upload the new file, then record its id)");
   return { ...manifest, asset: id, recordedPcm: pcm };
 }
@@ -60094,48 +61803,48 @@ function playableAssets(c, atlas) {
 function analyzeSfxKit(cues, stats, kit2 = {}) {
   const target2 = kit2.lufs ?? DEFAULT_LUFS;
   const issues = [];
-  const add2 = (severity, code, cue, message) => {
+  const add3 = (severity, code, cue, message) => {
     issues.push({ severity, code, cue, message });
   };
   const seen = /* @__PURE__ */ new Set();
   const silent = [];
   for (const c of cues) {
-    if (seen.has(c.name)) add2("error", "sfx-duplicate-cue", c.name, `Two cues are named ${c.name}; SfxPlayer would only keep one`);
+    if (seen.has(c.name)) add3("error", "sfx-duplicate-cue", c.name, `Two cues are named ${c.name}; SfxPlayer would only keep one`);
     seen.add(c.name);
     for (const id of c.assets ?? []) {
       const nat = /^rbxasset:\/\/sounds\/(.+)$/.exec(id);
       if (nat) {
-        if (!CLIENT_SOUNDS.includes(nat[1])) add2("error", "sfx-unknown-native", c.name, `${id} does not ship with the Roblox client (client 0.749 has ${CLIENT_SOUNDS.length} sounds: see sfx_build mode=presets)`);
+        if (!CLIENT_SOUNDS.includes(nat[1])) add3("error", "sfx-unknown-native", c.name, `${id} does not ship with the Roblox client (client 0.749 has ${CLIENT_SOUNDS.length} sounds: see sfx_build mode=presets)`);
       } else if (!/^(?:rbxassetid:\/\/)?\d+$/.test(id) || /^(?:rbxassetid:\/\/)?0+$/.test(id)) {
-        add2("error", "sfx-placeholder-asset", c.name, `${JSON.stringify(id)} is not a Roblox asset id; upload the sound and use rbxassetid://<id>`);
+        add3("error", "sfx-placeholder-asset", c.name, `${JSON.stringify(id)} is not a Roblox asset id; upload the sound and use rbxassetid://<id>`);
       }
     }
-    if (c.native && !CLIENT_SOUNDS.includes(c.native)) add2("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
+    if (c.native && !CLIENT_SOUNDS.includes(c.native)) add3("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
     if (playableAssets(c, kit2.atlas).length === 0) silent.push(c.name);
     const st = stats[c.name];
     if (st) {
-      if (st.peakDb > -1 + 0.01) add2("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
-      if (Math.abs(st.lufs - target2) > 3) add2("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target2}); it will sound ${st.lufs < target2 ? "quiet" : "loud"} next to the others`);
-      if (st.loop && st.seam > 4) add2("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
-      if (Math.abs(st.dc) > 5e-3) add2("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
+      if (st.peakDb > -1 + 0.01) add3("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
+      if (Math.abs(st.lufs - target2) > 3) add3("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target2}); it will sound ${st.lufs < target2 ? "quiet" : "loud"} next to the others`);
+      if (st.loop && st.seam > 4) add3("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
+      if (Math.abs(st.dc) > 5e-3) add3("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
-      if (!c.loop && st.seconds > limit) add2("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
+      if (!c.loop && st.seconds > limit) add3("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
     }
-    if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add2("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
-    if (c.category === "ui" && c.spatial) add2("warning", "sfx-ui-spatial", c.name, "UI sounds belong to the player, not a place in the world: make it 2D (spatial: false)");
+    if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add3("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
+    if (c.category === "ui" && c.spatial) add3("warning", "sfx-ui-spatial", c.name, "UI sounds belong to the player, not a place in the world: make it 2D (spatial: false)");
     if (c.spatial) {
       const r = c.rolloff;
-      if (!r || r.min >= r.max) add2("warning", "sfx-3d-range", c.name, "3D cue without a valid rolloff (min < max studs)");
-      else if (r.max > 400) add2("warning", "sfx-3d-range", c.name, `Heard up to ${r.max} studs away: most of the map hears it; keep 3D cues under 400 studs or make it 2D`);
+      if (!r || r.min >= r.max) add3("warning", "sfx-3d-range", c.name, "3D cue without a valid rolloff (min < max studs)");
+      else if (r.max > 400) add3("warning", "sfx-3d-range", c.name, `Heard up to ${r.max} studs away: most of the map hears it; keep 3D cues under 400 studs or make it 2D`);
     }
-    if (c.volume > 3) add2("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
+    if (c.volume > 3) add3("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
   }
-  if ((kit2.maxVoices ?? 24) > 32) add2("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
+  if ((kit2.maxVoices ?? 24) > 32) add3("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
   const loops = cues.filter((c) => c.loop).length;
-  if (loops > 8) add2("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
-  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add2("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
-  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add2("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
-  if (silent.length) add2("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
+  if (loops > 8) add3("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
+  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add3("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
+  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add3("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
+  if (silent.length) add3("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -60283,7 +61992,7 @@ function readManifest(file2) {
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
-var sha2563 = (b) => createHash8("sha256").update(b).digest("hex");
+var sha2564 = (b) => createHash9("sha256").update(b).digest("hex");
 async function sfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
@@ -60347,7 +62056,7 @@ async function sfxBuild(ctx, a) {
     const wav = encodeWav(r.samples, r.sampleRate);
     mkdirSync8(dir, { recursive: true });
     writeFileSync9(wavFile, wav);
-    writeFileSync9(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2563(wav), ...data }));
+    writeFileSync9(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2564(wav), ...data }));
     return ok(`Wrote music loop ${rel2(rootAbs, wavFile)} (${head2}).`, { file: rel2(rootAbs, wavFile), ...data, next: [addToKit] });
   }
   if (mode === "runtime") {
@@ -60373,7 +62082,7 @@ async function sfxBuild(ctx, a) {
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
     if (existsSync13(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync13(atlasFile) && sha2563(new Uint8Array(readFileSync10(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    const unchanged = existsSync13(atlasFile) && sha2564(new Uint8Array(readFileSync10(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
     mkdirSync8(assetsDir, { recursive: true });
     if (!unchanged) writeFileSync9(atlasFile, res2.wav);
     writeFileSync9(manifestFile, prettyJson(res2.manifest));
@@ -61931,7 +63640,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 40 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

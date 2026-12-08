@@ -7,8 +7,9 @@ import { compileAnim, compileAnimGraph, compileIkDriver, type AnimBuildSpec, typ
 import { ANIM_GENERATOR_NAMES, ANIM_GENERATORS, ANIM_PACK_NAMES, ANIM_PACKS, ANIM_STYLE_NAMES, type GeneratorName, type PackName } from "../core/anim-generators.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import type { RojoModelNode } from "../core/model3d.ts";
-import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
+import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_CRAFT_LEVELS, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
 import { renderVfxPreview, type PreviewView } from "../core/vfx-preview.ts";
+import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, MESH_FORMAT, recordMesh, renderMeshSet, type GenMeshName, type MeshManifest } from "../core/vfx-meshes.ts";
 import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GeneratedTexture, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
 import { LUAU_RUNTIMES, type RuntimeName } from "../luau/runtime.ts";
 import { walk } from "../project/load.ts";
@@ -260,12 +261,13 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
 
 export const vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: z.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
+  mode: z.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets and VFX meshes: render, or record an uploaded id), presets."),
   preset: z.enum(VFX_PRESET_NAMES as [string, ...string[]]).optional().describe("VFX preset (see presets)."),
   texture: z.enum(GEN_TEXTURE_NAMES as [string, ...string[]]).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
-  asset: z.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
-  textures_dir: z.string().optional().describe("Folder of the generated texture sheets (default assets/vfx/textures)."),
-  variant: z.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy."),
+  mesh: z.enum(GEN_MESH_NAMES as [string, ...string[]]).optional().describe("mode=textures: the generated mesh whose uploaded mesh id `asset` records."),
+  asset: z.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`, or mesh id of `mesh`."),
+  textures_dir: z.string().optional().describe("Folder of the generated texture sheets and meshes (default assets/vfx/textures)."),
+  variant: z.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy, sparkle, cloud, blaze; ink for cross-slash, ground-eruption, star-burst, power-aura and the mesh presets (swirl, lightning-tornado, crescent-wave, drill-thrust, lightning-dash, streak-slash, ground-vortex)."),
   system: z.record(z.string(), z.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
   bundle: z.array(z.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
   palette: z.record(z.string(), z.unknown()).optional().describe("{primary, secondary, accent}: hex, color name or [r,g,b]."),
@@ -286,6 +288,28 @@ export const vfxBuildSchema = {
 const VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 const TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
 
+const MESH_UPLOAD = "Upload each .obj once yourself (Studio: Asset Manager > Import) and copy its mesh id; RGblox never uploads. Then vfx_build mode=textures mesh=<name> asset=rbxassetid://<id> write=true, and rebuild the effects. Until then mesh emitters are left out of builds.";
+
+function readMeshManifest(file: string): MeshManifest | undefined {
+  if (!existsSync(file)) return undefined;
+  const m = JSON.parse(readFileSync(file, "utf8")) as MeshManifest;
+  if (m.format !== MESH_FORMAT || typeof m.meshes !== "object") throw new Error(`${file} is not an RGblox mesh manifest`);
+  return m;
+}
+
+/** Generated meshes a system's emitters name (preset and custom), each once. */
+function meshNeeds(spec: VfxSystemSpec): GenMeshName[] {
+  const all = [...(spec.preset ? VFX_PRESETS[spec.preset].emitters : []), ...(spec.emitters ?? [])];
+  return [...new Set(all.flatMap((e) => (e.type === "mesh" && e.mesh ? [e.mesh] : [])))];
+}
+
+/** Presets that use each generated mesh. */
+function meshPresets(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out[m] ??= []).push(p);
+  return out;
+}
+
 function readTextureManifest(file: string): TextureManifest | undefined {
   if (!existsSync(file)) return undefined;
   const m = JSON.parse(readFileSync(file, "utf8")) as TextureManifest;
@@ -297,14 +321,33 @@ function readTextureManifest(file: string): TextureManifest | undefined {
 function texturePresets(): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated]!.push(p);
+  // Generated meshes wear the swoosh sheet (ADR-032).
+  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out.swoosh ??= []).includes(p)) out.swoosh!.push(p);
   return out;
 }
 
-function textureSheets(rootAbs: string, dir: string, manifestFile: string, previous: TextureManifest | undefined, a: Record<string, unknown>): ToolResult {
+interface MeshFiles {
+  file: string;
+  previous?: MeshManifest;
+}
+
+function textureSheets(rootAbs: string, dir: string, manifestFile: string, previous: TextureManifest | undefined, a: Record<string, unknown>, meshes: MeshFiles): ToolResult {
   const name = str(a.texture) as GenTextureName | undefined;
+  const meshName = str(a.mesh) as GenMeshName | undefined;
   const id = str(a.asset);
+  if (meshName) {
+    if (name || !id) return fail("Recording a mesh needs mesh (its name) and asset (its uploaded mesh id), without texture.");
+    if (!meshes.previous?.meshes[meshName]) return fail(`No written ${meshName} mesh yet: run vfx_build mode=textures write=true first.`);
+    const obj = join(dir, meshes.previous.meshes[meshName]!.file);
+    if (!existsSync(obj)) return fail(`${rel(rootAbs, obj)} is missing: write the meshes again.`);
+    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync(obj)), id);
+    const asset = rec.meshes[meshName]!.asset!;
+    if (!a.write) return ok(`Dry run: would record ${asset} for ${rel(rootAbs, obj)}.`, { dry_run: true, mesh: meshName, asset });
+    writeFileSync(meshes.file, prettyJson(rec));
+    return ok(`Recorded ${asset} for ${rel(rootAbs, obj)}; ${meshPresets()[meshName]?.length ?? 0} preset(s) now build it.`, { mesh: meshName, asset, manifest: rel(rootAbs, meshes.file), used_by: meshPresets()[meshName] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
+  }
   if (name || id) {
-    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id).");
+    if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id), or mesh and asset.");
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
     const png = join(dir, previous.textures[name]!.file);
     if (!existsSync(png)) return fail(`${rel(rootAbs, png)} is missing: render the sheets again.`);
@@ -315,16 +358,26 @@ function textureSheets(rootAbs: string, dir: string, manifestFile: string, previ
     return ok(`Recorded ${asset} for ${rel(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
   }
   const set = renderTextureSet(previous);
+  const meshSet = renderMeshSet(meshes.previous);
+  const meshUsers = meshPresets();
+  const meshList = GEN_MESH_NAMES.map((n) => {
+    const e = meshSet.manifest.meshes[n]!;
+    return { name: n, file: rel(rootAbs, join(dir, e.file)), triangles: e.triangles, size: e.size, ...(e.asset ? { asset: e.asset } : {}), used_by: meshUsers[n] ?? [] };
+  });
   const users = texturePresets();
   const list = GEN_TEXTURE_NAMES.map((n) => {
     const e = set.manifest.textures[n]!;
     return { name: n, file: rel(rootAbs, join(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...(e.asset ? { asset: e.asset } : {}), used_by: users[n] ?? [] };
   });
   const recordedCount = list.filter((t) => t.asset).length;
-  const head = `${list.length} sheets (${recordedCount} recorded)`;
-  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel(rootAbs, dir), textures: list, next: ["write=true writes the PNG sheets and their manifest", TEXTURE_UPLOAD] });
+  const meshRecorded = meshList.filter((m) => m.asset).length;
+  const head = `${list.length} sheets (${recordedCount} recorded), ${meshList.length} meshes (${meshRecorded} recorded)`;
+  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel(rootAbs, dir), textures: list, meshes: meshList, next: ["write=true writes the PNG sheets, the OBJ meshes and their manifests", TEXTURE_UPLOAD, MESH_UPLOAD] });
   if (!previous) {
     for (const t of list) if (existsSync(resolve(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+  }
+  if (!meshes.previous) {
+    for (const m of meshList) if (existsSync(resolve(rootAbs, m.file))) return fail(`${m.file} exists and was not written by vfx_build; pick another textures_dir.`);
   }
   mkdirSync(dir, { recursive: true });
   let written = 0;
@@ -337,14 +390,27 @@ function textureSheets(rootAbs: string, dir: string, manifestFile: string, previ
       written++;
     }
   }
+  for (const n of GEN_MESH_NAMES) {
+    const file = join(dir, meshSet.manifest.meshes[n]!.file);
+    const text = meshSet.files[n];
+    if (!(existsSync(file) && readFileSync(file, "utf8") === text)) {
+      writeFileSync(file, text);
+      written++;
+    }
+  }
   writeFileSync(manifestFile, prettyJson(set.manifest));
+  writeFileSync(meshes.file, prettyJson(meshSet.manifest));
+  const dropped = [...set.dropped, ...meshSet.dropped];
+  const next = [...(recordedCount === list.length ? [] : [TEXTURE_UPLOAD]), ...(meshRecorded === meshList.length ? [] : [MESH_UPLOAD])];
   return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel(rootAbs, dir)}: ${head}.`, {
     dir: rel(rootAbs, dir),
     manifest: rel(rootAbs, manifestFile),
+    mesh_manifest: rel(rootAbs, meshes.file),
     written,
     textures: list,
-    ...(set.dropped.length ? { note: `Changed pixels dropped the recorded id of ${set.dropped.join(", ")}: upload the new files and record their ids.` } : {}),
-    next: recordedCount === list.length ? ["vfx_build write=true rebuilds effects with the uploaded sheets"] : [TEXTURE_UPLOAD],
+    meshes: meshList,
+    ...(dropped.length ? { note: `Changed files dropped the recorded id of ${dropped.join(", ")}: upload the new files and record their ids.` } : {}),
+    next: next.length ? next : ["vfx_build write=true rebuilds effects with the uploaded sheets and meshes"],
   });
 }
 
@@ -353,11 +419,13 @@ interface PreviewInput {
   generated: Partial<Record<GenTextureName, GeneratedTexture>>;
   /** Generated sheets the system uses that are not recorded yet: it shows their built-in fallback. */
   pending?: GenTextureName[];
+  /** Generated meshes the system uses that are not recorded yet: drawn here, left out of builds. */
+  pendingMeshes?: GenMeshName[];
   systems?: string[];
   qa?: ReturnType<typeof compileVfx>["qa"];
 }
 
-function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, unknown>, { generated, pending, systems, qa }: PreviewInput): ToolResult {
+function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, unknown>, { generated, pending, pendingMeshes, systems, qa }: PreviewInput): ToolResult {
   const r = renderVfxPreview(model, {
     times: Array.isArray(a.times) ? (a.times as number[]) : undefined,
     view: a.view as PreviewView | undefined,
@@ -376,6 +444,7 @@ function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, 
     ...(qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {}),
     ...(systems ? { systems } : {}),
     ...(pending?.length ? { pending_textures: pending } : {}),
+    ...(pendingMeshes?.length ? { pending_meshes: pendingMeshes } : {}),
     notes: r.notes,
   };
   let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
@@ -393,19 +462,27 @@ function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, 
   return res;
 }
 
+function meshNote(pending: GenMeshName[]): Record<string, unknown> {
+  return pending.length ? { pending_meshes: pending, mesh_note: `Left out until recorded: the ${pending.join(", ")} mesh layer(s). ${MESH_UPLOAD}` } : {};
+}
+
 export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Promise<ToolResult> {
   const mode = (a.mode as string | undefined) ?? "build";
   if (mode === "presets") {
-    const presets = Object.fromEntries(VFX_PRESET_NAMES.map((n) => [n, { family: VFX_PRESETS[n].family, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description }]));
+    const byCraft = [...VFX_PRESET_NAMES].sort((x, y) => presetCraft(y).score - presetCraft(x).score);
+    const presets = Object.fromEntries(byCraft.map((n) => [n, { family: VFX_PRESETS[n].family, craft: presetCraft(n).label, loop: VFX_PRESETS[n].loop, description: VFX_PRESETS[n].description, ...(VFX_PRESETS[n].variants ? { variants: Object.fromEntries(Object.entries(VFX_PRESETS[n].variants!).map(([v, d]) => [v, d.description])) } : {}) }]));
     return ok(`VFX presets: ${VFX_PRESET_NAMES.length} presets, ${Object.keys(AURA_VARIANTS).length} aura variants, ${VFX_TIMELINE_TYPES.length} timeline events, ${VFX_QA_RULES.length} QA rules.`, {
+      craft_ladder: Object.fromEntries([...VFX_CRAFT_LEVELS].reverse().map((l) => [l, byCraft.filter((n) => presetCraft(n).label === l)])),
+      craft_note: "Presets are listed hardest to make by hand first. Pick by the moment and the family; a basic preset is the right choice for a small, frequent effect.",
       presets,
       aura_variants: Object.keys(AURA_VARIANTS),
       textures: VFX_TEXTURES,
-      emitter_types: ["particles", "beam", "trail", "shell"],
+      emitter_types: ["particles", "beam", "trail", "shell", "mesh"],
       timeline_events: VFX_TIMELINE_TYPES,
       palette_tokens: ["primary", "secondary", "accent"],
       quality_tiers: ["low", "medium", "high"],
       generated_textures: Object.fromEntries(GEN_TEXTURE_NAMES.map((n) => [n, { layout: GEN_TEXTURES[n].layout, play: GEN_TEXTURES[n].play, until_recorded: GEN_TEXTURES[n].fallback, description: GEN_TEXTURES[n].description }])),
+      generated_meshes: Object.fromEntries(GEN_MESH_NAMES.map((n) => [n, { origin: GEN_MESHES[n].origin, until_recorded: "left out of builds", description: GEN_MESHES[n].description }])),
       qa_rules: VFX_QA_RULES,
       usage: VFX_USAGE,
     });
@@ -429,9 +506,12 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep)) return fail("textures_dir must be inside the project");
   const texManifestFile = join(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
+  const meshManifestFile = join(texturesDir, "vfx-meshes.json");
+  const meshManifest = readMeshManifest(meshManifestFile);
 
-  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
+  if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a, { file: meshManifestFile, previous: meshManifest });
   const recorded = generatedTextures(texManifest);
+  const recordedMeshes = generatedMeshes(meshManifest);
 
   if (mode === "preview" && str(a.file)) {
     const f = str(a.file)!;
@@ -457,6 +537,8 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
 
   const shared: VfxSystemSpec = {};
   if (Object.keys(recorded).length) shared.generated = recorded;
+  if (Object.keys(recordedMeshes).length) shared.meshes = recordedMeshes;
+  let pendingMeshes: GenMeshName[] = [];
   if (a.palette) shared.palette = a.palette as VfxSystemSpec["palette"];
   if (typeof a.scale === "number") shared.scale = a.scale;
   if (typeof a.intensity === "number") shared.intensity = a.intensity;
@@ -471,6 +553,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       if (!VFX_PRESET_NAMES.includes(preset as VfxPresetName)) throw new Error(`unknown VFX preset ${preset}`);
       return { ...shared, preset: preset as VfxPresetName, ...(variant ? { variant } : {}) };
     });
+    pendingMeshes = [...new Set(specs.flatMap(meshNeeds))].filter((m) => !recordedMeshes[m]);
     const res = compileVfxBundle(specs, str(a.name) ?? "VFX");
     model = res.model;
     systems = res.systems.map((s) => ({ name: s.name, qa: s.qa }));
@@ -481,12 +564,17 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
     if (str(a.variant)) spec.variant = str(a.variant)!;
     if (str(a.name)) spec.name = str(a.name)!;
     if (!spec.preset && !spec.emitters?.length) return fail(`mode=${mode} requires preset, bundle or system.emitters.`);
-    const res = compileVfx(spec);
+    pendingMeshes = meshNeeds(spec).filter((m) => !recordedMeshes[m]);
     if (mode === "preview") {
-      const specs = [...(spec.preset ? VFX_PRESETS[spec.preset].emitters : []), ...(spec.variant ? (AURA_VARIANTS[spec.variant]?.extra ?? []) : []), ...(spec.emitters ?? [])];
+      // The preview draws meshes that are not recorded yet, as they will look once uploaded.
+      const res = compileVfx({ ...spec, previewMeshes: true });
+      const variantEmitters = spec.variant ? (spec.preset === "mutation-aura" ? (AURA_VARIANTS[spec.variant]?.extra ?? []) : (spec.preset ? (VFX_PRESETS[spec.preset].variants?.[spec.variant]?.emitters ?? []) : [])) : [];
+      const specs = [...(spec.preset ? VFX_PRESETS[spec.preset].emitters : []), ...variantEmitters, ...(spec.emitters ?? [])];
       const pending = [...new Set(specs.flatMap((e) => (e.generated && !recorded[e.generated] && !spec.textures?.[e.name] ? [e.generated] : [])))];
-      return previewResult(rootAbs, res.model, a, { generated: recorded, pending, qa: res.qa });
+      if (meshNeeds(spec).length && !recorded.swoosh && !pending.includes("swoosh")) pending.push("swoosh");
+      return previewResult(rootAbs, res.model, a, { generated: recorded, pending, pendingMeshes, qa: res.qa });
     }
+    const res = compileVfx(spec);
     model = res.model;
     systems = [{ name: res.name, qa: res.qa }];
     name = res.name;
@@ -501,6 +589,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       format: fmt,
       project_mode: p.mode,
       qa,
+      ...meshNote(pendingMeshes),
       ...(single ? (fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : { model }) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
     });
   }
@@ -523,6 +612,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
     runtimes: [runtime],
     library: lib ?? "unmapped",
     qa,
+    ...meshNote(pendingMeshes),
     usage: defaultLib ? VFX_USAGE : `VfxPlayer.setLibrary(${lib ?? "<folder holding the templates>"}) first; then ${VFX_USAGE}`,
   });
 }

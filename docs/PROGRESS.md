@@ -219,7 +219,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (466 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (475 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-033; 472 after ADR-032; 466 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -400,3 +400,13 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `VERSION`, `package.json` and the Antigravity manifest say `0.3.0`, the Claude Code manifest `0.3.0+<hash>`;
   `CHANGELOG.md` lists the changes since 0.2.0 (ADR-028 to ADR-031). Tag and GitHub release wait for the merge and
   the owner's approval.
+- 2026-12-08: Mesh VFX at the owner's request (ADR-032): seven generated OBJ meshes recorded like sheets, a `mesh`
+  emitter (a SpecialMesh welded to the effect root), a `spin` timeline event and a `Scale` tween; the `swirl` and
+  `lightning-tornado` presets ADR-031 left out, then `crescent-wave`, `drill-thrust`, `lightning-dash`,
+  `streak-slash` and `ground-vortex` from five more reference images, an `ink` variant of each, and the `sparkle`,
+  `cloud` and `blaze` aura variants. 47 presets, 17 aura variants, grade A. 472 tests, 0 skipped. Studio look:
+  VERIFY steps 14.13 to 14.16.
+- 2026-12-08: Preset library at the owner's request (ADR-033): a craft level per preset, derived from its structure,
+  and the listing hardest first; the 34 older presets reworked into layered, staged effects; sixteen new presets from
+  `master` to `basic` (63 in all); `ink` variants for `cross-slash`, `ground-eruption`, `star-burst` and
+  `power-aura`. Every preset grade A. 475 tests, 0 skipped. Studio look: VERIFY steps 14.17 to 14.19.

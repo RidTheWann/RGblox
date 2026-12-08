@@ -1,10 +1,11 @@
 import { parseColor, type Mat3, type RojoModelNode, type Vec3 } from "./model3d.ts";
 import { scopeRojoRefs } from "./refs.ts";
 import { colorSeq, numSeq, type Rgb } from "./seq.ts";
+import type { GenMeshName } from "./vfx-meshes.ts";
 import type { GeneratedTexture, GenTextureName } from "./vfx-textures.ts";
 
 /**
- * Niagara-style VFX engine (ADR-011). A system is emitters (particles, beam, trail, shell) with spawn/shape/init/
+ * Niagara-style VFX engine (ADR-011). A system is emitters (particles, beam, trail, shell, mesh) with spawn/shape/init/
  * update/render settings, lights, a timeline and scalability tiers. It compiles to an invisible, non-colliding root
  * Part whose `RGbloxVfx` attribute carries the timeline as JSON for the static `VfxPlayer` runtime.
  */
@@ -39,7 +40,7 @@ export interface FlipbookSpec {
 
 export interface EmitterSpec {
   name: string;
-  type?: "particles" | "beam" | "trail" | "shell";
+  type?: "particles" | "beam" | "trail" | "shell" | "mesh";
   // spawn
   rate?: number;
   burst?: number;
@@ -98,6 +99,13 @@ export interface EmitterSpec {
   shellShape?: "Ball" | "Cylinder" | "Block";
   material?: "ForceField" | "Neon" | "Glass" | "SmoothPlastic";
   shellSize?: Vec3;
+  // mesh (ADR-032)
+  /** RGblox-generated mesh (vfx_build mode=textures writes its OBJ); built only once its uploaded id is recorded. */
+  mesh?: GenMeshName;
+  /** Mesh size in studs (SpecialMesh.Scale; the generated meshes are 1 stud across). */
+  meshSize?: Vec3;
+  /** Mesh tilt in degrees about X, Y and Z (CFrame.Angles order). */
+  angles?: Vec3;
 }
 
 export interface VfxLightSpec {
@@ -112,7 +120,7 @@ export interface VfxLightSpec {
   angle?: number;
 }
 
-export type TimelineType = "burst" | "enable" | "disable" | "tween" | "flash" | "shake" | "highlight" | "sound" | "jitter" | "flicker";
+export type TimelineType = "burst" | "enable" | "disable" | "tween" | "flash" | "shake" | "highlight" | "sound" | "jitter" | "flicker" | "spin";
 
 export interface TimelineEvent {
   t: number;
@@ -132,6 +140,7 @@ export interface TimelineEvent {
   /** SfxPlayer cue to play (ADR-014); preferred over soundId. */
   cue?: string;
   volume?: number;
+  /** jitter: curve offset in studs; flicker: brightness fraction; spin: degrees per second about the mesh's up axis. */
   amount?: number;
   every?: number;
   minQuality?: Quality;
@@ -163,6 +172,10 @@ export interface VfxSystemSpec {
   textures?: Record<string, string>;
   /** Recorded generated sheets (vfx-textures.json); emitters that name one use its id and flipbook settings. */
   generated?: Partial<Record<GenTextureName, GeneratedTexture>>;
+  /** Recorded generated meshes (vfx-meshes.json): mesh name to uploaded mesh id. */
+  meshes?: Partial<Record<GenMeshName, string>>;
+  /** Preview only: keep mesh emitters whose mesh is not recorded yet (without a MeshId) so the preview can draw them. */
+  previewMeshes?: boolean;
 }
 
 export type VfxPresetName =
@@ -195,6 +208,13 @@ export type VfxPresetName =
   | "confetti"
   | "mutation-aura"
   | "power-aura"
+  | "swirl"
+  | "lightning-tornado"
+  | "crescent-wave"
+  | "drill-thrust"
+  | "lightning-dash"
+  | "streak-slash"
+  | "ground-vortex"
   | "dash-trail"
   | "footstep-dust"
   | "weapon-trail"
@@ -205,7 +225,23 @@ export type VfxPresetName =
   | "electric-shock"
   | "poof"
   | "loot-beam"
-  | "fireworks";
+  | "fireworks"
+  | "meteor-strike"
+  | "black-hole"
+  | "sword-storm"
+  | "fire-breath"
+  | "earth-spikes"
+  | "shield-break"
+  | "revive"
+  | "wind-slash"
+  | "slime-splat"
+  | "pickup-sparkle"
+  | "smoke-trail"
+  | "bubbles"
+  | "sparkle"
+  | "dust-motes"
+  | "ember-float"
+  | "falling-leaves";
 
 export interface VfxIssue {
   severity: "error" | "warning";
@@ -256,9 +292,61 @@ interface PresetDef {
   emitters: EmitterSpec[];
   lights?: VfxLightSpec[];
   timeline?: TimelineEvent[];
+  /** Named looks of this preset (`variant`), such as `ink`. mutation-aura has its own, AURA_VARIANTS. */
+  variants?: Record<string, PresetVariant>;
+}
+
+/** A preset variant: a palette, emitter overrides merged by name (new names are added) and extra timeline events. */
+export interface PresetVariant {
+  description: string;
+  palette: Required<VfxPalette>;
+  emitters?: EmitterSpec[];
+  lights?: VfxLightSpec[];
+  timeline?: TimelineEvent[];
 }
 
 const WHITE = "#ffffff";
+
+/**
+ * Ink look (ADR-032): black brush strokes with a red edge instead of glowing light. Mesh layers turn dark through
+ * the palette; the named glowing layers lose LightEmission so the dark colour shows instead of adding nothing, and
+ * the ink sheet splashes out (`extra`, with its bursts in `timeline`).
+ */
+const INK_PALETTE: Required<VfxPalette> = { primary: "#16121c", secondary: "#3b3046", accent: "#ff3348" };
+const INK = (description: string, dark: string[], extra: EmitterSpec[] = [], timeline: TimelineEvent[] = [], lights: string[] = []): PresetVariant => ({
+  description,
+  palette: { ...INK_PALETTE },
+  emitters: [...dark.map((name): EmitterSpec => ({ name, lightEmission: 0, lightInfluence: 0 })), ...extra],
+  // A light in the ink colour would add nothing: light the red edge instead.
+  lights: lights.map((name) => ({ name, color: "accent" })),
+  timeline,
+});
+const INK_SPLASH = (name: string, over: Partial<EmitterSpec> = {}): EmitterSpec => ({
+  name,
+  generated: "ink",
+  burst: 10,
+  rate: 0,
+  lifetime: [0.4, 0.7],
+  speed: [10, 18],
+  spread: [180, 180],
+  drag: 3,
+  size: [
+    [0, 0.8],
+    [0.3, 1.7],
+    [1, 0.7],
+  ],
+  transparency: [
+    [0, 0],
+    [0.7, 0.1],
+    [1, 1],
+  ],
+  rotation: [0, 360],
+  color: "primary",
+  texture: "spark",
+  lightEmission: 0,
+  lightInfluence: 0,
+  ...over,
+});
 
 const burstAll = (names: string[]): TimelineEvent[] => names.map((n) => ({ t: 0, type: "burst", target: n }));
 
@@ -491,6 +579,59 @@ const FLASH = (name: string, color: Gradient, peak: number, life = 0.12): Emitte
   zOffset: 0.5,
 });
 
+/** Spark streaks: hot dots stretched along their travel, slowed by drag so they spit out and hang. */
+const STREAKS = (name: string, burst: number, speed: [number, number], over: Partial<EmitterSpec> = {}): EmitterSpec => ({
+  name,
+  generated: "dot",
+  burst,
+  rate: 0,
+  lifetime: [0.15, 0.35],
+  speed,
+  spread: [180, 180],
+  size: [
+    [0, 0.3],
+    [1, 0],
+  ],
+  squash: [
+    [0, -1.4],
+    [1, -0.4],
+  ],
+  orientation: "VelocityParallel",
+  color: [
+    [0, "accent"],
+    [0.35, "primary"],
+    [1, "secondary"],
+  ],
+  texture: "spark",
+  lightEmission: 1,
+  drag: 5,
+  ...over,
+});
+
+/** Star glints: a few spinning stars that pop up, hold and shrink away; the sparkle on top of a hit or pickup. */
+const GLINTS = (name: string, burst: number, size: number, over: Partial<EmitterSpec> = {}): EmitterSpec => ({
+  name,
+  generated: "star",
+  burst,
+  rate: 0,
+  lifetime: [0.3, 0.55],
+  speed: [2, 6],
+  spread: [180, 180],
+  size: [
+    [0, 0],
+    [0.2, size],
+    [0.6, size * 0.8],
+    [1, 0],
+  ],
+  rotation: [0, 360],
+  rotSpeed: [-240, 240],
+  color: "accent",
+  texture: "spark",
+  lightEmission: 1,
+  drag: 4,
+  ...over,
+});
+
 const AURA_BASE = (rate: number): EmitterSpec[] => [
   {
     name: "Aura",
@@ -544,21 +685,31 @@ const AURA_BASE = (rate: number): EmitterSpec[] => [
 export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   "hit-spark": {
     family: "combat",
-    description: "Bright impact sparks, a flash, a quick camera-facing ring that still reads at range, and a light pop for melee and bullet hits.",
+    description: "Impact hit: a four-point star flare on contact, a flash, spark streaks that spit out with a second spray a beat later, a camera-facing ring that still reads at range, slower embers falling away, a small smoke puff behind and a light pop. For melee and bullet hits.",
     palette: { primary: "#ffd24d", secondary: "#ff7a1a", accent: WHITE },
     loop: false,
-    duration: 0.5,
+    duration: 0.7,
     emitters: [
       { name: "Sparks", generated: "dot", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
       FLASH("Flash", "primary", 3),
       RING("Ring", "accent", 0.4, 4.5, 0.16, false),
+      GLINTS("Glint", 1, 2.6, { speed: [0, 0], lifetime: [0.12, 0.16], rotSpeed: [-90, 90], zOffset: 0.6 }),
+      STREAKS("Embers", 8, [6, 12], { lifetime: [0.35, 0.6], size: [[0, 0.18], [1, 0]], color: [[0, "primary"], [1, "secondary"]], acceleration: [0, -25, 0], drag: 2 }),
+      { name: "Puff", generated: "smoke-puff", burst: 3, rate: 0, lifetime: [0.3, 0.45], speed: [2, 4], spread: [180, 180], size: [[0, 0.6], [1, 1.6]], transparency: [[0, 1], [0.2, 0.6], [1, 1]], color: "#6b5a4a", texture: "smoke", lightEmission: 0, lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 },
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "punch-hit" }, ...burstAll(["Sparks", "Flash", "Ring"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "punch-hit" },
+      ...burstAll(["Sparks", "Flash", "Ring", "Glint"]),
+      { t: 0.04, type: "burst", target: "Sparks", count: 6 },
+      { t: 0.03, type: "burst", target: "Embers" },
+      { t: 0.05, type: "burst", target: "Puff" },
+      { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 },
+    ],
   },
   "slap-impact": {
     family: "combat",
-    description: "Cartoon slap: star burst, white ring, pink puffs, light pop and a small camera shake.",
+    description: "Cartoon slap: a flash, anime impact lines shooting out, a star burst with a smaller echo, a white ring, pink puffs a beat later, a light pop and a small camera shake.",
     palette: { primary: "#ffd93b", secondary: "#ff8cc6", accent: WHITE },
     loop: false,
     duration: 0.7,
@@ -566,24 +717,39 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Stars", generated: "star", burst: 10, rate: 0, lifetime: [0.35, 0.5], speed: [10, 16], spread: [180, 180], size: [[0, 1.2], [0.2, 1.6], [1, 0]], rotSpeed: [-360, 360], rotation: [0, 360], color: [[0, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, drag: 5 },
       RING("Ring", "accent", 0.5, 6, 0.3, false),
       { name: "Puffs", burst: 6, rate: 0, lifetime: [0.4, 0.6], speed: [4, 8], spread: [180, 180], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.3, drag: 4 },
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.6, 0.1),
+      STREAKS("Lines", 10, [26, 34], { lifetime: [0.1, 0.16], size: [[0, 0.5], [1, 0.2]], squash: [[0, -3], [1, -2]], color: "accent", drag: 8 }),
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12 }],
-    timeline: [{ t: 0, type: "sound", cue: "slap" }, ...burstAll(["Stars", "Ring", "Puffs"]), { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 }, { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" }],
+    timeline: [
+      { t: 0, type: "sound", cue: "slap" },
+      ...burstAll(["Flash", "Lines", "Stars", "Ring"]),
+      { t: 0.03, type: "burst", target: "Puffs" },
+      { t: 0.07, type: "burst", target: "Stars", count: 4 },
+      { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.18 },
+      { t: 0, type: "shake", magnitude: 0.25, duration: 0.18, frequency: 22, minQuality: "medium" },
+    ],
   },
   "slash-arc": {
     family: "combat",
-    description: "Curved crescent slash (bent Beams: a coloured body around a white-hot core) with forward spark streaks; plays facing the root's -Z and thins tail-first, so it reads as a swing and leaves no sliver behind.",
+    description: "Curved crescent slash (bent Beams: a coloured body around a white-hot core) with forward spark streaks, a glint at the blade's head and fine motes left hanging along the cut; plays facing the root's -Z and thins tail-first, so it reads as a swing and leaves no sliver behind.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: false,
-    duration: 0.45,
+    duration: 0.6,
     emitters: [
       { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.3, 1.6], segments: 24, transparency: [[0, 1], [0.5, 0.1], [0.85, 0.15], [1, 1]], color: [[0, "secondary"], [0.6, "primary"], [1, "primary"]], lightEmission: 0.7, faceCamera: true, enabled: true },
       { name: "Core", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.05, 0.5], segments: 24, transparency: [[0, 1], [0.55, 0], [0.9, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: true },
       { name: "Spray", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.15, 0.3], speed: [14, 24], spread: [30, 30], size: [[0, 0.3], [1, 0]], squash: [[0, -1.2], [1, -0.4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 6 },
+      GLINTS("Glint", 1, 1.4, { offset: [2.6, 0, -1.2], speed: [0, 0], lifetime: [0.16, 0.22] }),
+      { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2.2], lifetime: [0.3, 0.5], speed: [1, 3], spread: [180, 180], size: [[0, 0.16], [0.5, 0.12], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 3, acceleration: [0, 1, 0] },
     ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0, -2] }],
     timeline: [
       { t: 0, type: "sound", cue: "sword-slash" },
       { t: 0, type: "burst", target: "Spray" },
+      { t: 0.02, type: "burst", target: "Glint" },
+      { t: 0.06, type: "burst", target: "Motes" },
+      { t: 0, type: "flash", target: "Pop", brightness: 1.6, duration: 0.15 },
       { t: 0.03, type: "tween", target: "Core", prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
       { t: 0.03, type: "tween", target: "Core", prop: "Width1", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
       { t: 0.05, type: "tween", target: "Arc", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
@@ -643,6 +809,21 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
         { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
         { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" },
       ],
+      variants: {
+        ink: INK(
+          "Ink cross slash: two black brush blades around red-hot cores, a red flash and dark ring where they cross, red sparks and ink splashing out.",
+          ["Slash1", "Slash2", "Ring"],
+          [
+            { name: "Slash1Core", color: "accent" },
+            { name: "Slash2Core", color: "accent" },
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+            INK_SPLASH("InkSplash", { offset: [0, 0.3, -3] }),
+          ],
+          [{ t: 0.08, type: "burst", target: "InkSplash" }],
+          ["Pop"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
   "ground-eruption": {
@@ -681,6 +862,19 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" },
     ],
+    variants: {
+      ink: INK(
+        "Ink eruption: black brush spikes and arcs burst from the ground with the ink strokes, a dark ring, a red flash, red sparks and ink splashing out.",
+        ["Spikes", "Wave", "Arc1", "Arc2"],
+        [
+          { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+          { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+          INK_SPLASH("InkSplash", { direction: "Top", spread: [60, 60], speed: [12, 20], acceleration: [0, -30, 0] }),
+        ],
+        [{ t: 0.06, type: "burst", target: "InkSplash" }],
+        ["Pop"],
+      ),
+    },
   },
   "star-burst": (() => {
     // A cross flare: four camera-facing rays from the hit point, thick at the centre and sharp at the tip, that
@@ -724,11 +918,25 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
         { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
         { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" },
       ],
+      variants: {
+        ink: INK(
+          "Ink star burst: four black brush rays and a dark dome arc and ring around a red flash, with red star glints and sparks.",
+          ["RayRight", "RayLeft", "RayUp", "RayDown", "Dome", "Ring"],
+          [
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Glints", color: "accent" },
+            { name: "Twinkles", color: "accent" },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+          ],
+          [],
+          ["Pop"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
   "impact-shockwave": {
     family: "combat",
-    description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
+    description: "Ground slam: a contact flash with a camera-facing shock ring, a flat expanding ring with a trailing echo, spark streaks and rock chunks thrown up, a dust column, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
     palette: { primary: "#ffe9b0", secondary: "#a08060", accent: WHITE },
     loop: false,
     duration: 1.0,
@@ -737,11 +945,16 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       RING("Wave", "primary", 1, 14, 0.45),
       { name: "Dust", generated: "smoke-puff", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [0.3, 2.4], [1, 3.2]], transparency: [[0, 0.35], [0.4, 0.5], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0] },
       { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1, rotation: [0, 360], rotSpeed: [-360, 360] },
+      { ...RING("Shock", "accent", 0.5, 7, 0.18, false), offset: [0, 0.8, 0] },
+      STREAKS("Sparks", 10, [16, 26], { direction: "Top", spread: [70, 70], acceleration: [0, -30, 0] }),
+      { name: "Rocks", generated: "shard", burst: 6, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [14, 22], spread: [35, 35], size: [[0, 0.7], [1, 0.5]], color: "secondary", texture: "spark", lightEmission: 0, lightInfluence: 1, rotation: [0, 360], rotSpeed: [-300, 300], acceleration: [0, -60, 0] },
+      { name: "Column", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], spread: [15, 15], size: [[0, 1.5], [1, 3.5]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 4, zOffset: -0.5 },
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 1, 0] }],
     timeline: [
       { t: 0, type: "sound", cue: "hit-heavy" },
-      ...burstAll(["Flash", "Wave", "Debris"]),
+      ...burstAll(["Flash", "Shock", "Wave", "Sparks", "Debris", "Rocks"]),
+      { t: 0.02, type: "burst", target: "Column" },
       { t: 0.04, type: "burst", target: "Dust" },
       { t: 0.09, type: "burst", target: "Wave" },
       { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.2 },
@@ -750,10 +963,10 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   explosion: {
     family: "combat",
-    description: "Layered explosion: core flash, rising fireball, debris sparks, ground ring, light and shake, then rolling smoke that swells up behind the fire as it fades.",
+    description: "Layered explosion: core flash and a camera-facing shock ring, a rising fireball, fast spark streaks and debris, a ground ring, light and shake, then rolling smoke that swells up behind the fire in two puffs while embers drift up and fade.",
     palette: { primary: "#ffb03a", secondary: "#ff4a12", accent: "#fff6d8" },
     loop: false,
-    duration: 1.2,
+    duration: 1.4,
     cullDistance: 600,
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
@@ -762,38 +975,63 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [0.3, 7], [1, 9.5]], transparency: [[0, 1], [0.12, 0.3], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2, zOffset: -0.5 },
       { name: "Debris", burst: 30, rate: 0, lifetime: [0.6, 1.2], speed: [25, 45], spread: [180, 180], size: [[0, 0.4], [1, 0]], squash: [[0, -1], [1, -0.2]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, orientation: "VelocityParallel", acceleration: [0, -40, 0], drag: 1 },
       RING("Ring", "primary", 2, 22, 0.5),
+      RING("Shock", "accent", 2, 16, 0.25, false),
+      STREAKS("Sparks", 16, [35, 55], { lifetime: [0.2, 0.45], size: [[0, 0.45], [1, 0]], acceleration: [0, -20, 0], drag: 3 }),
+      { name: "Embers", burst: 14, rate: 0, lifetime: [1, 1.6], speed: [4, 10], spread: [180, 180], size: [[0, 0.22], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "ember", lightEmission: 1, rotation: [0, 360], rotSpeed: [-90, 90], acceleration: [0, 6, 0], drag: 1.5 },
     ],
     lights: [{ name: "Blast", color: "primary", brightness: 0, range: 24 }],
-    timeline: [{ t: 0, type: "sound", cue: "explosion" }, ...burstAll(["Core", "Fireball", "Debris", "Ring"]), { t: 0.1, type: "burst", target: "Smoke" }, { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "explosion" },
+      ...burstAll(["Core", "Shock", "Fireball", "Sparks", "Debris", "Ring"]),
+      { t: 0.1, type: "burst", target: "Smoke" },
+      { t: 0.15, type: "burst", target: "Embers" },
+      { t: 0.3, type: "burst", target: "Smoke", count: 5 },
+      { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 },
+      { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 },
+    ],
   },
   "muzzle-flash": {
     family: "combat",
-    description: "Gun muzzle flash: forward flash, spark cone, smoke wisp, 60 ms light.",
+    description: "Gun muzzle flash: a forward flash with a four-point star and a stretched flame cone, a spark cone, a smoke ring pushed out a beat later, a smoke wisp and a 60 ms light.",
     palette: { primary: "#ffd27a", secondary: "#ff8a2a", accent: WHITE },
     loop: false,
-    duration: 0.3,
+    duration: 0.5,
     emitters: [
       { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 1.6, 0.05), direction: "Front", orientation: "FacingCamera" },
       { name: "Sparks", burst: 6, rate: 0, direction: "Front", lifetime: [0.08, 0.15], speed: [20, 30], spread: [15, 15], size: [[0, 0.2], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, orientation: "VelocityParallel" },
       { name: "Wisp", burst: 2, rate: 0, direction: "Front", lifetime: [0.4, 0.6], speed: [1, 2], size: [[0, 0.3], [1, 1]], transparency: [[0, 0.6], [1, 1]], color: "#9a9a9a", texture: "smoke", lightInfluence: 1 },
+      GLINTS("Petals", 1, 2, { speed: [0, 0], lifetime: [0.04, 0.06], color: [[0, "accent"], [1, "primary"]], rotSpeed: [0, 0] }),
+      { name: "Cone", burst: 2, rate: 0, direction: "Front", lifetime: [0.05, 0.08], speed: [8, 12], spread: [4, 4], size: [[0, 0.8], [1, 1.4]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "fire", lightEmission: 1 },
+      { name: "SmokeRing", burst: 1, rate: 0, direction: "Front", lifetime: [0.35, 0.5], speed: [3, 4], size: [[0, 0.4], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#b0b0b0", texture: "shockwave", lightEmission: 0, lightInfluence: 1, orientation: "VelocityPerpendicular", drag: 3 },
     ],
     lights: [{ name: "Muzzle", color: "primary", brightness: 0, range: 12 }],
-    timeline: [...burstAll(["Flash", "Sparks", "Wisp"]), { t: 0, type: "flash", target: "Muzzle", brightness: 4, duration: 0.06 }],
+    timeline: [...burstAll(["Flash", "Petals", "Cone", "Sparks", "Wisp"]), { t: 0.02, type: "burst", target: "SmokeRing" }, { t: 0, type: "flash", target: "Muzzle", brightness: 4, duration: 0.06 }],
   },
   "magic-aura": {
     family: "magic",
-    description: "Looping character aura: rising glow, orbiting sparkles, soft light. Use the palette to theme it.",
+    description: "Looping character aura: rising glow with long ribbon streaks, a soft inner glow, drifting sparkles, a rune swirl turning flat at the feet and a ground ring that pulses with the light. Use the palette to theme it.",
     palette: { primary: "#8f6bff", secondary: "#3bc6ff", accent: "#fbe3ff" },
     loop: true,
     duration: 0,
     size: [3, 5.5, 3],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
-    emitters: AURA_BASE(24),
+    emitters: [
+      ...AURA_BASE(24),
+      { name: "Core", rate: 4, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.2], speed: [0.3, 0.8], size: [[0, 2.4], [0.5, 3.2], [1, 2.4]], transparency: [[0, 1], [0.4, 0.7], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Ribbons", rate: 8, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [3, 5], spread: [6, 6], size: [[0, 0.35], [1, 0]], squash: [[0, -2.5], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Runes", rate: 0.8, offset: [0, -2.7, 0], direction: "Top", lifetime: [1.5, 1.5], speed: [0.01, 0.01], size: [[0, 4], [0.5, 4.6], [1, 4.2]], transparency: [[0, 1], [0.3, 0.5], [0.7, 0.5], [1, 1]], color: "secondary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 80], orientation: "VelocityPerpendicular", lockedToPart: true },
+      { ...RING("Base", "primary", 2, 5, 1.2), offset: [0, -2.6, 0] },
+    ],
     lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 8, enabled: true }],
+    timeline: [
+      { t: 0, type: "burst", target: "Base", count: 1, every: 1.5 },
+      { t: 0, type: "burst", target: "Sparkles", count: 4, every: 1.5 },
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2, duration: 0.75, easing: "Sine", direction: "InOut", every: 1.5 },
+    ],
   },
   "heal-pulse": {
     family: "magic",
-    description: "Green rising sparkles, ground ring and light pulse for heals and buffs.",
+    description: "Heal: a ground ring with an echo, a short column of light streaks, a soft body glow, green sparkles and leaves spiralling up, star glints, a highlight and a light pulse. For heals and buffs; follows the target.",
     palette: { primary: "#5dff8a", secondary: "#c8ffd6", accent: WHITE },
     loop: false,
     follow: true,
@@ -802,13 +1040,27 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Rise", burst: 24, rate: 0, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 4], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotSpeed: [-90, 90] },
       RING("Ring", "primary", 1, 7, 0.6),
+      { name: "Beams", rate: 30, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [6, 9], size: [[0, 0.3], [1, 0]], squash: [[0, -2], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Glow", burst: 3, rate: 0, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.5, 0.8], speed: [0, 0.5], size: [[0, 2], [0.4, 3], [1, 2.5]], transparency: [[0, 1], [0.25, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      { name: "Leaves", generated: "leaf", burst: 8, rate: 0, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 4], size: [[0, 0], [0.2, 0.5], [0.8, 0.45], [1, 0]], rotation: [0, 360], rotSpeed: [-180, 180], color: [[0, "secondary"], [1, "primary"]], texture: "spark", lightEmission: 0.6, lightInfluence: 0.4, drag: 1, acceleration: [0, 2, 0] },
+      GLINTS("Glints", 8, 0.7, { shape: "cylinder", shapeStyle: "Volume", direction: "Top", speed: [1.5, 3], lifetime: [0.6, 1], color: [[0, "accent"], [1, "primary"]], acceleration: [0, 1.5, 0] }),
     ],
     lights: [{ name: "Pulse", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "heal" }, ...burstAll(["Rise", "Ring"]), { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "heal" },
+      ...burstAll(["Ring", "Glow"]),
+      { t: 0.05, type: "burst", target: "Rise" },
+      { t: 0.1, type: "burst", target: "Leaves" },
+      { t: 0.15, type: "burst", target: "Glints" },
+      { t: 0.18, type: "burst", target: "Ring" },
+      { t: 0.4, type: "disable", target: "Beams" },
+      { t: 0, type: "flash", target: "Pulse", brightness: 2, duration: 0.6 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.5 },
+    ],
   },
   portal: {
     family: "magic",
-    description: "Looping vertical portal: inward swirl on a disc, pulsing core and light.",
+    description: "Looping vertical portal: an inward swirl on a disc, motes pulled in from outside, swirling inner mist, sparks spitting off the rim, a turning core, and a ring that ripples out with the light's pulse.",
     palette: { primary: "#b05cff", secondary: "#45d0ff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -818,13 +1070,20 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Swirl", rate: 40, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [3, 5], size: [[0, 0.6], [1, 0.1]], transparency: [[0, 0.8], [0.3, 0.1], [1, 0.6]], color: [[0, "secondary"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
       { name: "Core", rate: 4, lifetime: [1, 1.2], speed: [0, 0], size: [[0, 3], [0.5, 4.2], [1, 3]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [60, 120], lockedToPart: true },
+      { name: "Mist", rate: 4, shape: "disc", shapeStyle: "Volume", lifetime: [1.2, 1.8], speed: [0.3, 0.6], size: [[0, 3], [1, 4.5]], transparency: [[0, 1], [0.3, 0.7], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.5, lightInfluence: 0.3, rotation: [0, 360], rotSpeed: [40, 80], zOffset: -0.5, lockedToPart: true },
+      { name: "Rim", generated: "dot", rate: 24, shape: "disc", shapeStyle: "Surface", shapeInOut: "Outward", lifetime: [0.3, 0.5], speed: [1, 2], size: [[0, 0.3], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Motes", generated: "dot", rate: 10, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.8], speed: [5, 8], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -2]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      RING("Pulse", "primary", 4, 9, 0.7, false),
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 14, enabled: true }],
-    timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.4, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.4, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0.6, type: "burst", target: "Pulse", count: 1, every: 1.2 },
+    ],
   },
   fireball: {
     family: "magic",
-    description: "Projectile fireball loop: fire core, ember trail, smoke and moving light. Fly it with VfxPlayer.projectile (impact on arrival) or attach it to a projectile part.",
+    description: "Projectile fireball loop: a flame core inside a hot halo, a fiery ribbon trail, ember and spark streaks left behind, smoke and a flickering moving light. Fly it with VfxPlayer.projectile (impact on arrival) or attach it to a projectile part.",
     palette: { primary: "#ffb23a", secondary: "#ff3d12", accent: "#fff1c4" },
     loop: true,
     duration: 0,
@@ -832,52 +1091,76 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Core", generated: "flame", rate: 40, lifetime: [0.2, 0.35], speed: [0.5, 1], spread: [180, 180], size: [[0, 1.6], [1, 0.2]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotSpeed: [-200, 200], rotation: [0, 360] },
       { name: "Embers", rate: 15, lifetime: [0.4, 0.7], speed: [1, 3], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0] },
-      { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1 },
+      { name: "Smoke", rate: 8, lifetime: [0.6, 1], speed: [0.5, 1], size: [[0, 0.8], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "#3d3530", texture: "smoke", lightInfluence: 1, zOffset: -0.5 },
+      { name: "Halo", rate: 6, lifetime: [0.2, 0.3], speed: [0, 0], size: [[0, 3], [1, 3.6]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Trail", type: "trail", from: [0, 0.6, 0], to: [0, -0.6, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
+      STREAKS("Sparks", 0, [3, 7], { rate: 12, lifetime: [0.2, 0.4], size: [[0, 0.2], [1, 0]] }),
     ],
     lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
     timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.3, every: 0.08 }],
   },
   "lightning-strike": {
     family: "magic",
-    description: "Sky-to-ground lightning: flickering jittered beam, impact sparks, ring, huge flash and shake.",
+    description: "Sky-to-ground lightning: a flickering jittered bolt with a side branch, a white impact flash, sparks in two strikes, ground crackle, a ring, a dust burst, a huge light flash and shake.",
     palette: { primary: "#bfe3ff", secondary: "#6aa8ff", accent: WHITE },
     loop: false,
-    duration: 0.8,
+    duration: 1,
     cullDistance: 800,
     emitters: [
       { name: "Bolt", type: "beam", from: [0, 40, 0], to: [0, 0, 0], width: [0.7, 0.35], segments: 14, curve: [6, -6], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Sparks", burst: 25, rate: 0, lifetime: [0.3, 0.6], speed: [14, 24], spread: [70, 70], direction: "Top", size: [[0, 0.4], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, acceleration: [0, -30, 0] },
       RING("Ring", "primary", 1, 12, 0.35),
+      { name: "Branch", type: "beam", from: [0, 30, 0], to: [4, 12, 1.5], width: [0.35, 0.05], segments: 10, curve: [3, -3], color: [[0, "accent"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { ...FLASH("Impact", [[0, "accent"], [1, "primary"]], 6, 0.15), offset: [0, 1, 0] },
+      { name: "Dust", generated: "smoke-puff", burst: 8, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [5, 9], spread: [80, 80], size: [[0, 1.2], [1, 3]], transparency: [[0, 1], [0.2, 0.5], [1, 1]], color: "#5a5f6a", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+      STREAKS("Crackle", 10, [8, 14], { direction: "Top", spread: [85, 85], lifetime: [0.1, 0.25], color: "accent" }),
     ],
     lights: [{ name: "Flash", color: "accent", brightness: 0, range: 40, offset: [0, 6, 0] }],
     timeline: [
       { t: 0, type: "sound", cue: "thunder" },
       { t: 0, type: "enable", target: "Bolt" },
       { t: 0, type: "jitter", target: "Bolt", amount: 8, duration: 0.3, frequency: 20 },
+      { t: 0.02, type: "enable", target: "Branch" },
+      { t: 0.02, type: "jitter", target: "Branch", amount: 4, duration: 0.12, frequency: 24 },
       { t: 0.06, type: "disable", target: "Bolt" },
       { t: 0.1, type: "enable", target: "Bolt" },
+      { t: 0.12, type: "disable", target: "Branch" },
       { t: 0.28, type: "disable", target: "Bolt" },
-      ...burstAll(["Sparks", "Ring"]),
+      ...burstAll(["Impact", "Sparks", "Ring"]),
+      { t: 0.03, type: "burst", target: "Dust" },
+      { t: 0.1, type: "burst", target: "Sparks", count: 10 },
+      { t: 0.1, type: "burst", target: "Crackle" },
       { t: 0, type: "flash", target: "Flash", brightness: 8, duration: 0.3 },
       { t: 0, type: "shake", magnitude: 0.8, duration: 0.35, frequency: 24 },
     ],
   },
   "ice-shatter": {
     family: "magic",
-    description: "Freeze break: stretched ice shards, cold mist and frost ring.",
+    description: "Freeze break: a cold flash, stretched ice shards and a few big tumbling chunks, star glints, cold mist a beat later, a frost ring with an echo and a chill light.",
     palette: { primary: "#bff1ff", secondary: "#6cc8ff", accent: WHITE },
     loop: false,
-    duration: 1.2,
+    duration: 1.3,
     emitters: [
       { name: "Shards", generated: "shard", burst: 16, rate: 0, lifetime: [0.6, 1], speed: [12, 22], spread: [180, 180], size: [[0, 0.5], [1, 0.3]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, acceleration: [0, -45, 0] },
-      { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6 },
+      { name: "Mist", burst: 8, rate: 0, lifetime: [0.8, 1.2], speed: [2, 4], spread: [180, 180], size: [[0, 1.5], [1, 4]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 0.6, zOffset: -0.5 },
       RING("Frost", "primary", 1, 9, 0.5),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 3.5, 0.1),
+      { name: "Chunks", generated: "shard", burst: 5, rate: 0, lifetime: [0.8, 1.1], speed: [6, 12], spread: [180, 180], size: [[0, 1.1], [1, 0.8]], rotation: [0, 360], rotSpeed: [-240, 240], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 0.3, lightInfluence: 0.7, acceleration: [0, -50, 0] },
+      GLINTS("Glints", 8, 0.6, { speed: [4, 10], lifetime: [0.4, 0.8] }),
     ],
-    timeline: [{ t: 0, type: "sound", cue: "ice-shatter" }, ...burstAll(["Shards", "Mist", "Frost"])],
+    lights: [{ name: "Chill", color: "primary", brightness: 0, range: 12 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "ice-shatter" },
+      ...burstAll(["Flash", "Shards", "Chunks", "Frost"]),
+      { t: 0.04, type: "burst", target: "Mist" },
+      { t: 0.05, type: "burst", target: "Glints" },
+      { t: 0.12, type: "burst", target: "Frost" },
+      { t: 0, type: "flash", target: "Chill", brightness: 2, duration: 0.3 },
+    ],
   },
   "poison-cloud": {
     family: "magic",
-    description: "Looping toxic cloud with rising bubbles; size it with scale.",
+    description: "Looping toxic cloud: swelling puffs over a low ground haze, rising bubbles that pop in small rings, drifting spores and a sickly flickering light; size it with scale.",
     palette: { primary: "#7dff4d", secondary: "#9b4dff", accent: "#e6ffd0" },
     loop: true,
     duration: 0,
@@ -886,11 +1169,19 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Cloud", generated: "smoke-puff", rate: 10, shape: "sphere", shapeStyle: "Volume", lifetime: [2.5, 3.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 2], [1, 4]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightEmission: 0.2, lightInfluence: 0.7, rotSpeed: [-30, 30], rotation: [0, 360] },
       { name: "Bubbles", rate: 6, shape: "box", lifetime: [1, 1.6], speed: [1, 2], direction: "Top", size: [[0, 0.2], [0.8, 0.35], [1, 0]], color: "accent", texture: "glow", lightEmission: 0.6 },
+      { name: "Haze", generated: "smoke-puff", rate: 3, shape: "box", direction: "Top", lifetime: [3, 4], speed: [0.1, 0.3], size: [[0, 4], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0.1, lightInfluence: 0.8, rotation: [0, 360], rotSpeed: [-15, 15], zOffset: -1 },
+      { ...RING("Pops", "accent", 0.2, 1.2, 0.25, false), shape: "box" },
+      { name: "Spores", rate: 8, shape: "sphere", shapeStyle: "Volume", lifetime: [1.5, 2.5], speed: [0.2, 0.6], spread: [180, 180], size: [[0, 0], [0.3, 0.15], [1, 0]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+    ],
+    lights: [{ name: "Sick", color: "primary", brightness: 0.8, range: 12, enabled: true }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Sick", amount: 0.15, every: 0.3 },
+      { t: 0.2, type: "burst", target: "Pops", count: 2, every: 0.7 },
     ],
   },
   "energy-beam": {
     family: "scifi",
-    description: "Looping laser between the root and options.to: core beam, glow beam, a source glow, spark streaks splashing where it lands (they follow options.to) and a flickering light.",
+    description: "Looping laser between the root and options.to: core beam, glow beam, a source glow with a flare, spark streaks splashing where it lands with a hot glow and drifting smoke there (they follow options.to) and a flickering light.",
     palette: { primary: "#4dfcff", secondary: "#2a6bff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -899,13 +1190,16 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "GlowBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [1.4, 1.4], segments: 2, color: "primary", transparency: 0.55, lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
       { name: "Source", rate: 20, lifetime: [0.2, 0.3], speed: [2, 4], spread: [180, 180], size: [[0, 0.5], [1, 0]], color: "primary", texture: "glow", lightEmission: 1 },
       { name: "Impact", generated: "dot", rate: 24, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.3], speed: [5, 10], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.3]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Flare", rate: 8, lifetime: [0.1, 0.18], speed: [0, 0], size: [[0, 1.8], [1, 2.4]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: 0.5 },
+      { name: "Scorch", rate: 8, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.25], speed: [0, 0], size: [[0, 2.2], [1, 3]], transparency: [[0, 0.35], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Haze", rate: 3, offset: [0, 0, -20], followTarget: true, lifetime: [0.6, 0.9], speed: [1, 2], spread: [180, 180], size: [[0, 1], [1, 2.5]], transparency: [[0, 0.6], [1, 1]], color: "#4a4e58", texture: "smoke", lightInfluence: 1, rotation: [0, 360], zOffset: -0.5 },
     ],
     lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
     timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.15, every: 0.05 }],
   },
   teleport: {
     family: "scifi",
-    description: "Teleport out/in: light column, ground ring, flash and a highlight on the target model.",
+    description: "Teleport out/in: energy pulled in, then a light column with a glyph turning flat at the feet, a ground ring, a flash and a highlight on the target, sparks rising, and a second flash and ring as the column cuts out.",
     palette: { primary: "#5ef0ff", secondary: "#2f7dff", accent: WHITE },
     loop: false,
     follow: true,
@@ -915,13 +1209,24 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Column", rate: 60, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [6, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -2], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       RING("Ring", "primary", 1, 8, 0.5),
       FLASH("Flash", "accent", 6, 0.2),
+      { name: "Gather", generated: "dot", burst: 20, rate: 0, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.3], [1, 0.05]], squash: [[0, -2], [1, -1]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      STREAKS("Rise", 16, [6, 12], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], lifetime: [0.4, 0.7], drag: 2 }),
+      { name: "Glyph", burst: 1, rate: 0, offset: [0, -2.9, 0], direction: "Top", lifetime: [0.9, 0.9], speed: [0.01, 0.01], size: [[0, 1], [0.3, 5], [1, 5.5]], transparency: [[0, 0.2], [0.7, 0.5], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [180, 240], orientation: "VelocityPerpendicular" },
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14 }],
-    timeline: [...burstAll(["Ring", "Flash"]), { t: 0.6, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 4, duration: 0.6 }, { t: 0, type: "highlight", color: "primary", duration: 0.6 }],
+    timeline: [
+      ...burstAll(["Gather", "Ring", "Flash", "Glyph"]),
+      { t: 0.2, type: "burst", target: "Rise" },
+      { t: 0.6, type: "disable", target: "Column" },
+      { t: 0.6, type: "burst", target: "Flash", count: 1 },
+      { t: 0.6, type: "burst", target: "Ring", count: 1 },
+      { t: 0, type: "flash", target: "Light", brightness: 4, duration: 0.6 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.6 },
+    ],
   },
   "shield-bubble": {
     family: "scifi",
-    description: "Looping ForceField sphere with surface sparkles and a breathing pulse.",
+    description: "Looping ForceField sphere: a flash as it forms, surface sparkles, motes drifting inside, a ring rippling over its edge and a breathing pulse with a soft light.",
     palette: { primary: "#59c8ff", secondary: "#bdf0ff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -929,12 +1234,22 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
       { name: "Glints", rate: 18, shape: "sphere", shapeStyle: "Surface", lifetime: [0.6, 1], speed: [0, 0], size: [[0, 0], [0.4, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Motes", rate: 6, shape: "sphere", shapeStyle: "Volume", lifetime: [1.5, 2.5], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.3, 0.2], [1, 0]], color: "secondary", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      RING("Ripple", "primary", 6.6, 7.8, 0.5, false),
+      FLASH("Form", "accent", 7, 0.2),
     ],
-    timeline: [{ t: 0, type: "sound", cue: "shield-up" }, { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 }],
+    lights: [{ name: "Glow", color: "primary", brightness: 0.8, range: 10, enabled: true }],
+    timeline: [
+      { t: 0, type: "sound", cue: "shield-up" },
+      { t: 0, type: "burst", target: "Form" },
+      { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 },
+      { t: 0.8, type: "burst", target: "Ripple", count: 1, every: 1.6 },
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 1.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 },
+    ],
   },
   campfire: {
     family: "environment",
-    description: "Looping campfire: layered flames, rising embers, smoke column and flickering warm light.",
+    description: "Looping campfire: a hot glow at the base, layered flames with fast thin tongues, rising embers, sparks that pop out now and then, a smoke column and a flickering warm light.",
     palette: { primary: "#ffa23a", secondary: "#ff5a1a", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
@@ -944,13 +1259,19 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Flames", generated: "flame", rate: 18, shape: "box", direction: "Top", lifetime: [0.7, 1.1], speed: [2, 3.5], spread: [8, 8], size: [[0, 1.4], [0.6, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 6, shape: "box", direction: "Top", lifetime: [1.2, 2], speed: [3, 6], spread: [25, 25], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 2, 0], drag: 1, windAffectsDrag: true },
       { name: "Smoke", rate: 4, offset: [0, 2.5, 0], direction: "Top", lifetime: [3, 4], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 4]], transparency: [[0, 0.6], [1, 1]], color: "#5a5550", texture: "smoke", lightInfluence: 1, rotSpeed: [-20, 20], rotation: [0, 360], drag: 0.4, acceleration: [0, 0.6, 0], windAffectsDrag: true },
+      { name: "Core", rate: 4, shape: "box", lifetime: [0.5, 0.8], speed: [0, 0.3], size: [[0, 2], [0.5, 2.6], [1, 2]], transparency: [[0, 1], [0.3, 0.55], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      { name: "Licks", rate: 10, shape: "box", direction: "Top", lifetime: [0.25, 0.4], speed: [4, 6], spread: [12, 12], size: [[0, 0.45], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 },
+      STREAKS("Pops", 0, [6, 10], { direction: "Top", spread: [35, 35], lifetime: [0.4, 0.8], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], acceleration: [0, -10, 0], drag: 1 }),
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.6, range: 16, enabled: true, offset: [0, 1.5, 0] }],
-    timeline: [{ t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.12 }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.12 },
+      { t: 0.7, type: "burst", target: "Pops", count: 4, every: 1.3 },
+    ],
   },
   rain: {
     family: "environment",
-    description: "Looping rain volume (60x60 studs, 30 studs up); move it with the camera or scale it to the map.",
+    description: "Looping rain volume (60x60 studs, 30 studs up): streaked drops, splashes and ripple rings where they land, and a low mist; move it with the camera or scale it to the map.",
     palette: { primary: "#c8d8ec", secondary: "#9fb3cc", accent: WHITE },
     loop: true,
     duration: 0,
@@ -959,11 +1280,14 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
       { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
+      { name: "Splash", rate: 60, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
+      { name: "Ripples", rate: 30, shape: "box", direction: "Top", lifetime: [0.3, 0.4], speed: [0.01, 0.01], size: [[0, 0.1], [1, 1.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 0.1, lightInfluence: 1, orientation: "VelocityPerpendicular" },
+      { name: "Mist", rate: 1.5, shape: "box", direction: "Top", lifetime: [4, 5], speed: [0.2, 0.5], size: [[0, 6], [1, 8]], transparency: [[0, 1], [0.4, 0.85], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 1, windAffectsDrag: true },
     ],
   },
   snow: {
     family: "environment",
-    description: "Looping snowfall volume with drifting flakes and wind.",
+    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye and tiny glints catching the light, all carried by the wind.",
     palette: { primary: WHITE, secondary: "#dfeaff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -972,22 +1296,27 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
       { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Drift", rate: 4, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [3, 5], spread: [20, 20], size: [[0, 0.6], [1, 0.5]], transparency: [[0, 1], [0.1, 0.4], [0.9, 0.4], [1, 1]], color: "secondary", texture: "glow", lightInfluence: 1, rotSpeed: [-40, 40], acceleration: [1.5, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Glints", rate: 5, shape: "box", direction: "Bottom", lifetime: [1.5, 2.5], speed: [3, 4], spread: [15, 15], size: [[0, 0], [0.5, 0.15], [1, 0]], color: "accent", texture: "spark", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true },
     ],
   },
   fireflies: {
     family: "environment",
-    description: "Looping fireflies that fade in and out inside a 20-stud sphere.",
+    description: "Looping fireflies that fade in and out inside a 20-stud sphere, a few quick bright blinks, soft out-of-focus glows and drifting pollen.",
     palette: { primary: "#e6ff6a", secondary: "#9bff4d", accent: WHITE },
     loop: true,
     duration: 0,
     size: [20, 8, 20],
     emitters: [
       { name: "Flies", rate: 4, shape: "sphere", shapeStyle: "Volume", lifetime: [4, 6], speed: [0.3, 0.8], spread: [180, 180], size: [[0, 0], [0.2, 0.25], [0.8, 0.25], [1, 0]], transparency: [[0, 1], [0.3, 0], [0.7, 0], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5 },
+      { name: "Blink", rate: 3, shape: "sphere", shapeStyle: "Volume", lifetime: [0.4, 0.7], speed: [0.2, 0.5], spread: [180, 180], size: [[0, 0], [0.3, 0.35], [1, 0]], transparency: [[0, 1], [0.3, 0], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Haze", rate: 1, shape: "sphere", shapeStyle: "Volume", lifetime: [3, 4], speed: [0.1, 0.3], spread: [180, 180], size: 1.6, transparency: [[0, 1], [0.4, 0.85], [0.6, 0.85], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Pollen", rate: 6, shape: "sphere", shapeStyle: "Volume", lifetime: [3, 5], speed: [0.1, 0.4], spread: [180, 180], size: [[0, 0], [0.3, 0.08], [1, 0]], color: "secondary", texture: "spark", lightEmission: 0.5, lightInfluence: 0.5, drag: 0.5 },
     ],
   },
   storm: {
     family: "environment",
-    description: "Looping storm: heavy rain, wind-blown dust and periodic lightning flashes with distant shake.",
+    description: "Looping storm: heavy rain splashing on the ground, wind-blown dust and leaves, and periodic lightning: a distant jittered bolt, a double flash and a distant shake.",
     palette: { primary: "#b8c6dc", secondary: "#6b7486", accent: WHITE },
     loop: true,
     duration: 0,
@@ -997,30 +1326,45 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: 0.4, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
       { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 0.3, windAffectsDrag: true },
+      { name: "Splash", rate: 50, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
+      { name: "Leaves", generated: "leaf", rate: 4, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [14, 22], spread: [15, 15], size: 0.5, rotation: [0, 360], rotSpeed: [-400, 400], color: "#6b5a3a", texture: "spark", lightInfluence: 1, acceleration: [0, -2, 0], drag: 0.5, windAffectsDrag: true },
+      { name: "Bolt", type: "beam", from: [-20, 45, -25], to: [-14, 0, -28], width: [0.8, 0.4], segments: 12, curve: [5, -5], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
     ],
     lights: [{ name: "Lightning", color: "accent", brightness: 0, range: 60, offset: [0, 40, 0] }],
     timeline: [
+      { t: 1.5, type: "enable", target: "Bolt", every: 5 },
+      { t: 1.5, type: "jitter", target: "Bolt", amount: 6, duration: 0.2, frequency: 20, every: 5 },
+      { t: 1.62, type: "disable", target: "Bolt", every: 5 },
       { t: 1.5, type: "flash", target: "Lightning", brightness: 10, duration: 0.25, every: 5 },
+      { t: 1.75, type: "flash", target: "Lightning", brightness: 6, duration: 0.15, every: 5 },
       { t: 1.5, type: "shake", magnitude: 0.15, duration: 0.4, frequency: 10, every: 5, minQuality: "medium" },
     ],
   },
   "cash-burst": {
     family: "reward",
-    description: "Money pickup: gold coin fountain, glints, ring flash and warm light.",
+    description: "Money pickup: a flash, a fountain of spinning gold coins with a second toss a beat later, glints and star sparkles, a ring flash and warm light.",
     palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
     loop: false,
     duration: 1.4,
     emitters: [
-      { name: "Coins", burst: 16, rate: 0, direction: "Top", lifetime: [0.9, 1.2], speed: [14, 22], spread: [35, 35], size: [[0, 0.6], [0.8, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, rotSpeed: [-300, 300], acceleration: [0, -45, 0] },
+      { name: "Coins", generated: "dot", burst: 16, rate: 0, direction: "Top", lifetime: [0.9, 1.2], speed: [14, 22], spread: [35, 35], size: [[0, 0.6], [0.8, 0.5], [1, 0]], squash: [[0, 0], [0.25, 2.5], [0.5, 0], [0.75, 2.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, rotSpeed: [-300, 300], acceleration: [0, -45, 0] },
       { name: "Glints", burst: 12, rate: 0, direction: "Top", lifetime: [0.6, 1], speed: [3, 6], spread: [180, 180], size: [[0, 0.3], [0.5, 0.5], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, rotSpeed: [-180, 180] },
       RING("Ring", "primary", 0.5, 6, 0.35, false),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.5, 0.1),
+      GLINTS("Stars", 4, 1, { speed: [4, 8] }),
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "coin" }, ...burstAll(["Coins", "Glints", "Ring"]), { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "coin" },
+      ...burstAll(["Flash", "Coins", "Glints", "Ring"]),
+      { t: 0.05, type: "burst", target: "Stars" },
+      { t: 0.08, type: "burst", target: "Coins", count: 6 },
+      { t: 0, type: "flash", target: "Light", brightness: 2.5, duration: 0.4 },
+    ],
   },
   "level-up": {
     family: "reward",
-    description: "Level-up: rising light column, star burst, ground ring, flash, highlight and tiny shake.",
+    description: "Level-up: a flash, a rising light column with streaks shooting up, a star burst, a ground ring with an echo, a crown ring above the head, glints, a highlight and a tiny shake.",
     palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: WHITE },
     loop: false,
     follow: true,
@@ -1030,39 +1374,63 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Column", rate: 80, enabled: true, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.5, 0.8], speed: [8, 12], size: [[0, 0.5], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       { name: "Stars", generated: "star", burst: 20, rate: 0, offset: [0, 2.5, 0], lifetime: [0.8, 1.2], speed: [6, 12], spread: [180, 180], size: [[0, 0.6], [0.5, 0.8], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-200, 200], drag: 3 },
       RING("Ring", "primary", 1, 9, 0.5),
+      { ...FLASH("Burst", [[0, "accent"], [1, "primary"]], 5, 0.15), offset: [0, 1, 0] },
+      STREAKS("Rise", 18, [8, 14], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [8, 8], lifetime: [0.5, 0.8], drag: 1 }),
+      { ...RING("Halo", "accent", 1, 4, 0.6), offset: [0, 3.6, 0] },
+      GLINTS("Glints", 8, 0.8, { offset: [0, 2.5, 0], speed: [4, 9] }),
     ],
     lights: [{ name: "Light", color: "primary", brightness: 0, range: 14, offset: [0, 3, 0] }],
-    timeline: [{ t: 0, type: "sound", cue: "level-up" }, ...burstAll(["Stars", "Ring"]), { t: 0.5, type: "disable", target: "Column" }, { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 }, { t: 0, type: "highlight", color: "primary", duration: 0.7 }, { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" }],
+    timeline: [
+      { t: 0, type: "sound", cue: "level-up" },
+      ...burstAll(["Burst", "Stars", "Ring"]),
+      { t: 0.1, type: "burst", target: "Rise" },
+      { t: 0.2, type: "burst", target: "Ring" },
+      { t: 0.3, type: "burst", target: "Glints" },
+      { t: 0.4, type: "burst", target: "Halo" },
+      { t: 0.5, type: "disable", target: "Column" },
+      { t: 0, type: "flash", target: "Light", brightness: 3, duration: 0.8 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.7 },
+      { t: 0, type: "shake", magnitude: 0.12, duration: 0.2, frequency: 20, minQuality: "medium" },
+    ],
   },
   confetti: {
     family: "reward",
-    description: "Celebration confetti in four colors with flutter (Squash) and drag.",
+    description: "Celebration: a pop flash, confetti in four colors with flutter (Squash) and drag in two waves, long streamers and glitter.",
     palette: { primary: "#ff4d8d", secondary: "#4dd2ff", accent: "#ffe14a" },
     loop: false,
     duration: 2.6,
-    emitters: ["primary", "secondary", "accent", "#7dff6a"].map((c, i) => ({
-      name: `Confetti${i + 1}`,
-      burst: 15,
-      rate: 0,
-      direction: "Top" as const,
-      lifetime: [2, 2.5] as [number, number],
-      speed: [18, 28] as [number, number],
-      spread: [30, 30] as [number, number],
-      size: 0.35,
-      squash: [
-        [0, -0.6],
-        [0.5, 0.6],
-        [1, -0.6],
-      ] as Array<[number, number]>,
-      rotSpeed: [-400, 400] as [number, number],
-      rotation: [0, 360] as [number, number],
-      color: c,
-      texture: "spark",
-      lightInfluence: 1,
-      acceleration: [0, -20, 0] as Vec3,
-      drag: 2.5,
-    })),
-    timeline: burstAll(["Confetti1", "Confetti2", "Confetti3", "Confetti4"]),
+    emitters: [
+      ...["primary", "secondary", "accent", "#7dff6a"].map((c, i) => ({
+        name: `Confetti${i + 1}`,
+        burst: 15,
+        rate: 0,
+        direction: "Top" as const,
+        lifetime: [2, 2.5] as [number, number],
+        speed: [18, 28] as [number, number],
+        spread: [30, 30] as [number, number],
+        size: 0.35,
+        squash: [
+          [0, -0.6],
+          [0.5, 0.6],
+          [1, -0.6],
+        ] as Array<[number, number]>,
+        rotSpeed: [-400, 400] as [number, number],
+        rotation: [0, 360] as [number, number],
+        color: c,
+        texture: "spark",
+        lightInfluence: 1,
+        acceleration: [0, -20, 0] as Vec3,
+        drag: 2.5,
+      })),
+      FLASH("Pop", [[0, WHITE], [1, "accent"]], 2.5, 0.1),
+      { name: "Streamers", generated: "dot", burst: 8, rate: 0, direction: "Top", lifetime: [1.8, 2.4], speed: [16, 24], spread: [30, 30], size: 0.4, squash: [[0, -3], [0.5, -1.5], [1, -3]], orientation: "VelocityParallel", color: [[0, "primary"], [0.5, "secondary"], [1, "accent"]], texture: "spark", lightInfluence: 1, acceleration: [0, -20, 0], drag: 2.5 },
+      GLINTS("Glitter", 12, 0.4, { direction: "Top", spread: [40, 40], speed: [10, 18], lifetime: [1, 1.6], acceleration: [0, -10, 0], drag: 2 }),
+    ],
+    timeline: [
+      { t: 0, type: "burst", target: "Pop" },
+      ...burstAll(["Confetti1", "Confetti2", "Confetti3", "Confetti4", "Streamers", "Glitter"]),
+      ...["Confetti1", "Confetti2", "Confetti3", "Confetti4"].map((target): TimelineEvent => ({ t: 0.15, type: "burst", target, count: 6 })),
+    ],
   },
   "mutation-aura": {
     family: "reward",
@@ -1233,11 +1601,355 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       ],
       lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
       timeline: sheath.timeline,
+      variants: {
+        ink: INK(
+          "Ink power-up: a black brush flame sheath and foot fan with a dark core and ground ring, red lightning, red sparkles and motes.",
+          ["Aura", "Fan", "Wisps", "Core", "Pulse"],
+          [
+            { name: "Arcs", color: "accent" },
+            { name: "Crackle", color: "accent" },
+            { name: "Sparkles", color: "accent" },
+            { name: "Motes", color: [[0, "accent"], [1, "secondary"]] },
+          ],
+          [],
+          ["Glow"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
+  swirl: (() => {
+    // Three swirl bands at the feet, waist and head, each with its own tilt, size, colour and direction of turn. They
+    // open from small and fade as they widen, staggered bottom to top so the vortex climbs the body; wind streaks
+    // rise through it, dust kicks out at the feet and a ring marks the ground (ADR-032).
+    const bands: Array<{ name: string; y: number; size: number; angles: Vec3; color: ColorInput; spin: number; at: number }> = [
+      { name: "BandLow", y: -2.3, size: 3.6, angles: [0, 0, 0], color: "primary", spin: 760, at: 0 },
+      { name: "BandMid", y: -0.5, size: 3, angles: [9, 70, 0], color: "secondary", spin: -940, at: 0.07 },
+      { name: "BandHigh", y: 1.3, size: 2.4, angles: [-7, 150, 5], color: "accent", spin: 1120, at: 0.14 },
+    ];
+    return {
+      family: "magic",
+      description: "Wind vortex: three swirl-band meshes at the feet, waist and head that open, spin in alternating directions and fade bottom to top, with rising wind streaks, dust kicked out at the feet and a ground ring (about 1.3 s). Play it at a HumanoidRootPart. The bands are generated meshes: until their OBJ is uploaded and recorded (vfx_build mode=textures) the build leaves them out; they use the swoosh sheet once recorded.",
+      palette: { primary: "#8fe8ff", secondary: "#45a6ff", accent: WHITE },
+      loop: false,
+      duration: 1.3,
+      size: [5, 5, 5],
+      emitters: [
+        ...bands.map((b): EmitterSpec => ({ name: b.name, type: "mesh", mesh: "swirl", offset: [0, b.y, 0], meshSize: [b.size, b.size * 1.6, b.size], angles: b.angles, color: b.color, brightness: 1.6, transparency: 1 })),
+        { name: "Streaks", generated: "dot", burst: 26, rate: 0, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.55], speed: [12, 22], spread: [12, 12], drag: 2, size: [[0, 0.24], [1, 0]], squash: [[0, -1.8], [1, -0.8]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dust", generated: "smoke-puff", burst: 12, rate: 0, offset: [0, -2.8, 0], direction: "Top", lifetime: [0.6, 0.9], speed: [8, 13], spread: [82, 82], drag: 3, size: [[0, 1], [0.4, 2.2], [1, 3]], transparency: [[0, 0.45], [0.4, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [-60, 60], color: "#d8ecf5", texture: "smoke", lightInfluence: 1 },
+        { name: "Motes", generated: "star", burst: 10, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.5, 0.9], speed: [3, 7], spread: [180, 180], drag: 2, acceleration: [0, 6, 0], size: [[0, 0], [0.2, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-180, 180], color: "accent", texture: "spark", lightEmission: 1 },
+        { ...RING("Ring", "primary", 1, 11, 0.5), offset: [0, -2.9, 0] },
+      ],
+      lights: [{ name: "Gust", color: "primary", brightness: 0, range: 14 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        ...burstAll(["Dust", "Ring"]),
+        { t: 0.05, type: "burst", target: "Streaks" },
+        { t: 0.12, type: "burst", target: "Motes" },
+        ...bands.flatMap((b): TimelineEvent[] => [
+          { t: b.at, type: "spin", target: b.name, amount: b.spin },
+          { t: b.at, type: "tween", target: b.name, prop: "Transparency", to: 0.1, duration: 0.1, easing: "Quad", direction: "Out" },
+          { t: b.at, type: "tween", target: b.name, prop: "Scale", to: 2.2, duration: 0.95, easing: "Quart", direction: "Out" },
+          { t: b.at + 0.45, type: "tween", target: b.name, prop: "Transparency", to: 1, duration: 0.6, easing: "Quad", direction: "In" },
+        ]),
+        { t: 0, type: "flash", target: "Gust", brightness: 2.5, duration: 0.5 },
+      ],
+      variants: {
+        ink: INK(
+          "Ink vortex: black brush bands with a red top band, ink splashing out at the feet, dark streaks and dust.",
+          ["Streaks"],
+          [{ name: "Dust", color: "secondary" }, INK_SPLASH("InkSplash", { offset: [0, -2.4, 0], direction: "Top", spread: [70, 70], speed: [8, 14], acceleration: [0, -25, 0] })],
+          [{ t: 0.04, type: "burst", target: "InkSplash" }],
+          ["Gust"],
+        ),
+      },
+    } satisfies PresetDef;
+  })(),
+  "lightning-tornado": {
+    family: "magic",
+    description: "Looping lightning tornado: a spinning funnel mesh with a brighter counter-spinning core, bolts striking down through it in turn with thunder, electric arcs crawling over it, debris whirled upward, dust at its foot and a flickering light. Play it on the ground (its tip is at the root). The funnels are generated meshes: until the tornado OBJ is uploaded and recorded (vfx_build mode=textures) the build leaves them out; they use the swoosh sheet once recorded.",
+    palette: { primary: "#9fb4ff", secondary: "#4d55d8", accent: "#e8f4ff" },
+    loop: true,
+    duration: 0,
+    size: [7, 12, 7],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Funnel", type: "mesh", mesh: "tornado", meshSize: [9, 9, 9], color: "secondary", brightness: 1.3, transparency: 0.35 },
+      { name: "Core", type: "mesh", mesh: "tornado", meshSize: [5.2, 7.6, 5.2], angles: [0, 60, 0], color: "primary", brightness: 1.6, transparency: 0.5 },
+      { name: "Strike1", type: "beam", from: [2.8, 13.5, 0.5], to: [0.6, 0.6, 0.4], width: [0.55, 0.25], segments: 14, curve: [4, -3], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Strike2", type: "beam", from: [-3.2, 12, -1.5], to: [-0.4, 2.2, -0.6], width: [0.45, 0.2], segments: 14, curve: [-3.5, 3], color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arcs", generated: "bolt", rate: 26, shape: "cylinder", shapeStyle: "Surface", offset: [0, 6.5, 0], lifetime: [0.08, 0.15], speed: [0, 0], size: [[0, 2], [1, 2.6]], transparency: [[0, 0], [0.7, 0.2], [1, 1]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.5 },
+      { name: "Debris", generated: "shard", rate: 9, shape: "cylinder", shapeStyle: "Volume", offset: [0, 4, 0], direction: "Top", lifetime: [1, 1.6], speed: [5, 10], spread: [25, 25], acceleration: [0, 5, 0], drag: 0.5, size: 0.45, transparency: [[0, 0], [0.8, 0], [1, 1]], rotation: [0, 360], rotSpeed: [-240, 240], color: "#a6a4b8", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", rate: 7, offset: [0, 0.4, 0], direction: "Top", lifetime: [1, 1.5], speed: [5, 8], spread: [80, 80], drag: 2, size: [[0, 1.5], [0.4, 3], [1, 4]], transparency: [[0, 0.55], [0.5, 0.7], [1, 1]], rotation: [0, 360], rotSpeed: [-50, 50], color: "#6c6f86", texture: "smoke", lightInfluence: 1 },
+      { name: "Sparks", generated: "dot", rate: 22, shape: "cylinder", shapeStyle: "Volume", offset: [0, 6.5, 0], direction: "Top", lifetime: [0.25, 0.45], speed: [8, 16], spread: [60, 60], drag: 2, size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 2, range: 20, offset: [0, 7, 0] }],
+    timeline: [
+      { t: 0, type: "spin", target: "Funnel", amount: 420 },
+      { t: 0, type: "spin", target: "Core", amount: -640 },
+      // In a loop, an `every` tween plays forth and back: the funnel breathes.
+      { t: 0, type: "tween", target: "Funnel", prop: "Transparency", to: 0.55, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0, type: "tween", target: "Core", prop: "Scale", to: 1.12, duration: 0.35, easing: "Sine", direction: "InOut", every: 0.7 },
+      { t: 0.4, type: "enable", target: "Strike1", every: 1.4 },
+      { t: 0.4, type: "jitter", target: "Strike1", amount: 3, duration: 0.22, frequency: 22, every: 1.4 },
+      { t: 0.62, type: "disable", target: "Strike1", every: 1.4 },
+      { t: 1.1, type: "enable", target: "Strike2", every: 1.4 },
+      { t: 1.1, type: "jitter", target: "Strike2", amount: 3, duration: 0.2, frequency: 22, every: 1.4 },
+      { t: 1.3, type: "disable", target: "Strike2", every: 1.4 },
+      { t: 0.4, type: "flash", target: "Glow", brightness: 6, duration: 0.25, every: 0.7 },
+      { t: 0.4, type: "sound", cue: "thunder", volume: 0.5, every: 2.8 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.35, every: 0.1 },
+    ],
+    variants: {
+      ink: INK(
+        "Ink tornado: black and dark violet funnels, red lightning, dark dust and ink flecks whirled upward.",
+        ["Debris"],
+        [
+          { name: "Strike1", color: "accent" },
+          { name: "Strike2", color: "accent" },
+          { name: "Sparks", color: "accent" },
+          { name: "Dust", color: "secondary" },
+          INK_SPLASH("InkFlecks", { burst: undefined, rate: 8, shape: "cylinder", shapeStyle: "Volume", offset: [0, 5, 0], direction: "Top", lifetime: [0.6, 1], speed: [4, 8], spread: [30, 30], acceleration: [0, 4, 0], size: [[0, 0.5], [0.3, 1.1], [1, 0.4]] }),
+        ],
+        [],
+        ["Glow"],
+      ),
+    },
+  },
+  "crescent-wave": {
+    family: "combat",
+    description: "Flying crescent slash wave: a tall glowing crescent blade with a white-hot leading edge, speed lines, sparkles and blue wisps streaming off its back, rock chips and a spark scrape under its lower tip. A loop to fly with VfxPlayer.projectile (it faces its travel; impact-shockwave or hit-spark make a good impact). The blades are generated crescent meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only; they use the swoosh sheet once recorded. Variant ink: a black ink crescent with a red edge.",
+    palette: { primary: "#4aa8ff", secondary: "#1f4fd8", accent: "#e6f6ff" },
+    loop: true,
+    duration: 0,
+    size: [2, 8, 4],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Blade", type: "mesh", mesh: "crescent", meshSize: [9, 9, 14], color: "primary", brightness: 1.7, transparency: 0.15 },
+      { name: "Edge", type: "mesh", mesh: "crescent", meshSize: [5, 9.3, 4.5], offset: [0, 0, -1.1], color: "accent", brightness: 2.2, transparency: 0.3 },
+      { name: "Streaks", generated: "dot", rate: 30, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.2, 0.35], speed: [16, 26], spread: [6, 6], size: [[0, 0.18], [1, 0]], squash: [[0, -2.2], [1, -1.2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Sparkles", generated: "star", rate: 14, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.3, 0.6], speed: [2, 6], spread: [40, 40], size: [[0, 0], [0.3, 0.45], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+      { name: "Wisps", generated: "smoke-puff", rate: 10, shape: "box", shapeStyle: "Volume", direction: "Back", lifetime: [0.4, 0.7], speed: [6, 10], spread: [20, 20], size: [[0, 1.5], [1, 3.2]], transparency: [[0, 0.55], [1, 1]], rotation: [0, 360], color: "primary", texture: "smoke", lightEmission: 0.6 },
+      { name: "Rocks", generated: "shard", rate: 8, offset: [0, -4.2, -1], direction: "Back", lifetime: [0.5, 0.9], speed: [4, 9], spread: [40, 40], acceleration: [0, -30, 0], size: 0.35, rotation: [0, 360], rotSpeed: [-200, 200], color: "#5a5560", texture: "spark", lightInfluence: 1 },
+      { name: "Scrape", generated: "dot", rate: 24, offset: [0, -4.3, -1.5], direction: "Back", lifetime: [0.2, 0.4], speed: [10, 20], spread: [35, 35], acceleration: [0, -20, 0], size: [[0, 0.16], [1, 0]], squash: [[0, -1.6], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 3, range: 16 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Blade", prop: "Transparency", to: 0.3, duration: 0.25, easing: "Sine", direction: "InOut", every: 0.5 },
+      { t: 0, type: "tween", target: "Edge", prop: "Scale", to: 1.05, duration: 0.12, easing: "Sine", direction: "InOut", every: 0.24 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.2, every: 0.08 },
+    ],
+    variants: {
+      ink: INK(
+        "Ink crescent: a black brush blade with a red edge, dark speed strokes and ink wash trailing it, ink drops flung off.",
+        ["Streaks", "Wisps"],
+        [{ name: "Streaks", color: "primary" }, INK_SPLASH("InkDrops", { burst: undefined, rate: 10, shape: "box", shapeStyle: "Volume", direction: "Back", speed: [6, 12], spread: [50, 50], acceleration: [0, -20, 0] })],
+        [],
+        ["Glow"],
+      ),
+    },
+  },
+  "drill-thrust": (() => {
+    // A spinning drill shoots out of the root toward -Z; where it ends, two counter-turning vortex discs open in the
+    // secondary and accent colours with a flash and a spray of sparks, then everything fades from the tip back.
+    const grow = (name: string, at: number, from: number, to: number, d: number, fade: number): TimelineEvent[] => [
+      { t: at, type: "tween", target: name, prop: "Scale", to: from, duration: 0 },
+      { t: at, type: "tween", target: name, prop: "Transparency", to: 0.08, duration: 0.05, easing: "Quad", direction: "Out" },
+      { t: at + 0.01, type: "tween", target: name, prop: "Scale", to, duration: d, easing: "Quart", direction: "Out" },
+      { t: fade, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.35, easing: "Quad", direction: "In" },
+    ];
+    return {
+      family: "combat",
+      description: "Drill thrust: a spinning drill of twisting strands shoots 12 studs ahead (-Z) with a white core, and two counter-turning vortex discs open at its tip with a flash, a spray of sparks and speed lines (about 0.9 s). Play it at a hand or the HumanoidRootPart; cyan with an orange and blue vortex by default, recolour with palette. The drill and vortices are generated meshes: until their OBJ files are recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: black brush strands with a red core and vortex.",
+      palette: { primary: "#5ff0ff", secondary: "#ff7a2a", accent: "#7fb2ff" },
+      loop: false,
+      duration: 0.9,
+      size: [2, 2, 2],
+      emitters: [
+        { name: "Drill", type: "mesh", mesh: "drill", angles: [-90, 0, 0], meshSize: [2.6, 12, 2.6], color: "primary", brightness: 1.8, transparency: 1 },
+        { name: "Core", type: "mesh", mesh: "drill", angles: [-90, 45, 0], offset: [0, 0, -0.5], meshSize: [1.1, 11, 1.1], color: "#e8ffff", brightness: 2, transparency: 1 },
+        { name: "VortexA", type: "mesh", mesh: "vortex", angles: [-90, 0, 0], offset: [0, 0, -12], meshSize: [7, 7, 7], color: "secondary", brightness: 1.8, transparency: 1 },
+        { name: "VortexB", type: "mesh", mesh: "vortex", angles: [-90, 50, 0], offset: [0, 0, -11.6], meshSize: [5, 5, 5], color: "accent", brightness: 2, transparency: 1 },
+        { ...FLASH("Flash", [[0, WHITE], [1, "secondary"]], 6, 0.15), offset: [0, 0, -12] },
+        { name: "Sparks", generated: "dot", burst: 22, rate: 0, offset: [0, 0, -12], lifetime: [0.25, 0.45], speed: [18, 30], spread: [180, 180], drag: 4, size: [[0, 0.24], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, WHITE], [0.4, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+        { name: "Lines", generated: "dot", burst: 14, rate: 0, offset: [0, 0, -1], direction: "Front", lifetime: [0.15, 0.25], speed: [40, 60], spread: [6, 6], size: [[0, 0.14], [1, 0]], squash: [[0, -2.6], [1, -2]], orientation: "VelocityParallel", color: "primary", texture: "spark", lightEmission: 1 },
+      ],
+      lights: [{ name: "Pop", color: "secondary", brightness: 0, range: 16, offset: [0, 0, -12] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.1, type: "sound", cue: "hit-heavy", volume: 0.5 },
+        ...grow("Drill", 0, 0.15, 1, 0.14, 0.42),
+        ...grow("Core", 0, 0.15, 1, 0.12, 0.4),
+        { t: 0, type: "spin", target: "Drill", amount: 1500 },
+        { t: 0, type: "spin", target: "Core", amount: 2100 },
+        ...grow("VortexA", 0.1, 0.3, 1.3, 0.6, 0.48),
+        ...grow("VortexB", 0.12, 0.3, 1.5, 0.6, 0.45),
+        { t: 0.1, type: "spin", target: "VortexA", amount: 720 },
+        { t: 0.12, type: "spin", target: "VortexB", amount: -1000 },
+        { t: 0.02, type: "burst", target: "Lines" },
+        { t: 0.1, type: "burst", target: "Flash" },
+        { t: 0.1, type: "burst", target: "Sparks" },
+        { t: 0.1, type: "flash", target: "Pop", brightness: 4, duration: 0.3 },
+        { t: 0.1, type: "shake", magnitude: 0.3, duration: 0.2, frequency: 22, minQuality: "medium" },
+      ],
+      variants: {
+        ink: INK(
+          "Ink drill: black brush strands around a red core, a black and red vortex, ink spattered from the tip.",
+          ["Lines"],
+          [{ name: "Core", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { offset: [0, 0, -12] })],
+          [{ t: 0.1, type: "burst", target: "InkSplash" }],
+          ["Pop"],
+        ),
+      },
+    } satisfies PresetDef;
+  })(),
+  "lightning-dash": (() => {
+    // Shock rings pop one after another down the dash path (-Z) while jittered bolts and a hot core beam run its length,
+    // lightning spikes and sparks fly off the sides.
+    const rings = [-1.5, -4, -6.5, -9, -11.5].map((z, i) => ({ name: `Ring${i + 1}`, z, size: 3 + i * 0.5, at: 0.03 * i }));
+    return {
+      family: "combat",
+      description: "Lightning dash: five shock rings pop in turn along a 13-stud dash ahead of the root (-Z) around a hot core beam and two jittering bolts, lightning spikes, crackling arcs and sparks flying off (about 0.9 s). Play it at the HumanoidRootPart when the dash starts; yellow with a cyan core by default, recolour with palette. The rings are generated meshes: until the shock-ring OBJ is recorded (vfx_build mode=textures) the build keeps the bolts and particles. Variant ink: black rings and spikes with red bolts.",
+      palette: { primary: "#ffe94a", secondary: "#ffb020", accent: "#8ff0ff" },
+      loop: false,
+      duration: 0.9,
+      size: [2.5, 2.5, 13],
+      emitters: [
+        ...rings.map((r): EmitterSpec => ({ name: r.name, type: "mesh", mesh: "shock-ring", angles: [-90, 0, 0], offset: [0, 0, r.z], meshSize: [r.size, r.size * 1.4, r.size], color: "primary", brightness: 2, transparency: 1 })),
+        { name: "Core", type: "beam", from: [0, 0, 1], to: [0, 0, -13], width: [0.3, 0.9], segments: 2, color: [[0, "accent"], [1, WHITE]], transparency: [[0, 0.8], [1, 0.3]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Bolt1", type: "beam", from: [0, 0.4, 0], to: [0, 0.6, -13], width: [0.35, 0.15], segments: 14, curve: [2, -2], color: [[0, "primary"], [1, WHITE]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Bolt2", type: "beam", from: [0, -0.4, 0.5], to: [0, -0.5, -12.5], width: [0.3, 0.12], segments: 14, curve: [-2, 2], color: [[0, "primary"], [1, WHITE]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Spikes", generated: "spike", burst: 14, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], direction: "Back", lifetime: [0.25, 0.4], speed: [8, 16], spread: [70, 70], size: [[0, 1.4], [1, 0.4]], squash: [[0, -1], [1, -1.4]], orientation: "VelocityParallel", color: [[0, WHITE], [0.3, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1 },
+        { name: "Arcs", generated: "bolt", burst: 10, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], lifetime: [0.08, 0.15], speed: [0, 0], size: [[0, 1.6], [1, 2]], rotation: [0, 360], color: "primary", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], lifetime: [0.2, 0.4], speed: [10, 22], spread: [180, 180], drag: 4, size: [[0, 0.2], [1, 0]], squash: [[0, -1.6], [1, -0.6]], orientation: "VelocityParallel", color: [[0, WHITE], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      ],
+      lights: [{ name: "Flash", color: "primary", brightness: 0, range: 18, offset: [0, 0, -6] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0, type: "sound", cue: "thunder", volume: 0.35 },
+        { t: 0, type: "enable", target: "Core" },
+        { t: 0.12, type: "tween", target: "Core", prop: "Width1", to: 0, duration: 0.25, easing: "Quad", direction: "In" },
+        { t: 0.12, type: "tween", target: "Core", prop: "Width0", to: 0, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: 0.4, type: "disable", target: "Core" },
+        { t: 0, type: "enable", target: "Bolt1" },
+        { t: 0, type: "jitter", target: "Bolt1", amount: 2.5, duration: 0.3, frequency: 22 },
+        { t: 0.3, type: "disable", target: "Bolt1" },
+        { t: 0.05, type: "enable", target: "Bolt2" },
+        { t: 0.05, type: "jitter", target: "Bolt2", amount: 2.5, duration: 0.3, frequency: 22 },
+        { t: 0.35, type: "disable", target: "Bolt2" },
+        ...rings.flatMap((r): TimelineEvent[] => [
+          { t: r.at, type: "tween", target: r.name, prop: "Scale", to: 0.3, duration: 0 },
+          { t: r.at, type: "tween", target: r.name, prop: "Transparency", to: 0, duration: 0.04 },
+          { t: r.at + 0.01, type: "tween", target: r.name, prop: "Scale", to: 1.25, duration: 0.35, easing: "Quart", direction: "Out" },
+          { t: r.at + 0.15, type: "tween", target: r.name, prop: "Transparency", to: 1, duration: 0.3, easing: "Quad", direction: "In" },
+        ]),
+        { t: 0.02, type: "burst", target: "Spikes" },
+        { t: 0, type: "burst", target: "Arcs" },
+        { t: 0.12, type: "burst", target: "Arcs" },
+        { t: 0.03, type: "burst", target: "Sparks" },
+        { t: 0, type: "flash", target: "Flash", brightness: 5, duration: 0.35 },
+      ],
+      variants: {
+        ink: INK(
+          "Ink dash: black rings and brush spikes along the path with red bolts and a dark core, ink spattered along it.",
+          ["Core", "Spikes"],
+          [
+            { name: "Core", color: "primary" },
+            { name: "Spikes", color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]] },
+            { name: "Bolt1", color: "accent" },
+            { name: "Bolt2", color: "accent" },
+            { name: "Arcs", color: "accent" },
+            { name: "Sparks", color: [[0, WHITE], [1, "accent"]] },
+            INK_SPLASH("InkSplash", { shape: "box", shapeStyle: "Volume", offset: [0, 0, -6.5], burst: 14 }),
+          ],
+          [{ t: 0.04, type: "burst", target: "InkSplash" }],
+          ["Flash"],
+        ),
+      },
+    } satisfies PresetDef;
+  })(),
+  "streak-slash": (() => {
+    // Two claw-slash meshes of thin strokes sweep around the root from right to left, the bright inner one a beat
+    // behind; star glints and sparks fly out where they pass, a faint wake lingers.
+    const sweep = (name: string, at: number, spin: number): TimelineEvent[] => [
+      { t: at, type: "tween", target: name, prop: "Scale", to: 0.85, duration: 0 },
+      { t: at, type: "tween", target: name, prop: "Transparency", to: 0.05, duration: 0.04 },
+      { t: at, type: "spin", target: name, amount: spin, duration: 0.3 },
+      { t: at + 0.01, type: "tween", target: name, prop: "Scale", to: 1.15, duration: 0.4, easing: "Quart", direction: "Out" },
+      { t: at + 0.22, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.28, easing: "Quad", direction: "In" },
+    ];
+    return {
+      family: "combat",
+      description: "Streak slash: a claw of thin glowing strokes sweeps around in front of the root from right to left with a brighter inner claw a beat behind, star glints and sparks thrown out and a faint wake (about 0.7 s). Horizontal by default; stand it up with emitters [{name: \"Strokes\", angles: [0, 0, 90]}, {name: \"Inner\", angles: [0, 0, 90]}]. Blue and white by default; recolour with palette. The claws are generated stroke meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: black brush strokes with a red inner claw.",
+      palette: { primary: "#5aa0ff", secondary: "#2a4fe0", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      size: [6, 1.5, 6],
+      emitters: [
+        { name: "Strokes", type: "mesh", mesh: "strokes", angles: [0, 70, 0], meshSize: [10, 6, 10], color: "primary", brightness: 1.8, transparency: 1 },
+        { name: "Inner", type: "mesh", mesh: "strokes", angles: [0, 85, 0], offset: [0, 0.3, 0], meshSize: [7.5, 4, 7.5], color: "accent", brightness: 2.2, transparency: 1 },
+        { name: "Glints", generated: "star", burst: 8, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.3, 0.55], speed: [4, 9], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.2, 0.4], speed: [12, 24], spread: [180, 180], drag: 4, size: [[0, 0.2], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Wake", generated: "smoke-puff", burst: 6, rate: 0, shape: "cylinder", shapeStyle: "Surface", lifetime: [0.4, 0.6], speed: [1, 3], spread: [180, 180], size: [[0, 1.4], [1, 2.6]], transparency: [[0, 0.7], [1, 1]], rotation: [0, 360], color: "primary", texture: "smoke", lightEmission: 0.6 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...sweep("Strokes", 0, -650),
+        ...sweep("Inner", 0.04, -800),
+        { t: 0.05, type: "burst", target: "Glints" },
+        { t: 0.05, type: "burst", target: "Sparks" },
+        { t: 0.1, type: "burst", target: "Wake" },
+        { t: 0.02, type: "flash", target: "Pop", brightness: 3, duration: 0.3 },
+      ],
+      variants: {
+        ink: INK(
+          "Ink claw: black brush strokes sweeping round with a red inner claw, ink flung off and a dark wash left behind.",
+          ["Wake"],
+          [{ name: "Wake", color: "secondary" }, { name: "Glints", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { shape: "cylinder", shapeStyle: "Surface", speed: [8, 14] })],
+          [{ t: 0.06, type: "burst", target: "InkSplash" }],
+          ["Pop"],
+        ),
+      },
+    } satisfies PresetDef;
+  })(),
+  "ground-vortex": {
+    family: "magic",
+    description: "Looping ground vortex: two whirlpools of tapered strokes turning in opposite directions flat on the floor, motes drawn into the centre, sparkles rising, a ripple pulsing out and a glow. Play it on the ground for portals, traps, summoning circles and area spells; pink by default, recolour with palette. The whirlpools are generated vortex meshes: until that OBJ is recorded (vfx_build mode=textures) the build keeps the particles only. Variant ink: a black ink whirlpool with a red centre.",
+    palette: { primary: "#ff5ad8", secondary: "#9b3dff", accent: "#ffd6f6" },
+    loop: true,
+    duration: 0,
+    size: [8, 0.5, 8],
+    emitters: [
+      { name: "Vortex", type: "mesh", mesh: "vortex", offset: [0, 0.15, 0], meshSize: [9, 6, 9], color: "primary", brightness: 1.8, transparency: 0.15 },
+      { name: "Inner", type: "mesh", mesh: "vortex", angles: [0, 90, 0], offset: [0, 0.3, 0], meshSize: [5.5, 4, 5.5], color: "accent", brightness: 2.2, transparency: 0.3 },
+      { name: "Motes", generated: "dot", rate: 14, shape: "disc", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [4, 6], size: [[0, 0], [0.3, 0.22], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rise", generated: "star", rate: 6, shape: "disc", shapeStyle: "Volume", direction: "Top", lifetime: [0.8, 1.3], speed: [2, 4], size: [[0, 0], [0.3, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-120, 120], color: "accent", texture: "spark", lightEmission: 1 },
+      { ...RING("Ripple", "primary", 2, 11, 0.8), offset: [0, 0.1, 0] },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 2.5, range: 14, offset: [0, 1, 0] }],
+    timeline: [
+      { t: 0, type: "spin", target: "Vortex", amount: 260 },
+      { t: 0, type: "spin", target: "Inner", amount: -420 },
+      { t: 0, type: "tween", target: "Vortex", prop: "Transparency", to: 0.4, duration: 0.8, easing: "Sine", direction: "InOut", every: 1.6 },
+      { t: 0, type: "tween", target: "Inner", prop: "Scale", to: 1.1, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 },
+      { t: 0, type: "burst", target: "Ripple", every: 1.2 },
+    ],
+    variants: {
+      ink: INK(
+        "Ink whirlpool: black brush strokes turning on the floor around a red centre, ink flecks rising, a dark ripple.",
+        [],
+        [{ name: "Ripple", color: "accent" }, INK_SPLASH("InkFlecks", { burst: undefined, rate: 6, shape: "disc", shapeStyle: "Volume", direction: "Top", speed: [3, 6], spread: [20, 20], acceleration: [0, -6, 0], size: [[0, 0.5], [0.3, 1], [1, 0.4]] })],
+        [],
+        ["Glow"],
+      ),
+    },
+  },
   "dash-trail": {
     family: "movement",
-    description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
@@ -1246,33 +1958,46 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
       { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
       { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
+      { ...RING("Burst", "accent", 0.5, 5, 0.2, false), offset: [0, 0, 0.8] },
+      { ...RING("Kick", "#d8d8d8", 0.8, 5, 0.4), offset: [0, -2.8, 0], lightEmission: 0.2, lightInfluence: 1 },
     ],
-    timeline: [{ t: 0, type: "burst", target: "Puff" }, { t: 0, type: "burst", target: "Sparks" }, { t: 0.35, type: "disable", target: "Streak" }],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
+    timeline: [
+      ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
+      { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
+      { t: 0.3, type: "disable", target: "Lines" },
+      { t: 0.35, type: "disable", target: "Streak" },
+    ],
   },
   "footstep-dust": {
     family: "movement",
-    description: "Small ground dust puff for footsteps and landings (pairs with the Land marker).",
+    description: "Small ground dust puff with a low dust ring and a few pebbles kicked up, for footsteps and landings (pairs with the Land marker).",
     palette: { primary: "#cbb89a", secondary: "#a8957a", accent: WHITE },
     loop: false,
     duration: 0.8,
     emitters: [
       { name: "Dust", generated: "smoke-puff", burst: 5, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [80, 80], size: [[0, 0.6], [1, 1.4]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, acceleration: [0, 1, 0], drag: 3, windAffectsDrag: true },
+      { name: "Pebbles", burst: 4, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [4, 7], spread: [60, 60], size: 0.12, color: "secondary", texture: "spark", lightInfluence: 1, acceleration: [0, -40, 0] },
+      { ...RING("Ring", "primary", 0.4, 2.4, 0.35), lightEmission: 0.1, lightInfluence: 1 },
     ],
-    timeline: burstAll(["Dust"]),
+    timeline: [...burstAll(["Pebbles", "Ring"]), { t: 0.03, type: "burst", target: "Dust" }],
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail with a wider faint glow trail behind it and fine sparks left hanging along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
       { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, -0.3, 0], to: [0, 3.3, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.6], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.2, 0.35], speed: [0.5, 2], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 },
     ],
   },
   "charge-up": {
     family: "magic",
-    description: "Looping charge: energy converging on a point, a pulsing core and a light ramp. Play it on a hand at the Charge marker and stop it at Release.",
+    description: "Looping charge: energy and long streaks converging on a point, a pulsing core with crackle, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
     palette: { primary: "#7ad7ff", secondary: "#3d7bff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -1281,28 +2006,42 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.35, 0.5], speed: [5, 7], size: [[0, 0.35], [1, 0.05]], transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
       { name: "Core", rate: 10, lifetime: [0.25, 0.4], speed: [0, 0], size: [[0, 0.6], [0.5, 1.3], [1, 0.8]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
       { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Streaks", generated: "dot", rate: 16, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.25], [1, 0.05]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      STREAKS("Crackle", 0, [4, 8], { rate: 6, lifetime: [0.06, 0.12], size: [[0, 0.2], [1, 0]], color: "accent" }),
+      RING("Ring", "primary", 5, 0.5, 0.5, false),
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
-    timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
+      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 },
+    ],
   },
   "water-splash": {
     family: "environment",
-    description: "Water splash: droplet crown, spray, a surface ring and mist. Play where a character or object hits water (pairs with the swim Stroke marker).",
+    description: "Water splash: a droplet crown with a few big blobs thrown high, spray, a surface ring with an echo, a white foam ring and mist a beat later. Play where a character or object hits water (pairs with the swim Stroke marker).",
     palette: { primary: "#d9f3ff", secondary: "#7cc8ff", accent: WHITE },
     loop: false,
-    duration: 1.2,
+    duration: 1.3,
     size: [2, 0.2, 2],
     emitters: [
       { name: "Crown", generated: "droplet", burst: 28, rate: 0, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.55, 0.85], speed: [10, 17], spread: [28, 28], size: [[0, 0.3], [1, 0.12]], transparency: [[0, 0.15], [0.7, 0.3], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
       { name: "Spray", burst: 10, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [5, 9], spread: [60, 60], size: [[0, 0.15], [1, 0]], color: "accent", texture: "spark", lightInfluence: 1, acceleration: [0, -30, 0] },
       RING("Ring", "secondary", 1.5, 7, 0.6),
-      { name: "Mist", burst: 6, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.8, 1.1], speed: [1, 2.5], spread: [70, 70], size: [[0, 1.4], [1, 3.4]], transparency: [[0, 0.55], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, drag: 1.5, windAffectsDrag: true },
+      { name: "Mist", burst: 6, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.8, 1.1], speed: [1, 2.5], spread: [70, 70], size: [[0, 1.4], [1, 3.4]], transparency: [[0, 0.55], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, drag: 1.5, windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Blobs", generated: "droplet", burst: 6, rate: 0, direction: "Top", lifetime: [0.7, 1], speed: [12, 18], spread: [20, 20], size: [[0, 0.6], [1, 0.3]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightInfluence: 1, acceleration: [0, -50, 0] },
+      { ...RING("Foam", "accent", 1, 4, 0.9), lightEmission: 0.2, lightInfluence: 1 },
     ],
-    timeline: [{ t: 0, type: "sound", cue: "splash" }, ...burstAll(["Crown", "Spray", "Ring", "Mist"])],
+    timeline: [
+      { t: 0, type: "sound", cue: "splash" },
+      ...burstAll(["Crown", "Spray", "Ring", "Foam"]),
+      { t: 0.04, type: "burst", target: "Blobs" },
+      { t: 0.05, type: "burst", target: "Mist" },
+      { t: 0.15, type: "burst", target: "Ring" },
+    ],
   },
   "stun-stars": {
     family: "combat",
-    description: "Looping stun: cartoon stars and sparkles twinkling in a ring around the head and drifting up. Attach to the Head; stop it when the stun ends.",
+    description: "Looping stun: cartoon stars and sparkles twinkling in a ring around the head and drifting up, a dizzy swirl turning flat around the head and a soft halo ring that pulses; stars pop in pairs. Attach to the Head; stop it when the stun ends.",
     palette: { primary: "#ffe14a", secondary: "#ffb31a", accent: WHITE },
     loop: true,
     duration: 0,
@@ -1310,11 +2049,17 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Stars", generated: "star", rate: 7, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.6, 0.9], speed: [0.8, 1.2], size: [[0, 0], [0.25, 0.55], [0.75, 0.5], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, rotation: [0, 360], rotSpeed: [-220, 220], lockedToPart: true },
       { name: "Twinkle", rate: 10, shape: "disc", shapeStyle: "Surface", direction: "Top", lifetime: [0.3, 0.5], speed: [0.4, 0.8], size: [[0, 0.22], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Swirl", rate: 1.4, direction: "Top", lifetime: [0.9, 0.9], speed: [0.01, 0.01], size: [[0, 2.4], [0.5, 2.9], [1, 2.6]], transparency: [[0, 1], [0.3, 0.55], [0.7, 0.55], [1, 1]], color: "primary", texture: "vortex", lightEmission: 1, rotSpeed: [220, 260], orientation: "VelocityPerpendicular", lockedToPart: true },
+      RING("Halo", "primary", 2.2, 3, 0.8),
+    ],
+    timeline: [
+      { t: 0, type: "burst", target: "Halo", count: 1, every: 0.9 },
+      { t: 0.45, type: "burst", target: "Stars", count: 2, every: 0.9 },
     ],
   },
   burn: {
     family: "combat",
-    description: "Looping burn status: flames licking up the body, rising embers and wind-blown smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
+    description: "Looping burn status: flames licking up the body with fast thin tongues, a hot inner glow, rising embers that pop in bursts, and wind-blown char smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
     palette: { primary: "#ffa23a", secondary: "#ff4a12", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
@@ -1323,14 +2068,19 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
       { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#4a423c", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true },
+      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#3a322d", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Core", rate: 5, shape: "box", shapeStyle: "Volume", lifetime: [0.4, 0.6], speed: [0.5, 1], size: [[0, 1.6], [0.5, 2.2], [1, 1.6]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Licks", rate: 14, shape: "box", shapeStyle: "Surface", direction: "Top", lifetime: [0.2, 0.35], speed: [5, 8], spread: [10, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 },
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.3, range: 10, enabled: true }],
-    timeline: [{ t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 },
+      { t: 0.3, type: "burst", target: "Embers", count: 5, every: 0.7 },
+    ],
   },
   "electric-shock": {
     family: "combat",
-    description: "Electric shock: two crackling jittered arcs over the body, spark streaks and a strobing light (about 1 s). Attach to the HumanoidRootPart.",
+    description: "Electric shock: a flash, three crackling jittered arcs over the body in turns, a flickering body glow, spark streaks in bursts, a highlight on the target and a strobing light (about 1 s). Attach to the HumanoidRootPart.",
     palette: { primary: "#9fd8ff", secondary: "#4d8bff", accent: WHITE },
     loop: false,
     follow: true,
@@ -1340,26 +2090,38 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Arc1", type: "beam", from: [-0.9, 1.6, 0.3], to: [0.8, -1.2, -0.3], width: [0.18, 0.12], segments: 8, curve: [1.2, -1], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Arc2", type: "beam", from: [0.9, 1.2, -0.2], to: [-0.7, -1.6, 0.2], width: [0.15, 0.1], segments: 8, curve: [-1, 1.2], color: [[0, "accent"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
       { name: "Sparks", generated: "dot", burst: 14, rate: 18, enabled: false, shape: "box", shapeStyle: "Surface", lifetime: [0.12, 0.25], speed: [6, 12], spread: [180, 180], size: [[0, 0.22], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
+      { name: "Arc3", type: "beam", from: [-1, 0.2, 0], to: [1, 0.6, 0], width: [0.12, 0.08], segments: 8, curve: [0.8, -0.8], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      FLASH("Flash", "accent", 2.5, 0.08),
+      { name: "Glow", rate: 10, enabled: false, shape: "box", shapeStyle: "Volume", lifetime: [0.1, 0.2], speed: [0, 0], size: [[0, 1.5], [1, 2.2]], transparency: [[0, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
     ],
     lights: [{ name: "Zap", color: "primary", brightness: 0, range: 10 }],
     timeline: [
+      { t: 0, type: "burst", target: "Flash" },
       { t: 0, type: "enable", target: "Arc1" },
       { t: 0, type: "enable", target: "Sparks" },
+      { t: 0, type: "enable", target: "Glow" },
       { t: 0, type: "burst", target: "Sparks" },
       { t: 0, type: "jitter", target: "Arc1", amount: 1.6, duration: 0.85, frequency: 24 },
       { t: 0.08, type: "enable", target: "Arc2" },
       { t: 0.08, type: "jitter", target: "Arc2", amount: 1.6, duration: 0.8, frequency: 24 },
       { t: 0.3, type: "disable", target: "Arc1" },
+      { t: 0.3, type: "burst", target: "Sparks", count: 6 },
+      { t: 0.36, type: "enable", target: "Arc3" },
+      { t: 0.36, type: "jitter", target: "Arc3", amount: 1.2, duration: 0.3, frequency: 28 },
       { t: 0.42, type: "enable", target: "Arc1" },
+      { t: 0.6, type: "burst", target: "Sparks", count: 6 },
       { t: 0.62, type: "disable", target: "Arc2" },
+      { t: 0.66, type: "disable", target: "Arc3" },
       { t: 0.85, type: "disable", target: "Arc1" },
       { t: 0.85, type: "disable", target: "Sparks" },
+      { t: 0.85, type: "disable", target: "Glow" },
       { t: 0, type: "flash", target: "Zap", brightness: 3, duration: 0.12, every: 0.2 },
+      { t: 0, type: "highlight", color: "primary", duration: 0.85 },
     ],
   },
   poof: {
     family: "magic",
-    description: "Cartoon poof: soft smoke puffs, sparkles and a quick flash for spawning, despawning or transforming pets, NPCs and items.",
+    description: "Cartoon poof: a quick flash and ring, soft smoke puffs with a second puff a beat later, low dust rolling out, sparkles and spinning stars. For spawning, despawning or transforming pets, NPCs and items.",
     palette: { primary: "#f4f1ea", secondary: "#c9c3b8", accent: "#ffe14a" },
     loop: false,
     duration: 1,
@@ -1368,12 +2130,20 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Puffs", generated: "smoke-puff", burst: 14, rate: 0, shape: "sphere", shapeStyle: "Volume", lifetime: [0.55, 0.85], speed: [5, 8], spread: [180, 180], size: [[0, 1], [0.35, 2.2], [1, 2.6]], transparency: [[0, 0.05], [0.55, 0.25], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke-dense", lightInfluence: 0.6, drag: 5, rotation: [0, 360], rotSpeed: [-60, 60] },
       { name: "Sparkles", burst: 10, rate: 0, lifetime: [0.4, 0.65], speed: [7, 11], spread: [180, 180], size: [[0, 0.4], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, drag: 4, rotSpeed: [-200, 200] },
       FLASH("Flash", WHITE, 3, 0.1),
+      RING("Ring", "primary", 0.5, 5, 0.2, false),
+      GLINTS("Stars", 5, 0.8, { speed: [6, 10], lifetime: [0.4, 0.6] }),
+      { name: "Dust", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, -1, 0], direction: "Top", lifetime: [0.4, 0.6], speed: [3, 6], spread: [85, 85], size: [[0, 0.8], [1, 1.8]], transparency: [[0, 0.4], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 4, zOffset: -0.5 },
     ],
-    timeline: [{ t: 0, type: "sound", cue: "whoosh", volume: 0.5 }, ...burstAll(["Puffs", "Sparkles", "Flash"])],
+    timeline: [
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.5 },
+      ...burstAll(["Flash", "Ring", "Puffs", "Sparkles", "Dust"]),
+      { t: 0.04, type: "burst", target: "Stars" },
+      { t: 0.06, type: "burst", target: "Puffs", count: 5 },
+    ],
   },
   "loot-beam": {
     family: "reward",
-    description: "Looping loot beam: a tall light pillar with rising sparkles and a pulsing ground ripple over a dropped item. Recolour it per rarity with palette.",
+    description: "Looping loot beam: a tall light pillar around a thin white-hot core, rising sparkles and star twinkles, a glow at the base and a pulsing ground ripple over a dropped item. Recolour it per rarity with palette.",
     palette: { primary: "#ffd84a", secondary: "#ffb31a", accent: WHITE },
     loop: true,
     duration: 0,
@@ -1383,13 +2153,16 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Pillar", type: "beam", from: [0, 0, 0], to: [0, 18, 0], width: [1.6, 0.5], segments: 2, color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], transparency: [[0, 0.1], [0.6, 0.45], [1, 1]], lightEmission: 1, faceCamera: true, enabled: true },
       { name: "Rise", rate: 10, shape: "cylinder", shapeStyle: "Volume", direction: "Top", lifetime: [1.4, 2.2], speed: [4, 7], size: [[0, 0.35], [0.7, 0.3], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, rotSpeed: [-90, 90] },
       { name: "Ripple", rate: 1.2, direction: "Top", lifetime: [1.2, 1.2], speed: [0.01, 0.01], size: [[0, 0.8], [1, 4]], transparency: [[0, 0.3], [0.7, 0.7], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 1, orientation: "VelocityPerpendicular", zOffset: 0.2 },
+      { name: "Core", type: "beam", from: [0, 0, 0], to: [0, 14, 0], width: [0.4, 0.1], segments: 2, color: "accent", transparency: [[0, 0], [0.7, 0.3], [1, 1]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Halo", rate: 2, offset: [0, 0.5, 0], lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2.5], [0.5, 3.2], [1, 2.5]], transparency: [[0, 1], [0.3, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+      GLINTS("Glints", 0, 0.6, { rate: 3, shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], speed: [2, 4], lifetime: [1, 1.6], drag: 0 }),
     ],
     lights: [{ name: "Glow", color: "primary", brightness: 1.2, range: 10, enabled: true, offset: [0, 2, 0] }],
     timeline: [{ t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.2, duration: 0.6, easing: "Sine", direction: "InOut", every: 1.2 }],
   },
   fireworks: {
     family: "reward",
-    description: "Firework: a rising rocket with a spark tail, a two-colour shell burst 25 studs up and a sky flash (about 3 s). Play it on the ground; recolour with palette.",
+    description: "Firework: a rising rocket with a spark tail, a two-colour shell burst 25 studs up with a ring and a sky flash, glitter that falls and crackles late, and smoke drifting where it burst (about 3 s). Play it on the ground; recolour with palette.",
     palette: { primary: "#ff4d8d", secondary: "#ffd84a", accent: WHITE },
     loop: false,
     duration: 3,
@@ -1401,6 +2174,9 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "Shell", burst: 70, rate: 0, offset: [0, 25, 0], lifetime: [1.2, 1.8], speed: [14, 20], spread: [180, 180], size: [[0, 0.45], [0.7, 0.35], [1, 0]], transparency: [[0, 0], [0.75, 0.1], [1, 1]], color: [[0, "accent"], [0.2, "primary"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 1.4, acceleration: [0, -8, 0] },
       { name: "Glitter", burst: 40, rate: 0, offset: [0, 25, 0], lifetime: [1.4, 2], speed: [8, 13], spread: [180, 180], size: [[0, 0.3], [1, 0]], color: [[0, "accent"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 1.2, acceleration: [0, -6, 0], rotSpeed: [-300, 300] },
       { ...FLASH("Flash", "accent", 8, 0.15), offset: [0, 25, 0] },
+      { ...RING("Ring", "accent", 2, 30, 0.4, false), offset: [0, 25, 0] },
+      { name: "Crackle", burst: 24, rate: 0, offset: [0, 25, 0], lifetime: [0.12, 0.25], speed: [12, 18], spread: [180, 180], size: [[0, 0.4], [0.5, 0.2], [1, 0]], color: "accent", texture: "spark", lightEmission: 1, drag: 6 },
+      { name: "Smoke", burst: 5, rate: 0, offset: [0, 25, 0], lifetime: [1.8, 2.2], speed: [2, 4], spread: [180, 180], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.2, 0.85], [1, 1]], color: "#7a7480", texture: "smoke", lightEmission: 0.1, lightInfluence: 1, rotation: [0, 360], zOffset: -1 },
     ],
     lights: [{ name: "Sky", color: "primary", brightness: 0, range: 50, offset: [0, 25, 0] }],
     timeline: [
@@ -1410,8 +2186,379 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0.62, type: "burst", target: "Shell" },
       { t: 0.64, type: "burst", target: "Glitter" },
       { t: 0.62, type: "burst", target: "Flash" },
+      { t: 0.62, type: "burst", target: "Ring" },
+      { t: 0.7, type: "burst", target: "Smoke" },
+      { t: 1.25, type: "burst", target: "Crackle" },
       { t: 0.62, type: "sound", cue: "explosion", volume: 0.45 },
+      { t: 1.25, type: "sound", cue: "explosion", volume: 0.15 },
       { t: 0.62, type: "flash", target: "Sky", brightness: 5, duration: 0.9 },
+    ],
+  },
+  "meteor-strike": (() => {
+    // A meteor falls from 40 studs straight down with a fire streak behind it and lands at 0.5 s: a flash, a shock
+    // ring mesh racing out across the floor, a fan of flame spikes, rocks, a flat ring, smoke rolling up and embers.
+    const hit = 0.5;
+    return {
+      family: "combat",
+      description: "Meteor strike (about 1.8 s): a meteor falls from 40 studs up with a fire streak and a ground light that brightens as it comes, then lands at 0.5 s with a flash, a shock-ring mesh racing out, a fan of flame spikes, flying rocks, a flat ring, smoke rolling up, lingering embers, a big light flash and shake. Play it on the ground. The shock ring is a generated mesh: until its OBJ is recorded the build keeps the particles only.",
+      palette: { primary: "#ff8a2a", secondary: "#c2300f", accent: "#fff0c0" },
+      loop: false,
+      duration: 1.8,
+      cullDistance: 800,
+      scalability: { low: 0.4, medium: 0.7, high: 1 },
+      emitters: [
+        { name: "Meteor", burst: 1, rate: 0, offset: [0, 40, 0], direction: "Bottom", lifetime: [hit, hit], speed: [80, 80], spread: [0, 0], size: 2.5, color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: 1 },
+        { name: "Streak", burst: 40, rate: 0, offset: [0, 40, 0], direction: "Bottom", lifetime: [0.4, hit], speed: [40, 80], spread: [2, 2], size: [[0, 2], [1, 0.6]], transparency: [[0, 0.1], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, rotation: [0, 360] },
+        { ...FLASH("Flash", [[0, "accent"], [0.4, "primary"], [1, "secondary"]], 10, 0.25), offset: [0, 1, 0] },
+        { name: "Crater", type: "mesh", mesh: "shock-ring", meshSize: [3, 0.8, 3], color: "primary", brightness: 1.6, transparency: 1 },
+        RING("Wave", "primary", 2, 26, 0.6),
+        { name: "Spikes", generated: "spike", burst: 14, rate: 0, direction: "Top", lifetime: [0.35, 0.55], speed: [16, 26], spread: [40, 40], size: [[0, 2], [0.3, 3], [1, 1]], squash: [[0, -1], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, drag: 3 },
+        { name: "Rocks", generated: "shard", burst: 12, rate: 0, direction: "Top", lifetime: [0.7, 1.1], speed: [18, 30], spread: [45, 45], size: [[0, 0.8], [1, 0.6]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#5a4a40", texture: "spark", lightInfluence: 1, acceleration: [0, -60, 0] },
+        { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, direction: "Top", lifetime: [1, 1.3], speed: [6, 12], spread: [70, 70], size: [[0, 3], [0.4, 6], [1, 8]], transparency: [[0, 1], [0.12, 0.35], [1, 1]], color: "#3e3632", texture: "smoke-dense", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], drag: 2.5, acceleration: [0, 3, 0], zOffset: -1 },
+        { name: "Embers", burst: 20, rate: 0, offset: [0, 1, 0], lifetime: [0.8, 1.2], speed: [6, 14], spread: [180, 180], size: [[0, 0.25], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, rotation: [0, 360], acceleration: [0, 4, 0], drag: 1.5 },
+      ],
+      lights: [{ name: "Glow", color: "primary", brightness: 0, range: 30, offset: [0, 2, 0] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        ...burstAll(["Meteor", "Streak"]),
+        { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2, duration: hit, easing: "Quad", direction: "In" },
+        { t: hit, type: "sound", cue: "explosion" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "Wave" },
+        { t: hit, type: "burst", target: "Spikes" },
+        { t: hit, type: "burst", target: "Rocks" },
+        { t: hit + 0.05, type: "burst", target: "Embers" },
+        { t: hit + 0.06, type: "burst", target: "Smoke" },
+        { t: hit + 0.12, type: "burst", target: "Wave" },
+        { t: hit, type: "tween", target: "Crater", prop: "Scale", to: 1, duration: 0 },
+        { t: hit, type: "tween", target: "Crater", prop: "Transparency", to: 0.1, duration: 0.03 },
+        { t: hit + 0.01, type: "tween", target: "Crater", prop: "Scale", to: 7, duration: 0.45, easing: "Quart", direction: "Out" },
+        { t: hit + 0.15, type: "tween", target: "Crater", prop: "Transparency", to: 1, duration: 0.35, easing: "Quad", direction: "In" },
+        { t: hit, type: "flash", target: "Glow", brightness: 8, duration: 0.5 },
+        { t: hit, type: "shake", magnitude: 1.4, duration: 0.5, frequency: 16 },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "black-hole": {
+    family: "magic",
+    description: "Looping black hole: a dark core inside a glowing rim, a vortex disc and a bright accretion ring turning against each other (the ring breathes), streaks and debris falling in, an implosion pulse and a flickering violet light. The disc and ring are generated meshes: until their OBJ files are recorded the build keeps the particles only.",
+    palette: { primary: "#9b4dff", secondary: "#3a1c7a", accent: "#ffd6ff" },
+    loop: true,
+    duration: 0,
+    size: [6, 6, 6],
+    cullDistance: 600,
+    scalability: { low: 0.4, medium: 0.7, high: 1 },
+    emitters: [
+      { name: "Disc", type: "mesh", mesh: "vortex", meshSize: [12, 1, 12], color: "secondary", brightness: 1.4, transparency: 0.3 },
+      { name: "Accretion", type: "mesh", mesh: "shock-ring", meshSize: [7, 0.6, 7], color: "accent", brightness: 2, transparency: 0.2 },
+      { name: "Core", rate: 6, lifetime: [0.4, 0.5], speed: [0, 0], size: 3.2, color: "#05030a", texture: "glow", lightEmission: 0, lightInfluence: 0, zOffset: 1, lockedToPart: true },
+      { name: "Rim", rate: 6, lifetime: [0.4, 0.5], speed: [0, 0], size: [[0, 4.4], [0.5, 4.8], [1, 4.4]], transparency: [[0, 0.3], [1, 0.6]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -0.5, lockedToPart: true },
+      { name: "Infall", generated: "dot", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.5, 0.8], speed: [6, 10], size: [[0, 0.3], [1, 0.05]], squash: [[0, -2], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Debris", generated: "shard", rate: 5, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.6, 0.9], speed: [3, 5], size: [[0, 0.45], [1, 0.1]], rotation: [0, 360], rotSpeed: [-300, 300], color: "#8a7fa0", texture: "spark", lightInfluence: 1, lockedToPart: true },
+      { name: "Implode", rate: 1.2, lifetime: [0.8, 0.8], speed: [0, 0], size: [[0, 9], [1, 1]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, rotSpeed: [90, 150], lockedToPart: true },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 16, enabled: true }],
+    timeline: [
+      { t: 0, type: "spin", target: "Disc", amount: 160 },
+      { t: 0, type: "spin", target: "Accretion", amount: -260 },
+      { t: 0, type: "tween", target: "Accretion", prop: "Scale", to: 1.08, duration: 0.4, easing: "Sine", direction: "InOut", every: 0.8 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.25, every: 0.1 },
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.4, every: 2.4 },
+    ],
+  },
+  "sword-storm": (() => {
+    // Four blades cut around the front of the root a beat apart (diagonal, diagonal, flat, vertical), each a swoosh
+    // band thinning tail-first; then a claw of stroke arcs spins out with a flash, ring, glints and sparks.
+    const cuts: Array<[string, Vec3, Vec3, number, number]> = [
+      ["Cut1", [-4, 2, -2], [4, -1, -3], 2, 0],
+      ["Cut2", [4, 2.5, -2.5], [-4, -0.5, -3], -2, 0.08],
+      ["Cut3", [-4.5, 0, -3.5], [4.5, 0.5, -2.5], 2, 0.16],
+      ["Cut4", [0, 4, -3], [0.5, -3, -3], 1.5, 0.24],
+    ];
+    const finale = 0.36;
+    return {
+      family: "combat",
+      description: "Sword storm (about 1.1 s): four blades cut around the front of the root (-Z) a beat apart, diagonal, diagonal, flat and vertical, each a swoosh band that thins tail-first with sparks on the cut; then a claw of stroke arcs spins out with a flash, ring, star glints, a light pop and a shake. The strokes are a generated mesh: until its OBJ is recorded the build keeps the blades and particles.",
+      palette: { primary: "#9fe8ff", secondary: "#3b6bff", accent: WHITE },
+      loop: false,
+      duration: 1.1,
+      emitters: [
+        ...cuts.map(([name, from, to, bow, t0]): EmitterSpec => ({ name, type: "beam", generated: "swoosh", from, to, curve: [bow, 0], width: [0.4, 1.9], segments: 24, transparency: [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]], color: [[0, "secondary"], [0.55, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: t0 === 0 })),
+        { name: "Strokes", type: "mesh", mesh: "strokes", meshSize: [10, 1, 10], offset: [0, 0.5, -1], color: "primary", brightness: 1.8, transparency: 1 },
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 5, 0.14), offset: [0, 0.5, -3] },
+        { ...RING("Ring", "accent", 1, 9, 0.3, false), offset: [0, 0.5, -3] },
+        { ...STREAKS("Sparks", 16, [16, 30]), offset: [0, 0.5, -3] },
+        { ...GLINTS("Glints", 6, 0.9), offset: [0, 0.5, -3] },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 0.5, -3] }],
+      timeline: [
+        ...cuts.flatMap(([name, , , , t0]): TimelineEvent[] => [
+          ...(t0 > 0 ? [{ t: t0, type: "enable" as const, target: name }] : []),
+          { t: t0, type: "sound", cue: "sword-slash", volume: 0.6 },
+          { t: t0, type: "burst", target: "Sparks", count: 5 },
+          { t: t0 + 0.06, type: "tween", target: name, prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+          { t: t0 + 0.06, type: "tween", target: name, prop: "Width1", to: 0, duration: 0.22, easing: "Quad", direction: "In" },
+          { t: t0 + 0.3, type: "disable", target: name },
+        ]),
+        { t: finale, type: "tween", target: "Strokes", prop: "Transparency", to: 0.1, duration: 0.04 },
+        { t: finale, type: "spin", target: "Strokes", amount: -720, duration: 0.35 },
+        { t: finale + 0.12, type: "tween", target: "Strokes", prop: "Transparency", to: 1, duration: 0.25, easing: "Quad", direction: "In" },
+        ...["Flash", "Ring", "Sparks", "Glints"].map((target): TimelineEvent => ({ t: finale, type: "burst", target })),
+        { t: finale, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: finale, type: "shake", magnitude: 0.4, duration: 0.25, frequency: 22, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "fire-breath": {
+    family: "magic",
+    description: "Looping fire breath: a cone of rolling flames toward -Z around a bright inner jet, embers flying, dark smoke rising off the end, a glow at the mouth and a flickering light. Attach to the Head or a hand and stop the handle when the breath ends.",
+    palette: { primary: "#ffa03a", secondary: "#ff3d12", accent: "#fff1c4" },
+    loop: true,
+    duration: 0,
+    cullDistance: 400,
+    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    emitters: [
+      { name: "Flames", generated: "flame", rate: 50, direction: "Front", lifetime: [0.45, 0.6], speed: [26, 34], spread: [12, 12], size: [[0, 0.8], [0.5, 2.6], [1, 4]], transparency: [[0, 0.1], [0.6, 0.3], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [0.7, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-90, 90], drag: 1.5 },
+      { name: "Jet", rate: 30, direction: "Front", lifetime: [0.15, 0.25], speed: [30, 36], spread: [4, 4], size: [[0, 0.5], [1, 1.4]], squash: [[0, -1.5], [1, -1.5]], orientation: "VelocityParallel", color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0 },
+      { name: "Smoke", rate: 8, direction: "Front", lifetime: [0.9, 1.2], speed: [14, 20], spread: [18, 18], size: [[0, 2], [1, 5]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: "#3a3430", texture: "smoke", lightInfluence: 1, rotation: [0, 360], acceleration: [0, 4, 0], drag: 1, zOffset: -1 },
+      { name: "Embers", rate: 14, direction: "Front", lifetime: [0.6, 1], speed: [20, 30], spread: [20, 20], size: [[0, 0.2], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1 },
+      { name: "Mouth", rate: 6, lifetime: [0.2, 0.3], speed: [0, 0], size: [[0, 1.6], [1, 2.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+    ],
+    lights: [{ name: "Fire", color: "primary", brightness: 2.5, range: 18, enabled: true, offset: [0, 0, -6] }],
+    timeline: [
+      { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.08 },
+      { t: 0, type: "sound", cue: "whoosh", volume: 0.5, every: 1.5 },
+    ],
+  },
+  "earth-spikes": (() => {
+    // Rock spikes burst up in a line toward -Z, one row every 0.06 s, with rocks, dust and a ring at the far end.
+    const rows = [1, 2, 3, 4].map((i): EmitterSpec => ({
+      name: `Spikes${i}`,
+      generated: "spike",
+      burst: 6,
+      rate: 0,
+      offset: [0, 0, -2.6 * i],
+      direction: "Top",
+      lifetime: [0.5, 0.7],
+      speed: [0.5, 1],
+      spread: [15, 15],
+      size: [[0, 0], [0.12, 2.6 + i * 0.4], [0.7, 2.4 + i * 0.4], [1, 0]],
+      color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]],
+      texture: "fire",
+      lightEmission: 0,
+      lightInfluence: 1,
+    }));
+    return {
+      family: "combat",
+      description: "Earth spikes (about 1.2 s): rows of rock spikes burst out of the ground in a line toward -Z, one row a beat after the other, throwing rocks and dust, with a ring cracking out at the far end and a shake. Play it on the ground at the caster's feet, facing the target.",
+      palette: { primary: "#b8865a", secondary: "#6b4a30", accent: "#ffd7a0" },
+      loop: false,
+      duration: 1.2,
+      emitters: [
+        ...rows,
+        { name: "Rocks", generated: "shard", burst: 14, rate: 0, offset: [0, 0, -6], direction: "Top", lifetime: [0.6, 0.9], speed: [12, 20], spread: [50, 50], size: [[0, 0.6], [1, 0.4]], rotation: [0, 360], rotSpeed: [-300, 300], color: "secondary", texture: "spark", lightInfluence: 1, acceleration: [0, -55, 0] },
+        { name: "Dust", generated: "smoke-puff", burst: 12, rate: 0, offset: [0, 0, -6], direction: "Top", lifetime: [0.7, 1], speed: [5, 9], spread: [80, 80], size: [[0, 1.5], [1, 3.5]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "primary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+        { ...RING("Crack", "primary", 1, 9, 0.5), offset: [0, 0.1, -10.4], lightEmission: 0.3, lightInfluence: 1 },
+      ],
+      timeline: [
+        { t: 0, type: "sound", cue: "hit-heavy" },
+        ...rows.map((r, i): TimelineEvent => ({ t: i * 0.06, type: "burst", target: r.name })),
+        { t: 0.04, type: "burst", target: "Rocks" },
+        { t: 0.08, type: "burst", target: "Dust" },
+        { t: 0.18, type: "burst", target: "Crack" },
+        { t: 0, type: "shake", magnitude: 0.5, duration: 0.4, frequency: 18 },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "shield-break": {
+    family: "scifi",
+    description: "Shield break (about 1 s): a ForceField bubble flickers and shatters into glowing shards that fly out and fall, with a flash, a camera-facing ring, spark streaks, star glints, a light pop and a small shake. Play it where a shield-bubble was.",
+    palette: { primary: "#59c8ff", secondary: "#bdf0ff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    size: [7, 7, 7],
+    emitters: [
+      { name: "Shell", type: "shell", shellShape: "Ball", material: "ForceField", shellSize: [7, 7, 7], color: "primary", transparency: 0.1 },
+      { name: "Shards", generated: "shard", burst: 30, rate: 0, shape: "sphere", shapeStyle: "Surface", lifetime: [0.5, 0.8], speed: [14, 24], size: [[0, 0.7], [1, 0.4]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "secondary"], [1, "primary"]], texture: "spark", lightEmission: 0.8, acceleration: [0, -30, 0] },
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.12),
+      RING("Ring", "secondary", 3, 12, 0.3, false),
+      STREAKS("Sparks", 16, [20, 32]),
+      GLINTS("Glints", 10, 0.7, { shape: "sphere", shapeStyle: "Surface", speed: [3, 8] }),
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14 }],
+    timeline: [
+      { t: 0, type: "tween", target: "Shell", prop: "Transparency", to: 0.6, duration: 0.03 },
+      { t: 0.04, type: "tween", target: "Shell", prop: "Transparency", to: 0, duration: 0.03 },
+      { t: 0.08, type: "sound", cue: "ice-shatter" },
+      { t: 0.08, type: "tween", target: "Shell", prop: "Transparency", to: 1, duration: 0.08 },
+      ...["Flash", "Ring", "Shards", "Sparks"].map((target): TimelineEvent => ({ t: 0.08, type: "burst", target })),
+      { t: 0.12, type: "burst", target: "Glints" },
+      { t: 0.08, type: "flash", target: "Pop", brightness: 3, duration: 0.25 },
+      { t: 0.08, type: "shake", magnitude: 0.3, duration: 0.2, frequency: 22, minQuality: "medium" },
+    ],
+  },
+  revive: {
+    family: "magic",
+    description: "Revive (about 2 s): a pillar of light comes down onto the target, feathers drift down through it, a ground ring with an echo, a soft body glow, sparkles rising, a halo ring above the head, a highlight and a light ramp; the pillar narrows away at the end. Follows the target.",
+    palette: { primary: "#ffe9a8", secondary: "#ffc54d", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 2,
+    size: [3, 6, 3],
+    emitters: [
+      { name: "Pillar", type: "beam", from: [0, 30, 0], to: [0, -3, 0], width: [3, 2.4], segments: 2, color: [[0, "accent"], [1, "primary"]], transparency: [[0, 0.6], [0.5, 0.2], [1, 0.1]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Feathers", generated: "leaf", rate: 10, enabled: true, shape: "cylinder", shapeStyle: "Volume", offset: [0, 4, 0], direction: "Bottom", lifetime: [1.5, 2], speed: [1, 2], size: [[0, 0], [0.15, 0.6], [0.85, 0.55], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: "accent", texture: "spark", lightEmission: 0.5, lightInfluence: 0.5, drag: 1 },
+      STREAKS("Rise", 20, [4, 8], { shape: "cylinder", shapeStyle: "Volume", direction: "Top", spread: [10, 10], lifetime: [0.6, 1], drag: 1 }),
+      RING("Ring", "primary", 1, 8, 0.6),
+      { ...RING("Halo", "accent", 1, 3.5, 0.8), offset: [0, 3.6, 0] },
+      { name: "Glow", burst: 3, rate: 0, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.8, 1.1], speed: [0, 0.5], size: [[0, 2], [0.4, 3.2], [1, 2.6]], transparency: [[0, 1], [0.25, 0.45], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1 },
+    ],
+    lights: [{ name: "Light", color: "primary", brightness: 0, range: 16, offset: [0, 3, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "heal" },
+      { t: 0, type: "tween", target: "Light", prop: "Brightness", to: 3, duration: 0.5, easing: "Quad", direction: "Out" },
+      { t: 0, type: "burst", target: "Ring" },
+      { t: 0.2, type: "burst", target: "Glow" },
+      { t: 0.3, type: "burst", target: "Ring" },
+      { t: 0.4, type: "burst", target: "Rise" },
+      { t: 0.6, type: "burst", target: "Halo" },
+      { t: 0, type: "highlight", color: "primary", duration: 1.2 },
+      { t: 1.1, type: "disable", target: "Feathers" },
+      { t: 1.2, type: "tween", target: "Pillar", prop: "Width0", to: 0, duration: 0.4, easing: "Quad", direction: "In" },
+      { t: 1.2, type: "tween", target: "Pillar", prop: "Width1", to: 0, duration: 0.5, easing: "Quad", direction: "In" },
+      { t: 1.2, type: "tween", target: "Light", prop: "Brightness", to: 0, duration: 0.6, easing: "Quad", direction: "In" },
+      { t: 1.75, type: "disable", target: "Pillar" },
+    ],
+  },
+  "wind-slash": {
+    family: "combat",
+    description: "Wind slash (about 0.6 s): a pale green crescent blade cuts in front of the root (-Z) and thins tail-first, speed lines and a flurry of leaves fly forward, a faint gust puffs out and a glint flashes at the blade's head.",
+    palette: { primary: "#b8ffcf", secondary: "#3fbf7a", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    emitters: [
+      { name: "Blade", type: "beam", generated: "swoosh", from: [-4, 0.5, -2.5], to: [4, -0.5, -2.5], bend: "forward", curve: [3, -3], width: [0.3, 1.8], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 1]], color: [[0, "secondary"], [0.6, "primary"], [1, "accent"]], lightEmission: 0.8, faceCamera: true, enabled: true },
+      { name: "Lines", generated: "dot", burst: 14, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.12, 0.2], speed: [30, 40], spread: [25, 25], size: [[0, 0.2], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
+      { name: "Leaves", generated: "leaf", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.5, 0.8], speed: [12, 20], spread: [40, 40], size: 0.45, rotation: [0, 360], rotSpeed: [-500, 500], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.3, lightInfluence: 0.7, drag: 3 },
+      { name: "Gust", generated: "smoke-puff", burst: 4, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.3, 0.5], speed: [8, 12], spread: [30, 30], size: [[0, 1], [1, 3]], transparency: [[0, 1], [0.2, 0.7], [1, 1]], color: "primary", texture: "smoke", lightEmission: 0.3, lightInfluence: 0.7, rotation: [0, 360], drag: 3, zOffset: -0.5 },
+      GLINTS("Glint", 1, 1.4, { offset: [3.4, -0.4, -3.6], speed: [0, 0], lifetime: [0.16, 0.22] }),
+    ],
+    timeline: [
+      { t: 0, type: "sound", cue: "sword-slash" },
+      ...burstAll(["Lines", "Gust"]),
+      { t: 0.02, type: "burst", target: "Glint" },
+      { t: 0.04, type: "burst", target: "Leaves" },
+      { t: 0.05, type: "tween", target: "Blade", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+      { t: 0.05, type: "tween", target: "Blade", prop: "Width1", to: 0, duration: 0.24, easing: "Quad", direction: "In" },
+      { t: 0.32, type: "disable", target: "Blade" },
+    ],
+  },
+  "slime-splat": {
+    family: "environment",
+    description: "Slime splat (about 1 s): green goo blobs fly up and fall back, a flat splatter spreads on the floor, small droplets spray and a low ring ripples out. Play it where something lands in or hits slime; recolour with palette for paint or mud.",
+    palette: { primary: "#7dff4d", secondary: "#2f9e2a", accent: "#e6ffd0" },
+    loop: false,
+    duration: 1.1,
+    emitters: [
+      { name: "Blobs", generated: "droplet", burst: 12, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 14], spread: [60, 60], size: [[0, 0.7], [1, 0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 0.3, lightInfluence: 0.8, acceleration: [0, -45, 0] },
+      { name: "Splat", generated: "ink", burst: 3, rate: 0, direction: "Top", lifetime: [0.8, 1], speed: [0.01, 0.01], size: [[0, 0.5], [0.15, 3], [1, 3.2]], transparency: [[0, 0], [0.7, 0.2], [1, 1]], rotation: [0, 360], orientation: "VelocityPerpendicular", color: "primary", texture: "glow", lightEmission: 0.2, lightInfluence: 0.8, zOffset: -0.2 },
+      { name: "Droplets", generated: "droplet", burst: 16, rate: 0, direction: "Top", lifetime: [0.3, 0.5], speed: [6, 12], spread: [80, 80], size: [[0, 0.2], [1, 0.1]], color: "primary", texture: "glow", lightEmission: 0.3, lightInfluence: 0.8, acceleration: [0, -40, 0] },
+      { ...RING("Ripple", "secondary", 1, 6, 0.5), lightEmission: 0.3, lightInfluence: 0.8 },
+    ],
+    timeline: [{ t: 0, type: "sound", cue: "splash" }, ...burstAll(["Splat", "Ripple", "Droplets"]), { t: 0.03, type: "burst", target: "Blobs" }],
+  },
+  "pickup-sparkle": {
+    family: "reward",
+    description: "Item pickup (about 0.8 s): a big star glint, a small flash and camera-facing ring, sparkles rising and a light pop. A light, frequent effect for collecting items, orbs or gems.",
+    palette: { primary: "#7ae0ff", secondary: "#3b8bff", accent: WHITE },
+    loop: false,
+    duration: 0.8,
+    emitters: [
+      GLINTS("Glint", 1, 2.2, { speed: [0, 0], lifetime: [0.25, 0.3], rotSpeed: [-120, 120] }),
+      FLASH("Flash", [[0, "accent"], [1, "primary"]], 1.8, 0.08),
+      RING("Ring", "primary", 0.3, 3, 0.25, false),
+      { name: "Rise", generated: "dot", burst: 10, rate: 0, direction: "Top", lifetime: [0.4, 0.7], speed: [3, 7], spread: [50, 50], size: [[0, 0.2], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 },
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 8 }],
+    timeline: [{ t: 0, type: "sound", cue: "coin", volume: 0.6 }, ...burstAll(["Flash", "Ring", "Glint"]), { t: 0.04, type: "burst", target: "Rise" }, { t: 0, type: "flash", target: "Pop", brightness: 1.5, duration: 0.2 }],
+  },
+  "smoke-trail": {
+    family: "movement",
+    description: "Looping smoke trail: puffs that swell and drift behind a moving part, small embers, a hot glow at the source and a faint ribbon. Attach it to a rocket, vehicle exhaust or burning projectile.",
+    palette: { primary: "#6a625c", secondary: "#3a3430", accent: "#ffb23a" },
+    loop: true,
+    duration: 0,
+    emitters: [
+      { name: "Puffs", generated: "smoke-puff", rate: 20, lifetime: [1, 1.5], speed: [0.5, 1.5], spread: [180, 180], size: [[0, 0.6], [1, 2.8]], transparency: [[0, 0.4], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1, 0], drag: 1, windAffectsDrag: true },
+      { name: "Embers", rate: 8, lifetime: [0.3, 0.5], speed: [1, 3], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: "accent", texture: "ember", lightEmission: 1 },
+      { name: "Glow", rate: 6, lifetime: [0.15, 0.25], speed: [0, 0], size: [[0, 1.2], [1, 1.6]], transparency: [[0, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, lightInfluence: 0, lockedToPart: true },
+      { name: "Ribbon", type: "trail", from: [0, 0.4, 0], to: [0, -0.4, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.6], [1, 1]], color: "primary", lightEmission: 0, enabled: true },
+    ],
+  },
+  bubbles: {
+    family: "environment",
+    description: "Looping bubbles rising through a 10-stud area: hollow bubbles that wobble and grow as they rise, tiny fizz and an occasional glint. For water, potions and underwater scenes.",
+    palette: { primary: "#c8f0ff", secondary: "#7cc8ff", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [10, 1, 10],
+    emitters: [
+      { name: "Bubbles", generated: "ring", rate: 8, shape: "box", direction: "Top", lifetime: [2, 3], speed: [2, 4], spread: [8, 8], size: [[0, 0], [0.15, 0.4], [0.9, 0.55], [1, 0.7]], transparency: [[0, 0.3], [0.9, 0.3], [1, 1]], squash: [[0, 0], [0.3, 0.2], [0.6, -0.2], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 0.4, lightInfluence: 0.6 },
+      { name: "Fizz", rate: 14, shape: "box", direction: "Top", lifetime: [1, 1.6], speed: [3, 5], spread: [10, 10], size: [[0, 0.08], [1, 0.12]], transparency: [[0, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 0.4, lightInfluence: 0.6 },
+      { name: "Glints", generated: "star", rate: 1.5, shape: "box", direction: "Top", lifetime: [0.4, 0.6], speed: [2, 3], size: [[0, 0], [0.5, 0.35], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+    ],
+  },
+  sparkle: {
+    family: "reward",
+    description: "Looping sparkle around an item: star twinkles popping in and out, a soft glow and drifting motes. The simplest way to say 'this is special' on a pickup, shop item or quest object.",
+    palette: { primary: "#ffe14a", secondary: "#ffb31a", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [3, 3, 3],
+    emitters: [
+      GLINTS("Twinkle", 0, 0.6, { rate: 4, shape: "sphere", shapeStyle: "Volume", speed: [0, 0.5], lifetime: [0.4, 0.7], drag: 0 }),
+      { name: "Glow", rate: 2, lifetime: [0.8, 1.2], speed: [0, 0], size: [[0, 2.4], [0.5, 3], [1, 2.4]], transparency: [[0, 1], [0.4, 0.7], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Motes", rate: 6, shape: "sphere", shapeStyle: "Volume", direction: "Top", lifetime: [1, 1.6], speed: [0.3, 0.8], size: [[0, 0], [0.3, 0.12], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+    ],
+  },
+  "dust-motes": {
+    family: "environment",
+    description: "Looping dust motes floating in a 16-stud area: tiny specks drifting slowly, a few soft out-of-focus flecks and the odd glint catching the light. For sunbeams, attics, ruins and calm interiors.",
+    palette: { primary: "#fff1d0", secondary: "#e8d2a8", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [16, 8, 16],
+    emitters: [
+      { name: "Specks", rate: 10, shape: "box", lifetime: [4, 6], speed: [0.1, 0.4], spread: [180, 180], size: [[0, 0], [0.2, 0.08], [0.8, 0.08], [1, 0]], color: "primary", texture: "glow", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true },
+      { name: "Flecks", rate: 1.5, shape: "box", lifetime: [4, 6], speed: [0.1, 0.3], spread: [180, 180], size: [[0, 0], [0.3, 0.5], [0.7, 0.5], [1, 0]], transparency: 0.75, color: "secondary", texture: "glow", lightEmission: 0.5, lightInfluence: 0.5, drag: 0.5, windAffectsDrag: true },
+      { name: "Glints", generated: "star", rate: 1, shape: "box", lifetime: [0.4, 0.6], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+    ],
+  },
+  "ember-float": {
+    family: "environment",
+    description: "Looping embers floating up through a 12-stud area: glowing sparks rising and swaying, a few larger soft glows and dark ash flakes. For burnt ruins, forges, lava areas and campfire surroundings.",
+    palette: { primary: "#ff9a3a", secondary: "#ff4a12", accent: "#ffe6a8" },
+    loop: true,
+    duration: 0,
+    size: [12, 1, 12],
+    emitters: [
+      { name: "Embers", rate: 10, shape: "box", direction: "Top", lifetime: [2.5, 4], speed: [2, 4], spread: [20, 20], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], texture: "ember", lightEmission: 1, acceleration: [0.5, 0.5, 0], drag: 0.5, windAffectsDrag: true },
+      { name: "Glows", rate: 1.5, shape: "box", direction: "Top", lifetime: [2, 3], speed: [1.5, 3], spread: [15, 15], size: [[0, 0], [0.3, 0.6], [1, 0]], transparency: 0.5, color: "primary", texture: "glow", lightEmission: 1, lightInfluence: 0, drag: 0.5, windAffectsDrag: true },
+      { name: "Ash", rate: 4, shape: "box", direction: "Top", lifetime: [3, 4], speed: [1, 2], spread: [30, 30], size: 0.12, rotation: [0, 360], rotSpeed: [-120, 120], color: "#3a3430", texture: "spark", lightInfluence: 1, drag: 0.5, windAffectsDrag: true },
+    ],
+  },
+  "falling-leaves": {
+    family: "environment",
+    description: "Looping falling leaves in a 30-stud area, 15 studs up: leaves tumbling and drifting down with the wind, a few big leaves close by and small specks. For forests, parks and autumn maps; recolour with palette.",
+    palette: { primary: "#e8a03a", secondary: "#c0502a", accent: "#ffd27a" },
+    loop: true,
+    duration: 0,
+    size: [30, 1, 30],
+    cullDistance: 0,
+    emitters: [
+      { name: "Leaves", generated: "leaf", rate: 6, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [5, 7], speed: [2, 3], spread: [25, 25], size: 0.5, rotation: [0, 360], rotSpeed: [-120, 120], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightInfluence: 1, acceleration: [0.6, 0, 0.3], drag: 0.6, windAffectsDrag: true },
+      { name: "Big", generated: "leaf", rate: 1, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [5, 7], speed: [1.5, 2.5], spread: [30, 30], size: 0.9, rotation: [0, 360], rotSpeed: [-80, 80], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightInfluence: 1, acceleration: [0.8, 0, 0.3], drag: 0.6, windAffectsDrag: true },
+      { name: "Specks", rate: 4, shape: "box", offset: [0, 15, 0], direction: "Bottom", lifetime: [4, 6], speed: [2, 3], spread: [30, 30], size: 0.1, color: "secondary", texture: "spark", lightInfluence: 1, drag: 0.6, windAffectsDrag: true },
     ],
   },
 };
@@ -1627,10 +2774,94 @@ export const AURA_VARIANTS: Record<string, AuraVariant> = {
       { name: "Nebula", rate: 3, lifetime: [1.2, 1.8], speed: [0, 0], size: [[0, 3], [1, 4]], transparency: [[0, 1], [0.5, 0.7], [1, 1]], rotSpeed: [-30, 30], color: [[0, "primary"], [1, "#ff5de0"]], texture: "vortex", lightEmission: 1, zOffset: -1.5, lockedToPart: true },
     ],
   },
+  // Red-orange sparkle sheath: short spike flames, four-point stars glinting all over the body and a long cross flare
+  // at the head.
+  sparkle: {
+    palette: { primary: "#ff5a2a", secondary: "#c4180c", accent: "#ffd2a8" },
+    rate: 22,
+    light: 1.4,
+    pulse: 1.3,
+    flicker: 0.25,
+    flame: { generated: "spike", speed: [3, 5], size: [[0, 0.5], [0.3, 1.1], [1, 0.2]] },
+    extra: [
+      { name: "Stars", generated: "star", rate: 16, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.35, 0.6], speed: [0, 0.5], size: [[0, 0], [0.4, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.5, lockedToPart: true },
+      { name: "FlareH", rate: 2, offset: [0, 2.3, 0], lifetime: [0.6, 0.8], speed: [0, 0], size: [[0, 4], [0.5, 6], [1, 4]], squash: 2.8, transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true },
+      { name: "FlareV", rate: 2, offset: [0, 2.3, 0], lifetime: [0.6, 0.8], speed: [0, 0], size: [[0, 3], [0.5, 4.5], [1, 3]], squash: -2.8, transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true },
+    ],
+  },
+  // Comic cloud aura: white-blue puffs billowing up the body instead of flames, big white star sparkles and a star
+  // crown at the head.
+  cloud: {
+    palette: { primary: "#dff2ff", secondary: "#5a9cff", accent: WHITE },
+    rate: 24,
+    light: 1.2,
+    pulse: 1.6,
+    gradient: [
+      [0, WHITE],
+      [0.5, "primary"],
+      [1, "secondary"],
+    ],
+    flame: {
+      generated: "smoke-puff",
+      texture: "smoke",
+      orientation: "FacingCamera",
+      squash: 0,
+      lifetime: [0.7, 1],
+      speed: [2, 3.5],
+      size: [[0, 1], [0.4, 1.9], [1, 1.4]],
+      transparency: [[0, 1], [0.15, 0.05], [0.7, 0.2], [1, 1]],
+      rotation: [0, 360],
+      rotSpeed: [-40, 40],
+      lightEmission: 0.5,
+      lightInfluence: 0.3,
+    },
+    extra: [
+      { name: "Stars", generated: "star", rate: 10, shape: "cylinder", shapeStyle: "Volume", lifetime: [0.4, 0.7], speed: [0, 0.5], size: [[0, 0], [0.3, 1.3], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: "accent", texture: "spark", lightEmission: 1, zOffset: 0.6, lockedToPart: true },
+      { name: "Crown", generated: "star", rate: 2, offset: [0, 2.4, 0], lifetime: [0.6, 0.9], speed: [0, 0], size: [[0, 1.6], [0.5, 2.6], [1, 1.6]], rotation: [0, 0], color: "accent", texture: "spark", lightEmission: 1, zOffset: 1, lockedToPart: true },
+    ],
+  },
+  // Dense yellow blaze: broad flame tongues from the flipbook, white-hot at the base, a light pillar over the head and
+  // embers.
+  blaze: {
+    palette: { primary: "#ffd21f", secondary: "#ff8a00", accent: "#fff6c8" },
+    rate: 34,
+    light: 1.7,
+    pulse: 1.1,
+    flicker: 0.35,
+    gradient: [
+      [0, "accent"],
+      [0.35, "primary"],
+      [1, "secondary"],
+    ],
+    flame: { generated: "flame", orientation: "FacingCamera", squash: 0, speed: [3, 6], size: [[0, 1.4], [0.3, 2.2], [1, 0.6]], rotation: [-15, 15] },
+    extra: [
+      { name: "Pillar", rate: 4, offset: [0, 2.6, 0], lifetime: [0.4, 0.6], speed: [0, 0], size: [[0, 3], [0.5, 5], [1, 3]], squash: -2.8, transparency: [[0, 1], [0.3, 0.4], [1, 1]], color: "accent", texture: "glow", lightEmission: 1, zOffset: 1, lockedToPart: true },
+      { name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.3], speed: [3, 5], size: [[0, 0.22], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true },
+    ],
+  },
 };
 
 export const VFX_PRESET_NAMES = Object.keys(VFX_PRESETS) as VfxPresetName[];
-export const VFX_TIMELINE_TYPES: TimelineType[] = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker"];
+export const VFX_TIMELINE_TYPES: TimelineType[] = ["burst", "enable", "disable", "tween", "flash", "shake", "highlight", "sound", "jitter", "flicker", "spin"];
+
+export const VFX_CRAFT_LEVELS = ["basic", "intermediate", "advanced", "expert", "master"] as const;
+
+/**
+ * How hard a preset would be to make by hand in Studio, from its own structure: layers, timeline beats and the kinds
+ * of beat, meshes, ribbons (attachments and curves), custom sheets and lights. Level 5 (`master`) is the hardest.
+ */
+export function presetCraft(name: VfxPresetName): { level: number; label: (typeof VFX_CRAFT_LEVELS)[number]; score: number } {
+  const p = VFX_PRESETS[name];
+  const em = p.emitters;
+  const tl = p.timeline ?? [];
+  const meshes = new Set(em.filter((e) => e.type === "mesh").map((e) => e.mesh)).size;
+  const ribbons = em.filter((e) => e.type === "beam" || e.type === "trail").length;
+  const sheets = new Set(em.filter((e) => e.generated).map((e) => e.generated)).size;
+  const kinds = new Set(tl.map((t) => t.type)).size;
+  const score = Math.round((em.length + tl.length * 0.4 + kinds * 0.8 + meshes * 3 + ribbons * 1.5 + sheets * 1.5 + (p.lights?.length ?? 0) * 0.5) * 10) / 10;
+  const level = score >= 30 ? 5 : score >= 18 ? 4 : score >= 10 ? 3 : score >= 5 ? 2 : 1;
+  return { level, label: VFX_CRAFT_LEVELS[level - 1]!, score };
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Compiler
@@ -1676,6 +2907,8 @@ interface Ctx {
   /** Root part size (scaled): the spawn volume of shaped emitters. */
   size: Vec3;
   generated: Partial<Record<GenTextureName, GeneratedTexture>>;
+  meshes: Partial<Record<GenMeshName, string>>;
+  previewMeshes: boolean;
 }
 
 function color(c: ColorInput | undefined, ctx: Ctx): Rgb {
@@ -1781,6 +3014,77 @@ function particleNode(e: EmitterSpec, ctx: Ctx): RojoModelNode {
   };
 }
 
+/** Rotation matrix (Rojo rows) of CFrame.Angles(x, y, z) in degrees. */
+function anglesMat(a: Vec3): Mat3 {
+  const [x, y, z] = a.map((d) => (d * Math.PI) / 180) as Vec3;
+  const rx: Mat3 = [
+    [1, 0, 0],
+    [0, Math.cos(x), -Math.sin(x)],
+    [0, Math.sin(x), Math.cos(x)],
+  ];
+  const ry: Mat3 = [
+    [Math.cos(y), 0, Math.sin(y)],
+    [0, 1, 0],
+    [-Math.sin(y), 0, Math.cos(y)],
+  ];
+  const rz: Mat3 = [
+    [Math.cos(z), -Math.sin(z), 0],
+    [Math.sin(z), Math.cos(z), 0],
+    [0, 0, 1],
+  ];
+  const mm = (p: Mat3, q: Mat3): Mat3 => p.map((row) => [0, 1, 2].map((j) => r4(row[0]! * q[0]![j]! + row[1]! * q[1]![j]! + row[2]! * q[2]![j]!))) as Mat3;
+  return mm(mm(rx, ry), rz);
+}
+
+/** A mesh emitter is built only when its mesh id is recorded (or for a preview). */
+function meshBuilt(e: EmitterSpec, ctx: Ctx): boolean {
+  return (e.type ?? "particles") !== "mesh" || (e.mesh !== undefined && (ctx.meshes[e.mesh] !== undefined || ctx.previewMeshes));
+}
+
+/**
+ * A generated mesh (ADR-032): a non-colliding Part with a SpecialMesh, held by a Weld whose C0 the `spin` event turns.
+ * Material does not show on a SpecialMesh, so the look comes from the `swoosh` sheet (when recorded), VertexColor
+ * (colour times brightness) and the Part's Transparency.
+ */
+function meshNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
+  if (!e.mesh || !meshBuilt(e, ctx)) return [];
+  const s = ctx.scale;
+  const size = scaleVec(e.meshSize ?? [6, 6, 6], s);
+  const place = cf(scaleVec(e.offset, s), anglesMat(e.angles ?? [0, 0, 0]));
+  // One colour: a gradient's first stop.
+  const g = e.color ?? "primary";
+  const c = color((Array.isArray(g) && Array.isArray(g[0]) ? (g[0] as [number, ColorInput])[1] : g) as ColorInput, ctx);
+  const b = e.brightness ?? 1;
+  const sheet = ctx.generated.swoosh;
+  const mesh: Record<string, unknown> = { MeshType: "FileMesh", Scale: { Vector3: size }, VertexColor: { Vector3: c.map((v) => r4(v * b)) } };
+  const id = ctx.meshes[e.mesh];
+  if (id) mesh.MeshId = id;
+  if (sheet) mesh.TextureId = sheet.id;
+  return [
+    {
+      name: e.name,
+      className: "Part",
+      attributes: { Rojo_Id: `${e.name}-mesh`, RGbloxMesh: e.mesh },
+      properties: {
+        Size: { Vector3: size.map((v) => Math.max(0.05, v)) },
+        CFrame: place,
+        Color: { Color3: c },
+        Transparency: typeof e.transparency === "number" ? e.transparency : 0,
+        Anchored: false,
+        CanCollide: false,
+        CanQuery: false,
+        CanTouch: false,
+        CastShadow: false,
+        Massless: true,
+      },
+      children: [
+        { name: "Mesh", className: "SpecialMesh", properties: mesh },
+        { name: "Weld", className: "Weld", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-mesh` }, properties: { C0: place } },
+      ],
+    },
+  ];
+}
+
 function emitterNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
   const s = ctx.scale;
   const type = e.type ?? "particles";
@@ -1804,6 +3108,7 @@ function emitterNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
     }
     return [{ name: `${e.name}Att`, className: "Attachment", ...(e.followTarget ? { attributes: { RGbloxEnd: true } } : {}), properties: { CFrame: cf(scaleVec(e.offset, s)) }, children: [node] }];
   }
+  if (type === "mesh") return meshNodes(e, ctx);
   if (type === "shell") {
     const size = scaleVec(e.shellSize ?? [6, 6, 6], s);
     return [
@@ -1918,8 +3223,27 @@ function resolveSpec(spec: VfxSystemSpec): { def: PresetDef; ctx: Ctx; name: str
   let def: PresetDef = base
     ? structuredClone(base)
     : { family: "combat", description: "custom", palette: { primary: "#ffffff", secondary: "#aaaaaa", accent: "#ffffff" }, loop: false, duration: 1, emitters: [] };
-  if (spec.variant) {
-    if (spec.preset !== "mutation-aura") throw new Error("variant applies to preset mutation-aura only");
+  if (spec.variant && spec.preset !== "mutation-aura") {
+    const v = base?.variants?.[spec.variant];
+    if (!v) {
+      const withVariants = VFX_PRESET_NAMES.filter((n) => n === "mutation-aura" || VFX_PRESETS[n].variants);
+      throw new Error(base?.variants ? `unknown ${spec.preset} variant ${spec.variant} (${Object.keys(base.variants).join(", ")})` : `variant applies to these presets only: ${withVariants.join(", ")}`);
+    }
+    def.palette = { ...v.palette };
+    const byName = new Map(def.emitters.map((e, i) => [e.name, i] as const));
+    for (const e of structuredClone(v.emitters ?? [])) {
+      const i = byName.get(e.name);
+      if (i !== undefined) def.emitters[i] = { ...def.emitters[i]!, ...e };
+      else def.emitters.push(e);
+    }
+    def.timeline = [...(def.timeline ?? []), ...structuredClone(v.timeline ?? [])];
+    for (const l of v.lights ?? []) {
+      const lights = def.lights ?? [];
+      const i = lights.findIndex((x) => x.name === l.name);
+      if (i >= 0) lights[i] = { ...lights[i]!, ...l };
+      def.lights = lights;
+    }
+  } else if (spec.variant) {
     const v = AURA_VARIANTS[spec.variant];
     if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
     def.palette = { ...v.palette };
@@ -1962,6 +3286,8 @@ function resolveSpec(spec: VfxSystemSpec): { def: PresetDef; ctx: Ctx; name: str
     textures: spec.textures ?? {},
     size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v)) as Vec3,
     generated: spec.generated ?? {},
+    meshes: spec.meshes ?? {},
+    previewMeshes: spec.previewMeshes === true,
   };
   const name = safeName(spec.name ?? (spec.preset ? `${pascal(spec.preset)}${spec.variant ? pascal(spec.variant) : ""}` : "CustomVfx"));
   return { def, ctx, name };
@@ -1973,7 +3299,9 @@ export function compileVfx(spec: VfxSystemSpec): CompiledVfx {
   const children: RojoModelNode[] = [];
   for (const e of def.emitters) children.push(...emitterNodes(e, ctx));
   for (const l of def.lights ?? []) children.push(lightNode(l, ctx));
-  const timeline = (def.timeline ?? []).map((ev) => {
+  // Events of a mesh emitter that is not built yet (its mesh not recorded) would target nothing.
+  const unbuilt = new Set(def.emitters.filter((e) => !meshBuilt(e, ctx)).map((e) => e.name));
+  const timeline = (def.timeline ?? []).filter((ev) => !ev.target || !unbuilt.has(ev.target)).map((ev) => {
     const out: Record<string, unknown> = { ...ev };
     if (ev.color !== undefined) out.color = color(ev.color, ctx);
     if (ev.type === "burst" && ev.count === undefined) {
