@@ -243,6 +243,19 @@ format (`.model.json` or Luau builder) used.
 16. Repeat 15 with `variant: "ink"` on a bright map, and play `mutation-aura` `sparkle`, `cloud` and `blaze` on the
     character. Expected: ink versions read as dark brush shapes with a red accent, not as glow; the auras look like
     cross flares with stars, a puffy cloud with stars, and a tall flame pillar.
+17. Ask for `vfx_build mode="presets"` and check that presets come hardest first with a `craft` level. Bundle and
+    push a sample of reworked presets: `hit-spark`, `explosion`, `magic-aura`, `portal`, `level-up`, `rain`,
+    `dash-trail`; play each. Expected (ADR-033): each reads as layered and staged (a flash first, then sparks, rings,
+    dust or embers a beat later; loops pulse), not as one puff; compare with a screenshot of the same preset before
+    this change if you have one, and with `vfx_build mode="preview"`.
+18. Bundle and push `sword-storm`, `meteor-strike`, `black-hole`, `earth-spikes`, `shield-break`, `revive` and
+    `wind-slash` (record `swoosh`, `strokes`, `shock-ring` and `vortex` first); play the one-shots in front of the
+    character and `black-hole` on its own. Expected: four cuts then a spinning claw; a meteor falling 40 studs and
+    landing on the flash; a dark core inside a turning ring; spike rows racing out; a bubble shattering; a pillar of
+    light with feathers; a pale blade with leaves.
+19. Play the basic loops `sparkle`, `dust-motes`, `ember-float`, `falling-leaves`, `bubbles` and the `ink` variants
+    of `cross-slash`, `ground-eruption`, `star-burst` and `power-aura` on a bright map. Record the frame rate with
+    `falling-leaves`, `rain` and `snow` playing on a phone or the low tier.
 
 ## 15. GUI icons and the icon atlas
 

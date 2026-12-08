@@ -26,7 +26,7 @@ scales and cleans it up.
    listed hardest to make by hand first with a `craft` level (`master` to `basic`) and a `craft_ladder`. Match the
    level to the moment: a big ultimate earns a `master` preset; a frequent small effect wants a `basic` or
    `intermediate` one.
-3. Dry run: `preset` (+ `variant`: aura variants for `mutation-aura`, `ink` for mesh presets), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
+3. Dry run: `preset` (+ `variant`: aura variants for `mutation-aura`, `ink` for mesh presets and `cross-slash`, `ground-eruption`, `star-burst`, `power-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
 4. Look at it: `vfx_build mode="preview"` with the same arguments returns PNG frames across the effect (one-shots)
    or its steady loop, seen from behind the player (`view`: `game`, `front`, `side`, `top`; `ground: 0` for effects
@@ -98,8 +98,9 @@ write=true` also writes `assets/vfx/textures/<name>.obj` (`swirl`, `tornado`, `c
 `vfx_build mode="textures" mesh="swirl" asset="rbxassetid://<id>" write=true`, then rebuild. Until a mesh is recorded
 its emitter is left out of the build (`pending_meshes` names it) while the preview still draws it; record `swoosh` too
 for the band texture. In a custom system, `type: "mesh"` with `mesh`, `meshSize` (studs) and `angles` places one; a
-timeline `spin` event (`amount` degrees per second) turns it and a `tween` of `Scale` grows it. Every mesh preset has
-an `ink` variant: a dark, unlit brush look with a red accent, for bright scenes.
+timeline `spin` event (`amount` degrees per second) turns it and a `tween` of `Scale` grows it. Every mesh preset, and
+`cross-slash`, `ground-eruption`, `star-burst` and `power-aura`, has an `ink` variant: a dark, unlit brush look with a
+red accent, for bright scenes.
 
 ## Design rules
 
