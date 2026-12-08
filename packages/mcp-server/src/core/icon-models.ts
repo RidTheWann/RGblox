@@ -607,6 +607,426 @@ const MODELS: Record<string, Build> = {
     };
     return { solid: zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z) => (z > 0.4 && marks(x, y) ? ink : skin)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
   },
+
+  // ---- the extended set (ADR-034) ----
+
+  apple(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.28, 0.7));
+    const leafM = k.add(gloss(c.accent, 0.45, 0.35));
+    const stemM = k.add({ color: "#6B4A22", rough: 0.8 });
+    const body = blend(0.35, move(sphere(0.6), [-0.27, 0, 0]), move(sphere(0.6), [0.27, 0, 0]), move(sphere(0.58), [0, -0.22, 0.02]));
+    const fruit = cut(body, move(sphere(0.2), [0, 0.62, 0]), skin);
+    const stem = capsule([0, 0.42, 0], [0.09, 0.86, 0], 0.05);
+    const leaf = move(turn(ellipsoid(0.28, 0.11, 0.035), "z", 28), [0.34, 0.8, 0]);
+    return { solid: union(paint(fruit, skin), paint(stem, stemM), paint(leaf, leafM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  banana(c) {
+    const k = kit();
+    const peel = k.add(gloss(c.base, 0.4, 0.4));
+    const tip = k.add({ color: c.accent, rough: 0.8 });
+    // A torus arc for the curve, thinned toward both ends by blending smaller spheres along it.
+    const at = (deg: number): [number, number, number] => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180), 0];
+    const beads = [200, 220, 240, 260, 280, 300, 320, 340].map((a) => {
+      const r = 0.26 * Math.sin(((a - 190) / 160) * Math.PI) + 0.05;
+      return move(ellipsoid(r * 1.25, r, r), at(a));
+    });
+    const fruit = blend(0.2, ...beads);
+    const stem = capsule(at(200), [-1.12, 0.02, 0], 0.07);
+    const end = move(sphere(0.07), at(340));
+    return { solid: union(paint(fruit, peel), paint(union(stem, end), tip)), materials: k.mats, view: { yaw: 16, pitch: 20, roll: 135 } };
+  },
+
+  tree(c) {
+    const k = kit();
+    const leaves = k.add(gloss(c.base, 0.5, 0.3));
+    const bark = k.add({ color: c.accent, rough: 0.8, tex: { kind: "wood", scale: 4, amount: 0.3 } });
+    const crown = blend(0.25, move(sphere(0.56), [0, 0.38, 0]), move(sphere(0.42), [-0.5, 0.08, 0.05]), move(sphere(0.42), [0.5, 0.08, 0.05]), move(sphere(0.4), [0, 0.1, 0.32]));
+    const trunk = blend(0.08, move(cylinder(0.15, 0.45, 0.04), [0, -0.55, 0]), move(cylinder(0.24, 0.05, 0.04), [0, -0.96, 0]));
+    return { solid: union(paint(crown, leaves), paint(trunk, bark)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+
+  rock(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.75, tex: { kind: "grain", scale: 10, amount: 0.12 } });
+    const dirs: Array<[number, number, number, number]> = [
+      [0, -1, 0, 0.42], [0, 1, 0.1, 0.55], [1, 0.3, 0.2, 0.78], [-1, 0.25, 0.1, 0.8], [0.2, 0.2, 1, 0.6], [-0.3, 0.1, -1, 0.6],
+      [0.7, 0.9, 0.4, 0.75], [-0.6, 0.9, 0.5, 0.72], [0.8, -0.3, 0.7, 0.8], [-0.7, -0.2, 0.8, 0.78], [0.5, 0.8, -0.6, 0.8], [-0.4, 0.7, -0.7, 0.8],
+    ];
+    return { solid: paint(inflate(hull(dirs), 0.05), stone), materials: k.mats, view: { yaw: 22, pitch: 18 } };
+  },
+
+  cloud(c) {
+    const k = kit();
+    const puff = k.add({ color: c.base, rough: 0.55, coat: 0.2 });
+    const shape = blend(0.22, move(sphere(0.42), [-0.55, -0.12, 0]), move(sphere(0.56), [-0.05, 0.12, 0]), move(sphere(0.4), [0.52, -0.08, 0]), move(sphere(0.34), [0.1, -0.2, 0.25]));
+    return { solid: paint(inter(shape, move(box(2, 1, 2), [0, 0.68, 0])), puff), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+
+  sun(c) {
+    const k = kit();
+    const core = k.add({ color: c.base, rough: 0.35, coat: 0.5, emit: 0.35 });
+    const rayM = k.add({ color: c.accent, rough: 0.4, coat: 0.4, emit: 0.3 });
+    const ray = extrude(offset2(poly2([[0.66, -0.14], [1.0, 0], [0.66, 0.14]]), 0.03), 0.08, 0.06);
+    const rays = union(...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => turn(ray, "z", a)));
+    return { solid: union(paint(ellipsoid(0.6, 0.6, 0.34), core), paint(rays, rayM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  moon(c) {
+    const k = kit();
+    const rockM = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 9, amount: 0.08 } });
+    const crater = k.add({ color: c.accent, rough: 0.7 });
+    const outline = cut2(circle2(0.9, -0.05, -0.04), circle2(0.74, 0.45, 0.38));
+    const body = extrude(outline, 0.26, 0.25);
+    const pits = union(move(sphere(0.13), [-0.55, -0.2, 0.28]), move(sphere(0.1), [-0.15, -0.62, 0.27]));
+    return { solid: cut(paint(body, rockM), pits, crater), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+
+  snowflake(c) {
+    const k = kit();
+    const ice = k.add({ color: c.base, rough: 0.12, coat: 1, emit: 0.05 });
+    const hub = k.add({ color: c.light, rough: 0.2, coat: 1 });
+    const arm = union(
+      move(box(0.08, 0.92, 0.07, 0.05), [0, 0, 0]),
+      ...[1, -1].flatMap((s) => [capsule([0, 0.48, 0], [s * 0.26, 0.74, 0], 0.065), capsule([0, -0.48, 0], [s * 0.26, -0.74, 0], 0.065)]),
+    );
+    const arms = union(arm, turn(arm, "z", 60), turn(arm, "z", -60));
+    return { solid: union(paint(arms, ice), paint(turn(cylinder(0.2, 0.1, 0.05), "x", 90), hub)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  droplet(c) {
+    const k = kit();
+    const water = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.05 });
+    const drop = lathe(profile(smooth([[0, 1.0], [0.18, 0.62], [0.44, 0.15], [0.6, -0.25], [0.56, -0.6], [0.34, -0.84], [0, -0.9]], 6)));
+    return { solid: paint(drop, water), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+
+  axe(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.28, tex: { kind: "brushed", scale: 7, amount: 0.06 } });
+    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
+    const handle = capsule([0, -1.0, 0], [0, 0.95, 0], 0.08);
+    const edge: Vec2[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const a = ((140 + (80 * i) / 12) * Math.PI) / 180;
+      edge.push([0.1 + 0.78 * Math.cos(a), 0.52 + 0.62 * Math.sin(a)]);
+    }
+    const head = sweep(poly2([[0.16, 0.86], [0.16, 0.22], ...edge.reverse(), [-0.06, 0.86]]), bevel(0.012, 0.5, 0.1));
+    return { solid: union(paint(handle, wood), paint(head, steel)), materials: k.mats, view: { yaw: 22, pitch: 8, roll: -32 } };
+  },
+
+  hammer(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.32 });
+    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
+    const handle = capsule([0, -1.05, 0], [0, 0.6, 0], 0.09);
+    const head = union(move(box(0.55, 0.22, 0.22, 0.05), [0, 0.72, 0]), move(turn(cylinder(0.25, 0.08, 0.04), "z", 90), [0.58, 0.72, 0]), move(turn(cylinder(0.25, 0.08, 0.04), "z", 90), [-0.58, 0.72, 0]));
+    return { solid: union(paint(handle, wood), paint(head, steel)), materials: k.mats, view: { yaw: 24, pitch: 12, roll: -34 } };
+  },
+
+  bow(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 5, amount: 0.2 } });
+    const stringM = k.add({ color: c.accent, rough: 0.6 });
+    const shaft = k.add({ color: c.shade, rough: 0.6 });
+    const tip = k.add(metal("#C9D3DE", 0.3));
+    const grip = k.add({ color: c.light, rough: 0.8, tex: { kind: "stripes", scale: 16, amount: 0.3 } });
+    const limb = inter(move(turn(torus(1.05, 0.07), "x", 90), [-0.55, 0, 0]), move(box(0.6, 1.2, 0.2), [0.2, 0, 0]));
+    const ends = [1, -1].map((s) => [-0.55 + 1.05 * Math.cos(1.0), s * 1.05 * Math.sin(1.0), 0] as [number, number, number]);
+    const string = capsule(ends[0]!, ends[1]!, 0.018);
+    const arrow = capsule([-0.45, 0, 0.05], [0.72, 0, 0.05], 0.03);
+    const head = move(turn(lathe(profile([[0, 0.2], [0.09, 0], [0, 0]])), "z", -90), [0.7, 0, 0.05]);
+    const wrap = move(cylinder(0.1, 0.13, 0.03), [0.5, 0, 0]);
+    return {
+      solid: union(paint(limb, wood), paint(string, stringM), paint(arrow, shaft), paint(head, tip), paint(wrap, grip)),
+      materials: k.mats,
+      view: { yaw: 18, pitch: 10, roll: -135 },
+    };
+  },
+
+  swords(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.22, tex: { kind: "brushed", scale: 8, amount: 0.06 } });
+    const gold = k.add(metal(c.accent, 0.3));
+    const one = (deg: number, z: number) =>
+      move(
+        turn(
+          union(
+            paint(sweep(poly2([[-0.14, -0.2], [0.14, -0.2], [0.14, 1.12], [0, 1.34], [-0.14, 1.12]]), bevel(0.012, 0.4, 0.055)), steel),
+            paint(union(capsule([-0.32, -0.26, 0], [0.32, -0.26, 0], 0.08), move(cylinder(0.07, 0.2, 0.02), [0, -0.5, 0]), move(sphere(0.12), [0, -0.78, 0])), gold),
+          ),
+          "z",
+          deg,
+        ),
+        [0, 0, z],
+      );
+    return { solid: union(one(45, 0.06), one(-45, -0.06)), materials: k.mats, view: { yaw: 10, pitch: 12 } };
+  },
+
+  shuriken(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.26, tex: { kind: "brushed", scale: 6, amount: 0.05 } });
+    const outline = cut2(offset2(poly2(starPts(0, 0, 1, 0.3, 4)), 0.03), circle2(0.14));
+    return { solid: paint(sweep(outline, bevel(0.015, 0.45, 0.11)), steel), materials: k.mats, view: { yaw: 20, pitch: 24, roll: 12 } };
+  },
+
+  wand(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.28));
+    const stick = k.add(gloss(c.accent, 0.35, 0.5));
+    const star = move(sweep(offset2(poly2(starPts(0, 0, 0.5, 0.22)), 0.04), bevel(0.04, 0.7, 0.18)), [0, 0.78, 0]);
+    const rod = union(capsule([0, -1.05, 0], [0, 0.32, 0], 0.07), move(cylinder(0.11, 0.06, 0.02), [0, -0.78, 0]));
+    return { solid: union(paint(star, gold), paint(rod, stick)), materials: k.mats, view: { yaw: 18, pitch: 10, roll: -38 } };
+  },
+
+  anvil(c) {
+    const k = kit();
+    const iron = k.add({ color: c.base, metal: 0.8, rough: 0.4 });
+    const face = k.add({ color: c.light, metal: 1, rough: 0.25 });
+    const side = poly2([[-1.0, 0.42], [0.78, 0.42], [0.78, 0.14], [0.36, 0.08], [0.26, -0.18], [0.26, -0.3], [0.55, -0.44], [0.55, -0.62], [-0.55, -0.62], [-0.55, -0.44], [-0.26, -0.3], [-0.26, -0.18], [-0.38, 0.08], [-0.62, 0.14]]);
+    const body = extrude(side, 0.32, 0.05);
+    return { solid: zones(body, (_x, y) => (y > 0.38 ? face : iron)), materials: k.mats, view: { yaw: 28, pitch: 20 } };
+  },
+
+  shirt(c) {
+    const k = kit();
+    const cloth = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 14, amount: 0.08 } });
+    const stripe = k.add({ color: c.accent, rough: 0.8 });
+    const outline = cut2(poly2([g2(8.6, 3.6), g2(15.4, 3.6), g2(21.2, 7.4), g2(19.2, 11.8), g2(16.8, 10.6), g2(16.8, 20.6), g2(7.2, 20.6), g2(7.2, 10.6), g2(4.8, 11.8), g2(2.8, 7.4)]), circle2(0.32, 0, 0.86));
+    const body = sweep(offset2(outline, 0.03), bevel(0.06, 0.5, 0.16));
+    return { solid: zones(body, (_x, y) => (y > -0.24 && y < -0.02 ? stripe : cloth)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+
+  cap(c) {
+    const k = kit();
+    const cloth = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 12, amount: 0.08 } });
+    const brimM = k.add({ color: c.shade, rough: 0.6 });
+    const button = k.add({ color: c.accent, rough: 0.5 });
+    const dome = inter(sphere(0.75), move(box(1, 0.8, 1), [0, 0.78, 0]));
+    const brim = move(cylinder(0.5, 0.035, 0.03), [0, 0.03, 0.62]);
+    const top = move(sphere(0.09), [0, 0.76, 0]);
+    return { solid: turn(union(paint(dome, cloth), paint(inter(brim, move(box(1, 1, 0.6), [0, 0, 0.9])), brimM), paint(top, button)), "y", -30), materials: k.mats, view: { yaw: 16, pitch: 22 } };
+  },
+
+  helmet(c) {
+    const k = kit();
+    const steel = k.add({ color: c.base, metal: 1, rough: 0.3 });
+    const dark = k.add({ color: "#2A2F38", rough: 0.9 });
+    const plumeM = k.add({ color: c.accent, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.15 } });
+    const helm = blend(0.1, move(sphere(0.7), [0, 0.12, 0]), move(cylinder(0.7, 0.42, 0.12), [0, -0.3, 0]));
+    const slit = union(move(box(0.48, 0.05, 0.5), [0, -0.02, 0.55]), move(box(0.05, 0.3, 0.5), [0, -0.28, 0.55]));
+    const plume = blend(0.1, move(ellipsoid(0.16, 0.24, 0.2), [0, 0.86, -0.05]), move(ellipsoid(0.13, 0.15, 0.26), [0, 0.92, -0.32]));
+    return { solid: union(cut(paint(helm, steel), slit, dark), paint(plume, plumeM)), materials: k.mats, view: { yaw: 22, pitch: 10 } };
+  },
+
+  boot(c) {
+    const k = kit();
+    const leather = k.add({ color: c.base, rough: 0.55, coat: 0.25, tex: { kind: "grain", scale: 10, amount: 0.06 } });
+    // The sole in the shade colour: the drawing's near-black accent read as a dark rim along the bottom.
+    const sole = k.add({ color: c.shade, rough: 0.8 });
+    const cuff = k.add({ color: c.light, rough: 0.6 });
+    const outline = poly2([g2(6, 3.4), g2(13.6, 3.4), g2(13.6, 12.6), g2(19.4, 14), g2(21, 16.4), g2(21, 20.6), g2(5.4, 20.6), g2(5.4, 13)]);
+    const body = extrude(offset2(outline, -0.02), 0.32, 0.14);
+    return { solid: zones(body, (_x, y) => (y < -0.68 ? sole : y > 0.6 ? cuff : leather)), materials: k.mats, view: { yaw: 26, pitch: 10 } };
+  },
+
+  "piggy-bank"(c) {
+    const k = kit();
+    const pink = k.add(gloss(c.base, 0.35, 0.5));
+    const dark = k.add({ color: c.accent, rough: 0.6 });
+    const body = blend(
+      0.12,
+      ellipsoid(0.78, 0.6, 0.6),
+      move(turn(cylinder(0.24, 0.12, 0.06), "z", 90), [0.78, 0, 0]),
+      ...[[-0.38, 0.3], [0.38, 0.3], [-0.38, -0.3], [0.38, -0.3]].map(([x, z]) => move(cylinder(0.12, 0.2, 0.05), [x!, -0.56, z!])),
+      ...[0.22, -0.22].map((z) => move(turn(extrude(poly2([[-0.14, 0], [0.14, 0], [0, 0.24]]), 0.04, 0.03), "y", 90), [0.42, 0.52, z])),
+    );
+    const slot = move(box(0.2, 0.06, 0.04), [-0.05, 0.6, 0]);
+    const eyes = union(...[0.2, -0.2].map((z) => move(sphere(0.06), [0.55, 0.2, z * 1.6])));
+    return { solid: union(cut(paint(body, pink), slot, dark), paint(eyes, dark)), materials: k.mats, view: { yaw: 36, pitch: 16 } };
+  },
+
+  "credit-card"(c) {
+    const k = kit();
+    const plastic = k.add(gloss(c.base, 0.25, 0.7));
+    const chip = k.add(metal(c.accent, 0.3));
+    const print = k.add({ color: c.light, rough: 0.5 });
+    const card = box(0.95, 0.62, 0.035, 0.03);
+    const marks = (x: number, y: number) => (x > -0.62 && x < 0.1 && y > -0.36 && y < -0.28) || (x > 0.38 && x < 0.62 && y > -0.42 && y < -0.2);
+    const face = zones(card, (x, y, z) => (z > 0.02 && marks(x, y) ? print : plastic));
+    const contact = move(box(0.17, 0.13, 0.02, 0.03), [-0.52, 0.14, 0.035]);
+    return { solid: union(face, paint(contact, chip)), materials: k.mats, view: { yaw: 22, pitch: 22, roll: 8 } };
+  },
+
+  "gold-bar"(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.24));
+    const planes: Array<[number, number, number, number]> = [[0, 1, 0, 0.3], [0, -1, 0, 0.3], [1, 0.35, 0, 0.88], [-1, 0.35, 0, 0.88], [0, 0.35, 1, 0.42], [0, 0.35, -1, 0.42]];
+    return { solid: paint(inflate(hull(planes), 0.03), gold), materials: k.mats, view: { yaw: 26, pitch: 26 } };
+  },
+
+  target(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.35, 0.4));
+    const white = k.add(gloss(c.light, 0.45, 0.3));
+    const gold = k.add(gloss(c.accent, 0.3, 0.6));
+    const disc = zones(cylinder(1, 0.12, 0.08), (x, _y, z) => {
+      const r = Math.hypot(x, z);
+      return r < 0.23 ? gold : r < 0.48 ? red : r < 0.74 ? white : red;
+    });
+    return { solid: turn(disc, "x", 90), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+
+  bandage(c) {
+    const k = kit();
+    const strip = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 16, amount: 0.06 } });
+    const pad = k.add({ color: c.light, rough: 0.85, tex: { kind: "grain", scale: 22, amount: 0.12 } });
+    const hole = k.add({ color: c.shade, rough: 0.8 });
+    const band = zones(box(1.0, 0.3, 0.05, 0.05), (x) => (Math.abs(x) < 0.3 ? pad : strip));
+    const holes = union(...[-0.72, -0.56, 0.56, 0.72].flatMap((x) => [-0.1, 0.1].map((y) => move(sphere(0.035), [x, y, 0.065]))));
+    return { solid: turn(cut(band, holes, hole), "z", 45), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+
+  "thumbs-up"(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
+    const fist = blend(0.14, box(0.36, 0.42, 0.3, 0.2), ...[0.3, 0.1, -0.1, -0.3].map((y) => capsule([0.2, y, 0.05], [0.42, y, 0.05], 0.12)));
+    const thumb = capsule([-0.08, 0.3, 0.05], [0.02, 0.95, 0.05], 0.17);
+    const cuff = move(box(0.14, 0.5, 0.36, 0.06), [-0.56, -0.02, 0]);
+    return { solid: union(paint(blend(0.12, fist, thumb), skin), paint(cuff, sleeve)), materials: k.mats, view: { yaw: 20, pitch: 10 } };
+  },
+
+  "broken-heart"(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.32, 0.6));
+    const outline = union2(circle2(0.49, -0.39, 0.26), circle2(0.49, 0.39, 0.26), move2(turn2(rect2(0.573, 0.573, 0.14), 45), [0, -0.06]));
+    const crack: Vec2[] = [[0.02, 1.2], [0.02, 0.62], [-0.14, 0.24], [0.12, -0.1], [-0.06, -0.5], [0.02, -1.2]];
+    const left = poly2([...crack, [-1.4, -1.2] as const, [-1.4, 1.2] as const]);
+    const right = poly2([...crack, [1.4, -1.2] as const, [1.4, 1.2] as const].reverse());
+    const half = (side: Shape2, dx: number, deg: number) => move(turn(extrude(inter2(outline, offset2(side, -0.035)), 0.3, 0.29), "z", deg), [dx, 0, 0]);
+    return { solid: paint(union(half(left, -0.06, 6), half(right, 0.06, -6)), red), materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+
+  megaphone(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.3, 0.6));
+    const rim = k.add(gloss(c.accent, 0.4, 0.4));
+    const grip = k.add({ color: c.shade, rough: 0.6 });
+    const cone = lathe(profile([[0, -0.8], [0.22, -0.8], [0.62, 0.62], [0.62, 0.7], [0.54, 0.7], [0.16, -0.62], [0, -0.62]]));
+    const lip = move(torus(0.6, 0.07), [0, 0.68, 0]);
+    const handle = capsule([0, -0.3, 0.22], [0, -0.42, 0.62], 0.08);
+    const model = union(paint(cone, red), paint(lip, rim), paint(move(cylinder(0.2, 0.1, 0.04), [0, -0.82, 0]), grip), paint(handle, grip));
+    return { solid: turn(model, "z", -70), materials: k.mats, view: { yaw: 24, pitch: 10 } };
+  },
+
+  lightbulb(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.55 });
+    const metalM = k.add({ color: c.accent, metal: 1, rough: 0.3, tex: { kind: "stripes", scale: 24, amount: 0.3, axis: "y" } });
+    const bulb = blend(0.2, move(sphere(0.62), [0, 0.32, 0]), move(cylinder(0.3, 0.2), [0, -0.3, 0]));
+    const base = lathe(profile([[0, -0.4], [0.32, -0.4], [0.32, -0.78], [0.2, -0.92], [0, -0.92]]));
+    return { solid: union(paint(bulb, glass), paint(base, metalM)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+
+  magnet(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.3, 0.6));
+    const tipM = k.add(metal(c.accent, 0.25));
+    const outline = union2(cut2(circle2(0.86, 0, 0.12), circle2(0.4, 0, 0.12)), rect2(0.23, 0.5, 0, -0.63, -0.38), rect2(0.23, 0.5, 0, 0.63, -0.38));
+    const body = inter2(outline, union2(rect2(1, 0.6, 0, 0, 0.6), cut2(rect2(1, 1, 0, 0, -0.4), rect2(0.4, 1, 0, 0, -0.4))));
+    return { solid: zones(extrude(body, 0.26, 0.1), (_x, y) => (y < -0.5 ? tipM : red)), materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+
+  map(c) {
+    const k = kit();
+    const paper = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.06 } });
+    const fold = k.add({ color: c.shade, rough: 0.8 });
+    const land = k.add({ color: c.light, rough: 0.8 });
+    const mark = k.add({ color: c.accent, rough: 0.5 });
+    const panel = (x: number, deg: number) => move(turn(box(0.31, 0.82, 0.02, 0.01), "y", deg), [x, 0, 0]);
+    const sheet = union(panel(-0.6, 18), panel(0, -18), panel(0.6, 18));
+    const paintAt = (x: number, y: number) => {
+      if (Math.abs(Math.abs(x - 0.5) - Math.abs(y + 0.35)) < 0.05 && Math.abs(x - 0.5) < 0.16) return mark;
+      if ((x + 0.65) ** 2 / 0.06 + (y - 0.3) ** 2 / 0.12 < 1) return land;
+      return Math.abs(x) < 0.3 ? fold : paper;
+    };
+    return { solid: zones(sheet, (x, y) => paintAt(x, y)), materials: k.mats, view: { yaw: 14, pitch: 16 } };
+  },
+
+  castle(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 10, amount: 0.1 } });
+    const door = k.add({ color: c.accent, rough: 0.7, tex: { kind: "wood", scale: 6, amount: 0.25 } });
+    const flagM = k.add(gloss("#E9475A", 0.5, 0.3));
+    const merlons = (w: number, y: number, z: number) => union(...[-1, 0, 1].map((i) => move(box(0.08, 0.08, 0.08, 0.01), [i * w, y, z])));
+    const tower = (x: number) => union(move(box(0.24, 0.68, 0.24, 0.02), [x, -0.22, 0]), move(box(0.28, 0.06, 0.28, 0.02), [x, 0.5, 0]), merlons(0.18, 0.62, 0.2));
+    const wall = union(move(box(0.5, 0.46, 0.2, 0.02), [0, -0.44, 0]), merlons(0.3, 0.1, 0.12));
+    const body = union(tower(-0.7), tower(0.7), wall);
+    const gate = move(extrude(union2(rect2(0.16, 0.16, 0, 0, -0.74), circle2(0.16, 0, -0.58)), 0.05), [0, 0, 0.18]);
+    const pole = move(cylinder(0.02, 0.2), [-0.7, 0.85, 0]);
+    const flag = move(extrude(poly2([[0, 0], [0.28, 0.08], [0, 0.16]]), 0.015), [-0.7, 0.86, 0]);
+    return { solid: union(cut(paint(body, stone), gate, door), paint(union(pole, flag), flagM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  balloon(c) {
+    const k = kit();
+    const rubber = k.add(gloss(c.base, 0.18, 0.9));
+    const cord = k.add({ color: c.accent, rough: 0.7 });
+    const body = lathe(profile(smooth([[0, 1.0], [0.42, 0.88], [0.66, 0.5], [0.62, 0.0], [0.38, -0.42], [0.1, -0.62], [0, -0.64]], 6)));
+    const knot = lathe(profile([[0, -0.58], [0.1, -0.74], [0, -0.74]]));
+    const string = union(capsule([0, -0.74, 0], [0.08, -0.92, 0], 0.018), capsule([0.08, -0.92, 0], [-0.02, -1.1, 0], 0.018));
+    return { solid: union(paint(union(body, knot), rubber), paint(string, cord)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+
+  lantern(c) {
+    const k = kit();
+    const glow = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.7 });
+    const frame = k.add(metal(c.accent, 0.4));
+    const flame = k.add({ color: c.light, rough: 0.4, emit: 1.2 });
+    const glass = cylinder(0.36, 0.42, 0.06);
+    const posts = around(move(cylinder(0.05, 0.42), [0.37, 0, 0]), 4);
+    const caps = union(move(cylinder(0.46, 0.07, 0.04), [0, 0.48, 0]), move(cylinder(0.46, 0.07, 0.04), [0, -0.48, 0]), lathe(profile([[0, 0.8], [0.36, 0.52], [0, 0.52]])));
+    const ring = move(turn(torus(0.14, 0.04), "x", 90), [0, 0.94, 0]);
+    const fire = move(ellipsoid(0.1, 0.18, 0.1), [0, -0.04, 0.3]);
+    return { solid: union(paint(glass, glow), paint(union(turn(posts, "y", 45), caps, ring), frame), paint(fire, flame)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+
+  ball(c) {
+    const k = kit();
+    const white = k.add(gloss(c.base, 0.35, 0.5));
+    const black = k.add(gloss(c.accent, 0.4, 0.4));
+    // Patches where an icosahedron's corners point: the twelve pentagons of a football.
+    const t = (1 + Math.sqrt(5)) / 2;
+    const raw: Array<[number, number, number]> = [];
+    for (const a of [-1, 1]) for (const b of [-t, t]) raw.push([0, a, b], [a, b, 0], [b, 0, a]);
+    // Turned so a patch faces the viewer.
+    const dirs = raw.map(([x, y, z]) => {
+      const l = Math.hypot(x, y, z);
+      const a = Math.atan2(1, t);
+      return [x / l, (y * Math.cos(a) - z * Math.sin(a)) / l, (y * Math.sin(a) + z * Math.cos(a)) / l] as const;
+    });
+    const ballS = zones(sphere(0.9), (x, y, z) => {
+      const l = Math.hypot(x, y, z) || 1;
+      return dirs.some(([a, b, cz]) => (a * x + b * y + cz * z) / l > 0.94) ? black : white;
+    });
+    return { solid: ballS, materials: k.mats, view: { yaw: 14, pitch: 10 } };
+  },
+
+  fish(c) {
+    const k = kit();
+    const scales = k.add(gloss(c.base, 0.3, 0.6));
+    const fin = k.add(gloss(c.shade, 0.4, 0.4));
+    const eyeM = k.add({ color: c.accent, rough: 0.3, coat: 0.8 });
+    const white = k.add({ color: "#F4F7FB", rough: 0.4 });
+    const body = ellipsoid(0.78, 0.5, 0.3);
+    const tail = move(extrude(offset2(poly2([[0, 0], [0.5, 0.42], [0.42, 0], [0.5, -0.42]]), 0.03), 0.05, 0.04), [0.62, 0, 0]);
+    const top = move(extrude(offset2(poly2([[-0.3, 0.3], [0.05, 0.66], [0.3, 0.32]]), 0.03), 0.04, 0.03), [0, 0, 0]);
+    const eye = move(sphere(0.1), [-0.45, 0.12, 0.2]);
+    const pupil = move(sphere(0.055), [-0.48, 0.12, 0.27]);
+    return { solid: union(paint(body, scales), paint(union(tail, top), fin), paint(eye, white), paint(pupil, eyeM)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
 };
 
 /** Hand-built 3D models of the content icons, by icon name. */

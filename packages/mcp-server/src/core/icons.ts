@@ -145,6 +145,25 @@ function isoBox(top: number, mid: number, bottom: number, halfW: number): Record
 }
 
 const sub = (a: Pt2, b: Pt2): [number, number] => [a[0] - b[0], a[1] - b[1]];
+
+/** Points on a circle from angle a0 to a1 (degrees, 0 = +x, clockwise on screen), ends included. */
+function arcPts(cx: number, cy: number, r: number, a0: number, a1: number, n = 12): Array<[number, number]> {
+  return Array.from({ length: n + 1 }, (_x, i) => {
+    const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+    return [round3(cx + r * Math.cos(a)), round3(cy + r * Math.sin(a))] as [number, number];
+  });
+}
+
+/** A curved band between two arcs over the same angles (crescents, bows, bananas): outer one way, inner back. */
+function bandPts(outer: [number, number, number], inner: [number, number, number], a0: number, a1: number, n = 12): Array<[number, number]> {
+  return [...arcPts(outer[0], outer[1], outer[2], a0, a1, n), ...arcPts(inner[0], inner[1], inner[2], a1, a0, n)];
+}
+
+/** Regular polygon with n corners, the first at angle a0 (degrees). */
+function ngonPts(cx: number, cy: number, r: number, n: number, a0 = -90): Array<[number, number]> {
+  return arcPts(cx, cy, r, a0, a0 + 360 - 360 / n, n - 1);
+}
+
 const DICE = isoBox(2.8, 11.8, 21.2, 7.8);
 const CRATE = isoBox(3.6, 12.6, 21, 8.2);
 
@@ -538,13 +557,478 @@ const CONTENT: Array<Omit<IconDef, "kind">> = [
   },
 ];
 
+// ---- the extended set (ADR-034): subjects game UIs ask for beyond the core 64, drawn for RGblox in the same style ----
+// They are listed by `gui_build` mode=icons and used like any icon, but an atlas holds them only when `icons` names
+// them: the default atlas stays the core 64, which is all a 1024 px sheet holds at 128 px cells.
+
+const SYSTEM_MORE: Array<Omit<IconDef, "kind">> = [
+  {
+    name: "unlock",
+    tags: ["unlocked", "open", "available"],
+    layers: [
+      circle(15.4, 7.2, 5.2, "base", -90),
+      circle(15.4, 7.2, 2.7, "knock", -90),
+      rect(10.2, 7, 2.5, 4.6),
+      rect(18.1, 7, 2.5, 2.2),
+      rect(3.5, 10.5, 15, 11, 2.5),
+      circle(11, 14.8, 1.7, "knock"),
+      bar(11, 15.4, 11, 18, 1.6, "knock"),
+    ],
+  },
+  {
+    name: "edit",
+    tags: ["pencil", "rename", "write", "customize"],
+    layers: [bar(8.4, 15.6, 17.6, 6.4, 4.6), diamond(5.6, 18.4, 2.6, 0.4), bar(5.8, 14, 10, 18.2, 1.1, "knock"), bar(13.8, 6, 18, 10.2, 1.1, "knock")],
+    raster: [
+      poly([[6.6, 14.4], [16, 5], [16.8, 4.6], [17.6, 4.6], [19.4, 6.4], [19.4, 7.2], [19, 8], [9.6, 17.4], [4, 20]], "base", 0.4),
+      bar(5.8, 14, 10, 18.2, 1.1, "knock"),
+      bar(13.8, 6, 18, 10.2, 1.1, "knock"),
+    ],
+  },
+  {
+    name: "save",
+    tags: ["disk", "floppy", "store", "progress"],
+    layers: [rect(3.5, 3.5, 17, 17, 2.6), rect(7.4, 3.5, 9.2, 6.2, 1, "knock"), rect(12.8, 4.6, 2.2, 3.8, 0.5), rect(6.8, 12.6, 10.4, 6.4, 1.2, "knock")],
+  },
+  {
+    name: "chat",
+    tags: ["message", "talk", "speech", "dialogue"],
+    layers: [rect(2.8, 3.8, 18.4, 13.2, 4.2), diamond(7.4, 17, 3, 0.4), circle(7.8, 10.4, 1.5, "knock"), circle(12, 10.4, 1.5, "knock"), circle(16.2, 10.4, 1.5, "knock")],
+    raster: [rect(2.8, 3.8, 18.4, 13.2, 4.2), poly([[5.4, 15.4], [11, 15.4], [4.8, 20.8]], "base", 0.5), circle(7.8, 10.4, 1.5, "knock"), circle(12, 10.4, 1.5, "knock"), circle(16.2, 10.4, 1.5, "knock")],
+  },
+];
+
+const SNOW_ARMS = [-90, -30, 30, 90, 150, 210].map((a) => (a * Math.PI) / 180);
+const BALL_PATCHES = [0, 1, 2, 3, 4].map((i) => ((-90 + 36 + 72 * i) * Math.PI) / 180);
+/** Mirror across the anti-diagonal (x + y = 24): top left and bottom right swap. */
+const BANANA = (pts: Array<[number, number]>): Array<[number, number]> => pts.map(([x, y]) => [round3(24 - y), round3(24 - x)]);
+/** Turned 135 degrees counterclockwise about the centre and drawn a little smaller, so its corners stay on the canvas. */
+const BOW = (pts: Array<[number, number]>): Array<[number, number]> => {
+  const [c, n] = [Math.cos((-135 * Math.PI) / 180), Math.sin((-135 * Math.PI) / 180)];
+  return pts.map(([x, y]) => [round3(12 + 0.9 * ((x - 12) * c - (y - 12) * n)), round3(12 + 0.9 * ((x - 12) * n + (y - 12) * c))]);
+};
+const SHURIKEN = starPts(12, 12, 10, 3.2, 4);
+/** Balloon outline: an egg turned over, wider at the top. */
+const BALLOON = eggPts(12, 10, 7.2, 8.2, 7).map(([x, y]) => [x, round3(20 - y)] as [number, number]);
+
+const CONTENT_MORE: Array<Omit<IconDef, "kind">> = [
+  {
+    name: "apple",
+    tags: ["fruit", "food", "health", "snack"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#5FAF5A" },
+    layers: [circle(9.2, 13.8, 6.6), circle(14.8, 13.8, 6.6), tone(circle(14.8, 13.8, 6.6, "shade", 0)), bar(12, 8.4, 12.9, 3.8, 1.6, "accent"), diamond(16.4, 5, 2.4, 0.6, "accent"), circle(7.9, 11.2, 1.4, "light")],
+    raster: [
+      circle(9.2, 13.8, 6.6),
+      circle(14.8, 13.8, 6.6),
+      tone(circle(14.8, 13.8, 6.6, "shade", 0)),
+      bar(12, 8.4, 12.9, 3.8, 1.6, "accent"),
+      poly([[13.4, 6.8], [15.2, 3.8], [19.4, 3], [18, 6], [14.6, 7.4]], "accent", 0.5),
+      circle(7.9, 11.2, 1.4, "light"),
+    ],
+  },
+  {
+    name: "banana",
+    tags: ["fruit", "food", "monkey", "snack"],
+    colors: { base: "#F6D04D", shade: "#D9A21E", light: "#FFF0B0", accent: "#6B4A22" },
+    // Drawn with its outer curve to the top left, where the light falls; BANANA mirrors the arcs to put it there.
+    layers: [bar(18, 4.8, 10.4, 8.8, 4.2), bar(10.4, 8.8, 6.6, 18, 4.2), bar(18.2, 4.6, 20.6, 3.6, 1.6, "accent"), circle(6.4, 18.8, 1.2, "accent")],
+    raster: [
+      poly(BANANA(bandPts([8, 4, 14.4], [6, 1, 13], 14, 101, 16)), "base", 0.3),
+      tone(poly(BANANA(bandPts([6, 1, 14.4], [6, 1, 13], 18, 98, 14)), "shade")),
+      poly(BANANA(bandPts([8, 4, 14.4], [8, 4, 13.4], 28, 86, 10)), "light"),
+      bar(17.8, 3.8, 20.6, 2.8, 1.8, "accent"),
+      circle(7.8, 19.4, 1.1, "accent"),
+    ],
+  },
+  {
+    name: "tree",
+    tags: ["forest", "nature", "wood", "plant"],
+    colors: { base: "#4CB050", shade: "#2F7F35", light: "#9BE08F", accent: "#8A5A2B" },
+    layers: [rect(10.2, 13.6, 3.6, 8, 1, "accent"), circle(12, 9.4, 7), circle(6.8, 12.6, 4.6), circle(17.2, 12.6, 4.6), tone(circle(17.2, 12.6, 4.6, "shade", 0)), circle(9.2, 6.8, 1.6, "light")],
+  },
+  {
+    name: "rock",
+    tags: ["stone", "ore", "boulder", "resource"],
+    colors: { base: "#9AA4AF", shade: "#6F7A86", light: "#D3DAE1", accent: "#5B6570" },
+    layers: [rect(3.4, 8.4, 17.4, 11.4, 4.6), circle(10.6, 9.6, 5), tone(rect(13.4, 12, 7.4, 7.8, 2.6, "shade")), circle(8.4, 9.4, 1.6, "light"), bar(7.6, 16, 10.4, 13.4, 0.9, "accent")],
+    raster: [
+      poly([[4.2, 19.6], [3.2, 14.2], [5.8, 9.2], [10.2, 5.2], [15.8, 5.8], [19.8, 10.4], [21, 16.2], [19.2, 19.6]], "base", 0.8),
+      tone(poly([[13.6, 12], [19.8, 10.4], [21, 16.2], [19.2, 19.6], [12.4, 19.6]], "shade", 0.4)),
+      poly([[6.2, 9.4], [10.2, 5.6], [13.4, 7.4], [9.4, 11]], "light", 0.4),
+      bar(7.6, 16, 10.4, 13.4, 0.9, "accent"),
+    ],
+  },
+  {
+    name: "cloud",
+    tags: ["weather", "sky", "sync", "server"],
+    colors: { base: "#E3EBF5", shade: "#B9C8DC", light: "#FFFFFF", accent: "#8FA8C8" },
+    layers: [circle(8.2, 13.8, 4.6), circle(13, 10.6, 5.8), circle(17.4, 14.2, 3.8), rect(3.6, 13.8, 17.6, 4.2, 2.1), tone(rect(4.4, 15.8, 16, 2.2, 1.1, "shade"))],
+  },
+  {
+    name: "sun",
+    tags: ["day", "weather", "summer", "light"],
+    colors: { base: "#F6C945", shade: "#E39A1E", light: "#FFF2B3", accent: "#F28C28" },
+    layers: [bar(12, 2.8, 12, 21.2, 3, "accent"), bar(2.8, 12, 21.2, 12, 3, "accent"), bar(5.5, 5.5, 18.5, 18.5, 3, "accent"), bar(18.5, 5.5, 5.5, 18.5, 3, "accent"), circle(12, 12, 6.2), tone(circle(12, 12, 6.2, "shade", 90)), circle(9.8, 9.8, 1.6, "light")],
+    raster: [
+      ...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+        const t = (a * Math.PI) / 180;
+        const at = (r: number, da: number): [number, number] => [round3(12 + r * Math.cos(t + da)), round3(12 + r * Math.sin(t + da))];
+        return poly([at(7.4, -0.32), at(10.2, 0), at(7.4, 0.32)], "accent", 0.5);
+      }),
+      circle(12, 12, 6.2),
+      tone(circle(12, 12, 6.2, "shade", 90)),
+      circle(9.8, 9.8, 1.6, "light"),
+    ],
+  },
+  {
+    name: "moon",
+    tags: ["night", "sleep", "dark", "lunar"],
+    colors: { base: "#F2D06B", shade: "#C9A13A", light: "#FFF3C4", accent: "#D9B24A" },
+    layers: [circle(11.4, 12.4, 9.2), tone(circle(11.4, 12.4, 9.2, "shade", 90)), circle(16.4, 8, 7.4, "knock"), circle(6.6, 14.2, 1.5, "accent"), circle(10.6, 18.2, 1.1, "accent"), circle(5.4, 9.6, 1, "light")],
+  },
+  {
+    name: "snowflake",
+    tags: ["snow", "ice", "freeze", "winter", "frost"],
+    colors: { base: "#8FD3F4", shade: "#4FA3D9", light: "#E6F7FF", accent: "#4FA3D9" },
+    layers: [bar(12, 2.8, 12, 21.2, 2.6), bar(4.03, 7.4, 19.97, 16.6, 2.6), bar(4.03, 16.6, 19.97, 7.4, 2.6), circle(12, 12, 3.2, "shade"), circle(12, 12, 1.6, "light")],
+    raster: [
+      bar(12, 2.8, 12, 21.2, 2.6),
+      bar(4.03, 7.4, 19.97, 16.6, 2.6),
+      bar(4.03, 16.6, 19.97, 7.4, 2.6),
+      ...SNOW_ARMS.flatMap((t) => {
+        const [mx, my] = [12 + 6 * Math.cos(t), 12 + 6 * Math.sin(t)];
+        return [-0.75, 0.75].map((d) => bar(round3(mx), round3(my), round3(mx + 3.4 * Math.cos(t + d)), round3(my + 3.4 * Math.sin(t + d)), 2));
+      }),
+      circle(12, 12, 3.2, "shade"),
+      circle(12, 12, 1.6, "light"),
+    ],
+  },
+  {
+    name: "droplet",
+    tags: ["water", "liquid", "rain", "hydration"],
+    colors: { base: "#3EA7F0", shade: "#1F74C2", light: "#BDE6FF", accent: "#1F74C2" },
+    layers: [circle(12, 14.6, 6.8), diamond(12, 10.4, 6.2, 0.8), tone(circle(12, 14.6, 6.8, "shade", 0)), circle(9.4, 14, 1.6, "light")],
+    raster: [
+      poly([[12, 2.6], ...arcPts(12, 14.6, 6.8, -38, 218, 20).slice(0, 21)], "base", 0.3),
+      tone(poly([[12, 2.6], ...arcPts(12, 14.6, 6.8, -38, 90, 12), [12, 14.6]], "shade", 0.3)),
+      circle(9.4, 14, 1.6, "light"),
+    ],
+  },
+  {
+    name: "axe",
+    tags: ["chop", "wood", "tool", "lumber", "weapon"],
+    colors: { base: "#B9C3CE", shade: "#8A96A3", light: "#EEF2F6", accent: "#A8693A" },
+    layers: [bar(7, 20.6, 16.4, 4.2, 2.4, "accent"), circle(10.4, 8.6, 5.6, "base", 180), rect(10.2, 5.8, 5, 5.6, 1), circle(7.6, 7, 1.2, "light")],
+    raster: [
+      bar(7, 20.6, 16.4, 4.2, 2.4, "accent"),
+      poly([[15.6, 3], [17.4, 5.6], [13.6, 9.8], ...arcPts(11.2, 8.6, 6.8, 122, 236, 12), [11.4, 5.4]], "base", 0.5),
+      tone(poly([[13.6, 9.8], ...arcPts(11.2, 8.6, 6.8, 122, 180, 6), [9.6, 8.6]], "shade", 0.3)),
+      poly(bandPts([11.2, 8.6, 6.8], [12.8, 8.6, 6.4], 132, 228, 10), "light", 0.2),
+    ],
+  },
+  {
+    name: "hammer",
+    tags: ["build", "craft", "tool", "smith", "repair"],
+    colors: { base: "#8A96A3", shade: "#5E6A78", light: "#C9D3DE", accent: "#A8693A" },
+    layers: [bar(6.6, 20.6, 14.6, 8.8, 2.6, "accent"), bar(11.4, 4.6, 19.8, 10.4, 5), bar(11.4, 4.6, 13.6, 6.1, 5, "light")],
+    raster: [
+      bar(6.6, 20.6, 14.6, 8.8, 2.6, "accent"),
+      poly([[12.85, 2.72], [21.15, 8.32], [18.35, 12.48], [10.05, 6.88]], "base", 0.6),
+      tone(poly([[19.7, 10.4], [18.35, 12.48], [10.05, 6.88], [11.4, 4.8]], "shade", 0.3)),
+      poly([[12.85, 2.72], [15.3, 4.37], [12.5, 8.53], [10.05, 6.88]], "light", 0.6),
+    ],
+  },
+  {
+    name: "bow",
+    tags: ["archery", "arrow", "ranged", "weapon", "hunt"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3A866", accent: "#EEF1F4" },
+    layers: [circle(6, 12, 10.4, "base", 0), circle(6, 12, 8.2, "knock", 0), bar(6, 2.2, 6, 21.8, 1, "accent"), bar(4, 12, 18.6, 12, 1.4, "shade"), diamond(19.6, 12, 2.2, 0.3, "accent"), rect(14.6, 10.2, 2.6, 3.6, 0.8, "light")],
+    // The atlas draws it diagonally, the arrow to the top left where the light falls (BOW turns the points).
+    raster: [
+      poly(BOW(bandPts([5, 12, 10.6], [3, 12, 10.4], -68, 68, 16))),
+      poly(BOW([[7.2, 2.4], [7.8, 2.4], [7.8, 21.6], [7.2, 21.6]]), "accent"),
+      poly(BOW([[3.4, 11.3], [18, 11.3], [18, 12.7], [3.4, 12.7]]), "shade", 0.2),
+      poly(BOW([[17.4, 9.8], [21.4, 12], [17.4, 14.2]]), "accent", 0.3),
+      poly(BOW([[3, 10.4], [5.6, 12], [3, 13.6], [2.4, 12]]), "light", 0.2),
+      poly(BOW([[13.2, 10.2], [15.8, 10.2], [15.8, 13.8], [13.2, 13.8]]), "light", 0.4),
+    ],
+  },
+  {
+    name: "swords",
+    tags: ["battle", "pvp", "fight", "duel", "combat"],
+    colors: { base: "#DCE3EA", shade: "#8E9DAB", light: "#FFFFFF", accent: "#C7862F" },
+    layers: [bar(6.4, 17.6, 19.2, 4.8, 3), bar(17.6, 17.6, 4.8, 4.8, 3), tone(bar(8.2, 15.8, 19.2, 4.8, 1, "shade")), tone(bar(15.8, 15.8, 4.8, 4.8, 1, "shade")), bar(5.2, 14.4, 9.6, 18.8, 2.2, "accent"), bar(14.4, 18.8, 18.8, 14.4, 2.2, "accent"), circle(4.2, 19.8, 1.7, "accent"), circle(19.8, 19.8, 1.7, "accent")],
+  },
+  {
+    name: "shuriken",
+    tags: ["ninja", "throw", "star", "weapon"],
+    colors: { base: "#9AA4AF", shade: "#5E6A78", light: "#D3DAE1", accent: "#3A3F4B" },
+    layers: [bar(12, 2.6, 12, 21.4, 3.6), bar(2.6, 12, 21.4, 12, 3.6), circle(12, 12, 4.4), circle(12, 12, 1.6, "knock")],
+    raster: [
+      poly(SHURIKEN, "base", 0.4),
+      ...[0, 2, 4, 6].map((i) => tone(poly([[12, 12], SHURIKEN[i]!, SHURIKEN[i + 1]!], "shade"))),
+      circle(12, 12, 2.6, "accent"),
+      circle(12, 12, 1.4, "knock"),
+    ],
+  },
+  {
+    name: "wand",
+    tags: ["magic", "spell", "wizard", "mana"],
+    colors: { base: "#F2C14E", shade: "#C9921F", light: "#FFF0B8", accent: "#6A4BB0" },
+    layers: [bar(19.4, 19.4, 11.4, 11.4, 2.4, "accent"), diamond(8.6, 8.6, 5.4, 0.8), rect(4.8, 4.8, 7.6, 7.6, 1), diamond(18.4, 6.4, 1.6, 0.2, "light"), diamond(4.6, 17.4, 1.2, 0.2, "light")],
+    raster: [
+      bar(19.4, 19.4, 11.6, 11.6, 2.4, "accent"),
+      poly(starPts(8.8, 8.8, 6.4, 2.9), "base", 0.9),
+      tone(poly(starPts(8.8, 8.8, 6.4, 2.9).filter((_p, i) => i <= 5).concat([[8.8, 8.8]]), "shade", 0.9)),
+      poly(starPts(18.6, 6.2, 2, 0.6, 4), "light"),
+      poly(starPts(4.6, 17.6, 1.6, 0.5, 4), "light"),
+    ],
+  },
+  {
+    name: "anvil",
+    tags: ["forge", "smith", "craft", "upgrade"],
+    colors: { base: "#6F7A86", shade: "#46505C", light: "#A9B4C0", accent: "#3A3F4B" },
+    layers: [rect(3, 7.4, 18, 4.2, 1.2), rect(9.4, 11, 5.2, 5, 0, "shade"), rect(5.6, 15.6, 12.8, 4.4, 1.2), rect(7.4, 7.4, 13.6, 1.4, 0.6, "light")],
+    raster: [
+      poly([[2.6, 7.6], [21, 7.4], [21, 11.6], [16.2, 11.6], [14.6, 14], [14.6, 15.6], [18.4, 17.4], [18.4, 20.2], [5.6, 20.2], [5.6, 17.4], [9.4, 15.6], [9.4, 14], [7.8, 11.6], [7, 10.6], [3.4, 9.4]], "base", 0.5),
+      tone(poly([[14.6, 14], [16.2, 11.6], [21, 11.6], [21, 10.6], [14.6, 10.6]], "shade")),
+      rect(7.4, 7.4, 13.6, 1.4, 0.6, "light"),
+      rect(5.6, 18.6, 12.8, 1.6, 0.6, "accent"),
+    ],
+  },
+  {
+    name: "shirt",
+    tags: ["clothes", "outfit", "avatar", "wear", "skin"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#A9C6FF", accent: "#F4F7FB" },
+    layers: [bar(4.6, 9.6, 8.4, 5.8, 4.2), bar(19.4, 9.6, 15.6, 5.8, 4.2), rect(6.8, 4, 10.4, 16.6, 1.6), tone(rect(13.6, 4, 3.6, 16.6, 0, "shade")), rect(6.8, 12, 10.4, 2.2, 0, "accent"), circle(12, 3.4, 3.2, "knock")],
+    raster: [
+      poly([[8.6, 3.6], [15.4, 3.6], [21.2, 7.4], [19.2, 11.8], [16.8, 10.6], [16.8, 20.6], [7.2, 20.6], [7.2, 10.6], [4.8, 11.8], [2.8, 7.4]], "base", 0.7),
+      tone(poly([[13.6, 4.4], [15.4, 3.6], [21.2, 7.4], [19.2, 11.8], [16.8, 10.6], [16.8, 20.6], [13.6, 20.6]], "shade")),
+      rect(7.2, 12, 9.6, 2.2, 0, "accent"),
+      circle(12, 3.4, 3.2, "knock"),
+    ],
+  },
+  {
+    name: "cap",
+    tags: ["hat", "clothes", "avatar", "accessory", "wear"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#F4F7FB" },
+    layers: [circle(11, 14.6, 8.4, "base", -90), rect(2.6, 13.4, 16.8, 3, 1.2), tone(bar(11, 7, 11, 14.6, 0.8, "shade")), bar(12.4, 15.6, 20.6, 16.6, 3.2, "shade"), circle(11, 6.2, 1.3, "accent"), circle(7.4, 10.6, 1.4, "light")],
+  },
+  {
+    name: "helmet",
+    tags: ["armor", "knight", "defense", "gear"],
+    colors: { base: "#B9C3CE", shade: "#8A96A3", light: "#EEF2F6", accent: "#E9475A" },
+    layers: [bar(10.4, 3.2, 16.4, 2.8, 2.6, "accent"), circle(12, 12, 8, "base", -90), rect(4, 11.6, 16, 9.4, 2.4), tone(rect(14.4, 5, 5.6, 16, 2.4, "shade")), bar(7.4, 13, 16.6, 13, 1.6, "knock"), bar(12, 13, 12, 18.4, 1.4, "knock"), circle(8, 8.4, 1.3, "light")],
+  },
+  {
+    name: "boot",
+    tags: ["speed", "shoes", "walk", "gear", "wear"],
+    colors: { base: "#A8693A", shade: "#7E4D22", light: "#D69A5E", accent: "#3A2A1E" },
+    layers: [rect(5.6, 3.4, 8, 15, 1.6), rect(5.6, 13, 15.4, 7.6, 2.4), tone(rect(14.6, 13.6, 6.4, 5, 2.4, "shade")), rect(5, 18.6, 16.4, 2.6, 1, "accent"), rect(5.2, 3.4, 8.8, 3, 1, "light")],
+    raster: [
+      poly([[6, 3.4], [13.6, 3.4], [13.6, 12.6], [19.4, 14], [21, 16.4], [21, 20.6], [5.4, 20.6], [5.4, 13]], "base", 0.8),
+      tone(poly([[13.6, 12.6], [19.4, 14], [21, 16.4], [21, 18.8], [13.6, 18.8]], "shade", 0.4)),
+      rect(5, 18.6, 16.4, 2.6, 1, "accent"),
+      rect(5.2, 3.4, 8.8, 3, 1, "light"),
+    ],
+  },
+  {
+    name: "piggy-bank",
+    tags: ["savings", "bank", "money", "deposit"],
+    colors: { base: "#F49AB8", shade: "#D56F94", light: "#FFD3E2", accent: "#7E2F4F" },
+    layers: [rect(6, 17, 3, 4.2, 1, "shade"), rect(13.6, 17, 3, 4.2, 1, "shade"), diamond(8.6, 7, 2.6, 0.5, "shade"), rect(3, 7.2, 16.6, 12.4, 6.2), circle(19.2, 12.6, 2.8), rect(9.4, 6.8, 5, 1.4, 0.7, "accent"), circle(14.8, 11, 1, "accent"), circle(6.8, 10.6, 1.3, "light")],
+  },
+  {
+    name: "credit-card",
+    tags: ["card", "pay", "purchase", "premium", "robux"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#A9C6FF", accent: "#F2C14E" },
+    layers: [rect(2.6, 5.2, 18.8, 13.6, 2.2), tone(rect(2.6, 14.6, 18.8, 4.2, 2.2, "shade")), rect(5.2, 8.4, 4.4, 3.4, 0.8, "accent"), rect(5.2, 14.4, 7.6, 1.4, 0.7, "light"), circle(17.4, 14.8, 1.6, "accent")],
+  },
+  {
+    name: "gold-bar",
+    tags: ["gold", "ingot", "treasure", "wealth", "premium"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [rect(4.6, 6.4, 14.8, 5, 1, "light"), rect(2.6, 11, 18.8, 7.6, 1.2), tone(rect(15.4, 11, 6, 7.6, 1.2, "shade")), rect(8.8, 13.4, 6.4, 2.6, 0.8, "accent")],
+    raster: [
+      poly([[7.2, 6.2], [16.8, 6.2], [19.6, 11], [4.4, 11]], "light", 0.6),
+      poly([[4.4, 11], [19.6, 11], [21.4, 18.6], [2.6, 18.6]], "base", 0.6),
+      tone(poly([[15.6, 11], [19.6, 11], [21.4, 18.6], [16.4, 18.6]], "shade", 0.3)),
+      rect(8.8, 13.4, 6.4, 2.6, 0.8, "accent"),
+    ],
+  },
+  {
+    name: "target",
+    tags: ["aim", "goal", "mission", "objective", "bullseye"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#F4F7FB", accent: "#F2C14E" },
+    layers: [circle(12, 12, 9.6), tone(circle(12, 12, 9.6, "shade", 90)), circle(12, 12, 7, "light"), circle(12, 12, 4.6), circle(12, 12, 2.2, "accent")],
+  },
+  {
+    name: "bandage",
+    tags: ["heal", "health", "medkit", "first aid", "repair"],
+    colors: { base: "#F4C69B", shade: "#C98F5E", light: "#FFF1E2", accent: "#C98F5E" },
+    layers: [bar(5.4, 18.6, 18.6, 5.4, 6.4), bar(10, 14, 14, 10, 6.4, "light"), circle(6.3, 16.3, 0.7, "shade"), circle(7.7, 17.7, 0.7, "shade"), circle(16.3, 6.3, 0.7, "shade"), circle(17.7, 7.7, 0.7, "shade")],
+    raster: [
+      bar(5.4, 18.6, 18.6, 5.4, 6.4),
+      poly([[11.7, 7.47], [16.53, 12.3], [12.3, 16.53], [7.47, 11.7]], "light", 0.5),
+      circle(6.3, 16.3, 0.7, "shade"),
+      circle(7.7, 17.7, 0.7, "shade"),
+      circle(16.3, 6.3, 0.7, "shade"),
+      circle(17.7, 7.7, 0.7, "shade"),
+    ],
+  },
+  {
+    name: "thumbs-up",
+    tags: ["like", "rate", "approve", "good", "vote"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF2B3", accent: "#4F7FD9" },
+    layers: [rect(3, 10.6, 4.8, 10, 1.2, "accent"), bar(10.8, 11.6, 12.4, 4.2, 3.8), rect(8.4, 10.4, 11.2, 10.6, 2.6), tone(bar(15.4, 13.8, 19, 13.8, 0.9, "shade")), tone(bar(15.4, 17.2, 19, 17.2, 0.9, "shade")), circle(11.4, 5.6, 1, "light")],
+  },
+  {
+    name: "broken-heart",
+    tags: ["lose", "life lost", "breakup", "damage", "unlike"],
+    colors: { base: "#C9435F", shade: "#93283F", light: "#F29AAE", accent: "#6E1A2E" },
+    layers: [circle(8.1, 9.4, 4.9), circle(15.9, 9.4, 4.9), diamond(12, 12.6, 8.1, 1.4), tone(circle(15.9, 9.4, 4.9, "shade", 0)), circle(7.6, 8.4, 1.5, "light"), bar(12.4, 6.2, 10.4, 10.8, 1.3, "knock"), bar(10.4, 10.8, 13.6, 14.2, 1.3, "knock"), bar(13.6, 14.2, 11.8, 19.6, 1.3, "knock")],
+  },
+  {
+    name: "megaphone",
+    tags: ["announce", "news", "shout", "event", "broadcast"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#F4F7FB" },
+    layers: [rect(2.8, 9.2, 4, 5.6, 1, "shade"), rect(6, 8.4, 9.6, 7.2, 1.4), rect(15, 4.4, 3.6, 15.2, 1.8, "accent"), bar(9.4, 15.6, 8.6, 19.6, 2.4, "shade"), circle(9, 10.4, 1, "light")],
+    raster: [
+      rect(2.8, 9.2, 4, 5.6, 1, "shade"),
+      bar(9.4, 15, 8.6, 19.6, 2.4, "shade"),
+      poly([[6, 9], [17.6, 3.8], [17.6, 20.2], [6, 15]], "base", 0.6),
+      tone(poly([[6, 12], [17.6, 12], [17.6, 20.2], [6, 15]], "shade")),
+      rect(16.4, 3.6, 3.6, 16.8, 1.8, "accent"),
+      poly([[7.4, 9.6], [12, 7.4], [12, 8.8], [7.4, 10.8]], "light", 0.3),
+    ],
+  },
+  {
+    name: "lightbulb",
+    tags: ["idea", "hint", "tip", "tutorial", "light"],
+    colors: { base: "#F6D04D", shade: "#D9A21E", light: "#FFF6CF", accent: "#8A96A3" },
+    layers: [circle(12, 9.4, 7), rect(8.6, 12.4, 6.8, 4.4, 1.4), tone(circle(12, 9.4, 7, "shade", 0)), rect(8.6, 16.4, 6.8, 1.9, 0.8, "accent"), rect(9.2, 18.5, 5.6, 1.9, 0.8, "accent"), circle(12, 21, 1.2, "accent"), circle(9.4, 7.4, 1.8, "light")],
+  },
+  {
+    name: "magnet",
+    tags: ["collect", "attract", "pull", "loot", "powerup"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#E8ECF1" },
+    layers: [circle(12, 11, 8.4, "base", -90), circle(12, 11, 3.8, "knock", -90), rect(3.6, 11, 4.6, 5.8), rect(15.8, 11, 4.6, 5.8), rect(3.6, 16.4, 4.6, 4.4, 0.8, "accent"), rect(15.8, 16.4, 4.6, 4.4, 0.8, "accent"), tone(rect(15.8, 5, 4.6, 11.8, 0, "shade")), circle(7.4, 7.6, 1.3, "light")],
+  },
+  {
+    name: "map",
+    tags: ["world", "travel", "quest", "explore", "treasure"],
+    colors: { base: "#EFE3C8", shade: "#CDB98F", light: "#9BD08F", accent: "#E9475A" },
+    layers: [rect(3, 4.6, 18, 15, 1), rect(9, 4.6, 6, 15, 0, "shade"), circle(6.2, 9, 1.8, "light"), bar(15.4, 13.4, 18.6, 16.6, 1.6, "accent"), bar(18.6, 13.4, 15.4, 16.6, 1.6, "accent")],
+    raster: [
+      poly([[3, 6], [9, 4], [15, 6], [21, 4], [21, 18], [15, 20], [9, 18], [3, 20]], "base", 0.5),
+      poly([[9, 4], [15, 6], [15, 20], [9, 18]], "shade"),
+      poly([[4.4, 8], [7.6, 7], [8, 10.4], [5, 11.6]], "light", 0.6),
+      bar(9.4, 9.4, 11.6, 11.2, 1, "accent"),
+      bar(12.4, 12.4, 14.2, 13.6, 1, "accent"),
+      bar(15.4, 13.4, 18.6, 16.6, 1.6, "accent"),
+      bar(18.6, 13.4, 15.4, 16.6, 1.6, "accent"),
+    ],
+  },
+  {
+    name: "castle",
+    tags: ["kingdom", "base", "fortress", "clan", "guild"],
+    colors: { base: "#B9C3CE", shade: "#8A96A3", light: "#EEF2F6", accent: "#5C3818" },
+    layers: [rect(5, 10, 14, 11, 0.6), rect(2.6, 5.6, 5.4, 15.4, 0.6), rect(16, 5.6, 5.4, 15.4, 0.6), rect(4.4, 5.6, 1.8, 1.8, 0, "knock"), rect(17.8, 5.6, 1.8, 1.8, 0, "knock"), rect(11.1, 10, 1.8, 1.8, 0, "knock"), tone(rect(16, 5.6, 5.4, 15.4, 0.6, "shade")), rect(9.6, 14.6, 4.8, 6.4, 2.4, "accent")],
+    raster: [
+      rect(5, 10, 14, 11, 0.6),
+      rect(2.6, 5.6, 5.4, 15.4, 0.6),
+      rect(16, 5.6, 5.4, 15.4, 0.6),
+      tone(rect(16, 5.6, 5.4, 15.4, 0.6, "shade")),
+      rect(4.4, 5.6, 1.8, 1.8, 0, "knock"),
+      rect(17.8, 5.6, 1.8, 1.8, 0, "knock"),
+      rect(8.2, 10, 1.8, 1.8, 0, "knock"),
+      rect(14, 10, 1.8, 1.8, 0, "knock"),
+      rect(9.6, 14.6, 4.8, 6.4, 2.4, "accent"),
+      rect(4.2, 10.4, 2, 3, 1, "accent"),
+      rect(17.8, 10.4, 2, 3, 1, "accent"),
+      bar(5.3, 5.6, 5.3, 2.4, 0.8, "accent"),
+      poly([[5.6, 2.2], [9, 3.2], [5.6, 4.4]], "light", 0.2),
+    ],
+  },
+  {
+    name: "balloon",
+    tags: ["party", "event", "birthday", "float", "celebrate"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#8E9DAB" },
+    layers: [bar(12, 18, 12.8, 21.8, 0.8, "accent"), diamond(12, 17.2, 1.6, 0.3, "shade"), circle(12, 9.6, 7.4), tone(circle(12, 9.6, 7.4, "shade", 0)), circle(9, 6.6, 1.8, "light")],
+    raster: [
+      bar(12, 18, 12.4, 19.6, 0.8, "accent"),
+      bar(12.4, 19.6, 11.6, 21.6, 0.8, "accent"),
+      poly([[10.6, 18.6], [13.4, 18.6], [12, 16.4]], "shade", 0.3),
+      poly(BALLOON),
+      tone({ ...poly(BALLOON, "shade"), half: 0 }),
+      circle(9, 6.6, 1.8, "light"),
+    ],
+  },
+  {
+    name: "lantern",
+    tags: ["light", "night", "dungeon", "torch", "glow"],
+    colors: { base: "#FFC857", shade: "#E08A1E", light: "#FFF3C4", accent: "#4A5160" },
+    layers: [rect(7, 6.4, 10, 12.6, 2.4), circle(12, 13, 2.6, "light"), bar(9.6, 7, 9.6, 18.6, 1, "accent"), bar(14.4, 7, 14.4, 18.6, 1, "accent"), rect(6, 4.6, 12, 2.6, 1, "accent"), rect(6, 18.4, 12, 2.6, 1, "accent"), circle(12, 3.2, 1.8, "accent"), circle(12, 3.2, 0.8, "knock")],
+    raster: [
+      rect(7, 6.4, 10, 12.6, 2.4),
+      tone(rect(14.4, 6.4, 2.6, 12.6, 0, "shade")),
+      poly(eggPts(12, 13.2, 2.2, 3.6, 2.2), "light", 0.2),
+      bar(9.6, 7, 9.6, 18.6, 1, "accent"),
+      bar(14.4, 7, 14.4, 18.6, 1, "accent"),
+      rect(6, 4.6, 12, 2.6, 1, "accent"),
+      rect(6, 18.4, 12, 2.6, 1, "accent"),
+      circle(12, 3.2, 1.8, "accent"),
+      circle(12, 3.2, 0.8, "knock"),
+    ],
+  },
+  {
+    name: "ball",
+    tags: ["soccer", "football", "sport", "kick", "goal"],
+    colors: { base: "#EEF2F6", shade: "#BFC9D4", light: "#FFFFFF", accent: "#2C313C" },
+    layers: [circle(12, 12, 9.4), tone(circle(12, 12, 9.4, "shade", 0)), diamond(12, 12, 3, 0.4, "accent"), circle(12, 4.6, 1.8, "accent"), circle(5.2, 14.6, 1.8, "accent"), circle(18.8, 14.6, 1.8, "accent")],
+    raster: [
+      circle(12, 12, 9.4),
+      tone(circle(12, 12, 9.4, "shade", 0)),
+      poly(ngonPts(12, 12, 3.4, 5), "accent", 0.3),
+      // Rim patches: pentagons pointing at the centre, their outer corners pulled in to the ball's edge.
+      ...BALL_PATCHES.map((t) =>
+        poly(
+          ngonPts(12 + 8.6 * Math.cos(t), 12 + 8.6 * Math.sin(t), 3, 5, (t * 180) / Math.PI + 180).map(([x, y]) => {
+            const r = Math.hypot(x - 12, y - 12);
+            const k = r > 9 ? 9 / r : 1;
+            return [round3(12 + (x - 12) * k), round3(12 + (y - 12) * k)] as [number, number];
+          }),
+          "accent",
+        ),
+      ),
+    ],
+  },
+  {
+    name: "fish",
+    tags: ["fishing", "catch", "sea", "food", "pet"],
+    colors: { base: "#3EA7F0", shade: "#1F74C2", light: "#BDE6FF", accent: "#223047" },
+    layers: [diamond(19.2, 12, 3.8, 0.6, "shade"), diamond(11.6, 7, 2.6, 0.4, "shade"), rect(3, 6.8, 14.4, 10.4, 5.2), tone(rect(4.6, 13.6, 11.6, 3.2, 1.6, "light")), circle(7.6, 10.8, 1.6, "light"), circle(7.4, 10.8, 0.8, "accent")],
+    raster: [
+      poly([[15.4, 12], [21.4, 6.6], [20.2, 12], [21.4, 17.4]], "shade", 0.6),
+      poly([[8, 7.6], [11.4, 4.2], [15, 5.4], [14.4, 8]], "shade", 0.5),
+      poly(eggPts(10, 12, 7.2, 5.4, 5.4), "base", 0.2),
+      tone(rect(5, 13.8, 10.6, 2.8, 1.4, "light")),
+      circle(7.2, 10.8, 1.6, "light"),
+      circle(7, 10.8, 0.8, "accent"),
+      bar(11.4, 9.2, 11.4, 14.8, 0.7, "shade"),
+    ],
+  },
+];
+
 export const ICONS: Readonly<Record<string, IconDef>> = Object.fromEntries([
-  ...SYSTEM.map((d) => [d.name, { ...d, kind: "system" as const }]),
-  ...CONTENT.map((d) => [d.name, { ...d, kind: "content" as const }]),
+  ...[...SYSTEM, ...SYSTEM_MORE].map((d) => [d.name, { ...d, kind: "system" as const }]),
+  ...[...CONTENT, ...CONTENT_MORE].map((d) => [d.name, { ...d, kind: "content" as const }]),
 ]);
 export const ICON_NAMES: readonly string[] = Object.keys(ICONS);
-export const SYSTEM_ICON_NAMES: readonly string[] = SYSTEM.map((d) => d.name);
-export const CONTENT_ICON_NAMES: readonly string[] = CONTENT.map((d) => d.name);
+export const SYSTEM_ICON_NAMES: readonly string[] = [...SYSTEM, ...SYSTEM_MORE].map((d) => d.name);
+export const CONTENT_ICON_NAMES: readonly string[] = [...CONTENT, ...CONTENT_MORE].map((d) => d.name);
+/** The core 64 (ADR-013): what an atlas holds when `icons` names none, as many as one sheet holds at 128 px cells. */
+export const CORE_ICON_NAMES: readonly string[] = [...SYSTEM, ...CONTENT].map((d) => d.name);
 
 export function isIconName(name: unknown): name is string {
   return typeof name === "string" && Object.prototype.hasOwnProperty.call(ICONS, name);

@@ -18,7 +18,7 @@ import {
 } from "../core/icon-atlas.ts";
 import { atlasRenderKey, IconCellCache } from "../core/icon-cache.ts";
 import { DEFAULT_ICON_INK, paletteNotes, parseIconColors, parseIconInk, parseIconPalette, type IconColorMap, type IconPalette } from "../core/icon-palette.ts";
-import { CONTENT_ICON_NAMES, ICON_NAMES, isIconName, SYSTEM_ICON_NAMES } from "../core/icons.ts";
+import { CONTENT_ICON_NAMES, CORE_ICON_NAMES, ICON_NAMES, isIconName, SYSTEM_ICON_NAMES } from "../core/icons.ts";
 import { isPlainObject, prettyJson } from "../util/json.ts";
 import { fail, ok, type ToolResult } from "./context.ts";
 
@@ -237,8 +237,8 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
     });
   }
 
-  const icons = a.icons === undefined ? [...ICON_NAMES] : Array.isArray(a.icons) ? a.icons.map(String) : undefined;
-  if (!icons || icons.length === 0) return fail("icons must be a non-empty list of icon names (omit it for all of them).");
+  const icons = a.icons === undefined ? [...CORE_ICON_NAMES] : Array.isArray(a.icons) ? a.icons.map(String) : undefined;
+  if (!icons || icons.length === 0) return fail(`icons must be a non-empty list of icon names (omit it for the ${CORE_ICON_NAMES.length} core icons).`);
   const unknown = icons.filter((n) => !isIconName(n));
   if (unknown.length > 0) {
     const hints = unknown.map((n) => `${n}${suggestIcon(n) ? ` (did you mean ${suggestIcon(n)}?)` : ""}`);
@@ -303,11 +303,12 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
         : "upload the PNG once afterwards";
     const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
     return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content). Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content); without icons an atlas holds the ${CORE_ICON_NAMES.length} core ones, the extended ones go in by name. Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
       {
         dry_run: true,
         system: SYSTEM_ICON_NAMES,
         content: CONTENT_ICON_NAMES,
+        extended: ICON_NAMES.filter((n) => !CORE_ICON_NAMES.includes(n)),
         finishes: ICON_FINISHES,
         cells: ICON_CELLS,
         files: paths,
