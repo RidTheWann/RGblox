@@ -23,7 +23,8 @@ in public: see [SECURITY.md](SECURITY.md).
    or the network, so the approach can be agreed before you spend time on it.
 2. **Read the design records.** [`docs/adr/`](docs/adr/) explains why things are the way they are, and
    [`docs/threat-model.md`](docs/threat-model.md) lists the controls a change must keep.
-3. **Using an AI assistant?** [`CLAUDE.md`](CLAUDE.md) holds the same rules in a form agents load automatically.
+3. **Using an AI assistant?** [`AGENTS.md`](AGENTS.md) holds the same rules in a form agents load automatically
+   (Claude Code reads it through `CLAUDE.md`).
 
 ## Set up and run the checks
 
@@ -49,6 +50,11 @@ On macOS or Windows, install the tools with [Rokit](https://github.com/rojo-rbx/
 `install-tools.mjs`.
 
 ## Rules every change follows
+
+**Smallest correct change** (the full rules: [Engineering philosophy](AGENTS.md#engineering-philosophy-the-smallest-correct-change))
+- Reuse what exists and change as little as solves the issue: no new abstraction, dependency, subsystem, rename or
+  refactor unless the issue needs it, and say why in the pull request when it does.
+- Keep public APIs, tool interfaces, formats and behaviour compatible, and stop when the issue is solved.
 
 **Honesty about what works**
 - Never claim a capability you did not prove. Update [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) when tests change

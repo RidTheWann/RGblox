@@ -413,7 +413,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-026) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-027) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -444,7 +444,8 @@ flowchart LR
 [023 Icon atlas planning and the cell cache](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
 [024 Potion and sword models, golden icon cells](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
 [025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md) ·
-[026 VFX impact timing and a timeline-aware particle peak](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md)
+[026 VFX impact timing and a timeline-aware particle peak](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md) ·
+[027 AGENTS.md and the smallest correct change](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)
 
 </details>
 
@@ -468,7 +469,7 @@ agy plugin validate --json plugins/rgblox
 node scripts/readme-evidence.mjs      # Re-record docs/evidence/headless (needs Lune; Playwright to re-render the PNGs)
 ```
 
-`node packages/mcp-server/scripts/install-tools.mjs <dir>` installs the pinned toolchain (sha256-checked) on Linux x86_64. Contribution rules are in [`CLAUDE.md`](CLAUDE.md).
+`node packages/mcp-server/scripts/install-tools.mjs <dir>` installs the pinned toolchain (sha256-checked) on Linux x86_64. Contribution rules are in [`AGENTS.md`](AGENTS.md) (Claude Code reads it through `CLAUDE.md`) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 </details>
 

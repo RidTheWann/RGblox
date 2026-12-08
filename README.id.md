@@ -413,7 +413,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-026) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-027) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -444,7 +444,8 @@ flowchart LR
 [023 Perencanaan atlas ikon dan cache sel](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
 [024 Model potion dan pedang, sel ikon golden](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
 [025 Workspace eval dan deskripsi yang mendahulukan pemicu](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md) ·
-[026 Timing impact VFX dan puncak partikel yang mengikuti timeline](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md)
+[026 Timing impact VFX dan puncak partikel yang mengikuti timeline](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md) ·
+[027 AGENTS.md dan perubahan terkecil yang benar](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)
 
 </details>
 
@@ -468,7 +469,7 @@ agy plugin validate --json plugins/rgblox
 node scripts/readme-evidence.mjs      # Merekam ulang docs/evidence/headless (butuh Lune; Playwright untuk merender ulang PNG)
 ```
 
-`node packages/mcp-server/scripts/install-tools.mjs <dir>` memasang toolchain yang di-pin (dicek sha256) di Linux x86_64. Aturan kontribusi ada di [`CLAUDE.md`](CLAUDE.md).
+`node packages/mcp-server/scripts/install-tools.mjs <dir>` memasang toolchain yang di-pin (dicek sha256) di Linux x86_64. Aturan kontribusi ada di [`AGENTS.md`](AGENTS.md) (Claude Code membacanya lewat `CLAUDE.md`) dan [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 </details>
 
