@@ -282,6 +282,11 @@ format (`.model.json` or Luau builder) used.
    panel, and whether the bevels of small system icons look muddy. Also record: the potion reads as coloured liquid in
    tinted glass (not a pale flask), and the sword's blade is broad enough to read at phone size and points to the
    upper right, as in the other finishes (ADR-024).
+6. Render an atlas of extended icons (`icons`: `apple`, `axe`, `piggy-bank`, `castle`, `fish`, `unlock`, `chat` and a
+   few core ones; `write: true`), upload it and record its id as in 3. Use the icons in a shop and a HUD. Expected:
+   each reads as its object at phone size in `3d` and `render`; the banana, bow and wand lean to the top left; a
+   plain `mode: "icons"` render still holds only the 64 core icons. Record any icon that reads as something else
+   (ADR-034).
 
 ## 16. GUI styles and palettes
 

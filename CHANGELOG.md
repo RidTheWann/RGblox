@@ -4,6 +4,18 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Icons**: 40 new original icons for `gui_build`, drawn in the house style for subjects game screens often need
+  ([ADR-034](docs/adr/ADR-034-extended-icon-set.md)). System: `unlock`, `edit`, `save`, `chat`. Content: `apple`,
+  `banana`, `tree`, `rock`, `cloud`, `sun`, `moon`, `snowflake`, `droplet`, `axe`, `hammer`, `bow`, `swords`,
+  `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`, `credit-card`, `gold-bar`, `target`,
+  `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`, `map`, `castle`, `balloon`, `lantern`,
+  `ball`, `fish`. Each has a native form, all 9 atlas finishes and, for content icons, a 3D model for `render`.
+- **Icons**: `gui_build mode=icons` without `icons` still renders the 64 core icons, so recorded uploads stay valid;
+  name extended icons in `icons` to put them in an atlas. The dry run lists them as `extended`.
+- How the new icons look in Studio is unverified.
+
 ## 0.4.0 (2026-12-08)
 
 - **VFX**: mesh effects ([ADR-032](docs/adr/ADR-032-mesh-vfx-generated-meshes.md)). `vfx_build mode="textures"` also
