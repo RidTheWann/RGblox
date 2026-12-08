@@ -4,6 +4,30 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **VFX**: new `power-aura` preset, an anime power-up aura for a character: a towering sheath of sharp flame spikes
+  fanning out around the body, low spikes splaying at the feet, lightning crawling over the body, debris and motes
+  rising and a pulsing ground ring; gold with blue lightning by default, any colours through `palette` (`accent`
+  colours the lightning). Two more generated texture sheets make the shapes: `spike` (barbed flame spikes) and `bolt`
+  (jagged lightning arcs); upload and record them for the intended look, as built-in textures stand in until then.
+  The preview draws recorded sheets from their own pixels and names sheets still to record
+  ([ADR-030](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md)). How it looks in Studio is unverified (VERIFY
+  step 14.9).
+- **VFX**: `vfx_build mode="preview"` returns PNG frames of an effect, simulated from its compiled timeline as
+  VfxPlayer plays it, so agents and owners can look at timing, layering, silhouette and colour and revise before
+  Studio ([ADR-029](docs/adr/ADR-029-vfx-preview-frames.md)). Views from behind the player, front, side and top, any
+  quality tier, chosen frame times, and written templates by file; `write: true` saves the sheet under
+  `assets/vfx/previews`. It approximates Roblox's renderer and lists what it leaves out; how close it is to Studio is
+  unverified (VERIFY step 14.8).
+- **VFX**: every `mutation-aura` variant is a power-up flame sheath: velocity-aligned fire tongues rising around the
+  target, wider wisps closing them into one silhouette, an inner glow and a flickering light, with crackle and a
+  pulsing ground ring as rarity climbs. Each variant has its own signature (for example legendary's rays above the
+  head, shadow's light-absorbing smoke flame with a violet rim, galaxy's nebula), not only its colour
+  ([ADR-028](docs/adr/ADR-028-mutation-aura-power-up-sheath.md)). Names and API are unchanged; the aura is taller, so
+  scale it down on small pets. Rebuild written templates to pick it up. How it looks in Studio is unverified (VERIFY
+  step 14.3).
+
 ## 0.2.0 (2026-12-08)
 
 - **VFX**: VFX QA's peak particles follow the timeline: bursts at different times add up while their particles live,

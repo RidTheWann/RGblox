@@ -100,11 +100,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon game orisinal yang dirender gui_build dengan finish 3D"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 458 test, 458 lulus, 0 gagal, 0 dilewati, 95 suite"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 462 test, 462 lulus, 0 gagal, 0 dilewati, 95 suite"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 ikon orisinal</b>, dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
-    <td valign="top"><b>458 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
+    <td valign="top"><b>462 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
 
@@ -211,7 +211,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 | **Model 3D** (`model_build`) | Properti dan bangunan dari 20 balok dasar (termasuk voxel), di-weld atau sebagai model prosedural yang bisa diubah, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 14 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
 | **World** (`world_build`) | 10 bioma lengkap, 8 suasana pencahayaan dengan angin, terrain halus otomatis | 10 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
 | **Animasi** (`anim_build`) | 37 klip siap pakai (jalan, strafe, jongkok, berenang, roll, tebasan pedang, tendangan, sihir, kombo, emote, pet), 9 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
-| **Efek visual** (`vfx_build`) | 36 preset (combat, sihir, efek status, cuaca, hadiah...) dan 14 varian aura, tekstur partikel buatan sendiri, proyektil, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 15 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
+| **Efek visual** (`vfx_build`) | 37 preset (combat, sihir, efek status, cuaca, hadiah...) dan 14 varian aura, tekstur partikel buatan sendiri, proyektil, pratinjau frame, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 15 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
 | **Suara dan musik** (`sfx_build`) | 50 efek suara dalam 13 paket, loop musik dalam 6 genre, langkah kaki sesuai material lantai, mixer; semuanya dibuat RGblox dan diupload sebagai satu file | 15 aturan, nilai A–F: kekerasan suara, clipping, sambungan loop, jumlah suara, batas import |
 | **Kode** (`verify_static`, `verify_playtest`) | Luau bertipe ketat, format, lint, cek tipe, unit test, playtest berskenario | StyLua, selene, luau-lsp, dan Lune |
 | **Sinkronisasi Studio** (`studio_*`, `snapshot_*`) | Kirim ke Studio, tarik suntingan Studio, snapshot dan pemulihan | Kode persetujuan rencana, deteksi konflik, cek baca-ulang |
@@ -256,10 +256,11 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 ### 7. Engine VFX ala Niagara (`vfx_build`)
 - **Sistem, bukan emitter tunggal:** partikel, beam, trail, dan shell dengan pengaturan spawn/shape/init/update/render, lampu, timeline 10 event (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...), dan skalabilitas low/medium/high.
-- **36 preset** (combat, efek status, sihir, sci-fi, lingkungan dengan hujan, salju, dan badai yang mengikuti angin, hadiah seperti loot beam dan kembang api, gerakan) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
+- **37 preset** (combat, efek status, sihir, sci-fi, lingkungan dengan hujan, salju, dan badai yang mengikuti angin, hadiah seperti loot beam dan kembang api, gerakan, dan aura power-up ala anime (`power-aura`: selubung api runcing, petir di badan, cincin di tanah)) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
 - **Runtime `VfxPlayer`:** putar di part, attachment, model, atau posisi, ikuti target, beam ke target bergerak, tier kualitas, culling jarak, anggaran efek aktif, camera shake yang aksesibel, dan pembersihan otomatis.
 - **`VfxPlayer.projectile`** menerbangkan fireball (atau efek loop apa pun) ke sebuah titik atau target yang bergerak, melengkung, lalu memutar efek tumbukan saat tiba.
-- **Tekstur partikel buatan sendiri** (`mode: "textures"`): delapan lembar flipbook (bintang, tetesan air, pecahan, daun, kepulan asap, api...) digambar RGblox, masing-masing diupload sekali.
+- **Tekstur partikel buatan sendiri** (`mode: "textures"`): sepuluh lembar flipbook (bintang, tetesan air, pecahan, daun, kepulan asap, api, duri api, busur petir...) digambar RGblox, masing-masing diupload sekali.
+- **Pratinjau frame** (`mode: "preview"`): frame PNG dari efek apa pun, disimulasikan dari timeline-nya, dilihat dari belakang pemain, depan, samping, atau atas, supaya bisa dinilai dan direvisi sebelum masuk Studio. Ini perkiraan renderer Roblox; tampilannya tetap dipastikan di Play.
 - **15 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder. Juga goresan yang terjepit ke arah yang salah dan angin tanpa drag.
 
 ### 7b. Engine suara dan musik (`sfx_build`)
@@ -282,7 +283,7 @@ RGblox **0.2.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yan
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **458 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **462 test otomatis**, dijalankan di CI pada setiap pull request |
 | **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
@@ -413,7 +414,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-027) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-030) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -445,7 +446,10 @@ flowchart LR
 [024 Model potion dan pedang, sel ikon golden](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
 [025 Workspace eval dan deskripsi yang mendahulukan pemicu](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md) ·
 [026 Timing impact VFX dan puncak partikel yang mengikuti timeline](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md) ·
-[027 AGENTS.md dan perubahan terkecil yang benar](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)
+[027 AGENTS.md dan perubahan terkecil yang benar](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md) ·
+[028 Mutation aura sebagai selubung api power-up](docs/adr/ADR-028-mutation-aura-power-up-sheath.md) ·
+[029 Pratinjau frame VFX sebelum Studio](docs/adr/ADR-029-vfx-preview-frames.md) ·
+[030 Aura power-up dengan lembar spike dan bolt](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md)
 
 </details>
 
@@ -459,7 +463,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-458 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-462 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs
