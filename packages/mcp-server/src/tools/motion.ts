@@ -267,7 +267,7 @@ export const vfxBuildSchema = {
   mesh: z.enum(GEN_MESH_NAMES as [string, ...string[]]).optional().describe("mode=textures: the generated mesh whose uploaded mesh id `asset` records."),
   asset: z.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`, or mesh id of `mesh`."),
   textures_dir: z.string().optional().describe("Folder of the generated texture sheets and meshes (default assets/vfx/textures)."),
-  variant: z.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy, sparkle, cloud, blaze; ink for the mesh presets (swirl, lightning-tornado, crescent-wave, drill-thrust, lightning-dash, streak-slash, ground-vortex)."),
+  variant: z.string().optional().describe("mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy, sparkle, cloud, blaze; ink for cross-slash, ground-eruption, star-burst, power-aura and the mesh presets (swirl, lightning-tornado, crescent-wave, drill-thrust, lightning-dash, streak-slash, ground-vortex)."),
   system: z.record(z.string(), z.unknown()).optional().describe("Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}."),
   bundle: z.array(z.string()).optional().describe("Several systems into one Folder: preset names or preset:variant."),
   palette: z.record(z.string(), z.unknown()).optional().describe("{primary, secondary, accent}: hex, color name or [r,g,b]."),

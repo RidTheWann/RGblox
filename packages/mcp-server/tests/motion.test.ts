@@ -276,6 +276,23 @@ describe("vfx engine", () => {
     assert.ok(rows.every((e, i) => i === 0 || e.t > rows[i - 1]!.t));
   });
 
+  it("ink variants: eleven presets turn into dark unlit brush strokes with a red accent, still grade A", () => {
+    const inked = VFX_PRESET_NAMES.filter((n) => VFX_PRESETS[n].variants?.ink);
+    assert.deepEqual(inked.sort(), ["crescent-wave", "cross-slash", "drill-thrust", "ground-eruption", "ground-vortex", "lightning-dash", "lightning-tornado", "power-aura", "star-burst", "streak-slash", "swirl"]);
+    for (const preset of inked) {
+      const res = compileVfx({ preset, variant: "ink" });
+      assert.deepEqual(res.qa.issues, [], preset);
+      const all = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(all)];
+      const dark = VFX_PRESETS[preset].variants!.ink!.emitters!.filter((e) => e.lightEmission === 0 && e.lightInfluence === 0).map((e) => e.name);
+      assert.ok(dark.length > 0, preset);
+      for (const name of dark) {
+        const node = all(res.model).find((n) => n.name === name && n.className !== "Part" && n.className !== "Attachment");
+        assert.ok(node?.className === "ParticleEmitter" || node?.className === "Beam", `${preset}.${name}`);
+        assert.equal(node.properties?.LightEmission, 0, `${preset}.${name}`);
+      }
+    }
+  });
+
   it("gives every mutation-aura variant the flame sheath and a signature of its own, not a recolour", () => {
     const emittersOf = (variant: string): RojoModelNode[] => (compileVfx({ preset: "mutation-aura", variant }).model.children ?? []).flatMap((c) => (c.className === "ParticleEmitter" ? [c] : (c.children ?? []).filter((d) => d.className === "ParticleEmitter")));
     const shapes = new Set<string>();

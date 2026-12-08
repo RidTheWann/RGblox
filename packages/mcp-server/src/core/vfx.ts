@@ -809,6 +809,21 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
         { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
         { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" },
       ],
+      variants: {
+        ink: INK(
+          "Ink cross slash: two black brush blades around red-hot cores, a red flash and dark ring where they cross, red sparks and ink splashing out.",
+          ["Slash1", "Slash2", "Ring"],
+          [
+            { name: "Slash1Core", color: "accent" },
+            { name: "Slash2Core", color: "accent" },
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+            INK_SPLASH("InkSplash", { offset: [0, 0.3, -3] }),
+          ],
+          [{ t: 0.08, type: "burst", target: "InkSplash" }],
+          ["Pop"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
   "ground-eruption": {
@@ -847,6 +862,19 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" },
     ],
+    variants: {
+      ink: INK(
+        "Ink eruption: black brush spikes and arcs burst from the ground with the ink strokes, a dark ring, a red flash, red sparks and ink splashing out.",
+        ["Spikes", "Wave", "Arc1", "Arc2"],
+        [
+          { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+          { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+          INK_SPLASH("InkSplash", { direction: "Top", spread: [60, 60], speed: [12, 20], acceleration: [0, -30, 0] }),
+        ],
+        [{ t: 0.06, type: "burst", target: "InkSplash" }],
+        ["Pop"],
+      ),
+    },
   },
   "star-burst": (() => {
     // A cross flare: four camera-facing rays from the hit point, thick at the centre and sharp at the tip, that
@@ -890,6 +918,20 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
         { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
         { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" },
       ],
+      variants: {
+        ink: INK(
+          "Ink star burst: four black brush rays and a dark dome arc and ring around a red flash, with red star glints and sparks.",
+          ["RayRight", "RayLeft", "RayUp", "RayDown", "Dome", "Ring"],
+          [
+            { name: "Flash", color: [[0, WHITE], [1, "accent"]] },
+            { name: "Glints", color: "accent" },
+            { name: "Twinkles", color: "accent" },
+            { name: "Sparks", color: [[0, "accent"], [1, "secondary"]] },
+          ],
+          [],
+          ["Pop"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
   "impact-shockwave": {
@@ -1559,6 +1601,20 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       ],
       lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
       timeline: sheath.timeline,
+      variants: {
+        ink: INK(
+          "Ink power-up: a black brush flame sheath and foot fan with a dark core and ground ring, red lightning, red sparkles and motes.",
+          ["Aura", "Fan", "Wisps", "Core", "Pulse"],
+          [
+            { name: "Arcs", color: "accent" },
+            { name: "Crackle", color: "accent" },
+            { name: "Sparkles", color: "accent" },
+            { name: "Motes", color: [[0, "accent"], [1, "secondary"]] },
+          ],
+          [],
+          ["Glow"],
+        ),
+      },
     } satisfies PresetDef;
   })(),
   swirl: (() => {
