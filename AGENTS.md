@@ -18,6 +18,25 @@ best change is the smallest one that correctly and safely meets the actual reque
 working. Every abstraction, dependency, file and layer is a maintenance cost; add one only with a concrete, current
 reason.
 
+Doing what was asked (at any model and any effort level):
+
+- Deliver the whole request at the quality its words imply. "All", "every" and plural requests cover every item
+  (every variant, preset or screen); finishing some and calling it done is a failure. Do not swap in an easier task or
+  shrink the request.
+- Small architecture is not small effort. Keep the machinery minimal by reusing the existing builders, presets,
+  runtimes and tools, and put the effort into the result. For creative work (VFX, animation, GUI, sound, 3D), work as
+  a senior specialist in that craft would. In VFX that means layering, timing, motion, colour hierarchy and
+  readability; a recolour or one changed number is not an upgrade.
+- With a smaller budget, read less widely, but never cut the requested deliverable, the tests or honesty about what
+  is unverified. If part of the request cannot be done, name that part and the reason; never present a partial result
+  as complete.
+- Example, "upgrade all the mutation VFX so they look much cooler". Right: read `mutation-aura` and `AURA_VARIANTS`
+  in `src/core/vfx.ts` and the `vfx` skill. Rework every variant through the existing emitters, timeline, palette and
+  scalability, so each one has its own clear signature: a layered silhouette, motion and colour hierarchy. Keep names
+  and the API, QA grade A and the phone budget, update focused tests, and report each variant and that its look still
+  needs a Studio check. Wrong: a new aura framework, manager, tool or preset system; colour tweaks only; a few
+  variants; calling the result "artist-level" before anyone has seen it in Studio.
+
 Before changing code:
 
 - Read the code you will touch and its tests. Search (`rg`) for an existing tool, builder, validator, runtime, schema,

@@ -88,6 +88,10 @@ Built-in particle textures are a short list. `vfx_build mode="textures"` renders
 - Additive glow: `lightEmission` near 1, `lightInfluence` 0. Smoke: `lightEmission` 0, `lightInfluence` near 1.
 - Size curves grow then fade; transparency curves start near 0 and end at 1. Never pop out at full opacity.
 - Use `palette` instead of editing colors per emitter, so one preset serves every team, element or rarity.
+- An upgrade covers everything it names: "upgrade all mutation VFX" means every `mutation-aura` variant the game uses,
+  each reworked with the craft in these rules (layers, timing, motion, colour hierarchy, its own signature) through
+  `system` overrides, not a recolour. Report each one with its QA grade and peak, and say its look still needs a Play
+  check.
 - Budget: under about 400 live particles per system on phones, at most 2 lights, no shadows, 10 emitters at most.
 - Streaks: with `orientation: "VelocityParallel"` use a negative `squash`; a positive one squeezes the particle along
   its travel. Wind: `windAffectsDrag` needs a `drag` above 0, and drag slows falling particles, so add downward
