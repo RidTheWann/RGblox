@@ -224,6 +224,25 @@ format (`.model.json` or Luau builder) used.
     Expected (ADR-031): a white flash with a cross of four sharp blue rays that pull back in (the horizontal pair last),
     big spinning stars and small twinkles flying out, a dome arc sweeping over and a ring; it reads from about 60
     studs. Orbit the camera: the rays keep facing it.
+13. `vfx_build mode="textures" write=true`; import the seven `.obj` files it writes (`swirl`, `tornado`, `crescent`,
+    `vortex`, `shock-ring`, `drill`, `strokes`) as meshes, record each id (`mesh` + `asset`), make sure `swoosh` is
+    recorded, then ask for `swirl` and `lightning-tornado` and push. Then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("swirl", workspace.Baseplate.Position + Vector3.new(0, 0.5, 0))`.
+    Expected (ADR-032): three wind bands spiral up and outward while turning, with streaks and dust; every band is
+    visible from both sides. Record the bands' size against the character (the build assumes about one stud per OBJ
+    unit), which side of each band is bright (the build assumes the UV v of the OBJ matches the `swoosh` sheet) and
+    whether they turn smoothly.
+14. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local h = V.play("lightning-tornado", workspace.Baseplate.Position + Vector3.new(0, 0.5, 0)) task.delay(8, function() h.stop() end)`.
+    Expected: a funnel of twisting strands turns on the spot with bolts striking down, arcs, sparks and debris, and
+    fades out when stopped. Record how bright the meshes look (`VertexColor` above 1) and the frame rate.
+15. Ask for `crescent-wave`, `drill-thrust`, `lightning-dash`, `streak-slash` and `ground-vortex`; push; play
+    `crescent-wave` with `V.projectile("crescent-wave", from, to)` and the others with `V.play` at the character's
+    `HumanoidRootPart.CFrame` (`ground-vortex` on the floor). Expected: a crescent blade flies along its path; a
+    drill grows forward and spins with a vortex at its tip; a bolt dashes through a line of rings; claw strokes sweep
+    and turn; a spiral turns on the floor. Compare each with `vfx_build mode="preview"`.
+16. Repeat 15 with `variant: "ink"` on a bright map, and play `mutation-aura` `sparkle`, `cloud` and `blaze` on the
+    character. Expected: ink versions read as dark brush shapes with a red accent, not as glow; the auras look like
+    cross flares with stars, a puffy cloud with stars, and a tall flame pillar.
 
 ## 15. GUI icons and the icon atlas
 

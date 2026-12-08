@@ -4,6 +4,24 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **VFX**: mesh effects ([ADR-032](docs/adr/ADR-032-mesh-vfx-generated-meshes.md)). `vfx_build mode="textures"` also
+  writes seven generated OBJ meshes (`swirl`, `tornado`, `crescent`, `vortex`, `shock-ring`, `drill`, `strokes`) and
+  `vfx-meshes.json`; upload them and record each id with `mesh` + `asset`. A new emitter type `mesh` builds a
+  SpecialMesh welded to the effect root, textured with the `swoosh` sheet once recorded; a new timeline event `spin`
+  turns it, and a `Scale` tween grows or shrinks it. Unrecorded meshes are left out of builds (`pending_meshes`) and
+  drawn by the preview from their geometry.
+- **VFX**: seven new mesh presets: `swirl` (wind rings spiralling up), `lightning-tornado` (a twisting funnel with
+  bolts, arcs and debris), `crescent-wave` (a flying crescent blade for `VfxPlayer.projectile`), `drill-thrust` (a
+  spinning drill spear with a vortex at its tip), `lightning-dash` (a bolt dash through a line of shock rings),
+  `streak-slash` (a claw of concentric stroke arcs) and `ground-vortex` (a spiral of strokes turning on the floor).
+- **VFX**: presets other than `mutation-aura` can have variants; each new mesh preset has an `ink` variant (dark,
+  non-glowing body with a red accent and ink splashes). Three more `mutation-aura` variants: `sparkle` (cross flares
+  and stars), `cloud` (puffy cloud aura with stars) and `blaze` (a tall flame pillar with embers).
+- **VFX preview**: shaped emitters inside a volume part now spawn at that part, not at the effect root.
+- How the meshes and new presets look in Studio is unverified (VERIFY steps 14.13 to 14.16).
+
 ## 0.3.0 (2026-12-08)
 
 - **VFX**: generated sheets can texture Beams and Trails: `swoosh`, a slash blade with a hard edge, streaked body and

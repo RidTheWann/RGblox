@@ -1,6 +1,6 @@
-# tests 466
-# suites 96
-# pass 466
+# tests 472
+# suites 97
+# pass 472
 # fail 0
 # cancelled 0
 # skipped 0
@@ -44,6 +44,7 @@ ok  vfx engine
 ok  vfx QA peak particles (timeline-aware)
 ok  motion tools
 ok  vfx preview (ADR-029)
+ok  vfx meshes (ADR-032)
 ok  Luau runtimes
 ok  rojo build of every builder output
 ok  native MCP path: builders -> studio_push -> Studio, no Rojo (MockStudio + Lune)

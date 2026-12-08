@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 40 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 47 presets (combat, magic, sci-fi, environment, rewards, movement) with ink variants, generated texture sheets and spinning meshes, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -23,7 +23,7 @@ scales and cleans it up.
 
 1. `project_inspect` for the folder mapped to `ReplicatedStorage` (default `src/shared`).
 2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules.
-3. Dry run: `preset` (+ `variant` for `mutation-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
+3. Dry run: `preset` (+ `variant`: aura variants for `mutation-aura`, `ink` for mesh presets), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
 4. Look at it: `vfx_build mode="preview"` with the same arguments returns PNG frames across the effect (one-shots)
    or its steady loop, seen from behind the player (`view`: `game`, `front`, `side`, `top`; `ground: 0` for effects
@@ -50,18 +50,19 @@ scales and cleans it up.
 
 | Need | Preset |
 | --- | --- |
-| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default), `star-burst` (a cross flare of four rays, star glints, a dome arc) |
+| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default), `star-burst` (a cross flare of four rays, star glints, a dome arc), `streak-slash` (a claw of concentric stroke arcs), `drill-thrust` (a spinning drill spear with a vortex at its tip), `lightning-dash` (a bolt dash through a line of shock rings) |
 | Status effects | `stun-stars` (on the Head), `burn`, `electric-shock`, `poison-cloud` |
-| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (fly it with `VfxPlayer.projectile`), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
+| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` and `crescent-wave` (a flying crescent blade; fly them with `VfxPlayer.projectile`), `swirl` (wind rings spiralling up), `lightning-tornado` (a twisting funnel with bolts), `ground-vortex` (a spiral turning on the floor), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
 | Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
 | Power-up, transformation | `power-aura`: an anime power-up aura on a character (sharp spike sheath fanning out, foot fan, lightning over the body, debris, ground ring); gold with blue lightning by default, `palette` `{"primary":"#5fe3ff","secondary":"#1f6bff","accent":"#ffffff"}` for a blue one (`accent` colours the lightning). Its spikes and arcs need the `spike` and `bolt` sheets recorded (below) |
 | Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport` |
 | Ambience | `campfire`, `fireflies`, `water-splash`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them); they follow `Workspace.GlobalWind` |
 | Spawning, items | `poof` (pets, NPCs, items appearing), `loot-beam` (drops; recolour per rarity), `fireworks` |
-| Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`): a power-up flame sheath with its own signature per variant; give small pets a smaller `scale` |
+| Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`, `sparkle`, `cloud`, `blaze`): a power-up flame sheath with its own signature per variant; give small pets a smaller `scale` |
 | Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle) |
 
-Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weather, energy beam, weapon trail) run until
+Looping presets (auras, portal, shield, poison cloud, fireball, crescent wave, tornado, ground vortex, campfire, weather,
+energy beam, weapon trail) run until
 `handle.stop()`. One-shots clean up by themselves.
 
 ## Projectiles
@@ -85,6 +86,17 @@ random variants kept upright), `smoke-puff` (plays once over a particle's life),
    while the pixels match.
 4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`, set on 36 preset emitters) use it with its
    flipbook settings; unrecorded sheets fall back to the built-in texture.
+
+## Generated meshes and ink variants
+
+Swirls, funnels, crescents, drills, shock rings and claw strokes are meshes (ADR-032). `vfx_build mode="textures"
+write=true` also writes `assets/vfx/textures/<name>.obj` (`swirl`, `tornado`, `crescent`, `vortex`, `shock-ring`,
+`drill`, `strokes`) and `vfx-meshes.json`. The owner imports each OBJ and gives you its mesh id; record it with
+`vfx_build mode="textures" mesh="swirl" asset="rbxassetid://<id>" write=true`, then rebuild. Until a mesh is recorded
+its emitter is left out of the build (`pending_meshes` names it) while the preview still draws it; record `swoosh` too
+for the band texture. In a custom system, `type: "mesh"` with `mesh`, `meshSize` (studs) and `angles` places one; a
+timeline `spin` event (`amount` degrees per second) turns it and a `tween` of `Scale` grows it. Every mesh preset has
+an `ink` variant: a dark, unlit brush look with a red accent, for bright scenes.
 
 ## Design rules
 

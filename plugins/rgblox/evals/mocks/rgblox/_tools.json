@@ -1076,7 +1076,7 @@
     },
     {
       "name": "vfx_build",
-      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 40 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 47 presets, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1085,7 +1085,7 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets.",
+            "description": "build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets and VFX meshes: render, or record an uploaded id), presets.",
             "type": "string",
             "enum": [
               "build",
@@ -1129,6 +1129,13 @@
               "confetti",
               "mutation-aura",
               "power-aura",
+              "swirl",
+              "lightning-tornado",
+              "crescent-wave",
+              "drill-thrust",
+              "lightning-dash",
+              "streak-slash",
+              "ground-vortex",
               "dash-trail",
               "footstep-dust",
               "weapon-trail",
@@ -1160,16 +1167,29 @@
               "bolt"
             ]
           },
+          "mesh": {
+            "description": "mode=textures: the generated mesh whose uploaded mesh id `asset` records.",
+            "type": "string",
+            "enum": [
+              "swirl",
+              "tornado",
+              "crescent",
+              "vortex",
+              "shock-ring",
+              "drill",
+              "strokes"
+            ]
+          },
           "asset": {
-            "description": "mode=textures: the uploaded image id (rbxassetid://...) of `texture`.",
+            "description": "mode=textures: the uploaded image id (rbxassetid://...) of `texture`, or mesh id of `mesh`.",
             "type": "string"
           },
           "textures_dir": {
-            "description": "Folder of the generated texture sheets (default assets/vfx/textures).",
+            "description": "Folder of the generated texture sheets and meshes (default assets/vfx/textures).",
             "type": "string"
           },
           "variant": {
-            "description": "mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy.",
+            "description": "mutation-aura variant: common..mythic, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy, sparkle, cloud, blaze; ink for the mesh presets (swirl, lightning-tornado, crescent-wave, drill-thrust, lightning-dash, streak-slash, ground-vortex).",
             "type": "string"
           },
           "system": {
