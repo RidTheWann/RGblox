@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-2dd4bf" alt="Versi 0.3.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0-2dd4bf" alt="Versi 0.4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
@@ -278,7 +278,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 ## Status proyek
 
-RGblox **0.3.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
+RGblox **0.4.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
 
 | Status | Apa | Bukti |
 | --- | --- | --- |

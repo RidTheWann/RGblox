@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "rgblox",
   "displayName": "RGblox",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Build Roblox games from a project folder with Roblox Studio as a live target (Rojo optional): diff/push/pull with dry-run and undo, headless Luau verification, playtests, parametric 3D/GUI/World builders, character animation and VFX, token-saver mode, and safety guards.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
