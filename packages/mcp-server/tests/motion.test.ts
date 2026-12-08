@@ -304,6 +304,81 @@ describe("vfx engine", () => {
     assert.ok(bent >= 2, `expected bent beams to check, found ${bent}`);
   });
 
+  it("hits on the first frame: flashes start big and peak within ~one frame, rings expand fast then settle", () => {
+    const find = (preset: Parameters<typeof compileVfx>[0]["preset"], name: string): RojoModelNode => {
+      const all: RojoModelNode[] = [];
+      const visit = (n: RojoModelNode): void => {
+        all.push(n);
+        for (const c of n.children ?? []) visit(c);
+      };
+      visit(compileVfx({ preset }).model);
+      return all.find((n) => n.className === "ParticleEmitter" && n.name === name)!;
+    };
+    const keys = (n: RojoModelNode, prop: string): Array<[number, number]> => (n.properties?.[prop] as { NumberSequence: { keypoints: Array<{ time: number; value: number }> } }).NumberSequence.keypoints.map((k) => [k.time, k.value]);
+    const at = (kps: Array<[number, number]>, t: number): number => {
+      const i = kps.findIndex(([kt]) => kt >= t);
+      if (kps[i]![0] === t) return kps[i]![1];
+      const [t0, v0] = kps[i - 1]!;
+      const [t1, v1] = kps[i]!;
+      return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+    };
+    for (const [preset, name] of [["hit-spark", "Flash"], ["explosion", "Core"], ["impact-shockwave", "Flash"], ["poof", "Flash"]] as const) {
+      const size = keys(find(preset, name), "Size");
+      const peak = Math.max(...size.map(([, v]) => v));
+      assert.ok(size[0]![1] >= peak * 0.5, `${preset}.${name} starts at ${size[0]![1]} of ${peak}`);
+      assert.ok(size.find(([, v]) => v >= peak / 1.2 - 1e-9)![0] <= 0.15, `${preset}.${name} reaches full size within 15% of its life`);
+      assert.ok(at(keys(find(preset, name), "Transparency"), 0.25) <= 0.1, `${preset}.${name} holds bright through its first quarter`);
+    }
+    for (const [preset, name] of [["impact-shockwave", "Wave"], ["explosion", "Ring"], ["hit-spark", "Ring"], ["heal-pulse", "Ring"]] as const) {
+      const size = keys(find(preset, name), "Size");
+      const grown = (at(size, 0.35) - size[0]![1]) / (size[size.length - 1]![1] - size[0]![1]);
+      assert.ok(grown >= 0.7, `${preset}.${name}: ${Math.round(grown * 100)}% of its growth by 35% of its life (ease-out)`);
+    }
+  });
+
+  it("stages and dissolves the combat presets instead of popping layers on and off", () => {
+    const timeline = (preset: Parameters<typeof compileVfx>[0]["preset"]): Array<{ t: number; type: string; target?: string; prop?: string; to?: number; duration?: number }> =>
+      JSON.parse(String(compileVfx({ preset }).model.attributes!.RGbloxVfx)).timeline;
+    // slash-arc: a white-hot Core inside the coloured Arc; both widths reach 0 before each beam is disabled.
+    const slash = timeline("slash-arc");
+    for (const beam of ["Arc", "Core"]) {
+      const off = slash.find((e) => e.type === "disable" && e.target === beam)!.t;
+      for (const prop of ["Width0", "Width1"]) {
+        const tw = slash.find((e) => e.type === "tween" && e.target === beam && e.prop === prop);
+        assert.ok(tw && tw.to === 0 && tw.t + tw.duration! <= off, `${beam}.${prop} thins to 0 before ${beam} is disabled`);
+      }
+    }
+    // The tail (Width0) thins before the leading edge (Width1), so the arc reads as a swing.
+    const arcEnd = (prop: string): number => slash.filter((e) => e.target === "Arc" && e.prop === prop).map((e) => e.t + e.duration!)[0]!;
+    assert.ok(arcEnd("Width0") < arcEnd("Width1"));
+    // impact-shockwave: flash and ring on the hit, an echo ring, then the dust.
+    const slam = timeline("impact-shockwave");
+    const bursts = (tl: typeof slam, target: string): number[] => tl.filter((e) => e.type === "burst" && e.target === target).map((e) => e.t);
+    assert.deepEqual(bursts(slam, "Flash"), [0]);
+    assert.deepEqual(bursts(slam, "Wave"), [0, 0.09]);
+    assert.ok(bursts(slam, "Dust")[0]! > 0);
+    // explosion: smoke swells up behind the fire after the flash instead of covering the core on frame one.
+    const boom = compileVfx({ preset: "explosion" });
+    assert.ok(bursts(timeline("explosion"), "Smoke")[0]! > bursts(timeline("explosion"), "Core")[0]!);
+    const smoke = JSON.stringify(boom.model).match(/"name":"Smoke","className":"ParticleEmitter".*?"ZOffset":(-?[\d.]+)/);
+    assert.ok(smoke && Number(smoke[1]) < 0, "smoke sorts behind the fire");
+    assert.equal(boom.qa.estimatedPeakParticles, 1 + 14 + 12 + 30 + 1);
+  });
+
+  it("puts energy-beam's impact sparks on the beam's moving end", () => {
+    const all: RojoModelNode[] = [];
+    const visit = (n: RojoModelNode): void => {
+      all.push(n);
+      for (const c of n.children ?? []) visit(c);
+    };
+    visit(compileVfx({ preset: "energy-beam", scale: 2 }).model);
+    const ends = all.filter((n) => n.className === "Attachment" && n.attributes?.RGbloxEnd === true);
+    const pos = (n: RojoModelNode): number[] => (n.properties?.CFrame as { CFrame: { position: number[] } }).CFrame.position;
+    assert.equal(ends.length, 3);
+    assert.ok(ends.some((n) => n.children?.[0]?.name === "Impact"));
+    for (const e of ends) assert.deepEqual(pos(e), [0, 0, -40], "every end starts at the scaled beam end");
+  });
+
   it("applies palette, scale and intensity overrides", () => {
     const base = compileVfx({ preset: "campfire" });
     const big = compileVfx({ preset: "campfire", scale: 2, intensity: 2, palette: { primary: "#00ff00" } });
@@ -345,6 +420,97 @@ describe("vfx engine", () => {
     });
     for (const code of ["beam-missing-attachments", "trail-missing-attachments", "missing-scalability", "vfx-collision-waste", "oneshot-never-ends"]) {
       assert.ok(codes(raw.issues).includes(code), `${code}: got ${codes(raw.issues).join(",")}`);
+    }
+  });
+});
+
+describe("vfx QA peak particles (timeline-aware)", () => {
+  type Spec = Parameters<typeof compileVfx>[0];
+  const burst = (name: string, count: number, life: number) => ({ name, burst: count, rate: 0, lifetime: [life, life] as [number, number] });
+  const peak = (spec: Spec): number => compileVfx(spec).qa.estimatedPeakParticles;
+
+  it("adds bursts at different times while the earlier particles are still alive", () => {
+    const emitters = [burst("A", 100, 1), burst("B", 100, 1)];
+    assert.equal(peak({ emitters, duration: 2, timeline: [{ t: 0, type: "burst", target: "A" }, { t: 0.5, type: "burst", target: "B" }] }), 200);
+    // A burst that starts as another's particles expire does not overlap it (lifetimes are half-open).
+    assert.equal(peak({ emitters, duration: 2, timeline: [{ t: 0, type: "burst", target: "A" }, { t: 1, type: "burst", target: "B" }] }), 100);
+    // The same emitter burst twice (an echo ring) counts both waves.
+    assert.equal(peak({ emitters: [burst("Wave", 1, 0.45)], duration: 1, timeline: [{ t: 0, type: "burst", target: "Wave" }, { t: 0.09, type: "burst", target: "Wave" }] }), 2);
+    // fireworks: the rocket tail is still alive when the shell and glitter burst 0.62 s later.
+    assert.equal(compileVfx({ preset: "fireworks" }).qa.estimatedPeakParticles, 34 + 70 + 40 + 1);
+  });
+
+  it("uses each emitter's own lifetime", () => {
+    const emitters = [burst("Short", 50, 0.2), burst("Long", 80, 2), burst("Mid", 30, 0.5)];
+    const timeline = [
+      { t: 0, type: "burst" as const, target: "Short" },
+      { t: 0.1, type: "burst" as const, target: "Long" },
+      { t: 0.3, type: "burst" as const, target: "Mid" },
+    ];
+    // At 0.1 s: Short 50 + Long 80 = 130; at 0.3 s Short is gone: Long 80 + Mid 30 = 110.
+    assert.equal(peak({ emitters, duration: 2.5, timeline }), 130);
+  });
+
+  it("counts rate emitters only while they are enabled, ramping over one lifetime", () => {
+    const stream = { name: "Stream", rate: 100, lifetime: [0.5, 0.5] as [number, number], enabled: true };
+    // Enabled for 0.2 s of a 0.5 s lifetime: at most 100 x 0.2 = 20 alive, not 100 x 0.5.
+    assert.equal(peak({ emitters: [stream], duration: 1, timeline: [{ t: 0.2, type: "disable", target: "Stream" }] }), 20);
+    // A burst at 0.3 s meets the 20 stream particles still alive (they live until 0.5-0.7 s).
+    assert.equal(peak({ emitters: [stream, burst("Pop", 30, 1)], duration: 1, timeline: [{ t: 0.2, type: "disable", target: "Stream" }, { t: 0.3, type: "burst", target: "Pop" }] }), 50);
+    // A loop holds rate x lifetime; an emitter enabled later counts from then on.
+    assert.equal(peak({ emitters: [{ name: "Flames", rate: 40, lifetime: [1, 1] }], loop: true }), 40);
+    assert.equal(peak({ emitters: [{ name: "Late", rate: 50, lifetime: [1, 1], enabled: false }], loop: true, timeline: [{ t: 1, type: "enable", target: "Late" }] }), 50);
+    // A one-shot stops its emitters at its duration.
+    assert.equal(peak({ emitters: [{ name: "Brief", rate: 100, lifetime: [2, 2], enabled: true }], duration: 0.3 }), 30);
+  });
+
+  it("repeats looping bursts with every, as VfxPlayer does, and only in loops", () => {
+    const emitters = [burst("Pulse", 10, 1)];
+    const timeline = [{ t: 0, type: "burst" as const, target: "Pulse", every: 0.25 }];
+    assert.equal(peak({ emitters, loop: true, timeline }), 40);
+    assert.equal(peak({ emitters, duration: 2, timeline }), 10);
+  });
+
+  it("reports the peak per quality tier with the runtime's rounding and minQuality skips", () => {
+    const spec: Spec = {
+      emitters: [burst("Sparks", 25, 1), burst("Extra", 40, 1), { name: "Glow", rate: 50, lifetime: [1, 1] }],
+      loop: true,
+      scalability: { low: 0.4, medium: 0.7 },
+      timeline: [
+        { t: 0, type: "burst", target: "Sparks" },
+        { t: 0, type: "burst", target: "Extra", minQuality: "medium" },
+      ],
+    };
+    const qa = compileVfx(spec).qa;
+    assert.equal(qa.estimatedPeakParticles, 25 + 40 + 50);
+    // low: round(25 x 0.4) = 10, Extra skipped, 50 x 0.4 = 20; medium: round(17.5) = 18, 28, 35.
+    assert.deepEqual(qa.peakByQuality, { low: 30, medium: 81, high: 115 });
+    // A tiny burst never scales to nothing (VfxPlayer.scaledCount keeps at least one particle).
+    assert.deepEqual(compileVfx({ emitters: [burst("One", 1, 1)], duration: 1, scalability: { low: 0.1 }, timeline: [{ t: 0, type: "burst", target: "One" }] }).qa.peakByQuality, { low: 1, medium: 1, high: 1 });
+  });
+
+  it("handles large counts and dense repeats exactly and deterministically", () => {
+    const spec: Spec = {
+      emitters: [burst("Big1", 5000, 1), burst("Big2", 5000, 1), { name: "Flood", rate: 1000, lifetime: [2, 2] }, burst("Drizzle", 10, 3)],
+      loop: true,
+      timeline: [
+        { t: 3, type: "burst", target: "Big1" },
+        { t: 3.5, type: "burst", target: "Big2" },
+        { t: 0, type: "burst", target: "Drizzle", every: 1 / 64 },
+      ],
+    };
+    const first = compileVfx(spec).qa;
+    // At 3.5 s: both big bursts, the stream at its plateau (1000 x 2) and 3 x 64 overlapping drizzle waves of 10.
+    assert.equal(first.estimatedPeakParticles, 5000 + 5000 + 2000 + 1920);
+    assert.deepEqual(compileVfx(spec).qa, first);
+    assert.ok(codes(first.issues).includes("particle-budget"));
+  });
+
+  it("keeps every preset inside the phone budget on the low tier", () => {
+    for (const preset of VFX_PRESET_NAMES) {
+      const qa = compileVfx({ preset }).qa;
+      assert.ok(qa.peakByQuality.low <= qa.peakByQuality.medium && qa.peakByQuality.medium <= qa.peakByQuality.high, preset);
+      assert.ok(qa.peakByQuality.low <= 400, `${preset}: ${qa.peakByQuality.low} particles on the low tier`);
     }
   });
 });
@@ -484,20 +650,25 @@ print(require("@lune/serde").encode("json", out))
       writeFileSync(
         join(dir, "run.luau"),
         `local vfx = require("./Vfx")(nil)
-local beams, linked = 0, 0
+local beams, linked, ends = 0, 0, {}
 for _, d in vfx:GetDescendants() do
 	if d.ClassName == "Beam" then
 		beams += 1
 		if d.Attachment0 and d.Attachment1 then linked += 1 end
 	end
+	if d.ClassName == "Attachment" and d:GetAttribute("RGbloxEnd") == true then
+		local child = d:FindFirstChildWhichIsA("ParticleEmitter")
+		table.insert(ends, if child then child.Name else "beam-end")
+	end
 end
+table.sort(ends)
 local ks = require("./Anim")(nil)
 local keyframes, markers = 0, 0
 for _, d in ks:GetDescendants() do
 	if d.ClassName == "Keyframe" then keyframes += 1 end
 	if d.ClassName == "KeyframeMarker" then markers += 1 end
 end
-print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beams, linked = linked, ks = ks.ClassName, keyframes = keyframes, markers = markers, priority = tostring(ks.Priority) }))
+print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beams, linked = linked, ends = ends, ks = ks.ClassName, keyframes = keyframes, markers = markers, priority = tostring(ks.Priority) }))
 `,
       );
       const r = spawnSync(luneBin()!, ["run", join(dir, "run.luau")], { encoding: "utf8" });
@@ -506,6 +677,8 @@ print(require("@lune/serde").encode("json", { root = vfx.ClassName, beams = beam
       assert.equal(out.root, "Part");
       assert.equal(out.beams, 2);
       assert.equal(out.linked, 2);
+      // VfxPlayer moves every RGbloxEnd attachment to options.to: both beam ends and the Impact sparks.
+      assert.deepEqual(out.ends, ["Impact", "beam-end", "beam-end"]);
       assert.equal(out.ks, "KeyframeSequence");
       assert.ok(out.keyframes >= 5);
       assert.equal(out.markers, 3);

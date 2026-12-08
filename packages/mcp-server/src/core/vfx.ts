@@ -92,7 +92,7 @@ export interface EmitterSpec {
   trailLifetime?: number;
   minLength?: number;
   widthScale?: Curve;
-  /** Beam end that the player moves to `options.to` (lightning, lasers). */
+  /** Beam end, or a point particle emitter, that the player moves to `options.to` (lightning, lasers, their impact). */
   followTarget?: boolean;
   // shell
   shellShape?: "Ball" | "Cylinder" | "Block";
@@ -216,7 +216,10 @@ export interface VfxQA {
   duration: number;
   emitterCount: number;
   lightCount: number;
+  /** Most particles alive at once at full quality, from the timeline (bursts overlap within their lifetimes). */
   estimatedPeakParticles: number;
+  /** The same peak per VfxPlayer quality tier (scaled bursts and rates, minQuality events skipped). */
+  peakByQuality: Record<Quality, number>;
   timelineEvents: number;
   score: number;
   grade: "A" | "B" | "C" | "D" | "F";
@@ -255,6 +258,9 @@ const WHITE = "#ffffff";
 
 const burstAll = (names: string[]): TimelineEvent[] => names.map((n) => ({ t: 0, type: "burst", target: n }));
 
+/** Ease-out cubic: a shock front travels fast and slows as it spreads, rather than growing at a constant rate. */
+const easeOut = (x: number): number => 1 - (1 - x) ** 3;
+
 const RING = (name: string, color: ColorInput, from: number, to: number, life: number, flat = true): EmitterSpec => ({
   name,
   burst: 1,
@@ -262,13 +268,10 @@ const RING = (name: string, color: ColorInput, from: number, to: number, life: n
   lifetime: [life, life],
   speed: [0.01, 0.01],
   direction: "Top",
-  size: [
-    [0, from],
-    [1, to],
-  ],
+  size: [0, 0.15, 0.35, 0.6, 1].map((x) => [x, Math.round((from + (to - from) * easeOut(x)) * 1000) / 1000] as [number, number]),
   transparency: [
-    [0, 0.15],
-    [0.7, 0.6],
+    [0, 0.1],
+    [0.55, 0.55],
     [1, 1],
   ],
   color,
@@ -279,6 +282,7 @@ const RING = (name: string, color: ColorInput, from: number, to: number, life: n
   zOffset: 0.2,
 });
 
+/** Impact flash: at 60% of its size on the first frame, full size within ~one frame, held bright briefly, then fading. */
 const FLASH = (name: string, color: Gradient, peak: number, life = 0.12): EmitterSpec => ({
   name,
   burst: 1,
@@ -286,12 +290,13 @@ const FLASH = (name: string, color: Gradient, peak: number, life = 0.12): Emitte
   lifetime: [life, life * 1.3],
   speed: [0, 0],
   size: [
-    [0, peak * 0.2],
-    [0.4, peak],
-    [1, peak * 1.15],
+    [0, peak * 0.6],
+    [0.15, peak],
+    [1, peak * 1.2],
   ],
   transparency: [
     [0, 0],
+    [0.25, 0.1],
     [1, 1],
   ],
   color,
@@ -353,16 +358,17 @@ const AURA_BASE = (rate: number): EmitterSpec[] => [
 export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   "hit-spark": {
     family: "combat",
-    description: "Bright impact sparks with a flash and light pop for melee and bullet hits.",
+    description: "Bright impact sparks, a flash, a quick camera-facing ring that still reads at range, and a light pop for melee and bullet hits.",
     palette: { primary: "#ffd24d", secondary: "#ff7a1a", accent: WHITE },
     loop: false,
     duration: 0.5,
     emitters: [
       { name: "Sparks", generated: "dot", burst: 18, rate: 0, lifetime: [0.15, 0.35], speed: [18, 30], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.4]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, orientation: "VelocityParallel", drag: 6, acceleration: [0, -30, 0] },
       FLASH("Flash", "primary", 3),
+      RING("Ring", "accent", 0.4, 4.5, 0.16, false),
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
-    timeline: [{ t: 0, type: "sound", cue: "punch-hit" }, ...burstAll(["Sparks", "Flash"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }],
+    timeline: [{ t: 0, type: "sound", cue: "punch-hit" }, ...burstAll(["Sparks", "Flash", "Ring"]), { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }],
   },
   "slap-impact": {
     family: "combat",
@@ -380,32 +386,51 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "slash-arc": {
     family: "combat",
-    description: "Curved crescent slash (bent Beam) with a spark spray; plays facing the root's -Z.",
+    description: "Curved crescent slash (bent Beams: a coloured body around a white-hot core) with forward spark streaks; plays facing the root's -Z and thins tail-first, so it reads as a swing and leaves no sliver behind.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: false,
     duration: 0.45,
     emitters: [
-      { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.25, 1.4], segments: 24, transparency: [[0, 1], [0.5, 0], [1, 1]], color: [[0, "secondary"], [0.5, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: true },
-      { name: "Spray", burst: 10, rate: 0, offset: [0, 0, -2], lifetime: [0.2, 0.35], speed: [8, 14], spread: [60, 20], size: [[0, 0.3], [1, 0]], color: "primary", texture: "spark", lightEmission: 1, drag: 5 },
+      { name: "Arc", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.3, 1.6], segments: 24, transparency: [[0, 1], [0.5, 0.1], [0.85, 0.15], [1, 1]], color: [[0, "secondary"], [0.6, "primary"], [1, "primary"]], lightEmission: 0.7, faceCamera: true, enabled: true },
+      { name: "Core", type: "beam", from: [-3, 0, 0], to: [3, 0, 0], bend: "forward", curve: [3, -3], width: [0.05, 0.5], segments: 24, transparency: [[0, 1], [0.55, 0], [0.9, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Spray", generated: "dot", burst: 10, rate: 0, offset: [0, 0, -2], direction: "Front", lifetime: [0.15, 0.3], speed: [14, 24], spread: [30, 30], size: [[0, 0.3], [1, 0]], squash: [[0, -1.2], [1, -0.4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 6 },
     ],
-    timeline: [{ t: 0, type: "sound", cue: "sword-slash" }, { t: 0, type: "burst", target: "Spray" }, { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" }, { t: 0.25, type: "disable", target: "Arc" }],
+    timeline: [
+      { t: 0, type: "sound", cue: "sword-slash" },
+      { t: 0, type: "burst", target: "Spray" },
+      { t: 0.03, type: "tween", target: "Core", prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
+      { t: 0.03, type: "tween", target: "Core", prop: "Width1", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
+      { t: 0.05, type: "tween", target: "Arc", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+      { t: 0.05, type: "tween", target: "Arc", prop: "Width1", to: 0, duration: 0.22, easing: "Quad", direction: "In" },
+      { t: 0.17, type: "disable", target: "Core" },
+      { t: 0.3, type: "disable", target: "Arc" },
+    ],
   },
   "impact-shockwave": {
     family: "combat",
-    description: "Ground slam: flat expanding ring, radial dust and debris, camera shake.",
+    description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
     palette: { primary: "#ffe9b0", secondary: "#a08060", accent: WHITE },
     loop: false,
     duration: 1.0,
     emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 5, 0.14), offset: [0, 0.8, 0] },
       RING("Wave", "primary", 1, 14, 0.45),
-      { name: "Dust", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [1, 3]], transparency: [[0, 0.3], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3 },
-      { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", burst: 16, rate: 0, lifetime: [0.6, 0.9], speed: [6, 10], spread: [85, 85], direction: "Top", size: [[0, 1.2], [0.3, 2.4], [1, 3.2]], transparency: [[0, 0.35], [0.4, 0.5], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 3, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0] },
+      { name: "Debris", burst: 12, rate: 0, lifetime: [0.5, 0.8], speed: [12, 20], spread: [50, 50], direction: "Top", size: [[0, 0.3], [1, 0.1]], color: "secondary", texture: "spark", acceleration: [0, -50, 0], lightInfluence: 1, rotation: [0, 360], rotSpeed: [-360, 360] },
     ],
-    timeline: [{ t: 0, type: "sound", cue: "hit-heavy" }, ...burstAll(["Wave", "Dust", "Debris"]), { t: 0, type: "shake", magnitude: 0.45, duration: 0.3, frequency: 18 }],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 1, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "hit-heavy" },
+      ...burstAll(["Flash", "Wave", "Debris"]),
+      { t: 0.04, type: "burst", target: "Dust" },
+      { t: 0.09, type: "burst", target: "Wave" },
+      { t: 0, type: "flash", target: "Pop", brightness: 2.5, duration: 0.2 },
+      { t: 0, type: "shake", magnitude: 0.45, duration: 0.3, frequency: 18 },
+    ],
   },
   explosion: {
     family: "combat",
-    description: "Layered explosion: core flash, fireball, debris sparks, rolling smoke, ground ring, light and shake.",
+    description: "Layered explosion: core flash, rising fireball, debris sparks, ground ring, light and shake, then rolling smoke that swells up behind the fire as it fades.",
     palette: { primary: "#ffb03a", secondary: "#ff4a12", accent: "#fff6d8" },
     loop: false,
     duration: 1.2,
@@ -413,13 +438,13 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     emitters: [
       FLASH("Core", [[0, "accent"], [0.3, "primary"], [1, "secondary"]], 9, 0.25),
-      { name: "Fireball", burst: 14, rate: 0, lifetime: [0.5, 0.9], speed: [8, 16], spread: [180, 180], size: [[0, 3], [0.4, 6], [1, 2]], transparency: [[0, 0], [0.7, 0.4], [1, 1]], color: [[0, "primary"], [0.5, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.8, rotSpeed: [-120, 120], rotation: [0, 360], drag: 4 },
-      { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [1, 9]], transparency: [[0, 0.25], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2 },
+      { name: "Fireball", burst: 14, rate: 0, lifetime: [0.5, 0.9], speed: [8, 16], spread: [180, 180], size: [[0, 3], [0.4, 6], [1, 2]], transparency: [[0, 0], [0.7, 0.4], [1, 1]], color: [[0, "primary"], [0.5, "secondary"], [1, "#3a2a22"]], texture: "fire", lightEmission: 0.8, rotSpeed: [-120, 120], rotation: [0, 360], drag: 4, acceleration: [0, 4, 0], zOffset: 0.3 },
+      { name: "Smoke", generated: "smoke-puff", burst: 12, rate: 0, lifetime: [1.4, 2], speed: [4, 8], spread: [180, 180], size: [[0, 3], [0.3, 7], [1, 9.5]], transparency: [[0, 1], [0.12, 0.3], [1, 1]], color: "#4a4440", texture: "smoke-dense", lightInfluence: 1, rotSpeed: [-40, 40], rotation: [0, 360], acceleration: [0, 3, 0], drag: 2, zOffset: -0.5 },
       { name: "Debris", burst: 30, rate: 0, lifetime: [0.6, 1.2], speed: [25, 45], spread: [180, 180], size: [[0, 0.4], [1, 0]], squash: [[0, -1], [1, -0.2]], color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, orientation: "VelocityParallel", acceleration: [0, -40, 0], drag: 1 },
       RING("Ring", "primary", 2, 22, 0.5),
     ],
     lights: [{ name: "Blast", color: "primary", brightness: 0, range: 24 }],
-    timeline: [{ t: 0, type: "sound", cue: "explosion" }, ...burstAll(["Core", "Fireball", "Smoke", "Debris", "Ring"]), { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }],
+    timeline: [{ t: 0, type: "sound", cue: "explosion" }, ...burstAll(["Core", "Fireball", "Debris", "Ring"]), { t: 0.1, type: "burst", target: "Smoke" }, { t: 0, type: "flash", target: "Blast", brightness: 6, duration: 0.45 }, { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }],
   },
   "muzzle-flash": {
     family: "combat",
@@ -545,7 +570,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "energy-beam": {
     family: "scifi",
-    description: "Looping laser between the root and options.to: core beam, glow beam, end sparks and light.",
+    description: "Looping laser between the root and options.to: core beam, glow beam, a source glow, spark streaks splashing where it lands (they follow options.to) and a flickering light.",
     palette: { primary: "#4dfcff", secondary: "#2a6bff", accent: WHITE },
     loop: true,
     duration: 0,
@@ -553,6 +578,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { name: "CoreBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [0.35, 0.35], segments: 2, color: "accent", lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
       { name: "GlowBeam", type: "beam", from: [0, 0, 0], to: [0, 0, -20], width: [1.4, 1.4], segments: 2, color: "primary", transparency: 0.55, lightEmission: 1, faceCamera: true, followTarget: true, enabled: true },
       { name: "Source", rate: 20, lifetime: [0.2, 0.3], speed: [2, 4], spread: [180, 180], size: [[0, 0.5], [1, 0]], color: "primary", texture: "glow", lightEmission: 1 },
+      { name: "Impact", generated: "dot", rate: 24, offset: [0, 0, -20], followTarget: true, lifetime: [0.15, 0.3], speed: [5, 10], spread: [180, 180], size: [[0, 0.35], [1, 0]], squash: [[0, -1.2], [1, -0.3]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
     ],
     lights: [{ name: "Light", color: "primary", brightness: 2, range: 10, enabled: true }],
     timeline: [{ t: 0, type: "flicker", target: "Light", amount: 0.15, every: 0.05 }],
@@ -731,7 +757,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: bright Trail on the target, start puff and speed sparks. Attach to the HumanoidRootPart.",
+    description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
@@ -739,8 +765,9 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     emitters: [
       { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
       { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
+      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
     ],
-    timeline: [{ t: 0, type: "burst", target: "Puff" }, { t: 0.35, type: "disable", target: "Streak" }],
+    timeline: [{ t: 0, type: "burst", target: "Puff" }, { t: 0, type: "burst", target: "Sparks" }, { t: 0.35, type: "disable", target: "Streak" }],
   },
   "footstep-dust": {
     family: "movement",
@@ -1176,7 +1203,7 @@ function emitterNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
         { name: `${e.name}VolumeWeld`, className: "WeldConstraint", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-volume` } },
       ];
     }
-    return [{ name: `${e.name}Att`, className: "Attachment", properties: { CFrame: cf(scaleVec(e.offset, s)) }, children: [node] }];
+    return [{ name: `${e.name}Att`, className: "Attachment", ...(e.followTarget ? { attributes: { RGbloxEnd: true } } : {}), properties: { CFrame: cf(scaleVec(e.offset, s)) }, children: [node] }];
   }
   if (type === "shell") {
     const size = scaleVec(e.shellSize ?? [6, 6, 6], s);
@@ -1427,13 +1454,98 @@ function seqMax(v: unknown): number {
   return typeof v === "number" ? v : 0;
 }
 
+interface PeakEvent {
+  t: number;
+  type: string;
+  target?: string;
+  count?: number;
+  every?: number;
+  minQuality?: string;
+}
+
+const QUALITY_RANK: Record<Quality, number> = { low: 1, medium: 2, high: 3 };
+
+/** VfxPlayer.scaledCount: a burst scaled by a quality multiplier, never below one particle. */
+function scaledCount(count: number, mult: number): number {
+  return count <= 0 ? 0 : Math.max(1, Math.floor(count * mult + 0.5));
+}
+
+/**
+ * Most particles alive at once, from the timeline VfxPlayer plays at a quality tier (`mult`, `rank`). A burst lives
+ * for its emitter's longest lifetime, so bursts at different times overlap; a looping burst with `every` repeats; a
+ * rate emitter holds up to rate x lifetime particles while enabled, ramping up and draining over one lifetime. The
+ * count is a step-and-ramp function of time, so its maximum lies at a burst start or end or a ramp corner: one sorted
+ * sweep over those instants finds it exactly.
+ */
+function estimatePeak(particles: RojoModelNode[], timeline: PeakEvent[], loop: boolean, duration: number, mult: number, rank: number): number {
+  const byName = new Map<string, RojoModelNode>();
+  for (const p of particles) if (p.name && !byName.has(p.name)) byName.set(p.name, p);
+  const events = timeline.filter((ev) => (QUALITY_RANK[ev.minQuality as Quality] ?? 1) <= rank);
+  const life = (p: RojoModelNode): number => Math.max(0, rangeMax(p.properties?.Lifetime));
+  const repeats = (ev: PeakEvent): number => (loop && typeof ev.every === "number" && ev.every > 0 ? ev.every : 0);
+  const maxLife = Math.max(0, ...particles.map(life));
+  const horizon = Math.max(0, ...events.map((ev) => ev.t ?? 0)) + maxLife + Math.max(0, ...events.map(repeats));
+
+  // Step changes: +count when a burst fires, -count when its particles expire (lifetimes are half-open).
+  const steps: Array<{ t: number; d: number }> = [];
+  for (const ev of events) {
+    const p = ev.type === "burst" && ev.target ? byName.get(ev.target) : undefined;
+    if (!p) continue;
+    const n = scaledCount(Number(ev.count ?? 10), mult);
+    const l = life(p);
+    if (n <= 0 || l <= 0) continue;
+    const every = repeats(ev);
+    const t0 = Math.max(0, ev.t ?? 0);
+    const times = every > 0 ? Math.min(10_000, Math.floor((horizon - t0) / every) + 1) : 1;
+    for (let k = 0; k < times; k++) steps.push({ t: t0 + k * every, d: n }, { t: t0 + k * every + l, d: -n });
+  }
+
+  // Rate emitters: windows in which they are enabled. VfxPlayer disables every emitter at a one-shot's duration; with
+  // no positive duration (a hand-made part, or a one-shot QA flags as never ending) nothing stops them.
+  const streams: Array<{ rate: number; life: number; on: number; off: number }> = [];
+  for (const p of particles) {
+    const rate = Number(p.properties?.Rate ?? 0) * mult;
+    const l = life(p);
+    if (!(rate > 0) || l <= 0) continue;
+    const toggles = events.filter((ev) => (ev.type === "enable" || ev.type === "disable") && ev.target === p.name).sort((a, b) => a.t - b.t);
+    const end = loop || !(duration > 0) ? Infinity : duration;
+    let since: number | undefined = p.properties?.Enabled !== false ? 0 : undefined;
+    for (const ev of toggles) {
+      if (ev.type === "enable" && since === undefined) since = ev.t;
+      else if (ev.type === "disable" && since !== undefined && repeats(ev) === 0) {
+        streams.push({ rate, life: l, on: since, off: Math.min(end, ev.t) });
+        since = undefined;
+      }
+    }
+    if (since !== undefined) streams.push({ rate, life: l, on: since, off: end });
+  }
+  const live = (t: number): number => {
+    let sum = 0;
+    for (const s of streams) sum += s.rate * Math.max(0, Math.min(t, s.off) - Math.max(s.on, t - s.life));
+    return sum;
+  };
+  for (const s of streams) for (const t of [s.on, s.on + s.life, s.off, s.off + s.life]) if (Number.isFinite(t)) steps.push({ t, d: 0 });
+
+  steps.sort((a, b) => a.t - b.t);
+  let bursts = 0;
+  let peak = 0;
+  for (let i = 0; i < steps.length; ) {
+    const t = steps[i]!.t;
+    const ramps = live(t);
+    peak = Math.max(peak, bursts + ramps); // just before t: particles expiring at t still count
+    for (; i < steps.length && steps[i]!.t === t; i++) bursts += steps[i]!.d;
+    peak = Math.max(peak, bursts + ramps); // at t: bursts firing at t count
+  }
+  return Math.round(peak);
+}
+
 export function analyzeVfx(root: RojoModelNode): VfxQA {
   const issues: VfxIssue[] = [];
   const name = root.name ?? "Vfx";
   const add = (severity: VfxIssue["severity"], code: string, target: string, message: string): void => {
     issues.push({ severity, code, target, message });
   };
-  let meta: { loop?: boolean; duration?: number; timeline?: Array<{ t: number; type: string; target?: string; count?: number }>; scalability?: Record<string, number> } = {};
+  let meta: { loop?: boolean; duration?: number; timeline?: PeakEvent[]; scalability?: Record<string, number> } = {};
   const raw = root.attributes?.RGbloxVfx;
   if (typeof raw === "string") {
     try {
@@ -1459,15 +1571,16 @@ export function analyzeVfx(root: RojoModelNode): VfxQA {
   const loop = meta.loop === true;
   const duration = Number(meta.duration ?? 0);
 
-  const burstAt = new Map<number, number>();
-  for (const ev of timeline) if (ev.type === "burst") burstAt.set(ev.t, (burstAt.get(ev.t) ?? 0) + Number(ev.count ?? 0));
-  let continuous = 0;
-  for (const p of particles) {
-    const rate = Number(p.properties?.Rate ?? 0);
-    const on = p.properties?.Enabled !== false;
-    if (on || timeline.some((ev) => ev.type === "enable" && ev.target === p.name)) continuous += rate * rangeMax(p.properties?.Lifetime);
-  }
-  const peak = Math.round(continuous + Math.max(0, ...burstAt.values()));
+  const peak = estimatePeak(particles, timeline, loop, duration, 1, QUALITY_RANK.high);
+  const tierMult = (q: Quality): number => {
+    const m = meta.scalability?.[q];
+    return typeof m === "number" ? Math.min(1, Math.max(0, m)) : 1;
+  };
+  const peakByQuality = {
+    low: estimatePeak(particles, timeline, loop, duration, tierMult("low"), QUALITY_RANK.low),
+    medium: estimatePeak(particles, timeline, loop, duration, tierMult("medium"), QUALITY_RANK.medium),
+    high: estimatePeak(particles, timeline, loop, duration, tierMult("high"), QUALITY_RANK.high),
+  };
   if (peak > 1200) add("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
   else if (peak > 400) add("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
 
@@ -1524,6 +1637,7 @@ export function analyzeVfx(root: RojoModelNode): VfxQA {
     emitterCount: emitters.length,
     lightCount: lights.length,
     estimatedPeakParticles: peak,
+    peakByQuality,
     timelineEvents: timeline.length,
     score,
     grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F",
