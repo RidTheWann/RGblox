@@ -1076,7 +1076,7 @@
     },
     {
       "name": "vfx_build",
-      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, 8 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
+      "description": "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 37 presets, 14 mutation-aura variants, 10 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1085,10 +1085,11 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets.",
+            "description": "build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets.",
             "type": "string",
             "enum": [
               "build",
+              "preview",
               "runtime",
               "inspect",
               "textures",
@@ -1124,6 +1125,7 @@
               "level-up",
               "confetti",
               "mutation-aura",
+              "power-aura",
               "dash-trail",
               "footstep-dust",
               "weapon-trail",
@@ -1148,7 +1150,9 @@
               "shard",
               "leaf",
               "smoke-puff",
-              "flame"
+              "flame",
+              "spike",
+              "bolt"
             ]
           },
           "asset": {
@@ -1220,8 +1224,42 @@
             "type": "boolean"
           },
           "file": {
-            "description": "mode=inspect: .model.json path inside the project.",
+            "description": "mode=inspect or preview: .model.json path inside the project.",
             "type": "string"
+          },
+          "times": {
+            "description": "mode=preview: frame times in seconds (default: 5 across a one-shot, 4 across a loop).",
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "view": {
+            "description": "mode=preview: camera (default game: behind and above, as a player sees it).",
+            "type": "string",
+            "enum": [
+              "game",
+              "front",
+              "side",
+              "top"
+            ]
+          },
+          "quality": {
+            "description": "mode=preview: VfxPlayer quality tier (default high; low shows phones).",
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "ground": {
+            "description": "mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure).",
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#"

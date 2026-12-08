@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 36 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 37 presets (combat, magic, sci-fi, environment, rewards, movement), generated texture sheets, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -25,20 +25,25 @@ scales and cleans it up.
 2. `vfx_build mode="presets"`: presets with families, aura variants, textures, emitter types, timeline events, QA rules.
 3. Dry run: `preset` (+ `variant` for `mutation-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
-4. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
+4. Look at it: `vfx_build mode="preview"` with the same arguments returns PNG frames across the effect (one-shots)
+   or its steady loop, seen from behind the player (`view`: `game`, `front`, `side`, `top`; `ground: 0` for effects
+   played on the floor; `quality: "low"` for phones; `times` to pick frames; `file` and `name` for a written
+   template). Judge timing, layering, silhouette and colour, revise, look again. It approximates Roblox's renderer
+   (notes list what it leaves out), so it does not replace the Play check below.
+5. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
    system's QA grade, emitters, lights and peak particles (`peakByQuality.low` for phones), and that `write: true`
    with the same arguments writes it. Grade `A` is a technical check, not proof the effect looks right: say the
    visual acceptance below is still to be checked in Play.
    Then `write: true` once the user wants the files. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau
    builder in script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
-5. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
+6. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
    cosmetic VFX on clients; the server fires a RemoteEvent with a position, not the effect itself. A loop returns a
    handle: keep it and call `handle.stop()` when its owner goes. For phones, call `VfxPlayer.autoQuality()` once on the
    client: it picks the low, medium or high tier from the player's graphics level, and the low tier scales bursts and
    rates by `scalability.low` (0.5 unless set) and skips timeline events marked `minQuality`; `setBudget(n)` caps how
    many systems play at once.
-6. Marker-driven VFX: `anim_build mode="graph"` maps animation markers to presets (`Hit` -> `hit-spark@RightHand`).
-7. `/rgblox:push` (dry run first), then playtest. RGblox beams and glow render in Studio and are used in a live game
+7. Marker-driven VFX: `anim_build mode="graph"` maps animation markers to presets (`Hit` -> `hit-spark@RightHand`).
+8. `/rgblox:push` (dry run first), then playtest. RGblox beams and glow render in Studio and are used in a live game
    (owner report R2); culling, shake and quality tiers are not yet checked there (`docs/VERIFY-ON-DESKTOP.md` step 14).
 
 ## Picking presets
@@ -49,10 +54,11 @@ scales and cleans it up.
 | Status effects | `stun-stars` (on the Head), `burn`, `electric-shock`, `poison-cloud` |
 | Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` (fly it with `VfxPlayer.projectile`), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
 | Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
+| Power-up, transformation | `power-aura`: an anime power-up aura on a character (sharp spike sheath fanning out, foot fan, lightning over the body, debris, ground ring); gold with blue lightning by default, `palette` `{"primary":"#5fe3ff","secondary":"#1f6bff","accent":"#ffffff"}` for a blue one (`accent` colours the lightning). Its spikes and arcs need the `spike` and `bolt` sheets recorded (below) |
 | Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport` |
 | Ambience | `campfire`, `fireflies`, `water-splash`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them); they follow `Workspace.GlobalWind` |
 | Spawning, items | `poof` (pets, NPCs, items appearing), `loot-beam` (drops; recolour per rarity), `fireworks` |
-| Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`) |
+| Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`): a power-up flame sheath with its own signature per variant; give small pets a smaller `scale` |
 | Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle) |
 
 Looping presets (auras, portal, shield, poison cloud, fireball, campfire, weather, energy beam, weapon trail) run until
@@ -66,15 +72,15 @@ impact. Stopping the returned handle cancels the impact. Damage stays on the ser
 
 ## Generated textures
 
-Built-in particle textures are a short list. `vfx_build mode="textures"` renders eight more (ADR-016): `star`,
-`dot`, `droplet`, `ring`, `shard`, `leaf` (random variants), `smoke-puff` (plays once over a particle's life) and
-`flame` (loops, kept upright). Each is one flipbook sheet, because a ParticleEmitter cannot use part of an image.
+Built-in particle textures are a short list. `vfx_build mode="textures"` renders ten more (ADR-016, ADR-030): `star`,
+`dot`, `droplet`, `ring`, `shard`, `leaf`, `bolt` (lightning arcs; random variants), `spike` (barbed flame spikes,
+random variants kept upright), `smoke-puff` (plays once over a particle's life) and `flame` (loops, kept upright). Each is one flipbook sheet, because a ParticleEmitter cannot use part of an image.
 
 1. `vfx_build mode="textures" write=true` writes `assets/vfx/textures/<name>.png` and `vfx-textures.json`.
 2. The owner uploads each PNG (Asset Manager > Import) and gives you its image id (not a decal id).
 3. `vfx_build mode="textures" texture="flame" asset="rbxassetid://<id>" write=true` records it; the id is kept only
    while the pixels match.
-4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`, set on 24 preset emitters) use it with its
+4. Rebuild the effects: emitters that name a sheet (`generated: "flame"`, set on 36 preset emitters) use it with its
    flipbook settings; unrecorded sheets fall back to the built-in texture.
 
 ## Design rules
@@ -90,8 +96,8 @@ Built-in particle textures are a short list. `vfx_build mode="textures"` renders
 - Use `palette` instead of editing colors per emitter, so one preset serves every team, element or rarity.
 - An upgrade covers everything it names: "upgrade all mutation VFX" means every `mutation-aura` variant the game uses,
   each reworked with the craft in these rules (layers, timing, motion, colour hierarchy, its own signature) through
-  `system` overrides, not a recolour. Report each one with its QA grade and peak, and say its look still needs a Play
-  check.
+  `system` overrides, not a recolour. Report each one with its QA grade, peak and preview, and say its look still
+  needs a Play check.
 - Budget: under about 400 live particles per system on phones, at most 2 lights, no shadows, 10 emitters at most.
 - Streaks: with `orientation: "VelocityParallel"` use a negative `squash`; a positive one squeezes the particle along
   its travel. Wind: `windAffectsDrag` needs a `drag` above 0, and drag slows falling particles, so add downward

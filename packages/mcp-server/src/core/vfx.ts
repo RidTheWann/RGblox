@@ -191,6 +191,7 @@ export type VfxPresetName =
   | "level-up"
   | "confetti"
   | "mutation-aura"
+  | "power-aura"
   | "dash-trail"
   | "footstep-dust"
   | "weapon-trail"
@@ -281,6 +282,188 @@ const RING = (name: string, color: ColorInput, from: number, to: number, life: n
   ...(flat ? { orientation: "VelocityPerpendicular" as const } : {}),
   zOffset: 0.2,
 });
+
+/** A mutation-aura variant: palette and flame rate, plus the layers that give it its own signature. */
+interface AuraVariant {
+  palette: Required<VfxPalette>;
+  rate?: number;
+  light?: number;
+  extra?: EmitterSpec[];
+  /** Colour of the flame tongues over their life. */
+  gradient?: Array<[number, ColorInput]>;
+  /** Overrides merged into the flame tongues (`Aura`). */
+  flame?: Partial<EmitterSpec>;
+  /** Rate of short electric streaks around the body; none when absent. */
+  crackle?: number;
+  /** Period in seconds of the ground ring and flame surge; none when absent. */
+  pulse?: number;
+  /** Light flicker amount (default 0.2). */
+  flicker?: number;
+}
+
+/**
+ * Mutation aura: a power-up flame sheath around the body. Fire tongues rise from the cylinder surface, stretched along
+ * their travel; a soft inner glow sits behind them, wider wisps give the silhouette volume, sparkles drift. Optional
+ * layers: crackling streaks, and a ground ring that pulses with a surge of flame.
+ */
+const MUTATION_AURA = (v: Omit<AuraVariant, "palette" | "light" | "extra">): { emitters: EmitterSpec[]; timeline: TimelineEvent[] } => {
+  const rate = v.rate ?? 20;
+  const emitters: EmitterSpec[] = [
+    {
+      name: "Aura",
+      rate,
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.45, 0.75],
+      speed: [4, 7],
+      spread: [8, 8],
+      acceleration: [0, 6, 0],
+      drag: 1,
+      size: [
+        [0, 0.9],
+        [0.25, 1.8],
+        [1, 0.35],
+      ],
+      transparency: [
+        [0, 1],
+        [0.12, 0.2],
+        [0.6, 0.45],
+        [1, 1],
+      ],
+      squash: [
+        [0, -0.4],
+        [0.5, -1],
+        [1, -1.6],
+      ],
+      orientation: "VelocityParallel",
+      color: v.gradient ?? [
+        [0, "accent"],
+        [0.3, "primary"],
+        [1, "secondary"],
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      lockedToPart: true,
+      ...v.flame,
+    },
+    {
+      name: "Core",
+      rate: 6,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      direction: "Top",
+      lifetime: [0.5, 0.8],
+      speed: [0.5, 1.5],
+      size: [
+        [0, 2.2],
+        [0.5, 3],
+        [1, 2.4],
+      ],
+      transparency: [
+        [0, 1],
+        [0.3, 0.65],
+        [1, 1],
+      ],
+      color: [
+        [0, "accent"],
+        [1, "primary"],
+      ],
+      texture: "glow",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -1,
+      lockedToPart: true,
+    },
+    {
+      name: "Wisps",
+      rate: Math.round(rate / 2),
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.6, 0.9],
+      speed: [3, 5],
+      spread: [12, 12],
+      acceleration: [0, 4, 0],
+      size: [
+        [0, 1.8],
+        [0.4, 2.8],
+        [1, 0.8],
+      ],
+      transparency: [
+        [0, 1],
+        [0.2, 0.55],
+        [0.7, 0.75],
+        [1, 1],
+      ],
+      squash: [
+        [0, -0.3],
+        [1, -1],
+      ],
+      orientation: "VelocityParallel",
+      color: [
+        [0, "primary"],
+        [1, "secondary"],
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -0.5,
+      lockedToPart: true,
+    },
+    {
+      name: "Sparkles",
+      rate: Math.round(rate / 3),
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.6, 1.1],
+      speed: [0.5, 1.2],
+      spread: [180, 180],
+      size: [
+        [0, 0.25],
+        [0.5, 0.35],
+        [1, 0],
+      ],
+      rotSpeed: [-180, 180],
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true,
+    },
+  ];
+  const timeline: TimelineEvent[] = [{ t: 0, type: "flicker", target: "Glow", amount: v.flicker ?? 0.2, every: 0.08 }];
+  if (v.crackle) {
+    emitters.push({
+      name: "Crackle",
+      rate: v.crackle,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.06, 0.14],
+      speed: [12, 20],
+      spread: [180, 180],
+      drag: 8,
+      size: [
+        [0, 0.3],
+        [1, 0],
+      ],
+      squash: [
+        [0, -2],
+        [1, -1],
+      ],
+      orientation: "VelocityParallel",
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true,
+    });
+  }
+  if (v.pulse) {
+    emitters.push({ ...RING("Pulse", "primary", 1.5, 8, 0.6), offset: [0, -2, 0] });
+    timeline.push({ t: 0, type: "burst", target: "Pulse", count: 1, every: v.pulse }, { t: 0, type: "burst", target: "Aura", count: Math.round(rate / 4), every: v.pulse });
+  }
+  return { emitters, timeline };
+};
 
 /** Impact flash: at 60% of its size on the first frame, full size within ~one frame, held bright briefly, then fading. */
 const FLASH = (name: string, color: Gradient, peak: number, life = 0.12): EmitterSpec => ({
@@ -746,15 +929,175 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "mutation-aura": {
     family: "reward",
-    description: "Looping rarity/mutation aura for pets, items and units; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
+    description: "Looping power-up aura for pets, items and units: rising flame sheath, inner glow, crackle and a pulsing ground ring; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
     palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
     loop: true,
     duration: 0,
     size: [4, 4, 4],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
-    emitters: AURA_BASE(20),
+    ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
   },
+  "power-aura": (() => {
+    // The mutation-aura sheath, scaled to a character and drawn with sharp spikes; around it, low spikes fanning out at
+    // the feet, lightning crawling over the body, rock debris lifting off the ground and fast rising motes.
+    const sheath = MUTATION_AURA({
+      rate: 30,
+      pulse: 0.7,
+      crackle: 10,
+      flicker: 0.3,
+      gradient: [
+        [0, WHITE],
+        [0.12, "primary"],
+        [1, "secondary"],
+      ],
+      flame: {
+        generated: "spike",
+        lifetime: [0.28, 0.45],
+        speed: [5, 8],
+        spread: [32, 32],
+        acceleration: [0, 8, 0],
+        drag: 1.5,
+        size: [
+          [0, 1.6],
+          [0.2, 3.4],
+          [1, 2.2],
+        ],
+        squash: [
+          [0, -0.3],
+          [0.5, -0.7],
+          [1, -1.1],
+        ],
+        transparency: [
+          [0, 1],
+          [0.1, 0.35],
+          [0.6, 0.55],
+          [1, 1],
+        ],
+      },
+    });
+    return {
+      family: "magic",
+      description:
+        "Looping anime power-up aura for a character: a towering sheath of sharp flame spikes, spikes fanning out at the feet, lightning crawling over the body, rising debris and motes, a pulsing ground ring. Gold with blue lightning by default; recolour with palette (accent colours the lightning). Attach to the HumanoidRootPart.",
+      palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: "#7fd8ff" },
+      loop: true,
+      duration: 0,
+      size: [3, 5, 3],
+      cullDistance: 300,
+      scalability: { low: 0.4, medium: 0.7, high: 1 },
+      emitters: [
+        ...sheath.emitters.map((e): EmitterSpec => {
+          if (e.name === "Pulse") return { ...RING("Pulse", "primary", 2, 9, 0.6), offset: [0, -2.8, 0] };
+          if (e.name === "Core") return { ...e, size: [[0, 3.4], [0.5, 4.6], [1, 3.8]], transparency: [[0, 1], [0.3, 0.8], [1, 1]] };
+          if (e.name === "Wisps") return { ...e, transparency: [[0, 1], [0.2, 0.8], [1, 1]] };
+          return e;
+        }),
+        {
+          name: "Fan",
+          generated: "spike",
+          rate: 14,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [0.18, 0.32],
+          speed: [12, 18],
+          spread: [75, 75],
+          drag: 5,
+          size: [
+            [0, 1],
+            [0.3, 2.4],
+            [1, 1.4],
+          ],
+          squash: [
+            [0, -1],
+            [1, -1.8],
+          ],
+          transparency: [
+            [0, 0.6],
+            [0.15, 0.35],
+            [1, 1],
+          ],
+          orientation: "VelocityParallel",
+          color: [
+            [0, WHITE],
+            [0.3, "primary"],
+            [1, "secondary"],
+          ],
+          texture: "fire",
+          lightEmission: 1,
+          lockedToPart: true,
+        },
+        {
+          name: "Arcs",
+          generated: "bolt",
+          rate: 28,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          lifetime: [0.08, 0.16],
+          speed: [0, 0],
+          size: [
+            [0, 1.8],
+            [1, 2.2],
+          ],
+          transparency: [
+            [0, 0],
+            [0.7, 0.2],
+            [1, 1],
+          ],
+          rotation: [0, 360],
+          color: "accent",
+          texture: "spark",
+          lightEmission: 1,
+          lightInfluence: 0,
+          zOffset: 1,
+          lockedToPart: true,
+        },
+        {
+          name: "Debris",
+          generated: "shard",
+          rate: 3,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [1.2, 1.8],
+          speed: [3, 5],
+          spread: [35, 35],
+          drag: 1,
+          size: 0.3,
+          transparency: [
+            [0, 0],
+            [0.8, 0],
+            [1, 1],
+          ],
+          rotation: [0, 360],
+          rotSpeed: [-90, 90],
+          color: "#a89a8a",
+          texture: "spark",
+          lightInfluence: 1,
+        },
+        {
+          name: "Motes",
+          generated: "dot",
+          rate: 6,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          direction: "Top",
+          lifetime: [0.8, 1.3],
+          speed: [4, 7],
+          spread: [10, 10],
+          size: [
+            [0, 0.18],
+            [1, 0],
+          ],
+          color: "primary",
+          texture: "spark",
+          lightEmission: 1,
+          lockedToPart: true,
+        },
+      ],
+      lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
+      timeline: sheath.timeline,
+    } satisfies PresetDef;
+  })(),
   "dash-trail": {
     family: "movement",
     description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
@@ -936,35 +1279,105 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
 };
 
-/** Variants for `mutation-aura` (palette + optional extra emitter). */
-export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate?: number; light?: number; extra?: EmitterSpec[]; gradient?: Array<[number, ColorInput]> }> = {
-  common: { palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE }, rate: 10, light: 0.4 },
-  uncommon: { palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" }, rate: 14, light: 0.7 },
-  rare: { palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" }, rate: 18, light: 0.9 },
-  epic: { palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" }, rate: 22, light: 1.1 },
+/**
+ * Variants for `mutation-aura`. Every one shares the flame sheath (`MUTATION_AURA`); rarity raises its rate, light,
+ * crackle and pulse, and each variant adds its own signature layer.
+ */
+export const AURA_VARIANTS: Record<string, AuraVariant> = {
+  // Calm silver flame: short, soft, no crackle or pulse.
+  common: {
+    palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE },
+    rate: 12,
+    light: 0.5,
+    flicker: 0.1,
+    flame: { speed: [3, 5], size: [[0, 0.5], [0.25, 1], [1, 0.2]] },
+  },
+  // Green flame breathing slowly, spores drifting off it.
+  uncommon: {
+    palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" },
+    rate: 16,
+    light: 0.8,
+    pulse: 1.8,
+    extra: [{ name: "Spores", rate: 4, shape: "cylinder", direction: "Top", lifetime: [1.2, 1.8], speed: [1, 2], spread: [25, 25], drag: 0.5, size: [[0, 0], [0.3, 0.3], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, lockedToPart: true }],
+  },
+  // Blue flame with the first electric crackle.
+  rare: {
+    palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" },
+    rate: 20,
+    light: 1,
+    pulse: 1.5,
+    crackle: 4,
+  },
+  // Purple storm: heavy crackle, a nervous light and a bigger flame.
+  epic: {
+    palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" },
+    rate: 24,
+    light: 1.2,
+    pulse: 1.3,
+    crackle: 12,
+    flicker: 0.35,
+    flame: { size: [[0, 0.7], [0.25, 1.5], [1, 0.3]] },
+  },
+  // Golden pillar: tall flame, a bloom flare and rays shooting above the head.
   legendary: {
     palette: { primary: "#ffd84a", secondary: "#ff8a1a", accent: WHITE },
-    rate: 26,
-    light: 1.4,
-    extra: [{ name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true }],
+    rate: 30,
+    light: 1.6,
+    pulse: 1.1,
+    crackle: 6,
+    flame: { speed: [5, 9] },
+    extra: [
+      { name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true },
+      { name: "Rays", rate: 6, shape: "cylinder", direction: "Top", lifetime: [0.4, 0.6], speed: [10, 16], spread: [6, 6], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+    ],
   },
+  // Crimson flame burning to near-black tips, embers and crackle: the most intense tier.
   mythic: {
     palette: { primary: "#ff3d5a", secondary: "#8a0f2e", accent: "#ffd0d8" },
-    rate: 28,
-    light: 1.5,
+    rate: 32,
+    light: 1.7,
+    pulse: 1,
+    crackle: 10,
+    flicker: 0.3,
+    gradient: [
+      [0, "accent"],
+      [0.25, "primary"],
+      [0.7, "secondary"],
+      [1, "#1a0008"],
+    ],
     extra: [{ name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 4], size: [[0, 0.2], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true }],
   },
-  gold: { palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" }, rate: 22, light: 1.2 },
+  // Warm gold flame with large, slow twinkles like catching coins.
+  gold: {
+    palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" },
+    rate: 24,
+    light: 1.3,
+    pulse: 1.4,
+    extra: [{ name: "Gleam", rate: 5, shape: "sphere", shapeStyle: "Surface", lifetime: [0.5, 0.8], speed: [0, 0], size: [[0, 0], [0.4, 1], [1, 0]], rotSpeed: [-60, 60], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }],
+  },
+  // Ice-white flame, fast glints and crystal shards rising.
   diamond: {
     palette: { primary: "#bff6ff", secondary: "#62d7ff", accent: WHITE },
     rate: 22,
     light: 1.4,
-    extra: [{ name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true }],
+    pulse: 1.6,
+    crackle: 3,
+    gradient: [
+      [0, WHITE],
+      [0.4, "primary"],
+      [1, "secondary"],
+    ],
+    extra: [
+      { name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true },
+      { name: "Shards", generated: "shard", rate: 5, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 3], size: [[0, 0], [0.2, 0.5], [1, 0]], rotSpeed: [-120, 120], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+    ],
   },
+  // Spectrum flame: each tongue runs through the rainbow as it rises.
   rainbow: {
     palette: { primary: "#ff4d4d", secondary: "#4d7dff", accent: WHITE },
-    rate: 26,
-    light: 1.2,
+    rate: 28,
+    light: 1.3,
+    pulse: 1.2,
     gradient: [
       [0, "#ff4d4d"],
       [0.17, "#ffa64d"],
@@ -975,10 +1388,14 @@ export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate
       [1, "#ff5de0"],
     ],
   },
+  // Broken signal: stepped colours, short jerky tongues, blocks and a stuttering light.
   glitch: {
     palette: { primary: "#22f2ff", secondary: "#ff2bd6", accent: WHITE },
     rate: 24,
     light: 1.1,
+    crackle: 8,
+    flicker: 0.6,
+    flame: { lifetime: [0.25, 0.45] },
     gradient: [
       [0, "#22f2ff"],
       [0.24, "#22f2ff"],
@@ -1009,24 +1426,69 @@ export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate
       },
     ],
   },
-  neon: { palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE }, rate: 24, light: 1.6 },
+  // Hot pink to cyan, white-hot at the base, dense crackle and a fast pulse.
+  neon: {
+    palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE },
+    rate: 26,
+    light: 1.6,
+    pulse: 1,
+    crackle: 12,
+    gradient: [
+      [0, WHITE],
+      [0.3, "primary"],
+      [1, "secondary"],
+    ],
+  },
+  // Dark power: a smoke flame that absorbs light, a violet rim of fire and sparks crackling through it.
   shadow: {
     palette: { primary: "#3a1f5c", secondary: "#0b0612", accent: "#9a6bff" },
-    rate: 16,
+    rate: 18,
     light: 0.3,
-    extra: [{ name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true }],
+    crackle: 5,
+    flame: {
+      texture: "smoke",
+      lightEmission: 0,
+      lightInfluence: 0,
+      transparency: [[0, 1], [0.15, 0.25], [0.7, 0.5], [1, 1]],
+      color: [[0, "primary"], [1, "secondary"]],
+    },
+    extra: [
+      { name: "Rim", rate: 8, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [4, 6], size: [[0, 0.4], [0.3, 0.9], [1, 0]], transparency: [[0, 1], [0.15, 0.3], [1, 1]], squash: [[0, -0.8], [1, -1.6]], orientation: "VelocityParallel", color: "accent", texture: "fire", lightEmission: 1, lockedToPart: true },
+      { name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true },
+    ],
   },
+  // Molten: yellow-white base to orange, tips cooling to dark crust; rising embers and a smoke plume.
   lava: {
     palette: { primary: "#ff7a1a", secondary: "#ff2a0a", accent: "#ffd27a" },
-    rate: 22,
-    light: 1.4,
-    extra: [{ name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true }],
+    rate: 26,
+    light: 1.5,
+    pulse: 1.4,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [0.8, "secondary"],
+      [1, "#2a0a00"],
+    ],
+    extra: [
+      { name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true },
+      { name: "Smoke", rate: 4, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1, 1.5], speed: [3, 4], size: [[0, 1], [1, 2.5]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: "#2b211c", texture: "smoke", lightEmission: 0, lightInfluence: 0.6, zOffset: -1, lockedToPart: true },
+    ],
   },
+  // Cosmic: white-hot base into violet and deep blue, a slow nebula swirl behind and stars inside.
   galaxy: {
     palette: { primary: "#5b3dff", secondary: "#1a0f5c", accent: "#ffffff" },
-    rate: 20,
-    light: 1,
-    extra: [{ name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true }],
+    rate: 22,
+    light: 1.1,
+    pulse: 1.8,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [1, "secondary"],
+    ],
+    extra: [
+      { name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Nebula", rate: 3, lifetime: [1.2, 1.8], speed: [0, 0], size: [[0, 3], [1, 4]], transparency: [[0, 1], [0.5, 0.7], [1, 1]], rotSpeed: [-30, 30], color: [[0, "primary"], [1, "#ff5de0"]], texture: "vortex", lightEmission: 1, zOffset: -1.5, lockedToPart: true },
+    ],
   },
 };
 
@@ -1321,8 +1783,9 @@ function resolveSpec(spec: VfxSystemSpec): { def: PresetDef; ctx: Ctx; name: str
     const v = AURA_VARIANTS[spec.variant];
     if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
     def.palette = { ...v.palette };
-    if (v.rate) def.emitters = AURA_BASE(v.rate);
-    if (v.gradient) def.emitters[0] = { ...def.emitters[0]!, color: v.gradient };
+    const aura = MUTATION_AURA(v);
+    def.emitters = aura.emitters;
+    def.timeline = aura.timeline;
     if (v.extra) def.emitters.push(...structuredClone(v.extra));
     if (def.lights?.[0] && v.light !== undefined) def.lights[0] = { ...def.lights[0], brightness: v.light };
   }
@@ -1463,10 +1926,10 @@ interface PeakEvent {
   minQuality?: string;
 }
 
-const QUALITY_RANK: Record<Quality, number> = { low: 1, medium: 2, high: 3 };
+export const QUALITY_RANK: Record<Quality, number> = { low: 1, medium: 2, high: 3 };
 
 /** VfxPlayer.scaledCount: a burst scaled by a quality multiplier, never below one particle. */
-function scaledCount(count: number, mult: number): number {
+export function scaledCount(count: number, mult: number): number {
   return count <= 0 ? 0 : Math.max(1, Math.floor(count * mult + 0.5));
 }
 

@@ -10,7 +10,7 @@ import { encodePng } from "./raster.ts";
  * once and records its id; the id is kept only while the pixels match.
  */
 
-export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame";
+export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame" | "spike" | "bolt";
 export type SheetLayout = "None" | "Grid2x2" | "Grid4x4";
 /** How an emitter plays the frames: one static image, frames over the particle's life, a loop, or one random variant. */
 export type SheetPlay = "single" | "oneshot" | "loop" | "variants";
@@ -108,6 +108,78 @@ function sdPolygon(u: number, v: number, pts: Array<[number, number]>): number {
 }
 
 const rot = (u: number, v: number, a: number): [number, number] => [u * Math.cos(a) + v * Math.sin(a), -u * Math.sin(a) + v * Math.cos(a)];
+
+/** A triangle in either winding, as sdPolygon needs counter-clockwise points. */
+const tri = (a: [number, number], b: [number, number], c: [number, number]): Array<[number, number]> =>
+  (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) >= 0 ? [a, b, c] : [a, c, b];
+
+/** Per-cell shapes are built once per frame, not per pixel. */
+function perCell<T>(make: (c: CellCtx) => T): (c: CellCtx) => T {
+  const memo = new WeakMap<CellCtx, T>();
+  return (c) => {
+    let v = memo.get(c);
+    if (v === undefined) memo.set(c, (v = make(c)));
+    return v;
+  };
+}
+
+/** Spike cluster of one cell: a tall main blade with sawtooth barbs along its edges, pointing up and out. */
+const spikeShape = perCell((c): { tris: Array<Array<[number, number]>>; axis: (v: number) => number } => {
+  const w = 0.3 + 0.1 * c.rnd(1);
+  const tx = (c.rnd(2) - 0.5) * 0.24;
+  const tris = [tri([-w, -0.94], [w, -0.94], [tx, 0.95])];
+  const axis = (v: number): number => tx * ((v + 0.94) / 1.89);
+  const half = (v: number): number => w * ((0.95 - v) / 1.89);
+  for (const s of [-1, 1]) {
+    const barbs = 2 + Math.floor(c.rnd(s > 0 ? 3 : 4) * 2);
+    for (let i = 0; i < barbs; i++) {
+      const k = s > 0 ? 10 + i : 30 + i;
+      const h = -0.7 + (1.15 * (i + 0.2 + 0.6 * c.rnd(k))) / barbs;
+      const lo = h - 0.32;
+      const edge = (v: number): number => axis(v) + s * half(v) * 0.85;
+      const reach = (0.18 + 0.38 * c.rnd(k + 50)) * (1 - 0.45 * ((h + 0.7) / 1.15));
+      tris.push(tri([edge(lo), lo], [edge(h), h], [edge(h) + s * reach, h + 0.22 + 0.28 * c.rnd(k + 90)]));
+    }
+  }
+  return { tris, axis };
+});
+
+/** Lightning arc of one cell: a jagged polyline along part of a ring, with a short fork. */
+const boltPath = perCell((c): Array<Array<[number, number]>> => {
+  const r = 0.5 + 0.2 * c.rnd(1);
+  const a0 = c.rnd(2) * Math.PI * 2;
+  const span = 2.2 + 1.8 * c.rnd(3);
+  const steps = 22;
+  const main: Array<[number, number]> = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + (span * i) / steps;
+    const jag = i === 0 || i === steps ? 0 : (c.rnd(10 + i) - 0.5) * 0.18 + (i % 3 === 0 ? (c.rnd(90 + i) - 0.5) * 0.2 : 0);
+    const rr = (r + jag) * (1 - 0.12 * Math.sin((Math.PI * i) / steps));
+    main.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.85]);
+  }
+  const k = 6 + Math.floor(c.rnd(4) * 6);
+  const [fx, fy] = main[k]!;
+  const out = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
+  const fork: Array<[number, number]> = [[fx, fy]];
+  for (let i = 1; i <= 4; i++) {
+    const d = 0.07 * i;
+    fork.push([fx + Math.cos(out) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
+  }
+  return [main, fork];
+});
+
+function distToPath(u: number, v: number, path: Array<[number, number]>): number {
+  let d = Infinity;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, ay] = path[i]!;
+    const [bx, by] = path[i + 1]!;
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = clamp01(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    d = Math.min(d, Math.hypot(u - ax - ex * t, v - ay - ey * t));
+  }
+  return d;
+}
 
 export const GEN_TEXTURES: Record<GenTextureName, GenTextureDef> = {
   star: {
@@ -256,6 +328,35 @@ export const GEN_TEXTURES: Record<GenTextureName, GenTextureDef> = {
     },
     light: (u, v) => 0.7 + 0.3 * smooth(0.6, -0.6, v) * smooth(0.5, 0, Math.abs(u)),
   },
+  spike: {
+    description: "Four sharp flame spikes with barbs as random variants, pointing up: anime power-up auras, energy flares, spiky fire.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "fire",
+    upright: true,
+    alpha: (u, v, c) => {
+      let d = Infinity;
+      for (const t of spikeShape(c).tris) d = Math.min(d, sdPolygon(u, v, t));
+      // Crisp blade, a thin halo, and a soft root so overlapping spikes merge into one sheath.
+      return Math.max(smooth(0.025, -0.02, d), 0.3 * smooth(0.16, 0, d)) * smooth(-0.97, -0.55, v);
+    },
+    light: (u, v, c) => 0.6 + 0.4 * smooth(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth(0.9, 0.2, v),
+  },
+  bolt: {
+    description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    alpha: (u, v, c) => {
+      const d = Math.min(...boltPath(c).map((p) => distToPath(u, v, p)));
+      return Math.max(smooth(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth(1, 0.9, Math.hypot(u, v));
+    },
+    light: (u, v, c) => 0.55 + 0.45 * smooth(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p)))),
+  },
 };
 
 export const GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES) as GenTextureName[];
@@ -274,7 +375,7 @@ export interface TextureSheet {
   png: Buffer;
 }
 
-const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37 };
+const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43 };
 
 /** Renders one sheet: 2x2 supersampled, white RGB (times the texture's light), alpha from its shape. */
 export function renderTextureSheet(name: GenTextureName): TextureSheet {
