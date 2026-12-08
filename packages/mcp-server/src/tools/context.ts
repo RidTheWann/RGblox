@@ -65,7 +65,8 @@ export function studioLanding(root: string, relFile: string, expect?: "StarterGu
 
 export interface ToolResult {
   [key: string]: unknown;
-  content: Array<{ type: "text"; text: string }>;
+  /** The summary text first; a preview may add images after it. */
+  content: [{ type: "text"; text: string }, ...Array<{ type: "image"; data: string; mimeType: string }>];
   isError?: boolean;
 }
 

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-2dd4bf" alt="Version 0.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-2dd4bf" alt="Version 0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Contributors"></a>
@@ -100,11 +100,11 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 original game icons rendered by gui_build in the 3D finish"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 458 tests, 458 passed, 0 failed, 0 skipped, 95 suites"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 466 tests, 466 passed, 0 failed, 0 skipped, 95 suites"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 original icons</b>, rendered by <code>gui_build</code> into one image you upload to Roblox once. Shown exactly as the tool wrote it.</td>
-    <td valign="top"><b>458 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
+    <td valign="top"><b>466 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
   </tr>
 </table>
 
@@ -211,7 +211,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 | **3D models** (`model_build`) | Props and buildings from 20 building blocks (voxels too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...) | 14 rules: z-fighting, floating parts, character scale, too many lights or neon |
 | **Worlds** (`world_build`) | 10 complete biomes, 8 lighting moods with wind, smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
 | **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
-| **Visual effects** (`vfx_build`) | 36 presets (combat, magic, status effects, weather, rewards...) and 14 aura variants, generated particle textures, projectiles, plus a player script for culling, quality levels and cleanup | 15 rules, grade A–F: particle budget, overdraw, effects that never end |
+| **Visual effects** (`vfx_build`) | 40 presets (combat, magic, status effects, weather, rewards...) and 14 aura variants, generated particle textures, projectiles, preview frames, plus a player script for culling, quality levels and cleanup | 15 rules, grade A–F: particle budget, overdraw, effects that never end |
 | **Sound and music** (`sfx_build`) | 50 sound effects in 13 packs, music loops in 6 genres, footsteps by floor material, a mixer, all made by RGblox and uploaded as one file | 15 rules, grade A–F: loudness, clipping, loop seams, voices, import limits |
 | **Code** (`verify_static`, `verify_playtest`) | Strict-typed Luau, formatting, linting, type checking, unit tests, scripted playtests | StyLua, selene, luau-lsp and Lune |
 | **Studio sync** (`studio_*`, `snapshot_*`) | Send to Studio, pull Studio edits back, snapshots and restore | Plan approval code, conflict detection, read-back check |
@@ -256,10 +256,11 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 ### 7. Niagara-style VFX engine (`vfx_build`)
 - **Systems, not single emitters:** particles, beams, trails and shells with spawn/shape/init/update/render settings, lights, a 10-event timeline (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`...) and low/medium/high scalability.
-- **36 presets** across combat, status effects, magic, sci-fi, environment (wind-following rain, snow and storm), rewards (loot beam, fireworks) and movement, plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
+- **40 presets** across combat, status effects, magic, sci-fi, environment (wind-following rain, snow and storm), rewards (loot beam, fireworks), movement an anime power-up aura (`power-aura`: spike flame sheath, lightning over the body, ground ring) and anime impacts (`cross-slash`, `ground-eruption`, `star-burst`), plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
 - **`VfxPlayer` runtime:** play at a part, attachment, model or position, follow targets, beams to moving targets, quality tiers, distance culling, an active budget, accessible camera shake and automatic cleanup.
 - **`VfxPlayer.projectile`** flies a fireball (or any looping effect) to a point or a moving target, in an arc, and plays its impact on arrival.
-- **Generated particle textures** (`mode: "textures"`): eight flipbook sheets (stars, droplets, shards, leaves, smoke puffs, flames...) drawn by RGblox, uploaded once each.
+- **Generated particle textures** (`mode: "textures"`): twelve sheets (stars, droplets, shards, leaves, smoke puffs, flames, flame spikes, lightning arcs, ink strokes, a slash blade for beams...) drawn by RGblox, uploaded once each.
+- **Preview frames** (`mode: "preview"`): PNG frames of any effect, simulated from its timeline, seen from behind the player, the front, the side or above, so it can be judged and revised before Studio. An approximation of Roblox's renderer; the look is still confirmed in Play.
 - **15-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag.
 
 ### 7b. Sound and music engine (`sfx_build`)
@@ -277,12 +278,12 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 ## Project status
 
-RGblox **0.2.0** is its current release ([changelog](CHANGELOG.md)). Here is exactly what has been proven, and how:
+RGblox **0.3.0** is its current release ([changelog](CHANGELOG.md)). Here is exactly what has been proven, and how:
 
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **458 automated tests**, run in CI on every pull request |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **466 automated tests**, run in CI on every pull request |
 | **Measured with a model** | Whether Claude loads the right skill and follows it, on a small fixture game with mocked tools | **258 trigger + 24 outcome evals**, run with `claude plugin eval` (not in CI; results in [`evals/README.md`](evals/README.md)) |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
@@ -413,7 +414,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-027) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-031) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -445,7 +446,11 @@ flowchart LR
 [024 Potion and sword models, golden icon cells](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
 [025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md) ·
 [026 VFX impact timing and a timeline-aware particle peak](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md) ·
-[027 AGENTS.md and the smallest correct change](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)
+[027 AGENTS.md and the smallest correct change](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md) ·
+[028 Mutation aura as a power-up flame sheath](docs/adr/ADR-028-mutation-aura-power-up-sheath.md) ·
+[029 VFX preview frames before Studio](docs/adr/ADR-029-vfx-preview-frames.md) ·
+[030 Power aura with spike and bolt sheets](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md) ·
+[031 Slash pack: ribbon textures and anime impacts](docs/adr/ADR-031-slash-pack-ribbon-textures.md)
 
 </details>
 
@@ -459,7 +464,7 @@ npm run typecheck
 npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 458 tests
+npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 466 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

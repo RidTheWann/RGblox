@@ -219,7 +219,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (458 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (466 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -376,3 +376,27 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `package.json` and the Antigravity manifest say `0.2.0`, the Claude Code manifest `0.2.0+<hash>`; `CHANGELOG.md`
   lists the changes since 0.1.0 (icons, GUI modals, `game-ui-pipeline`, hooks, evals, VFX and the contributor policy,
   ADR-019 to ADR-027). Tag and GitHub release wait for the owner's approval, as for 0.1.0 (ADR-018).
+- 2026-12-08: Every `mutation-aura` variant reworked at the owner's request (all variants, before and after shown,
+  an anime power-up look; ADR-028), in `src/core/vfx.ts` only: a shared flame sheath (`MUTATION_AURA`: rising
+  velocity-aligned fire tongues, wisps, inner glow, flickering light, optional crackle and a ground ring that pulses
+  with a flame surge) plus a signature per variant. Names and API unchanged; `magic-aura` untouched. All 14 grade A,
+  at most 77 particles at full quality. The before/after pictures are an approximate canvas preview, not Roblox:
+  VERIFY step 14.3. 459 tests, 0 skipped; headless proof re-recorded.
+- 2026-12-08: VFX preview frames at the owner's request (the goal: the best VFX in Roblox; first step chosen by the
+  owner: a visual preview; ADR-029). `vfx_build mode="preview"` simulates a compiled system's timeline as VfxPlayer
+  plays it and returns a deterministic PNG contact sheet as an MCP image (`core/vfx-preview.ts` on `core/raster.ts`;
+  no new tool or dependency); `write: true` saves it under `assets/vfx/previews`. The `vfx` skill and `animator`
+  agent look before they write. How close it is to Studio: VERIFY step 14.8. 461 tests, 0 skipped; headless proof
+  re-recorded.
+- 2026-12-08: `power-aura` preset at the owner's request, from two reference images of an anime power-up (ADR-030):
+  the `MUTATION_AURA` sheath drawn with sharp spikes, a foot fan, lightning over the body, debris, motes and a ground
+  ring; two more generated sheets, `spike` and `bolt`; the preview draws recorded sheets and names unrecorded ones.
+  Grade A, phone-tier peak 31. 462 tests, 0 skipped. Studio look: VERIFY step 14.9.
+- 2026-12-08: Slash pack at the owner's request, in stages on one pull request (ADR-031): generated ribbon sheets for
+  Beams and Trails (`swoosh`), the `ink` sheet, and the `cross-slash`, `ground-eruption` and `star-burst` presets.
+  Swirl rings and the lightning tornado from the same references need mesh VFX and are not built. 466 tests, 0
+  skipped. Studio look: VERIFY steps 14.10 to 14.12.
+- 2026-12-08: Release 0.3.0 at the owner's request (a new version for this work, after tag and release v0.2.0):
+  `VERSION`, `package.json` and the Antigravity manifest say `0.3.0`, the Claude Code manifest `0.3.0+<hash>`;
+  `CHANGELOG.md` lists the changes since 0.2.0 (ADR-028 to ADR-031). Tag and GitHub release wait for the merge and
+  the owner's approval.

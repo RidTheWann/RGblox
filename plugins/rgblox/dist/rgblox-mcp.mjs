@@ -935,14 +935,14 @@ var require_codegen = __commonJS({
       }
       // end the current self-balancing block
       endBlock(nodeCount) {
-        const len = this._blockStarts.pop();
-        if (len === void 0)
+        const len2 = this._blockStarts.pop();
+        if (len2 === void 0)
           throw new Error("CodeGen: not in self-balancing block");
-        const toClose = this._nodes.length - len;
+        const toClose = this._nodes.length - len2;
         if (toClose < 0 || nodeCount !== void 0 && toClose !== nodeCount) {
           throw new Error(`CodeGen: wrong number of nodes: ${toClose} vs ${nodeCount} expected`);
         }
-        this._nodes.length = len;
+        this._nodes.length = len2;
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
@@ -1808,8 +1808,8 @@ var require_code2 = __commonJS({
       validateItems(() => gen.break());
       return valid;
       function validateItems(notValid) {
-        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
-        gen.forRange("i", 0, len, (i) => {
+        const len2 = gen.const("len", (0, codegen_1._)`${data}.length`);
+        gen.forRange("i", 0, len2, (i) => {
           cxt.subschema({
             keyword,
             dataProp: i,
@@ -3273,9 +3273,9 @@ var require_utils = __commonJS({
       let input2 = path;
       const output2 = [];
       let nextSlash = -1;
-      let len = 0;
-      while (len = input2.length) {
-        if (len === 1) {
+      let len2 = 0;
+      while (len2 = input2.length) {
+        if (len2 === 1) {
           if (input2 === ".") {
             break;
           } else if (input2 === "/") {
@@ -3285,7 +3285,7 @@ var require_utils = __commonJS({
             output2.push(input2);
             break;
           }
-        } else if (len === 2) {
+        } else if (len2 === 2) {
           if (input2[0] === ".") {
             if (input2[1] === ".") {
               break;
@@ -3299,7 +3299,7 @@ var require_utils = __commonJS({
               break;
             }
           }
-        } else if (len === 3) {
+        } else if (len2 === 3) {
           if (input2 === "/..") {
             if (output2.length !== 0) {
               output2.pop();
@@ -5131,14 +5131,14 @@ var require_ucs2length = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str2) {
-      const len = str2.length;
+      const len2 = str2.length;
       let length = 0;
       let pos2 = 0;
       let value;
-      while (pos2 < len) {
+      while (pos2 < len2) {
         length++;
         value = str2.charCodeAt(pos2++);
-        if (value >= 55296 && value <= 56319 && pos2 < len) {
+        if (value >= 55296 && value <= 56319 && pos2 < len2) {
           value = str2.charCodeAt(pos2);
           if ((value & 64512) === 56320)
             pos2++;
@@ -5175,8 +5175,8 @@ var require_limitLength = __commonJS({
       code(cxt) {
         const { keyword, data, schemaCode, it } = cxt;
         const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        const len = it.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
-        cxt.fail$data((0, codegen_1._)`${len} ${op} ${schemaCode}`);
+        const len2 = it.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
+        cxt.fail$data((0, codegen_1._)`${len2} ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -5563,8 +5563,8 @@ var require_additionalItems = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error62 = {
-      message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
-      params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
+      message: ({ params: { len: len2 } }) => (0, codegen_1.str)`must NOT have more than ${len2} items`,
+      params: ({ params: { len: len2 } }) => (0, codegen_1._)`{limit: ${len2}}`
     };
     var def = {
       keyword: "additionalItems",
@@ -5585,17 +5585,17 @@ var require_additionalItems = __commonJS({
     function validateAdditionalItems(cxt, items) {
       const { gen, schema, data, keyword, it } = cxt;
       it.items = true;
-      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+      const len2 = gen.const("len", (0, codegen_1._)`${data}.length`);
       if (schema === false) {
         cxt.setParams({ len: items.length });
-        cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
+        cxt.pass((0, codegen_1._)`${len2} <= ${items.length}`);
       } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it, schema)) {
-        const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items.length}`);
+        const valid = gen.var("valid", (0, codegen_1._)`${len2} <= ${items.length}`);
         gen.if((0, codegen_1.not)(valid), () => validateItems(valid));
         cxt.ok(valid);
       }
       function validateItems(valid) {
-        gen.forRange("i", items.length, len, (i) => {
+        gen.forRange("i", items.length, len2, (i) => {
           cxt.subschema({ keyword, dataProp: i, dataPropType: util_1.Type.Num }, valid);
           if (!it.allErrors)
             gen.if((0, codegen_1.not)(valid), () => gen.break());
@@ -5638,11 +5638,11 @@ var require_items = __commonJS({
         it.items = util_1.mergeEvaluated.items(gen, schArr.length, it.items);
       }
       const valid = gen.name("valid");
-      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+      const len2 = gen.const("len", (0, codegen_1._)`${data}.length`);
       schArr.forEach((sch, i) => {
         if ((0, util_1.alwaysValidSchema)(it, sch))
           return;
-        gen.if((0, codegen_1._)`${len} > ${i}`, () => cxt.subschema({
+        gen.if((0, codegen_1._)`${len2} > ${i}`, () => cxt.subschema({
           keyword,
           schemaProp: i,
           dataProp: i
@@ -5691,8 +5691,8 @@ var require_items2020 = __commonJS({
     var code_1 = require_code2();
     var additionalItems_1 = require_additionalItems();
     var error62 = {
-      message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
-      params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
+      message: ({ params: { len: len2 } }) => (0, codegen_1.str)`must NOT have more than ${len2} items`,
+      params: ({ params: { len: len2 } }) => (0, codegen_1._)`{limit: ${len2}}`
     };
     var def = {
       keyword: "items",
@@ -5745,7 +5745,7 @@ var require_contains = __commonJS({
         } else {
           min = 1;
         }
-        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+        const len2 = gen.const("len", (0, codegen_1._)`${data}.length`);
         cxt.setParams({ min, max });
         if (max === void 0 && min === 0) {
           (0, util_1.checkStrictMode)(it, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
@@ -5757,9 +5757,9 @@ var require_contains = __commonJS({
           return;
         }
         if ((0, util_1.alwaysValidSchema)(it, schema)) {
-          let cond = (0, codegen_1._)`${len} >= ${min}`;
+          let cond = (0, codegen_1._)`${len2} >= ${min}`;
           if (max !== void 0)
-            cond = (0, codegen_1._)`${cond} && ${len} <= ${max}`;
+            cond = (0, codegen_1._)`${cond} && ${len2} <= ${max}`;
           cxt.pass(cond);
           return;
         }
@@ -5782,7 +5782,7 @@ var require_contains = __commonJS({
           validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
         }
         function validateItems(_valid, block2) {
-          gen.forRange("i", 0, len, (i) => {
+          gen.forRange("i", 0, len2, (i) => {
             cxt.subschema({
               keyword: "contains",
               dataProp: i,
@@ -7976,8 +7976,8 @@ var ZodError = class _ZodError extends Error {
   constructor(issues) {
     super();
     this.issues = [];
-    this.addIssue = (sub2) => {
-      this.issues = [...this.issues, sub2];
+    this.addIssue = (sub3) => {
+      this.issues = [...this.issues, sub3];
     };
     this.addIssues = (subs = []) => {
       this.issues = [...this.issues, ...subs];
@@ -8059,13 +8059,13 @@ var ZodError = class _ZodError extends Error {
   flatten(mapper = (issue2) => issue2.message) {
     const fieldErrors = /* @__PURE__ */ Object.create(null);
     const formErrors = [];
-    for (const sub2 of this.issues) {
-      if (sub2.path.length > 0) {
-        const firstEl = sub2.path[0];
+    for (const sub3 of this.issues) {
+      if (sub3.path.length > 0) {
+        const firstEl = sub3.path[0];
         fieldErrors[firstEl] = fieldErrors[firstEl] || [];
-        fieldErrors[firstEl].push(mapper(sub2));
+        fieldErrors[firstEl].push(mapper(sub3));
       } else {
-        formErrors.push(mapper(sub2));
+        formErrors.push(mapper(sub3));
       }
     }
     return { formErrors, fieldErrors };
@@ -9167,10 +9167,10 @@ var ZodString = class _ZodString2 extends ZodType {
       ...errorUtil.errToObj(message)
     });
   }
-  length(len, message) {
+  length(len2, message) {
     return this._addCheck({
       kind: "length",
-      value: len,
+      value: len2,
       ...errorUtil.errToObj(message)
     });
   }
@@ -10033,10 +10033,10 @@ var ZodArray = class _ZodArray extends ZodType {
       maxLength: { value: maxLength, message: errorUtil.toString(message) }
     });
   }
-  length(len, message) {
+  length(len2, message) {
     return new _ZodArray({
       ...this._def,
-      exactLength: { value: len, message: errorUtil.toString(message) }
+      exactLength: { value: len2, message: errorUtil.toString(message) }
     });
   }
   nonempty(message) {
@@ -13063,11 +13063,11 @@ function node(obj, key, make) {
 function flattenError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
-  for (const sub2 of error62.issues) {
-    if (sub2.path.length > 0) {
-      node(fieldErrors, sub2.path[0], () => []).push(mapper(sub2));
+  for (const sub3 of error62.issues) {
+    if (sub3.path.length > 0) {
+      node(fieldErrors, sub3.path[0], () => []).push(mapper(sub3));
     } else {
-      formErrors.push(mapper(sub2));
+      formErrors.push(mapper(sub3));
     }
   }
   return { formErrors, fieldErrors };
@@ -14547,8 +14547,8 @@ var $ZodCreditCard = /* @__PURE__ */ $constructor("$ZodCreditCard", (inst, def) 
 });
 function isIso7064Mod97(iban3) {
   let remainder = 0;
-  const len = iban3.length;
-  for (let i = 4; i < len; i++) {
+  const len2 = iban3.length;
+  for (let i = 4; i < len2; i++) {
     const code = iban3.charCodeAt(i);
     remainder = (code >= 65 ? remainder * 100 + (code - 55) : remainder * 10 + (code - 48)) % 97;
   }
@@ -24606,20 +24606,20 @@ function generateChecks(doc, ctx, schema, accessor) {
         break;
       case "min_length": {
         const min = numericOperand(def.minimum, "min_length");
-        const len = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length >= ${min} && ${currentAccessor}.length < ${def.minimum * 2}`);
-        doc.write(`if (${len} < ${min}) return INVALID;`);
+        const len2 = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length >= ${min} && ${currentAccessor}.length < ${def.minimum * 2}`);
+        doc.write(`if (${len2} < ${min}) return INVALID;`);
         break;
       }
       case "max_length": {
         const max = numericOperand(def.maximum, "max_length");
-        const len = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length > ${max}`);
-        doc.write(`if (${len} > ${max}) return INVALID;`);
+        const len2 = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length > ${max}`);
+        doc.write(`if (${len2} > ${max}) return INVALID;`);
         break;
       }
       case "length_equals": {
         const exact = numericOperand(def.length, "length_equals");
-        const len = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length >= ${exact} && ${currentAccessor}.length <= ${def.length * 2}`);
-        doc.write(`if (${len} !== ${exact}) return INVALID;`);
+        const len2 = codePointLengthVar(doc, ctx, currentAccessor, `${currentAccessor}.length >= ${exact} && ${currentAccessor}.length <= ${def.length * 2}`);
+        doc.write(`if (${len2} !== ${exact}) return INVALID;`);
         break;
       }
       case "min_size":
@@ -26911,13 +26911,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm4 = normalizeParams(_params);
-  norm4.abort ?? (norm4.abort = true);
+  const norm5 = normalizeParams(_params);
+  norm5.abort ?? (norm5.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm4
+    ...norm5
   });
   return schema;
 }
@@ -31086,12 +31086,12 @@ function containsRef(value) {
     return value.some(containsRef);
   if (typeof value.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub2]) => {
+  return Object.entries(value).some(([key, sub3]) => {
     if (SCHEMA_KEYWORDS.has(key))
-      return containsRef(sub2);
-    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub2 !== "object" || sub2 === null)
+      return containsRef(sub3);
+    if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub3 !== "object" || sub3 === null)
       return false;
-    return Object.values(sub2).some(containsRef);
+    return Object.values(sub3).some(containsRef);
   });
 }
 function plural(n2) {
@@ -37272,9 +37272,9 @@ function parseScriptFile(fileName, convention, emitLegacyScripts) {
   if (!m) return void 0;
   if (convention === "script-sync" && m[1] !== "luau") return void 0;
   const stem = fileName.slice(0, m.index);
-  const dot = stem.lastIndexOf(".");
-  const suffix = dot >= 0 ? stem.slice(dot + 1) : "";
-  const base = dot >= 0 ? stem.slice(0, dot) : stem;
+  const dot2 = stem.lastIndexOf(".");
+  const suffix = dot2 >= 0 ? stem.slice(dot2 + 1) : "";
+  const base = dot2 >= 0 ? stem.slice(0, dot2) : stem;
   let info;
   if (convention === "rojo") {
     switch (suffix) {
@@ -38529,16 +38529,16 @@ function applyElicitationDefaults(schema, data) {
     }
   }
   if (Array.isArray(schema.anyOf)) {
-    for (const sub2 of schema.anyOf) {
-      if (typeof sub2 !== "boolean") {
-        applyElicitationDefaults(sub2, data);
+    for (const sub3 of schema.anyOf) {
+      if (typeof sub3 !== "boolean") {
+        applyElicitationDefaults(sub3, data);
       }
     }
   }
   if (Array.isArray(schema.oneOf)) {
-    for (const sub2 of schema.oneOf) {
-      if (typeof sub2 !== "boolean") {
-        applyElicitationDefaults(sub2, data);
+    for (const sub3 of schema.oneOf) {
+      if (typeof sub3 !== "boolean") {
+        applyElicitationDefaults(sub3, data);
       }
     }
   }
@@ -39200,7 +39200,7 @@ var StdioClientTransport = class {
 import { readFileSync as readFileSync2 } from "node:fs";
 import { dirname, join as join2 } from "node:path";
 import { fileURLToPath } from "node:url";
-var VERSION = "0.2.0";
+var VERSION = "0.3.0";
 function installedVersion(bundleUrl = import.meta.url) {
   const root = join2(dirname(fileURLToPath(bundleUrl)), "..");
   for (const rel3 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
@@ -41657,9 +41657,9 @@ function cross(a, b) {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 function norm(v) {
-  const len = Math.hypot(v[0], v[1], v[2]);
-  if (len < 1e-9) return [1, 0, 0];
-  return [v[0] / len, v[1] / len, v[2] / len];
+  const len2 = Math.hypot(v[0], v[1], v[2]);
+  if (len2 < 1e-9) return [1, 0, 0];
+  return [v[0] / len2, v[1] / len2, v[2] / len2];
 }
 function tubeTransform(from, to, radius, shape2) {
   const dx = to[0] - from[0];
@@ -42781,14 +42781,14 @@ function compileModel3d(rawBlueprint) {
       const lm = fn.rot ? eulerToMat(fn.rot[0], fn.rot[1], fn.rot[2]) : IDENTITY_MAT;
       const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf, mir.pos, mir.mat);
-      const len = Math.max(2, fn.length ?? 8);
+      const len2 = Math.max(2, fn.length ?? 8);
       const fh = Math.max(1.5, fn.height ?? 3.5);
       const spacing = Math.max(1.5, fn.postSpacing ?? 3);
-      const postCount = Math.max(2, Math.round(len / spacing) + 1);
+      const postCount = Math.max(2, Math.round(len2 / spacing) + 1);
       const railCount = Math.max(1, Math.min(4, fn.rails ?? 2));
       const kids = [];
       for (let i = 0; i < postCount; i++) {
-        const px = -len / 2 + len * i / (postCount - 1);
+        const px = -len2 / 2 + len2 * i / (postCount - 1);
         const pXf = composeTransform(world, [px, fh / 2, 0], IDENTITY_MAT);
         trackPart();
         kids.push(makePartNode({ name: `Post_${i + 1}`, size: [0.35, fh, 0.35], pos: pXf.pos, mat: pXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
@@ -42797,7 +42797,7 @@ function compileModel3d(rawBlueprint) {
         const ry = (r + 1) / (railCount + 0.5) * fh * 0.85;
         const rXf = composeTransform(world, [0, ry, 0], IDENTITY_MAT);
         trackPart();
-        kids.push(makePartNode({ name: `Rail_${r + 1}`, size: [len - 0.35, 0.22, 0.16], pos: rXf.pos, mat: rXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
+        kids.push(makePartNode({ name: `Rail_${r + 1}`, size: [len2 - 0.35, 0.22, 0.16], pos: rXf.pos, mat: rXf.mat, color: fn.color ?? "wood", material: fn.material ?? "Wood" }));
       }
       return [{ name: baseName, className: "Model", children: kids }];
     }
@@ -43155,15 +43155,15 @@ function compileModel3d(rawBlueprint) {
         }
         const spec = typeof entry === "object" && !Array.isArray(entry) ? entry : { color: entry };
         const local = [(b.x + b.w / 2 - nx / 2) * unit, (b.y + b.h / 2) * unit, (b.z + b.d / 2 - nz / 2) * unit];
-        const at = composeTransform(world, local, IDENTITY_MAT);
+        const at2 = composeTransform(world, local, IDENTITY_MAT);
         trackPart();
         i += 1;
         kids.push(
           makePartNode({
             name: `${baseName}_${i}`,
             size: [b.w * unit * world.scale[0], b.h * unit * world.scale[1], b.d * unit * world.scale[2]],
-            pos: at.pos,
-            mat: at.mat,
+            pos: at2.pos,
+            mat: at2.mat,
             color: spec.color,
             material: spec.material ?? v.material ?? "SmoothPlastic",
             ...spec.transparency !== void 0 ? { transparency: spec.transparency } : {},
@@ -43227,18 +43227,18 @@ function greedyVoxelBoxes(layers) {
   const ny = layers.length;
   const nz = Math.max(0, ...layers.map((l) => l.length));
   const nx = Math.max(0, ...layers.flatMap((l) => l.map((r) => r.length)));
-  const at = (x, y, z2) => {
+  const at2 = (x, y, z2) => {
     const ch = layers[y]?.[z2]?.[x] ?? ".";
     return ch === " " ? "." : ch;
   };
   const used = new Uint8Array(nx * ny * nz);
   const idx = (x, y, z2) => (y * nz + z2) * nx + x;
-  const free = (x, y, z2, key) => at(x, y, z2) === key && !used[idx(x, y, z2)];
+  const free = (x, y, z2, key) => at2(x, y, z2) === key && !used[idx(x, y, z2)];
   const boxes = [];
   for (let y = 0; y < ny; y++) {
     for (let z2 = 0; z2 < nz; z2++) {
       for (let x = 0; x < nx; x++) {
-        const key = at(x, y, z2);
+        const key = at2(x, y, z2);
         if (key === "." || used[idx(x, y, z2)]) continue;
         let w = 1;
         while (x + w < nx && free(x + w, y, z2, key)) w++;
@@ -43622,11 +43622,11 @@ function layerFrame(l, index, color2, z2) {
     case "bar": {
       const dx = s.b[0] - s.a[0];
       const dy = s.b[1] - s.a[1];
-      const len = Math.hypot(dx, dy);
+      const len2 = Math.hypot(dx, dy);
       rotation = Math.atan2(dy, dx) * 180 / Math.PI;
       props.AnchorPoint = { Vector2: [0.5, 0.5] };
       props.Position = u2((s.a[0] + s.b[0]) / 2 / g, (s.a[1] + s.b[1]) / 2 / g);
-      props.Size = u2((len + s.w) / g, s.w / g);
+      props.Size = u2((len2 + s.w) / g, s.w / g);
       children.push(corner(0.5));
       break;
     }
@@ -44300,10 +44300,10 @@ function mixHex(a, b, t) {
   const hex3 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
   return `#${hex3(0)}${hex3(1)}${hex3(2)}`.toUpperCase();
 }
-function iconChild(state, raw, placement, at) {
+function iconChild(state, raw, placement, at2) {
   const icon = typeof raw === "string" ? raw : String(raw);
   if (!isIconName(icon)) {
-    if (!state.unknown.has(icon)) state.unknown.set(icon, at);
+    if (!state.unknown.has(icon)) state.unknown.set(icon, at2);
     return void 0;
   }
   state.used.add(icon);
@@ -46849,12 +46849,12 @@ function atlasMissingMessage(opts, list) {
 }
 function iconIssuesFor(state, screenName, opts) {
   const out = [];
-  for (const [icon, at] of state.unknown) {
+  for (const [icon, at2] of state.unknown) {
     const hint = icon ? suggestIcon(icon) : void 0;
     out.push({
       severity: "warning",
       code: "unknown-icon",
-      node: at,
+      node: at2,
       message: icon ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
     });
   }
@@ -47015,9 +47015,9 @@ function fillContours(w, h, contours) {
     delta.fill(0);
   };
   const lastSub = h * SUBROWS;
-  let sub2 = Math.max(0, Math.floor(ey[order[0]] * SUBROWS - 0.5));
-  while (sub2 < lastSub) {
-    const ys = (sub2 + 0.5) / SUBROWS;
+  let sub3 = Math.max(0, Math.floor(ey[order[0]] * SUBROWS - 0.5));
+  while (sub3 < lastSub) {
+    const ys = (sub3 + 0.5) / SUBROWS;
     let keep = 0;
     for (let k = 0; k < act.length; k++) {
       const e = act[k];
@@ -47031,7 +47031,7 @@ function fillContours(w, h, contours) {
     if (act.length === 0) {
       if (next >= count) break;
       const jump2 = Math.ceil(ey[order[next]] * SUBROWS - 0.5);
-      sub2 = Math.max(sub2 + 1, jump2);
+      sub3 = Math.max(sub3 + 1, jump2);
       continue;
     }
     xs.length = act.length;
@@ -47047,7 +47047,7 @@ function fillContours(w, h, contours) {
       xs[j + 1] = x;
       act[j + 1] = e;
     }
-    const row = Math.floor(sub2 / SUBROWS);
+    const row = Math.floor(sub3 / SUBROWS);
     if (row !== rowStarted) {
       if (rowStarted >= 0) flushRow(rowStarted);
       rowStarted = row;
@@ -47060,7 +47060,7 @@ function fillContours(w, h, contours) {
       if (before === 0 && wind !== 0) start = xs[k];
       else if (before !== 0 && wind === 0) span(start, xs[k]);
     }
-    sub2++;
+    sub3++;
   }
   if (rowStarted >= 0) flushRow(rowStarted);
   return out;
@@ -47143,14 +47143,14 @@ function blurReach(radius) {
   if (!(radius > 0)) return 0;
   return gaussBoxes(radius).reduce((sum, size) => sum + Math.max(0, (size - 1) / 2), 0);
 }
-function boxLine(src, off, step, len, r, line) {
-  for (let i = 0; i < len; i++) line[i] = src[off + i * step];
+function boxLine(src, off, step, len2, r, line) {
+  for (let i = 0; i < len2; i++) line[i] = src[off + i * step];
   const inv = 1 / (2 * r + 1);
   let sum = 0;
-  for (let i = 0; i < Math.min(r, len); i++) sum += line[i];
-  for (let i = 0; i < len; i++) {
-    const add = i + r;
-    if (add < len) sum += line[add];
+  for (let i = 0; i < Math.min(r, len2); i++) sum += line[i];
+  for (let i = 0; i < len2; i++) {
+    const add2 = i + r;
+    if (add2 < len2) sum += line[add2];
     const drop = i - r - 1;
     if (drop >= 0) sum -= line[drop];
     src[off + i * step] = Math.max(0, sum * inv);
@@ -48302,9 +48302,9 @@ function profile(pts) {
 }
 function smooth(pts, n2 = 6) {
   const out = [];
-  const at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  const at2 = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
   for (let i = 0; i < pts.length - 1; i++) {
-    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const [p0, p1, p2, p3] = [at2(i - 1), at2(i), at2(i + 1), at2(i + 2)];
     for (let k = 0; k < n2; k++) {
       const t = k / n2;
       const t2 = t * t;
@@ -48712,8 +48712,8 @@ var MODELS = {
     const red = k.add(gloss(c.base, 0.3, 0.7));
     const white = k.add(gloss(c.light, 0.4, 0.3));
     const body = blend(0.25, move(sphere(0.62), [0, 0.3, 0]), lathe(profile([[0, -1.05], [0.4, -0.05], [0, -0.05]])));
-    const dot = move(turn(cylinder(0.25, 0.06, 0.03), "x", 90), [0, 0.3, 0.57]);
-    return { solid: union3(paint(body, red), paint(dot, white)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
+    const dot2 = move(turn(cylinder(0.25, 0.06, 0.03), "x", 90), [0, 0.3, 0.57]);
+    return { solid: union3(paint(body, red), paint(dot2, white)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
   },
   hourglass(c) {
     const k = kit();
@@ -49022,12 +49022,12 @@ function noise3(x, y, z2) {
   const u = fade(x - xi);
   const v = fade(y - yi);
   const w = fade(z2 - zi);
-  const lerp2 = (a, b, t) => a + (b - a) * t;
-  const x00 = lerp2(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), u);
-  const x10 = lerp2(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), u);
-  const x01 = lerp2(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), u);
-  const x11 = lerp2(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), u);
-  return lerp2(lerp2(x00, x10, v), lerp2(x01, x11, v), w);
+  const lerp3 = (a, b, t) => a + (b - a) * t;
+  const x00 = lerp3(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), u);
+  const x10 = lerp3(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), u);
+  const x01 = lerp3(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), u);
+  const x11 = lerp3(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), u);
+  return lerp3(lerp3(x00, x10, v), lerp3(x01, x11, v), w);
 }
 function fbm(x, y, z2) {
   let sum = 0;
@@ -49365,7 +49365,7 @@ function renderScene(scene, size, opts = {}) {
   const img = newImage(size, size);
   const OFFS = [-0.75, -0.25, 0.25, 0.75];
   const W2 = [0.25, 0.75, 0.75, 0.25];
-  const sample2 = new Float64Array(3);
+  const sample3 = new Float64Array(3);
   const depthStep = 3 * ps;
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
@@ -49406,10 +49406,10 @@ function renderScene(scene, size, opts = {}) {
             const [ox, oy, oz] = pixelOrigin(i + 0.5 + OFFS[si], j + 0.5 + OFFS[sj]);
             const t = trace(ox, oy, oz, hitEps);
             if (t < 0) continue;
-            shade(ox, oy, oz, t, sample2, 0);
-            cr += w * sample2[0];
-            cg += w * sample2[1];
-            cb += w * sample2[2];
+            shade(ox, oy, oz, t, sample3, 0);
+            cr += w * sample3[0];
+            cg += w * sample3[1];
+            cb += w * sample3[2];
             cov += w;
           }
         }
@@ -51597,7 +51597,7 @@ async function runSelftest(session, studio) {
   const stamp2 = Date.now().toString(36);
   const root = ["ServerStorage", `RGbloxSelftest_${stamp2}`];
   const mod = [...root, "Probe"];
-  const add = (id, ok4, detail) => {
+  const add2 = (id, ok4, detail) => {
     checks.push({ id, ok: ok4, detail });
   };
   const apply = async (ops, plan) => session.execLuau(
@@ -51615,7 +51615,7 @@ async function runSelftest(session, studio) {
   facts.startStopPlaySchema = tools.find((t) => t.name === "start_stop_play")?.inputSchema ?? null;
   const raw = await session.call("execute_luau", { code: 'return "rgblox-raw-check"', datamodel_type: "Edit" }, studio);
   facts.executeLuauRawOutput = raw.text.slice(0, 200);
-  add("execute_luau.returns_value", raw.text.includes("rgblox-raw-check"), `raw output: ${JSON.stringify(raw.text.slice(0, 120))}`);
+  add2("execute_luau.returns_value", raw.text.includes("rgblox-raw-check"), `raw output: ${JSON.stringify(raw.text.slice(0, 120))}`);
   const srcA = `-- RGblox selftest ${stamp2}
 return "A"
 `;
@@ -51634,25 +51634,25 @@ return "C"
       `selftest-${stamp2}-1`
     );
     const createOk = (r1.results ?? []).every((r) => r.ok);
-    add("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
-    add("undo.change_history_recording", r1.recording === true, r1.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
+    add2("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
+    add2("undo.change_history_recording", r1.recording === true, r1.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
     facts.changeHistoryRecording = r1.recording === true;
     const h1 = await liveHash();
-    add("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
+    add2("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
     const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
     const via = r2.results?.[0]?.via;
     facts.executeLuauSourceWritePath = via ?? null;
     const h2 = await liveHash();
-    add("write.execute_luau.update", r2.results?.[0]?.ok === true && h2 === contentHash(srcB), `via ${via ?? "?"}; ${r2.results?.[0]?.err ?? "ok"}; live ${h2}`);
+    add2("write.execute_luau.update", r2.results?.[0]?.ok === true && h2 === contentHash(srcB), `via ${via ?? "?"}; ${r2.results?.[0]?.err ?? "ok"}; live ${h2}`);
     const adapter = recognizeMultiEdit(tools);
     if (!adapter) {
-      add("write.multi_edit.update", null, "multi_edit schema not recognized by RGblox; schema recorded in facts.multiEditSchema");
+      add2("write.multi_edit.update", null, "multi_edit schema not recognized by RGblox; schema recorded in facts.multiEditSchema");
     } else {
       const args = { [adapter.pathKey]: "game." + mod.join("."), [adapter.editsKey]: [{ [adapter.oldKey]: srcB, [adapter.newKey]: srcC }] };
       if (adapter.datamodelKey) args[adapter.datamodelKey] = "Edit";
       const r3 = await session.call("multi_edit", args, studio);
       const h3 = await liveHash();
-      add("write.multi_edit.update", !r3.isError && h3 === contentHash(srcC), `${r3.isError ? "error: " + r3.text.slice(0, 200) : "ok"}; live ${h3}`);
+      add2("write.multi_edit.update", !r3.isError && h3 === contentHash(srcC), `${r3.isError ? "error: " + r3.text.slice(0, 200) : "ok"}; live ${h3}`);
     }
     const before = parseLiveState(await session.execLuau(capturePayload({ targets: [{ p: mod, subtree: false }], withProps: false, propsByClass: [], maxNodes: 5, maxDepth: 0 }, "selftest"), studio, "Edit"));
     const snap = { version: 1, id: `selftest-${stamp2}`, createdAt: (/* @__PURE__ */ new Date()).toISOString(), reason: "selftest", placeKey: "selftest", studioName: studio.name, touched: [{ p: mod, kind: "update" }], before: before.nodes };
@@ -51662,12 +51662,12 @@ return "C"
     const restore = buildRestorePlan(snap);
     await apply(restore.ops, `selftest-${stamp2}-restore`);
     const h4 = await liveHash();
-    add("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
+    add2("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
     await session.execLuau(`local f = Instance.new("Folder") f.Name = "Unmanaged" f.Parent = game:GetService("ServerStorage"):FindFirstChild("${root[1]}") return "RGBLOX<<{}>>RGBLOX"`, studio, "Edit");
     const r5 = await apply([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp2}-5`);
-    add("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
+    add2("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
   } catch (e) {
-    add("selftest.exception", false, e.message);
+    add2("selftest.exception", false, e.message);
   } finally {
     try {
       await session.execLuau(
@@ -51676,9 +51676,9 @@ return "C"
         "Edit"
       );
       const gone = parseLiveState(await session.execLuau(probePayload({ roots: [root], points: [], want: [], scanServices: [], maxNodes: 5, maxDepth: 1 }), studio, "Edit"));
-      add("cleanup", gone.nodes.length === 0, gone.nodes.length === 0 ? "temporary folder removed" : "temporary folder still present; delete ServerStorage." + root[1] + " by hand");
+      add2("cleanup", gone.nodes.length === 0, gone.nodes.length === 0 ? "temporary folder removed" : "temporary folder still present; delete ServerStorage." + root[1] + " by hand");
     } catch (e) {
-      add("cleanup", false, e.message);
+      add2("cleanup", false, e.message);
     }
   }
   return { ok: checks.every((c) => c.ok !== false), checks, facts };
@@ -51814,22 +51814,22 @@ var ALL_STEPS = ["schema", "stylua", "selene", "analyze", "tests"];
 function rel(root, abs2) {
   return relative2(root, abs2).split(sep2).join(posix3.sep);
 }
-function projectLuauFiles(project) {
+function projectLuauFiles(project2) {
   const files = /* @__PURE__ */ new Set();
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     for (const f of n2.filePaths) if (/\.luau?$/.test(f)) files.add(f);
   });
   return [...files].sort();
 }
-function listTests(project) {
-  const dir = join8(project.root, "tests");
+function listTests(project2) {
+  const dir = join8(project2.root, "tests");
   const out = [];
   const visit2 = (d) => {
     if (!existsSync8(d)) return;
     for (const e of readdirSync3(d, { withFileTypes: true })) {
       const abs2 = join8(d, e.name);
       if (e.isDirectory()) visit2(abs2);
-      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project.root, abs2));
+      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project2.root, abs2));
     }
   };
   visit2(dir);
@@ -51884,12 +51884,12 @@ function parseStyluaOutput(text) {
   }
   return out;
 }
-async function runLadder(project, opts = {}) {
+async function runLadder(project2, opts = {}) {
   const env = opts.env ?? process.env;
   const steps = opts.steps?.length ? opts.steps : ALL_STEPS;
-  const cfg = project.config.verify ?? {};
+  const cfg = project2.config.verify ?? {};
   const max = opts.maxFindings ?? 50;
-  const files = (opts.files?.length ? opts.files.map((f) => rel(project.root, resolve4(project.root, f))) : projectLuauFiles(project)).filter((f) => !f.startsWith(".."));
+  const files = (opts.files?.length ? opts.files.map((f) => rel(project2.root, resolve4(project2.root, f))) : projectLuauFiles(project2)).filter((f) => !f.startsWith(".."));
   const results = [];
   const finish = (step, start, status, findings, note) => {
     const r = { step, status, ms: Date.now() - start, count: findings.length, findings: findings.slice(0, max) };
@@ -51899,7 +51899,7 @@ async function runLadder(project, opts = {}) {
   for (const step of steps) {
     const start = Date.now();
     if (step === "schema") {
-      const f = project.issues.map((i) => ({ file: i.file ?? project.projectFile, severity: i.severity, code: i.code, message: i.message }));
+      const f = project2.issues.map((i) => ({ file: i.file ?? project2.projectFile, severity: i.severity, code: i.code, message: i.message }));
       finish("schema", start, f.some((x) => x.severity === "error") ? "failed" : "passed", f);
       continue;
     }
@@ -51917,7 +51917,7 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], `StyLua not found. Install: ${INSTALL_HINTS.stylua}`);
         continue;
       }
-      const r = await run(bin, ["--check", "--output-format=json", ...files], { cwd: project.root, env });
+      const r = await run(bin, ["--check", "--output-format=json", ...files], { cwd: project2.root, env });
       const f = parseStyluaOutput(r.stdout);
       if (r.code !== 0 && f.length === 0) {
         finish(step, start, "error", [], `stylua exited ${r.code}: ${r.stderr.slice(0, 300)}`);
@@ -51936,11 +51936,11 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], `selene not found. Install: ${INSTALL_HINTS.selene}`);
         continue;
       }
-      if (!existsSync8(join8(project.root, "selene.toml"))) {
+      if (!existsSync8(join8(project2.root, "selene.toml"))) {
         finish(step, start, "skipped", [], 'No selene.toml; add one with std = "roblox" (/rgblox:init writes it)');
         continue;
       }
-      const r = await run(bin, ["--display-style", "json2", ...files], { cwd: project.root, env });
+      const r = await run(bin, ["--display-style", "json2", ...files], { cwd: project2.root, env });
       const f = parseSeleneOutput(r.stdout);
       if (r.code !== 0 && f.length === 0) {
         finish(step, start, "error", [], `selene exited ${r.code}: ${(r.stderr || r.stdout).slice(0, 400)}`);
@@ -51960,17 +51960,17 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], `luau-lsp not found. Install: ${INSTALL_HINTS["luau-lsp"]}`);
         continue;
       }
-      const defs = await resolveDefinitions({ projectRoot: project.root, configured: cfg.definitions, allowDownload: opts.downloadDefinitions === true, env });
+      const defs = await resolveDefinitions({ projectRoot: project2.root, configured: cfg.definitions, allowDownload: opts.downloadDefinitions === true, env });
       if (!defs.path) {
         finish(step, start, "skipped", [], defs.note);
         continue;
       }
-      const smPath = join8(ensureStateDir(project.root), "sourcemap.json");
-      writeFileSync4(smPath, JSON.stringify(buildSourcemap(project.tree, true)));
+      const smPath = join8(ensureStateDir(project2.root), "sourcemap.json");
+      writeFileSync4(smPath, JSON.stringify(buildSourcemap(project2.tree, true)));
       const args = ["analyze", `--sourcemap=${smPath}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
-      if (existsSync8(join8(project.root, ".luaurc"))) args.push(`--base-luaurc=${join8(project.root, ".luaurc")}`);
-      const r = await run(bin, [...args, ...files], { cwd: project.root, env, timeoutMs: 3e5 });
-      const f = parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project.root);
+      if (existsSync8(join8(project2.root, ".luaurc"))) args.push(`--base-luaurc=${join8(project2.root, ".luaurc")}`);
+      const r = await run(bin, [...args, ...files], { cwd: project2.root, env, timeoutMs: 3e5 });
+      const f = parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project2.root);
       if (r.code !== 0 && r.code !== 1 && f.length === 0) {
         finish(step, start, "error", [], `luau-lsp exited ${r.code}: ${r.stderr.slice(0, 300)}`);
         continue;
@@ -51983,7 +51983,7 @@ async function runLadder(project, opts = {}) {
         finish(step, start, "skipped", [], "disabled in rgblox.json");
         continue;
       }
-      const tests = listTests(project);
+      const tests = listTests(project2);
       if (tests.length === 0) {
         finish(step, start, "skipped", [], "no tests/**/*.spec.luau files");
         continue;
@@ -51995,7 +51995,7 @@ async function runLadder(project, opts = {}) {
       }
       const f = [];
       for (const t of tests) {
-        const r = await run(bin, ["run", t], { cwd: project.root, env, timeoutMs: 12e4 });
+        const r = await run(bin, ["run", t], { cwd: project2.root, env, timeoutMs: 12e4 });
         if (r.code !== 0) f.push({ file: t, severity: "error", code: r.timedOut ? "timeout" : "test-failed", message: (r.stderr || r.stdout).trim().split(/\r?\n/).slice(-6).join(" | ").slice(0, 500) });
       }
       finish(step, start, f.length ? "failed" : "passed", f, `${tests.length} test file(s)`);
@@ -52046,16 +52046,16 @@ function inferInputArgs(tools, tool, value) {
   return void 0;
 }
 var INPUT_STEPS = { move_to: "character_navigation", keys: "user_keyboard_input", mouse: "user_mouse_input" };
-function listScenarios(project) {
-  const rootAbs = resolve5(project.root);
-  const dir = resolve5(rootAbs, project.config.playtest?.scenarios ?? "tests/playtest");
+function listScenarios(project2) {
+  const rootAbs = resolve5(project2.root);
+  const dir = resolve5(rootAbs, project2.config.playtest?.scenarios ?? "tests/playtest");
   if (dir !== rootAbs && !dir.startsWith(rootAbs + sep3)) throw new Error("playtest.scenarios must be inside the project");
   if (!existsSync9(dir)) return [];
-  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project.root, join9(dir, f)).split(sep3).join(posix4.sep));
+  return readdirSync4(dir).filter((f) => f.endsWith(".json")).sort().map((f) => relative3(project2.root, join9(dir, f)).split(sep3).join(posix4.sep));
 }
-function loadScenario(project, file2) {
-  const abs2 = resolve5(project.root, file2);
-  if (!abs2.startsWith(resolve5(project.root) + sep3)) throw new Error("scenario must be inside the project");
+function loadScenario(project2, file2) {
+  const abs2 = resolve5(project2.root, file2);
+  if (!abs2.startsWith(resolve5(project2.root) + sep3)) throw new Error("scenario must be inside the project");
   const raw = JSON.parse(readFileSync6(abs2, "utf8"));
   if (!isPlainObject3(raw) || !Array.isArray(raw.steps)) throw new Error(`${file2}: a scenario needs "steps": [...]`);
   return { name: typeof raw.name === "string" ? raw.name : file2, steps: raw.steps };
@@ -52075,10 +52075,10 @@ function startStopArgs(tools, start) {
   return Object.keys(props).filter((k) => k !== "studio_id").length === 0 ? {} : void 0;
 }
 var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function runScenario(session, studio, project, file2) {
-  const scenario = loadScenario(project, file2);
+async function runScenario(session, studio, project2, file2) {
+  const scenario = loadScenario(project2, file2);
   const tools = await session.tools();
-  const outDir = join9(ensureStateDir(project.root), "playtest", (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-"));
+  const outDir = join9(ensureStateDir(project2.root), "playtest", (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-"));
   const result = { name: scenario.name, file: file2, ok: true, steps: [], screenshots: [] };
   let playing = false;
   const record2 = (index, step, ok4, detail) => {
@@ -52156,7 +52156,7 @@ async function runScenario(session, studio, project, file2) {
           const ext = img.mimeType.includes("png") ? "png" : img.mimeType.includes("jpeg") ? "jpg" : "bin";
           const file3 = join9(outDir, `step${i}-${result.screenshots.length}.${ext}`);
           writeFileSync5(file3, Buffer.from(img.data, "base64"));
-          result.screenshots.push(relative3(project.root, file3).split(sep3).join(posix4.sep));
+          result.screenshots.push(relative3(project2.root, file3).split(sep3).join(posix4.sep));
         }
         record2(i, "screenshot", !r.isError, r.isError ? r.text : `${r.images?.length ?? 0} image(s)`);
         continue;
@@ -53101,16 +53101,16 @@ function analyzeAnimation(ks, ctx = {}) {
   const allMarkers = keys.flatMap((k) => k.markers);
   const animatedParts = /* @__PURE__ */ new Set();
   for (const k of keys) for (const [p, v] of k.parts) if (v.weight > 0) animatedParts.add(p);
-  const add = (severity, code, target2, message) => {
+  const add2 = (severity, code, target2, message) => {
     issues.push({ severity, code, target: target2, message });
   };
-  if (keys.length < 2) add("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
-  if (keys.length >= 1 && length <= 0) add("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
-  for (const m of ctx.outOfRangeMarkers ?? []) add("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r43(length)}s) and was dropped.`);
-  for (const j of ctx.unknownJoints ?? []) add("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
+  if (keys.length < 2) add2("error", "too-few-keyframes", name, `Clip has ${keys.length} keyframe(s); at least 2 are needed for motion.`);
+  if (keys.length >= 1 && length <= 0) add2("error", "zero-length", name, "Last keyframe is at time 0; the clip has no duration.");
+  for (const m of ctx.outOfRangeMarkers ?? []) add2("error", "marker-out-of-range", m.name, `Marker at ${m.t}s is outside the clip (0..${r43(length)}s) and was dropped.`);
+  for (const j of ctx.unknownJoints ?? []) add2("error", "unknown-joint", j, `Joint "${j}" is not a semantic joint or a part of the ${rig?.type ?? "custom"} rig.`);
   if (rig && rig.type !== "custom") {
     const valid = /* @__PURE__ */ new Set([rig.root, ...rig.parentOf.keys()]);
-    for (const k of keys) for (const p of k.parts.keys()) if (!valid.has(p)) add("error", "unknown-joint", p, `Pose "${p}" does not match a ${rig.type} part, so it never plays.`);
+    for (const k of keys) for (const p of k.parts.keys()) if (!valid.has(p)) add2("error", "unknown-joint", p, `Pose "${p}" does not match a ${rig.type} part, so it never plays.`);
   }
   if (loop && keys.length >= 2) {
     const first = keys[0];
@@ -53121,9 +53121,9 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!a || !b) continue;
       const isRoot = rig ? rig.parentOf.get(p) === rig.root : false;
       const posGap = Math.max(...a.pos.map((v, i) => Math.abs(v - b.pos[i])));
-      if (isRoot && posGap > 0.05) add("error", "root-drift", p, `Looping clip ends ${r43(posGap)} studs away from where it starts; the character will pop each loop.`);
+      if (isRoot && posGap > 0.05) add2("error", "root-drift", p, `Looping clip ends ${r43(posGap)} studs away from where it starts; the character will pop each loop.`);
       const gap = rotationAngle(a.m, b.m);
-      if (gap > 2) add("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r43(gap)} deg.`);
+      if (gap > 2) add2("warning", "loop-pop", p, `Looping clip: first and last pose differ by ${r43(gap)} deg.`);
     }
   }
   if (rig?.type === "R15") {
@@ -53140,7 +53140,7 @@ function analyzeAnimation(ks, ctx = {}) {
         for (const [ax, val] of axes) {
           const [lo, hi] = lim[ax];
           if (![val, val - 360, val + 360].some((v2) => v2 >= lo - 0.5 && v2 <= hi + 0.5)) {
-            add("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r43(val)} deg at ${r43(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
+            add2("warning", "joint-limit", p, `${p} ${ax.toUpperCase()} = ${r43(val)} deg at ${r43(k.t)}s is outside the anatomical range ${lo}..${hi}.`);
             reported.add(p);
             break;
           }
@@ -53159,7 +53159,7 @@ function analyzeAnimation(ks, ctx = {}) {
       if (!prev || prev.easing === "Constant" || snapReported.has(p)) continue;
       const speed = rotationAngle(prev.m, v.m) / dt;
       if (speed > 2400) {
-        add("warning", "pose-snap", p, `${p} turns ${r43(speed)} deg/s between ${r43(a.t)}s and ${r43(b.t)}s; add an in-between key or more time.`);
+        add2("warning", "pose-snap", p, `${p} turns ${r43(speed)} deg/s between ${r43(a.t)}s and ${r43(b.t)}s; add an in-between key or more time.`);
         snapReported.add(p);
       }
     }
@@ -53167,12 +53167,12 @@ function analyzeAnimation(ks, ctx = {}) {
   const easings = /* @__PURE__ */ new Set();
   for (const k of keys) for (const v of k.parts.values()) if (v.weight > 0) easings.add(v.easing);
   if (!loop && keys.length >= 3 && easings.size === 1 && easings.has("Linear")) {
-    add("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
+    add2("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
   }
   const isCombat = category === "combat" || COMBAT_NAME.test(name);
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
-    if (allMarkers.length === 0) add("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
+    if (allMarkers.length === 0) add2("warning", "missing-hit-marker", name, "Combat clip has no KeyframeMarker (e.g. Hit); gameplay cannot time damage or VFX to the strike.");
     const hitIdx = keys.findIndex((k) => k.markers.some((m) => /^(hit|release|grab|slam)/i.test(m)));
     if (hitIdx > 0) {
       const start = keys[0];
@@ -53201,15 +53201,15 @@ function analyzeAnimation(ks, ctx = {}) {
         return false;
       });
       if (best && Math.abs(best.delta) > 30 && !counter && !rootDip && !chestCoil) {
-        add("warning", "missing-anticipation", best.part, `No wind-up before the strike on ${best.part}; add a key that moves the opposite way first.`);
+        add2("warning", "missing-anticipation", best.part, `No wind-up before the strike on ${best.part}; add a key that moves the opposite way first.`);
       }
     }
   }
   const locomotion = category === "locomotion" || /walk|run|idle|jump|fall|climb|swim/i.test(name);
-  if (locomotion && ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
-  if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
+  if (locomotion && ACTION_PRIORITIES.has(priority)) add2("warning", "priority-mismatch", name, `Locomotion clip uses ${priority}; it will override attacks. Use Core, Idle or Movement.`);
+  if (isCombat && !locomotion && !ACTION_PRIORITIES.has(priority)) add2("warning", "priority-mismatch", name, `Combat clip uses ${priority}; walk/run will override it. Use Action or higher.`);
   if (keys.length > 240 || length > 0 && keys.length / length > 30) {
-    add("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r43(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
+    add2("warning", "keyframe-bloat", name, `${keys.length} keyframes over ${r43(length)}s; RGblox interpolates between keys, so 8-30 keys/s is enough.`);
   }
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
@@ -54326,7 +54326,7 @@ function compileAnimGraph(spec, paths) {
   }
   if (locomotion) for (const g of LOCOMOTION) gens.add(g);
   const animations = {};
-  const add = (clip) => {
+  const add2 = (clip) => {
     animations[clip] = spec.animations?.[clip] ?? "rbxassetid://0";
   };
   const states = {};
@@ -54335,12 +54335,12 @@ function compileAnimGraph(spec, paths) {
   const walk3 = spec.walkSpeed ?? 8;
   const run3 = spec.runSpeed ?? 16;
   if (locomotion) {
-    for (const g of LOCOMOTION) add(clipNameFor(g));
+    for (const g of LOCOMOTION) add2(clipNameFor(g));
     const directional = {};
     if (gens.has("walk-back")) directional.back = clipNameFor("walk-back");
     if (gens.has("strafe-left")) directional.left = clipNameFor("strafe-left");
     if (gens.has("strafe-right")) directional.right = clipNameFor("strafe-right");
-    for (const clip of Object.values(directional)) add(clip);
+    for (const clip of Object.values(directional)) add2(clip);
     const toAir = [
       { to: "Jump", when: [eq("jumping", true)], fade: 0.1 },
       { to: "Fall", when: [eq("airborne", true), eq("verticalSpeed", -4, "<")], fade: 0.25 }
@@ -54361,7 +54361,7 @@ function compileAnimGraph(spec, paths) {
     };
     if (crouchClips.length) {
       const sneak = Math.round(walk3 * 50) / 100;
-      for (const g of crouchClips) add(clipNameFor(g));
+      for (const g of crouchClips) add2(clipNameFor(g));
       states.Crouch = {
         ...crouchClips.length === 2 ? { blend: { param: "speed", points: [{ at: 0, anim: "Crouch" }, { at: sneak, anim: "CrouchWalk", speed: sneak }] } } : { anim: clipNameFor(crouchClips[0]) },
         fade: 0.2,
@@ -54370,13 +54370,13 @@ function compileAnimGraph(spec, paths) {
       params.crouching = false;
     }
     if (gens.has("swim")) {
-      add("Swim");
+      add2("Swim");
       states.Swim = { anim: "Swim", fade: 0.25, transitions: [{ to: "Ground", when: [eq("swimming", false)], fade: 0.25 }] };
       anyState.push({ to: "Swim", when: [eq("swimming", true)], fade: 0.25 });
       params.swimming = false;
     }
     if (gens.has("sit")) {
-      add("Sit");
+      add2("Sit");
       states.Sit = { anim: "Sit", fade: 0.3, transitions: [{ to: "Ground", when: [eq("seated", false)], fade: 0.3 }] };
       anyState.push({ to: "Sit", when: [eq("seated", true)], fade: 0.3 });
       params.seated = false;
@@ -54394,12 +54394,12 @@ function compileAnimGraph(spec, paths) {
     states.Climb = { anim: "Climb", fade: 0.15, transitions: [{ to: "Ground", when: [eq("climbing", false)], fade: 0.2 }] };
   } else {
     states.Idle = { anim: "Idle" };
-    add("Idle");
+    add2("Idle");
   }
   const actions = {};
   const holds = new Set([...HOLD_ACTIONS].map((g) => clipNameFor(g)));
   for (const a of [...new Set(actionNames)]) {
-    add(a);
+    add2(a);
     actions[a] = { anim: a, fade: 0.08, ...holds.has(a) ? { hold: true } : {} };
   }
   const markers = { ...defaultMarkers(gens, rig) };
@@ -54583,6 +54583,164 @@ var RING = (name, color2, from, to, life, flat = true) => ({
   ...flat ? { orientation: "VelocityPerpendicular" } : {},
   zOffset: 0.2
 });
+var MUTATION_AURA = (v) => {
+  const rate = v.rate ?? 20;
+  const emitters = [
+    {
+      name: "Aura",
+      rate,
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.45, 0.75],
+      speed: [4, 7],
+      spread: [8, 8],
+      acceleration: [0, 6, 0],
+      drag: 1,
+      size: [
+        [0, 0.9],
+        [0.25, 1.8],
+        [1, 0.35]
+      ],
+      transparency: [
+        [0, 1],
+        [0.12, 0.2],
+        [0.6, 0.45],
+        [1, 1]
+      ],
+      squash: [
+        [0, -0.4],
+        [0.5, -1],
+        [1, -1.6]
+      ],
+      orientation: "VelocityParallel",
+      color: v.gradient ?? [
+        [0, "accent"],
+        [0.3, "primary"],
+        [1, "secondary"]
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      lockedToPart: true,
+      ...v.flame
+    },
+    {
+      name: "Core",
+      rate: 6,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      direction: "Top",
+      lifetime: [0.5, 0.8],
+      speed: [0.5, 1.5],
+      size: [
+        [0, 2.2],
+        [0.5, 3],
+        [1, 2.4]
+      ],
+      transparency: [
+        [0, 1],
+        [0.3, 0.65],
+        [1, 1]
+      ],
+      color: [
+        [0, "accent"],
+        [1, "primary"]
+      ],
+      texture: "glow",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -1,
+      lockedToPart: true
+    },
+    {
+      name: "Wisps",
+      rate: Math.round(rate / 2),
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.6, 0.9],
+      speed: [3, 5],
+      spread: [12, 12],
+      acceleration: [0, 4, 0],
+      size: [
+        [0, 1.8],
+        [0.4, 2.8],
+        [1, 0.8]
+      ],
+      transparency: [
+        [0, 1],
+        [0.2, 0.55],
+        [0.7, 0.75],
+        [1, 1]
+      ],
+      squash: [
+        [0, -0.3],
+        [1, -1]
+      ],
+      orientation: "VelocityParallel",
+      color: [
+        [0, "primary"],
+        [1, "secondary"]
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -0.5,
+      lockedToPart: true
+    },
+    {
+      name: "Sparkles",
+      rate: Math.round(rate / 3),
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.6, 1.1],
+      speed: [0.5, 1.2],
+      spread: [180, 180],
+      size: [
+        [0, 0.25],
+        [0.5, 0.35],
+        [1, 0]
+      ],
+      rotSpeed: [-180, 180],
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true
+    }
+  ];
+  const timeline = [{ t: 0, type: "flicker", target: "Glow", amount: v.flicker ?? 0.2, every: 0.08 }];
+  if (v.crackle) {
+    emitters.push({
+      name: "Crackle",
+      rate: v.crackle,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.06, 0.14],
+      speed: [12, 20],
+      spread: [180, 180],
+      drag: 8,
+      size: [
+        [0, 0.3],
+        [1, 0]
+      ],
+      squash: [
+        [0, -2],
+        [1, -1]
+      ],
+      orientation: "VelocityParallel",
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true
+    });
+  }
+  if (v.pulse) {
+    emitters.push({ ...RING("Pulse", "primary", 1.5, 8, 0.6), offset: [0, -2, 0] });
+    timeline.push({ t: 0, type: "burst", target: "Pulse", count: 1, every: v.pulse }, { t: 0, type: "burst", target: "Aura", count: Math.round(rate / 4), every: v.pulse });
+  }
+  return { emitters, timeline };
+};
 var FLASH = (name, color2, peak, life = 0.12) => ({
   name,
   burst: 1,
@@ -54704,6 +54862,134 @@ var VFX_PRESETS = {
       { t: 0.3, type: "disable", target: "Arc" }
     ]
   },
+  "cross-slash": (() => {
+    const blade = (name, from, to, bow, t0) => ({
+      emitters: [
+        { name, type: "beam", generated: "swoosh", from, to, curve: [bow, 0], width: [0.6, 2.4], segments: 24, transparency: [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]], color: [[0, "secondary"], [0.55, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: t0 === 0 },
+        { name: `${name}Core`, type: "beam", from, to, curve: [bow, 0], width: [0.04, 0.45], segments: 24, transparency: [[0, 1], [0.5, 0], [0.92, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: t0 === 0 }
+      ],
+      timeline: [
+        ...t0 > 0 ? [{ t: t0, type: "enable", target: name }, { t: t0, type: "enable", target: `${name}Core` }] : [],
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width1", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: t0 + 0.2, type: "disable", target: `${name}Core` },
+        { t: t0 + 0.36, type: "disable", target: name }
+      ]
+    });
+    const a = blade("Slash1", [-4.5, 3.5, -3], [4.5, -3, -3], 2, 0);
+    const b = blade("Slash2", [4.5, 3.5, -3], [-4.5, -3, -3], -2, 0.07);
+    return {
+      family: "combat",
+      description: "Cross slash: two diagonal blades cut an X in front of the root (-Z), the second a beat after the first, each a textured body around a white-hot core that thins tail-first; a flash, ring and spark streaks where they cross and a dark smear behind. Blades use the swoosh sheet once recorded.",
+      palette: { primary: "#ff3b5c", secondary: "#9c0020", accent: WHITE },
+      loop: false,
+      duration: 0.6,
+      emitters: [
+        ...a.emitters,
+        ...b.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 4.5, 0.14), offset: [0, 0.3, -3] },
+        { ...RING("Ring", "primary", 1, 7, 0.3, false), offset: [0, 0.3, -3] },
+        { name: "Sparks", generated: "dot", burst: 18, rate: 0, offset: [0, 0.3, -3], lifetime: [0.18, 0.4], speed: [18, 34], spread: [180, 180], size: [[0, 0.32], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 5 },
+        { name: "Glints", generated: "star", burst: 6, rate: 0, offset: [0, 0.3, -3], lifetime: [0.3, 0.5], speed: [3, 8], spread: [180, 180], size: [[0, 0.5], [0.3, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1, drag: 4 },
+        { name: "Smear", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, 0.3, -2.6], lifetime: [0.35, 0.55], speed: [2, 5], spread: [180, 180], size: [[0, 1.5], [0.4, 3.6], [1, 4.4]], transparency: [[0, 1], [0.15, 0.35], [1, 1]], color: "#2a0008", texture: "smoke", lightEmission: 0, lightInfluence: 0.3, rotation: [0, 360], zOffset: -1, drag: 3 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 0.3, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...a.timeline,
+        ...b.timeline,
+        { t: 0.07, type: "burst", target: "Flash" },
+        { t: 0.07, type: "burst", target: "Ring" },
+        { t: 0, type: "burst", target: "Sparks", count: 8 },
+        { t: 0.07, type: "burst", target: "Sparks" },
+        { t: 0.07, type: "burst", target: "Glints" },
+        { t: 0.1, type: "burst", target: "Smear" },
+        { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
+        { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "ground-eruption": {
+    family: "combat",
+    description: "Ground eruption: energy bursts up from the ground in a fan of sharp spikes and dark ink strokes, two crescent arcs sweep over it, sparks and rocks fly, dust rolls out and a flat ring races across the floor (about 1 s). Play it on the ground; blue by default, recolour with palette. Spikes, ink and arcs use the spike, ink and swoosh sheets once recorded.",
+    palette: { primary: "#5aa8ff", secondary: "#2a3cff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.16), offset: [0, 1, 0] },
+      RING("Wave", "primary", 1.5, 16, 0.45),
+      { name: "Spikes", generated: "spike", burst: 22, rate: 0, direction: "Top", lifetime: [0.25, 0.45], speed: [16, 28], spread: [42, 42], drag: 6, size: [[0, 1.4], [0.2, 3.4], [1, 2.2]], squash: [[0, -0.6], [0.5, -1.1], [1, -1.5]], transparency: [[0, 0], [0.6, 0.2], [1, 1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, zOffset: 0.3 },
+      { name: "Ink", generated: "ink", burst: 12, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.35, 0.6], speed: [18, 30], spread: [45, 45], drag: 4, acceleration: [0, -4, 0], size: [[0, 1.1], [0.25, 2.6], [1, 2]], squash: [[0, -0.4], [1, -0.8]], transparency: [[0, 0], [0.7, 0.1], [1, 1]], orientation: "VelocityParallel", color: "#120c1e", texture: "spark", lightEmission: 0, lightInfluence: 0, zOffset: -0.3 },
+      { name: "Arc1", type: "beam", generated: "swoosh", from: [-4.5, 0.2, 1.5], to: [3.5, 0.2, -2], bend: "up", curve: [6, -6], width: [0.4, 1.6], segments: 24, transparency: [[0, 1], [0.4, 0.1], [0.9, 0.1], [1, 0.8]], color: [[0, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arc2", type: "beam", generated: "swoosh", from: [4, 0.2, 1], to: [-3, 0.2, -2.5], bend: "up", curve: [4.5, -4.5], width: [0.3, 1.2], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Sparks", generated: "dot", burst: 24, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.3, 0.6], speed: [24, 44], spread: [70, 70], drag: 3, acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rocks", generated: "shard", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.6, 1], speed: [14, 24], spread: [50, 50], acceleration: [0, -60, 0], size: [[0, 0.45], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#3a3d4a", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", burst: 14, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 12], spread: [85, 85], drag: 3, size: [[0, 1.4], [0.3, 3], [1, 4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "#5a6070", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0], zOffset: -0.6 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: [0, 2, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "hit-heavy" },
+      ...burstAll(["Flash", "Wave", "Spikes", "Sparks"]),
+      { t: 0.03, type: "burst", target: "Ink" },
+      { t: 0.03, type: "burst", target: "Rocks" },
+      { t: 0.08, type: "burst", target: "Spikes", count: 10 },
+      { t: 0.06, type: "burst", target: "Dust" },
+      { t: 0.03, type: "enable", target: "Arc1" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width1", to: 0, duration: 0.28, easing: "Quad", direction: "In" },
+      { t: 0.4, type: "disable", target: "Arc1" },
+      { t: 0.09, type: "enable", target: "Arc2" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+      { t: 0.44, type: "disable", target: "Arc2" },
+      { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
+      { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" }
+    ]
+  },
+  "star-burst": (() => {
+    const ray = (name, to) => ({ name, type: "beam", from: [0, 0, 0], to, width: [0.5, 0], segments: 2, transparency: [[0, 0], [1, 0.2]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true });
+    const rays = [
+      ["RayRight", [7, 0, 0]],
+      ["RayLeft", [-7, 0, 0]],
+      ["RayUp", [0, 4.5, 0]],
+      ["RayDown", [0, -4.5, 0]]
+    ];
+    return {
+      family: "combat",
+      description: "Star-flare hit: a cross flare of four sharp rays, big spinning star glints, a dome arc sweeping over the hit, spark streaks and a ring (about 0.7 s). Play it at the hit point; blue by default, recolour with palette. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#7cc4ff", secondary: "#3a6bff", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      emitters: [
+        FLASH("Flash", [[0, "accent"], [1, "primary"]], 4, 0.14),
+        ...rays.map(([n2, to]) => ray(n2, to)),
+        { name: "Glints", generated: "star", burst: 5, rate: 0, lifetime: [0.35, 0.55], speed: [6, 14], spread: [180, 180], drag: 5, size: [[0, 1.2], [0.15, 2.6], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, zOffset: 0.4 },
+        { name: "Twinkles", generated: "star", burst: 14, rate: 0, lifetime: [0.4, 0.7], speed: [8, 18], spread: [180, 180], drag: 4, size: [[0, 0], [0.2, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, lifetime: [0.2, 0.4], speed: [22, 38], spread: [180, 180], drag: 5, size: [[0, 0.28], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dome", type: "beam", generated: "swoosh", from: [-4.5, -1.5, 0.5], to: [4.5, -1.5, -0.5], bend: "up", curve: [5.5, -5.5], width: [0.2, 1.1], segments: 24, transparency: [[0, 1], [0.35, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...RING("Ring", "primary", 0.8, 8, 0.32, false), zOffset: -0.2 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "punch-hit" },
+        ...burstAll(["Flash", "Glints", "Sparks", "Ring"]),
+        { t: 0.04, type: "burst", target: "Twinkles" },
+        // The rays retract toward the centre, horizontal last.
+        ...rays.flatMap(([n2]) => [
+          { t: 0.02, type: "tween", target: n2, prop: "Width0", to: 0, duration: n2 === "RayRight" || n2 === "RayLeft" ? 0.26 : 0.18, easing: "Quad", direction: "In" },
+          { t: n2 === "RayRight" || n2 === "RayLeft" ? 0.3 : 0.22, type: "disable", target: n2 }
+        ]),
+        { t: 0.03, type: "enable", target: "Dome" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: 0.38, type: "disable", target: "Dome" },
+        { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" }
+      ]
+    };
+  })(),
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
@@ -55044,15 +55330,172 @@ var VFX_PRESETS = {
   },
   "mutation-aura": {
     family: "reward",
-    description: "Looping rarity/mutation aura for pets, items and units; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
+    description: "Looping power-up aura for pets, items and units: rising flame sheath, inner glow, crackle and a pulsing ground ring; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
     palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
     loop: true,
     duration: 0,
     size: [4, 4, 4],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
-    emitters: AURA_BASE(20),
+    ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }]
   },
+  "power-aura": (() => {
+    const sheath = MUTATION_AURA({
+      rate: 30,
+      pulse: 0.7,
+      crackle: 10,
+      flicker: 0.3,
+      gradient: [
+        [0, WHITE],
+        [0.12, "primary"],
+        [1, "secondary"]
+      ],
+      flame: {
+        generated: "spike",
+        lifetime: [0.28, 0.45],
+        speed: [5, 8],
+        spread: [32, 32],
+        acceleration: [0, 8, 0],
+        drag: 1.5,
+        size: [
+          [0, 1.6],
+          [0.2, 3.4],
+          [1, 2.2]
+        ],
+        squash: [
+          [0, -0.3],
+          [0.5, -0.7],
+          [1, -1.1]
+        ],
+        transparency: [
+          [0, 1],
+          [0.1, 0.35],
+          [0.6, 0.55],
+          [1, 1]
+        ]
+      }
+    });
+    return {
+      family: "magic",
+      description: "Looping anime power-up aura for a character: a towering sheath of sharp flame spikes, spikes fanning out at the feet, lightning crawling over the body, rising debris and motes, a pulsing ground ring. Gold with blue lightning by default; recolour with palette (accent colours the lightning). Attach to the HumanoidRootPart.",
+      palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: "#7fd8ff" },
+      loop: true,
+      duration: 0,
+      size: [3, 5, 3],
+      cullDistance: 300,
+      scalability: { low: 0.4, medium: 0.7, high: 1 },
+      emitters: [
+        ...sheath.emitters.map((e) => {
+          if (e.name === "Pulse") return { ...RING("Pulse", "primary", 2, 9, 0.6), offset: [0, -2.8, 0] };
+          if (e.name === "Core") return { ...e, size: [[0, 3.4], [0.5, 4.6], [1, 3.8]], transparency: [[0, 1], [0.3, 0.8], [1, 1]] };
+          if (e.name === "Wisps") return { ...e, transparency: [[0, 1], [0.2, 0.8], [1, 1]] };
+          return e;
+        }),
+        {
+          name: "Fan",
+          generated: "spike",
+          rate: 14,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [0.18, 0.32],
+          speed: [12, 18],
+          spread: [75, 75],
+          drag: 5,
+          size: [
+            [0, 1],
+            [0.3, 2.4],
+            [1, 1.4]
+          ],
+          squash: [
+            [0, -1],
+            [1, -1.8]
+          ],
+          transparency: [
+            [0, 0.6],
+            [0.15, 0.35],
+            [1, 1]
+          ],
+          orientation: "VelocityParallel",
+          color: [
+            [0, WHITE],
+            [0.3, "primary"],
+            [1, "secondary"]
+          ],
+          texture: "fire",
+          lightEmission: 1,
+          lockedToPart: true
+        },
+        {
+          name: "Arcs",
+          generated: "bolt",
+          rate: 28,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          lifetime: [0.08, 0.16],
+          speed: [0, 0],
+          size: [
+            [0, 1.8],
+            [1, 2.2]
+          ],
+          transparency: [
+            [0, 0],
+            [0.7, 0.2],
+            [1, 1]
+          ],
+          rotation: [0, 360],
+          color: "accent",
+          texture: "spark",
+          lightEmission: 1,
+          lightInfluence: 0,
+          zOffset: 1,
+          lockedToPart: true
+        },
+        {
+          name: "Debris",
+          generated: "shard",
+          rate: 3,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [1.2, 1.8],
+          speed: [3, 5],
+          spread: [35, 35],
+          drag: 1,
+          size: 0.3,
+          transparency: [
+            [0, 0],
+            [0.8, 0],
+            [1, 1]
+          ],
+          rotation: [0, 360],
+          rotSpeed: [-90, 90],
+          color: "#a89a8a",
+          texture: "spark",
+          lightInfluence: 1
+        },
+        {
+          name: "Motes",
+          generated: "dot",
+          rate: 6,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          direction: "Top",
+          lifetime: [0.8, 1.3],
+          speed: [4, 7],
+          spread: [10, 10],
+          size: [
+            [0, 0.18],
+            [1, 0]
+          ],
+          color: "primary",
+          texture: "spark",
+          lightEmission: 1,
+          lockedToPart: true
+        }
+      ],
+      lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
+      timeline: sheath.timeline
+    };
+  })(),
   "dash-trail": {
     family: "movement",
     description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
@@ -55234,33 +55677,100 @@ var VFX_PRESETS = {
   }
 };
 var AURA_VARIANTS = {
-  common: { palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE }, rate: 10, light: 0.4 },
-  uncommon: { palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" }, rate: 14, light: 0.7 },
-  rare: { palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" }, rate: 18, light: 0.9 },
-  epic: { palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" }, rate: 22, light: 1.1 },
+  // Calm silver flame: short, soft, no crackle or pulse.
+  common: {
+    palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE },
+    rate: 12,
+    light: 0.5,
+    flicker: 0.1,
+    flame: { speed: [3, 5], size: [[0, 0.5], [0.25, 1], [1, 0.2]] }
+  },
+  // Green flame breathing slowly, spores drifting off it.
+  uncommon: {
+    palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" },
+    rate: 16,
+    light: 0.8,
+    pulse: 1.8,
+    extra: [{ name: "Spores", rate: 4, shape: "cylinder", direction: "Top", lifetime: [1.2, 1.8], speed: [1, 2], spread: [25, 25], drag: 0.5, size: [[0, 0], [0.3, 0.3], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, lockedToPart: true }]
+  },
+  // Blue flame with the first electric crackle.
+  rare: {
+    palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" },
+    rate: 20,
+    light: 1,
+    pulse: 1.5,
+    crackle: 4
+  },
+  // Purple storm: heavy crackle, a nervous light and a bigger flame.
+  epic: {
+    palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" },
+    rate: 24,
+    light: 1.2,
+    pulse: 1.3,
+    crackle: 12,
+    flicker: 0.35,
+    flame: { size: [[0, 0.7], [0.25, 1.5], [1, 0.3]] }
+  },
+  // Golden pillar: tall flame, a bloom flare and rays shooting above the head.
   legendary: {
     palette: { primary: "#ffd84a", secondary: "#ff8a1a", accent: WHITE },
-    rate: 26,
-    light: 1.4,
-    extra: [{ name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true }]
+    rate: 30,
+    light: 1.6,
+    pulse: 1.1,
+    crackle: 6,
+    flame: { speed: [5, 9] },
+    extra: [
+      { name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true },
+      { name: "Rays", rate: 6, shape: "cylinder", direction: "Top", lifetime: [0.4, 0.6], speed: [10, 16], spread: [6, 6], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
+    ]
   },
+  // Crimson flame burning to near-black tips, embers and crackle: the most intense tier.
   mythic: {
     palette: { primary: "#ff3d5a", secondary: "#8a0f2e", accent: "#ffd0d8" },
-    rate: 28,
-    light: 1.5,
+    rate: 32,
+    light: 1.7,
+    pulse: 1,
+    crackle: 10,
+    flicker: 0.3,
+    gradient: [
+      [0, "accent"],
+      [0.25, "primary"],
+      [0.7, "secondary"],
+      [1, "#1a0008"]
+    ],
     extra: [{ name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 4], size: [[0, 0.2], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true }]
   },
-  gold: { palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" }, rate: 22, light: 1.2 },
+  // Warm gold flame with large, slow twinkles like catching coins.
+  gold: {
+    palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" },
+    rate: 24,
+    light: 1.3,
+    pulse: 1.4,
+    extra: [{ name: "Gleam", rate: 5, shape: "sphere", shapeStyle: "Surface", lifetime: [0.5, 0.8], speed: [0, 0], size: [[0, 0], [0.4, 1], [1, 0]], rotSpeed: [-60, 60], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }]
+  },
+  // Ice-white flame, fast glints and crystal shards rising.
   diamond: {
     palette: { primary: "#bff6ff", secondary: "#62d7ff", accent: WHITE },
     rate: 22,
     light: 1.4,
-    extra: [{ name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true }]
+    pulse: 1.6,
+    crackle: 3,
+    gradient: [
+      [0, WHITE],
+      [0.4, "primary"],
+      [1, "secondary"]
+    ],
+    extra: [
+      { name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true },
+      { name: "Shards", generated: "shard", rate: 5, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 3], size: [[0, 0], [0.2, 0.5], [1, 0]], rotSpeed: [-120, 120], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }
+    ]
   },
+  // Spectrum flame: each tongue runs through the rainbow as it rises.
   rainbow: {
     palette: { primary: "#ff4d4d", secondary: "#4d7dff", accent: WHITE },
-    rate: 26,
-    light: 1.2,
+    rate: 28,
+    light: 1.3,
+    pulse: 1.2,
     gradient: [
       [0, "#ff4d4d"],
       [0.17, "#ffa64d"],
@@ -55271,10 +55781,14 @@ var AURA_VARIANTS = {
       [1, "#ff5de0"]
     ]
   },
+  // Broken signal: stepped colours, short jerky tongues, blocks and a stuttering light.
   glitch: {
     palette: { primary: "#22f2ff", secondary: "#ff2bd6", accent: WHITE },
     rate: 24,
     light: 1.1,
+    crackle: 8,
+    flicker: 0.6,
+    flame: { lifetime: [0.25, 0.45] },
     gradient: [
       [0, "#22f2ff"],
       [0.24, "#22f2ff"],
@@ -55305,24 +55819,69 @@ var AURA_VARIANTS = {
       }
     ]
   },
-  neon: { palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE }, rate: 24, light: 1.6 },
+  // Hot pink to cyan, white-hot at the base, dense crackle and a fast pulse.
+  neon: {
+    palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE },
+    rate: 26,
+    light: 1.6,
+    pulse: 1,
+    crackle: 12,
+    gradient: [
+      [0, WHITE],
+      [0.3, "primary"],
+      [1, "secondary"]
+    ]
+  },
+  // Dark power: a smoke flame that absorbs light, a violet rim of fire and sparks crackling through it.
   shadow: {
     palette: { primary: "#3a1f5c", secondary: "#0b0612", accent: "#9a6bff" },
-    rate: 16,
+    rate: 18,
     light: 0.3,
-    extra: [{ name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true }]
+    crackle: 5,
+    flame: {
+      texture: "smoke",
+      lightEmission: 0,
+      lightInfluence: 0,
+      transparency: [[0, 1], [0.15, 0.25], [0.7, 0.5], [1, 1]],
+      color: [[0, "primary"], [1, "secondary"]]
+    },
+    extra: [
+      { name: "Rim", rate: 8, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [4, 6], size: [[0, 0.4], [0.3, 0.9], [1, 0]], transparency: [[0, 1], [0.15, 0.3], [1, 1]], squash: [[0, -0.8], [1, -1.6]], orientation: "VelocityParallel", color: "accent", texture: "fire", lightEmission: 1, lockedToPart: true },
+      { name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true }
+    ]
   },
+  // Molten: yellow-white base to orange, tips cooling to dark crust; rising embers and a smoke plume.
   lava: {
     palette: { primary: "#ff7a1a", secondary: "#ff2a0a", accent: "#ffd27a" },
-    rate: 22,
-    light: 1.4,
-    extra: [{ name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true }]
+    rate: 26,
+    light: 1.5,
+    pulse: 1.4,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [0.8, "secondary"],
+      [1, "#2a0a00"]
+    ],
+    extra: [
+      { name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true },
+      { name: "Smoke", rate: 4, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1, 1.5], speed: [3, 4], size: [[0, 1], [1, 2.5]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: "#2b211c", texture: "smoke", lightEmission: 0, lightInfluence: 0.6, zOffset: -1, lockedToPart: true }
+    ]
   },
+  // Cosmic: white-hot base into violet and deep blue, a slow nebula swirl behind and stars inside.
   galaxy: {
     palette: { primary: "#5b3dff", secondary: "#1a0f5c", accent: "#ffffff" },
-    rate: 20,
-    light: 1,
-    extra: [{ name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true }]
+    rate: 22,
+    light: 1.1,
+    pulse: 1.8,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [1, "secondary"]
+    ],
+    extra: [
+      { name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Nebula", rate: 3, lifetime: [1.2, 1.8], speed: [0, 0], size: [[0, 3], [1, 4]], transparency: [[0, 1], [0.5, 0.7], [1, 1]], rotSpeed: [-30, 30], color: [[0, "primary"], [1, "#ff5de0"]], texture: "vortex", lightEmission: 1, zOffset: -1.5, lockedToPart: true }
+    ]
   }
 };
 var VFX_PRESET_NAMES = Object.keys(VFX_PRESETS);
@@ -55369,17 +55928,17 @@ function gradient(g, ctx) {
     [1, c]
   ]);
 }
-function curve(c, fallback, mul2 = 1) {
+function curve(c, fallback, mul3 = 1) {
   if (typeof c === "number") {
     return numSeq([
-      [0, c * mul2],
-      [1, c * mul2]
+      [0, c * mul3],
+      [1, c * mul3]
     ]);
   }
-  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul2, (e ?? 0) * mul2]));
+  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul3, (e ?? 0) * mul3]));
   return numSeq([
-    [0, fallback * mul2],
-    [1, fallback * mul2]
+    [0, fallback * mul3],
+    [1, fallback * mul3]
   ]);
 }
 function texture(name, emitter, ctx) {
@@ -55513,9 +56072,11 @@ function emitterNodes(e, ctx) {
     LightInfluence: e.lightInfluence ?? 0,
     FaceCamera: e.faceCamera ?? true
   };
-  const tex = texture(e.texture, e.name, ctx);
+  const gen = e.generated && !ctx.textures[e.name] ? ctx.generated[e.generated] : void 0;
+  const tex = gen ? gen.id : texture(e.texture, e.name, ctx);
   if (tex) common.Texture = tex;
   if (e.textureMode) common.TextureMode = e.textureMode;
+  else if (gen) common.TextureMode = "Stretch";
   if (type === "beam") {
     const w = e.width ?? [0.5, 0.5];
     return [
@@ -55585,8 +56146,9 @@ function resolveSpec(spec) {
     const v = AURA_VARIANTS[spec.variant];
     if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
     def.palette = { ...v.palette };
-    if (v.rate) def.emitters = AURA_BASE(v.rate);
-    if (v.gradient) def.emitters[0] = { ...def.emitters[0], color: v.gradient };
+    const aura = MUTATION_AURA(v);
+    def.emitters = aura.emitters;
+    def.timeline = aura.timeline;
     if (v.extra) def.emitters.push(...structuredClone(v.extra));
     if (def.lights?.[0] && v.light !== void 0) def.lights[0] = { ...def.lights[0], brightness: v.light };
   }
@@ -55770,7 +56332,7 @@ function estimatePeak(particles, timeline, loop, duration3, mult, rank) {
 function analyzeVfx(root) {
   const issues = [];
   const name = root.name ?? "Vfx";
-  const add = (severity, code, target2, message) => {
+  const add2 = (severity, code, target2, message) => {
     issues.push({ severity, code, target: target2, message });
   };
   let meta3 = {};
@@ -55779,7 +56341,7 @@ function analyzeVfx(root) {
     try {
       meta3 = JSON.parse(raw);
     } catch {
-      add("error", "bad-vfx-metadata", name, "RGbloxVfx attribute is not valid JSON; the player cannot read its timeline.");
+      add2("error", "bad-vfx-metadata", name, "RGbloxVfx attribute is not valid JSON; the player cannot read its timeline.");
     }
   }
   const all = [];
@@ -55808,49 +56370,49 @@ function analyzeVfx(root) {
     medium: estimatePeak(particles, timeline, loop, duration3, tierMult("medium"), QUALITY_RANK.medium),
     high: estimatePeak(particles, timeline, loop, duration3, tierMult("high"), QUALITY_RANK.high)
   };
-  if (peak > 1200) add("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
-  else if (peak > 400) add("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
+  if (peak > 1200) add2("error", "particle-budget", name, `About ${peak} live particles at peak; keep one system under ~400 (mobile) and use scalability tiers.`);
+  else if (peak > 400) add2("warning", "particle-budget", name, `About ${peak} live particles at peak; fine on desktop, heavy on phones. Lower rate or lifetime, or rely on scalability.`);
   for (const p of particles) {
     const size = seqMax(p.properties?.Size);
     const rate = Number(p.properties?.Rate ?? 0);
     const life = rangeMax(p.properties?.Lifetime);
     const tex = String(p.properties?.Texture ?? "");
-    if (size > 8 && rate * life > 20 && Number(p.properties?.LightEmission ?? 0) > 0.3) add("warning", "overdraw-risk", p.name ?? "", `Large (${size} studs), many (${Math.round(rate * life)}) additive particles overlap on screen; this costs fill rate on phones.`);
-    if (/rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", p.name ?? "", "Texture is rbxassetid://0; set a real asset id or a built-in texture name.");
-    if (life > 10 && !loop) add("warning", "long-lifetime", p.name ?? "", `Lifetime ${life}s outlives the one-shot system; cleanup waits for the longest particle.`);
+    if (size > 8 && rate * life > 20 && Number(p.properties?.LightEmission ?? 0) > 0.3) add2("warning", "overdraw-risk", p.name ?? "", `Large (${size} studs), many (${Math.round(rate * life)}) additive particles overlap on screen; this costs fill rate on phones.`);
+    if (/rbxassetid:\/\/0$/.test(tex)) add2("error", "placeholder-texture", p.name ?? "", "Texture is rbxassetid://0; set a real asset id or a built-in texture name.");
+    if (life > 10 && !loop) add2("warning", "long-lifetime", p.name ?? "", `Lifetime ${life}s outlives the one-shot system; cleanup waits for the longest particle.`);
     const hasBurst = timeline.some((ev) => ev.type === "burst" && ev.target === p.name);
     const enabledLater = timeline.some((ev) => ev.type === "enable" && ev.target === p.name);
     const squash = seqValues(p.properties?.Squash);
     if (p.properties?.Orientation === "VelocityParallel" && squash.length > 0 && Math.max(...squash) > 0 && Math.min(...squash) >= 0) {
-      add("warning", "squash-orientation", p.name ?? "", "Positive Squash squeezes a VelocityParallel particle along its travel; use a negative Squash to stretch it into a streak.");
+      add2("warning", "squash-orientation", p.name ?? "", "Positive Squash squeezes a VelocityParallel particle along its travel; use a negative Squash to stretch it into a streak.");
     }
     if (p.properties?.WindAffectsDrag === true && !(Number(p.properties?.Drag ?? 0) > 0)) {
-      add("warning", "wind-without-drag", p.name ?? "", "WindAffectsDrag only applies when Drag is greater than 0; set a Drag (about 0.5-2) so particles follow Workspace.GlobalWind.");
+      add2("warning", "wind-without-drag", p.name ?? "", "WindAffectsDrag only applies when Drag is greater than 0; set a Drag (about 0.5-2) so particles follow Workspace.GlobalWind.");
     }
-    if (rate <= 0 && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
-    else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
+    if (rate <= 0 && !hasBurst) add2("warning", "dead-emitter", p.name ?? "", "Rate is 0 and no timeline burst targets this emitter; it never emits.");
+    else if (p.properties?.Enabled === false && rate > 0 && !enabledLater && !hasBurst) add2("warning", "dead-emitter", p.name ?? "", "Emitter is disabled and nothing enables it.");
   }
   for (const n2 of all) {
     const tex = String(n2.properties?.Texture ?? "");
-    if ((n2.className === "Beam" || n2.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add("error", "placeholder-texture", n2.name ?? "", "Texture is rbxassetid://0.");
+    if ((n2.className === "Beam" || n2.className === "Trail") && /rbxassetid:\/\/0$/.test(tex)) add2("error", "placeholder-texture", n2.name ?? "", "Texture is rbxassetid://0.");
     if (n2.className === "Beam" || n2.className === "Trail") {
       const t0 = n2.attributes?.Rojo_Target_Attachment0;
       const t1 = n2.attributes?.Rojo_Target_Attachment1;
       const ok4 = typeof t0 === "string" && typeof t1 === "string" && ids.has(t0) && ids.has(t1);
-      if (!ok4) add("error", n2.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n2.name ?? "", `${n2.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
+      if (!ok4) add2("error", n2.className === "Beam" ? "beam-missing-attachments" : "trail-missing-attachments", n2.name ?? "", `${n2.className} has no Attachment0/Attachment1 reference; it renders nothing.`);
     }
   }
   const shadowLights = lights.filter((l) => l.properties?.Shadows === true).length;
-  if (lights.length > 2 || shadowLights > 0) add("warning", "vfx-light-overload", name, `${lights.length} light(s), ${shadowLights} casting shadows; VFX lights should be <= 2 and never cast shadows.`);
-  if (emitters.length > 10) add("warning", "excessive-emitters", name, `${emitters.length} emitters in one system; merge layers or split into two systems.`);
-  if (!loop && !(duration3 > 0)) add("error", "oneshot-never-ends", name, "One-shot system without a positive duration never cleans up; set duration or loop.");
+  if (lights.length > 2 || shadowLights > 0) add2("warning", "vfx-light-overload", name, `${lights.length} light(s), ${shadowLights} casting shadows; VFX lights should be <= 2 and never cast shadows.`);
+  if (emitters.length > 10) add2("warning", "excessive-emitters", name, `${emitters.length} emitters in one system; merge layers or split into two systems.`);
+  if (!loop && !(duration3 > 0)) add2("error", "oneshot-never-ends", name, "One-shot system without a positive duration never cleans up; set duration or loop.");
   for (const ev of timeline) {
-    if (ev.target && !names.has(ev.target)) add("error", "timeline-unknown-target", ev.target, `Timeline ${ev.type} at ${ev.t}s targets "${ev.target}", which is not in the system.`);
+    if (ev.target && !names.has(ev.target)) add2("error", "timeline-unknown-target", ev.target, `Timeline ${ev.type} at ${ev.t}s targets "${ev.target}", which is not in the system.`);
   }
   const scal = meta3.scalability;
-  if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
+  if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add2("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
   const solid2 = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
-  for (const n2 of solid2) add("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  for (const n2 of solid2) add2("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -55909,15 +56471,15 @@ function valueNoise(seed) {
   return (x, y, octaves = 3, periodY = 0) => {
     let sum = 0;
     let amp = 1;
-    let norm4 = 0;
+    let norm5 = 0;
     let f = 1;
     for (let o = 0; o < octaves; o++) {
       sum += amp * one(x * f, y * f, periodY > 0 ? periodY * f : 0);
-      norm4 += amp;
+      norm5 += amp;
       amp *= 0.5;
       f *= 2;
     }
-    return sum / norm4;
+    return sum / norm5;
   };
 }
 function sdPolygon(u, v, pts) {
@@ -55937,6 +56499,106 @@ function sdPolygon(u, v, pts) {
   return inside2 ? -d : d;
 }
 var rot2 = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), -u * Math.sin(a) + v * Math.cos(a)];
+var tri = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) >= 0 ? [a, b, c] : [a, c, b];
+function perCell(make) {
+  const memo2 = /* @__PURE__ */ new WeakMap();
+  return (c) => {
+    let v = memo2.get(c);
+    if (v === void 0) memo2.set(c, v = make(c));
+    return v;
+  };
+}
+var spikeShape = perCell((c) => {
+  const w = 0.3 + 0.1 * c.rnd(1);
+  const tx = (c.rnd(2) - 0.5) * 0.24;
+  const tris = [tri([-w, -0.94], [w, -0.94], [tx, 0.95])];
+  const axis = (v) => tx * ((v + 0.94) / 1.89);
+  const half = (v) => w * ((0.95 - v) / 1.89);
+  for (const s of [-1, 1]) {
+    const barbs = 2 + Math.floor(c.rnd(s > 0 ? 3 : 4) * 2);
+    for (let i = 0; i < barbs; i++) {
+      const k = s > 0 ? 10 + i : 30 + i;
+      const h = -0.7 + 1.15 * (i + 0.2 + 0.6 * c.rnd(k)) / barbs;
+      const lo = h - 0.32;
+      const edge = (v) => axis(v) + s * half(v) * 0.85;
+      const reach = (0.18 + 0.38 * c.rnd(k + 50)) * (1 - 0.45 * ((h + 0.7) / 1.15));
+      tris.push(tri([edge(lo), lo], [edge(h), h], [edge(h) + s * reach, h + 0.22 + 0.28 * c.rnd(k + 90)]));
+    }
+  }
+  return { tris, axis };
+});
+var boltPath = perCell((c) => {
+  const r = 0.5 + 0.2 * c.rnd(1);
+  const a0 = c.rnd(2) * Math.PI * 2;
+  const span = 2.2 + 1.8 * c.rnd(3);
+  const steps = 22;
+  const main2 = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + span * i / steps;
+    const jag = i === 0 || i === steps ? 0 : (c.rnd(10 + i) - 0.5) * 0.18 + (i % 3 === 0 ? (c.rnd(90 + i) - 0.5) * 0.2 : 0);
+    const rr = (r + jag) * (1 - 0.12 * Math.sin(Math.PI * i / steps));
+    main2.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.85]);
+  }
+  const k = 6 + Math.floor(c.rnd(4) * 6);
+  const [fx, fy] = main2[k];
+  const out = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
+  const fork = [[fx, fy]];
+  for (let i = 1; i <= 4; i++) {
+    const d = 0.07 * i;
+    fork.push([fx + Math.cos(out) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
+  }
+  return [main2, fork];
+});
+var inkPath = perCell((c) => {
+  const bx = (c.rnd(1) - 0.5) * 0.3;
+  const cx = (c.rnd(2) - 0.5) * 1.1;
+  const tx = (c.rnd(3) - 0.5) * 0.9;
+  const main2 = [];
+  for (let i = 0; i <= 24; i++) {
+    const s = i / 24;
+    const k = 1 - s;
+    main2.push([k * k * bx + 2 * k * s * cx + s * s * tx, -0.9 + 1.8 * s]);
+  }
+  const j = 9 + Math.floor(c.rnd(4) * 6);
+  const [fx, fy] = main2[j];
+  const dir = c.rnd(5) < 0.5 ? -1 : 1;
+  const flick = [];
+  for (let i = 0; i <= 8; i++) {
+    const s = i / 8;
+    flick.push([fx + dir * (0.45 + 0.2 * c.rnd(6)) * s, fy + (0.35 + 0.25 * c.rnd(7)) * s * s]);
+  }
+  return { main: main2, flick };
+});
+function nearestOnPath(u, v, path) {
+  let d = Infinity;
+  let s = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, ay] = path[i];
+    const [bx, by] = path[i + 1];
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = clamp013(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    const di = Math.hypot(u - ax - ex * t, v - ay - ey * t);
+    if (di < d) {
+      d = di;
+      s = (i + t) / (path.length - 1);
+    }
+  }
+  return { d, s };
+}
+function distToPath(u, v, path) {
+  let d = Infinity;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, ay] = path[i];
+    const [bx, by] = path[i + 1];
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = clamp013(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    d = Math.min(d, Math.hypot(u - ax - ex * t, v - ay - ey * t));
+  }
+  return d;
+}
+var bladeThickness = (t) => t <= 0 || t >= 1 ? 0 : 4.6 * Math.pow(t, 1.5) * Math.pow(1 - t, 0.45);
 var GEN_TEXTURES = {
   star: {
     description: "Four soft-glow stars (4, 5, 6 and 8 points) as random variants: stun stars, sparkles, rewards.",
@@ -56081,10 +56743,83 @@ var GEN_TEXTURES = {
       return smooth2(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth2(0.98, 0.86, v) * smooth2(1.02, 0.9, h);
     },
     light: (u, v) => 0.7 + 0.3 * smooth2(0.6, -0.6, v) * smooth2(0.5, 0, Math.abs(u))
+  },
+  spike: {
+    description: "Four sharp flame spikes with barbs as random variants, pointing up: anime power-up auras, energy flares, spiky fire.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "fire",
+    upright: true,
+    alpha: (u, v, c) => {
+      let d = Infinity;
+      for (const t of spikeShape(c).tris) d = Math.min(d, sdPolygon(u, v, t));
+      return Math.max(smooth2(0.025, -0.02, d), 0.3 * smooth2(0.16, 0, d)) * smooth2(-0.97, -0.55, v);
+    },
+    light: (u, v, c) => 0.6 + 0.4 * smooth2(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth2(0.9, 0.2, v)
+  },
+  swoosh: {
+    description: "A slash blade for a Beam or Trail (stretched along it, tail at Attachment0, head at Attachment1): a hard bright edge, a streaked body thinning to a long tail and a pointed head, and loose speed lines. Bent beams make crescents.",
+    layout: "None",
+    cell: 256,
+    play: "single",
+    fps: [0, 0],
+    fallback: "none",
+    alpha: (u, v, c) => {
+      const t = (u + 1) / 2;
+      const th = bladeThickness(t);
+      const edge = 0.82;
+      const d = (edge - v) / Math.max(th, 1e-3);
+      const streak = 0.5 + 0.5 * c.noise(t * 3 + 2, v * 16, 2);
+      const body = Math.pow(clamp013(1 - d), 0.55) * (0.55 + 0.45 * streak);
+      const rim = smooth2(0.12, 0.02, d);
+      const blade = Math.max(rim, body) * smooth2(edge + 0.03, edge - 0.01, v) * smooth2(-0.02, 0.02, d);
+      const lines = 0.55 * smooth2(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth2(1.4, 1, d) * smooth2(0.95, 1.05, d) * Math.min(1, th * 4);
+      return Math.max(blade, lines) * smooth2(1, 0.94, Math.abs(u));
+    },
+    light: (u, v) => {
+      const th = bladeThickness((u + 1) / 2);
+      return 0.65 + 0.35 * smooth2(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
+    }
+  },
+  ink: {
+    description: "Four dark brush strokes flicked upward with ragged, dry edges as random variants, pointing up: anime ink splashes for eruptions, slashes and dark auras (use a dark colour with no LightEmission).",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    upright: true,
+    alpha: (u, v, c) => {
+      const { main: main2, flick } = inkPath(c);
+      const m = nearestOnPath(u, v, main2);
+      const f = nearestOnPath(u, v, flick);
+      const rag = 0.7 + 0.6 * c.noise(m.s * 9 + 3, (u + v) * 4, 2);
+      const wm = (0.15 * Math.pow(1 - m.s, 0.8) + 8e-3) * rag;
+      const wf = (0.09 * (1 - f.s) + 6e-3) * rag;
+      const dry = smooth2(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
+      const stroke = Math.max(smooth2(wm + 0.02, wm - 0.015, m.d) * dry, smooth2(wf + 0.02, wf - 0.015, f.d));
+      const dots = smooth2(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth2(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
+      return clamp013(Math.max(stroke, dots)) * smooth2(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
+    }
+  },
+  bolt: {
+    description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    alpha: (u, v, c) => {
+      const d = Math.min(...boltPath(c).map((p) => distToPath(u, v, p)));
+      return Math.max(smooth2(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth2(1, 0.9, Math.hypot(u, v));
+    },
+    light: (u, v, c) => 0.55 + 0.45 * smooth2(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p))))
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
-var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37 };
+var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47, ink: 53 };
 function renderTextureSheet(name) {
   const def = GEN_TEXTURES[name];
   if (!def) throw new Error(`unknown generated texture ${String(name)} (${GEN_TEXTURE_NAMES.join(", ")})`);
@@ -56094,20 +56829,20 @@ function renderTextureSheet(name) {
   const height = rows * def.cell;
   const rgba = new Uint8Array(width * height * 4);
   const seed = SEED_OF[name];
-  const noise = valueNoise(seed);
+  const noise2 = valueNoise(seed);
   const inner = def.cell - 2 * PAD;
   const half = inner / 2;
-  const sub2 = [0.25, 0.75];
+  const sub3 = [0.25, 0.75];
   for (let frame = 0; frame < frames; frame++) {
-    const ctx = { frame, frames, rnd: (k) => hash2(frame, k, seed), noise };
+    const ctx = { frame, frames, rnd: (k) => hash2(frame, k, seed), noise: noise2 };
     const ox = frame % cols * def.cell;
     const oy = Math.floor(frame / cols) * def.cell;
     for (let y = PAD; y < def.cell - PAD; y++) {
       for (let x = PAD; x < def.cell - PAD; x++) {
         let a = 0;
         let l = 0;
-        for (const sy of sub2) {
-          for (const sx of sub2) {
+        for (const sy of sub3) {
+          for (const sx of sub3) {
             const u = (x + sx - PAD - half) / half;
             const v = -(y + sy - PAD - half) / half;
             const al = clamp013(def.alpha(u, v, ctx));
@@ -56170,6 +56905,860 @@ function generatedTextures(manifest) {
     out[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
   }
   return out;
+}
+
+// src/core/vfx-preview.ts
+var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+var mul2 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+var cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+var len = (a) => Math.hypot(a[0], a[1], a[2]);
+var norm4 = (a) => {
+  const l = len(a) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+var lerp2 = (a, b, t) => a + (b - a) * t;
+var clamp014 = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x;
+function rotate(v, axis, ang) {
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  return add(add(mul2(v, c), mul2(cross3(axis, v), s)), mul2(axis, dot(axis, v) * (1 - c)));
+}
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seedOf(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+function numSeq2(p, fallback = 0) {
+  const k = p?.NumberSequence?.keypoints;
+  if (!k?.length) return { t: [0, 1], v: [fallback, fallback] };
+  return { t: k.map((x) => x.time), v: k.map((x) => x.value) };
+}
+function colSeq(p) {
+  const k = p?.ColorSequence?.keypoints;
+  if (!k?.length) return { t: [0, 1], c: [[1, 1, 1], [1, 1, 1]] };
+  return { t: k.map((x) => x.time), c: k.map((x) => x.color) };
+}
+function at(s, x) {
+  const { t, v } = s;
+  if (x <= t[0]) return v[0];
+  for (let i = 1; i < t.length; i++) if (x <= t[i]) return lerp2(v[i - 1], v[i], (x - t[i - 1]) / (t[i] - t[i - 1] || 1));
+  return v[v.length - 1];
+}
+function colAt(s, x) {
+  const { t, c } = s;
+  if (x <= t[0]) return c[0];
+  for (let i = 1; i < t.length; i++) {
+    if (x <= t[i]) {
+      const u = (x - t[i - 1]) / (t[i] - t[i - 1] || 1);
+      const a = c[i - 1];
+      const b = c[i];
+      return [lerp2(a[0], b[0], u), lerp2(a[1], b[1], u), lerp2(a[2], b[2], u)];
+    }
+  }
+  return c[c.length - 1];
+}
+var range = (p) => {
+  const r = p?.NumberRange;
+  return r ? [r[0], r[1]] : [0, 0];
+};
+var vec3 = (p, d = [0, 0, 0]) => (p?.Vector3 ?? d).slice();
+var num = (p, d) => typeof p === "number" && Number.isFinite(p) ? p : d;
+function frameOf(node2) {
+  const c = node2.properties?.CFrame?.CFrame;
+  const o = c?.orientation ?? [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1]
+  ];
+  return { pos: (c?.position ?? [0, 0, 0]).slice(), right: [o[0][0], o[1][0], o[2][0]], up: [o[0][1], o[1][1], o[2][1]], back: [o[0][2], o[1][2], o[2][2]], end: node2.attributes?.RGbloxEnd === true };
+}
+var ROOT_FRAME = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], back: [0, 0, 1] };
+function faceDir(f, face) {
+  switch (face) {
+    case "Bottom":
+      return mul2(f.up, -1);
+    case "Right":
+      return f.right;
+    case "Left":
+      return mul2(f.right, -1);
+    case "Back":
+      return f.back;
+    case "Front":
+      return mul2(f.back, -1);
+    default:
+      return f.up;
+  }
+}
+function readSystem(root, generated = /* @__PURE__ */ new Map()) {
+  const raw = root.attributes?.RGbloxVfx;
+  if (typeof raw !== "string") throw new Error(`${root.name ?? "model"} is not an RGblox VFX system (no RGbloxVfx attribute)`);
+  const meta3 = JSON.parse(raw);
+  const sys = { meta: meta3, rootSize: vec3(root.properties?.Size, [1, 1, 1]), emitters: [], ribbons: [], lights: [], shells: [], notes: /* @__PURE__ */ new Set() };
+  const ids = /* @__PURE__ */ new Map();
+  const pending = [];
+  const visit2 = (n2, frame, onRoot) => {
+    const p = n2.properties ?? {};
+    if (n2.className === "Attachment") {
+      const f = frameOf(n2);
+      f.pos = add(frame.pos, f.pos);
+      const id = n2.attributes?.Rojo_Id;
+      if (typeof id === "string") ids.set(id, f);
+      for (const c of n2.children ?? []) visit2(c, f, false);
+      return;
+    }
+    if (n2.className === "ParticleEmitter") {
+      const tex = String(p.Texture ?? "");
+      sys.emitters.push({ name: n2.name ?? "", p, frame, onRoot, enabled: p.Enabled !== false, acc: 0, size: numSeq2(p.Size, 1), transparency: numSeq2(p.Transparency, 0), squash: numSeq2(p.Squash, 0), color: colSeq(p.Color), sprite: spriteFor(tex, sys.notes, generated.get(tex)) });
+    } else if (n2.className === "Beam" || n2.className === "Trail") {
+      const r = { kind: n2.className === "Beam" ? "beam" : "trail", name: n2.name ?? "", p: { ...p }, enabled: p.Enabled !== false, pts: [] };
+      const gen = generated.get(String(p.Texture ?? ""));
+      if (gen) {
+        r.tex = spriteFor("", sys.notes, gen).a;
+        sys.notes.add("Generated ribbon textures are drawn stretched once, tail at Attachment0, with the texture's top on the ribbon's left; Roblox's orientation is assumed.");
+      }
+      sys.ribbons.push(r);
+      pending.push({ r, a0: n2.attributes?.Rojo_Target_Attachment0, a1: n2.attributes?.Rojo_Target_Attachment1 });
+      if (p.Texture && !gen) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
+    } else if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
+      const base = num(n2.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
+      sys.lights.push({ name: n2.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
+    } else if (n2.className === "Part" && n2 !== root) {
+      const c = p.CFrame?.CFrame;
+      sys.shells.push({ name: n2.name ?? "", p: { ...p }, pos: c?.position ?? [0, 0, 0] });
+    }
+    for (const c of n2.children ?? []) visit2(c, frame, onRoot);
+  };
+  for (const c of root.children ?? []) visit2(c, ROOT_FRAME, true);
+  for (const { r, a0, a1 } of pending) {
+    r.a0 = typeof a0 === "string" ? ids.get(a0) : void 0;
+    r.a1 = typeof a1 === "string" ? ids.get(a1) : void 0;
+  }
+  return sys;
+}
+var SPRITE = 64;
+var sprites = /* @__PURE__ */ new Map();
+function hash22(x, y, s) {
+  let h = Math.imul(x, 668265261) ^ Math.imul(y, 374761393) ^ Math.imul(s, 2654435769);
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+function noise(x, y, s) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const a = hash22(ix, iy, s);
+  const b = hash22(ix + 1, iy, s);
+  const c = hash22(ix, iy + 1, s);
+  const d = hash22(ix + 1, iy + 1, s);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+var SPRITE_ALPHA = {
+  glow: (u, v) => {
+    const r = Math.hypot(u, v);
+    return clamp014(1 - r) ** 2.2;
+  },
+  flash: (u, v) => {
+    const r = Math.hypot(u, v);
+    return clamp014(1 - r) ** 1.4 * (r < 0.18 ? 1 : 0.9);
+  },
+  ember: (u, v) => {
+    const r = Math.hypot(u, v);
+    return Math.max(r < 0.14 ? 1 : 0, clamp014(1 - r) ** 4);
+  },
+  spark: (u, v) => {
+    const r = Math.hypot(u, v);
+    const core = clamp014(1 - r * 2.2) ** 1.5;
+    const rays = Math.max(clamp014(1 - Math.abs(v) * 14) * clamp014(1 - Math.abs(u)), clamp014(1 - Math.abs(u) * 14) * clamp014(1 - Math.abs(v)));
+    return Math.min(1, core + rays * 0.9);
+  },
+  ring: (u, v) => {
+    const r = Math.hypot(u, v);
+    return clamp014(1 - Math.abs(r - 0.8) / 0.12) ** 1.5;
+  },
+  vortex: (u, v) => {
+    const r = Math.hypot(u, v);
+    const a = Math.atan2(v, u);
+    return clamp014(1 - Math.abs(r - 0.6) / 0.35) * (0.55 + 0.45 * Math.sin(a * 3 + r * 9));
+  },
+  smoke: (u, v) => {
+    const r = Math.hypot(u, v);
+    const n2 = noise(u * 2.5 + 7, v * 2.5 + 3, 11) * 0.6 + noise(u * 5 + 1, v * 5 + 9, 12) * 0.4;
+    return clamp014(1 - r) ** 1.3 * clamp014(0.35 + n2) * 0.85;
+  },
+  fire: (u, v) => {
+    const w = 0.55 * clamp014((v + 1) / 1.6) ** 0.5 * clamp014((1 - v) / 0.9);
+    const x = w > 0 ? Math.abs(u) / w : 9;
+    const n2 = noise(u * 3 + 2, v * 3 + 5, 21);
+    return clamp014(1 - x) ** 1.2 * clamp014(1 - Math.abs(v + 0.2) / 1.1) * (0.75 + 0.25 * n2);
+  },
+  disc: (u, v) => clamp014(1 - Math.hypot(u, v)) ** 1.5
+};
+var TEXTURE_KINDS = [
+  ["sparkles_main", "spark"],
+  ["fire_sparks_main", "ember"],
+  ["fire_main", "fire"],
+  ["explosion01_smoke_main", "smoke"],
+  ["smoke_main", "smoke"],
+  ["explosion01_core_main", "flash"],
+  ["explosion01_shockwave_main", "ring"],
+  ["explosion01_implosion_main", "ring"],
+  ["forcefield_glow_main", "glow"],
+  ["forcefield_vortex_main", "vortex"]
+];
+function sheetSprite(name) {
+  const sheet = renderTextureSheet(name);
+  const [cols] = FLIPBOOK_GRID[sheet.layout];
+  const inner = sheet.cell - 2 * sheet.pad;
+  const frames = [];
+  for (let f = 0; f < sheet.frames; f++) {
+    const ox = f % cols * sheet.cell + sheet.pad;
+    const oy = Math.floor(f / cols) * sheet.cell + sheet.pad;
+    const a = new Float32Array(SPRITE * SPRITE);
+    for (let y = 0; y < SPRITE; y++) {
+      for (let x = 0; x < SPRITE; x++) {
+        let sum = 0;
+        let n2 = 0;
+        for (let py = Math.floor(y * inner / SPRITE); py < Math.floor((y + 1) * inner / SPRITE); py++) {
+          for (let px = Math.floor(x * inner / SPRITE); px < Math.floor((x + 1) * inner / SPRITE); px++) {
+            const i = ((oy + py) * sheet.width + ox + px) * 4;
+            sum += sheet.rgba[i + 3] / 255 * (sheet.rgba[i] / 255);
+            n2++;
+          }
+        }
+        a[y * SPRITE + x] = n2 ? sum / n2 : 0;
+      }
+    }
+    frames.push(a);
+  }
+  return { kind: `generated:${name}`, a: frames[0], frames, play: sheet.play, fps: (sheet.fps[0] + sheet.fps[1]) / 2 };
+}
+function spriteFor(texture2, notes, generated) {
+  if (generated) {
+    let g = sprites.get(`generated:${generated}`);
+    if (!g) sprites.set(`generated:${generated}`, g = sheetSprite(generated));
+    return g;
+  }
+  let kind = TEXTURE_KINDS.find(([k]) => texture2.includes(k))?.[1];
+  if (!kind) {
+    kind = "disc";
+    if (texture2) notes.add("Custom or uploaded particle textures are drawn as soft discs.");
+  }
+  let s = sprites.get(kind);
+  if (!s) {
+    const a = new Float32Array(SPRITE * SPRITE);
+    const f = SPRITE_ALPHA[kind];
+    for (let y = 0; y < SPRITE; y++) for (let x = 0; x < SPRITE; x++) a[y * SPRITE + x] = f((x + 0.5) / SPRITE * 2 - 1, 1 - (y + 0.5) / SPRITE * 2);
+    s = { kind, a };
+    sprites.set(kind, s);
+  }
+  return s;
+}
+function flipbookFrame(s, q) {
+  const f = s.frames;
+  if (!f || f.length < 2) return s.a;
+  const i = s.play === "variants" ? q.k * f.length : s.play === "oneshot" ? q.age / q.life * f.length : q.k * f.length + q.age * (s.fps ?? 20);
+  return f[Math.floor(i) % f.length];
+}
+function sample2(s, u, v) {
+  const tab = s instanceof Float32Array ? s : s.a;
+  const x = (u + 1) / 2 * SPRITE - 0.5;
+  const y = (1 - v) / 2 * SPRITE - 0.5;
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const g = (cx, cy) => cx < 0 || cy < 0 || cx >= SPRITE || cy >= SPRITE ? 0 : tab[cy * SPRITE + cx];
+  return (g(ix, iy) * (1 - fx) + g(ix + 1, iy) * fx) * (1 - fy) + (g(ix, iy + 1) * (1 - fx) + g(ix + 1, iy + 1) * fx) * fy;
+}
+var EASE = {
+  Linear: (x) => x,
+  Quad: (x) => x * x,
+  Cubic: (x) => x ** 3,
+  Quart: (x) => x ** 4,
+  Quint: (x) => x ** 5,
+  Sine: (x) => 1 - Math.cos(x * Math.PI / 2),
+  Exponential: (x) => x === 0 ? 0 : 2 ** (10 * x - 10),
+  Circular: (x) => 1 - Math.sqrt(1 - x * x)
+};
+function ease(style, dir, x) {
+  const f = EASE[String(style)] ?? EASE.Quad;
+  if (dir === "In") return f(x);
+  if (dir === "InOut") return x < 0.5 ? f(2 * x) / 2 : 1 - f(2 - 2 * x) / 2;
+  return 1 - f(1 - x);
+}
+function simulate(sys, times, quality, seed) {
+  const R = rng(seed);
+  const mult = quality === "high" ? 1 : num(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
+  const rank = QUALITY_RANK[quality];
+  const dt = 1 / 120;
+  const end = Math.max(...times);
+  const events = [];
+  for (const e of sys.meta.timeline ?? []) {
+    if ((QUALITY_RANK[e.minQuality] ?? 1) > rank) continue;
+    const t0 = Math.max(0, num(e.t, 0));
+    const every = num(e.every, 0);
+    if (sys.meta.loop && every > 0) for (let t = t0; t <= end + 1e-9; t += every) events.push({ ...e, t });
+    else events.push({ ...e, t: t0 });
+  }
+  events.sort((a, b) => a.t - b.t);
+  for (const type of ["shake", "jitter", "highlight"]) if (sys.meta.timeline?.some((e) => e.type === type)) sys.notes.add(`Timeline ${type} events are not shown.`);
+  const byName = (n2) => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells].filter((x) => x.name === n2);
+  const tweens = [];
+  const flashes = [];
+  const parts2 = [];
+  const out = [];
+  let ei = 0;
+  let ended = false;
+  let next = 0;
+  const wanted = [...times].sort((a, b) => a - b);
+  let spawned = 0;
+  const spawn3 = (em, count) => {
+    const p = em.p;
+    const life = range(p.Lifetime);
+    const speed = range(p.Speed);
+    const spread = p.SpreadAngle?.Vector2 ?? [0, 0];
+    const rotation = range(p.Rotation);
+    const rotSpeed = range(p.RotSpeed);
+    for (let i = 0; i < count; i++) {
+      let pos2 = em.frame.pos;
+      if (em.onRoot) {
+        const [sx, sy, sz] = sys.rootSize;
+        const surf = p.ShapeStyle === "Surface";
+        const shape2 = String(p.Shape ?? "Box");
+        if (shape2 === "Cylinder" || shape2 === "Disc") {
+          const a = R() * Math.PI * 2;
+          const r = sx / 2 * (surf ? 1 : Math.sqrt(R()));
+          pos2 = add(pos2, [Math.cos(a) * r, shape2 === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
+        } else if (shape2 === "Sphere") {
+          const d = norm4([R() - 0.5, R() - 0.5, R() - 0.5]);
+          pos2 = add(pos2, mul2(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
+        } else pos2 = add(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
+      }
+      let dir = faceDir(em.frame, p.EmissionDirection);
+      const ax1 = norm4(cross3(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+      const ax2 = norm4(cross3(dir, ax1));
+      dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
+      dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
+      if (p.ShapeInOut === "Inward") dir = mul2(dir, -1);
+      parts2.push({ em, pos: pos2, vel: mul2(dir, lerp2(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp2(life[0], life[1], R())), rot: lerp2(rotation[0], rotation[1], R()), rs: lerp2(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+    }
+  };
+  for (let step = 0; next < wanted.length; step++) {
+    const t = step * dt;
+    while (ei < events.length && events[ei].t <= t + 1e-9) {
+      const e = events[ei++];
+      const targets = e.target === void 0 ? [] : byName(e.target);
+      switch (e.type) {
+        case "burst":
+          for (const x of targets) if ("sprite" in x) spawn3(x, scaledCount(num(e.count, 10), mult));
+          break;
+        case "enable":
+        case "disable":
+          for (const x of targets) if ("enabled" in x) x.enabled = e.type === "enable";
+          break;
+        case "tween":
+          for (const x of targets) if (typeof e.prop === "string" && typeof e.to === "number") tweens.push({ x, prop: e.prop, from: num(x.p[e.prop], 0), to: e.to, t0: e.t, d: Math.max(1e-4, num(e.duration, 0.3)), style: e.easing, dir: e.direction });
+          break;
+        case "flash":
+          for (const x of targets) if ("base" in x) flashes.push({ l: x, b: num(e.brightness, 2), t0: e.t, d: Math.max(1e-4, num(e.duration, 0.2)), rest: sys.meta.loop ? x.base : 0 });
+          break;
+        case "flicker":
+          for (const x of targets) if ("base" in x) x.bright = x.base * (1 + (R() * 2 - 1) * num(e.amount, 0.3));
+          break;
+        default:
+          break;
+      }
+    }
+    if (!sys.meta.loop && sys.meta.duration > 0 && t >= sys.meta.duration && !ended) {
+      ended = true;
+      for (const x of [...sys.emitters, ...sys.ribbons]) x.enabled = false;
+    }
+    for (const tw of tweens) if (t >= tw.t0) tw.x.p[tw.prop] = lerp2(tw.from, tw.to, ease(tw.style, tw.dir, clamp014((t - tw.t0) / tw.d)));
+    for (const f of flashes) if (t >= f.t0) f.l.bright = lerp2(f.b, f.rest, clamp014((t - f.t0) / f.d));
+    for (const em of sys.emitters) {
+      const rate = num(em.p.Rate, 0) * mult;
+      if (!em.enabled || rate <= 0) continue;
+      em.acc += rate * dt;
+      const n2 = Math.floor(em.acc);
+      em.acc -= n2;
+      if (n2) spawn3(em, n2);
+    }
+    for (const r of sys.ribbons) {
+      if (r.kind !== "trail") continue;
+      const life = num(r.p.Lifetime, 2);
+      r.pts = r.pts.filter((q) => t - q.t < life);
+      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
+    }
+    for (let i = parts2.length - 1; i >= 0; i--) {
+      const q = parts2[i];
+      const ts = num(q.em.p.TimeScale, 1);
+      q.age += dt * ts;
+      if (q.age >= q.life) {
+        parts2.splice(i, 1);
+        continue;
+      }
+      const acc = vec3(q.em.p.Acceleration);
+      q.vel = mul2(add(q.vel, mul2(acc, dt * ts)), 2 ** (-num(q.em.p.Drag, 0) * dt * ts));
+      q.pos = add(q.pos, mul2(q.vel, dt * ts));
+      q.rot += q.rs * dt * ts;
+    }
+    while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
+      out.push({
+        t: wanted[next],
+        parts: parts2.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
+        ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
+        lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
+        shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) }))
+      });
+      next++;
+    }
+  }
+  return out;
+}
+function project(c, p) {
+  const d = sub2(p, c.pos);
+  const z2 = dot(d, c.fwd);
+  const zz = Math.max(z2, 0.05);
+  return { x: c.cx + c.f * dot(d, c.right) / zz, y: c.cy - c.f * dot(d, c.up) / zz, z: z2, k: c.f / zz };
+}
+var VIEW_DIR = {
+  // From behind the character (it faces -Z), a little above and to the right: the usual player camera.
+  game: norm4([0.45, 0.42, 1]),
+  front: norm4([0.15, 0.25, -1]),
+  side: norm4([1, 0.2, 0.05]),
+  top: norm4([0.05, 1, 0.25])
+};
+function makeCamera(view, target2, radius, size) {
+  const fov = 40 * Math.PI / 180;
+  const dir = VIEW_DIR[view];
+  const dist = Math.max(4, radius * 1.12 / Math.tan(fov / 2));
+  const pos2 = add(target2, mul2(dir, dist));
+  const fwd = norm4(sub2(target2, pos2));
+  const right = norm4(cross3(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
+  const up = cross3(right, fwd);
+  return { pos: pos2, fwd, right, up, f: size / 2 / Math.tan(fov / 2), cx: size / 2, cy: size / 2 };
+}
+function blend2(cv, i, col, a, emission) {
+  if (a <= 0) return;
+  const keep = 1 - a * (1 - emission);
+  const o = i * 3;
+  cv.rgb[o] = cv.rgb[o] * keep + col[0] * a;
+  cv.rgb[o + 1] = cv.rgb[o + 1] * keep + col[1] * a;
+  cv.rgb[o + 2] = cv.rgb[o + 2] * keep + col[2] * a;
+}
+function drawBackground(cv) {
+  for (let y = 0; y < cv.h; y++) {
+    const u = y / cv.h;
+    const c = [lerp2(0.085, 0.03, u), lerp2(0.1, 0.035, u), lerp2(0.15, 0.055, u)];
+    for (let x = 0; x < cv.w; x++) cv.rgb.set(c, (y * cv.w + x) * 3);
+  }
+}
+function drawLine(cv, a, b, col, alpha) {
+  const n2 = Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)));
+  for (let i = 0; i <= n2; i++) {
+    const u = n2 ? i / n2 : 0;
+    const x = Math.round(lerp2(a.x, b.x, u));
+    const y = Math.round(lerp2(a.y, b.y, u));
+    if (x >= 0 && y >= 0 && x < cv.w && y < cv.h) blend2(cv, y * cv.w + x, col, alpha, 0);
+  }
+}
+function drawGrid(cv, cam, ground, center, span) {
+  const step = span > 40 ? 8 : span > 16 ? 4 : 2;
+  const n2 = Math.ceil(span / step) + 2;
+  const ox = Math.round(center[0] / step) * step;
+  const oz = Math.round(center[2] / step) * step;
+  const near = 0.3;
+  const clip = (a, b) => {
+    const za = dot(sub2(a, cam.pos), cam.fwd);
+    const zb = dot(sub2(b, cam.pos), cam.fwd);
+    if (za < near && zb < near) return void 0;
+    if (za < near) a = add(a, mul2(sub2(b, a), (near - za) / (zb - za)));
+    else if (zb < near) b = add(b, mul2(sub2(a, b), (near - zb) / (za - zb)));
+    return [project(cam, a), project(cam, b)];
+  };
+  for (let i = -n2; i <= n2; i++) {
+    for (const [a, b] of [
+      [[ox + i * step, ground, oz - n2 * step], [ox + i * step, ground, oz + n2 * step]],
+      [[ox - n2 * step, ground, oz + i * step], [ox + n2 * step, ground, oz + i * step]]
+    ]) {
+      const seg = clip(a, b);
+      if (seg) drawLine(cv, seg[0], seg[1], [0.45, 0.55, 0.7], 0.16);
+    }
+  }
+}
+function fillPoly(cv, pts, col, alpha, emission) {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+  const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let inside2 = 0;
+      for (const [sx, sy] of [
+        [0.25, 0.25],
+        [0.75, 0.25],
+        [0.25, 0.75],
+        [0.75, 0.75]
+      ]) {
+        const px = x + sx;
+        const py = y + sy;
+        let pos2 = 0;
+        let neg = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const [ax, ay] = pts[i];
+          const [bx, by] = pts[(i + 1) % pts.length];
+          const c = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+          if (c > 0) pos2++;
+          else if (c < 0) neg++;
+        }
+        if (pos2 === 0 || neg === 0) inside2++;
+      }
+      if (inside2) blend2(cv, y * cv.w + x, col, alpha * inside2 / 4, emission);
+    }
+  }
+}
+function drawFigure(cv, cam, ground) {
+  const box2 = (c, h, shade) => {
+    const corners = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push([c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]]);
+    const faces = [
+      [0, 1, 3, 2],
+      [4, 6, 7, 5],
+      [0, 4, 5, 1],
+      [2, 3, 7, 6],
+      [0, 2, 6, 4],
+      [1, 5, 7, 3]
+    ];
+    const normals = [
+      [-1, 0, 0],
+      [1, 0, 0],
+      [0, -1, 0],
+      [0, 1, 0],
+      [0, 0, -1],
+      [0, 0, 1]
+    ];
+    faces.forEach((f, i) => {
+      const n2 = normals[i];
+      const center = add(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
+      if (dot(n2, sub2(cam.pos, center)) <= 0) return;
+      const lit = 0.55 + 0.45 * Math.max(0, dot(n2, norm4([0.4, 0.8, 0.3])));
+      const g = shade * lit;
+      fillPoly(cv, f.map((k) => {
+        const p = project(cam, corners[k]);
+        return [p.x, p.y];
+      }), [g * 0.95, g, g * 1.15], 1, 0);
+    });
+  };
+  const y = ground;
+  box2([-0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
+  box2([0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
+  box2([0, y + 3, 0], [1, 1, 0.5], 0.24);
+  box2([-1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
+  box2([1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
+  box2([0, y + 4.6, 0], [0.55, 0.55, 0.55], 0.26);
+}
+function drawGlow(cv, p, radius, col, intensity) {
+  if (p.z <= 0.1 || radius < 0.5 || intensity <= 0) return;
+  const x0 = Math.max(0, Math.floor(p.x - radius));
+  const x1 = Math.min(cv.w - 1, Math.ceil(p.x + radius));
+  const y0 = Math.max(0, Math.floor(p.y - radius));
+  const y1 = Math.min(cv.h - 1, Math.ceil(p.y + radius));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const r = Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) / radius;
+      if (r < 1) blend2(cv, y * cv.w + x, col, intensity * (1 - r) ** 2, 1);
+    }
+  }
+}
+function drawParticle(cv, cam, q) {
+  const p = q.em.p;
+  const u = q.age / q.life;
+  const size = at(q.em.size, u);
+  const alpha = clamp014(1 - at(q.em.transparency, u));
+  if (size <= 1e-3 || alpha <= 4e-3) return;
+  const s = project(cam, q.pos);
+  if (s.z <= 0.2) return;
+  const col = colAt(q.em.color, u);
+  const emission = clamp014(num(p.LightEmission, 0));
+  const brightness = num(p.Brightness, 1);
+  const c = [col[0] * brightness, col[1] * brightness, col[2] * brightness];
+  let half = size / 2 * s.k;
+  let sx = 1;
+  let sy = 1;
+  let ang = -q.rot * Math.PI / 180;
+  const squash = at(q.em.squash, u);
+  if (squash < 0) {
+    sy = 1 - squash * 0.8;
+    sx = 1 / Math.sqrt(sy);
+  } else if (squash > 0) {
+    sx = 1 + squash * 0.8;
+    sy = 1 / Math.sqrt(sx);
+  }
+  const orient = p.Orientation;
+  let flat;
+  if (orient === "VelocityParallel" && len(q.vel) > 1e-4) {
+    const s2 = project(cam, add(q.pos, mul2(norm4(q.vel), 0.05)));
+    ang = Math.atan2(s2.x - s.x, -(s2.y - s.y));
+  } else if (orient === "VelocityPerpendicular") {
+    const n2 = norm4(len(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
+    const a1 = norm4(cross3(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
+    const b1 = cross3(n2, a1);
+    const pa = project(cam, add(q.pos, mul2(a1, size / 2)));
+    const pb = project(cam, add(q.pos, mul2(b1, size / 2)));
+    flat = { ux: pa.x - s.x, uy: pa.y - s.y, vx: pb.x - s.x, vy: pb.y - s.y };
+    half = Math.max(Math.hypot(flat.ux, flat.uy), Math.hypot(flat.vx, flat.vy));
+  }
+  const reach = half * Math.max(sx, sy) * 1.02 + 1;
+  if (reach < 0.3) return;
+  const x0 = Math.max(0, Math.floor(s.x - reach));
+  const x1 = Math.min(cv.w - 1, Math.ceil(s.x + reach));
+  const y0 = Math.max(0, Math.floor(s.y - reach));
+  const y1 = Math.min(cv.h - 1, Math.ceil(s.y + reach));
+  if (x0 > x1 || y0 > y1) return;
+  const cos = Math.cos(ang);
+  const sin = Math.sin(ang);
+  const boost = half < 0.75 ? Math.min(4, 0.75 / Math.max(half, 0.05)) ** 2 * 0.5 : 1;
+  const det = flat ? flat.ux * flat.vy - flat.uy * flat.vx : 0;
+  const tab = flipbookFrame(q.em.sprite, q);
+  if (flat && Math.abs(det) < 1e-6) return;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - s.x;
+      const dy = y + 0.5 - s.y;
+      let uu;
+      let vv;
+      if (flat) {
+        uu = (dx * flat.vy - dy * flat.vx) / det;
+        vv = (flat.ux * dy - flat.uy * dx) / det;
+      } else {
+        const rx = dx * cos + dy * sin;
+        const ry = -dx * sin + dy * cos;
+        uu = rx / (half * sx);
+        vv = -ry / (half * sy);
+      }
+      if (uu < -1 || uu > 1 || vv < -1 || vv > 1) continue;
+      const a = sample2(tab, uu, vv) * alpha * boost;
+      if (a > 2e-3) blend2(cv, y * cv.w + x, c, Math.min(1, a), emission);
+    }
+  }
+}
+function drawRibbon(cv, pts, emission, tex) {
+  if (pts.length < 2) return;
+  const maxHw = Math.max(...pts.map((p) => p.hw));
+  const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.x)) - maxHw - 1));
+  const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(...pts.map((p) => p.x)) + maxHw + 1));
+  const y0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.y)) - maxHw - 1));
+  const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(...pts.map((p) => p.y)) + maxHw + 1));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      let best = Infinity;
+      let bi = 0;
+      let bt = 0;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a2 = pts[i];
+        const b2 = pts[i + 1];
+        const ex = b2.x - a2.x;
+        const ey = b2.y - a2.y;
+        const l2 = ex * ex + ey * ey;
+        const t = l2 > 0 ? clamp014(((px - a2.x) * ex + (py - a2.y) * ey) / l2) : 0;
+        const d = Math.hypot(px - (a2.x + ex * t), py - (a2.y + ey * t));
+        if (d < best) {
+          best = d;
+          bi = i;
+          bt = t;
+        }
+      }
+      const a = pts[bi];
+      const b = pts[bi + 1];
+      const hw = lerp2(a.hw, b.hw, bt);
+      const cover = clamp014(hw + 0.5 - best);
+      if (cover <= 0) continue;
+      let alpha = lerp2(a.a, b.a, bt) * cover;
+      if (tex) {
+        const ex = b.x - a.x;
+        const ey = b.y - a.y;
+        const cx = a.x + ex * bt;
+        const cy = a.y + ey * bt;
+        const side = ex * (py - cy) - ey * (px - cx) < 0 ? -1 : 1;
+        alpha *= sample2(tex, lerp2(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
+      }
+      const col = [lerp2(a.col[0], b.col[0], bt), lerp2(a.col[1], b.col[1], bt), lerp2(a.col[2], b.col[2], bt)];
+      blend2(cv, y * cv.w + x, col, alpha, emission);
+    }
+  }
+}
+function drawBeam(cv, cam, rb) {
+  const p = rb.r.p;
+  const A = rb.r.a0;
+  const B = rb.r.a1;
+  if (!A || !B) return;
+  const P0 = rb.a;
+  const P3 = rb.b;
+  const P1 = add(P0, mul2(A.right, num(p.CurveSize0, 0)));
+  const P2 = sub2(P3, mul2(B.right, num(p.CurveSize1, 0)));
+  const n2 = Math.max(8, Math.min(48, num(p.Segments, 10)));
+  const tr = numSeq2(p.Transparency, 0);
+  const cs = colSeq(p.Color);
+  const brightness = num(p.Brightness, 1);
+  const pts = [];
+  for (let i = 0; i <= n2; i++) {
+    const u = i / n2;
+    const v = 1 - u;
+    const w = add(add(mul2(P0, v * v * v), mul2(P1, 3 * v * v * u)), add(mul2(P2, 3 * v * u * u), mul2(P3, u * u * u)));
+    const s = project(cam, w);
+    if (s.z <= 0.2) continue;
+    const col = colAt(cs, u);
+    pts.push({ x: s.x, y: s.y, hw: lerp2(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp014(1 - at(tr, u)), u });
+  }
+  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
+}
+function drawTrail(cv, cam, rb, t) {
+  const p = rb.r.p;
+  const life = num(p.Lifetime, 2);
+  const tr = numSeq2(p.Transparency, 0);
+  const ws = numSeq2(p.WidthScale, 1);
+  const cs = colSeq(p.Color);
+  const pts = rb.pts.map((q) => {
+    const age = clamp014((t - q.t) / life);
+    const mid = mul2(add(q.a, q.b), 0.5);
+    const s = project(cam, mid);
+    return { x: s.x, y: s.y, hw: len(sub2(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp014(1 - at(tr, age)), z: s.z, u: 1 - age };
+  }).filter((q) => q.z > 0.2);
+  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
+}
+function drawShell(cv, cam, sh) {
+  const p = sh.s.p;
+  const size = vec3(p.Size, [1, 1, 1]);
+  const col = p.Color?.Color3 ?? [1, 1, 1];
+  const a = clamp014(1 - sh.transparency);
+  const neon = p.Material === "Neon";
+  const s = project(cam, sh.s.pos);
+  if (s.z <= 0.2 || a <= 0) return;
+  const r = Math.max(size[0], size[1], size[2]) / 2 * s.k;
+  const x0 = Math.max(0, Math.floor(s.x - r));
+  const x1 = Math.min(cv.w - 1, Math.ceil(s.x + r));
+  const y0 = Math.max(0, Math.floor(s.y - r));
+  const y1 = Math.min(cv.h - 1, Math.ceil(s.y + r));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const d = Math.hypot(x + 0.5 - s.x, y + 0.5 - s.y) / r;
+      if (d >= 1) continue;
+      const rim = neon ? 0.85 : 0.12 + 0.88 * d ** 3;
+      blend2(cv, y * cv.w + x, col, a * rim * clamp014((1 - d) * r), neon ? 0.6 : 1);
+    }
+  }
+}
+function bloom(cv) {
+  const n2 = cv.w * cv.h;
+  for (let ch = 0; ch < 3; ch++) {
+    const m = { w: cv.w, h: cv.h, a: new Float32Array(n2) };
+    for (let i = 0; i < n2; i++) m.a[i] = Math.max(0, cv.rgb[i * 3 + ch] - 0.55);
+    const b = blurMask(m, Math.max(2, cv.w / 48));
+    for (let i = 0; i < n2; i++) cv.rgb[i * 3 + ch] = cv.rgb[i * 3 + ch] + b.a[i] * 0.8;
+  }
+}
+function defaultTimes(meta3) {
+  const life = Math.max(0.1, num(meta3.maxLifetime, 1));
+  if (meta3.loop) {
+    const t0 = Math.max(1.5, 2 * life);
+    return [t0, t0 + 0.25, t0 + 0.5, t0 + 0.75];
+  }
+  const last = Math.max(0, ...(meta3.timeline ?? []).map((e) => num(e.t, 0)));
+  const end = Math.max(0.2, last + life);
+  return [0.03, ...[0.14, 0.3, 0.55, 0.85].map((k) => Math.round(Math.max(0.05, end * k) * 1e3) / 1e3)];
+}
+function renderVfxPreview(model, opts = {}) {
+  const quality = opts.quality ?? "high";
+  const view = opts.view ?? "game";
+  const size = Math.round(Math.min(512, Math.max(96, opts.size ?? 256)));
+  const ground = opts.ground === void 0 ? -3 : opts.ground;
+  const reference = opts.reference ?? true;
+  const generated = new Map(Object.entries(opts.generated ?? {}).map(([name, g]) => [g.id, name]));
+  const probe = readSystem(model, generated);
+  const times = (opts.times?.length ? opts.times : defaultTimes(probe.meta)).slice(0, 8).map((t) => Math.min(60, Math.max(0, t)));
+  const seed = seedOf(String(model.name ?? "vfx"));
+  const sys = readSystem(structuredClone(model), generated);
+  const snaps = simulate(sys, times, quality, seed);
+  const notes = new Set(sys.notes);
+  const pts = [[0, 0, 0], mul2(sys.rootSize, 0.5), mul2(sys.rootSize, -0.5)];
+  for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
+  for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
+  if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
+  const center = mul2(pts.reduce((a, b) => add(a, b), [0, 0, 0]), 1 / pts.length);
+  const dists = pts.map((p) => len(sub2(p, center))).sort((a, b) => a - b);
+  let radius = Math.max(2.5, dists[Math.floor(dists.length * 0.75)] ?? 2.5);
+  if (reference && ground !== null) radius = Math.max(radius, len(sub2([0, ground, 0], center)) * 1.1, len(sub2([0, ground + 5.2, 0], center)) * 1.1);
+  const cam = makeCamera(view, center, radius, size);
+  const gap = 6;
+  const W2 = snaps.length * size + (snaps.length - 1) * gap;
+  const sheet = new Uint8Array(W2 * size * 4);
+  for (let i = 0; i < W2 * size; i++) sheet.set([11, 13, 18, 255], i * 4);
+  const frames = [];
+  const tMax = Math.max(...times, 1e-3);
+  snaps.forEach((snap, fi) => {
+    const cv = { w: size, h: size, rgb: new Float32Array(size * size * 3) };
+    drawBackground(cv);
+    if (ground !== null) drawGrid(cv, cam, ground, center, radius * 2.5);
+    for (const l of snap.lights) {
+      const col = l.l.p.Color?.Color3 ?? [1, 1, 1];
+      const range2 = num(l.l.p.Range, 8);
+      drawGlow(cv, project(cam, l.pos), range2 * 0.55 * project(cam, l.pos).k, col, Math.min(0.5, l.bright * 0.08));
+      if (ground !== null) drawGlow(cv, project(cam, [l.pos[0], ground, l.pos[2]]), range2 * 0.6 * project(cam, [l.pos[0], ground, l.pos[2]]).k, col, Math.min(0.35, l.bright * 0.05));
+    }
+    if (reference && ground !== null) drawFigure(cv, cam, ground);
+    const items = [];
+    for (const q of snap.parts) items.push({ z: dot(sub2(q.pos, cam.pos), cam.fwd) - num(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
+    for (const rb of snap.ribbons) {
+      const mid = mul2(add(rb.a, rb.b), 0.5);
+      items.push({ z: dot(sub2(mid, cam.pos), cam.fwd), draw: () => rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t) });
+    }
+    for (const sh of snap.shells) items.push({ z: dot(sub2(sh.s.pos, cam.pos), cam.fwd), draw: () => drawShell(cv, cam, sh) });
+    items.sort((a, b) => b.z - a.z);
+    for (const it of items) it.draw();
+    bloom(cv);
+    const barY = size - 4;
+    const fill = Math.round(snap.t / tMax * (size - 12));
+    for (let x = 6; x < size - 6; x++) {
+      const on = x - 6 < fill;
+      for (let y = barY; y < barY + 2; y++) cv.rgb.set(on ? [0.75, 0.82, 0.95] : [0.22, 0.25, 0.32], (y * size + x) * 3);
+    }
+    const ox = fi * (size + gap);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const s = (y * size + x) * 3;
+        const d = (y * W2 + ox + x) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          const v = cv.rgb[s + ch];
+          sheet[d + ch] = Math.round(255 * (v <= 0.8 ? v : 0.8 + 0.2 * (1 - Math.exp(-(v - 0.8) / 0.2))));
+        }
+        sheet[d + 3] = 255;
+      }
+    }
+    frames.push({ t: snap.t, particles: snap.parts.length });
+  });
+  notes.add("Approximate preview, not Roblox's renderer: judge timing, layering, silhouette and colour here; confirm the look in Play.");
+  return { png: encodePng(W2, size, sheet), width: W2, height: size, frames, view, quality, notes: [...notes] };
 }
 
 // src/luau/runtime.ts
@@ -56397,7 +57986,7 @@ async function animBuild(ctx, a) {
 }
 var vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: external_exports.enum(["build", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
+  mode: external_exports.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
   preset: external_exports.enum(VFX_PRESET_NAMES).optional().describe("VFX preset (see presets)."),
   texture: external_exports.enum(GEN_TEXTURE_NAMES).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
   asset: external_exports.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
@@ -56413,7 +58002,11 @@ var vfxBuildSchema = {
   output: external_exports.string().optional().describe("Relative .model.json or .luau output path."),
   runtime_dir: runtimeDirArg,
   write: external_exports.boolean().optional().describe("Write files (default false: dry-run QA)."),
-  file: external_exports.string().optional().describe("mode=inspect: .model.json path inside the project.")
+  file: external_exports.string().optional().describe("mode=inspect or preview: .model.json path inside the project."),
+  times: external_exports.array(external_exports.number()).max(8).optional().describe("mode=preview: frame times in seconds (default: 5 across a one-shot, 4 across a loop)."),
+  view: external_exports.enum(["game", "front", "side", "top"]).optional().describe("mode=preview: camera (default game: behind and above, as a player sees it)."),
+  quality: external_exports.enum(["low", "medium", "high"]).optional().describe("mode=preview: VfxPlayer quality tier (default high; low shows phones)."),
+  ground: external_exports.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure).")
 };
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
@@ -56475,6 +58068,40 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a) {
     next: recordedCount === list.length ? ["vfx_build write=true rebuilds effects with the uploaded sheets"] : [TEXTURE_UPLOAD]
   });
 }
+function previewResult(rootAbs, model, a, { generated, pending, systems, qa }) {
+  const r = renderVfxPreview(model, {
+    times: Array.isArray(a.times) ? a.times : void 0,
+    view: a.view,
+    quality: a.quality,
+    ground: a.ground === null ? null : typeof a.ground === "number" ? a.ground : void 0,
+    generated
+  });
+  if (pending?.length) r.notes.unshift(`Not recorded yet, so shown (here and in Studio) with their built-in fallback: ${pending.join(", ")}. For the intended look: vfx_build mode=textures write=true, upload those sheets, record their ids, then preview again.`);
+  const name = String(model.name ?? "Vfx");
+  const data = {
+    system: name,
+    frames: r.frames,
+    view: r.view,
+    quality: r.quality,
+    size: `${r.width}x${r.height}`,
+    ...qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {},
+    ...systems ? { systems } : {},
+    ...pending?.length ? { pending_textures: pending } : {},
+    notes: r.notes
+  };
+  let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
+  if (a.write) {
+    const out = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
+    if (!out) return fail("preview path must stay inside the project");
+    mkdirSync7(dirname3(out), { recursive: true });
+    writeFileSync8(out, r.png);
+    data.file = rel2(rootAbs, out);
+    summary += ` Saved ${data.file}.`;
+  }
+  const res = ok(summary, data);
+  res.content.push({ type: "image", data: r.png.toString("base64"), mimeType: "image/png" });
+  return res;
+}
 async function vfxBuild(ctx, a) {
   const mode = a.mode ?? "build";
   if (mode === "presets") {
@@ -56510,13 +58137,28 @@ async function vfxBuild(ctx, a) {
   const texManifestFile = join12(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
   if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
+  const recorded = generatedTextures(texManifest);
+  if (mode === "preview" && str(a.file)) {
+    const f = str(a.file);
+    const target2 = inside(rootAbs, f, ".model.json");
+    if (!target2) return fail("file must be a .model.json path inside the project");
+    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
+    const found = [];
+    const find = (n2) => {
+      if (n2.className === "Part" && typeof n2.attributes?.RGbloxVfx === "string") found.push(n2);
+      else for (const c of n2.children ?? []) find(c);
+    };
+    find(JSON.parse(readFileSync9(target2, "utf8")));
+    const pick2 = str(a.name) ? found.find((n2) => n2.name === str(a.name)) : found[0];
+    if (!pick2) return fail(found.length ? `${f} has no system named ${str(a.name)} (${found.map((n2) => n2.name).join(", ")})` : `${f} has no VFX system (Part with an RGbloxVfx attribute)`);
+    return previewResult(rootAbs, pick2, a, { generated: recorded, systems: found.length > 1 ? found.map((n2) => String(n2.name)) : void 0 });
+  }
   if (mode === "runtime") {
     if (!a.write) return ok("Dry run VfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/VfxPlayer.luau`, usage: VFX_USAGE, bytes: LUAU_RUNTIMES.VfxPlayer.length });
     const r = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
     return ok(`VfxPlayer: ${r.file} (${r.status}).`, { runtimes: [r], usage: VFX_USAGE });
   }
   const shared = {};
-  const recorded = generatedTextures(texManifest);
   if (Object.keys(recorded).length) shared.generated = recorded;
   if (a.palette) shared.palette = a.palette;
   if (typeof a.scale === "number") shared.scale = a.scale;
@@ -56526,6 +58168,7 @@ async function vfxBuild(ctx, a) {
   let name;
   const bundle = Array.isArray(a.bundle) ? a.bundle : void 0;
   if (bundle && bundle.length) {
+    if (mode === "preview") return fail("mode=preview shows one system: give preset (and variant) or system, or file and name for a written bundle.");
     const specs = bundle.map((entry) => {
       const [preset, variant] = entry.split(":");
       if (!VFX_PRESET_NAMES.includes(preset)) throw new Error(`unknown VFX preset ${preset}`);
@@ -56540,8 +58183,13 @@ async function vfxBuild(ctx, a) {
     if (a.preset) spec.preset = a.preset;
     if (str(a.variant)) spec.variant = str(a.variant);
     if (str(a.name)) spec.name = str(a.name);
-    if (!spec.preset && !spec.emitters?.length) return fail("mode=build requires preset, bundle or system.emitters.");
+    if (!spec.preset && !spec.emitters?.length) return fail(`mode=${mode} requires preset, bundle or system.emitters.`);
     const res = compileVfx(spec);
+    if (mode === "preview") {
+      const specs = [...spec.preset ? VFX_PRESETS[spec.preset].emitters : [], ...spec.variant ? AURA_VARIANTS[spec.variant]?.extra ?? [] : [], ...spec.emitters ?? []];
+      const pending = [...new Set(specs.flatMap((e) => e.generated && !recorded[e.generated] && !spec.textures?.[e.name] ? [e.generated] : []))];
+      return previewResult(rootAbs, res.model, a, { generated: recorded, pending, qa: res.qa });
+    }
     model = res.model;
     systems = [{ name: res.name, qa: res.qa }];
     name = res.name;
@@ -56780,7 +58428,7 @@ function layerLength(l) {
   const sustained = (l.sustain ?? 0) > 0;
   return a + h + d + (sustained ? l.release ?? 0.08 : 0);
 }
-function envelope(l, t, len) {
+function envelope(l, t, len2) {
   const a = Math.max(0, l.attack ?? 4e-3);
   const h = Math.max(0, l.hold ?? 0);
   const d = Math.max(1e-4, l.decay ?? 0.25);
@@ -56789,7 +58437,7 @@ function envelope(l, t, len) {
   const curve2 = Math.max(0.25, l.curve ?? 2);
   if (t < a) return t / a;
   if (t < a + h) return 1;
-  const relStart = len - r;
+  const relStart = len2 - r;
   let level;
   if (t < a + h + d) {
     const u = (t - a - h) / d;
@@ -56818,9 +58466,9 @@ function hashSeed(seed, index) {
   h ^= h >>> 13;
   return Math.imul(h, 3266489909) >>> 0;
 }
-function renderLayer(l, fs, rng) {
-  const len = Math.min(MAX_SECONDS, layerLength(l));
-  const n2 = Math.max(1, Math.round(len * fs));
+function renderLayer(l, fs, rng2) {
+  const len2 = Math.min(MAX_SECONDS, layerLength(l));
+  const n2 = Math.max(1, Math.round(len2 * fs));
   const out = new Float64Array(n2);
   const f0 = Math.max(1, l.freq ?? 440);
   const f1 = Math.max(1, l.freqEnd ?? f0);
@@ -56833,7 +58481,7 @@ function renderLayer(l, fs, rng) {
   let pinkCounter = 0;
   let pinkSum = 0;
   for (let i = 0; i < 8; i++) {
-    pinkRows[i] = rng() * 2 - 1;
+    pinkRows[i] = rng2() * 2 - 1;
     pinkSum += pinkRows[i];
   }
   let brown = 0;
@@ -56842,9 +58490,9 @@ function renderLayer(l, fs, rng) {
   if (l.wave === "pluck") {
     const size = Math.max(2, Math.round(fs / f0));
     ring = new Float64Array(size);
-    for (let i = 0; i < size; i++) ring[i] = rng() * 2 - 1;
+    for (let i = 0; i < size; i++) ring[i] = rng2() * 2 - 1;
   }
-  const modes = l.wave === "modal" ? (l.modes?.length ? l.modes : [[1, 1, len]]).map(([ratio, amp, t60]) => ({ ratio, amp, k: 6.907755 / Math.max(0.01, t60), ph: rng() * 2 * Math.PI })) : [];
+  const modes = l.wave === "modal" ? (l.modes?.length ? l.modes : [[1, 1, len2]]).map(([ratio, amp, t60]) => ({ ratio, amp, k: 6.907755 / Math.max(0.01, t60), ph: rng2() * 2 * Math.PI })) : [];
   const filt = l.filter;
   const fstate = new BiquadState();
   let coeffs;
@@ -56858,7 +58506,7 @@ function renderLayer(l, fs, rng) {
     const u = n2 > 1 ? i / (n2 - 1) : 0;
     let freq = f0 * Math.pow(f1 / f0, Math.pow(u, slideCurve));
     let semis = 0;
-    for (const [at, st] of steps) if (t >= at) semis = st;
+    for (const [at2, st] of steps) if (t >= at2) semis = st;
     if (l.vibrato) semis += l.vibrato.depth * Math.sin(2 * Math.PI * l.vibrato.rate * t);
     if (semis) freq *= Math.pow(2, semis / 12);
     const dt = Math.min(0.49, freq / fs);
@@ -56881,20 +58529,20 @@ function renderLayer(l, fs, rng) {
         s = 2 * phase - 1 - blep(phase, dt);
         break;
       case "noise":
-        s = rng() * 2 - 1;
+        s = rng2() * 2 - 1;
         break;
       case "pink": {
         pinkCounter = pinkCounter + 1 & 255;
         let k = 0;
         while (k < 7 && (pinkCounter >> k & 1) === 0) k++;
         pinkSum -= pinkRows[k];
-        pinkRows[k] = rng() * 2 - 1;
+        pinkRows[k] = rng2() * 2 - 1;
         pinkSum += pinkRows[k];
-        s = (pinkSum + (rng() * 2 - 1)) / 9;
+        s = (pinkSum + (rng2() * 2 - 1)) / 9;
         break;
       }
       case "brown":
-        brown = brown * 0.996 + (rng() * 2 - 1) * 0.06;
+        brown = brown * 0.996 + (rng2() * 2 - 1) * 0.06;
         s = brown * 3;
         break;
       case "fm": {
@@ -56937,7 +58585,7 @@ function renderLayer(l, fs, rng) {
       if (i % holdN === 0) held = s;
       s = held;
     }
-    let amp = envelope(l, t, len) * gain;
+    let amp = envelope(l, t, len2) * gain;
     if (l.tremolo) amp *= 1 - Math.min(1, Math.max(0, l.tremolo.depth)) * (0.5 - 0.5 * Math.cos(2 * Math.PI * l.tremolo.rate * t));
     out[i] = s * amp;
   }
@@ -56953,8 +58601,8 @@ function renderRecipe(recipe, opts = {}) {
   const mix = new Float64Array(n2);
   recipe.layers.forEach((l, idx) => {
     const buf = renderLayer(l, fs, mulberry32(hashSeed(seed, idx)));
-    const at = Math.round(Math.max(0, l.start ?? 0) * fs);
-    for (let i = 0; i < buf.length && at + i < n2; i++) mix[at + i] = mix[at + i] + buf[i];
+    const at2 = Math.round(Math.max(0, l.start ?? 0) * fs);
+    for (let i = 0; i < buf.length && at2 + i < n2; i++) mix[at2 + i] = mix[at2 + i] + buf[i];
   });
   if (recipe.echo) {
     const d = Math.max(1, Math.round(Math.max(0.01, recipe.echo.delay) * fs));
@@ -57283,9 +58931,9 @@ function normalizeMusicSpec(spec) {
   const profile2 = MUSIC_GENRE_PROFILES[spec.genre];
   if (!profile2) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
   const seed = Number.isFinite(spec.seed) ? Math.abs(Math.trunc(spec.seed)) >>> 0 : 1;
-  const rng = mulberry32(streamSeed(seed, "setup"));
-  const keyRoll = rng();
-  const bpmRoll = rng();
+  const rng2 = mulberry32(streamSeed(seed, "setup"));
+  const keyRoll = rng2();
+  const bpmRoll = rng2();
   const key = parseKey(spec.key ?? profile2.keys[Math.floor(keyRoll * profile2.keys.length)]);
   const mode = spec.mode ?? profile2.mode;
   if (!MUSIC_MODES[mode]) throw new Error(`unknown mode ${JSON.stringify(mode)} (${Object.keys(MUSIC_MODES).join(", ")})`);
@@ -57298,14 +58946,14 @@ function normalizeMusicSpec(spec) {
 }
 var NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"];
 function numeralFor(intervals, degree, seventh) {
-  const at = (k) => intervals[k % 7] + 12 * Math.floor(k / 7);
-  const third = at(degree + 2) - at(degree);
-  const fifth = at(degree + 4) - at(degree);
+  const at2 = (k) => intervals[k % 7] + 12 * Math.floor(k / 7);
+  const third = at2(degree + 2) - at2(degree);
+  const fifth = at2(degree + 4) - at2(degree);
   const base = NUMERALS[degree];
   let name = third === 4 ? base : base.toLowerCase();
   if (third === 3 && fifth === 6) name += "\xB0";
   else if (third === 4 && fifth === 8) name += "+";
-  if (seventh) name += at(degree + 6) - at(degree) === 11 ? "maj7" : "7";
+  if (seventh) name += at2(degree + 6) - at2(degree) === 11 ? "maj7" : "7";
   return name;
 }
 function nearestWithPc(pc, center) {
@@ -57317,7 +58965,7 @@ function composeMusic(spec) {
   const profile2 = MUSIC_GENRE_PROFILES[s.genre];
   const intervals = MUSIC_MODES[s.mode];
   const scale = intervals.map((iv) => (s.tonic + iv) % 12);
-  const at = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
+  const at2 = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
   const rngChords = mulberry32(streamSeed(s.seed, "chords"));
   const rngMelody = mulberry32(streamSeed(s.seed, "melody"));
   const rngDrums = mulberry32(streamSeed(s.seed, "drums"));
@@ -57335,7 +58983,7 @@ function composeMusic(spec) {
   let prevVoicing;
   for (let bar2 = 0; bar2 < s.bars; bar2++) {
     const degree = progression[Math.floor(bar2 / profile2.chordBars) % progression.length];
-    const tonesPc = [0, 2, 4, ...profile2.sevenths ? [6] : []].map((k) => (at(degree + k) % 12 + 12) % 12);
+    const tonesPc = [0, 2, 4, ...profile2.sevenths ? [6] : []].map((k) => (at2(degree + k) % 12 + 12) % 12);
     let best = [];
     let bestCost = Infinity;
     for (let inv = 0; inv < tonesPc.length; inv++) {
@@ -57363,8 +59011,8 @@ function composeMusic(spec) {
     const t0 = ch.bar * BEATS_PER_BAR;
     if (profile2.chords.style === "pad") {
       if (ch.bar % profile2.chordBars !== 0) continue;
-      const len = Math.min(profile2.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
-      for (const m of ch.midi) notes.push({ t: t0, dur: len, midi: m, vel: 0.8, voice: chordVoice });
+      const len2 = Math.min(profile2.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
+      for (const m of ch.midi) notes.push({ t: t0, dur: len2, midi: m, vel: 0.8, voice: chordVoice });
     } else if (profile2.chords.style === "comp") {
       for (const [on, dur, vel] of [
         [0, 2.5, 0.85],
@@ -57383,13 +59031,13 @@ function composeMusic(spec) {
     for (const ch of chords) {
       const span = profile2.chordBars;
       if (ch.bar % span !== 0 && profile2.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
-      const root = nearestWithPc((at(ch.degree) % 12 + 12) % 12, profile2.bass.center);
-      const fifthPc = (at(ch.degree + 4) % 12 + 12) % 12;
+      const root = nearestWithPc((at2(ch.degree) % 12 + 12) % 12, profile2.bass.center);
+      const fifthPc = (at2(ch.degree + 4) % 12 + 12) % 12;
       const fifth = nearestWithPc(fifthPc, root + 7);
       for (const [on, dur, role] of profile2.bass.pattern) {
-        const len = Math.min(dur, (s.bars - ch.bar) * BEATS_PER_BAR - on);
-        if (len <= 0) continue;
-        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile2.bass.voice });
+        const len2 = Math.min(dur, (s.bars - ch.bar) * BEATS_PER_BAR - on);
+        if (len2 <= 0) continue;
+        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len2, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile2.bass.voice });
       }
     }
   }
@@ -57557,9 +59205,9 @@ var DRUMS = {
   heartbeat: (v) => [{ wave: "sine", freq: 62, freqEnd: 46, slideCurve: 0.5, attack: 4e-3, decay: 0.2, curve: 1.5, gain: -12 + vdb(v), filter: { type: "lowpass", freq: 200 } }],
   crackle: (v) => [{ wave: "noise", attack: 2e-4, decay: 2e-3, gain: -34 + vdb(v), filter: { type: "highpass", freq: 2500 } }]
 };
-function addWrapped(buf, x, at) {
+function addWrapped(buf, x, at2) {
   const n2 = buf.length;
-  let j = (at % n2 + n2) % n2;
+  let j = (at2 % n2 + n2) % n2;
   for (let i = 0; i < x.length; i++) {
     buf[j] = buf[j] + x[i];
     if (++j === n2) j = 0;
@@ -58325,8 +59973,8 @@ function kitCues(spec) {
   }
   for (const raw of spec.cues ?? []) {
     const cue = resolveCue(raw);
-    const at = out.findIndex((o) => o.name === cue.name && packs.length > 0);
-    if (at >= 0) out[at] = cue;
+    const at2 = out.findIndex((o) => o.name === cue.name && packs.length > 0);
+    if (at2 >= 0) out[at2] = cue;
     else out.push(cue);
   }
   if (!out.length) throw new Error("the kit has no cues: give pack, cues or both");
@@ -58383,17 +60031,17 @@ function renderAtlas(spec, previous) {
   const regions = {};
   const stats = {};
   for (const p of parts2) {
-    const len = p.r.samples.length / fs;
+    const len2 = p.r.samples.length / fs;
     const st = statOf(p.r, p.loop);
     stats[p.name] = st;
-    regions[p.name] = { start: round32(cursor), end: round32(cursor + len), loop: p.loop, lufs: round32(st.lufs), peak: round32(st.peakDb), dc: round32(st.dc), seam: round32(st.seam), recipe: cueKey(cues.find((c) => c.name === p.name), lufs) };
-    cursor = Math.ceil((cursor + len + ATLAS_GAP) * 1e3) / 1e3;
+    regions[p.name] = { start: round32(cursor), end: round32(cursor + len2), loop: p.loop, lufs: round32(st.lufs), peak: round32(st.peakDb), dc: round32(st.dc), seam: round32(st.seam), recipe: cueKey(cues.find((c) => c.name === p.name), lufs) };
+    cursor = Math.ceil((cursor + len2 + ATLAS_GAP) * 1e3) / 1e3;
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
   const mix = new Float32Array(total);
   for (const p of parts2) {
-    const at = Math.round(regions[p.name].start * fs);
-    mix.set(p.r.samples, at);
+    const at2 = Math.round(regions[p.name].start * fs);
+    mix.set(p.r.samples, at2);
   }
   const wav = encodeWav(mix, fs);
   const pcm = createHash7("sha256").update(wav.subarray(44)).digest("hex");
@@ -58446,48 +60094,48 @@ function playableAssets(c, atlas) {
 function analyzeSfxKit(cues, stats, kit2 = {}) {
   const target2 = kit2.lufs ?? DEFAULT_LUFS;
   const issues = [];
-  const add = (severity, code, cue, message) => {
+  const add2 = (severity, code, cue, message) => {
     issues.push({ severity, code, cue, message });
   };
   const seen = /* @__PURE__ */ new Set();
   const silent = [];
   for (const c of cues) {
-    if (seen.has(c.name)) add("error", "sfx-duplicate-cue", c.name, `Two cues are named ${c.name}; SfxPlayer would only keep one`);
+    if (seen.has(c.name)) add2("error", "sfx-duplicate-cue", c.name, `Two cues are named ${c.name}; SfxPlayer would only keep one`);
     seen.add(c.name);
     for (const id of c.assets ?? []) {
       const nat = /^rbxasset:\/\/sounds\/(.+)$/.exec(id);
       if (nat) {
-        if (!CLIENT_SOUNDS.includes(nat[1])) add("error", "sfx-unknown-native", c.name, `${id} does not ship with the Roblox client (client 0.749 has ${CLIENT_SOUNDS.length} sounds: see sfx_build mode=presets)`);
+        if (!CLIENT_SOUNDS.includes(nat[1])) add2("error", "sfx-unknown-native", c.name, `${id} does not ship with the Roblox client (client 0.749 has ${CLIENT_SOUNDS.length} sounds: see sfx_build mode=presets)`);
       } else if (!/^(?:rbxassetid:\/\/)?\d+$/.test(id) || /^(?:rbxassetid:\/\/)?0+$/.test(id)) {
-        add("error", "sfx-placeholder-asset", c.name, `${JSON.stringify(id)} is not a Roblox asset id; upload the sound and use rbxassetid://<id>`);
+        add2("error", "sfx-placeholder-asset", c.name, `${JSON.stringify(id)} is not a Roblox asset id; upload the sound and use rbxassetid://<id>`);
       }
     }
-    if (c.native && !CLIENT_SOUNDS.includes(c.native)) add("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
+    if (c.native && !CLIENT_SOUNDS.includes(c.native)) add2("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
     if (playableAssets(c, kit2.atlas).length === 0) silent.push(c.name);
     const st = stats[c.name];
     if (st) {
-      if (st.peakDb > -1 + 0.01) add("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
-      if (Math.abs(st.lufs - target2) > 3) add("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target2}); it will sound ${st.lufs < target2 ? "quiet" : "loud"} next to the others`);
-      if (st.loop && st.seam > 4) add("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
-      if (Math.abs(st.dc) > 5e-3) add("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
+      if (st.peakDb > -1 + 0.01) add2("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
+      if (Math.abs(st.lufs - target2) > 3) add2("warning", "sfx-loudness-off", c.name, `Loudness ${st.lufs.toFixed(1)} LUFS is more than 3 LU from the kit target (${target2}); it will sound ${st.lufs < target2 ? "quiet" : "loud"} next to the others`);
+      if (st.loop && st.seam > 4) add2("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
+      if (Math.abs(st.dc) > 5e-3) add2("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
-      if (!c.loop && st.seconds > limit) add("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
+      if (!c.loop && st.seconds > limit) add2("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
     }
-    if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
-    if (c.category === "ui" && c.spatial) add("warning", "sfx-ui-spatial", c.name, "UI sounds belong to the player, not a place in the world: make it 2D (spatial: false)");
+    if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add2("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
+    if (c.category === "ui" && c.spatial) add2("warning", "sfx-ui-spatial", c.name, "UI sounds belong to the player, not a place in the world: make it 2D (spatial: false)");
     if (c.spatial) {
       const r = c.rolloff;
-      if (!r || r.min >= r.max) add("warning", "sfx-3d-range", c.name, "3D cue without a valid rolloff (min < max studs)");
-      else if (r.max > 400) add("warning", "sfx-3d-range", c.name, `Heard up to ${r.max} studs away: most of the map hears it; keep 3D cues under 400 studs or make it 2D`);
+      if (!r || r.min >= r.max) add2("warning", "sfx-3d-range", c.name, "3D cue without a valid rolloff (min < max studs)");
+      else if (r.max > 400) add2("warning", "sfx-3d-range", c.name, `Heard up to ${r.max} studs away: most of the map hears it; keep 3D cues under 400 studs or make it 2D`);
     }
-    if (c.volume > 3) add("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
+    if (c.volume > 3) add2("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
   }
-  if ((kit2.maxVoices ?? 24) > 32) add("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
+  if ((kit2.maxVoices ?? 24) > 32) add2("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
   const loops = cues.filter((c) => c.loop).length;
-  if (loops > 8) add("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
-  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
-  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
-  if (silent.length) add("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
+  if (loops > 8) add2("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
+  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add2("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
+  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add2("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
+  if (silent.length) add2("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
   const score = Math.max(0, 100 - errors * 20 - warnings * 6);
@@ -58857,7 +60505,7 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
 }
 
 // src/core/diff.ts
-function managedRoots(project) {
+function managedRoots(project2) {
   const roots = [];
   const visit2 = (n2) => {
     for (const child of n2.children) {
@@ -58866,21 +60514,21 @@ function managedRoots(project) {
       else roots.push(child);
     }
   };
-  visit2(project.tree);
+  visit2(project2.tree);
   return roots;
 }
-function dirMappedContainers(project) {
+function dirMappedContainers(project2) {
   const out = [];
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.isService && n2.dir && !n2.scriptSyncOwned) out.push(n2);
   });
   return out;
 }
-function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
-  const roots = managedRoots(project).map((n2) => n2.path);
+function buildProbeRequest(project2, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
+  const roots = managedRoots(project2).map((n2) => n2.path);
   const want = [];
   const points = [];
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.path.length === 0 || n2.scriptSyncOwned) return;
     const props = Object.keys(n2.properties);
     if (props.length > 0) want.push({ p: n2.path, props });
@@ -58888,7 +60536,7 @@ function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64
   });
   const rootKeys = new Set(roots.map(pathKey));
   const serviceLike = /* @__PURE__ */ new Set();
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.isService) serviceLike.add(pathKey(n2.path));
   });
   if (last) {
@@ -58900,17 +60548,17 @@ function buildProbeRequest(project, last, limits = { maxNodes: 2e4, maxDepth: 64
       }
     }
   }
-  const scanServices = project.tree.children.filter((s) => !s.scriptSyncOwned).map((s) => s.name);
+  const scanServices = project2.tree.children.filter((s) => !s.scriptSyncOwned).map((s) => s.name);
   return { roots, points, want, scanServices, maxNodes: limits.maxNodes, maxDepth: limits.maxDepth };
 }
 function isDescendantKey(path, ancestors) {
   for (let i = path.length - 1; i > 0; i--) if (ancestors.has(pathKey(path.slice(0, i)))) return true;
   return false;
 }
-function computePlan(project, live, opts = {}) {
+function computePlan(project2, live, opts = {}) {
   const liveIdx = indexLive(live);
   const localIdx = /* @__PURE__ */ new Map();
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.path.length > 0) localIdx.set(pathKey(n2.path), n2);
   });
   const deletes = [];
@@ -59000,7 +60648,7 @@ function computePlan(project, live, opts = {}) {
     else if (!conflict) unchanged++;
     for (const c of n2.children) visit2(c);
   };
-  for (const svc of project.tree.children) visit2(svc);
+  for (const svc of project2.tree.children) visit2(svc);
   const deletedKeys = /* @__PURE__ */ new Set();
   for (const L2 of [...live.nodes].sort((a, b) => a.p.length - b.p.length)) {
     const key = pathKey(L2.p);
@@ -59032,7 +60680,7 @@ function computePlan(project, live, opts = {}) {
   for (const e of live.errors) blockers.push(`Probe error at ${displayPath(e.p)}: ${e.err}`);
   const conflicts = issues.filter((i) => i.kind === "conflict");
   if (conflicts.length) blockers.push(`${conflicts.length} conflict(s): resolve with studio_pull or push with force`);
-  if (project.issues.some((i) => i.severity === "error")) blockers.push("The project has validation errors (see project_validate)");
+  if (project2.issues.some((i) => i.severity === "error")) blockers.push("The project has validation errors (see project_validate)");
   const planHash = sha256Hex(canonicalJson({ ops: ops.map((o) => o.wire), issues: issues.map((i) => [i.code, i.path]), blockers })).slice(0, 16);
   return {
     ops,
@@ -59090,10 +60738,10 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 // src/core/pull.ts
 import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
 import { dirname as dirname6, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
-function pullCaptureRequest(project, scope, only) {
-  const containers = dirMappedContainers(project).map((n2) => n2.path);
+function pullCaptureRequest(project2, scope, only) {
+  const containers = dirMappedContainers(project2).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
-  const roots = only?.length ? only : [...containers, ...managedRoots(project).map((n2) => n2.path).filter((p) => !under(p))];
+  const roots = only?.length ? only : [...containers, ...managedRoots(project2).map((n2) => n2.path).filter((p) => !under(p))];
   return {
     targets: roots.map((p) => ({ p, subtree: true })),
     withProps: scope === "all",
@@ -59111,11 +60759,11 @@ function safeJoin(root, relDir, name) {
   if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep8)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
   return abs2;
 }
-function computePull(project, captured, scope) {
+function computePull(project2, captured, scope) {
   const writes = [];
   const skipped = [];
   const localIdx = /* @__PURE__ */ new Map();
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.path.length) localIdx.set(pathKey(n2.path), n2);
   });
   const liveIdx = /* @__PURE__ */ new Map();
@@ -59126,10 +60774,10 @@ function computePull(project, captured, scope) {
     if (!childrenOf.has(pk)) childrenOf.set(pk, []);
     childrenOf.get(pk).push(n2);
   }
-  const convention = project.mode === "script-sync" ? "script-sync" : "rojo";
+  const convention = project2.mode === "script-sync" ? "script-sync" : "rojo";
   const hasScriptDescendant = (n2) => (childrenOf.get(pathKey(n2.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
-    const abs2 = safeJoin(project.root, "", relFile);
+    const abs2 = safeJoin(project2.root, "", relFile);
     if (existsSync15(abs2)) {
       const cur = readFileSync12(abs2, "utf8");
       if (cur === content) return;
@@ -59181,7 +60829,7 @@ function computePull(project, captured, scope) {
         skipped.push({ instance: label, reason: "source not readable" });
         return;
       }
-      const fn = scriptFileName(name, n2.c, n2.rc, convention, project.emitLegacyScripts);
+      const fn = scriptFileName(name, n2.c, n2.rc, convention, project2.emitLegacyScripts);
       if (!fn) {
         skipped.push({ instance: label, reason: `no file mapping for ${n2.c}` });
         return;
@@ -59212,7 +60860,7 @@ function computePull(project, captured, scope) {
     }
     if (n2.c === "Folder" || hasScriptDescendant(n2)) {
       const dir = local?.dir ?? posix6.join(relDir, name);
-      if (!existsSync15(safeJoin(project.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      if (!existsSync15(safeJoin(project2.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n2.c !== "Folder" || n2.a || n2.pr) {
         const meta3 = {};
         if (n2.c !== "Folder") meta3.className = n2.c;
@@ -59228,13 +60876,13 @@ function computePull(project, captured, scope) {
     writeFile(target2, prettyJson(modelJson(n2, true)), label, "properties limited to RGblox's curated list");
   };
   const placedRoots = /* @__PURE__ */ new Set();
-  for (const container of dirMappedContainers(project)) {
+  for (const container of dirMappedContainers(project2)) {
     for (const c of childrenOf.get(pathKey(container.path)) ?? []) {
       placedRoots.add(pathKey(c.p));
       place(c, container.dir);
     }
   }
-  for (const root of managedRoots(project)) {
+  for (const root of managedRoots(project2)) {
     if (placedRoots.has(pathKey(root.path))) continue;
     const live = liveIdx.get(pathKey(root.path));
     if (!live) continue;
@@ -59245,7 +60893,7 @@ function computePull(project, captured, scope) {
     for (const c of childrenOf.get(pathKey(root.path)) ?? []) place(c, root.dir);
   }
   const localOnly = [];
-  for (const root of managedRoots(project)) {
+  for (const root of managedRoots(project2)) {
     walk(root, (n2) => {
       if (n2 === root) return;
       if (!liveIdx.has(pathKey(n2.path)) && n2.filePaths[0]) localOnly.push(n2.filePaths[0]);
@@ -59267,17 +60915,17 @@ function attrsToRojo(a) {
   }
   return out;
 }
-function applyPull(project, plan) {
+function applyPull(project2, plan) {
   const written = [];
   for (const w of plan.writes) {
-    const abs2 = safeJoin(project.root, "", w.file);
+    const abs2 = safeJoin(project2.root, "", w.file);
     if (w.dir) {
       mkdirSync9(abs2, { recursive: true });
     } else {
       mkdirSync9(dirname6(abs2), { recursive: true });
       writeFileSync10(abs2, w.content ?? "");
     }
-    written.push(toRel(project.root, abs2));
+    written.push(toRel(project2.root, abs2));
   }
   return written;
 }
@@ -59286,20 +60934,20 @@ function applyPull(project, plan) {
 function planOnlyHint() {
   return "RGblox is in plan-only mode: submit the payload with Roblox Studio's own execute_luau tool (datamodel_type Edit, the studio_id from list_roblox_studios), then call this tool again passing the tool's raw text output.";
 }
-async function target(ctx, project, studioId) {
-  return ctx.session().selectTarget(studioId, project?.config);
+async function target(ctx, project2, studioId) {
+  return ctx.session().selectTarget(studioId, project2?.config);
 }
-function lastFor(project, key) {
-  return readState(project.root).places[key];
+function lastFor(project2, key) {
+  return readState(project2.root).places[key];
 }
-async function getLive(ctx, project, args) {
+async function getLive(ctx, project2, args) {
   if (args.live_state) {
     const live2 = parseLiveState(parsePayloadResult(args.live_state));
     return { live: live2, key: placeKey(live2.placeId, args.studio_id) };
   }
   const session = ctx.session();
   if (session.planOnly) {
-    const req = buildProbeRequest(project, mergeAllPlaces(project));
+    const req = buildProbeRequest(project2, mergeAllPlaces(project2));
     return {
       needs: ok("Plan-only: run this probe through Studio's execute_luau, then call again with live_state.", {
         needs_studio_call: { tool: "execute_luau", arguments: { datamodel_type: "Edit", code: probePayload(req) } },
@@ -59307,17 +60955,17 @@ async function getLive(ctx, project, args) {
       })
     };
   }
-  const studio = await target(ctx, project, args.studio_id);
-  let live = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project)), studio, "Edit"));
+  const studio = await target(ctx, project2, args.studio_id);
+  let live = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project2)), studio, "Edit"));
   const key = placeKey(live.placeId, studio.name);
-  const last = lastFor(project, key);
+  const last = lastFor(project2, key);
   if (last && Object.keys(last.nodes).length) {
-    live = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project, last)), studio, "Edit"));
+    live = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project2, last)), studio, "Edit"));
   }
   return { live, studio, key };
 }
-function mergeAllPlaces(project) {
-  const st = readState(project.root);
+function mergeAllPlaces(project2) {
+  const st = readState(project2.root);
   const places = Object.values(st.places);
   if (!places.length) return void 0;
   const nodes = {};
@@ -59325,21 +60973,21 @@ function mergeAllPlaces(project) {
   return { updatedAt: "", nodes };
 }
 async function studioDiff(ctx, args) {
-  const project = openProject(ctx, args.project_dir);
-  const got = await getLive(ctx, project, args);
+  const project2 = openProject(ctx, args.project_dir);
+  const got = await getLive(ctx, project2, args);
   if ("needs" in got) return got.needs;
-  const plan = computePlan(project, got.live, { allowDeleteUnmanaged: args.allow_delete_unmanaged ?? false, force: args.force ?? false, last: lastFor(project, got.key) });
+  const plan = computePlan(project2, got.live, { allowDeleteUnmanaged: args.allow_delete_unmanaged ?? false, force: args.force ?? false, last: lastFor(project2, got.key) });
   const total = plan.ops.length;
   return ok(
     total === 0 && plan.issues.length === 0 ? "In sync: Studio matches the folder." : `${plan.counts.create} create, ${plan.counts.update} update, ${plan.counts.delete} delete, ${plan.counts.conflicts} conflict(s), ${plan.counts.unmanaged} unmanaged kept. plan_hash ${plan.planHash}`,
-    { studio: got.studio?.name ?? null, place: got.key, mode: project.mode, ...summarizePlan(plan, args.limit ?? 50, args.cursor ?? 0) }
+    { studio: got.studio?.name ?? null, place: got.key, mode: project2.mode, ...summarizePlan(plan, args.limit ?? 50, args.cursor ?? 0) }
   );
 }
-function recordState(project, key, live, planHash) {
-  const st = readState(project.root);
+function recordState(project2, key, live, planHash) {
+  const st = readState(project2.root);
   const nodes = {};
   const localKeys = /* @__PURE__ */ new Set();
-  walk(project.tree, (n2) => {
+  walk(project2.tree, (n2) => {
     if (n2.path.length >= 2 && !n2.scriptSyncOwned) localKeys.add(pathKey(n2.path));
   });
   for (const n2 of live.nodes) {
@@ -59347,17 +60995,17 @@ function recordState(project, key, live, planHash) {
     if (n2.m && localKeys.has(k)) nodes[k] = n2.h ? { h: n2.h, c: n2.c } : { c: n2.c };
   }
   st.places[key] = { updatedAt: (/* @__PURE__ */ new Date()).toISOString(), lastPlan: planHash, nodes };
-  writeState(project.root, st);
+  writeState(project2.root, st);
 }
 async function studioPush(ctx, args) {
-  const project = openProject(ctx, args.project_dir);
-  if (project.mode === "rojo" && !args.allow_with_rojo) {
+  const project2 = openProject(ctx, args.project_dir);
+  if (project2.mode === "rojo" && !args.allow_with_rojo) {
     return fail('This is a Rojo-mode project: Rojo owns syncing (rojo serve). studio_push refuses so two writers do not fight. Use Rojo, add rgblox.json with "mode": "native", or pass allow_with_rojo: true.');
   }
-  const got = await getLive(ctx, project, args);
+  const got = await getLive(ctx, project2, args);
   if ("needs" in got) return got.needs;
-  const opts = { allowDeleteUnmanaged: args.allow_delete_unmanaged ?? false, force: args.force ?? false, last: lastFor(project, got.key) };
-  const plan = computePlan(project, got.live, opts);
+  const opts = { allowDeleteUnmanaged: args.allow_delete_unmanaged ?? false, force: args.force ?? false, last: lastFor(project2, got.key) };
+  const plan = computePlan(project2, got.live, opts);
   const summary = summarizePlan(plan, 100, 0);
   if (!args.confirm) {
     return ok(
@@ -59372,7 +61020,7 @@ async function studioPush(ctx, args) {
   if (plan.ops.length === 0) return ok("Nothing to push; already in sync.", { place: got.key });
   const touched = touchedFromPlan(plan);
   const wireOps = plan.ops.map((o) => o.wire);
-  const maxBytes = project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES;
+  const maxBytes = project2.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES;
   if (!got.studio) {
     const chunks = chunkOps(wireOps, plan.planHash, maxBytes, opts.allowDeleteUnmanaged);
     return ok(`Plan-only push of ${plan.ops.length} op(s) in ${chunks.length} chunk(s). Submit the steps in order.`, {
@@ -59399,16 +61047,16 @@ async function studioPush(ctx, args) {
     touched,
     before: captured.nodes
   };
-  writeSnapshot(project.root, snap);
+  writeSnapshot(project2.root, snap);
   const report = await applyOps(session, studio, wireOps, plan.planHash, {
     allowDeleteUnmanaged: opts.allowDeleteUnmanaged,
     maxPayloadBytes: maxBytes,
-    scriptWrite: project.config.push?.scriptWrite ?? "auto"
+    scriptWrite: project2.config.push?.scriptWrite ?? "auto"
   });
   const failed = report.results.filter((r) => !r.ok);
-  const after = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project, opts.last)), studio, "Edit"));
-  recordState(project, got.key, after, plan.planHash);
-  const recheck = computePlan(project, after, { ...opts, last: readState(project.root).places[got.key] });
+  const after = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project2, opts.last)), studio, "Edit"));
+  recordState(project2, got.key, after, plan.planHash);
+  const recheck = computePlan(project2, after, { ...opts, last: readState(project2.root).places[got.key] });
   const verified = recheck.ops.length === 0 && failed.length === 0;
   return ok(
     verified ? `Pushed ${plan.ops.length} op(s) and verified by read-back. Snapshot ${snap.id} (undo: snapshot_restore).` : `Pushed with problems: ${failed.length} failed op(s), ${recheck.ops.length} op(s) still differ. Snapshot ${snap.id}.`,
@@ -59426,10 +61074,10 @@ async function studioPush(ctx, args) {
   );
 }
 async function studioPull(ctx, args) {
-  const project = openProject(ctx, args.project_dir);
+  const project2 = openProject(ctx, args.project_dir);
   const scope = args.scope ?? "scripts";
   const only = args.paths?.map((p) => p.replace(/^game\./, "").split("."));
-  const req = pullCaptureRequest(project, scope, only);
+  const req = pullCaptureRequest(project2, scope, only);
   let captured;
   let studio;
   if (args.live_state) captured = parseLiveState(parsePayloadResult(args.live_state));
@@ -59438,11 +61086,11 @@ async function studioPull(ctx, args) {
       needs_studio_call: { tool: "execute_luau", arguments: { datamodel_type: "Edit", code: capturePayload(req, "pull") } }
     });
   } else {
-    studio = await target(ctx, project, args.studio_id);
+    studio = await target(ctx, project2, args.studio_id);
     captured = parseLiveState(await ctx.session().execLuau(capturePayload(req, "pull"), studio, "Edit"));
   }
   if (captured.truncated) return fail("Capture truncated (instance limit). Pull a narrower set with paths.");
-  const plan = computePull(project, captured, scope);
+  const plan = computePull(project2, captured, scope);
   const view = {
     writes: plan.writes.slice(0, 200).map((w) => ({ file: w.file, action: w.action, dir: w.dir ?? false, bytes: w.content?.length ?? 0, instance: w.instance, ...w.note ? { note: w.note } : {} })),
     writes_total: plan.writes.length,
@@ -59457,31 +61105,31 @@ async function studioPull(ctx, args) {
     );
   }
   if (args.confirm !== plan.hash) return fail(`Refused: confirm ${args.confirm} does not match the current pull plan ${plan.hash}.`, view);
-  const written = applyPull(project, plan);
+  const written = applyPull(project2, plan);
   if (studio || args.live_state) {
     const key = placeKey(captured.placeId, studio?.name ?? args.studio_id);
-    const st = readState(project.root);
+    const st = readState(project2.root);
     const place = st.places[key] ?? { updatedAt: "", nodes: {} };
     for (const n2 of captured.nodes) if (n2.m && n2.h) place.nodes[pathKey(n2.p)] = { h: n2.h, c: n2.c };
     place.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
     st.places[key] = place;
-    writeState(project.root, st);
+    writeState(project2.root, st);
   }
   return ok(`Pulled ${written.length} file(s). Review with git diff before committing.`, { written, skipped: plan.skipped.slice(0, 100) });
 }
 async function snapshotCreate(ctx, args) {
-  const project = openProject(ctx, args.project_dir);
+  const project2 = openProject(ctx, args.project_dir);
   let captured;
   let studioName = args.studio_id ?? "plan-only";
   const only = args.paths?.map((p) => p.replace(/^game\./, "").split("."));
-  const req = pullCaptureRequest(project, "all", only);
+  const req = pullCaptureRequest(project2, "all", only);
   if (args.capture_result) captured = parseLiveState(parsePayloadResult(args.capture_result));
   else if (ctx.session().planOnly) {
     return ok("Plan-only: run this capture through Studio's execute_luau, then call snapshot_create again with capture_result.", {
       needs_studio_call: { tool: "execute_luau", arguments: { datamodel_type: "Edit", code: capturePayload(req, "snapshot") } }
     });
   } else {
-    const studio = await target(ctx, project, args.studio_id);
+    const studio = await target(ctx, project2, args.studio_id);
     studioName = studio.name;
     captured = parseLiveState(await ctx.session().execLuau(capturePayload(req, "snapshot"), studio, "Edit"));
   }
@@ -59497,16 +61145,16 @@ async function snapshotCreate(ctx, args) {
     before: captured.nodes
   };
   if (args.plan) snap.plan = args.plan;
-  writeSnapshot(project.root, snap);
+  writeSnapshot(project2.root, snap);
   return ok(`Snapshot ${snap.id}: ${captured.nodes.length} instance(s) captured.`, { id: snap.id, nodes: captured.nodes.length, truncated: captured.truncated });
 }
 async function snapshotRestore(ctx, args) {
-  const project = openProject(ctx, args.project_dir);
+  const project2 = openProject(ctx, args.project_dir);
   if (!args.id) {
-    const list = listSnapshots(project.root);
+    const list = listSnapshots(project2.root);
     return ok(`${list.length} snapshot(s). Pass id to preview a restore.`, { snapshots: list.slice(0, 30) });
   }
-  const snap = readSnapshot(project.root, args.id);
+  const snap = readSnapshot(project2.root, args.id);
   const plan = buildRestorePlan(snap);
   const preview = {
     id: snap.id,
@@ -59519,18 +61167,18 @@ async function snapshotRestore(ctx, args) {
   if (args.confirm !== plan.hash) return fail(`Refused: confirm does not match restore plan ${plan.hash}.`, preview);
   const session = ctx.session();
   if (session.planOnly) {
-    const chunks = chunkOps(plan.ops, plan.hash, project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES, false);
+    const chunks = chunkOps(plan.ops, plan.hash, project2.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES, false);
     return ok("Plan-only restore: submit these payloads in order through Studio's execute_luau.", { steps: chunks.map((c) => ({ tool: "execute_luau", arguments: { datamodel_type: "Edit", code: applyPayload(c) } })) });
   }
-  const studio = await target(ctx, project, args.studio_id);
+  const studio = await target(ctx, project2, args.studio_id);
   const report = await applyOps(session, studio, plan.ops, plan.hash, {
     allowDeleteUnmanaged: false,
-    maxPayloadBytes: project.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES,
-    scriptWrite: project.config.push?.scriptWrite ?? "auto"
+    maxPayloadBytes: project2.config.push?.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES,
+    scriptWrite: project2.config.push?.scriptWrite ?? "auto"
   });
   const failed = report.results.filter((r) => !r.ok);
-  const after = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project, readState(project.root).places[snap.placeKey])), studio, "Edit"));
-  recordState(project, snap.placeKey, after, `restore:${snap.id}`);
+  const after = parseLiveState(await session.execLuau(probePayload(buildProbeRequest(project2, readState(project2.root).places[snap.placeKey])), studio, "Edit"));
+  recordState(project2, snap.placeKey, after, `restore:${snap.id}`);
   return ok(failed.length ? `Restore finished with ${failed.length} failed op(s).` : `Restored snapshot ${snap.id} (${plan.ops.length} op(s)).`, { failed, notes: plan.notes });
 }
 
@@ -60283,7 +61931,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 36 presets, 14 mutation-aura variants, 8 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 40 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

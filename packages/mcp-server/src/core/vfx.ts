@@ -169,7 +169,10 @@ export type VfxPresetName =
   | "hit-spark"
   | "slap-impact"
   | "slash-arc"
+  | "cross-slash"
   | "impact-shockwave"
+  | "ground-eruption"
+  | "star-burst"
   | "explosion"
   | "muzzle-flash"
   | "magic-aura"
@@ -191,6 +194,7 @@ export type VfxPresetName =
   | "level-up"
   | "confetti"
   | "mutation-aura"
+  | "power-aura"
   | "dash-trail"
   | "footstep-dust"
   | "weapon-trail"
@@ -281,6 +285,188 @@ const RING = (name: string, color: ColorInput, from: number, to: number, life: n
   ...(flat ? { orientation: "VelocityPerpendicular" as const } : {}),
   zOffset: 0.2,
 });
+
+/** A mutation-aura variant: palette and flame rate, plus the layers that give it its own signature. */
+interface AuraVariant {
+  palette: Required<VfxPalette>;
+  rate?: number;
+  light?: number;
+  extra?: EmitterSpec[];
+  /** Colour of the flame tongues over their life. */
+  gradient?: Array<[number, ColorInput]>;
+  /** Overrides merged into the flame tongues (`Aura`). */
+  flame?: Partial<EmitterSpec>;
+  /** Rate of short electric streaks around the body; none when absent. */
+  crackle?: number;
+  /** Period in seconds of the ground ring and flame surge; none when absent. */
+  pulse?: number;
+  /** Light flicker amount (default 0.2). */
+  flicker?: number;
+}
+
+/**
+ * Mutation aura: a power-up flame sheath around the body. Fire tongues rise from the cylinder surface, stretched along
+ * their travel; a soft inner glow sits behind them, wider wisps give the silhouette volume, sparkles drift. Optional
+ * layers: crackling streaks, and a ground ring that pulses with a surge of flame.
+ */
+const MUTATION_AURA = (v: Omit<AuraVariant, "palette" | "light" | "extra">): { emitters: EmitterSpec[]; timeline: TimelineEvent[] } => {
+  const rate = v.rate ?? 20;
+  const emitters: EmitterSpec[] = [
+    {
+      name: "Aura",
+      rate,
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.45, 0.75],
+      speed: [4, 7],
+      spread: [8, 8],
+      acceleration: [0, 6, 0],
+      drag: 1,
+      size: [
+        [0, 0.9],
+        [0.25, 1.8],
+        [1, 0.35],
+      ],
+      transparency: [
+        [0, 1],
+        [0.12, 0.2],
+        [0.6, 0.45],
+        [1, 1],
+      ],
+      squash: [
+        [0, -0.4],
+        [0.5, -1],
+        [1, -1.6],
+      ],
+      orientation: "VelocityParallel",
+      color: v.gradient ?? [
+        [0, "accent"],
+        [0.3, "primary"],
+        [1, "secondary"],
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      lockedToPart: true,
+      ...v.flame,
+    },
+    {
+      name: "Core",
+      rate: 6,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      direction: "Top",
+      lifetime: [0.5, 0.8],
+      speed: [0.5, 1.5],
+      size: [
+        [0, 2.2],
+        [0.5, 3],
+        [1, 2.4],
+      ],
+      transparency: [
+        [0, 1],
+        [0.3, 0.65],
+        [1, 1],
+      ],
+      color: [
+        [0, "accent"],
+        [1, "primary"],
+      ],
+      texture: "glow",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -1,
+      lockedToPart: true,
+    },
+    {
+      name: "Wisps",
+      rate: Math.round(rate / 2),
+      shape: "cylinder",
+      shapeStyle: "Surface",
+      direction: "Top",
+      lifetime: [0.6, 0.9],
+      speed: [3, 5],
+      spread: [12, 12],
+      acceleration: [0, 4, 0],
+      size: [
+        [0, 1.8],
+        [0.4, 2.8],
+        [1, 0.8],
+      ],
+      transparency: [
+        [0, 1],
+        [0.2, 0.55],
+        [0.7, 0.75],
+        [1, 1],
+      ],
+      squash: [
+        [0, -0.3],
+        [1, -1],
+      ],
+      orientation: "VelocityParallel",
+      color: [
+        [0, "primary"],
+        [1, "secondary"],
+      ],
+      texture: "fire",
+      lightEmission: 1,
+      lightInfluence: 0,
+      zOffset: -0.5,
+      lockedToPart: true,
+    },
+    {
+      name: "Sparkles",
+      rate: Math.round(rate / 3),
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.6, 1.1],
+      speed: [0.5, 1.2],
+      spread: [180, 180],
+      size: [
+        [0, 0.25],
+        [0.5, 0.35],
+        [1, 0],
+      ],
+      rotSpeed: [-180, 180],
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true,
+    },
+  ];
+  const timeline: TimelineEvent[] = [{ t: 0, type: "flicker", target: "Glow", amount: v.flicker ?? 0.2, every: 0.08 }];
+  if (v.crackle) {
+    emitters.push({
+      name: "Crackle",
+      rate: v.crackle,
+      shape: "cylinder",
+      shapeStyle: "Volume",
+      lifetime: [0.06, 0.14],
+      speed: [12, 20],
+      spread: [180, 180],
+      drag: 8,
+      size: [
+        [0, 0.3],
+        [1, 0],
+      ],
+      squash: [
+        [0, -2],
+        [1, -1],
+      ],
+      orientation: "VelocityParallel",
+      color: "accent",
+      texture: "spark",
+      lightEmission: 1,
+      lockedToPart: true,
+    });
+  }
+  if (v.pulse) {
+    emitters.push({ ...RING("Pulse", "primary", 1.5, 8, 0.6), offset: [0, -2, 0] });
+    timeline.push({ t: 0, type: "burst", target: "Pulse", count: 1, every: v.pulse }, { t: 0, type: "burst", target: "Aura", count: Math.round(rate / 4), every: v.pulse });
+  }
+  return { emitters, timeline };
+};
 
 /** Impact flash: at 60% of its size on the first frame, full size within ~one frame, held bright briefly, then fading. */
 const FLASH = (name: string, color: Gradient, peak: number, life = 0.12): EmitterSpec => ({
@@ -406,6 +592,140 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0.3, type: "disable", target: "Arc" },
     ],
   },
+  "cross-slash": (() => {
+    // Two diagonal blades cut an X in front of the root (-Z), the second 0.07 s after the first; each is a textured
+    // body (swoosh once recorded) around a white-hot core and thins tail-first. Where they cross: a flash, a ring, spark
+    // streaks along the cuts and a dark smear behind.
+    const blade = (name: string, from: Vec3, to: Vec3, bow: number, t0: number): { emitters: EmitterSpec[]; timeline: TimelineEvent[] } => ({
+      emitters: [
+        { name, type: "beam", generated: "swoosh", from, to, curve: [bow, 0], width: [0.6, 2.4], segments: 24, transparency: [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]], color: [[0, "secondary"], [0.55, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: t0 === 0 },
+        { name: `${name}Core`, type: "beam", from, to, curve: [bow, 0], width: [0.04, 0.45], segments: 24, transparency: [[0, 1], [0.5, 0], [0.92, 0.1], [1, 1]], color: "accent", lightEmission: 1, faceCamera: true, enabled: t0 === 0 },
+      ],
+      timeline: [
+        ...(t0 > 0 ? [{ t: t0, type: "enable" as const, target: name }, { t: t0, type: "enable" as const, target: `${name}Core` }] : []),
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width0", to: 0, duration: 0.1, easing: "Quad", direction: "In" },
+        { t: t0 + 0.04, type: "tween", target: `${name}Core`, prop: "Width1", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+        { t: t0 + 0.07, type: "tween", target: name, prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: t0 + 0.2, type: "disable", target: `${name}Core` },
+        { t: t0 + 0.36, type: "disable", target: name },
+      ],
+    });
+    // The bow pulls only the tail's control point inward along the cut, so the head stays a clean point.
+    const a = blade("Slash1", [-4.5, 3.5, -3], [4.5, -3, -3], 2, 0);
+    const b = blade("Slash2", [4.5, 3.5, -3], [-4.5, -3, -3], -2, 0.07);
+    return {
+      family: "combat",
+      description: "Cross slash: two diagonal blades cut an X in front of the root (-Z), the second a beat after the first, each a textured body around a white-hot core that thins tail-first; a flash, ring and spark streaks where they cross and a dark smear behind. Blades use the swoosh sheet once recorded.",
+      palette: { primary: "#ff3b5c", secondary: "#9c0020", accent: WHITE },
+      loop: false,
+      duration: 0.6,
+      emitters: [
+        ...a.emitters,
+        ...b.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 4.5, 0.14), offset: [0, 0.3, -3] },
+        { ...RING("Ring", "primary", 1, 7, 0.3, false), offset: [0, 0.3, -3] },
+        { name: "Sparks", generated: "dot", burst: 18, rate: 0, offset: [0, 0.3, -3], lifetime: [0.18, 0.4], speed: [18, 34], spread: [180, 180], size: [[0, 0.32], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 5 },
+        { name: "Glints", generated: "star", burst: 6, rate: 0, offset: [0, 0.3, -3], lifetime: [0.3, 0.5], speed: [3, 8], spread: [180, 180], size: [[0, 0.5], [0.3, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1, drag: 4 },
+        { name: "Smear", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, 0.3, -2.6], lifetime: [0.35, 0.55], speed: [2, 5], spread: [180, 180], size: [[0, 1.5], [0.4, 3.6], [1, 4.4]], transparency: [[0, 1], [0.15, 0.35], [1, 1]], color: "#2a0008", texture: "smoke", lightEmission: 0, lightInfluence: 0.3, rotation: [0, 360], zOffset: -1, drag: 3 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0, 0.3, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...a.timeline,
+        ...b.timeline,
+        { t: 0.07, type: "burst", target: "Flash" },
+        { t: 0.07, type: "burst", target: "Ring" },
+        { t: 0, type: "burst", target: "Sparks", count: 8 },
+        { t: 0.07, type: "burst", target: "Sparks" },
+        { t: 0.07, type: "burst", target: "Glints" },
+        { t: 0.1, type: "burst", target: "Smear" },
+        { t: 0.07, type: "flash", target: "Pop", brightness: 4, duration: 0.2 },
+        { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "ground-eruption": {
+    family: "combat",
+    description: "Ground eruption: energy bursts up from the ground in a fan of sharp spikes and dark ink strokes, two crescent arcs sweep over it, sparks and rocks fly, dust rolls out and a flat ring races across the floor (about 1 s). Play it on the ground; blue by default, recolour with palette. Spikes, ink and arcs use the spike, ink and swoosh sheets once recorded.",
+    palette: { primary: "#5aa8ff", secondary: "#2a3cff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.16), offset: [0, 1, 0] },
+      RING("Wave", "primary", 1.5, 16, 0.45),
+      { name: "Spikes", generated: "spike", burst: 22, rate: 0, direction: "Top", lifetime: [0.25, 0.45], speed: [16, 28], spread: [42, 42], drag: 6, size: [[0, 1.4], [0.2, 3.4], [1, 2.2]], squash: [[0, -0.6], [0.5, -1.1], [1, -1.5]], transparency: [[0, 0], [0.6, 0.2], [1, 1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, zOffset: 0.3 },
+      { name: "Ink", generated: "ink", burst: 12, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.35, 0.6], speed: [18, 30], spread: [45, 45], drag: 4, acceleration: [0, -4, 0], size: [[0, 1.1], [0.25, 2.6], [1, 2]], squash: [[0, -0.4], [1, -0.8]], transparency: [[0, 0], [0.7, 0.1], [1, 1]], orientation: "VelocityParallel", color: "#120c1e", texture: "spark", lightEmission: 0, lightInfluence: 0, zOffset: -0.3 },
+      { name: "Arc1", type: "beam", generated: "swoosh", from: [-4.5, 0.2, 1.5], to: [3.5, 0.2, -2], bend: "up", curve: [6, -6], width: [0.4, 1.6], segments: 24, transparency: [[0, 1], [0.4, 0.1], [0.9, 0.1], [1, 0.8]], color: [[0, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arc2", type: "beam", generated: "swoosh", from: [4, 0.2, 1], to: [-3, 0.2, -2.5], bend: "up", curve: [4.5, -4.5], width: [0.3, 1.2], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Sparks", generated: "dot", burst: 24, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.3, 0.6], speed: [24, 44], spread: [70, 70], drag: 3, acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rocks", generated: "shard", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.6, 1], speed: [14, 24], spread: [50, 50], acceleration: [0, -60, 0], size: [[0, 0.45], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#3a3d4a", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", burst: 14, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 12], spread: [85, 85], drag: 3, size: [[0, 1.4], [0.3, 3], [1, 4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "#5a6070", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0], zOffset: -0.6 },
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: [0, 2, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "hit-heavy" },
+      ...burstAll(["Flash", "Wave", "Spikes", "Sparks"]),
+      { t: 0.03, type: "burst", target: "Ink" },
+      { t: 0.03, type: "burst", target: "Rocks" },
+      { t: 0.08, type: "burst", target: "Spikes", count: 10 },
+      { t: 0.06, type: "burst", target: "Dust" },
+      { t: 0.03, type: "enable", target: "Arc1" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width1", to: 0, duration: 0.28, easing: "Quad", direction: "In" },
+      { t: 0.4, type: "disable", target: "Arc1" },
+      { t: 0.09, type: "enable", target: "Arc2" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+      { t: 0.44, type: "disable", target: "Arc2" },
+      { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
+      { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" },
+    ],
+  },
+  "star-burst": (() => {
+    // A cross flare: four camera-facing rays from the hit point, thick at the centre and sharp at the tip, that
+    // retract quickly; big star glints spin out, a dome arc sweeps over the hit, sparks scatter.
+    const ray = (name: string, to: Vec3): EmitterSpec => ({ name, type: "beam", from: [0, 0, 0], to, width: [0.5, 0], segments: 2, transparency: [[0, 0], [1, 0.2]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true });
+    const rays: Array<[string, Vec3]> = [
+      ["RayRight", [7, 0, 0]],
+      ["RayLeft", [-7, 0, 0]],
+      ["RayUp", [0, 4.5, 0]],
+      ["RayDown", [0, -4.5, 0]],
+    ];
+    return {
+      family: "combat",
+      description: "Star-flare hit: a cross flare of four sharp rays, big spinning star glints, a dome arc sweeping over the hit, spark streaks and a ring (about 0.7 s). Play it at the hit point; blue by default, recolour with palette. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#7cc4ff", secondary: "#3a6bff", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      emitters: [
+        FLASH("Flash", [[0, "accent"], [1, "primary"]], 4, 0.14),
+        ...rays.map(([n, to]) => ray(n, to)),
+        { name: "Glints", generated: "star", burst: 5, rate: 0, lifetime: [0.35, 0.55], speed: [6, 14], spread: [180, 180], drag: 5, size: [[0, 1.2], [0.15, 2.6], [1, 0]], rotation: [0, 360], rotSpeed: [-200, 200], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, zOffset: 0.4 },
+        { name: "Twinkles", generated: "star", burst: 14, rate: 0, lifetime: [0.4, 0.7], speed: [8, 18], spread: [180, 180], drag: 4, size: [[0, 0], [0.2, 0.7], [1, 0]], rotation: [0, 360], color: "accent", texture: "spark", lightEmission: 1 },
+        { name: "Sparks", generated: "dot", burst: 20, rate: 0, lifetime: [0.2, 0.4], speed: [22, 38], spread: [180, 180], drag: 5, size: [[0, 0.28], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+        { name: "Dome", type: "beam", generated: "swoosh", from: [-4.5, -1.5, 0.5], to: [4.5, -1.5, -0.5], bend: "up", curve: [5.5, -5.5], width: [0.2, 1.1], segments: 24, transparency: [[0, 1], [0.35, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...RING("Ring", "primary", 0.8, 8, 0.32, false), zOffset: -0.2 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16 }],
+      timeline: [
+        { t: 0, type: "sound", cue: "punch-hit" },
+        ...burstAll(["Flash", "Glints", "Sparks", "Ring"]),
+        { t: 0.04, type: "burst", target: "Twinkles" },
+        // The rays retract toward the centre, horizontal last.
+        ...rays.flatMap(([n]) => [
+          { t: 0.02, type: "tween" as const, target: n, prop: "Width0", to: 0, duration: n === "RayRight" || n === "RayLeft" ? 0.26 : 0.18, easing: "Quad" as const, direction: "In" as const },
+          { t: n === "RayRight" || n === "RayLeft" ? 0.3 : 0.22, type: "disable" as const, target: n },
+        ]),
+        { t: 0.03, type: "enable", target: "Dome" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width0", to: 0, duration: 0.14, easing: "Quad", direction: "In" },
+        { t: 0.1, type: "tween", target: "Dome", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+        { t: 0.38, type: "disable", target: "Dome" },
+        { t: 0, type: "flash", target: "Pop", brightness: 4, duration: 0.25 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
@@ -746,15 +1066,175 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "mutation-aura": {
     family: "reward",
-    description: "Looping rarity/mutation aura for pets, items and units; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
+    description: "Looping power-up aura for pets, items and units: rising flame sheath, inner glow, crackle and a pulsing ground ring; pick a variant (rarity tiers, gold, diamond, rainbow, glitch, neon, shadow, lava, galaxy).",
     palette: { primary: "#ffd84a", secondary: "#ff9f1a", accent: WHITE },
     loop: true,
     duration: 0,
     size: [4, 4, 4],
     scalability: { low: 0.4, medium: 0.7, high: 1 },
-    emitters: AURA_BASE(20),
+    ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
   },
+  "power-aura": (() => {
+    // The mutation-aura sheath, scaled to a character and drawn with sharp spikes; around it, low spikes fanning out at
+    // the feet, lightning crawling over the body, rock debris lifting off the ground and fast rising motes.
+    const sheath = MUTATION_AURA({
+      rate: 30,
+      pulse: 0.7,
+      crackle: 10,
+      flicker: 0.3,
+      gradient: [
+        [0, WHITE],
+        [0.12, "primary"],
+        [1, "secondary"],
+      ],
+      flame: {
+        generated: "spike",
+        lifetime: [0.28, 0.45],
+        speed: [5, 8],
+        spread: [32, 32],
+        acceleration: [0, 8, 0],
+        drag: 1.5,
+        size: [
+          [0, 1.6],
+          [0.2, 3.4],
+          [1, 2.2],
+        ],
+        squash: [
+          [0, -0.3],
+          [0.5, -0.7],
+          [1, -1.1],
+        ],
+        transparency: [
+          [0, 1],
+          [0.1, 0.35],
+          [0.6, 0.55],
+          [1, 1],
+        ],
+      },
+    });
+    return {
+      family: "magic",
+      description:
+        "Looping anime power-up aura for a character: a towering sheath of sharp flame spikes, spikes fanning out at the feet, lightning crawling over the body, rising debris and motes, a pulsing ground ring. Gold with blue lightning by default; recolour with palette (accent colours the lightning). Attach to the HumanoidRootPart.",
+      palette: { primary: "#ffe14a", secondary: "#ffa51a", accent: "#7fd8ff" },
+      loop: true,
+      duration: 0,
+      size: [3, 5, 3],
+      cullDistance: 300,
+      scalability: { low: 0.4, medium: 0.7, high: 1 },
+      emitters: [
+        ...sheath.emitters.map((e): EmitterSpec => {
+          if (e.name === "Pulse") return { ...RING("Pulse", "primary", 2, 9, 0.6), offset: [0, -2.8, 0] };
+          if (e.name === "Core") return { ...e, size: [[0, 3.4], [0.5, 4.6], [1, 3.8]], transparency: [[0, 1], [0.3, 0.8], [1, 1]] };
+          if (e.name === "Wisps") return { ...e, transparency: [[0, 1], [0.2, 0.8], [1, 1]] };
+          return e;
+        }),
+        {
+          name: "Fan",
+          generated: "spike",
+          rate: 14,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [0.18, 0.32],
+          speed: [12, 18],
+          spread: [75, 75],
+          drag: 5,
+          size: [
+            [0, 1],
+            [0.3, 2.4],
+            [1, 1.4],
+          ],
+          squash: [
+            [0, -1],
+            [1, -1.8],
+          ],
+          transparency: [
+            [0, 0.6],
+            [0.15, 0.35],
+            [1, 1],
+          ],
+          orientation: "VelocityParallel",
+          color: [
+            [0, WHITE],
+            [0.3, "primary"],
+            [1, "secondary"],
+          ],
+          texture: "fire",
+          lightEmission: 1,
+          lockedToPart: true,
+        },
+        {
+          name: "Arcs",
+          generated: "bolt",
+          rate: 28,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          lifetime: [0.08, 0.16],
+          speed: [0, 0],
+          size: [
+            [0, 1.8],
+            [1, 2.2],
+          ],
+          transparency: [
+            [0, 0],
+            [0.7, 0.2],
+            [1, 1],
+          ],
+          rotation: [0, 360],
+          color: "accent",
+          texture: "spark",
+          lightEmission: 1,
+          lightInfluence: 0,
+          zOffset: 1,
+          lockedToPart: true,
+        },
+        {
+          name: "Debris",
+          generated: "shard",
+          rate: 3,
+          offset: [0, -2.6, 0],
+          direction: "Top",
+          lifetime: [1.2, 1.8],
+          speed: [3, 5],
+          spread: [35, 35],
+          drag: 1,
+          size: 0.3,
+          transparency: [
+            [0, 0],
+            [0.8, 0],
+            [1, 1],
+          ],
+          rotation: [0, 360],
+          rotSpeed: [-90, 90],
+          color: "#a89a8a",
+          texture: "spark",
+          lightInfluence: 1,
+        },
+        {
+          name: "Motes",
+          generated: "dot",
+          rate: 6,
+          shape: "cylinder",
+          shapeStyle: "Volume",
+          direction: "Top",
+          lifetime: [0.8, 1.3],
+          speed: [4, 7],
+          spread: [10, 10],
+          size: [
+            [0, 0.18],
+            [1, 0],
+          ],
+          color: "primary",
+          texture: "spark",
+          lightEmission: 1,
+          lockedToPart: true,
+        },
+      ],
+      lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
+      timeline: sheath.timeline,
+    } satisfies PresetDef;
+  })(),
   "dash-trail": {
     family: "movement",
     description: "Dash: bright Trail on the target, a start puff and spark streaks thrown behind. Attach to the HumanoidRootPart (forward is its -Z).",
@@ -936,35 +1416,105 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
 };
 
-/** Variants for `mutation-aura` (palette + optional extra emitter). */
-export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate?: number; light?: number; extra?: EmitterSpec[]; gradient?: Array<[number, ColorInput]> }> = {
-  common: { palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE }, rate: 10, light: 0.4 },
-  uncommon: { palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" }, rate: 14, light: 0.7 },
-  rare: { palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" }, rate: 18, light: 0.9 },
-  epic: { palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" }, rate: 22, light: 1.1 },
+/**
+ * Variants for `mutation-aura`. Every one shares the flame sheath (`MUTATION_AURA`); rarity raises its rate, light,
+ * crackle and pulse, and each variant adds its own signature layer.
+ */
+export const AURA_VARIANTS: Record<string, AuraVariant> = {
+  // Calm silver flame: short, soft, no crackle or pulse.
+  common: {
+    palette: { primary: "#d7dde4", secondary: "#9aa4b1", accent: WHITE },
+    rate: 12,
+    light: 0.5,
+    flicker: 0.1,
+    flame: { speed: [3, 5], size: [[0, 0.5], [0.25, 1], [1, 0.2]] },
+  },
+  // Green flame breathing slowly, spores drifting off it.
+  uncommon: {
+    palette: { primary: "#5dff7a", secondary: "#1fae4b", accent: "#e9ffe9" },
+    rate: 16,
+    light: 0.8,
+    pulse: 1.8,
+    extra: [{ name: "Spores", rate: 4, shape: "cylinder", direction: "Top", lifetime: [1.2, 1.8], speed: [1, 2], spread: [25, 25], drag: 0.5, size: [[0, 0], [0.3, 0.3], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, lockedToPart: true }],
+  },
+  // Blue flame with the first electric crackle.
+  rare: {
+    palette: { primary: "#4da6ff", secondary: "#1f5bff", accent: "#e3f1ff" },
+    rate: 20,
+    light: 1,
+    pulse: 1.5,
+    crackle: 4,
+  },
+  // Purple storm: heavy crackle, a nervous light and a bigger flame.
+  epic: {
+    palette: { primary: "#b45cff", secondary: "#6a1fff", accent: "#f3e3ff" },
+    rate: 24,
+    light: 1.2,
+    pulse: 1.3,
+    crackle: 12,
+    flicker: 0.35,
+    flame: { size: [[0, 0.7], [0.25, 1.5], [1, 0.3]] },
+  },
+  // Golden pillar: tall flame, a bloom flare and rays shooting above the head.
   legendary: {
     palette: { primary: "#ffd84a", secondary: "#ff8a1a", accent: WHITE },
-    rate: 26,
-    light: 1.4,
-    extra: [{ name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true }],
+    rate: 30,
+    light: 1.6,
+    pulse: 1.1,
+    crackle: 6,
+    flame: { speed: [5, 9] },
+    extra: [
+      { name: "Flare", rate: 3, lifetime: [0.8, 1], speed: [0, 0], size: [[0, 2], [0.5, 3.2], [1, 2]], transparency: [[0, 1], [0.4, 0.5], [1, 1]], color: "primary", texture: "glow", lightEmission: 1, lockedToPart: true },
+      { name: "Rays", rate: 6, shape: "cylinder", direction: "Top", lifetime: [0.4, 0.6], speed: [10, 16], spread: [6, 6], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+    ],
   },
+  // Crimson flame burning to near-black tips, embers and crackle: the most intense tier.
   mythic: {
     palette: { primary: "#ff3d5a", secondary: "#8a0f2e", accent: "#ffd0d8" },
-    rate: 28,
-    light: 1.5,
+    rate: 32,
+    light: 1.7,
+    pulse: 1,
+    crackle: 10,
+    flicker: 0.3,
+    gradient: [
+      [0, "accent"],
+      [0.25, "primary"],
+      [0.7, "secondary"],
+      [1, "#1a0008"],
+    ],
     extra: [{ name: "Embers", rate: 8, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 4], size: [[0, 0.2], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, lockedToPart: true }],
   },
-  gold: { palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" }, rate: 22, light: 1.2 },
+  // Warm gold flame with large, slow twinkles like catching coins.
+  gold: {
+    palette: { primary: "#ffd23a", secondary: "#c98a12", accent: "#fff4c2" },
+    rate: 24,
+    light: 1.3,
+    pulse: 1.4,
+    extra: [{ name: "Gleam", rate: 5, shape: "sphere", shapeStyle: "Surface", lifetime: [0.5, 0.8], speed: [0, 0], size: [[0, 0], [0.4, 1], [1, 0]], rotSpeed: [-60, 60], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true }],
+  },
+  // Ice-white flame, fast glints and crystal shards rising.
   diamond: {
     palette: { primary: "#bff6ff", secondary: "#62d7ff", accent: WHITE },
     rate: 22,
     light: 1.4,
-    extra: [{ name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true }],
+    pulse: 1.6,
+    crackle: 3,
+    gradient: [
+      [0, WHITE],
+      [0.4, "primary"],
+      [1, "secondary"],
+    ],
+    extra: [
+      { name: "Glints", rate: 10, shape: "sphere", shapeStyle: "Surface", lifetime: [0.3, 0.5], speed: [0, 0], size: [[0, 0], [0.5, 0.7], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, rotSpeed: [-90, 90], lockedToPart: true },
+      { name: "Shards", generated: "shard", rate: 5, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.2], speed: [2, 3], size: [[0, 0], [0.2, 0.5], [1, 0]], rotSpeed: [-120, 120], color: "accent", texture: "spark", lightEmission: 1, lockedToPart: true },
+    ],
   },
+  // Spectrum flame: each tongue runs through the rainbow as it rises.
   rainbow: {
     palette: { primary: "#ff4d4d", secondary: "#4d7dff", accent: WHITE },
-    rate: 26,
-    light: 1.2,
+    rate: 28,
+    light: 1.3,
+    pulse: 1.2,
     gradient: [
       [0, "#ff4d4d"],
       [0.17, "#ffa64d"],
@@ -975,10 +1525,14 @@ export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate
       [1, "#ff5de0"],
     ],
   },
+  // Broken signal: stepped colours, short jerky tongues, blocks and a stuttering light.
   glitch: {
     palette: { primary: "#22f2ff", secondary: "#ff2bd6", accent: WHITE },
     rate: 24,
     light: 1.1,
+    crackle: 8,
+    flicker: 0.6,
+    flame: { lifetime: [0.25, 0.45] },
     gradient: [
       [0, "#22f2ff"],
       [0.24, "#22f2ff"],
@@ -1009,24 +1563,69 @@ export const AURA_VARIANTS: Record<string, { palette: Required<VfxPalette>; rate
       },
     ],
   },
-  neon: { palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE }, rate: 24, light: 1.6 },
+  // Hot pink to cyan, white-hot at the base, dense crackle and a fast pulse.
+  neon: {
+    palette: { primary: "#ff3df2", secondary: "#3dfcff", accent: WHITE },
+    rate: 26,
+    light: 1.6,
+    pulse: 1,
+    crackle: 12,
+    gradient: [
+      [0, WHITE],
+      [0.3, "primary"],
+      [1, "secondary"],
+    ],
+  },
+  // Dark power: a smoke flame that absorbs light, a violet rim of fire and sparks crackling through it.
   shadow: {
     palette: { primary: "#3a1f5c", secondary: "#0b0612", accent: "#9a6bff" },
-    rate: 16,
+    rate: 18,
     light: 0.3,
-    extra: [{ name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true }],
+    crackle: 5,
+    flame: {
+      texture: "smoke",
+      lightEmission: 0,
+      lightInfluence: 0,
+      transparency: [[0, 1], [0.15, 0.25], [0.7, 0.5], [1, 1]],
+      color: [[0, "primary"], [1, "secondary"]],
+    },
+    extra: [
+      { name: "Rim", rate: 8, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [0.4, 0.6], speed: [4, 6], size: [[0, 0.4], [0.3, 0.9], [1, 0]], transparency: [[0, 1], [0.15, 0.3], [1, 1]], squash: [[0, -0.8], [1, -1.6]], orientation: "VelocityParallel", color: "accent", texture: "fire", lightEmission: 1, lockedToPart: true },
+      { name: "Tendrils", rate: 6, shape: "cylinder", direction: "Top", lifetime: [1, 1.6], speed: [1, 2], size: [[0, 1.2], [1, 2.4]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: "secondary", texture: "smoke", lightEmission: 0, lightInfluence: 0.4, lockedToPart: true },
+    ],
   },
+  // Molten: yellow-white base to orange, tips cooling to dark crust; rising embers and a smoke plume.
   lava: {
     palette: { primary: "#ff7a1a", secondary: "#ff2a0a", accent: "#ffd27a" },
-    rate: 22,
-    light: 1.4,
-    extra: [{ name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true }],
+    rate: 26,
+    light: 1.5,
+    pulse: 1.4,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [0.8, "secondary"],
+      [1, "#2a0a00"],
+    ],
+    extra: [
+      { name: "Embers", rate: 10, shape: "cylinder", direction: "Top", lifetime: [0.8, 1.4], speed: [2, 5], size: [[0, 0.25], [1, 0]], color: "accent", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], lockedToPart: true },
+      { name: "Smoke", rate: 4, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1, 1.5], speed: [3, 4], size: [[0, 1], [1, 2.5]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: "#2b211c", texture: "smoke", lightEmission: 0, lightInfluence: 0.6, zOffset: -1, lockedToPart: true },
+    ],
   },
+  // Cosmic: white-hot base into violet and deep blue, a slow nebula swirl behind and stars inside.
   galaxy: {
     palette: { primary: "#5b3dff", secondary: "#1a0f5c", accent: "#ffffff" },
-    rate: 20,
-    light: 1,
-    extra: [{ name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true }],
+    rate: 22,
+    light: 1.1,
+    pulse: 1.8,
+    gradient: [
+      [0, "accent"],
+      [0.3, "primary"],
+      [1, "secondary"],
+    ],
+    extra: [
+      { name: "Stars", rate: 12, shape: "sphere", shapeStyle: "Volume", lifetime: [0.6, 1.2], speed: [0, 0.2], size: [[0, 0], [0.5, 0.25], [1, 0]], color: WHITE, texture: "spark", lightEmission: 1, lockedToPart: true },
+      { name: "Nebula", rate: 3, lifetime: [1.2, 1.8], speed: [0, 0], size: [[0, 3], [1, 4]], transparency: [[0, 1], [0.5, 0.7], [1, 1]], rotSpeed: [-30, 30], color: [[0, "primary"], [1, "#ff5de0"]], texture: "vortex", lightEmission: 1, zOffset: -1.5, lockedToPart: true },
+    ],
   },
 };
 
@@ -1245,9 +1844,12 @@ function emitterNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
     LightInfluence: e.lightInfluence ?? 0,
     FaceCamera: e.faceCamera ?? true,
   };
-  const tex = texture(e.texture, e.name, ctx);
+  const gen = e.generated && !ctx.textures[e.name] ? ctx.generated[e.generated] : undefined;
+  const tex = gen ? gen.id : texture(e.texture, e.name, ctx);
   if (tex) common.Texture = tex;
   if (e.textureMode) common.TextureMode = e.textureMode;
+  // A recorded blade texture spans the ribbon once.
+  else if (gen) common.TextureMode = "Stretch";
   if (type === "beam") {
     const w = e.width ?? [0.5, 0.5];
     return [
@@ -1321,8 +1923,9 @@ function resolveSpec(spec: VfxSystemSpec): { def: PresetDef; ctx: Ctx; name: str
     const v = AURA_VARIANTS[spec.variant];
     if (!v) throw new Error(`unknown mutation-aura variant ${spec.variant} (${Object.keys(AURA_VARIANTS).join(", ")})`);
     def.palette = { ...v.palette };
-    if (v.rate) def.emitters = AURA_BASE(v.rate);
-    if (v.gradient) def.emitters[0] = { ...def.emitters[0]!, color: v.gradient };
+    const aura = MUTATION_AURA(v);
+    def.emitters = aura.emitters;
+    def.timeline = aura.timeline;
     if (v.extra) def.emitters.push(...structuredClone(v.extra));
     if (def.lights?.[0] && v.light !== undefined) def.lights[0] = { ...def.lights[0], brightness: v.light };
   }
@@ -1463,10 +2066,10 @@ interface PeakEvent {
   minQuality?: string;
 }
 
-const QUALITY_RANK: Record<Quality, number> = { low: 1, medium: 2, high: 3 };
+export const QUALITY_RANK: Record<Quality, number> = { low: 1, medium: 2, high: 3 };
 
 /** VfxPlayer.scaledCount: a burst scaled by a quality multiplier, never below one particle. */
-function scaledCount(count: number, mult: number): number {
+export function scaledCount(count: number, mult: number): number {
   return count <= 0 ? 0 : Math.max(1, Math.floor(count * mult + 0.5));
 }
 

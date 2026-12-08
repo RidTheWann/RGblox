@@ -175,7 +175,12 @@ format (`.model.json` or Luau builder) used.
    Expected: core flash at full size on the first frame, rising fire, debris, ring, light and camera shake; the
    smoke swells up behind the fire about 0.1 s later (it does not cover the flash); then `0` printed.
 3. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local h = V.play("MutationAuraMythic", game.Players.LocalPlayer.Character, { follow = true }) task.delay(8, function() h.stop() end)`.
-   Expected: the aura follows the character while you walk and fades out after 8 seconds. Run it again after
+   Expected: a crimson flame sheath rises around the body and past the head, one silhouette rather than loose dots,
+   with tips burning dark, embers, crackling streaks, a ground ring about once a second with a surge of flame, and a
+   flickering light. Record whether the tongues read as flames from the front, the side and above. The aura follows
+   the character while you walk and fades out after 8 seconds. Repeat with two more variants built the same way (for
+   example `MutationAuraCommon` and `MutationAuraShadow`, the latter over a bright floor): they must differ by more
+   than colour. Run it again after
    `require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer).setQuality("low")`: visibly fewer particles (quality
    applies to new plays). `setShakeEnabled(false)` stops the explosion's shake.
 4. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("slash-arc", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
@@ -189,6 +194,36 @@ format (`.model.json` or Luau builder) used.
    (for example `game.Lighting.ClockTime = 12` near a white part): both stay recognisable.
 7. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local c = game.Players.LocalPlayer.Character local h = V.play("energy-beam", c.HumanoidRootPart, { follow = true, to = workspace.Baseplate.Position + Vector3.new(20, 1, 0) }) task.delay(4, function() h.stop() end)`.
    Expected: spark streaks splash where the beam lands while you walk, and everything fades after 4 seconds.
+8. Ask Claude for `vfx_build mode="preview"` of `explosion` (`ground: 0`), `slash-arc` and `mutation-aura` `mythic`
+   with `write: true`, then play the same three in Studio as in 2 to 4 and take a screenshot near each preview frame's
+   time from a similar camera. Record, per effect, where the preview misleads: size, colour, brightness, shape of the
+   flame and smoke textures, beam look. Expected: timing, layering, silhouette and colour order match; textures and
+   glow differ (the preview approximates them, ADR-029).
+9. `vfx_build mode="textures" write=true`; upload `spike.png`, `bolt.png`, `shard.png`, `dot.png` and `ring.png`; record
+   their ids; ask for `power-aura` and push. Then
+   `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local h = V.play("power-aura", game.Players.LocalPlayer.Character.HumanoidRootPart, { follow = true }) task.delay(8, function() h.stop() end)`.
+   Expected (ADR-030): a gold sheath of sharp barbed spikes rising and fanning out to about twice the character's
+   height, low spikes splaying from the feet, thin blue lightning arcs flickering over the body, a ground ring about
+   every 0.7 s with a flame surge, a few rocks lifting off the floor, a flickering light. Record whether the spikes
+   rise outward from the body (the Cylinder emission assumption) or sideways, and compare with
+   `vfx_build mode="preview" preset="power-aura"`. Repeat with `palette` `{"primary":"#5fe3ff","secondary":"#1f6bff","accent":"#ffffff"}`
+   (a blue aura with white lightning), and record the frame rate with two auras playing.
+10. Record `swoosh.png` (as in 9) and ask for `cross-slash`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("cross-slash", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
+    Expected (ADR-031): two diagonal blades cut an X in front of the character, the second a beat after the first,
+    each with a hard bright edge and a streaked body (not a flat band) that thins from its tail; a flash and ring
+    where they cross. Record which side of each blade the bright edge is on (the preview assumes the texture's top on
+    the beam's left seen from its tail) and compare with `vfx_build mode="preview" preset="cross-slash"`.
+11. Record `ink.png` too and ask for `ground-eruption`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("ground-eruption", workspace.Baseplate.Position + Vector3.new(0, 0.5, 0))`.
+    Expected (ADR-031): a flash and a fan of sharp spikes burst up, dark ink strokes fly up just after (dark, not
+    glowing), two crescent arcs sweep over, rocks and sparks fall back, dust rolls out and a flat ring crosses the
+    floor; everything is gone after about a second. Repeat with an orange `palette`.
+12. Ask for `star-burst`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("star-burst", workspace.Baseplate.Position + Vector3.new(0, 4, 0))`.
+    Expected (ADR-031): a white flash with a cross of four sharp blue rays that pull back in (the horizontal pair last),
+    big spinning stars and small twinkles flying out, a dome arc sweeping over and a ring; it reads from about 60
+    studs. Orbit the camera: the rays keep facing it.
 
 ## 15. GUI icons and the icon atlas
 

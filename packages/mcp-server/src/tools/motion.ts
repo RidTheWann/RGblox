@@ -8,7 +8,8 @@ import { ANIM_GENERATOR_NAMES, ANIM_GENERATORS, ANIM_PACK_NAMES, ANIM_PACKS, ANI
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import type { RojoModelNode } from "../core/model3d.ts";
 import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
-import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
+import { renderVfxPreview, type PreviewView } from "../core/vfx-preview.ts";
+import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GeneratedTexture, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
 import { LUAU_RUNTIMES, type RuntimeName } from "../luau/runtime.ts";
 import { walk } from "../project/load.ts";
 import type { LoadedProject } from "../project/types.ts";
@@ -259,7 +260,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
 
 export const vfxBuildSchema = {
   project_dir: projectDirArg,
-  mode: z.enum(["build", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
+  mode: z.enum(["build", "preview", "runtime", "inspect", "textures", "presets"]).optional().describe("build (default), preview (PNG frames of a system or a written .model.json, to look at before Studio), runtime (write VfxPlayer only), inspect (.model.json QA), textures (generated particle sheets: render, or record an uploaded id), presets."),
   preset: z.enum(VFX_PRESET_NAMES as [string, ...string[]]).optional().describe("VFX preset (see presets)."),
   texture: z.enum(GEN_TEXTURE_NAMES as [string, ...string[]]).optional().describe("mode=textures: the sheet whose uploaded image id `asset` records."),
   asset: z.string().optional().describe("mode=textures: the uploaded image id (rbxassetid://...) of `texture`."),
@@ -275,7 +276,11 @@ export const vfxBuildSchema = {
   output: z.string().optional().describe("Relative .model.json or .luau output path."),
   runtime_dir: runtimeDirArg,
   write: z.boolean().optional().describe("Write files (default false: dry-run QA)."),
-  file: z.string().optional().describe("mode=inspect: .model.json path inside the project."),
+  file: z.string().optional().describe("mode=inspect or preview: .model.json path inside the project."),
+  times: z.array(z.number()).max(8).optional().describe("mode=preview: frame times in seconds (default: 5 across a one-shot, 4 across a loop)."),
+  view: z.enum(["game", "front", "side", "top"]).optional().describe("mode=preview: camera (default game: behind and above, as a player sees it)."),
+  quality: z.enum(["low", "medium", "high"]).optional().describe("mode=preview: VfxPlayer quality tier (default high; low shows phones)."),
+  ground: z.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure)."),
 };
 
 const VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
@@ -343,6 +348,51 @@ function textureSheets(rootAbs: string, dir: string, manifestFile: string, previ
   });
 }
 
+/** Contact sheet of one compiled system as an MCP image (ADR-029); write=true also saves it under assets/vfx/previews. */
+interface PreviewInput {
+  generated: Partial<Record<GenTextureName, GeneratedTexture>>;
+  /** Generated sheets the system uses that are not recorded yet: it shows their built-in fallback. */
+  pending?: GenTextureName[];
+  systems?: string[];
+  qa?: ReturnType<typeof compileVfx>["qa"];
+}
+
+function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, unknown>, { generated, pending, systems, qa }: PreviewInput): ToolResult {
+  const r = renderVfxPreview(model, {
+    times: Array.isArray(a.times) ? (a.times as number[]) : undefined,
+    view: a.view as PreviewView | undefined,
+    quality: a.quality as "low" | "medium" | "high" | undefined,
+    ground: a.ground === null ? null : typeof a.ground === "number" ? a.ground : undefined,
+    generated,
+  });
+  if (pending?.length) r.notes.unshift(`Not recorded yet, so shown (here and in Studio) with their built-in fallback: ${pending.join(", ")}. For the intended look: vfx_build mode=textures write=true, upload those sheets, record their ids, then preview again.`);
+  const name = String(model.name ?? "Vfx");
+  const data: Record<string, unknown> = {
+    system: name,
+    frames: r.frames,
+    view: r.view,
+    quality: r.quality,
+    size: `${r.width}x${r.height}`,
+    ...(qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {}),
+    ...(systems ? { systems } : {}),
+    ...(pending?.length ? { pending_textures: pending } : {}),
+    notes: r.notes,
+  };
+  let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
+  if (a.write) {
+    // The system name may come from a file the user wrote: keep it a plain file name in the previews folder.
+    const out = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
+    if (!out) return fail("preview path must stay inside the project");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, r.png);
+    data.file = rel(rootAbs, out);
+    summary += ` Saved ${data.file}.`;
+  }
+  const res = ok(summary, data);
+  res.content.push({ type: "image", data: r.png.toString("base64"), mimeType: "image/png" });
+  return res;
+}
+
 export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Promise<ToolResult> {
   const mode = (a.mode as string | undefined) ?? "build";
   if (mode === "presets") {
@@ -381,6 +431,23 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   const texManifest = readTextureManifest(texManifestFile);
 
   if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a);
+  const recorded = generatedTextures(texManifest);
+
+  if (mode === "preview" && str(a.file)) {
+    const f = str(a.file)!;
+    const target = inside(rootAbs, f, ".model.json");
+    if (!target) return fail("file must be a .model.json path inside the project");
+    if (!existsSync(target)) return fail(`File not found: ${f}`);
+    const found: RojoModelNode[] = [];
+    const find = (n: RojoModelNode): void => {
+      if (n.className === "Part" && typeof n.attributes?.RGbloxVfx === "string") found.push(n);
+      else for (const c of n.children ?? []) find(c);
+    };
+    find(JSON.parse(readFileSync(target, "utf8")) as RojoModelNode);
+    const pick = str(a.name) ? found.find((n) => n.name === str(a.name)) : found[0];
+    if (!pick) return fail(found.length ? `${f} has no system named ${str(a.name)} (${found.map((n) => n.name).join(", ")})` : `${f} has no VFX system (Part with an RGbloxVfx attribute)`);
+    return previewResult(rootAbs, pick, a, { generated: recorded, systems: found.length > 1 ? found.map((n) => String(n.name)) : undefined });
+  }
 
   if (mode === "runtime") {
     if (!a.write) return ok("Dry run VfxPlayer runtime.", { dry_run: true, file: `${runtimeDir}/VfxPlayer.luau`, usage: VFX_USAGE, bytes: LUAU_RUNTIMES.VfxPlayer.length });
@@ -389,7 +456,6 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   }
 
   const shared: VfxSystemSpec = {};
-  const recorded = generatedTextures(texManifest);
   if (Object.keys(recorded).length) shared.generated = recorded;
   if (a.palette) shared.palette = a.palette as VfxSystemSpec["palette"];
   if (typeof a.scale === "number") shared.scale = a.scale;
@@ -399,6 +465,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
   let name: string;
   const bundle = Array.isArray(a.bundle) ? (a.bundle as string[]) : undefined;
   if (bundle && bundle.length) {
+    if (mode === "preview") return fail("mode=preview shows one system: give preset (and variant) or system, or file and name for a written bundle.");
     const specs = bundle.map((entry) => {
       const [preset, variant] = entry.split(":");
       if (!VFX_PRESET_NAMES.includes(preset as VfxPresetName)) throw new Error(`unknown VFX preset ${preset}`);
@@ -413,8 +480,13 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
     if (a.preset) spec.preset = a.preset as VfxPresetName;
     if (str(a.variant)) spec.variant = str(a.variant)!;
     if (str(a.name)) spec.name = str(a.name)!;
-    if (!spec.preset && !spec.emitters?.length) return fail("mode=build requires preset, bundle or system.emitters.");
+    if (!spec.preset && !spec.emitters?.length) return fail(`mode=${mode} requires preset, bundle or system.emitters.`);
     const res = compileVfx(spec);
+    if (mode === "preview") {
+      const specs = [...(spec.preset ? VFX_PRESETS[spec.preset].emitters : []), ...(spec.variant ? (AURA_VARIANTS[spec.variant]?.extra ?? []) : []), ...(spec.emitters ?? [])];
+      const pending = [...new Set(specs.flatMap((e) => (e.generated && !recorded[e.generated] && !spec.textures?.[e.name] ? [e.generated] : [])))];
+      return previewResult(rootAbs, res.model, a, { generated: recorded, pending, qa: res.qa });
+    }
     model = res.model;
     systems = [{ name: res.name, qa: res.qa }];
     name = res.name;

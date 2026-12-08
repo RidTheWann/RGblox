@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { inflateSync } from "node:zlib";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { analyzeAnimation, compileClip, type ClipSpec } from "../src/core/anim.ts";
@@ -13,10 +14,12 @@ import { ICON_NAMES } from "../src/core/icons.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
-import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES } from "../src/core/vfx.ts";
+import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_TEXTURES } from "../src/core/vfx.ts";
+import { generatedTextures, recordTexture, renderTextureSet } from "../src/core/vfx-textures.ts";
+import { renderVfxPreview } from "../src/core/vfx-preview.ts";
 import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { animBuild, vfxBuild } from "../src/tools/motion.ts";
-import type { ToolContext } from "../src/tools/context.ts";
+import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { run, which } from "../src/util/exec.ts";
 import { cleanup, copyFixture, fixtures, luneBin, pkgRoot } from "./helpers.ts";
 
@@ -27,8 +30,8 @@ function codes(issues: Array<{ code: string }>): string[] {
   return [...new Set(issues.map((i) => i.code))].sort();
 }
 
-function text(r: { content: Array<{ text: string }> }): string {
-  return r.content[0]!.text;
+function text(r: ToolResult): string {
+  return r.content[0].text;
 }
 
 function ctxFor(dir: string): ToolContext {
@@ -231,8 +234,137 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 36);
+    assert.equal(VFX_PRESET_NAMES.length, 40);
     assert.equal(Object.keys(AURA_VARIANTS).length, 14);
+  });
+
+  it("gives every mutation-aura variant the flame sheath and a signature of its own, not a recolour", () => {
+    const emittersOf = (variant: string): RojoModelNode[] => (compileVfx({ preset: "mutation-aura", variant }).model.children ?? []).flatMap((c) => (c.className === "ParticleEmitter" ? [c] : (c.children ?? []).filter((d) => d.className === "ParticleEmitter")));
+    const shapes = new Set<string>();
+    for (const variant of Object.keys(AURA_VARIANTS)) {
+      const res = compileVfx({ preset: "mutation-aura", variant });
+      assert.equal(res.qa.grade, "A", variant);
+      assert.ok(res.qa.peakByQuality.low <= 400 && res.qa.emitterCount <= 10, variant);
+      const ems = emittersOf(variant);
+      const names = ems.map((e) => e.name);
+      for (const layer of ["Aura", "Core", "Wisps", "Sparkles"]) assert.ok(names.includes(layer), `${variant} ${layer}`);
+      // Flame tongues: rising, stretched along their travel (negative squash), following the body.
+      const flame = ems.find((e) => e.name === "Aura")!.properties!;
+      assert.equal(flame.Orientation, "VelocityParallel", variant);
+      assert.equal(flame.EmissionDirection, "Top", variant);
+      assert.equal(flame.LockedToPart, true, variant);
+      const squash = (flame.Squash as { NumberSequence: { keypoints: Array<{ value: number }> } }).NumberSequence.keypoints;
+      assert.ok(squash.every((k) => k.value < 0), variant);
+      // With every colour removed, no two variants are the same effect.
+      const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+      shapes.add(JSON.stringify([ems.map((e) => ({ ...e.properties, Color: undefined })), meta.timeline]));
+      // A pulsing ground ring repeats in the loop together with a flame surge.
+      if (names.includes("Pulse")) {
+        const pulse = meta.timeline.find((e: { target?: string }) => e.target === "Pulse");
+        assert.ok(pulse.every > 0, variant);
+        assert.ok(meta.timeline.some((e: { target?: string; every?: number }) => e.target === "Aura" && e.every === pulse.every), variant);
+      }
+    }
+    assert.equal(shapes.size, Object.keys(AURA_VARIANTS).length);
+    // Rarity reads as a ladder: more flame, never less light.
+    const ladder = ["common", "uncommon", "rare", "epic", "legendary", "mythic"].map((v) => AURA_VARIANTS[v]!);
+    for (let i = 1; i < ladder.length; i++) {
+      assert.ok(ladder[i]!.rate! > ladder[i - 1]!.rate!, `rate ${i}`);
+      assert.ok(ladder[i]!.light! >= ladder[i - 1]!.light!, `light ${i}`);
+    }
+    // magic-aura keeps its own soft glow aura.
+    assert.ok(!compileVfx({ preset: "magic-aura" }).model.children?.some((c) => c.name === "Wisps"));
+  });
+
+  it("cross-slash cuts an X: two swoosh blades a beat apart that thin tail-first, with a flash where they cross", () => {
+    const res = compileVfx({ preset: "cross-slash" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const beams = nodes(res.model).filter((n) => n.className === "Beam");
+    assert.deepEqual(beams.map((b) => b.name).sort(), ["Slash1", "Slash1Core", "Slash2", "Slash2Core"]);
+    for (const b of beams) assert.equal(b.properties?.FaceCamera, true, b.name);
+    const at = (type: string, target: string): number => meta.timeline.find((e: { type: string; target?: string }) => e.type === type && e.target === target)?.t;
+    assert.equal(nodes(res.model).find((n) => n.name === "Slash2")!.properties?.Enabled, false);
+    assert.equal(at("enable", "Slash2"), 0.07);
+    assert.equal(at("burst", "Flash"), 0.07, "the flash lands on the second cut");
+    for (const blade of ["Slash1", "Slash2"]) {
+      const tweens = meta.timeline.filter((e: { type: string; target?: string }) => e.type === "tween" && e.target === blade);
+      const end = (prop: string): number => tweens.filter((e: { prop: string }) => e.prop === prop).map((e: { t: number; duration: number }) => e.t + e.duration)[0];
+      assert.ok(end("Width0") < end("Width1"), `${blade} thins from its tail`);
+    }
+    const set = renderTextureSet();
+    const generated = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const up = nodes(compileVfx({ preset: "cross-slash", generated }).model).filter((n) => n.name === "Slash1" || n.name === "Slash2");
+    for (const b of up) assert.equal(b.properties?.Texture, "rbxassetid://47", b.name);
+  });
+
+  it("ground-eruption bursts spikes, dark ink strokes and crescent arcs out of the ground in a staged beat", () => {
+    const res = compileVfx({ preset: "ground-eruption" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const em = (name: string): Record<string, unknown> => nodes(res.model).find((n) => n.name === name && (n.className === "ParticleEmitter" || n.className === "Beam"))!.properties!;
+    // Ink is dark and unlit, so it reads as strokes against the glow, not as more light.
+    assert.equal(em("Ink").LightEmission, 0);
+    assert.equal(em("Ink").Orientation, "VelocityParallel");
+    assert.equal(em("Spikes").Orientation, "VelocityParallel");
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const first = (target: string): number => Math.min(...meta.timeline.filter((e: { target?: string; type: string }) => e.target === target && (e.type === "burst" || e.type === "enable")).map((e: { t: number }) => e.t));
+    assert.equal(first("Spikes"), 0);
+    assert.ok(first("Ink") > 0 && first("Arc1") > 0 && first("Arc2") > first("Arc1"), "ink and arcs follow the burst");
+    // An echo of spikes keeps the eruption alive past the first frame.
+    assert.ok(meta.timeline.some((e: { target?: string; t: number }) => e.target === "Spikes" && e.t > 0));
+    const set = renderTextureSet();
+    let m = recordTexture(set.manifest, "spike", set.files.spike!, "rbxassetid://41");
+    m = recordTexture(m, "ink", set.files.ink!, "rbxassetid://53");
+    m = recordTexture(m, "swoosh", set.files.swoosh!, "rbxassetid://47");
+    const up = nodes(compileVfx({ preset: "ground-eruption", generated: generatedTextures(m) }).model);
+    const tex = (name: string): unknown => up.find((n) => n.name === name && (n.className === "ParticleEmitter" || n.className === "Beam"))!.properties!.Texture;
+    assert.deepEqual([tex("Spikes"), tex("Ink"), tex("Arc1")], ["rbxassetid://41", "rbxassetid://53", "rbxassetid://47"]);
+  });
+
+  it("star-burst flares a cross of four sharp rays that retract, horizontal last, with star glints and a dome arc", () => {
+    const res = compileVfx({ preset: "star-burst" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const rays = nodes(res.model).filter((n) => n.className === "Beam" && (n.name ?? "").startsWith("Ray"));
+    assert.equal(rays.length, 4);
+    // Thick at the hit point, a sharp tip, facing the camera.
+    for (const r of rays) assert.ok((r.properties!.Width0 as number) > 0 && r.properties!.Width1 === 0 && r.properties!.FaceCamera === true, r.name);
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const off = (n: string): number => meta.timeline.find((e: { type: string; target?: string }) => e.type === "disable" && e.target === n).t;
+    assert.ok(off("RayRight") > off("RayUp") && off("RayLeft") > off("RayDown"));
+    assert.ok(meta.timeline.some((e: { type: string; target?: string }) => e.type === "enable" && e.target === "Dome"));
+    assert.equal(nodes(res.model).find((n) => n.name === "Glints")!.className, "ParticleEmitter");
+  });
+
+  it("power-aura layers spike flames, a foot fan, body lightning, debris and a ground ring, and uses the recorded sheets", () => {
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const em = (model: RojoModelNode, name: string): Record<string, unknown> => nodes(model).find((n) => n.className === "ParticleEmitter" && n.name === name)!.properties!;
+    const res = compileVfx({ preset: "power-aura" });
+    assert.equal(res.qa.grade, "A");
+    assert.ok(res.qa.peakByQuality.low <= 60, `phone peak ${res.qa.peakByQuality.low}`);
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    assert.equal(meta.loop, true);
+    for (const layer of ["Aura", "Core", "Wisps", "Crackle", "Pulse", "Fan", "Arcs", "Debris", "Motes"]) assert.ok(em(res.model, layer), layer);
+    // The ring and the foot fan sit at the feet of a character whose root is the HumanoidRootPart.
+    const parentOf = (name: string): RojoModelNode => nodes(res.model).find((n) => n.children?.some((c) => c.name === name))!;
+    for (const layer of ["Pulse", "Fan"]) assert.ok((parentOf(layer).properties?.CFrame as { CFrame: { position: number[] } }).CFrame.position[1]! <= -2.5, layer);
+    // The lightning takes the accent colour, so a palette recolours it apart from the flames.
+    const arcColor = (props: Record<string, unknown>): number[] => (props.Color as { ColorSequence: { keypoints: Array<{ color: number[] }> } }).ColorSequence.keypoints[0]!.color;
+    assert.deepEqual(arcColor(em(compileVfx({ preset: "power-aura", palette: { accent: "#ff0000" } }).model, "Arcs")), [1, 0, 0]);
+    // Until the sheets are recorded the layers use built-in textures; recorded, the spike and bolt sheets.
+    assert.equal(em(res.model, "Aura").Texture, VFX_TEXTURES.fire);
+    const set = renderTextureSet();
+    const generated = generatedTextures(recordTexture(recordTexture(set.manifest, "spike", set.files.spike!, "rbxassetid://41"), "bolt", set.files.bolt!, "rbxassetid://43"));
+    const up = compileVfx({ preset: "power-aura", generated });
+    for (const layer of ["Aura", "Fan"]) assert.equal(em(up.model, layer).Texture, "rbxassetid://41", layer);
+    assert.equal(em(up.model, "Arcs").Texture, "rbxassetid://43");
+    assert.equal(em(up.model, "Arcs").FlipbookLayout, "Grid2x2");
+    assert.deepEqual(up.qa.issues, []);
   });
 
   it("wires beams, trails and shell welds through unique Rojo refs", () => {
@@ -548,7 +680,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /36 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /40 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
@@ -561,6 +693,120 @@ describe("motion tools", () => {
       const elsewhere = await vfxBuild(ctx, { preset: "campfire", write: true, output: "src/workspace/Fx/Campfire.model.json" });
       assert.match(text(elsewhere), /VfxPlayer\.setLibrary\(game\.Workspace\.Map\.Fx\)/);
       await assert.rejects(vfxBuild(ctx, { bundle: ["nope"] }), /unknown VFX preset nope/);
+    } finally {
+      cleanup(dir);
+    }
+  });
+});
+
+/** Decodes the previewer's own PNGs (8-bit RGBA, filter 0 on every row) into rows of bytes. */
+function decodePreview(png: Buffer): { w: number; h: number; px: Uint8Array } {
+  const w = png.readUInt32BE(16);
+  const h = png.readUInt32BE(20);
+  const idat: Buffer[] = [];
+  for (let o = 8; o < png.length; ) {
+    const n = png.readUInt32BE(o);
+    if (png.toString("latin1", o + 4, o + 8) === "IDAT") idat.push(png.subarray(o + 8, o + 8 + n));
+    o += 12 + n;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const px = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    assert.equal(raw[y * (w * 4 + 1)], 0);
+    px.set(raw.subarray(y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1)), y * w * 4);
+  }
+  return { w, h, px };
+}
+
+/** Mean brightness (0-255) of each frame of a preview sheet. */
+function frameBrightness(png: Buffer, frames: number, size: number): number[] {
+  const { w, px } = decodePreview(png);
+  return Array.from({ length: frames }, (_, f) => {
+    let sum = 0;
+    for (let y = 0; y < size - 8; y++) for (let x = 0; x < size; x++) {
+      const i = (y * w + f * (size + 6) + x) * 4;
+      sum += (px[i]! + px[i + 1]! + px[i + 2]!) / 3;
+    }
+    return sum / (size * (size - 8));
+  });
+}
+
+describe("vfx preview (ADR-029)", () => {
+  it("renders a deterministic contact sheet that follows the timeline", () => {
+    const model = compileVfx({ preset: "hit-spark" }).model;
+    const a = renderVfxPreview(model);
+    assert.ok(a.png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])));
+    assert.deepEqual([a.width, a.height], [5 * 256 + 4 * 6, 256]);
+    assert.ok(renderVfxPreview(model).png.equals(a.png), "same model and options, same bytes");
+    // The hit lands on the first frame and everything has burnt out by the last.
+    assert.equal(a.frames[0]!.t, 0.03);
+    assert.ok(a.frames[0]!.particles > 0);
+    const light = frameBrightness(a.png, 5, 256);
+    assert.ok(light[0]! > light[4]! + 2, `flash fades: ${light.map((v) => v.toFixed(1)).join(", ")}`);
+    // A slash's beams are gone after their disable events.
+    const slash = renderVfxPreview(compileVfx({ preset: "slash-arc" }).model, { times: [0.03, 0.4] });
+    const [on, off] = frameBrightness(slash.png, 2, 256);
+    assert.ok(on! > off! + 2);
+    // Loops show their steady state; the low tier spawns fewer particles, as VfxPlayer does on phones.
+    const aura = compileVfx({ preset: "mutation-aura", variant: "mythic" }).model;
+    const high = renderVfxPreview(aura, { times: [3] });
+    const low = renderVfxPreview(aura, { times: [3], quality: "low" });
+    assert.ok(low.frames[0]!.particles < high.frames[0]!.particles * 0.7, `${low.frames[0]!.particles} vs ${high.frames[0]!.particles}`);
+    assert.ok(high.notes.some((n) => /not Roblox's renderer/.test(n)));
+    assert.ok(renderVfxPreview(compileVfx({ preset: "explosion" }).model).notes.some((n) => /shake events are not shown/.test(n)));
+    // Recorded generated sheets are drawn from their own pixels, not as soft discs.
+    const set = renderTextureSet();
+    let m = recordTexture(set.manifest, "spike", set.files.spike!, "rbxassetid://41");
+    m = recordTexture(m, "bolt", set.files.bolt!, "rbxassetid://43");
+    const generated = generatedTextures(m);
+    const sheath = compileVfx({ preset: "power-aura", generated }).model;
+    const plain = renderVfxPreview(sheath, { times: [1.5] });
+    assert.ok(plain.notes.some((n) => /soft discs/.test(n)));
+    const drawn = renderVfxPreview(sheath, { times: [1.5], generated });
+    assert.ok(!drawn.notes.some((n) => /soft discs/.test(n)));
+    assert.ok(!drawn.png.equals(plain.png));
+    // A recorded ribbon sheet is drawn along the beam instead of a flat band.
+    const ribbon = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const beam = (gen?: typeof ribbon): RojoModelNode => compileVfx({ loop: true, ...(gen ? { generated: gen } : {}), emitters: [{ name: "Blade", type: "beam", generated: "swoosh", from: [-4, 0, 0], to: [4, 0, 0], width: [3, 3], enabled: true }] }).model;
+    const flat = renderVfxPreview(beam(), { times: [0.5], view: "front", reference: false });
+    const bladed = renderVfxPreview(beam(ribbon), { times: [0.5], view: "front", reference: false, generated: ribbon });
+    assert.ok(bladed.notes.some((n) => /ribbon textures are drawn stretched/.test(n)));
+    assert.ok(!bladed.notes.some((n) => /textures are not drawn/.test(n)));
+    assert.ok(frameBrightness(bladed.png, 1, 256)[0]! < frameBrightness(flat.png, 1, 256)[0]!, "the blade shape covers less than a flat band");
+  });
+
+  it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {
+    const dir = copyFixture("native-basic");
+    const ctx = ctxFor(dir);
+    try {
+      const dry = await vfxBuild(ctx, { mode: "preview", preset: "impact-shockwave", ground: 0, view: "side" });
+      assert.match(text(dry), /^Preview ImpactShockwave: 5 frames \(0\.03s, .*\), side view, high quality\./);
+      assert.match(text(dry), /"qa":\{"grade":"A"/);
+      const img = dry.content[1];
+      assert.equal(img?.type, "image");
+      assert.equal(img?.mimeType, "image/png");
+      assert.ok(Buffer.from(img!.data, "base64").subarray(1, 4).toString() === "PNG");
+      assert.equal(existsSync(join(dir, "assets/vfx/previews")), false, "dry run writes nothing");
+      const saved = await vfxBuild(ctx, { mode: "preview", preset: "mutation-aura", variant: "galaxy", times: [2, 2.5], write: true });
+      assert.match(text(saved), /Saved assets\/vfx\/previews\/MutationAuraGalaxy\.png\./);
+      assert.ok(readFileSync(join(dir, "assets/vfx/previews/MutationAuraGalaxy.png")).equals(Buffer.from(saved.content[1]!.data, "base64")));
+      await vfxBuild(ctx, { bundle: ["hit-spark", "mutation-aura:gold"], write: true });
+      const fromFile = await vfxBuild(ctx, { mode: "preview", file: "src/shared/VFX/VFX.model.json", name: "MutationAuraGold" });
+      assert.match(text(fromFile), /Preview MutationAuraGold: 4 frames/);
+      assert.match(text(fromFile), /"systems":\["HitSpark","MutationAuraGold"\]/);
+      assert.match(text(await vfxBuild(ctx, { mode: "preview", file: "src/shared/VFX/VFX.model.json", name: "Nope" })), /has no system named Nope \(HitSpark, MutationAuraGold\)/);
+      assert.match(text(await vfxBuild(ctx, { mode: "preview", bundle: ["hit-spark"] })), /mode=preview shows one system/);
+      // Sheets not recorded yet are named, since the preview (and Studio) shows their built-in fallback.
+      const pending = await vfxBuild(ctx, { mode: "preview", preset: "power-aura", times: [1.5] });
+      assert.match(text(pending), /"pending_textures":\["spike","ring","bolt","shard","dot"\]/);
+      assert.match(text(pending), /Not recorded yet/);
+      await vfxBuild(ctx, { mode: "textures", write: true });
+      for (const [i, sheet] of ["spike", "bolt", "ring", "shard", "dot"].entries()) await vfxBuild(ctx, { mode: "textures", texture: sheet, asset: `rbxassetid://${500 + i}`, write: true });
+      const ready = await vfxBuild(ctx, { mode: "preview", preset: "power-aura", times: [1.5] });
+      assert.doesNotMatch(text(ready), /pending_textures|soft discs/);
+      // A system name from a hand-written file stays a plain file name inside the previews folder.
+      writeFileSync(join(dir, "src/shared/VFX/Odd.model.json"), JSON.stringify({ ...compileVfx({ preset: "poof" }).model, name: "../../src/Evil" }));
+      assert.match(text(await vfxBuild(ctx, { mode: "preview", file: "src/shared/VFX/Odd.model.json", write: true })), /Saved assets\/vfx\/previews\/______src_Evil\.png\./);
     } finally {
       cleanup(dir);
     }

@@ -4,6 +4,41 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## 0.3.0 (2026-12-08)
+
+- **VFX**: generated sheets can texture Beams and Trails: `swoosh`, a slash blade with a hard edge, streaked body and
+  speed lines, stretched along the ribbon once recorded (plain until then); the preview draws it
+  ([ADR-031](docs/adr/ADR-031-slash-pack-ribbon-textures.md)).
+- **VFX**: new `cross-slash` preset: two diagonal blades cut an X in front of the character, the second a beat after
+  the first, each a `swoosh`-textured body around a white-hot core that thins tail-first, with a flash, ring, spark
+  streaks and a dark smear where they cross (ADR-031). How it looks in Studio is unverified (VERIFY step 14.10).
+- **VFX**: new `ground-eruption` preset and `ink` sheet: energy bursts out of the ground in a fan of sharp spikes and
+  dark ink strokes, two crescent arcs sweep over it, sparks and rocks fly, dust rolls out and a flat ring races
+  across the floor; blue by default (ADR-031, VERIFY step 14.11).
+- **VFX**: new `star-burst` preset: a star-flare hit with a cross of four sharp rays that retract (horizontal last),
+  big spinning star glints, a dome arc sweeping over the hit, spark streaks and a ring (ADR-031, VERIFY step 14.12).
+- **VFX**: new `power-aura` preset, an anime power-up aura for a character: a towering sheath of sharp flame spikes
+  fanning out around the body, low spikes splaying at the feet, lightning crawling over the body, debris and motes
+  rising and a pulsing ground ring; gold with blue lightning by default, any colours through `palette` (`accent`
+  colours the lightning). Two more generated texture sheets make the shapes: `spike` (barbed flame spikes) and `bolt`
+  (jagged lightning arcs); upload and record them for the intended look, as built-in textures stand in until then.
+  The preview draws recorded sheets from their own pixels and names sheets still to record
+  ([ADR-030](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md)). How it looks in Studio is unverified (VERIFY
+  step 14.9).
+- **VFX**: `vfx_build mode="preview"` returns PNG frames of an effect, simulated from its compiled timeline as
+  VfxPlayer plays it, so agents and owners can look at timing, layering, silhouette and colour and revise before
+  Studio ([ADR-029](docs/adr/ADR-029-vfx-preview-frames.md)). Views from behind the player, front, side and top, any
+  quality tier, chosen frame times, and written templates by file; `write: true` saves the sheet under
+  `assets/vfx/previews`. It approximates Roblox's renderer and lists what it leaves out; how close it is to Studio is
+  unverified (VERIFY step 14.8).
+- **VFX**: every `mutation-aura` variant is a power-up flame sheath: velocity-aligned fire tongues rising around the
+  target, wider wisps closing them into one silhouette, an inner glow and a flickering light, with crackle and a
+  pulsing ground ring as rarity climbs. Each variant has its own signature (for example legendary's rays above the
+  head, shadow's light-absorbing smoke flame with a violet rim, galaxy's nebula), not only its colour
+  ([ADR-028](docs/adr/ADR-028-mutation-aura-power-up-sheath.md)). Names and API are unchanged; the aura is taller, so
+  scale it down on small pets. Rebuild written templates to pick it up. How it looks in Studio is unverified (VERIFY
+  step 14.3).
+
 ## 0.2.0 (2026-12-08)
 
 - **VFX**: VFX QA's peak particles follow the timeline: bursts at different times add up while their particles live,
