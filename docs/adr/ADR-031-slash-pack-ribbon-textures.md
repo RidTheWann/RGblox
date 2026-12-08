@@ -36,6 +36,11 @@ Option 2, in stages.
   core beams, the second enabled 0.07 s after the first, each thinning tail-first as `slash-arc` does; only the tail's
   curve control point bows the cut, so the head stays a clean point. On the second cut: a flash, a camera-facing ring,
   spark streaks and star glints, a light pop and a small shake; a dark non-additive smear swells behind.
+- Stage 3: `ink`, four dark brush strokes flicked upward (ragged edges, dry gaps, a side flick, splatter), kept
+  upright, for a dark colour with no light emission; and `ground-eruption` (combat, 1 s, played on the ground): a
+  flash, a flat ring, a fan of `spike` flames with an echo burst 0.08 s later, `ink` strokes a beat after, two
+  `swoosh` arcs bent up over it that thin tail-first, spark streaks, tumbling rocks, rolling dust, a light pop and a
+  shake. Blue by default; the reference's orange version is a palette.
 
 ## Evidence
 
@@ -44,6 +49,9 @@ Option 2, in stages.
   is drawn (no "not drawn" note, less coverage than a flat band).
 - Stage 2: a new test checks the four camera-facing beams, the second cut's timing, the flash on it, tail-first
   thinning and the recorded blade texture; grade A with no issues, peak 40 particles.
+- Stage 3: the ADR-016 sheet test covers `ink`; a new test checks that ink is unlit and velocity-aligned, the beat
+  (spikes first, ink and arcs after, a spike echo) and the recorded `spike`, `ink` and `swoosh` textures; grade A with
+  no issues, peak 96 particles.
 
 ## Consequences
 

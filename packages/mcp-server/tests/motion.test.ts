@@ -234,7 +234,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 38);
+    assert.equal(VFX_PRESET_NAMES.length, 39);
     assert.equal(Object.keys(AURA_VARIANTS).length, 14);
   });
 
@@ -298,6 +298,31 @@ describe("vfx engine", () => {
     const generated = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
     const up = nodes(compileVfx({ preset: "cross-slash", generated }).model).filter((n) => n.name === "Slash1" || n.name === "Slash2");
     for (const b of up) assert.equal(b.properties?.Texture, "rbxassetid://47", b.name);
+  });
+
+  it("ground-eruption bursts spikes, dark ink strokes and crescent arcs out of the ground in a staged beat", () => {
+    const res = compileVfx({ preset: "ground-eruption" });
+    assert.equal(res.qa.grade, "A");
+    assert.deepEqual(res.qa.issues, []);
+    const nodes = (n: RojoModelNode): RojoModelNode[] => [n, ...(n.children ?? []).flatMap(nodes)];
+    const em = (name: string): Record<string, unknown> => nodes(res.model).find((n) => n.name === name && (n.className === "ParticleEmitter" || n.className === "Beam"))!.properties!;
+    // Ink is dark and unlit, so it reads as strokes against the glow, not as more light.
+    assert.equal(em("Ink").LightEmission, 0);
+    assert.equal(em("Ink").Orientation, "VelocityParallel");
+    assert.equal(em("Spikes").Orientation, "VelocityParallel");
+    const meta = JSON.parse(String(res.model.attributes?.RGbloxVfx));
+    const first = (target: string): number => Math.min(...meta.timeline.filter((e: { target?: string; type: string }) => e.target === target && (e.type === "burst" || e.type === "enable")).map((e: { t: number }) => e.t));
+    assert.equal(first("Spikes"), 0);
+    assert.ok(first("Ink") > 0 && first("Arc1") > 0 && first("Arc2") > first("Arc1"), "ink and arcs follow the burst");
+    // An echo of spikes keeps the eruption alive past the first frame.
+    assert.ok(meta.timeline.some((e: { target?: string; t: number }) => e.target === "Spikes" && e.t > 0));
+    const set = renderTextureSet();
+    let m = recordTexture(set.manifest, "spike", set.files.spike!, "rbxassetid://41");
+    m = recordTexture(m, "ink", set.files.ink!, "rbxassetid://53");
+    m = recordTexture(m, "swoosh", set.files.swoosh!, "rbxassetid://47");
+    const up = nodes(compileVfx({ preset: "ground-eruption", generated: generatedTextures(m) }).model);
+    const tex = (name: string): unknown => up.find((n) => n.name === name && (n.className === "ParticleEmitter" || n.className === "Beam"))!.properties!.Texture;
+    assert.deepEqual([tex("Spikes"), tex("Ink"), tex("Arc1")], ["rbxassetid://41", "rbxassetid://53", "rbxassetid://47"]);
   });
 
   it("power-aura layers spike flames, a foot fan, body lightning, debris and a ground ring, and uses the recorded sheets", () => {
@@ -639,7 +664,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /38 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /39 presets, 14 aura variants, 10 timeline events, 15 QA rules/);
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });

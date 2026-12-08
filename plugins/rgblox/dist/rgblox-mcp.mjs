@@ -54911,6 +54911,43 @@ var VFX_PRESETS = {
       ]
     };
   })(),
+  "ground-eruption": {
+    family: "combat",
+    description: "Ground eruption: energy bursts up from the ground in a fan of sharp spikes and dark ink strokes, two crescent arcs sweep over it, sparks and rocks fly, dust rolls out and a flat ring races across the floor (about 1 s). Play it on the ground; blue by default, recolour with palette. Spikes, ink and arcs use the spike, ink and swoosh sheets once recorded.",
+    palette: { primary: "#5aa8ff", secondary: "#2a3cff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.16), offset: [0, 1, 0] },
+      RING("Wave", "primary", 1.5, 16, 0.45),
+      { name: "Spikes", generated: "spike", burst: 22, rate: 0, direction: "Top", lifetime: [0.25, 0.45], speed: [16, 28], spread: [42, 42], drag: 6, size: [[0, 1.4], [0.2, 3.4], [1, 2.2]], squash: [[0, -0.6], [0.5, -1.1], [1, -1.5]], transparency: [[0, 0], [0.6, 0.2], [1, 1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, zOffset: 0.3 },
+      { name: "Ink", generated: "ink", burst: 12, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.35, 0.6], speed: [18, 30], spread: [45, 45], drag: 4, acceleration: [0, -4, 0], size: [[0, 1.1], [0.25, 2.6], [1, 2]], squash: [[0, -0.4], [1, -0.8]], transparency: [[0, 0], [0.7, 0.1], [1, 1]], orientation: "VelocityParallel", color: "#120c1e", texture: "spark", lightEmission: 0, lightInfluence: 0, zOffset: -0.3 },
+      { name: "Arc1", type: "beam", generated: "swoosh", from: [-4.5, 0.2, 1.5], to: [3.5, 0.2, -2], bend: "up", curve: [6, -6], width: [0.4, 1.6], segments: 24, transparency: [[0, 1], [0.4, 0.1], [0.9, 0.1], [1, 0.8]], color: [[0, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arc2", type: "beam", generated: "swoosh", from: [4, 0.2, 1], to: [-3, 0.2, -2.5], bend: "up", curve: [4.5, -4.5], width: [0.3, 1.2], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Sparks", generated: "dot", burst: 24, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.3, 0.6], speed: [24, 44], spread: [70, 70], drag: 3, acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rocks", generated: "shard", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.6, 1], speed: [14, 24], spread: [50, 50], acceleration: [0, -60, 0], size: [[0, 0.45], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#3a3d4a", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", burst: 14, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 12], spread: [85, 85], drag: 3, size: [[0, 1.4], [0.3, 3], [1, 4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "#5a6070", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0], zOffset: -0.6 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: [0, 2, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "hit-heavy" },
+      ...burstAll(["Flash", "Wave", "Spikes", "Sparks"]),
+      { t: 0.03, type: "burst", target: "Ink" },
+      { t: 0.03, type: "burst", target: "Rocks" },
+      { t: 0.08, type: "burst", target: "Spikes", count: 10 },
+      { t: 0.06, type: "burst", target: "Dust" },
+      { t: 0.03, type: "enable", target: "Arc1" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width1", to: 0, duration: 0.28, easing: "Quad", direction: "In" },
+      { t: 0.4, type: "disable", target: "Arc1" },
+      { t: 0.09, type: "enable", target: "Arc2" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+      { t: 0.44, type: "disable", target: "Arc2" },
+      { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
+      { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" }
+    ]
+  },
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",
@@ -56470,6 +56507,43 @@ var boltPath = perCell((c) => {
   }
   return [main2, fork];
 });
+var inkPath = perCell((c) => {
+  const bx = (c.rnd(1) - 0.5) * 0.3;
+  const cx = (c.rnd(2) - 0.5) * 1.1;
+  const tx = (c.rnd(3) - 0.5) * 0.9;
+  const main2 = [];
+  for (let i = 0; i <= 24; i++) {
+    const s = i / 24;
+    const k = 1 - s;
+    main2.push([k * k * bx + 2 * k * s * cx + s * s * tx, -0.9 + 1.8 * s]);
+  }
+  const j = 9 + Math.floor(c.rnd(4) * 6);
+  const [fx, fy] = main2[j];
+  const dir = c.rnd(5) < 0.5 ? -1 : 1;
+  const flick = [];
+  for (let i = 0; i <= 8; i++) {
+    const s = i / 8;
+    flick.push([fx + dir * (0.45 + 0.2 * c.rnd(6)) * s, fy + (0.35 + 0.25 * c.rnd(7)) * s * s]);
+  }
+  return { main: main2, flick };
+});
+function nearestOnPath(u, v, path) {
+  let d = Infinity;
+  let s = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, ay] = path[i];
+    const [bx, by] = path[i + 1];
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = clamp013(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    const di = Math.hypot(u - ax - ex * t, v - ay - ey * t);
+    if (di < d) {
+      d = di;
+      s = (i + t) / (path.length - 1);
+    }
+  }
+  return { d, s };
+}
 function distToPath(u, v, path) {
   let d = Infinity;
   for (let i = 0; i + 1 < path.length; i++) {
@@ -56667,6 +56741,27 @@ var GEN_TEXTURES = {
       return 0.65 + 0.35 * smooth2(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
     }
   },
+  ink: {
+    description: "Four dark brush strokes flicked upward with ragged, dry edges as random variants, pointing up: anime ink splashes for eruptions, slashes and dark auras (use a dark colour with no LightEmission).",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    upright: true,
+    alpha: (u, v, c) => {
+      const { main: main2, flick } = inkPath(c);
+      const m = nearestOnPath(u, v, main2);
+      const f = nearestOnPath(u, v, flick);
+      const rag = 0.7 + 0.6 * c.noise(m.s * 9 + 3, (u + v) * 4, 2);
+      const wm = (0.15 * Math.pow(1 - m.s, 0.8) + 8e-3) * rag;
+      const wf = (0.09 * (1 - f.s) + 6e-3) * rag;
+      const dry = smooth2(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
+      const stroke = Math.max(smooth2(wm + 0.02, wm - 0.015, m.d) * dry, smooth2(wf + 0.02, wf - 0.015, f.d));
+      const dots = smooth2(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth2(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
+      return clamp013(Math.max(stroke, dots)) * smooth2(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
+    }
+  },
   bolt: {
     description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
     layout: "Grid2x2",
@@ -56682,7 +56777,7 @@ var GEN_TEXTURES = {
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
-var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47 };
+var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47, ink: 53 };
 function renderTextureSheet(name) {
   const def = GEN_TEXTURES[name];
   if (!def) throw new Error(`unknown generated texture ${String(name)} (${GEN_TEXTURE_NAMES.join(", ")})`);
@@ -61794,7 +61889,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 38 presets, 14 mutation-aura variants, 11 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 39 presets, 14 mutation-aura variants, 12 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

@@ -171,6 +171,7 @@ export type VfxPresetName =
   | "slash-arc"
   | "cross-slash"
   | "impact-shockwave"
+  | "ground-eruption"
   | "explosion"
   | "muzzle-flash"
   | "magic-aura"
@@ -643,6 +644,43 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       ],
     } satisfies PresetDef;
   })(),
+  "ground-eruption": {
+    family: "combat",
+    description: "Ground eruption: energy bursts up from the ground in a fan of sharp spikes and dark ink strokes, two crescent arcs sweep over it, sparks and rocks fly, dust rolls out and a flat ring races across the floor (about 1 s). Play it on the ground; blue by default, recolour with palette. Spikes, ink and arcs use the spike, ink and swoosh sheets once recorded.",
+    palette: { primary: "#5aa8ff", secondary: "#2a3cff", accent: WHITE },
+    loop: false,
+    duration: 1,
+    emitters: [
+      { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 6, 0.16), offset: [0, 1, 0] },
+      RING("Wave", "primary", 1.5, 16, 0.45),
+      { name: "Spikes", generated: "spike", burst: 22, rate: 0, direction: "Top", lifetime: [0.25, 0.45], speed: [16, 28], spread: [42, 42], drag: 6, size: [[0, 1.4], [0.2, 3.4], [1, 2.2]], squash: [[0, -0.6], [0.5, -1.1], [1, -1.5]], transparency: [[0, 0], [0.6, 0.2], [1, 1]], orientation: "VelocityParallel", color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 1, zOffset: 0.3 },
+      { name: "Ink", generated: "ink", burst: 12, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.35, 0.6], speed: [18, 30], spread: [45, 45], drag: 4, acceleration: [0, -4, 0], size: [[0, 1.1], [0.25, 2.6], [1, 2]], squash: [[0, -0.4], [1, -0.8]], transparency: [[0, 0], [0.7, 0.1], [1, 1]], orientation: "VelocityParallel", color: "#120c1e", texture: "spark", lightEmission: 0, lightInfluence: 0, zOffset: -0.3 },
+      { name: "Arc1", type: "beam", generated: "swoosh", from: [-4.5, 0.2, 1.5], to: [3.5, 0.2, -2], bend: "up", curve: [6, -6], width: [0.4, 1.6], segments: 24, transparency: [[0, 1], [0.4, 0.1], [0.9, 0.1], [1, 0.8]], color: [[0, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Arc2", type: "beam", generated: "swoosh", from: [4, 0.2, 1], to: [-3, 0.2, -2.5], bend: "up", curve: [4.5, -4.5], width: [0.3, 1.2], segments: 24, transparency: [[0, 1], [0.4, 0.15], [0.9, 0.1], [1, 0.8]], color: [[0, "secondary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "Sparks", generated: "dot", burst: 24, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.3, 0.6], speed: [24, 44], spread: [70, 70], drag: 3, acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0]], squash: [[0, -1.8], [1, -0.6]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1 },
+      { name: "Rocks", generated: "shard", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Top", lifetime: [0.6, 1], speed: [14, 24], spread: [50, 50], acceleration: [0, -60, 0], size: [[0, 0.45], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#3a3d4a", texture: "spark", lightInfluence: 1 },
+      { name: "Dust", generated: "smoke-puff", burst: 14, rate: 0, direction: "Top", lifetime: [0.6, 0.9], speed: [8, 12], spread: [85, 85], drag: 3, size: [[0, 1.4], [0.3, 3], [1, 4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], color: "#5a6070", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-40, 40], acceleration: [0, 1.5, 0], zOffset: -0.6 },
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: [0, 2, 0] }],
+    timeline: [
+      { t: 0, type: "sound", cue: "hit-heavy" },
+      ...burstAll(["Flash", "Wave", "Spikes", "Sparks"]),
+      { t: 0.03, type: "burst", target: "Ink" },
+      { t: 0.03, type: "burst", target: "Rocks" },
+      { t: 0.08, type: "burst", target: "Spikes", count: 10 },
+      { t: 0.06, type: "burst", target: "Dust" },
+      { t: 0.03, type: "enable", target: "Arc1" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.1, type: "tween", target: "Arc1", prop: "Width1", to: 0, duration: 0.28, easing: "Quad", direction: "In" },
+      { t: 0.4, type: "disable", target: "Arc1" },
+      { t: 0.09, type: "enable", target: "Arc2" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width0", to: 0, duration: 0.16, easing: "Quad", direction: "In" },
+      { t: 0.16, type: "tween", target: "Arc2", prop: "Width1", to: 0, duration: 0.26, easing: "Quad", direction: "In" },
+      { t: 0.44, type: "disable", target: "Arc2" },
+      { t: 0, type: "flash", target: "Pop", brightness: 5, duration: 0.3 },
+      { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" },
+    ],
+  },
   "impact-shockwave": {
     family: "combat",
     description: "Ground slam: contact flash, a flat expanding ring with a trailing echo, radial dust that billows just after the hit, tumbling debris, a light pop and camera shake.",

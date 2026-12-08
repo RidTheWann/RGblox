@@ -10,7 +10,7 @@ import { encodePng } from "./raster.ts";
  * once and records its id; the id is kept only while the pixels match.
  */
 
-export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame" | "spike" | "bolt" | "swoosh";
+export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame" | "spike" | "bolt" | "swoosh" | "ink";
 export type SheetLayout = "None" | "Grid2x2" | "Grid4x4";
 /** How an emitter plays the frames: one static image, frames over the particle's life, a loop, or one random variant. */
 export type SheetPlay = "single" | "oneshot" | "loop" | "variants";
@@ -167,6 +167,47 @@ const boltPath = perCell((c): Array<Array<[number, number]>> => {
   }
   return [main, fork];
 });
+
+/** Ink stroke of one cell: a bent brush path from the base to a flicked tip, with a side flick. */
+const inkPath = perCell((c): { main: Array<[number, number]>; flick: Array<[number, number]> } => {
+  const bx = (c.rnd(1) - 0.5) * 0.3;
+  const cx = (c.rnd(2) - 0.5) * 1.1;
+  const tx = (c.rnd(3) - 0.5) * 0.9;
+  const main: Array<[number, number]> = [];
+  for (let i = 0; i <= 24; i++) {
+    const s = i / 24;
+    const k = 1 - s;
+    main.push([k * k * bx + 2 * k * s * cx + s * s * tx, -0.9 + 1.8 * s]);
+  }
+  const j = 9 + Math.floor(c.rnd(4) * 6);
+  const [fx, fy] = main[j]!;
+  const dir = c.rnd(5) < 0.5 ? -1 : 1;
+  const flick: Array<[number, number]> = [];
+  for (let i = 0; i <= 8; i++) {
+    const s = i / 8;
+    flick.push([fx + dir * (0.45 + 0.2 * c.rnd(6)) * s, fy + (0.35 + 0.25 * c.rnd(7)) * s * s]);
+  }
+  return { main, flick };
+});
+
+/** Distance to a polyline and the arc-length fraction (0-1) of the nearest point. */
+function nearestOnPath(u: number, v: number, path: Array<[number, number]>): { d: number; s: number } {
+  let d = Infinity;
+  let s = 0;
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, ay] = path[i]!;
+    const [bx, by] = path[i + 1]!;
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = clamp01(((u - ax) * ex + (v - ay) * ey) / (ex * ex + ey * ey));
+    const di = Math.hypot(u - ax - ex * t, v - ay - ey * t);
+    if (di < d) {
+      d = di;
+      s = (i + t) / (path.length - 1);
+    }
+  }
+  return { d, s };
+}
 
 function distToPath(u: number, v: number, path: Array<[number, number]>): number {
   let d = Infinity;
@@ -372,6 +413,28 @@ export const GEN_TEXTURES: Record<GenTextureName, GenTextureDef> = {
       return 0.65 + 0.35 * smooth(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
     },
   },
+  ink: {
+    description: "Four dark brush strokes flicked upward with ragged, dry edges as random variants, pointing up: anime ink splashes for eruptions, slashes and dark auras (use a dark colour with no LightEmission).",
+    layout: "Grid2x2",
+    cell: 128,
+    play: "variants",
+    fps: [0.5, 1],
+    fallback: "spark",
+    upright: true,
+    alpha: (u, v, c) => {
+      const { main, flick } = inkPath(c);
+      const m = nearestOnPath(u, v, main);
+      const f = nearestOnPath(u, v, flick);
+      // Thick at the base, tapering to a sharp flick; ragged edges and dry gaps along the stroke.
+      const rag = 0.7 + 0.6 * c.noise(m.s * 9 + 3, (u + v) * 4, 2);
+      const wm = (0.15 * Math.pow(1 - m.s, 0.8) + 0.008) * rag;
+      const wf = (0.09 * (1 - f.s) + 0.006) * rag;
+      const dry = smooth(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
+      const stroke = Math.max(smooth(wm + 0.02, wm - 0.015, m.d) * dry, smooth(wf + 0.02, wf - 0.015, f.d));
+      const dots = smooth(0.06, 0.035, Math.hypot(u - main[24]![0] * 0.8 - 0.12, v - 0.75)) + smooth(0.045, 0.025, Math.hypot(u - main[20]![0] + 0.2, v - 0.55));
+      return clamp01(Math.max(stroke, dots)) * smooth(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
+    },
+  },
   bolt: {
     description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
     layout: "Grid2x2",
@@ -403,7 +466,7 @@ export interface TextureSheet {
   png: Buffer;
 }
 
-const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47 };
+const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47, ink: 53 };
 
 /** Renders one sheet: 2x2 supersampled, white RGB (times the texture's light), alpha from its shape. */
 export function renderTextureSheet(name: GenTextureName): TextureSheet {

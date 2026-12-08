@@ -214,6 +214,11 @@ format (`.model.json` or Luau builder) used.
     each with a hard bright edge and a streaked body (not a flat band) that thins from its tail; a flash and ring
     where they cross. Record which side of each blade the bright edge is on (the preview assumes the texture's top on
     the beam's left seen from its tail) and compare with `vfx_build mode="preview" preset="cross-slash"`.
+11. Record `ink.png` too and ask for `ground-eruption`; push, then
+    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("ground-eruption", workspace.Baseplate.Position + Vector3.new(0, 0.5, 0))`.
+    Expected (ADR-031): a flash and a fan of sharp spikes burst up, dark ink strokes fly up just after (dark, not
+    glowing), two crescent arcs sweep over, rocks and sparks fall back, dust rolls out and a flat ring crosses the
+    floor; everything is gone after about a second. Repeat with an orange `palette`.
 
 ## 15. GUI icons and the icon atlas
 
