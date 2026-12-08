@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 47 presets (combat, magic, sci-fi, environment, rewards, movement) with ink variants, generated texture sheets and spinning meshes, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 63 presets (combat, magic, sci-fi, environment, rewards, movement) from master to basic craft with ink variants, generated texture sheets and spinning meshes, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -53,19 +53,19 @@ scales and cleans it up.
 
 | Need | Preset |
 | --- | --- |
-| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default), `star-burst` (a cross flare of four rays, star glints, a dome arc), `streak-slash` (a claw of concentric stroke arcs), `drill-thrust` (a spinning drill spear with a vortex at its tip), `lightning-dash` (a bolt dash through a line of shock rings) |
+| Melee contact, damage numbers moment | `hit-spark`, `slap-impact`, `slash-arc`, `cross-slash` (an X of two textured blades, a beat apart; record `swoosh` for the blade texture), `impact-shockwave` (ground slam), `ground-eruption` (spikes, dark ink strokes and crescent arcs bursting from the ground; blue by default), `star-burst` (a cross flare of four rays, star glints, a dome arc), `streak-slash` (a claw of concentric stroke arcs), `drill-thrust` (a spinning drill spear with a vortex at its tip), `lightning-dash` (a bolt dash through a line of shock rings), `wind-slash` (a pale crescent with leaves and speed lines) |
 | Status effects | `stun-stars` (on the Head), `burn`, `electric-shock`, `poison-cloud` |
-| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` and `crescent-wave` (a flying crescent blade; fly them with `VfxPlayer.projectile`), `swirl` (wind rings spiralling up), `lightning-tornado` (a twisting funnel with bolts), `ground-vortex` (a spiral turning on the floor), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter` |
-| Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal` |
+| Guns, grenades, abilities | `muzzle-flash`, `explosion`, `fireball` and `crescent-wave` (a flying crescent blade; fly them with `VfxPlayer.projectile`), `swirl` (wind rings spiralling up), `lightning-tornado` (a twisting funnel with bolts), `ground-vortex` (a spiral turning on the floor), `charge-up` (Charge to Release), `lightning-strike` (sky to ground), `ice-shatter`; ultimates: `sword-storm` (four cuts then a spinning claw), `meteor-strike` (falls 40 studs, lands at 0.5 s), `earth-spikes` (rows of rock spikes toward -Z), `fire-breath` (looping cone on the Head) |
+| Buffs, zones, status | `magic-aura`, `heal-pulse`, `shield-bubble`, `poison-cloud`, `portal`, `black-hole` (looping dark core and turning accretion ring), `revive` (light pillar and feathers) |
 | Power-up, transformation | `power-aura`: an anime power-up aura on a character (sharp spike sheath fanning out, foot fan, lightning over the body, debris, ground ring); gold with blue lightning by default, `palette` `{"primary":"#5fe3ff","secondary":"#1f6bff","accent":"#ffffff"}` for a blue one (`accent` colours the lightning). Its spikes and arcs need the `spike` and `bolt` sheets recorded (below) |
-| Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport` |
-| Ambience | `campfire`, `fireflies`, `water-splash`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them); they follow `Workspace.GlobalWind` |
-| Spawning, items | `poof` (pets, NPCs, items appearing), `loot-beam` (drops; recolour per rarity), `fireworks` |
+| Sci-fi | `energy-beam` (from the target to `options.to`, follows it), `teleport`, `shield-break` (play where a `shield-bubble` was) |
+| Ambience | `campfire`, `fireflies`, `water-splash`; weather volumes `rain`, `snow`, `storm` (60x60 studs, `storm` 70x70: move them with the camera or scale them); they follow `Workspace.GlobalWind`; small loops: `bubbles`, `dust-motes`, `ember-float`, `falling-leaves`; `slime-splat` for goo, paint or mud |
+| Spawning, items | `poof` (pets, NPCs, items appearing), `loot-beam` (drops; recolour per rarity), `fireworks`, `pickup-sparkle` (collecting items), `sparkle` (looping, "this is special") |
 | Rewards, rarity | `cash-burst`, `level-up`, `confetti`, `mutation-aura` + variant (`common`..`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `neon`, `shadow`, `lava`, `galaxy`, `sparkle`, `cloud`, `blaze`): a power-up flame sheath with its own signature per variant; give small pets a smaller `scale` |
-| Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle) |
+| Movement | `dash-trail`, `footstep-dust`, `weapon-trail` (looping; stop it with the handle), `smoke-trail` (looping, on rockets and exhausts) |
 
-Looping presets (auras, portal, shield, poison cloud, fireball, crescent wave, tornado, ground vortex, campfire, weather,
-energy beam, weapon trail) run until
+Looping presets (auras, portal, shield, poison cloud, fireball, crescent wave, tornado, ground vortex, black hole, fire
+breath, smoke trail, the small ambient loops, campfire, weather, energy beam, weapon trail) run until
 `handle.stop()`. One-shots clean up by themselves.
 
 ## Projectiles

@@ -14,7 +14,7 @@ import { ICON_NAMES } from "../src/core/icons.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
-import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, VFX_PRESET_NAMES, VFX_TEXTURES } from "../src/core/vfx.ts";
+import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
 import { generatedTextures, recordTexture, renderTextureSet } from "../src/core/vfx-textures.ts";
 import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, genMesh, meshBounds, meshObj, recordMesh, renderMeshSet } from "../src/core/vfx-meshes.ts";
 import { renderVfxPreview } from "../src/core/vfx-preview.ts";
@@ -235,7 +235,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 47);
+    assert.equal(VFX_PRESET_NAMES.length, 63);
     assert.equal(Object.keys(AURA_VARIANTS).length, 17);
   });
 
@@ -247,6 +247,33 @@ describe("vfx engine", () => {
       assert.ok(layers >= 3, `${preset} has ${layers} layer(s)`);
       if (!meta.loop) assert.ok(new Set(meta.timeline.filter((e) => e.type !== "sound").map((e) => e.t)).size >= 2, `${preset} fires everything at once`);
     }
+  });
+
+  it("new presets span every craft level and keep their beats: meteor lands on time, cuts and spike rows stagger", () => {
+    const counts = new Map<string, number>();
+    for (const n of VFX_PRESET_NAMES) counts.set(presetCraft(n).label, (counts.get(presetCraft(n).label) ?? 0) + 1);
+    for (const level of ["master", "expert", "advanced", "intermediate", "basic"]) assert.ok((counts.get(level) ?? 0) >= 5, `${level}: ${counts.get(level)}`);
+    for (const n of ["sword-storm", "meteor-strike"] as const) assert.ok(presetCraft(n).level >= 4, n);
+    for (const n of ["sparkle", "dust-motes", "ember-float", "falling-leaves"] as const) assert.equal(presetCraft(n).label, "basic", n);
+    const tl = (preset: Parameters<typeof compileVfx>[0]["preset"]): Array<{ t: number; type: string; target?: string; prop?: string; duration?: number }> => JSON.parse(String(compileVfx({ preset }).model.attributes!.RGbloxVfx)).timeline;
+    // meteor-strike: the meteor falls 40 studs in exactly the time before the impact layers burst.
+    const meteor = VFX_PRESETS["meteor-strike"].emitters.find((e) => e.name === "Meteor")!;
+    const land = tl("meteor-strike").find((e) => e.type === "burst" && e.target === "Flash")!.t;
+    assert.equal(meteor.speed![0] * meteor.lifetime![0], 40);
+    assert.equal(meteor.lifetime![0], land);
+    // sword-storm: four cuts a beat apart, each thinning tail-first, then the finale after the last cut.
+    const storm = tl("sword-storm");
+    const starts = ["Cut2", "Cut3", "Cut4"].map((c) => storm.find((e) => e.type === "enable" && e.target === c)!.t);
+    assert.deepEqual(starts, [0.08, 0.16, 0.24]);
+    for (const c of ["Cut1", "Cut2", "Cut3", "Cut4"]) {
+      const end = (prop: string): number => storm.filter((e) => e.target === c && e.prop === prop).map((e) => e.t + e.duration!)[0]!;
+      assert.ok(end("Width0") < end("Width1"), c);
+    }
+    assert.ok(storm.find((e) => e.type === "burst" && e.target === "Flash")!.t > 0.24);
+    // earth-spikes: rows farther from the caster burst later.
+    const rows = tl("earth-spikes").filter((e) => e.type === "burst" && /^Spikes\d$/.test(e.target ?? ""));
+    assert.deepEqual(rows.map((e) => e.target), ["Spikes1", "Spikes2", "Spikes3", "Spikes4"]);
+    assert.ok(rows.every((e, i) => i === 0 || e.t > rows[i - 1]!.t));
   });
 
   it("gives every mutation-aura variant the flame sheath and a signature of its own, not a recolour", () => {
@@ -695,7 +722,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /47 presets, 17 aura variants, 11 timeline events, 15 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /63 presets, 17 aura variants, 11 timeline events, 15 QA rules/);
       const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
       assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
       assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
