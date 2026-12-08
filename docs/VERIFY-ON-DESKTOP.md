@@ -168,19 +168,27 @@ format (`.model.json` or Luau builder) used.
 
 ## 14. VFX
 
-1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain, slash-arc`. Approve the writes, then
-   push.
+1. Ask `fx: bundle hit-spark, explosion, mutation-aura mythic, energy-beam, rain, slash-arc, impact-shockwave`.
+   Approve the writes, then push.
 2. Play (F5). In the client command bar (each line below is one run; locals do not survive between runs):
    `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("explosion", workspace.Baseplate.Position + Vector3.new(0, 6, 0)) task.delay(5, function() print(V.activeCount()) end)`.
-   Expected: core flash, fire, debris, smoke, ring, light and camera shake; then `0` printed.
+   Expected: core flash at full size on the first frame, rising fire, debris, ring, light and camera shake; the
+   smoke swells up behind the fire about 0.1 s later (it does not cover the flash); then `0` printed.
 3. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local h = V.play("MutationAuraMythic", game.Players.LocalPlayer.Character, { follow = true }) task.delay(8, function() h.stop() end)`.
    Expected: the aura follows the character while you walk and fades out after 8 seconds. Run it again after
    `require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer).setQuality("low")`: visibly fewer particles (quality
    applies to new plays). `setShakeEnabled(false)` stops the explosion's shake.
 4. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) V.play("slash-arc", game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame)`.
    Expected: a crescent that bulges in front of the character and stays readable from any camera angle, not a vertical
-   band (owner report R2). Orbit the camera and run it again.
+   band (owner report R2): a white core inside a coloured arc, sparks streaking forward, and the arc thinning from
+   its tail to its leading edge with no sliver left when it ends. Orbit the camera and run it again.
 5. Record the frame rate in the Studio performance stats with the aura and rain playing.
+6. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local p = workspace.Baseplate.Position + Vector3.new(0, 1, 0) V.play("impact-shockwave", p) task.delay(1, function() V.play("hit-spark", p + Vector3.new(0, 4, 0)) end)`.
+   Expected: a contact flash and light pop, a flat ring with a second ring right behind it, dust lifting just after,
+   then a hit spark whose small ring is still visible from about 60 studs. Repeat over a bright floor or sky
+   (for example `game.Lighting.ClockTime = 12` near a white part): both stay recognisable.
+7. `local V = require(game.ReplicatedStorage.Shared.RGblox.VfxPlayer) local c = game.Players.LocalPlayer.Character local h = V.play("energy-beam", c.HumanoidRootPart, { follow = true, to = workspace.Baseplate.Position + Vector3.new(20, 1, 0) }) task.delay(4, function() h.stop() end)`.
+   Expected: spark streaks splash where the beam lands while you walk, and everything fades after 4 seconds.
 
 ## 15. GUI icons and the icon atlas
 
