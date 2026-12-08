@@ -259,7 +259,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **37 presets** across combat, status effects, magic, sci-fi, environment (wind-following rain, snow and storm), rewards (loot beam, fireworks), movement and an anime power-up aura (`power-aura`: spike flame sheath, lightning over the body, ground ring), plus **14 mutation-aura variants** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Re-theme any preset with `palette`, `scale` and `intensity`; bundle several into one folder.
 - **`VfxPlayer` runtime:** play at a part, attachment, model or position, follow targets, beams to moving targets, quality tiers, distance culling, an active budget, accessible camera shake and automatic cleanup.
 - **`VfxPlayer.projectile`** flies a fireball (or any looping effect) to a point or a moving target, in an arc, and plays its impact on arrival.
-- **Generated particle textures** (`mode: "textures"`): ten flipbook sheets (stars, droplets, shards, leaves, smoke puffs, flames, flame spikes, lightning arcs...) drawn by RGblox, uploaded once each.
+- **Generated particle textures** (`mode: "textures"`): eleven sheets (stars, droplets, shards, leaves, smoke puffs, flames, flame spikes, lightning arcs, a slash blade for beams...) drawn by RGblox, uploaded once each.
 - **Preview frames** (`mode: "preview"`): PNG frames of any effect, simulated from its timeline, seen from behind the player, the front, the side or above, so it can be judged and revised before Studio. An approximation of Roblox's renderer; the look is still confirmed in Play.
 - **15-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag.
 
@@ -414,7 +414,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-030) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-031) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -449,7 +449,8 @@ flowchart LR
 [027 AGENTS.md and the smallest correct change](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md) ·
 [028 Mutation aura as a power-up flame sheath](docs/adr/ADR-028-mutation-aura-power-up-sheath.md) ·
 [029 VFX preview frames before Studio](docs/adr/ADR-029-vfx-preview-frames.md) ·
-[030 Power aura with spike and bolt sheets](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md)
+[030 Power aura with spike and bolt sheets](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md) ·
+[031 Slash pack: ribbon textures and anime impacts](docs/adr/ADR-031-slash-pack-ribbon-textures.md)
 
 </details>
 

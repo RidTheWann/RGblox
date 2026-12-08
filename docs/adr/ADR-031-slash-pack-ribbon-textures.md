@@ -1,0 +1,46 @@
+# ADR-031: slash pack: generated ribbon textures and anime impact presets
+
+- Status: accepted
+- Date: 2026-12-08
+- Decided by: maintainer, on the owner's (RidTheWann) request of 2026-12-08 for effects like a set of reference
+  images (a red cross slash with crescents, a ground eruption of spikes and dark ink strokes, a star-flare hit, swirl
+  rings and a lightning tornado), built in stages on one pull request.
+- Amends: ADR-016 (generated textures: ribbon sheets), ADR-029 (preview draws them)
+- Related: `packages/mcp-server/src/core/vfx.ts`, `src/core/vfx-textures.ts`, `src/core/vfx-preview.ts`,
+  `tests/motion.test.ts`, `tests/upgrades.test.ts`, `plugins/rgblox/skills/vfx/SKILL.md`
+
+## Context
+
+The slashes in the references are textured: a hard bright edge, a streaked body thinning to a long tail, speed lines.
+RGblox's beams and trails had colour, width and transparency only, and its generated sheets (ADR-016) were for
+particles. The swirl rings and the tornado are made in Roblox games with rotating meshes and scrolling textures, which
+RGblox does not build; they are out of this ADR's scope (a mesh VFX subsystem needs its own decision).
+
+## Options
+
+1. Hand-tune plain beams further: a slash stays a flat band.
+2. Extend the ADR-016 pipeline: a generated sheet may be a Beam or Trail texture, named with the same `generated`
+   field, stretched once along the ribbon once recorded and plain until then; new presets use them.
+3. Ship image files with the plugin: binary assets RGblox cannot regenerate or check, and still an upload per game.
+
+## Decision
+
+Option 2, in stages.
+
+- Stage 1: `swoosh`, a slash blade for a Beam or Trail (tail at Attachment0, head at Attachment1, hard edge on top,
+  streaked body, speed lines). Beam and Trail emitters take `generated`; a recorded sheet sets `Texture` and
+  `TextureMode` `Stretch`. The preview draws a recorded ribbon sheet along the ribbon (texture top on the ribbon's
+  left seen from its tail). Existing presets are unchanged: `slash-arc`'s widths taper with the blade's own taper
+  into a sliver, and the owner already uses it in a game.
+
+## Evidence
+
+- Stage 1: the ADR-016 sheet test covers `swoosh`; a new test checks that a recorded sheet gives a Beam and a Trail
+  its id with `Stretch` and that they stay plain until recorded; the preview test checks that a recorded ribbon sheet
+  is drawn (no "not drawn" note, less coverage than a flat band).
+
+## Consequences
+
+- Each new sheet is one more upload for the owner before its look shows.
+- Unverified in Studio: which way Roblox lays a Beam's texture across its width (the preview assumes the top on the
+  left), and how the sheets look.

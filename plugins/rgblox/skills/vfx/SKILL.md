@@ -72,9 +72,11 @@ impact. Stopping the returned handle cancels the impact. Damage stays on the ser
 
 ## Generated textures
 
-Built-in particle textures are a short list. `vfx_build mode="textures"` renders ten more (ADR-016, ADR-030): `star`,
+Built-in particle textures are a short list. `vfx_build mode="textures"` renders eleven more (ADR-016, ADR-030, ADR-031): `star`,
 `dot`, `droplet`, `ring`, `shard`, `leaf`, `bolt` (lightning arcs; random variants), `spike` (barbed flame spikes,
-random variants kept upright), `smoke-puff` (plays once over a particle's life) and `flame` (loops, kept upright). Each is one flipbook sheet, because a ParticleEmitter cannot use part of an image.
+random variants kept upright), `smoke-puff` (plays once over a particle's life), `flame` (loops, kept upright) and
+`swoosh` (a slash blade for a Beam or Trail: `generated: "swoosh"` on a beam stretches it along the ribbon, tail at
+`from`, head at `to`; plain until recorded). Each is one flipbook sheet, because a ParticleEmitter cannot use part of an image.
 
 1. `vfx_build mode="textures" write=true` writes `assets/vfx/textures/<name>.png` and `vfx-textures.json`.
 2. The owner uploads each PNG (Asset Manager > Import) and gives you its image id (not a decal id).

@@ -55944,9 +55944,11 @@ function emitterNodes(e, ctx) {
     LightInfluence: e.lightInfluence ?? 0,
     FaceCamera: e.faceCamera ?? true
   };
-  const tex = texture(e.texture, e.name, ctx);
+  const gen = e.generated && !ctx.textures[e.name] ? ctx.generated[e.generated] : void 0;
+  const tex = gen ? gen.id : texture(e.texture, e.name, ctx);
   if (tex) common.Texture = tex;
   if (e.textureMode) common.TextureMode = e.textureMode;
+  else if (gen) common.TextureMode = "Stretch";
   if (type === "beam") {
     const w = e.width ?? [0.5, 0.5];
     return [
@@ -56431,6 +56433,7 @@ function distToPath(u, v, path) {
   }
   return d;
 }
+var bladeThickness = (t) => t <= 0 || t >= 1 ? 0 : 4.6 * Math.pow(t, 1.5) * Math.pow(1 - t, 0.45);
 var GEN_TEXTURES = {
   star: {
     description: "Four soft-glow stars (4, 5, 6 and 8 points) as random variants: stun stars, sparkles, rewards.",
@@ -56591,6 +56594,30 @@ var GEN_TEXTURES = {
     },
     light: (u, v, c) => 0.6 + 0.4 * smooth2(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth2(0.9, 0.2, v)
   },
+  swoosh: {
+    description: "A slash blade for a Beam or Trail (stretched along it, tail at Attachment0, head at Attachment1): a hard bright edge, a streaked body thinning to a long tail and a pointed head, and loose speed lines. Bent beams make crescents.",
+    layout: "None",
+    cell: 256,
+    play: "single",
+    fps: [0, 0],
+    fallback: "none",
+    alpha: (u, v, c) => {
+      const t = (u + 1) / 2;
+      const th = bladeThickness(t);
+      const edge = 0.82;
+      const d = (edge - v) / Math.max(th, 1e-3);
+      const streak = 0.5 + 0.5 * c.noise(t * 3 + 2, v * 16, 2);
+      const body = Math.pow(clamp013(1 - d), 0.55) * (0.55 + 0.45 * streak);
+      const rim = smooth2(0.12, 0.02, d);
+      const blade = Math.max(rim, body) * smooth2(edge + 0.03, edge - 0.01, v) * smooth2(-0.02, 0.02, d);
+      const lines = 0.55 * smooth2(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth2(1.4, 1, d) * smooth2(0.95, 1.05, d) * Math.min(1, th * 4);
+      return Math.max(blade, lines) * smooth2(1, 0.94, Math.abs(u));
+    },
+    light: (u, v) => {
+      const th = bladeThickness((u + 1) / 2);
+      return 0.65 + 0.35 * smooth2(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
+    }
+  },
   bolt: {
     description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
     layout: "Grid2x2",
@@ -56606,7 +56633,7 @@ var GEN_TEXTURES = {
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
-var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43 };
+var SEED_OF = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47 };
 function renderTextureSheet(name) {
   const def = GEN_TEXTURES[name];
   if (!def) throw new Error(`unknown generated texture ${String(name)} (${GEN_TEXTURE_NAMES.join(", ")})`);
@@ -56810,9 +56837,14 @@ function readSystem(root, generated = /* @__PURE__ */ new Map()) {
       sys.emitters.push({ name: n2.name ?? "", p, frame, onRoot, enabled: p.Enabled !== false, acc: 0, size: numSeq2(p.Size, 1), transparency: numSeq2(p.Transparency, 0), squash: numSeq2(p.Squash, 0), color: colSeq(p.Color), sprite: spriteFor(tex, sys.notes, generated.get(tex)) });
     } else if (n2.className === "Beam" || n2.className === "Trail") {
       const r = { kind: n2.className === "Beam" ? "beam" : "trail", name: n2.name ?? "", p: { ...p }, enabled: p.Enabled !== false, pts: [] };
+      const gen = generated.get(String(p.Texture ?? ""));
+      if (gen) {
+        r.tex = spriteFor("", sys.notes, gen).a;
+        sys.notes.add("Generated ribbon textures are drawn stretched once, tail at Attachment0, with the texture's top on the ribbon's left; Roblox's orientation is assumed.");
+      }
       sys.ribbons.push(r);
       pending.push({ r, a0: n2.attributes?.Rojo_Target_Attachment0, a1: n2.attributes?.Rojo_Target_Attachment1 });
-      if (p.Texture) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
+      if (p.Texture && !gen) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
     } else if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
       const base = num(n2.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
       sys.lights.push({ name: n2.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
@@ -57343,7 +57375,7 @@ function drawParticle(cv, cam, q) {
     }
   }
 }
-function drawRibbon(cv, pts, emission) {
+function drawRibbon(cv, pts, emission, tex) {
   if (pts.length < 2) return;
   const maxHw = Math.max(...pts.map((p) => p.hw));
   const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.x)) - maxHw - 1));
@@ -57376,7 +57408,15 @@ function drawRibbon(cv, pts, emission) {
       const hw = lerp2(a.hw, b.hw, bt);
       const cover = clamp014(hw + 0.5 - best);
       if (cover <= 0) continue;
-      const alpha = lerp2(a.a, b.a, bt) * cover;
+      let alpha = lerp2(a.a, b.a, bt) * cover;
+      if (tex) {
+        const ex = b.x - a.x;
+        const ey = b.y - a.y;
+        const cx = a.x + ex * bt;
+        const cy = a.y + ey * bt;
+        const side = ex * (py - cy) - ey * (px - cx) < 0 ? -1 : 1;
+        alpha *= sample2(tex, lerp2(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
+      }
       const col = [lerp2(a.col[0], b.col[0], bt), lerp2(a.col[1], b.col[1], bt), lerp2(a.col[2], b.col[2], bt)];
       blend2(cv, y * cv.w + x, col, alpha, emission);
     }
@@ -57403,9 +57443,9 @@ function drawBeam(cv, cam, rb) {
     const s = project(cam, w);
     if (s.z <= 0.2) continue;
     const col = colAt(cs, u);
-    pts.push({ x: s.x, y: s.y, hw: lerp2(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp014(1 - at(tr, u)) });
+    pts.push({ x: s.x, y: s.y, hw: lerp2(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp014(1 - at(tr, u)), u });
   }
-  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)));
+  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
 }
 function drawTrail(cv, cam, rb, t) {
   const p = rb.r.p;
@@ -57417,9 +57457,9 @@ function drawTrail(cv, cam, rb, t) {
     const age = clamp014((t - q.t) / life);
     const mid = mul2(add(q.a, q.b), 0.5);
     const s = project(cam, mid);
-    return { x: s.x, y: s.y, hw: len(sub2(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp014(1 - at(tr, age)), z: s.z };
+    return { x: s.x, y: s.y, hw: len(sub2(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp014(1 - at(tr, age)), z: s.z, u: 1 - age };
   }).filter((q) => q.z > 0.2);
-  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)));
+  drawRibbon(cv, pts, clamp014(num(p.LightEmission, 0)), rb.r.tex);
 }
 function drawShell(cv, cam, sh) {
   const p = sh.s.p;
@@ -61705,7 +61745,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 37 presets, 14 mutation-aura variants, 10 generated particle texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 37 presets, 14 mutation-aura variants, 11 generated particle and ribbon texture sheets, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

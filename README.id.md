@@ -259,7 +259,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **37 preset** (combat, efek status, sihir, sci-fi, lingkungan dengan hujan, salju, dan badai yang mengikuti angin, hadiah seperti loot beam dan kembang api, gerakan, dan aura power-up ala anime (`power-aura`: selubung api runcing, petir di badan, cincin di tanah)) plus **14 varian mutation-aura** (`common`…`mythic`, `gold`, `diamond`, `rainbow`, `glitch`, `galaxy`...). Ganti tema preset apa pun lewat `palette`, `scale`, dan `intensity`; gabungkan beberapa preset dalam satu folder.
 - **Runtime `VfxPlayer`:** putar di part, attachment, model, atau posisi, ikuti target, beam ke target bergerak, tier kualitas, culling jarak, anggaran efek aktif, camera shake yang aksesibel, dan pembersihan otomatis.
 - **`VfxPlayer.projectile`** menerbangkan fireball (atau efek loop apa pun) ke sebuah titik atau target yang bergerak, melengkung, lalu memutar efek tumbukan saat tiba.
-- **Tekstur partikel buatan sendiri** (`mode: "textures"`): sepuluh lembar flipbook (bintang, tetesan air, pecahan, daun, kepulan asap, api, duri api, busur petir...) digambar RGblox, masing-masing diupload sekali.
+- **Tekstur partikel buatan sendiri** (`mode: "textures"`): sebelas lembar (bintang, tetesan air, pecahan, daun, kepulan asap, api, duri api, busur petir, bilah sabetan untuk beam...) digambar RGblox, masing-masing diupload sekali.
 - **Pratinjau frame** (`mode: "preview"`): frame PNG dari efek apa pun, disimulasikan dari timeline-nya, dilihat dari belakang pemain, depan, samping, atau atas, supaya bisa dinilai dan direvisi sebelum masuk Studio. Ini perkiraan renderer Roblox; tampilannya tetap dipastikan di Play.
 - **15 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder. Juga goresan yang terjepit ke arah yang salah dan angin tanpa drag.
 
@@ -414,7 +414,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-030) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-031) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -449,7 +449,8 @@ flowchart LR
 [027 AGENTS.md dan perubahan terkecil yang benar](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md) ·
 [028 Mutation aura sebagai selubung api power-up](docs/adr/ADR-028-mutation-aura-power-up-sheath.md) ·
 [029 Pratinjau frame VFX sebelum Studio](docs/adr/ADR-029-vfx-preview-frames.md) ·
-[030 Aura power-up dengan lembar spike dan bolt](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md)
+[030 Aura power-up dengan lembar spike dan bolt](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md) ·
+[031 Slash pack: tekstur ribbon dan efek benturan anime](docs/adr/ADR-031-slash-pack-ribbon-textures.md)
 
 </details>
 

@@ -10,7 +10,7 @@ import { encodePng } from "./raster.ts";
  * once and records its id; the id is kept only while the pixels match.
  */
 
-export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame" | "spike" | "bolt";
+export type GenTextureName = "star" | "dot" | "droplet" | "ring" | "shard" | "leaf" | "smoke-puff" | "flame" | "spike" | "bolt" | "swoosh";
 export type SheetLayout = "None" | "Grid2x2" | "Grid4x4";
 /** How an emitter plays the frames: one static image, frames over the particle's life, a loop, or one random variant. */
 export type SheetPlay = "single" | "oneshot" | "loop" | "variants";
@@ -31,7 +31,7 @@ interface GenTextureDef {
   cell: number;
   play: SheetPlay;
   fps: [number, number];
-  /** Built-in texture (VFX_TEXTURES key) used until the sheet is recorded. */
+  /** Built-in texture (VFX_TEXTURES key) used until the sheet is recorded; "none" for a Beam or Trail texture. */
   fallback: string;
   /** Drawn pointing up: particles keep it upright instead of spinning (flames). */
   upright?: boolean;
@@ -180,6 +180,9 @@ function distToPath(u: number, v: number, path: Array<[number, number]>): number
   }
   return d;
 }
+
+/** Slash blade across the strip: thickness at t (0 tail, 1 head), widest late, pointed at the head. */
+const bladeThickness = (t: number): number => (t <= 0 || t >= 1 ? 0 : 4.6 * Math.pow(t, 1.5) * Math.pow(1 - t, 0.45));
 
 export const GEN_TEXTURES: Record<GenTextureName, GenTextureDef> = {
   star: {
@@ -344,6 +347,31 @@ export const GEN_TEXTURES: Record<GenTextureName, GenTextureDef> = {
     },
     light: (u, v, c) => 0.6 + 0.4 * smooth(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth(0.9, 0.2, v),
   },
+  swoosh: {
+    description: "A slash blade for a Beam or Trail (stretched along it, tail at Attachment0, head at Attachment1): a hard bright edge, a streaked body thinning to a long tail and a pointed head, and loose speed lines. Bent beams make crescents.",
+    layout: "None",
+    cell: 256,
+    play: "single",
+    fps: [0, 0],
+    fallback: "none",
+    alpha: (u, v, c) => {
+      const t = (u + 1) / 2;
+      const th = bladeThickness(t);
+      const edge = 0.82;
+      const d = (edge - v) / Math.max(th, 1e-3);
+      const streak = 0.5 + 0.5 * c.noise(t * 3 + 2, v * 16, 2);
+      const body = Math.pow(clamp01(1 - d), 0.55) * (0.55 + 0.45 * streak);
+      const rim = smooth(0.12, 0.02, d);
+      const blade = Math.max(rim, body) * smooth(edge + 0.03, edge - 0.01, v) * smooth(-0.02, 0.02, d);
+      // Speed lines trail off the inner side of the blade.
+      const lines = 0.55 * smooth(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth(1.4, 1, d) * smooth(0.95, 1.05, d) * Math.min(1, th * 4);
+      return Math.max(blade, lines) * smooth(1, 0.94, Math.abs(u));
+    },
+    light: (u, v) => {
+      const th = bladeThickness((u + 1) / 2);
+      return 0.65 + 0.35 * smooth(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
+    },
+  },
   bolt: {
     description: "Four jagged lightning arcs with a fork as random variants: electricity crawling over a body, charged auras, shocks.",
     layout: "Grid2x2",
@@ -375,7 +403,7 @@ export interface TextureSheet {
   png: Buffer;
 }
 
-const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43 };
+const SEED_OF: Record<GenTextureName, number> = { star: 11, dot: 13, droplet: 17, ring: 19, shard: 23, leaf: 29, "smoke-puff": 31, flame: 37, spike: 41, bolt: 43, swoosh: 47 };
 
 /** Renders one sheet: 2x2 supersampled, white RGB (times the texture's light), alpha from its shape. */
 export function renderTextureSheet(name: GenTextureName): TextureSheet {

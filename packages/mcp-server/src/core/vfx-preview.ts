@@ -198,6 +198,8 @@ interface Ribbon {
   a1?: Frame3;
   enabled: boolean;
   pts: Array<{ t: number; a: V3; b: V3 }>;
+  /** A recorded generated texture, stretched once along the ribbon. */
+  tex?: Float32Array;
 }
 interface Light {
   name: string;
@@ -243,9 +245,14 @@ function readSystem(root: RojoModelNode, generated: Map<string, GenTextureName> 
       sys.emitters.push({ name: n.name ?? "", p, frame, onRoot, enabled: p.Enabled !== false, acc: 0, size: numSeq(p.Size, 1), transparency: numSeq(p.Transparency, 0), squash: numSeq(p.Squash, 0), color: colSeq(p.Color), sprite: spriteFor(tex, sys.notes, generated.get(tex)) });
     } else if (n.className === "Beam" || n.className === "Trail") {
       const r: Ribbon = { kind: n.className === "Beam" ? "beam" : "trail", name: n.name ?? "", p: { ...p }, enabled: p.Enabled !== false, pts: [] };
+      const gen = generated.get(String(p.Texture ?? ""));
+      if (gen) {
+        r.tex = spriteFor("", sys.notes, gen).a;
+        sys.notes.add("Generated ribbon textures are drawn stretched once, tail at Attachment0, with the texture's top on the ribbon's left; Roblox's orientation is assumed.");
+      }
       sys.ribbons.push(r);
       pending.push({ r, a0: n.attributes?.Rojo_Target_Attachment0, a1: n.attributes?.Rojo_Target_Attachment1 });
-      if (p.Texture) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
+      if (p.Texture && !gen) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
     } else if (n.className === "PointLight" || n.className === "SpotLight" || n.className === "SurfaceLight") {
       const base = num(n.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
       sys.lights.push({ name: n.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
@@ -876,7 +883,8 @@ function drawParticle(cv: Canvas, cam: Camera, q: Snapshot["parts"][number]): vo
 }
 
 /** Camera-facing ribbon through screen points, each with a half width, colour and alpha. */
-function drawRibbon(cv: Canvas, pts: Array<{ x: number; y: number; hw: number; col: V3; a: number }>, emission: number): void {
+/** Camera-facing ribbon; `u` (0-1 along it) and `tex` map a stretched texture onto it. */
+function drawRibbon(cv: Canvas, pts: Array<{ x: number; y: number; hw: number; col: V3; a: number; u?: number }>, emission: number, tex?: Float32Array): void {
   if (pts.length < 2) return;
   const maxHw = Math.max(...pts.map((p) => p.hw));
   const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.x)) - maxHw - 1));
@@ -909,7 +917,16 @@ function drawRibbon(cv: Canvas, pts: Array<{ x: number; y: number; hw: number; c
       const hw = lerp(a.hw, b.hw, bt);
       const cover = clamp01(hw + 0.5 - best);
       if (cover <= 0) continue;
-      const alpha = lerp(a.a, b.a, bt) * cover;
+      let alpha = lerp(a.a, b.a, bt) * cover;
+      if (tex) {
+        const ex = b.x - a.x;
+        const ey = b.y - a.y;
+        const cx = a.x + ex * bt;
+        const cy = a.y + ey * bt;
+        // Screen y is down: the texture's top lies on the ribbon's left, seen from its tail.
+        const side = ex * (py - cy) - ey * (px - cx) < 0 ? -1 : 1;
+        alpha *= sample(tex, lerp(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, (side * best) / Math.max(hw, 0.5));
+      }
       const col: V3 = [lerp(a.col[0], b.col[0], bt), lerp(a.col[1], b.col[1], bt), lerp(a.col[2], b.col[2], bt)];
       blend(cv, y * cv.w + x, col, alpha, emission);
     }
@@ -929,7 +946,7 @@ function drawBeam(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number]): voi
   const tr = numSeq(p.Transparency, 0);
   const cs = colSeq(p.Color);
   const brightness = num(p.Brightness, 1);
-  const pts: Array<{ x: number; y: number; hw: number; col: V3; a: number }> = [];
+  const pts: Array<{ x: number; y: number; hw: number; col: V3; a: number; u: number }> = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n;
     const v = 1 - u;
@@ -937,9 +954,9 @@ function drawBeam(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number]): voi
     const s = project(cam, w);
     if (s.z <= 0.2) continue;
     const col = colAt(cs, u);
-    pts.push({ x: s.x, y: s.y, hw: (lerp(rb.width0, rb.width1, u) / 2) * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp01(1 - at(tr, u)) });
+    pts.push({ x: s.x, y: s.y, hw: (lerp(rb.width0, rb.width1, u) / 2) * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp01(1 - at(tr, u)), u });
   }
-  drawRibbon(cv, pts, clamp01(num(p.LightEmission, 0)));
+  drawRibbon(cv, pts, clamp01(num(p.LightEmission, 0)), rb.r.tex);
 }
 
 function drawTrail(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number], t: number): void {
@@ -953,10 +970,10 @@ function drawTrail(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number], t: 
       const age = clamp01((t - q.t) / life);
       const mid = mul(add(q.a, q.b), 0.5);
       const s = project(cam, mid);
-      return { x: s.x, y: s.y, hw: ((len(sub(q.a, q.b)) / 2) * at(ws, age)) * s.k, col: colAt(cs, age), a: clamp01(1 - at(tr, age)), z: s.z };
+      return { x: s.x, y: s.y, hw: ((len(sub(q.a, q.b)) / 2) * at(ws, age)) * s.k, col: colAt(cs, age), a: clamp01(1 - at(tr, age)), z: s.z, u: 1 - age };
     })
     .filter((q) => q.z > 0.2);
-  drawRibbon(cv, pts, clamp01(num(p.LightEmission, 0)));
+  drawRibbon(cv, pts, clamp01(num(p.LightEmission, 0)), rb.r.tex);
 }
 
 function drawShell(cv: Canvas, cam: Camera, sh: Snapshot["shells"][number]): void {

@@ -700,6 +700,14 @@ describe("vfx preview (ADR-029)", () => {
     const drawn = renderVfxPreview(sheath, { times: [1.5], generated });
     assert.ok(!drawn.notes.some((n) => /soft discs/.test(n)));
     assert.ok(!drawn.png.equals(plain.png));
+    // A recorded ribbon sheet is drawn along the beam instead of a flat band.
+    const ribbon = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const beam = (gen?: typeof ribbon): RojoModelNode => compileVfx({ loop: true, ...(gen ? { generated: gen } : {}), emitters: [{ name: "Blade", type: "beam", generated: "swoosh", from: [-4, 0, 0], to: [4, 0, 0], width: [3, 3], enabled: true }] }).model;
+    const flat = renderVfxPreview(beam(), { times: [0.5], view: "front", reference: false });
+    const bladed = renderVfxPreview(beam(ribbon), { times: [0.5], view: "front", reference: false, generated: ribbon });
+    assert.ok(bladed.notes.some((n) => /ribbon textures are drawn stretched/.test(n)));
+    assert.ok(!bladed.notes.some((n) => /textures are not drawn/.test(n)));
+    assert.ok(frameBrightness(bladed.png, 1, 256)[0]! < frameBrightness(flat.png, 1, 256)[0]!, "the blade shape covers less than a flat band");
   });
 
   it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {

@@ -1707,9 +1707,12 @@ function emitterNodes(e: EmitterSpec, ctx: Ctx): RojoModelNode[] {
     LightInfluence: e.lightInfluence ?? 0,
     FaceCamera: e.faceCamera ?? true,
   };
-  const tex = texture(e.texture, e.name, ctx);
+  const gen = e.generated && !ctx.textures[e.name] ? ctx.generated[e.generated] : undefined;
+  const tex = gen ? gen.id : texture(e.texture, e.name, ctx);
   if (tex) common.Texture = tex;
   if (e.textureMode) common.TextureMode = e.textureMode;
+  // A recorded blade texture spans the ribbon once.
+  else if (gen) common.TextureMode = "Stretch";
   if (type === "beam") {
     const w = e.width ?? [0.5, 0.5];
     return [

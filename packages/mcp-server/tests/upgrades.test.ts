@@ -773,6 +773,24 @@ describe("vfx_build: generated particle texture sheets (ADR-016)", () => {
     assert.ok(uses >= 10, `presets that can use generated sheets: ${uses}`);
   });
 
+  it("beams and trails take a recorded ribbon sheet stretched once along them, and stay plain until then", () => {
+    const set = renderTextureSet();
+    const generated = generatedTextures(recordTexture(set.manifest, "swoosh", set.files.swoosh!, "rbxassetid://47"));
+    const emitters = [
+      { name: "Blade", type: "beam" as const, generated: "swoosh" as const, from: [-3, 0, 0] as [number, number, number], to: [3, 0, 0] as [number, number, number], width: [1, 2] as [number, number] },
+      { name: "Wake", type: "trail" as const, generated: "swoosh" as const, from: [0, 1, 0] as [number, number, number], to: [0, -1, 0] as [number, number, number] },
+    ];
+    const up = compileVfx({ emitters, generated });
+    for (const n of ["Blade", "Wake"]) {
+      const node = nodesOf(up.model).find((x) => x.name === n && (x.className === "Beam" || x.className === "Trail"))!;
+      assert.equal(node.properties?.Texture, "rbxassetid://47", n);
+      assert.equal(node.properties?.TextureMode, "Stretch", n);
+    }
+    const plain = nodesOf(compileVfx({ emitters }).model).find((x) => x.className === "Beam")!;
+    assert.equal(plain.properties?.Texture, undefined);
+    assert.equal(renderTextureSheet("swoosh").layout, "None");
+  });
+
   it("vfx_build mode=textures renders the sheets, records an id, and builds use it", async () => {
     const dir = copyFixture("native-basic");
     try {
