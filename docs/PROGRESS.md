@@ -410,3 +410,6 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   and the listing hardest first; the 34 older presets reworked into layered, staged effects; sixteen new presets from
   `master` to `basic` (63 in all); `ink` variants for `cross-slash`, `ground-eruption`, `star-burst` and
   `power-aura`. Every preset grade A. 475 tests, 0 skipped. Studio look: VERIFY steps 14.17 to 14.19.
+- 2026-12-08: Release 0.4.0 at the owner's request (after tag v0.3.0): `VERSION`, `package.json` and the Antigravity
+  manifest say `0.4.0`, the Claude Code manifest `0.4.0+<hash>`; `CHANGELOG.md` lists the changes since 0.3.0
+  (ADR-032 and ADR-033). Tag and GitHub release follow the merge, with the owner's approval.

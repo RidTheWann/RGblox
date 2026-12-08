@@ -4,7 +4,7 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.4.0 (2026-12-08)
 
 - **VFX**: mesh effects ([ADR-032](docs/adr/ADR-032-mesh-vfx-generated-meshes.md)). `vfx_build mode="textures"` also
   writes seven generated OBJ meshes (`swirl`, `tornado`, `crescent`, `vortex`, `shock-ring`, `drill`, `strokes`) and

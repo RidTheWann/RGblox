@@ -55,8 +55,8 @@
         "confirm": "f32221bb8f98af82"
       },
       "isError": false,
-      "summary": "Pushed 8 op(s) and verified by read-back. Snapshot 20261208-123021-52b44e (undo: snapshot_restore).",
-      "result": "Pushed 8 op(s) and verified by read-back. Snapshot 20261208-123021-52b44e (undo: snapshot_restore).\n{\"verified\":true,\"plan_hash\":\"f32221bb8f98af82\",\"snapshot\":\"20261208-123021-52b44e\",\"chunks\":1,\"change_history_recording\":false,\"failed\":[],\"via\":[\"Source\"],\"fallbacks\":[],\"remaining\":{\"plan_hash\":\"aa2aeca3e605259c\",\"counts\":{\"create\":0,\"update\":0,\"delete\":0,\"unchanged\":7,\"conflicts\":0,\"blocked\":0,\"unmanaged\":0},\"blockers\":[],\"ops\":[],\"next_cursor\":null,\"issues\":[],\"issues_total\":0}}"
+      "summary": "Pushed 8 op(s) and verified by read-back. Snapshot 20261208-123813-255d2b (undo: snapshot_restore).",
+      "result": "Pushed 8 op(s) and verified by read-back. Snapshot 20261208-123813-255d2b (undo: snapshot_restore).\n{\"verified\":true,\"plan_hash\":\"f32221bb8f98af82\",\"snapshot\":\"20261208-123813-255d2b\",\"chunks\":1,\"change_history_recording\":false,\"failed\":[],\"via\":[\"Source\"],\"fallbacks\":[],\"remaining\":{\"plan_hash\":\"aa2aeca3e605259c\",\"counts\":{\"create\":0,\"update\":0,\"delete\":0,\"unchanged\":7,\"conflicts\":0,\"blocked\":0,\"unmanaged\":0},\"blockers\":[],\"ops\":[],\"next_cursor\":null,\"issues\":[],\"issues_total\":0}}"
     },
     {
       "tool": "studio_diff",
