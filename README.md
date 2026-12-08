@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-2dd4bf" alt="Version 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-2dd4bf" alt="Version 0.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Contributors"></a>
@@ -100,11 +100,11 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 original game icons rendered by gui_build in the 3D finish"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 448 tests, 448 passed, 0 failed, 0 skipped, 94 suites"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 458 tests, 458 passed, 0 failed, 0 skipped, 95 suites"></td>
   </tr>
   <tr>
     <td valign="top"><b>64 original icons</b>, rendered by <code>gui_build</code> into one image you upload to Roblox once. Shown exactly as the tool wrote it.</td>
-    <td valign="top"><b>448 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
+    <td valign="top"><b>458 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
   </tr>
 </table>
 
@@ -277,12 +277,12 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 ## Project status
 
-RGblox **0.1.0** is its first release ([changelog](CHANGELOG.md)). Here is exactly what has been proven, and how:
+RGblox **0.2.0** is its current release ([changelog](CHANGELOG.md)). Here is exactly what has been proven, and how:
 
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **448 automated tests**, run in CI on every pull request |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **458 automated tests**, run in CI on every pull request |
 | **Measured with a model** | Whether Claude loads the right skill and follows it, on a small fixture game with mocked tools | **258 trigger + 24 outcome evals**, run with `claude plugin eval` (not in CI; results in [`evals/README.md`](evals/README.md)) |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
@@ -413,7 +413,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-025) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-027) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -443,7 +443,9 @@ flowchart LR
 [022 Icon palette](docs/adr/ADR-022-icon-palette.md) ·
 [023 Icon atlas planning and the cell cache](docs/adr/ADR-023-icon-render-planning-and-cell-cache.md) ·
 [024 Potion and sword models, golden icon cells](docs/adr/ADR-024-potion-sword-models-and-golden-icon-cells.md) ·
-[025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md)
+[025 Eval workspace and trigger-first descriptions](docs/adr/ADR-025-eval-workspace-and-trigger-first-descriptions.md) ·
+[026 VFX impact timing and a timeline-aware particle peak](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md) ·
+[027 AGENTS.md and the smallest correct change](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)
 
 </details>
 
@@ -457,7 +459,7 @@ npm run typecheck
 npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 448 tests
+npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 458 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs
@@ -467,7 +469,7 @@ agy plugin validate --json plugins/rgblox
 node scripts/readme-evidence.mjs      # Re-record docs/evidence/headless (needs Lune; Playwright to re-render the PNGs)
 ```
 
-`node packages/mcp-server/scripts/install-tools.mjs <dir>` installs the pinned toolchain (sha256-checked) on Linux x86_64. Contribution rules are in [`CLAUDE.md`](CLAUDE.md).
+`node packages/mcp-server/scripts/install-tools.mjs <dir>` installs the pinned toolchain (sha256-checked) on Linux x86_64. Contribution rules are in [`AGENTS.md`](AGENTS.md) (Claude Code reads it through `CLAUDE.md`) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 </details>
 

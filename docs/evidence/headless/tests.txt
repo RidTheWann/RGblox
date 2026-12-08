@@ -1,6 +1,6 @@
-# tests 448
-# suites 94
-# pass 448
+# tests 458
+# suites 95
+# pass 458
 # fail 0
 # cancelled 0
 # skipped 0
@@ -41,6 +41,7 @@ ok  verify_static ladder with the real toolchain
 ok  PostToolUse format hook
 ok  anim engine
 ok  vfx engine
+ok  vfx QA peak particles (timeline-aware)
 ok  motion tools
 ok  Luau runtimes
 ok  rojo build of every builder output

@@ -4,8 +4,21 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.2.0 (2026-12-08)
 
+- **VFX**: VFX QA's peak particles follow the timeline: bursts at different times add up while their particles live,
+  looping `every` bursts repeat, and rate emitters count only while enabled; `peakByQuality` gives the peak per
+  quality tier for phones ([ADR-026](docs/adr/ADR-026-vfx-impact-timing-and-timeline-aware-peak.md)). `fireworks` was
+  under-counted (71 of 145). Flashes reach full size on the first frame and rings expand with ease-out in every preset
+  built on them; `hit-spark` gains a readable ring, `slash-arc` a white-hot core and a tail-first dissolve with no
+  leftover sliver, `impact-shockwave` a contact flash, echo ring and delayed dust, `explosion` smoke that swells behind
+  the fire, `energy-beam` impact sparks on its moving end (`followTarget` on a point particle emitter), and
+  `dash-trail` the spark streaks its description promised. Rebuild written templates to pick these up. How they look
+  in Studio is unverified (VERIFY steps 14.2, 14.4, 14.6, 14.7).
+- **Contributors**: the repository's rules live in `AGENTS.md`, read by Google Antigravity directly and by Claude Code
+  through `CLAUDE.md`, with an engineering policy: correctness and safety first, then the simplest change that
+  delivers the whole request at specialist quality ([ADR-027](docs/adr/ADR-027-agents-md-and-smallest-correct-change.md)).
+  The `vfx` skill says an upgrade covers every variant it names.
 - **Icons**: a ninth icon finish, `render` ([ADR-019](docs/adr/ADR-019-offline-3d-icon-renderer.md)): an offline 3D
   renderer with hand-built models of the 37 content icons, studio light, soft shading, materials and no outline, aimed
   at the look of ForgeGUI's item icons within the bands measured in

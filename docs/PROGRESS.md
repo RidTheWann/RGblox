@@ -219,7 +219,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (448 tests with the full toolchain, 0 skipped, on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (458 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
@@ -363,3 +363,16 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   skill descriptions and bodies, the prompt hook, `rgblox_status.guard_note` and the guard's ask reason.
   Nothing here was checked in Studio (VERIFY steps 15, 16, 17, 17.5 and 17.6). 448 tests, 0 skipped; 258 trigger
   and 24 outcome eval cases.
+- 2026-12-08: Focused VFX quality upgrade at the owner's request ("RGblox - Focused VFX Quality Upgrade"; ADR-026),
+  all in `src/core/vfx.ts`, no new tools, presets or runtime code. VFX QA's peak particles now follow the timeline:
+  bursts at different times add while their particles live, `every` repeats in loops, rate emitters count only while
+  enabled, plus `peakByQuality` per tier (`fireworks` was under-counted at 71 of 145). The shared `FLASH` hits full
+  size on the first frame and `RING` expands with ease-out; `hit-spark` gains a readable ring, `slash-arc` a white
+  core and a tail-first dissolve with no leftover sliver, `impact-shockwave` a contact flash, echo ring and delayed
+  dust, `explosion` smoke that swells behind the fire, `energy-beam` impact sparks on its moving end, `dash-trail`
+  the speed sparks its description promised. Nothing here was checked in Studio (no Studio was reachable): VERIFY
+  steps 14.2, 14.4, 14.6 and 14.7. 458 tests, 0 skipped; headless proof re-recorded.
+- 2026-12-08: Release 0.2.0 at the owner's request ("merge and upgrade the version" once CI is green): `VERSION`,
+  `package.json` and the Antigravity manifest say `0.2.0`, the Claude Code manifest `0.2.0+<hash>`; `CHANGELOG.md`
+  lists the changes since 0.1.0 (icons, GUI modals, `game-ui-pipeline`, hooks, evals, VFX and the contributor policy,
+  ADR-019 to ADR-027). Tag and GitHub release wait for the owner's approval, as for 0.1.0 (ADR-018).

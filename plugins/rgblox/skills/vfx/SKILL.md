@@ -26,7 +26,9 @@ scales and cleans it up.
 3. Dry run: `preset` (+ `variant` for `mutation-aura`), `palette`, `scale` (0.05-20), `intensity` (0.1-4); or a custom
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
 4. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
-   system's QA grade, emitters, lights and peak particles, and that `write: true` with the same arguments writes it.
+   system's QA grade, emitters, lights and peak particles (`peakByQuality.low` for phones), and that `write: true`
+   with the same arguments writes it. Grade `A` is a technical check, not proof the effect looks right: say the
+   visual acceptance below is still to be checked in Play.
    Then `write: true` once the user wants the files. Output `src/shared/VFX/<Name>.model.json` (or a `--!strict` Luau
    builder in script-sync projects) plus `src/shared/RGblox/VfxPlayer.luau`.
 5. Play it from code (`references/vfxplayer-runtime.md`): `VfxPlayer.play("hit-spark", part, { scale = 1 })`. Play
@@ -79,9 +81,17 @@ Built-in particle textures are a short list. `vfx_build mode="textures"` renders
 
 - Layer like a film effect: a short bright core (flash, 0.05-0.15 s), secondary sparks or debris, a slow tail
   (smoke, embers), one light flash, optional shake. Readability beats particle count.
+- Stage layers in time: flash, ring and sparks on the hit (`t` 0); dust and smoke 0.04-0.1 s later, fading in from
+  transparent with a negative `zOffset` so they sit behind the fire. An echo is a second `burst` of the same emitter.
+- Dissolve, never pop: tween a beam's `Width0` and `Width1` to 0 before its `disable` event (tween only to 0:
+  timeline targets are not scaled). Thin a slash's tail before its leading edge so it reads as a swing.
 - Additive glow: `lightEmission` near 1, `lightInfluence` 0. Smoke: `lightEmission` 0, `lightInfluence` near 1.
 - Size curves grow then fade; transparency curves start near 0 and end at 1. Never pop out at full opacity.
 - Use `palette` instead of editing colors per emitter, so one preset serves every team, element or rarity.
+- An upgrade covers everything it names: "upgrade all mutation VFX" means every `mutation-aura` variant the game uses,
+  each reworked with the craft in these rules (layers, timing, motion, colour hierarchy, its own signature) through
+  `system` overrides, not a recolour. Report each one with its QA grade and peak, and say its look still needs a Play
+  check.
 - Budget: under about 400 live particles per system on phones, at most 2 lights, no shadows, 10 emitters at most.
 - Streaks: with `orientation: "VelocityParallel"` use a negative `squash`; a positive one squeezes the particle along
   its travel. Wind: `windAffectsDrag` needs a `drag` above 0, and drag slows falling particles, so add downward
@@ -108,6 +118,18 @@ Built-in particle textures are a short list. `vfx_build mode="textures"` renders
 | `wind-without-drag` | warning | `windAffectsDrag` needs `drag` above 0 |
 
 Score: 100 minus 20 per error and 6 per warning; ship grade `A`. `mode="inspect"` re-checks a `.model.json`.
+The peak follows the timeline: bursts at different times add while their particles live, `every` repeats in loops,
+and rate emitters count only while enabled. `peakByQuality` gives it per tier.
+
+## Visual acceptance (Play mode, separate from QA)
+
+Burst emitters show nothing in Edit mode; check through `VfxPlayer` in Play. Unchecked items stay unverified.
+
+- The hit lands on the first frame (flash at full size), then layers follow in order and fade; nothing pops off.
+- Direction reads: slashes thin along the swing, sparks and streaks fly with the action, not up by default.
+- Readable from the side, above and behind, at about 10 and 60 studs, on a dark and a bright background.
+- It does not hide the character or the target for longer than the hit; lights flash briefly, never white out.
+- On `setQuality("low")` it still reads; a loop stops cleanly with `handle.stop()` and `activeCount()` returns to 0.
 
 ## Safety
 
