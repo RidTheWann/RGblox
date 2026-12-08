@@ -372,3 +372,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   dust, `explosion` smoke that swells behind the fire, `energy-beam` impact sparks on its moving end, `dash-trail`
   the speed sparks its description promised. Nothing here was checked in Studio (no Studio was reachable): VERIFY
   steps 14.2, 14.4, 14.6 and 14.7. 458 tests, 0 skipped; headless proof re-recorded.
+- 2026-12-08: Release 0.2.0 at the owner's request ("merge and upgrade the version" once CI is green): `VERSION`,
+  `package.json` and the Antigravity manifest say `0.2.0`, the Claude Code manifest `0.2.0+<hash>`; `CHANGELOG.md`
+  lists the changes since 0.1.0 (icons, GUI modals, `game-ui-pipeline`, hooks, evals, VFX and the contributor policy,
+  ADR-019 to ADR-027). Tag and GitHub release wait for the owner's approval, as for 0.1.0 (ADR-018).
