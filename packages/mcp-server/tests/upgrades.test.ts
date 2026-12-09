@@ -471,6 +471,28 @@ print(require("@lune/serde").encode("json", {
     }
   });
 
+  it("builder dry runs return QA and counts without the compiled tree (ADR-036 B1)", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no Studio"); } });
+      const dryRuns: Array<[string, Record<string, unknown>]> = [
+        ["model_build", { template: "stylized-weapon", format: "model.json" }],
+        ["world_build", { biome: "tropical-island", format: "model.json" }],
+        ["vfx_build", { preset: "burn", format: "model.json" }],
+        ["gui_build", { template: "hud", format: "model.json" }],
+      ];
+      for (const [tool, args] of dryRuns) {
+        const dry = parseResult(await call(tool, args));
+        assert.equal(dry.isError, false, `${tool}: ${dry.summary}`);
+        assert.equal(dry.data.dry_run, true, tool);
+        assert.equal(dry.data.model, undefined, `${tool}: no tree in a dry run`);
+        assert.ok(dry.data.qa, `${tool}: the QA stays`);
+      }
+    } finally {
+      cleanup(dir);
+    }
+  });
+
   it("model_build format=procedural writes the ProceduralModel into the map", async () => {
     const dir = copyFixture("native-basic");
     try {
@@ -804,8 +826,10 @@ describe("vfx_build: generated particle texture sheets (ADR-016)", () => {
       assert.ok(existsSync(join(dir, "assets/vfx/textures/flame.png")));
       const rec = parseResult(await call("vfx_build", { mode: "textures", texture: "flame", asset: "rbxassetid://4242", write: true }));
       assert.equal(rec.isError, false, rec.summary);
-      const built = parseResult(await call("vfx_build", { preset: "burn" }));
-      const flames = nodesOf(built.data.model as RojoModelNode).find((n) => n.name === "Flames")!;
+      const built = parseResult(await call("vfx_build", { preset: "burn", write: true }));
+      assert.equal(built.isError, false, built.summary);
+      const written = JSON.parse(readFileSync(join(dir, built.data.file as string), "utf8")) as RojoModelNode;
+      const flames = nodesOf(written).find((n) => n.name === "Flames")!;
       assert.equal(flames.properties?.Texture, "rbxassetid://4242");
       writeFileSync(join(dir, "assets/vfx/textures/ring.png"), "not ours");
       rmSync(join(dir, "assets/vfx/textures/vfx-textures.json"));
