@@ -40,9 +40,9 @@ var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__
   mod
 ));
 
-// node_modules/ajv/dist/compile/codegen/code.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -194,9 +194,9 @@ var require_code = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/codegen/scope.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -339,9 +339,9 @@ var require_scope = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/codegen/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1059,9 +1059,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/util.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "node_modules/ajv/dist/compile/util.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1226,9 +1226,9 @@ var require_util = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/names.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "node_modules/ajv/dist/compile/names.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1265,9 +1265,9 @@ var require_names = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/errors.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "node_modules/ajv/dist/compile/errors.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1387,9 +1387,9 @@ var require_errors = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/boolSchema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1438,9 +1438,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/rules.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "node_modules/ajv/dist/compile/rules.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1469,9 +1469,9 @@ var require_rules = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/applicability.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1492,9 +1492,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/dataType.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1676,9 +1676,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/defaults.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1713,9 +1713,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/code.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1846,9 +1846,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/keyword.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -1964,9 +1964,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/subschema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2047,9 +2047,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// node_modules/fast-deep-equal/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "node_modules/fast-deep-equal/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2082,9 +2082,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// node_modules/json-schema-traverse/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "node_modules/json-schema-traverse/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2170,9 +2170,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/resolve.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2326,9 +2326,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2834,9 +2834,9 @@ var require_validate = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/validation_error.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2850,9 +2850,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/ref_error.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2867,9 +2867,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "node_modules/ajv/dist/compile/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -2991,7 +2991,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve12.call(this, root, ref);
+      let _sch = resolve13.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3018,7 +3018,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve12(root, ref) {
+    function resolve13(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3091,9 +3091,9 @@ var require_compile = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/refs/data.json
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3110,9 +3110,9 @@ var require_data = __commonJS({
   }
 });
 
-// node_modules/fast-uri/lib/utils.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3644,9 +3644,9 @@ var require_utils = __commonJS({
   }
 });
 
-// node_modules/fast-uri/lib/schemes.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3855,9 +3855,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// node_modules/fast-uri/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "node_modules/fast-uri/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -3882,7 +3882,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve12(baseURI, relativeURI, options) {
+    function resolve13(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -3918,50 +3918,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative7, options, skipNormalization) {
+    function resolveComponent(base, relative9, options, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
         base = parse3(serialize(base, options), options);
-        relative7 = parse3(serialize(relative7, options), options);
+        relative9 = parse3(serialize(relative9, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative7.scheme) {
-        target2.scheme = relative7.scheme;
-        target2.userinfo = relative7.userinfo;
-        target2.host = relative7.host;
-        target2.port = relative7.port;
-        target2.path = removeDotSegments(relative7.path || "");
-        target2.query = relative7.query;
+      if (!options.tolerant && relative9.scheme) {
+        target2.scheme = relative9.scheme;
+        target2.userinfo = relative9.userinfo;
+        target2.host = relative9.host;
+        target2.port = relative9.port;
+        target2.path = removeDotSegments(relative9.path || "");
+        target2.query = relative9.query;
       } else {
-        if (relative7.userinfo !== void 0 || relative7.host !== void 0 || relative7.port !== void 0) {
-          target2.userinfo = relative7.userinfo;
-          target2.host = relative7.host;
-          target2.port = relative7.port;
-          target2.path = removeDotSegments(relative7.path || "");
-          target2.query = relative7.query;
+        if (relative9.userinfo !== void 0 || relative9.host !== void 0 || relative9.port !== void 0) {
+          target2.userinfo = relative9.userinfo;
+          target2.host = relative9.host;
+          target2.port = relative9.port;
+          target2.path = removeDotSegments(relative9.path || "");
+          target2.query = relative9.query;
         } else {
-          if (!relative7.path) {
+          if (!relative9.path) {
             target2.path = base.path;
-            if (relative7.query !== void 0) {
-              target2.query = relative7.query;
+            if (relative9.query !== void 0) {
+              target2.query = relative9.query;
             } else {
               target2.query = base.query;
             }
           } else {
-            if (relative7.path[0] === "/") {
-              target2.path = removeDotSegments(relative7.path);
+            if (relative9.path[0] === "/") {
+              target2.path = removeDotSegments(relative9.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target2.path = "/" + relative7.path;
+                target2.path = "/" + relative9.path;
               } else if (!base.path) {
-                target2.path = relative7.path;
+                target2.path = relative9.path;
               } else {
-                target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative7.path;
+                target2.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative9.path;
               }
               target2.path = base.scheme === void 0 && !baseHasAuthority && target2.path[0] !== "/" ? removeDotSegmentsRelative(target2.path) : removeDotSegments(target2.path);
             }
-            target2.query = relative7.query;
+            target2.query = relative9.query;
           }
           target2.userinfo = base.userinfo;
           target2.host = base.host;
@@ -3969,7 +3969,7 @@ var require_fast_uri = __commonJS({
         }
         target2.scheme = base.scheme;
       }
-      target2.fragment = relative7.fragment;
+      target2.fragment = relative9.fragment;
       return target2;
     }
     function equal(uriA, uriB, options) {
@@ -4273,7 +4273,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve12,
+      resolve: resolve13,
       resolveComponent,
       equal,
       serialize,
@@ -4285,9 +4285,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/uri.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4296,9 +4296,9 @@ var require_uri = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/core.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "node_modules/ajv/dist/core.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -4907,9 +4907,9 @@ var require_core = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/id.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -4922,9 +4922,9 @@ var require_id = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/ref.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5044,9 +5044,9 @@ var require_ref = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5065,9 +5065,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5097,9 +5097,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5125,9 +5125,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/ucs2length.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str2) {
@@ -5151,9 +5151,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5183,9 +5183,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/pattern.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5220,9 +5220,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5249,9 +5249,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/required.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5331,9 +5331,9 @@ var require_required = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5360,9 +5360,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/equal.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5371,9 +5371,9 @@ var require_equal = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5438,9 +5438,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/const.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5467,9 +5467,9 @@ var require_const = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/enum.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5516,9 +5516,9 @@ var require_enum = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5554,9 +5554,9 @@ var require_validation = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5607,9 +5607,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/items.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5664,9 +5664,9 @@ var require_items = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5681,9 +5681,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5716,9 +5716,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/contains.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5810,9 +5810,9 @@ var require_contains = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -5904,9 +5904,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5947,9 +5947,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6053,9 +6053,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/properties.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6111,9 +6111,9 @@ var require_properties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6185,9 +6185,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/not.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6216,9 +6216,9 @@ var require_not = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6233,9 +6233,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6291,9 +6291,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6318,9 +6318,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/if.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6387,9 +6387,9 @@ var require_if = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6405,9 +6405,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6453,9 +6453,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/format/format.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6543,9 +6543,9 @@ var require_format = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/format/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6554,9 +6554,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/metadata.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6577,9 +6577,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/draft7.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6599,9 +6599,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/discriminator/types.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6613,9 +6613,9 @@ var require_types = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/discriminator/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6718,9 +6718,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/refs/json-schema-draft-07.json
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6875,9 +6875,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/ajv.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "node_modules/ajv/dist/ajv.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -6945,9 +6945,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/formats.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "node_modules/ajv-formats/dist/formats.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7148,9 +7148,9 @@ var require_formats = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/limit.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "node_modules/ajv-formats/dist/limit.js"(exports) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7220,9 +7220,9 @@ var require_limit = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7236,8 +7236,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list, formats, exportName);
+      const list2 = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list2, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -7249,11 +7249,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs, exportName) {
+    function addFormats(ajv, list2, fs, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list)
+      for (const f of list2)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -7262,9 +7262,9 @@ var require_dist = __commonJS({
   }
 });
 
-// node_modules/isexe/windows.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/windows.js
 var require_windows = __commonJS({
-  "node_modules/isexe/windows.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/windows.js"(exports, module) {
     module.exports = isexe;
     isexe.sync = sync;
     var fs = __require("fs");
@@ -7302,9 +7302,9 @@ var require_windows = __commonJS({
   }
 });
 
-// node_modules/isexe/mode.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/mode.js
 var require_mode = __commonJS({
-  "node_modules/isexe/mode.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/mode.js"(exports, module) {
     module.exports = isexe;
     isexe.sync = sync;
     var fs = __require("fs");
@@ -7317,9 +7317,9 @@ var require_mode = __commonJS({
       return checkStat(fs.statSync(path), options);
     }
     function checkStat(stat, options) {
-      return stat.isFile() && checkMode(stat, options);
+      return stat.isFile() && checkMode2(stat, options);
     }
-    function checkMode(stat, options) {
+    function checkMode2(stat, options) {
       var mod = stat.mode;
       var uid = stat.uid;
       var gid = stat.gid;
@@ -7335,9 +7335,9 @@ var require_mode = __commonJS({
   }
 });
 
-// node_modules/isexe/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/index.js
 var require_isexe = __commonJS({
-  "node_modules/isexe/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/isexe/index.js"(exports, module) {
     var fs = __require("fs");
     var core;
     if (process.platform === "win32" || global.TESTING_WINDOWS) {
@@ -7356,12 +7356,12 @@ var require_isexe = __commonJS({
         if (typeof Promise !== "function") {
           throw new TypeError("callback not provided");
         }
-        return new Promise(function(resolve12, reject) {
+        return new Promise(function(resolve13, reject) {
           isexe(path, options || {}, function(er, is) {
             if (er) {
               reject(er);
             } else {
-              resolve12(is);
+              resolve13(is);
             }
           });
         });
@@ -7390,9 +7390,9 @@ var require_isexe = __commonJS({
   }
 });
 
-// node_modules/which/which.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/which/which.js
 var require_which = __commonJS({
-  "node_modules/which/which.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/which/which.js"(exports, module) {
     var isWindows = process.platform === "win32" || process.env.OSTYPE === "cygwin" || process.env.OSTYPE === "msys";
     var path = __require("path");
     var COLON = isWindows ? ";" : ":";
@@ -7427,27 +7427,27 @@ var require_which = __commonJS({
         opt = {};
       const { pathEnv, pathExt, pathExtExe } = getPathInfo(cmd, opt);
       const found = [];
-      const step = (i) => new Promise((resolve12, reject) => {
+      const step = (i) => new Promise((resolve13, reject) => {
         if (i === pathEnv.length)
-          return opt.all && found.length ? resolve12(found) : reject(getNotFoundError(cmd));
+          return opt.all && found.length ? resolve13(found) : reject(getNotFoundError(cmd));
         const ppRaw = pathEnv[i];
         const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
         const pCmd = path.join(pathPart, cmd);
         const p = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
-        resolve12(subStep(p, i, 0));
+        resolve13(subStep(p, i, 0));
       });
-      const subStep = (p, i, ii) => new Promise((resolve12, reject) => {
+      const subStep = (p, i, ii) => new Promise((resolve13, reject) => {
         if (ii === pathExt.length)
-          return resolve12(step(i + 1));
+          return resolve13(step(i + 1));
         const ext = pathExt[ii];
         isexe(p + ext, { pathExt: pathExtExe }, (er, is) => {
           if (!er && is) {
             if (opt.all)
               found.push(p + ext);
             else
-              return resolve12(p + ext);
+              return resolve13(p + ext);
           }
-          return resolve12(subStep(p, i, ii + 1));
+          return resolve13(subStep(p, i, ii + 1));
         });
       });
       return cb ? step(0).then((res) => cb(null, res), cb) : step(0);
@@ -7486,9 +7486,9 @@ var require_which = __commonJS({
   }
 });
 
-// node_modules/path-key/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/path-key/index.js
 var require_path_key = __commonJS({
-  "node_modules/path-key/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/path-key/index.js"(exports, module) {
     "use strict";
     var pathKey2 = (options = {}) => {
       const environment = options.env || process.env;
@@ -7503,9 +7503,9 @@ var require_path_key = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/lib/util/resolveCommand.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/resolveCommand.js
 var require_resolveCommand = __commonJS({
-  "node_modules/cross-spawn/lib/util/resolveCommand.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/resolveCommand.js"(exports, module) {
     "use strict";
     var path = __require("path");
     var which2 = require_which();
@@ -7549,9 +7549,9 @@ var require_resolveCommand = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/lib/util/escape.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/escape.js
 var require_escape = __commonJS({
-  "node_modules/cross-spawn/lib/util/escape.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/escape.js"(exports, module) {
     "use strict";
     var metaCharsRegExp = /([()\][!^"`<>&|;, *?])/g;
     var lineBreakRegExp = /[\r\n]/;
@@ -7607,17 +7607,17 @@ var require_escape = __commonJS({
   }
 });
 
-// node_modules/shebang-regex/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/shebang-regex/index.js
 var require_shebang_regex = __commonJS({
-  "node_modules/shebang-regex/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/shebang-regex/index.js"(exports, module) {
     "use strict";
     module.exports = /^#!(.*)/;
   }
 });
 
-// node_modules/shebang-command/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/shebang-command/index.js
 var require_shebang_command = __commonJS({
-  "node_modules/shebang-command/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/shebang-command/index.js"(exports, module) {
     "use strict";
     var shebangRegex = require_shebang_regex();
     module.exports = (string4 = "") => {
@@ -7635,9 +7635,9 @@ var require_shebang_command = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/lib/util/readShebang.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/readShebang.js
 var require_readShebang = __commonJS({
-  "node_modules/cross-spawn/lib/util/readShebang.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/util/readShebang.js"(exports, module) {
     "use strict";
     var fs = __require("fs");
     var shebangCommand = require_shebang_command();
@@ -7663,9 +7663,9 @@ var require_readShebang = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/lib/parse.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/parse.js
 var require_parse = __commonJS({
-  "node_modules/cross-spawn/lib/parse.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/parse.js"(exports, module) {
     "use strict";
     var path = __require("path");
     var resolveCommand = require_resolveCommand();
@@ -7739,9 +7739,9 @@ var require_parse = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/lib/enoent.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/enoent.js
 var require_enoent = __commonJS({
-  "node_modules/cross-spawn/lib/enoent.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/lib/enoent.js"(exports, module) {
     "use strict";
     var isWin = process.platform === "win32";
     function notFoundError(original, syscall) {
@@ -7789,9 +7789,9 @@ var require_enoent = __commonJS({
   }
 });
 
-// node_modules/cross-spawn/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/index.js
 var require_cross_spawn = __commonJS({
-  "node_modules/cross-spawn/index.js"(exports, module) {
+  "../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/cross-spawn/index.js"(exports, module) {
     "use strict";
     var cp = __require("child_process");
     var parse3 = require_parse();
@@ -7816,7 +7816,7 @@ var require_cross_spawn = __commonJS({
   }
 });
 
-// node_modules/zod/v3/helpers/util.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -7950,7 +7950,7 @@ var getParsedType = (data) => {
   }
 };
 
-// node_modules/zod/v3/ZodError.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -8079,7 +8079,7 @@ ZodError.create = (issues) => {
   return error62;
 };
 
-// node_modules/zod/v3/locales/en.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -8182,13 +8182,13 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default = errorMap;
 
-// node_modules/zod/v3/errors.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function getErrorMap() {
   return overrideErrorMap;
 }
 
-// node_modules/zod/v3/helpers/parseUtil.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path, errorMaps, issueData } = params;
   const fullPath = [...path, ...issueData.path || []];
@@ -8297,14 +8297,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// node_modules/zod/v3/helpers/errorUtil.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// node_modules/zod/v3/types.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path, key) {
     this._cachedPath = [];
@@ -11711,7 +11711,7 @@ var nullableType = ZodNullable.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
 
-// node_modules/zod/v4/core/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -12028,7 +12028,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// node_modules/zod/v4/core/util.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -12884,7 +12884,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// node_modules/zod/v4/core/core.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -13006,7 +13006,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// node_modules/zod/v4/core/errors.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -13198,7 +13198,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// node_modules/zod/v4/core/parse.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -13358,7 +13358,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// node_modules/zod/v4/core/regexes.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -13530,7 +13530,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// node_modules/zod/v4/core/checks.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -14006,7 +14006,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// node_modules/zod/v4/core/doc.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -14047,14 +14047,14 @@ ${content.join("\n")}
   }
 };
 
-// node_modules/zod/v4/core/versions.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// node_modules/zod/v4/core/schemas.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -16496,7 +16496,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// node_modules/zod/v4/core/memoizer.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -16515,7 +16515,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve12) {
+function isRecursive(inst, stack, resolve13) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -16525,7 +16525,7 @@ function isRecursive(inst, stack, resolve12) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve12);
+      const answer = isRecursive(child, stack, resolve13);
       if (answer > result)
         result = answer;
     }
@@ -16536,7 +16536,7 @@ function isRecursive(inst, stack, resolve12) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve13) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -16600,7 +16600,7 @@ function isRecursive(inst, stack, resolve12) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve12 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve13 ? inst._zod.innerType : void 0);
       merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -16773,7 +16773,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// node_modules/zod/v4/locales/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -16841,7 +16841,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// node_modules/zod/v4/locales/ar.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -16907,16 +16907,16 @@ var error = () => {
         return `\u0627\u062E\u062A\u064A\u0627\u0631 \u063A\u064A\u0631 \u0645\u0642\u0628\u0648\u0644: \u064A\u062A\u0648\u0642\u0639 \u0627\u0646\u062A\u0642\u0627\u0621 \u0623\u062D\u062F \u0647\u0630\u0647 \u0627\u0644\u062E\u064A\u0627\u0631\u0627\u062A: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return ` \u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0623\u0646 \u062A\u0643\u0648\u0646 ${issue2.origin ?? "\u0627\u0644\u0642\u064A\u0645\u0629"} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "\u0639\u0646\u0635\u0631"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return ` \u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0623\u0646 \u062A\u0643\u0648\u0646 ${issue2.origin ?? "\u0627\u0644\u0642\u064A\u0645\u0629"} ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "\u0639\u0646\u0635\u0631"}`;
         return `\u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0623\u0646 \u062A\u0643\u0648\u0646 ${issue2.origin ?? "\u0627\u0644\u0642\u064A\u0645\u0629"} ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0623\u0635\u063A\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0644\u0640 ${issue2.origin} \u0623\u0646 \u064A\u0643\u0648\u0646 ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0623\u0635\u063A\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0644\u0640 ${issue2.origin} \u0623\u0646 \u064A\u0643\u0648\u0646 ${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u0623\u0635\u063A\u0631 \u0645\u0646 \u0627\u0644\u0644\u0627\u0632\u0645: \u064A\u0641\u062A\u0631\u0636 \u0644\u0640 ${issue2.origin} \u0623\u0646 \u064A\u0643\u0648\u0646 ${adj} ${issue2.minimum.toString()}`;
       }
@@ -16953,7 +16953,7 @@ function ar_default() {
   };
 }
 
-// node_modules/zod/v4/locales/az.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -17019,16 +17019,16 @@ var error2 = () => {
         return `Yanl\u0131\u015F se\xE7im: a\u015Fa\u011F\u0131dak\u0131lardan biri olmal\u0131d\u0131r: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\xC7ox b\xF6y\xFCk: g\xF6zl\u0259nil\u0259n ${issue2.origin ?? "d\u0259y\u0259r"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "element"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\xC7ox b\xF6y\xFCk: g\xF6zl\u0259nil\u0259n ${issue2.origin ?? "d\u0259y\u0259r"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "element"}`;
         return `\xC7ox b\xF6y\xFCk: g\xF6zl\u0259nil\u0259n ${issue2.origin ?? "d\u0259y\u0259r"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\xC7ox ki\xE7ik: g\xF6zl\u0259nil\u0259n ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\xC7ox ki\xE7ik: g\xF6zl\u0259nil\u0259n ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         return `\xC7ox ki\xE7ik: g\xF6zl\u0259nil\u0259n ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
@@ -17064,7 +17064,7 @@ function az_default() {
   };
 }
 
-// node_modules/zod/v4/locales/be.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -17182,21 +17182,21 @@ var error3 = () => {
         return `\u041D\u044F\u043F\u0440\u0430\u0432\u0456\u043B\u044C\u043D\u044B \u0432\u0430\u0440\u044B\u044F\u043D\u0442: \u0447\u0430\u043A\u0430\u045E\u0441\u044F \u0430\u0434\u0437\u0456\u043D \u0437 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const maxValue = Number(issue2.maximum);
-          const unit = getBelarusianPlural(maxValue, sizing.unit.one, sizing.unit.few, sizing.unit.many);
-          return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u0432\u044F\u043B\u0456\u043A\u0456: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u044D\u043D\u043D\u0435"} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 ${sizing.verb} ${adj}${issue2.maximum.toString()} ${unit}`;
+          const unit = getBelarusianPlural(maxValue, sizing2.unit.one, sizing2.unit.few, sizing2.unit.many);
+          return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u0432\u044F\u043B\u0456\u043A\u0456: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u044D\u043D\u043D\u0435"} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${unit}`;
         }
         return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u0432\u044F\u043B\u0456\u043A\u0456: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u044D\u043D\u043D\u0435"} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 \u0431\u044B\u0446\u044C ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const minValue = Number(issue2.minimum);
-          const unit = getBelarusianPlural(minValue, sizing.unit.one, sizing.unit.few, sizing.unit.many);
-          return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u043C\u0430\u043B\u044B: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 ${sizing.verb} ${adj}${issue2.minimum.toString()} ${unit}`;
+          const unit = getBelarusianPlural(minValue, sizing2.unit.one, sizing2.unit.few, sizing2.unit.many);
+          return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u043C\u0430\u043B\u044B: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${unit}`;
         }
         return `\u0417\u0430\u043D\u0430\u0434\u0442\u0430 \u043C\u0430\u043B\u044B: \u0447\u0430\u043A\u0430\u043B\u0430\u0441\u044F, \u0448\u0442\u043E ${issue2.origin} \u043F\u0430\u0432\u0456\u043D\u043D\u0430 \u0431\u044B\u0446\u044C ${adj}${issue2.minimum.toString()}`;
       }
@@ -17233,7 +17233,7 @@ function be_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bg.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -17301,16 +17301,16 @@ var error4 = () => {
         return `\u041D\u0435\u0432\u0430\u043B\u0438\u0434\u043D\u0430 \u043E\u043F\u0446\u0438\u044F: \u043E\u0447\u0430\u043A\u0432\u0430\u043D\u043E \u0435\u0434\u043D\u043E \u043E\u0442 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0422\u0432\u044A\u0440\u0434\u0435 \u0433\u043E\u043B\u044F\u043C\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin ?? "\u0441\u0442\u043E\u0439\u043D\u043E\u0441\u0442"} \u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0422\u0432\u044A\u0440\u0434\u0435 \u0433\u043E\u043B\u044F\u043C\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin ?? "\u0441\u0442\u043E\u0439\u043D\u043E\u0441\u0442"} \u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0430"}`;
         return `\u0422\u0432\u044A\u0440\u0434\u0435 \u0433\u043E\u043B\u044F\u043C\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin ?? "\u0441\u0442\u043E\u0439\u043D\u043E\u0441\u0442"} \u0434\u0430 \u0431\u044A\u0434\u0435 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0422\u0432\u044A\u0440\u0434\u0435 \u043C\u0430\u043B\u043A\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin} \u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430 ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0422\u0432\u044A\u0440\u0434\u0435 \u043C\u0430\u043B\u043A\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin} \u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430 ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u0422\u0432\u044A\u0440\u0434\u0435 \u043C\u0430\u043B\u043A\u043E: \u043E\u0447\u0430\u043A\u0432\u0430 \u0441\u0435 ${issue2.origin} \u0434\u0430 \u0431\u044A\u0434\u0435 ${adj}${issue2.minimum.toString()}`;
       }
@@ -17359,7 +17359,7 @@ function bg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bn.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -17422,16 +17422,16 @@ var error5 = () => {
         return `\u0985\u09AC\u09C8\u09A7 \u0985\u09AA\u09B6\u09A8: ${joinValues(issue2.values, " | ")} \u098F\u09B0 \u09AE\u09A7\u09CD\u09AF\u09C7 \u098F\u0995\u099F\u09BF \u09AA\u09CD\u09B0\u09A4\u09CD\u09AF\u09BE\u09B6\u09BF\u09A4`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0985\u09A8\u09C7\u0995 \u09AC\u09A1\u09BC: ${issue2.origin ?? "\u09AE\u09BE\u09A8"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u098F\u09B2\u09BF\u09AE\u09C7\u09A8\u09CD\u099F"} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0985\u09A8\u09C7\u0995 \u09AC\u09A1\u09BC: ${issue2.origin ?? "\u09AE\u09BE\u09A8"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u098F\u09B2\u09BF\u09AE\u09C7\u09A8\u09CD\u099F"} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
         return `\u0985\u09A8\u09C7\u0995 \u09AC\u09A1\u09BC: ${issue2.origin ?? "\u09AE\u09BE\u09A8"} ${adj}${issue2.maximum.toString()} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0985\u09A8\u09C7\u0995 \u099B\u09CB\u099F: ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0985\u09A8\u09C7\u0995 \u099B\u09CB\u099F: ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
         }
         return `\u0985\u09A8\u09C7\u0995 \u099B\u09CB\u099F: ${issue2.origin} ${adj}${issue2.minimum.toString()} \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7`;
       }
@@ -17473,7 +17473,7 @@ function bn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ca.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -17539,16 +17539,16 @@ var error6 = () => {
         return `Opci\xF3 inv\xE0lida: s'esperava una de ${joinValues(issue2.values, " o ")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "com a m\xE0xim" : "menys de";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Massa gran: s'esperava que ${issue2.origin ?? "el valor"} contingu\xE9s ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elements"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Massa gran: s'esperava que ${issue2.origin ?? "el valor"} contingu\xE9s ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "elements"}`;
         return `Massa gran: s'esperava que ${issue2.origin ?? "el valor"} fos ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? "com a m\xEDnim" : "m\xE9s de";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Massa petit: s'esperava que ${issue2.origin} contingu\xE9s ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Massa petit: s'esperava que ${issue2.origin} contingu\xE9s ${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Massa petit: s'esperava que ${issue2.origin} fos ${adj} ${issue2.minimum.toString()}`;
       }
@@ -17587,7 +17587,7 @@ function ca_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ckb.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -17671,15 +17671,15 @@ var error7 = () => {
           return `\u0628\u06D5\u0647\u0627\u06A9\u06D5 \u0646\u0627\u062F\u0631\u0648\u0648\u0633\u062A\u06D5: \u0686\u0627\u0648\u06D5\u0695\u0648\u0627\u0646\u06A9\u0631\u0627\u0648\u06D5 ${stringifyPrimitive(issue2.values[0])} \u0628\u06CE\u062A`;
         return `\u0647\u06D5\u06B5\u0628\u0698\u0627\u0631\u062F\u06D5\u06CC \u0646\u0627\u062F\u0631\u0648\u0633\u062A: \u0686\u0627\u0648\u06D5\u0695\u0648\u0627\u0646\u06A9\u0631\u0627\u0648\u06D5 \u06CC\u06D5\u06A9\u06CE\u06A9 \u0628\u06CE\u062A \u0644\u06D5 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u0632\u06C6\u0631\u06D5\u0648\u06D5 ${issue2.maximum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u0632\u06C6\u0631\u06D5\u0648\u06D5 ${issue2.maximum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u0632\u06C6\u0631\u06D5\u0648\u06D5 ${issue2.maximum.toString()} \u0628\u06CE\u062A`;
       }
       case "too_small": {
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u06A9\u06D5\u0645\u06D5\u0648\u06D5 ${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u06A9\u06D5\u0645\u06D5\u0648\u06D5 ${issue2.minimum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u067E\u06CE\u0648\u06CC\u0633\u062A\u06D5 \u0628\u06D5 \u0644\u0627\u06CC\u06D5\u0646\u06CC \u06A9\u06D5\u0645\u06D5\u0648\u06D5 ${issue2.minimum.toString()} \u0628\u06CE\u062A`;
       }
       case "invalid_format": {
@@ -17720,7 +17720,7 @@ function ckb_default() {
   };
 }
 
-// node_modules/zod/v4/locales/cs.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -17790,17 +17790,17 @@ var error8 = () => {
         return `Neplatn\xE1 mo\u017Enost: o\u010Dek\xE1v\xE1na jedna z hodnot ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Hodnota je p\u0159\xEDli\u0161 velk\xE1: ${issue2.origin ?? "hodnota"} mus\xED m\xEDt ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "prvk\u016F"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Hodnota je p\u0159\xEDli\u0161 velk\xE1: ${issue2.origin ?? "hodnota"} mus\xED m\xEDt ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "prvk\u016F"}`;
         }
         return `Hodnota je p\u0159\xEDli\u0161 velk\xE1: ${issue2.origin ?? "hodnota"} mus\xED b\xFDt ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Hodnota je p\u0159\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED m\xEDt ${adj}${issue2.minimum.toString()} ${sizing.unit ?? "prvk\u016F"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Hodnota je p\u0159\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED m\xEDt ${adj}${issue2.minimum.toString()} ${sizing2.unit ?? "prvk\u016F"}`;
         }
         return `Hodnota je p\u0159\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED b\xFDt ${adj}${issue2.minimum.toString()}`;
       }
@@ -17837,7 +17837,7 @@ function cs_default() {
   };
 }
 
-// node_modules/zod/v4/locales/da.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -17910,18 +17910,18 @@ var error9 = () => {
         return `Ugyldigt valg: forventede en af f\xF8lgende ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing)
-          return `For stor: forventede ${origin ?? "value"} ${sizing.verb} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
+        if (sizing2)
+          return `For stor: forventede ${origin ?? "value"} ${sizing2.verb} ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "elementer"}`;
         return `For stor: forventede ${origin ?? "value"} havde ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing) {
-          return `For lille: forventede ${origin} ${sizing.verb} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        if (sizing2) {
+          return `For lille: forventede ${origin} ${sizing2.verb} ${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `For lille: forventede ${origin} havde ${adj} ${issue2.minimum.toString()}`;
       }
@@ -17958,7 +17958,7 @@ function da_default() {
   };
 }
 
-// node_modules/zod/v4/locales/de.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -18026,16 +18026,16 @@ var error10 = () => {
         return `Ung\xFCltige Option: erwartet eine von ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Zu gro\xDF: erwartet, dass ${issue2.origin ?? "Wert"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "Elemente"} hat`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Zu gro\xDF: erwartet, dass ${issue2.origin ?? "Wert"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "Elemente"} hat`;
         return `Zu gro\xDF: erwartet, dass ${issue2.origin ?? "Wert"} ${adj}${issue2.maximum.toString()} ist`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Zu klein: erwartet, dass ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} hat`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Zu klein: erwartet, dass ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} hat`;
         }
         return `Zu klein: erwartet, dass ${issue2.origin} ${adj}${issue2.minimum.toString()} ist`;
       }
@@ -18072,7 +18072,7 @@ function de_default() {
   };
 }
 
-// node_modules/zod/v4/locales/el.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -18138,16 +18138,16 @@ var error11 = () => {
         return `\u039C\u03B7 \u03AD\u03B3\u03BA\u03C5\u03C1\u03B7 \u03B5\u03C0\u03B9\u03BB\u03BF\u03B3\u03AE: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD \u03AD\u03BD\u03B1 \u03B1\u03C0\u03CC ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B5\u03B3\u03AC\u03BB\u03BF: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin ?? "\u03C4\u03B9\u03BC\u03AE"} \u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF\u03B1"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B5\u03B3\u03AC\u03BB\u03BF: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin ?? "\u03C4\u03B9\u03BC\u03AE"} \u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF\u03B1"}`;
         return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B5\u03B3\u03AC\u03BB\u03BF: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin ?? "\u03C4\u03B9\u03BC\u03AE"} \u03BD\u03B1 \u03B5\u03AF\u03BD\u03B1\u03B9 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B9\u03BA\u03C1\u03CC: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin} \u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9 ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B9\u03BA\u03C1\u03CC: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin} \u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9 ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u03A0\u03BF\u03BB\u03CD \u03BC\u03B9\u03BA\u03C1\u03CC: \u03B1\u03BD\u03B1\u03BC\u03B5\u03BD\u03CC\u03C4\u03B1\u03BD ${issue2.origin} \u03BD\u03B1 \u03B5\u03AF\u03BD\u03B1\u03B9 ${adj}${issue2.minimum.toString()}`;
       }
@@ -18185,7 +18185,7 @@ function el_default() {
   };
 }
 
-// node_modules/zod/v4/locales/en.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -18256,16 +18256,16 @@ var error12 = () => {
         return `Invalid option: expected one of ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.exact ? "exactly " : issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Too big: expected ${issue2.origin ?? "value"} to have ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elements"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Too big: expected ${issue2.origin ?? "value"} to have ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elements"}`;
         return `Too big: expected ${issue2.origin ?? "value"} to be ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.exact ? "exactly " : issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Too small: expected ${issue2.origin} to have ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Too small: expected ${issue2.origin} to have ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Too small: expected ${issue2.origin} to be ${adj}${issue2.minimum.toString()}`;
       }
@@ -18310,7 +18310,7 @@ function en_default2() {
   };
 }
 
-// node_modules/zod/v4/locales/eo.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -18379,16 +18379,16 @@ var error13 = () => {
         return `Nevalida opcio: atendi\u011Dis unu el ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Tro granda: atendi\u011Dis ke ${issue2.origin ?? "valoro"} havu ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementojn"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Tro granda: atendi\u011Dis ke ${issue2.origin ?? "valoro"} havu ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementojn"}`;
         return `Tro granda: atendi\u011Dis ke ${issue2.origin ?? "valoro"} havu ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Tro malgranda: atendi\u011Dis ke ${issue2.origin} havu ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Tro malgranda: atendi\u011Dis ke ${issue2.origin} havu ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Tro malgranda: atendi\u011Dis ke ${issue2.origin} estu ${adj}${issue2.minimum.toString()}`;
       }
@@ -18425,7 +18425,7 @@ function eo_default() {
   };
 }
 
-// node_modules/zod/v4/locales/es.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -18514,18 +18514,18 @@ var error14 = () => {
         return `Opci\xF3n inv\xE1lida: se esperaba una de ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing)
-          return `Demasiado grande: se esperaba que ${origin ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+        if (sizing2)
+          return `Demasiado grande: se esperaba que ${origin ?? "valor"} tuviera ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementos"}`;
         return `Demasiado grande: se esperaba que ${origin ?? "valor"} fuera ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing) {
-          return `Demasiado peque\xF1o: se esperaba que ${origin} tuviera ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        if (sizing2) {
+          return `Demasiado peque\xF1o: se esperaba que ${origin} tuviera ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Demasiado peque\xF1o: se esperaba que ${origin} fuera ${adj}${issue2.minimum.toString()}`;
       }
@@ -18562,7 +18562,7 @@ function es_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fa.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -18631,17 +18631,17 @@ var error15 = () => {
         return `\u06AF\u0632\u06CC\u0646\u0647 \u0646\u0627\u0645\u0639\u062A\u0628\u0631: \u0645\u06CC\u200C\u0628\u0627\u06CC\u0633\u062A \u06CC\u06A9\u06CC \u0627\u0632 ${joinValues(issue2.values, "|")} \u0645\u06CC\u200C\u0628\u0648\u062F`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u062E\u06CC\u0644\u06CC \u0628\u0632\u0631\u06AF: ${issue2.origin ?? "\u0645\u0642\u062F\u0627\u0631"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0639\u0646\u0635\u0631"} \u0628\u0627\u0634\u062F`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u062E\u06CC\u0644\u06CC \u0628\u0632\u0631\u06AF: ${issue2.origin ?? "\u0645\u0642\u062F\u0627\u0631"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0639\u0646\u0635\u0631"} \u0628\u0627\u0634\u062F`;
         }
         return `\u062E\u06CC\u0644\u06CC \u0628\u0632\u0631\u06AF: ${issue2.origin ?? "\u0645\u0642\u062F\u0627\u0631"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} \u0628\u0627\u0634\u062F`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u062E\u06CC\u0644\u06CC \u06A9\u0648\u0686\u06A9: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} ${sizing.unit} \u0628\u0627\u0634\u062F`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u062E\u06CC\u0644\u06CC \u06A9\u0648\u0686\u06A9: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u0628\u0627\u0634\u062F`;
         }
         return `\u062E\u06CC\u0644\u06CC \u06A9\u0648\u0686\u06A9: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} \u0628\u0627\u0634\u062F`;
       }
@@ -18682,7 +18682,7 @@ function fa_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fi.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -18752,17 +18752,17 @@ var error16 = () => {
         return `Virheellinen valinta: t\xE4ytyy olla yksi seuraavista: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Liian suuri: ${sizing.subject} t\xE4ytyy olla ${adj}${issue2.maximum.toString()} ${sizing.unit}`.trim();
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Liian suuri: ${sizing2.subject} t\xE4ytyy olla ${adj}${issue2.maximum.toString()} ${sizing2.unit}`.trim();
         }
         return `Liian suuri: arvon t\xE4ytyy olla ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Liian pieni: ${sizing.subject} t\xE4ytyy olla ${adj}${issue2.minimum.toString()} ${sizing.unit}`.trim();
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Liian pieni: ${sizing2.subject} t\xE4ytyy olla ${adj}${issue2.minimum.toString()} ${sizing2.unit}`.trim();
         }
         return `Liian pieni: arvon t\xE4ytyy olla ${adj}${issue2.minimum.toString()}`;
       }
@@ -18800,7 +18800,7 @@ function fi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -18885,16 +18885,16 @@ var error17 = () => {
         return `Option invalide : une valeur parmi ${joinValues(issue2.values, "|")} attendue`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Trop grand : ${TypeDictionary[issue2.origin] ?? "valeur"} doit ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\xE9l\xE9ment(s)"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Trop grand : ${TypeDictionary[issue2.origin] ?? "valeur"} doit ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\xE9l\xE9ment(s)"}`;
         return `Trop grand : ${TypeDictionary[issue2.origin] ?? "valeur"} doit \xEAtre ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Trop petit : ${TypeDictionary[issue2.origin] ?? "valeur"} doit ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Trop petit : ${TypeDictionary[issue2.origin] ?? "valeur"} doit ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         return `Trop petit : ${TypeDictionary[issue2.origin] ?? "valeur"} doit \xEAtre ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
@@ -18930,7 +18930,7 @@ function fr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr-CA.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -18996,16 +18996,16 @@ var error18 = () => {
         return `Option invalide : attendu l'une des valeurs suivantes ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "\u2264" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Trop grand : attendu que ${issue2.origin ?? "la valeur"} ait ${adj}${issue2.maximum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Trop grand : attendu que ${issue2.origin ?? "la valeur"} ait ${adj}${issue2.maximum.toString()} ${sizing2.unit}`;
         return `Trop grand : attendu que ${issue2.origin ?? "la valeur"} soit ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? "\u2265" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Trop petit : attendu que ${issue2.origin} ait ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Trop petit : attendu que ${issue2.origin} ait ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Trop petit : attendu que ${issue2.origin} soit ${adj}${issue2.minimum.toString()}`;
       }
@@ -19043,7 +19043,7 @@ function fr_CA_default() {
   };
 }
 
-// node_modules/zod/v4/locales/gu.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -19106,16 +19106,16 @@ var error19 = () => {
         return `\u0A85\u0AAE\u0ABE\u0AA8\u0ACD\u0AAF \u0AB5\u0ABF\u0A95\u0AB2\u0ACD\u0AAA: ${joinValues(issue2.values, " | ")} \u0AAE\u0ABE\u0AA7\u0ACD\u0AAF\u0AAE\u0AA5\u0AC0 \u0A8F\u0A95 \u0A85\u0AAA\u0AC7\u0A95\u0ACD\u0AB7\u0ABF\u0AA4`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0A96\u0AC2\u0AAC \u0AAE\u0ACB\u0A9F\u0AC1\u0A82: ${issue2.origin ?? "\u0AAE\u0AC2\u0AB2\u0ACD\u0AAF"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0A8F\u0AB2\u0ABF\u0AAE\u0AC7\u0AA8\u0ACD\u0A9F"} \u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0A96\u0AC2\u0AAC \u0AAE\u0ACB\u0A9F\u0AC1\u0A82: ${issue2.origin ?? "\u0AAE\u0AC2\u0AB2\u0ACD\u0AAF"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0A8F\u0AB2\u0ABF\u0AAE\u0AC7\u0AA8\u0ACD\u0A9F"} \u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F`;
         return `\u0A96\u0AC2\u0AAC \u0AAE\u0ACB\u0A9F\u0AC1\u0A82: ${issue2.origin ?? "\u0AAE\u0AC2\u0AB2\u0ACD\u0AAF"} ${adj}${issue2.maximum.toString()} \u0AB9\u0ACB\u0AB5\u0AC1\u0A82 \u0A9C\u0ACB\u0A88\u0A8F`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0A96\u0AC2\u0AAC \u0AA8\u0ABE\u0AA8\u0AC1\u0A82: ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} \u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0A96\u0AC2\u0AAC \u0AA8\u0ABE\u0AA8\u0AC1\u0A82: ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F`;
         }
         return `\u0A96\u0AC2\u0AAC \u0AA8\u0ABE\u0AA8\u0AC1\u0A82: ${issue2.origin} ${adj}${issue2.minimum.toString()} \u0AB9\u0ACB\u0AB5\u0AC1\u0A82 \u0A9C\u0ACB\u0A88\u0A8F`;
       }
@@ -19157,7 +19157,7 @@ function gu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/he.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -19272,10 +19272,10 @@ var error20 = () => {
         return `\u05E2\u05E8\u05DA \u05DC\u05D0 \u05EA\u05E7\u05D9\u05DF: \u05D4\u05D0\u05E4\u05E9\u05E8\u05D5\u05D9\u05D5\u05EA \u05D4\u05DE\u05EA\u05D0\u05D9\u05DE\u05D5\u05EA \u05D4\u05DF ${restValues} \u05D0\u05D5 ${lastValue}`;
       }
       case "too_big": {
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const subject = withDefinite(issue2.origin ?? "value");
         if (issue2.origin === "string") {
-          return `${sizing?.longLabel ?? "\u05D0\u05E8\u05D5\u05DA"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.maximum.toString()} ${sizing?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA" : "\u05DC\u05DB\u05DC \u05D4\u05D9\u05D5\u05EA\u05E8"}`.trim();
+          return `${sizing2?.longLabel ?? "\u05D0\u05E8\u05D5\u05DA"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.maximum.toString()} ${sizing2?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA" : "\u05DC\u05DB\u05DC \u05D4\u05D9\u05D5\u05EA\u05E8"}`.trim();
         }
         if (issue2.origin === "number") {
           const comparison = issue2.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue2.maximum}`;
@@ -19283,21 +19283,21 @@ var error20 = () => {
         }
         if (issue2.origin === "array" || issue2.origin === "set") {
           const verb = issue2.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
-          const comparison = issue2.inclusive ? `${issue2.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue2.maximum} ${sizing?.unit ?? ""}`;
+          const comparison = issue2.inclusive ? `${issue2.maximum} ${sizing2?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue2.maximum} ${sizing2?.unit ?? ""}`;
           return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
         }
         const adj = issue2.inclusive ? "<=" : "<";
         const be = verbFor(issue2.origin ?? "value");
-        if (sizing?.unit) {
-          return `${sizing.longLabel} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.maximum.toString()} ${sizing.unit}`;
+        if (sizing2?.unit) {
+          return `${sizing2.longLabel} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.maximum.toString()} ${sizing2.unit}`;
         }
-        return `${sizing?.longLabel ?? "\u05D2\u05D3\u05D5\u05DC"} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.maximum.toString()}`;
+        return `${sizing2?.longLabel ?? "\u05D2\u05D3\u05D5\u05DC"} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const subject = withDefinite(issue2.origin ?? "value");
         if (issue2.origin === "string") {
-          return `${sizing?.shortLabel ?? "\u05E7\u05E6\u05E8"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.minimum.toString()} ${sizing?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8" : "\u05DC\u05E4\u05D7\u05D5\u05EA"}`.trim();
+          return `${sizing2?.shortLabel ?? "\u05E7\u05E6\u05E8"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue2.minimum.toString()} ${sizing2?.unit ?? ""} ${issue2.inclusive ? "\u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8" : "\u05DC\u05E4\u05D7\u05D5\u05EA"}`.trim();
         }
         if (issue2.origin === "number") {
           const comparison = issue2.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue2.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue2.minimum}`;
@@ -19309,15 +19309,15 @@ var error20 = () => {
             const singularPhrase = issue2.origin === "set" ? "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3" : "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
             return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${singularPhrase}`;
           }
-          const comparison = issue2.inclusive ? `${issue2.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue2.minimum} ${sizing?.unit ?? ""}`;
+          const comparison = issue2.inclusive ? `${issue2.minimum} ${sizing2?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue2.minimum} ${sizing2?.unit ?? ""}`;
           return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
         }
         const adj = issue2.inclusive ? ">=" : ">";
         const be = verbFor(issue2.origin ?? "value");
-        if (sizing?.unit) {
-          return `${sizing.shortLabel} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        if (sizing2?.unit) {
+          return `${sizing2.shortLabel} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
-        return `${sizing?.shortLabel ?? "\u05E7\u05D8\u05DF"} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.minimum.toString()}`;
+        return `${sizing2?.shortLabel ?? "\u05E7\u05D8\u05DF"} \u05DE\u05D3\u05D9: ${subject} ${be} ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -19345,8 +19345,8 @@ var error20 = () => {
       case "invalid_union":
         return "\u05E7\u05DC\u05D8 \u05DC\u05D0 \u05EA\u05E7\u05D9\u05DF";
       case "invalid_element": {
-        const place = withDefinite(issue2.origin ?? "array");
-        return `\u05E2\u05E8\u05DA \u05DC\u05D0 \u05EA\u05E7\u05D9\u05DF \u05D1${place}`;
+        const place2 = withDefinite(issue2.origin ?? "array");
+        return `\u05E2\u05E8\u05DA \u05DC\u05D0 \u05EA\u05E7\u05D9\u05DF \u05D1${place2}`;
       }
       default:
         return `\u05E7\u05DC\u05D8 \u05DC\u05D0 \u05EA\u05E7\u05D9\u05DF`;
@@ -19359,7 +19359,7 @@ function he_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hi.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -19422,16 +19422,16 @@ var error21 = () => {
         return `\u0905\u092E\u093E\u0928\u094D\u092F \u0935\u093F\u0915\u0932\u094D\u092A: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u092E\u093E\u0928\u094B\u0902 \u092E\u0947\u0902 \u0938\u0947 \u090F\u0915 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u092C\u0939\u0941\u0924 \u092C\u0921\u093C\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin ?? "\u092E\u093E\u0928"} \u092E\u0947\u0902 ${adj}${issue2.maximum} ${sizing.unit} \u0939\u094B\u0902`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u092C\u0939\u0941\u0924 \u092C\u0921\u093C\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin ?? "\u092E\u093E\u0928"} \u092E\u0947\u0902 ${adj}${issue2.maximum} ${sizing2.unit} \u0939\u094B\u0902`;
         return `\u092C\u0939\u0941\u0924 \u092C\u0921\u093C\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin ?? "\u092E\u093E\u0928"} ${adj}${issue2.maximum} \u0939\u094B`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u092C\u0939\u0941\u0924 \u091B\u094B\u091F\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin} \u092E\u0947\u0902 ${adj}${issue2.minimum} ${sizing.unit} \u0939\u094B\u0902`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u092C\u0939\u0941\u0924 \u091B\u094B\u091F\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin} \u092E\u0947\u0902 ${adj}${issue2.minimum} ${sizing2.unit} \u0939\u094B\u0902`;
         return `\u092C\u0939\u0941\u0924 \u091B\u094B\u091F\u093E: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u0925\u093E \u0915\u093F ${issue2.origin} ${adj}${issue2.minimum} \u0939\u094B`;
       }
       case "invalid_format": {
@@ -19471,7 +19471,7 @@ function hi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hr.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -19550,18 +19550,18 @@ var error22 = () => {
         return `Neispravna opcija: o\u010Dekivano jedno od ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing)
-          return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemenata"}`;
+        if (sizing2)
+          return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} ima ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elemenata"}`;
         return `Preveliko: o\u010Dekivano da ${origin ?? "vrijednost"} bude ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        if (sizing) {
-          return `Premalo: o\u010Dekivano da ${origin} ima ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        if (sizing2) {
+          return `Premalo: o\u010Dekivano da ${origin} ima ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Premalo: o\u010Dekivano da ${origin} bude ${adj}${issue2.minimum.toString()}`;
       }
@@ -19598,7 +19598,7 @@ function hr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hu.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -19666,16 +19666,16 @@ var error23 = () => {
         return `\xC9rv\xE9nytelen opci\xF3: valamelyik \xE9rt\xE9k v\xE1rt ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `T\xFAl nagy: ${issue2.origin ?? "\xE9rt\xE9k"} m\xE9rete t\xFAl nagy ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elem"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `T\xFAl nagy: ${issue2.origin ?? "\xE9rt\xE9k"} m\xE9rete t\xFAl nagy ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elem"}`;
         return `T\xFAl nagy: a bemeneti \xE9rt\xE9k ${issue2.origin ?? "\xE9rt\xE9k"} t\xFAl nagy: ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `T\xFAl kicsi: a bemeneti \xE9rt\xE9k ${issue2.origin} m\xE9rete t\xFAl kicsi ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `T\xFAl kicsi: a bemeneti \xE9rt\xE9k ${issue2.origin} m\xE9rete t\xFAl kicsi ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `T\xFAl kicsi: a bemeneti \xE9rt\xE9k ${issue2.origin} t\xFAl kicsi ${adj}${issue2.minimum.toString()}`;
       }
@@ -19712,7 +19712,7 @@ function hu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hy.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count, one, many) {
   return Math.abs(count) === 1 ? one : many;
 }
@@ -19820,20 +19820,20 @@ var error24 = () => {
         return `\u054D\u056D\u0561\u056C \u057F\u0561\u0580\u0562\u0565\u0580\u0561\u056F\u2024 \u057D\u057A\u0561\u057D\u057E\u0578\u0582\u0574 \u0567\u0580 \u0570\u0565\u057F\u0587\u0575\u0561\u056C\u0576\u0565\u0580\u056B\u0581 \u0574\u0565\u056F\u0568\u055D ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const maxValue = Number(issue2.maximum);
-          const unit = getArmenianPlural(maxValue, sizing.unit.one, sizing.unit.many);
+          const unit = getArmenianPlural(maxValue, sizing2.unit.one, sizing2.unit.many);
           return `\u0549\u0561\u0583\u0561\u0566\u0561\u0576\u0581 \u0574\u0565\u056E \u0561\u0580\u056A\u0565\u0584\u2024 \u057D\u057A\u0561\u057D\u057E\u0578\u0582\u0574 \u0567, \u0578\u0580 ${withDefiniteArticle(issue2.origin ?? "\u0561\u0580\u056A\u0565\u0584")} \u056F\u0578\u0582\u0576\u0565\u0576\u0561 ${adj}${issue2.maximum.toString()} ${unit}`;
         }
         return `\u0549\u0561\u0583\u0561\u0566\u0561\u0576\u0581 \u0574\u0565\u056E \u0561\u0580\u056A\u0565\u0584\u2024 \u057D\u057A\u0561\u057D\u057E\u0578\u0582\u0574 \u0567, \u0578\u0580 ${withDefiniteArticle(issue2.origin ?? "\u0561\u0580\u056A\u0565\u0584")} \u056C\u056B\u0576\u056B ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const minValue = Number(issue2.minimum);
-          const unit = getArmenianPlural(minValue, sizing.unit.one, sizing.unit.many);
+          const unit = getArmenianPlural(minValue, sizing2.unit.one, sizing2.unit.many);
           return `\u0549\u0561\u0583\u0561\u0566\u0561\u0576\u0581 \u0583\u0578\u0584\u0580 \u0561\u0580\u056A\u0565\u0584\u2024 \u057D\u057A\u0561\u057D\u057E\u0578\u0582\u0574 \u0567, \u0578\u0580 ${withDefiniteArticle(issue2.origin)} \u056F\u0578\u0582\u0576\u0565\u0576\u0561 ${adj}${issue2.minimum.toString()} ${unit}`;
         }
         return `\u0549\u0561\u0583\u0561\u0566\u0561\u0576\u0581 \u0583\u0578\u0584\u0580 \u0561\u0580\u056A\u0565\u0584\u2024 \u057D\u057A\u0561\u057D\u057E\u0578\u0582\u0574 \u0567, \u0578\u0580 ${withDefiniteArticle(issue2.origin)} \u056C\u056B\u0576\u056B ${adj}${issue2.minimum.toString()}`;
@@ -19871,7 +19871,7 @@ function hy_default() {
   };
 }
 
-// node_modules/zod/v4/locales/id.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -19937,16 +19937,16 @@ var error25 = () => {
         return `Pilihan tidak valid: diharapkan salah satu dari ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Terlalu besar: diharapkan ${issue2.origin ?? "value"} memiliki ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemen"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Terlalu besar: diharapkan ${issue2.origin ?? "value"} memiliki ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elemen"}`;
         return `Terlalu besar: diharapkan ${issue2.origin ?? "value"} menjadi ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Terlalu kecil: diharapkan ${issue2.origin} memiliki ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Terlalu kecil: diharapkan ${issue2.origin} memiliki ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Terlalu kecil: diharapkan ${issue2.origin} menjadi ${adj}${issue2.minimum.toString()}`;
       }
@@ -19983,7 +19983,7 @@ function id_default() {
   };
 }
 
-// node_modules/zod/v4/locales/is.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -20051,16 +20051,16 @@ var error26 = () => {
         return `\xD3gilt val: m\xE1 vera eitt af eftirfarandi ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Of st\xF3rt: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin ?? "gildi"} hafi ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "hluti"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Of st\xF3rt: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin ?? "gildi"} hafi ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "hluti"}`;
         return `Of st\xF3rt: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin ?? "gildi"} s\xE9 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Of l\xEDti\xF0: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin} hafi ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Of l\xEDti\xF0: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin} hafi ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Of l\xEDti\xF0: gert er r\xE1\xF0 fyrir a\xF0 ${issue2.origin} s\xE9 ${adj}${issue2.minimum.toString()}`;
       }
@@ -20098,7 +20098,7 @@ function is_default() {
   };
 }
 
-// node_modules/zod/v4/locales/it.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -20166,16 +20166,16 @@ var error27 = () => {
         return `Opzione non valida: atteso uno tra ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Troppo grande: ${issue2.origin ?? "valore"} deve avere ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementi"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Troppo grande: ${issue2.origin ?? "valore"} deve avere ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementi"}`;
         return `Troppo grande: ${issue2.origin ?? "valore"} deve essere ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Troppo piccolo: ${issue2.origin} deve avere ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Troppo piccolo: ${issue2.origin} deve avere ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Troppo piccolo: ${issue2.origin} deve essere ${adj}${issue2.minimum.toString()}`;
       }
@@ -20212,7 +20212,7 @@ function it_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ja.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -20280,16 +20280,16 @@ var error28 = () => {
         return `\u7121\u52B9\u306A\u9078\u629E: ${joinValues(issue2.values, "\u3001")}\u306E\u3044\u305A\u308C\u304B\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
       case "too_big": {
         const adj = issue2.inclusive ? "\u4EE5\u4E0B\u3067\u3042\u308B" : "\u3088\u308A\u5C0F\u3055\u3044";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u5927\u304D\u3059\u304E\u308B\u5024: ${issue2.origin ?? "\u5024"}\u306F${issue2.maximum.toString()}${sizing.unit ?? "\u8981\u7D20"}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u5927\u304D\u3059\u304E\u308B\u5024: ${issue2.origin ?? "\u5024"}\u306F${issue2.maximum.toString()}${sizing2.unit ?? "\u8981\u7D20"}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
         return `\u5927\u304D\u3059\u304E\u308B\u5024: ${issue2.origin ?? "\u5024"}\u306F${issue2.maximum.toString()}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? "\u4EE5\u4E0A\u3067\u3042\u308B" : "\u3088\u308A\u5927\u304D\u3044";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u5C0F\u3055\u3059\u304E\u308B\u5024: ${issue2.origin}\u306F${issue2.minimum.toString()}${sizing.unit}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u5C0F\u3055\u3059\u304E\u308B\u5024: ${issue2.origin}\u306F${issue2.minimum.toString()}${sizing2.unit}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
         return `\u5C0F\u3055\u3059\u304E\u308B\u5024: ${issue2.origin}\u306F${issue2.minimum.toString()}${adj}\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059`;
       }
       case "invalid_format": {
@@ -20325,7 +20325,7 @@ function ja_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ka.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -20396,16 +20396,16 @@ var error29 = () => {
         return `\u10D0\u10E0\u10D0\u10E1\u10EC\u10DD\u10E0\u10D8 \u10D5\u10D0\u10E0\u10D8\u10D0\u10DC\u10E2\u10D8: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8\u10D0 \u10D4\u10E0\u10D7-\u10D4\u10E0\u10D7\u10D8 ${joinValues(issue2.values, "|")}-\u10D3\u10D0\u10DC`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10D3\u10D8\u10D3\u10D8: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin ?? "\u10DB\u10DC\u10D8\u10E8\u10D5\u10DC\u10D4\u10DA\u10DD\u10D1\u10D0"} ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10D3\u10D8\u10D3\u10D8: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin ?? "\u10DB\u10DC\u10D8\u10E8\u10D5\u10DC\u10D4\u10DA\u10DD\u10D1\u10D0"} ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit}`;
         return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10D3\u10D8\u10D3\u10D8: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin ?? "\u10DB\u10DC\u10D8\u10E8\u10D5\u10DC\u10D4\u10DA\u10DD\u10D1\u10D0"} \u10D8\u10E7\u10DD\u10E1 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10DE\u10D0\u10E2\u10D0\u10E0\u10D0: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10DE\u10D0\u10E2\u10D0\u10E0\u10D0: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u10D6\u10D4\u10D3\u10DB\u10D4\u10E2\u10D0\u10D3 \u10DE\u10D0\u10E2\u10D0\u10E0\u10D0: \u10DB\u10DD\u10E1\u10D0\u10DA\u10DD\u10D3\u10DC\u10D4\u10DA\u10D8 ${issue2.origin} \u10D8\u10E7\u10DD\u10E1 ${adj}${issue2.minimum.toString()}`;
       }
@@ -20443,7 +20443,7 @@ function ka_default() {
   };
 }
 
-// node_modules/zod/v4/locales/km.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -20512,16 +20512,16 @@ var error30 = () => {
         return `\u1787\u1798\u17D2\u179A\u17BE\u179F\u1798\u17B7\u1793\u178F\u17D2\u179A\u17B9\u1798\u178F\u17D2\u179A\u17BC\u179C\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1787\u17B6\u1798\u17BD\u1799\u1780\u17D2\u1793\u17BB\u1784\u1785\u17C6\u178E\u17C4\u1798 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u1792\u17C6\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin ?? "\u178F\u1798\u17D2\u179B\u17C3"} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "\u1792\u17B6\u178F\u17BB"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u1792\u17C6\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin ?? "\u178F\u1798\u17D2\u179B\u17C3"} ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "\u1792\u17B6\u178F\u17BB"}`;
         return `\u1792\u17C6\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin ?? "\u178F\u1798\u17D2\u179B\u17C3"} ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u178F\u17BC\u1785\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u178F\u17BC\u1785\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin} ${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u178F\u17BC\u1785\u1796\u17C1\u1780\u17D6 \u178F\u17D2\u179A\u17BC\u179C\u1780\u17B6\u179A ${issue2.origin} ${adj} ${issue2.minimum.toString()}`;
       }
@@ -20559,12 +20559,12 @@ function km_default() {
   };
 }
 
-// node_modules/zod/v4/locales/kh.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// node_modules/zod/v4/locales/kn.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -20629,16 +20629,16 @@ var error31 = () => {
         return `\u0C85\u0CAE\u0CBE\u0CA8\u0CCD\u0CAF \u0C86\u0CAF\u0CCD\u0C95\u0CC6: \u0C87\u0CB5\u0CC1\u0C97\u0CB3\u0CB2\u0CCD\u0CB2\u0CBF \u0C92\u0C82\u0CA6\u0CA8\u0CCD\u0CA8\u0CC1 \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0CA6\u0CCA\u0CA1\u0CCD\u0CA1\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin ?? "value"} \u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0C85\u0C82\u0CB6\u0C97\u0CB3\u0CC1"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0CA6\u0CCA\u0CA1\u0CCD\u0CA1\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin ?? "value"} \u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0C85\u0C82\u0CB6\u0C97\u0CB3\u0CC1"}`;
         return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0CA6\u0CCA\u0CA1\u0CCD\u0CA1\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin ?? "value"} \u0C8E\u0C82\u0CA6\u0CC1 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0C9A\u0CBF\u0C95\u0CCD\u0C95\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin} \u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1 ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0C9A\u0CBF\u0C95\u0CCD\u0C95\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin} \u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1 ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u0CA4\u0CC1\u0C82\u0CAC\u0CBE \u0C9A\u0CBF\u0C95\u0CCD\u0C95\u0CA6\u0CC1: \u0CA8\u0CBF\u0CB0\u0CC0\u0C95\u0CCD\u0CB7\u0CBF\u0CB8\u0CB2\u0CBE\u0C97\u0CBF\u0CA6\u0CC6 ${issue2.origin} \u0C8E\u0C82\u0CA6\u0CC1 ${adj}${issue2.minimum.toString()}`;
       }
@@ -20680,7 +20680,7 @@ function kn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ko.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -20747,18 +20747,18 @@ var error32 = () => {
       case "too_big": {
         const adj = issue2.inclusive ? "\uC774\uD558" : "\uBBF8\uB9CC";
         const suffix = adj === "\uBBF8\uB9CC" ? "\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4" : "\uC5EC\uC57C \uD569\uB2C8\uB2E4";
-        const sizing = getSizing(issue2.origin);
-        const unit = sizing?.unit ?? "\uC694\uC18C";
-        if (sizing)
+        const sizing2 = getSizing(issue2.origin);
+        const unit = sizing2?.unit ?? "\uC694\uC18C";
+        if (sizing2)
           return `${issue2.origin ?? "\uAC12"}\uC774 \uB108\uBB34 \uD07D\uB2C8\uB2E4: ${issue2.maximum.toString()}${unit} ${adj}${suffix}`;
         return `${issue2.origin ?? "\uAC12"}\uC774 \uB108\uBB34 \uD07D\uB2C8\uB2E4: ${issue2.maximum.toString()} ${adj}${suffix}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? "\uC774\uC0C1" : "\uCD08\uACFC";
         const suffix = adj === "\uC774\uC0C1" ? "\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4" : "\uC5EC\uC57C \uD569\uB2C8\uB2E4";
-        const sizing = getSizing(issue2.origin);
-        const unit = sizing?.unit ?? "\uC694\uC18C";
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        const unit = sizing2?.unit ?? "\uC694\uC18C";
+        if (sizing2) {
           return `${issue2.origin ?? "\uAC12"}\uC774 \uB108\uBB34 \uC791\uC2B5\uB2C8\uB2E4: ${issue2.minimum.toString()}${unit} ${adj}${suffix}`;
         }
         return `${issue2.origin ?? "\uAC12"}\uC774 \uB108\uBB34 \uC791\uC2B5\uB2C8\uB2E4: ${issue2.minimum.toString()} ${adj}${suffix}`;
@@ -20797,7 +20797,7 @@ function ko_default() {
   };
 }
 
-// node_modules/zod/v4/locales/lt.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -20955,19 +20955,19 @@ var error33 = () => {
         return `Privalo b\u016Bti vienas i\u0161 ${joinValues(issue2.values, "|")} pasirinkim\u0173`;
       case "too_big": {
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.maximum)), issue2.inclusive ?? false, "smaller");
-        if (sizing?.verb)
-          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.maximum.toString()} ${sizing.unit ?? "element\u0173"}`;
+        const sizing2 = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.maximum)), issue2.inclusive ?? false, "smaller");
+        if (sizing2?.verb)
+          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing2.verb} ${issue2.maximum.toString()} ${sizing2.unit ?? "element\u0173"}`;
         const adj = issue2.inclusive ? "ne didesnis kaip" : "ma\u017Eesnis kaip";
-        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing?.unit}`;
+        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.maximum.toString()} ${sizing2?.unit}`;
       }
       case "too_small": {
         const origin = TypeDictionary[issue2.origin] ?? issue2.origin;
-        const sizing = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.minimum)), issue2.inclusive ?? false, "bigger");
-        if (sizing?.verb)
-          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing.verb} ${issue2.minimum.toString()} ${sizing.unit ?? "element\u0173"}`;
+        const sizing2 = getSizing(issue2.origin, getUnitTypeFromNumber(Number(issue2.minimum)), issue2.inclusive ?? false, "bigger");
+        if (sizing2?.verb)
+          return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} ${sizing2.verb} ${issue2.minimum.toString()} ${sizing2.unit ?? "element\u0173"}`;
         const adj = issue2.inclusive ? "ne ma\u017Eesnis kaip" : "didesnis kaip";
-        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing?.unit}`;
+        return `${capitalizeFirstCharacter(origin ?? issue2.origin ?? "reik\u0161m\u0117")} turi b\u016Bti ${adj} ${issue2.minimum.toString()} ${sizing2?.unit}`;
       }
       case "invalid_format": {
         const _issue = issue2;
@@ -21005,7 +21005,7 @@ function lt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/mk.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -21073,16 +21073,16 @@ var error34 = () => {
         return `\u0413\u0440\u0435\u0448\u0430\u043D\u0430 \u043E\u043F\u0446\u0438\u0458\u0430: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 \u0435\u0434\u043D\u0430 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u0433\u043E\u043B\u0435\u043C: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin ?? "\u0432\u0440\u0435\u0434\u043D\u043E\u0441\u0442\u0430"} \u0434\u0430 \u0438\u043C\u0430 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0438"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u0433\u043E\u043B\u0435\u043C: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin ?? "\u0432\u0440\u0435\u0434\u043D\u043E\u0441\u0442\u0430"} \u0434\u0430 \u0438\u043C\u0430 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0438"}`;
         return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u0433\u043E\u043B\u0435\u043C: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin ?? "\u0432\u0440\u0435\u0434\u043D\u043E\u0441\u0442\u0430"} \u0434\u0430 \u0431\u0438\u0434\u0435 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u043C\u0430\u043B: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin} \u0434\u0430 \u0438\u043C\u0430 ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u043C\u0430\u043B: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin} \u0434\u0430 \u0438\u043C\u0430 ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u041F\u0440\u0435\u043C\u043D\u043E\u0433\u0443 \u043C\u0430\u043B: \u0441\u0435 \u043E\u0447\u0435\u043A\u0443\u0432\u0430 ${issue2.origin} \u0434\u0430 \u0431\u0438\u0434\u0435 ${adj}${issue2.minimum.toString()}`;
       }
@@ -21120,7 +21120,7 @@ function mk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ms.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -21187,16 +21187,16 @@ var error35 = () => {
         return `Pilihan tidak sah: dijangka salah satu daripada ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Terlalu besar: dijangka ${issue2.origin ?? "nilai"} ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemen"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Terlalu besar: dijangka ${issue2.origin ?? "nilai"} ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elemen"}`;
         return `Terlalu besar: dijangka ${issue2.origin ?? "nilai"} adalah ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Terlalu kecil: dijangka ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Terlalu kecil: dijangka ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Terlalu kecil: dijangka ${issue2.origin} adalah ${adj}${issue2.minimum.toString()}`;
       }
@@ -21233,7 +21233,7 @@ function ms_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ne.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -21296,16 +21296,16 @@ var error36 = () => {
         return `\u0905\u092E\u093E\u0928\u094D\u092F \u0935\u093F\u0915\u0932\u094D\u092A: \u0905\u092A\u0947\u0915\u094D\u0937\u093F\u0924 \u092E\u093E\u0928\u0939\u0930\u0942 \u092E\u0927\u094D\u092F\u0947 \u090F\u0915 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0927\u0947\u0930\u0948 \u0920\u0942\u0932\u094B: ${issue2.origin ?? "\u092E\u093E\u0928"} \u092E\u093E ${adj}${issue2.maximum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0927\u0947\u0930\u0948 \u0920\u0942\u0932\u094B: ${issue2.origin ?? "\u092E\u093E\u0928"} \u092E\u093E ${adj}${issue2.maximum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u0927\u0947\u0930\u0948 \u0920\u0942\u0932\u094B: ${issue2.origin ?? "\u092E\u093E\u0928"} ${adj}${issue2.maximum.toString()} \u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0927\u0947\u0930\u0948 \u0938\u093E\u0928\u094B: ${issue2.origin} \u092E\u093E ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0927\u0947\u0930\u0948 \u0938\u093E\u0928\u094B: ${issue2.origin} \u092E\u093E ${adj}${issue2.minimum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u0927\u0947\u0930\u0948 \u0938\u093E\u0928\u094B: ${issue2.origin} ${adj}${issue2.minimum.toString()} \u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B`;
       }
       case "invalid_format": {
@@ -21345,7 +21345,7 @@ function ne_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nl.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -21412,18 +21412,18 @@ var error37 = () => {
         return `Ongeldige optie: verwacht \xE9\xE9n van ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const longName = issue2.origin === "date" ? "laat" : issue2.origin === "string" ? "lang" : "groot";
-        if (sizing)
-          return `Te ${longName}: verwacht dat ${issue2.origin ?? "waarde"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementen"} ${sizing.verb}`;
+        if (sizing2)
+          return `Te ${longName}: verwacht dat ${issue2.origin ?? "waarde"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementen"} ${sizing2.verb}`;
         return `Te ${longName}: verwacht dat ${issue2.origin ?? "waarde"} ${adj}${issue2.maximum.toString()} is`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
+        const sizing2 = getSizing(issue2.origin);
         const shortName = issue2.origin === "date" ? "vroeg" : issue2.origin === "string" ? "kort" : "klein";
-        if (sizing) {
-          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+        if (sizing2) {
+          return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         }
         return `Te ${shortName}: verwacht dat ${issue2.origin} ${adj}${issue2.minimum.toString()} is`;
       }
@@ -21461,7 +21461,7 @@ function nl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nn.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -21529,16 +21529,16 @@ var error38 = () => {
         return `Ugyldig val: forventa eitt av ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `For stor(t): forventa ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "element"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `For stor(t): forventa ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "element"}`;
         return `For stor(t): forventa ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `For lite(n): forventa ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `For lite(n): forventa ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `For lite(n): forventa ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()}`;
       }
@@ -21575,7 +21575,7 @@ function nn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/no.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -21643,16 +21643,16 @@ var error39 = () => {
         return `Ugyldig valg: forventet en av ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `For stor(t): forventet ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementer"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `For stor(t): forventet ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementer"}`;
         return `For stor(t): forventet ${issue2.origin ?? "value"} til \xE5 ha ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `For lite(n): forventet ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `For lite(n): forventet ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `For lite(n): forventet ${issue2.origin} til \xE5 ha ${adj}${issue2.minimum.toString()}`;
       }
@@ -21689,7 +21689,7 @@ function no_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ota.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -21758,16 +21758,16 @@ var error40 = () => {
         return `F\xE2sit tercih: m\xFBteberler ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Fazla b\xFCy\xFCk: ${issue2.origin ?? "value"}, ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elements"} sahip olmal\u0131yd\u0131.`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Fazla b\xFCy\xFCk: ${issue2.origin ?? "value"}, ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elements"} sahip olmal\u0131yd\u0131.`;
         return `Fazla b\xFCy\xFCk: ${issue2.origin ?? "value"}, ${adj}${issue2.maximum.toString()} olmal\u0131yd\u0131.`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Fazla k\xFC\xE7\xFCk: ${issue2.origin}, ${adj}${issue2.minimum.toString()} ${sizing.unit} sahip olmal\u0131yd\u0131.`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Fazla k\xFC\xE7\xFCk: ${issue2.origin}, ${adj}${issue2.minimum.toString()} ${sizing2.unit} sahip olmal\u0131yd\u0131.`;
         }
         return `Fazla k\xFC\xE7\xFCk: ${issue2.origin}, ${adj}${issue2.minimum.toString()} olmal\u0131yd\u0131.`;
       }
@@ -21804,7 +21804,7 @@ function ota_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ps.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -21873,17 +21873,17 @@ var error41 = () => {
         return `\u0646\u0627\u0633\u0645 \u0627\u0646\u062A\u062E\u0627\u0628: \u0628\u0627\u06CC\u062F \u06CC\u0648 \u0644\u0647 ${joinValues(issue2.values, "|")} \u0685\u062E\u0647 \u0648\u0627\u06CC`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0689\u06CC\u0631 \u0644\u0648\u06CC: ${issue2.origin ?? "\u0627\u0631\u0632\u069A\u062A"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0639\u0646\u0635\u0631\u0648\u0646\u0647"} \u0648\u0644\u0631\u064A`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0689\u06CC\u0631 \u0644\u0648\u06CC: ${issue2.origin ?? "\u0627\u0631\u0632\u069A\u062A"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0639\u0646\u0635\u0631\u0648\u0646\u0647"} \u0648\u0644\u0631\u064A`;
         }
         return `\u0689\u06CC\u0631 \u0644\u0648\u06CC: ${issue2.origin ?? "\u0627\u0631\u0632\u069A\u062A"} \u0628\u0627\u06CC\u062F ${adj}${issue2.maximum.toString()} \u0648\u064A`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0689\u06CC\u0631 \u06A9\u0648\u0686\u0646\u06CC: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} ${sizing.unit} \u0648\u0644\u0631\u064A`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0689\u06CC\u0631 \u06A9\u0648\u0686\u0646\u06CC: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u0648\u0644\u0631\u064A`;
         }
         return `\u0689\u06CC\u0631 \u06A9\u0648\u0686\u0646\u06CC: ${issue2.origin} \u0628\u0627\u06CC\u062F ${adj}${issue2.minimum.toString()} \u0648\u064A`;
       }
@@ -21924,7 +21924,7 @@ function ps_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pl.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -21992,17 +21992,17 @@ var error42 = () => {
         return `Nieprawid\u0142owa opcja: oczekiwano jednej z warto\u015Bci ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Za du\u017Ca warto\u015B\u0107: oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie mie\u0107 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "element\xF3w"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Za du\u017Ca warto\u015B\u0107: oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie mie\u0107 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "element\xF3w"}`;
         }
         return `Zbyt du\u017C(y/a/e): oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie wynosi\u0107 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Za ma\u0142a warto\u015B\u0107: oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie mie\u0107 ${adj}${issue2.minimum.toString()} ${sizing.unit ?? "element\xF3w"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Za ma\u0142a warto\u015B\u0107: oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie mie\u0107 ${adj}${issue2.minimum.toString()} ${sizing2.unit ?? "element\xF3w"}`;
         }
         return `Zbyt ma\u0142(y/a/e): oczekiwano, \u017Ce ${issue2.origin ?? "warto\u015B\u0107"} b\u0119dzie wynosi\u0107 ${adj}${issue2.minimum.toString()}`;
       }
@@ -22039,7 +22039,7 @@ function pl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -22131,16 +22131,16 @@ var error43 = () => {
         return `Op\xE7\xE3o inv\xE1lida: esperava uma das seguintes op\xE7\xF5es: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Demasiado grande: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Demasiado grande: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "elementos"}`;
         return `Demasiado grande: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} fosse ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Demasiado pequeno: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.minimum.toString()} ${sizing.unit ?? "elementos"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Demasiado pequeno: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.minimum.toString()} ${sizing2.unit ?? "elementos"}`;
         }
         return `Demasiado pequeno: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} fosse ${adj} ${issue2.minimum.toString()}`;
       }
@@ -22183,7 +22183,7 @@ function pt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt-BR.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -22275,16 +22275,16 @@ var error44 = () => {
         return `Op\xE7\xE3o inv\xE1lida: esperava uma das seguintes op\xE7\xF5es: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Grande demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "elementos"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Grande demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "elementos"}`;
         return `Grande demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} fosse ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Pequeno demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.minimum.toString()} ${sizing.unit ?? "elementos"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Pequeno demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} tivesse ${adj} ${issue2.minimum.toString()} ${sizing2.unit ?? "elementos"}`;
         }
         return `Pequeno demais: esperava que ${translateOriginWithArticle(issue2.origin, "definite")} fosse ${adj} ${issue2.minimum.toString()}`;
       }
@@ -22328,7 +22328,7 @@ function pt_BR_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ro.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -22404,16 +22404,16 @@ var error45 = () => {
         return `Op\u021Biune invalid\u0103: a\u0219teptat una dintre ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Prea mare: a\u0219teptat ca ${issue2.origin ?? "valoarea"} ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elemente"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Prea mare: a\u0219teptat ca ${issue2.origin ?? "valoarea"} ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elemente"}`;
         return `Prea mare: a\u0219teptat ca ${issue2.origin ?? "valoarea"} s\u0103 fie ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Prea mic: a\u0219teptat ca ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Prea mic: a\u0219teptat ca ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Prea mic: a\u0219teptat ca ${issue2.origin} s\u0103 fie ${adj}${issue2.minimum.toString()}`;
       }
@@ -22451,7 +22451,7 @@ function ro_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ru.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -22569,20 +22569,20 @@ var error46 = () => {
         return `\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u0432\u0430\u0440\u0438\u0430\u043D\u0442: \u043E\u0436\u0438\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0434\u043D\u043E \u0438\u0437 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const maxValue = Number(issue2.maximum);
-          const unit = getRussianPlural(maxValue, sizing.unit.one, sizing.unit.few, sizing.unit.many);
+          const unit = getRussianPlural(maxValue, sizing2.unit.one, sizing2.unit.few, sizing2.unit.many);
           return `\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0431\u043E\u043B\u044C\u0448\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435: \u043E\u0436\u0438\u0434\u0430\u043B\u043E\u0441\u044C, \u0447\u0442\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435"} \u0431\u0443\u0434\u0435\u0442 \u0438\u043C\u0435\u0442\u044C ${adj}${issue2.maximum.toString()} ${unit}`;
         }
         return `\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0431\u043E\u043B\u044C\u0448\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435: \u043E\u0436\u0438\u0434\u0430\u043B\u043E\u0441\u044C, \u0447\u0442\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435"} \u0431\u0443\u0434\u0435\u0442 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
           const minValue = Number(issue2.minimum);
-          const unit = getRussianPlural(minValue, sizing.unit.one, sizing.unit.few, sizing.unit.many);
+          const unit = getRussianPlural(minValue, sizing2.unit.one, sizing2.unit.few, sizing2.unit.many);
           return `\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435: \u043E\u0436\u0438\u0434\u0430\u043B\u043E\u0441\u044C, \u0447\u0442\u043E ${issue2.origin} \u0431\u0443\u0434\u0435\u0442 \u0438\u043C\u0435\u0442\u044C ${adj}${issue2.minimum.toString()} ${unit}`;
         }
         return `\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435: \u043E\u0436\u0438\u0434\u0430\u043B\u043E\u0441\u044C, \u0447\u0442\u043E ${issue2.origin} \u0431\u0443\u0434\u0435\u0442 ${adj}${issue2.minimum.toString()}`;
@@ -22620,7 +22620,7 @@ function ru_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sk.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -22690,17 +22690,17 @@ var error47 = () => {
         return `Neplatn\xFD vstup: o\u010Dak\xE1van\xE1 jedna z hodn\xF4t ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Hodnota je pr\xEDli\u0161 ve\u013Ek\xE1: ${issue2.origin ?? "hodnota"} mus\xED ma\u0165 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "prvkov"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Hodnota je pr\xEDli\u0161 ve\u013Ek\xE1: ${issue2.origin ?? "hodnota"} mus\xED ma\u0165 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "prvkov"}`;
         }
         return `Hodnota je pr\xEDli\u0161 ve\u013Ek\xE1: ${issue2.origin ?? "hodnota"} mus\xED by\u0165 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Hodnota je pr\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED ma\u0165 ${adj}${issue2.minimum.toString()} ${sizing.unit ?? "prvkov"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Hodnota je pr\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED ma\u0165 ${adj}${issue2.minimum.toString()} ${sizing2.unit ?? "prvkov"}`;
         }
         return `Hodnota je pr\xEDli\u0161 mal\xE1: ${issue2.origin ?? "hodnota"} mus\xED by\u0165 ${adj}${issue2.minimum.toString()}`;
       }
@@ -22737,7 +22737,7 @@ function sk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sl.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -22805,16 +22805,16 @@ var error48 = () => {
         return `Neveljavna mo\u017Enost: pri\u010Dakovano eno izmed ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Preveliko: pri\u010Dakovano, da bo ${issue2.origin ?? "vrednost"} imelo ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "elementov"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Preveliko: pri\u010Dakovano, da bo ${issue2.origin ?? "vrednost"} imelo ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "elementov"}`;
         return `Preveliko: pri\u010Dakovano, da bo ${issue2.origin ?? "vrednost"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Premajhno: pri\u010Dakovano, da bo ${issue2.origin} imelo ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Premajhno: pri\u010Dakovano, da bo ${issue2.origin} imelo ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Premajhno: pri\u010Dakovano, da bo ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
@@ -22852,7 +22852,7 @@ function sl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sv.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -22920,17 +22920,17 @@ var error49 = () => {
         return `Ogiltigt val: f\xF6rv\xE4ntade en av ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `F\xF6r stor(t): f\xF6rv\xE4ntade ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "element"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `F\xF6r stor(t): f\xF6rv\xE4ntade ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "element"}`;
         }
         return `F\xF6r stor(t): f\xF6rv\xE4ntat ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `F\xF6r lite(t): f\xF6rv\xE4ntade ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `F\xF6r lite(t): f\xF6rv\xE4ntade ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `F\xF6r lite(t): f\xF6rv\xE4ntade ${issue2.origin ?? "v\xE4rdet"} att ha ${adj}${issue2.minimum.toString()}`;
       }
@@ -22968,7 +22968,7 @@ function sv_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ta.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -23037,17 +23037,17 @@ var error50 = () => {
         return `\u0BA4\u0BB5\u0BB1\u0BBE\u0BA9 \u0BB5\u0BBF\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BAE\u0BCD: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${joinValues(issue2.values, "|")} \u0B87\u0BB2\u0BCD \u0B92\u0BA9\u0BCD\u0BB1\u0BC1`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0BAE\u0BBF\u0B95 \u0BAA\u0BC6\u0BB0\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin ?? "\u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD"} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0BAE\u0BBF\u0B95 \u0BAA\u0BC6\u0BB0\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin ?? "\u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0B89\u0BB1\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD"} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
         }
         return `\u0BAE\u0BBF\u0B95 \u0BAA\u0BC6\u0BB0\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin ?? "\u0BAE\u0BA4\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1"} ${adj}${issue2.maximum.toString()} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0BAE\u0BBF\u0B95\u0B9A\u0BCD \u0B9A\u0BBF\u0BB1\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0BAE\u0BBF\u0B95\u0B9A\u0BCD \u0B9A\u0BBF\u0BB1\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
         }
         return `\u0BAE\u0BBF\u0B95\u0B9A\u0BCD \u0B9A\u0BBF\u0BB1\u0BBF\u0BAF\u0BA4\u0BC1: \u0B8E\u0BA4\u0BBF\u0BB0\u0BCD\u0BAA\u0BBE\u0BB0\u0BCD\u0B95\u0BCD\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BCD\u0B9F\u0BA4\u0BC1 ${issue2.origin} ${adj}${issue2.minimum.toString()} \u0B86\u0B95 \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD`;
       }
@@ -23084,7 +23084,7 @@ function ta_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tg.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -23152,16 +23152,16 @@ var error51 = () => {
         return `\u0418\u043D\u0442\u0438\u0445\u043E\u0431\u0438 \u043D\u043E\u0434\u0443\u0440\u0443\u0441\u0442: \u044F\u043A\u0435 \u0430\u0437 ${joinValues(issue2.values, "|")} \u0438\u043D\u0442\u0438\u0437\u043E\u0440 \u043C\u0435\u0440\u0430\u0444\u0442`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0425\u0435\u043B\u0435 \u043A\u0430\u043B\u043E\u043D: ${issue2.origin ?? "\u049B\u0438\u043C\u0430\u0442"} \u0431\u043E\u044F\u0434 ${adj}${issue2.maximum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0425\u0435\u043B\u0435 \u043A\u0430\u043B\u043E\u043D: ${issue2.origin ?? "\u049B\u0438\u043C\u0430\u0442"} \u0431\u043E\u044F\u0434 ${adj}${issue2.maximum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u0425\u0435\u043B\u0435 \u043A\u0430\u043B\u043E\u043D: ${issue2.origin ?? "\u049B\u0438\u043C\u0430\u0442"} \u0431\u043E\u044F\u0434 ${adj}${issue2.maximum.toString()} \u0431\u043E\u0448\u0430\u0434`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0425\u0435\u043B\u0435 \u0445\u0443\u0440\u0434: ${issue2.origin} \u0431\u043E\u044F\u0434 ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0425\u0435\u043B\u0435 \u0445\u0443\u0440\u0434: ${issue2.origin} \u0431\u043E\u044F\u0434 ${adj}${issue2.minimum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `\u0425\u0435\u043B\u0435 \u0445\u0443\u0440\u0434: ${issue2.origin} \u0431\u043E\u044F\u0434 ${adj}${issue2.minimum.toString()} \u0431\u043E\u0448\u0430\u0434`;
       }
       case "invalid_format": {
@@ -23201,7 +23201,7 @@ function tg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/th.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -23270,16 +23270,16 @@ var error52 = () => {
         return `\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07: \u0E04\u0E27\u0E23\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E43\u0E19 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E19" : "\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0E40\u0E01\u0E34\u0E19\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin ?? "\u0E04\u0E48\u0E32"} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0E40\u0E01\u0E34\u0E19\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin ?? "\u0E04\u0E48\u0E32"} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23"}`;
         return `\u0E40\u0E01\u0E34\u0E19\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin ?? "\u0E04\u0E48\u0E32"} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? "\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22" : "\u0E21\u0E32\u0E01\u0E01\u0E27\u0E48\u0E32";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u0E19\u0E49\u0E2D\u0E22\u0E01\u0E27\u0E48\u0E32\u0E01\u0E33\u0E2B\u0E19\u0E14: ${issue2.origin} \u0E04\u0E27\u0E23\u0E21\u0E35${adj} ${issue2.minimum.toString()}`;
       }
@@ -23317,7 +23317,7 @@ function th_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tk.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -23380,16 +23380,16 @@ var error53 = () => {
         return `N\xE4dogry sa\xFDlaw: a\u015Fakdakylardan biri bolmaly: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Has uly: gara\u015Fyl\xFDan ${issue2.origin ?? "baha"} ${adj} ${issue2.maximum.toString()} ${sizing.unit ?? "element"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Has uly: gara\u015Fyl\xFDan ${issue2.origin ?? "baha"} ${adj} ${issue2.maximum.toString()} ${sizing2.unit ?? "element"}`;
         return `Has uly: gara\u015Fyl\xFDan ${issue2.origin ?? "baha"} ${adj} ${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Has ki\xE7i: gara\u015Fyl\xFDan ${issue2.origin} ${adj} ${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Has ki\xE7i: gara\u015Fyl\xFDan ${issue2.origin} ${adj} ${issue2.minimum.toString()} ${sizing2.unit}`;
         return `Has ki\xE7i: gara\u015Fyl\xFDan ${issue2.origin} ${adj} ${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
@@ -23425,7 +23425,7 @@ function tk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tr.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -23491,16 +23491,16 @@ var error54 = () => {
         return `Ge\xE7ersiz se\xE7enek: a\u015Fa\u011F\u0131dakilerden biri olmal\u0131: ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\xC7ok b\xFCy\xFCk: beklenen ${issue2.origin ?? "de\u011Fer"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\xF6\u011Fe"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\xC7ok b\xFCy\xFCk: beklenen ${issue2.origin ?? "de\u011Fer"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\xF6\u011Fe"}`;
         return `\xC7ok b\xFCy\xFCk: beklenen ${issue2.origin ?? "de\u011Fer"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\xC7ok k\xFC\xE7\xFCk: beklenen ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\xC7ok k\xFC\xE7\xFCk: beklenen ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         return `\xC7ok k\xFC\xE7\xFCk: beklenen ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
       case "invalid_format": {
@@ -23536,7 +23536,7 @@ function tr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uk.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -23604,16 +23604,16 @@ var error55 = () => {
         return `\u041D\u0435\u043F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u0430 \u043E\u043F\u0446\u0456\u044F: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F \u043E\u0434\u043D\u0435 \u0437 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u0432\u0435\u043B\u0438\u043A\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u0435\u043D\u043D\u044F"} ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u0432\u0435\u043B\u0438\u043A\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u0435\u043D\u043D\u044F"} ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0435\u043B\u0435\u043C\u0435\u043D\u0442\u0456\u0432"}`;
         return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u0432\u0435\u043B\u0438\u043A\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin ?? "\u0437\u043D\u0430\u0447\u0435\u043D\u043D\u044F"} \u0431\u0443\u0434\u0435 ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u043C\u0430\u043B\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u043C\u0430\u043B\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u0417\u0430\u043D\u0430\u0434\u0442\u043E \u043C\u0430\u043B\u0435: \u043E\u0447\u0456\u043A\u0443\u0454\u0442\u044C\u0441\u044F, \u0449\u043E ${issue2.origin} \u0431\u0443\u0434\u0435 ${adj}${issue2.minimum.toString()}`;
       }
@@ -23650,12 +23650,12 @@ function uk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ua.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// node_modules/zod/v4/locales/ur.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -23724,16 +23724,16 @@ var error56 = () => {
         return `\u063A\u0644\u0637 \u0622\u067E\u0634\u0646: ${joinValues(issue2.values, "|")} \u0645\u06CC\u06BA \u0633\u06D2 \u0627\u06CC\u06A9 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u0627`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u0628\u06C1\u062A \u0628\u0691\u0627: ${issue2.origin ?? "\u0648\u06CC\u0644\u06CC\u0648"} \u06A9\u06D2 ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u0639\u0646\u0627\u0635\u0631"} \u06C1\u0648\u0646\u06D2 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u06D2`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u0628\u06C1\u062A \u0628\u0691\u0627: ${issue2.origin ?? "\u0648\u06CC\u0644\u06CC\u0648"} \u06A9\u06D2 ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u0639\u0646\u0627\u0635\u0631"} \u06C1\u0648\u0646\u06D2 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u06D2`;
         return `\u0628\u06C1\u062A \u0628\u0691\u0627: ${issue2.origin ?? "\u0648\u06CC\u0644\u06CC\u0648"} \u06A9\u0627 ${adj}${issue2.maximum.toString()} \u06C1\u0648\u0646\u0627 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u0627`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u0628\u06C1\u062A \u0686\u06BE\u0648\u0679\u0627: ${issue2.origin} \u06A9\u06D2 ${adj}${issue2.minimum.toString()} ${sizing.unit} \u06C1\u0648\u0646\u06D2 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u06D2`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u0628\u06C1\u062A \u0686\u06BE\u0648\u0679\u0627: ${issue2.origin} \u06A9\u06D2 ${adj}${issue2.minimum.toString()} ${sizing2.unit} \u06C1\u0648\u0646\u06D2 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u06D2`;
         }
         return `\u0628\u06C1\u062A \u0686\u06BE\u0648\u0679\u0627: ${issue2.origin} \u06A9\u0627 ${adj}${issue2.minimum.toString()} \u06C1\u0648\u0646\u0627 \u0645\u062A\u0648\u0642\u0639 \u062A\u06BE\u0627`;
       }
@@ -23771,7 +23771,7 @@ function ur_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uz.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -23839,16 +23839,16 @@ var error57 = () => {
         return `Noto\u2018g\u2018ri variant: quyidagilardan biri kutilgan ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Juda katta: kutilgan ${issue2.origin ?? "qiymat"} ${adj}${issue2.maximum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Juda katta: kutilgan ${issue2.origin ?? "qiymat"} ${adj}${issue2.maximum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         return `Juda katta: kutilgan ${issue2.origin ?? "qiymat"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Juda kichik: kutilgan ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit} ${sizing.verb}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Juda kichik: kutilgan ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit} ${sizing2.verb}`;
         }
         return `Juda kichik: kutilgan ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
@@ -23885,7 +23885,7 @@ function uz_default() {
   };
 }
 
-// node_modules/zod/v4/locales/vi.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -23953,16 +23953,16 @@ var error58 = () => {
         return `T\xF9y ch\u1ECDn kh\xF4ng h\u1EE3p l\u1EC7: mong \u0111\u1EE3i m\u1ED9t trong c\xE1c gi\xE1 tr\u1ECB ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `Qu\xE1 l\u1EDBn: mong \u0111\u1EE3i ${issue2.origin ?? "gi\xE1 tr\u1ECB"} ${sizing.verb} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "ph\u1EA7n t\u1EED"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `Qu\xE1 l\u1EDBn: mong \u0111\u1EE3i ${issue2.origin ?? "gi\xE1 tr\u1ECB"} ${sizing2.verb} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "ph\u1EA7n t\u1EED"}`;
         return `Qu\xE1 l\u1EDBn: mong \u0111\u1EE3i ${issue2.origin ?? "gi\xE1 tr\u1ECB"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `Qu\xE1 nh\u1ECF: mong \u0111\u1EE3i ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `Qu\xE1 nh\u1ECF: mong \u0111\u1EE3i ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `Qu\xE1 nh\u1ECF: mong \u0111\u1EE3i ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
@@ -23999,7 +23999,7 @@ function vi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-CN.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -24068,16 +24068,16 @@ var error59 = () => {
         return `\u65E0\u6548\u9009\u9879\uFF1A\u671F\u671B\u4EE5\u4E0B\u4E4B\u4E00 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u6570\u503C\u8FC7\u5927\uFF1A\u671F\u671B ${issue2.origin ?? "\u503C"} ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u4E2A\u5143\u7D20"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u6570\u503C\u8FC7\u5927\uFF1A\u671F\u671B ${issue2.origin ?? "\u503C"} ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u4E2A\u5143\u7D20"}`;
         return `\u6570\u503C\u8FC7\u5927\uFF1A\u671F\u671B ${issue2.origin ?? "\u503C"} ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u6570\u503C\u8FC7\u5C0F\uFF1A\u671F\u671B ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u6570\u503C\u8FC7\u5C0F\uFF1A\u671F\u671B ${issue2.origin} ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u6570\u503C\u8FC7\u5C0F\uFF1A\u671F\u671B ${issue2.origin} ${adj}${issue2.minimum.toString()}`;
       }
@@ -24114,7 +24114,7 @@ function zh_CN_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-TW.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -24180,16 +24180,16 @@ var error60 = () => {
         return `\u7121\u6548\u7684\u9078\u9805\uFF1A\u9810\u671F\u70BA\u4EE5\u4E0B\u5176\u4E2D\u4E4B\u4E00 ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `\u6578\u503C\u904E\u5927\uFF1A\u9810\u671F ${issue2.origin ?? "\u503C"} \u61C9\u70BA ${adj}${issue2.maximum.toString()} ${sizing.unit ?? "\u500B\u5143\u7D20"}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `\u6578\u503C\u904E\u5927\uFF1A\u9810\u671F ${issue2.origin ?? "\u503C"} \u61C9\u70BA ${adj}${issue2.maximum.toString()} ${sizing2.unit ?? "\u500B\u5143\u7D20"}`;
         return `\u6578\u503C\u904E\u5927\uFF1A\u9810\u671F ${issue2.origin ?? "\u503C"} \u61C9\u70BA ${adj}${issue2.maximum.toString()}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing) {
-          return `\u6578\u503C\u904E\u5C0F\uFF1A\u9810\u671F ${issue2.origin} \u61C9\u70BA ${adj}${issue2.minimum.toString()} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2) {
+          return `\u6578\u503C\u904E\u5C0F\uFF1A\u9810\u671F ${issue2.origin} \u61C9\u70BA ${adj}${issue2.minimum.toString()} ${sizing2.unit}`;
         }
         return `\u6578\u503C\u904E\u5C0F\uFF1A\u9810\u671F ${issue2.origin} \u61C9\u70BA ${adj}${issue2.minimum.toString()}`;
       }
@@ -24227,7 +24227,7 @@ function zh_TW_default() {
   };
 }
 
-// node_modules/zod/v4/locales/yo.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -24295,16 +24295,16 @@ var error61 = () => {
         return `\xC0\u1E63\xE0y\xE0n a\u1E63\xEC\u1E63e: yan \u1ECD\u0300kan l\xE1ra ${joinValues(issue2.values, "|")}`;
       case "too_big": {
         const adj = issue2.inclusive ? "<=" : "<";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `T\xF3 p\u1ECD\u0300 j\xF9: a n\xED l\xE1ti j\u1EB9\u0301 p\xE9 ${issue2.origin ?? "iye"} ${sizing.verb} ${adj}${issue2.maximum} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `T\xF3 p\u1ECD\u0300 j\xF9: a n\xED l\xE1ti j\u1EB9\u0301 p\xE9 ${issue2.origin ?? "iye"} ${sizing2.verb} ${adj}${issue2.maximum} ${sizing2.unit}`;
         return `T\xF3 p\u1ECD\u0300 j\xF9: a n\xED l\xE1ti j\u1EB9\u0301 ${adj}${issue2.maximum}`;
       }
       case "too_small": {
         const adj = issue2.inclusive ? ">=" : ">";
-        const sizing = getSizing(issue2.origin);
-        if (sizing)
-          return `K\xE9r\xE9 ju: a n\xED l\xE1ti j\u1EB9\u0301 p\xE9 ${issue2.origin} ${sizing.verb} ${adj}${issue2.minimum} ${sizing.unit}`;
+        const sizing2 = getSizing(issue2.origin);
+        if (sizing2)
+          return `K\xE9r\xE9 ju: a n\xED l\xE1ti j\u1EB9\u0301 p\xE9 ${issue2.origin} ${sizing2.verb} ${adj}${issue2.minimum} ${sizing2.unit}`;
         return `K\xE9r\xE9 ju: a n\xED l\xE1ti j\u1EB9\u0301 ${adj}${issue2.minimum}`;
       }
       case "invalid_format": {
@@ -24340,7 +24340,7 @@ function yo_default() {
   };
 }
 
-// node_modules/zod/v4/core/registries.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -24390,7 +24390,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// node_modules/zod/v4/core/compile.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/compile.js
 var INVALID2 = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -26000,7 +26000,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// node_modules/zod/v4/core/api.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -27059,7 +27059,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// node_modules/zod/v4/core/to-json-schema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target2, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -27589,7 +27589,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// node_modules/zod/v4/core/json-schema-processors.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -27653,8 +27653,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list)
+  const list2 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list2)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -28337,7 +28337,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// node_modules/zod/v4/core/json-schema-generator.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -28415,10 +28415,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// node_modules/zod/v4/core/json-schema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// node_modules/zod/v4/mini/schemas.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -28484,7 +28484,7 @@ function object(shape2, params) {
   return new ZodMiniObject(def);
 }
 
-// node_modules/zod/v4/core/visit.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -28639,7 +28639,7 @@ function visit(schema, fnOrHandlers) {
   return run3(schema);
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -28799,7 +28799,7 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// node_modules/zod/v4/classic/external.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -29062,7 +29062,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny2,
@@ -29243,7 +29243,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/classic/checks.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -29278,7 +29278,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// node_modules/zod/v4/classic/errors.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -29324,7 +29324,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// node_modules/zod/v4/classic/parse.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse3 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -29338,7 +29338,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default2());
@@ -30803,7 +30803,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// node_modules/zod/v4/classic/compat.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode2 = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -30829,7 +30829,7 @@ var ZodFirstPartyTypeKind2;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
 })(ZodFirstPartyTypeKind2 || (ZodFirstPartyTypeKind2 = {}));
 
-// node_modules/zod/v4/classic/iso.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/iso.js
 var iso_exports2 = {};
 __export(iso_exports2, {
   ZodISODate: () => ZodISODate,
@@ -30854,7 +30854,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// node_modules/zod/v4/classic/from-json-schema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -31587,7 +31587,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// node_modules/zod/v4/classic/deep-partial.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -31599,7 +31599,7 @@ function deepPartial(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/in-out.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -31629,7 +31629,7 @@ function output(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/coerce.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod/v4/classic/coerce.js
 var coerce_exports2 = {};
 __export(coerce_exports2, {
   bigint: () => bigint3,
@@ -31654,7 +31654,7 @@ function date4(params) {
   return _coercedDate(ZodDate2, params);
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -33185,12 +33185,12 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// node_modules/zod-to-json-schema/dist/esm/Options.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -33224,7 +33224,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// node_modules/zod-to-json-schema/dist/esm/Refs.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -33245,7 +33245,7 @@ var getRefs = (options) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -33261,7 +33261,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -33271,7 +33271,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -33287,7 +33287,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -33311,7 +33311,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -33357,24 +33357,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -33433,7 +33433,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -33441,12 +33441,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -33454,7 +33454,7 @@ function parseEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -33496,7 +33496,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -33516,7 +33516,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -33841,7 +33841,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern2;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -33893,7 +33893,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -33918,7 +33918,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -33932,7 +33932,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -33942,7 +33942,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -33952,7 +33952,7 @@ function parseNullDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -34020,7 +34020,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -34052,7 +34052,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -34101,7 +34101,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -34171,7 +34171,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -34190,7 +34190,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -34210,12 +34210,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -34235,7 +34235,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -34263,24 +34263,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -34356,7 +34356,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -34412,7 +34412,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -34474,7 +34474,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -34516,7 +34516,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -35038,7 +35038,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve12) => setTimeout(resolve12, pollInterval));
+        await new Promise((resolve13) => setTimeout(resolve13, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -35055,7 +35055,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve12, reject) => {
+    return new Promise((resolve13, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -35133,7 +35133,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve12(parseResult.data);
+            resolve13(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -35395,12 +35395,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve12, reject) => {
+    return new Promise((resolve13, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve12, interval);
+      const timeoutId = setTimeout(resolve13, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -35493,7 +35493,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -35561,7 +35561,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -35774,7 +35774,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -35809,7 +35809,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -36180,7 +36180,7 @@ var Server = class extends Protocol {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -36194,7 +36194,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -36252,7 +36252,7 @@ function validateAndWarnToolName(name) {
   return result.isValid;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -36267,7 +36267,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count = 0;
   const stack = [value];
@@ -36540,7 +36540,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve12) => setTimeout(resolve12, pollInterval));
+      await new Promise((resolve13) => setTimeout(resolve13, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -37108,10 +37108,10 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -37148,7 +37148,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -37204,12 +37204,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve12) => {
+    return new Promise((resolve13) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve12();
+        resolve13();
       } else {
-        this._stdout.once("drain", resolve12);
+        this._stdout.once("drain", resolve13);
       }
     });
   }
@@ -37400,11 +37400,11 @@ function resolveProjectRoot(dir) {
     `No ${CONFIG_FILE} or *.project.json in ${root}. Run /rgblox:init to scaffold or adopt a game folder.`
   );
 }
-function readJson(file2, issues, rel3) {
+function readJson(file2, issues, rel4) {
   try {
     return JSON.parse(readFileSync(file2, "utf8"));
   } catch (e) {
-    issues.push({ severity: "error", code: "json-parse", message: `Invalid JSON: ${e.message}`, file: rel3 });
+    issues.push({ severity: "error", code: "json-parse", message: `Invalid JSON: ${e.message}`, file: rel4 });
     return void 0;
   }
 }
@@ -37465,21 +37465,21 @@ function newNode(name, className, path) {
   return { name, className, path, properties: {}, attributes: {}, children: [], filePaths: [], isService: false, ignoreUnknownInstances: false };
 }
 function applyMeta(node2, metaFile, ctx, allowClassName) {
-  const rel3 = relPath(ctx, metaFile);
-  const meta3 = readJson(metaFile, ctx.issues, rel3);
+  const rel4 = relPath(ctx, metaFile);
+  const meta3 = readJson(metaFile, ctx.issues, rel4);
   if (!isPlainObject3(meta3)) return;
-  node2.filePaths.push(rel3);
+  node2.filePaths.push(rel4);
   if (meta3.className !== void 0) {
     if (allowClassName && typeof meta3.className === "string") node2.className = meta3.className;
-    else ctx.issues.push({ severity: "error", code: "meta-classname", message: `className is only allowed in init.meta.json of a folder`, file: rel3 });
+    else ctx.issues.push({ severity: "error", code: "meta-classname", message: `className is only allowed in init.meta.json of a folder`, file: rel4 });
   }
   if (isPlainObject3(meta3.properties)) Object.assign(node2.properties, meta3.properties);
   if (isPlainObject3(meta3.attributes)) Object.assign(node2.attributes, meta3.attributes);
   if (typeof meta3.ignoreUnknownInstances === "boolean") node2.ignoreUnknownInstances = meta3.ignoreUnknownInstances;
 }
-function modelToNode(model, name, parentPath, rel3, ctx) {
+function modelToNode(model, name, parentPath, rel4, ctx) {
   if (!isPlainObject3(model) || typeof model.className !== "string") {
-    ctx.issues.push({ severity: "error", code: "model-shape", message: `JSON model needs a string "className"`, file: rel3 });
+    ctx.issues.push({ severity: "error", code: "model-shape", message: `JSON model needs a string "className"`, file: rel4 });
     return void 0;
   }
   const node2 = newNode(name, model.className, [...parentPath, name]);
@@ -37492,10 +37492,10 @@ function modelToNode(model, name, parentPath, rel3, ctx) {
   if (Array.isArray(model.children)) {
     for (const child of model.children) {
       if (!isPlainObject3(child) || typeof child.name !== "string") {
-        ctx.issues.push({ severity: "error", code: "model-child-name", message: `Each child in a JSON model needs a "name"`, file: rel3 });
+        ctx.issues.push({ severity: "error", code: "model-child-name", message: `Each child in a JSON model needs a "name"`, file: rel4 });
         continue;
       }
-      const c = modelToNode(child, child.name, node2.path, rel3, ctx);
+      const c = modelToNode(child, child.name, node2.path, rel4, ctx);
       if (c) node2.children.push(c);
     }
   }
@@ -37538,9 +37538,9 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
   };
   for (const e of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const abs2 = join(absDir, e.name);
-    const rel3 = relPath(ctx, abs2);
+    const rel4 = relPath(ctx, abs2);
     if (e.isDirectory()) {
-      addChild(buildDir(abs2, e.name, path, ctx, conv), rel3);
+      addChild(buildDir(abs2, e.name, path, ctx, conv), rel4);
       continue;
     }
     if (!e.isFile()) continue;
@@ -37552,52 +37552,52 @@ function buildDir(absDir, name, parentPath, ctx, convention) {
       const child = newNode(info.name, info.className, [...path, info.name]);
       if (info.runContext) child.runContext = info.runContext;
       child.source = readFileSync(abs2, "utf8");
-      child.filePaths.push(rel3);
+      child.filePaths.push(rel4);
       const metaName = fname.replace(/(\.(server|client|plugin|local|legacy))?\.(luau|lua)$/, ".meta.json");
       const metaAbs = join(absDir, metaName);
       if (metaName !== fname && existsSync(metaAbs)) applyMeta(child, metaAbs, ctx, false);
-      addChild(child, rel3);
+      addChild(child, rel4);
       continue;
     }
     if (fname.endsWith(".meta.json")) {
       const stem = fname.slice(0, -".meta.json".length);
       const hasTarget = entries.some((o) => o.name !== fname && (o.name.startsWith(stem + ".") || o.name === stem));
-      if (!hasTarget) ctx.issues.push({ severity: "warning", code: "orphan-meta", message: `No file or folder named "${stem}" for this meta file`, file: rel3 });
+      if (!hasTarget) ctx.issues.push({ severity: "warning", code: "orphan-meta", message: `No file or folder named "${stem}" for this meta file`, file: rel4 });
       continue;
     }
     if (conv === "script-sync") {
-      ctx.issues.push({ severity: "warning", code: "script-sync-non-script", message: `Script Sync ignores non-script files`, file: rel3 });
+      ctx.issues.push({ severity: "warning", code: "script-sync-non-script", message: `Script Sync ignores non-script files`, file: rel4 });
       continue;
     }
     if (fname.endsWith(".model.json")) {
       const nm = fname.slice(0, -".model.json".length);
-      const model = readJson(abs2, ctx.issues, rel3);
-      const child = model === void 0 ? void 0 : modelToNode(model, nm, path, rel3, ctx);
+      const model = readJson(abs2, ctx.issues, rel4);
+      const child = model === void 0 ? void 0 : modelToNode(model, nm, path, rel4, ctx);
       if (child) {
-        child.filePaths.push(rel3);
-        addChild(child, rel3);
+        child.filePaths.push(rel4);
+        addChild(child, rel4);
       }
       continue;
     }
     if (fname.endsWith(".project.json")) {
-      ctx.issues.push({ severity: "warning", code: "nested-project", message: `Nested project files are not supported by RGblox (Rojo supports them)`, file: rel3 });
+      ctx.issues.push({ severity: "warning", code: "nested-project", message: `Nested project files are not supported by RGblox (Rojo supports them)`, file: rel4 });
       continue;
     }
     if (fname.endsWith(".txt")) {
       const nm = fname.slice(0, -4);
       const child = newNode(nm, "StringValue", [...path, nm]);
       child.properties.Value = readFileSync(abs2, "utf8");
-      child.filePaths.push(rel3);
+      child.filePaths.push(rel4);
       const metaAbs = join(absDir, `${nm}.meta.json`);
       if (existsSync(metaAbs)) applyMeta(child, metaAbs, ctx, false);
-      addChild(child, rel3);
+      addChild(child, rel4);
       continue;
     }
     if (fname.endsWith(".json") || UNSUPPORTED_EXT.some((x) => fname.endsWith(x))) {
-      ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `Not supported by RGblox native sync (Rojo handles it); ignored`, file: rel3 });
+      ctx.issues.push({ severity: "warning", code: "unsupported-file", message: `Not supported by RGblox native sync (Rojo handles it); ignored`, file: rel4 });
       continue;
     }
-    ctx.issues.push({ severity: "warning", code: "unknown-file", message: `Ignored: not a Roblox source file`, file: rel3 });
+    ctx.issues.push({ severity: "warning", code: "unknown-file", message: `Ignored: not a Roblox source file`, file: rel4 });
   }
   return node2;
 }
@@ -37606,10 +37606,10 @@ function markSync(node2) {
   for (const c of node2.children) markSync(c);
 }
 function isIgnored(ctx, abs2) {
-  const rel3 = relPath(ctx, abs2);
-  const base = rel3.split("/").pop() ?? rel3;
+  const rel4 = relPath(ctx, abs2);
+  const base = rel4.split("/").pop() ?? rel4;
   if (base.startsWith(".")) return true;
-  return ctx.ignoreGlobs.some((re) => re.test(rel3));
+  return ctx.ignoreGlobs.some((re) => re.test(rel4));
 }
 function buildTreeNode(spec, name, parentPath, ctx, projectRel, isRoot) {
   const path = isRoot ? [] : [...parentPath, name];
@@ -38357,7 +38357,7 @@ import { existsSync as existsSync2 } from "node:fs";
 import { homedir } from "node:os";
 import { join as join3 } from "node:path";
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
 var ExperimentalClientTasks = class {
   constructor(_client) {
     this._client = _client;
@@ -38511,7 +38511,7 @@ var ExperimentalClientTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
 function applyElicitationDefaults(schema, data) {
   if (!schema || data === null || typeof data !== "object")
     return;
@@ -39022,7 +39022,7 @@ var Client = class extends Protocol {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js
+// ../../../../../../../../home/user/RGblox/packages/mcp-server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js
 var import_cross_spawn = __toESM(require_cross_spawn(), 1);
 import process3 from "node:process";
 import { PassThrough } from "node:stream";
@@ -39073,7 +39073,7 @@ var StdioClientTransport = class {
     if (this._process) {
       throw new Error("StdioClientTransport already started! If using Client class, note that connect() calls start() automatically.");
     }
-    return new Promise((resolve12, reject) => {
+    return new Promise((resolve13, reject) => {
       this._process = (0, import_cross_spawn.default)(this._serverParams.command, this._serverParams.args ?? [], {
         // merge default env with server env because mcp server needs some env vars
         env: {
@@ -39090,7 +39090,7 @@ var StdioClientTransport = class {
         this.onerror?.(error62);
       });
       this._process.on("spawn", () => {
-        resolve12();
+        resolve13();
       });
       this._process.on("close", (_code) => {
         this._process = void 0;
@@ -39155,22 +39155,22 @@ var StdioClientTransport = class {
     if (this._process) {
       const processToClose = this._process;
       this._process = void 0;
-      const closePromise = new Promise((resolve12) => {
+      const closePromise = new Promise((resolve13) => {
         processToClose.once("close", () => {
-          resolve12();
+          resolve13();
         });
       });
       try {
         processToClose.stdin?.end();
       } catch {
       }
-      await Promise.race([closePromise, new Promise((resolve12) => setTimeout(resolve12, 2e3).unref())]);
+      await Promise.race([closePromise, new Promise((resolve13) => setTimeout(resolve13, 2e3).unref())]);
       if (processToClose.exitCode === null) {
         try {
           processToClose.kill("SIGTERM");
         } catch {
         }
-        await Promise.race([closePromise, new Promise((resolve12) => setTimeout(resolve12, 2e3).unref())]);
+        await Promise.race([closePromise, new Promise((resolve13) => setTimeout(resolve13, 2e3).unref())]);
       }
       if (processToClose.exitCode === null) {
         try {
@@ -39182,15 +39182,15 @@ var StdioClientTransport = class {
     this._readBuffer.clear();
   }
   send(message) {
-    return new Promise((resolve12) => {
+    return new Promise((resolve13) => {
       if (!this._process?.stdin) {
         throw new Error("Not connected");
       }
       const json2 = serializeMessage(message);
       if (this._process.stdin.write(json2)) {
-        resolve12();
+        resolve13();
       } else {
-        this._process.stdin.once("drain", resolve12);
+        this._process.stdin.once("drain", resolve13);
       }
     });
   }
@@ -39203,9 +39203,9 @@ import { fileURLToPath } from "node:url";
 var VERSION = "0.4.0";
 function installedVersion(bundleUrl = import.meta.url) {
   const root = join2(dirname(fileURLToPath(bundleUrl)), "..");
-  for (const rel3 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
+  for (const rel4 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
     try {
-      const version2 = JSON.parse(readFileSync2(join2(root, rel3), "utf8")).version;
+      const version2 = JSON.parse(readFileSync2(join2(root, rel4), "utf8")).version;
       if (typeof version2 === "string" && version2) return version2;
     } catch {
     }
@@ -39259,9 +39259,9 @@ function parseStudioList(text) {
       return [];
     }
   }
-  const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray(raw.studios) ? raw.studios : [];
+  const list2 = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray(raw.studios) ? raw.studios : [];
   const out = [];
-  for (const item of list) {
+  for (const item of list2) {
     if (!item || typeof item !== "object") continue;
     const o = item;
     const id = o.id ?? o.studio_id ?? o.studioId;
@@ -39468,29 +39468,29 @@ var StudioSession = class {
   }
   /** Target selection: explicit id > unique rgblox.json match > the only open Studio. Never guesses. */
   async selectTarget(requested, config2) {
-    const list = await this.studios();
+    const list2 = await this.studios();
     if (requested) {
-      const hit = list.find((s) => s.id === requested);
+      const hit = list2.find((s) => s.id === requested);
       if (!hit) throw new StudioUnavailable(`No open Studio has id ${requested}`, "Call rgblox_status to see open Studio instances.");
       return hit;
     }
-    if (list.length === 0) {
+    if (list2.length === 0) {
       throw new StudioUnavailable("No Roblox Studio instance is connected", "Open a place in Roblox Studio and enable Assistant > ... > Manage MCP Servers > Enable Studio as MCP server.");
     }
     const want = config2?.studio;
     if (want?.placeId !== void 0 || want?.name !== void 0) {
-      const matches = list.filter((s) => (want.placeId !== void 0 ? s.placeId === want.placeId : true) && (want.name !== void 0 ? s.name === want.name || s.name.startsWith(want.name + " (") : true));
+      const matches = list2.filter((s) => (want.placeId !== void 0 ? s.placeId === want.placeId : true) && (want.name !== void 0 ? s.name === want.name || s.name.startsWith(want.name + " (") : true));
       if (matches.length === 1) return matches[0];
       if (matches.length === 0) {
         throw new StudioUnavailable(
-          `No open Studio matches rgblox.json studio ${JSON.stringify(want)}. Open: ${list.map((s) => s.name).join("; ")}`,
+          `No open Studio matches rgblox.json studio ${JSON.stringify(want)}. Open: ${list2.map((s) => s.name).join("; ")}`,
           "Open the right place, fix rgblox.json, or pass studio_id explicitly."
         );
       }
       throw new TargetAmbiguous(matches);
     }
-    if (list.length === 1) return list[0];
-    throw new TargetAmbiguous(list);
+    if (list2.length === 1) return list2[0];
+    throw new TargetAmbiguous(list2);
   }
   async call(tool, args, studio) {
     return this.transport.call(tool, { ...args, studio_id: studio.id });
@@ -39559,9 +39559,9 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync16, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync11 } from "node:fs";
+import { existsSync as existsSync17, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync12 } from "node:fs";
 import { createHash as createHash11 } from "node:crypto";
-import { dirname as dirname7, join as join15, posix as posix7, relative as relative6, resolve as resolve11, sep as sep9 } from "node:path";
+import { dirname as dirname8, join as join15, posix as posix8, relative as relative8, resolve as resolve12, sep as sep10 } from "node:path";
 
 // src/core/compact.ts
 var OUTPUT_CONTRACT = [
@@ -39710,6 +39710,192 @@ function findEmoji(text) {
 }
 
 // src/core/gui-controller.ts
+var DESIGN_RUNTIME = `	-- Design documents (ADR-037): modes, component states, prototype actions and responsive views, all read from
+	-- attributes gui_build wrote. Game code switches the mode with screen:SetAttribute("RGbloxMode", "<mode>").
+	local function decode(value: any): { [string]: any }
+		if type(value) ~= "string" then
+			return {}
+		end
+		local ok, out = pcall(HttpService.JSONDecode, HttpService, value)
+		return if ok and type(out) == "table" then out else {}
+	end
+	local modes = decode(screen:GetAttribute("RGbloxModes"))
+	local stateInfo = HOVER_INFO
+	local motion = decode(screen:GetAttribute("RGbloxMotion"))
+	if type(motion.seconds) == "number" and type(motion.easing) == "string" then
+		local found, style = pcall(function(): any
+			return (Enum.EasingStyle :: any)[motion.easing]
+		end)
+		if found and style then
+			stateInfo = TweenInfo.new(motion.seconds, style, Enum.EasingDirection.Out)
+		end
+	end
+
+	local function tokenColor(name: string): Color3?
+		local mode = screen:GetAttribute("RGbloxMode")
+		local set = if type(mode) == "string" then modes[mode] else nil
+		local hex = if type(set) == "table" then set[name] else nil
+		return if type(hex) == "string" then Color3.fromHex(hex) else nil
+	end
+
+	-- Paints inst from { Property = token }; "UIStroke.Color" paints its stroke, "Ink" and "Knock" the parts of a
+	-- native icon (Knock: the cut-outs, in the colour of the surface behind). Tweened when info is given.
+	local function paint(inst: Instance, binds: { [string]: any }, info: TweenInfo?)
+		for prop, name in binds do
+			local color = if type(name) == "string" then tokenColor(name) else nil
+			if color and (prop == "Ink" or prop == "Knock") then
+				for _, part in inst:GetChildren() do
+					if part:IsA("Frame") and (string.sub(part.Name, -5) == "Knock") == (prop == "Knock") then
+						part.BackgroundColor3 = color
+					end
+				end
+				if prop == "Ink" and inst:IsA("ImageLabel") then
+					inst.ImageColor3 = color
+				end
+				continue
+			end
+			local target: Instance? = inst
+			local key = prop
+			local childClass, childProp = string.match(prop, "^(%w+)%.(%w+)$")
+			if childClass and childProp then
+				target = inst:FindFirstChildOfClass(childClass)
+				key = childProp
+			end
+			if color and target then
+				if info then
+					TweenService:Create(target, info, { [key] = color }):Play()
+				else
+					(target :: any)[key] = color
+				end
+			end
+		end
+	end
+
+	local function applyMode()
+		for _, desc in screen:GetDescendants() do
+			local binds = desc:GetAttribute("RGbloxBind")
+			if binds ~= nil then
+				paint(desc, decode(binds), nil)
+			end
+		end
+	end
+
+	local function deviceClass(): string
+		local camera = workspace.CurrentCamera
+		local width = if camera then camera.ViewportSize.X else 1920
+		return if width <= 900 then "phone" elseif width <= 1366 then "tablet" else "desktop"
+	end
+
+	-- Each root child with RGbloxView is one view; RGbloxViewports lists the device classes it serves.
+	local function showViews()
+		local view = screen:GetAttribute("RGbloxView")
+		local device = deviceClass()
+		for _, child in screen:GetChildren() do
+			local name = child:GetAttribute("RGbloxView")
+			if child:IsA("GuiObject") and type(name) == "string" then
+				local serves = child:GetAttribute("RGbloxViewports")
+				child.Visible = name == view
+					and (
+						type(serves) ~= "string"
+						or string.find("," .. serves .. ",", "," .. device .. ",", 1, true) ~= nil
+					)
+			end
+		end
+	end
+
+	local function act(btn: GuiButton, action: string)
+		local verb, arg = string.match(action, "^(%a+):?(.*)$")
+		if verb == "open" then
+			local target = screen:FindFirstChild(arg or "")
+			if target and target:IsA("GuiObject") then
+				target.Visible = true
+			end
+		elseif verb == "close" then
+			for _, m in modals do
+				if btn:IsDescendantOf(m.root) then
+					close(m)
+				end
+			end
+		elseif verb == "navigate" then
+			screen:SetAttribute("RGbloxView", arg)
+		elseif verb == "mode" then
+			screen:SetAttribute("RGbloxMode", arg)
+		end
+	end
+
+	local function wireDesign(btn: GuiButton)
+		-- A disabled instance keeps its baked disabled look and runs no action.
+		if btn:GetAttribute("RGbloxDisabled") == true then
+			return
+		end
+		local action = btn:GetAttribute("RGbloxAction")
+		if type(action) == "string" then
+			table.insert(
+				connections,
+				btn.Activated:Connect(function()
+					act(btn, action)
+				end)
+			)
+		end
+		local states = decode(btn:GetAttribute("RGbloxStates"))
+		if next(states) == nil then
+			return
+		end
+		local base = decode(btn:GetAttribute("RGbloxBind"))
+		-- A state paints over the base binds, so leaving one state (pressed to hover) restores what it changed.
+		local function show(state: string)
+			local look = table.clone(base)
+			local s = states[state]
+			if type(s) == "table" then
+				for prop, name in s do
+					look[prop] = name
+				end
+			end
+			paint(btn, look, stateInfo)
+		end
+		local events: { [string]: RBXScriptSignal } = {
+			hover = btn.MouseEnter,
+			default = btn.MouseLeave,
+			pressed = btn.MouseButton1Down,
+			focused = btn.SelectionGained,
+		}
+		for state, event in events do
+			table.insert(
+				connections,
+				event:Connect(function()
+					show(state)
+				end)
+			)
+		end
+		table.insert(
+			connections,
+			btn.MouseButton1Up:Connect(function()
+				show("hover")
+			end)
+		)
+		table.insert(
+			connections,
+			btn.SelectionLost:Connect(function()
+				show("default")
+			end)
+		)
+	end
+
+	for _, desc in screen:GetDescendants() do
+		if desc:IsA("GuiButton") then
+			wireDesign(desc)
+		end
+	end
+	table.insert(connections, screen:GetAttributeChangedSignal("RGbloxMode"):Connect(applyMode))
+	table.insert(connections, screen:GetAttributeChangedSignal("RGbloxView"):Connect(showViews))
+	local camera = workspace.CurrentCamera
+	if camera then
+		table.insert(connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(showViews))
+	end
+	applyMode()
+	showViews()
+
+`;
 function guiControllerSource(screenName, opts = {}) {
   const safeName2 = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
   return `--!strict
@@ -40111,7 +40297,7 @@ local function attach(screen: LayerCollector): () -> ()
 		)
 	end
 
-	for _, m in modals do
+${opts.design === true ? DESIGN_RUNTIME : ""}	for _, m in modals do
 		sync(m)
 	end
 	if FOCUS_ON_START and #stack == 0 and screen.Enabled and usingGamepad() then
@@ -40171,7 +40357,7 @@ var circle = (x, y, r, role = "base", half) => ({ role, shape: { k: "circle", c:
 var rect = (x, y, w, h, r = 0, role = "base", half) => ({ role, shape: { k: "rect", x, y, w, h, r }, ...half === void 0 ? {} : { half } });
 var bar = (x1, y1, x2, y2, w = W, role = "base") => ({ role, shape: { k: "bar", a: [x1, y1], b: [x2, y2], w } });
 var diamond = (x, y, d, r = 0, role = "base", half) => ({ role, shape: { k: "diamond", c: [x, y], d, r }, ...half === void 0 ? {} : { half } });
-var poly = (pts, role = "base", round) => ({ role, shape: { k: "poly", pts }, ...round ? { round } : {} });
+var poly = (pts, role = "base", round2) => ({ role, shape: { k: "poly", pts }, ...round2 ? { round: round2 } : {} });
 var tone = (l) => ({ ...l, tone: true });
 function starPts(cx, cy, ro, ri, n2 = 5) {
   const pts = [];
@@ -43248,11 +43434,11 @@ function clipContour(c, rect3) {
     [1, -1, ry + rh]
   ];
   let poly3 = c.slice();
-  for (const [axis, sign, off] of planes) {
+  for (const [axis2, sign, off] of planes) {
     if (poly3.length === 0) break;
     const input2 = poly3;
     poly3 = [];
-    const side = (p) => sign * p[axis] + off;
+    const side = (p) => sign * p[axis2] + off;
     let prev = input2[input2.length - 1];
     let ps = side(prev);
     for (const cur of input2) {
@@ -44790,8 +44976,8 @@ function ellipsoid(rx, ry, rz) {
     [rx, ry, rz]
   );
 }
-function cylinder(r, h, round = 0) {
-  const rr = Math.min(round, r, h);
+function cylinder(r, h, round2 = 0) {
+  const rr = Math.min(round2, r, h);
   return solid(
     (x, y, z2) => {
       const dx = Math.sqrt(x * x + z2 * z2) - r + rr;
@@ -44837,8 +45023,8 @@ function lathe(profile2) {
   const R = Math.max(profile2.hi[0], 0);
   return solid((x, y, z2) => profile2.d(Math.sqrt(x * x + z2 * z2), y), [-R, profile2.lo[1], -R], [R, profile2.hi[1], R]);
 }
-function extrude(s, h, round = 0) {
-  const rr = Math.min(round, h);
+function extrude(s, h, round2 = 0) {
+  const rr = Math.min(round2, h);
   return solid(
     (x, y, z2) => {
       const u = s.d(x, y) + rr;
@@ -45015,19 +45201,19 @@ function move(s, t) {
     (x, y, z2) => s.m(x - tx, y - ty, z2 - tz)
   );
 }
-function turn(s, axis, deg) {
+function turn(s, axis2, deg) {
   const t = deg * Math.PI / 180;
   const c = Math.abs(Math.cos(t)) < 1e-15 ? 0 : Math.cos(t);
   const sn = Math.abs(Math.sin(t)) < 1e-15 ? 0 : Math.sin(t);
-  const R = axis === "x" ? [1, 0, 0, 0, c, -sn, 0, sn, c] : axis === "y" ? [c, 0, sn, 0, 1, 0, -sn, 0, c] : [c, -sn, 0, sn, c, 0, 0, 0, 1];
-  const [r0, r1, r2, r3, r47, r5, r6, r7, r8] = R;
-  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r1 * x + r47 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
+  const R = axis2 === "x" ? [1, 0, 0, 0, c, -sn, 0, sn, c] : axis2 === "y" ? [c, 0, sn, 0, 1, 0, -sn, 0, c] : [c, -sn, 0, sn, c, 0, 0, 0, 1];
+  const [r0, r12, r2, r3, r47, r5, r6, r7, r8] = R;
+  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r12 * x + r47 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
   for (const x of [s.lo[0], s.hi[0]]) {
     for (const y of [s.lo[1], s.hi[1]]) {
       for (const z2 of [s.lo[2], s.hi[2]]) {
-        const p = [r0 * x + r1 * y + r2 * z2, r3 * x + r47 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
+        const p = [r0 * x + r12 * y + r2 * z2, r3 * x + r47 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
         for (let i = 0; i < 3; i++) {
           lo[i] = Math.min(lo[i], p[i]);
           hi[i] = Math.max(hi[i], p[i]);
@@ -45350,12 +45536,12 @@ function wallRun(m, at2, length, opts = {}) {
   chamferBox(m, compose(at2, [length / 2, H - 0.3, 0]), [length / 2 - 2e-3, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
   for (const dir of [-1, 1]) bricksOnFace(m, at2, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
 }
-function voussoirs(m, cx, cy, r0, r1, n2) {
+function voussoirs(m, cx, cy, r0, r12, n2) {
   for (let i = 0; i < n2; i++) {
     const a = Math.PI - (i + 0.5) / n2 * Math.PI;
-    const span = Math.PI / n2 * ((r0 + r1) / 2);
-    const rc = (r0 + r1) / 2;
-    chamferBox(m, xf([cx + Math.cos(a) * rc, cy + Math.sin(a) * rc, 0], [0, 0, a * 180 / Math.PI - 90]), [span / 2 - 0.035, (r1 - r0) / 2, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, 9) });
+    const span = Math.PI / n2 * ((r0 + r12) / 2);
+    const rc = (r0 + r12) / 2;
+    chamferBox(m, xf([cx + Math.cos(a) * rc, cy + Math.sin(a) * rc, 0], [0, 0, a * 180 / Math.PI - 90]), [span / 2 - 0.035, (r12 - r0) / 2, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, 9) });
   }
 }
 function buildDungeonKit() {
@@ -45804,9 +45990,9 @@ function importHifiReport(report, read, previous) {
   const size = Number(report.map_size);
   if (!(size >= 64 && size <= 4096 && (size & size - 1) === 0)) throw new Error(`map_size ${report.map_size} must be a power of two from 64 to 4096`);
   if (!Array.isArray(report.parts) || !report.parts.length) throw new Error("the report lists no parts");
-  const need = (rel3) => {
-    const b = read(String(rel3));
-    if (!b) throw new Error(`${rel3} is missing (paths are relative to assets/meshes)`);
+  const need = (rel4) => {
+    const b = read(String(rel4));
+    if (!b) throw new Error(`${rel4} is missing (paths are relative to assets/meshes)`);
     return b;
   };
   const def = { class: cls, mapping: "atlas", mapSize: size };
@@ -45895,9 +46081,9 @@ function unwrapScalar(v) {
   return v;
 }
 function canonicalSequence(type, v) {
-  const list = Array.isArray(v) ? v : isPlainObject3(v) && Array.isArray(v.keypoints) ? v.keypoints : void 0;
-  if (!list) return void 0;
-  return list.map((kp) => {
+  const list2 = Array.isArray(v) ? v : isPlainObject3(v) && Array.isArray(v.keypoints) ? v.keypoints : void 0;
+  if (!list2) return void 0;
+  return list2.map((kp) => {
     const k = isPlainObject3(kp) ? kp : {};
     const time3 = Number(k.Time ?? k.time ?? 0);
     if (type === "NumberSequence") return { Time: time3, Value: Number(k.Value ?? k.value ?? 0), Envelope: Number(k.Envelope ?? k.envelope ?? 0) };
@@ -46046,6 +46232,8 @@ var PROP_ENUM_MAP = {
   ApplyStrokeMode: "ApplyStrokeMode",
   LineJoinMode: "LineJoinMode",
   FlexMode: "UIFlexMode",
+  HorizontalFlex: "UIFlexAlignment",
+  VerticalFlex: "UIFlexAlignment",
   ItemLineAlignment: "ItemLineAlignment",
   EasingStyle: "EasingStyle",
   EasingDirection: "EasingDirection",
@@ -47291,7 +47479,7 @@ function compileModel3d(rawBlueprint, opts = {}) {
       }
     } else if (node2.radial) {
       const count = Math.max(1, Math.min(MAX_COPIES, Math.floor(node2.radial.count)));
-      const axis = node2.radial.axis ?? "y";
+      const axis2 = node2.radial.axis ?? "y";
       const start = node2.radial.startDeg ?? 0;
       const end = node2.radial.endDeg ?? 360;
       const fullCircle = Math.abs(end - start - 360) < 1e-3;
@@ -47302,10 +47490,10 @@ function compileModel3d(rawBlueprint, opts = {}) {
         const r = node2.radial.radius;
         let offset;
         let rot3 = IDENTITY_MAT;
-        if (axis === "y") {
+        if (axis2 === "y") {
           offset = [Math.cos(rad) * r, 0, Math.sin(rad) * r];
           if (node2.radial.faceCenter !== false) rot3 = eulerToMat(0, -deg, 0);
-        } else if (axis === "x") {
+        } else if (axis2 === "x") {
           offset = [0, Math.cos(rad) * r, Math.sin(rad) * r];
           if (node2.radial.faceCenter !== false) rot3 = eulerToMat(deg, 0, 0);
         } else {
@@ -47581,8 +47769,8 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const lm = w.rot ? eulerToMat(w.rot[0], w.rot[1], w.rot[2]) : IDENTITY_MAT;
       const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf2, mir.pos, mir.mat);
-      const axis = w.axis ?? "x";
-      const cylRot = axis === "x" ? IDENTITY_MAT : eulerToMat(0, 90, 0);
+      const axis2 = w.axis ?? "x";
+      const cylRot = axis2 === "x" ? IDENTITY_MAT : eulerToMat(0, 90, 0);
       const kids = [];
       const tireXf = composeTransform(world, [0, 0, 0], cylRot);
       trackPart();
@@ -49063,6 +49251,15 @@ function oklchToHex(color2) {
   }
   return rgbToHex(oklchToRgb([l, c, h]));
 }
+function luminance(hex4) {
+  const [r, g, b] = hexToRgb(hex4).map(toLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastRatio(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
 
 // src/core/palette.ts
 var GUI_PALETTES = {
@@ -49485,10 +49682,11 @@ function makeLayoutNode(spec) {
     FillDirection: { Enum: spec.direction ?? "Vertical" },
     HorizontalAlignment: { Enum: spec.horizontalAlignment ?? "Center" },
     VerticalAlignment: { Enum: spec.verticalAlignment ?? "Top" },
-    Padding: { UDim: [round42(spec.padding ?? 0.03), 0] },
+    Padding: { UDim: spec.gap !== void 0 ? [0, Math.round(spec.gap)] : [round42(spec.padding ?? 0.03), 0] },
     SortOrder: { Enum: "LayoutOrder" }
   };
   if (spec.wraps) props.Wraps = true;
+  if (spec.spaceBetween) props[(spec.direction ?? "Vertical") === "Horizontal" ? "HorizontalFlex" : "VerticalFlex"] = { Enum: "SpaceBetween" };
   return { name: "UIListLayout", className: "UIListLayout", properties: props };
 }
 function applyNineSlice(props, spec) {
@@ -49516,7 +49714,7 @@ function makeTextProps(node2, tokens, defaults) {
     TextColor3: color3Val(node2.textColor, defaults.color ?? tokens.text),
     Font: { Enum: fontFor(node2, tokens, defaults.font ?? tokens.bodyFont) },
     TextScaled: scaled,
-    TextWrapped: true,
+    TextWrapped: node2.textWrapped ?? true,
     TextXAlignment: { Enum: node2.textX ?? defaults.xAlign ?? "Center" },
     TextYAlignment: { Enum: node2.textY ?? defaults.yAlign ?? "Center" }
   };
@@ -49598,7 +49796,7 @@ function mixHex(a, b, t) {
   const hex4 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
   return `#${hex4(0)}${hex4(1)}${hex4(2)}`.toUpperCase();
 }
-function iconChild(state, raw, placement, at2) {
+function iconChild(state, raw, placement2, at2) {
   const icon = typeof raw === "string" ? raw : String(raw);
   if (!isIconName(icon)) {
     if (!state.unknown.has(icon)) state.unknown.set(icon, at2);
@@ -49606,7 +49804,7 @@ function iconChild(state, raw, placement, at2) {
   }
   state.used.add(icon);
   if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
-  return iconNode(icon, { ...placement, atlas: state.atlas });
+  return iconNode(icon, { ...placement2, atlas: state.atlas });
 }
 function leadingIconRow(target2, glyph, label, padded) {
   glyph.properties = { ...glyph.properties, LayoutOrder: 1 };
@@ -49886,6 +50084,30 @@ function compileGuiNode(node2, tokens, state) {
     target2.children ??= [];
     if (node2.layout) target2.children.push(makeLayoutNode(node2.layout));
     if (node2.padding !== void 0) target2.children.push(makePadding(node2.padding));
+    if (node2.paddingPx) {
+      const [t, r, b, l] = node2.paddingPx;
+      target2.children.push({
+        name: "UIPadding",
+        className: "UIPadding",
+        properties: { PaddingTop: { UDim: [0, Math.round(t)] }, PaddingRight: { UDim: [0, Math.round(r)] }, PaddingBottom: { UDim: [0, Math.round(b)] }, PaddingLeft: { UDim: [0, Math.round(l)] } }
+      });
+    }
+    if (node2.flexFill) target2.children.push({ name: "UIFlexItem", className: "UIFlexItem", properties: { FlexMode: { Enum: "Fill" } } });
+    if (node2.shadow) {
+      const sh = node2.shadow;
+      target2.children.push({
+        name: "UIShadow",
+        className: "UIShadow",
+        properties: {
+          Color: color3Val(sh.color, "#000000"),
+          Transparency: round42(sh.transparency),
+          BlurRadius: { UDim: [0, Math.round(sh.blur)] },
+          Offset: udim2Scale(0, 0, Math.round(sh.offset[0]), Math.round(sh.offset[1])),
+          ShowBehindParent: false
+        }
+      });
+    }
+    if (node2.attributes) target2.attributes = { ...node2.attributes };
     if (node2.aspectRatio !== void 0) target2.children.push(makeAspect(node2.aspectRatio));
     if (node2.minSize || node2.maxSize) target2.children.push(makeSizeConstraint(node2.minSize, node2.maxSize));
     if (isText && (node2.textScaled ?? true)) {
@@ -49912,6 +50134,7 @@ function compileGuiNode(node2, tokens, state) {
   const ownRadius = (desired = R) => node2.cornerRadius !== void 0 ? Math.max(0, Math.round(node2.cornerRadius)) : fitRadius(state, desired);
   const hasLayout = Boolean(node2.layout);
   const strokeIn = node2.strokeColor !== void 0 || node2.strokeThickness !== void 0 ? { color: node2.strokeColor, thickness: node2.strokeThickness } : void 0;
+  const plainDeco = (r) => node2.strokeColor !== void 0 && node2.strokeThickness !== void 0 ? [makeCorner(r), makeStroke(node2.strokeColor, node2.strokeThickness, node2.strokeTransparency)] : [makeCorner(r)];
   if (kind === "header") {
     const r = ownRadius();
     const headerNode = {
@@ -50497,6 +50720,7 @@ function compileGuiNode(node2, tokens, state) {
         layout: hasLayout,
         image: Boolean(node2.nineSlice),
         stroke: strokeIn,
+        noShadow: node2.shadow !== void 0,
         gradient: node2.gradient === false ? false : node2.gradientColors ? [node2.gradientColors[0], node2.gradientColors[1]] : node2.gradient === true ? [tokens.gradientLight, tokens.gradientDark] : void 0,
         gradientAngle: node2.gradientAngle
       })
@@ -50531,7 +50755,7 @@ function compileGuiNode(node2, tokens, state) {
         className: cls,
         properties: props,
         // A leading icon row lays the button's children out, so it gets no gloss frame.
-        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image })
+        children: node2.plain ? plainDeco(r) : decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image, noShadow: node2.shadow !== void 0 })
       };
       const label = iconOnly ? void 0 : {
         name: "Label",
@@ -50555,7 +50779,7 @@ function compileGuiNode(node2, tokens, state) {
       name: node2.name || "Button",
       className: cls,
       properties: props,
-      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout })
+      children: node2.plain ? plainDeco(r) : decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout, noShadow: node2.shadow !== void 0 })
     };
     return attachModifiers(btn, true, true, r);
   }
@@ -50583,6 +50807,10 @@ function compileGuiNode(node2, tokens, state) {
       },
       children: [makeCorner(inputR)]
     };
+    if (node2.plain) {
+      box2.children = plainDeco(inputR);
+      return attachModifiers(box2, true, false, inputR);
+    }
     const edge = styleStroke(tokens, "card", {
       color: node2.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : void 0),
       thickness: node2.strokeThickness
@@ -50657,6 +50885,7 @@ function compileGuiNode(node2, tokens, state) {
     properties: baseProps(tokens.surface, node2.bg ? node2.bgAlpha ?? 0 : 1)
   };
   if (node2.cornerRadius !== void 0) frame.children = [makeCorner(node2.cornerRadius)];
+  if (node2.strokeColor !== void 0 && node2.strokeThickness !== void 0) (frame.children ??= []).push(makeStroke(node2.strokeColor, node2.strokeThickness, node2.strokeTransparency));
   return attachModifiers(frame, false, false, node2.cornerRadius);
 }
 function pascalName(text) {
@@ -51966,7 +52195,8 @@ function analyzeGui(model, extra = []) {
           message: "Top-level GUI container uses pure pixel Offset sizing; use scale UDim2 + constraints"
         });
       }
-      if (sx >= 0.35 && sy >= 0.35 && !aspectNode && !sizeConstraintNode) {
+      const drawsNothing = props.BackgroundTransparency === 1 && !IMAGE_CLASSES.has(n2.className) && !children.some((c) => c.className === "UIStroke" || c.className === "UIGradient" || c.className === "UIShadow");
+      if (sx >= 0.35 && sy >= 0.35 && !aspectNode && !sizeConstraintNode && !drawsNothing) {
         issues.push({
           severity: "warning",
           code: "missing-aspect-constraint",
@@ -52092,21 +52322,21 @@ function analyzeGui(model, extra = []) {
   }
   for (const parent of roundedParents) {
     if (parent.offenders.length === 0) continue;
-    const list = parent.offenders.length > 4 ? `${parent.offenders.slice(0, 4).join(", ")}...` : parent.offenders.join(", ");
+    const list2 = parent.offenders.length > 4 ? `${parent.offenders.slice(0, 4).join(", ")}...` : parent.offenders.join(", ");
     issues.push({
       severity: "warning",
       code: "radius-nesting",
       node: parent.path,
-      message: `${parent.offenders.length} rounded ${parent.offenders.length === 1 ? "child" : "children"} of ${parent.name} (${parent.r}px) ${parent.offenders.length === 1 ? "is" : "are"} as round or rounder: ${list}; use its radius minus the gap (ADR-013)`
+      message: `${parent.offenders.length} rounded ${parent.offenders.length === 1 ? "child" : "children"} of ${parent.name} (${parent.r}px) ${parent.offenders.length === 1 ? "is" : "are"} as round or rounder: ${list2}; use its radius minus the gap (ADR-013)`
     });
   }
   if (families.size > MAX_FONT_FAMILIES) {
-    const list = [...families].sort();
+    const list2 = [...families].sort();
     issues.push({
       severity: "warning",
       code: "font-overload",
       node: model.name ?? model.className,
-      message: `${list.length} font families (${list.join(", ")}); keep a display and a body font, ${MAX_FONT_FAMILIES} at most (ADR-013)`
+      message: `${list2.length} font families (${list2.join(", ")}); keep a display and a body font, ${MAX_FONT_FAMILIES} at most (ADR-013)`
     });
   }
   issues.unshift(...emojiIssues, ...extra);
@@ -52129,19 +52359,19 @@ function analyzeGui(model, extra = []) {
     issues: issues.slice(0, 60)
   };
 }
-function atlasMissingMessage(opts, list) {
+function atlasMissingMessage(opts, list2) {
   const set2 = opts.atlas?.set ?? "icons";
   const again = "render it again (gui_build mode=icons write=true)";
-  if (opts.atlasError) return `The icon atlas manifest is not usable (${opts.atlasError}), so ${list} render as flat native frames; ${again}.`;
+  if (opts.atlasError) return `The icon atlas manifest is not usable (${opts.atlasError}), so ${list2} render as flat native frames; ${again}.`;
   if (opts.atlasStale && opts.atlas?.image) {
-    return `The "${set2}" atlas PNG changed after its upload was recorded, so ${list} fall back to flat native frames; ${again}, upload it and record the new atlas_image.`;
+    return `The "${set2}" atlas PNG changed after its upload was recorded, so ${list2} fall back to flat native frames; ${again}, upload it and record the new atlas_image.`;
   }
-  if (opts.atlasStale) return `The "${set2}" atlas PNG no longer matches its manifest, so ${list} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
+  if (opts.atlasStale) return `The "${set2}" atlas PNG no longer matches its manifest, so ${list2} render as flat native frames; ${again}, then upload it once and record atlas_image.`;
   if (!opts.atlas) {
-    return `Content icons ${list} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.`;
+    return `Content icons ${list2} render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.`;
   }
-  if (!opts.atlas.image) return `The "${set2}" atlas is rendered but not uploaded, so ${list} render as flat native frames; upload its PNG once and record it with atlas_image.`;
-  return `Content icons ${list} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
+  if (!opts.atlas.image) return `The "${set2}" atlas is rendered but not uploaded, so ${list2} render as flat native frames; upload its PNG once and record it with atlas_image.`;
+  return `Content icons ${list2} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
 }
 function iconIssuesFor(state, screenName, opts) {
   const out = [];
@@ -52196,7 +52426,7 @@ function compileGui(rawBlueprint, opts = {}) {
   };
   implicitEnums(model);
   fontFaces(model);
-  const qa = analyzeGui(model, iconIssuesFor(state, screenName, opts));
+  const qa = analyzeGui(model, [...iconIssuesFor(state, screenName, opts), ...opts.extraIssues ?? []]);
   const out = {
     theme: themeName,
     tokens,
@@ -52205,7 +52435,10 @@ function compileGui(rawBlueprint, opts = {}) {
     icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) }
   };
   if (rawBlueprint.emitController) {
-    out.controller = generateGuiController(screenName, { focusOnStart: rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template) });
+    out.controller = generateGuiController(screenName, {
+      focusOnStart: rawBlueprint.focusOnStart ?? (rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template)),
+      ...rawBlueprint.designRuntime ? { design: true } : {}
+    });
   }
   return out;
 }
@@ -54037,8 +54270,8 @@ var MODELS = {
     const k = kit();
     const brass = k.add(metal(c.base, 0.25));
     const copper = k.add(metal(c.accent, 0.3));
-    const round = lathe(profile(smooth([[0, 0.62], [0.1, 0.56], [0.17, 0.4], [0.19, 0.2], [0.19, -0.74], [0.21, -0.76], [0.21, -0.84], [0, -0.84]], 3)));
-    const bullet = zones(round, (_x, y) => y > 0.18 ? copper : brass);
+    const round2 = lathe(profile(smooth([[0, 0.62], [0.1, 0.56], [0.17, 0.4], [0.19, 0.2], [0.19, -0.74], [0.21, -0.76], [0.21, -0.84], [0, -0.84]], 3)));
+    const bullet = zones(round2, (_x, y) => y > 0.18 ? copper : brass);
     return { solid: union3(move(bullet, [-0.44, -0.04, 0]), move(bullet, [0, 0.1, 0]), move(bullet, [0.44, -0.04, 0])), materials: k.mats, view: { yaw: 18, pitch: 10 } };
   },
   "bulb-off"(c) {
@@ -55452,7 +55685,7 @@ function hexRgba(hex4, a = 1) {
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return { r: (n2 >> 16 & 255) / 255, g: (n2 >> 8 & 255) / 255, b: (n2 & 255) / 255, a };
 }
-function luminance(c) {
+function luminance2(c) {
   const lin = (v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
 }
@@ -55522,15 +55755,15 @@ function renderIcon(def, px, opts = {}) {
     }
     const contour = layerContour(l);
     if (contour.length === 0) continue;
-    const round = l.round ?? 0;
-    if (group && (group.role !== l.role || group.round !== round)) flush();
+    const round2 = l.round ?? 0;
+    if (group && (group.role !== l.role || group.round !== round2)) flush();
     const shade2 = l.role !== "light" && minSide(l.shape) >= 2.2;
     const scaled = transformContour(contour, scale2, inset, inset);
     if (group) {
       group.contours.push(scaled);
       group.shade = group.shade || shade2;
     } else {
-      group = { role: l.role, contours: [scaled], round, color: hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)), shade: shade2 };
+      group = { role: l.role, contours: [scaled], round: round2, color: hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)), shade: shade2 };
     }
   }
   flush();
@@ -55650,7 +55883,7 @@ function render3d(def, cell, ink, colors) {
   if (def.kind === "content") addGlints(body, face, unit);
   const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
   const out = newImage(cell, cell);
-  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  const lightInk = luminance2(hexRgba(ink)) > 0.5;
   paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
   over(out, centred);
   return out;
@@ -55673,7 +55906,7 @@ function renderCell(def, cell, finish, ink, colors) {
   if (finish === "flat" || finish === "shaded") return icon;
   const silhouette = alphaMask(icon);
   const out = newImage(cell, cell);
-  const lightInk = luminance(hexRgba(ink)) > 0.5;
+  const lightInk = luminance2(hexRgba(ink)) > 0.5;
   const dark = hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : OUTLINE);
   if (finish === "outlined") {
     paintMask(out, dilateMask(silhouette, 5 * unit), dark);
@@ -55772,10 +56005,10 @@ function sha2562(buf) {
 function n(v) {
   return String(Math.round(v * 1e3) / 1e3);
 }
-function roundAttrs(round, fill) {
-  return round ? ` stroke="${fill}" stroke-width="${n(round * 2)}" stroke-linejoin="round"` : "";
+function roundAttrs(round2, fill) {
+  return round2 ? ` stroke="${fill}" stroke-width="${n(round2 * 2)}" stroke-linejoin="round"` : "";
 }
-function shapeSvg(s, fill, round) {
+function shapeSvg(s, fill, round2) {
   switch (s.k) {
     case "circle":
       return `<circle cx="${n(s.c[0])}" cy="${n(s.c[1])}" r="${n(s.r)}" fill="${fill}"/>`;
@@ -55788,7 +56021,7 @@ function shapeSvg(s, fill, round) {
       return `<rect x="${n(s.c[0] - side / 2)}" y="${n(s.c[1] - side / 2)}" width="${n(side)}" height="${n(side)}"${s.r > 0 ? ` rx="${n(s.r)}"` : ""} transform="rotate(45 ${n(s.c[0])} ${n(s.c[1])})" fill="${fill}"/>`;
     }
     case "poly":
-      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round, fill)}/>`;
+      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round2, fill)}/>`;
   }
 }
 function iconSvg(name, opts = {}) {
@@ -57726,17 +57959,17 @@ return "B" -- ]] ]=] unicode \u2713
 return "C"
 `;
   try {
-    const r1 = await apply(
+    const r12 = await apply(
       [
         { k: "create", p: root, parent: ["ServerStorage"], name: root[1], c: "Folder", mark: true },
         { k: "create", p: mod, parent: root, name: "Probe", c: "ModuleScript", src: srcA, mark: true, attrs: { Kind: { String: "selftest" } } }
       ],
       `selftest-${stamp2}-1`
     );
-    const createOk = (r1.results ?? []).every((r) => r.ok);
-    add4("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r1.results));
-    add4("undo.change_history_recording", r1.recording === true, r1.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
-    facts.changeHistoryRecording = r1.recording === true;
+    const createOk = (r12.results ?? []).every((r) => r.ok);
+    add4("write.execute_luau.create", createOk, createOk ? "created folder + ModuleScript" : JSON.stringify(r12.results));
+    add4("undo.change_history_recording", r12.recording === true, r12.recording ? "TryBeginRecording returned a recording id" : "no ChangeHistoryService recording (Studio undo will not group RGblox pushes)");
+    facts.changeHistoryRecording = r12.recording === true;
     const h1 = await liveHash();
     add4("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
     const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
@@ -58325,441 +58558,1635 @@ async function runScenario(session, studio, project2, file2) {
   return result;
 }
 
-// src/tools/gui-icons.ts
-import { existsSync as existsSync11, mkdirSync as mkdirSync6, readdirSync as readdirSync6, readFileSync as readFileSync8, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
-import { join as join11, resolve as resolve6, sep as sep4 } from "node:path";
+// src/tools/gui-design.ts
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { dirname as dirname3, posix as posix6, relative as relative6, resolve as resolve7, sep as sep5 } from "node:path";
 
-// src/core/icon-cache.ts
-import { createHash as createHash5, randomBytes } from "node:crypto";
-import { existsSync as existsSync10, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, renameSync as renameSync2, rmSync, statSync as statSync2, utimesSync, writeFileSync as writeFileSync6 } from "node:fs";
-import { dirname as dirname2, join as join10 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
-var CELL_CACHE_DIR = `${STATE_DIR}/cache/icons`;
-var CELL_MEMORY_LIMIT = 32 * 1024 * 1024;
-var CELL_DISK_LIMIT = 64 * 1024 * 1024;
-var MAGIC = Buffer.from("RGBXCEL1");
-var HEADER = MAGIC.length + 2 + 32 + 32;
-var fingerprint;
-function codeFingerprint() {
-  if (fingerprint) return fingerprint;
-  const hash4 = createHash5("sha256");
-  try {
-    const self = fileURLToPath2(import.meta.url);
-    if (self.endsWith(".ts")) {
-      const dir = dirname2(self);
-      for (const file2 of readdirSync5(dir).filter((f) => f.endsWith(".ts")).sort()) hash4.update(file2).update("\0").update(readFileSync7(join10(dir, file2)));
-    } else {
-      hash4.update(readFileSync7(self));
-    }
-  } catch {
-    hash4.update(randomBytes(32));
-  }
-  fingerprint = hash4.digest("hex");
-  return fingerprint;
+// src/core/gui-design-layout.ts
+var r1 = (n2) => Math.round(n2 * 10) / 10;
+function glyphEm(ch) {
+  if (ch === " ") return 0.28;
+  if (/[A-Z]/.test(ch)) return 0.64;
+  if (/[0-9]/.test(ch)) return 0.56;
+  if (/[a-z]/.test(ch)) return /[ilj]/.test(ch) ? 0.26 : /[mw]/.test(ch) ? 0.8 : 0.52;
+  return 0.34;
 }
-function cellKey(parts2, code = codeFingerprint()) {
-  return createHash5("sha256").update(JSON.stringify([code, parts2.name, parts2.finish, parts2.cell, parts2.ink, parts2.colors ?? null])).digest("hex");
+function measureText(text, look, scale2 = 1, maxW) {
+  const em = [...text].reduce((a, ch) => a + glyphEm(ch), 0) * (look.display ? 1.06 : 1);
+  const width = em * look.size * scale2;
+  const line = look.size * 1.2;
+  if (look.wrap && maxW !== void 0 && maxW > 0 && width > maxW) return [maxW, Math.ceil(width / maxW) * line];
+  return [width, line];
 }
-function atlasRenderKey(plan, code = codeFingerprint()) {
-  const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
-  return createHash5("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells })).digest("hex");
-}
-var CellMemory = class {
-  limit;
-  #entries = /* @__PURE__ */ new Map();
-  #bytes = 0;
-  constructor(limit = CELL_MEMORY_LIMIT) {
-    this.limit = limit;
+var TEXT_PAD = [8, 16];
+var clampSize = (v, min, max) => Math.max(min ?? 0, Math.min(max ?? Infinity, v));
+function intrinsic(n2, ctx, maxW) {
+  if (n2.type === "text" || (n2.type === "button" || n2.type === "input") && n2.text && n2.children.length === 0) {
+    const look = n2.textLook ?? { font: "body", size: 14, display: false, align: "left", wrap: false };
+    const [tw, th] = measureText(n2.text ?? "", look, ctx.scale, maxW);
+    const [pv, ph] = n2.type === "text" ? [0, 0] : TEXT_PAD;
+    return [tw + ph * 2, th + pv * 2];
   }
-  get bytes() {
-    return this.#bytes;
-  }
-  get size() {
-    return this.#entries.size;
-  }
-  get(key) {
-    const v = this.#entries.get(key);
-    if (v) {
-      this.#entries.delete(key);
-      this.#entries.set(key, v);
-    }
-    return v;
-  }
-  set(key, value) {
-    if (value.length > this.limit) return;
-    const old = this.#entries.get(key);
-    if (old) {
-      this.#bytes -= old.length;
-      this.#entries.delete(key);
-    }
-    this.#entries.set(key, value);
-    this.#bytes += value.length;
-    for (const [k, v] of this.#entries) {
-      if (this.#bytes <= this.limit) break;
-      this.#entries.delete(k);
-      this.#bytes -= v.length;
-    }
-  }
-  clear() {
-    this.#entries.clear();
-    this.#bytes = 0;
-  }
-};
-var sessionMemory = new CellMemory();
-var knownOnDisk = /* @__PURE__ */ new Set();
-var lastStamp = 0;
-function stamp() {
-  lastStamp = Math.max(Date.now(), lastStamp + 1);
-  return new Date(lastStamp);
-}
-var IconCellCache = class {
-  stats = { rendered: 0, memory: 0, disk: 0, corrupt: 0 };
-  #dir;
-  #root;
-  #persist;
-  #memory;
-  #diskLimit;
-  #code;
-  constructor(opts = {}) {
-    this.#root = opts.root;
-    this.#dir = opts.root ? join10(opts.root, CELL_CACHE_DIR) : void 0;
-    this.#persist = opts.persist === true && opts.root !== void 0;
-    this.#memory = opts.memory ?? sessionMemory;
-    this.#diskLimit = opts.diskLimitBytes ?? CELL_DISK_LIMIT;
-    this.#code = opts.code ?? codeFingerprint();
-  }
-  /** This cache as a cell source for `atlasPixels` / `renderIconAtlas`. */
-  get source() {
-    return (plan, name) => this.cell(plan, name);
-  }
-  /** The finished cell: from memory, else an intact disk entry, else rendered (and stored). */
-  cell(plan, name) {
-    const key = cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, this.#code);
-    const file2 = this.#dir ? join10(this.#dir, `${key}.cell`) : void 0;
-    const inMemory = this.#memory.get(key);
-    if (inMemory) {
-      this.stats.memory++;
-      if (file2 && this.#persist && !knownOnDisk.has(file2)) this.#store(file2, key, plan.cell, inMemory);
-      return inMemory;
-    }
-    if (file2 && existsSync10(file2)) {
-      const fromDisk = readEntry(file2, key, plan.cell);
-      if (fromDisk) {
-        this.stats.disk++;
-        knownOnDisk.add(file2);
-        if (this.#persist) touch(file2);
-        this.#memory.set(key, fromDisk);
-        return fromDisk;
+  if (n2.type === "icon" || n2.type === "image") return [24, 24];
+  const flow = n2.children.filter((c) => c.visible && !c.absolute);
+  if (n2.layout) {
+    const L2 = n2.layout;
+    const row = L2.dir === "row";
+    const [t, r, b, l] = L2.padding;
+    const room = row && L2.wrap && maxW !== void 0 ? maxW - l - r : Infinity;
+    let main2 = 0;
+    let cross6 = 0;
+    let run3 = 0;
+    let line = 0;
+    let count = 0;
+    for (const c of flow) {
+      const [cw, ch] = childBase(c, ctx);
+      const m = row ? cw : ch;
+      if (count > 0 && run3 + L2.gap + m > room + 0.5) {
+        cross6 += line + L2.gap;
+        run3 = 0;
+        line = 0;
+        count = 0;
       }
-      this.stats.corrupt++;
-      knownOnDisk.delete(file2);
+      run3 += (count > 0 ? L2.gap : 0) + m;
+      count += 1;
+      main2 = Math.max(main2, run3);
+      line = Math.max(line, row ? ch : cw);
     }
-    const rendered2 = renderCellRgba(plan, name);
-    this.stats.rendered++;
-    this.#memory.set(key, rendered2);
-    if (file2 && this.#persist) this.#store(file2, key, plan.cell, rendered2);
-    return rendered2;
+    cross6 += line;
+    return row ? [main2 + l + r, cross6 + t + b] : [cross6 + l + r, main2 + t + b];
   }
-  /** After a write run: drops the least recently used disk entries while the cache is over its limit. */
-  flush() {
-    if (!this.#persist || !this.#dir || !existsSync10(this.#dir)) return;
-    const entries = readdirSync5(this.#dir).filter((f) => f.endsWith(".cell") || f.endsWith(".tmp")).map((f) => {
-      const path = join10(this.#dir, f);
-      const st = statSync2(path);
-      return { path, size: st.size, used: st.mtimeMs };
-    }).sort((a, b) => a.used - b.used || (a.path < b.path ? -1 : 1));
-    let total = entries.reduce((n2, e) => n2 + e.size, 0);
-    if (total <= this.#diskLimit) return;
-    for (const e of entries) {
-      if (total <= this.#diskLimit * 0.75) break;
-      rmSync(e.path, { force: true });
-      knownOnDisk.delete(e.path);
-      total -= e.size;
+  let w = 0;
+  let h = 0;
+  for (const c of n2.children.filter((c2) => c2.visible)) {
+    const [cw, ch] = childBase(c, ctx);
+    w = Math.max(w, c.x + cw);
+    h = Math.max(h, c.y + ch);
+  }
+  return [w, h];
+}
+function childBase(c, ctx) {
+  const fixedW = typeof c.w === "number" ? c.w : void 0;
+  const hug = c.w === "hug" || c.h === "hug" ? intrinsic(c, ctx, fixedW) : [0, 0];
+  const w = typeof c.w === "number" ? c.w : c.w === "hug" ? hug[0] : 0;
+  const h = typeof c.h === "number" ? c.h : c.h === "hug" ? hug[1] : 0;
+  return [clampSize(w, c.minW, c.maxW), clampSize(h, c.minH, c.maxH)];
+}
+function constrain(c, pos2, size, designSize, parentDesign, parent, stretch) {
+  if (c === "both" || stretch) return [pos2, Math.max(0, parent - (parentDesign - size))];
+  if (c === "scale" && parentDesign > 0) return [pos2 / parentDesign * parent, designSize / parentDesign * parent];
+  if (c === "right" || c === "bottom") return [parent - (parentDesign - pos2 - designSize) - size, size];
+  if (c === "center") return [parent / 2 + (pos2 + designSize / 2 - parentDesign / 2) - size / 2, size];
+  return [pos2, size];
+}
+function place(n2, box2, ctx) {
+  ctx.boxes.set(n2.id, box2);
+  if (n2.text && n2.textLook && (n2.type === "text" || n2.children.length === 0) && n2.w !== "hug") {
+    const inner = n2.type === "text" ? box2.w : box2.w - TEXT_PAD[1] * 2;
+    const [tw, th] = measureText(n2.text, n2.textLook, ctx.scale, inner);
+    if (!n2.textLook.wrap && tw > inner + 0.5) ctx.overflow.push({ id: n2.id, why: `text needs ${r1(tw)}px, has ${r1(inner)}px` });
+    else if (n2.textLook.wrap && n2.h !== "hug" && th > box2.h + 0.5) ctx.overflow.push({ id: n2.id, why: `wrapped text needs ${r1(th)}px of height, has ${r1(box2.h)}px` });
+  }
+  const visible = n2.children.filter((c) => c.visible);
+  const designParent = ctx.design?.get(n2.id);
+  for (const c of visible.filter((c2) => c2.absolute || !n2.layout)) {
+    const [bw, bh] = childBase(c, ctx);
+    const d = ctx.design?.get(c.id);
+    const pw = designParent?.w ?? box2.w;
+    const ph = designParent?.h ?? box2.h;
+    const dw = d?.w ?? (c.w === "fill" ? Math.max(0, pw - c.x - (c.right ?? c.x)) : bw);
+    const dh = d?.h ?? (c.h === "fill" ? Math.max(0, ph - c.y - (c.bottom ?? c.y)) : bh);
+    const dx = d?.x ?? (c.right !== void 0 && c.w !== "fill" ? pw - c.right - dw : c.autoX ? (pw - dw) / 2 : c.x);
+    const dy = d?.y ?? (c.bottom !== void 0 && c.h !== "fill" ? ph - c.bottom - dh : c.autoY ? (ph - dh) / 2 : c.y);
+    const [x, w] = constrain(c.h_c, dx, c.w === "hug" ? bw : dw, dw, pw, box2.w, c.w === "fill");
+    const [y, h] = constrain(c.v_c, dy, c.h === "hug" ? bh : dh, dh, ph, box2.h, c.h === "fill");
+    place(c, { x: box2.x + x, y: box2.y + y, w: clampSize(w, c.minW, c.maxW), h: clampSize(h, c.minH, c.maxH) }, ctx);
+  }
+  if (!n2.layout) return;
+  const L2 = n2.layout;
+  const row = L2.dir === "row";
+  const [pt, pr, pb, pl] = L2.padding;
+  const content = { x: box2.x + pl, y: box2.y + pt, w: Math.max(0, box2.w - pl - pr), h: Math.max(0, box2.h - pt - pb) };
+  const flow = visible.filter((c) => !c.absolute);
+  const mainOf = (b) => row ? b[0] : b[1];
+  const crossOf = (b) => row ? b[1] : b[0];
+  const contentMain = row ? content.w : content.h;
+  const contentCross = row ? content.h : content.w;
+  const lines = [[]];
+  let run3 = 0;
+  for (const c of flow) {
+    const m = mainOf(childBase(c, ctx));
+    const line = lines[lines.length - 1];
+    if (L2.wrap && line.length > 0 && run3 + L2.gap + m > contentMain + 0.5) {
+      lines.push([c]);
+      run3 = m;
+    } else {
+      run3 += (line.length > 0 ? L2.gap : 0) + m;
+      line.push(c);
     }
   }
-  #store(file2, key, cell, rgba) {
-    try {
-      ensureStateDir(this.#root);
-      mkdirSync5(this.#dir, { recursive: true });
-      const header = Buffer.alloc(HEADER);
-      MAGIC.copy(header, 0);
-      header.writeUInt16BE(cell, MAGIC.length);
-      Buffer.from(key, "hex").copy(header, MAGIC.length + 2);
-      createHash5("sha256").update(rgba).digest().copy(header, MAGIC.length + 2 + 32);
-      const tmp = `${file2}.${process.pid}.tmp`;
-      writeFileSync6(tmp, Buffer.concat([header, rgba]));
-      renameSync2(tmp, file2);
-      touch(file2);
-      knownOnDisk.add(file2);
-    } catch {
+  let crossAt = 0;
+  for (const line of lines) {
+    const fills = line.filter((c) => (row ? c.w : c.h) === "fill");
+    const fixedMain = line.reduce((a, c) => a + ((row ? c.w : c.h) === "fill" ? 0 : mainOf(childBase(c, ctx))), 0);
+    const gaps = L2.gap * Math.max(0, line.length - 1);
+    const free = contentMain - fixedMain - gaps;
+    if (free < -0.5 && fills.length === 0 && !(n2.type === "scroll")) ctx.overflow.push({ id: n2.id, why: `items need ${r1(fixedMain + gaps)}px, has ${r1(contentMain)}px` });
+    const share = fills.length > 0 ? Math.max(0, free) / fills.length : 0;
+    const sizes = line.map((c) => {
+      const base = childBase(c, ctx);
+      const main2 = (row ? c.w : c.h) === "fill" ? share : mainOf(base);
+      const crossFill = (row ? c.h : c.w) === "fill";
+      const lineCross2 = lines.length > 1 ? Math.max(...line.map((o) => crossOf(childBase(o, ctx)))) : contentCross;
+      const cross6 = crossFill ? lineCross2 : crossOf(base);
+      const w = clampSize(row ? main2 : cross6, c.minW, c.maxW);
+      const h = clampSize(row ? cross6 : main2, c.minH, c.maxH);
+      return [w, h];
+    });
+    const used = sizes.reduce((a, s) => a + mainOf(s), 0) + gaps;
+    let gap = L2.gap;
+    let at2 = 0;
+    if (fills.length === 0 && free > 0) {
+      if (L2.align === "center") at2 = (contentMain - used) / 2;
+      else if (L2.align === "end") at2 = contentMain - used;
+      else if (L2.align === "space-between" && line.length > 1) gap = L2.gap + (contentMain - used) / (line.length - 1);
     }
+    const lineCross = lines.length > 1 ? Math.max(...sizes.map(crossOf)) : contentCross;
+    line.forEach((c, i) => {
+      const s = sizes[i];
+      const off = L2.cross === "center" ? (lineCross - crossOf(s)) / 2 : L2.cross === "end" ? lineCross - crossOf(s) : 0;
+      const bx = row ? content.x + at2 : content.x + crossAt + off;
+      const by = row ? content.y + crossAt + off : content.y + at2;
+      place(c, { x: bx, y: by, w: s[0], h: s[1] }, ctx);
+      at2 += mainOf(s) + gap;
+    });
+    crossAt += lineCross + L2.gap;
+  }
+}
+function relative4(root, abs2) {
+  const out = /* @__PURE__ */ new Map();
+  const walk3 = (n2, parent) => {
+    const b = abs2.get(n2.id);
+    if (!b) return;
+    out.set(n2.id, { x: b.x - parent.x, y: b.y - parent.y, w: b.w, h: b.h });
+    for (const c of n2.children) walk3(c, b);
+  };
+  walk3(root, { x: 0, y: 0, w: 0, h: 0 });
+  return out;
+}
+function layoutFrame(root, viewport, designSize, textScale = 1) {
+  const designCtx = { scale: 1, boxes: /* @__PURE__ */ new Map(), overflow: [] };
+  place(root, { x: 0, y: 0, w: designSize[0], h: designSize[1] }, designCtx);
+  const design = relative4(root, designCtx.boxes);
+  if (viewport[0] === designSize[0] && viewport[1] === designSize[1] && textScale === 1) return { boxes: designCtx.boxes, overflow: designCtx.overflow, design };
+  const ctx = { scale: textScale, boxes: /* @__PURE__ */ new Map(), overflow: [], design };
+  place(root, { x: 0, y: 0, w: viewport[0], h: viewport[1] }, ctx);
+  const scrolled = /* @__PURE__ */ new Set();
+  const under = (n2, inScroll) => {
+    if (inScroll) scrolled.add(n2.id);
+    for (const c of n2.children) under(c, inScroll || n2.type === "scroll");
+  };
+  under(root, false);
+  for (const [id, b] of ctx.boxes) {
+    if (id === root.id || scrolled.has(id)) continue;
+    if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > viewport[0] + 0.5 || b.y + b.h > viewport[1] + 0.5) {
+      if (!ctx.overflow.some((o) => o.id === id)) ctx.overflow.push({ id, why: `off screen at ${viewport[0]}x${viewport[1]}` });
+    }
+  }
+  return { boxes: ctx.boxes, overflow: ctx.overflow, design };
+}
+
+// src/core/gui-design.ts
+var DESIGN_FORMAT = "rgblox-design/1";
+var DESIGN_STATES = ["default", "hover", "pressed", "disabled", "selected", "focused"];
+var LIVE_STATES = ["hover", "pressed", "focused"];
+var DEVICES = ["phone", "tablet", "desktop"];
+var BUILTIN = { theme: Object.keys(GUI_THEMES), style: GUI_STYLES, palette: Object.keys(GUI_PALETTES) };
+var TIER_RANK = { primitive: 0, semantic: 1, component: 2 };
+var DEFAULT_SPACING = [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64];
+var DEFAULT_RADII = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 999];
+var EASINGS = ["Linear", "Quad", "Cubic", "Quart", "Quint", "Sine", "Back", "Exponential", "Circular"];
+var MAX_TEXT_STYLES = 8;
+var MAX_ELEVATIONS = 4;
+var MAX_FRAME_OBJECTS = 150;
+var TEXT_EXPANSION = 1.35;
+var ALIAS = /^\{([A-Za-z][\w-]*)\.([A-Za-z][\w.-]*)\}$/;
+var PROP_REF = /^@([A-Za-z][\w-]*)$/;
+var Val = external_exports.union([external_exports.string(), external_exports.number(), external_exports.boolean()]);
+var Num = external_exports.union([external_exports.number(), external_exports.string()]);
+var SizeVal = external_exports.union([external_exports.number(), external_exports.string()]);
+var Id = external_exports.string().regex(/^[A-Za-z][\w-]*$/, "ids are letters, digits, _ and -, starting with a letter");
+var VariableSchema = external_exports.object({ type: external_exports.enum(["color", "number", "string", "boolean"]), value: Val.optional(), values: external_exports.record(external_exports.string(), Val).optional(), description: external_exports.string().optional() }).strict();
+var CollectionSchema = external_exports.object({ tier: external_exports.enum(["primitive", "semantic", "component"]), modes: external_exports.array(external_exports.string()).min(1).optional(), variables: external_exports.record(external_exports.string(), VariableSchema) }).strict();
+var TextStyleSchema = external_exports.object({ font: external_exports.string(), size: Num }).strict();
+var EffectStyleSchema = external_exports.object({ kind: external_exports.enum(["elevation", "glow"]), color: external_exports.string(), transparency: Num, blur: Num, offset: external_exports.tuple([Num, Num]).optional() }).strict();
+var MotionSchema = external_exports.object({ seconds: external_exports.number(), easing: external_exports.string() }).strict();
+var LayoutSchema = external_exports.object({
+  dir: external_exports.enum(["row", "column"]),
+  gap: Num.optional(),
+  padding: external_exports.union([Num, external_exports.tuple([Num, Num, Num, Num])]).optional(),
+  align: external_exports.enum(["start", "center", "end", "space-between"]).optional(),
+  cross: external_exports.enum(["start", "center", "end"]).optional(),
+  wrap: external_exports.boolean().optional()
+}).strict();
+var ActionSchema = external_exports.object({ do: external_exports.enum(["open", "close", "navigate", "mode"]), target: external_exports.string().optional(), motion: external_exports.string().optional() }).strict();
+var fieldShape = {
+  name: external_exports.string().optional(),
+  x: Num.optional(),
+  y: Num.optional(),
+  right: Num.optional(),
+  bottom: Num.optional(),
+  w: SizeVal.optional(),
+  h: SizeVal.optional(),
+  minW: external_exports.number().optional(),
+  maxW: external_exports.number().optional(),
+  minH: external_exports.number().optional(),
+  maxH: external_exports.number().optional(),
+  constraints: external_exports.object({ h: external_exports.enum(["left", "right", "both", "center", "scale"]).optional(), v: external_exports.enum(["top", "bottom", "both", "center", "scale"]).optional() }).strict().optional(),
+  absolute: external_exports.boolean().optional(),
+  layout: LayoutSchema.optional(),
+  fill: external_exports.string().optional(),
+  fillAlpha: Num.optional(),
+  radius: Num.optional(),
+  stroke: external_exports.object({ color: external_exports.string(), width: Num, alpha: Num.optional() }).strict().optional(),
+  effect: external_exports.string().optional(),
+  textStyle: external_exports.string().optional(),
+  text: external_exports.string().optional(),
+  textColor: external_exports.string().optional(),
+  textAlign: external_exports.enum(["left", "center", "right"]).optional(),
+  wrap: external_exports.boolean().optional(),
+  icon: external_exports.string().optional(),
+  iconColor: external_exports.string().optional(),
+  image: external_exports.string().optional(),
+  placeholder: external_exports.string().optional(),
+  visible: external_exports.union([external_exports.boolean(), external_exports.string()]).optional(),
+  clip: external_exports.boolean().optional(),
+  action: ActionSchema.optional(),
+  component: external_exports.string().optional(),
+  props: external_exports.record(external_exports.string(), Val).optional(),
+  overrides: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())).optional(),
+  state: external_exports.enum(["disabled", "selected"]).optional()
+};
+var OverrideSchema = external_exports.object(fieldShape).partial().strict();
+var NODE_TYPES = ["frame", "surface", "button", "text", "icon", "image", "input", "scroll", "instance"];
+var NodeSchema = external_exports.lazy(() => external_exports.object({ ...fieldShape, id: Id, type: external_exports.enum(NODE_TYPES), children: external_exports.array(NodeSchema).optional() }).strict());
+var PropSchema = external_exports.object({ type: external_exports.enum(["variant", "boolean", "text", "icon", "instance"]), options: external_exports.array(external_exports.string()).optional(), default: Val }).strict();
+var StateMap = external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), OverrideSchema));
+var ComponentSchema = external_exports.object({
+  description: external_exports.string().optional(),
+  props: external_exports.record(external_exports.string(), PropSchema).optional(),
+  root: NodeSchema,
+  variants: external_exports.array(external_exports.object({ when: external_exports.record(external_exports.string(), Val), set: external_exports.record(external_exports.string(), OverrideSchema).optional(), states: StateMap.optional() }).strict()).optional(),
+  states: StateMap.optional()
+}).strict();
+var FrameSchema = external_exports.object({
+  id: Id,
+  name: external_exports.string().optional(),
+  screen: external_exports.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/, "screen names are letters, digits and _"),
+  view: external_exports.string().optional(),
+  role: external_exports.enum(["hud", "menu", "overlay"]),
+  serves: external_exports.array(external_exports.enum(DEVICES)).min(1).optional(),
+  size: external_exports.tuple([external_exports.number().positive(), external_exports.number().positive()]),
+  displayOrder: external_exports.number().int().optional(),
+  fill: external_exports.string().optional(),
+  fillAlpha: Num.optional(),
+  layout: LayoutSchema.optional(),
+  children: external_exports.array(NodeSchema).optional()
+}).strict();
+var DesignDocSchema = external_exports.object({
+  format: external_exports.literal(DESIGN_FORMAT),
+  name: external_exports.string().min(1),
+  description: external_exports.string().optional(),
+  libraries: external_exports.array(external_exports.string()).optional(),
+  collections: external_exports.record(external_exports.string(), CollectionSchema).optional(),
+  modes: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional(),
+  textStyles: external_exports.record(external_exports.string(), TextStyleSchema).optional(),
+  effectStyles: external_exports.record(external_exports.string(), EffectStyleSchema).optional(),
+  spacing: external_exports.array(external_exports.number()).optional(),
+  radii: external_exports.array(external_exports.number()).optional(),
+  motion: external_exports.record(external_exports.string(), MotionSchema).optional(),
+  components: external_exports.record(external_exports.string(), ComponentSchema).optional(),
+  pages: external_exports.array(external_exports.object({ name: external_exports.string(), frames: external_exports.array(FrameSchema) }).strict()).optional()
+}).strict();
+var DesignInvalid = class extends Error {
+  errors;
+  constructor(errors) {
+    super(`Design document is not valid: ${errors.length} problem(s); first: ${errors[0]?.path}: ${errors[0]?.message}`);
+    this.errors = errors;
   }
 };
-function readEntry(file2, key, cell) {
-  let buf;
+function zodErrors(err, prefix) {
+  return err.issues.slice(0, 20).map((i) => ({ path: [prefix, ...i.path.map(String)].filter(Boolean).join("."), message: i.message }));
+}
+function loadDesign(raw, readLibrary = () => {
+  throw new Error("no libraries can be read here");
+}) {
+  const parsed = DesignDocSchema.safeParse(raw);
+  if (!parsed.success) throw new DesignInvalid(zodErrors(parsed.error, ""));
+  const doc = parsed.data;
+  const errors = [];
+  const reg = {
+    doc,
+    collections: /* @__PURE__ */ new Map(),
+    own: { collections: /* @__PURE__ */ new Set(), components: /* @__PURE__ */ new Set() },
+    textStyles: /* @__PURE__ */ new Map(),
+    effectStyles: /* @__PURE__ */ new Map(),
+    motion: /* @__PURE__ */ new Map(),
+    components: /* @__PURE__ */ new Map(),
+    spacing: doc.spacing ?? DEFAULT_SPACING,
+    radii: doc.radii ?? DEFAULT_RADII,
+    modes: [],
+    frames: (doc.pages ?? []).flatMap((p) => p.frames)
+  };
+  const merge3 = (src, from, own2) => {
+    const add4 = (map2, rec, kind) => {
+      for (const [k, v] of Object.entries(rec ?? {})) {
+        if (map2.has(k) || kind === "collection" && k in BUILTIN) errors.push({ path: `${from}.${kind}s.${k}`, message: `${kind} "${k}" is defined twice (or is a built-in name)` });
+        else map2.set(k, v);
+      }
+    };
+    add4(reg.collections, src.collections, "collection");
+    add4(reg.textStyles, src.textStyles, "textStyle");
+    add4(reg.effectStyles, src.effectStyles, "effectStyle");
+    add4(reg.motion, src.motion, "motion");
+    add4(reg.components, src.components, "component");
+    if (own2) {
+      for (const k of Object.keys(src.collections ?? {})) reg.own.collections.add(k);
+      for (const k of Object.keys(src.components ?? {})) reg.own.components.add(k);
+    }
+  };
+  for (const path of doc.libraries ?? []) {
+    let libRaw;
+    try {
+      libRaw = readLibrary(path);
+    } catch (e) {
+      errors.push({ path: `libraries.${path}`, message: e.message });
+      continue;
+    }
+    const lib = DesignDocSchema.safeParse(libRaw);
+    if (!lib.success) {
+      errors.push(...zodErrors(lib.error, `libraries.${path}`));
+      continue;
+    }
+    if (lib.data.libraries?.length) errors.push({ path: `libraries.${path}`, message: "a library imports no libraries of its own" });
+    merge3(lib.data, `libraries.${path}`, false);
+    if (doc.spacing === void 0 && lib.data.spacing) reg.spacing = lib.data.spacing;
+    if (doc.radii === void 0 && lib.data.radii) reg.radii = lib.data.radii;
+  }
+  merge3(doc, "", true);
+  const modeEntries = Object.entries(doc.modes ?? {});
+  reg.modes = modeEntries.length > 0 ? modeEntries : [["default", {}]];
+  for (const [mode, sel] of reg.modes) {
+    for (const [coll, m] of Object.entries(sel)) {
+      const valid = BUILTIN[coll] ?? reg.collections.get(coll)?.modes ?? (reg.collections.has(coll) ? ["default"] : void 0);
+      if (!valid) errors.push({ path: `modes.${mode}.${coll}`, message: `no collection "${coll}"` });
+      else if (!valid.includes(m)) errors.push({ path: `modes.${mode}.${coll}`, message: `"${m}" is not a mode of ${coll}; modes: ${valid.slice(0, 12).join(", ")}` });
+    }
+  }
+  const ids = /* @__PURE__ */ new Set();
+  for (const f of reg.frames) {
+    if (ids.has(f.id)) errors.push({ path: `frames.${f.id}`, message: "frame ids must be unique" });
+    ids.add(f.id);
+  }
+  if (reg.frames.length === 0) errors.push({ path: "pages", message: "the document has no frames" });
+  if (errors.length > 0) throw new DesignInvalid(errors);
+  return reg;
+}
+function modeCtx(reg, mode) {
+  const entry = reg.modes.find(([m]) => m === mode);
+  if (!entry) throw new DesignInvalid([{ path: "design_mode", message: `no mode "${mode}"; modes: ${reg.modes.map(([m]) => m).join(", ")}` }]);
+  const sel = {};
+  for (const [name, c] of reg.collections) sel[name] = c.modes?.[0] ?? "default";
+  Object.assign(sel, entry[1]);
+  return { reg, mode, sel, theme: resolveTheme(themeSpecOf(sel)), errors: [], used: /* @__PURE__ */ new Set(), raw: [] };
+}
+function themeSpecOf(sel) {
+  const spec = {};
+  if (sel.theme) spec.base = sel.theme;
+  if (sel.style) spec.style = sel.style;
+  if (sel.palette) spec.palette = sel.palette;
+  return spec;
+}
+function readVar(ctx, coll, name, path, from, seen) {
+  const key = `${coll}.${name}`;
+  if (seen.includes(key)) {
+    ctx.errors.push({ path, message: `alias cycle: ${[...seen, key].join(" -> ")}` });
+    return void 0;
+  }
+  ctx.used.add(key);
+  if (coll in BUILTIN) {
+    const v2 = ctx.theme.tokens[name];
+    if (v2 === void 0) ctx.errors.push({ path, message: `the ${coll} collection has no variable "${name}"` });
+    return v2 === void 0 ? void 0 : { value: v2, token: key, root: key };
+  }
+  const c = ctx.reg.collections.get(coll);
+  const v = c?.variables[name];
+  if (!c || !v) {
+    ctx.errors.push({ path, message: c ? `${coll} has no variable "${name}"` : `no collection "${coll}"` });
+    return void 0;
+  }
+  const rank = TIER_RANK[c.tier];
+  if (rank > from) ctx.errors.push({ path, message: `${key} is a ${c.tier} variable; a lower tier cannot alias it (primitive -> semantic -> component)` });
+  const m = ctx.sel[coll] ?? "default";
+  const val = v.values?.[m] ?? v.value;
+  if (val === void 0) {
+    ctx.errors.push({ path, message: `${key} has no value for mode "${m}"` });
+    return void 0;
+  }
+  const alias = typeof val === "string" ? ALIAS.exec(val) : null;
+  const out = alias ? readVar(ctx, alias[1], alias[2], `${path} -> ${key}`, rank, [...seen, key]) : { value: val, root: key };
+  if (!out) return void 0;
+  if (!typeMatches(v.type, out.value)) ctx.errors.push({ path, message: `${key} is a ${v.type} variable but resolves to ${JSON.stringify(out.value)}` });
+  return { value: out.value, token: key, root: out.root };
+}
+function typeMatches(type, v) {
+  if (type === "color") return typeof v === "string" && hexOf(v) !== void 0;
+  return typeof v === type;
+}
+function hexOf(v) {
   try {
-    buf = readFileSync7(file2);
+    return normalizeHex(v);
   } catch {
     return void 0;
   }
-  if (buf.length !== HEADER + cell * cell * 4) return void 0;
-  if (!buf.subarray(0, MAGIC.length).equals(MAGIC)) return void 0;
-  if (buf.readUInt16BE(MAGIC.length) !== cell) return void 0;
-  if (buf.subarray(MAGIC.length + 2, MAGIC.length + 34).toString("hex") !== key) return void 0;
-  const payload = buf.subarray(HEADER);
-  if (!createHash5("sha256").update(payload).digest().equals(buf.subarray(MAGIC.length + 34, HEADER))) return void 0;
-  return new Uint8Array(payload);
 }
-function touch(file2) {
-  try {
-    const t = stamp();
-    utimesSync(file2, t, t);
-  } catch {
+function resolveVal(ctx, v, path) {
+  if (typeof v === "string") {
+    const m = ALIAS.exec(v);
+    if (m) return readVar(ctx, m[1], m[2], path, 2, []);
+    if (PROP_REF.test(v)) {
+      ctx.errors.push({ path, message: `${v} names a component property outside a component` });
+      return void 0;
+    }
   }
+  return { value: v };
 }
-
-// src/tools/gui-icons.ts
-var ICON_DIR = "assets/ui/icons";
-var STYLE_FILE = "assets/ui/style.json";
-var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-function checkIconSet(raw) {
-  const set2 = raw === void 0 ? "icons" : raw;
-  if (typeof set2 !== "string" || set2.length > 40 || !SET_NAME.test(set2)) return { error: "icon_set must be a kebab-case name such as icons or hud-icons" };
-  return set2;
+function num(ctx, v, path, fallback) {
+  if (v === void 0) return fallback;
+  const r = resolveVal(ctx, v, path);
+  if (r && typeof r.value === "number" && Number.isFinite(r.value)) return r.value;
+  if (r) ctx.errors.push({ path, message: `expected a number, got ${JSON.stringify(r.value)}` });
+  return fallback;
 }
-function iconSetPaths(set2) {
-  return { png: `${ICON_DIR}/${set2}.png`, manifest: `${ICON_DIR}/${set2}.json`, svg_dir: `${ICON_DIR}/${set2}` };
-}
-function abs(rootAbs, relPath2) {
-  const out = resolve6(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep4)) throw new Error(`${relPath2} leaves the project`);
-  return out;
-}
-var HEX64 = /^[0-9a-f]{64}$/;
-var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
-var isPair = (v, lo, hi) => Array.isArray(v) && v.length === 2 && v.every((n2) => isInt(n2, lo, hi));
-function parseManifest(text) {
-  let m;
-  try {
-    m = JSON.parse(text);
-  } catch {
-    return { error: "it is not JSON" };
+function paint2(ctx, v, path) {
+  if (v === void 0) return void 0;
+  const r = resolveVal(ctx, v, path);
+  if (!r) return void 0;
+  const hex4 = typeof r.value === "string" ? hexOf(r.value) : void 0;
+  if (!hex4) {
+    ctx.errors.push({ path, message: `expected a colour (#RRGGBB or a colour variable), got ${JSON.stringify(r.value)}` });
+    return void 0;
   }
-  if (!isPlainObject3(m)) return { error: "it is not a JSON object" };
-  if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
-  if (typeof m.set !== "string") return { error: "set is missing" };
-  if (!ICON_FINISHES.includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
-  if (!ICON_CELLS.includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
-  if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
-  if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
-  if (typeof m.pixels !== "string" || !HEX64.test(m.pixels)) return { error: "pixels is not a hex digest" };
-  let image;
-  if (m.image !== void 0) {
-    image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
-    if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
-  }
-  let palette;
-  if (m.palette !== void 0) {
-    const parsed = parseIconPalette(m.palette, "palette");
-    if ("error" in parsed) return { error: parsed.error };
-    palette = parsed.palette;
-  }
-  if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
-  const [w, h] = m.size;
-  for (const [name, entry] of Object.entries(m.icons)) {
-    const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
-    if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
-  }
-  return { manifest: { ...m, ...palette ? { palette } : {}, ...image ? { image } : {} } };
+  if (!r.token) ctx.raw.push(path);
+  return r.token ? { hex: hex4, token: r.token } : { hex: hex4 };
 }
-function readIconAtlas(rootAbs, set2) {
-  const paths = iconSetPaths(set2);
-  const manifestAbs = abs(rootAbs, paths.manifest);
-  if (!existsSync11(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
-  const parsed = parseManifest(readFileSync8(manifestAbs, "utf8"));
-  if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
-  const manifest = parsed.manifest;
-  const pngAbs = abs(rootAbs, paths.png);
-  const stale = existsSync11(pngAbs) && sha2562(readFileSync8(pngAbs)) !== manifest.sha256;
-  const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
-  return {
-    manifest,
-    stale,
-    status: { status, finish: manifest.finish, cell: manifest.cell, icons: Object.keys(manifest.icons).length, ...manifest.image ? { image: manifest.image } : {} }
-  };
+var PLACEMENT_KEYS = ["name", "x", "y", "right", "bottom", "w", "h", "minW", "maxW", "minH", "maxH", "constraints", "absolute", "visible", "action"];
+function substitute(v, props, path, errors) {
+  if (typeof v === "string") {
+    const m = PROP_REF.exec(v);
+    if (!m) return v;
+    if (!(m[1] in props)) {
+      errors.push({ path, message: `no component property "${m[1]}"` });
+      return void 0;
+    }
+    return props[m[1]];
+  }
+  if (Array.isArray(v)) return v.map((x, i) => substitute(x, props, `${path}.${i}`, errors));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, substitute(x, props, `${path}.${k}`, errors)]));
+  return v;
 }
-function normalizeAtlasImage(raw) {
-  const v = raw.trim();
-  if (/^\d{1,20}$/.test(v)) return `rbxassetid://${v}`;
-  if (/^rbxassetid:\/\/\d{1,20}$/.test(v)) return v;
+function findById(n2, id) {
+  if (n2.id === id) return n2;
+  for (const c of n2.children ?? []) {
+    const f = findById(c, id);
+    if (f) return f;
+  }
   return void 0;
 }
-function withImage(m, image) {
-  const { icons, image: _old, ...head } = m;
-  return { ...head, ...image ? { image } : {}, icons };
-}
-function readStylePalette(rootAbs) {
-  const file2 = abs(rootAbs, STYLE_FILE);
-  if (!existsSync11(file2)) return { palette: {} };
-  let style;
-  try {
-    style = JSON.parse(readFileSync8(file2, "utf8"));
-  } catch {
-    return { error: `${STYLE_FILE} is not JSON; fix it before rendering icons (it sets their icon_palette)` };
-  }
-  if (!isPlainObject3(style)) return { error: `${STYLE_FILE} is not a JSON object` };
-  if (style.icon_palette === void 0) return { palette: {} };
-  return parseIconPalette(style.icon_palette, `${STYLE_FILE} icon_palette`, suggestIcon);
-}
-function resolvePalette(rootAbs, a, recorded) {
-  let argInk;
-  let argColors;
-  if (a.icon_ink !== void 0) {
-    const r = parseIconInk(a.icon_ink, "icon_ink");
-    if ("error" in r) return r;
-    argInk = r.ink;
-  }
-  if (a.icon_colors !== void 0) {
-    const r = parseIconColors(a.icon_colors, "icon_colors", suggestIcon);
-    if ("error" in r) return r;
-    argColors = r.colors;
-  }
-  const style = readStylePalette(rootAbs);
-  if ("error" in style) return style;
-  const pick2 = (arg, fromStyle, fromManifest, fallback) => arg !== void 0 ? [arg, "args"] : fromStyle !== void 0 ? [fromStyle, "style"] : fromManifest !== void 0 ? [fromManifest, "manifest"] : [fallback, "default"];
-  const [ink, inkSource] = pick2(argInk, style.palette.ink, recorded?.ink, DEFAULT_ICON_INK);
-  const [colors, colorsSource] = pick2(argColors, style.palette.colors, recorded?.colors, {});
-  return { ink, colors, source: { ink: inkSource, colors: colorsSource } };
-}
-function iconsMode(rootAbs, a) {
-  const set2 = checkIconSet(a.icon_set);
-  if (typeof set2 !== "string") return fail(set2.error);
-  const paths = iconSetPaths(set2);
-  const current = readIconAtlas(rootAbs, set2);
-  if (a.atlas_image !== void 0) {
-    if (a.icon_ink !== void 0 || a.icon_colors !== void 0) {
-      return fail("icon_ink and icon_colors change the render, and atlas_image only records an upload: render with them first (write=true), upload the PNG, then record atlas_image.");
+function applySet(root, set2, path, errors) {
+  for (const [id, ov] of Object.entries(set2 ?? {})) {
+    const target2 = id === "root" ? root : findById(root, id);
+    if (!target2) {
+      errors.push({ path: `${path}.${id}`, message: `no node "${id}" in the component` });
+      continue;
     }
-    const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
-    if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
-    if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
-    if (!current.manifest) return fail(`No atlas at ${paths.manifest} yet; render it first with mode=icons write=true, then upload ${paths.png}.`);
-    if (current.stale) return fail(`${paths.png} changed after ${paths.manifest} was written; render the atlas again before recording an upload.`);
-    if (a.write !== true) {
-      return ok(`Dry run: would record ${image} as the uploaded image of ${paths.manifest}. Pass write=true to record it.`, { dry_run: true, manifest: paths.manifest, image });
+    const parsed = OverrideSchema.safeParse(ov);
+    if (!parsed.success) {
+      errors.push(...zodErrors(parsed.error, `${path}.${id}`));
+      continue;
     }
-    writeFileSync7(abs(rootAbs, paths.manifest), prettyJson(withImage(current.manifest, image)));
-    return ok(`Recorded ${image} for ${paths.manifest}; gui_build now draws its ${Object.keys(current.manifest.icons).length} icons from the atlas.`, {
-      manifest: paths.manifest,
-      image
-    });
+    Object.assign(target2, parsed.data);
   }
-  const icons = a.icons === void 0 ? [...CORE_ICON_NAMES] : Array.isArray(a.icons) ? a.icons.map(String) : void 0;
-  if (!icons || icons.length === 0) return fail(`icons must be a non-empty list of icon names (omit it for the ${CORE_ICON_NAMES.length} core icons).`);
-  const unknown2 = icons.filter((n2) => !isIconName(n2));
-  if (unknown2.length > 0) {
-    const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
-    return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
+}
+function expand(n2, reg, path, prefix, errors, depth) {
+  const id = prefix ? `${prefix}/${n2.id}` : n2.id;
+  if (n2.type !== "instance") {
+    const { children, ...rest } = n2;
+    return { ...rest, id, children: (children ?? []).map((c) => expand(c, reg, `${path}.${c.id}`, prefix, errors, depth)) };
   }
-  const finish = a.icon_finish ?? current.manifest?.finish ?? "3d";
-  if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
-  const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
-  if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
-  const palette = resolvePalette(rootAbs, a, current.manifest?.palette);
-  if ("error" in palette) return fail(palette.error);
-  const explicit = {
-    ...palette.source.ink === "args" || palette.source.ink === "style" ? { ink: palette.ink } : {},
-    ...palette.source.colors === "args" || palette.source.colors === "style" ? { colors: palette.colors } : {}
-  };
-  const notes = paletteNotes(explicit, icons, finish);
-  const paletteData = { palette: { ink: palette.ink, colors: palette.colors, source: palette.source }, ...notes.length > 0 ? { palette_notes: notes } : {} };
-  const notesNote = notes.length > 0 ? ` ${notes.length} palette value(s) change nothing here (palette_notes).` : "";
-  let plan;
-  try {
-    plan = planIconAtlas({ set: set2, icons, finish, cell, ink: palette.ink, colors: palette.colors });
-  } catch (e) {
-    return fail(e.message);
+  if (depth > 8) {
+    errors.push({ path, message: "instances nest deeper than 8: is a component inside itself?" });
+    return { id, type: "frame", children: [] };
   }
-  const cache = new IconCellCache({ root: rootAbs, persist: a.write === true });
-  const renderKey = atlasRenderKey(plan);
-  const sameRender = current.manifest !== void 0 && current.manifest.render_key === renderKey;
-  const previous = current.manifest?.image;
-  const pngAbs = abs(rootAbs, paths.png);
-  const unchanged = a.write === true && sameRender && !current.stale && existsSync11(pngAbs);
-  let sheet;
-  if (previous && !current.stale && !sameRender) sheet = atlasPixels(plan, cache.source);
-  else if (a.write === true && !unchanged) sheet = atlasPixels(plan, cache.source);
-  const kept = Boolean(previous && !current.stale && (sameRender || current.manifest?.pixels === sheet?.pixels));
-  const dropped = previous && !kept ? previous : void 0;
-  const upload = kept ? "kept" : "needed";
-  const svgDirAbs = abs(rootAbs, paths.svg_dir);
-  const inSet = new Set(plan.names);
-  const svgsRemoved = existsSync11(svgDirAbs) ? readdirSync6(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !inSet.has(file2.slice(0, -4))).sort() : [];
-  const [w, h] = plan.size;
-  const drawn = { cells_drawn: cache.stats.rendered, cells_reused: cache.stats.memory + cache.stats.disk };
-  if (a.write !== true) {
-    const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
-    const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
-    return ok(
-      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content); without icons an atlas holds the ${CORE_ICON_NAMES.length} core ones, the extended ones go in by name. Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
-      {
-        dry_run: true,
-        system: SYSTEM_ICON_NAMES,
-        content: CONTENT_ICON_NAMES,
-        extended: ICON_NAMES.filter((n2) => !CORE_ICON_NAMES.includes(n2)),
-        finishes: ICON_FINISHES,
-        cells: ICON_CELLS,
-        files: paths,
-        atlas: current.status,
-        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved },
-        ...paletteData,
-        ...drawn
+  const name = n2.component;
+  const comp = name ? reg.components.get(name) : void 0;
+  if (!comp) {
+    errors.push({ path, message: name ? `no component "${name}"` : "an instance names its component" });
+    return { id, type: "frame", children: [] };
+  }
+  const props = {};
+  for (const [k, p] of Object.entries(comp.props ?? {})) props[k] = p.default;
+  for (const [k, v] of Object.entries(n2.props ?? {})) {
+    const p = comp.props?.[k];
+    if (!p) errors.push({ path: `${path}.props.${k}`, message: `${name} has no property "${k}"` });
+    else if (p.type === "variant" && p.options && !p.options.includes(String(v))) errors.push({ path: `${path}.props.${k}`, message: `${k} is one of ${p.options.join(", ")}` });
+    else if (p.type === "boolean" && typeof v !== "boolean") errors.push({ path: `${path}.props.${k}`, message: `${k} is a boolean` });
+    else if (p.type === "icon" && !isIconName(v)) errors.push({ path: `${path}.props.${k}`, message: `"${String(v)}" is not an RGblox icon` });
+    else if (p.type === "instance" && !reg.components.has(String(v))) errors.push({ path: `${path}.props.${k}`, message: `no component "${String(v)}"` });
+    props[k] = v;
+  }
+  const root = structuredClone(comp.root);
+  const states = {};
+  const addStates = (map2, at2) => {
+    for (const [state, set2] of Object.entries(map2 ?? {})) {
+      if (!DESIGN_STATES.includes(state)) {
+        errors.push({ path: `${at2}.${state}`, message: `states are ${DESIGN_STATES.join(", ")}` });
+        continue;
       }
-    );
+      for (const [nid, ov] of Object.entries(set2)) {
+        if (nid !== "root" && nid !== comp.root.id) errors.push({ path: `${at2}.${state}.${nid}`, message: "a state changes the component's root node only" });
+        else states[state] = { ...states[state], ...ov };
+      }
+    }
+  };
+  addStates(comp.states, `components.${name}.states`);
+  for (const v of comp.variants ?? []) {
+    if (Object.entries(v.when).every(([k, val]) => props[k] === val)) {
+      applySet(root, v.set, `components.${name}.variants`, errors);
+      addStates(v.states, `components.${name}.variants.states`);
+    }
   }
-  mkdirSync6(svgDirAbs, { recursive: true });
-  let manifest;
-  let bytes;
-  let svgs;
-  if (unchanged) {
-    const old = current.manifest;
-    manifest = { format: ATLAS_FORMAT, set: plan.set, finish, cell, size: plan.size, sha256: old.sha256, pixels: old.pixels, palette: planPalette(plan), render_key: renderKey, icons: plan.icons };
-    bytes = statSync3(pngAbs).size;
-    svgs = atlasSvgs(plan);
-  } else {
-    const atlas = encodeIconAtlas(plan, sheet);
-    writeFileSync7(pngAbs, atlas.png);
-    manifest = { ...atlas.manifest, render_key: renderKey };
-    bytes = atlas.png.length;
-    svgs = atlas.svgs;
+  if (n2.state) Object.assign(root, states[n2.state] ?? {});
+  applySet(root, n2.overrides, `${path}.overrides`, errors);
+  const filled = substitute(root, props, `components.${name}`, errors);
+  for (const k of PLACEMENT_KEYS) if (n2[k] !== void 0) filled[k] = n2[k];
+  filled.id = n2.id;
+  const liveStates = substitute(states, props, `components.${name}.states`, errors);
+  const out = expand(filled, reg, path, prefix, errors, depth + 1);
+  const inner = (e, p) => ({ ...e, id: p, children: e.children.map((c) => inner(c, `${p}/${c.id.split("/").pop()}`)) });
+  const done = inner(out, id);
+  done.instance = { component: name, props, states: { ...liveStates, ...n2.state ? { [n2.state]: void 0 } : {} } };
+  if (n2.state) done.instance.props.state = n2.state;
+  return done;
+}
+function pascal2(id) {
+  const out = id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+  return out || "Node";
+}
+function sizing(ctx, v, path, fallback) {
+  if (v === void 0) return fallback;
+  if (v === "hug" || v === "fill") return v;
+  return num(ctx, v, path, 0);
+}
+function resolveLayout(ctx, l, path, spacing) {
+  const gap = num(ctx, l.gap, `${path}.gap`, 0);
+  const pad = l.padding === void 0 ? [0, 0, 0, 0] : Array.isArray(l.padding) ? l.padding.map((p, i) => num(ctx, p, `${path}.padding.${i}`, 0)) : Array(4).fill(num(ctx, l.padding, `${path}.padding`, 0));
+  if (l.gap !== void 0) spacing.push(gap);
+  if (l.padding !== void 0) spacing.push(...pad);
+  return { dir: l.dir, gap, padding: pad, align: l.align ?? "start", cross: l.cross ?? "start", wrap: l.wrap ?? false };
+}
+function textLook(ctx, styleName, align, wrap, path) {
+  const st = styleName ? ctx.reg.textStyles.get(styleName) : void 0;
+  if (styleName && !st) ctx.errors.push({ path, message: `no text style "${styleName}"` });
+  const fontRaw = st ? resolveVal(ctx, st.font, `textStyles.${styleName}.font`) : void 0;
+  const font = typeof fontRaw?.value === "string" ? fontRaw.value : "body";
+  const size = st ? num(ctx, st.size, `textStyles.${styleName}.size`, 16) : 16;
+  return { font, size, display: font === "display" || font === ctx.theme.tokens.font, align, wrap };
+}
+function actionString(a) {
+  return a.do === "close" ? "close" : `${a.do}:${a.target ?? ""}`;
+}
+function resolveNode(ctx, e, framePath, parentFill) {
+  const path = `${framePath}/${e.id}`;
+  const spacingUsed = [];
+  const text = typeof e.text === "string" ? e.text : void 0;
+  const textual = e.type === "text" || e.type === "input" || e.type === "button" && text !== void 0 && text !== "";
+  const fill = paint2(ctx, e.fill, `${path}.fill`);
+  const radius = e.radius === void 0 ? void 0 : num(ctx, e.radius, `${path}.radius`, 0);
+  const visibleRaw = e.visible === void 0 ? true : resolveVal(ctx, e.visible, `${path}.visible`)?.value;
+  const effectName = e.effect;
+  const eff = effectName ? ctx.reg.effectStyles.get(effectName) : void 0;
+  if (effectName && !eff) ctx.errors.push({ path: `${path}.effect`, message: `no effect style "${effectName}"` });
+  if (e.icon !== void 0 && !isIconName(e.icon)) ctx.errors.push({ path: `${path}.icon`, message: `"${e.icon}" is not an RGblox icon (gui_build mode=icons lists them)` });
+  if (e.type === "icon" && e.icon === void 0) ctx.errors.push({ path, message: "an icon node names its icon" });
+  const surface = fill && (e.fillAlpha === void 0 || num(ctx, e.fillAlpha, `${path}.fillAlpha`, 0) < 0.5) ? fill : parentFill;
+  const defaultText = e.type === "button" ? "center" : "left";
+  const r = {
+    id: e.id,
+    type: e.type,
+    name: e.name ?? pascal2(e.id.split("/").pop()),
+    path,
+    w: sizing(ctx, e.w, `${path}.w`, e.type === "icon" ? 24 : e.type === "image" ? 64 : "hug"),
+    h: sizing(ctx, e.h, `${path}.h`, e.type === "icon" ? 24 : e.type === "image" ? 64 : "hug"),
+    x: num(ctx, e.x, `${path}.x`, 0),
+    y: num(ctx, e.y, `${path}.y`, 0),
+    ...e.minW !== void 0 ? { minW: e.minW } : {},
+    ...e.maxW !== void 0 ? { maxW: e.maxW } : {},
+    ...e.minH !== void 0 ? { minH: e.minH } : {},
+    ...e.maxH !== void 0 ? { maxH: e.maxH } : {},
+    ...e.right !== void 0 ? { right: num(ctx, e.right, `${path}.right`, 0) } : {},
+    ...e.bottom !== void 0 ? { bottom: num(ctx, e.bottom, `${path}.bottom`, 0) } : {},
+    ...e.x === void 0 && e.constraints?.h === "center" ? { autoX: true } : {},
+    ...e.y === void 0 && e.constraints?.v === "center" ? { autoY: true } : {},
+    h_c: e.constraints?.h ?? (e.right !== void 0 ? "right" : "left"),
+    v_c: e.constraints?.v ?? (e.bottom !== void 0 ? "bottom" : "top"),
+    absolute: e.absolute ?? false,
+    visible: visibleRaw !== false,
+    ...e.layout ? { layout: resolveLayout(ctx, e.layout, `${path}.layout`, spacingUsed) } : {},
+    ...textual ? { text: text ?? "", textLook: textLook(ctx, e.textStyle, e.textAlign ?? defaultText, e.wrap ?? false, `${path}.textStyle`) } : {},
+    children: [],
+    ...fill ? { fill } : {},
+    fillAlpha: fill ? num(ctx, e.fillAlpha, `${path}.fillAlpha`, 0) : 1,
+    ...radius !== void 0 ? { radius } : {},
+    clip: e.clip ?? false,
+    spacingUsed
+  };
+  if (e.stroke) {
+    const p = paint2(ctx, e.stroke.color, `${path}.stroke.color`);
+    if (p) r.stroke = { paint: p, width: num(ctx, e.stroke.width, `${path}.stroke.width`, 1), alpha: num(ctx, e.stroke.alpha, `${path}.stroke.alpha`, 0) };
   }
-  writeFileSync7(abs(rootAbs, paths.manifest), prettyJson(withImage(manifest, kept ? previous : void 0)));
-  for (const [name, svg] of Object.entries(svgs)) writeFileSync7(join11(svgDirAbs, `${name}.svg`), svg);
-  for (const file2 of svgsRemoved) rmSync2(join11(svgDirAbs, file2));
-  cache.flush();
-  const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
-  const done = unchanged ? `Unchanged: ${paths.png} already holds these ${icons.length} icons (${finish}, ${cell}px cells, ${w}x${h}); nothing was rendered, and ${paths.manifest} and the SVGs were written again.` : `Rendered ${icons.length} icons (${finish}, ${cell}px cells${drawn.cells_reused > 0 ? `; ${drawn.cells_drawn} drawn, ${drawn.cells_reused} reused` : ""}) into ${paths.png} (${w}x${h}, ${Math.ceil(bytes / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs.`;
-  return ok(`${done} ${next}${notesNote}`, {
-    files: paths,
-    size: [w, h],
-    bytes,
-    sha256: manifest.sha256,
-    finish,
-    cell,
-    icons: icons.length,
-    upload,
-    ...dropped ? { dropped_image: dropped } : {},
-    svgs_removed: svgsRemoved,
-    ...paletteData,
-    ...unchanged ? { unchanged: true } : {},
-    ...drawn
+  if (eff) {
+    const color2 = paint2(ctx, eff.color, `effectStyles.${effectName}.color`);
+    if (color2) {
+      r.effect = {
+        name: effectName,
+        kind: eff.kind,
+        color: color2,
+        transparency: num(ctx, eff.transparency, `effectStyles.${effectName}.transparency`, 0.5),
+        blur: num(ctx, eff.blur, `effectStyles.${effectName}.blur`, 8),
+        offset: eff.offset ? [num(ctx, eff.offset[0], `effectStyles.${effectName}.offset`, 0), num(ctx, eff.offset[1], `effectStyles.${effectName}.offset`, 0)] : [0, 0]
+      };
+    }
+  }
+  if (textual) {
+    r.textStyle = e.textStyle;
+    r.textColor = paint2(ctx, e.textColor, `${path}.textColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+    if (e.textColor === void 0) ctx.used.add("theme.text");
+  }
+  if (e.type === "icon" && e.icon) {
+    r.icon = e.icon;
+    r.iconColor = paint2(ctx, e.iconColor, `${path}.iconColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+  }
+  if (e.type === "image") r.image = e.image ?? "";
+  if (e.type === "input") r.placeholder = e.placeholder ?? "";
+  if (e.action) {
+    r.action = actionString(e.action);
+    r.actionRaw = e.action;
+  }
+  if (e.instance) {
+    r.component = e.instance.component;
+    r.props = e.instance.props;
+    for (const s of LIVE_STATES) {
+      const ov = e.instance.states[s];
+      if (!ov) continue;
+      const binds = {};
+      const fillP = ov.fill !== void 0 ? paint2(ctx, ov.fill, `${path}.states.${s}.fill`) : void 0;
+      const strokeP = ov.stroke ? paint2(ctx, ov.stroke.color, `${path}.states.${s}.stroke`) : void 0;
+      const textP = ov.textColor !== void 0 ? paint2(ctx, ov.textColor, `${path}.states.${s}.textColor`) : void 0;
+      if (fillP?.token) binds.BackgroundColor3 = fillP.token;
+      if (strokeP?.token) binds["UIStroke.Color"] = strokeP.token;
+      if (textP?.token) binds.TextColor3 = textP.token;
+      (r.states ??= {})[s] = binds;
+    }
+  }
+  r.children = e.children.map((c) => resolveNode(ctx, c, framePath, surface));
+  if (r.icon && surface) r.surface = surface;
+  return r;
+}
+var FRAME_ROOT = "@frame";
+function resolveDesign(reg, mode = reg.modes[0][0]) {
+  const ctx = modeCtx(reg, mode);
+  const errors = [];
+  const frames = reg.frames.map((f) => {
+    const exp = (f.children ?? []).map((c) => expand(c, reg, `frames.${f.id}.${c.id}`, "", errors, 0));
+    const fill = paint2(ctx, f.fill, `${f.id}.fill`);
+    const ids = /* @__PURE__ */ new Set();
+    const walk3 = (e) => {
+      if (ids.has(e.id)) errors.push({ path: `${f.id}/${e.id}`, message: "node ids must be unique within a frame" });
+      ids.add(e.id);
+      e.children.forEach(walk3);
+    };
+    exp.forEach(walk3);
+    const root = {
+      // Node ids start with a letter, so the frame's own id in the layout maps cannot meet one of them.
+      id: FRAME_ROOT,
+      type: "frame",
+      name: f.name ?? pascal2(f.id),
+      path: f.id,
+      w: f.size[0],
+      h: f.size[1],
+      x: 0,
+      y: 0,
+      h_c: "both",
+      v_c: "both",
+      absolute: false,
+      visible: true,
+      ...f.layout ? { layout: resolveLayout(ctx, f.layout, `${f.id}.layout`, []) } : {},
+      children: exp.map((c) => resolveNode(ctx, c, f.id, fill)),
+      ...fill ? { fill } : {},
+      fillAlpha: fill ? num(ctx, f.fillAlpha, `${f.id}.fillAlpha`, 0) : 1,
+      clip: false,
+      spacingUsed: []
+    };
+    return { frame: f, root, serves: f.serves ? [...f.serves] : [...DEVICES], name: root.name };
   });
+  errors.push(...ctx.errors);
+  if (errors.length > 0) throw new DesignInvalid(errors.slice(0, 40));
+  return { reg, mode, ctx, frames };
+}
+var round = (n2) => Math.round(n2);
+function listSpec(l) {
+  const row = l.dir === "row";
+  const main2 = { start: row ? "Left" : "Top", center: "Center", end: row ? "Right" : "Bottom", "space-between": row ? "Left" : "Top" }[l.align];
+  const cross6 = { start: row ? "Top" : "Left", center: "Center", end: row ? "Bottom" : "Right" }[l.cross];
+  return {
+    kind: "list",
+    direction: row ? "Horizontal" : "Vertical",
+    horizontalAlignment: row ? main2 : cross6,
+    verticalAlignment: row ? cross6 : main2,
+    gap: l.gap,
+    ...l.align === "space-between" ? { spaceBetween: true } : {},
+    ...l.wrap ? { wraps: true } : {}
+  };
+}
+var TEXT_X = { left: "Left", center: "Center", right: "Right" };
+function axis(c, pos2, size, parent) {
+  if (c === "both") return { pS: 0, pO: pos2, sS: 1, sO: size - parent, a: 0 };
+  if (c === "scale" && parent > 0) return { pS: pos2 / parent, pO: 0, sS: size / parent, sO: 0, a: 0 };
+  if (c === "right" || c === "bottom") return { pS: 1, pO: -(parent - pos2 - size), sS: 0, sO: size, a: 1 };
+  if (c === "center") return { pS: 0.5, pO: pos2 + size / 2 - parent / 2, sS: 0, sO: size, a: 0.5 };
+  return { pS: 0, pO: pos2, sS: 0, sO: size, a: 0 };
+}
+function placement(n2, parent, ctx, order) {
+  const twin = parent.children.find((c) => c !== n2 && c.w === n2.w && c.h === n2.h && ctx.rel.has(c.id));
+  const tb = twin ? ctx.rel.get(twin.id) : void 0;
+  const box2 = ctx.rel.get(n2.id) ?? { x: n2.x, y: n2.y, w: typeof n2.w === "number" ? n2.w : tb?.w ?? 0, h: typeof n2.h === "number" ? n2.h : tb?.h ?? 0 };
+  const pBox = ctx.rel.get(parent.id) ?? box2;
+  const inFlow = parent.layout !== void 0 && !n2.absolute;
+  const auto = (n2.w === "hug" ? "X" : "") + (n2.h === "hug" ? "Y" : "");
+  const out = {};
+  if (auto) out.autoSize = auto === "XY" ? "XY" : auto;
+  if (n2.minW !== void 0 || n2.minH !== void 0 || n2.maxW !== void 0 || n2.maxH !== void 0) {
+    out.minSize = [n2.minW ?? 0, n2.minH ?? 0];
+    out.maxSize = [n2.maxW ?? 1e5, n2.maxH ?? 1e5];
+  }
+  if (inFlow) {
+    const row = parent.layout.dir === "row";
+    const mainFill = (row ? n2.w : n2.h) === "fill";
+    const crossFill = (row ? n2.h : n2.w) === "fill";
+    const w = row ? [0, round(box2.w)] : crossFill ? [1, 0] : [0, round(box2.w)];
+    const h = row ? crossFill ? [1, 0] : [0, round(box2.h)] : [0, round(box2.h)];
+    out.size = [w[0], h[0]];
+    out.sizeOffset = [w[1], h[1]];
+    out.pos = [0, 0];
+    out.layoutOrder = order;
+    if (mainFill) out.flexFill = true;
+    return out;
+  }
+  const ax = axis(n2.w === "fill" ? "both" : n2.h_c, box2.x, box2.w, pBox.w);
+  const ay = axis(n2.h === "fill" ? "both" : n2.v_c, box2.y, box2.h, pBox.h);
+  out.pos = [ax.pS, ay.pS];
+  out.posOffset = [round(ax.pO), round(ay.pO)];
+  out.size = [ax.sS, ay.sS];
+  out.sizeOffset = [round(ax.sO), round(ay.sO)];
+  if (ax.a !== 0 || ay.a !== 0) out.anchor = [ax.a, ay.a];
+  return out;
+}
+function shadowOf(n2) {
+  if (!n2.effect) return void 0;
+  return { color: n2.effect.color.hex, transparency: n2.effect.transparency, blur: n2.effect.blur, offset: n2.effect.kind === "glow" ? [0, 0] : n2.effect.offset };
+}
+function bindsOf(n2) {
+  const b = {};
+  if (n2.fill?.token) b.BackgroundColor3 = n2.fill.token;
+  if (n2.textColor?.token && n2.text !== void 0) b.TextColor3 = n2.textColor.token;
+  if (n2.stroke?.paint.token) b["UIStroke.Color"] = n2.stroke.paint.token;
+  if (n2.icon && n2.iconColor?.token && ICONS[n2.icon]?.kind === "system") b.Ink = n2.iconColor.token;
+  const surface = n2.surface;
+  if (n2.icon && surface?.token) b.Knock = surface.token;
+  return b;
+}
+function toGui(n2, parent, ctx, order) {
+  const g = { name: n2.name, ...placement(n2, parent, ctx, order) };
+  if (!n2.visible) g.visible = false;
+  if (n2.clip) g.clipsDescendants = true;
+  if (n2.fill) {
+    g.bg = n2.fill.hex;
+    g.bgAlpha = n2.fillAlpha;
+  } else g.bgAlpha = 1;
+  if (n2.radius !== void 0) g.cornerRadius = n2.radius;
+  if (n2.stroke) {
+    g.strokeColor = n2.stroke.paint.hex;
+    g.strokeThickness = n2.stroke.width;
+    if (n2.stroke.alpha) g.strokeTransparency = n2.stroke.alpha;
+  }
+  const sh = shadowOf(n2);
+  if (sh) g.shadow = sh;
+  if (n2.text !== void 0 && n2.textLook) {
+    g.text = n2.text;
+    g.textColor = n2.textColor?.hex;
+    g.font = n2.textLook.font;
+    g.textScaled = false;
+    g.textSize = n2.textLook.size;
+    g.textX = TEXT_X[n2.textLook.align];
+    g.textWrapped = n2.textLook.wrap;
+  }
+  const attrs = {};
+  if (ctx.binds) {
+    const b = bindsOf(n2);
+    if (Object.keys(b).length > 0) attrs.RGbloxBind = JSON.stringify(b);
+    if (n2.states && Object.keys(n2.states).length > 0) attrs.RGbloxStates = JSON.stringify(n2.states);
+  }
+  if (n2.action) attrs.RGbloxAction = n2.action;
+  if (n2.props?.state === "disabled") attrs.RGbloxDisabled = true;
+  if (Object.keys(attrs).length > 0) g.attributes = attrs;
+  switch (n2.type) {
+    case "button":
+      g.kind = "button";
+      g.plain = true;
+      g.text ??= "";
+      g.cornerRadius ??= 0;
+      break;
+    case "text":
+      g.kind = "label";
+      break;
+    case "icon":
+      g.kind = "icon";
+      g.icon = n2.icon;
+      g.iconColor = n2.iconColor?.hex;
+      g.bg = n2.surface?.hex;
+      break;
+    case "image":
+      g.kind = "image";
+      g.image = n2.image;
+      g.scaleType = "Fit";
+      break;
+    case "input":
+      g.kind = "input";
+      g.plain = true;
+      g.placeholder = n2.placeholder;
+      g.cornerRadius ??= 0;
+      break;
+    case "scroll":
+      g.kind = "scroll";
+      g.autoCanvasSize = n2.layout?.dir === "row" ? "X" : "Y";
+      break;
+    default:
+      g.kind = "frame";
+  }
+  const flow = n2.children.filter((c) => !(n2.layout && c.absolute));
+  const free = n2.layout ? n2.children.filter((c) => c.absolute) : [];
+  if ((n2.type === "button" || n2.type === "input") && n2.text !== void 0 && n2.children.length === 0 && !n2.layout) {
+    g.paddingPx = [TEXT_PAD[0], TEXT_PAD[1], TEXT_PAD[0], TEXT_PAD[1]];
+  }
+  if (n2.layout && free.length > 0) {
+    const flowNode = { ...n2, id: `${n2.id}#flow`, name: "Flow", children: flow, absolute: false };
+    ctx.rel.set(flowNode.id, { x: 0, y: 0, w: ctx.rel.get(n2.id)?.w ?? 0, h: ctx.rel.get(n2.id)?.h ?? 0 });
+    const hugX = n2.w === "hug";
+    const hugY = n2.h === "hug";
+    const own2 = ctx.rel.get(n2.id) ?? { x: 0, y: 0, w: 0, h: 0 };
+    const inner = {
+      kind: "frame",
+      name: "Flow",
+      size: [hugX ? 0 : 1, hugY ? 0 : 1],
+      sizeOffset: [hugX ? round(own2.w) : 0, hugY ? round(own2.h) : 0],
+      ...hugX || hugY ? { autoSize: hugX && hugY ? "XY" : hugX ? "X" : "Y" } : {},
+      bgAlpha: 1,
+      layout: listSpec(n2.layout),
+      paddingPx: n2.layout.padding,
+      children: flow.map((c, i) => toGui(c, flowNode, ctx, i + 1))
+    };
+    const noLayout = { ...n2, layout: void 0 };
+    g.children = [inner, ...free.map((c, i) => toGui(c, noLayout, ctx, i + 1))];
+  } else {
+    if (n2.layout) {
+      g.layout = listSpec(n2.layout);
+      if (n2.layout.padding.some((p) => p !== 0)) g.paddingPx = n2.layout.padding;
+    }
+    if (n2.children.length > 0) g.children = n2.children.map((c, i) => toGui(c, n2, ctx, i + 1));
+  }
+  return g;
+}
+function countObjects(n2) {
+  const isGui = !n2.className.startsWith("UI") && n2.className !== "Folder";
+  return (isGui ? 1 : 0) + (n2.children ?? []).reduce((a, c) => a + countObjects(c), 0);
+}
+function modeColors(reg, mode, tokens) {
+  const ctx = modeCtx(reg, mode);
+  const out = {};
+  for (const t of [...tokens].sort()) {
+    const m = ALIAS.exec(`{${t}}`);
+    const r = m ? readVar(ctx, m[1], m[2], t, 2, []) : void 0;
+    const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+    if (hex4) out[t] = hex4;
+  }
+  return out;
+}
+function shapeSignature(res) {
+  const strip = (n2) => {
+    const { fill: _f, textColor: _t, iconColor: _i, children, stroke, effect, path: _p, ...rest } = n2;
+    delete rest.surface;
+    return { ...rest, stroke: stroke ? { width: stroke.width, alpha: stroke.alpha } : void 0, effect: effect ? { ...effect, color: void 0 } : void 0, states: void 0, children: children.map(strip) };
+  };
+  const t = res.ctx.theme.tokens;
+  return JSON.stringify([res.frames.map((f) => strip(f.root)), t.style, t.cornerRadius, t.strokeThickness, t.font, t.bodyFont]);
+}
+function compileDesign(res, opts = {}) {
+  const { reg } = res;
+  const sig = shapeSignature(res);
+  const runtime = reg.modes.map(([m]) => m).filter((m) => m === res.mode || shapeSignature(resolveDesign(reg, m)) === sig);
+  const screens = [...new Set(res.frames.map((f) => f.frame.screen))];
+  return screens.map((screen) => {
+    const frames = res.frames.filter((f) => f.frame.screen === screen);
+    const views = [...new Set(frames.filter((f) => f.frame.role !== "overlay").map((f) => f.frame.view ?? "main"))];
+    const firstView = views[0];
+    const viewed = views.length > 1 || views.some((v) => frames.filter((f) => f.frame.role !== "overlay" && (f.frame.view ?? "main") === v).length > 1);
+    let hasStates = false;
+    for (const f of frames) walkR(f.root, (n2) => hasStates ||= n2.states !== void 0);
+    const binds = runtime.length > 1 || hasStates;
+    const children = frames.map((f) => {
+      const { design } = layoutFrame(f.root, f.frame.size, f.frame.size);
+      const ctx = { rel: design, binds };
+      const holder = { ...f.root, id: `${f.root.id}#screen`, layout: void 0 };
+      ctx.rel.set(holder.id, { x: 0, y: 0, w: f.frame.size[0], h: f.frame.size[1] });
+      const { fill, ...bare } = f.root;
+      const layer = toGui({ ...bare, fillAlpha: 1 }, holder, ctx, 0);
+      if (fill) {
+        const backdrop = { kind: "frame", name: "Backdrop", size: [1, 1], bg: fill.hex, bgAlpha: f.root.fillAlpha, ...binds && fill.token ? { attributes: { RGbloxBind: JSON.stringify({ BackgroundColor3: fill.token }) } } : {} };
+        layer.children = [backdrop, ...layer.children ?? []];
+      }
+      layer.size = [1, 1];
+      layer.sizeOffset = [0, 0];
+      layer.pos = [0, 0];
+      layer.posOffset = [0, 0];
+      delete layer.anchor;
+      delete layer.layoutOrder;
+      if (f.frame.displayOrder !== void 0) layer.zIndex = f.frame.displayOrder;
+      const attrs2 = { ...layer.attributes ?? {} };
+      if (f.frame.role === "overlay") layer.visible = false;
+      else if (viewed) {
+        attrs2.RGbloxView = f.frame.view ?? "main";
+        attrs2.RGbloxViewports = f.serves.join(",");
+        layer.visible = (f.frame.view ?? "main") === firstView && f.serves.includes("desktop");
+      }
+      if (Object.keys(attrs2).length > 0) layer.attributes = attrs2;
+      return layer;
+    });
+    const usesMenu = frames.some((f) => f.frame.role === "menu");
+    const compiled = compileGui(
+      {
+        name: screen,
+        theme: themeSpecOf(res.ctx.sel),
+        displayOrder: Math.max(0, ...frames.map((f) => f.frame.displayOrder ?? 0)),
+        children,
+        emitController: true,
+        designRuntime: true,
+        focusOnStart: usesMenu
+      },
+      { atlas: opts.atlas, atlasStale: opts.atlasStale, ...opts.atlasError ? { atlasError: opts.atlasError } : {}, extraIssues: opts.issues?.(screen) ?? [] }
+    );
+    const attrs = { RGbloxMode: res.mode };
+    if (binds) {
+      const tokens = /* @__PURE__ */ new Set();
+      for (const f of frames) {
+        if (f.root.fill?.token) tokens.add(f.root.fill.token);
+        walkR(f.root, (n2) => {
+          for (const t of Object.values(bindsOf(n2))) tokens.add(t);
+          for (const b of Object.values(n2.states ?? {})) for (const t of Object.values(b)) tokens.add(t);
+        });
+      }
+      attrs.RGbloxModes = JSON.stringify(Object.fromEntries(runtime.map((m) => [m, modeColors(reg, m, tokens)])));
+    }
+    if (viewed) attrs.RGbloxView = firstView ?? "main";
+    const motion = reg.motion.get("default") ?? [...reg.motion.values()][0];
+    if (motion) attrs.RGbloxMotion = JSON.stringify(motion);
+    compiled.model.attributes = { ...compiled.model.attributes ?? {}, ...attrs };
+    const objects = {};
+    for (const f of frames) {
+      const layer = (compiled.model.children ?? []).find((c) => c.name === f.name);
+      objects[f.frame.id] = layer ? countObjects(layer) : 0;
+    }
+    return { name: screen, frames, compiled, runtimeModes: runtime, objects };
+  });
+}
+function walkR(n2, fn, parent) {
+  fn(n2, parent);
+  for (const c of n2.children) walkR(c, fn, n2);
+}
+function list(items, max = 4) {
+  return items.length > max ? `${items.slice(0, max).join(", ")} and ${items.length - max} more` : items.join(", ");
+}
+function oklab(hex4) {
+  const [l, c, h] = hexToOklch(hex4);
+  const rad = h * Math.PI / 180;
+  return [l, c * Math.cos(rad), c * Math.sin(rad)];
+}
+var SEMANTIC_HUES = [
+  [/danger|error|destructive|negative|critical/i, [[0, 45], [330, 360]], "red"],
+  [/success|positive|confirm/i, [[100, 175]], "green"],
+  [/warning|caution/i, [[45, 110]], "amber"],
+  [/info/i, [[190, 270]], "blue"]
+];
+function docRules(res) {
+  const { reg, ctx } = res;
+  const out = [];
+  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  for (const [cname, c] of reg.collections) {
+    if (!reg.own.collections.has(cname)) continue;
+    const colors = [];
+    for (const [vname, v] of Object.entries(c.variables)) {
+      if (v.type !== "color") continue;
+      const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
+      const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (hex4) colors.push([vname, hex4, r?.root]);
+    }
+    const pairs = [];
+    for (let i = 0; i < colors.length; i++) {
+      for (let j = i + 1; j < colors.length; j++) {
+        const [a, ha, ra] = colors[i];
+        const [b, hb, rb] = colors[j];
+        if (ra === rb || ra && rb && ra.split(".")[0] in BUILTIN && rb.split(".")[0] in BUILTIN) continue;
+        const [l1, a1, b1] = oklab(ha);
+        const [l2, a2, b2] = oklab(hb);
+        const d = Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+        if (d < 0.02 && (d > 1e-4 || c.tier === "primitive")) pairs.push(`${a} ~ ${b}`);
+      }
+    }
+    if (pairs.length > 0) warn("near-duplicate-token", `collections.${cname}`, `${pairs.length} pair(s) of ${cname} colours look the same in mode ${res.mode} (${list(pairs)}); merge them or alias one to the other`);
+  }
+  for (const [cname, c] of reg.collections) {
+    if (!reg.own.collections.has(cname)) continue;
+    const bad = [];
+    for (const [vname, v] of Object.entries(c.variables)) {
+      if (v.type !== "color") continue;
+      const rule = vname.startsWith("on-") ? void 0 : SEMANTIC_HUES.find(([re]) => re.test(vname));
+      if (!rule) continue;
+      const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
+      const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (!hex4) continue;
+      const [, chroma, hue] = hexToOklch(hex4);
+      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex4} (want ${rule[2]})`);
+    }
+    if (bad.length > 0) warn("semantic-color", `collections.${cname}`, `${list(bad)}: a colour named for a meaning should look like it in every mode`);
+  }
+  const textStyles = /* @__PURE__ */ new Set();
+  const effects = /* @__PURE__ */ new Set();
+  for (const f of res.frames) walkR(f.root, (n2) => {
+    if (n2.textStyle) textStyles.add(n2.textStyle);
+    if (n2.effect) effects.add(n2.effect.name);
+  });
+  if (textStyles.size > MAX_TEXT_STYLES) warn("text-style-count", "textStyles", `${textStyles.size} text styles in use (${list([...textStyles].sort())}); keep ${MAX_TEXT_STYLES} at most so the type scale reads`);
+  if (effects.size > MAX_ELEVATIONS) warn("elevation-count", "effectStyles", `${effects.size} effect styles in use (${list([...effects].sort())}); keep ${MAX_ELEVATIONS} levels at most`);
+  for (const [name, comp] of reg.components) {
+    if (!reg.own.components.has(name)) continue;
+    if (comp.root.type !== "button" && comp.root.type !== "input") continue;
+    const has = /* @__PURE__ */ new Set([...Object.keys(comp.states ?? {}), ...(comp.variants ?? []).flatMap((v) => Object.keys(v.states ?? {}))]);
+    const missing = ["hover", "pressed", "focused", "disabled"].filter((s) => !has.has(s));
+    if (missing.length > 0) warn("missing-states", `components.${name}`, `${name} is interactive but has no ${missing.join(", ")} state; players on mouse, touch and gamepad need each`);
+  }
+  for (const [name, m] of reg.motion) {
+    if (m.seconds < 0.05 || m.seconds > 0.6 || !EASINGS.includes(m.easing)) warn("motion-token", `motion.${name}`, `motion ${name} is ${m.seconds}s ${m.easing}; UI motion stays within 0.05-0.6 s with one of ${EASINGS.join(", ")}`);
+  }
+  for (const f of res.frames) walkR(f.root, (n2) => {
+    if (n2.actionRaw?.motion && !reg.motion.has(n2.actionRaw.motion)) warn("motion-token", n2.path, `action motion "${n2.actionRaw.motion}" is not a motion token`);
+  });
+  return out;
+}
+function unusedTokens(reg, used) {
+  const unused = [];
+  for (const [cname, c] of reg.collections) {
+    if (!reg.own.collections.has(cname)) continue;
+    for (const v of Object.keys(c.variables)) if (!used.has(`${cname}.${v}`)) unused.push(`${cname}.${v}`);
+  }
+  return unused.length > 0 ? [{ severity: "warning", code: "unused-token", node: "collections", message: `${unused.length} variable(s) nothing reads: ${list(unused, 6)}; remove them or use them` }] : [];
+}
+function readStyleTokens(res) {
+  const { reg, ctx } = res;
+  const scan = (v) => {
+    if (typeof v === "string") {
+      const m = ALIAS.exec(v);
+      if (m) readVar({ ...ctx, errors: [] }, m[1], m[2], "", 2, []);
+    } else if (v && typeof v === "object") Object.values(v).forEach(scan);
+  };
+  for (const s of reg.textStyles.values()) scan(s);
+  for (const s of reg.effectStyles.values()) scan(s);
+  for (const [name, comp] of reg.components) if (reg.own.components.has(name)) scan(comp);
+}
+function structure(n2) {
+  return `${n2.type}(${n2.layout ? n2.layout.dir : ""}:${n2.children.map(structure).join(",")})`;
+}
+function frameRules(res, f) {
+  const { reg } = res;
+  const out = [];
+  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  const raw = res.ctx.raw.filter((p) => p.startsWith(`${f.frame.id}/`) || p.startsWith(`${f.frame.id}.`));
+  if (raw.length > 0) warn("design-raw-value", f.frame.id, `${raw.length} colour(s) given as raw values (${list(raw.map((p) => p.slice(f.frame.id.length + 1)))}); use variables so modes can change them`);
+  const offScale = [];
+  const offRadius = [];
+  const lowContrast = [];
+  const primaries = [];
+  const shapes = /* @__PURE__ */ new Map();
+  const { design } = layoutFrame(f.root, f.frame.size, f.frame.size);
+  const fills = [];
+  const visit2 = (n2, parent) => {
+    for (const s of n2.spacingUsed) if (!reg.spacing.includes(s)) offScale.push(`${n2.id} ${s}px`);
+    if (n2.radius !== void 0 && n2 !== f.root) {
+      const b = design.get(n2.id);
+      const pill = b !== void 0 && n2.radius * 2 >= Math.min(b.w, b.h) - 0.5;
+      if (!reg.radii.includes(n2.radius) && !pill) offRadius.push(`${n2.id} ${n2.radius}px off the scale`);
+      const pr = parent?.radius;
+      const inset = parent?.layout ? Math.min(...parent.layout.padding) : 0;
+      if (pr !== void 0 && pr > 0 && inset < pr && !pill && n2.radius > pr - inset + 2) offRadius.push(`${n2.id} ${n2.radius}px inside ${parent.id} ${pr}px (want <= ${pr - inset})`);
+    }
+    if (n2.text && n2.textColor && n2.textLook && n2.props?.state !== "disabled") {
+      const own2 = n2.fill && n2.fillAlpha <= 0.35 ? n2.fill : void 0;
+      const bg = own2 ?? [...fills].reverse()[0];
+      if (bg) {
+        const ratio = contrastRatio(n2.textColor.hex, bg.hex);
+        const need = n2.textLook.size >= 24 ? 3 : 4.5;
+        if (ratio < need) lowContrast.push(`${n2.id} ${ratio.toFixed(2)}:1`);
+      }
+    }
+    if (n2.props?.variant === "primary" && n2.visible) primaries.push(n2.id);
+    if (!n2.component && !n2.id.includes("/") && n2.children.length >= 2) {
+      const k = structure(n2);
+      shapes.set(k, [...shapes.get(k) ?? [], n2.id]);
+    }
+    const pushed = n2.fill && n2.fillAlpha <= 0.35;
+    if (pushed) fills.push(n2.fill);
+    for (const c of n2.children) if (c.visible) visit2(c, n2);
+    if (pushed) fills.pop();
+  };
+  visit2(f.root, void 0);
+  if (offScale.length > 0) warn("spacing-scale", f.frame.id, `${offScale.length} gap(s) or padding(s) off the spacing scale ${reg.spacing.join("/")}: ${list(offScale)}`);
+  if (offRadius.length > 0) warn("radius-scale", f.frame.id, `${list(offRadius)}; radii come from the scale ${reg.radii.join("/")} and an inner corner is the outer one minus the padding`);
+  if (lowContrast.length > 0) warn("contrast", f.frame.id, `text below WCAG AA in mode ${res.mode} (4.5:1, 3:1 from 24px): ${list(lowContrast)}`);
+  if (primaries.length > 1) warn("primary-actions", f.frame.id, `${primaries.length} primary actions (${list(primaries)}); one per frame tells the player what to do next`);
+  const repeated = [...shapes.values()].filter((ids) => ids.length >= 3);
+  if (repeated.length > 0) warn("one-off-component", f.frame.id, `the same structure is built by hand ${repeated[0].length} times (${list(repeated[0])}); make it a component and place instances`);
+  return out;
+}
+function viewportRules(f) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const device of f.serves) {
+    const vp = [...VIEWPORT_PRESETS[device]];
+    for (const scale2 of [1, TEXT_EXPANSION]) {
+      const res = layoutFrame(f.root, vp, f.frame.size, scale2);
+      for (const o of res.overflow) {
+        const key = `${o.id}@${scale2}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+          severity: scale2 === 1 ? "error" : "warning",
+          code: "text-expansion",
+          node: o.id === FRAME_ROOT ? f.frame.id : `${f.frame.id}/${o.id}`,
+          message: scale2 === 1 ? `does not fit at ${device} ${vp.join("x")}: ${o.why}` : `does not fit with text ${Math.round((TEXT_EXPANSION - 1) * 100)}% longer (translations) at ${device} ${vp.join("x")}: ${o.why}`
+        });
+      }
+      if (scale2 !== 1 || f.frame.role !== "hud") continue;
+      const zone = { x: vp[0] * 0.35, y: vp[1] * 0.35, w: vp[0] * 0.3, h: vp[1] * 0.3 };
+      for (const c of f.root.children) {
+        const b = res.boxes.get(c.id);
+        if (!c.visible || !b) continue;
+        const hit = b.x < zone.x + zone.w && b.x + b.w > zone.x && b.y < zone.y + zone.h && b.y + b.h > zone.y;
+        if (hit && !seen.has(`${c.id}@center`)) {
+          seen.add(`${c.id}@center`);
+          out.push({ severity: "warning", code: "hud-center", node: `${f.frame.id}/${c.id}`, message: `covers the middle of the screen at ${device} ${vp.join("x")}, where the player looks; move it to an edge or corner` });
+        }
+      }
+    }
+  }
+  return out;
+}
+function checkMode(reg, mode, docIssues, opts = {}) {
+  const resolved = resolveDesign(reg, mode);
+  const common = [...docRules(resolved), ...docIssues];
+  const perFrame = new Map(resolved.frames.map((f) => [f.frame.id, [...frameRules(resolved, f), ...viewportRules(f)]]));
+  const issuesFor = (screen) => [...common, ...resolved.frames.filter((f) => f.frame.screen === screen).flatMap((f) => perFrame.get(f.frame.id) ?? [])];
+  let screens = compileDesign(resolved, { ...opts, issues: issuesFor });
+  const over2 = /* @__PURE__ */ new Map();
+  for (const s of screens) {
+    for (const [fid, count] of Object.entries(s.objects)) {
+      if (count > MAX_FRAME_OBJECTS) over2.set(s.name, [...over2.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
+    }
+  }
+  if (over2.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over2.get(s) ?? [], ...issuesFor(s)] });
+  const issues = /* @__PURE__ */ new Map();
+  for (const s of screens) for (const i of s.compiled.qa.issues) issues.set(`${i.code}|${i.node}|${i.message}`, i);
+  return {
+    check: {
+      mode,
+      screens: screens.map((s) => ({ name: s.name, grade: s.compiled.qa.grade, score: s.compiled.qa.score, objects: s.objects, issues: s.compiled.qa.issues.length })),
+      issues: [...issues.values()]
+    },
+    screens,
+    resolved
+  };
+}
+function usedOverModes(reg) {
+  const used = /* @__PURE__ */ new Set();
+  for (const [m] of reg.modes) {
+    const r = resolveDesign(reg, m);
+    readStyleTokens(r);
+    for (const t of r.ctx.used) used.add(t);
+  }
+  return used;
+}
+function checkDesign(reg, opts = {}) {
+  const docIssues = unusedTokens(reg, usedOverModes(reg));
+  return reg.modes.map(([m]) => checkMode(reg, m, docIssues, opts).check);
+}
+function bakeSeparately(screens, reg) {
+  const live = new Set(screens.flatMap((s) => s.runtimeModes));
+  return reg.modes.map(([m]) => m).filter((m) => !live.has(m));
+}
+function inspectDesign(res, nodeId) {
+  if (!nodeId) {
+    return {
+      mode: res.mode,
+      modes: res.reg.modes.map(([m]) => m),
+      frames: res.frames.map((f2) => {
+        let nodes = 0;
+        walkR(f2.root, () => nodes += 1);
+        return { id: f2.frame.id, screen: f2.frame.screen, view: f2.frame.view ?? "main", role: f2.frame.role, size: f2.frame.size, serves: f2.serves, nodes, children: f2.root.children.map((c) => c.id) };
+      }),
+      components: [...res.reg.components.keys()]
+    };
+  }
+  const [frameId, ...rest] = nodeId.split("/");
+  const f = res.frames.find((x) => x.frame.id === frameId);
+  if (!f) throw new DesignInvalid([{ path: "design_node", message: `no frame "${frameId}"; frames: ${res.frames.map((x) => x.frame.id).join(", ")}` }]);
+  const want = rest.join("/");
+  let found;
+  walkR(f.root, (n3) => {
+    if (want === "" && n3 === f.root || n3.id === want) found = n3;
+  });
+  if (!found) throw new DesignInvalid([{ path: "design_node", message: `no node "${want}" in ${frameId}` }]);
+  const n2 = found;
+  const boxes = {};
+  for (const d of f.serves) {
+    const b = layoutFrame(f.root, [...VIEWPORT_PRESETS[d]], f.frame.size).boxes.get(n2.id);
+    if (b) boxes[d] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+  }
+  const MAX = 40;
+  return {
+    node: `${frameId}${n2 === f.root ? "" : `/${n2.id}`}`,
+    type: n2.type,
+    name: n2.name,
+    ...n2.component ? { component: n2.component, props: n2.props } : {},
+    size: [n2.w, n2.h],
+    boxes,
+    ...n2.layout ? { layout: n2.layout } : {},
+    ...n2.fill ? { fill: n2.fill, fillAlpha: n2.fillAlpha } : {},
+    ...n2.radius !== void 0 ? { radius: n2.radius } : {},
+    ...n2.stroke ? { stroke: n2.stroke } : {},
+    ...n2.effect ? { effect: n2.effect.name } : {},
+    ...n2.text !== void 0 ? { text: n2.text, textStyle: n2.textStyle, textColor: n2.textColor } : {},
+    ...n2.icon ? { icon: n2.icon, iconColor: n2.iconColor } : {},
+    ...n2.action ? { action: n2.action } : {},
+    ...n2.states ? { states: n2.states } : {},
+    children: n2.children.slice(0, MAX).map((c) => ({ id: c.id, type: c.type, name: c.name })),
+    ...n2.children.length > MAX ? { more_children: n2.children.length - MAX } : {}
+  };
+}
+function drawList(f, viewport, textScale = 1) {
+  const res = layoutFrame(f.root, viewport, f.frame.size, textScale);
+  const items = [];
+  const visit2 = (n2, depth) => {
+    const b = res.boxes.get(n2.id);
+    if (!b || !n2.visible) return;
+    const it = {
+      id: n2.id,
+      type: n2.type,
+      depth,
+      x: Math.round(b.x * 10) / 10,
+      y: Math.round(b.y * 10) / 10,
+      w: Math.round(b.w * 10) / 10,
+      h: Math.round(b.h * 10) / 10,
+      info: { node: n2.path, type: n2.type, ...n2.component ? { component: n2.component, props: n2.props } : {}, box: [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)] }
+    };
+    if (n2.fill) {
+      it.fill = n2.fill.hex;
+      it.alpha = n2.fillAlpha;
+      it.info.fill = n2.fill.token ?? n2.fill.hex;
+    }
+    if (n2.radius !== void 0) it.radius = n2.radius;
+    if (n2.stroke) {
+      it.stroke = [n2.stroke.paint.hex, n2.stroke.width, n2.stroke.alpha];
+      it.info.stroke = `${n2.stroke.paint.token ?? n2.stroke.paint.hex} ${n2.stroke.width}px`;
+    }
+    if (n2.effect) {
+      it.shadow = [n2.effect.color.hex, n2.effect.transparency, n2.effect.blur, n2.effect.kind === "glow" ? 0 : n2.effect.offset[0], n2.effect.kind === "glow" ? 0 : n2.effect.offset[1]];
+      it.info.effect = n2.effect.name;
+    }
+    if (n2.text !== void 0 && n2.textLook) {
+      it.text = n2.text;
+      it.color = n2.textColor?.hex;
+      it.font = n2.textLook.display ? "display" : "body";
+      it.size = n2.textLook.size;
+      if (textScale !== 1) it.stretch = textScale;
+      it.align = n2.textLook.align;
+      it.wrap = n2.textLook.wrap;
+      it.info.textStyle = n2.textStyle;
+      it.info.textColor = n2.textColor?.token ?? n2.textColor?.hex;
+    }
+    if (n2.icon) {
+      it.icon = n2.icon;
+      it.ink = n2.iconColor?.hex;
+      it.surface = n2.surface?.hex;
+      it.info.icon = n2.icon;
+    }
+    if (n2.clip) it.clip = true;
+    if (n2.action) it.info.action = n2.action;
+    if (n2.states) it.info.states = Object.keys(n2.states).join(", ");
+    items.push(it);
+    for (const c of n2.children) visit2(c, depth + 1);
+  };
+  visit2(f.root, 0);
+  return { items, overflow: res.overflow.map((o) => `${o.id}: ${o.why}`) };
+}
+
+// src/core/gui-design-preview.ts
+function designPreviewData(reg) {
+  const data = { name: reg.doc.name, modes: reg.modes.map(([m]) => m), frames: [], draws: {}, icons: {} };
+  const used = /* @__PURE__ */ new Set();
+  for (const [mode] of reg.modes) {
+    const res = resolveDesign(reg, mode);
+    const perFrame = {};
+    for (const f of res.frames) {
+      const vps = f.serves.map((d) => ({ key: d, size: [...VIEWPORT_PRESETS[d]] }));
+      if (!vps.some((v) => v.size[0] === f.frame.size[0] && v.size[1] === f.frame.size[1])) vps.unshift({ key: "design", size: f.frame.size });
+      if (data.frames.length < res.frames.length) {
+        data.frames.push({ id: f.frame.id, name: f.name, screen: f.frame.screen, view: f.frame.view ?? "main", role: f.frame.role, viewports: vps });
+      }
+      const out = {};
+      for (const v of vps) {
+        out[v.key] = drawList(f, v.size);
+        out[`${v.key}@135`] = drawList(f, v.size, TEXT_EXPANSION);
+        for (const it of out[v.key].items) if (it.icon) used.add(it.icon);
+      }
+      perFrame[f.frame.id] = out;
+    }
+    data.draws[mode] = perFrame;
+  }
+  for (const name of [...used].sort()) {
+    const def = ICONS[name];
+    if (def) data.icons[name] = { kind: def.kind, layers: def.layers, ...def.colors ? { colors: def.colors } : {} };
+  }
+  return data;
+}
+function designPreviewHtml(data) {
+  const json2 = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(data.name)} - design preview</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; background: #15171c; color: #e7e9ee; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; background: #1d2027; border-bottom: 1px solid #2c3039; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  .note { font-size: 12px; color: #f2c46b; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button { background: #262a33; color: inherit; border: 1px solid #3a3f4b; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 13px; }
+  main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  #stage { flex: 1; min-width: 0; }
+  #stage canvas { display: block; max-width: 100%; height: auto; background: #3b4250; border-radius: 4px; cursor: crosshair; }
+  #inspect { width: 300px; flex: none; background: #1d2027; border: 1px solid #2c3039; border-radius: 8px; padding: 12px; font-size: 12px; }
+  #inspect pre { white-space: pre-wrap; word-break: break-word; margin: 0; font-family: ui-monospace, monospace; }
+  #overflow { color: #ff8f8f; font-size: 12px; margin-top: 8px; }
+  #sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(860px, 1fr)); gap: 16px; padding: 16px; }
+  #sheet figure { margin: 0; background: #1d2027; border: 1px solid #2c3039; border-radius: 8px; padding: 8px; }
+  #sheet figcaption { font-size: 12px; margin-bottom: 6px; color: #b8bdc9; }
+  #sheet canvas { width: 100%; height: auto; display: block; background: #3b4250; border-radius: 4px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>${escapeHtml(data.name)}</h1>
+  <label>Mode <select id="mode"></select></label>
+  <label>Frame <select id="frame"></select></label>
+  <label>Viewport <select id="vp"></select></label>
+  <label><input type="checkbox" id="long"> Text +35%</label>
+  <button id="toggle">Contact sheet</button>
+  <span class="note">Approximation: browser fonts and estimated text widths, not Roblox rendering. Check in Studio.</span>
+</header>
+<main id="single">
+  <div id="stage"><canvas id="canvas"></canvas><div id="overflow"></div></div>
+  <aside id="inspect"><pre id="info">Click a node to inspect it.</pre></aside>
+</main>
+<div id="sheet" class="hidden"></div>
+<script>
+const DATA = ${json2};
+const $ = (id) => document.getElementById(id);
+const state = { mode: DATA.modes[0], frame: DATA.frames[0].id, vp: null, long: false, sheet: false, hit: null };
+const FONTS = { display: "700 {s}px system-ui, sans-serif", body: "500 {s}px system-ui, sans-serif" };
+
+function rgba(hex, transparency) {
+  const n = parseInt(hex.slice(1), 16);
+  return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + (1 - (transparency || 0)) + ")";
+}
+function rounded(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function iconColor(def, role, ink) {
+  if (def.kind === "system") return ink || "#ffffff";
+  return (def.colors && def.colors[role]) || ink || "#ffffff";
+}
+function shapePath(ctx, s) {
+  ctx.beginPath();
+  if (s.k === "circle") ctx.arc(s.c[0], s.c[1], s.r, 0, Math.PI * 2);
+  else if (s.k === "rect") { rounded(ctx, s.x, s.y, s.w, s.h, s.r); }
+  else if (s.k === "bar") {
+    const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    ctx.save(); ctx.translate((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2); ctx.rotate(ang);
+    rounded(ctx, -(len + s.w) / 2, -s.w / 2, len + s.w, s.w, s.w / 2); ctx.restore();
+  } else if (s.k === "diamond") {
+    const side = s.d * Math.SQRT2;
+    ctx.save(); ctx.translate(s.c[0], s.c[1]); ctx.rotate(Math.PI / 4);
+    rounded(ctx, -side / 2, -side / 2, side, side, s.r); ctx.restore();
+  } else if (s.k === "poly") { s.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+}
+function centre(s) {
+  if (s.k === "circle" || s.k === "diamond") return s.c;
+  if (s.k === "rect") return [s.x + s.w / 2, s.y + s.h / 2];
+  if (s.k === "bar") return [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+  return [12, 12];
+}
+function drawIcon(ctx, it) {
+  const def = DATA.icons[it.icon];
+  if (!def) return;
+  const side = Math.min(it.w, it.h), k = side / 24;
+  ctx.save();
+  ctx.translate(it.x + (it.w - side) / 2, it.y + (it.h - side) / 2);
+  ctx.scale(k, k);
+  for (const l of def.layers) {
+    ctx.save();
+    if (l.half !== undefined) {
+      const c = centre(l.shape), a = l.half * Math.PI / 180;
+      ctx.beginPath();
+      ctx.translate(c[0], c[1]); ctx.rotate(a); ctx.rect(0, -48, 48, 96); ctx.rotate(-a); ctx.translate(-c[0], -c[1]);
+      ctx.clip();
+    }
+    ctx.fillStyle = l.role === "knock" ? (it.surface || "#1b1f27") : iconColor(def, l.role, it.ink);
+    shapePath(ctx, l.shape);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function wrapLines(ctx, text, maxW) {
+  const words = text.split(/\\s+/), lines = [];
+  let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function drawText(ctx, it) {
+  if (!it.text) return;
+  const pad = it.type === "text" ? 0 : 16, padY = it.type === "text" ? 0 : 8;
+  ctx.font = FONTS[it.font || "body"].replace("{s}", it.size);
+  ctx.fillStyle = it.color || "#ffffff";
+  ctx.textBaseline = "middle";
+  const x0 = it.x + pad, w = it.w - pad * 2;
+  const k = it.stretch || 1;
+  const lines = it.wrap ? wrapLines(ctx, it.text, w / k) : [it.text];
+  const lh = it.size * 1.2, top = it.y + padY + (it.h - padY * 2 - lh * lines.length) / 2 + lh / 2;
+  lines.forEach((ln, i) => {
+    ctx.textAlign = it.align === "center" ? "center" : it.align === "right" ? "right" : "left";
+    const x = it.align === "center" ? x0 + w / 2 : it.align === "right" ? x0 + w : x0;
+    ctx.save(); ctx.translate(x, top + i * lh); ctx.scale(k, 1); ctx.fillText(ln, 0, 0); ctx.restore();
+  });
+}
+function draw(canvas, list, size, scale, hit) {
+  canvas.width = Math.round(size[0] * scale);
+  canvas.height = Math.round(size[1] * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  // A neutral stand-in for the 3D world behind the GUI.
+  const g = ctx.createLinearGradient(0, 0, 0, size[1]);
+  g.addColorStop(0, "#7d8ea8"); g.addColorStop(1, "#4b5568");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, size[0], size[1]);
+  const clips = [];
+  for (const it of list.items) {
+    while (clips.length && clips[clips.length - 1] >= it.depth) { ctx.restore(); clips.pop(); }
+    if (it.shadow) {
+      ctx.save();
+      ctx.shadowColor = rgba(it.shadow[0], it.shadow[1]);
+      ctx.shadowBlur = it.shadow[2]; ctx.shadowOffsetX = it.shadow[3] * scale; ctx.shadowOffsetY = it.shadow[4] * scale;
+      ctx.fillStyle = it.fill ? rgba(it.fill, it.alpha) : "rgba(0,0,0,0.01)";
+      rounded(ctx, it.x, it.y, it.w, it.h, it.radius); ctx.fill();
+      ctx.restore();
+    }
+    if (it.fill && (it.alpha || 0) < 1) { ctx.fillStyle = rgba(it.fill, it.alpha); rounded(ctx, it.x, it.y, it.w, it.h, it.radius); ctx.fill(); }
+    if (it.stroke) {
+      const sw = it.stroke[1];
+      ctx.strokeStyle = rgba(it.stroke[0], it.stroke[2]); ctx.lineWidth = sw;
+      rounded(ctx, it.x - sw / 2, it.y - sw / 2, it.w + sw, it.h + sw, (it.radius || 0) + sw / 2); ctx.stroke();
+    }
+    if (it.icon) drawIcon(ctx, it);
+    drawText(ctx, it);
+    if (it.clip) { ctx.save(); rounded(ctx, it.x, it.y, it.w, it.h, it.radius); ctx.clip(); clips.push(it.depth); }
+  }
+  while (clips.length) { ctx.restore(); clips.pop(); }
+  if (hit) {
+    ctx.strokeStyle = "#4fd1ff"; ctx.lineWidth = 2 / scale; ctx.setLineDash([6 / scale, 4 / scale]);
+    ctx.strokeRect(hit.x, hit.y, hit.w, hit.h);
+  }
+}
+function frameOf(id) { return DATA.frames.find((f) => f.id === id); }
+function listFor(mode, frameId, vpKey, long) { return DATA.draws[mode][frameId][vpKey + (long ? "@135" : "")]; }
+function fill(sel, values, current) {
+  sel.innerHTML = "";
+  for (const [v, t] of values) { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); }
+  sel.value = current;
+}
+function render() {
+  const f = frameOf(state.frame);
+  if (!state.vp || !f.viewports.some((v) => v.key === state.vp)) state.vp = f.viewports[f.viewports.length - 1].key;
+  fill($("mode"), DATA.modes.map((m) => [m, m]), state.mode);
+  fill($("frame"), DATA.frames.map((x) => [x.id, x.screen + " / " + x.id + " (" + x.role + ")"]), state.frame);
+  fill($("vp"), f.viewports.map((v) => [v.key, v.key + " " + v.size.join("x")]), state.vp);
+  $("single").classList.toggle("hidden", state.sheet);
+  $("sheet").classList.toggle("hidden", !state.sheet);
+  $("toggle").textContent = state.sheet ? "Single frame" : "Contact sheet";
+  if (state.sheet) return renderSheet();
+  const vp = f.viewports.find((v) => v.key === state.vp);
+  const list = listFor(state.mode, f.id, vp.key, state.long);
+  const scale = Math.min(1, 1100 / vp.size[0]);
+  draw($("canvas"), list, vp.size, scale, state.hit);
+  $("canvas").dataset.scale = String(scale);
+  $("overflow").textContent = list.overflow.length ? "Does not fit: " + list.overflow.join("; ") : "";
+}
+function renderSheet() {
+  const sheet = $("sheet");
+  sheet.innerHTML = "";
+  for (const f of DATA.frames) for (const vp of f.viewports) for (const long of [false, true]) {
+    const fig = document.createElement("figure");
+    const cap = document.createElement("figcaption");
+    const list = listFor(state.mode, f.id, vp.key, long);
+    cap.textContent = state.mode + " / " + f.screen + " / " + f.id + " / " + vp.key + " " + vp.size.join("x") + (long ? " / text +35%" : "") + (list.overflow.length ? " / does not fit: " + list.overflow.length : "");
+    const c = document.createElement("canvas");
+    fig.append(cap, c); sheet.appendChild(fig);
+    draw(c, list, vp.size, Math.min(1, 1100 / vp.size[0]), null);
+  }
+}
+$("mode").onchange = (e) => { state.mode = e.target.value; state.hit = null; render(); };
+$("frame").onchange = (e) => { state.frame = e.target.value; state.vp = null; state.hit = null; render(); };
+$("vp").onchange = (e) => { state.vp = e.target.value; state.hit = null; render(); };
+$("long").onchange = (e) => { state.long = e.target.checked; render(); };
+$("toggle").onclick = () => { state.sheet = !state.sheet; render(); };
+$("canvas").onclick = (e) => {
+  const c = $("canvas"), r = c.getBoundingClientRect(), s = Number(c.dataset.scale) * (r.width / c.width);
+  const x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+  const list = listFor(state.mode, state.frame, state.vp, state.long);
+  let hit = null;
+  for (const it of list.items) if (x >= it.x && y >= it.y && x <= it.x + it.w && y <= it.y + it.h) hit = it;
+  state.hit = hit;
+  $("info").textContent = hit ? JSON.stringify(hit.info, null, 2) : "Nothing here.";
+  render();
+};
+const q = new URLSearchParams(location.search);
+if (q.get("mode")) state.mode = q.get("mode");
+if (q.get("sheet") === "1") state.sheet = true;
+render();
+window.RGBLOX_READY = true;
+</script>
+</body>
+</html>
+`;
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 }
 
 // src/tools/motion.ts
-import { createHash as createHash8 } from "node:crypto";
-import { existsSync as existsSync12, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname3, join as join12, posix as posix5, relative as relative4, resolve as resolve7, sep as sep5 } from "node:path";
+import { createHash as createHash7 } from "node:crypto";
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync7, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname as dirname2, join as join10, posix as posix5, relative as relative5, resolve as resolve6, sep as sep4 } from "node:path";
 
 // src/core/anim.ts
 var SEMANTIC_JOINTS = [
@@ -60251,11 +61678,11 @@ var ANIM_PACK_NAMES = Object.keys(ANIM_PACKS);
 var ANIM_STYLE_NAMES = ["smooth", "snappy", "weighty"];
 
 // src/core/anim-build.ts
-function pascal2(name) {
+function pascal3(name) {
   return name.replace(/(?:^|[-_\s])([a-z0-9])/g, (_m, ch) => ch.toUpperCase()).replace(/[^A-Za-z0-9_]/g, "");
 }
 function clipNameFor(gen) {
-  return pascal2(gen);
+  return pascal3(gen);
 }
 function compileAnim(spec) {
   const rig = spec.rig ?? "R15";
@@ -60286,7 +61713,7 @@ function compileAnim(spec) {
   if (specs.length === 0) throw new Error("anim build needs generator, generators, pack, clip or clips");
   const seen = /* @__PURE__ */ new Set();
   const compiled = specs.map((s) => {
-    const name = pascal2(s.name);
+    const name = pascal3(s.name);
     if (seen.has(name)) throw new Error(`duplicate clip name ${name}; give each clip a distinct name`);
     seen.add(name);
     const res = compileClip({ ...s, name, rig: s.rig ?? rig });
@@ -60296,7 +61723,7 @@ function compileAnim(spec) {
     const c = compiled[0];
     return { name: c.name, model: c.model, clips: [{ name: c.name, ...c.generator ? { generator: c.generator } : {}, qa: c.qa }] };
   }
-  const folder = pascal2(spec.name ?? (spec.pack ? `${spec.pack}-anims` : "Animations"));
+  const folder = pascal3(spec.name ?? (spec.pack ? `${spec.pack}-anims` : "Animations"));
   return {
     name: folder,
     model: { name: folder, className: "Folder", children: compiled.map((c) => c.model) },
@@ -60407,7 +61834,7 @@ function eq(param, value, op = "==") {
 }
 function compileAnimGraph(spec, paths) {
   const rig = spec.rig ?? "R15";
-  const name = pascal2(spec.name ?? "Character");
+  const name = pascal3(spec.name ?? "Character");
   const locomotion = spec.locomotion ?? true;
   const actionNames = [];
   const gens = /* @__PURE__ */ new Set();
@@ -60423,7 +61850,7 @@ function compileAnimGraph(spec, paths) {
     if (a in ANIM_GENERATORS) {
       gens.add(a);
       actionNames.push(clipNameFor(a));
-    } else actionNames.push(pascal2(a));
+    } else actionNames.push(pascal3(a));
   }
   if (locomotion) for (const g of LOCOMOTION) gens.add(g);
   const animations = {};
@@ -60613,7 +62040,7 @@ function compileAnimGraph(spec, paths) {
   return { name, config: config2, configLuau, driverLuau, clipsNeeded: Object.keys(animations), markers };
 }
 function compileIkDriver(spec, runtimePath) {
-  const name = pascal2(spec.name ?? "Character");
+  const name = pascal3(spec.name ?? "Character");
   const footPlant = spec.footPlant ?? true;
   const look = spec.lookAt ?? "camera";
   const weight = Math.min(1, Math.max(0, spec.lookWeight ?? 0.5));
@@ -63166,7 +64593,7 @@ function cf(pos2, m = ID2) {
 function safeName(n2) {
   return n2.replace(/[^A-Za-z0-9_]/g, "_") || "Vfx";
 }
-function pascal3(name) {
+function pascal4(name) {
   return name.replace(/(?:^|-)([a-z0-9])/g, (_m, ch) => ch.toUpperCase());
 }
 function color(c, ctx) {
@@ -63293,7 +64720,7 @@ function meshNodes(e, ctx) {
   if (!e.mesh || !meshBuilt(e, ctx)) return [];
   const s = ctx.scale;
   const size = scaleVec(e.meshSize ?? [6, 6, 6], s);
-  const place = cf(scaleVec(e.offset, s), anglesMat(e.angles ?? [0, 0, 0]));
+  const place2 = cf(scaleVec(e.offset, s), anglesMat(e.angles ?? [0, 0, 0]));
   const g = e.color ?? "primary";
   const c = color(Array.isArray(g) && Array.isArray(g[0]) ? g[0][1] : g, ctx);
   const b = e.brightness ?? 1;
@@ -63309,7 +64736,7 @@ function meshNodes(e, ctx) {
       attributes: { Rojo_Id: `${e.name}-mesh`, RGbloxMesh: e.mesh },
       properties: {
         Size: { Vector3: size.map((v) => Math.max(0.05, v)) },
-        CFrame: place,
+        CFrame: place2,
         Color: { Color3: c },
         Transparency: typeof e.transparency === "number" ? e.transparency : 0,
         Anchored: false,
@@ -63321,7 +64748,7 @@ function meshNodes(e, ctx) {
       },
       children: [
         { name: "Mesh", className: "SpecialMesh", properties: mesh },
-        { name: "Weld", className: "Weld", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-mesh` }, properties: { C0: place } }
+        { name: "Weld", className: "Weld", attributes: { Rojo_Target_Part0: "vfx-root", Rojo_Target_Part1: `${e.name}-mesh` }, properties: { C0: place2 } }
       ]
     }
   ];
@@ -63375,10 +64802,10 @@ function emitterNodes(e, ctx) {
   }
   const a0 = `${e.name}-a0`;
   const a1 = `${e.name}-a1`;
-  const axis = e.bend === "forward" ? AXIS_FORWARD : e.bend === "up" ? AXIS_UP : ID2;
+  const axis2 = e.bend === "forward" ? AXIS_FORWARD : e.bend === "up" ? AXIS_UP : ID2;
   const atts = [
-    { name: `${e.name}A0`, className: "Attachment", attributes: { Rojo_Id: a0 }, properties: { CFrame: cf(scaleVec(e.from, s), axis) } },
-    { name: `${e.name}A1`, className: "Attachment", attributes: { Rojo_Id: a1, ...e.followTarget ? { RGbloxEnd: true } : {} }, properties: { CFrame: cf(scaleVec(e.to ?? [0, 1, 0], s), axis) } }
+    { name: `${e.name}A0`, className: "Attachment", attributes: { Rojo_Id: a0 }, properties: { CFrame: cf(scaleVec(e.from, s), axis2) } },
+    { name: `${e.name}A1`, className: "Attachment", attributes: { Rojo_Id: a1, ...e.followTarget ? { RGbloxEnd: true } : {} }, properties: { CFrame: cf(scaleVec(e.to ?? [0, 1, 0], s), axis2) } }
   ];
   const common = {
     Enabled: e.enabled ?? true,
@@ -63523,7 +64950,7 @@ function resolveSpec(spec) {
     meshes: spec.meshes ?? {},
     previewMeshes: spec.previewMeshes === true
   };
-  const name = safeName(spec.name ?? (spec.preset ? `${pascal3(spec.preset)}${spec.variant ? pascal3(spec.variant) : ""}` : "CustomVfx"));
+  const name = safeName(spec.name ?? (spec.preset ? `${pascal4(spec.preset)}${spec.variant ? pascal4(spec.variant) : ""}` : "CustomVfx"));
   return { def, ctx, name };
 }
 function compileVfx(spec) {
@@ -63774,7 +65201,7 @@ function analyzeVfxTree(node2) {
 }
 
 // src/core/vfx-meshes.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 var clamp014 = (x) => Math.min(1, Math.max(0, x));
 var smooth2 = (a, b, x) => {
   const t = clamp014((x - a) / (b - a));
@@ -64041,7 +65468,7 @@ function meshObj(name) {
 `;
 }
 var MESH_FORMAT = "rgblox-vfx-meshes/1";
-var sha2563 = (b) => createHash6("sha256").update(b).digest("hex");
+var sha2563 = (b) => createHash5("sha256").update(b).digest("hex");
 var r46 = (n2) => Math.round(n2 * 1e4) / 1e4;
 function renderMeshSet(previous) {
   const manifest = { format: MESH_FORMAT, meshes: {} };
@@ -64082,7 +65509,7 @@ function generatedMeshes(manifest) {
 }
 
 // src/core/vfx-textures.ts
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 var FLIPBOOK_GRID = { None: [1, 1], Grid2x2: [2, 2], Grid4x4: [4, 4] };
 var PAD = 6;
 var smooth3 = (e0, e1, x) => {
@@ -64158,7 +65585,7 @@ var spikeShape = perCell((c) => {
   const w = 0.3 + 0.1 * c.rnd(1);
   const tx = (c.rnd(2) - 0.5) * 0.24;
   const tris = [tri2([-w, -0.94], [w, -0.94], [tx, 0.95])];
-  const axis = (v) => tx * ((v + 0.94) / 1.89);
+  const axis2 = (v) => tx * ((v + 0.94) / 1.89);
   const half = (v) => w * ((0.95 - v) / 1.89);
   for (const s of [-1, 1]) {
     const barbs = 2 + Math.floor(c.rnd(s > 0 ? 3 : 4) * 2);
@@ -64166,12 +65593,12 @@ var spikeShape = perCell((c) => {
       const k = s > 0 ? 10 + i : 30 + i;
       const h = -0.7 + 1.15 * (i + 0.2 + 0.6 * c.rnd(k)) / barbs;
       const lo = h - 0.32;
-      const edge = (v) => axis(v) + s * half(v) * 0.85;
+      const edge = (v) => axis2(v) + s * half(v) * 0.85;
       const reach = (0.18 + 0.38 * c.rnd(k + 50)) * (1 - 0.45 * ((h + 0.7) / 1.15));
       tris.push(tri2([edge(lo), lo], [edge(h), h], [edge(h) + s * reach, h + 0.22 + 0.28 * c.rnd(k + 90)]));
     }
   }
-  return { tris, axis };
+  return { tris, axis: axis2 };
 });
 var boltPath = perCell((c) => {
   const r = 0.5 + 0.2 * c.rnd(1);
@@ -64511,7 +65938,7 @@ function renderTextureSheet(name) {
   return { name, layout: def.layout, frames, cell: def.cell, pad: PAD, width, height, play: def.play, fps: def.fps, rgba, png: encodePng(width, height, rgba) };
 }
 var TEXTURE_FORMAT = "rgblox-vfx-textures/1";
-var sha2564 = (b) => createHash7("sha256").update(b).digest("hex");
+var sha2564 = (b) => createHash6("sha256").update(b).digest("hex");
 function renderTextureSet(previous, names = GEN_TEXTURE_NAMES) {
   const manifest = { format: TEXTURE_FORMAT, textures: {} };
   const files = {};
@@ -64566,10 +65993,10 @@ var norm6 = (a) => {
 };
 var lerp3 = (a, b, t) => a + (b - a) * t;
 var clamp016 = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x;
-function rotate(v, axis, ang) {
+function rotate(v, axis2, ang) {
   const c = Math.cos(ang);
   const s = Math.sin(ang);
-  return add3(add3(mul4(v, c), mul4(cross5(axis, v), s)), mul4(axis, dot2(axis, v) * (1 - c)));
+  return add3(add3(mul4(v, c), mul4(cross5(axis2, v), s)), mul4(axis2, dot2(axis2, v) * (1 - c)));
 }
 function rng(seed) {
   let a = seed >>> 0;
@@ -64620,7 +66047,7 @@ var range = (p) => {
   return r ? [r[0], r[1]] : [0, 0];
 };
 var vec3 = (p, d = [0, 0, 0]) => (p?.Vector3 ?? d).slice();
-var num = (p, d) => typeof p === "number" && Number.isFinite(p) ? p : d;
+var num2 = (p, d) => typeof p === "number" && Number.isFinite(p) ? p : d;
 function frameOf(node2) {
   const c = node2.properties?.CFrame?.CFrame;
   const o = c?.orientation ?? [
@@ -64678,8 +66105,8 @@ function readSystem(root, generated = /* @__PURE__ */ new Map()) {
       pending.push({ r, a0: n2.attributes?.Rojo_Target_Attachment0, a1: n2.attributes?.Rojo_Target_Attachment1 });
       if (p.Texture && !gen) sys.notes.add("Beam and Trail textures are not drawn; ribbons show colour, width and transparency.");
     } else if (n2.className === "PointLight" || n2.className === "SpotLight" || n2.className === "SurfaceLight") {
-      const base = num(n2.attributes?.RGbloxBaseBrightness, num(p.Brightness, 1));
-      sys.lights.push({ name: n2.name ?? "", p, frame, base, bright: num(p.Brightness, 1) });
+      const base = num2(n2.attributes?.RGbloxBaseBrightness, num2(p.Brightness, 1));
+      sys.lights.push({ name: n2.name ?? "", p, frame, base, bright: num2(p.Brightness, 1) });
     } else if (n2.className === "Part" && n2 !== root && GEN_MESH_NAMES.includes(n2.attributes?.RGbloxMesh)) {
       const sm = (n2.children ?? []).find((c) => c.className === "SpecialMesh")?.properties ?? {};
       const texId = String(sm.TextureId ?? "");
@@ -64873,15 +66300,15 @@ function ease(style, dir, x) {
 }
 function simulate(sys, times, quality, seed) {
   const R = rng(seed);
-  const mult = quality === "high" ? 1 : num(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
+  const mult = quality === "high" ? 1 : num2(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
   const rank = QUALITY_RANK[quality];
   const dt = 1 / 120;
   const end = Math.max(...times);
   const events = [];
   for (const e of sys.meta.timeline ?? []) {
     if ((QUALITY_RANK[e.minQuality] ?? 1) > rank) continue;
-    const t0 = Math.max(0, num(e.t, 0));
-    const every = num(e.every, 0);
+    const t0 = Math.max(0, num2(e.t, 0));
+    const every = num2(e.every, 0);
     if (sys.meta.loop && every > 0) for (let t = t0; t <= end + 1e-9; t += every) events.push({ ...e, t });
     else events.push({ ...e, t: t0 });
   }
@@ -64935,23 +66362,23 @@ function simulate(sys, times, quality, seed) {
       const targets = e.target === void 0 ? [] : byName(e.target);
       switch (e.type) {
         case "burst":
-          for (const x of targets) if ("sprite" in x) spawn3(x, scaledCount(num(e.count, 10), mult));
+          for (const x of targets) if ("sprite" in x) spawn3(x, scaledCount(num2(e.count, 10), mult));
           break;
         case "enable":
         case "disable":
           for (const x of targets) if ("enabled" in x) x.enabled = e.type === "enable";
           break;
         case "tween":
-          for (const x of targets) if (typeof e.prop === "string" && typeof e.to === "number") tweens.push({ x, prop: e.prop, from: num(x.p[e.prop], 0), to: e.to, t0: e.t, d: Math.max(1e-4, num(e.duration, 0.3)), style: e.easing, dir: e.direction });
+          for (const x of targets) if (typeof e.prop === "string" && typeof e.to === "number") tweens.push({ x, prop: e.prop, from: num2(x.p[e.prop], 0), to: e.to, t0: e.t, d: Math.max(1e-4, num2(e.duration, 0.3)), style: e.easing, dir: e.direction });
           break;
         case "flash":
-          for (const x of targets) if ("base" in x) flashes.push({ l: x, b: num(e.brightness, 2), t0: e.t, d: Math.max(1e-4, num(e.duration, 0.2)), rest: sys.meta.loop ? x.base : 0 });
+          for (const x of targets) if ("base" in x) flashes.push({ l: x, b: num2(e.brightness, 2), t0: e.t, d: Math.max(1e-4, num2(e.duration, 0.2)), rest: sys.meta.loop ? x.base : 0 });
           break;
         case "flicker":
-          for (const x of targets) if ("base" in x) x.bright = x.base * (1 + (R() * 2 - 1) * num(e.amount, 0.3));
+          for (const x of targets) if ("base" in x) x.bright = x.base * (1 + (R() * 2 - 1) * num2(e.amount, 0.3));
           break;
         case "spin":
-          for (const x of targets) if ("angle" in x) x.spin = { rate: num(e.amount, 360) * Math.PI / 180, until: e.duration === void 0 ? Infinity : e.t + num(e.duration, 0) };
+          for (const x of targets) if ("angle" in x) x.spin = { rate: num2(e.amount, 360) * Math.PI / 180, until: e.duration === void 0 ? Infinity : e.t + num2(e.duration, 0) };
           break;
         default:
           break;
@@ -64965,7 +66392,7 @@ function simulate(sys, times, quality, seed) {
     for (const f of flashes) if (t >= f.t0) f.l.bright = lerp3(f.b, f.rest, clamp016((t - f.t0) / f.d));
     for (const m of sys.meshes) if (m.spin && t < m.spin.until) m.angle += m.spin.rate * dt;
     for (const em of sys.emitters) {
-      const rate = num(em.p.Rate, 0) * mult;
+      const rate = num2(em.p.Rate, 0) * mult;
       if (!em.enabled || rate <= 0) continue;
       em.acc += rate * dt;
       const n2 = Math.floor(em.acc);
@@ -64974,20 +66401,20 @@ function simulate(sys, times, quality, seed) {
     }
     for (const r of sys.ribbons) {
       if (r.kind !== "trail") continue;
-      const life = num(r.p.Lifetime, 2);
+      const life = num2(r.p.Lifetime, 2);
       r.pts = r.pts.filter((q) => t - q.t < life);
       if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
     }
     for (let i = parts2.length - 1; i >= 0; i--) {
       const q = parts2[i];
-      const ts = num(q.em.p.TimeScale, 1);
+      const ts = num2(q.em.p.TimeScale, 1);
       q.age += dt * ts;
       if (q.age >= q.life) {
         parts2.splice(i, 1);
         continue;
       }
       const acc = vec3(q.em.p.Acceleration);
-      q.vel = mul4(add3(q.vel, mul4(acc, dt * ts)), 2 ** (-num(q.em.p.Drag, 0) * dt * ts));
+      q.vel = mul4(add3(q.vel, mul4(acc, dt * ts)), 2 ** (-num2(q.em.p.Drag, 0) * dt * ts));
       q.pos = add3(q.pos, mul4(q.vel, dt * ts));
       q.rot += q.rs * dt * ts;
     }
@@ -64995,10 +66422,10 @@ function simulate(sys, times, quality, seed) {
       out.push({
         t: wanted[next],
         parts: parts2.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
-        ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
+        ribbons: sys.ribbons.map((r) => ({ r, width0: num2(r.p.Width0, 1), width1: num2(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
-        shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) })),
-        meshes: sys.meshes.map((m) => ({ m, transparency: num(m.p.Transparency, 0), scale: num(m.p.Scale, 1), angle: m.angle }))
+        shells: sys.shells.map((s) => ({ s, transparency: num2(s.p.Transparency, 0) })),
+        meshes: sys.meshes.map((m) => ({ m, transparency: num2(m.p.Transparency, 0), scale: num2(m.p.Scale, 1), angle: m.angle }))
       });
       next++;
     }
@@ -65171,8 +66598,8 @@ function drawParticle(cv, cam, q) {
   const s = project(cam, q.pos);
   if (s.z <= 0.2) return;
   const col = colAt(q.em.color, u);
-  const emission = clamp016(num(p.LightEmission, 0));
-  const brightness = num(p.Brightness, 1);
+  const emission = clamp016(num2(p.LightEmission, 0));
+  const brightness = num2(p.Brightness, 1);
   const c = [col[0] * brightness, col[1] * brightness, col[2] * brightness];
   let half = size / 2 * s.k;
   let sx = 1;
@@ -65288,12 +66715,12 @@ function drawBeam(cv, cam, rb) {
   if (!A || !B) return;
   const P0 = rb.a;
   const P3 = rb.b;
-  const P1 = add3(P0, mul4(A.right, num(p.CurveSize0, 0)));
-  const P2 = sub4(P3, mul4(B.right, num(p.CurveSize1, 0)));
-  const n2 = Math.max(8, Math.min(48, num(p.Segments, 10)));
+  const P1 = add3(P0, mul4(A.right, num2(p.CurveSize0, 0)));
+  const P2 = sub4(P3, mul4(B.right, num2(p.CurveSize1, 0)));
+  const n2 = Math.max(8, Math.min(48, num2(p.Segments, 10)));
   const tr = numSeq2(p.Transparency, 0);
   const cs = colSeq(p.Color);
-  const brightness = num(p.Brightness, 1);
+  const brightness = num2(p.Brightness, 1);
   const pts = [];
   for (let i = 0; i <= n2; i++) {
     const u = i / n2;
@@ -65304,11 +66731,11 @@ function drawBeam(cv, cam, rb) {
     const col = colAt(cs, u);
     pts.push({ x: s.x, y: s.y, hw: lerp3(rb.width0, rb.width1, u) / 2 * s.k, col: [col[0] * brightness, col[1] * brightness, col[2] * brightness], a: clamp016(1 - at(tr, u)), u });
   }
-  drawRibbon(cv, pts, clamp016(num(p.LightEmission, 0)), rb.r.tex);
+  drawRibbon(cv, pts, clamp016(num2(p.LightEmission, 0)), rb.r.tex);
 }
 function drawTrail(cv, cam, rb, t) {
   const p = rb.r.p;
-  const life = num(p.Lifetime, 2);
+  const life = num2(p.Lifetime, 2);
   const tr = numSeq2(p.Transparency, 0);
   const ws = numSeq2(p.WidthScale, 1);
   const cs = colSeq(p.Color);
@@ -65318,7 +66745,7 @@ function drawTrail(cv, cam, rb, t) {
     const s = project(cam, mid);
     return { x: s.x, y: s.y, hw: len2(sub4(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp016(1 - at(tr, age)), z: s.z, u: 1 - age };
   }).filter((q) => q.z > 0.2);
-  drawRibbon(cv, pts, clamp016(num(p.LightEmission, 0)), rb.r.tex);
+  drawRibbon(cv, pts, clamp016(num2(p.LightEmission, 0)), rb.r.tex);
 }
 function drawShell(cv, cam, sh) {
   const p = sh.s.p;
@@ -65407,12 +66834,12 @@ function bloom(cv) {
   }
 }
 function defaultTimes(meta3) {
-  const life = Math.max(0.1, num(meta3.maxLifetime, 1));
+  const life = Math.max(0.1, num2(meta3.maxLifetime, 1));
   if (meta3.loop) {
     const t0 = Math.max(1.5, 2 * life);
     return [t0, t0 + 0.25, t0 + 0.5, t0 + 0.75];
   }
-  const last = Math.max(0, ...(meta3.timeline ?? []).map((e) => num(e.t, 0)));
+  const last = Math.max(0, ...(meta3.timeline ?? []).map((e) => num2(e.t, 0)));
   const end = Math.max(0.2, last + life);
   return [0.03, ...[0.14, 0.3, 0.55, 0.85].map((k) => Math.round(Math.max(0.05, end * k) * 1e3) / 1e3)];
 }
@@ -65458,13 +66885,13 @@ function renderVfxPreview(model, opts = {}) {
     if (ground !== null) drawGrid(cv, cam, ground, center, radius * 2.5);
     for (const l of snap.lights) {
       const col = l.l.p.Color?.Color3 ?? [1, 1, 1];
-      const range2 = num(l.l.p.Range, 8);
+      const range2 = num2(l.l.p.Range, 8);
       drawGlow(cv, project(cam, l.pos), range2 * 0.55 * project(cam, l.pos).k, col, Math.min(0.5, l.bright * 0.08));
       if (ground !== null) drawGlow(cv, project(cam, [l.pos[0], ground, l.pos[2]]), range2 * 0.6 * project(cam, [l.pos[0], ground, l.pos[2]]).k, col, Math.min(0.35, l.bright * 0.05));
     }
     if (reference && ground !== null) drawFigure(cv, cam, ground);
     const items = [];
-    for (const q of snap.parts) items.push({ z: dot2(sub4(q.pos, cam.pos), cam.fwd) - num(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
+    for (const q of snap.parts) items.push({ z: dot2(sub4(q.pos, cam.pos), cam.fwd) - num2(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
     for (const rb of snap.ribbons) {
       const mid = mul4(add3(rb.a, rb.b), 0.5);
       items.push({ z: dot2(sub4(mid, cam.pos), cam.fwd), draw: () => rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t) });
@@ -65513,11 +66940,11 @@ var runtimeDirArg = external_exports.string().optional().describe("Folder for th
 var ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
 var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag"];
 function rel2(rootAbs, abs2) {
-  return relative4(rootAbs, abs2).split(sep5).join(posix5.sep);
+  return relative5(rootAbs, abs2).split(sep4).join(posix5.sep);
 }
 function inside(rootAbs, relPath2, ext) {
-  const out = resolve7(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep5) || !out.endsWith(ext)) return void 0;
+  const out = resolve6(rootAbs, relPath2);
+  if (!out.startsWith(rootAbs + sep4) || !out.endsWith(ext)) return void 0;
   return out;
 }
 function str(v) {
@@ -65536,18 +66963,18 @@ function instancePathForDir(p, relDir) {
   return [...found.path, ...rest];
 }
 function ownedBy(file2, header) {
-  return !existsSync12(file2) || readFileSync9(file2, "utf8").startsWith(header);
+  return !existsSync10(file2) || readFileSync7(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
-  const out = resolve7(rootAbs, runtimeDir, `${name}.luau`);
-  if (!out.startsWith(rootAbs + sep5)) throw new Error("runtime_dir must be inside the project");
+  const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
+  if (!out.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
   const code = LUAU_RUNTIMES[name];
   const file2 = rel2(rootAbs, out);
-  if (existsSync12(out)) {
-    return { file: file2, status: readFileSync9(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  if (existsSync10(out)) {
+    return { file: file2, status: readFileSync7(out, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync7(dirname3(out), { recursive: true });
-  writeFileSync8(out, code);
+  mkdirSync5(dirname2(out), { recursive: true });
+  writeFileSync6(out, code);
   return { file: file2, status: "written" };
 }
 function runtimePaths(p, runtimeDir, animDir) {
@@ -65606,15 +67033,15 @@ async function animBuild(ctx, a) {
     });
   }
   const p = openProject(ctx, a.project_dir);
-  const rootAbs = resolve7(p.root);
+  const rootAbs = resolve6(p.root);
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
-    const qa = analyzeAnimationTree(JSON.parse(readFileSync9(target2, "utf8")));
+    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync7(target2, "utf8")));
     if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
     const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
     return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n2, q) => n2 + q.issues.length, 0)} issue(s).`, { file: f, qa });
@@ -65627,7 +67054,7 @@ async function animBuild(ctx, a) {
     const configRel = str(a.output) ?? `src/shared/Animations/${(spec2.name ?? "Character").replace(/[^A-Za-z0-9_]/g, "")}AnimConfig.luau`;
     const configOut = inside(rootAbs, configRel, ".luau");
     if (!configOut) return fail("output must be a .luau path inside the project");
-    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname3(configOut)));
+    const paths = runtimePaths(p, runtimeDir, rel2(rootAbs, dirname2(configOut)));
     const g = compileAnimGraph(spec2, paths);
     const items = Object.values(g.markers).flatMap((m) => m.split(";").map((x) => x.trim()).filter(Boolean));
     const vfxNeeded = [...new Set(items.filter((x) => !x.startsWith("sfx:")).map((x) => x.replace(/^stop:/, "").split("@")[0]))].filter(Boolean);
@@ -65636,14 +67063,14 @@ async function animBuild(ctx, a) {
     if (!a.write) {
       return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
     }
-    const driverOut = resolve7(rootAbs, `src/client/${g.name}Animate.client.luau`);
-    if (!driverOut.startsWith(rootAbs + sep5)) return fail("driver path escapes the project");
+    const driverOut = resolve6(rootAbs, `src/client/${g.name}Animate.client.luau`);
+    if (!driverOut.startsWith(rootAbs + sep4)) return fail("driver path escapes the project");
     if (!ownedBy(configOut, "--!nonstrict\n-- RGblox AnimGraph config")) return fail(`${configRel} exists and was not written by anim_build; pick another output.`);
     if (!ownedBy(driverOut, "--!strict\n-- RGblox AnimGraph driver")) return fail(`${rel2(rootAbs, driverOut)} exists and was not written by anim_build.`);
-    mkdirSync7(dirname3(configOut), { recursive: true });
-    writeFileSync8(configOut, g.configLuau);
-    mkdirSync7(dirname3(driverOut), { recursive: true });
-    writeFileSync8(driverOut, g.driverLuau);
+    mkdirSync5(dirname2(configOut), { recursive: true });
+    writeFileSync6(configOut, g.configLuau);
+    mkdirSync5(dirname2(driverOut), { recursive: true });
+    writeFileSync6(driverOut, g.driverLuau);
     const runtimes = [writeRuntime(rootAbs, runtimeDir, "AnimGraph"), ...vfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "VfxPlayer")] : [], ...sfxNeeded.length ? [writeRuntime(rootAbs, runtimeDir, "SfxPlayer")] : []];
     return ok(`Wrote AnimGraph ${g.name}: ${rel2(rootAbs, configOut)}, ${rel2(rootAbs, driverOut)}${runtimes.map((r) => `, ${r.file} (${r.status})`).join("")}.`, {
       config_file: rel2(rootAbs, configOut),
@@ -65669,8 +67096,8 @@ async function animBuild(ctx, a) {
     if (!out2) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
     if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync7(dirname3(out2), { recursive: true });
-    writeFileSync8(out2, ik.driverLuau);
+    mkdirSync5(dirname2(out2), { recursive: true });
+    writeFileSync6(out2, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
     return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
   }
@@ -65709,8 +67136,8 @@ async function animBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync7(dirname3(out), { recursive: true });
-  writeFileSync8(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  mkdirSync5(dirname2(out), { recursive: true });
+  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
     file: rel2(rootAbs, out),
@@ -65750,8 +67177,8 @@ var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPl
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
 var MESH_UPLOAD = "Upload each .obj once yourself (Studio: Asset Manager > Import) and copy its mesh id; RGblox never uploads. Then vfx_build mode=textures mesh=<name> asset=rbxassetid://<id> write=true, and rebuild the effects. Until then mesh emitters are left out of builds.";
 function readMeshManifest(file2) {
-  if (!existsSync12(file2)) return void 0;
-  const m = JSON.parse(readFileSync9(file2, "utf8"));
+  if (!existsSync10(file2)) return void 0;
+  const m = JSON.parse(readFileSync7(file2, "utf8"));
   if (m.format !== MESH_FORMAT || typeof m.meshes !== "object") throw new Error(`${file2} is not an RGblox mesh manifest`);
   return m;
 }
@@ -65765,8 +67192,8 @@ function meshPresets() {
   return out;
 }
 function readTextureManifest(file2) {
-  if (!existsSync12(file2)) return void 0;
-  const m = JSON.parse(readFileSync9(file2, "utf8"));
+  if (!existsSync10(file2)) return void 0;
+  const m = JSON.parse(readFileSync7(file2, "utf8"));
   if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file2} is not an RGblox texture manifest`);
   return m;
 }
@@ -65783,23 +67210,23 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   if (meshName) {
     if (name || !id) return fail("Recording a mesh needs mesh (its name) and asset (its uploaded mesh id), without texture.");
     if (!meshes.previous?.meshes[meshName]) return fail(`No written ${meshName} mesh yet: run vfx_build mode=textures write=true first.`);
-    const obj = join12(dir, meshes.previous.meshes[meshName].file);
-    if (!existsSync12(obj)) return fail(`${rel2(rootAbs, obj)} is missing: write the meshes again.`);
-    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync9(obj)), id);
+    const obj = join10(dir, meshes.previous.meshes[meshName].file);
+    if (!existsSync10(obj)) return fail(`${rel2(rootAbs, obj)} is missing: write the meshes again.`);
+    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync7(obj)), id);
     const asset = rec.meshes[meshName].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, obj)}.`, { dry_run: true, mesh: meshName, asset });
-    writeFileSync8(meshes.file, prettyJson(rec));
+    writeFileSync6(meshes.file, prettyJson(rec));
     return ok(`Recorded ${asset} for ${rel2(rootAbs, obj)}; ${meshPresets()[meshName]?.length ?? 0} preset(s) now build it.`, { mesh: meshName, asset, manifest: rel2(rootAbs, meshes.file), used_by: meshPresets()[meshName] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
   }
   if (name || id) {
     if (!name || !id) return fail("Recording needs texture (a sheet name) and asset (its uploaded image id), or mesh and asset.");
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
-    const png = join12(dir, previous.textures[name].file);
-    if (!existsSync12(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
-    const rec = recordTexture(previous, name, new Uint8Array(readFileSync9(png)), id);
+    const png = join10(dir, previous.textures[name].file);
+    if (!existsSync10(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync7(png)), id);
     const asset = rec.textures[name].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
-    writeFileSync8(manifestFile, prettyJson(rec));
+    writeFileSync6(manifestFile, prettyJson(rec));
     return ok(`Recorded ${asset} for ${rel2(rootAbs, png)}; ${texturePresets()[name]?.length ?? 0} preset(s) now use it when built.`, { texture: name, asset, manifest: rel2(rootAbs, manifestFile), used_by: texturePresets()[name] ?? [], next: ["vfx_build preset=... write=true (or bundle) to rebuild the effects with it"] });
   }
   const set2 = renderTextureSet(previous);
@@ -65807,52 +67234,52 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   const meshUsers = meshPresets();
   const meshList = GEN_MESH_NAMES.map((n2) => {
     const e = meshSet.manifest.meshes[n2];
-    return { name: n2, file: rel2(rootAbs, join12(dir, e.file)), triangles: e.triangles, size: e.size, ...e.asset ? { asset: e.asset } : {}, used_by: meshUsers[n2] ?? [] };
+    return { name: n2, file: rel2(rootAbs, join10(dir, e.file)), triangles: e.triangles, size: e.size, ...e.asset ? { asset: e.asset } : {}, used_by: meshUsers[n2] ?? [] };
   });
   const users = texturePresets();
-  const list = GEN_TEXTURE_NAMES.map((n2) => {
+  const list2 = GEN_TEXTURE_NAMES.map((n2) => {
     const e = set2.manifest.textures[n2];
-    return { name: n2, file: rel2(rootAbs, join12(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
+    return { name: n2, file: rel2(rootAbs, join10(dir, e.file)), size: `${e.width}x${e.height}`, layout: e.layout, frames: e.frames, play: e.play, ...e.asset ? { asset: e.asset } : {}, used_by: users[n2] ?? [] };
   });
-  const recordedCount = list.filter((t) => t.asset).length;
+  const recordedCount = list2.filter((t) => t.asset).length;
   const meshRecorded = meshList.filter((m) => m.asset).length;
-  const head = `${list.length} sheets (${recordedCount} recorded), ${meshList.length} meshes (${meshRecorded} recorded)`;
-  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list, meshes: meshList, next: ["write=true writes the PNG sheets, the OBJ meshes and their manifests", TEXTURE_UPLOAD, MESH_UPLOAD] });
+  const head = `${list2.length} sheets (${recordedCount} recorded), ${meshList.length} meshes (${meshRecorded} recorded)`;
+  if (!a.write) return ok(`Dry run particle textures: ${head}.`, { dry_run: true, dir: rel2(rootAbs, dir), textures: list2, meshes: meshList, next: ["write=true writes the PNG sheets, the OBJ meshes and their manifests", TEXTURE_UPLOAD, MESH_UPLOAD] });
   if (!previous) {
-    for (const t of list) if (existsSync12(resolve7(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
+    for (const t of list2) if (existsSync10(resolve6(rootAbs, t.file))) return fail(`${t.file} exists and was not written by vfx_build; pick another textures_dir.`);
   }
   if (!meshes.previous) {
-    for (const m of meshList) if (existsSync12(resolve7(rootAbs, m.file))) return fail(`${m.file} exists and was not written by vfx_build; pick another textures_dir.`);
+    for (const m of meshList) if (existsSync10(resolve6(rootAbs, m.file))) return fail(`${m.file} exists and was not written by vfx_build; pick another textures_dir.`);
   }
-  mkdirSync7(dir, { recursive: true });
+  mkdirSync5(dir, { recursive: true });
   let written = 0;
   for (const n2 of GEN_TEXTURE_NAMES) {
-    const file2 = join12(dir, set2.manifest.textures[n2].file);
+    const file2 = join10(dir, set2.manifest.textures[n2].file);
     const bytes = set2.files[n2];
-    const same = existsSync12(file2) && createHash8("sha256").update(readFileSync9(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    const same = existsSync10(file2) && createHash7("sha256").update(readFileSync7(file2)).digest("hex") === set2.manifest.textures[n2].png;
     if (!same) {
-      writeFileSync8(file2, bytes);
+      writeFileSync6(file2, bytes);
       written++;
     }
   }
   for (const n2 of GEN_MESH_NAMES) {
-    const file2 = join12(dir, meshSet.manifest.meshes[n2].file);
+    const file2 = join10(dir, meshSet.manifest.meshes[n2].file);
     const text = meshSet.files[n2];
-    if (!(existsSync12(file2) && readFileSync9(file2, "utf8") === text)) {
-      writeFileSync8(file2, text);
+    if (!(existsSync10(file2) && readFileSync7(file2, "utf8") === text)) {
+      writeFileSync6(file2, text);
       written++;
     }
   }
-  writeFileSync8(manifestFile, prettyJson(set2.manifest));
-  writeFileSync8(meshes.file, prettyJson(meshSet.manifest));
+  writeFileSync6(manifestFile, prettyJson(set2.manifest));
+  writeFileSync6(meshes.file, prettyJson(meshSet.manifest));
   const dropped = [...set2.dropped, ...meshSet.dropped];
-  const next = [...recordedCount === list.length ? [] : [TEXTURE_UPLOAD], ...meshRecorded === meshList.length ? [] : [MESH_UPLOAD]];
+  const next = [...recordedCount === list2.length ? [] : [TEXTURE_UPLOAD], ...meshRecorded === meshList.length ? [] : [MESH_UPLOAD]];
   return ok(`${written ? "Wrote" : "Unchanged:"} particle textures in ${rel2(rootAbs, dir)}: ${head}.`, {
     dir: rel2(rootAbs, dir),
     manifest: rel2(rootAbs, manifestFile),
     mesh_manifest: rel2(rootAbs, meshes.file),
     written,
-    textures: list,
+    textures: list2,
     meshes: meshList,
     ...dropped.length ? { note: `Changed files dropped the recorded id of ${dropped.join(", ")}: upload the new files and record their ids.` } : {},
     next: next.length ? next : ["vfx_build write=true rebuilds effects with the uploaded sheets and meshes"]
@@ -65884,8 +67311,8 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
   if (a.write) {
     const out = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
     if (!out) return fail("preview path must stay inside the project");
-    mkdirSync7(dirname3(out), { recursive: true });
-    writeFileSync8(out, r.png);
+    mkdirSync5(dirname2(out), { recursive: true });
+    writeFileSync6(out, r.png);
     data.file = rel2(rootAbs, out);
     summary += ` Saved ${data.file}.`;
   }
@@ -65918,23 +67345,23 @@ async function vfxBuild(ctx, a) {
     });
   }
   const p = openProject(ctx, a.project_dir);
-  const rootAbs = resolve7(p.root);
+  const rootAbs = resolve6(p.root);
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
   if (mode === "inspect") {
     const f = str(a.file);
     if (!f) return fail("mode=inspect requires file (relative .model.json path).");
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
-    const qa2 = analyzeVfxTree(JSON.parse(readFileSync9(target2, "utf8")));
+    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync7(target2, "utf8")));
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
-  const texturesDir = resolve7(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
-  if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep5)) return fail("textures_dir must be inside the project");
-  const texManifestFile = join12(texturesDir, "vfx-textures.json");
+  const texturesDir = resolve6(rootAbs, str(a.textures_dir) ?? "assets/vfx/textures");
+  if (texturesDir !== rootAbs && !texturesDir.startsWith(rootAbs + sep4)) return fail("textures_dir must be inside the project");
+  const texManifestFile = join10(texturesDir, "vfx-textures.json");
   const texManifest = readTextureManifest(texManifestFile);
-  const meshManifestFile = join12(texturesDir, "vfx-meshes.json");
+  const meshManifestFile = join10(texturesDir, "vfx-meshes.json");
   const meshManifest = readMeshManifest(meshManifestFile);
   if (mode === "textures") return textureSheets(rootAbs, texturesDir, texManifestFile, texManifest, a, { file: meshManifestFile, previous: meshManifest });
   const recorded = generatedTextures(texManifest);
@@ -65943,13 +67370,13 @@ async function vfxBuild(ctx, a) {
     const f = str(a.file);
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
-    if (!existsSync12(target2)) return fail(`File not found: ${f}`);
+    if (!existsSync10(target2)) return fail(`File not found: ${f}`);
     const found = [];
     const find = (n2) => {
       if (n2.className === "Part" && typeof n2.attributes?.RGbloxVfx === "string") found.push(n2);
       else for (const c of n2.children ?? []) find(c);
     };
-    find(JSON.parse(readFileSync9(target2, "utf8")));
+    find(JSON.parse(readFileSync7(target2, "utf8")));
     const pick2 = str(a.name) ? found.find((n2) => n2.name === str(a.name)) : found[0];
     if (!pick2) return fail(found.length ? `${f} has no system named ${str(a.name)} (${found.map((n2) => n2.name).join(", ")})` : `${f} has no VFX system (Part with an RGbloxVfx attribute)`);
     return previewResult(rootAbs, pick2, a, { generated: recorded, systems: found.length > 1 ? found.map((n2) => String(n2.name)) : void 0 });
@@ -66020,10 +67447,10 @@ async function vfxBuild(ctx, a) {
   const ext = fmt === "luau" ? ".luau" : ".model.json";
   const out = inside(rootAbs, outRel, ext);
   if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync7(dirname3(out), { recursive: true });
-  writeFileSync8(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  mkdirSync5(dirname2(out), { recursive: true });
+  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname3(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
@@ -66040,10 +67467,552 @@ async function vfxBuild(ctx, a) {
   });
 }
 
+// src/tools/gui-design.ts
+var MAX_ISSUES = 12;
+function rel3(rootAbs, abs2) {
+  return relative6(rootAbs, abs2).split(sep5).join(posix6.sep);
+}
+function load(rootAbs, file2) {
+  const abs2 = inside(rootAbs, file2, ".design.json");
+  if (!abs2) throw new DesignInvalid([{ path: "file", message: "file must be a .design.json path inside the project" }]);
+  if (!existsSync11(abs2)) throw new DesignInvalid([{ path: "file", message: `not found: ${file2}` }]);
+  const read = (p) => JSON.parse(readFileSync8(p, "utf8"));
+  return loadDesign(read(abs2), (lib) => {
+    const libAbs = resolve7(dirname3(abs2), lib);
+    if (!libAbs.startsWith(rootAbs + sep5) || !libAbs.endsWith(".design.json")) throw new Error("a library is a .design.json path inside the project");
+    if (!existsSync11(libAbs)) throw new Error(`not found: ${rel3(rootAbs, libAbs)}`);
+    return read(libAbs);
+  });
+}
+function topIssues(issues) {
+  const sorted = [...issues].sort((a, b) => a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1);
+  const lines = sorted.slice(0, MAX_ISSUES).map((i) => `${i.severity === "error" ? "E" : "W"} ${i.code} ${i.node}: ${i.message}`);
+  return sorted.length > MAX_ISSUES ? { issues: lines, more: sorted.length - MAX_ISSUES } : { issues: lines };
+}
+function designMode(rootAbs, a, projectMode, atlas) {
+  const file2 = str(a.file);
+  if (!file2) return fail("mode=design requires file (a .design.json path inside the project).");
+  const action = str(a.design_action) ?? "validate";
+  try {
+    const reg = load(rootAbs, file2);
+    const modes = reg.modes.map(([m]) => m);
+    if (action === "inspect") {
+      const res = resolveDesign(reg, str(a.design_mode) ?? modes[0]);
+      const node2 = str(a.design_node);
+      return ok(node2 ? `Design ${reg.doc.name}: ${node2}.` : `Design ${reg.doc.name}: ${res.frames.length} frame(s); inspect one with design_node=<frame>[/<node>].`, inspectDesign(res, node2));
+    }
+    if (action === "validate") {
+      const checks = checkDesign(reg, atlas);
+      const grades = Object.fromEntries(checks.map((c) => [c.mode, Object.fromEntries(c.screens.map((s) => [s.name, `${s.grade} ${s.score}`]))]));
+      const worst = checks.flatMap((c) => c.screens).reduce((w, s) => s.score < w.score ? s : w, { grade: "A", score: 100 });
+      const all = /* @__PURE__ */ new Map();
+      for (const c of checks) for (const i of c.issues) all.set(`${i.code}|${i.node}|${i.message}`, i);
+      const frames = reg.frames.length;
+      return ok(`Design ${reg.doc.name}: ${modes.length} mode(s) x ${checks[0]?.screens.length ?? 0} screen(s), lowest grade ${worst.grade} (${worst.score}/100), ${all.size} issue(s).`, {
+        file: file2,
+        grades,
+        ...topIssues([...all.values()]),
+        counts: { frames, components: reg.components.size, collections: reg.collections.size, variables: [...reg.collections.values()].reduce((n2, c) => n2 + Object.keys(c.variables).length, 0) },
+        viewports: "each frame at the device classes it serves, and with text 35% longer"
+      });
+    }
+    if (action === "preview") {
+      const data = designPreviewData(reg);
+      const html = designPreviewHtml(data);
+      const outRel = str(a.output) ?? file2.replace(/\.design\.json$/, ".preview.html");
+      const out = inside(rootAbs, outRel, ".html");
+      if (!out) return fail("output must be an .html path inside the project");
+      const views = data.frames.reduce((n2, f) => n2 + f.viewports.length, 0) * data.modes.length;
+      if (!a.write) return ok(`Dry run preview: ${views} frame view(s) over ${data.modes.length} mode(s); write=true writes ${rel3(rootAbs, out)} (${Math.round(html.length / 1024)} KB, offline).`, { dry_run: true, file: rel3(rootAbs, out) });
+      mkdirSync6(dirname3(out), { recursive: true });
+      writeFileSync7(out, html);
+      return ok(`Wrote ${rel3(rootAbs, out)}: open it in a browser (offline; an approximation of Roblox, check in Studio).`, { file: rel3(rootAbs, out), views });
+    }
+    const mode = str(a.design_mode) ?? modes[0];
+    if (!modes.includes(mode)) return fail(`No mode "${mode}"; modes: ${modes.join(", ")}`);
+    const docIssues = unusedTokens(reg, usedOverModes(reg));
+    const { screens } = checkMode(reg, mode, docIssues, atlas);
+    const fmt = resolveAssetFormat(a.format, projectMode);
+    const separate = bakeSeparately(screens, reg);
+    const summary = screens.map((s) => ({ screen: s.name, grade: `${s.compiled.qa.grade} ${s.compiled.qa.score}`, objects: s.objects, runtime_modes: s.runtimeModes }));
+    const paths = screens.map((s) => ({
+      gui: fmt === "luau" ? `src/client/${s.name}Builder.luau` : `src/gui/${s.name}.model.json`,
+      controller: `src/client/${s.name}Controller.client.luau`
+    }));
+    const issues = topIssues(screens.flatMap((s) => s.compiled.qa.issues));
+    const note = separate.length > 0 ? ` Modes ${separate.join(", ")} change more than colours: compile each with design_mode.` : "";
+    if (!a.write) {
+      return ok(`Dry run design ${reg.doc.name} (${mode}, ${fmt}): ${screens.map((s) => `${s.name} ${s.compiled.qa.grade}`).join(", ")}.${note}`, {
+        dry_run: true,
+        mode,
+        format: fmt,
+        screens: summary,
+        ...issues,
+        would_write: paths
+      });
+    }
+    const emoji3 = screens.flatMap((s) => s.compiled.qa.issues.filter((i) => i.code === "emoji-text"));
+    if (emoji3.length > 0) return fail(`Not written: emoji or pictographic symbols in ${emoji3.map((i) => i.node).join(", ")}. Use plain words or an icon node.`);
+    const written = [];
+    screens.forEach((s, i) => {
+      const guiAbs = resolve7(rootAbs, paths[i].gui);
+      const ctrlAbs = resolve7(rootAbs, paths[i].controller);
+      mkdirSync6(dirname3(guiAbs), { recursive: true });
+      writeFileSync7(guiAbs, fmt === "luau" ? emitLuauBuilder(s.compiled.model, `RGblox GUI builder (${reg.doc.name}, ${mode}): ${s.name}`) : prettyJson(s.compiled.model));
+      mkdirSync6(dirname3(ctrlAbs), { recursive: true });
+      writeFileSync7(ctrlAbs, s.compiled.controller ?? "");
+      written.push(paths[i].gui, paths[i].controller);
+    });
+    const land2 = studioLanding(rootAbs, paths[0].gui, fmt === "luau" ? void 0 : "StarterGui");
+    return ok(`Wrote ${written.length} file(s) for ${reg.doc.name} (${mode}): ${screens.map((s) => `${s.name} ${s.compiled.qa.grade}`).join(", ")}.${note}${land2.note}`, {
+      files: written,
+      mode,
+      format: fmt,
+      screens: summary,
+      ...land2.data
+    });
+  } catch (e) {
+    if (e instanceof DesignInvalid) return fail(`Design document is not valid (${e.errors.length} problem(s)).`, { errors: e.errors.slice(0, MAX_ISSUES).map((x) => `${x.path}: ${x.message}`) });
+    if (e instanceof SyntaxError) return fail(`Not JSON: ${e.message}`);
+    throw e;
+  }
+}
+
+// src/tools/gui-icons.ts
+import { existsSync as existsSync13, mkdirSync as mkdirSync8, readdirSync as readdirSync6, readFileSync as readFileSync10, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join12, resolve as resolve8, sep as sep6 } from "node:path";
+
+// src/core/icon-cache.ts
+import { createHash as createHash8, randomBytes } from "node:crypto";
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, readdirSync as readdirSync5, readFileSync as readFileSync9, renameSync as renameSync2, rmSync, statSync as statSync2, utimesSync, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname4, join as join11 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+var CELL_CACHE_DIR = `${STATE_DIR}/cache/icons`;
+var CELL_MEMORY_LIMIT = 32 * 1024 * 1024;
+var CELL_DISK_LIMIT = 64 * 1024 * 1024;
+var MAGIC = Buffer.from("RGBXCEL1");
+var HEADER = MAGIC.length + 2 + 32 + 32;
+var fingerprint;
+function codeFingerprint() {
+  if (fingerprint) return fingerprint;
+  const hash4 = createHash8("sha256");
+  try {
+    const self = fileURLToPath2(import.meta.url);
+    if (self.endsWith(".ts")) {
+      const dir = dirname4(self);
+      for (const file2 of readdirSync5(dir).filter((f) => f.endsWith(".ts")).sort()) hash4.update(file2).update("\0").update(readFileSync9(join11(dir, file2)));
+    } else {
+      hash4.update(readFileSync9(self));
+    }
+  } catch {
+    hash4.update(randomBytes(32));
+  }
+  fingerprint = hash4.digest("hex");
+  return fingerprint;
+}
+function cellKey(parts2, code = codeFingerprint()) {
+  return createHash8("sha256").update(JSON.stringify([code, parts2.name, parts2.finish, parts2.cell, parts2.ink, parts2.colors ?? null])).digest("hex");
+}
+function atlasRenderKey(plan, code = codeFingerprint()) {
+  const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
+  return createHash8("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells })).digest("hex");
+}
+var CellMemory = class {
+  limit;
+  #entries = /* @__PURE__ */ new Map();
+  #bytes = 0;
+  constructor(limit = CELL_MEMORY_LIMIT) {
+    this.limit = limit;
+  }
+  get bytes() {
+    return this.#bytes;
+  }
+  get size() {
+    return this.#entries.size;
+  }
+  get(key) {
+    const v = this.#entries.get(key);
+    if (v) {
+      this.#entries.delete(key);
+      this.#entries.set(key, v);
+    }
+    return v;
+  }
+  set(key, value) {
+    if (value.length > this.limit) return;
+    const old = this.#entries.get(key);
+    if (old) {
+      this.#bytes -= old.length;
+      this.#entries.delete(key);
+    }
+    this.#entries.set(key, value);
+    this.#bytes += value.length;
+    for (const [k, v] of this.#entries) {
+      if (this.#bytes <= this.limit) break;
+      this.#entries.delete(k);
+      this.#bytes -= v.length;
+    }
+  }
+  clear() {
+    this.#entries.clear();
+    this.#bytes = 0;
+  }
+};
+var sessionMemory = new CellMemory();
+var knownOnDisk = /* @__PURE__ */ new Set();
+var lastStamp = 0;
+function stamp() {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return new Date(lastStamp);
+}
+var IconCellCache = class {
+  stats = { rendered: 0, memory: 0, disk: 0, corrupt: 0 };
+  #dir;
+  #root;
+  #persist;
+  #memory;
+  #diskLimit;
+  #code;
+  constructor(opts = {}) {
+    this.#root = opts.root;
+    this.#dir = opts.root ? join11(opts.root, CELL_CACHE_DIR) : void 0;
+    this.#persist = opts.persist === true && opts.root !== void 0;
+    this.#memory = opts.memory ?? sessionMemory;
+    this.#diskLimit = opts.diskLimitBytes ?? CELL_DISK_LIMIT;
+    this.#code = opts.code ?? codeFingerprint();
+  }
+  /** This cache as a cell source for `atlasPixels` / `renderIconAtlas`. */
+  get source() {
+    return (plan, name) => this.cell(plan, name);
+  }
+  /** The finished cell: from memory, else an intact disk entry, else rendered (and stored). */
+  cell(plan, name) {
+    const key = cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, this.#code);
+    const file2 = this.#dir ? join11(this.#dir, `${key}.cell`) : void 0;
+    const inMemory = this.#memory.get(key);
+    if (inMemory) {
+      this.stats.memory++;
+      if (file2 && this.#persist && !knownOnDisk.has(file2)) this.#store(file2, key, plan.cell, inMemory);
+      return inMemory;
+    }
+    if (file2 && existsSync12(file2)) {
+      const fromDisk = readEntry(file2, key, plan.cell);
+      if (fromDisk) {
+        this.stats.disk++;
+        knownOnDisk.add(file2);
+        if (this.#persist) touch(file2);
+        this.#memory.set(key, fromDisk);
+        return fromDisk;
+      }
+      this.stats.corrupt++;
+      knownOnDisk.delete(file2);
+    }
+    const rendered2 = renderCellRgba(plan, name);
+    this.stats.rendered++;
+    this.#memory.set(key, rendered2);
+    if (file2 && this.#persist) this.#store(file2, key, plan.cell, rendered2);
+    return rendered2;
+  }
+  /** After a write run: drops the least recently used disk entries while the cache is over its limit. */
+  flush() {
+    if (!this.#persist || !this.#dir || !existsSync12(this.#dir)) return;
+    const entries = readdirSync5(this.#dir).filter((f) => f.endsWith(".cell") || f.endsWith(".tmp")).map((f) => {
+      const path = join11(this.#dir, f);
+      const st = statSync2(path);
+      return { path, size: st.size, used: st.mtimeMs };
+    }).sort((a, b) => a.used - b.used || (a.path < b.path ? -1 : 1));
+    let total = entries.reduce((n2, e) => n2 + e.size, 0);
+    if (total <= this.#diskLimit) return;
+    for (const e of entries) {
+      if (total <= this.#diskLimit * 0.75) break;
+      rmSync(e.path, { force: true });
+      knownOnDisk.delete(e.path);
+      total -= e.size;
+    }
+  }
+  #store(file2, key, cell, rgba) {
+    try {
+      ensureStateDir(this.#root);
+      mkdirSync7(this.#dir, { recursive: true });
+      const header = Buffer.alloc(HEADER);
+      MAGIC.copy(header, 0);
+      header.writeUInt16BE(cell, MAGIC.length);
+      Buffer.from(key, "hex").copy(header, MAGIC.length + 2);
+      createHash8("sha256").update(rgba).digest().copy(header, MAGIC.length + 2 + 32);
+      const tmp = `${file2}.${process.pid}.tmp`;
+      writeFileSync8(tmp, Buffer.concat([header, rgba]));
+      renameSync2(tmp, file2);
+      touch(file2);
+      knownOnDisk.add(file2);
+    } catch {
+    }
+  }
+};
+function readEntry(file2, key, cell) {
+  let buf;
+  try {
+    buf = readFileSync9(file2);
+  } catch {
+    return void 0;
+  }
+  if (buf.length !== HEADER + cell * cell * 4) return void 0;
+  if (!buf.subarray(0, MAGIC.length).equals(MAGIC)) return void 0;
+  if (buf.readUInt16BE(MAGIC.length) !== cell) return void 0;
+  if (buf.subarray(MAGIC.length + 2, MAGIC.length + 34).toString("hex") !== key) return void 0;
+  const payload = buf.subarray(HEADER);
+  if (!createHash8("sha256").update(payload).digest().equals(buf.subarray(MAGIC.length + 34, HEADER))) return void 0;
+  return new Uint8Array(payload);
+}
+function touch(file2) {
+  try {
+    const t = stamp();
+    utimesSync(file2, t, t);
+  } catch {
+  }
+}
+
+// src/tools/gui-icons.ts
+var ICON_DIR = "assets/ui/icons";
+var STYLE_FILE = "assets/ui/style.json";
+var SET_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function checkIconSet(raw) {
+  const set2 = raw === void 0 ? "icons" : raw;
+  if (typeof set2 !== "string" || set2.length > 40 || !SET_NAME.test(set2)) return { error: "icon_set must be a kebab-case name such as icons or hud-icons" };
+  return set2;
+}
+function iconSetPaths(set2) {
+  return { png: `${ICON_DIR}/${set2}.png`, manifest: `${ICON_DIR}/${set2}.json`, svg_dir: `${ICON_DIR}/${set2}` };
+}
+function abs(rootAbs, relPath2) {
+  const out = resolve8(rootAbs, relPath2);
+  if (!out.startsWith(rootAbs + sep6)) throw new Error(`${relPath2} leaves the project`);
+  return out;
+}
+var HEX64 = /^[0-9a-f]{64}$/;
+var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
+var isPair = (v, lo, hi) => Array.isArray(v) && v.length === 2 && v.every((n2) => isInt(n2, lo, hi));
+function parseManifest(text) {
+  let m;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    return { error: "it is not JSON" };
+  }
+  if (!isPlainObject3(m)) return { error: "it is not a JSON object" };
+  if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
+  if (typeof m.set !== "string") return { error: "set is missing" };
+  if (!ICON_FINISHES.includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  if (!ICON_CELLS.includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
+  if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
+  if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
+  if (typeof m.pixels !== "string" || !HEX64.test(m.pixels)) return { error: "pixels is not a hex digest" };
+  let image;
+  if (m.image !== void 0) {
+    image = typeof m.image === "string" ? normalizeAtlasImage(m.image) : void 0;
+    if (!image) return { error: `image ${JSON.stringify(m.image)} is not an asset id (123456 or rbxassetid://123456)` };
+  }
+  let palette;
+  if (m.palette !== void 0) {
+    const parsed = parseIconPalette(m.palette, "palette");
+    if ("error" in parsed) return { error: parsed.error };
+    palette = parsed.palette;
+  }
+  if (!isPlainObject3(m.icons)) return { error: "icons is not an object" };
+  const [w, h] = m.size;
+  for (const [name, entry] of Object.entries(m.icons)) {
+    const fits = isPlainObject3(entry) && isPair(entry.offset, 0, ATLAS_MAX_SIZE) && isPair(entry.size, 1, ATLAS_MAX_SIZE) && entry.offset[0] + entry.size[0] <= w && entry.offset[1] + entry.size[1] <= h;
+    if (!fits) return { error: `icon ${JSON.stringify(name)} needs an offset and size inside the ${w}x${h} sheet` };
+  }
+  return { manifest: { ...m, ...palette ? { palette } : {}, ...image ? { image } : {} } };
+}
+function readIconAtlas(rootAbs, set2) {
+  const paths = iconSetPaths(set2);
+  const manifestAbs = abs(rootAbs, paths.manifest);
+  if (!existsSync13(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
+  const parsed = parseManifest(readFileSync10(manifestAbs, "utf8"));
+  if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
+  const manifest = parsed.manifest;
+  const pngAbs = abs(rootAbs, paths.png);
+  const stale = existsSync13(pngAbs) && sha2562(readFileSync10(pngAbs)) !== manifest.sha256;
+  const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
+  return {
+    manifest,
+    stale,
+    status: { status, finish: manifest.finish, cell: manifest.cell, icons: Object.keys(manifest.icons).length, ...manifest.image ? { image: manifest.image } : {} }
+  };
+}
+function normalizeAtlasImage(raw) {
+  const v = raw.trim();
+  if (/^\d{1,20}$/.test(v)) return `rbxassetid://${v}`;
+  if (/^rbxassetid:\/\/\d{1,20}$/.test(v)) return v;
+  return void 0;
+}
+function withImage(m, image) {
+  const { icons, image: _old, ...head } = m;
+  return { ...head, ...image ? { image } : {}, icons };
+}
+function readStylePalette(rootAbs) {
+  const file2 = abs(rootAbs, STYLE_FILE);
+  if (!existsSync13(file2)) return { palette: {} };
+  let style;
+  try {
+    style = JSON.parse(readFileSync10(file2, "utf8"));
+  } catch {
+    return { error: `${STYLE_FILE} is not JSON; fix it before rendering icons (it sets their icon_palette)` };
+  }
+  if (!isPlainObject3(style)) return { error: `${STYLE_FILE} is not a JSON object` };
+  if (style.icon_palette === void 0) return { palette: {} };
+  return parseIconPalette(style.icon_palette, `${STYLE_FILE} icon_palette`, suggestIcon);
+}
+function resolvePalette(rootAbs, a, recorded) {
+  let argInk;
+  let argColors;
+  if (a.icon_ink !== void 0) {
+    const r = parseIconInk(a.icon_ink, "icon_ink");
+    if ("error" in r) return r;
+    argInk = r.ink;
+  }
+  if (a.icon_colors !== void 0) {
+    const r = parseIconColors(a.icon_colors, "icon_colors", suggestIcon);
+    if ("error" in r) return r;
+    argColors = r.colors;
+  }
+  const style = readStylePalette(rootAbs);
+  if ("error" in style) return style;
+  const pick2 = (arg, fromStyle, fromManifest, fallback) => arg !== void 0 ? [arg, "args"] : fromStyle !== void 0 ? [fromStyle, "style"] : fromManifest !== void 0 ? [fromManifest, "manifest"] : [fallback, "default"];
+  const [ink, inkSource] = pick2(argInk, style.palette.ink, recorded?.ink, DEFAULT_ICON_INK);
+  const [colors, colorsSource] = pick2(argColors, style.palette.colors, recorded?.colors, {});
+  return { ink, colors, source: { ink: inkSource, colors: colorsSource } };
+}
+function iconsMode(rootAbs, a) {
+  const set2 = checkIconSet(a.icon_set);
+  if (typeof set2 !== "string") return fail(set2.error);
+  const paths = iconSetPaths(set2);
+  const current = readIconAtlas(rootAbs, set2);
+  if (a.atlas_image !== void 0) {
+    if (a.icon_ink !== void 0 || a.icon_colors !== void 0) {
+      return fail("icon_ink and icon_colors change the render, and atlas_image only records an upload: render with them first (write=true), upload the PNG, then record atlas_image.");
+    }
+    const image = typeof a.atlas_image === "string" ? normalizeAtlasImage(a.atlas_image) : void 0;
+    if (!image) return fail("atlas_image must be the uploaded image's asset id: 123456 or rbxassetid://123456.");
+    if (current.invalid) return fail(`${paths.manifest} is not usable (${current.invalid}); render the atlas again with mode=icons write=true, then upload ${paths.png}.`);
+    if (!current.manifest) return fail(`No atlas at ${paths.manifest} yet; render it first with mode=icons write=true, then upload ${paths.png}.`);
+    if (current.stale) return fail(`${paths.png} changed after ${paths.manifest} was written; render the atlas again before recording an upload.`);
+    if (a.write !== true) {
+      return ok(`Dry run: would record ${image} as the uploaded image of ${paths.manifest}. Pass write=true to record it.`, { dry_run: true, manifest: paths.manifest, image });
+    }
+    writeFileSync9(abs(rootAbs, paths.manifest), prettyJson(withImage(current.manifest, image)));
+    return ok(`Recorded ${image} for ${paths.manifest}; gui_build now draws its ${Object.keys(current.manifest.icons).length} icons from the atlas.`, {
+      manifest: paths.manifest,
+      image
+    });
+  }
+  const icons = a.icons === void 0 ? [...CORE_ICON_NAMES] : Array.isArray(a.icons) ? a.icons.map(String) : void 0;
+  if (!icons || icons.length === 0) return fail(`icons must be a non-empty list of icon names (omit it for the ${CORE_ICON_NAMES.length} core icons).`);
+  const unknown2 = icons.filter((n2) => !isIconName(n2));
+  if (unknown2.length > 0) {
+    const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
+    return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
+  }
+  const finish = a.icon_finish ?? current.manifest?.finish ?? "3d";
+  if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
+  const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
+  if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
+  const palette = resolvePalette(rootAbs, a, current.manifest?.palette);
+  if ("error" in palette) return fail(palette.error);
+  const explicit = {
+    ...palette.source.ink === "args" || palette.source.ink === "style" ? { ink: palette.ink } : {},
+    ...palette.source.colors === "args" || palette.source.colors === "style" ? { colors: palette.colors } : {}
+  };
+  const notes = paletteNotes(explicit, icons, finish);
+  const paletteData = { palette: { ink: palette.ink, colors: palette.colors, source: palette.source }, ...notes.length > 0 ? { palette_notes: notes } : {} };
+  const notesNote = notes.length > 0 ? ` ${notes.length} palette value(s) change nothing here (palette_notes).` : "";
+  let plan;
+  try {
+    plan = planIconAtlas({ set: set2, icons, finish, cell, ink: palette.ink, colors: palette.colors });
+  } catch (e) {
+    return fail(e.message);
+  }
+  const cache = new IconCellCache({ root: rootAbs, persist: a.write === true });
+  const renderKey = atlasRenderKey(plan);
+  const sameRender = current.manifest !== void 0 && current.manifest.render_key === renderKey;
+  const previous = current.manifest?.image;
+  const pngAbs = abs(rootAbs, paths.png);
+  const unchanged = a.write === true && sameRender && !current.stale && existsSync13(pngAbs);
+  let sheet;
+  if (previous && !current.stale && !sameRender) sheet = atlasPixels(plan, cache.source);
+  else if (a.write === true && !unchanged) sheet = atlasPixels(plan, cache.source);
+  const kept = Boolean(previous && !current.stale && (sameRender || current.manifest?.pixels === sheet?.pixels));
+  const dropped = previous && !kept ? previous : void 0;
+  const upload = kept ? "kept" : "needed";
+  const svgDirAbs = abs(rootAbs, paths.svg_dir);
+  const inSet = new Set(plan.names);
+  const svgsRemoved = existsSync13(svgDirAbs) ? readdirSync6(svgDirAbs).filter((file2) => file2.endsWith(".svg") && isIconName(file2.slice(0, -4)) && !inSet.has(file2.slice(0, -4))).sort() : [];
+  const [w, h] = plan.size;
+  const drawn = { cells_drawn: cache.stats.rendered, cells_reused: cache.stats.memory + cache.stats.disk };
+  if (a.write !== true) {
+    const uploadNote = kept ? "the recorded upload stays (same pixels)" : dropped ? `the image changes, so the recorded upload ${dropped} would be dropped and the PNG uploaded again` : "upload the PNG once afterwards";
+    const svgNote = svgsRemoved.length > 0 ? ` It would delete the SVGs of icons that leave the set: ${svgsRemoved.join(", ")}.` : "";
+    return ok(
+      `Icon set: ${ICON_NAMES.length} icons (${SYSTEM_ICON_NAMES.length} system, ${CONTENT_ICON_NAMES.length} content); without icons an atlas holds the ${CORE_ICON_NAMES.length} core ones, the extended ones go in by name. Dry run: write=true renders ${icons.length} as a ${finish} atlas (${cell}px cells, ${w}x${h}) into ${paths.png}; ${uploadNote}.${svgNote}${notesNote}`,
+      {
+        dry_run: true,
+        system: SYSTEM_ICON_NAMES,
+        content: CONTENT_ICON_NAMES,
+        extended: ICON_NAMES.filter((n2) => !CORE_ICON_NAMES.includes(n2)),
+        finishes: ICON_FINISHES,
+        cells: ICON_CELLS,
+        files: paths,
+        atlas: current.status,
+        plan: { icons: icons.length, finish, cell, size: [w, h], upload, ...dropped ? { dropped_image: dropped } : {}, svgs_removed: svgsRemoved },
+        ...paletteData,
+        ...drawn
+      }
+    );
+  }
+  mkdirSync8(svgDirAbs, { recursive: true });
+  let manifest;
+  let bytes;
+  let svgs;
+  if (unchanged) {
+    const old = current.manifest;
+    manifest = { format: ATLAS_FORMAT, set: plan.set, finish, cell, size: plan.size, sha256: old.sha256, pixels: old.pixels, palette: planPalette(plan), render_key: renderKey, icons: plan.icons };
+    bytes = statSync3(pngAbs).size;
+    svgs = atlasSvgs(plan);
+  } else {
+    const atlas = encodeIconAtlas(plan, sheet);
+    writeFileSync9(pngAbs, atlas.png);
+    manifest = { ...atlas.manifest, render_key: renderKey };
+    bytes = atlas.png.length;
+    svgs = atlas.svgs;
+  }
+  writeFileSync9(abs(rootAbs, paths.manifest), prettyJson(withImage(manifest, kept ? previous : void 0)));
+  for (const [name, svg] of Object.entries(svgs)) writeFileSync9(join12(svgDirAbs, `${name}.svg`), svg);
+  for (const file2 of svgsRemoved) rmSync2(join12(svgDirAbs, file2));
+  cache.flush();
+  const next = kept ? "Same image as before: upload kept." : dropped ? `The image changed: the recorded upload ${dropped} was dropped; upload the PNG again and record the new atlas_image.` : "Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.";
+  const done = unchanged ? `Unchanged: ${paths.png} already holds these ${icons.length} icons (${finish}, ${cell}px cells, ${w}x${h}); nothing was rendered, and ${paths.manifest} and the SVGs were written again.` : `Rendered ${icons.length} icons (${finish}, ${cell}px cells${drawn.cells_reused > 0 ? `; ${drawn.cells_drawn} drawn, ${drawn.cells_reused} reused` : ""}) into ${paths.png} (${w}x${h}, ${Math.ceil(bytes / 1024)} KB), ${paths.manifest} and ${icons.length} SVGs.`;
+  return ok(`${done} ${next}${notesNote}`, {
+    files: paths,
+    size: [w, h],
+    bytes,
+    sha256: manifest.sha256,
+    finish,
+    cell,
+    icons: icons.length,
+    upload,
+    ...dropped ? { dropped_image: dropped } : {},
+    svgs_removed: svgsRemoved,
+    ...paletteData,
+    ...unchanged ? { unchanged: true } : {},
+    ...drawn
+  });
+}
+
 // src/tools/sound.ts
 import { createHash as createHash10 } from "node:crypto";
-import { existsSync as existsSync13, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
-import { dirname as dirname4, join as join13, resolve as resolve8, sep as sep6 } from "node:path";
+import { existsSync as existsSync14, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
+import { dirname as dirname5, join as join13, resolve as resolve9, sep as sep7 } from "node:path";
 
 // src/core/audio/dsp.ts
 var FILTER_TYPES = ["lowpass", "highpass", "bandpass", "notch", "allpass", "peaking", "lowshelf", "highshelf"];
@@ -66188,8 +68157,8 @@ function integratedLoudness(x, fs) {
   }
   const abs2 = blocks.filter((z2) => lk(z2) > -70);
   if (!abs2.length) return -Infinity;
-  const rel3 = lk(abs2.reduce((s, z2) => s + z2, 0) / abs2.length) - 10;
-  const kept = abs2.filter((z2) => lk(z2) > rel3);
+  const rel4 = lk(abs2.reduce((s, z2) => s + z2, 0) / abs2.length) - 10;
+  const kept = abs2.filter((z2) => lk(z2) > rel4);
   return lk(kept.reduce((s, z2) => s + z2, 0) / kept.length);
 }
 function peakDb(x) {
@@ -68088,8 +70057,8 @@ function kitFromArgs(a) {
   return spec;
 }
 function readManifest(file2) {
-  if (!existsSync13(file2)) return void 0;
-  const m = JSON.parse(readFileSync10(file2, "utf8"));
+  if (!existsSync14(file2)) return void 0;
+  const m = JSON.parse(readFileSync11(file2, "utf8"));
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
@@ -68121,10 +70090,10 @@ async function sfxBuild(ctx, a) {
     });
   }
   const p = openProject(ctx, a.project_dir);
-  const rootAbs = resolve8(p.root);
+  const rootAbs = resolve9(p.root);
   const runtimeDir = str(a.runtime_dir) ?? "src/shared/RGblox";
-  const assetsDir = resolve8(rootAbs, str(a.assets_dir) ?? "assets/sfx");
-  if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep6)) return fail("assets_dir must be inside the project");
+  const assetsDir = resolve9(rootAbs, str(a.assets_dir) ?? "assets/sfx");
+  if (assetsDir !== rootAbs && !assetsDir.startsWith(rootAbs + sep7)) return fail("assets_dir must be inside the project");
   const atlasFile = join13(assetsDir, ATLAS_FILE);
   const manifestFile = join13(assetsDir, "sfx-atlas.json");
   if (mode === "inspect") {
@@ -68132,8 +70101,8 @@ async function sfxBuild(ctx, a) {
     if (!f) return fail("mode=inspect requires file (a .wav path inside the project).");
     const target2 = inside(rootAbs, f, ".wav");
     if (!target2) return fail("file must be a .wav path inside the project");
-    if (!existsSync13(target2)) return fail(`File not found: ${f}`);
-    const report = analyzeWav(new Uint8Array(readFileSync10(target2)));
+    if (!existsSync14(target2)) return fail(`File not found: ${f}`);
+    const report = analyzeWav(new Uint8Array(readFileSync11(target2)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
   }
@@ -68145,19 +70114,19 @@ async function sfxBuild(ctx, a) {
     const r = renderMusic(music, { lufs: typeof a.lufs === "number" ? a.lufs : DEFAULT_LUFS });
     const c = r.composition;
     const name = (str(a.name) ?? `${c.genre}-${c.seed}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "music";
-    const r1 = (n2) => Math.round(n2 * 10) / 10;
-    const head2 = `${name}: ${c.bars} bar${c.bars === 1 ? "" : "s"} at ${c.bpm} bpm in ${c.key} ${c.mode}, ${r1(c.seconds)} s, ${r1(r.lufs)} LUFS`;
-    const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r1(r.lufs), peak_db: r1(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
+    const r12 = (n2) => Math.round(n2 * 10) / 10;
+    const head2 = `${name}: ${c.bars} bar${c.bars === 1 ? "" : "s"} at ${c.bpm} bpm in ${c.key} ${c.mode}, ${r12(c.seconds)} s, ${r12(r.lufs)} LUFS`;
+    const data = { genre: c.genre, key: c.key, mode: c.mode, bpm: c.bpm, bars: c.bars, seconds: Math.round(c.seconds * 1e3) / 1e3, chords: c.chords.map((ch) => ch.numeral), notes: c.notes.length, hits: c.hits.length, lufs: r12(r.lufs), peak_db: r12(r.peakDb), seam: Math.round(loopSeam(r.samples) * 100) / 100, cue: { name, music } };
     const addToKit = `Put it in the game: sfx_build cues=[${JSON.stringify({ name, music })}, ...] mode=render write=true (one atlas upload for every sound and loop), then SfxPlayer.playMusic("${name}").`;
     if (!a.write) return ok(`Dry run music loop ${head2}.`, { dry_run: true, ...data, next: ["write=true writes the loop to audition", addToKit] });
     const dir = join13(assetsDir, "music");
     const wavFile = join13(dir, `${name}.wav`);
     const sideFile = join13(dir, `${name}.json`);
-    if (existsSync13(wavFile) && !existsSync13(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
+    if (existsSync14(wavFile) && !existsSync14(sideFile)) return fail(`${rel2(rootAbs, wavFile)} exists and was not written by sfx_build; pick another name.`);
     const wav = encodeWav(r.samples, r.sampleRate);
-    mkdirSync8(dir, { recursive: true });
-    writeFileSync9(wavFile, wav);
-    writeFileSync9(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2565(wav), ...data }));
+    mkdirSync9(dir, { recursive: true });
+    writeFileSync10(wavFile, wav);
+    writeFileSync10(sideFile, prettyJson({ format: "rgblox-music/1", music, sha256: sha2565(wav), ...data }));
     return ok(`Wrote music loop ${rel2(rootAbs, wavFile)} (${head2}).`, { file: rel2(rootAbs, wavFile), ...data, next: [addToKit] });
   }
   if (mode === "runtime") {
@@ -68168,12 +70137,12 @@ async function sfxBuild(ctx, a) {
   const previous = readManifest(manifestFile);
   if (mode === "record") {
     if (!previous) return fail(`No sound atlas yet: run sfx_build mode=render write=true first (${rel2(rootAbs, manifestFile)}).`);
-    if (!existsSync13(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
+    if (!existsSync14(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
     const id = str(a.asset);
     if (!id) return fail("mode=record requires asset (the id Roblox gave the uploaded atlas, rbxassetid://...).");
-    const recorded = recordAtlas(previous, new Uint8Array(readFileSync10(atlasFile)), id);
+    const recorded = recordAtlas(previous, new Uint8Array(readFileSync11(atlasFile)), id);
     if (!a.write) return ok(`Dry run: would record ${recorded.asset} for ${rel2(rootAbs, atlasFile)} (${Object.keys(recorded.cues).length} cue(s)).`, { dry_run: true, asset: recorded.asset, cues: Object.keys(recorded.cues) });
-    writeFileSync9(manifestFile, prettyJson(recorded));
+    writeFileSync10(manifestFile, prettyJson(recorded));
     return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
   }
   const kit2 = kitFromArgs(a) ?? previous?.kit;
@@ -68182,17 +70151,17 @@ async function sfxBuild(ctx, a) {
     const res2 = renderAtlas(kit2, previous);
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
-    if (existsSync13(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync13(atlasFile) && sha2565(new Uint8Array(readFileSync10(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
-    mkdirSync8(assetsDir, { recursive: true });
-    if (!unchanged) writeFileSync9(atlasFile, res2.wav);
-    writeFileSync9(manifestFile, prettyJson(res2.manifest));
+    if (existsSync14(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
+    const unchanged = existsSync14(atlasFile) && sha2565(new Uint8Array(readFileSync11(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    mkdirSync9(assetsDir, { recursive: true });
+    if (!unchanged) writeFileSync10(atlasFile, res2.wav);
+    writeFileSync10(manifestFile, prettyJson(res2.manifest));
     const split = [];
     if (a.split) {
-      mkdirSync8(join13(assetsDir, "cues"), { recursive: true });
+      mkdirSync9(join13(assetsDir, "cues"), { recursive: true });
       for (const [name, wav] of Object.entries(res2.files)) {
         const f = join13(assetsDir, "cues", `${name}.wav`);
-        writeFileSync9(f, wav);
+        writeFileSync10(f, wav);
         split.push(rel2(rootAbs, f));
       }
     }
@@ -68219,9 +70188,9 @@ async function sfxBuild(ctx, a) {
   const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
   const out = inside(rootAbs, outRel, ".luau");
   if (!out) return fail("output must be a .luau path inside the project");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname4(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname5(out)));
   const notes = [];
-  if (!libPath) notes.push(`${rel2(rootAbs, dirname4(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname5(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
   else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
   const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
   const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
@@ -68229,8 +70198,8 @@ async function sfxBuild(ctx, a) {
     return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
   }
   if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
-  mkdirSync8(dirname4(out), { recursive: true });
-  writeFileSync9(out, res.configLuau);
+  mkdirSync9(dirname5(out), { recursive: true });
+  writeFileSync10(out, res.configLuau);
   const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
   const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
   const silent = cues.filter((c) => c.source === "silent").map((c) => c.name);
@@ -68250,22 +70219,22 @@ async function sfxBuild(ctx, a) {
 }
 
 // src/tools/skills.ts
-import { existsSync as existsSync14, readdirSync as readdirSync7, readFileSync as readFileSync11 } from "node:fs";
-import { dirname as dirname5, join as join14, resolve as resolve9, sep as sep7 } from "node:path";
+import { existsSync as existsSync15, readdirSync as readdirSync7, readFileSync as readFileSync12 } from "node:fs";
+import { dirname as dirname6, join as join14, resolve as resolve10, sep as sep8 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
-var here = dirname5(fileURLToPath3(import.meta.url));
+var here = dirname6(fileURLToPath3(import.meta.url));
 function resolveSkillsDir(env = process.env) {
   const candidates = [
     env.RGBLOX_SKILLS_DIR,
     env.CLAUDE_PLUGIN_ROOT ? join14(env.CLAUDE_PLUGIN_ROOT, "skills") : void 0,
     env.PLUGIN_ROOT ? join14(env.PLUGIN_ROOT, "skills") : void 0,
     // Committed bundle: plugins/rgblox/dist/rgblox-mcp.mjs -> plugins/rgblox/skills
-    resolve9(here, "..", "skills"),
+    resolve10(here, "..", "skills"),
     // TypeScript source run: packages/mcp-server/src/tools/skills.ts -> plugins/rgblox/skills
-    resolve9(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
+    resolve10(here, "..", "..", "..", "..", "plugins", "rgblox", "skills")
   ];
   for (const dir of candidates) {
-    if (dir && existsSync14(dir)) return resolve9(dir);
+    if (dir && existsSync15(dir)) return resolve10(dir);
   }
   return void 0;
 }
@@ -68273,15 +70242,15 @@ function stripFrontmatter(md) {
   return md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 function listSkills(skillsDir) {
-  const root = resolve9(skillsDir);
-  if (!existsSync14(root)) return [];
+  const root = resolve10(skillsDir);
+  if (!existsSync15(root)) return [];
   const entries = [];
   for (const d of readdirSync7(root, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     if (!d.isDirectory()) continue;
-    if (!existsSync14(join14(root, d.name, "SKILL.md"))) continue;
+    if (!existsSync15(join14(root, d.name, "SKILL.md"))) continue;
     const refsDir = join14(root, d.name, "references");
     let refs;
-    if (existsSync14(refsDir)) {
+    if (existsSync15(refsDir)) {
       const files = readdirSync7(refsDir).filter((f) => f.endsWith(".md")).sort();
       if (files.length) refs = files;
     }
@@ -68296,15 +70265,15 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (reference !== void 0 && !/^[a-z0-9][a-z0-9.-]*\.md$/.test(reference)) {
     throw new Error(`Invalid reference name "${reference}"`);
   }
-  const rootAbs = resolve9(skillsDir);
-  const target2 = reference ? resolve9(rootAbs, name, "references", reference) : resolve9(rootAbs, name, "SKILL.md");
-  if (!target2.startsWith(rootAbs + sep7)) {
+  const rootAbs = resolve10(skillsDir);
+  const target2 = reference ? resolve10(rootAbs, name, "references", reference) : resolve10(rootAbs, name, "SKILL.md");
+  if (!target2.startsWith(rootAbs + sep8)) {
     throw new Error("Refusing to read outside the skills directory");
   }
-  if (!existsSync14(target2)) {
+  if (!existsSync15(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync11(target2, "utf8");
+  const raw = readFileSync12(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -68546,8 +70515,8 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync15, mkdirSync as mkdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
-import { dirname as dirname6, posix as posix6, relative as relative5, resolve as resolve10, sep as sep8 } from "node:path";
+import { existsSync as existsSync16, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync11 } from "node:fs";
+import { dirname as dirname7, posix as posix7, relative as relative7, resolve as resolve11, sep as sep9 } from "node:path";
 function pullCaptureRequest(project2, scope, only) {
   const containers = dirMappedContainers(project2).map((n2) => n2.path);
   const under = (p) => containers.some((c) => c.length < p.length && c.every((s, i) => p[i] === s));
@@ -68561,12 +70530,12 @@ function pullCaptureRequest(project2, scope, only) {
   };
 }
 function toRel(root, abs2) {
-  return relative5(root, abs2).split(sep8).join(posix6.sep);
+  return relative7(root, abs2).split(sep9).join(posix7.sep);
 }
 function safeJoin(root, relDir, name) {
-  const abs2 = resolve10(root, relDir, name);
-  const rootAbs = resolve10(root);
-  if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep8)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
+  const abs2 = resolve11(root, relDir, name);
+  const rootAbs = resolve11(root);
+  if (abs2 !== rootAbs && !abs2.startsWith(rootAbs + sep9)) throw new Error(`refusing to write outside the project: ${relDir}/${name}`);
   return abs2;
 }
 function computePull(project2, captured, scope) {
@@ -68588,8 +70557,8 @@ function computePull(project2, captured, scope) {
   const hasScriptDescendant = (n2) => (childrenOf.get(pathKey(n2.p)) ?? []).some((c) => isScriptClass(c.c) || hasScriptDescendant(c));
   const writeFile = (relFile, content, instance, note) => {
     const abs2 = safeJoin(project2.root, "", relFile);
-    if (existsSync15(abs2)) {
-      const cur = readFileSync12(abs2, "utf8");
+    if (existsSync16(abs2)) {
+      const cur = readFileSync13(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -68611,7 +70580,7 @@ function computePull(project2, captured, scope) {
     }
     return m;
   };
-  const place = (n2, relDir) => {
+  const place2 = (n2, relDir) => {
     const name = n2.p[n2.p.length - 1];
     const label = displayPath(n2.p);
     if (n2.dup) {
@@ -68646,14 +70615,14 @@ function computePull(project2, captured, scope) {
       }
       if (kids.length === 0) {
         const existingInit = local?.dir ? local.filePaths.find((f) => /\/init\.[a-z.]*luau?$/.test(f)) : void 0;
-        writeFile(existingInit ?? posix6.join(relDir, fn.fileName), n2.src, label, fn.lossy);
+        writeFile(existingInit ?? posix7.join(relDir, fn.fileName), n2.src, label, fn.lossy);
         return;
       }
-      const dir = local?.dir ?? posix6.join(relDir, name);
+      const dir = local?.dir ?? posix7.join(relDir, name);
       const initName = "init" + fn.fileName.slice(name.length);
-      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix6.join(dir, initName);
+      const initFile = local?.filePaths.find((f) => f.startsWith(dir + "/init.")) ?? posix7.join(dir, initName);
       writeFile(initFile, n2.src, label, fn.lossy);
-      for (const c of kids) place(c, dir);
+      for (const c of kids) place2(c, dir);
       return;
     }
     if (scope === "scripts") {
@@ -68662,34 +70631,34 @@ function computePull(project2, captured, scope) {
           skipped.push({ instance: label, reason: `${n2.c} container holding scripts is not written in scope "scripts" (use scope "all")` });
           return;
         }
-        const dir = local?.dir ?? posix6.join(relDir, name);
+        const dir = local?.dir ?? posix7.join(relDir, name);
         if (!local) writes.push({ file: dir, action: "create", dir: true, instance: label });
-        for (const c of kids) if (isScriptClass(c.c) || hasScriptDescendant(c)) place(c, dir);
+        for (const c of kids) if (isScriptClass(c.c) || hasScriptDescendant(c)) place2(c, dir);
       }
       return;
     }
     if (n2.c === "Folder" || hasScriptDescendant(n2)) {
-      const dir = local?.dir ?? posix6.join(relDir, name);
-      if (!existsSync15(safeJoin(project2.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
+      const dir = local?.dir ?? posix7.join(relDir, name);
+      if (!existsSync16(safeJoin(project2.root, "", dir))) writes.push({ file: dir, action: "create", dir: true, instance: label });
       if (n2.c !== "Folder" || n2.a || n2.pr) {
         const meta3 = {};
         if (n2.c !== "Folder") meta3.className = n2.c;
         const mj = modelJson(n2, false);
         if (mj.properties) meta3.properties = mj.properties;
         if (mj.attributes) meta3.attributes = mj.attributes;
-        if (Object.keys(meta3).length) writeFile(posix6.join(dir, "init.meta.json"), prettyJson(meta3), label);
+        if (Object.keys(meta3).length) writeFile(posix7.join(dir, "init.meta.json"), prettyJson(meta3), label);
       }
-      for (const c of kids) place(c, dir);
+      for (const c of kids) place2(c, dir);
       return;
     }
-    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix6.join(relDir, `${name}.model.json`);
+    const target2 = local?.filePaths.find((f) => f.endsWith(".model.json")) ?? posix7.join(relDir, `${name}.model.json`);
     writeFile(target2, prettyJson(modelJson(n2, true)), label, "properties limited to RGblox's curated list");
   };
   const placedRoots = /* @__PURE__ */ new Set();
   for (const container of dirMappedContainers(project2)) {
     for (const c of childrenOf.get(pathKey(container.path)) ?? []) {
       placedRoots.add(pathKey(c.p));
-      place(c, container.dir);
+      place2(c, container.dir);
     }
   }
   for (const root of managedRoots(project2)) {
@@ -68700,7 +70669,7 @@ function computePull(project2, captured, scope) {
       skipped.push({ instance: displayPath(root.path), reason: "defined in the project file, not a directory; edit it there" });
       continue;
     }
-    for (const c of childrenOf.get(pathKey(root.path)) ?? []) place(c, root.dir);
+    for (const c of childrenOf.get(pathKey(root.path)) ?? []) place2(c, root.dir);
   }
   const localOnly = [];
   for (const root of managedRoots(project2)) {
@@ -68730,10 +70699,10 @@ function applyPull(project2, plan) {
   for (const w of plan.writes) {
     const abs2 = safeJoin(project2.root, "", w.file);
     if (w.dir) {
-      mkdirSync9(abs2, { recursive: true });
+      mkdirSync10(abs2, { recursive: true });
     } else {
-      mkdirSync9(dirname6(abs2), { recursive: true });
-      writeFileSync10(abs2, w.content ?? "");
+      mkdirSync10(dirname7(abs2), { recursive: true });
+      writeFileSync11(abs2, w.content ?? "");
     }
     written.push(toRel(project2.root, abs2));
   }
@@ -68919,10 +70888,10 @@ async function studioPull(ctx, args) {
   if (studio || args.live_state) {
     const key = placeKey(captured.placeId, studio?.name ?? args.studio_id);
     const st = readState(project2.root);
-    const place = st.places[key] ?? { updatedAt: "", nodes: {} };
-    for (const n2 of captured.nodes) if (n2.m && n2.h) place.nodes[pathKey(n2.p)] = { h: n2.h, c: n2.c };
-    place.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    st.places[key] = place;
+    const place2 = st.places[key] ?? { updatedAt: "", nodes: {} };
+    for (const n2 of captured.nodes) if (n2.m && n2.h) place2.nodes[pathKey(n2.p)] = { h: n2.h, c: n2.c };
+    place2.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    st.places[key] = place2;
     writeState(project2.root, st);
   }
   return ok(`Pulled ${written.length} file(s). Review with git diff before committing.`, { written, skipped: plan.skipped.slice(0, 100) });
@@ -68961,8 +70930,8 @@ async function snapshotCreate(ctx, args) {
 async function snapshotRestore(ctx, args) {
   const project2 = openProject(ctx, args.project_dir);
   if (!args.id) {
-    const list = listSnapshots(project2.root);
-    return ok(`${list.length} snapshot(s). Pass id to preview a restore.`, { snapshots: list.slice(0, 30) });
+    const list2 = listSnapshots(project2.root);
+    return ok(`${list2.length} snapshot(s). Pass id to preview a restore.`, { snapshots: list2.slice(0, 30) });
   }
   const snap = readSnapshot(project2.root, args.id);
   const plan = buildRestorePlan(snap);
@@ -69110,7 +71079,7 @@ function registerTools(server, ctx) {
         project_file: p.projectFile,
         has_rgblox_json: p.hasConfigFile,
         emit_legacy_scripts: p.emitLegacyScripts,
-        rojo: { project_file: existsSync16(resolve11(p.root, "default.project.json")), binary: rojoBin ?? null },
+        rojo: { project_file: existsSync17(resolve12(p.root, "default.project.json")), binary: rojoBin ?? null },
         counts,
         issues: p.issues.length,
         tree: rows.slice(cursor, cursor + limit),
@@ -69159,11 +71128,11 @@ function registerTools(server, ctx) {
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve11(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve11(p.root) + sep9) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync10(dirname7(out), { recursive: true });
-      writeFileSync11(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative6(p.root, out).split(sep9).join(posix7.sep)} (${nodes} nodes).`, { file: relative6(p.root, out).split(sep9).join(posix7.sep), nodes });
+      const out = resolve12(p.root, a.output ?? "sourcemap.json");
+      if (!out.startsWith(resolve12(p.root) + sep10) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync11(dirname8(out), { recursive: true });
+      writeFileSync12(out, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative8(p.root, out).split(sep10).join(posix8.sep)} (${nodes} nodes).`, { file: relative8(p.root, out).split(sep10).join(posix8.sep), nodes });
     }
   );
   reg(
@@ -69273,12 +71242,12 @@ function registerTools(server, ctx) {
     },
     async (a) => {
       const p = openProject(ctx, a.project_dir);
-      const list = listScenarios(p);
-      if (!a.scenario) return ok(`${list.length} scenario(s).`, { scenarios: list });
+      const list2 = listScenarios(p);
+      if (!a.scenario) return ok(`${list2.length} scenario(s).`, { scenarios: list2 });
       const session = ctx.session();
       if (session.planOnly) return fail("verify_playtest needs RGblox's Studio connection (stdio transport). In plan-only mode, drive the scenario with Studio's own tools or the playtester subagent.");
       const studio = await session.selectTarget(a.studio_id, p.config);
-      const files = a.scenario === "all" ? list : [a.scenario];
+      const files = a.scenario === "all" ? list2 : [a.scenario];
       const results = [];
       for (const f of files) results.push(await runScenario(session, studio, p, f));
       const passed = results.filter((r) => r.ok).length;
@@ -69308,9 +71277,9 @@ function registerTools(server, ctx) {
       const report = await runSelftest(session, studio);
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
-        const dir = resolve11(root, ".rgblox");
-        mkdirSync10(dir, { recursive: true });
-        writeFileSync11(resolve11(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
+        const dir = resolve12(root, ".rgblox");
+        mkdirSync11(dir, { recursive: true });
+        writeFileSync12(resolve12(dir, `selftest-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`), JSON.stringify({ studio, ...report }, null, 2));
       } catch {
       }
       const failedChecks = report.checks.filter((c) => c.ok === false).map((c) => c.id);
@@ -69329,9 +71298,9 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve11(p.root, outRel);
-      if (!out.startsWith(resolve11(p.root) + sep9) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync10(dirname7(out), { recursive: true });
+      const out = resolve12(p.root, outRel);
+      if (!out.startsWith(resolve12(p.root) + sep10) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync11(dirname8(out), { recursive: true });
       const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
@@ -69384,8 +71353,8 @@ function registerTools(server, ctx) {
   const MESH_UPLOAD2 = "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id} write=true";
   const readMeshManifest2 = (rootAbs) => {
     const file2 = join15(rootAbs, MESH_DIR, "manifest.json");
-    if (!existsSync16(file2)) return void 0;
-    const m = parseHifiManifest(readFileSync13(file2, "utf8"));
+    if (!existsSync17(file2)) return void 0;
+    const m = parseHifiManifest(readFileSync14(file2, "utf8"));
     if ("error" in m) throw new Error(`${MESH_DIR}/manifest.json: ${m.error}`);
     return m;
   };
@@ -69412,17 +71381,17 @@ function registerTools(server, ctx) {
   };
   const modelBuildMeshes = async (a) => {
     const p = openProject(ctx, a.project_dir);
-    const rootAbs = resolve11(p.root);
+    const rootAbs = resolve12(p.root);
     const dir = join15(rootAbs, MESH_DIR);
     const manifestFile = join15(dir, "manifest.json");
     const previous = readMeshManifest2(rootAbs);
-    const inDir = (rel3) => {
-      const f = resolve11(dir, rel3);
-      return f.startsWith(dir + sep9) ? f : void 0;
+    const inDir = (rel4) => {
+      const f = resolve12(dir, rel4);
+      return f.startsWith(dir + sep10) ? f : void 0;
     };
-    const read = (rel3) => {
-      const f = inDir(rel3);
-      return f && existsSync16(f) ? new Uint8Array(readFileSync13(f)) : void 0;
+    const read = (rel4) => {
+      const f = inDir(rel4);
+      return f && existsSync17(f) ? new Uint8Array(readFileSync14(f)) : void 0;
     };
     const name = typeof a.mesh_asset === "string" ? a.mesh_asset.trim() : void 0;
     if (a.record !== void 0) {
@@ -69430,17 +71399,17 @@ function registerTools(server, ctx) {
       const ids = a.record;
       const rec = recordHifi(previous, name, ids, read);
       if (!a.write) return ok(`Dry run: would record ${Object.keys(ids).length} id(s) for ${name}.`, { dry_run: true, ...meshStatus(rec, name) });
-      writeFileSync11(manifestFile, prettyJson(rec));
+      writeFileSync12(manifestFile, prettyJson(rec));
       return ok(`Recorded ${Object.keys(ids).length} id(s) for ${name}.`, { manifest: `${MESH_DIR}/manifest.json`, ...meshStatus(rec, name), next: [`model_build mesh_asset=${name} format=luau write=true builds it from the recorded meshes`] });
     }
     if (typeof a.report === "string") {
       const reportFile = inDir(a.report.startsWith(`${MESH_DIR}/`) ? a.report.slice(MESH_DIR.length + 1) : a.report);
-      if (!reportFile || !reportFile.endsWith(".json") || !existsSync16(reportFile)) return fail(`report must be a .json file inside ${MESH_DIR} (the mesh-pipeline scripts write it there).`);
-      const imp = importHifiReport(JSON.parse(readFileSync13(reportFile, "utf8")), read, previous);
+      if (!reportFile || !reportFile.endsWith(".json") || !existsSync17(reportFile)) return fail(`report must be a .json file inside ${MESH_DIR} (the mesh-pipeline scripts write it there).`);
+      const imp = importHifiReport(JSON.parse(readFileSync14(reportFile, "utf8")), read, previous);
       const next = { format: HIFI_FORMAT, assets: { ...previous?.assets ?? {}, [imp.name]: imp.entry } };
       const head = `${imp.name}: ${Object.keys(imp.entry.parts).length} part(s), QA ${imp.entry.qa.grade} (${imp.entry.qa.score})`;
       if (!a.write) return ok(`Dry run import ${head}.`, { dry_run: true, ...meshStatus(next, imp.name), qa_issues: imp.entry.qa.issues });
-      writeFileSync11(manifestFile, prettyJson(next));
+      writeFileSync12(manifestFile, prettyJson(next));
       return ok(`Imported ${head}.`, {
         manifest: `${MESH_DIR}/manifest.json`,
         ...meshStatus(next, imp.name),
@@ -69469,19 +71438,19 @@ function registerTools(server, ctx) {
     for (const n2 of names2) {
       const r = renderHifiAsset(n2, { ...mapSize2 !== void 0 ? { mapSize: mapSize2 } : {}, ...previous ? { previous } : {} });
       if (!previous?.assets[n2]) {
-        for (const rel3 of Object.keys(r.files)) if (existsSync16(join15(dir, rel3))) return fail(`${MESH_DIR}/${rel3} exists and was not written by model_build; move it first.`);
+        for (const rel4 of Object.keys(r.files)) if (existsSync17(join15(dir, rel4))) return fail(`${MESH_DIR}/${rel4} exists and was not written by model_build; move it first.`);
       }
-      for (const [rel3, bytes] of Object.entries(r.files)) {
-        const f = join15(dir, rel3);
-        if (existsSync16(f) && hash4(readFileSync13(f)) === hash4(bytes)) continue;
-        mkdirSync10(dirname7(f), { recursive: true });
-        writeFileSync11(f, bytes);
+      for (const [rel4, bytes] of Object.entries(r.files)) {
+        const f = join15(dir, rel4);
+        if (existsSync17(f) && hash4(readFileSync14(f)) === hash4(bytes)) continue;
+        mkdirSync11(dirname8(f), { recursive: true });
+        writeFileSync12(f, bytes);
         written++;
       }
       manifest = { format: HIFI_FORMAT, assets: { ...manifest.assets, [n2]: r.entry } };
       dropped.push(...r.dropped.map((d) => `${n2}/${d}`));
     }
-    writeFileSync11(manifestFile, prettyJson(manifest));
+    writeFileSync12(manifestFile, prettyJson(manifest));
     return ok(`${written ? "Wrote" : "Unchanged:"} ${names2.join(", ")} in ${MESH_DIR} (${written} file(s)).`, {
       dir: MESH_DIR,
       manifest: `${MESH_DIR}/manifest.json`,
@@ -69494,7 +71463,7 @@ function registerTools(server, ctx) {
   const modelBuildProcedural = async (a) => {
     const p = openProject(ctx, a.project_dir);
     if (p.mode === "script-sync") return fail("format=procedural writes a .model.json; a Script Sync project needs native or Rojo mode for it.");
-    const rootAbs = resolve11(p.root);
+    const rootAbs = resolve12(p.root);
     const rawBp = a.blueprint ? { ...a.blueprint } : {};
     if (a.template && !rawBp.template) rawBp.template = a.template;
     if (a.style && !rawBp.style) rawBp.style = a.style;
@@ -69510,13 +71479,13 @@ function registerTools(server, ctx) {
     const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs, generator_lines: source.split("\n").length };
     if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs.join(", ")}.`, { dry_run: true, ...summary });
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
-    const out = resolve11(rootAbs, outRel);
-    if (!out.startsWith(rootAbs + sep9) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
-    mkdirSync10(dirname7(out), { recursive: true });
-    writeFileSync11(out, prettyJson(node2));
-    const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
-    const land2 = studioLanding(rootAbs, rel3, "Workspace");
-    return ok(`Wrote ${rel3} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel3, ...land2.data, ...summary });
+    const out = resolve12(rootAbs, outRel);
+    if (!out.startsWith(rootAbs + sep10) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
+    mkdirSync11(dirname8(out), { recursive: true });
+    writeFileSync12(out, prettyJson(node2));
+    const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+    const land2 = studioLanding(rootAbs, rel4, "Workspace");
+    return ok(`Wrote ${rel4} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel4, ...land2.data, ...summary });
   };
   reg(
     "model_build",
@@ -69563,13 +71532,13 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve11(p.root);
+      const rootAbs = resolve12(p.root);
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve11(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync13(target2, "utf8"));
+        const target2 = resolve12(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync14(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -69599,16 +71568,16 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve11(rootAbs, outRel);
+      const out = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync10(dirname7(out), { recursive: true });
-      writeFileSync11(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
-      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
-      return ok(`Wrote ${rel3} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel3, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa, ...meshInfo });
+      mkdirSync11(dirname8(out), { recursive: true });
+      writeFileSync12(out, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      const land2 = studioLanding(rootAbs, rel4, fmt === "luau" ? void 0 : "Workspace");
+      return ok(`Wrote ${rel4} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel4, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa, ...meshInfo });
     }
   );
   reg(
@@ -69617,7 +71586,7 @@ function registerTools(server, ctx) {
       description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg3,
-        mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
+        mode: external_exports.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
         template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
@@ -69633,7 +71602,10 @@ function registerTools(server, ctx) {
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
         icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
         icon_colors: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional().describe(`mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.`),
-        atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).")
+        atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
+        design_action: external_exports.enum(["validate", "compile", "preview", "inspect"]).optional().describe("mode=design: validate (default; QA of every mode), compile (screens + controllers), preview (offline HTML), inspect."),
+        design_mode: external_exports.string().optional().describe("mode=design: document mode (default the first)."),
+        design_node: external_exports.string().optional().describe("mode=design inspect: frame or frame/node id.")
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     },
@@ -69652,14 +71624,20 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve11(p.root);
+      const rootAbs = resolve12(p.root);
       if (mode === "icons") return iconsMode(rootAbs, a);
+      if (mode === "design") {
+        const set2 = checkIconSet(a.icon_set);
+        if (typeof set2 !== "string") return fail(set2.error);
+        const stored2 = readIconAtlas(rootAbs, set2);
+        return designMode(rootAbs, a, p.mode, { atlas: stored2.manifest, atlasStale: stored2.stale, ...stored2.invalid ? { atlasError: `${iconSetPaths(set2).manifest}: ${stored2.invalid}` } : {} });
+      }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve11(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync13(target2, "utf8"));
+        const target2 = resolve12(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync14(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -69701,27 +71679,27 @@ function registerTools(server, ctx) {
         );
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve11(rootAbs, outRel);
+      const out = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync10(dirname7(out), { recursive: true });
-      writeFileSync11(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
+      mkdirSync11(dirname8(out), { recursive: true });
+      writeFileSync12(out, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
-        const ctrlOut = resolve11(rootAbs, ctrlOutRel);
-        if (!ctrlOut.startsWith(rootAbs + sep9) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
-        mkdirSync10(dirname7(ctrlOut), { recursive: true });
-        writeFileSync11(ctrlOut, res.controller);
-        controllerRel = relative6(rootAbs, ctrlOut).split(sep9).join(posix7.sep);
+        const ctrlOut = resolve12(rootAbs, ctrlOutRel);
+        if (!ctrlOut.startsWith(rootAbs + sep10) || !ctrlOut.endsWith(".luau")) return fail("controller_output must be a .luau path inside the project");
+        mkdirSync11(dirname8(ctrlOut), { recursive: true });
+        writeFileSync12(ctrlOut, res.controller);
+        controllerRel = relative8(rootAbs, ctrlOut).split(sep10).join(posix8.sep);
       }
-      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "StarterGui");
+      const land2 = studioLanding(rootAbs, rel4, fmt === "luau" ? void 0 : "StarterGui");
       return ok(
-        `Wrote ${rel3}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
-        { file: rel3, ...land2.data, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
+        `Wrote ${rel4}${controllerRel ? ` and ${controllerRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
+        { file: rel4, ...land2.data, ...controllerRel ? { controller_file: controllerRel } : {}, format: fmt, project_mode: p.mode, theme: res.theme, qa: res.qa }
       );
     }
   );
@@ -69758,7 +71736,7 @@ function registerTools(server, ctx) {
         });
       }
       const p = openProject(ctx, a.project_dir);
-      const rootAbs = resolve11(p.root);
+      const rootAbs = resolve12(p.root);
       if (mode === "lighting") {
         const rig = compileLightingRig(a.lighting);
         const safeMood = rig.mood.replace(/[^A-Za-z0-9_-]/g, "_");
@@ -69772,19 +71750,19 @@ function registerTools(server, ctx) {
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
-        const lOut = resolve11(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
-        mkdirSync10(dirname7(lOut), { recursive: true });
-        writeFileSync11(lOut, rig.luauApplier);
-        const rel4 = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
-        return ok(`Wrote lighting applier ${rel4} (${rig.mood}).`, { file: rel4, mood: rig.mood, lighting_props: rig.lightingProps });
+        const lOut = resolve12(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep10) || !lOut.endsWith(".luau")) return fail("lighting output must be a .luau path inside the project");
+        mkdirSync11(dirname8(lOut), { recursive: true });
+        writeFileSync12(lOut, rig.luauApplier);
+        const rel5 = relative8(rootAbs, lOut).split(sep10).join(posix8.sep);
+        return ok(`Wrote lighting applier ${rel5} (${rig.mood}).`, { file: rel5, mood: rig.mood, lighting_props: rig.lightingProps });
       }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
-        const target2 = resolve11(rootAbs, a.file);
-        if (!target2.startsWith(rootAbs + sep9) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
-        if (!existsSync16(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync13(target2, "utf8"));
+        const target2 = resolve12(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync14(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -69813,37 +71791,37 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve11(rootAbs, outRel);
+      const out = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep9) || !out.endsWith(expectedExt)) {
+      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync10(dirname7(out), { recursive: true });
-      writeFileSync11(out, luauCode ?? prettyJson(res.model));
-      const rel3 = relative6(rootAbs, out).split(sep9).join(posix7.sep);
+      mkdirSync11(dirname8(out), { recursive: true });
+      writeFileSync12(out, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
-        const tOut = resolve11(rootAbs, tOutRel);
-        if (!tOut.startsWith(rootAbs + sep9) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
-        mkdirSync10(dirname7(tOut), { recursive: true });
-        writeFileSync11(tOut, res.terrainScript);
-        terrainRel = relative6(rootAbs, tOut).split(sep9).join(posix7.sep);
+        const tOut = resolve12(rootAbs, tOutRel);
+        if (!tOut.startsWith(rootAbs + sep10) || !tOut.endsWith(".luau")) return fail("terrain_output must be a .luau path inside the project");
+        mkdirSync11(dirname8(tOut), { recursive: true });
+        writeFileSync12(tOut, res.terrainScript);
+        terrainRel = relative8(rootAbs, tOut).split(sep10).join(posix8.sep);
       }
       let lightingRel;
       if (a.emit_lighting_script === true || typeof a.lighting_output === "string") {
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : `src/server/${safeName2}Lighting.luau`;
-        const lOut = resolve11(rootAbs, lOutRel);
-        if (!lOut.startsWith(rootAbs + sep9) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
-        mkdirSync10(dirname7(lOut), { recursive: true });
-        writeFileSync11(lOut, res.lightingRig.luauApplier);
-        lightingRel = relative6(rootAbs, lOut).split(sep9).join(posix7.sep);
+        const lOut = resolve12(rootAbs, lOutRel);
+        if (!lOut.startsWith(rootAbs + sep10) || !lOut.endsWith(".luau")) return fail("lighting_output must be a .luau path inside the project");
+        mkdirSync11(dirname8(lOut), { recursive: true });
+        writeFileSync12(lOut, res.lightingRig.luauApplier);
+        lightingRel = relative8(rootAbs, lOut).split(sep10).join(posix8.sep);
       }
-      const land2 = studioLanding(rootAbs, rel3, fmt === "luau" ? void 0 : "Workspace");
+      const land2 = studioLanding(rootAbs, rel4, fmt === "luau" ? void 0 : "Workspace");
       return ok(
-        `Wrote ${rel3}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
+        `Wrote ${rel4}${terrainRel ? `, ${terrainRel}` : ""}${lightingRel ? `, ${lightingRel}` : ""} (grade ${res.qa.grade}, ${res.qa.score}/100, ${fmt}).${land2.note}`,
         {
-          file: rel3,
+          file: rel4,
           ...land2.data,
           ...terrainRel ? { terrain_file: terrainRel } : {},
           ...lightingRel ? { lighting_file: lightingRel } : {},
@@ -69916,15 +71894,21 @@ function leanSchema(node2) {
   }
   return out;
 }
+function leanTool(t) {
+  const { execution, ...rest } = t;
+  const out = { ...rest, inputSchema: leanSchema(t.inputSchema) };
+  if (execution !== void 0 && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out.execution = execution;
+  return out;
+}
 function createServer(ctx = defaultContext()) {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
   const tools = registerTools(server, ctx);
   const handlers = server.server._requestHandlers;
-  const list = handlers.get(ListToolsRequestSchema.shape.method.value);
-  if (list) {
+  const list2 = handlers.get(ListToolsRequestSchema.shape.method.value);
+  if (list2) {
     handlers.set(ListToolsRequestSchema.shape.method.value, async (request, extra) => {
-      const res = await list(request, extra);
-      return { ...res, tools: res.tools.map((t) => ({ ...t, inputSchema: leanSchema(t.inputSchema) })) };
+      const res = await list2(request, extra);
+      return { ...res, tools: res.tools.map(leanTool) };
     });
   }
   return { server, tools };

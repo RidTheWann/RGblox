@@ -27,6 +27,7 @@ import { installedVersion } from "../version.ts";
 import { ALL_STEPS, runLadder, type StepName } from "../verify/ladder.ts";
 import { listScenarios, runScenario } from "../verify/playtest.ts";
 import { fail, ok, openProject, projectDir, studioLanding, type ToolContext, type ToolResult } from "./context.ts";
+import { designMode } from "./gui-design.ts";
 import { checkIconSet, iconSetPaths, iconsMode, readIconAtlas } from "./gui-icons.ts";
 import { animBuild, animBuildSchema, vfxBuild, vfxBuildSchema } from "./motion.ts";
 import { sfxBuild, sfxBuildSchema } from "./sound.ts";
@@ -698,7 +699,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg,
-        mode: z.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
+        mode: z.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
         template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
         theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
@@ -718,11 +719,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           .optional()
           .describe('mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest\'s recorded palette.'),
         atlas_image: z.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
+        design_action: z.enum(["validate", "compile", "preview", "inspect"]).optional().describe("mode=design: validate (default; QA of every mode), compile (screens + controllers), preview (offline HTML), inspect."),
+        design_mode: z.string().optional().describe("mode=design: document mode (default the first)."),
+        design_node: z.string().optional().describe("mode=design inspect: frame or frame/node id."),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
-      const mode = (a.mode as "build" | "inspect" | "presets" | "icons" | undefined) ?? "build";
+      const mode = (a.mode as "build" | "inspect" | "presets" | "icons" | "design" | undefined) ?? "build";
       if (mode === "presets") {
         return ok(`GUI presets: ${Object.keys(GUI_THEMES).length} themes, ${GUI_STYLES.length} styles, ${Object.keys(GUI_PALETTES).length} palettes, ${GUI_TEMPLATES.length} templates, ${GUI_NODE_KINDS.length} node kinds, ${GUI_QA_RULES.length} QA rules.`, {
           themes: GUI_THEMES,
@@ -738,6 +742,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const p = openProject(ctx, a.project_dir as string | undefined);
       const rootAbs = resolve(p.root);
       if (mode === "icons") return iconsMode(rootAbs, a);
+      if (mode === "design") {
+        const set = checkIconSet(a.icon_set);
+        if (typeof set !== "string") return fail(set.error);
+        const stored = readIconAtlas(rootAbs, set);
+        return designMode(rootAbs, a, p.mode, { atlas: stored.manifest, atlasStale: stored.stale, ...(stored.invalid ? { atlasError: `${iconSetPaths(set).manifest}: ${stored.invalid}` } : {}) });
+      }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target = resolve(rootAbs, a.file);

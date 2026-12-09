@@ -1,12 +1,12 @@
 {
   "note": "Upper bounds for tests/token-budget.test.ts, written by scripts/token-bench.mjs --budget (ADR-036). Change only on purpose, with the reason in the commit.",
   "fixed": {
-    "tools": 29416,
+    "tools": 29024,
     "instructions": 350,
     "skill_descriptions": 16186,
     "agent_descriptions": 2653,
     "rules": 2660,
-    "total": 51265
+    "total": 50873
   },
   "tasks": {
     "push-with-delete": {
@@ -14,84 +14,91 @@
       "written_bytes": 34,
       "read_bytes": 1483,
       "image_tokens_estimate": 0,
-      "context_bytes": 208083
+      "context_bytes": 206515
     },
     "hud": {
       "calls": 2,
       "written_bytes": 89,
       "read_bytes": 1985,
       "image_tokens_estimate": 0,
-      "context_bytes": 156709
+      "context_bytes": 155533
     },
     "custom-gui": {
       "calls": 2,
       "written_bytes": 1769,
       "read_bytes": 17861,
       "image_tokens_estimate": 0,
-      "context_bytes": 190084
+      "context_bytes": 188908
     },
     "model": {
       "calls": 2,
       "written_bytes": 67,
       "read_bytes": 1251,
       "image_tokens_estimate": 0,
-      "context_bytes": 155691
+      "context_bytes": 154515
     },
     "world": {
       "calls": 2,
       "written_bytes": 117,
       "read_bytes": 6267,
       "image_tokens_estimate": 0,
-      "context_bytes": 165899
+      "context_bytes": 164723
     },
     "animation": {
       "calls": 2,
       "written_bytes": 61,
       "read_bytes": 2200,
       "image_tokens_estimate": 0,
-      "context_bytes": 157008
+      "context_bytes": 155832
     },
     "effect": {
       "calls": 3,
       "written_bytes": 96,
       "read_bytes": 1912,
       "image_tokens_estimate": 445,
-      "context_bytes": 208585
+      "context_bytes": 207017
+    },
+    "design": {
+      "calls": 3,
+      "written_bytes": 257,
+      "read_bytes": 2095,
+      "image_tokens_estimate": 0,
+      "context_bytes": 207953
     },
     "sound": {
       "calls": 2,
       "written_bytes": 39,
       "read_bytes": 3499,
       "image_tokens_estimate": 0,
-      "context_bytes": 158737
+      "context_bytes": 157561
     },
     "verify": {
       "calls": 1,
       "written_bytes": 2,
       "read_bytes": 573,
       "image_tokens_estimate": 0,
-      "context_bytes": 103105
+      "context_bytes": 102321
     },
     "inspect": {
       "calls": 2,
       "written_bytes": 56,
       "read_bytes": 4428,
       "image_tokens_estimate": 0,
-      "context_bytes": 162248
+      "context_bytes": 161072
     },
     "skill-load": {
       "calls": 2,
       "written_bytes": 15,
-      "read_bytes": 7033,
+      "read_bytes": 7055,
       "image_tokens_estimate": 0,
-      "context_bytes": 161848
+      "context_bytes": 160716
     },
     "compact-prompt": {
       "calls": 2,
       "written_bytes": 173,
       "read_bytes": 717,
       "image_tokens_estimate": 0,
-      "context_bytes": 155366
+      "context_bytes": 154190
     }
   }
 }

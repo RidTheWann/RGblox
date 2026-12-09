@@ -1,0 +1,269 @@
+{
+  "format": "rgblox-design/1",
+  "name": "Shop and inventory",
+  "description": "Demo 2: a shop and an inventory as two views of one screen, a desktop and a phone frame each, and a purchase overlay. Gamepad path: the menu puts the first tab in focus; the stick or D-pad moves across the tabs, the item slots and Buy; Buy opens Purchase, which keeps focus inside it until Cancel, Confirm, the close button or B closes it, and focus returns to Buy. The simulator and cartoon modes restyle it.",
+  "libraries": ["library.design.json"],
+  "modes": {
+    "simulator": { "theme": "simulator", "brand": "simulator" },
+    "cartoon": { "theme": "cartoon", "brand": "cartoon" }
+  },
+  "components": {
+    "PurchaseBody": {
+      "description": "The body of the purchase overlay: the item, its price and the two answers.",
+      "root": {
+        "id": "body", "type": "frame", "w": "fill", "h": "hug", "layout": { "dir": "column", "gap": 16 },
+        "children": [
+          {
+            "id": "item", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 16, "cross": "center" },
+            "children": [
+              {
+                "id": "tile", "type": "surface", "w": 72, "h": 72, "fill": "{comp.slot-fill}", "radius": "{brand.radius-m}", "stroke": { "color": "{ui.rarity-legendary}", "width": 2 },
+                "layout": { "dir": "row", "align": "center", "cross": "center" },
+                "children": [{ "id": "glyph", "type": "icon", "icon": "sword", "w": 48, "h": 48 }]
+              },
+              {
+                "id": "facts", "type": "frame", "layout": { "dir": "column", "gap": 4 },
+                "children": [
+                  { "id": "name", "type": "text", "name": "ItemName", "text": "Ember Blade", "textStyle": "heading", "textColor": "{ui.text}" },
+                  {
+                    "id": "price", "type": "frame", "layout": { "dir": "row", "gap": 6, "cross": "center" },
+                    "children": [
+                      { "id": "coin", "type": "icon", "icon": "coin", "w": 20, "h": 20 },
+                      { "id": "amount", "type": "text", "name": "Price", "text": "2,400", "textStyle": "label", "textColor": "{ui.text}" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          { "id": "note", "type": "text", "name": "Note", "text": "The coins are spent at once. You can sell it back for half.", "textStyle": "caption", "textColor": "{ui.text-muted}", "w": "fill", "wrap": true },
+          {
+            "id": "answers", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 12 },
+            "children": [
+              { "id": "cancel", "type": "instance", "component": "Button", "name": "Cancel", "props": { "label": "Cancel" }, "w": "fill", "action": { "do": "close" } },
+              { "id": "confirm", "type": "instance", "component": "Button", "name": "Confirm", "props": { "label": "Confirm", "variant": "primary" }, "w": "fill", "action": { "do": "close" } }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "pages": [
+    {
+      "name": "Shop",
+      "frames": [
+        {
+          "id": "shop-desktop", "name": "ShopDesktop", "screen": "Shop", "view": "shop", "role": "menu", "size": [1920, 1080], "serves": ["tablet", "desktop"],
+          "children": [
+            {
+              "id": "window", "type": "surface", "name": "Window", "w": 960, "constraints": { "h": "center", "v": "center" }, "fill": "{ui.surface}", "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 }, "effect": "overlay",
+              "layout": { "dir": "column", "gap": 20, "padding": 32 },
+              "children": [
+                {
+                  "id": "header", "type": "frame", "w": "fill", "h": 44, "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                  "children": [
+                    { "id": "title", "type": "text", "name": "Title", "text": "Shop", "textStyle": "title", "textColor": "{ui.text}" },
+                    { "id": "coins", "type": "instance", "component": "CurrencyPill", "name": "Coins", "props": { "amount": "12,480" } }
+                  ]
+                },
+                {
+                  "id": "tabs", "type": "instance", "component": "TabBar", "name": "Tabs", "props": { "active": "1", "tab3": "Boosts" },
+                  "overrides": { "t2": { "action": { "do": "navigate", "target": "inventory" } }, "t3": { "visible": false } }
+                },
+                {
+                  "id": "body", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 24 },
+                  "children": [
+                    {
+                      "id": "grid", "type": "frame", "name": "Items", "w": 432, "layout": { "dir": "row", "gap": 16, "wrap": true },
+                      "children": [
+                        { "id": "s1", "type": "instance", "component": "ItemSlot", "name": "EmberBlade", "props": { "rarity": "legendary" }, "state": "selected" },
+                        { "id": "s2", "type": "instance", "component": "ItemSlot", "name": "TideShield", "props": { "icon": "shield", "rarity": "epic" } },
+                        { "id": "s3", "type": "instance", "component": "ItemSlot", "name": "SwiftBoots", "props": { "icon": "boot", "rarity": "rare" } },
+                        { "id": "s4", "type": "instance", "component": "ItemSlot", "name": "LuckyClover", "props": { "icon": "clover", "rarity": "rare" } },
+                        { "id": "s5", "type": "instance", "component": "ItemSlot", "name": "Potion", "props": { "icon": "potion" } },
+                        { "id": "s6", "type": "instance", "component": "ItemSlot", "name": "Pickaxe", "props": { "icon": "pickaxe" } },
+                        { "id": "s7", "type": "instance", "component": "ItemSlot", "name": "Magnet", "props": { "icon": "magnet", "rarity": "epic" } },
+                        { "id": "s8", "type": "instance", "component": "ItemSlot", "name": "Chest", "props": { "icon": "chest" } }
+                      ]
+                    },
+                    {
+                      "id": "details", "type": "frame", "name": "Details", "w": "fill",
+                      "layout": { "dir": "column", "gap": 12 },
+                      "children": [
+                        {
+                          "id": "head", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                          "children": [
+                            { "id": "name", "type": "text", "name": "ItemName", "text": "Ember Blade", "textStyle": "heading", "textColor": "{ui.text}" },
+                            { "id": "rarity", "type": "instance", "component": "Badge", "name": "Rarity", "props": { "label": "LEGENDARY" } }
+                          ]
+                        },
+                        { "id": "blurb", "type": "text", "name": "Blurb", "text": "Leaves a trail of embers with every swing. Adds 12 attack.", "textStyle": "body", "textColor": "{ui.text-muted}", "w": "fill", "wrap": true },
+                        { "id": "price", "type": "instance", "component": "CurrencyPill", "name": "Price", "props": { "amount": "2,400", "showAdd": false } },
+                        { "id": "buy", "type": "instance", "component": "Button", "name": "Buy", "props": { "label": "Buy", "variant": "primary", "size": "lg" }, "w": "fill", "action": { "do": "open", "target": "Purchase" } }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shop-phone", "name": "ShopPhone", "screen": "Shop", "view": "shop", "role": "menu", "size": [844, 390], "serves": ["phone"],
+          "fill": "{ui.surface}", "layout": { "dir": "column", "gap": 12, "padding": [12, 20, 12, 20], "align": "center" },
+          "children": [
+            {
+              "id": "top", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+              "children": [
+                {
+                  "id": "tabs", "type": "instance", "component": "TabBar", "name": "Tabs", "w": 400, "props": { "active": "1", "tab3": "Boosts" },
+                  "overrides": { "t2": { "action": { "do": "navigate", "target": "inventory" } }, "t3": { "visible": false } }
+                },
+                { "id": "coins", "type": "instance", "component": "CurrencyPill", "name": "Coins", "props": { "amount": "12,480", "showAdd": false } }
+              ]
+            },
+            {
+              "id": "body", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 16 },
+              "children": [
+                {
+                  "id": "grid", "type": "frame", "name": "Items", "w": 432, "layout": { "dir": "row", "gap": 16, "wrap": true },
+                  "children": [
+                    { "id": "s1", "type": "instance", "component": "ItemSlot", "name": "EmberBlade", "props": { "rarity": "legendary" }, "state": "selected" },
+                    { "id": "s2", "type": "instance", "component": "ItemSlot", "name": "TideShield", "props": { "icon": "shield", "rarity": "epic" } },
+                    { "id": "s3", "type": "instance", "component": "ItemSlot", "name": "SwiftBoots", "props": { "icon": "boot", "rarity": "rare" } },
+                    { "id": "s4", "type": "instance", "component": "ItemSlot", "name": "LuckyClover", "props": { "icon": "clover", "rarity": "rare" } },
+                    { "id": "s5", "type": "instance", "component": "ItemSlot", "name": "Potion", "props": { "icon": "potion" } },
+                    { "id": "s6", "type": "instance", "component": "ItemSlot", "name": "Pickaxe", "props": { "icon": "pickaxe" } },
+                    { "id": "s7", "type": "instance", "component": "ItemSlot", "name": "Magnet", "props": { "icon": "magnet", "rarity": "epic" } },
+                    { "id": "s8", "type": "instance", "component": "ItemSlot", "name": "Chest", "props": { "icon": "chest" } }
+                  ]
+                },
+                {
+                  "id": "details", "type": "frame", "name": "Details", "w": "fill",
+                  "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "name", "type": "text", "name": "ItemName", "text": "Ember Blade", "textStyle": "heading", "textColor": "{ui.text}" },
+                    { "id": "rarity", "type": "instance", "component": "Badge", "name": "Rarity", "props": { "label": "LEGENDARY" } },
+                    { "id": "price", "type": "instance", "component": "CurrencyPill", "name": "Price", "props": { "amount": "2,400", "showAdd": false } },
+                    { "id": "buy", "type": "instance", "component": "Button", "name": "Buy", "props": { "label": "Buy", "variant": "primary" }, "w": "fill", "action": { "do": "open", "target": "Purchase" } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inv-desktop", "name": "InventoryDesktop", "screen": "Shop", "view": "inventory", "role": "menu", "size": [1920, 1080], "serves": ["tablet", "desktop"],
+          "children": [
+            {
+              "id": "window", "type": "surface", "name": "Window", "w": 960, "constraints": { "h": "center", "v": "center" }, "fill": "{ui.surface}", "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 }, "effect": "overlay",
+              "layout": { "dir": "column", "gap": 20, "padding": 32 },
+              "children": [
+                {
+                  "id": "header", "type": "frame", "w": "fill", "h": 44, "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                  "children": [
+                    { "id": "title", "type": "text", "name": "Title", "text": "Inventory", "textStyle": "title", "textColor": "{ui.text}" },
+                    { "id": "space", "type": "text", "name": "Capacity", "text": "8 of 40 slots", "textStyle": "label", "textColor": "{ui.text-muted}" }
+                  ]
+                },
+                {
+                  "id": "tabs", "type": "instance", "component": "TabBar", "name": "Tabs", "props": { "active": "2", "tab3": "Boosts" },
+                  "overrides": { "t1": { "action": { "do": "navigate", "target": "shop" } }, "t3": { "visible": false } }
+                },
+                {
+                  "id": "body", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 24 },
+                  "children": [
+                    {
+                      "id": "grid", "type": "frame", "name": "Items", "w": 432, "layout": { "dir": "row", "gap": 16, "wrap": true },
+                      "children": [
+                        { "id": "s1", "type": "instance", "component": "ItemSlot", "name": "TideShield", "props": { "icon": "shield", "rarity": "epic" }, "state": "selected" },
+                        { "id": "s2", "type": "instance", "component": "ItemSlot", "name": "Potion", "props": { "icon": "potion", "qty": "x12", "showQty": true } },
+                        { "id": "s3", "type": "instance", "component": "ItemSlot", "name": "Apple", "props": { "icon": "apple", "qty": "x30", "showQty": true } },
+                        { "id": "s4", "type": "instance", "component": "ItemSlot", "name": "Pickaxe", "props": { "icon": "pickaxe" } },
+                        { "id": "s5", "type": "instance", "component": "ItemSlot", "name": "Key", "props": { "icon": "key", "rarity": "rare", "qty": "x2", "showQty": true } },
+                        { "id": "s6", "type": "instance", "component": "ItemSlot", "name": "Bow", "props": { "icon": "bow", "rarity": "rare" } },
+                        { "id": "s7", "type": "instance", "component": "ItemSlot", "name": "Gem", "props": { "icon": "gem", "rarity": "epic", "qty": "x5", "showQty": true } },
+                        { "id": "s8", "type": "instance", "component": "ItemSlot", "name": "Empty", "props": { "icon": "plus" }, "state": "disabled" }
+                      ]
+                    },
+                    {
+                      "id": "details", "type": "frame", "name": "Details", "w": "fill",
+                      "layout": { "dir": "column", "gap": 12 },
+                      "children": [
+                        {
+                          "id": "head", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                          "children": [
+                            { "id": "name", "type": "text", "name": "ItemName", "text": "Tide Shield", "textStyle": "heading", "textColor": "{ui.text}" },
+                            { "id": "rarity", "type": "instance", "component": "Badge", "name": "Rarity", "props": { "label": "EPIC" } }
+                          ]
+                        },
+                        { "id": "blurb", "type": "text", "name": "Blurb", "text": "Blocks the first hit of every round. Adds 8 defence.", "textStyle": "body", "textColor": "{ui.text-muted}", "w": "fill", "wrap": true },
+                        {
+                          "id": "actions", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 12 },
+                          "children": [
+                            { "id": "sell", "type": "instance", "component": "Button", "name": "Sell", "props": { "label": "Sell" }, "w": "fill" },
+                            { "id": "equip", "type": "instance", "component": "Button", "name": "Equip", "props": { "label": "Equip", "variant": "primary" }, "w": "fill" }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inv-phone", "name": "InventoryPhone", "screen": "Shop", "view": "inventory", "role": "menu", "size": [844, 390], "serves": ["phone"],
+          "fill": "{ui.surface}", "layout": { "dir": "column", "gap": 12, "padding": [12, 20, 12, 20], "align": "center" },
+          "children": [
+            {
+              "id": "top", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+              "children": [
+                {
+                  "id": "tabs", "type": "instance", "component": "TabBar", "name": "Tabs", "w": 400, "props": { "active": "2", "tab3": "Boosts" },
+                  "overrides": { "t1": { "action": { "do": "navigate", "target": "shop" } }, "t3": { "visible": false } }
+                },
+                { "id": "space", "type": "text", "name": "Capacity", "text": "8 of 40", "textStyle": "label", "textColor": "{ui.text-muted}" }
+              ]
+            },
+            {
+              "id": "body", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 16 },
+              "children": [
+                {
+                  "id": "grid", "type": "frame", "name": "Items", "w": 432, "layout": { "dir": "row", "gap": 16, "wrap": true },
+                  "children": [
+                    { "id": "s1", "type": "instance", "component": "ItemSlot", "name": "TideShield", "props": { "icon": "shield", "rarity": "epic" }, "state": "selected" },
+                    { "id": "s2", "type": "instance", "component": "ItemSlot", "name": "Potion", "props": { "icon": "potion", "qty": "x12", "showQty": true } },
+                    { "id": "s3", "type": "instance", "component": "ItemSlot", "name": "Apple", "props": { "icon": "apple", "qty": "x30", "showQty": true } },
+                    { "id": "s4", "type": "instance", "component": "ItemSlot", "name": "Pickaxe", "props": { "icon": "pickaxe" } },
+                    { "id": "s5", "type": "instance", "component": "ItemSlot", "name": "Key", "props": { "icon": "key", "rarity": "rare", "qty": "x2", "showQty": true } },
+                    { "id": "s6", "type": "instance", "component": "ItemSlot", "name": "Bow", "props": { "icon": "bow", "rarity": "rare" } },
+                    { "id": "s7", "type": "instance", "component": "ItemSlot", "name": "Gem", "props": { "icon": "gem", "rarity": "epic", "qty": "x5", "showQty": true } },
+                    { "id": "s8", "type": "instance", "component": "ItemSlot", "name": "Empty", "props": { "icon": "plus" }, "state": "disabled" }
+                  ]
+                },
+                {
+                  "id": "details", "type": "frame", "name": "Details", "w": "fill",
+                  "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "name", "type": "text", "name": "ItemName", "text": "Tide Shield", "textStyle": "heading", "textColor": "{ui.text}" },
+                    { "id": "rarity", "type": "instance", "component": "Badge", "name": "Rarity", "props": { "label": "EPIC" } },
+                    { "id": "sell", "type": "instance", "component": "Button", "name": "Sell", "props": { "label": "Sell" }, "w": "fill" },
+                    { "id": "equip", "type": "instance", "component": "Button", "name": "Equip", "props": { "label": "Equip", "variant": "primary" }, "w": "fill" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "purchase", "name": "Purchase", "screen": "Shop", "role": "overlay", "size": [1920, 1080], "displayOrder": 1, "fill": "{ui.scrim}", "fillAlpha": 0.4,
+          "children": [
+            { "id": "dialog", "type": "instance", "component": "ModalShell", "name": "Dialog", "props": { "title": "Buy this item?", "body": "PurchaseBody" }, "w": 480, "constraints": { "h": "center", "v": "center" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -32,6 +32,12 @@ Character animation and particle VFX belong to the `animator` agent (`anim_build
    (`write: true`), then report `file`, `format`, `theme`, `score`/`grade`, `viewports`, and suggest `/rgblox:push` (or `/push`
    in Antigravity) + `screen_capture` visual review.
 
+For a design system rather than a single screen (variables with modes, components with variants and states, auto
+layout, a frame per device, prototype actions), write a `.design.json` document and use `gui_build` `mode: "design"`.
+The steps are: validate, fix the file with small edits, `design_action: "preview"` for the offline canvas, then
+`"compile"` as a dry run before `write: true`. Results stay small; never resend the document. The `game-ui-pipeline`
+skill's `references/design-documents.md` has the format and the starter library.
+
 For a whole interface (several screens, a reference style, generated or uploaded art), follow the `game-ui-pipeline`
 skill: one style spec and asset registry under `assets/ui/`, an asset plan the owner approves (recorded, item by
 item) before anything paid is generated, modals handled by the emitted controller (`emit_controller: true`, a
