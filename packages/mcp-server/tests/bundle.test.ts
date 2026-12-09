@@ -143,7 +143,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       assert.match((stripped.content as Array<{ text: string }>)[0]!.text, /1 block\(s\)/);
       const worldPresets = await client.callTool({ name: "world_build", arguments: { mode: "presets" } });
-      assert.match((worldPresets.content as Array<{ text: string }>)[0]!.text, /World presets: 10 biomes, 8 lighting moods, 20 3D node kinds/);
+      assert.match((worldPresets.content as Array<{ text: string }>)[0]!.text, /World presets: 10 biomes, 11 lighting moods, 21 3D node kinds/);
       const worldLighting = await client.callTool({
         name: "world_build",
         arguments: { mode: "lighting", lighting: "cyberpunk-night" },

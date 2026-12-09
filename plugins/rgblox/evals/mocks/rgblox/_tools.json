@@ -529,7 +529,7 @@
     },
     {
       "name": "model_build",
-      "description": "Build micro-detailed 3D Roblox models (20 node kinds incl. voxel, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with 14-rule spatial QA, inspect existing models, or list presets.",
+      "description": "Build micro-detailed 3D Roblox models (21 node kinds incl. voxel and recorded PBR meshes, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with spatial and mesh QA graded A-F, inspect existing models, list presets, or write high-fidelity mesh assets (chest, dungeon kit, wolf: OBJ/GLB + 2K PBR maps) and record their uploaded ids.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -538,12 +538,13 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), inspect (.model.json QA), or presets.",
+            "description": "build (default), inspect (.model.json QA), presets, or meshes (list, write, record or import mesh assets under assets/meshes).",
             "type": "string",
             "enum": [
               "build",
               "inspect",
-              "presets"
+              "presets",
+              "meshes"
             ]
           },
           "template": {
@@ -602,6 +603,30 @@
           },
           "file": {
             "description": "Existing .model.json path inside project (for mode=inspect).",
+            "type": "string"
+          },
+          "mesh_asset": {
+            "description": "Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes.",
+            "type": "string"
+          },
+          "record": {
+            "description": "mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "map_size": {
+            "description": "mode=meshes write: PBR map size, a power of two 64-4096 (default 2048).",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "report": {
+            "description": "mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets).",
             "type": "string"
           }
         },
@@ -829,7 +854,7 @@
             ]
           },
           "lighting": {
-            "description": "Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel.",
+            "description": "Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night.",
             "type": "string",
             "enum": [
               "golden-hour",
@@ -839,7 +864,10 @@
               "cozy-dusk",
               "arctic-crisp",
               "volcanic-ember",
-              "glam-pastel"
+              "glam-pastel",
+              "lookdev-stage",
+              "cinematic-day",
+              "moody-night"
             ]
           },
           "world": {
