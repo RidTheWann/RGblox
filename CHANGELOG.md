@@ -20,6 +20,20 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`, `portal`, `gauge`, `bucket`,
   `trident`, `basketball`. Each has a native form, all 9 atlas finishes and, for content icons, a 3D model for
   `render`.
+- **Icons**: 102 more original icons, stages 3 to 5 of ADR-034: every remaining distinct subject of the reference
+  catalogue except brand logos (246 in all, 182 extended; the whole set fits one atlas at `icon_cell` 64). System:
+  `caret-up`, `caret-down`, `caret-left`, `caret-right`, `back`, `expand`, `collapse`, `click`, `music-off`,
+  `exclamation`, `skip-next`, `skip-back`, `rewind`, `fast-forward`, `chevrons-up`, `chevrons-down`, `user-plus`,
+  `user-minus`, `users`. Content: `token`, `basket`, `backpack`, `sneaker`, `tag`, `eraser`, `scroll`, `rating`,
+  `fuel-can`, `arrow`, `color-wheel`, `spring`, `boombox`, `ammo`, `bulb-off`, `grass`, `branch`, `paint-can`,
+  `computer`, `keycap`, `mouse`, `fire-badge`, `storm`, `tablet`, `dash`, `lucky-block`, `dog`, `banana-peel`,
+  `chess-king`, `chess-queen`, `chess-rook`, `chess-knight`, `chess-bishop`, `chess-pawn`, `prism`, `barn`, `hand`,
+  `point`, `avatar`, `hoop`, `cone`, `hay-bale`, `rebirth`, `clapperboard`, `helicopter`, `thumbs-down`, `team`,
+  `scissors`, `atom`, `fist`, `ruby`, `topaz`, `net`, `marshmallow`, `ore`, `circus`, `tape`, `saber`, `bamboo`,
+  `bed`, `tip-jar`, `snowball`, `calculator`, `seeds`, `tire`, `train`, `locomotive`, `glass`, `energy-drink`,
+  `water-gun`, `paint-roller`, `remote`, `canoe`, `sticky-note`, `football`, `bowl`, `kettlebell`, `satellite-dish`,
+  `tennis-ball`, `screw`, `boomerang`, `toilet`, `galaxy`. Each has a native form, all 9 atlas finishes and, for
+  content icons, a 3D model for `render`.
 - How the new icons look in Studio is unverified.
 
 ## 0.4.0 (2026-12-08)

@@ -1,6 +1,6 @@
 # Icons (`gui_build`)
 
-144 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library): the 64 core icons and 80
+246 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library): the 64 core icons and 182
 extended ones (ADR-034). `gui_build` with
 `mode: "icons"` lists them.
 
@@ -14,19 +14,31 @@ extended ones (ADR-034). `gui_build` with
   `trophy`, `clock`, `gift`, `bag`, `cart`, `flag`, `paw`, `star`, `bolt`, `flame`, `egg`, `skull`, `dice`, `crate`,
   `clover`, `book`, `cash`, `rocket`, `gamepad`, `car`, `wheel`, `bell`, `pin`, `hourglass`, `pickaxe`, `bomb`,
   `mail`, `face`.
-- **Extended system**: `unlock`, `edit`, `save`, `chat`, `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`.
+- **Extended system**: `unlock`, `edit`, `save`, `chat`, `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`,
+  `caret-up`, `caret-down`, `caret-left`, `caret-right`, `back`, `expand`, `collapse`, `click`, `music-off`,
+  `exclamation`, `skip-next`, `skip-back`, `rewind`, `fast-forward`, `chevrons-up`, `chevrons-down`, `user-plus`,
+  `user-minus`, `users`.
 - **Extended content**: `apple`, `banana`, `tree`, `rock`, `cloud`, `sun`, `moon`, `snowflake`, `droplet`, `axe`,
-  `hammer`, `bow`, `swords`, `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`, `credit-card`,
-  `gold-bar`, `target`, `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`, `map`, `castle`,
-  `balloon`, `lantern`, `ball`, `fish`, `compass`, `binoculars`, `safe`, `feather`, `ice`, `party-popper`, `joystick`,
-  `log`, `sparkles`, `bone`, `explosion`, `palette`, `hard-hat`, `flower`, `leaf`, `cactus`, `paint-brush`, `pants`,
-  `anchor`, `teddy`, `wallet`, `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`,
-  `portal`, `gauge`, `bucket`, `trident`, `basketball`.
+  `hammer`, `bow`, `swords`, `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`,
+  `credit-card`, `gold-bar`, `target`, `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`,
+  `map`, `castle`, `balloon`, `lantern`, `ball`, `fish`, `compass`, `binoculars`, `safe`, `feather`, `ice`,
+  `party-popper`, `joystick`, `log`, `sparkles`, `bone`, `explosion`, `palette`, `hard-hat`, `flower`, `leaf`,
+  `cactus`, `paint-brush`, `pants`, `anchor`, `teddy`, `wallet`, `battery`, `watch`, `tornado`, `ghost`, `dna`,
+  `crystal-ball`, `signpost`, `dumbbell`, `portal`, `gauge`, `bucket`, `trident`, `basketball`, `token`, `basket`,
+  `backpack`, `sneaker`, `tag`, `eraser`, `scroll`, `rating`, `fuel-can`, `arrow`, `color-wheel`, `spring`, `boombox`,
+  `ammo`, `bulb-off`, `grass`, `branch`, `paint-can`, `computer`, `keycap`, `mouse`, `fire-badge`, `storm`, `tablet`,
+  `dash`, `lucky-block`, `dog`, `banana-peel`, `chess-king`, `chess-queen`, `chess-rook`, `chess-knight`,
+  `chess-bishop`, `chess-pawn`, `prism`, `barn`, `hand`, `point`, `avatar`, `hoop`, `cone`, `hay-bale`, `rebirth`,
+  `clapperboard`, `helicopter`, `thumbs-down`, `team`, `scissors`, `atom`, `fist`, `ruby`, `topaz`, `net`,
+  `marshmallow`, `ore`, `circus`, `tape`, `saber`, `bamboo`, `bed`, `tip-jar`, `snowball`, `calculator`, `seeds`,
+  `tire`, `train`, `locomotive`, `glass`, `energy-drink`, `water-gun`, `paint-roller`, `remote`, `canoe`,
+  `sticky-note`, `football`, `bowl`, `kettlebell`, `satellite-dish`, `tennis-ball`, `screw`, `boomerang`, `toilet`,
+  `galaxy`.
 
 Extended icons work everywhere core icons do. An atlas holds them only when `icons` names them: without `icons` it
 renders the 64 core icons, all that fit one sheet at 128 px cells. A game that uses extended icons renders its own
-list (up to 64 at `icon_cell` 128, 100 at 96, 256 at 64); an icon missing from the uploaded atlas draws natively with
-`icon-atlas-missing`.
+list (up to 64 at `icon_cell` 128, 100 at 96, 256 at 64: the whole set fits one 64 px sheet); an icon missing from
+the uploaded atlas draws natively with `icon-atlas-missing`.
 
 An unknown name is the warning `unknown-icon` with the closest name; the icon is left out, the build goes on.
 
