@@ -244,6 +244,16 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Class B proposals (dry runs without the compiled tree, push confirmed from the diff, shared parameter text,
   `compact_prompt` guidance) measured by the evals the owner approves
 
+## Phase 18: design documents (ADR-037)
+
+- [x] Research (`docs/research/2026-12-09-design-documents.md`) and ADR-037
+- [x] `rgblox-design/1` schema, resolver, shared layout engine, compile mapping, 16 design QA rules with failing and
+  passing fixtures, `gui_build mode: "design"` within the token budget
+- [x] Offline HTML preview and contact sheets reviewed before and after (`scripts/design-review.mjs`)
+- [x] Starter library and three demos at grade A in every mode and frame; each restyles by modes alone
+- [x] Design runtime tested on the Lune engine mock (26 checks)
+- [ ] Design runtime checked in Studio (VERIFY step 26)
+
 ## Readiness gate
 
 - [x] All P0 items done
