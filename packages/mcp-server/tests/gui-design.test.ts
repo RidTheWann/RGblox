@@ -192,10 +192,10 @@ function recompress(png: Buffer, level: number): Buffer {
 }
 
 describe("icon set (ADR-013)", () => {
-  it("has 178 original icons: 56 one-colour system icons and 122 coloured content icons, 64 of them the core set", () => {
-    assert.equal(ICON_NAMES.length, 178);
+  it("has 212 original icons: 56 one-colour system icons and 156 coloured content icons, 64 of them the core set", () => {
+    assert.equal(ICON_NAMES.length, 212);
     assert.equal(SYSTEM_ICON_NAMES.length, 56);
-    assert.equal(CONTENT_ICON_NAMES.length, 122);
+    assert.equal(CONTENT_ICON_NAMES.length, 156);
     assert.equal(new Set(ICON_NAMES).size, ICON_NAMES.length);
     // The core set is the ADR-013 set, unchanged and first; the extended set (ADR-034) follows it.
     assert.equal(CORE_ICON_NAMES.length, 64);
@@ -449,12 +449,12 @@ describe("icon atlas", () => {
 
   it("adds extended icons only when named: the whole set fits one 64 px sheet", () => {
     const extended = ICON_NAMES.filter((n) => !CORE_ICON_NAMES.includes(n));
-    assert.equal(extended.length, 114);
+    assert.equal(extended.length, 148);
     const plan = planIconAtlas({ icons: extended.slice(0, 100), cell: 96 });
     assert.equal(plan.names.length, 100);
     assert.deepEqual(plan.size, [960, 960]);
-    assert.throws(() => planIconAtlas({ icons: [...ICON_NAMES] }), /178 icons do not fit one 1024px atlas at cell 128 \(max 64\)/);
-    assert.equal(planIconAtlas({ icons: [...ICON_NAMES], cell: 64 }).names.length, 178);
+    assert.throws(() => planIconAtlas({ icons: [...ICON_NAMES] }), /212 icons do not fit one 1024px atlas at cell 128 \(max 64\)/);
+    assert.equal(planIconAtlas({ icons: [...ICON_NAMES], cell: 64 }).names.length, 212);
   });
 
   it("writes one well-formed 24-unit SVG per icon", () => {
@@ -819,12 +819,12 @@ describe("3d icon finish", () => {
     assert.deepEqual(right(renderIcon(def, 64, { form: true })), [0x4f, 0x7f, 0xd9]);
   });
 
-  it("marks the baked-in shading of heart, potion and bag as tone, and the dice, crate and ice drawings as isometric", () => {
+  it("marks the baked-in shading of heart, potion and bag as tone, and the dice, crate, ice and lucky-block drawings as isometric", () => {
     const toneAt = (name: string) => (ICONS[name]!.raster ?? ICONS[name]!.layers).flatMap((l, i) => (l.tone ? [i] : []));
     assert.deepEqual(toneAt("heart"), [3, 4]);
     assert.deepEqual(toneAt("potion"), [2]);
     assert.deepEqual(toneAt("bag"), [1]);
-    assert.deepEqual(ICON_NAMES.filter((n) => ICONS[n]!.iso), ["dice", "crate", "ice"]);
+    assert.deepEqual(ICON_NAMES.filter((n) => ICONS[n]!.iso), ["dice", "crate", "ice", "lucky-block"]);
   });
 });
 
@@ -1142,12 +1142,12 @@ describe("icons in gui_build", () => {
     try {
       const res = parseResult(await toolCaller(dir)("gui_build", { mode: "icons" }));
       assert.equal(res.isError, false, res.summary);
-      assert.match(res.summary, /178 icons .* the 64 core ones/);
+      assert.match(res.summary, /212 icons .* the 64 core ones/);
       assert.match(res.summary, /renders 64 as a 3d atlas/);
       assert.equal(res.data.dry_run, true);
       assert.equal((res.data.system as string[]).length, 56);
-      assert.equal((res.data.content as string[]).length, 122);
-      assert.equal((res.data.extended as string[]).length, 114);
+      assert.equal((res.data.content as string[]).length, 156);
+      assert.equal((res.data.extended as string[]).length, 148);
       assert.ok((res.data.extended as string[]).includes("piggy-bank"));
       assert.deepEqual(res.data.files, { png: "assets/ui/icons/icons.png", manifest: "assets/ui/icons/icons.json", svg_dir: "assets/ui/icons/icons" });
       assert.deepEqual(res.data.atlas, { status: "not-rendered" });
