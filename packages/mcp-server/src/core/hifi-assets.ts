@@ -29,6 +29,7 @@ import {
   meshToObj,
   newMesh,
   norm,
+  objToMesh,
   prismMesh,
   readGlb,
   renderContactSheet,
@@ -784,7 +785,7 @@ function layoutInstances(name: HifiAssetName, parts: PartDef[]): Array<{ mesh: M
 }
 
 /** QA of an asset's files: budgets, texel density, topology, UVs, GLB attributes, maps; graded like the other QA. */
-export function qaHifiFiles(def: AssetDef, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName, Uint8Array>>, prefix: string): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
+export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" | "trim">, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName, Uint8Array>>, prefix: string): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
   const issues: FileIssue[] = [];
   const cls = MESH_CLASSES[def.class];
   for (const p of parts) {
@@ -947,4 +948,100 @@ export function hifiLayout(name: HifiAssetName): { name: string; streamingMode?:
   const def = HIFI_ASSETS[name];
   if (!def) throw new Error(`unknown mesh asset ${String(name)} (${HIFI_ASSET_NAMES.join(", ")})`);
   return def.layout();
+}
+
+export const REPORT_FORMAT = "rgblox-mesh-report/1";
+
+/** A mesh-pipeline report (the Blender scripts of the mesh-pipeline skill write it next to the files). */
+export interface MeshReport {
+  format: typeof REPORT_FORMAT;
+  asset: string;
+  description?: string;
+  class: MeshClass;
+  /** Size of the baked maps. */
+  map_size: number;
+  /** Files relative to assets/meshes/. */
+  parts: Array<{ name: string; obj: string; glb: string; pivot?: MeshPivot; decorative?: boolean; metallic?: boolean; collision?: MeshPartEntry["collision"] }>;
+  maps: Record<MapName, string>;
+}
+
+const ASSET_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
+const PART_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
+
+/**
+ * The manifest entry of an externally made asset (mesh-pipeline report): statistics and QA from its own files, so it
+ * is held to the same budgets, density and topology rules as the generated ones. Ids recorded for unchanged files
+ * survive.
+ */
+export function importHifiReport(report: MeshReport, read: (rel: string) => Uint8Array | undefined, previous?: HifiManifest): { name: string; entry: MeshAssetEntry; dropped: string[] } {
+  if (report?.format !== REPORT_FORMAT) throw new Error(`not a ${REPORT_FORMAT} report`);
+  const name = String(report.asset);
+  if (!ASSET_NAME.test(name)) throw new Error(`asset name ${JSON.stringify(name)} must be lowercase letters, digits and hyphens`);
+  if ((HIFI_ASSET_NAMES as readonly string[]).includes(name)) throw new Error(`${name} is a generated asset; pick another name for an imported one`);
+  const cls = MESH_CLASSES[report.class] ? report.class : undefined;
+  if (!cls) throw new Error(`class must be one of ${Object.keys(MESH_CLASSES).join(", ")}`);
+  const size = Number(report.map_size);
+  if (!(size >= 64 && size <= 4096 && (size & (size - 1)) === 0)) throw new Error(`map_size ${report.map_size} must be a power of two from 64 to 4096`);
+  if (!Array.isArray(report.parts) || !report.parts.length) throw new Error("the report lists no parts");
+  const need = (rel: string): Uint8Array => {
+    const b = read(String(rel));
+    if (!b) throw new Error(`${rel} is missing (paths are relative to assets/meshes)`);
+    return b;
+  };
+  const def = { class: cls, mapping: "atlas" as const, mapSize: size };
+  const old = previous?.assets[name];
+  const dropped: string[] = [];
+  const keep = <T extends { sha256: string; id?: string; recordedSha?: string }>(e: T, was: T | undefined, key: string): T => {
+    if (was?.id) {
+      if (was.recordedSha === e.sha256) { e.id = was.id; e.recordedSha = e.sha256; } else dropped.push(key);
+    }
+    return e;
+  };
+  const parts: Record<string, MeshPartEntry> = {};
+  const qaParts: Array<{ name: string; mesh: Mesh; glb: Uint8Array }> = [];
+  for (const p of report.parts) {
+    if (!PART_NAME.test(String(p.name)) || parts[p.name]) throw new Error(`part name ${JSON.stringify(p.name)} must be unique lowercase letters, digits and hyphens`);
+    const obj = need(p.obj), glb = need(p.glb);
+    const { mesh } = objToMesh(p.name, Buffer.from(obj).toString("utf8"));
+    const st = meshStats(mesh, size);
+    parts[p.name] = keep({
+      obj: p.obj,
+      glb: p.glb,
+      sha256: sha256(obj, glb),
+      triangles: st.triangles,
+      vertices: st.vertices,
+      size: st.size,
+      bounds: st.bounds,
+      texelDensity: st.texelDensity,
+      pivot: p.pivot ?? "base-center",
+      decorative: p.decorative ?? false,
+      metallic: p.metallic ?? false,
+      collision: p.collision ?? "Hull",
+    }, old?.parts[p.name], p.name);
+    qaParts.push({ name: p.name, mesh, glb });
+  }
+  const maps = {} as Record<MapName, MapEntry>;
+  const bytes: Partial<Record<MapName, Uint8Array>> = {};
+  for (const k of MAP_NAMES) {
+    const file = report.maps?.[k];
+    if (!file) throw new Error(`the report has no ${k} map`);
+    bytes[k] = need(file);
+    maps[k] = keep({ file, sha256: sha256(bytes[k]!), size }, old?.maps[k], k);
+  }
+  const qa = qaHifiFiles(def, qaParts, bytes, `${name}/`);
+  return {
+    name,
+    entry: {
+      description: report.description ?? `${name} (imported from a mesh-pipeline report)`,
+      class: cls,
+      mapping: "atlas",
+      nominalMapSize: size,
+      mapSize: size,
+      texelTarget: MESH_CLASSES[cls].texel,
+      parts,
+      maps,
+      qa: { grade: qa.grade, score: qa.score, issues: qa.issues },
+    },
+    dropped,
+  };
 }

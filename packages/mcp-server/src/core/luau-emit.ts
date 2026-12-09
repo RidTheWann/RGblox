@@ -212,6 +212,14 @@ export function resolveAssetFormat(
   return "model.json";
 }
 
+const SURFACE_MAPS = ["ColorMap", "MetalnessMap", "NormalMap", "RoughnessMap"] as const;
+
+/** The number of an `rbxassetid://<n>` content id, or undefined. */
+function assetNumber(v: unknown): string | undefined {
+  const m = typeof v === "string" ? /^rbxassetid:\/\/(\d{1,20})$/.exec(v) : null;
+  return m ? m[1] : undefined;
+}
+
 /** `.Name` for identifiers, `["Name"]` otherwise. */
 function luauIndex(key: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
@@ -234,17 +242,34 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
   const refIds = new Map<string, string>();
   const refLinks: Array<{ varName: string; prop: string; id: string }> = [];
   const kept = new Set<string>();
-  const emitNode = (node: RojoModelNode, depth: number, parentVar?: string): string => {
+  let usesAssetService = false;
+  const emitNode = (node: RojoModelNode, depth: number, parentVar?: string, inMesh = false): string => {
     idx += 1;
     const varName = `n${idx}`;
     const ind = "\t".repeat(depth);
-    // Typed `any` so property writes need no cast: a line that starts with `(` after a statement is a Luau syntax
-    // error ("ambiguous syntax"), which is how earlier builders failed to parse.
-    lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node.className)})`);
+    // Recorded meshes (ADR-035): scripts cannot write MeshId or SurfaceAppearance maps, so a MeshPart tagged
+    // RGbloxMesh and its SurfaceAppearance are created by AssetService from their asset ids.
+    const meshNum = node.className === "MeshPart" && node.attributes?.RGbloxMesh !== undefined ? assetNumber(node.properties?.MeshId) : undefined;
+    const maps = inMesh && node.className === "SurfaceAppearance" ? SURFACE_MAPS.filter((k) => assetNumber(node.properties?.[k]) !== undefined) : [];
+    const skip = new Set<string>();
+    if (meshNum !== undefined) {
+      usesAssetService = true;
+      const opts = ["CollisionFidelity", "RenderFidelity"].filter((k) => node.properties?.[k] !== undefined).map((k) => `${k} = ${fmtValue(k, node.properties![k], "MeshPart")}`);
+      lines.push(`${ind}local ${varName}: any = AssetService:CreateMeshPartAsync(Content.fromAssetId(${meshNum}), { ${opts.join(", ")} })`);
+      for (const k of ["MeshId", "CollisionFidelity", "RenderFidelity"]) skip.add(k);
+    } else if (maps.length) {
+      usesAssetService = true;
+      lines.push(`${ind}local ${varName}: any = AssetService:CreateSurfaceAppearanceAsync({ ${maps.map((k) => `${k} = Content.fromAssetId(${assetNumber(node.properties![k])})`).join(", ")} })`);
+      for (const k of maps) skip.add(k);
+    } else {
+      // Typed `any` so property writes need no cast: a line that starts with `(` after a statement is a Luau syntax
+      // error ("ambiguous syntax"), which is how earlier builders failed to parse.
+      lines.push(`${ind}local ${varName}: any = Instance.new(${JSON.stringify(node.className)})`);
+    }
     if (node.name) lines.push(`${ind}${varName}.Name = ${JSON.stringify(node.name)}`);
 
     if (node.properties) {
-      const propKeys = Object.keys(node.properties).sort();
+      const propKeys = Object.keys(node.properties).filter((k) => !skip.has(k)).sort();
       for (const k of propKeys) {
         const expr = fmtValue(k, node.properties[k], node.className);
         if (expr !== undefined) {
@@ -271,7 +296,7 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
 
     for (const child of node.children ?? []) {
       lines.push(`${ind}do`);
-      emitNode(child, depth + 1, varName);
+      emitNode(child, depth + 1, varName, meshNum !== undefined);
       lines.push(`${ind}end`);
     }
 
@@ -285,6 +310,7 @@ export function emitLuauBuilder(root: RojoModelNode, headerComment?: string): st
   const links = refLinks.filter((link) => refIds.has(link.id) && /^[A-Za-z0-9_]+$/.test(link.prop));
   for (const link of links) lines.push(`\trefs.${link.varName}${luauIndex(link.prop)} = refs.${refIds.get(link.id)}`);
   if (kept.size > 0) lines.splice(bodyStart, 0, "\tlocal refs: { [string]: any } = {}");
+  if (usesAssetService) lines.splice(bodyStart, 0, '\tlocal AssetService = game:GetService("AssetService")');
   lines.push(`\t${rootVar}.Parent = parent`);
   lines.push(`\treturn ${rootVar}`);
   lines.push("end");
