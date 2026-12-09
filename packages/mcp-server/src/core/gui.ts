@@ -304,6 +304,10 @@ export interface GuiLayoutSpec {
   horizontalAlignment?: "Left" | "Center" | "Right";
   verticalAlignment?: "Top" | "Center" | "Bottom";
   wraps?: boolean;
+  /** Gap between items in pixels (design documents, ADR-037); replaces the scale `padding` when given. */
+  gap?: number;
+  /** Spread items along the fill direction with equal space between them (UIListLayout HorizontalFlex/VerticalFlex). */
+  spaceBetween?: boolean;
 }
 
 export interface GuiItemSpec {
@@ -412,6 +416,20 @@ export interface GuiNode {
   icon?: string;
   /** Colour of one-colour (system) icons; default the text colour of the surface they sit on. */
   iconColor?: string;
+  // Design-document fields (ADR-037): pixel padding, flex fill, an explicit shadow and attributes for the runtime.
+  /** UIPadding in pixels: top, right, bottom, left. */
+  paddingPx?: [number, number, number, number];
+  /** Take the free space along the parent list's fill direction (UIFlexItem FlexMode Fill). */
+  flexFill?: boolean;
+  /** An explicit UIShadow (pixels) in place of the style's. */
+  shadow?: { color: string; transparency: number; blur: number; offset: [number, number] };
+  attributes?: Record<string, string | number | boolean>;
+  /** Buttons and inputs: only the corner and the given stroke, none of the style's fills, gloss or shadow. */
+  plain?: boolean;
+  /** UIStroke transparency of a frame's or plain surface's own stroke. */
+  strokeTransparency?: number;
+  /** Wrap text (default true). */
+  textWrapped?: boolean;
   children?: GuiNode[];
 }
 
@@ -436,6 +454,10 @@ export interface GuiBlueprint {
   multiplier?: [string, string];
   children?: GuiNode[];
   emitController?: boolean;
+  /** Gamepad focus on start, instead of the template's default (design documents: menus yes, HUDs no). */
+  focusOnStart?: boolean;
+  /** The controller also runs design-document modes, states, actions and responsive views (ADR-037). */
+  designRuntime?: boolean;
 }
 
 export interface GuiIssue {
@@ -491,6 +513,8 @@ export interface CompileGuiOptions {
   atlasStale?: boolean;
   /** The manifest on disk is malformed (path and reason): no atlas is used, and QA says why. */
   atlasError?: string;
+  /** Findings from outside the compiler (design documents, ADR-037) that count toward the grade. */
+  extraIssues?: GuiIssue[];
 }
 
 /** What one compile collects while it walks the blueprint. */
@@ -708,10 +732,11 @@ function makeLayoutNode(spec: GuiLayoutSpec): RojoModelNode {
     FillDirection: { Enum: spec.direction ?? "Vertical" },
     HorizontalAlignment: { Enum: spec.horizontalAlignment ?? "Center" },
     VerticalAlignment: { Enum: spec.verticalAlignment ?? "Top" },
-    Padding: { UDim: [round4(spec.padding ?? 0.03), 0] },
+    Padding: { UDim: spec.gap !== undefined ? [0, Math.round(spec.gap)] : [round4(spec.padding ?? 0.03), 0] },
     SortOrder: { Enum: "LayoutOrder" },
   };
   if (spec.wraps) props.Wraps = true;
+  if (spec.spaceBetween) props[(spec.direction ?? "Vertical") === "Horizontal" ? "HorizontalFlex" : "VerticalFlex"] = { Enum: "SpaceBetween" };
   return { name: "UIListLayout", className: "UIListLayout", properties: props };
 }
 
@@ -754,7 +779,7 @@ function makeTextProps(
     TextColor3: color3Val(node.textColor, defaults.color ?? tokens.text),
     Font: { Enum: fontFor(node, tokens, defaults.font ?? tokens.bodyFont) },
     TextScaled: scaled,
-    TextWrapped: true,
+    TextWrapped: node.textWrapped ?? true,
     TextXAlignment: { Enum: node.textX ?? defaults.xAlign ?? "Center" },
     TextYAlignment: { Enum: node.textY ?? defaults.yAlign ?? "Center" },
   };
@@ -1207,6 +1232,30 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     target.children ??= [];
     if (node.layout) target.children.push(makeLayoutNode(node.layout));
     if (node.padding !== undefined) target.children.push(makePadding(node.padding));
+    if (node.paddingPx) {
+      const [t, r, b, l] = node.paddingPx;
+      target.children.push({
+        name: "UIPadding",
+        className: "UIPadding",
+        properties: { PaddingTop: { UDim: [0, Math.round(t)] }, PaddingRight: { UDim: [0, Math.round(r)] }, PaddingBottom: { UDim: [0, Math.round(b)] }, PaddingLeft: { UDim: [0, Math.round(l)] } },
+      });
+    }
+    if (node.flexFill) target.children.push({ name: "UIFlexItem", className: "UIFlexItem", properties: { FlexMode: { Enum: "Fill" } } });
+    if (node.shadow) {
+      const sh = node.shadow;
+      target.children.push({
+        name: "UIShadow",
+        className: "UIShadow",
+        properties: {
+          Color: color3Val(sh.color, "#000000"),
+          Transparency: round4(sh.transparency),
+          BlurRadius: { UDim: [0, Math.round(sh.blur)] },
+          Offset: udim2Scale(0, 0, Math.round(sh.offset[0]), Math.round(sh.offset[1])),
+          ShowBehindParent: false,
+        },
+      });
+    }
+    if (node.attributes) target.attributes = { ...node.attributes };
     if (node.aspectRatio !== undefined) target.children.push(makeAspect(node.aspectRatio));
     if (node.minSize || node.maxSize) target.children.push(makeSizeConstraint(node.minSize, node.maxSize));
     if (isText && (node.textScaled ?? true)) {
@@ -1235,6 +1284,9 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
   const ownRadius = (desired = R): number => (node.cornerRadius !== undefined ? Math.max(0, Math.round(node.cornerRadius)) : fitRadius(state, desired));
   const hasLayout = Boolean(node.layout);
   const strokeIn = node.strokeColor !== undefined || node.strokeThickness !== undefined ? { color: node.strokeColor, thickness: node.strokeThickness } : undefined;
+  /** A plain surface (design documents, ADR-037): its corner and its own stroke only. */
+  const plainDeco = (r: number): RojoModelNode[] =>
+    node.strokeColor !== undefined && node.strokeThickness !== undefined ? [makeCorner(r), makeStroke(node.strokeColor, node.strokeThickness, node.strokeTransparency)] : [makeCorner(r)];
 
   // --- Composite Components (ForgeGUI Kits) ---
   if (kind === "header") {
@@ -1843,6 +1895,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         layout: hasLayout,
         image: Boolean(node.nineSlice),
         stroke: strokeIn,
+        noShadow: node.shadow !== undefined,
         gradient:
           node.gradient === false
             ? false
@@ -1888,7 +1941,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
         className: cls,
         properties: props,
         // A leading icon row lays the button's children out, so it gets no gloss frame.
-        children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image }),
+        children: node.plain ? plainDeco(r) : decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout || row, image, noShadow: node.shadow !== undefined }),
       };
       const label: RojoModelNode | undefined = iconOnly
         ? undefined
@@ -1914,7 +1967,7 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       name: node.name || "Button",
       className: cls,
       properties: props,
-      children: decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout }),
+      children: node.plain ? plainDeco(r) : decorate(tokens, "control", { fill: bgHex, radius: r, stroke: strokeIn, layout: hasLayout, noShadow: node.shadow !== undefined }),
     };
     return attachModifiers(btn, true, true, r);
   }
@@ -1945,6 +1998,10 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
       children: [makeCorner(inputR)],
     };
     // A text field keeps a visible edge even in strokeless styles.
+    if (node.plain) {
+      box.children = plainDeco(inputR);
+      return attachModifiers(box, true, false, inputR);
+    }
     const edge = styleStroke(tokens, "card", {
       color: node.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : undefined),
       thickness: node.strokeThickness,
@@ -2025,6 +2082,8 @@ function compileGuiNode(node: GuiNode, tokens: GuiThemeTokens, state: BuildState
     properties: baseProps(tokens.surface, node.bg ? node.bgAlpha ?? 0 : 1),
   };
   if (node.cornerRadius !== undefined) frame.children = [makeCorner(node.cornerRadius)];
+  // Only design documents give a frame a stroke (ADR-037); the templates' frames have none.
+  if (node.strokeColor !== undefined && node.strokeThickness !== undefined) (frame.children ??= []).push(makeStroke(node.strokeColor, node.strokeThickness, node.strokeTransparency));
   return attachModifiers(frame, false, false, node.cornerRadius);
 }
 
@@ -3425,7 +3484,9 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
           message: "Top-level GUI container uses pure pixel Offset sizing; use scale UDim2 + constraints",
         });
       }
-      if ((sx >= 0.35 && sy >= 0.35) && !aspectNode && !sizeConstraintNode) {
+      // A layer that draws nothing (no fill, stroke, gradient, shadow or image) cannot look stretched (ADR-037).
+      const drawsNothing = props.BackgroundTransparency === 1 && !IMAGE_CLASSES.has(n.className) && !children.some((c) => c.className === "UIStroke" || c.className === "UIGradient" || c.className === "UIShadow");
+      if ((sx >= 0.35 && sy >= 0.35) && !aspectNode && !sizeConstraintNode && !drawsNothing) {
         issues.push({
           severity: "warning",
           code: "missing-aspect-constraint",
@@ -3704,7 +3765,7 @@ export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions =
   implicitEnums(model);
   fontFaces(model);
 
-  const qa = analyzeGui(model, iconIssuesFor(state, screenName, opts));
+  const qa = analyzeGui(model, [...iconIssuesFor(state, screenName, opts), ...(opts.extraIssues ?? [])]);
   const out: CompiledGui = {
     theme: themeName,
     tokens,
@@ -3716,7 +3777,10 @@ export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions =
   if (rawBlueprint.emitController) {
     // Menus take gamepad focus on start; HUDs never (focus there takes the thumbstick from the character), and
     // screens with a modal focus inside it when it opens.
-    out.controller = generateGuiController(screenName, { focusOnStart: rawBlueprint.template !== undefined && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template) });
+    out.controller = generateGuiController(screenName, {
+      focusOnStart: rawBlueprint.focusOnStart ?? (rawBlueprint.template !== undefined && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template)),
+      ...(rawBlueprint.designRuntime ? { design: true } : {}),
+    });
   }
   return out;
 }

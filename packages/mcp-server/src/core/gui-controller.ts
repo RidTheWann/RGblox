@@ -8,7 +8,197 @@
 export interface GuiControllerOptions {
   /** Put the first button in gamepad focus when the screen starts: for menus, never for a HUD (focus takes the stick). */
   focusOnStart?: boolean;
+  /** Also run design-document modes, component states, prototype actions and responsive views (ADR-037). */
+  design?: boolean;
 }
+
+/** The design-document runtime (ADR-037), inside attach(): it reads only the attributes gui_build wrote. */
+const DESIGN_RUNTIME = `	-- Design documents (ADR-037): modes, component states, prototype actions and responsive views, all read from
+	-- attributes gui_build wrote. Game code switches the mode with screen:SetAttribute("RGbloxMode", "<mode>").
+	local function decode(value: any): { [string]: any }
+		if type(value) ~= "string" then
+			return {}
+		end
+		local ok, out = pcall(HttpService.JSONDecode, HttpService, value)
+		return if ok and type(out) == "table" then out else {}
+	end
+	local modes = decode(screen:GetAttribute("RGbloxModes"))
+	local stateInfo = HOVER_INFO
+	local motion = decode(screen:GetAttribute("RGbloxMotion"))
+	if type(motion.seconds) == "number" and type(motion.easing) == "string" then
+		local found, style = pcall(function(): any
+			return (Enum.EasingStyle :: any)[motion.easing]
+		end)
+		if found and style then
+			stateInfo = TweenInfo.new(motion.seconds, style, Enum.EasingDirection.Out)
+		end
+	end
+
+	local function tokenColor(name: string): Color3?
+		local mode = screen:GetAttribute("RGbloxMode")
+		local set = if type(mode) == "string" then modes[mode] else nil
+		local hex = if type(set) == "table" then set[name] else nil
+		return if type(hex) == "string" then Color3.fromHex(hex) else nil
+	end
+
+	-- Paints inst from { Property = token }; "UIStroke.Color" paints its stroke, "Ink" and "Knock" the parts of a
+	-- native icon (Knock: the cut-outs, in the colour of the surface behind). Tweened when info is given.
+	local function paint(inst: Instance, binds: { [string]: any }, info: TweenInfo?)
+		for prop, name in binds do
+			local color = if type(name) == "string" then tokenColor(name) else nil
+			if color and (prop == "Ink" or prop == "Knock") then
+				for _, part in inst:GetChildren() do
+					if part:IsA("Frame") and (string.sub(part.Name, -5) == "Knock") == (prop == "Knock") then
+						part.BackgroundColor3 = color
+					end
+				end
+				if prop == "Ink" and inst:IsA("ImageLabel") then
+					inst.ImageColor3 = color
+				end
+				continue
+			end
+			local target: Instance? = inst
+			local key = prop
+			local childClass, childProp = string.match(prop, "^(%w+)%.(%w+)$")
+			if childClass and childProp then
+				target = inst:FindFirstChildOfClass(childClass)
+				key = childProp
+			end
+			if color and target then
+				if info then
+					TweenService:Create(target, info, { [key] = color }):Play()
+				else
+					(target :: any)[key] = color
+				end
+			end
+		end
+	end
+
+	local function applyMode()
+		for _, desc in screen:GetDescendants() do
+			local binds = desc:GetAttribute("RGbloxBind")
+			if binds ~= nil then
+				paint(desc, decode(binds), nil)
+			end
+		end
+	end
+
+	local function deviceClass(): string
+		local camera = workspace.CurrentCamera
+		local width = if camera then camera.ViewportSize.X else 1920
+		return if width <= 900 then "phone" elseif width <= 1366 then "tablet" else "desktop"
+	end
+
+	-- Each root child with RGbloxView is one view; RGbloxViewports lists the device classes it serves.
+	local function showViews()
+		local view = screen:GetAttribute("RGbloxView")
+		local device = deviceClass()
+		for _, child in screen:GetChildren() do
+			local name = child:GetAttribute("RGbloxView")
+			if child:IsA("GuiObject") and type(name) == "string" then
+				local serves = child:GetAttribute("RGbloxViewports")
+				child.Visible = name == view
+					and (
+						type(serves) ~= "string"
+						or string.find("," .. serves .. ",", "," .. device .. ",", 1, true) ~= nil
+					)
+			end
+		end
+	end
+
+	local function act(btn: GuiButton, action: string)
+		local verb, arg = string.match(action, "^(%a+):?(.*)$")
+		if verb == "open" then
+			local target = screen:FindFirstChild(arg or "")
+			if target and target:IsA("GuiObject") then
+				target.Visible = true
+			end
+		elseif verb == "close" then
+			for _, m in modals do
+				if btn:IsDescendantOf(m.root) then
+					close(m)
+				end
+			end
+		elseif verb == "navigate" then
+			screen:SetAttribute("RGbloxView", arg)
+		elseif verb == "mode" then
+			screen:SetAttribute("RGbloxMode", arg)
+		end
+	end
+
+	local function wireDesign(btn: GuiButton)
+		-- A disabled instance keeps its baked disabled look and runs no action.
+		if btn:GetAttribute("RGbloxDisabled") == true then
+			return
+		end
+		local action = btn:GetAttribute("RGbloxAction")
+		if type(action) == "string" then
+			table.insert(
+				connections,
+				btn.Activated:Connect(function()
+					act(btn, action)
+				end)
+			)
+		end
+		local states = decode(btn:GetAttribute("RGbloxStates"))
+		if next(states) == nil then
+			return
+		end
+		local base = decode(btn:GetAttribute("RGbloxBind"))
+		-- A state paints over the base binds, so leaving one state (pressed to hover) restores what it changed.
+		local function show(state: string)
+			local look = table.clone(base)
+			local s = states[state]
+			if type(s) == "table" then
+				for prop, name in s do
+					look[prop] = name
+				end
+			end
+			paint(btn, look, stateInfo)
+		end
+		local events: { [string]: RBXScriptSignal } = {
+			hover = btn.MouseEnter,
+			default = btn.MouseLeave,
+			pressed = btn.MouseButton1Down,
+			focused = btn.SelectionGained,
+		}
+		for state, event in events do
+			table.insert(
+				connections,
+				event:Connect(function()
+					show(state)
+				end)
+			)
+		end
+		table.insert(
+			connections,
+			btn.MouseButton1Up:Connect(function()
+				show("hover")
+			end)
+		)
+		table.insert(
+			connections,
+			btn.SelectionLost:Connect(function()
+				show("default")
+			end)
+		)
+	end
+
+	for _, desc in screen:GetDescendants() do
+		if desc:IsA("GuiButton") then
+			wireDesign(desc)
+		end
+	end
+	table.insert(connections, screen:GetAttributeChangedSignal("RGbloxMode"):Connect(applyMode))
+	table.insert(connections, screen:GetAttributeChangedSignal("RGbloxView"):Connect(showViews))
+	local camera = workspace.CurrentCamera
+	if camera then
+		table.insert(connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(showViews))
+	end
+	applyMode()
+	showViews()
+
+`;
 
 export function guiControllerSource(screenName: string, opts: GuiControllerOptions = {}): string {
   const safeName = screenName.replace(/[^A-Za-z0-9_-]/g, "") || "AppGui";
@@ -411,7 +601,7 @@ local function attach(screen: LayerCollector): () -> ()
 		)
 	end
 
-	for _, m in modals do
+${opts.design === true ? DESIGN_RUNTIME : ""}	for _, m in modals do
 		sync(m)
 	end
 	if FOCUS_ON_START and #stack == 0 and screen.Enabled and usingGamepad() then
