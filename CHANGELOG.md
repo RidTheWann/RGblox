@@ -4,7 +4,7 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.5.0 (2026-12-09)
 
 - **Token-saver fast lane** ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): a `ui:`, `3d:`, `w:`, `a:` or
   `fx:` request that fits one of the skill's recipes, or a routine build the user asks to have quickly, goes straight
@@ -13,7 +13,19 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   calls instead of 4 or 5 and 41 to 57 % less context. `sfx:`, Studio writes, deletes, debugging and anything
   ambiguous go the usual way. A plugin cannot lower the session's effort, so the effort stays the user's. Whether
   the lane shortens the wait with a model is not measured yet.
-- **Token budget** ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)): `gui_build`, `model_build`,
+- **GUI**: design documents ([ADR-037](docs/adr/ADR-037-design-documents.md)). `gui_build mode="design"` reads one
+  Figma-style JSON file per interface (`rgblox-design/1`): variables in tiers and modes with aliases, text and effect
+  styles, components with variants and states, instances, auto layout, constraints and prototype actions. It
+  validates, compiles with the existing compiler, QA and controller (16 more design rules in the same A-F grade),
+  inspects one frame or node at a time and writes an offline HTML preview, which is an approximation. Dry runs return
+  summaries, never the compiled tree. A starter library (15 components, 7 modes) and three demos (action HUD, shop and
+  inventory, main menu and settings) ship with the `game-ui-pipeline` skill, each grade A in every mode. Templates and
+  presets build byte-identical output. The runtime (views, modes, states, actions) is tested on a Lune engine mock;
+  how it looks and behaves in Studio is unverified.
+- **Token budget** ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)): `scripts/token-bench.mjs`
+  measures the fixed context and scripted tasks over real MCP, and `tests/token-budget.test.ts` fails when either grows
+  past its recorded budget. `tools/list` is sent without JSON-schema keys that say nothing (31,443 B to 29,446 B, then
+  29,054 B with ADR-037); the same inputs are accepted. `gui_build`, `model_build`,
   `world_build` and `vfx_build` dry runs now return the grade, QA and counts without the compiled `model` tree;
   `write: true` still writes every part. The benchmark's scripted tasks read 66 % fewer result bytes, and their context
   is 9.3 % smaller. The token-saver skill no longer has the model run `compact_prompt` before answering a shorthand;

@@ -472,3 +472,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `AssetService` in Luau; 8 mesh QA rules and a graded model QA; the `mesh-pipeline` Blender skill (25 skills);
   `lookdev-stage`, `cinematic-day` and `moody-night` moods; contact sheets and a Chromium GLB review. No new tool.
   511 tests, 1 skipped where Blender is absent. Studio check: VERIFY step 25.
+- 2026-12-09: Release 0.5.0 at the owner's request (after tag v0.4.0), once #28 and #29 merged: `VERSION`,
+  `package.json` and the Antigravity manifest say `0.5.0`, the Claude Code manifest `0.5.0+<hash>`; `CHANGELOG.md`
+  lists the changes since 0.4.0 (ADR-034 to ADR-038), with the entries #26 and #27 had left out. Headless proof
+  re-recorded. Tag and GitHub release follow the merge, with the owner's approval.

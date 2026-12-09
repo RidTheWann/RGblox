@@ -1,14 +1,25 @@
-# tests 475
-# suites 97
-# pass 475
+# tests 572
+# suites 117
+# pass 571
 # fail 0
 # cancelled 0
-# skipped 0
+# skipped 1
 # node v22.23.5
 ok  adopting an existing place (services mapped to folders)
 ok  committed bundles
+ok  design runtime on the Lune engine mock (ADR-037)
+ok  design documents: schema and resolution (ADR-037)
+ok  design documents: layout engine (ADR-037)
+ok  design documents: compile to Roblox (ADR-037)
+ok  design documents: the 16 design QA rules (ADR-037)
+ok  design documents: the shipped library and demos (ADR-037)
+ok  gui_build mode=design (ADR-037)
+ok  design preview and inspect (ADR-037)
 ok  end-to-end over stdio: MockStudio + Lune
 ok  eval mocks describe the folder the eval starts in
+ok  fast-lane eval mocks are the real builders' answers on the fixture
+ok  token-saver fast lane: every recipe is grade A (ADR-038)
+ok  token-saver fast lane: the table matches the code (ADR-038)
 ok  gui_build controller (modal input isolation, ADR-021)
 ok  no-emoji rule
 ok  icon set (ADR-013)
@@ -25,6 +36,13 @@ ok  retuned themes
 ok  theme input
 ok  styles
 ok  gui_build presets and errors
+ok  hifi mesh primitives
+ok  hifi mesh file QA (one failing and one passing fixture per rule)
+ok  generated hifi assets (ADR-035)
+ok  mesh node (ADR-035)
+ok  mesh builders (Luau, Rojo)
+ok  model_build mode=meshes
+ok  lookdev and cinematic lighting moods (ADR-035)
 ok  icon cell cache: keys
 ok  icon cell cache: storage
 ok  gui_build mode=icons with the cell cache
@@ -39,6 +57,7 @@ ok  offline 3D render (icon-render)
 ok  3D icon models (icon-models)
 ok  verify_static ladder with the real toolchain
 ok  PostToolUse format hook
+ok  mesh-pipeline Blender script
 ok  anim engine
 ok  vfx engine
 ok  vfx QA peak particles (timeline-aware)
@@ -76,6 +95,7 @@ ok  plan-only transport
 ok  guard mode in the server (ADR-012)
 ok  /rgblox:init templates
 ok  Luau examples in skill references
+ok  token budget (ADR-036)
 ok  sourcemap matches Rojo 7.7.1 (golden files produced by `rojo sourcemap`)
 ok  file naming (Rojo 7.7.1 and Script Sync)
 ok  payload encoding
