@@ -58,6 +58,13 @@
       "image_tokens_estimate": 445,
       "context_bytes": 229678
     },
+    "design": {
+      "calls": 3,
+      "written_bytes": 257,
+      "read_bytes": 2095,
+      "image_tokens_estimate": 0,
+      "context_bytes": 208073
+    },
     "sound": {
       "calls": 2,
       "written_bytes": 39,
@@ -82,7 +89,7 @@
     "skill-load": {
       "calls": 2,
       "written_bytes": 15,
-      "read_bytes": 7035,
+      "read_bytes": 7057,
       "image_tokens_estimate": 0,
       "context_bytes": 161940
     },
