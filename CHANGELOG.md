@@ -6,6 +6,13 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Token-saver fast lane** ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): a `ui:`, `3d:`, `w:`, `a:` or
+  `fx:` request that fits one of the skill's recipes, or a routine build the user asks to have quickly, goes straight
+  to the build call: no builder skill, plan, dry run or preview. The written files are byte-identical to the usual
+  way's, every recipe is grade A (2,778 builds tested), and every safety gate stays. Offline, these requests take 2
+  calls instead of 4 or 5 and 41 to 57 % less context. `sfx:`, Studio writes, deletes, debugging and anything
+  ambiguous go the usual way. A plugin cannot lower the session's effort, so the effort stays the user's. Whether
+  the lane shortens the wait with a model is not measured yet.
 - **Token budget** ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)): `gui_build`, `model_build`,
   `world_build` and `vfx_build` dry runs now return the grade, QA and counts without the compiled `model` tree;
   `write: true` still writes every part. The benchmark's scripted tasks read 66 % fewer result bytes, and their context
