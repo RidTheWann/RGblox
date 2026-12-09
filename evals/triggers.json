@@ -426,6 +426,24 @@
         "Set up a golden hour Lighting preset.",
         "Save player coins with DataStores."
       ]
+    },
+    "mesh-pipeline": {
+      "invocation": "model",
+      "should_trigger": [
+        "I exported a knight statue from Blender as statue.glb with 250k triangles; make it Roblox-ready with PBR maps.",
+        "Decimate this sculpted dragon .fbx under 20k tris and bake normal and roughness maps for a MeshPart.",
+        "Clean up my AI-generated sword.obj, unwrap it and export a GLB with tangents for Studio.",
+        "Run Blender headless on props/barrel.gltf so it's 3 studs tall with its pivot at the base.",
+        "My imported crate mesh has flipped normals and overlapping UVs; fix it and grade it with model_build."
+      ],
+      "should_not_trigger": [
+        "Build a 3D stone watchtower out of parts as a .model.json.",
+        "Find a low-poly tree on the Creator Store.",
+        "Write the treasure chest, dungeon kit and wolf meshes RGblox generates into assets/meshes.",
+        "Set up moody night lighting with fog for my map.",
+        "Upload my sword mesh to Roblox and publish the place.",
+        "Write a cooldown module in Luau."
+      ]
     }
   }
 }
