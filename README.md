@@ -274,6 +274,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 ### 8. Token-saver mode (`compact_prompt` and `skill_load`)
 - Minimal one-line MCP tool schemas, concise `<rgblox_rules>`, and on-demand `skill_load` (loads skill and reference docs without frontmatter overhead).
 - 13 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, and more) and automatic prose stripping around code fences, while every dry-run and confirmation gate stays enforced.
+- Measured, not guessed: `scripts/token-bench.mjs` counts the fixed context and twelve scripted tasks over real MCP, and `tests/token-budget.test.ts` fails when either grows past its recorded budget ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). The tool list is 6.4 % smaller than before it, with the same schemas.
 
 </details>
 

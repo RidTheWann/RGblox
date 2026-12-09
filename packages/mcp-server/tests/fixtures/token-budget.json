@@ -1,0 +1,97 @@
+{
+  "note": "Upper bounds for tests/token-budget.test.ts, written by scripts/token-bench.mjs --budget (ADR-036). Change only on purpose, with the reason in the commit.",
+  "fixed": {
+    "tools": 29446,
+    "instructions": 350,
+    "skill_descriptions": 16186,
+    "agent_descriptions": 2653,
+    "rules": 2660,
+    "total": 51295
+  },
+  "tasks": {
+    "push-with-delete": {
+      "calls": 3,
+      "written_bytes": 34,
+      "read_bytes": 1483,
+      "image_tokens_estimate": 0,
+      "context_bytes": 208203
+    },
+    "hud": {
+      "calls": 2,
+      "written_bytes": 89,
+      "read_bytes": 27304,
+      "image_tokens_estimate": 0,
+      "context_bytes": 207437
+    },
+    "custom-gui": {
+      "calls": 2,
+      "written_bytes": 1769,
+      "read_bytes": 38463,
+      "image_tokens_estimate": 0,
+      "context_bytes": 231378
+    },
+    "model": {
+      "calls": 2,
+      "written_bytes": 67,
+      "read_bytes": 8965,
+      "image_tokens_estimate": 0,
+      "context_bytes": 171209
+    },
+    "world": {
+      "calls": 2,
+      "written_bytes": 117,
+      "read_bytes": 43121,
+      "image_tokens_estimate": 0,
+      "context_bytes": 239697
+    },
+    "animation": {
+      "calls": 2,
+      "written_bytes": 61,
+      "read_bytes": 2200,
+      "image_tokens_estimate": 0,
+      "context_bytes": 157098
+    },
+    "effect": {
+      "calls": 3,
+      "written_bytes": 96,
+      "read_bytes": 8903,
+      "image_tokens_estimate": 445,
+      "context_bytes": 229678
+    },
+    "sound": {
+      "calls": 2,
+      "written_bytes": 39,
+      "read_bytes": 3499,
+      "image_tokens_estimate": 0,
+      "context_bytes": 158827
+    },
+    "verify": {
+      "calls": 1,
+      "written_bytes": 2,
+      "read_bytes": 573,
+      "image_tokens_estimate": 0,
+      "context_bytes": 103165
+    },
+    "inspect": {
+      "calls": 2,
+      "written_bytes": 56,
+      "read_bytes": 4428,
+      "image_tokens_estimate": 0,
+      "context_bytes": 162338
+    },
+    "skill-load": {
+      "calls": 2,
+      "written_bytes": 15,
+      "read_bytes": 7035,
+      "image_tokens_estimate": 0,
+      "context_bytes": 161940
+    },
+    "compact-prompt": {
+      "calls": 2,
+      "written_bytes": 173,
+      "read_bytes": 717,
+      "image_tokens_estimate": 0,
+      "context_bytes": 155456
+    }
+  }
+}
