@@ -221,6 +221,20 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Sound checked in Studio (VERIFY steps 18-19)
 - [ ] Upgrades checked in Studio (VERIFY steps 20-24)
 
+## Phase 16: high-fidelity PBR mesh assets (ADR-035)
+
+- [x] Research and audit (`docs/research/2026-12-09-hifi-mesh.md`); ADR-035 with formats, rule ids and mood names
+- [x] Deterministic generator, UV unwrap and trim mapping, tangents, OBJ and GLB writers, PBR baker, file QA
+  (`hifi-mesh.ts`); `treasure-chest`, `dungeon-kit`, `wolf` within budgets, grade A at 2048 px (`hifi-assets.ts`)
+- [x] `model_build mode="meshes"` (write, record, report import), `mesh` node and `mesh_asset`, `pending_meshes`,
+  Luau builder through `AssetService`; 8 mesh QA rules with failing and passing fixtures; model QA grade
+- [x] `mesh-pipeline` skill with a headless Blender script, evals (11 trigger + 1 outcome); its Blender test skips
+  without Blender and passed through Blender 5.3.1's `bpy` module
+- [x] Moods `lookdev-stage`, `cinematic-day`, `moody-night`; the eight older moods and all presets compile identically
+- [x] Contact sheets and a Chromium review of the GLBs (`scripts/mesh-review.mjs`) looked at
+- [ ] PBR meshes and moods checked in Studio (VERIFY step 25)
+- [ ] `mesh-pipeline` evals run with `claude plugin eval`
+
 ## Readiness gate
 
 - [x] All P0 items done
@@ -420,3 +434,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - 2026-12-08: Release 0.4.0 at the owner's request (after tag v0.3.0): `VERSION`, `package.json` and the Antigravity
   manifest say `0.4.0`, the Claude Code manifest `0.4.0+<hash>`; `CHANGELOG.md` lists the changes since 0.3.0
   (ADR-032 and ADR-033). Tag and GitHub release follow the merge, with the owner's approval.
+- 2026-12-09: High-fidelity mesh assets at the owner's request (ADR-035): deterministic PBR MeshParts (a hinged
+  treasure chest, a seven-piece dungeon kit on the 4-stud grid with one trim sheet, a two-part wolf) as OBJ + GLB
+  with 2K colour, OpenGL normal, roughness and metalness maps, all grade A; a `mesh` node built through
+  `AssetService` in Luau; 8 mesh QA rules and a graded model QA; the `mesh-pipeline` Blender skill (25 skills);
+  `lookdev-stage`, `cinematic-day` and `moody-night` moods; contact sheets and a Chromium GLB review. No new tool.
+  511 tests, 1 skipped where Blender is absent. Studio check: VERIFY step 25.

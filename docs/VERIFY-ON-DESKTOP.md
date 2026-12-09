@@ -420,6 +420,31 @@ format (`.model.json` or Luau builder) used.
 2. A scenario `call` step naming a Studio tool outside the allowlist is refused without running.
 3. Ask Claude to use Studio's `subagent`. Expected: RGblox's guard asks first (outside handoff).
 
+## 25. PBR mesh assets and lookdev moods (ADR-035)
+
+1. `model_build mode="meshes" write=true` (all three assets at 2048 px; the kit takes about a minute). Expected:
+   `assets/meshes/manifest.json` and per asset `<part>.obj`, `<part>.glb`, `color.png`, `normal.png`,
+   `roughness.png`, `metalness.png` (the kit also `tile-*.png`), every asset grade A.
+2. Import `treasure-chest/body.glb` and `lid.glb` with the 3D Importer (one unit per stud). Expected: the sizes the
+   importer shows match `size` in the manifest (body about 4.83 x 2.27 x 2.83 studs). Note whether the chest faces -Z
+   (its lock toward the default camera) or needs turning. Upload the four maps as images.
+3. `model_build mode="meshes" mesh_asset="treasure-chest" record={...}` with the uploaded ids, then `model_build
+   mesh_asset="treasure-chest" format="luau" write=true`, push and run the builder. Expected: two MeshParts built by
+   `AssetService:CreateMeshPartAsync` with a `SurfaceAppearance` each; the lid sits on the body and its pivot is on the
+   hinge (rotate it about its pivot: it opens like a lid, not around its centre). Wood grain, iron bands, rivets and
+   rust look as in `docs/evidence/2026-12-09-hifi-treasure-chest.png`; the normal map's relief is lit from the same
+   side as the scene (a flipped green channel would invert the plank grooves).
+4. Same for `wolf` (body and head) beside an R15 avatar. Expected: paws on the ground at the pivot, roughly knee to
+   hip height on the avatar, head joined to the body without a gap.
+5. Same for `dungeon-kit` (seven parts) and its room (`mesh_asset="dungeon-kit"`). Expected: 31 pieces meet on the
+   4-stud grid with no gaps or overlaps, the four torches light the room. Create the suggested `MaterialVariant` from
+   `tile-*.png` in MaterialService and check that its `StudsPerTile` matches the bricks.
+6. `world_build mode="lighting"` with `lookdev-stage`, then `cinematic-day`, then `moody-night`. Expected: lookdev is
+   neutral and bright enough to judge the maps; cinematic-day has a warm key and cool fill; moody-night is dark blue
+   with fog and stars and the torch light carries the room. Studio shows no warning about the properties written.
+7. Optional, with Blender: run the `mesh-pipeline` skill on a mesh of your own. Expected: the report imports with
+   `model_build mode="meshes" report=...`, and the uploaded GLB matches its size and facing.
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |
@@ -451,6 +476,7 @@ format (`.model.json` or Luau builder) used.
 | 22 | Animation: strafes in shift-lock, crouch, swim, sit, roll, spin, held death, sounds | | | | | |
 | 23 | VFX: area weather, streaks, wind, projectiles, generated texture sheets | | | | | |
 | 24 | Playtest input steps and the subagent guard | | | | | |
+| 25 | PBR mesh assets: import size and facing, recorded ids, Luau build with AssetService, pivots, maps, kit grid, lookdev moods | | | | | |
 
 ## Owner reports
 

@@ -6,6 +6,16 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **3D**: high-fidelity PBR mesh assets ([ADR-035](docs/adr/ADR-035-high-fidelity-mesh-assets.md)).
+  `model_build mode="meshes"` writes `treasure-chest`, `dungeon-kit` and `wolf` as OBJ + GLB with colour, OpenGL
+  normal, roughness and metalness maps into `assets/meshes/`, with class triangle budgets, texel density and a
+  manifest whose upload ids survive only unchanged files; `record` stores the owner's uploaded ids. A new `mesh`
+  node places them with their pivots, and the Luau builder creates them with `AssetService`. Model QA gains 8 mesh
+  rules and an A-F grade.
+- **Skills**: `mesh-pipeline` runs a bundled headless Blender script on the user's own mesh files (cleanup,
+  decimation, studs and pivot, atlas, PBR bake, GLB export) and imports the result for the same QA.
+- **World**: lighting moods `lookdev-stage`, `cinematic-day` and `moody-night` for presenting assets.
+
 - **Icons**: 40 new original icons for `gui_build`, drawn in the house style for subjects game screens often need
   ([ADR-034](docs/adr/ADR-034-extended-icon-set.md)). System: `unlock`, `edit`, `save`, `chat`. Content: `apple`,
   `banana`, `tree`, `rock`, `cloud`, `sun`, `moon`, `snowflake`, `droplet`, `axe`, `hammer`, `bow`, `swords`,

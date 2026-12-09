@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, it } from "node:test";
+import { spawnSync } from "node:child_process";
+import { importHifiReport, type MeshReport } from "../src/core/hifi-assets.ts";
+import { chamferBox, computeTangents, meshToGlb, meshToObj, newMesh, readPng, unwrapAtlas, xf } from "../src/core/hifi-mesh.ts";
+import { which } from "../src/util/exec.ts";
+
+// The mesh-pipeline skill's Blender script: its plain-Python half (arguments, budgets, PNG writer, report) runs
+// without Blender; the bpy half only where Blender is installed.
+const scripts = join(dirname(fileURLToPath(import.meta.url)), "../../../plugins/rgblox/skills/mesh-pipeline/scripts");
+const script = join(scripts, "rgblox_mesh_pipeline.py");
+const python = which("python3");
+const run = (cmd: string, args: string[]): { code: number | null; stdout: string; stderr: string } => {
+  const r = spawnSync(cmd, args, { encoding: "utf8", timeout: 600_000, maxBuffer: 1 << 26 });
+  return { code: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? String(r.error ?? "") };
+};
+
+const DRIVER = String.raw`
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import rgblox_mesh_pipeline as p
+out = sys.argv[2]
+res = {}
+def code(argv):
+    try:
+        p.parse_args(argv)
+        return 0
+    except SystemExit as e:
+        return e.code
+base = ["--input", "a.glb", "--asset", "crate", "--out", out]
+res["errors"] = [
+    code(["--input", "a.glb", "--asset", "Crate!", "--out", out]),
+    code(["--input", "a.blend", "--asset", "crate", "--out", out]),
+    code(base + ["--map-size", "300"]),
+    code(base + ["--target-tris", "50000"]),
+    code(base + ["--height", "0"]),
+]
+a = p.parse_args(base + ["--class", "hero", "--map-size", "256", "--height", "3"])
+res["defaults"] = [a.target_tris, a.pivot, a.collision, a.cls]
+res["script_args"] = p.script_args(["blender", "--background", "--python", "x.py", "--", "--asset", "x"])
+taken = set()
+res["names"] = [p.part_name(n, taken) for n in ["Lid.001", "Lid 001", "---", "Body"]]
+res["ratio"] = [p.decimate_ratio(100, 200), p.decimate_ratio(40000, 20000)]
+res["padding"] = [p.padding_px(256), p.padding_px(1024), p.padding_px(2048)]
+res["texel"] = [p.texel_density(1024, 0.25, 100), p.texel_density(1024, 0, 100), p.suggest_map_size(512, 78.4, 51.2), p.suggest_map_size(1024, 51.2, 102.4)]
+size = a.map_size
+looks = {"color": [None, 3], "normal": [[0.5, 0.5, 1.0, 1.0], 3], "roughness": [[0.7, 0.7, 0.7, 1.0], 1], "metalness": [[-0.2, 0, 0, 1.0], 1]}
+import os
+os.makedirs(os.path.join(out, "crate"), exist_ok=True)
+for k, (px, ch) in looks.items():
+    pixels = []
+    for y in range(size):
+        for x in range(size):
+            pixels += px if px else [x / (size - 1.0), y / (size - 1.0), 1.3, 1.0]
+    with open(os.path.join(out, "crate", k + ".png"), "wb") as f:
+        f.write(p.png_bytes(size, size, ch, p.rows_from_pixels(pixels, size, size, ch)))
+with open(os.path.join(out, "crate.report.json"), "w") as f:
+    json.dump(p.build_report(a, ["body"], {"blender": "none (test)"}), f)
+print(json.dumps(res))
+`;
+
+describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not on PATH" }, () => {
+  it("is valid Python", () => {
+    const r = run(python!, ["-I", "-c", "import sys; compile(open(sys.argv[1]).read(), sys.argv[1], 'exec')", script]);
+    assert.equal(r.code, 0, r.stderr);
+  });
+
+  it("checks its arguments, writes PNGs and a report that model_build imports", () => {
+    const out = mkdtempSync(join(tmpdir(), "rgblox-pipeline-"));
+    try {
+      writeFileSync(join(out, "driver.py"), DRIVER);
+      const r = run(python!, ["-I", "-B", join(out, "driver.py"), scripts, out]);
+      assert.equal(r.code, 0, r.stderr);
+      const res = JSON.parse(r.stdout) as Record<string, unknown>;
+      assert.deepEqual(res.errors, [2, 2, 2, 2, 2]);
+      assert.deepEqual(res.defaults, [15000, "base-center", "Hull", "hero"]);
+      assert.deepEqual(res.script_args, ["--asset", "x"]);
+      assert.deepEqual(res.names, ["lid-001", "lid-001-2", "part", "body"]);
+      assert.deepEqual(res.ratio, [1, 0.5]);
+      assert.deepEqual(res.padding, [4, 4, 8], "never under the 4 px the importer's QA checks");
+      assert.deepEqual(res.texel, [51.2, 0, 256, 2048]);
+
+      // The PNG writer: RGB and greyscale, flipped from Blender's bottom-up rows, clamped.
+      const color = readPng(readFileSync(join(out, "crate/color.png")));
+      assert.deepEqual([color.width, color.height, color.colorType], [256, 256, 2]);
+      const px = (x: number, y: number): number[] => [...color.rgba!.subarray((y * 256 + x) * 4, (y * 256 + x) * 4 + 3)];
+      assert.deepEqual(px(0, 0), [0, 255, 255], "the top row is Blender's last row");
+      assert.deepEqual(px(255, 255), [255, 0, 255]);
+      const metal = readPng(readFileSync(join(out, "crate/metalness.png")));
+      assert.equal(metal.colorType, 0);
+      assert.equal(metal.rgba![0], 0);
+
+      // The report imports: OBJ and GLB written by RGblox's own writers stand in for Blender's exports.
+      const m = newMesh("body");
+      chamferBox(m, xf([0, 1, 0]), [1, 1, 1], 0.1, "stone");
+      unwrapAtlas([m], { size: 256, density: 32, padding: 4 });
+      computeTangents(m);
+      mkdirSync(join(out, "crate"), { recursive: true });
+      writeFileSync(join(out, "crate/body.obj"), meshToObj(m, "test"));
+      writeFileSync(join(out, "crate/body.glb"), meshToGlb(m, "body"));
+      const report = JSON.parse(readFileSync(join(out, "crate.report.json"), "utf8")) as MeshReport;
+      const read = (rel: string): Uint8Array | undefined => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined);
+      const { name, entry } = importHifiReport(report, read);
+      assert.equal(name, "crate");
+      assert.equal(entry.class, "hero");
+      assert.equal(entry.parts.body!.triangles, m.tris.length);
+      assert.equal(entry.parts.body!.pivot, "base-center");
+      const codes = new Set(entry.qa.issues.map((i) => i.code));
+      for (const c of codes) assert.ok(!/^(map-|normal-map|mesh-glb|mesh-non-manifold|mesh-flipped)/.test(c), `unexpected ${c}`);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("runs end to end in headless Blender", { skip: which("blender") ? false : "blender not on PATH" }, () => {
+    // Exercised only where Blender is installed: a cube exported by Blender itself goes through the whole pipeline.
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
+    try {
+      const src = join(out, "cube.obj");
+      const make = `import bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_monkey_add()\nbpy.ops.object.modifier_add(type="SUBSURF")\nbpy.ops.object.modifier_apply(modifier="Subdivision")\n(bpy.ops.wm.obj_export if hasattr(bpy.ops.wm, "obj_export") else bpy.ops.export_scene.obj)(filepath=${JSON.stringify(src)})\n`;
+      writeFileSync(join(out, "make.py"), make);
+      assert.equal(run("blender", ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
+      const r = run("blender", ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "monkey", "--class", "prop", "--height", "2", "--map-size", "256", "--out", out]);
+      assert.equal(r.code, 0, r.stderr || r.stdout);
+      const report = JSON.parse(readFileSync(join(out, "monkey.report.json"), "utf8")) as MeshReport;
+      const { entry } = importHifiReport(report, (rel) => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined));
+      assert.ok(entry.parts.body!.triangles <= 3000);
+      assert.ok(Math.abs(entry.parts.body!.size[1] - 2) < 0.05);
+      // Suzanne has open eye sockets: the script says so, and the importer's QA agrees.
+      const warnings = (report as unknown as { pipeline: { warnings: string[] } }).pipeline.warnings;
+      assert.ok(warnings.some((w) => w.includes("open or shared edges")), warnings.join("; "));
+      assert.ok(entry.qa.issues.some((i) => i.code === "mesh-non-manifold"));
+      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|map-|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+});

@@ -8,7 +8,7 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
 - Styles: `anime`, `horror`, `cozy`, `tactical`, `cyberpunk`, `simulator`, `glam`, `fantasy`
 - Output `format`: `"auto"` (adapts to project mode), `"luau"` (`--!strict` Luau builder), or `"model.json"`
 
-## Node kinds & modifiers (19 kinds)
+## Node kinds & modifiers (the main kinds; `model_build` `mode: "presets"` lists all 21)
 
 - `part`: `{ size: [x,y,z], pos?, rot?, shape?: "Block"|"Ball"|"Cylinder"|"Wedge"|"CornerWedge"|"Truss"|"Seat"|"VehicleSeat"|"SpawnLocation"|"Mesh", color?, material?, transparency?, canCollide?, canQuery?, pbr?, decals?: [{ face, texture, transparency? }], textures?: [{ face, texture, studsPerTileU?, studsPerTileV?, transparency? }], particles?: { texture?, color?, rate?, lifetime?: [min,max], speed?: [min,max], size?: number }, fire?: { color?, secondaryColor?, heat?, size? }, light?, highlight?, prompt?, smoke?, children? }`
 - `wedge`: `{ kind: "wedge", size: [x,y,z], pos?, rot?, color?, material?, transparency?, pbr?, light?, highlight? }`
@@ -29,6 +29,7 @@ Call `model_build` with `mode: "presets"` to inspect all color presets, Roblox m
 - `stack`: `{ kind: "stack", segments, height, bottomSize: [w,d], topSize: [w,d], shape?: "Block"|"Cylinder"|"Ball", twistDeg?, color?, topColor?, material? }`
 - `wheel`: `{ kind: "wheel", radius, width, tireColor?, rimColor?, spokes?, axis?: "x"|"z" }`
 - `tube`: `{ kind: "tube", from: [x,y,z], to: [x,y,z], radius, shape?: "Cylinder"|"Block", color?, material? }`
+- `mesh`: `{ kind: "mesh", mesh: "<asset>/<part>", pos?, rot?, anchored?, canCollide?, castShadow?, light?, prompt?, attributes? }`: a PBR `MeshPart` from `assets/meshes/manifest.json` (ADR-035). `pos` places the mesh's own origin (base centre, hinge or snap corner); size, collision fidelity and maps come from the manifest. Without a recorded, current upload id the node is left out and listed in `pending_meshes`. No `mirror` (a mirrored mesh would turn inside out). Build mesh nodes with `format: "luau"`: Studio does not let scripts set `MeshId`, so the builder uses `AssetService:CreateMeshPartAsync`.
 - Root-level streaming & LOD options on `Model3dBlueprint`: `streamingMode?: "Default"|"Atomic"|"Persistent"|"PersistentPerPlayer"`, `levelOfDetail?: "Automatic"|"StreamingMesh"|"Disabled"`. Modifiers on any node: `mirror: "x"|"z"|"xz"`, `repeat: { count, step: [dx,dy,dz], rotStep? }`, `radial: { count, radius, axis?: "y"|"x"|"z", startDeg?, endDeg?, faceCenter? }`.
 
 ## Example 1: Cozy Cottage (`room` + gable roof + `stairs` + lantern `light`)

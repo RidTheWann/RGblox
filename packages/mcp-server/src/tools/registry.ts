@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, posix, relative, resolve, sep } from "node:path";
+import { createHash } from "node:crypto";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
@@ -7,8 +8,9 @@ import { guardNote, serverGuardMode, type ServerGuard } from "../core/guard-mode
 import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, previewModel, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
+import { HIFI_ASSET_NAMES, HIFI_ASSETS, HIFI_FORMAT, hifiLayout, importHifiReport, parseHifiManifest, recordHifi, renderHifiAsset, type HifiAssetName, type HifiManifest, type MeshReport } from "../core/hifi-assets.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
-import { analyzeModel3d, COLOR_PRESETS, compileModel3d, proceduralModel, MATERIAL_PRESETS, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
+import { analyzeModel3d, COLOR_PRESETS, compileModel3d, proceduralModel, MATERIAL_PRESETS, MESH_QA_RULES, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
 import { analyzeWorld, compileLightingRig, compileWorld, LIGHTING_PRESETS, WORLD_BIOMES, type LightingMood, type WorldBiomeName, type WorldBlueprint } from "../core/world.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
@@ -444,6 +446,123 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     },
   );
 
+  // model_build mode=meshes (ADR-035): generated high-fidelity assets (and imported mesh-pipeline reports) as OBJ, GLB
+  // and PBR maps under assets/meshes, with a manifest whose sha256 hashes guard the recorded upload ids.
+  const MESH_DIR = "assets/meshes";
+  const MESH_UPLOAD =
+    "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id} write=true";
+  const readMeshManifest = (rootAbs: string): HifiManifest | undefined => {
+    const file = join(rootAbs, MESH_DIR, "manifest.json");
+    if (!existsSync(file)) return undefined;
+    const m = parseHifiManifest(readFileSync(file, "utf8"));
+    if ("error" in m) throw new Error(`${MESH_DIR}/manifest.json: ${m.error}`);
+    return m;
+  };
+  const meshStatus = (m: HifiManifest | undefined, n: string): Record<string, unknown> => {
+    const e = m?.assets[n];
+    if (!e) return { name: n, written: false };
+    const id = (v: { id?: string }): Record<string, string> => (v.id ? { id: v.id } : {});
+    return {
+      name: n,
+      class: e.class,
+      qa: `${e.qa.grade} (${e.qa.score})`,
+      parts: Object.fromEntries(Object.entries(e.parts).map(([k, v]) => [k, { glb: `${MESH_DIR}/${v.glb}`, triangles: v.triangles, size: v.size, pivot: v.pivot, px_per_stud: v.texelDensity, ...id(v) }])),
+      maps: Object.fromEntries(Object.entries(e.maps).map(([k, v]) => [k, { file: `${MESH_DIR}/${v.file}`, size: v.size, ...id(v) }])),
+      ...(e.materialVariant
+        ? {
+            material_variant: {
+              name: e.materialVariant.name,
+              base_material: e.materialVariant.baseMaterial,
+              studs_per_tile: e.materialVariant.studsPerTile,
+              maps: Object.fromEntries(Object.entries(e.materialVariant.maps).map(([k, v]) => [`tile-${k}`, { file: `${MESH_DIR}/${v.file}`, ...id(v) }])),
+              use: "a suggestion: create it in MaterialService with these maps for large floors or terrain",
+            },
+          }
+        : {}),
+    };
+  };
+  const modelBuildMeshes = async (a: Record<string, unknown>): Promise<ToolResult> => {
+    const p = openProject(ctx, a.project_dir as string | undefined);
+    const rootAbs = resolve(p.root);
+    const dir = join(rootAbs, MESH_DIR);
+    const manifestFile = join(dir, "manifest.json");
+    const previous = readMeshManifest(rootAbs);
+    const inDir = (rel: string): string | undefined => {
+      const f = resolve(dir, rel);
+      return f.startsWith(dir + sep) ? f : undefined;
+    };
+    const read = (rel: string): Uint8Array | undefined => {
+      const f = inDir(rel);
+      return f && existsSync(f) ? new Uint8Array(readFileSync(f)) : undefined;
+    };
+    const name = typeof a.mesh_asset === "string" ? a.mesh_asset.trim() : undefined;
+    if (a.record !== undefined) {
+      if (!name || !previous?.assets[name]) return fail(`Recording needs mesh_asset naming a written asset (${Object.keys(previous?.assets ?? {}).join(", ") || "none written yet"}).`);
+      const ids = a.record as Record<string, string>;
+      const rec = recordHifi(previous, name, ids, read);
+      if (!a.write) return ok(`Dry run: would record ${Object.keys(ids).length} id(s) for ${name}.`, { dry_run: true, ...meshStatus(rec, name) });
+      writeFileSync(manifestFile, prettyJson(rec));
+      return ok(`Recorded ${Object.keys(ids).length} id(s) for ${name}.`, { manifest: `${MESH_DIR}/manifest.json`, ...meshStatus(rec, name), next: [`model_build mesh_asset=${name} format=luau write=true builds it from the recorded meshes`] });
+    }
+    if (typeof a.report === "string") {
+      const reportFile = inDir(a.report.startsWith(`${MESH_DIR}/`) ? a.report.slice(MESH_DIR.length + 1) : a.report);
+      if (!reportFile || !reportFile.endsWith(".json") || !existsSync(reportFile)) return fail(`report must be a .json file inside ${MESH_DIR} (the mesh-pipeline scripts write it there).`);
+      const imp = importHifiReport(JSON.parse(readFileSync(reportFile, "utf8")) as MeshReport, read, previous);
+      const next: HifiManifest = { format: HIFI_FORMAT, assets: { ...(previous?.assets ?? {}), [imp.name]: imp.entry } };
+      const head = `${imp.name}: ${Object.keys(imp.entry.parts).length} part(s), QA ${imp.entry.qa.grade} (${imp.entry.qa.score})`;
+      if (!a.write) return ok(`Dry run import ${head}.`, { dry_run: true, ...meshStatus(next, imp.name), qa_issues: imp.entry.qa.issues });
+      writeFileSync(manifestFile, prettyJson(next));
+      return ok(`Imported ${head}.`, {
+        manifest: `${MESH_DIR}/manifest.json`,
+        ...meshStatus(next, imp.name),
+        qa_issues: imp.entry.qa.issues,
+        ...(imp.dropped.length ? { note: `Changed files dropped the recorded id of ${imp.dropped.join(", ")}.` } : {}),
+        next: [MESH_UPLOAD],
+      });
+    }
+    if (name && !(HIFI_ASSET_NAMES as readonly string[]).includes(name)) return fail(`mesh_asset must be one of ${HIFI_ASSET_NAMES.join(", ")} to write (imported assets come in through report).`);
+    const names = name ? [name as HifiAssetName] : [...HIFI_ASSET_NAMES];
+    if (!a.write) {
+      return ok(`Mesh assets: ${names.length} generated (${names.filter((n) => previous?.assets[n]).length} written).`, {
+        dry_run: true,
+        dir: MESH_DIR,
+        assets: names.map((n) => ({ description: HIFI_ASSETS[n].description, ...meshStatus(previous, n) })),
+        imported: Object.keys(previous?.assets ?? {}).filter((n) => !(HIFI_ASSET_NAMES as readonly string[]).includes(n)),
+        qa_rules: MESH_QA_RULES,
+        next: ["write=true writes the OBJ, GLB, PBR maps, preview contact sheet and manifest (up to a minute per asset at 2048 px)", MESH_UPLOAD],
+      });
+    }
+    const mapSize = a.map_size === undefined ? undefined : Number(a.map_size);
+    let manifest: HifiManifest = previous ?? { format: HIFI_FORMAT, assets: {} };
+    let written = 0;
+    const dropped: string[] = [];
+    const hash = (b: Uint8Array | string): string => createHash("sha256").update(b).digest("hex");
+    for (const n of names) {
+      const r = renderHifiAsset(n, { ...(mapSize !== undefined ? { mapSize } : {}), ...(previous ? { previous } : {}) });
+      if (!previous?.assets[n]) {
+        for (const rel of Object.keys(r.files)) if (existsSync(join(dir, rel))) return fail(`${MESH_DIR}/${rel} exists and was not written by model_build; move it first.`);
+      }
+      for (const [rel, bytes] of Object.entries(r.files)) {
+        const f = join(dir, rel);
+        if (existsSync(f) && hash(readFileSync(f)) === hash(bytes)) continue;
+        mkdirSync(dirname(f), { recursive: true });
+        writeFileSync(f, bytes);
+        written++;
+      }
+      manifest = { format: HIFI_FORMAT, assets: { ...manifest.assets, [n]: r.entry } };
+      dropped.push(...r.dropped.map((d) => `${n}/${d}`));
+    }
+    writeFileSync(manifestFile, prettyJson(manifest));
+    return ok(`${written ? "Wrote" : "Unchanged:"} ${names.join(", ")} in ${MESH_DIR} (${written} file(s)).`, {
+      dir: MESH_DIR,
+      manifest: `${MESH_DIR}/manifest.json`,
+      written,
+      assets: names.map((n) => ({ ...meshStatus(manifest, n), preview: `${MESH_DIR}/${n}/preview.png` })),
+      ...(dropped.length ? { note: `Changed files dropped the recorded id of ${dropped.join(", ")}: upload the new files and record their ids.` } : {}),
+      next: [MESH_UPLOAD, "Look at each preview.png (front, 3/4, side, top), then at the uploaded result in Studio: the look is unverified until seen there."],
+    });
+  };
+
   // model_build format=procedural (ADR-015): the model, built around the origin, inside a ProceduralModel whose
   // generator rebuilds it from attributes (colours, Detail) and Size.
   const modelBuildProcedural = async (a: Record<string, unknown>): Promise<ToolResult> => {
@@ -455,7 +574,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
     if (a.style && !rawBp.style) rawBp.style = a.style as Model3dStyleName;
     if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
     if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
-    const res = compileModel3d({ ...(rawBp as Model3dBlueprint), origin: "center" });
+    const meshes = readMeshManifest(rootAbs);
+    const res = compileModel3d({ ...(rawBp as Model3dBlueprint), origin: "center" }, meshes ? { meshes } : {});
     const safeName = String((rawBp.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
     const node = proceduralModel(res.model, safeName);
     const gen = (node.children ?? []).find((c) => c.name === "Generator");
@@ -476,10 +596,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "model_build",
     {
-      description: "Build micro-detailed 3D Roblox models (20 node kinds incl. voxel, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with 14-rule spatial QA, inspect existing models, or list presets.",
+      description: "Build micro-detailed 3D Roblox models (21 node kinds incl. voxel and recorded PBR meshes, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with spatial and mesh QA graded A-F, inspect existing models, list presets, or write high-fidelity mesh assets (chest, dungeon kit, wolf: OBJ/GLB + 2K PBR maps) and record their uploaded ids.",
       inputSchema: {
         project_dir: projectDirArg,
-        mode: z.enum(["build", "inspect", "presets"]).optional().describe("build (default), inspect (.model.json QA), or presets."),
+        mode: z.enum(["build", "inspect", "presets", "meshes"]).optional().describe("build (default), inspect (.model.json QA), presets, or meshes (list, write, record or import mesh assets under assets/meshes)."),
         template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
@@ -487,11 +607,20 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
+        mesh_asset: z.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
+        record: z.record(z.string(), z.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
+        map_size: z.number().int().optional().describe("mode=meshes write: PBR map size, a power of two 64-4096 (default 2048)."),
+        report: z.string().optional().describe("mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets)."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
-      const mode = (a.mode as "build" | "inspect" | "presets" | undefined) ?? "build";
+      const mode = (a.mode as "build" | "inspect" | "presets" | "meshes" | undefined) ?? "build";
+      if (mode === "meshes") return modelBuildMeshes(a);
+      if (a.mesh_asset && !a.blueprint && !a.template && mode === "build") {
+        const layout = hifiLayout(a.mesh_asset as HifiAssetName);
+        a = { ...a, blueprint: { name: layout.name, ...(layout.streamingMode ? { streamingMode: layout.streamingMode } : {}), parts: layout.nodes } };
+      }
       if (a.format === "procedural" && mode === "build") return modelBuildProcedural(a);
       if (mode === "presets") {
         return ok(`3D presets: ${Object.keys(COLOR_PRESETS).length} colors, ${MATERIAL_PRESETS.length} materials, ${MODEL3D_TEMPLATES.length} templates, ${Object.keys(STYLE_PALETTES).length} styles.`, {
@@ -501,6 +630,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           templates: MODEL3D_TEMPLATES,
           r15_scale: R15_SCALE_REFERENCE,
           node_kinds: MODEL3D_NODE_KINDS,
+          mesh_assets: HIFI_ASSET_NAMES,
+          mesh_qa_rules: MESH_QA_RULES,
           modifiers: ["mirror", "repeat", "radial"],
           assembly: ["anchored", "welded (rootPart, anchorRoot)"],
           formats: ["auto", "model.json", "luau", "procedural"],
@@ -522,8 +653,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       if (a.style && !rawBp.style) rawBp.style = a.style as Model3dStyleName;
       if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
       if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
-      const res = compileModel3d(rawBp as Model3dBlueprint);
+      const meshes = readMeshManifest(rootAbs);
+      const res = compileModel3d(rawBp as Model3dBlueprint, meshes ? { meshes } : {});
       const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
+      const usesMeshes = JSON.stringify(res.model).includes('"RGbloxMesh"');
+      const meshInfo = {
+        ...(res.pendingMeshes ? { pending_meshes: res.pendingMeshes, pending_note: "left out until their mesh ids are recorded (model_build mode=meshes)" } : {}),
+        ...(usesMeshes && fmt !== "luau" ? { mesh_note: "Studio does not let scripts or sync set MeshId; format=luau creates the MeshParts through AssetService and is the route to use (a .model.json MeshPart is unverified)." } : {}),
+      };
       const safeName = String((rawBp.name ?? res.model.name ?? "Model").replace(/[^A-Za-z0-9_-]/g, "_"));
       const luauCode = fmt === "luau" ? emitLuauBuilder({ ...res.model, name: safeName }, `RGblox 3D builder: ${safeName}`) : undefined;
       if (!a.write) {
@@ -532,6 +669,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           format: fmt,
           project_mode: p.mode,
           qa: res.qa,
+          ...meshInfo,
           ...(luauCode ? { luau: luauCode } : { model: res.model }),
         });
       }
@@ -550,7 +688,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       writeFileSync(out, luauCode ?? prettyJson(res.model));
       const rel = relative(rootAbs, out).split(sep).join(posix.sep);
       const land = studioLanding(rootAbs, rel, fmt === "luau" ? undefined : "Workspace");
-      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land.note}`, { file: rel, ...land.data, format: fmt, project_mode: p.mode, qa: res.qa });
+      return ok(`Wrote ${rel} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land.note}`, { file: rel, ...land.data, format: fmt, project_mode: p.mode, qa: res.qa, ...meshInfo });
     },
   );
 
@@ -692,7 +830,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         project_dir: projectDirArg,
         mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
         biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
-        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
+        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night."),
         world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: z.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),

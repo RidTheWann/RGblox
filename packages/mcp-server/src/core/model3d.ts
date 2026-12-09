@@ -1,4 +1,6 @@
 import { isPlainObject } from "../util/json.ts";
+import { HIFI_FORMAT, KIT_GRID, MESH_CLASSES, MESH_TRI_LIMIT, TEXEL_TOLERANCE, type HifiManifest } from "./hifi-assets.ts";
+import { gradeOf } from "./hifi-mesh.ts";
 import { emitProceduralGenerator } from "./luau-emit.ts";
 import { scopeRojoRefs } from "./refs.ts";
 import { colorSeq, numSeq, implicitEnums } from "./seq.ts";
@@ -219,6 +221,7 @@ export const MODEL3D_NODE_KINDS = [
   "prop_cluster",
   "hinge_door",
   "voxel",
+  "mesh",
 ] as const;
 
 export const MODEL3D_TEMPLATES: readonly Model3dTemplateName[] = [
@@ -841,7 +844,40 @@ export type BlueprintNode =
   | FrameTrimNodeSpec
   | PropClusterNodeSpec
   | HingeDoorNodeSpec
-  | VoxelNodeSpec;
+  | VoxelNodeSpec
+  | MeshNodeSpec;
+
+/**
+ * A generated or imported mesh (ADR-035): `mesh` names "<asset>/<part>" in assets/meshes/manifest.json. The node's
+ * position is the mesh's own origin (base centre, hinge or kit snap corner), which becomes the MeshPart's pivot. A
+ * mesh whose id is not recorded yet is left out of the build and listed as pending.
+ */
+export interface MeshNodeSpec extends Modifiers {
+  kind: "mesh";
+  name?: string;
+  mesh: string;
+  pos?: Vec3;
+  rot?: Vec3;
+  anchored?: boolean;
+  /** Default: false for decorative meshes, true otherwise. */
+  canCollide?: boolean;
+  castShadow?: boolean;
+  light?: LightSpec;
+  prompt?: PromptSpec;
+  attributes?: Record<string, unknown>;
+}
+
+/** Spatial QA rules of mesh nodes (ADR-035). */
+export const MESH_QA_RULES = [
+  "mesh-unknown",
+  "mesh-file-qa",
+  "mesh-triangle-budget",
+  "mesh-texel-density",
+  "mesh-maps-missing",
+  "mesh-stale-id",
+  "mesh-kit-off-grid",
+  "mesh-decorative-collision",
+] as const;
 
 /** Voxel art (ADR-015): layers bottom to top; each layer is rows from back (-Z) to front, characters from left (-X). */
 export interface VoxelNodeSpec extends Modifiers {
@@ -899,11 +935,16 @@ export interface Model3dQA {
   r15HeightRatio: number;
   complexityTier: "prop" | "hero" | "structure" | "heavy";
   issues: Model3dIssue[];
+  /** Shared A-F grade (100 - 20 per error - 10 per warning); set by compileModel3d. */
+  score?: number;
+  grade?: "A" | "B" | "C" | "D" | "F";
 }
 
 export interface CompileModel3dResult {
   model: RojoModelNode;
   qa: Model3dQA;
+  /** Mesh nodes left out because their mesh id is not recorded yet ("<node> (<asset>/<part>)"). */
+  pendingMeshes?: string[];
 }
 
 interface InternalPart extends RojoModelNode {
@@ -1296,7 +1337,7 @@ export function buildModel3dTemplate(
   }
 }
 
-export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dResult {
+export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: HifiManifest } = {}): CompileModel3dResult {
   if (!rawBlueprint || typeof rawBlueprint.name !== "string" || !rawBlueprint.name.trim()) {
     throw new Error("Blueprint requires a non-empty string 'name'");
   }
@@ -1310,6 +1351,8 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
     : rawBlueprint;
   const nodes = blueprint.parts ?? blueprint.children ?? [];
   const designIssues: Model3dIssue[] = [];
+  const pendingMeshes: string[] = [];
+  const meshNoted = new Set<string>();
   let partBudget = 0;
 
   const trackPart = (): void => {
@@ -2475,6 +2518,82 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
       return [{ name: baseName, className: "Model", children: kids }];
     }
 
+    if (kind === "mesh") {
+      const n = node as MeshNodeSpec;
+      if (mx || mz) throw new Error(`mesh node ${baseName} cannot be mirrored (a MeshPart has no negative scale); place a rotated copy instead`);
+      const ref = String(n.mesh ?? "");
+      const slash = ref.indexOf("/");
+      const assetName = slash > 0 ? ref.slice(0, slash) : "";
+      const asset = opts.meshes?.format === HIFI_FORMAT ? opts.meshes.assets[assetName] : undefined;
+      const part = asset?.parts[ref.slice(slash + 1)];
+      if (!asset || !part) {
+        designIssues.push({ severity: "error", code: "mesh-unknown", part: baseName, message: opts.meshes ? `${JSON.stringify(ref)} is not in assets/meshes/manifest.json (write it with model_build mode=meshes)` : "no mesh manifest: write the meshes first (model_build mode=meshes write=true)" });
+        return [];
+      }
+      const once = (key: string, issue: Model3dIssue): void => {
+        if (meshNoted.has(key)) return;
+        meshNoted.add(key);
+        designIssues.push(issue);
+      };
+      const cls = MESH_CLASSES[asset.class] ?? MESH_CLASSES.prop;
+      if (asset.qa.issues.some((i) => i.severity === "error")) once(`qa:${assetName}`, { severity: "error", code: "mesh-file-qa", part: baseName, message: `${assetName}'s files fail their QA (grade ${asset.qa.grade}): ${asset.qa.issues.filter((i) => i.severity === "error").map((i) => i.code).join(", ")}` });
+      if (part.triangles > MESH_TRI_LIMIT) once(`tris:${ref}`, { severity: "error", code: "mesh-triangle-budget", part: baseName, message: `${ref} has ${part.triangles} triangles, over Roblox's ${MESH_TRI_LIMIT} per mesh` });
+      else if (part.triangles > cls.maxTris) once(`tris:${ref}`, { severity: "warning", code: "mesh-triangle-budget", part: baseName, message: `${ref} has ${part.triangles} triangles, over the ${asset.class} budget of ${cls.maxTris}` });
+      const lp = n.pos ?? [0, 0, 0];
+      const lr = n.rot ?? [0, 0, 0];
+      const world = composeTransform(xf, lp, eulerToMat(lr[0], lr[1], lr[2]));
+      const k = Math.max(world.scale[0], world.scale[1], world.scale[2]);
+      const density = part.texelDensity / (k || 1);
+      if (Math.abs(density / cls.texel - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${cls.texel} by more than ${TEXEL_TOLERANCE * 100} %` });
+      if (asset.grid) {
+        const g = asset.grid;
+        const offGrid = lp.some((c) => Math.abs(c / g - Math.round(c / g)) > 1e-6) || Math.abs(lr[0]) > 1e-6 || Math.abs(lr[2]) > 1e-6 || Math.abs(lr[1] / 90 - Math.round(lr[1] / 90)) > 1e-6;
+        if (offGrid) designIssues.push({ severity: "warning", code: "mesh-kit-off-grid", part: baseName, message: `kit pieces snap on a ${g}-stud grid with quarter turns about Y; pos ${JSON.stringify(lp)} rot ${JSON.stringify(lr)} leaves seams` });
+      }
+      if (part.decorative && n.canCollide === true) designIssues.push({ severity: "warning", code: "mesh-decorative-collision", part: baseName, message: `${ref} is decorative: collision on a ${part.triangles}-triangle mesh costs physics time; leave canCollide unset (false) or add a simple invisible collider` });
+      const stale = !!part.id && part.recordedSha !== part.sha256;
+      if (stale) once(`stale:${ref}`, { severity: "warning", code: "mesh-stale-id", part: baseName, message: `${ref}'s recorded id belongs to an older file; upload the current one and record it (left out until then)` });
+      if (!part.id || stale) {
+        pendingMeshes.push(`${baseName} (${ref})`);
+        return [];
+      }
+      const mapIds = { colorMap: asset.maps.color?.id, normalMap: asset.maps.normal?.id, roughnessMap: asset.maps.roughness?.id, metalnessMap: asset.maps.metalness?.id };
+      const missing = Object.entries(mapIds).filter(([, v]) => !v).map(([key]) => key.replace("Map", ""));
+      if (missing.length) once(`maps:${assetName}`, { severity: "warning", code: "mesh-maps-missing", part: baseName, message: `${assetName} has no recorded id for its ${missing.join(", ")} map(s): its SurfaceAppearance is incomplete` });
+      const pbr: PbrSpec = {};
+      if (mapIds.colorMap) pbr.colorMap = mapIds.colorMap;
+      if (mapIds.normalMap) pbr.normalMap = mapIds.normalMap;
+      if (mapIds.roughnessMap) pbr.roughnessMap = mapIds.roughnessMap;
+      if (mapIds.metalnessMap) pbr.metalnessMap = mapIds.metalnessMap;
+      // The MeshPart sits at its bounding-box centre; PivotOffset brings its pivot back to the mesh origin.
+      const mid: Vec3 = [0, 1, 2].map((i) => (part.bounds.min[i]! + part.bounds.max[i]!) / 2) as Vec3;
+      const centre = composeTransform(world, mid, IDENTITY_MAT).pos;
+      const c: Vec3 = [mid[0] * world.scale[0], mid[1] * world.scale[1], mid[2] * world.scale[2]];
+      trackPart();
+      const built = makePartNode({
+        name: baseName,
+        shape: "Mesh",
+        size: [part.size[0] * world.scale[0], part.size[1] * world.scale[1], part.size[2] * world.scale[2]],
+        pos: centre,
+        mat: world.mat,
+        color: "#FFFFFF",
+        meshId: part.id,
+        collisionFidelity: part.collision,
+        renderFidelity: "Automatic",
+        doubleSided: false,
+        anchored: n.anchored ?? true,
+        canCollide: n.canCollide ?? !part.decorative,
+        ...(part.decorative && n.canCollide !== true ? { canQuery: false } : {}),
+        ...(n.castShadow !== undefined ? { castShadow: n.castShadow } : {}),
+        ...(Object.keys(pbr).length ? { pbr } : {}),
+        ...(n.light ? { light: n.light } : {}),
+        ...(n.prompt ? { prompt: n.prompt } : {}),
+        attributes: { RGbloxMesh: ref, ...(n.attributes ?? {}) },
+      });
+      built.properties!.PivotOffset = { CFrame: { position: [round4(-c[0]), round4(-c[1]), round4(-c[2])], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } };
+      return [built];
+    }
+
     throw new Error(`Unknown blueprint node kind "${String(kind)}"`);
   };
 
@@ -2525,7 +2644,8 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint): CompileModel3dRe
   implicitEnums(preModel);
   const finalQa = analyzeModel3d(preModel);
   finalQa.issues = [...designIssues, ...finalQa.issues];
-  return { model: preModel, qa: finalQa };
+  Object.assign(finalQa, gradeOf(finalQa.issues));
+  return { model: preModel, qa: finalQa, ...(pendingMeshes.length ? { pendingMeshes } : {}) };
 }
 
 function shiftModelParts(node: RojoModelNode, delta: Vec3): void {
@@ -2715,6 +2835,8 @@ interface ExtractedPart {
   anchored: boolean;
   transparency: number;
   material: string;
+  /** A recorded mesh (ADR-035): its bounding box is not its surface, so box-face rules skip it. */
+  mesh?: boolean;
 }
 
 export function analyzeModel3d(model: RojoModelNode): Model3dQA {
@@ -2789,7 +2911,7 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`,
         });
       }
-      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material });
+      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material, ...(n.attributes?.RGbloxMesh !== undefined ? { mesh: true } : {}) });
     }
     for (const c of n.children ?? []) visit(c, label);
   };
@@ -2878,7 +3000,7 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
       if (overlapX >= -0.1 && overlapY >= -0.1 && overlapZ >= -0.1) touchesAny = true;
-      if (j <= i || j >= zCheckLimit) continue;
+      if (j <= i || j >= zCheckLimit || a.mesh || b.mesh) continue;
       // Coplanar check on each axis (only meaningful when faces actually lie in the same plane and overlap on the other 2 axes).
       if (overlapY > 0.05 && overlapZ > 0.05) {
         if (Math.abs(a.aabb.min[0] - b.aabb.min[0]) < 0.005 || Math.abs(a.aabb.max[0] - b.aabb.max[0]) < 0.005) {
