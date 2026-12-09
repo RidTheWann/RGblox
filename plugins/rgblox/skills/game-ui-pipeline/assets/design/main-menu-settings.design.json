@@ -1,0 +1,192 @@
+{
+  "format": "rgblox-design/1",
+  "name": "Main menu and settings",
+  "description": "Demo 3: a main menu and a settings view, a desktop and a phone frame each. Dark and light are runtime modes: the Dark and Light segments in Settings switch them while the game runs, and the pick collection moves the selected segment with the mode. Fantasy restyles the same document and is baked as its own build. Gamepad path: the menu puts Play in focus; Settings opens the settings view, BackButton returns to the menu.",
+  "libraries": ["library.design.json"],
+  "collections": {
+    "pick": {
+      "tier": "component",
+      "modes": ["dark", "light"],
+      "variables": {
+        "dark-fill": { "type": "color", "values": { "dark": "{ui.accent}", "light": "{ui.bg}" } },
+        "dark-text": { "type": "color", "values": { "dark": "{ui.on-accent}", "light": "{ui.text-muted}" } },
+        "light-fill": { "type": "color", "values": { "dark": "{ui.bg}", "light": "{ui.accent}" } },
+        "light-text": { "type": "color", "values": { "dark": "{ui.text-muted}", "light": "{ui.on-accent}" } }
+      }
+    }
+  },
+  "modes": {
+    "dark": { "theme": "minimal-dark", "brand": "minimal-dark", "ui": "theme", "pick": "dark" },
+    "light": { "theme": "minimal-dark", "brand": "minimal-dark", "ui": "light", "pick": "light" },
+    "fantasy": { "theme": "fantasy", "brand": "fantasy", "ui": "theme", "pick": "dark" }
+  },
+  "pages": [
+    {
+      "name": "Menu",
+      "frames": [
+        {
+          "id": "main-desktop", "name": "MainDesktop", "screen": "MainMenu", "view": "main", "role": "menu", "size": [1920, 1080], "serves": ["tablet", "desktop"], "fill": "{ui.bg}",
+          "children": [
+            {
+              "id": "hero", "type": "frame", "name": "Hero", "x": 64, "constraints": { "h": "left", "v": "center" }, "layout": { "dir": "column", "gap": 40 },
+              "children": [
+                {
+                  "id": "titles", "type": "frame", "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "title", "type": "text", "name": "GameTitle", "text": "SKYFORGE", "textStyle": "display", "textColor": "{ui.text}" },
+                    { "id": "tagline", "type": "text", "name": "Tagline", "text": "Build. Battle. Rise.", "textStyle": "heading", "textColor": "{ui.text-muted}" }
+                  ]
+                },
+                {
+                  "id": "actions", "type": "frame", "name": "Actions", "w": 320, "layout": { "dir": "column", "gap": 12 },
+                  "children": [
+                    { "id": "play", "type": "instance", "component": "Button", "name": "Play", "props": { "label": "Play", "variant": "primary", "size": "lg" }, "w": "fill" },
+                    { "id": "settings", "type": "instance", "component": "Button", "name": "Settings", "props": { "label": "Settings", "size": "lg" }, "w": "fill", "action": { "do": "navigate", "target": "settings" } },
+                    { "id": "friends", "type": "instance", "component": "Button", "name": "Friends", "props": { "label": "Friends", "size": "lg" }, "w": "fill" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "news", "type": "surface", "name": "News", "right": 64, "w": 400, "constraints": { "h": "right", "v": "center" }, "fill": "{ui.surface}", "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 }, "effect": "raised",
+              "layout": { "dir": "column", "gap": 12, "padding": 24 },
+              "children": [
+                {
+                  "id": "head", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                  "children": [
+                    { "id": "headline", "type": "text", "name": "Headline", "text": "Season 3", "textStyle": "heading", "textColor": "{ui.text}" },
+                    { "id": "new", "type": "instance", "component": "Badge", "name": "New" }
+                  ]
+                },
+                { "id": "story", "type": "text", "name": "Story", "text": "New islands, a rival guild and a forge that remembers every hit. Starts Friday.", "textStyle": "body", "textColor": "{ui.text-muted}", "w": "fill", "wrap": true },
+                { "id": "quest", "type": "instance", "component": "ListRow", "name": "Quest", "props": { "title": "Daily quest", "detail": "Win three rounds", "trailing": "250" } }
+              ]
+            },
+            { "id": "version", "type": "text", "name": "Version", "text": "Version 1.4", "textStyle": "caption", "textColor": "{ui.text-muted}", "x": 64, "bottom": 32 }
+          ]
+        },
+        {
+          "id": "main-phone", "name": "MainPhone", "screen": "MainMenu", "view": "main", "role": "menu", "size": [844, 390], "serves": ["phone"], "fill": "{ui.bg}",
+          "children": [
+            {
+              "id": "hero", "type": "frame", "name": "Hero", "x": 40, "constraints": { "h": "left", "v": "center" }, "layout": { "dir": "column", "gap": 20 },
+              "children": [
+                {
+                  "id": "titles", "type": "frame", "layout": { "dir": "column", "gap": 4 },
+                  "children": [
+                    { "id": "title", "type": "text", "name": "GameTitle", "text": "SKYFORGE", "textStyle": "display", "textColor": "{ui.text}" },
+                    { "id": "tagline", "type": "text", "name": "Tagline", "text": "Build. Battle. Rise.", "textStyle": "label", "textColor": "{ui.text-muted}" }
+                  ]
+                },
+                {
+                  "id": "actions", "type": "frame", "name": "Actions", "w": 260, "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "play", "type": "instance", "component": "Button", "name": "Play", "props": { "label": "Play", "variant": "primary" }, "w": "fill" },
+                    { "id": "settings", "type": "instance", "component": "Button", "name": "Settings", "props": { "label": "Settings" }, "w": "fill", "action": { "do": "navigate", "target": "settings" } },
+                    { "id": "friends", "type": "instance", "component": "Button", "name": "Friends", "props": { "label": "Friends" }, "w": "fill" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "news", "type": "surface", "name": "News", "right": 40, "w": 320, "constraints": { "h": "right", "v": "center" }, "fill": "{ui.surface}", "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 },
+              "layout": { "dir": "column", "gap": 8, "padding": 20 },
+              "children": [
+                {
+                  "id": "head", "type": "frame", "w": "fill", "layout": { "dir": "row", "align": "space-between", "cross": "center" },
+                  "children": [
+                    { "id": "headline", "type": "text", "name": "Headline", "text": "Season 3", "textStyle": "heading", "textColor": "{ui.text}" },
+                    { "id": "new", "type": "instance", "component": "Badge", "name": "New" }
+                  ]
+                },
+                { "id": "story", "type": "text", "name": "Story", "text": "New islands and a rival guild. Starts Friday.", "textStyle": "caption", "textColor": "{ui.text-muted}", "w": "fill", "wrap": true }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "settings-desktop", "name": "SettingsDesktop", "screen": "MainMenu", "view": "settings", "role": "menu", "size": [1920, 1080], "serves": ["tablet", "desktop"], "fill": "{ui.bg}",
+          "children": [
+            {
+              "id": "window", "type": "surface", "name": "Window", "w": 640, "constraints": { "h": "center", "v": "center" }, "fill": "{ui.surface}", "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 }, "effect": "raised",
+              "layout": { "dir": "column", "gap": 24, "padding": 32 },
+              "children": [
+                {
+                  "id": "header", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 16, "cross": "center" },
+                  "children": [
+                    { "id": "back", "type": "instance", "component": "IconButton", "name": "BackButton", "props": { "icon": "back" }, "action": { "do": "navigate", "target": "main" } },
+                    { "id": "title", "type": "text", "name": "Title", "text": "Settings", "textStyle": "title", "textColor": "{ui.text}" }
+                  ]
+                },
+                {
+                  "id": "look", "type": "frame", "name": "Look", "w": "fill", "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "theme-label", "type": "text", "text": "THEME", "textStyle": "caption", "textColor": "{ui.text-muted}" },
+                    {
+                      "id": "switch", "type": "surface", "name": "ThemeSwitch", "w": "fill", "h": 44, "fill": "{ui.bg}", "radius": "{brand.radius-m}", "layout": { "dir": "row", "gap": 4, "padding": 4 },
+                      "children": [
+                        { "id": "dark", "type": "instance", "component": "Tab", "name": "Dark", "props": { "label": "Dark" }, "h": "fill", "action": { "do": "mode", "target": "dark" }, "overrides": { "root": { "fill": "{pick.dark-fill}", "stroke": { "color": "{pick.dark-fill}", "width": 2 }, "textColor": "{pick.dark-text}" } } },
+                        { "id": "light", "type": "instance", "component": "Tab", "name": "Light", "props": { "label": "Light" }, "h": "fill", "action": { "do": "mode", "target": "light" }, "overrides": { "root": { "fill": "{pick.light-fill}", "stroke": { "color": "{pick.light-fill}", "width": 2 }, "textColor": "{pick.light-text}" } } }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "audio", "type": "frame", "name": "Audio", "w": "fill", "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "audio-label", "type": "text", "text": "AUDIO", "textStyle": "caption", "textColor": "{ui.text-muted}" },
+                    { "id": "music", "type": "instance", "component": "Slider", "name": "Music", "props": { "label": "Music", "value": "70%" } },
+                    { "id": "effects", "type": "instance", "component": "Slider", "name": "Effects", "props": { "label": "Sound effects", "value": "40%" } }
+                  ]
+                },
+                {
+                  "id": "play", "type": "frame", "name": "Gameplay", "w": "fill", "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    { "id": "play-label", "type": "text", "text": "GAMEPLAY", "textStyle": "caption", "textColor": "{ui.text-muted}" },
+                    { "id": "damage", "type": "instance", "component": "Toggle", "name": "DamageNumbers", "props": { "label": "Damage numbers" } },
+                    { "id": "shake", "type": "instance", "component": "Toggle", "name": "CameraShake", "props": { "label": "Camera shake", "on": false } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "settings-phone", "name": "SettingsPhone", "screen": "MainMenu", "view": "settings", "role": "menu", "size": [844, 390], "serves": ["phone"], "fill": "{ui.bg}",
+          "layout": { "dir": "row", "gap": 24, "padding": [16, 24, 16, 24] },
+          "children": [
+            {
+              "id": "side", "type": "frame", "name": "Side", "w": 240, "layout": { "dir": "column", "gap": 16 },
+              "children": [
+                {
+                  "id": "header", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 12, "cross": "center" },
+                  "children": [
+                    { "id": "back", "type": "instance", "component": "IconButton", "name": "BackButton", "props": { "icon": "back" }, "action": { "do": "navigate", "target": "main" } },
+                    { "id": "title", "type": "text", "name": "Title", "text": "Settings", "textStyle": "title", "textColor": "{ui.text}" }
+                  ]
+                },
+                { "id": "theme-label", "type": "text", "text": "THEME", "textStyle": "caption", "textColor": "{ui.text-muted}" },
+                {
+                  "id": "switch", "type": "surface", "name": "ThemeSwitch", "w": "fill", "h": 44, "fill": "{ui.surface}", "radius": "{brand.radius-m}", "layout": { "dir": "row", "gap": 4, "padding": 4 },
+                  "children": [
+                    { "id": "dark", "type": "instance", "component": "Tab", "name": "Dark", "props": { "label": "Dark" }, "h": "fill", "action": { "do": "mode", "target": "dark" }, "overrides": { "root": { "fill": "{pick.dark-fill}", "stroke": { "color": "{pick.dark-fill}", "width": 2 }, "textColor": "{pick.dark-text}" } } },
+                    { "id": "light", "type": "instance", "component": "Tab", "name": "Light", "props": { "label": "Light" }, "h": "fill", "action": { "do": "mode", "target": "light" }, "overrides": { "root": { "fill": "{pick.light-fill}", "stroke": { "color": "{pick.light-fill}", "width": 2 }, "textColor": "{pick.light-text}" } } }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "list", "type": "frame", "name": "Options", "w": "fill", "layout": { "dir": "column", "gap": 8 },
+              "children": [
+                { "id": "music", "type": "instance", "component": "Slider", "name": "Music", "props": { "label": "Music", "value": "70%" } },
+                { "id": "effects", "type": "instance", "component": "Slider", "name": "Effects", "props": { "label": "Sound effects", "value": "40%" } },
+                { "id": "damage", "type": "instance", "component": "Toggle", "name": "DamageNumbers", "props": { "label": "Damage numbers" } },
+                { "id": "shake", "type": "instance", "component": "Toggle", "name": "CameraShake", "props": { "label": "Camera shake", "on": false } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

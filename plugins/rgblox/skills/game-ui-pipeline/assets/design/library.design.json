@@ -1,0 +1,2157 @@
+{
+  "format": "rgblox-design/1",
+  "name": "RGblox starter library",
+  "description": "Tokens and 13 components for game UI: button, icon button, currency pill, progress bar, tab bar, toggle, slider, item slot, list row, badge, tooltip, toast and modal shell. Import it with libraries; its Specimens page is ignored on import.",
+  "collections": {
+    "prim": {
+      "tier": "primitive",
+      "variables": {
+        "paper-deep": {
+          "type": "color",
+          "value": "#DDE1E8"
+        },
+        "paper-raised": {
+          "type": "color",
+          "value": "#FFFFFF"
+        },
+        "paper-sunk": {
+          "type": "color",
+          "value": "#ECEFF3"
+        },
+        "ink": {
+          "type": "color",
+          "value": "#141517"
+        },
+        "ink-muted": {
+          "type": "color",
+          "value": "#4A5160"
+        },
+        "line-light": {
+          "type": "color",
+          "value": "#B9C0CC"
+        },
+        "shadow": {
+          "type": "color",
+          "value": "#000000"
+        },
+        "rarity-common": {
+          "type": "color",
+          "value": "#A0A8B3"
+        },
+        "rarity-rare": {
+          "type": "color",
+          "value": "#3A9BEA"
+        },
+        "rarity-epic": {
+          "type": "color",
+          "value": "#A65DE8"
+        },
+        "rarity-legendary": {
+          "type": "color",
+          "value": "#FF8A1F"
+        }
+      }
+    },
+    "brand": {
+      "tier": "primitive",
+      "modes": [
+        "scifi",
+        "cyberpunk",
+        "simulator",
+        "cartoon",
+        "minimal-dark",
+        "fantasy"
+      ],
+      "variables": {
+        "accent-strong": {
+          "type": "color",
+          "description": "The accent pressed: a step darker in OKLCH lightness.",
+          "values": {
+            "scifi": "#19CCBD",
+            "cyberpunk": "#E9206D",
+            "simulator": "#E8AF00",
+            "cartoon": "#E94568",
+            "minimal-dark": "#EA6535",
+            "fantasy": "#D5A631"
+          }
+        },
+        "on-accent": {
+          "type": "color",
+          "description": "Text and icons on the accent: dark, 4.5:1 or more on every accent here.",
+          "values": {
+            "scifi": "{theme.bg}",
+            "cyberpunk": "{theme.bg}",
+            "simulator": "{theme.bg}",
+            "cartoon": "{theme.text}",
+            "minimal-dark": "{theme.bg}",
+            "fantasy": "{theme.bg}"
+          }
+        },
+        "on-danger": {
+          "type": "color",
+          "description": "Text on the danger colour, 4.5:1 or more.",
+          "values": {
+            "scifi": "{theme.bg}",
+            "cyberpunk": "{theme.bg}",
+            "simulator": "#0B1020",
+            "cartoon": "{theme.surface}",
+            "minimal-dark": "{theme.bg}",
+            "fantasy": "{theme.bg}"
+          }
+        },
+        "radius-l": {
+          "type": "number",
+          "description": "Panels and modals.",
+          "values": {
+            "scifi": 4,
+            "cyberpunk": 6,
+            "simulator": 24,
+            "cartoon": 24,
+            "minimal-dark": 16,
+            "fantasy": 12
+          }
+        },
+        "radius-m": {
+          "type": "number",
+          "description": "Controls and cards: the panel radius minus its padding.",
+          "values": {
+            "scifi": 2,
+            "cyberpunk": 4,
+            "simulator": 8,
+            "cartoon": 8,
+            "minimal-dark": 8,
+            "fantasy": 6
+          }
+        },
+        "radius-s": {
+          "type": "number",
+          "description": "Rows, tabs and chips inside controls.",
+          "values": {
+            "scifi": 0,
+            "cyberpunk": 2,
+            "simulator": 4,
+            "cartoon": 4,
+            "minimal-dark": 4,
+            "fantasy": 4
+          }
+        }
+      }
+    },
+    "ui": {
+      "tier": "semantic",
+      "modes": [
+        "theme",
+        "light"
+      ],
+      "variables": {
+        "bg": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.bg}",
+            "light": "{prim.paper-deep}"
+          }
+        },
+        "surface": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.surface}",
+            "light": "{prim.paper-raised}"
+          }
+        },
+        "surface-alt": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.surfaceAlt}",
+            "light": "{prim.paper-sunk}"
+          }
+        },
+        "text": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.text}",
+            "light": "{prim.ink}"
+          }
+        },
+        "text-muted": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.textMuted}",
+            "light": "{prim.ink-muted}"
+          }
+        },
+        "line": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.stroke}",
+            "light": "{prim.line-light}"
+          }
+        },
+        "shadow": {
+          "type": "color",
+          "values": {
+            "theme": "{theme.outline}",
+            "light": "{prim.shadow}"
+          }
+        },
+        "accent": {
+          "type": "color",
+          "value": "{theme.accent}"
+        },
+        "accent-2": {
+          "type": "color",
+          "value": "{theme.accent2}"
+        },
+        "accent-strong": {
+          "type": "color",
+          "value": "{brand.accent-strong}"
+        },
+        "on-accent": {
+          "type": "color",
+          "value": "{brand.on-accent}"
+        },
+        "on-danger": {
+          "type": "color",
+          "value": "{brand.on-danger}"
+        },
+        "focus": {
+          "type": "color",
+          "description": "Gamepad focus ring.",
+          "value": "{theme.accent2}"
+        },
+        "success": {
+          "type": "color",
+          "value": "{theme.success}"
+        },
+        "warning": {
+          "type": "color",
+          "value": "{theme.warning}"
+        },
+        "danger": {
+          "type": "color",
+          "value": "{theme.danger}"
+        },
+        "scrim": {
+          "type": "color",
+          "description": "Behind modals, at partial transparency.",
+          "value": "{ui.shadow}"
+        },
+        "rarity-common": {
+          "type": "color",
+          "value": "{prim.rarity-common}"
+        },
+        "rarity-rare": {
+          "type": "color",
+          "value": "{prim.rarity-rare}"
+        },
+        "rarity-epic": {
+          "type": "color",
+          "value": "{prim.rarity-epic}"
+        },
+        "rarity-legendary": {
+          "type": "color",
+          "value": "{prim.rarity-legendary}"
+        }
+      }
+    },
+    "comp": {
+      "tier": "component",
+      "variables": {
+        "button-fill": {
+          "type": "color",
+          "value": "{ui.accent}"
+        },
+        "button-edge": {
+          "type": "color",
+          "value": "{ui.accent-strong}"
+        },
+        "slot-fill": {
+          "type": "color",
+          "value": "{ui.surface-alt}"
+        }
+      }
+    }
+  },
+  "modes": {
+    "scifi": {
+      "theme": "scifi",
+      "brand": "scifi"
+    },
+    "cyberpunk": {
+      "theme": "cyberpunk",
+      "brand": "cyberpunk"
+    },
+    "simulator": {
+      "theme": "simulator",
+      "brand": "simulator"
+    },
+    "cartoon": {
+      "theme": "cartoon",
+      "brand": "cartoon"
+    },
+    "minimal-dark": {
+      "theme": "minimal-dark",
+      "brand": "minimal-dark"
+    },
+    "fantasy": {
+      "theme": "fantasy",
+      "brand": "fantasy"
+    },
+    "light": {
+      "theme": "minimal-dark",
+      "brand": "minimal-dark",
+      "ui": "light"
+    }
+  },
+  "textStyles": {
+    "display": {
+      "font": "display",
+      "size": 44
+    },
+    "title": {
+      "font": "display",
+      "size": 26
+    },
+    "heading": {
+      "font": "display",
+      "size": 19
+    },
+    "label": {
+      "font": "display",
+      "size": 16
+    },
+    "body": {
+      "font": "body",
+      "size": 16
+    },
+    "caption": {
+      "font": "body",
+      "size": 14
+    }
+  },
+  "effectStyles": {
+    "raised": {
+      "kind": "elevation",
+      "color": "{ui.shadow}",
+      "transparency": 0.55,
+      "blur": 10,
+      "offset": [
+        0,
+        4
+      ]
+    },
+    "overlay": {
+      "kind": "elevation",
+      "color": "{ui.shadow}",
+      "transparency": 0.4,
+      "blur": 28,
+      "offset": [
+        0,
+        10
+      ]
+    },
+    "glow": {
+      "kind": "glow",
+      "color": "{ui.accent}",
+      "transparency": 0.6,
+      "blur": 18
+    }
+  },
+  "spacing": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radii": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    999
+  ],
+  "motion": {
+    "default": {
+      "seconds": 0.14,
+      "easing": "Quad"
+    },
+    "emphasis": {
+      "seconds": 0.24,
+      "easing": "Back"
+    }
+  },
+  "components": {
+    "Button": {
+      "description": "Text button. Primary for the one action that moves the player on, secondary for the rest.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "Play"
+        },
+        "variant": {
+          "type": "variant",
+          "options": [
+            "primary",
+            "secondary"
+          ],
+          "default": "secondary"
+        },
+        "size": {
+          "type": "variant",
+          "options": [
+            "md",
+            "lg"
+          ],
+          "default": "md"
+        }
+      },
+      "root": {
+        "id": "button",
+        "type": "button",
+        "w": "hug",
+        "h": 44,
+        "minW": 128,
+        "fill": "{ui.surface-alt}",
+        "radius": "{brand.radius-m}",
+        "stroke": {
+          "color": "{ui.line}",
+          "width": 2
+        },
+        "text": "@label",
+        "textStyle": "label",
+        "textColor": "{ui.text}"
+      },
+      "variants": [
+        {
+          "when": {
+            "variant": "primary"
+          },
+          "set": {
+            "root": {
+              "fill": "{comp.button-fill}",
+              "stroke": {
+                "color": "{comp.button-edge}",
+                "width": 2
+              },
+              "textColor": "{ui.on-accent}"
+            }
+          },
+          "states": {
+            "pressed": {
+              "root": {
+                "fill": "{ui.accent-strong}"
+              }
+            },
+            "disabled": {
+              "root": {
+                "fill": "{ui.surface}",
+                "stroke": {
+                  "color": "{ui.line}",
+                  "width": 2
+                },
+                "textColor": "{ui.text-muted}"
+              }
+            }
+          }
+        },
+        {
+          "when": {
+            "size": "lg"
+          },
+          "set": {
+            "root": {
+              "h": 56,
+              "minW": 208,
+              "textStyle": "heading"
+            }
+          }
+        }
+      ],
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.surface}",
+            "textColor": "{ui.text-muted}"
+          }
+        }
+      }
+    },
+    "IconButton": {
+      "description": "A square button with one icon: close, settings, back.",
+      "props": {
+        "icon": {
+          "type": "icon",
+          "default": "settings"
+        },
+        "variant": {
+          "type": "variant",
+          "options": [
+            "primary",
+            "secondary"
+          ],
+          "default": "secondary"
+        }
+      },
+      "root": {
+        "id": "button",
+        "type": "button",
+        "w": 44,
+        "h": 44,
+        "fill": "{ui.surface-alt}",
+        "radius": "{brand.radius-m}",
+        "stroke": {
+          "color": "{ui.line}",
+          "width": 2
+        },
+        "layout": {
+          "dir": "row",
+          "align": "center",
+          "cross": "center"
+        },
+        "children": [
+          {
+            "id": "glyph",
+            "type": "icon",
+            "icon": "@icon",
+            "w": 24,
+            "h": 24,
+            "iconColor": "{ui.text}"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "variant": "primary"
+          },
+          "set": {
+            "root": {
+              "fill": "{comp.button-fill}",
+              "stroke": {
+                "color": "{comp.button-edge}",
+                "width": 2
+              }
+            },
+            "glyph": {
+              "iconColor": "{ui.on-accent}"
+            }
+          },
+          "states": {
+            "pressed": {
+              "root": {
+                "fill": "{ui.accent-strong}"
+              }
+            }
+          }
+        }
+      ],
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        }
+      }
+    },
+    "CurrencyPill": {
+      "description": "A currency amount with its icon and an optional add button.",
+      "props": {
+        "amount": {
+          "type": "text",
+          "default": "1,250"
+        },
+        "icon": {
+          "type": "icon",
+          "default": "coin"
+        },
+        "showAdd": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "root": {
+        "id": "pill",
+        "type": "surface",
+        "w": "hug",
+        "h": 44,
+        "minW": 140,
+        "fill": "{ui.surface}",
+        "radius": 999,
+        "stroke": {
+          "color": "{ui.line}",
+          "width": 1
+        },
+        "layout": {
+          "dir": "row",
+          "gap": 8,
+          "padding": [
+            6,
+            6,
+            6,
+            8
+          ],
+          "cross": "center"
+        },
+        "children": [
+          {
+            "id": "glyph",
+            "type": "icon",
+            "icon": "@icon",
+            "w": 28,
+            "h": 28
+          },
+          {
+            "id": "amount",
+            "type": "text",
+            "name": "Amount",
+            "text": "@amount",
+            "textStyle": "heading",
+            "textColor": "{ui.text}",
+            "minW": 56
+          },
+          {
+            "id": "add",
+            "type": "button",
+            "name": "AddButton",
+            "w": 32,
+            "h": 32,
+            "radius": 999,
+            "fill": "{ui.success}",
+            "visible": "@showAdd",
+            "layout": {
+              "dir": "row",
+              "align": "center",
+              "cross": "center"
+            },
+            "children": [
+              {
+                "id": "plus",
+                "type": "icon",
+                "icon": "plus",
+                "w": 18,
+                "h": 18,
+                "iconColor": "{ui.on-accent}"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ProgressBar": {
+      "description": "A labelled bar; the game sets Track.Fill.Size.X.Scale.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "Health"
+        },
+        "value": {
+          "type": "text",
+          "default": "86 / 100"
+        },
+        "tone": {
+          "type": "variant",
+          "options": [
+            "health",
+            "energy",
+            "xp"
+          ],
+          "default": "health"
+        }
+      },
+      "root": {
+        "id": "bar",
+        "type": "frame",
+        "w": 240,
+        "h": "hug",
+        "layout": {
+          "dir": "column",
+          "gap": 4
+        },
+        "children": [
+          {
+            "id": "head",
+            "type": "frame",
+            "w": "fill",
+            "h": "hug",
+            "layout": {
+              "dir": "row",
+              "align": "space-between",
+              "cross": "center"
+            },
+            "children": [
+              {
+                "id": "label",
+                "type": "text",
+                "text": "@label",
+                "textStyle": "caption",
+                "textColor": "{ui.text-muted}"
+              },
+              {
+                "id": "value",
+                "type": "text",
+                "name": "Value",
+                "text": "@value",
+                "textStyle": "caption",
+                "textColor": "{ui.text}"
+              }
+            ]
+          },
+          {
+            "id": "track",
+            "type": "surface",
+            "name": "Track",
+            "w": "fill",
+            "h": 10,
+            "fill": "{ui.bg}",
+            "radius": 999,
+            "stroke": {
+              "color": "{ui.line}",
+              "width": 1
+            },
+            "clip": true,
+            "children": [
+              {
+                "id": "fill",
+                "type": "surface",
+                "name": "Fill",
+                "x": 0,
+                "y": 0,
+                "w": 180,
+                "h": 10,
+                "constraints": {
+                  "h": "scale",
+                  "v": "both"
+                },
+                "fill": "{ui.success}",
+                "radius": 999
+              }
+            ]
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "tone": "energy"
+          },
+          "set": {
+            "fill": {
+              "fill": "{ui.accent-2}"
+            }
+          }
+        },
+        {
+          "when": {
+            "tone": "xp"
+          },
+          "set": {
+            "fill": {
+              "fill": "{ui.warning}"
+            }
+          }
+        }
+      ]
+    },
+    "Tab": {
+      "description": "One segment of a TabBar.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "Tab"
+        }
+      },
+      "root": {
+        "id": "tab",
+        "type": "button",
+        "w": "fill",
+        "h": 36,
+        "fill": "{ui.bg}",
+        "radius": "{brand.radius-s}",
+        "stroke": {
+          "color": "{ui.bg}",
+          "width": 2
+        },
+        "text": "@label",
+        "textStyle": "label",
+        "textColor": "{ui.text-muted}"
+      },
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "selected": {
+          "root": {
+            "fill": "{ui.accent}",
+            "stroke": {
+              "color": "{ui.accent}",
+              "width": 2
+            },
+            "textColor": "{ui.on-accent}"
+          }
+        },
+        "disabled": {
+          "root": {
+            "textColor": "{ui.line}"
+          }
+        }
+      }
+    },
+    "TabBar": {
+      "description": "Three tabs on a track; active picks the selected one. Give each tab its action with overrides.",
+      "props": {
+        "tab1": {
+          "type": "text",
+          "default": "Shop"
+        },
+        "tab2": {
+          "type": "text",
+          "default": "Inventory"
+        },
+        "tab3": {
+          "type": "text",
+          "default": "Codes"
+        },
+        "active": {
+          "type": "variant",
+          "options": [
+            "1",
+            "2",
+            "3"
+          ],
+          "default": "1"
+        }
+      },
+      "root": {
+        "id": "bar",
+        "type": "surface",
+        "w": 480,
+        "h": 44,
+        "fill": "{ui.bg}",
+        "radius": "{brand.radius-m}",
+        "layout": {
+          "dir": "row",
+          "gap": 4,
+          "padding": 4
+        },
+        "children": [
+          {
+            "id": "t1",
+            "type": "instance",
+            "component": "Tab",
+            "props": {
+              "label": "@tab1"
+            },
+            "h": "fill"
+          },
+          {
+            "id": "t2",
+            "type": "instance",
+            "component": "Tab",
+            "props": {
+              "label": "@tab2"
+            },
+            "h": "fill"
+          },
+          {
+            "id": "t3",
+            "type": "instance",
+            "component": "Tab",
+            "props": {
+              "label": "@tab3"
+            },
+            "h": "fill"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "active": "1"
+          },
+          "set": {
+            "t1": {
+              "state": "selected"
+            }
+          }
+        },
+        {
+          "when": {
+            "active": "2"
+          },
+          "set": {
+            "t2": {
+              "state": "selected"
+            }
+          }
+        },
+        {
+          "when": {
+            "active": "3"
+          },
+          "set": {
+            "t3": {
+              "state": "selected"
+            }
+          }
+        }
+      ]
+    },
+    "Toggle": {
+      "description": "A settings row with a switch; the whole row is the touch target.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "Music"
+        },
+        "on": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "root": {
+        "id": "row",
+        "type": "button",
+        "w": "fill",
+        "h": 48,
+        "fill": "{ui.surface-alt}",
+        "radius": "{brand.radius-s}",
+        "stroke": {
+          "color": "{ui.surface-alt}",
+          "width": 2
+        },
+        "layout": {
+          "dir": "row",
+          "align": "space-between",
+          "cross": "center",
+          "padding": [
+            0,
+            12,
+            0,
+            16
+          ]
+        },
+        "children": [
+          {
+            "id": "label",
+            "type": "text",
+            "text": "@label",
+            "textStyle": "body",
+            "textColor": "{ui.text}"
+          },
+          {
+            "id": "track",
+            "type": "surface",
+            "name": "Switch",
+            "w": 52,
+            "h": 28,
+            "radius": 999,
+            "fill": "{ui.accent}",
+            "layout": {
+              "dir": "row",
+              "align": "end",
+              "cross": "center",
+              "padding": [
+                0,
+                4,
+                0,
+                4
+              ]
+            },
+            "children": [
+              {
+                "id": "knob",
+                "type": "surface",
+                "name": "Knob",
+                "w": 20,
+                "h": 20,
+                "radius": 999,
+                "fill": "{ui.on-accent}"
+              }
+            ]
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "on": false
+          },
+          "set": {
+            "track": {
+              "fill": "{ui.bg}",
+              "stroke": {
+                "color": "{ui.line}",
+                "width": 1
+              },
+              "layout": {
+                "dir": "row",
+                "align": "start",
+                "cross": "center",
+                "padding": [
+                  0,
+                  4,
+                  0,
+                  4
+                ]
+              }
+            },
+            "knob": {
+              "fill": "{ui.text-muted}"
+            }
+          }
+        }
+      ],
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        }
+      }
+    },
+    "Slider": {
+      "description": "A labelled slider row; the game moves Track.Fill and Track.Knob. Place it 280px wide or more.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "Volume"
+        },
+        "value": {
+          "type": "text",
+          "default": "70%"
+        }
+      },
+      "root": {
+        "id": "row",
+        "type": "button",
+        "w": "fill",
+        "h": "hug",
+        "fill": "{ui.surface-alt}",
+        "radius": "{brand.radius-s}",
+        "stroke": {
+          "color": "{ui.surface-alt}",
+          "width": 2
+        },
+        "layout": {
+          "dir": "column",
+          "gap": 12,
+          "padding": [
+            8,
+            16,
+            16,
+            16
+          ]
+        },
+        "children": [
+          {
+            "id": "head",
+            "type": "frame",
+            "w": "fill",
+            "h": "hug",
+            "layout": {
+              "dir": "row",
+              "align": "space-between",
+              "cross": "center"
+            },
+            "children": [
+              {
+                "id": "label",
+                "type": "text",
+                "text": "@label",
+                "textStyle": "body",
+                "textColor": "{ui.text}"
+              },
+              {
+                "id": "value",
+                "type": "text",
+                "name": "Value",
+                "text": "@value",
+                "textStyle": "label",
+                "textColor": "{ui.text-muted}"
+              }
+            ]
+          },
+          {
+            "id": "track",
+            "type": "surface",
+            "name": "Track",
+            "w": "fill",
+            "h": 8,
+            "radius": 999,
+            "fill": "{ui.bg}",
+            "children": [
+              {
+                "id": "fill",
+                "type": "surface",
+                "name": "Fill",
+                "x": 0,
+                "y": 0,
+                "w": 168,
+                "h": 8,
+                "radius": 999,
+                "fill": "{ui.accent}",
+                "constraints": {
+                  "h": "scale",
+                  "v": "both"
+                }
+              },
+              {
+                "id": "knob",
+                "type": "surface",
+                "name": "Knob",
+                "x": 158,
+                "y": -6,
+                "w": 20,
+                "h": 20,
+                "radius": 999,
+                "fill": "{ui.text}",
+                "stroke": {
+                  "color": "{ui.accent}",
+                  "width": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        }
+      }
+    },
+    "ItemSlot": {
+      "description": "An item tile edged in its rarity colour, with an optional quantity.",
+      "props": {
+        "icon": {
+          "type": "icon",
+          "default": "sword"
+        },
+        "rarity": {
+          "type": "variant",
+          "options": [
+            "common",
+            "rare",
+            "epic",
+            "legendary"
+          ],
+          "default": "common"
+        },
+        "qty": {
+          "type": "text",
+          "default": "x1"
+        },
+        "showQty": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "root": {
+        "id": "slot",
+        "type": "button",
+        "w": 96,
+        "h": 96,
+        "fill": "{comp.slot-fill}",
+        "radius": "{brand.radius-m}",
+        "stroke": {
+          "color": "{ui.rarity-common}",
+          "width": 2
+        },
+        "children": [
+          {
+            "id": "glyph",
+            "type": "icon",
+            "icon": "@icon",
+            "x": 20,
+            "y": 16,
+            "w": 56,
+            "h": 56,
+            "constraints": {
+              "h": "center",
+              "v": "center"
+            }
+          },
+          {
+            "id": "qty",
+            "type": "text",
+            "name": "Qty",
+            "text": "@qty",
+            "visible": "@showQty",
+            "textStyle": "caption",
+            "textColor": "{ui.text}",
+            "textAlign": "right",
+            "x": 44,
+            "y": 72,
+            "w": 44,
+            "h": 20,
+            "constraints": {
+              "h": "right",
+              "v": "bottom"
+            }
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "rarity": "rare"
+          },
+          "set": {
+            "root": {
+              "stroke": {
+                "color": "{ui.rarity-rare}",
+                "width": 2
+              }
+            }
+          }
+        },
+        {
+          "when": {
+            "rarity": "epic"
+          },
+          "set": {
+            "root": {
+              "stroke": {
+                "color": "{ui.rarity-epic}",
+                "width": 2
+              }
+            }
+          }
+        },
+        {
+          "when": {
+            "rarity": "legendary"
+          },
+          "set": {
+            "root": {
+              "stroke": {
+                "color": "{ui.rarity-legendary}",
+                "width": 2
+              }
+            }
+          }
+        }
+      ],
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "selected": {
+          "root": {
+            "fill": "{ui.surface}",
+            "stroke": {
+              "color": "{ui.accent}",
+              "width": 3
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.bg}"
+          }
+        }
+      }
+    },
+    "ListRow": {
+      "description": "A row with an icon, a title, a detail line and a trailing value: quests, friends, codes.",
+      "props": {
+        "title": {
+          "type": "text",
+          "default": "Daily quest"
+        },
+        "detail": {
+          "type": "text",
+          "default": "Win three rounds"
+        },
+        "icon": {
+          "type": "icon",
+          "default": "flag"
+        },
+        "trailing": {
+          "type": "text",
+          "default": "250"
+        }
+      },
+      "root": {
+        "id": "row",
+        "type": "button",
+        "w": "fill",
+        "h": 64,
+        "fill": "{ui.surface-alt}",
+        "radius": "{brand.radius-s}",
+        "stroke": {
+          "color": "{ui.surface-alt}",
+          "width": 2
+        },
+        "layout": {
+          "dir": "row",
+          "gap": 12,
+          "padding": [
+            0,
+            16,
+            0,
+            12
+          ],
+          "cross": "center"
+        },
+        "children": [
+          {
+            "id": "glyph",
+            "type": "icon",
+            "icon": "@icon",
+            "w": 36,
+            "h": 36
+          },
+          {
+            "id": "texts",
+            "type": "frame",
+            "w": "fill",
+            "h": "hug",
+            "layout": {
+              "dir": "column",
+              "gap": 2
+            },
+            "children": [
+              {
+                "id": "title",
+                "type": "text",
+                "text": "@title",
+                "textStyle": "label",
+                "textColor": "{ui.text}"
+              },
+              {
+                "id": "detail",
+                "type": "text",
+                "text": "@detail",
+                "textStyle": "caption",
+                "textColor": "{ui.text-muted}"
+              }
+            ]
+          },
+          {
+            "id": "trailing",
+            "type": "text",
+            "name": "Value",
+            "text": "@trailing",
+            "textStyle": "heading",
+            "textColor": "{ui.text}"
+          }
+        ]
+      },
+      "states": {
+        "hover": {
+          "root": {
+            "stroke": {
+              "color": "{ui.text}",
+              "width": 2
+            }
+          }
+        },
+        "pressed": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        },
+        "focused": {
+          "root": {
+            "stroke": {
+              "color": "{ui.focus}",
+              "width": 2
+            }
+          }
+        },
+        "disabled": {
+          "root": {
+            "fill": "{ui.surface}"
+          }
+        }
+      }
+    },
+    "Badge": {
+      "description": "A short status chip: NEW, SALE, a count.",
+      "props": {
+        "label": {
+          "type": "text",
+          "default": "NEW"
+        },
+        "tone": {
+          "type": "variant",
+          "options": [
+            "accent",
+            "danger",
+            "success"
+          ],
+          "default": "accent"
+        }
+      },
+      "root": {
+        "id": "badge",
+        "type": "surface",
+        "w": "hug",
+        "h": 24,
+        "fill": "{ui.accent}",
+        "radius": 999,
+        "layout": {
+          "dir": "row",
+          "cross": "center",
+          "padding": [
+            0,
+            8,
+            0,
+            8
+          ]
+        },
+        "children": [
+          {
+            "id": "label",
+            "type": "text",
+            "text": "@label",
+            "textStyle": "caption",
+            "textColor": "{ui.on-accent}"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "tone": "danger"
+          },
+          "set": {
+            "root": {
+              "fill": "{ui.danger}"
+            },
+            "label": {
+              "textColor": "{ui.on-danger}"
+            }
+          }
+        },
+        {
+          "when": {
+            "tone": "success"
+          },
+          "set": {
+            "root": {
+              "fill": "{ui.surface-alt}",
+              "stroke": {
+                "color": "{ui.success}",
+                "width": 2
+              }
+            },
+            "label": {
+              "textColor": "{ui.text}"
+            }
+          }
+        }
+      ]
+    },
+    "Tooltip": {
+      "description": "A one-line hint beside the control it explains.",
+      "props": {
+        "text": {
+          "type": "text",
+          "default": "Hold to sprint"
+        }
+      },
+      "root": {
+        "id": "tip",
+        "type": "surface",
+        "w": "hug",
+        "h": "hug",
+        "fill": "{ui.bg}",
+        "radius": "{brand.radius-s}",
+        "stroke": {
+          "color": "{ui.line}",
+          "width": 1
+        },
+        "effect": "raised",
+        "layout": {
+          "dir": "row",
+          "padding": [
+            6,
+            12,
+            6,
+            12
+          ]
+        },
+        "children": [
+          {
+            "id": "text",
+            "type": "text",
+            "text": "@text",
+            "textStyle": "caption",
+            "textColor": "{ui.text}"
+          }
+        ]
+      }
+    },
+    "Toast": {
+      "description": "A short confirmation at the top of the screen.",
+      "props": {
+        "message": {
+          "type": "text",
+          "default": "Progress saved"
+        },
+        "icon": {
+          "type": "icon",
+          "default": "check"
+        },
+        "tone": {
+          "type": "variant",
+          "options": [
+            "success",
+            "info",
+            "warning"
+          ],
+          "default": "success"
+        }
+      },
+      "root": {
+        "id": "toast",
+        "type": "surface",
+        "w": 360,
+        "h": 56,
+        "fill": "{ui.surface}",
+        "radius": "{brand.radius-m}",
+        "stroke": {
+          "color": "{ui.success}",
+          "width": 2
+        },
+        "effect": "overlay",
+        "layout": {
+          "dir": "row",
+          "gap": 12,
+          "padding": [
+            0,
+            16,
+            0,
+            16
+          ],
+          "cross": "center"
+        },
+        "children": [
+          {
+            "id": "glyph",
+            "type": "icon",
+            "icon": "@icon",
+            "w": 24,
+            "h": 24,
+            "iconColor": "{ui.success}"
+          },
+          {
+            "id": "message",
+            "type": "text",
+            "name": "Message",
+            "text": "@message",
+            "textStyle": "body",
+            "textColor": "{ui.text}",
+            "w": "fill"
+          }
+        ]
+      },
+      "variants": [
+        {
+          "when": {
+            "tone": "info"
+          },
+          "set": {
+            "root": {
+              "stroke": {
+                "color": "{ui.accent-2}",
+                "width": 2
+              }
+            },
+            "glyph": {
+              "iconColor": "{ui.accent-2}"
+            }
+          }
+        },
+        {
+          "when": {
+            "tone": "warning"
+          },
+          "set": {
+            "root": {
+              "stroke": {
+                "color": "{ui.warning}",
+                "width": 2
+              }
+            },
+            "glyph": {
+              "iconColor": "{ui.warning}"
+            }
+          }
+        }
+      ]
+    },
+    "ModalBody": {
+      "description": "The default body of a ModalShell; swap in your own component with the body property.",
+      "props": {
+        "text": {
+          "type": "text",
+          "default": "Leave the match and return to the lobby?"
+        }
+      },
+      "root": {
+        "id": "body",
+        "type": "frame",
+        "w": "fill",
+        "h": "hug",
+        "layout": {
+          "dir": "column",
+          "gap": 12
+        },
+        "children": [
+          {
+            "id": "text",
+            "type": "text",
+            "text": "@text",
+            "textStyle": "body",
+            "textColor": "{ui.text-muted}"
+          }
+        ]
+      }
+    },
+    "ModalShell": {
+      "description": "A modal panel with a title, a CloseButton (so the controller treats it as a modal) and a body component.",
+      "props": {
+        "title": {
+          "type": "text",
+          "default": "Settings"
+        },
+        "body": {
+          "type": "instance",
+          "default": "ModalBody"
+        }
+      },
+      "root": {
+        "id": "modal",
+        "type": "surface",
+        "w": 560,
+        "h": "hug",
+        "fill": "{ui.surface}",
+        "radius": "{brand.radius-l}",
+        "stroke": {
+          "color": "{ui.line}",
+          "width": 1
+        },
+        "effect": "overlay",
+        "layout": {
+          "dir": "column",
+          "gap": 16,
+          "padding": 24
+        },
+        "children": [
+          {
+            "id": "header",
+            "type": "frame",
+            "w": "fill",
+            "h": 44,
+            "layout": {
+              "dir": "row",
+              "align": "space-between",
+              "cross": "center"
+            },
+            "children": [
+              {
+                "id": "title",
+                "type": "text",
+                "name": "Title",
+                "text": "@title",
+                "textStyle": "title",
+                "textColor": "{ui.text}"
+              },
+              {
+                "id": "close",
+                "type": "instance",
+                "component": "IconButton",
+                "name": "CloseButton",
+                "props": {
+                  "icon": "close"
+                },
+                "action": {
+                  "do": "close"
+                }
+              }
+            ]
+          },
+          {
+            "id": "body",
+            "type": "instance",
+            "component": "@body",
+            "w": "fill"
+          }
+        ]
+      }
+    }
+  },
+  "pages": [
+    {
+      "name": "Specimens",
+      "frames": [
+        {
+          "id": "controls",
+          "screen": "LibraryControls",
+          "role": "menu",
+          "size": [
+            1920,
+            1080
+          ],
+          "serves": [
+            "desktop"
+          ],
+          "fill": "{ui.bg}",
+          "layout": {
+            "dir": "column",
+            "gap": 32,
+            "padding": 64
+          },
+          "children": [
+            {
+              "id": "buttons",
+              "type": "frame",
+              "w": "fill",
+              "h": "hug",
+              "layout": {
+                "dir": "row",
+                "gap": 16,
+                "cross": "center"
+              },
+              "children": [
+                {
+                  "id": "primary",
+                  "type": "instance",
+                  "component": "Button",
+                  "props": {
+                    "label": "Play",
+                    "variant": "primary",
+                    "size": "lg"
+                  }
+                },
+                {
+                  "id": "secondary",
+                  "type": "instance",
+                  "component": "Button",
+                  "props": {
+                    "label": "Settings"
+                  }
+                },
+                {
+                  "id": "disabled",
+                  "type": "instance",
+                  "component": "Button",
+                  "props": {
+                    "label": "Locked"
+                  },
+                  "state": "disabled"
+                },
+                {
+                  "id": "gear",
+                  "type": "instance",
+                  "component": "IconButton"
+                },
+                {
+                  "id": "back",
+                  "type": "instance",
+                  "component": "IconButton",
+                  "props": {
+                    "icon": "back"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "money",
+              "type": "frame",
+              "w": "fill",
+              "h": "hug",
+              "layout": {
+                "dir": "row",
+                "gap": 16,
+                "cross": "center"
+              },
+              "children": [
+                {
+                  "id": "coins",
+                  "type": "instance",
+                  "component": "CurrencyPill"
+                },
+                {
+                  "id": "gems",
+                  "type": "instance",
+                  "component": "CurrencyPill",
+                  "props": {
+                    "amount": "85",
+                    "icon": "gem",
+                    "showAdd": false
+                  }
+                },
+                {
+                  "id": "new",
+                  "type": "instance",
+                  "component": "Badge"
+                },
+                {
+                  "id": "sale",
+                  "type": "instance",
+                  "component": "Badge",
+                  "props": {
+                    "label": "2 LEFT",
+                    "tone": "danger"
+                  }
+                },
+                {
+                  "id": "done",
+                  "type": "instance",
+                  "component": "Badge",
+                  "props": {
+                    "label": "CLAIMED",
+                    "tone": "success"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "bars",
+              "type": "frame",
+              "w": "fill",
+              "h": "hug",
+              "layout": {
+                "dir": "row",
+                "gap": 24
+              },
+              "children": [
+                {
+                  "id": "hp",
+                  "type": "instance",
+                  "component": "ProgressBar"
+                },
+                {
+                  "id": "energy",
+                  "type": "instance",
+                  "component": "ProgressBar",
+                  "props": {
+                    "label": "Energy",
+                    "value": "40 / 60",
+                    "tone": "energy"
+                  }
+                },
+                {
+                  "id": "xp",
+                  "type": "instance",
+                  "component": "ProgressBar",
+                  "props": {
+                    "label": "Level 12",
+                    "value": "1,240 XP",
+                    "tone": "xp"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tabs",
+              "type": "instance",
+              "component": "TabBar"
+            },
+            {
+              "id": "controls",
+              "type": "frame",
+              "w": 460,
+              "h": "hug",
+              "layout": {
+                "dir": "column",
+                "gap": 8
+              },
+              "children": [
+                {
+                  "id": "music",
+                  "type": "instance",
+                  "component": "Toggle"
+                },
+                {
+                  "id": "shake",
+                  "type": "instance",
+                  "component": "Toggle",
+                  "props": {
+                    "label": "Camera shake",
+                    "on": false
+                  }
+                },
+                {
+                  "id": "volume",
+                  "type": "instance",
+                  "component": "Slider"
+                }
+              ]
+            },
+            {
+              "id": "slots",
+              "type": "frame",
+              "w": "fill",
+              "h": "hug",
+              "layout": {
+                "dir": "row",
+                "gap": 12
+              },
+              "children": [
+                {
+                  "id": "s1",
+                  "type": "instance",
+                  "component": "ItemSlot"
+                },
+                {
+                  "id": "s2",
+                  "type": "instance",
+                  "component": "ItemSlot",
+                  "props": {
+                    "icon": "shield",
+                    "rarity": "rare"
+                  }
+                },
+                {
+                  "id": "s3",
+                  "type": "instance",
+                  "component": "ItemSlot",
+                  "props": {
+                    "icon": "potion",
+                    "rarity": "epic",
+                    "qty": "x3",
+                    "showQty": true
+                  }
+                },
+                {
+                  "id": "s4",
+                  "type": "instance",
+                  "component": "ItemSlot",
+                  "props": {
+                    "icon": "crown",
+                    "rarity": "legendary"
+                  },
+                  "state": "selected"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "screen": "LibraryContent",
+          "role": "menu",
+          "size": [
+            1920,
+            1080
+          ],
+          "serves": [
+            "desktop"
+          ],
+          "fill": "{ui.bg}",
+          "layout": {
+            "dir": "column",
+            "gap": 24,
+            "padding": 64
+          },
+          "children": [
+            {
+              "id": "toast",
+              "type": "instance",
+              "component": "Toast"
+            },
+            {
+              "id": "info",
+              "type": "instance",
+              "component": "Toast",
+              "props": {
+                "message": "Friend joined",
+                "icon": "users",
+                "tone": "info"
+              }
+            },
+            {
+              "id": "tip",
+              "type": "instance",
+              "component": "Tooltip"
+            },
+            {
+              "id": "quest",
+              "type": "instance",
+              "component": "ListRow",
+              "w": 720
+            },
+            {
+              "id": "friend",
+              "type": "instance",
+              "component": "ListRow",
+              "props": {
+                "title": "Ava",
+                "detail": "In the lobby",
+                "icon": "user",
+                "trailing": "Lv 9"
+              },
+              "w": 720
+            },
+            {
+              "id": "stage",
+              "type": "surface",
+              "name": "ModalStage",
+              "w": 720,
+              "h": "hug",
+              "fill": "{ui.scrim}",
+              "fillAlpha": 0.4,
+              "layout": {
+                "dir": "row",
+                "padding": 24,
+                "align": "center"
+              },
+              "children": [
+                {
+                  "id": "modal",
+                  "type": "instance",
+                  "component": "ModalShell",
+                  "props": {
+                    "title": "Leave match"
+                  },
+                  "w": "fill"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

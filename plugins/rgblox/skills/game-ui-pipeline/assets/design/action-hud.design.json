@@ -1,0 +1,176 @@
+{
+  "format": "rgblox-design/1",
+  "name": "Action HUD",
+  "description": "Demo 1: an action HUD with a desktop frame and a phone frame (the controller shows the one that fits the screen). The scifi and cyberpunk modes restyle it through the built-in theme and the library's brand collection.",
+  "libraries": ["library.design.json"],
+  "modes": {
+    "scifi": { "theme": "scifi", "brand": "scifi" },
+    "cyberpunk": { "theme": "cyberpunk", "brand": "cyberpunk" }
+  },
+  "components": {
+    "Ability": {
+      "description": "An ability button: its icon, the key that fires it and a cooldown cover.",
+      "props": {
+        "icon": { "type": "icon", "default": "sword" },
+        "key": { "type": "text", "default": "Q" },
+        "showKey": { "type": "boolean", "default": true },
+        "cooldown": { "type": "text", "default": "3" },
+        "cooling": { "type": "boolean", "default": false }
+      },
+      "root": {
+        "id": "ability", "type": "button", "w": 72, "h": 72, "fill": "{ui.surface}", "radius": "{brand.radius-m}", "stroke": { "color": "{ui.line}", "width": 2 },
+        "children": [
+          { "id": "glyph", "type": "icon", "icon": "@icon", "w": 40, "h": 40, "constraints": { "h": "center", "v": "center" } },
+          {
+            "id": "key", "type": "surface", "name": "Key", "x": 4, "y": 4, "w": "hug", "h": 20, "visible": "@showKey", "fill": "{ui.bg}", "radius": "{brand.radius-s}",
+            "layout": { "dir": "row", "cross": "center", "padding": [0, 6, 0, 6] },
+            "children": [{ "id": "label", "type": "text", "text": "@key", "textStyle": "caption", "textColor": "{ui.text}" }]
+          },
+          {
+            "id": "cover", "type": "surface", "name": "Cooldown", "x": 2, "y": 2, "w": 68, "h": 68, "visible": "@cooling", "fill": "{ui.shadow}", "fillAlpha": 0.3, "radius": "{brand.radius-s}",
+            "constraints": { "h": "both", "v": "both" }, "layout": { "dir": "row", "align": "center", "cross": "center" },
+            "children": [{ "id": "count", "type": "text", "name": "Seconds", "text": "@cooldown", "textStyle": "title", "textColor": "{ui.text}" }]
+          }
+        ]
+      },
+      "states": {
+        "hover": { "root": { "stroke": { "color": "{ui.text}", "width": 2 } } },
+        "pressed": { "root": { "fill": "{ui.surface-alt}" } },
+        "focused": { "root": { "stroke": { "color": "{ui.focus}", "width": 2 } } },
+        "disabled": { "root": { "fill": "{ui.bg}" } }
+      }
+    }
+  },
+  "pages": [
+    {
+      "name": "HUD",
+      "frames": [
+        {
+          "id": "desktop", "name": "HudDesktop", "screen": "ActionHud", "role": "hud", "size": [1920, 1080], "serves": ["tablet", "desktop"],
+          "children": [
+            {
+              "id": "player", "type": "surface", "name": "PlayerCard", "x": 32, "y": 32, "fill": "{ui.surface}", "fillAlpha": 0.1, "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 }, "effect": "raised",
+              "layout": { "dir": "row", "gap": 16, "padding": 16, "cross": "center" },
+              "children": [
+                {
+                  "id": "avatar", "type": "surface", "w": 64, "h": 64, "radius": 999, "fill": "{ui.surface-alt}", "stroke": { "color": "{ui.accent}", "width": 2 },
+                  "layout": { "dir": "row", "align": "center", "cross": "center" },
+                  "children": [{ "id": "face", "type": "icon", "icon": "avatar", "w": 40, "h": 40 }]
+                },
+                {
+                  "id": "stats", "type": "frame", "w": 280, "layout": { "dir": "column", "gap": 8 },
+                  "children": [
+                    {
+                      "id": "name-row", "type": "frame", "w": "fill", "layout": { "dir": "row", "gap": 8, "cross": "center" },
+                      "children": [
+                        { "id": "name", "type": "text", "name": "PlayerName", "text": "Nova", "textStyle": "heading", "textColor": "{ui.text}" },
+                        { "id": "level", "type": "instance", "component": "Badge", "props": { "label": "LV 12" } }
+                      ]
+                    },
+                    { "id": "health", "type": "instance", "component": "ProgressBar", "name": "Health", "w": "fill" },
+                    { "id": "energy", "type": "instance", "component": "ProgressBar", "name": "Energy", "props": { "label": "Energy", "value": "40 / 60", "tone": "energy" }, "w": "fill" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "wallet", "type": "frame", "name": "Wallet", "right": 32, "y": 32, "layout": { "dir": "row", "gap": 12 },
+              "children": [
+                { "id": "coins", "type": "instance", "component": "CurrencyPill", "name": "Coins", "props": { "amount": "12,480" } },
+                { "id": "gems", "type": "instance", "component": "CurrencyPill", "name": "Gems", "props": { "amount": "320", "icon": "gem", "showAdd": false } }
+              ]
+            },
+            {
+              "id": "objective", "type": "surface", "name": "Objective", "right": 32, "y": 96, "w": 320, "fill": "{ui.surface}", "fillAlpha": 0.1, "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 },
+              "layout": { "dir": "column", "gap": 4, "padding": [12, 16, 12, 16] },
+              "children": [
+                { "id": "kicker", "type": "text", "text": "OBJECTIVE", "textStyle": "caption", "textColor": "{ui.text-muted}" },
+                { "id": "goal", "type": "text", "name": "Goal", "text": "Capture the relay", "textStyle": "heading", "textColor": "{ui.text}" },
+                { "id": "count", "type": "text", "name": "Count", "text": "2 of 3 relays held", "textStyle": "caption", "textColor": "{ui.text-muted}" }
+              ]
+            },
+            { "id": "toast", "type": "instance", "component": "Toast", "name": "Toast", "props": { "message": "Relay B captured" }, "y": 200, "constraints": { "h": "center", "v": "top" } },
+            {
+              "id": "abilities", "type": "frame", "name": "Abilities", "bottom": 32, "constraints": { "h": "center", "v": "bottom" }, "layout": { "dir": "column", "gap": 12, "cross": "center" },
+              "children": [
+                { "id": "xp", "type": "instance", "component": "ProgressBar", "name": "Experience", "props": { "label": "Level 12", "value": "1,240 / 2,000 XP", "tone": "xp" }, "w": 420 },
+                {
+                  "id": "slots", "type": "frame", "layout": { "dir": "row", "gap": 12 },
+                  "children": [
+                    { "id": "strike", "type": "instance", "component": "Ability", "name": "Strike" },
+                    { "id": "guard", "type": "instance", "component": "Ability", "name": "Guard", "props": { "icon": "shield", "key": "E" } },
+                    { "id": "surge", "type": "instance", "component": "Ability", "name": "Surge", "props": { "icon": "bolt", "key": "R", "cooling": true, "cooldown": "4" } },
+                    { "id": "heal", "type": "instance", "component": "Ability", "name": "Heal", "props": { "icon": "potion", "key": "F" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "minimap", "type": "surface", "name": "Minimap", "right": 32, "bottom": 32, "w": 200, "h": 200, "radius": 999, "fill": "{ui.bg}", "fillAlpha": 0.2, "stroke": { "color": "{ui.line}", "width": 2 },
+              "layout": { "dir": "row", "align": "center", "cross": "center" },
+              "children": [{ "id": "you", "type": "icon", "icon": "pin", "w": 28, "h": 28, "iconColor": "{ui.accent}" }]
+            },
+            { "id": "hint", "type": "instance", "component": "Tooltip", "name": "Hint", "props": { "text": "Hold Shift to sprint" }, "x": 32, "bottom": 32 }
+          ]
+        },
+        {
+          "id": "phone", "name": "HudPhone", "screen": "ActionHud", "role": "hud", "size": [844, 390], "serves": ["phone"],
+          "children": [
+            {
+              "id": "player", "type": "surface", "name": "PlayerCard", "x": 16, "y": 12, "fill": "{ui.surface}", "fillAlpha": 0.1, "radius": "{brand.radius-l}", "stroke": { "color": "{ui.line}", "width": 1 },
+              "layout": { "dir": "row", "gap": 12, "padding": 8, "cross": "center" },
+              "children": [
+                {
+                  "id": "avatar", "type": "surface", "w": 44, "h": 44, "radius": 999, "fill": "{ui.surface-alt}", "stroke": { "color": "{ui.accent}", "width": 2 },
+                  "layout": { "dir": "row", "align": "center", "cross": "center" },
+                  "children": [{ "id": "face", "type": "icon", "icon": "avatar", "w": 28, "h": 28 }]
+                },
+                {
+                  "id": "stats", "type": "frame", "w": 168, "layout": { "dir": "column", "gap": 4 },
+                  "children": [
+                    { "id": "health", "type": "instance", "component": "ProgressBar", "name": "Health", "w": "fill" },
+                    { "id": "energy", "type": "instance", "component": "ProgressBar", "name": "Energy", "props": { "label": "Energy", "value": "40 / 60", "tone": "energy" }, "w": "fill" }
+                  ]
+                }
+              ]
+            },
+            { "id": "coins", "type": "instance", "component": "CurrencyPill", "name": "Coins", "props": { "amount": "12,480", "showAdd": false }, "right": 16, "y": 12 },
+            {
+              "id": "objective", "type": "surface", "name": "Objective", "y": 12, "constraints": { "h": "center", "v": "top" }, "fill": "{ui.surface}", "fillAlpha": 0.1, "radius": 999,
+              "layout": { "dir": "row", "gap": 8, "padding": [6, 12, 6, 12], "cross": "center" },
+              "children": [
+                { "id": "flag", "type": "icon", "icon": "flag", "w": 18, "h": 18 },
+                { "id": "goal", "type": "text", "name": "Goal", "text": "Relays 2 of 3", "textStyle": "caption", "textColor": "{ui.text}" }
+              ]
+            },
+            {
+              "id": "minimap", "type": "surface", "name": "Minimap", "right": 16, "y": 68, "w": 96, "h": 96, "radius": 999, "fill": "{ui.bg}", "fillAlpha": 0.2, "stroke": { "color": "{ui.line}", "width": 2 },
+              "layout": { "dir": "row", "align": "center", "cross": "center" },
+              "children": [{ "id": "you", "type": "icon", "icon": "pin", "w": 20, "h": 20, "iconColor": "{ui.accent}" }]
+            },
+            {
+              "id": "abilities", "type": "frame", "name": "Abilities", "right": 24, "bottom": 20, "layout": { "dir": "column", "gap": 12 },
+              "children": [
+                {
+                  "id": "top", "type": "frame", "layout": { "dir": "row", "gap": 12 },
+                  "children": [
+                    { "id": "surge", "type": "instance", "component": "Ability", "name": "Surge", "props": { "icon": "bolt", "showKey": false, "cooling": true, "cooldown": "4" } },
+                    { "id": "heal", "type": "instance", "component": "Ability", "name": "Heal", "props": { "icon": "potion", "showKey": false } }
+                  ]
+                },
+                {
+                  "id": "bottom", "type": "frame", "layout": { "dir": "row", "gap": 12 },
+                  "children": [
+                    { "id": "guard", "type": "instance", "component": "Ability", "name": "Guard", "props": { "icon": "shield", "showKey": false } },
+                    { "id": "strike", "type": "instance", "component": "Ability", "name": "Strike", "props": { "showKey": false } }
+                  ]
+                }
+              ]
+            },
+            { "id": "xp", "type": "instance", "component": "ProgressBar", "name": "Experience", "props": { "label": "Level 12", "value": "1,240 XP", "tone": "xp" }, "w": 200, "right": 204, "bottom": 20 }
+          ]
+        }
+      ]
+    }
+  ]
+}
