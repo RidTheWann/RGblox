@@ -40709,6 +40709,93 @@ var SYSTEM_MORE = [
     tags: ["pointer", "click", "select", "tap", "mouse"],
     layers: [bar(5.6, 4, 5.6, 18.2, 2.6), bar(5.6, 4, 16.6, 14, 2.6), bar(5.6, 18.2, 10, 14.6, 2.6), circle(8.8, 12, 3.6), bar(10.4, 14.2, 16.6, 14, 2.6), bar(11.2, 15.4, 13.8, 20.6, 3)],
     raster: [poly([[5, 3], [17.8, 14.4], [12.4, 14.8], [15.6, 20.6], [12.8, 22], [9.8, 16], [5, 19.8]], "base", 0.6)]
+  },
+  // Stage 3 (ADR-034).
+  { name: "caret-up", tags: ["up", "triangle", "raise", "increase"], layers: [diamond(12, 16.6, 9.4, 1.4, "base", -90)] },
+  { name: "caret-down", tags: ["down", "triangle", "dropdown", "lower"], layers: [diamond(12, 7.4, 9.4, 1.4, "base", 90)] },
+  { name: "caret-left", tags: ["left", "triangle", "previous"], layers: [diamond(16.6, 12, 9.4, 1.4, "base", 180)] },
+  { name: "caret-right", tags: ["right", "triangle", "next"], layers: [diamond(7.4, 12, 9.4, 1.4, "base", 0)] },
+  {
+    name: "back",
+    tags: ["return", "go back", "exit", "leave"],
+    layers: [circle(14, 12.8, 6.4, "base", 0), circle(14, 12.8, 3.8, "knock"), bar(9.6, 7.7, 14, 7.7, 2.6), bar(5.6, 17.9, 14, 17.9, 2.6), diamond(8.8, 7.7, 4.6, 0.5, "base", 180)]
+  },
+  {
+    name: "expand",
+    tags: ["fullscreen", "maximize", "enlarge", "grow"],
+    layers: [bar(4, 4, 4, 9.6), bar(4, 4, 9.6, 4), bar(20, 4, 14.4, 4), bar(20, 4, 20, 9.6), bar(4, 20, 4, 14.4), bar(4, 20, 9.6, 20), bar(20, 20, 14.4, 20), bar(20, 20, 20, 14.4)],
+    raster: [
+      poly([[3, 3], [10.4, 3], [3, 10.4]], "base", 0.8),
+      poly([[21, 3], [21, 10.4], [13.6, 3]], "base", 0.8),
+      poly([[3, 21], [3, 13.6], [10.4, 21]], "base", 0.8),
+      poly([[21, 21], [13.6, 21], [21, 13.6]], "base", 0.8),
+      bar(5.4, 5.4, 10, 10, 2.6),
+      bar(18.6, 5.4, 14, 10, 2.6),
+      bar(5.4, 18.6, 10, 14, 2.6),
+      bar(18.6, 18.6, 14, 14, 2.6)
+    ]
+  },
+  {
+    name: "collapse",
+    tags: ["exit fullscreen", "minimize", "shrink", "smaller"],
+    layers: [bar(9.4, 4, 9.4, 9.4), bar(4, 9.4, 9.4, 9.4), bar(14.6, 4, 14.6, 9.4), bar(20, 9.4, 14.6, 9.4), bar(9.4, 20, 9.4, 14.6), bar(4, 14.6, 9.4, 14.6), bar(14.6, 20, 14.6, 14.6), bar(20, 14.6, 14.6, 14.6)],
+    raster: [
+      poly([[10, 10], [10, 3.6], [3.6, 10]], "base", 0.8),
+      poly([[14, 10], [20.4, 10], [14, 3.6]], "base", 0.8),
+      poly([[10, 14], [3.6, 14], [10, 20.4]], "base", 0.8),
+      poly([[14, 14], [14, 20.4], [20.4, 14]], "base", 0.8),
+      bar(3.6, 3.6, 7.6, 7.6, 2.6),
+      bar(20.4, 3.6, 16.4, 7.6, 2.6),
+      bar(3.6, 20.4, 7.6, 16.4, 2.6),
+      bar(20.4, 20.4, 16.4, 16.4, 2.6)
+    ]
+  },
+  {
+    name: "click",
+    tags: ["tap", "press", "clicker", "select", "cursor"],
+    layers: [bar(9.85, 8.35, 9.85, 19, 2.2), bar(9.85, 8.35, 18.1, 15.85, 2.2), bar(9.85, 19, 13.15, 16.3, 2.2), circle(12.25, 14.35, 2.7), bar(13.45, 16, 18.1, 15.85, 2.2), bar(14.05, 16.9, 16, 20.8, 2.4), bar(9.4, 2.8, 9.4, 4.6, 2.2), bar(4.6, 7.6, 6.4, 7.6, 2.2)],
+    raster: [
+      poly([[9.4, 7.6], [19, 16.15], [14.95, 16.45], [17.35, 20.8], [15.25, 21.85], [13, 17.35], [9.4, 20.2]], "base", 0.6),
+      bar(9.4, 2.6, 9.4, 4.6, 2.2),
+      bar(4.4, 7.6, 6.4, 7.6, 2.2),
+      bar(5.6, 3.8, 6.9, 5.1, 2.2),
+      bar(13.6, 4, 12.6, 5.2, 2.2)
+    ]
+  },
+  {
+    name: "music-off",
+    tags: ["music muted", "no music", "song off", "quiet"],
+    layers: [bar(9.4, 17, 9.4, 6.2, 2.2), bar(18.9, 15, 18.9, 4.2, 2.2), bar(9.4, 6.2, 18.9, 4.2, 3.2), circle(7, 17.5, 2.9), circle(16.5, 15.5, 2.9), bar(3.6, 3.6, 20.4, 20.4, 5, "knock"), bar(4, 4, 20, 20, 2.4)]
+  },
+  { name: "exclamation", tags: ["important", "warning", "new", "notice", "attention"], layers: [bar(12, 4.2, 12, 14.4, 3.6), circle(12, 19.2, 2.2)] },
+  {
+    name: "skip-next",
+    tags: ["next track", "skip", "forward", "next"],
+    layers: [diamond(5.2, 12, 8.4, 1, "base", 0), rect(15.4, 3.6, 3.4, 16.8, 1.2)]
+  },
+  {
+    name: "skip-back",
+    tags: ["previous track", "back", "previous", "restart"],
+    layers: [diamond(18.8, 12, 8.4, 1, "base", 180), rect(5.2, 3.6, 3.4, 16.8, 1.2)]
+  },
+  { name: "rewind", tags: ["fast backward", "rewind", "slower", "back"], layers: [diamond(11.6, 12, 7.6, 0.9, "base", 180), diamond(19.6, 12, 7.6, 0.9, "base", 180)] },
+  { name: "fast-forward", tags: ["speed up", "skip ahead", "faster", "x2"], layers: [diamond(4.4, 12, 7.6, 0.9, "base", 0), diamond(12.4, 12, 7.6, 0.9, "base", 0)] },
+  { name: "chevrons-up", tags: ["rank up", "level up", "upgrade", "promote"], layers: [bar(5.5, 12, 12, 5.5), bar(12, 5.5, 18.5, 12), bar(5.5, 18.5, 12, 12), bar(12, 12, 18.5, 18.5)] },
+  { name: "chevrons-down", tags: ["rank down", "downgrade", "scroll down", "more"], layers: [bar(5.5, 5.5, 12, 12), bar(12, 12, 18.5, 5.5), bar(5.5, 12, 12, 18.5), bar(12, 18.5, 18.5, 12)] },
+  {
+    name: "user-plus",
+    tags: ["add friend", "invite", "follow", "join"],
+    layers: [circle(9.4, 8.4, 4), circle(9.4, 21.6, 7.6, "base", -90), bar(18.4, 6, 18.4, 12.4, 2.4), bar(15.2, 9.2, 21.6, 9.2, 2.4)]
+  },
+  {
+    name: "user-minus",
+    tags: ["remove friend", "unfriend", "kick", "block"],
+    layers: [circle(9.4, 8.4, 4), circle(9.4, 21.6, 7.6, "base", -90), bar(15.2, 9.2, 21.6, 9.2, 2.4)]
+  },
+  {
+    name: "users",
+    tags: ["friends", "team", "party", "group", "players"],
+    layers: [circle(16.4, 7.4, 3.4), circle(16.4, 19.4, 6.4, "base", -90), circle(9.2, 9.6, 5.6, "knock"), circle(9.2, 22.4, 9.4, "knock", -90), circle(9.2, 9.6, 4.2), circle(9.2, 22, 8, "base", -90)]
   }
 ];
 function lensPts(a, b, w, side = 0, n2 = 12) {
@@ -41499,6 +41586,185 @@ var CONTENT_MORE = [
       poly(bandPts([21.6, 12, 7.6], [21.6, 12, 6.6], 118, 242, 12), "accent"),
       circle(8, 7.4, 1.3, "light")
     ]
+  },
+  // Stage 3 (ADR-034).
+  {
+    name: "token",
+    tags: ["portal token", "event currency", "ticket coin", "special coin"],
+    colors: { base: "#9B6BE0", shade: "#6E43B5", light: "#E2CCFF", accent: "#F07AD8" },
+    layers: [circle(12, 13.2, 9.4, "shade"), circle(12, 11.6, 9.4), circle(12, 11.6, 6.4, "accent"), circle(12, 11.6, 3.6), circle(12, 11.6, 1.6, "accent"), circle(8.2, 7, 1.2, "light")],
+    raster: [
+      poly(ngonPts(12, 13.2, 9.6, 8, -67.5), "shade", 0.6),
+      poly(ngonPts(12, 11.6, 9.6, 8, -67.5), "base", 0.6),
+      circle(12, 11.6, 6.4, "accent"),
+      poly(bandPts([12, 11.6, 5], [12.9, 11.6, 3.2], -70, 200, 16), "base"),
+      circle(12, 11.6, 1.6, "base"),
+      circle(8.2, 7, 1.2, "light")
+    ]
+  },
+  {
+    name: "basket",
+    tags: ["shopping basket", "shop", "buy", "store", "groceries"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#8A96A3" },
+    layers: [circle(12, 10.4, 7, "accent", -90), circle(12, 10.4, 5.4, "knock", -90), rect(3, 9.4, 18, 3.4, 1.4, "shade"), rect(4.6, 12, 14.8, 8.6, 1.8), bar(8.6, 14.6, 8.9, 18.2, 1.5, "shade"), bar(12, 14.6, 12, 18.2, 1.5, "shade"), bar(15.4, 14.6, 15.1, 18.2, 1.5, "shade"), rect(4, 10, 6, 1.2, 0.6, "light")],
+    raster: [
+      poly(bandPts([12, 10.4, 7], [12, 10.4, 5.4], 180, 360, 16), "accent"),
+      poly([[4.2, 12], [19.8, 12], [18, 20.6], [6, 20.6]], "base", 0.8),
+      rect(3, 9.4, 18, 3.4, 1.4, "shade"),
+      bar(8.6, 14.6, 8.9, 18.2, 1.5, "shade"),
+      bar(12, 14.6, 12, 18.2, 1.5, "shade"),
+      bar(15.4, 14.6, 15.1, 18.2, 1.5, "shade"),
+      rect(4, 10, 6, 1.2, 0.6, "light")
+    ]
+  },
+  {
+    name: "backpack",
+    tags: ["bag", "inventory", "storage", "school", "adventure"],
+    colors: { base: "#D9894A", shade: "#A8622E", light: "#F2B985", accent: "#7A4A22" },
+    layers: [circle(12, 5.8, 2.8, "accent", -90), circle(12, 5.8, 1.4, "knock", -90), rect(4.8, 5.4, 14.4, 16, 4.6), rect(6.6, 7.6, 10.8, 4.2, 2.1, "shade"), rect(7.4, 13.4, 9.2, 6.4, 2, "shade"), rect(7.4, 13.4, 9.2, 1.8, 0.9, "accent"), bar(6.6, 9.2, 6.6, 11.6, 1.2, "light")]
+  },
+  {
+    name: "sneaker",
+    tags: ["shoe", "speed", "run", "trainers", "walk speed"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FFB3BD", accent: "#D9D1C3" },
+    layers: [rect(4, 8.6, 6.4, 8, 2.4), rect(4, 12, 16.6, 5, 2.5), tone(rect(4, 8.6, 3, 8, 1.4, "shade")), rect(3, 16.2, 18.4, 3.6, 1.8, "accent"), bar(10.6, 11.2, 12.4, 12.6, 1.2, "accent"), bar(12.8, 12, 14.6, 13.4, 1.2, "accent"), circle(6.6, 10.4, 1, "light")],
+    raster: [
+      poly([[3.6, 16.6], [4.2, 9.6], [5.2, 8.2], [8.6, 8], [10.6, 10.8], [15.6, 12.2], [19.4, 13.6], [20.8, 16.6]], "base", 0.8),
+      tone(poly([[3.6, 16.6], [4.2, 9.6], [5.2, 8.2], [6.6, 8.1], [6.6, 16.6]], "shade", 0.8)),
+      rect(3, 16.2, 18.6, 3.6, 1.8, "accent"),
+      bar(10.6, 11.2, 12.4, 12.6, 1.2, "accent"),
+      bar(12.8, 12, 14.6, 13.4, 1.2, "accent"),
+      bar(14.4, 16.6, 19.6, 16.6, 0.9, "shade"),
+      circle(6.6, 10.4, 1, "light")
+    ]
+  },
+  {
+    name: "tag",
+    tags: ["price tag", "label", "sale", "price", "luggage tag"],
+    colors: { base: "#F2B33D", shade: "#D08A1E", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [bar(8.6, 8.6, 15.6, 15.6, 10.4), circle(8.2, 8.2, 1.5, "knock"), bar(11.4, 15.6, 15.6, 11.4, 1.2, "accent"), bar(13.6, 17.8, 17.8, 13.6, 1.2, "accent"), circle(6.4, 11.2, 0.9, "light")],
+    raster: [
+      poly([[4.6, 4.6], [11.95, 4.32], [20.44, 12.8], [12.8, 20.44], [4.32, 11.95]], "base", 0.8),
+      tone(poly([[4.6, 4.6], [20.44, 12.8], [12.8, 20.44], [4.32, 11.95]], "shade", 0.8)),
+      circle(8.2, 8.2, 1.5, "knock"),
+      bar(11.4, 15.6, 15.6, 11.4, 1.2, "accent"),
+      bar(13.6, 17.8, 17.8, 13.6, 1.2, "accent"),
+      circle(6.4, 10.6, 0.9, "light")
+    ]
+  },
+  {
+    name: "eraser",
+    tags: ["rubber", "erase", "clear", "delete", "school"],
+    colors: { base: "#F48FB1", shade: "#D9668E", light: "#FFD3E2", accent: "#4F7FD9" },
+    layers: [bar(5.4, 5.4, 18.6, 18.6, 7.4), tone(bar(5, 7.2, 16.6, 18.8, 2.6, "shade")), bar(14, 14, 15.6, 15.6, 7.4, "accent"), circle(6.4, 6.4, 1.3, "light")],
+    raster: [
+      bar(5.4, 5.4, 18.6, 18.6, 7.4),
+      tone(bar(5, 7.2, 16.6, 18.8, 2.6, "shade")),
+      poly([[15.41, 10.17], [17.8, 12.56], [12.56, 17.8], [10.17, 15.41]], "accent"),
+      circle(6.4, 6.4, 1.3, "light")
+    ]
+  },
+  {
+    name: "scroll",
+    tags: ["quest", "letter", "spell", "recipe", "parchment"],
+    colors: { base: "#EFE3C8", shade: "#CDB98F", light: "#FFF8E6", accent: "#C8443C" },
+    layers: [rect(5.6, 5.4, 12.8, 13.2, 1), bar(4, 5.4, 20, 5.4, 3.8, "shade"), bar(4, 18.6, 20, 18.6, 3.8, "shade"), bar(8.4, 9.6, 15.6, 9.6, 1.2, "shade"), bar(8.4, 12.4, 13.6, 12.4, 1.2, "shade"), circle(15.2, 15, 1.9, "accent"), bar(5.4, 4.6, 9.4, 4.6, 1, "light")]
+  },
+  {
+    name: "rating",
+    tags: ["stars", "score", "review", "difficulty", "level stars"],
+    colors: { base: "#F6C343", shade: "#D99A1E", light: "#FFF1B8", accent: "#E9A62B" },
+    layers: [diamond(12, 9.8, 6.2, 0.8), rect(7.8, 5.6, 8.4, 8.4, 0.8), diamond(6, 16.8, 4, 0.5), rect(3.3, 14.1, 5.4, 5.4, 0.5), diamond(18, 16.8, 4, 0.5), rect(15.3, 14.1, 5.4, 5.4, 0.5), circle(10.6, 8.6, 0.9, "light")],
+    raster: [
+      poly(starPts(12, 9.8, 6.6, 2.9), "base", 0.9),
+      tone(poly(starPts(12, 9.8, 6.6, 2.9).filter((_p, i) => i <= 5).concat([[12, 9.8]]), "shade", 0.9)),
+      poly(starPts(6, 16.9, 4.4, 1.9), "base", 0.6),
+      tone(poly(starPts(6, 16.9, 4.4, 1.9).filter((_p, i) => i <= 5).concat([[6, 16.9]]), "shade", 0.6)),
+      poly(starPts(18, 16.9, 4.4, 1.9), "base", 0.6),
+      tone(poly(starPts(18, 16.9, 4.4, 1.9).filter((_p, i) => i <= 5).concat([[18, 16.9]]), "shade", 0.6)),
+      circle(10.4, 8.4, 0.9, "light")
+    ]
+  },
+  {
+    name: "fuel-can",
+    tags: ["jerrycan", "gas", "petrol", "fuel", "refill"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#5E6A78" },
+    layers: [rect(6, 4, 7.2, 3.6, 1.4, "shade"), rect(7.4, 5.2, 4.4, 1.4, 0.6, "knock"), rect(4.4, 7.4, 14, 14, 2.4), bar(16.4, 7.4, 19.6, 4.2, 2.8, "accent"), bar(7.6, 11, 15.2, 18.4, 1.4, "shade"), bar(15.2, 11, 7.6, 18.4, 1.4, "shade"), bar(6.4, 10, 6.4, 13, 1, "light")],
+    raster: [
+      rect(6, 4, 7.2, 3.6, 1.4, "shade"),
+      rect(7.4, 5.2, 4.4, 1.4, 0.6, "knock"),
+      poly([[4.4, 7.4], [15, 7.4], [18.4, 10.6], [18.4, 21.4], [4.4, 21.4]], "base", 1.6),
+      bar(16.2, 8, 19.6, 4.4, 2.8, "accent"),
+      bar(7.6, 11, 15.2, 18.4, 1.4, "shade"),
+      bar(15.2, 11, 7.6, 18.4, 1.4, "shade"),
+      bar(6.4, 10, 6.4, 13, 1, "light")
+    ]
+  },
+  {
+    name: "arrow",
+    tags: ["archery", "projectile", "ammo", "shoot", "bow"],
+    colors: { base: "#A8693A", shade: "#7E4D22", light: "#C9D3DE", accent: "#8E5BD0" },
+    layers: [bar(6.6, 6.6, 19, 19, 1.8), rect(3.4, 3.4, 4.6, 4.6, 0.8, "light"), bar(17, 15.2, 20.4, 18.6, 2.2, "accent"), bar(15.2, 17, 18.6, 20.4, 2.2, "accent")],
+    raster: [
+      bar(6.6, 6.6, 19.6, 19.6, 1.8),
+      poly([[3.4, 3.4], [9.06, 4.82], [6.9, 6.9], [4.82, 9.06]], "light", 0.4),
+      poly([[14.71, 14.71], [18.67, 14.99], [21.5, 17.82], [18.96, 18.96]], "accent", 0.4),
+      poly([[14.71, 14.71], [14.99, 18.67], [17.82, 21.5], [18.96, 18.96]], "accent", 0.4)
+    ]
+  },
+  {
+    name: "color-wheel",
+    tags: ["colours", "palette", "paint", "dye", "customize"],
+    colors: { base: "#E9475A", shade: "#5FAF5A", light: "#F6D04D", accent: "#4F7FD9" },
+    layers: [circle(12, 12, 9.4), circle(12, 12, 9.4, "light", 0), circle(12, 12, 9.4, "accent", 90), circle(12, 12, 2.4, "shade")],
+    raster: [
+      poly(wedgePts(12, 12, 9.4, -90, -45, 6), "base"),
+      poly(wedgePts(12, 12, 9.4, -45, 0, 6), "light"),
+      poly(wedgePts(12, 12, 9.4, 0, 45, 6), "shade"),
+      poly(wedgePts(12, 12, 9.4, 45, 90, 6), "accent"),
+      poly(wedgePts(12, 12, 9.4, 90, 135, 6), "base"),
+      poly(wedgePts(12, 12, 9.4, 135, 180, 6), "light"),
+      poly(wedgePts(12, 12, 9.4, 180, 225, 6), "shade"),
+      poly(wedgePts(12, 12, 9.4, 225, 270, 6), "accent")
+    ]
+  },
+  {
+    name: "spring",
+    tags: ["coil", "jump", "bounce", "boost", "trampoline"],
+    colors: { base: "#A9B4C0", shade: "#6F7A86", light: "#E3E9EF", accent: "#5E6A78" },
+    layers: [bar(6, 4.4, 18, 5.6), bar(6, 7.6, 18, 8.8), bar(6, 10.8, 18, 12), bar(6, 14, 18, 15.2), bar(6, 17.2, 18, 18.4), bar(5, 20, 19, 20, 2.4, "accent"), bar(5, 3.4, 19, 3.4, 2.4, "accent")],
+    raster: [
+      bar(18, 5.6, 6, 7.6, 1.6, "shade"),
+      bar(18, 8.8, 6, 10.8, 1.6, "shade"),
+      bar(18, 12, 6, 14, 1.6, "shade"),
+      bar(18, 15.2, 6, 17.2, 1.6, "shade"),
+      bar(5, 3.4, 19, 3.4, 2.4, "accent"),
+      bar(6, 4.4, 18, 5.6, 2.6),
+      bar(6, 7.6, 18, 8.8, 2.6),
+      bar(6, 10.8, 18, 12, 2.6),
+      bar(6, 14, 18, 15.2, 2.6),
+      bar(6, 17.2, 18, 18.4, 2.6),
+      bar(5, 20.4, 19, 20.4, 2.4, "accent"),
+      bar(7, 4.2, 10.4, 4.5, 0.8, "light")
+    ]
+  },
+  {
+    name: "boombox",
+    tags: ["radio", "music", "stereo", "dj", "party"],
+    colors: { base: "#F2C14E", shade: "#C9921F", light: "#FFF0B8", accent: "#3A3F4B" },
+    layers: [rect(7, 3.6, 10, 4.4, 1.6, "shade"), rect(8.6, 5.2, 6.8, 2.8, 0.8, "knock"), rect(3, 7.2, 18, 13, 2.6), circle(7.8, 14.4, 3.2, "accent"), circle(16.2, 14.4, 3.2, "accent"), circle(7.8, 14.4, 1.2, "shade"), circle(16.2, 14.4, 1.2, "shade"), rect(9.8, 9, 4.4, 2.4, 0.6, "light")]
+  },
+  {
+    name: "ammo",
+    tags: ["bullets", "reload", "shots", "magazine", "rounds"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#C8643B" },
+    layers: [bar(6.6, 6.6, 6.6, 10.6, 4.4, "accent"), rect(4.4, 10, 4.4, 10.4, 0.8), bar(12, 4.4, 12, 8.6, 4.4, "accent"), rect(9.8, 8, 4.4, 12.4, 0.8), bar(17.4, 6.6, 17.4, 10.6, 4.4, "accent"), rect(15.2, 10, 4.4, 10.4, 0.8), bar(4.4, 19, 19.6, 19, 1.4, "shade"), bar(10.8, 10, 10.8, 18, 0.9, "light")]
+  },
+  {
+    name: "bulb-off",
+    tags: ["light off", "dark", "no idea", "power off", "night"],
+    colors: { base: "#7D8896", shade: "#56606C", light: "#C9D3DE", accent: "#A9B4C0" },
+    layers: [circle(12, 9.4, 7), rect(8.6, 12.4, 6.8, 4.4, 1.4), tone(circle(12, 9.4, 7, "shade", 0)), rect(8.6, 16.4, 6.8, 1.9, 0.8, "accent"), rect(9.2, 18.5, 5.6, 1.9, 0.8, "accent"), circle(12, 21, 1.2, "accent"), circle(9.4, 7.4, 1.8, "light")]
   }
 ];
 var ICONS = Object.fromEntries([
@@ -49200,6 +49466,7 @@ function bevel(edge, slope, top) {
 }
 var metal = (color2, rough = 0.28) => ({ color: color2, metal: 1, rough });
 var gloss = (color2, rough = 0.35, coat = 0.5) => ({ color: color2, rough, coat });
+var matte = (color2, rough = 0.8, grain = 0.08) => ({ color: color2, rough, tex: { kind: "grain", scale: 12, amount: grain } });
 var MODELS = {
   coin(c) {
     const k = kit();
@@ -50391,6 +50658,156 @@ var MODELS = {
       return line && w > -0.2 ? seam : rubber;
     });
     return { solid: turn(ball, "y", -12), materials: k.mats, view: { yaw: 14, pitch: 10 } };
+  },
+  // ---- stage 3 (ADR-034) ----
+  token(c) {
+    const k = kit();
+    const rim = k.add(gloss(c.base, 0.3, 0.6));
+    const inner = k.add(gloss(c.accent, 0.25, 0.7));
+    const swirl = k.add(gloss(c.light, 0.3, 0.6));
+    const oct = poly2(Array.from({ length: 8 }, (_x, i) => [0.95 * Math.cos((22.5 + 45 * i) * Math.PI / 180), 0.95 * Math.sin((22.5 + 45 * i) * Math.PI / 180)]));
+    const body = sweep(offset2(oct, 0.03), bevel(0.06, 0.6, 0.18));
+    const face = move(turn(cylinder(0.64, 0.03, 0.02), "x", 90), [0, 0, 0.17]);
+    const arm = move(extrude2(cut2(cut2(circle2(0.5), circle2(0.33, 0.1, 0)), poly2([[0, 0], [0.7, 0.1], [0.7, -0.7]])), 0.03, 0.015), [0, 0, 0.2]);
+    const dot2 = move(turn(cylinder(0.14, 0.04, 0.02), "x", 90), [0, 0, 0.2]);
+    return { solid: union3(paint(body, rim), paint(face, inner), paint(arm, swirl), paint(dot2, swirl)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  basket(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.4, 0.4));
+    const rimM = k.add(gloss(c.shade, 0.4, 0.4));
+    const steel = k.add(metal(c.accent, 0.3));
+    const trap = poly2([[-0.82, 0.2], [0.82, 0.2], [0.64, -0.72], [-0.64, -0.72]]);
+    const hollow = cut(extrude2(offset2(trap, 0.04), 0.42, 0.08), move(box(0.72, 0.4, 0.34, 0.06), [0, 0.5, 0]), rimM);
+    const slots = union3(...[-0.36, 0, 0.36].map((x) => move(box(0.07, 0.24, 0.2, 0.05), [x, -0.28, 0.46])));
+    const body = cut(zones(hollow, (_x, y) => y > 0.08 ? rimM : red), slots, rimM);
+    const handle = inter(turn(torus(0.6, 0.05), "x", 90), move(box(0.8, 0.5, 0.2), [0, 0.6, 0]));
+    return { solid: union3(body, paint(move(handle, [0, 0.12, 0]), steel)), materials: k.mats, view: { yaw: 20, pitch: 22 } };
+  },
+  backpack(c) {
+    const k = kit();
+    const leather = k.add(matte(c.base, 0.6, 0.06));
+    const dark = k.add(matte(c.shade, 0.6, 0.06));
+    const strap = k.add(gloss(c.accent, 0.5, 0.3));
+    const body = box(0.68, 0.82, 0.36, 0.3);
+    const flap = move(box(0.56, 0.22, 0.06, 0.1), [0, 0.34, 0.36]);
+    const pocket = move(box(0.48, 0.3, 0.12, 0.1), [0, -0.36, 0.34]);
+    const band = move(box(0.49, 0.06, 0.13, 0.03), [0, -0.12, 0.34]);
+    const handle = move(turn(torus(0.16, 0.05), "x", 90), [0, 0.86, 0]);
+    return { solid: union3(paint(body, leather), paint(flap, dark), paint(pocket, dark), paint(band, strap), paint(handle, strap)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+  sneaker(c) {
+    const k = kit();
+    const cloth = k.add(gloss(c.base, 0.5, 0.3));
+    const heel = k.add(gloss(c.shade, 0.5, 0.3));
+    const sole = k.add({ color: c.accent, rough: 0.6 });
+    const ankle = move(box(0.3, 0.36, 0.28, 0.14), [-0.5, 0.02, 0]);
+    const toe = move(ellipsoid(0.62, 0.26, 0.29), [0.22, -0.3, 0]);
+    const upper = cut(blend(0.18, ankle, toe), move(box(1.2, 0.3, 0.6), [0, -0.74, 0]));
+    const base = extrude2(rect2(0.88, 0.12, 0.12, 0.04, -0.54), 0.3, 0.08);
+    const laces = union3(capsule([-0.24, 0.1, 0.24], [-0.08, -0.02, 0.27], 0.035), capsule([-0.02, -0.04, 0.27], [0.14, -0.12, 0.28], 0.035));
+    const shoe = zones(upper, (x) => x < -0.62 ? heel : cloth);
+    return { solid: union3(shoe, paint(base, sole), paint(laces, sole)), materials: k.mats, view: { yaw: 28, pitch: 16 } };
+  },
+  tag(c) {
+    const k = kit();
+    const card = k.add(gloss(c.base, 0.45, 0.4));
+    const ink = k.add({ color: c.accent, rough: 0.6 });
+    const outline = cut2(offset2(poly2([g2(4.6, 4.6), g2(11.95, 4.32), g2(20.44, 12.8), g2(12.8, 20.44), g2(4.32, 11.95)]), 0.04), circle2(0.15, g2(8.2, 8.2)[0], g2(8.2, 8.2)[1]));
+    const body = sweep(outline, bevel(0.04, 0.6, 0.1));
+    const lines = union3(move(extrude2(seg2(g2(11.4, 15.6), g2(15.6, 11.4), 0.06), 0.02), [0, 0, 0.1]), move(extrude2(seg2(g2(13.6, 17.8), g2(17.8, 13.6), 0.06), 0.02), [0, 0, 0.1]));
+    return { solid: union3(paint(body, card), paint(lines, ink)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
+  },
+  eraser(c) {
+    const k = kit();
+    const rubber = k.add(matte(c.base, 0.75, 0.05));
+    const sleeve = k.add(gloss(c.accent, 0.4, 0.4));
+    const block2 = zones(box(0.34, 0.98, 0.22, 0.2), (_x, y) => y < -0.28 && y > -0.62 ? sleeve : rubber);
+    return { solid: turn(block2, "z", 45), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  scroll(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.8, 0.06));
+    const roll2 = k.add(matte(c.shade, 0.7, 0.06));
+    const wax = k.add(gloss(c.accent, 0.3, 0.6));
+    const sheet = box(0.62, 0.64, 0.03, 0.02);
+    const rolls = union3(move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, 0.66, 0.02]), move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, -0.66, 0.02]));
+    const lines = union3(move(box(0.36, 0.03, 0.02, 0.01), [0, 0.24, 0.04]), move(box(0.26, 0.03, 0.02, 0.01), [-0.1, 0, 0.04]));
+    const seal = move(turn(cylinder(0.17, 0.04, 0.02), "x", 90), [0.32, -0.3, 0.06]);
+    return { solid: union3(paint(sheet, paper), paint(rolls, roll2), paint(lines, roll2), paint(seal, wax)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  rating(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.3));
+    const starAt = (x, y, s) => move(inflate(sweep(offset2(poly2(starPts2(0, 0, 0.8 * s, 0.36 * s)), 0.06 * s), bevel(0.06 * s, 0.7, 0.3 * s)), 0.015), [x, y, 0]);
+    return { solid: paint(union3(starAt(0, 0.3, 0.85), starAt(-0.68, -0.5, 0.58), starAt(0.68, -0.5, 0.58)), gold), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  "fuel-can"(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.35, 0.5));
+    const dark = k.add(gloss(c.shade, 0.4, 0.4));
+    const cap = k.add(metal(c.accent, 0.35));
+    const body = cut(box(0.7, 0.72, 0.3, 0.12), move(turn(box(0.3, 0.3, 0.4), "z", 45), [0.72, 0.74, 0]));
+    const handle = cut(move(box(0.36, 0.17, 0.12, 0.06), [-0.2, 0.86, 0]), move(box(0.22, 0.07, 0.2, 0.03), [-0.2, 0.86, 0]));
+    const xMark = union3(move(turn(box(0.05, 0.6, 0.03, 0.02), "z", 45), [-0.02, -0.08, 0.3]), move(turn(box(0.05, 0.6, 0.03, 0.02), "z", -45), [-0.02, -0.08, 0.3]));
+    const spout = capsule([0.48, 0.56, 0], [0.78, 0.94, 0], 0.09);
+    return { solid: union3(paint(body, red), paint(handle, dark), paint(xMark, dark), paint(spout, cap)), materials: k.mats, view: { yaw: 24, pitch: 12 } };
+  },
+  arrow(c) {
+    const k = kit();
+    const wood = k.add(gloss(c.base, 0.45, 0.3));
+    const steel = k.add(metal(c.light, 0.25));
+    const feather = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 26, amount: 0.12 } });
+    const shaft = capsule([0, -1.05, 0], [0, 0.7, 0], 0.045);
+    const head = move(extrude2(offset2(poly2([[0, 0.42], [0.2, 0], [0.08, 0.04], [-0.08, 0.04], [-0.2, 0]]), 0.02), 0.03, 0.02), [0, 0.66, 0]);
+    const vane = extrude2(poly2([[0.03, -0.55], [0.2, -0.78], [0.2, -1.02], [0.03, -0.92]]), 0.012);
+    const vanes = union3(vane, mirrorX(vane), turn(vane, "y", 90), turn(mirrorX(vane), "y", 90));
+    return { solid: turn(union3(paint(shaft, wood), paint(head, steel), paint(vanes, feather)), "z", 45), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  "color-wheel"(c) {
+    const k = kit();
+    const mats = [k.add(gloss(c.base, 0.3, 0.6)), k.add(gloss(c.light, 0.3, 0.6)), k.add(gloss(c.shade, 0.3, 0.6)), k.add(gloss(c.accent, 0.3, 0.6))];
+    const disc = turn(cylinder(0.95, 0.12, 0.08), "x", 90);
+    const sector = (x, y) => mats[Math.floor((Math.atan2(-y, x) * 180 / Math.PI + 90 + 720) % 360 / 45) % 4];
+    const hub = paint(move(turn(cylinder(0.16, 0.05, 0.03), "x", 90), [0, 0, 0.13]), mats[2]);
+    return { solid: union3(zones(disc, sector), hub), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  spring(c) {
+    const k = kit();
+    const steel = k.add(metal(c.base, 0.25));
+    const plate = k.add(metal(c.accent, 0.35));
+    const coil = union3(...[0, 1, 2, 3, 4].map((i) => move(turn(torus(0.5, 0.075), "x", 10), [0, -0.6 + 0.3 * i, 0])));
+    const ends = union3(move(cylinder(0.6, 0.05, 0.02), [0, 0.88, 0]), move(cylinder(0.6, 0.05, 0.02), [0, -0.88, 0]));
+    return { solid: union3(paint(coil, steel), paint(ends, plate)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+  boombox(c) {
+    const k = kit();
+    const shell2 = k.add(gloss(c.base, 0.35, 0.5));
+    const trim = k.add(gloss(c.shade, 0.4, 0.4));
+    const grill = k.add({ color: c.accent, rough: 0.7 });
+    const screen = k.add({ color: c.light, rough: 0.2, coat: 0.6, emit: 0.15 });
+    const body = box(0.95, 0.55, 0.32, 0.12);
+    const speakers = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.3, 0.04, 0.02), "x", 90), [x, -0.1, 0.31])));
+    const cones = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.11, 0.05, 0.02), "x", 90), [x, -0.1, 0.34])));
+    const display = move(box(0.2, 0.1, 0.03, 0.02), [0, 0.28, 0.31]);
+    const handle = inter(turn(torus(0.4, 0.06), "x", 90), move(box(0.6, 0.4, 0.2), [0, 0.4, 0]));
+    return { solid: union3(paint(body, shell2), paint(speakers, grill), paint(cones, trim), paint(display, screen), paint(move(handle, [0, 0.52, 0]), trim)), materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+  ammo(c) {
+    const k = kit();
+    const brass = k.add(metal(c.base, 0.25));
+    const copper = k.add(metal(c.accent, 0.3));
+    const round = lathe(profile(smooth([[0, 0.62], [0.1, 0.56], [0.17, 0.4], [0.19, 0.2], [0.19, -0.74], [0.21, -0.76], [0.21, -0.84], [0, -0.84]], 3)));
+    const bullet = zones(round, (_x, y) => y > 0.18 ? copper : brass);
+    return { solid: union3(move(bullet, [-0.44, -0.04, 0]), move(bullet, [0, 0.1, 0]), move(bullet, [0.44, -0.04, 0])), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  "bulb-off"(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.12, coat: 1 });
+    const metalM = k.add({ color: c.accent, metal: 1, rough: 0.3, tex: { kind: "stripes", scale: 24, amount: 0.3, axis: "y" } });
+    const bulb = blend(0.2, move(sphere(0.62), [0, 0.32, 0]), move(cylinder(0.3, 0.2), [0, -0.3, 0]));
+    const base = lathe(profile([[0, -0.4], [0.32, -0.4], [0.32, -0.78], [0.2, -0.92], [0, -0.92]]));
+    return { solid: union3(paint(bulb, glass), paint(base, metalM)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
   }
 };
 var ICON_MODELS = MODELS;
@@ -64990,7 +65407,7 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 144 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 178 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
