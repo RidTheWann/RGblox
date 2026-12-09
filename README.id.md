@@ -208,8 +208,8 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 | Bidang | Yang bisa Anda minta | Cek kualitas bawaan |
 | --- | --- | --- |
 | **UI game** (`gui_build`) | 17 layar siap pakai (HUD, toko, inventori, hadiah harian, battle pass, gacha, menu utama...), 10 tema, 10 gaya, palet dari warna game Anda sendiri, 246 ikon orisinal | 19 aturan, nilai A–F: keterbacaan, ukuran tombol di HP/tablet/desktop, tanpa emoji, tanpa teks pengisi |
-| **Model 3D** (`model_build`) | Properti dan bangunan dari 20 balok dasar (termasuk voxel), di-weld atau sebagai model prosedural yang bisa diubah, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 14 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
-| **World** (`world_build`) | 10 bioma lengkap, 8 suasana pencahayaan dengan angin, terrain halus otomatis | 10 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
+| **Model 3D** (`model_build`) | Properti dan bangunan dari 21 balok dasar (termasuk voxel dan mesh), di-weld atau sebagai model prosedural yang bisa diubah, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...), MeshPart PBR dengan map 2K (peti harta, kit dungeon modular, serigala) dan skill Blender untuk file mesh milikmu | 22 aturan, nilai A–F: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan, anggaran segitiga, kerapatan texel, topologi, UV dan map |
+| **World** (`world_build`) | 10 bioma lengkap, 11 suasana pencahayaan dengan angin (termasuk lookdev dan sinematik), terrain halus otomatis | 10 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
 | **Animasi** (`anim_build`) | 37 klip siap pakai (jalan, strafe, jongkok, berenang, roll, tebasan pedang, tendangan, sihir, kombo, emote, pet), 9 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
 | **Efek visual** (`vfx_build`) | 63 preset dari tingkat master sampai basic (combat, sihir, efek status, cuaca, hadiah...) dan 17 varian aura, tekstur partikel dan mesh buatan sendiri, proyektil, pratinjau frame, plus skrip pemutar untuk culling, tingkat kualitas, dan pembersihan | 15 aturan, nilai A–F: anggaran partikel, overdraw, efek yang tidak pernah selesai |
 | **Suara dan musik** (`sfx_build`) | 50 efek suara dalam 13 paket, loop musik dalam 6 genre, langkah kaki sesuai material lantai, mixer; semuanya dibuat RGblox dan diupload sebagai satu file | 15 aturan, nilai A–F: kekerasan suara, clipping, sambungan loop, jumlah suara, batas import |
@@ -228,15 +228,16 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **`verify_playtest`:** menjalankan skenario playtest JSON terhadap Studio sungguhan atau tiruan.
 
 ### 3. Engine pemodelan 3D (`model_build`)
-- **20 jenis node parametrik:** `voxel` (grid warna berlapis yang digabung menjadi sedikit balok), `part`, `group`, `room` (plus `detailPass` pilaster dan cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **21 jenis node parametrik:** `mesh` (`MeshPart` PBR dari `assets/meshes/manifest.json`, pivot dan kolisi dari manifest), `voxel` (grid warna berlapis yang digabung menjadi sedikit balok), `part`, `group`, `room` (plus `detailPass` pilaster dan cornice interior), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (beam volumetrik), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), dan `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
 - **8 kit genre dan 8 palet gaya:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Permukaan, VFX, dan metadata streaming:** PBR `SurfaceAppearance`, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, dan `ModelStreamingMode: "Atomic"` otomatis (Model 12–120 part).
 - **Rakitan weld dan model prosedural:** `assembly: "welded"` me-weld semua part ke satu root sehingga properti bergerak sebagai satu kesatuan; `format: "procedural"` menulis `ProceduralModel` yang atributnya mengganti warna, membuang detail, dan mengubah ukuran di Studio.
-- **14 aturan QA spasial:** mendeteksi part lepas di rakitan weld, part kecil yang memberi bayangan, z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`.
+- **14 aturan QA spasial:** mendeteksi part lepas di rakitan weld, part kecil yang memberi bayangan, z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`. Node mesh menambah 8 aturan (mesh tak dikenal, QA file, anggaran segitiga, kerapatan texel, map hilang, id upload usang, grid kit, kolisi dekoratif), dan hasilnya dinilai A–F.
+- **Aset mesh PBR (`mode: "meshes"`, ADR-035):** `treasure-chest` dengan tutup berengsel, `dungeon-kit` 7 bagian di grid 4 stud dengan satu trim sheet dan ruang demo 31 bagian, serta `wolf` yang dipahat dalam dua bagian, ditulis sebagai OBJ + GLB dengan map warna, normal OpenGL, roughness, dan metalness 2048 px, anggaran dan kerapatan texel dicek (semua nilai A). Kamu yang meng-upload, `record` id-nya, lalu builder Luau `--!strict` membuatnya dengan `AssetService:CreateMeshPartAsync`. Skill `mesh-pipeline` menjalankan skrip Blender headless bawaan pada file `.glb`/`.fbx`/`.obj` milikmu (pembersihan, decimate, stud dan pivot, atlas, bake PBR, ekspor GLB), lalu server menilai hasilnya dengan cara yang sama.
 
 ### 4. World building, terrain, dan pencahayaan (`world_build`)
 - **10 bioma:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`, `desert-canyon`, `snowy-peaks`, `volcanic-crater`, `enchanted-forest`.
-- **8 suasana pencahayaan dan `Clouds`** (masing-masing mengatur `LightingStyle`, `PrioritizeLightingQuality`, dan `Workspace.GlobalWind`; `Technology` yang sudah deprecated tidak pernah ditulis): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, sebagai tree `LightingRig` Rojo maupun skrip `luauApplier` `--!strict`.
+- **11 suasana pencahayaan dan `Clouds`** (masing-masing mengatur `LightingStyle`, `PrioritizeLightingQuality`, dan `Workspace.GlobalWind`; `Technology` yang sudah deprecated tidak pernah ditulis): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, ditambah `lookdev-stage`, `cinematic-day`, dan `moody-night` untuk menampilkan aset, sebagai tree `LightingRig` Rojo maupun skrip `luauApplier` `--!strict`.
 - **Generator `Workspace.Terrain`:** Luau `--!strict` yang menulis voxel halus 4 stud dengan `WriteVoxels` per potongan, material dan warna per bioma, air, dan hanya membersihkan kotaknya sendiri (tidak pernah seluruh map).
 - **10 aturan World QA (0–100, nilai A–F):** bayangan lembut pada gaya pencahayaan yang mengabaikannya, upaya mengatur `Technology`, jarak pandang 10–30 detik ke landmark tinggi, ruang aman spawn (`spawn-clutter`), zona tidak tumpang tindih, keberadaan atmosfer, anggaran lampu bayangan, dan mode streaming.
 
@@ -339,7 +340,7 @@ Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah 
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>24 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
+    AI["Claude Code / Google Antigravity<br/>25 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
     MCP <--> Studio["MCP Roblox Studio<br/>place live"]
     Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
 ```
@@ -360,11 +361,11 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>Skill (22) dan agen (5)</b></summary>
+<summary><b>Skill (25) dan agen (5)</b></summary>
 
 - **P0 inti:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
-- **P1 alur kerja:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(opsional)*, `modeling-3d`, `world-lighting`
-- **P2 polesan dan pertumbuhan:** `ui`, `animation`, `vfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
+- **P1 alur kerja:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(opsional)*, `modeling-3d`, `mesh-pipeline`, `world-lighting`, `game-ui-pipeline`
+- **P2 polesan dan pertumbuhan:** `ui`, `animation`, `vfx`, `sfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
 - **Subagen khusus:** `rgblox:reviewer` (review Luau dan keamanan, read-only), `rgblox:playtester`, `rgblox:builder-3d` (artis `model_build` + `world_build`), `rgblox:ui-designer` (arsitek UX `gui_build`), `rgblox:animator` (animator dan artis VFX `anim_build` + `vfx_build`)
 - **Perintah:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` di Claude Code; `/init`, `/push`, `/pull`, `/selftest` di Antigravity.
 
@@ -382,7 +383,7 @@ flowchart LR
 | `v:` / `/verify` | Cek statis | Menjalankan `verify_static`, 1 baris per tahap |
 | `p:` / `/push` | Sinkronisasi Studio | Dry-run `studio_push`, tampilkan `plan_hash` dan daftar hapus, tunggu persetujuan (handoff: langsung diterapkan) |
 | `d:` / `/doctor` | Diagnostik | Tabel ringkas lewat `rgblox_status` |
-| `3d:` / `/model` | Aset 3D | Siluet R15 -> `model_build` (20 jenis) -> bereskan 14-rule QA -> output |
+| `3d:` / `/model` | Aset 3D | Siluet R15 -> `model_build` (21 jenis) -> bereskan QA sampai nilai A -> output |
 | `ui:` / `/ui` | GUI game | Tema + gaya + palet -> `gui_build` (ikon, tanpa emoji) -> QA nilai A -> output + controller |
 | `w:` / `/world` | World dan pencahayaan | Bioma + jarak pandang 10–30 detik + gaya pencahayaan dan angin + Terrain -> `world_build` -> QA nilai A |
 | `a:` / `/anim` | Animasi karakter | Generator/paket + gaya -> `anim_build` -> Anim QA nilai A -> klip + AnimGraph |
@@ -414,7 +415,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-033) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-035) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -452,7 +453,9 @@ flowchart LR
 [030 Aura power-up dengan lembar spike dan bolt](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md) ·
 [031 Slash pack: tekstur ribbon dan efek benturan anime](docs/adr/ADR-031-slash-pack-ribbon-textures.md) ·
 [032 VFX mesh: mesh buatan sendiri dan putaran](docs/adr/ADR-032-mesh-vfx-generated-meshes.md) ·
-[033 Pustaka preset dari tingkat master sampai basic](docs/adr/ADR-033-preset-library-craft-ladder.md)
+[033 Pustaka preset dari tingkat master sampai basic](docs/adr/ADR-033-preset-library-craft-ladder.md) ·
+[034 Set ikon tambahan](docs/adr/ADR-034-extended-icon-set.md) ·
+[035 Aset mesh fidelitas tinggi](docs/adr/ADR-035-high-fidelity-mesh-assets.md)
 
 </details>
 

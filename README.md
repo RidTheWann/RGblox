@@ -208,8 +208,8 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 | Area | What you can ask for | Built-in quality check |
 | --- | --- | --- |
 | **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 246 original icons | 19 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
-| **3D models** (`model_build`) | Props and buildings from 20 building blocks (voxels too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...) | 14 rules: z-fighting, floating parts, character scale, too many lights or neon |
-| **Worlds** (`world_build`) | 10 complete biomes, 8 lighting moods with wind, smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
+| **3D models** (`model_build`) | Props and buildings from 21 building blocks (voxels and meshes too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...), PBR MeshParts with 2K maps (treasure chest, modular dungeon kit, wolf) and a Blender skill for your own mesh files | 22 rules, grade A–F: z-fighting, floating parts, character scale, too many lights or neon, triangle budgets, texel density, topology, UVs and maps |
+| **Worlds** (`world_build`) | 10 complete biomes, 11 lighting moods with wind (lookdev and cinematic ones too), smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
 | **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
 | **Visual effects** (`vfx_build`) | 63 presets from master to basic craft (combat, magic, status effects, weather, rewards...) and 17 aura variants, generated particle textures and meshes, projectiles, preview frames, plus a player script for culling, quality levels and cleanup | 15 rules, grade A–F: particle budget, overdraw, effects that never end |
 | **Sound and music** (`sfx_build`) | 50 sound effects in 13 packs, music loops in 6 genres, footsteps by floor material, a mixer, all made by RGblox and uploaded as one file | 15 rules, grade A–F: loudness, clipping, loop seams, voices, import limits |
@@ -228,15 +228,16 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **`verify_playtest`:** runs JSON playtest scenarios against live or mock Studio instances.
 
 ### 3. 3D modeling engine (`model_build`)
-- **20 parametric node kinds:** `voxel` (layered colour grids merged into few boxes), `part`, `group`, `room` (with `detailPass` interior pilasters and cornices), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (volumetric beams), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), and `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
+- **21 parametric node kinds:** `mesh` (a PBR `MeshPart` from `assets/meshes/manifest.json`, pivot and collision from the manifest), `voxel` (layered colour grids merged into few boxes), `part`, `group`, `room` (with `detailPass` interior pilasters and cornices), `stairs`, `arch`, `stack`, `wheel`, `tube`, `wedge`, `pillar`, `tree`, `fence`, `light_fixture` (volumetric beams), `catenary`, `boulder`, `dome`, `frame_trim`, `prop_cluster` (`CanCollide=false, CanQuery=false`), and `hinge_door` (`HingeConstraint` Servo + `ProximityPrompt`).
 - **8 genre kits and 8 style palettes:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Surfaces, VFX and streaming metadata:** `SurfaceAppearance` PBR, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, and automatic `ModelStreamingMode: "Atomic"` (12–120 part Models).
 - **Welded assemblies and procedural models:** `assembly: "welded"` welds every part to one root so a prop moves as one; `format: "procedural"` writes a `ProceduralModel` whose attributes recolour, trim detail and resize it in Studio.
-- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming.
+- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming. Mesh nodes add 8 rules (unknown mesh, file QA, triangle budget, texel density, missing maps, stale upload id, kit grid, decorative collision), and the result is graded A–F.
+- **PBR mesh assets (`mode: "meshes"`, ADR-035):** a hinged `treasure-chest`, a 7-piece `dungeon-kit` on a 4-stud grid with one trim sheet and a 31-piece demo room, and a `wolf` sculpted in two parts, written as OBJ + GLB with colour, OpenGL normal, roughness and metalness maps at 2048 px, budgets and texel density checked (all grade A). You upload them, `record` the ids, and the `--!strict` Luau builder creates them with `AssetService:CreateMeshPartAsync`. The `mesh-pipeline` skill runs a bundled headless Blender script on your own `.glb`/`.fbx`/`.obj` files (cleanup, decimation, studs and pivot, atlas, PBR bake, GLB export) and the server grades the result the same way.
 
 ### 4. World building, terrain and lighting (`world_build`)
 - **10 biomes:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`, `desert-canyon`, `snowy-peaks`, `volcanic-crater`, `enchanted-forest`.
-- **8 lighting and `Clouds` moods** (each sets `LightingStyle`, `PrioritizeLightingQuality` and `Workspace.GlobalWind`; the deprecated `Technology` is never written): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, emitted both as Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
+- **11 lighting and `Clouds` moods** (each sets `LightingStyle`, `PrioritizeLightingQuality` and `Workspace.GlobalWind`; the deprecated `Technology` is never written): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, plus `lookdev-stage`, `cinematic-day` and `moody-night` for presenting assets, emitted both as Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
 - **Procedural `Workspace.Terrain` generator:** `--!strict` Luau writing smooth 4-stud voxels with `WriteVoxels` in chunks, per-biome materials and colours, water, and clearing only its own box (never the whole map).
 - **10-rule world QA (0–100, grade A–F):** soft shadows on a lighting style that ignores them, attempts to set `Technology`, 10–30 s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
 
@@ -339,7 +340,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>24 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>25 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```
@@ -360,11 +361,11 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>Skills (22) and agents (5)</b></summary>
+<summary><b>Skills (25) and agents (5)</b></summary>
 
 - **P0 core:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
-- **P1 workflows:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `world-lighting`
-- **P2 polish and growth:** `ui`, `animation`, `vfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
+- **P1 workflows:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `mesh-pipeline`, `world-lighting`, `game-ui-pipeline`
+- **P2 polish and growth:** `ui`, `animation`, `vfx`, `sfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
 - **Specialized subagents:** `rgblox:reviewer` (read-only Luau and security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist)
 - **Commands:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` in Claude Code; `/init`, `/push`, `/pull`, `/selftest` in Antigravity.
 
@@ -382,7 +383,7 @@ flowchart LR
 | `v:` / `/verify` | Static checks | Runs `verify_static`, 1 line per step |
 | `p:` / `/push` | Studio sync | Dry-run `studio_push`, prints `plan_hash` and deletes, waits for approval (handoff: applies without asking) |
 | `d:` / `/doctor` | Diagnostics | Compact table via `rgblox_status` |
-| `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (20 kinds) -> fix 14-rule QA -> output |
+| `3d:` / `/model` | 3D asset | R15 silhouette -> `model_build` (21 kinds) -> fix QA to grade A -> output |
 | `ui:` / `/ui` | Game GUI | Theme + style + palette -> `gui_build` (icons, no emoji) -> QA grade A -> output + controller |
 | `w:` / `/world` | World and lighting | Biome + 10–30 s sightlines + lighting style and wind + Terrain -> `world_build` -> QA grade A |
 | `a:` / `/anim` | Character animation | Generator/pack + style -> `anim_build` -> Anim QA grade A -> clips + AnimGraph |
@@ -414,7 +415,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-033) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-035) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -452,7 +453,9 @@ flowchart LR
 [030 Power aura with spike and bolt sheets](docs/adr/ADR-030-power-aura-spike-and-bolt-sheets.md) ·
 [031 Slash pack: ribbon textures and anime impacts](docs/adr/ADR-031-slash-pack-ribbon-textures.md) ·
 [032 Mesh VFX: generated meshes and spin](docs/adr/ADR-032-mesh-vfx-generated-meshes.md) ·
-[033 Preset library from master to basic craft](docs/adr/ADR-033-preset-library-craft-ladder.md)
+[033 Preset library from master to basic craft](docs/adr/ADR-033-preset-library-craft-ladder.md) ·
+[034 Extended icon set](docs/adr/ADR-034-extended-icon-set.md) ·
+[035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md)
 
 </details>
 

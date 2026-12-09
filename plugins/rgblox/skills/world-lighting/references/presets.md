@@ -1,8 +1,8 @@
 # AAA Lighting, Clouds & Atmosphere Presets (`world_build`)
 
-Call `world_build` with `mode: "presets"` to retrieve live JSON values for all **8 lighting moods** and **10 biome kits**, or `mode: "lighting"` to generate both a Rojo-compatible LightingRig tree and a `--!strict` Luau applier script (`Clouds`, `Atmosphere`, `Sky`, `PostFX`). For terrain, zoning, and sightlines see `world-building-and-terrain.md`.
+Call `world_build` with `mode: "presets"` to retrieve live JSON values for all **11 lighting moods** and **10 biome kits**, or `mode: "lighting"` to generate both a Rojo-compatible LightingRig tree and a `--!strict` Luau applier script (`Clouds`, `Atmosphere`, `Sky`, `PostFX`). For terrain, zoning, and sightlines see `world-building-and-terrain.md`.
 
-## All 8 Mood Matrix (Quick Comparison)
+## All 11 Mood Matrix (Quick Comparison)
 
 | Mood | `ClockTime` | `Brightness` | `AtmoDensity` | `CloudCover` | Best Genre / Biome |
 | --- | --- | --- | --- | --- | --- |
@@ -14,6 +14,12 @@ Call `world_build` with `mode: "presets"` to retrieve live JSON values for all *
 | `arctic-crisp` | `10.5` | `2.5` | `0.26` | `0.30` | Snow peaks, glacier obbies |
 | `volcanic-ember` | `19.6` | `1.4` | `0.46` | `0.72` | Boss arenas, caldera raids |
 | `glam-pastel` | `15.2` | `2.3` | `0.24` | `0.35` | `fashion-plaza`, Dress-to-Impress hubs |
+| `lookdev-stage` | `14.8` | `3` | `0.08` | `0` | Judging PBR materials and meshes under neutral light |
+| `cinematic-day` | `15.9` | `3` | `0.30` | `0.35` | Trailers, showcase shots, hero assets by day |
+| `moody-night` | `0.5` | `0.6` | `0.45` | `0.60` | Torch-lit dungeons, night showcases |
+
+The last three (ADR-035) use `LightingStyle` `Realistic` with `PrioritizeLightingQuality`; how they look in Studio is
+unverified until checked there.
 
 ## 1. Golden Hour Adventure
 
