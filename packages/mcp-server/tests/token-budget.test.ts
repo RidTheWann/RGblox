@@ -70,6 +70,16 @@ describe("token budget (ADR-036)", () => {
         assert.ok(t[k]! <= max, k === "calls" ? `${t.name}: ${t[k]} calls, budget ${max}` : over(`${t.name} ${k}`, t[k]!, max));
       }
     }
+    // ADR-038: the fast lane takes fewer calls and less context than the usual way, for the same files (the bench
+    // exits non-zero when the files differ).
+    const byName = new Map(report.tasks.map((t) => [t.name, t]));
+    const lanes = report.tasks.filter((t) => t.name.endsWith("-fast"));
+    assert.ok(lanes.length >= 5, "the bench runs a fast lane per builder");
+    for (const fast of lanes) {
+      const usual = byName.get(fast.name.replace(/-fast$/, "-usual"))!;
+      assert.ok(fast.calls! < usual.calls!, `${fast.name}: ${fast.calls} calls, not fewer than the usual ${usual.calls}`);
+      assert.ok(fast.context_bytes! < usual.context_bytes!, `${fast.name}: ${fast.context_bytes} B of context, not less than the usual ${usual.context_bytes}`);
+    }
   });
 
   it("sends byte-identical tools and instructions whatever the folder and environment, so clients can cache them", async () => {
