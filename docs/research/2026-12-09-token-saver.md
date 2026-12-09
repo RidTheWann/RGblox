@@ -101,7 +101,10 @@ The stop rule is "stop when the next candidate would save under 2 % or cannot pa
 A1 and the cache test are shipped as class A. B1, B2, B3 and F are proposals waiting for the owner's eval approval.
 D, C, G and H fall under the stop rule.
 
-## Eval plan for the class B proposals (waiting for the owner's approval)
+## Eval plan for the class B proposals
+
+Update, 2026-12-09: the owner approved the evals for B1 and F (USD 22 for both). Both passed and shipped; B2 and B3
+are not pursued. The results are in ADR-036.
 
 The plan has three parts:
 

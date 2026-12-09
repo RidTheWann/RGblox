@@ -69,6 +69,13 @@ does not run evals (they need model credentials and cost money); it only checks 
 
 ## Results
 
+### 2026-12-09: token-saver B1 and F (ADR-036)
+
+Claude Code 2.1.340, 109 runs, USD 12.25. Builder dry runs without the compiled tree (B1) and the token-saver skill
+without `compact_prompt` advice (F) were each at or above baseline on every case they touch. The per-case table, and
+what the control cases can and cannot show, are in
+[ADR-036](../docs/adr/ADR-036-token-budget-and-lean-tool-list.md#eval-results-for-b1-and-f-2026-12-09).
+
 ### 2026-12-07: full runs and the fixes between them (ADR-025)
 
 Claude Code 2.1.337, its default eval model, `--runs 1 --ablation none --scaffold --allow-tools Write -j 4`:

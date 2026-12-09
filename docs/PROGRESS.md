@@ -241,8 +241,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   main baseline with ranked candidates (`docs/research/2026-12-09-token-saver.md`)
 - [x] Budget test `tests/token-budget.test.ts` (fixed context, every task, byte-identical tool list across sessions)
 - [x] Lean `tools/list` (class A): -1,997 B per session, task context -3.3 %, results byte-identical
-- [ ] Class B proposals (dry runs without the compiled tree, push confirmed from the diff, shared parameter text,
-  `compact_prompt` guidance) measured by the evals the owner approves
+- [x] Class B: B1 (builder dry runs without the compiled tree, task context -9.3 %) and F (`compact_prompt` no longer
+  recommended) passed their evals, every case at or above baseline, and shipped (ADR-036). B2 and B3 are not pursued
+  (owner, 2026-12-09)
 
 ## Readiness gate
 

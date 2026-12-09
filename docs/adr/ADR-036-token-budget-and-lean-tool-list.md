@@ -112,12 +112,65 @@ Benchmark total, context bytes over the 12 tasks: 2,260,315 on main (~565,079 to
 | --- | --- | --- | --- | --- |
 | M2 lean tool list | `tools/list` 31,443 B to 29,446 B (-1,997 B, -6.4 %); fixed context 53,292 B to 51,295 B; task context 2,260,315 B to 2,186,426 B (-73,889 B, -3.3 %) | A | Benchmark before and after. Results byte-identical (read bytes unchanged in every task). `leanSchema` unit test on parameters named like schema keywords. Server-side validation unchanged (the zod shapes are untouched). Full suite and GUI/preset hashes identical to main. | kept |
 | Cache-stability test | 0 B (protects the prompt cache) | A (test) | Tool list and instructions identical across folders, `HOME`, `LANG`, `TZ` and Studio command | kept |
-| B1 builder dry runs without the compiled tree (QA, counts, summary kept) | -201,749 B (-8.9 %), on the transcript | B | Needs the outcome evals listed in the research doc | proposed, waiting for eval approval |
-| B2 confirm the push from `studio_diff`'s `plan_hash`, without a dry-run call | -54,813 B (-2.4 %), on the transcript | B, safety | Needs a safety review, the push and pull evals, and the guard's approval flow re-checked | proposed |
-| B3 `project_dir` and `studio_id` described once | about -1,233 B fixed (about -2.0 %) | B | Needs all trigger evals for the builder skills | proposed |
-| F stop recommending `compact_prompt` in the token-saver skill (API kept) | about one step (~54 KB of context) per use | B | Needs the token-saver trigger and outcome evals | proposed |
+| B1 builder dry runs without the compiled tree (QA, counts, summary kept) | Read bytes 146,691 B to 49,209 B (-66 %); task context 2,186,426 B to 1,983,363 B (-203,063 B, -9.3 %); `tools/list` -30 B | B | Evals below: every case at or above baseline. QA fields unchanged (test); written files unchanged (GUI output hashes identical to main) | shipped |
+| B2 confirm the push from `studio_diff`'s `plan_hash`, without a dry-run call | -54,813 B (-2.4 %), on the transcript | B, safety | Not evaluated | not pursued (owner, 2026-12-09) |
+| B3 `project_dir` and `studio_id` described once | about -1,233 B fixed (about -2.0 %) | B | Not evaluated | not pursued (owner, 2026-12-09) |
+| F stop recommending `compact_prompt` in the token-saver skill (API kept) | about one step (~54 KB of context) per use | B | Evals below: every case at or above baseline | shipped |
 | D write by reference to a dry run | 884 B written per custom build (about 0.2 %) | B | Under the stop rule | not pursued |
 | C a write's result repeating the dry run's QA | under 0.2 % | A | Under the stop rule | not pursued |
+
+## Eval results for B1 and F (2026-12-09)
+
+The owner approved the evals for B1 and F only, with USD 22 for all runs; B2 and B3 are not pursued. Each arm is a
+copy of the plugin. Before is main; after is main with only that change in what the model reads:
+
+- B1: the `ui` skill's line on the dry run, and the `gui_build` and `model_build` mocks without a tree;
+- F: the token-saver skill's line on `compact_prompt`.
+
+The runs used `claude plugin eval` (Claude Code 2.1.340) with `--ablation none --trust-plugin --scaffold
+--allow-tools Write`, 3 runs per case and arm (6 for the two control cases).
+
+| Change | Case | Before | After |
+| --- | --- | ---: | ---: |
+| B1 | `outcome-ui` | 3/3 | 3/3 |
+| B1 | `outcome-game-ui-pipeline` | 1/3 | 1/3 |
+| B1 | `outcome-modeling-3d` | 3/3 | 3/3 |
+| B1 | `outcome-vfx` (control) | 3/6 | 3/6 |
+| B1 | `outcome-world-lighting` (control) | 1/6 | 4/6 |
+| F | `outcome-token-saver` | 3/3 | 3/3 |
+| F | `trigger-token-saver-pos-1` to `-3` | 9/9 | 9/9 |
+| F | `trigger-token-saver-pos-4` | 0/3 | 1/3 |
+| F | `trigger-token-saver-pos-5` | 0/3 | 0/3 |
+| F | `trigger-token-saver-neg-1` to `-5` | 15/15 | 15/15 |
+
+Both pass the gate: every case is at or above its before-arm count. What the runs can and cannot show:
+
+- **The saving is the benchmark's.** The eval mocks hold small trees, so a run costs about the same in both arms. The
+  evals check that the model still does the job with less to read.
+- **Two B1 cases cannot see the change.** `outcome-world-lighting` allows only Skill and Read, and the `vfx_build`
+  mock never held a tree. They ran as controls, with identical inputs in both arms. After a first 1/3 against 0/3 on
+  vfx, each got 3 more runs per arm. Their spread (1/6 against 4/6 on the same inputs) is judge and model variance,
+  not an effect of B1.
+- **The trigger cases are controls too.** Trigger graders look only at Skill calls, and F changes the skill's body, not
+  its description. `pos-4` and `pos-5` miss in both arms (`pos-5` is a known miss, `evals/README.md`).
+- **F's first wording was replaced.** "Act on a shorthand ..." failed its one pilot run of `outcome-token-saver`: the
+  reply wrote a file nobody asked for and added text after the code. The shipped wording passed 3/3. The pilot is
+  reported, not counted.
+- **Cost:** USD 12.25 for 109 runs, plus USD 0.29 for a setup probe, of the USD 22 approved.
+
+What shipped:
+
+- **B1.** `gui_build`, `model_build`, `world_build` and `vfx_build` dry runs no longer return `model`. Unchanged:
+  - QA, counts and the summary;
+  - in Luau format, `luau_lines` (GUI) or the code (3D, world, VFX);
+  - every written file. GUI output hashes match main for 2,074 template, theme, style and palette builds.
+
+  Three `write` descriptions that promised a "preview" now say "dry-run QA". Benchmark: read bytes 146,691 B to
+  49,209 B (-66 %), task context 2,186,426 B to 1,983,363 B (-9.3 %).
+- **F.** The token-saver skill tells the model to answer a shorthand in the form its table row gives, without calling
+  `compact_prompt` first. The tool and its schema are unchanged, for a user who asks for it by name.
+- **Still read in dry runs, outside B1.** The GUI controller's Luau (14,179 B in the `custom-gui` task) and the world's
+  terrain Luau (4,854 B). Leaving them out is a further class B change, with its own evals.
 
 ## Consequences
 
