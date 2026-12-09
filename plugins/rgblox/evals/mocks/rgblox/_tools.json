@@ -19,9 +19,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -57,9 +54,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -77,9 +71,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -110,9 +101,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -154,9 +142,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -197,9 +182,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -241,9 +223,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -287,9 +266,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -329,9 +305,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -360,9 +333,6 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -389,9 +359,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -417,9 +384,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -442,9 +406,6 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -470,9 +431,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -505,9 +463,6 @@
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -610,9 +565,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -626,13 +578,14 @@
             "type": "string"
           },
           "mode": {
-            "description": "build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload).",
+            "description": "build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file).",
             "type": "string",
             "enum": [
               "build",
               "inspect",
               "presets",
-              "icons"
+              "icons",
+              "design"
             ]
           },
           "template": {
@@ -762,6 +715,24 @@
           "atlas_image": {
             "description": "mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).",
             "type": "string"
+          },
+          "design_action": {
+            "description": "mode=design: validate (default; QA of every mode), compile (screens + controllers), preview (offline HTML), inspect.",
+            "type": "string",
+            "enum": [
+              "validate",
+              "compile",
+              "preview",
+              "inspect"
+            ]
+          },
+          "design_mode": {
+            "description": "mode=design: document mode (default the first).",
+            "type": "string"
+          },
+          "design_node": {
+            "description": "mode=design inspect: frame or frame/node id.",
+            "type": "string"
           }
         }
       },
@@ -770,9 +741,6 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -876,9 +844,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1037,9 +1002,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1269,9 +1231,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     },
     {
@@ -1417,9 +1376,6 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       }
     }
   ]
