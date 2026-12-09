@@ -14,6 +14,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   `ball`, `fish`. Each has a native form, all 9 atlas finishes and, for content icons, a 3D model for `render`.
 - **Icons**: `gui_build mode=icons` without `icons` still renders the 64 core icons, so recorded uploads stay valid;
   name extended icons in `icons` to put them in an atlas. The dry run lists them as `extended`.
+- **Icons**: 40 more original icons, stage 2 of ADR-034 (144 in all, 80 extended). System: `undo`, `redo`,
+  `chart`, `calendar`, `link`, `cursor`. Content: `compass`, `binoculars`, `safe`, `feather`, `ice`, `party-popper`, `joystick`, `log`, `sparkles`, `bone`,
+  `explosion`, `palette`, `hard-hat`, `flower`, `leaf`, `cactus`, `paint-brush`, `pants`, `anchor`, `teddy`, `wallet`,
+  `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`, `portal`, `gauge`, `bucket`,
+  `trident`, `basketball`. Each has a native form, all 9 atlas finishes and, for content icons, a 3D model for
+  `render`.
 - How the new icons look in Studio is unverified.
 
 ## 0.4.0 (2026-12-08)

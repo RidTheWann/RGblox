@@ -287,6 +287,11 @@ format (`.model.json` or Luau builder) used.
    each reads as its object at phone size in `3d` and `render`; the banana, bow and wand lean to the top left; a
    plain `mode: "icons"` render still holds only the 64 core icons. Record any icon that reads as something else
    (ADR-034).
+7. Render a second atlas of stage-2 extended icons at `icon_cell` 96 (`icons`: `undo`, `calendar`, `compass`, `safe`,
+   `ice`, `paint-brush`, `anchor`, `teddy`, `ghost`, `dna`, `portal`, `basketball`; `write: true`), upload it and use
+   the icons in a shop and a HUD. Expected: each reads as its object at phone size in `3d` and `render`; the anchor
+   stays visible on a mid-grey panel; the paint brush points to the top left. Record any icon that reads as something
+   else (ADR-034).
 
 ## 16. GUI styles and palettes
 

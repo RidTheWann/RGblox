@@ -1,6 +1,6 @@
 # Icons (`gui_build`)
 
-104 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library): the 64 core icons and 40
+144 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library): the 64 core icons and 80
 extended ones (ADR-034). `gui_build` with
 `mode: "icons"` lists them.
 
@@ -14,11 +14,14 @@ extended ones (ADR-034). `gui_build` with
   `trophy`, `clock`, `gift`, `bag`, `cart`, `flag`, `paw`, `star`, `bolt`, `flame`, `egg`, `skull`, `dice`, `crate`,
   `clover`, `book`, `cash`, `rocket`, `gamepad`, `car`, `wheel`, `bell`, `pin`, `hourglass`, `pickaxe`, `bomb`,
   `mail`, `face`.
-- **Extended system**: `unlock`, `edit`, `save`, `chat`.
+- **Extended system**: `unlock`, `edit`, `save`, `chat`, `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`.
 - **Extended content**: `apple`, `banana`, `tree`, `rock`, `cloud`, `sun`, `moon`, `snowflake`, `droplet`, `axe`,
-  `hammer`, `bow`, `swords`, `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`,
-  `credit-card`, `gold-bar`, `target`, `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`,
-  `map`, `castle`, `balloon`, `lantern`, `ball`, `fish`.
+  `hammer`, `bow`, `swords`, `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`, `credit-card`,
+  `gold-bar`, `target`, `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`, `map`, `castle`,
+  `balloon`, `lantern`, `ball`, `fish`, `compass`, `binoculars`, `safe`, `feather`, `ice`, `party-popper`, `joystick`,
+  `log`, `sparkles`, `bone`, `explosion`, `palette`, `hard-hat`, `flower`, `leaf`, `cactus`, `paint-brush`, `pants`,
+  `anchor`, `teddy`, `wallet`, `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`,
+  `portal`, `gauge`, `bucket`, `trident`, `basketball`.
 
 Extended icons work everywhere core icons do. An atlas holds them only when `icons` names them: without `icons` it
 renders the 64 core icons, all that fit one sheet at 128 px cells. A game that uses extended icons renders its own

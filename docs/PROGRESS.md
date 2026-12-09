@@ -152,6 +152,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   (`src/core/icon-native.ts`) (`tests/gui-design.test.ts`)
 - [x] 40 extended icons (4 system, 36 content) with 3D models and golden cells; the default atlas stays the core 64
   (ADR-034) (`tests/gui-design.test.ts`, `tests/icon-render.test.ts`, `tests/icon-goldens.test.ts`)
+- [x] Stage 2: 40 more extended icons (6 system, 34 content) with 3D models and golden cells, 80 extended in all
+  (ADR-034) (`tests/gui-design.test.ts`, `tests/icon-render.test.ts`, `tests/icon-goldens.test.ts`)
 - [x] Icon atlas: rasterizer and PNG encoder (`src/core/raster.ts`), finishes with `chunky` after the owner's
   reference images, silhouettes, SVGs, manifest (`src/core/icon-atlas.ts`) (`tests/raster.test.ts`,
   `tests/gui-design.test.ts`)

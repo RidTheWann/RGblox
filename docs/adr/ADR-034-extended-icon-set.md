@@ -1,7 +1,7 @@
 # ADR-034: extended icon set beside the core 64
 
 - Status: accepted
-- Date: 2026-12-08
+- Date: 2026-12-08 (stage 2: 2026-12-09)
 - Decided by: owner (RidTheWann), 2026-12-08. The owner asked to "upgrade the icon pack in this project with" a Figma
   page. The page is a catalogue of the five reference icon sheets from ADR-013 (about 400 icons with an index of
   names). The owner then chose, from the options offered: "staged: a curated ~40 first", and for the atlas, "default
@@ -66,8 +66,33 @@ For the atlas when `icons` is not given:
 
 ## Consequences
 
-- `gui_build` lists 104 icons. An atlas that should hold extended icons names them in `icons`: up to 64 at 128 px,
-  100 at 96 px or 256 at 64 px.
+- `gui_build` lists 144 icons after stage 2. An atlas that should hold extended icons names them in `icons`: up to
+  64 at 128 px, 100 at 96 px or 256 at 64 px. All 80 extended icons fit one 96 px sheet next to 20 core ones.
 - How the new icons look in Studio is unverified, as for every icon (VERIFY-ON-DESKTOP).
-- Later stages can add more subjects from the catalogue the same way. The default atlas stays the core 64 unless a
+- Later stages can add more subjects from the catalogue the same way (stage 2 below). The default atlas stays the core 64 unless a
   future ADR changes it.
+
+## Stage 2 (2026-12-09)
+
+The owner asked to continue ("Lanjut tahap 2"). The same rules apply: new subjects from the reference catalogue drawn
+by RGblox in the house style, no brand logos, the default atlas still the core 64.
+
+- 40 more icons. 6 system icons: `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`. 34 content icons:
+  `compass`, `binoculars`, `safe`, `feather`, `ice`, `party-popper`, `joystick`, `log`, `sparkles`, `bone`,
+  `explosion`, `palette`, `hard-hat`, `flower`, `leaf`, `cactus`, `paint-brush`, `pants`, `anchor`, `teddy`,
+  `wallet`, `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`, `portal`,
+  `gauge`, `bucket`, `trident`, `basketball`. The set is now 144 icons: 37 system, 107 content, 80 extended.
+- `ice` is an isometric drawing like `dice` and `crate`.
+- The same checks shaped some drawings: the paint brush points its bristles to the top left so the `3d` sparkle
+  falls on the lit side, and the anchor's ring and crossbar are larger so its mass is not all in the lower arc. The
+  anchor's steel is lighter than the first draft, which nearly vanished on a mid-grey tile. The feather and leaf
+  shade their half away from the light, and their `render` models lean the same way as the drawings.
+- A fix to a helper added in this stage: the half-lens shape used for the feather's and leaf's shading had no area,
+  so the shade colour changed no pixels; the icon-palette role test caught it.
+
+Evidence:
+
+- `npm test`: 476 tests, all passing after the goldens were recorded. The goldens diff adds 360 cells (40 icons x 9
+  finishes) and changes none of the 104 earlier icons.
+- Review sheets of all 40 icons were looked at in `3d`, `shaded`, `chunky`, `sticker`, `outlined` and `flat` at
+  64 px, and the 34 models in `render` at 96 px.
