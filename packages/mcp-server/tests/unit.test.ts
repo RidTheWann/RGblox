@@ -1052,8 +1052,8 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
     }
   });
 
-  it("compiles all 8 LIGHTING_PRESETS and procedural Terrain Luau scripts cleanly", () => {
-    assert.equal(Object.keys(LIGHTING_PRESETS).length, 8);
+  it("compiles all 11 LIGHTING_PRESETS and procedural Terrain Luau scripts cleanly", () => {
+    assert.equal(Object.keys(LIGHTING_PRESETS).length, 11);
     for (const mood of Object.keys(LIGHTING_PRESETS) as Array<keyof typeof LIGHTING_PRESETS>) {
       const rig = compileLightingRig(mood);
       const classes = new Set(rig.children.map((c) => c.className));

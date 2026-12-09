@@ -23,7 +23,10 @@ export type LightingMood =
   | "cozy-dusk"
   | "arctic-crisp"
   | "volcanic-ember"
-  | "glam-pastel";
+  | "glam-pastel"
+  | "lookdev-stage"
+  | "cinematic-day"
+  | "moody-night";
 
 export type WorldBiomeName =
   | "tropical-island"
@@ -309,6 +312,94 @@ export const LIGHTING_PRESETS: Record<LightingMood, LightingMoodSpec> = {
     prioritizeQuality: false,
     wind: [2, 0, 1],
   },
+  // ADR-035: presenting PBR meshes. A neutral studio to judge materials (no colour grade, clear air, a 45-degree
+  // key), then two graded moods for showing them in context.
+  "lookdev-stage": {
+    clockTime: 14.8,
+    brightness: 3,
+    ambient: "#3A3D42",
+    outdoorAmbient: "#80858C",
+    envDiffuse: 1,
+    envSpecular: 1,
+    shadowSoftness: 0.2,
+    exposure: 0,
+    atmoDensity: 0.08,
+    atmoOffset: 0.3,
+    atmoColor: "#C8CCD2",
+    atmoDecay: "#B4BAC2",
+    atmoGlare: 0,
+    atmoHaze: 0.3,
+    cloudCover: 0,
+    cloudDensity: 0,
+    cloudColor: "#FFFFFF",
+    bloomIntensity: 0.1,
+    bloomThreshold: 1.3,
+    ccContrast: 0,
+    ccSaturation: 0,
+    ccTint: "#FFFFFF",
+    sunRaysIntensity: 0,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [0, 0, 0],
+  },
+  "cinematic-day": {
+    clockTime: 15.9,
+    brightness: 3,
+    ambient: "#3B4250",
+    outdoorAmbient: "#7A8494",
+    envDiffuse: 0.8,
+    envSpecular: 1,
+    shadowSoftness: 0.15,
+    exposure: 0,
+    atmoDensity: 0.3,
+    atmoOffset: 0.2,
+    atmoColor: "#C7D3E0",
+    atmoDecay: "#9FB3C8",
+    atmoGlare: 0.25,
+    atmoHaze: 1.4,
+    cloudCover: 0.35,
+    cloudDensity: 0.6,
+    cloudColor: "#FFFFFF",
+    bloomIntensity: 0.25,
+    bloomThreshold: 1.05,
+    ccContrast: 0.1,
+    ccSaturation: 0.05,
+    ccTint: "#FFF6EA",
+    sunRaysIntensity: 0.12,
+    dofFarIntensity: 0.08,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [5, 0, 2],
+  },
+  "moody-night": {
+    clockTime: 0.5,
+    brightness: 0.6,
+    ambient: "#14161F",
+    outdoorAmbient: "#1E2433",
+    envDiffuse: 0.35,
+    envSpecular: 0.8,
+    shadowSoftness: 0.12,
+    exposure: 0.1,
+    atmoDensity: 0.45,
+    atmoOffset: 0,
+    atmoColor: "#1B2333",
+    atmoDecay: "#0E1320",
+    atmoGlare: 0,
+    atmoHaze: 2.2,
+    cloudCover: 0.6,
+    cloudDensity: 0.8,
+    cloudColor: "#2A3142",
+    bloomIntensity: 0.45,
+    bloomThreshold: 0.92,
+    ccContrast: 0.14,
+    ccSaturation: -0.08,
+    ccTint: "#D6E2FF",
+    sunRaysIntensity: 0.02,
+    dofFarIntensity: 0.12,
+    style: "Realistic",
+    prioritizeQuality: true,
+    wind: [2, 0, 1],
+  },
 };
 
 export interface CompiledLightingRig {
@@ -356,7 +447,7 @@ export function compileLightingRig(moodName: LightingMood = "golden-hour", overr
       className: "Sky",
       properties: {
         CelestialBodiesShown: true,
-        StarCount: mood === "cyberpunk-night" || mood === "horror-fog" ? 3000 : 1200,
+        StarCount: mood === "cyberpunk-night" || mood === "horror-fog" || mood === "moody-night" ? 3000 : 1200,
         SunAngularSize: 18,
         MoonAngularSize: 11,
       },

@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { HIFI_FORMAT, hifiLayout, renderHifiAsset, type HifiAssetName, type HifiManifest, type MeshAssetEntry } from "../src/core/hifi-assets.ts";
 import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MESH_QA_RULES, type BlueprintNode, type Model3dBlueprint, type RojoModelNode } from "../src/core/model3d.ts";
+import { compileLightingRig, compileWorld, LIGHTING_PRESETS, type LightingMood } from "../src/core/world.ts";
 import { run, which } from "../src/util/exec.ts";
 import { cleanup, copyFixture, LUNE_PRELUDE, luneBin, parseResult, runLuneFiles, toolCaller } from "./helpers.ts";
 
@@ -288,6 +289,53 @@ describe("model_build mode=meshes", () => {
       assert.match(outside.summary, /inside assets\/meshes/);
     } finally {
       cleanup(dir);
+    }
+  });
+});
+
+describe("lookdev and cinematic lighting moods (ADR-035)", () => {
+  const MOODS: LightingMood[] = ["lookdev-stage", "cinematic-day", "moody-night"];
+
+  it("are realistic, quality-first, bounded and grade A in a world", () => {
+    for (const mood of MOODS) {
+      const spec = LIGHTING_PRESETS[mood];
+      assert.equal(spec.style, "Realistic", mood);
+      assert.equal(spec.prioritizeQuality, true, mood);
+      assert.ok(spec.bloomIntensity <= 0.5 && Math.abs(spec.ccSaturation) <= 0.15 && (spec.dofFarIntensity ?? 0) <= 0.15, `${mood}: post stack stays subtle`);
+      const w = compileWorld({ name: "Stage", biome: "tactical-arena", lighting: mood });
+      assert.equal(w.qa.grade, "A", `${mood}: ${JSON.stringify(w.qa.issues)}`);
+    }
+    // The lookdev stage grades nothing: colours are judged as authored.
+    const look = LIGHTING_PRESETS["lookdev-stage"];
+    assert.deepEqual([look.ccContrast, look.ccSaturation, look.ccTint, look.sunRaysIntensity, look.cloudCover], [0, 0, "#FFFFFF", 0, 0]);
+    assert.ok(LIGHTING_PRESETS["moody-night"].clockTime < 3 && LIGHTING_PRESETS["moody-night"].brightness < 1);
+  });
+
+  it("their Luau appliers type-check under --!strict", { skip: which("luau-lsp") && process.env.RGBLOX_DEFINITIONS ? false : "luau-lsp or RGBLOX_DEFINITIONS missing" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-moods-lsp-"));
+    try {
+      const files = MOODS.map((m) => {
+        writeFileSync(join(dir, `${m}.luau`), compileLightingRig(m).luauApplier);
+        return `${m}.luau`;
+      });
+      const r = await run(which("luau-lsp")!, ["analyze", `--definitions=@roblox=${process.env.RGBLOX_DEFINITIONS}`, "--formatter=plain", ...files], { cwd: dir });
+      assert.deepEqual((r.stdout + r.stderr).split("\n").filter((l) => /\((W|E)\d+\)/.test(l)), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rojo builds a world lit by each of them", { skip: which("rojo") ? false : "rojo not on PATH" }, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-moods-rojo-"));
+    try {
+      const { mkdirSync } = await import("node:fs");
+      mkdirSync(join(dir, "src"));
+      for (const m of MOODS) writeFileSync(join(dir, "src", `World_${m}.model.json`), JSON.stringify(compileWorld({ name: "Stage", biome: "tactical-arena", lighting: m }).model));
+      writeFileSync(join(dir, "default.project.json"), JSON.stringify({ name: "Moods", tree: { $path: "src" } }));
+      const r = await run(which("rojo")!, ["build", "default.project.json", "-o", "out.rbxm"], { cwd: dir });
+      assert.equal(r.code, 0, r.stderr + r.stdout);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

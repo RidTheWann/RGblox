@@ -830,7 +830,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         project_dir: projectDirArg,
         mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
         biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
-        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel."),
+        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night."),
         world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: z.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
