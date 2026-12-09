@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { crc32 } from "node:zlib";
 import { encodePng, encodePngGray } from "../src/core/raster.ts";
 import {
   bakeTile,
@@ -37,6 +38,7 @@ import {
   hifiGeometry,
   hifiLayout,
   parseHifiManifest,
+  qaHifiFiles,
   recordHifi,
   renderHifiAsset,
   type HifiManifest,
@@ -166,6 +168,26 @@ describe("hifi mesh file QA (one failing and one passing fixture per rule)", () 
     assert.deepEqual(codes(checkMaps({ ...good, color: Buffer.from("not a png") }, "a/")), ["map-unreadable"]);
     const info = readPng(gray(8, 77));
     assert.deepEqual([info.width, info.colorType, info.rgba![0], info.rgba![3]], [8, 0, 77, 255]);
+    // Over Roblox's 4096 px: a greyscale map whose header says 8192 (only the header is read for it).
+    const big = Buffer.from(gray(64, 0));
+    big.writeUInt32BE(8192, 16);
+    big.writeUInt32BE(8192, 20);
+    big.writeUInt32BE(crc32(big.subarray(12, 29)), 29);
+    assert.ok(codes(checkMaps({ ...good, metalness: big }, "a/")).includes("map-too-large"));
+  });
+
+  it("checks each GLB against its mesh (mesh-glb-attributes)", () => {
+    const m = box();
+    const other = newMesh("Other");
+    chamferBox(other, xf([0, 1, 0]), [1, 1, 1], 0.2, "stone");
+    other.tris.splice(0, 2);
+    unwrapAtlas([other], { size: 256, density: 32, padding: 4 });
+    computeTangents(other);
+    const def = { class: "prop" as const, mapping: "atlas" as const, mapSize: 256 };
+    const glbCodes = (glb: Uint8Array): string[] => codes(qaHifiFiles(def, [{ name: "box", mesh: m, glb }], {}, "a/").issues.filter((i) => i.file.endsWith(".glb")));
+    assert.deepEqual(glbCodes(meshToGlb(m, "box")), []);
+    assert.deepEqual(glbCodes(meshToGlb(other, "box")), ["mesh-glb-attributes"], "triangle count differs from the OBJ");
+    assert.deepEqual(glbCodes(Buffer.from("not a glb at all")), ["mesh-glb-attributes"]);
   });
 
   it("bakes OpenGL tangent-space normals: green rises toward the image top of a bump", () => {

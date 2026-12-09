@@ -54,5 +54,10 @@ target, the map size to try.
 - Studio's 3D Importer reads `.glb`/`.gltf`/`.fbx`/`.obj`. Keep one file unit per stud and compare the size the
   importer shows with `size_studs` in the report.
 - Upload each map as an image, not a decal, and record the image ids.
-- Unverified by RGblox: the importer's exact options and how a MeshPart's pivot and size come across. Check the
-  first import against the report and tell RGblox what differed.
+- Facing: Blender's front (-Y) becomes glTF's +Z, and Roblox's front is -Z. If the imported asset faces away from
+  where it should, place its `mesh` node with `rot: [0, 180, 0]`.
+- Unverified by RGblox: the importer's exact options, whether it turns glTF's front to Roblox's, and how a
+  MeshPart's pivot and size come across. Check the first import against the report and tell RGblox what differed.
+- To look at the files before uploading, a developer checkout of RGblox has
+  `node packages/mcp-server/scripts/mesh-review.mjs assets/meshes <asset>`: the GLBs with all four maps in
+  Chromium, from the front, three-quarter, side and top.
