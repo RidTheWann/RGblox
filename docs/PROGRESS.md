@@ -259,7 +259,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (475 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-033; 472 after ADR-032; 466 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (559 tests with the full toolchain on 2026-12-09 after ADR-037, 1 skipped without Blender; 475 tests, 0 skipped, on 2026-12-08 after ADR-033; 472 after ADR-032; 466 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)
