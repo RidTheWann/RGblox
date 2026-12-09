@@ -248,6 +248,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **19 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
 - **246 ikon orisinal** (56 sistem, 190 konten; atlas berisi 64 ikon inti kecuali Anda menyebut yang lain) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
 - **Pipeline seluruh antarmuka** (skill `game-ui-pipeline`, ADR-020): untuk sistem HUD dan menu yang lengkap, sering dari gambar referensi. Spesifikasi gaya dan registri aset disimpan di proyek, rencana aset (ikon, panel, tekstur, dan suara offline gratis dari RGblox lebih dulu; generate berbayar hanya setelah Anda menyetujui biayanya), layar native, pemblokir di belakang setiap modal, pengecekan di ponsel, tablet, dan desktop, perbandingan screenshot dengan referensi, dan laporan yang menandai setiap item sebagai Generated, Imported, Implemented, Tested, atau Verified.
+- **Dokumen desain** (`mode: "design"`, ADR-037): satu file JSON ala Figma per antarmuka (`rgblox-design/1`) berisi variabel bertingkat dengan mode, gaya teks dan efek, komponen dengan varian dan state, auto layout, constraint dan aksi prototipe. `gui_build` memvalidasinya, mengompilasinya dengan compiler, QA dan controller yang sama (16 aturan desain tambahan dalam nilai A–F yang sama), memeriksa satu node sekali jalan, dan menulis preview HTML offline (sebuah perkiraan). Satu pustaka awal dan tiga demo (HUD aksi, toko dan inventaris, menu utama dan pengaturan) ikut di skill; masing-masing berganti ke tema kedua hanya lewat mode. Runtime-nya (view, mode, state, aksi) diuji di tiruan engine Lune, belum di Studio.
 
 ### 6. Engine animasi karakter (`anim_build`)
 - **37 klip prosedural R15/R6** dengan timing `smooth`, `snappy`, atau `weighty`: lokomosi (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), gerakan (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emote (`wave`, `cheer`, `dance`, `victory`), dan makhluk (`pet-hop`, `pet-float`); 9 paket (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -274,7 +275,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 ### 8. Mode hemat token (`compact_prompt` dan `skill_load`)
 - Skema tool MCP satu baris, `<rgblox_rules>` ringkas, dan `skill_load` sesuai kebutuhan (memuat dokumen skill dan referensi tanpa frontmatter).
 - 13 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
-- Diukur, bukan ditebak: `scripts/token-bench.mjs` menghitung konteks tetap dan dua belas tugas terskrip lewat MCP sungguhan, dan `tests/token-budget.test.ts` gagal bila salah satunya melewati anggaran yang tercatat ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). Daftar tool 6,4 % lebih kecil dari sebelumnya, dengan skema yang sama.
+- Diukur, bukan ditebak: `scripts/token-bench.mjs` menghitung konteks tetap dan tiga belas tugas terskrip lewat MCP sungguhan, dan `tests/token-budget.test.ts` gagal bila salah satunya melewati anggaran yang tercatat ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). Daftar tool 6,4 % lebih kecil dari sebelumnya, dengan skema yang sama.
 
 </details>
 
@@ -416,7 +417,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-035) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-037) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -456,7 +457,9 @@ flowchart LR
 [032 VFX mesh: mesh buatan sendiri dan putaran](docs/adr/ADR-032-mesh-vfx-generated-meshes.md) ·
 [033 Pustaka preset dari tingkat master sampai basic](docs/adr/ADR-033-preset-library-craft-ladder.md) ·
 [034 Set ikon tambahan](docs/adr/ADR-034-extended-icon-set.md) ·
-[035 Aset mesh fidelitas tinggi](docs/adr/ADR-035-high-fidelity-mesh-assets.md)
+[035 Aset mesh fidelitas tinggi](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
+[036 Anggaran token dan daftar tool ramping](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
+[037 Dokumen desain](docs/adr/ADR-037-design-documents.md)
 
 </details>
 

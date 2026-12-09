@@ -244,12 +244,22 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Class B proposals (dry runs without the compiled tree, push confirmed from the diff, shared parameter text,
   `compact_prompt` guidance) measured by the evals the owner approves
 
+## Phase 18: design documents (ADR-037)
+
+- [x] Research (`docs/research/2026-12-09-design-documents.md`) and ADR-037
+- [x] `rgblox-design/1` schema, resolver, shared layout engine, compile mapping, 16 design QA rules with failing and
+  passing fixtures, `gui_build mode: "design"` within the token budget
+- [x] Offline HTML preview and contact sheets reviewed before and after (`scripts/design-review.mjs`)
+- [x] Starter library and three demos at grade A in every mode and frame; each restyles by modes alone
+- [x] Design runtime tested on the Lune engine mock (26 checks)
+- [ ] Design runtime checked in Studio (VERIFY step 26)
+
 ## Readiness gate
 
 - [x] All P0 items done
 - [x] CI green (GitHub Actions on PRs #1–#10 and their merges into `main`: jobs `test` and `plugin` succeeded)
 - [x] Plugin validates with `--strict`
-- [x] Automated test suite passes (475 tests with the full toolchain, 0 skipped, on 2026-12-08 after ADR-033; 472 after ADR-032; 466 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
+- [x] Automated test suite passes (559 tests with the full toolchain on 2026-12-09 after ADR-037, 1 skipped without Blender; 475 tests, 0 skipped, on 2026-12-08 after ADR-033; 472 after ADR-032; 466 after ADR-031 and release 0.3.0; 462 after ADR-030; 461 after ADR-029; 459 after ADR-028; 458 after ADR-026; 448 on 2026-12-07 after ADR-021 to ADR-025; 401 after ADR-020, 398 after ADR-019 and 364 earlier that day; 359 on 2026-12-05; earlier: 291 tests across 57 suites with Lune/Rojo/StyLua/selene/luau-lsp on PATH, as in CI; tests that need a missing binary skip)
 - [x] Threat model written
 - [x] `VERIFY-ON-DESKTOP.md` and `/rgblox:selftest` exist
 - [x] Every capability labeled (`docs/CAPABILITIES.md`)

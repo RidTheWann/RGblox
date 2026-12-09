@@ -445,6 +445,29 @@ format (`.model.json` or Luau builder) used.
 7. Optional, with Blender: run the `mesh-pipeline` skill on a mesh of your own. Expected: the report imports with
    `model_build mode="meshes" report=...`, and the uploaded GLB matches its size and facing.
 
+## 26. Design documents and the design runtime (ADR-037)
+
+Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game project under `design/`.
+
+1. `gui_build mode="design" file="design/shop-inventory.design.json" design_action="compile" write=true`, push, play.
+   Expected: on a desktop window the shop view shows; Studio's device emulator at a phone size (a width up to 900 px)
+   shows the phone frame instead, with nothing clipped or under the top bar. Note whether the device class switches
+   when the window is resized during play.
+2. Click the Inventory tab. Expected: the inventory view replaces the shop view (`RGbloxView` becomes `inventory`); the
+   Shop tab goes back. The Empty slot shows dimmed and does nothing on click.
+3. Hover and press a button with a mouse. Expected: the hover and pressed colours tween in with the motion token, and
+   leaving the button restores its own fill (not the pressed one).
+4. Click Buy. Expected: the Purchase overlay opens over a backdrop; Cancel and Confirm close it; Esc and ButtonB close
+   only the overlay. With a gamepad, the selection moves through the tabs, the grid and Buy, and stays inside the
+   overlay while it is open.
+5. Same compile for `main-menu-settings.design.json`. Open Settings, switch Dark and Light. Expected: the whole screen
+   repaints (fills, strokes and text) without rebuilding, the selected segment follows the mode, Back returns to the
+   main view. Compile again with `design_mode="fantasy"`. Expected: a separate build with the fantasy fonts and radii.
+6. Same for `action-hud.design.json` on desktop and on a phone. Expected: the centre of the screen stays clear, the
+   phone XP bar sits right of the thumbstick area, the toast does not overlap the player or objective cards.
+7. Open `<name>.preview.html` (from `design_action="preview" write=true`) beside the Studio play view. Note where the
+   preview differs from Studio (fonts, text widths, shadows): the preview is an approximation.
+
 ## Results
 
 | # | Check | Date | Studio version | OS | Result | Notes |

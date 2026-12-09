@@ -248,6 +248,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
 - **246 original icons** (56 system, 190 content; an atlas holds the 64 core ones unless you name others) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
 - **Whole-interface pipeline** (`game-ui-pipeline` skill, ADR-020): for a complete HUD and menu system, often from a reference image. A style spec and an asset registry kept in the project, an asset plan (RGblox's free offline icons, panels, textures and sounds first; paid generation only after you approve its cost), native screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified.
+- **Design documents** (`mode: "design"`, ADR-037): one Figma-style JSON file per interface (`rgblox-design/1`) with variables in tiers and modes, text and effect styles, components with variants and states, auto layout, constraints and prototype actions. `gui_build` validates it, compiles it with the same compiler, QA and controller (16 more design rules in the same A–F grade), inspects one node at a time and writes an offline HTML preview (an approximation). A starter library and three demos (action HUD, shop and inventory, main menu and settings) ship with the skill; each restyles into a second theme by modes alone. The runtime (views, modes, states, actions) is tested on a Lune engine mock, not yet in Studio.
 
 ### 6. Character animation engine (`anim_build`)
 - **37 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), moves (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emotes (`wave`, `cheer`, `dance`, `victory`) and creatures (`pet-hop`, `pet-float`); 9 packs (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
@@ -274,7 +275,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 ### 8. Token-saver mode (`compact_prompt` and `skill_load`)
 - Minimal one-line MCP tool schemas, concise `<rgblox_rules>`, and on-demand `skill_load` (loads skill and reference docs without frontmatter overhead).
 - 13 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, and more) and automatic prose stripping around code fences, while every dry-run and confirmation gate stays enforced.
-- Measured, not guessed: `scripts/token-bench.mjs` counts the fixed context and twelve scripted tasks over real MCP, and `tests/token-budget.test.ts` fails when either grows past its recorded budget ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). The tool list is 6.4 % smaller than before it, with the same schemas.
+- Measured, not guessed: `scripts/token-bench.mjs` counts the fixed context and thirteen scripted tasks over real MCP, and `tests/token-budget.test.ts` fails when either grows past its recorded budget ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). The tool list is 6.4 % smaller than before it, with the same schemas.
 
 </details>
 
@@ -416,7 +417,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-035) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-037) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -456,7 +457,9 @@ flowchart LR
 [032 Mesh VFX: generated meshes and spin](docs/adr/ADR-032-mesh-vfx-generated-meshes.md) ·
 [033 Preset library from master to basic craft](docs/adr/ADR-033-preset-library-craft-ladder.md) ·
 [034 Extended icon set](docs/adr/ADR-034-extended-icon-set.md) ·
-[035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md)
+[035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
+[036 Token budget and lean tool list](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
+[037 Design documents](docs/adr/ADR-037-design-documents.md)
 
 </details>
 
