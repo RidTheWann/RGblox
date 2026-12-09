@@ -1,7 +1,7 @@
 # ADR-034: extended icon set beside the core 64
 
 - Status: accepted
-- Date: 2026-12-08 (stage 2: 2026-12-09)
+- Date: 2026-12-08 (stages 2 to 5: 2026-12-09)
 - Decided by: owner (RidTheWann), 2026-12-08. The owner asked to "upgrade the icon pack in this project with" a Figma
   page. The page is a catalogue of the five reference icon sheets from ADR-013 (about 400 icons with an index of
   names). The owner then chose, from the options offered: "staged: a curated ~40 first", and for the atlas, "default
@@ -66,11 +66,12 @@ For the atlas when `icons` is not given:
 
 ## Consequences
 
-- `gui_build` lists 144 icons after stage 2. An atlas that should hold extended icons names them in `icons`: up to
-  64 at 128 px, 100 at 96 px or 256 at 64 px. All 80 extended icons fit one 96 px sheet next to 20 core ones.
+- `gui_build` lists 246 icons after stage 5. An atlas that should hold extended icons names them in `icons`: up to
+  64 at 128 px, 100 at 96 px or 256 at 64 px. The whole set, all 182 extended icons and the 64 core ones, fits one
+  64 px sheet.
 - How the new icons look in Studio is unverified, as for every icon (VERIFY-ON-DESKTOP).
-- Later stages can add more subjects from the catalogue the same way (stage 2 below). The default atlas stays the core 64 unless a
-  future ADR changes it.
+- Later stages added more subjects from the catalogue the same way (stages 2 to 5 below). The default atlas stays the
+  core 64 unless a future ADR changes it.
 
 ## Stage 2 (2026-12-09)
 
@@ -96,3 +97,47 @@ Evidence:
   finishes) and changes none of the 104 earlier icons.
 - Review sheets of all 40 icons were looked at in `3d`, `shaded`, `chunky`, `sticker`, `outlined` and `flat` at
   64 px, and the 34 models in `render` at 96 px.
+
+## Stages 3 to 5 (2026-12-09)
+
+The owner asked to go on "until the icon pack reaches its maximum" ("Lanjut hingga mencapai total maksimal icon
+pack"), asked how many icons the reference holds, and then asked to apply all of them ("nah terapkan semua").
+
+- The count: the five sheets hold about 400 images. Sheet C repeats sheet A's subjects in other colours, and many
+  images are variants of one subject (several coins, gems, hearts or chests). That leaves about 250 distinct
+  subjects. Brand logos (Robux, Discord, Twitter, TikTok and one game's logo) stay out, as in stage 1. About 102
+  subjects were still missing. With them the set is 246 icons, which fits one 1024 px atlas at 64 px cells (at most
+  256), so all of them were drawn, in three stages of 34.
+- Stage 3: 19 system icons: `caret-up`, `caret-down`, `caret-left`, `caret-right`, `back`, `expand`, `collapse`,
+  `click`, `music-off`, `exclamation`, `skip-next`, `skip-back`, `rewind`, `fast-forward`, `chevrons-up`,
+  `chevrons-down`, `user-plus`, `user-minus`, `users`. 15 content icons: `token`, `basket`, `backpack`, `sneaker`,
+  `tag`, `eraser`, `scroll`, `rating`, `fuel-can`, `arrow`, `color-wheel`, `spring`, `boombox`, `ammo`, `bulb-off`.
+- Stage 4: 34 content icons: `grass`, `branch`, `paint-can`, `computer`, `keycap`, `mouse`, `fire-badge`, `storm`,
+  `tablet`, `dash`, `lucky-block`, `dog`, `banana-peel`, `chess-king`, `chess-queen`, `chess-rook`, `chess-knight`,
+  `chess-bishop`, `chess-pawn`, `prism`, `barn`, `hand`, `point`, `avatar`, `hoop`, `cone`, `hay-bale`, `rebirth`,
+  `clapperboard`, `helicopter`, `thumbs-down`, `team`, `scissors`, `atom`.
+- Stage 5: 34 content icons: `fist`, `ruby`, `topaz`, `net`, `marshmallow`, `ore`, `circus`, `tape`, `saber`,
+  `bamboo`, `bed`, `tip-jar`, `snowball`, `calculator`, `seeds`, `tire`, `train`, `locomotive`, `glass`,
+  `energy-drink`, `water-gun`, `paint-roller`, `remote`, `canoe`, `sticky-note`, `football`, `bowl`, `kettlebell`,
+  `satellite-dish`, `tennis-ball`, `screw`, `boomerang`, `toilet`, `galaxy`.
+- The set is now 246 icons: 56 system, 190 content, 182 extended. `lucky-block` is an isometric drawing like `dice`,
+  `crate` and `ice`.
+- The same checks shaped some drawings. For the `3d` sparkle, which falls on the rim toward the light: the
+  helicopter's rotor is shorter and sits right of the mast, the atom's top-left electron is larger, the saber has a
+  wide guard like the sword's, and the kettlebell's handle is thicker. For the `render` look bands: the computer's
+  screen glows, the avatar's shirt and trousers are lighter, the tire's rubber is lifted off near-black, the water
+  gun's tank holds light water colour, and the sticky note's paper is thick enough to leave no faint edge. The
+  `back` arrow's ring uses a full cut so no seam shows, and `collapse` leaves wider gaps between its arrows so the
+  `3d` outline does not show through them.
+- From the review sheets: the net is drawn in the atlas as a tilted hoop with a mesh bag below it, because face-on
+  it read as a strainer. The paint roller's frame is silver, because the first grey nearly vanished on a mid-grey
+  tile. The avatar has its own colours, not those of a known default character. The ruby's model has stepped
+  facets, and the topaz alternates facet colours around its table, so neither reads as a plain block or a drop.
+
+Evidence:
+
+- `npm test`: 476 tests, all passing after each stage's goldens were recorded. Each stage's goldens diff adds 306
+  cells (34 icons x 9 finishes) and changes none of the earlier icons.
+- Review sheets of every stage were looked at: the drawings in the 2D finishes (for stages 4 and 5 also `3d`,
+  `chunky`, `outlined`, `sticker`, `silhouette` and `duotone` at 64 px) and the models in `render`. In the `silhouette`
+  finish the kettlebell resembles a padlock; its colour finishes read as a kettlebell.

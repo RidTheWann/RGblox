@@ -40709,6 +40709,93 @@ var SYSTEM_MORE = [
     tags: ["pointer", "click", "select", "tap", "mouse"],
     layers: [bar(5.6, 4, 5.6, 18.2, 2.6), bar(5.6, 4, 16.6, 14, 2.6), bar(5.6, 18.2, 10, 14.6, 2.6), circle(8.8, 12, 3.6), bar(10.4, 14.2, 16.6, 14, 2.6), bar(11.2, 15.4, 13.8, 20.6, 3)],
     raster: [poly([[5, 3], [17.8, 14.4], [12.4, 14.8], [15.6, 20.6], [12.8, 22], [9.8, 16], [5, 19.8]], "base", 0.6)]
+  },
+  // Stage 3 (ADR-034).
+  { name: "caret-up", tags: ["up", "triangle", "raise", "increase"], layers: [diamond(12, 16.6, 9.4, 1.4, "base", -90)] },
+  { name: "caret-down", tags: ["down", "triangle", "dropdown", "lower"], layers: [diamond(12, 7.4, 9.4, 1.4, "base", 90)] },
+  { name: "caret-left", tags: ["left", "triangle", "previous"], layers: [diamond(16.6, 12, 9.4, 1.4, "base", 180)] },
+  { name: "caret-right", tags: ["right", "triangle", "next"], layers: [diamond(7.4, 12, 9.4, 1.4, "base", 0)] },
+  {
+    name: "back",
+    tags: ["return", "go back", "exit", "leave"],
+    layers: [circle(14, 12.8, 6.4, "base", 0), circle(14, 12.8, 3.8, "knock"), bar(9.6, 7.7, 14, 7.7, 2.6), bar(5.6, 17.9, 14, 17.9, 2.6), diamond(8.8, 7.7, 4.6, 0.5, "base", 180)]
+  },
+  {
+    name: "expand",
+    tags: ["fullscreen", "maximize", "enlarge", "grow"],
+    layers: [bar(4, 4, 4, 9.6), bar(4, 4, 9.6, 4), bar(20, 4, 14.4, 4), bar(20, 4, 20, 9.6), bar(4, 20, 4, 14.4), bar(4, 20, 9.6, 20), bar(20, 20, 14.4, 20), bar(20, 20, 20, 14.4)],
+    raster: [
+      poly([[3, 3], [10.4, 3], [3, 10.4]], "base", 0.8),
+      poly([[21, 3], [21, 10.4], [13.6, 3]], "base", 0.8),
+      poly([[3, 21], [3, 13.6], [10.4, 21]], "base", 0.8),
+      poly([[21, 21], [13.6, 21], [21, 13.6]], "base", 0.8),
+      bar(5.4, 5.4, 10, 10, 2.6),
+      bar(18.6, 5.4, 14, 10, 2.6),
+      bar(5.4, 18.6, 10, 14, 2.6),
+      bar(18.6, 18.6, 14, 14, 2.6)
+    ]
+  },
+  {
+    name: "collapse",
+    tags: ["exit fullscreen", "minimize", "shrink", "smaller"],
+    layers: [bar(9.4, 4, 9.4, 9.4), bar(4, 9.4, 9.4, 9.4), bar(14.6, 4, 14.6, 9.4), bar(20, 9.4, 14.6, 9.4), bar(9.4, 20, 9.4, 14.6), bar(4, 14.6, 9.4, 14.6), bar(14.6, 20, 14.6, 14.6), bar(20, 14.6, 14.6, 14.6)],
+    raster: [
+      poly([[10, 10], [10, 3.6], [3.6, 10]], "base", 0.8),
+      poly([[14, 10], [20.4, 10], [14, 3.6]], "base", 0.8),
+      poly([[10, 14], [3.6, 14], [10, 20.4]], "base", 0.8),
+      poly([[14, 14], [14, 20.4], [20.4, 14]], "base", 0.8),
+      bar(3.6, 3.6, 7.6, 7.6, 2.6),
+      bar(20.4, 3.6, 16.4, 7.6, 2.6),
+      bar(3.6, 20.4, 7.6, 16.4, 2.6),
+      bar(20.4, 20.4, 16.4, 16.4, 2.6)
+    ]
+  },
+  {
+    name: "click",
+    tags: ["tap", "press", "clicker", "select", "cursor"],
+    layers: [bar(9.85, 8.35, 9.85, 19, 2.2), bar(9.85, 8.35, 18.1, 15.85, 2.2), bar(9.85, 19, 13.15, 16.3, 2.2), circle(12.25, 14.35, 2.7), bar(13.45, 16, 18.1, 15.85, 2.2), bar(14.05, 16.9, 16, 20.8, 2.4), bar(9.4, 2.8, 9.4, 4.6, 2.2), bar(4.6, 7.6, 6.4, 7.6, 2.2)],
+    raster: [
+      poly([[9.4, 7.6], [19, 16.15], [14.95, 16.45], [17.35, 20.8], [15.25, 21.85], [13, 17.35], [9.4, 20.2]], "base", 0.6),
+      bar(9.4, 2.6, 9.4, 4.6, 2.2),
+      bar(4.4, 7.6, 6.4, 7.6, 2.2),
+      bar(5.6, 3.8, 6.9, 5.1, 2.2),
+      bar(13.6, 4, 12.6, 5.2, 2.2)
+    ]
+  },
+  {
+    name: "music-off",
+    tags: ["music muted", "no music", "song off", "quiet"],
+    layers: [bar(9.4, 17, 9.4, 6.2, 2.2), bar(18.9, 15, 18.9, 4.2, 2.2), bar(9.4, 6.2, 18.9, 4.2, 3.2), circle(7, 17.5, 2.9), circle(16.5, 15.5, 2.9), bar(3.6, 3.6, 20.4, 20.4, 5, "knock"), bar(4, 4, 20, 20, 2.4)]
+  },
+  { name: "exclamation", tags: ["important", "warning", "new", "notice", "attention"], layers: [bar(12, 4.2, 12, 14.4, 3.6), circle(12, 19.2, 2.2)] },
+  {
+    name: "skip-next",
+    tags: ["next track", "skip", "forward", "next"],
+    layers: [diamond(5.2, 12, 8.4, 1, "base", 0), rect(15.4, 3.6, 3.4, 16.8, 1.2)]
+  },
+  {
+    name: "skip-back",
+    tags: ["previous track", "back", "previous", "restart"],
+    layers: [diamond(18.8, 12, 8.4, 1, "base", 180), rect(5.2, 3.6, 3.4, 16.8, 1.2)]
+  },
+  { name: "rewind", tags: ["fast backward", "rewind", "slower", "back"], layers: [diamond(11.6, 12, 7.6, 0.9, "base", 180), diamond(19.6, 12, 7.6, 0.9, "base", 180)] },
+  { name: "fast-forward", tags: ["speed up", "skip ahead", "faster", "x2"], layers: [diamond(4.4, 12, 7.6, 0.9, "base", 0), diamond(12.4, 12, 7.6, 0.9, "base", 0)] },
+  { name: "chevrons-up", tags: ["rank up", "level up", "upgrade", "promote"], layers: [bar(5.5, 12, 12, 5.5), bar(12, 5.5, 18.5, 12), bar(5.5, 18.5, 12, 12), bar(12, 12, 18.5, 18.5)] },
+  { name: "chevrons-down", tags: ["rank down", "downgrade", "scroll down", "more"], layers: [bar(5.5, 5.5, 12, 12), bar(12, 12, 18.5, 5.5), bar(5.5, 12, 12, 18.5), bar(12, 18.5, 18.5, 12)] },
+  {
+    name: "user-plus",
+    tags: ["add friend", "invite", "follow", "join"],
+    layers: [circle(9.4, 8.4, 4), circle(9.4, 21.6, 7.6, "base", -90), bar(18.4, 6, 18.4, 12.4, 2.4), bar(15.2, 9.2, 21.6, 9.2, 2.4)]
+  },
+  {
+    name: "user-minus",
+    tags: ["remove friend", "unfriend", "kick", "block"],
+    layers: [circle(9.4, 8.4, 4), circle(9.4, 21.6, 7.6, "base", -90), bar(15.2, 9.2, 21.6, 9.2, 2.4)]
+  },
+  {
+    name: "users",
+    tags: ["friends", "team", "party", "group", "players"],
+    layers: [circle(16.4, 7.4, 3.4), circle(16.4, 19.4, 6.4, "base", -90), circle(9.2, 9.6, 5.6, "knock"), circle(9.2, 22.4, 9.4, "knock", -90), circle(9.2, 9.6, 4.2), circle(9.2, 22, 8, "base", -90)]
   }
 ];
 function lensPts(a, b, w, side = 0, n2 = 12) {
@@ -40726,6 +40813,47 @@ var HELIX = (sign, role) => Array.from({ length: 12 }, (_x, i) => {
   return bar(x(i), round3(y(i)), x(i + 1), round3(y(i + 1)), 2.2, role);
 });
 var ICE = isoBox(3.2, 12.2, 21, 8);
+function ellipseRing(cx, cy, rx, ry, t, rot3, n2 = 40) {
+  const [c, s] = [Math.cos(rot3 * Math.PI / 180), Math.sin(rot3 * Math.PI / 180)];
+  const at2 = (a, k) => {
+    const [x, y] = [(rx + k) * Math.cos(a), (ry + k) * Math.sin(a)];
+    return [round3(cx + x * c - y * s), round3(cy + x * s + y * c)];
+  };
+  const outer = Array.from({ length: n2 + 1 }, (_x, i) => at2(2 * Math.PI * i / n2, t / 2));
+  const inner = Array.from({ length: n2 + 1 }, (_x, i) => at2(2 * Math.PI * (n2 - i) / n2, -t / 2));
+  return [...outer, ...inner];
+}
+var LUCKY = isoBox(3.4, 12.4, 21, 8.2);
+var TEAM_FACES = [
+  [7.1, 7.1],
+  [16.9, 7.1],
+  [7.1, 16.9],
+  [16.9, 16.9]
+].flatMap(([x, y]) => [
+  rect(x - 4.3, y - 4.3, 8.6, 8.6, 3),
+  circle(x - 1.8, y - 1, 0.8, "accent"),
+  circle(x + 1.8, y - 1, 0.8, "accent"),
+  circle(x, y + 1.2, 2, "accent", 90),
+  circle(x, y + 0.7, 1.5, "base", 90)
+]);
+function turnPts(pts, deg, c) {
+  const [co, si] = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+  return pts.map(([x, y]) => [round3(c[0] + (x - c[0]) * co - (y - c[1]) * si), round3(c[1] + (x - c[0]) * si + (y - c[1]) * co)]);
+}
+function spiralArm(a0, sweep3 = 250, n2 = 28) {
+  const at2 = (t, side) => {
+    const a = (a0 + sweep3 * t) * Math.PI / 180;
+    const r = 1.6 + 7.4 * t + side * (1.9 * (1 - t) + 0.35);
+    return [round3(12 + r * Math.cos(a)), round3(12 + r * Math.sin(a))];
+  };
+  return [...Array.from({ length: n2 + 1 }, (_x, i) => at2(i / n2, 1)), ...Array.from({ length: n2 + 1 }, (_x, i) => at2(1 - i / n2, -1))];
+}
+var NET_HOLES = [[10.4, 10.6], [13, 10.6], [15.6, 10.6], [18.2, 10.6], [11.7, 13.2], [14.3, 13.2], [16.9, 13.2], [13, 15.8], [15.6, 15.8], [14.6, 18.2]].map(([x, y]) => diamond(x, y, 0.95, 0, "knock"));
+var TIRE_TREAD = Array.from({ length: 16 }, (_x, i) => {
+  const a = (i * 22.5 + 11.25) * Math.PI / 180;
+  return diamond(round3(12 + 9.9 * Math.cos(a)), round3(12 + 9.9 * Math.sin(a)), 1.1, 0, "knock");
+});
+var DISH = [11, 9.4];
 var SNOW_ARMS = [-90, -30, 30, 90, 150, 210].map((a) => a * Math.PI / 180);
 var BALL_PATCHES = [0, 1, 2, 3, 4].map((i) => (-90 + 36 + 72 * i) * Math.PI / 180);
 var BANANA = (pts) => pts.map(([x, y]) => [round3(24 - y), round3(24 - x)]);
@@ -41498,6 +41626,1132 @@ var CONTENT_MORE = [
       poly(bandPts([2.4, 12, 7.6], [2.4, 12, 6.6], -62, 62, 12), "accent"),
       poly(bandPts([21.6, 12, 7.6], [21.6, 12, 6.6], 118, 242, 12), "accent"),
       circle(8, 7.4, 1.3, "light")
+    ]
+  },
+  // Stage 3 (ADR-034).
+  {
+    name: "token",
+    tags: ["portal token", "event currency", "ticket coin", "special coin"],
+    colors: { base: "#9B6BE0", shade: "#6E43B5", light: "#E2CCFF", accent: "#F07AD8" },
+    layers: [circle(12, 13.2, 9.4, "shade"), circle(12, 11.6, 9.4), circle(12, 11.6, 6.4, "accent"), circle(12, 11.6, 3.6), circle(12, 11.6, 1.6, "accent"), circle(8.2, 7, 1.2, "light")],
+    raster: [
+      poly(ngonPts(12, 13.2, 9.6, 8, -67.5), "shade", 0.6),
+      poly(ngonPts(12, 11.6, 9.6, 8, -67.5), "base", 0.6),
+      circle(12, 11.6, 6.4, "accent"),
+      poly(bandPts([12, 11.6, 5], [12.9, 11.6, 3.2], -70, 200, 16), "base"),
+      circle(12, 11.6, 1.6, "base"),
+      circle(8.2, 7, 1.2, "light")
+    ]
+  },
+  {
+    name: "basket",
+    tags: ["shopping basket", "shop", "buy", "store", "groceries"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#8A96A3" },
+    layers: [circle(12, 10.4, 7, "accent", -90), circle(12, 10.4, 5.4, "knock", -90), rect(3, 9.4, 18, 3.4, 1.4, "shade"), rect(4.6, 12, 14.8, 8.6, 1.8), bar(8.6, 14.6, 8.9, 18.2, 1.5, "shade"), bar(12, 14.6, 12, 18.2, 1.5, "shade"), bar(15.4, 14.6, 15.1, 18.2, 1.5, "shade"), rect(4, 10, 6, 1.2, 0.6, "light")],
+    raster: [
+      poly(bandPts([12, 10.4, 7], [12, 10.4, 5.4], 180, 360, 16), "accent"),
+      poly([[4.2, 12], [19.8, 12], [18, 20.6], [6, 20.6]], "base", 0.8),
+      rect(3, 9.4, 18, 3.4, 1.4, "shade"),
+      bar(8.6, 14.6, 8.9, 18.2, 1.5, "shade"),
+      bar(12, 14.6, 12, 18.2, 1.5, "shade"),
+      bar(15.4, 14.6, 15.1, 18.2, 1.5, "shade"),
+      rect(4, 10, 6, 1.2, 0.6, "light")
+    ]
+  },
+  {
+    name: "backpack",
+    tags: ["bag", "inventory", "storage", "school", "adventure"],
+    colors: { base: "#D9894A", shade: "#A8622E", light: "#F2B985", accent: "#7A4A22" },
+    layers: [circle(12, 5.8, 2.8, "accent", -90), circle(12, 5.8, 1.4, "knock", -90), rect(4.8, 5.4, 14.4, 16, 4.6), rect(6.6, 7.6, 10.8, 4.2, 2.1, "shade"), rect(7.4, 13.4, 9.2, 6.4, 2, "shade"), rect(7.4, 13.4, 9.2, 1.8, 0.9, "accent"), bar(6.6, 9.2, 6.6, 11.6, 1.2, "light")]
+  },
+  {
+    name: "sneaker",
+    tags: ["shoe", "speed", "run", "trainers", "walk speed"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FFB3BD", accent: "#D9D1C3" },
+    layers: [rect(4, 8.6, 6.4, 8, 2.4), rect(4, 12, 16.6, 5, 2.5), tone(rect(4, 8.6, 3, 8, 1.4, "shade")), rect(3, 16.2, 18.4, 3.6, 1.8, "accent"), bar(10.6, 11.2, 12.4, 12.6, 1.2, "accent"), bar(12.8, 12, 14.6, 13.4, 1.2, "accent"), circle(6.6, 10.4, 1, "light")],
+    raster: [
+      poly([[3.6, 16.6], [4.2, 9.6], [5.2, 8.2], [8.6, 8], [10.6, 10.8], [15.6, 12.2], [19.4, 13.6], [20.8, 16.6]], "base", 0.8),
+      tone(poly([[3.6, 16.6], [4.2, 9.6], [5.2, 8.2], [6.6, 8.1], [6.6, 16.6]], "shade", 0.8)),
+      rect(3, 16.2, 18.6, 3.6, 1.8, "accent"),
+      bar(10.6, 11.2, 12.4, 12.6, 1.2, "accent"),
+      bar(12.8, 12, 14.6, 13.4, 1.2, "accent"),
+      bar(14.4, 16.6, 19.6, 16.6, 0.9, "shade"),
+      circle(6.6, 10.4, 1, "light")
+    ]
+  },
+  {
+    name: "tag",
+    tags: ["price tag", "label", "sale", "price", "luggage tag"],
+    colors: { base: "#F2B33D", shade: "#D08A1E", light: "#FFE39A", accent: "#9A5E12" },
+    layers: [bar(8.6, 8.6, 15.6, 15.6, 10.4), circle(8.2, 8.2, 1.5, "knock"), bar(11.4, 15.6, 15.6, 11.4, 1.2, "accent"), bar(13.6, 17.8, 17.8, 13.6, 1.2, "accent"), circle(6.4, 11.2, 0.9, "light")],
+    raster: [
+      poly([[4.6, 4.6], [11.95, 4.32], [20.44, 12.8], [12.8, 20.44], [4.32, 11.95]], "base", 0.8),
+      tone(poly([[4.6, 4.6], [20.44, 12.8], [12.8, 20.44], [4.32, 11.95]], "shade", 0.8)),
+      circle(8.2, 8.2, 1.5, "knock"),
+      bar(11.4, 15.6, 15.6, 11.4, 1.2, "accent"),
+      bar(13.6, 17.8, 17.8, 13.6, 1.2, "accent"),
+      circle(6.4, 10.6, 0.9, "light")
+    ]
+  },
+  {
+    name: "eraser",
+    tags: ["rubber", "erase", "clear", "delete", "school"],
+    colors: { base: "#F48FB1", shade: "#D9668E", light: "#FFD3E2", accent: "#4F7FD9" },
+    layers: [bar(5.4, 5.4, 18.6, 18.6, 7.4), tone(bar(5, 7.2, 16.6, 18.8, 2.6, "shade")), bar(14, 14, 15.6, 15.6, 7.4, "accent"), circle(6.4, 6.4, 1.3, "light")],
+    raster: [
+      bar(5.4, 5.4, 18.6, 18.6, 7.4),
+      tone(bar(5, 7.2, 16.6, 18.8, 2.6, "shade")),
+      poly([[15.41, 10.17], [17.8, 12.56], [12.56, 17.8], [10.17, 15.41]], "accent"),
+      circle(6.4, 6.4, 1.3, "light")
+    ]
+  },
+  {
+    name: "scroll",
+    tags: ["quest", "letter", "spell", "recipe", "parchment"],
+    colors: { base: "#EFE3C8", shade: "#CDB98F", light: "#FFF8E6", accent: "#C8443C" },
+    layers: [rect(5.6, 5.4, 12.8, 13.2, 1), bar(4, 5.4, 20, 5.4, 3.8, "shade"), bar(4, 18.6, 20, 18.6, 3.8, "shade"), bar(8.4, 9.6, 15.6, 9.6, 1.2, "shade"), bar(8.4, 12.4, 13.6, 12.4, 1.2, "shade"), circle(15.2, 15, 1.9, "accent"), bar(5.4, 4.6, 9.4, 4.6, 1, "light")]
+  },
+  {
+    name: "rating",
+    tags: ["stars", "score", "review", "difficulty", "level stars"],
+    colors: { base: "#F6C343", shade: "#D99A1E", light: "#FFF1B8", accent: "#E9A62B" },
+    layers: [diamond(12, 9.8, 6.2, 0.8), rect(7.8, 5.6, 8.4, 8.4, 0.8), diamond(6, 16.8, 4, 0.5), rect(3.3, 14.1, 5.4, 5.4, 0.5), diamond(18, 16.8, 4, 0.5), rect(15.3, 14.1, 5.4, 5.4, 0.5), circle(10.6, 8.6, 0.9, "light")],
+    raster: [
+      poly(starPts(12, 9.8, 6.6, 2.9), "base", 0.9),
+      tone(poly(starPts(12, 9.8, 6.6, 2.9).filter((_p, i) => i <= 5).concat([[12, 9.8]]), "shade", 0.9)),
+      poly(starPts(6, 16.9, 4.4, 1.9), "base", 0.6),
+      tone(poly(starPts(6, 16.9, 4.4, 1.9).filter((_p, i) => i <= 5).concat([[6, 16.9]]), "shade", 0.6)),
+      poly(starPts(18, 16.9, 4.4, 1.9), "base", 0.6),
+      tone(poly(starPts(18, 16.9, 4.4, 1.9).filter((_p, i) => i <= 5).concat([[18, 16.9]]), "shade", 0.6)),
+      circle(10.4, 8.4, 0.9, "light")
+    ]
+  },
+  {
+    name: "fuel-can",
+    tags: ["jerrycan", "gas", "petrol", "fuel", "refill"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#FF9DAA", accent: "#5E6A78" },
+    layers: [rect(6, 4, 7.2, 3.6, 1.4, "shade"), rect(7.4, 5.2, 4.4, 1.4, 0.6, "knock"), rect(4.4, 7.4, 14, 14, 2.4), bar(16.4, 7.4, 19.6, 4.2, 2.8, "accent"), bar(7.6, 11, 15.2, 18.4, 1.4, "shade"), bar(15.2, 11, 7.6, 18.4, 1.4, "shade"), bar(6.4, 10, 6.4, 13, 1, "light")],
+    raster: [
+      rect(6, 4, 7.2, 3.6, 1.4, "shade"),
+      rect(7.4, 5.2, 4.4, 1.4, 0.6, "knock"),
+      poly([[4.4, 7.4], [15, 7.4], [18.4, 10.6], [18.4, 21.4], [4.4, 21.4]], "base", 1.6),
+      bar(16.2, 8, 19.6, 4.4, 2.8, "accent"),
+      bar(7.6, 11, 15.2, 18.4, 1.4, "shade"),
+      bar(15.2, 11, 7.6, 18.4, 1.4, "shade"),
+      bar(6.4, 10, 6.4, 13, 1, "light")
+    ]
+  },
+  {
+    name: "arrow",
+    tags: ["archery", "projectile", "ammo", "shoot", "bow"],
+    colors: { base: "#A8693A", shade: "#7E4D22", light: "#C9D3DE", accent: "#8E5BD0" },
+    layers: [bar(6.6, 6.6, 19, 19, 1.8), rect(3.4, 3.4, 4.6, 4.6, 0.8, "light"), bar(17, 15.2, 20.4, 18.6, 2.2, "accent"), bar(15.2, 17, 18.6, 20.4, 2.2, "accent")],
+    raster: [
+      bar(6.6, 6.6, 19.6, 19.6, 1.8),
+      poly([[3.4, 3.4], [9.06, 4.82], [6.9, 6.9], [4.82, 9.06]], "light", 0.4),
+      poly([[14.71, 14.71], [18.67, 14.99], [21.5, 17.82], [18.96, 18.96]], "accent", 0.4),
+      poly([[14.71, 14.71], [14.99, 18.67], [17.82, 21.5], [18.96, 18.96]], "accent", 0.4)
+    ]
+  },
+  {
+    name: "color-wheel",
+    tags: ["colours", "palette", "paint", "dye", "customize"],
+    colors: { base: "#E9475A", shade: "#5FAF5A", light: "#F6D04D", accent: "#4F7FD9" },
+    layers: [circle(12, 12, 9.4), circle(12, 12, 9.4, "light", 0), circle(12, 12, 9.4, "accent", 90), circle(12, 12, 2.4, "shade")],
+    raster: [
+      poly(wedgePts(12, 12, 9.4, -90, -45, 6), "base"),
+      poly(wedgePts(12, 12, 9.4, -45, 0, 6), "light"),
+      poly(wedgePts(12, 12, 9.4, 0, 45, 6), "shade"),
+      poly(wedgePts(12, 12, 9.4, 45, 90, 6), "accent"),
+      poly(wedgePts(12, 12, 9.4, 90, 135, 6), "base"),
+      poly(wedgePts(12, 12, 9.4, 135, 180, 6), "light"),
+      poly(wedgePts(12, 12, 9.4, 180, 225, 6), "shade"),
+      poly(wedgePts(12, 12, 9.4, 225, 270, 6), "accent")
+    ]
+  },
+  {
+    name: "spring",
+    tags: ["coil", "jump", "bounce", "boost", "trampoline"],
+    colors: { base: "#A9B4C0", shade: "#6F7A86", light: "#E3E9EF", accent: "#5E6A78" },
+    layers: [bar(6, 4.4, 18, 5.6), bar(6, 7.6, 18, 8.8), bar(6, 10.8, 18, 12), bar(6, 14, 18, 15.2), bar(6, 17.2, 18, 18.4), bar(5, 20, 19, 20, 2.4, "accent"), bar(5, 3.4, 19, 3.4, 2.4, "accent")],
+    raster: [
+      bar(18, 5.6, 6, 7.6, 1.6, "shade"),
+      bar(18, 8.8, 6, 10.8, 1.6, "shade"),
+      bar(18, 12, 6, 14, 1.6, "shade"),
+      bar(18, 15.2, 6, 17.2, 1.6, "shade"),
+      bar(5, 3.4, 19, 3.4, 2.4, "accent"),
+      bar(6, 4.4, 18, 5.6, 2.6),
+      bar(6, 7.6, 18, 8.8, 2.6),
+      bar(6, 10.8, 18, 12, 2.6),
+      bar(6, 14, 18, 15.2, 2.6),
+      bar(6, 17.2, 18, 18.4, 2.6),
+      bar(5, 20.4, 19, 20.4, 2.4, "accent"),
+      bar(7, 4.2, 10.4, 4.5, 0.8, "light")
+    ]
+  },
+  {
+    name: "boombox",
+    tags: ["radio", "music", "stereo", "dj", "party"],
+    colors: { base: "#F2C14E", shade: "#C9921F", light: "#FFF0B8", accent: "#3A3F4B" },
+    layers: [rect(7, 3.6, 10, 4.4, 1.6, "shade"), rect(8.6, 5.2, 6.8, 2.8, 0.8, "knock"), rect(3, 7.2, 18, 13, 2.6), circle(7.8, 14.4, 3.2, "accent"), circle(16.2, 14.4, 3.2, "accent"), circle(7.8, 14.4, 1.2, "shade"), circle(16.2, 14.4, 1.2, "shade"), rect(9.8, 9, 4.4, 2.4, 0.6, "light")]
+  },
+  {
+    name: "ammo",
+    tags: ["bullets", "reload", "shots", "magazine", "rounds"],
+    colors: { base: "#F2B33D", shade: "#C47F1A", light: "#FFE39A", accent: "#C8643B" },
+    layers: [bar(6.6, 6.6, 6.6, 10.6, 4.4, "accent"), rect(4.4, 10, 4.4, 10.4, 0.8), bar(12, 4.4, 12, 8.6, 4.4, "accent"), rect(9.8, 8, 4.4, 12.4, 0.8), bar(17.4, 6.6, 17.4, 10.6, 4.4, "accent"), rect(15.2, 10, 4.4, 10.4, 0.8), bar(4.4, 19, 19.6, 19, 1.4, "shade"), bar(10.8, 10, 10.8, 18, 0.9, "light")]
+  },
+  {
+    name: "bulb-off",
+    tags: ["light off", "dark", "no idea", "power off", "night"],
+    colors: { base: "#7D8896", shade: "#56606C", light: "#C9D3DE", accent: "#A9B4C0" },
+    layers: [circle(12, 9.4, 7), rect(8.6, 12.4, 6.8, 4.4, 1.4), tone(circle(12, 9.4, 7, "shade", 0)), rect(8.6, 16.4, 6.8, 1.9, 0.8, "accent"), rect(9.2, 18.5, 5.6, 1.9, 0.8, "accent"), circle(12, 21, 1.2, "accent"), circle(9.4, 7.4, 1.8, "light")]
+  },
+  // Stage 4 (ADR-034).
+  {
+    name: "grass",
+    tags: ["plant", "field", "nature", "farm", "lawn"],
+    colors: { base: "#5FAF5A", shade: "#3D7E3A", light: "#A7DDA2", accent: "#2F6E39" },
+    layers: [bar(5.6, 19.4, 4, 9.6, 3), bar(9.2, 19.4, 8.6, 6, 3.2), bar(12.4, 19.4, 12.4, 4, 3.4), bar(15.4, 19.4, 16.4, 7, 3.2), bar(18.6, 19.4, 20, 10, 3), rect(3.6, 17.4, 16.8, 3.8, 1.8, "shade"), bar(11.8, 8, 11.6, 14, 0.9, "light")],
+    raster: [
+      poly([[4.2, 20.6], [3.4, 9], [8.2, 20.6]], "shade", 0.5),
+      poly([[16.4, 20.6], [20.6, 9.6], [20.4, 20.6]], "shade", 0.5),
+      poly([[7.2, 20.6], [8.2, 5.2], [11.4, 20.6]], "base", 0.5),
+      poly([[13.4, 20.6], [16.6, 6], [17.4, 20.6]], "base", 0.5),
+      poly([[10.4, 20.6], [12.4, 3.2], [14.6, 20.6]], "base", 0.5),
+      rect(3.6, 18.6, 16.8, 2.6, 1.2, "accent"),
+      bar(11.8, 8.4, 11.4, 15, 0.9, "light")
+    ]
+  },
+  {
+    name: "branch",
+    tags: ["stick", "wood", "twig", "craft", "material"],
+    colors: { base: "#A8693A", shade: "#7E4D22", light: "#D9A671", accent: "#5FAF5A" },
+    layers: [bar(4.6, 4.6, 19.4, 19.4, 3.6), tone(bar(5, 6.6, 18, 19.6, 1.2, "shade")), bar(10.6, 10.6, 15.6, 5.6, 2.2), circle(18, 4.6, 2.4, "accent"), circle(4.6, 4.6, 1.3, "light")],
+    raster: [
+      bar(4.6, 4.6, 19.4, 19.4, 3.6),
+      tone(bar(5, 6.6, 18, 19.6, 1.2, "shade")),
+      bar(10.6, 10.6, 15.6, 5.6, 2.2),
+      poly(lensPts([15, 6.2], [20.8, 3.2], 2.4), "accent", 0.3),
+      circle(4.6, 4.6, 1.3, "light")
+    ]
+  },
+  {
+    name: "paint-can",
+    tags: ["paint", "bucket", "dye", "colour", "decorate"],
+    colors: { base: "#B4BFCB", shade: "#8A96A3", light: "#E3E9EF", accent: "#E9475A" },
+    layers: [rect(4.6, 6.4, 14.8, 14.8, 2), tone(rect(15, 6.4, 4.4, 14.8, 1.6, "shade")), rect(4.6, 4.6, 14.8, 4, 2, "accent"), bar(8, 8, 8, 12.6, 2.2, "accent"), bar(13.4, 8, 13.4, 10.6, 2.2, "accent"), bar(7, 14.4, 7, 18.4, 1.2, "light")]
+  },
+  {
+    name: "computer",
+    tags: ["monitor", "pc", "terminal", "code", "screen"],
+    colors: { base: "#8A96A3", shade: "#5E6A78", light: "#8EF0A0", accent: "#34536F" },
+    layers: [rect(3, 3.6, 18, 13.4, 2), rect(5, 5.6, 14, 9.4, 1, "accent"), bar(7.4, 8.2, 9, 9.8, 1.1, "light"), bar(9, 9.8, 7.4, 11.4, 1.1, "light"), bar(10.6, 11.6, 13.6, 11.6, 1.1, "light"), rect(10, 16.8, 4, 2.6, 0, "shade"), rect(6.6, 19.2, 10.8, 2, 1, "shade")]
+  },
+  {
+    name: "keycap",
+    tags: ["keyboard", "key", "hotkey", "shortcut", "press"],
+    colors: { base: "#C9D3DE", shade: "#8A96A3", light: "#F2F5F8", accent: "#3A3F4B" },
+    layers: [rect(3, 3.6, 18, 17.6, 3.4, "shade"), rect(4.4, 3.6, 15.2, 13.8, 2.6), bar(9.4, 7.2, 9.4, 14, 1.8, "accent"), bar(14.6, 7.2, 10.2, 11, 1.8, "accent"), bar(11.2, 10.4, 14.6, 14, 1.8, "accent"), bar(6.2, 5.4, 10, 5.4, 1, "light")]
+  },
+  {
+    name: "mouse",
+    tags: ["computer mouse", "click", "pc", "controls", "input"],
+    colors: { base: "#C9D3DE", shade: "#8A96A3", light: "#F2F5F8", accent: "#4F7FD9" },
+    layers: [rect(5.6, 3, 12.8, 18.6, 6.4), tone(rect(14.2, 10.6, 3.8, 10.4, 1.9, "shade")), bar(12, 3.6, 12, 10, 0.8, "shade"), bar(5.8, 10, 18.2, 10, 0.8, "shade"), rect(11, 5.2, 2, 3.4, 1, "accent"), circle(8.4, 6.4, 1.1, "light")]
+  },
+  {
+    name: "fire-badge",
+    tags: ["emblem", "burn", "fire power", "element", "perk"],
+    colors: { base: "#E8613C", shade: "#B53E22", light: "#FFE08A", accent: "#F6C945" },
+    layers: [circle(12, 12, 9.4), circle(12, 12, 7, "shade"), diamond(12, 13.4, 4.6, 1.4, "accent"), circle(12, 14.6, 3.4, "accent"), circle(12, 15, 1.8, "light"), circle(8.6, 6.8, 1.1, "light")],
+    raster: [
+      poly(ngonPts(12, 12, 9.8, 6, -90), "base", 0.8),
+      poly(ngonPts(12, 12, 7.2, 6, -90), "shade", 0.4),
+      poly([[12, 5.2], [15.4, 9.8], [16, 13.4], [14.8, 16.6], [12, 18], [9.2, 16.6], [8, 13.4], [8.8, 10.4], [10.4, 12.2]], "accent", 0.6),
+      poly([[12, 10.4], [13.8, 13.4], [13.4, 15.8], [12, 16.6], [10.6, 15.8], [10.2, 13.8]], "light", 0.4),
+      circle(8.8, 6.6, 1, "light")
+    ]
+  },
+  {
+    name: "storm",
+    tags: ["thunder", "lightning", "weather", "rain", "event"],
+    colors: { base: "#8FA0B8", shade: "#6B7C94", light: "#C9D3E2", accent: "#F6C945" },
+    layers: [circle(8.2, 10.2, 4.6), circle(13, 7, 5.8), circle(17.4, 10.6, 3.8), rect(3.6, 10.2, 17.6, 4.2, 2.1), tone(rect(4.4, 12.2, 16, 2.2, 1.1, "shade")), bar(13, 13.4, 10, 17.6, 2.4, "accent"), bar(10, 17.6, 13.6, 16.6, 2.4, "accent"), bar(13.6, 16.6, 10.8, 21.2, 2.4, "accent")],
+    raster: [
+      circle(8.2, 10.2, 4.6),
+      circle(13, 7, 5.8),
+      circle(17.4, 10.6, 3.8),
+      rect(3.6, 10.2, 17.6, 4.2, 2.1),
+      tone(rect(4.4, 12.2, 16, 2.2, 1.1, "shade")),
+      circle(10.6, 5.6, 1.2, "light"),
+      poly([[13.6, 12.4], [8.8, 18.2], [11.8, 18.2], [10.4, 22], [15.6, 16], [12.6, 16], [14.8, 12.4]], "accent", 0.5)
+    ]
+  },
+  {
+    name: "tablet",
+    tags: ["device", "screen", "ipad", "phone", "display"],
+    colors: { base: "#8A96A3", shade: "#5E6A78", light: "#D6EEFF", accent: "#4F9BE0" },
+    layers: [rect(4, 2.8, 16, 18.4, 2.6), rect(5.8, 4.6, 12.4, 13.6, 1, "accent"), circle(12, 19.6, 0.8, "shade"), bar(7.8, 10.6, 11.4, 7, 1.6, "light"), bar(8.2, 14, 13, 9.2, 1, "light")]
+  },
+  {
+    name: "dash",
+    tags: ["speed", "sprint", "fast", "boost", "run"],
+    colors: { base: "#4F9BE0", shade: "#2F6FB8", light: "#D6EEFF", accent: "#8FD3F4" },
+    layers: [circle(15, 12, 6.2), tone(circle(15, 12, 6.2, "shade", 90)), bar(3.6, 7.8, 10, 7.8, 2.4, "accent"), bar(2.8, 12, 8.8, 12, 2.4, "accent"), bar(3.6, 16.2, 10, 16.2, 2.4, "accent"), circle(13.2, 9.8, 1.8, "light")],
+    raster: [
+      poly([...arcPts(15, 12, 6.2, -118, 118, 20), [6.4, 12]], "base", 0.6),
+      tone(poly([...arcPts(15, 12, 6.2, 0, 118, 12), [6.4, 12], [21.2, 12]], "shade", 0.6)),
+      bar(3, 7.2, 8.6, 7.2, 2, "accent"),
+      bar(2.6, 12, 5.2, 12, 2, "accent"),
+      bar(3, 16.8, 8.6, 16.8, 2, "accent"),
+      circle(13.2, 9.8, 1.8, "light")
+    ]
+  },
+  {
+    name: "lucky-block",
+    iso: true,
+    tags: ["mystery box", "random", "surprise", "loot", "question block"],
+    colors: { base: "#F2B33D", shade: "#D08A1E", light: "#FFD86B", accent: "#FFFFFF" },
+    layers: [rect(3.5, 6, 17, 14, 1.8), rect(3.5, 6, 17, 4.2, 1.8, "light"), diamond(8.4, 14.6, 3, 0.4, "accent"), diamond(15.6, 14.6, 3, 0.4, "accent")],
+    raster: [
+      poly([LUCKY.T, LUCKY.R, LUCKY.C, LUCKY.L], "light", 0.8),
+      poly([LUCKY.L, LUCKY.C, LUCKY.B, LUCKY.LB], "base", 0.8),
+      poly([LUCKY.C, LUCKY.R, LUCKY.RB, LUCKY.B], "shade", 0.8),
+      poly(starPts(0.5, 0.52, 0.34, 0.15).map(([s, t]) => onFace(LUCKY.L, sub(LUCKY.C, LUCKY.L), sub(LUCKY.LB, LUCKY.L), s, t)), "accent", 0.3),
+      poly(starPts(0.5, 0.52, 0.34, 0.15).map(([s, t]) => onFace(LUCKY.C, sub(LUCKY.R, LUCKY.C), sub(LUCKY.B, LUCKY.C), s, t)), "accent", 0.3)
+    ]
+  },
+  {
+    name: "dog",
+    tags: ["pet", "puppy", "animal", "companion", "doge"],
+    colors: { base: "#D9A066", shade: "#A8622E", light: "#F6E0C0", accent: "#3A2A1E" },
+    layers: [circle(12, 12.6, 8), bar(5.2, 6.4, 4.4, 13, 4.6, "shade"), bar(18.8, 6.4, 19.6, 13, 4.6, "shade"), circle(12, 16.4, 4, "light"), circle(12, 14.6, 1.6, "accent"), circle(8.8, 11, 1.2, "accent"), circle(15.2, 11, 1.2, "accent")],
+    raster: [
+      circle(12, 12.6, 8),
+      tone(circle(12, 12.6, 8, "shade", 90)),
+      bar(5.2, 6.4, 4.4, 13, 4.6, "shade"),
+      bar(18.8, 6.4, 19.6, 13, 4.6, "shade"),
+      circle(12, 16.4, 4, "light"),
+      circle(12, 14.6, 1.6, "accent"),
+      bar(12, 15.6, 12, 17.6, 0.8, "accent"),
+      circle(8.8, 11, 1.2, "accent"),
+      circle(15.2, 11, 1.2, "accent"),
+      circle(9.2, 10.6, 0.4, "light"),
+      circle(15.6, 10.6, 0.4, "light")
+    ]
+  },
+  {
+    name: "banana-peel",
+    tags: ["slip", "trap", "trash", "prank", "fruit"],
+    colors: { base: "#F6D04D", shade: "#D9A21E", light: "#FFF3B0", accent: "#8A5A2B" },
+    layers: [bar(12, 6.4, 12, 13, 4.2), bar(10.8, 12, 4.6, 19.2, 3.6), bar(13.2, 12, 19.4, 19.2, 3.6), bar(12, 12.6, 12, 20.2, 3.4, "shade"), circle(4.6, 19.2, 1.6, "accent"), circle(19.4, 19.2, 1.6, "accent"), rect(11, 3.2, 2, 3.2, 0.6, "accent"), bar(10.9, 7.4, 10.9, 10.6, 1, "light")]
+  },
+  {
+    name: "chess-king",
+    tags: ["chess", "king", "strategy", "boss", "board game"],
+    colors: { base: "#F2E6CF", shade: "#CDB98F", light: "#FFFFFF", accent: "#B08A5A" },
+    layers: [bar(12, 2.6, 12, 6.4, 1.6), bar(10.2, 4.2, 13.8, 4.2, 1.6), rect(8, 6.6, 8, 4.4, 1.6), rect(9.6, 10.6, 4.8, 5.4, 1), rect(8.2, 10.4, 7.6, 1.6, 0.8, "shade"), rect(7.4, 15.6, 9.2, 2.4, 1, "shade"), rect(5.4, 17.8, 13.2, 3.4, 1.4), circle(9.8, 8.4, 0.9, "light")],
+    raster: [
+      bar(12, 2.4, 12, 6.4, 1.6),
+      bar(10.2, 4.2, 13.8, 4.2, 1.6),
+      poly([[7.6, 6.4], [16.4, 6.4], [15, 11], [9, 11]], "base", 1),
+      poly([[9.6, 10.6], [14.4, 10.6], [15.6, 16], [8.4, 16]], "base", 0.6),
+      rect(8.2, 10.4, 7.6, 1.6, 0.8, "shade"),
+      rect(7.4, 15.6, 9.2, 2.4, 1, "shade"),
+      rect(5.4, 17.8, 13.2, 3.4, 1.4),
+      tone(rect(5.4, 19.6, 13.2, 1.6, 0.8, "shade")),
+      circle(9.6, 8.2, 0.9, "light")
+    ]
+  },
+  {
+    name: "chess-queen",
+    tags: ["chess", "queen", "strategy", "royal", "board game"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3B07A", accent: "#5C3A1E" },
+    layers: [circle(8.4, 4.6, 1.4), circle(12, 3.4, 1.4), circle(15.6, 4.6, 1.4), rect(7.4, 5.4, 9.2, 4, 1.6), rect(9.6, 8.6, 4.8, 7.4, 1), rect(8.4, 10.8, 7.2, 1.6, 0.8, "shade"), rect(7.4, 15.6, 9.2, 2.4, 1, "shade"), rect(5.4, 17.8, 13.2, 3.4, 1.4)],
+    raster: [
+      circle(6.8, 5.4, 1.3),
+      circle(9.4, 3.9, 1.3),
+      circle(12, 3.2, 1.3),
+      circle(14.6, 3.9, 1.3),
+      circle(17.2, 5.4, 1.3),
+      poly([[6.6, 6], [9.4, 5], [12, 4.6], [14.6, 5], [17.4, 6], [15, 11], [9, 11]], "base", 0.8),
+      poly([[9.6, 10.6], [14.4, 10.6], [15.6, 16], [8.4, 16]], "base", 0.6),
+      rect(8.4, 10.6, 7.2, 1.6, 0.8, "shade"),
+      rect(7.4, 15.6, 9.2, 2.4, 1, "shade"),
+      rect(5.4, 17.8, 13.2, 3.4, 1.4),
+      tone(rect(5.4, 19.6, 13.2, 1.6, 0.8, "shade")),
+      circle(9.6, 7.4, 0.9, "light")
+    ]
+  },
+  {
+    name: "chess-rook",
+    tags: ["chess", "rook", "castle", "tower", "board game"],
+    colors: { base: "#F2E6CF", shade: "#CDB98F", light: "#FFFFFF", accent: "#B08A5A" },
+    layers: [rect(6, 3.6, 12, 5.4, 0.8), rect(9.4, 2.6, 1.8, 2.6, 0, "knock"), rect(12.8, 2.6, 1.8, 2.6, 0, "knock"), rect(7.8, 8.6, 8.4, 8, 0.6), rect(6, 8, 12, 1.6, 0.6, "shade"), rect(6.8, 15.6, 10.4, 2.4, 1, "shade"), rect(5.2, 17.8, 13.6, 3.4, 1.4), bar(9.4, 10.6, 9.4, 14.4, 1, "light")]
+  },
+  {
+    name: "chess-knight",
+    tags: ["chess", "knight", "horse", "strategy", "board game"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3B07A", accent: "#3A2A1E" },
+    layers: [circle(12.4, 10.6, 5.4), bar(6, 10.4, 10, 7.4, 4.2), diamond(11.4, 4.4, 2, 0.3), rect(8.4, 11.6, 8.8, 5, 1.4), rect(6.6, 15.6, 10.8, 2.4, 1, "shade"), rect(5.2, 17.8, 13.6, 3.4, 1.4), circle(9.6, 8.6, 0.9, "accent")],
+    raster: [
+      poly([[7.6, 16.4], [8.2, 13.4], [5.4, 12.6], [4, 10.6], [5, 8.6], [8.4, 6.4], [10.4, 3.2], [12, 4.8], [14.8, 5.6], [17.4, 9], [17.8, 13.4], [16.6, 16.4]], "base", 0.8),
+      tone(poly([[14.8, 5.6], [17.4, 9], [17.8, 13.4], [16.6, 16.4], [14.4, 16.4], [15.2, 12], [13.4, 7.4]], "shade", 0.6)),
+      rect(6.6, 15.6, 10.8, 2.4, 1, "shade"),
+      rect(5.2, 17.8, 13.6, 3.4, 1.4),
+      tone(rect(5.2, 19.6, 13.6, 1.6, 0.8, "shade")),
+      circle(9.6, 8.4, 0.9, "accent"),
+      circle(5.4, 10.8, 0.6, "accent")
+    ]
+  },
+  {
+    name: "chess-bishop",
+    tags: ["chess", "bishop", "strategy", "piece", "board game"],
+    colors: { base: "#F2E6CF", shade: "#CDB98F", light: "#FFFFFF", accent: "#B08A5A" },
+    layers: [circle(12, 3.4, 1.4), circle(12, 8.6, 4), bar(13.4, 5.6, 11.4, 8.6, 1, "knock"), rect(10, 11.4, 4, 4.6, 1), rect(8.4, 11.2, 7.2, 1.6, 0.8, "shade"), rect(7.4, 15.6, 9.2, 2.4, 1, "shade"), rect(5.4, 17.8, 13.2, 3.4, 1.4), circle(10.4, 7.6, 0.9, "light")],
+    raster: [
+      circle(12, 3.2, 1.4),
+      poly(eggPts(12, 8.8, 4, 4.8, 3), "base"),
+      bar(13.6, 5.6, 11.6, 8.6, 1, "knock"),
+      poly([[10, 11.4], [14, 11.4], [15.4, 16], [8.6, 16]], "base", 0.6),
+      rect(8.4, 11.2, 7.2, 1.6, 0.8, "shade"),
+      rect(7.4, 15.6, 9.2, 2.4, 1, "shade"),
+      rect(5.4, 17.8, 13.2, 3.4, 1.4),
+      tone(rect(5.4, 19.6, 13.2, 1.6, 0.8, "shade")),
+      circle(10.4, 7.6, 0.9, "light")
+    ]
+  },
+  {
+    name: "chess-pawn",
+    tags: ["chess", "pawn", "strategy", "piece", "board game"],
+    colors: { base: "#B5753A", shade: "#7E4D22", light: "#E3B07A", accent: "#5C3A1E" },
+    layers: [circle(12, 7.4, 3.8), rect(9.8, 10, 4.4, 6.4, 1), rect(8.4, 10, 7.2, 1.8, 0.9, "shade"), rect(7.6, 15.6, 8.8, 2.4, 1, "shade"), rect(5.6, 17.8, 12.8, 3.4, 1.4), circle(10.6, 6.2, 1, "light")],
+    raster: [
+      circle(12, 7.4, 3.8),
+      poly([[10, 11.2], [14, 11.2], [15.4, 16], [8.6, 16]], "base", 0.6),
+      rect(8.4, 10, 7.2, 1.8, 0.9, "shade"),
+      rect(7.6, 15.6, 8.8, 2.4, 1, "shade"),
+      rect(5.6, 17.8, 12.8, 3.4, 1.4),
+      tone(rect(5.6, 19.6, 12.8, 1.6, 0.8, "shade")),
+      circle(10.6, 6.2, 1, "light")
+    ]
+  },
+  {
+    name: "prism",
+    tags: ["crystal", "octahedron", "gem", "mana", "shard"],
+    colors: { base: "#9B6BE0", shade: "#6E43B5", light: "#C9A8F5", accent: "#E2CCFF" },
+    layers: [diamond(12, 12, 9.4, 1), diamond(12, 12, 9.4, 1, "shade", 90), diamond(9, 9.6, 3.2, 0.4, "light"), circle(10, 7.4, 0.9, "accent")],
+    raster: [
+      poly([[12, 2.4], [4, 11.6], [13, 12.6]], "light", 0.6),
+      poly([[12, 2.4], [13, 12.6], [20, 11.6]], "base", 0.6),
+      poly([[4, 11.6], [13, 12.6], [12, 21.6]], "base", 0.6),
+      poly([[13, 12.6], [20, 11.6], [12, 21.6]], "shade", 0.6),
+      bar(9.4, 6.2, 7.2, 9, 1, "accent")
+    ]
+  },
+  {
+    name: "barn",
+    tags: ["farm", "house", "stable", "ranch", "storage"],
+    colors: { base: "#D9473F", shade: "#A8302A", light: "#F4F1EA", accent: "#7A2A24" },
+    layers: [rect(4.6, 9, 14.8, 12, 1), diamond(12, 10, 8.4, 1.2, "base", -90), rect(8.4, 13, 7.2, 8, 0.6, "light"), rect(9.4, 13.8, 5.2, 7.2, 0, "accent"), bar(9.6, 14, 14.4, 20.8, 1, "light"), bar(14.4, 14, 9.6, 20.8, 1, "light"), rect(10.4, 6.6, 3.2, 3, 0.4, "light")],
+    raster: [
+      poly([[3.2, 10.6], [7, 4.8], [12, 3], [17, 4.8], [20.8, 10.6], [19.4, 21], [4.6, 21]], "base", 0.6),
+      tone(poly([[17, 4.8], [20.8, 10.6], [19.4, 21], [17.4, 21], [17.4, 9.6]], "shade", 0.4)),
+      bar(3.2, 10.6, 7, 4.8, 1.2, "light"),
+      bar(7, 4.8, 12, 3, 1.2, "light"),
+      bar(12, 3, 17, 4.8, 1.2, "light"),
+      bar(17, 4.8, 20.8, 10.6, 1.2, "light"),
+      rect(8.4, 13, 7.2, 8, 0.6, "light"),
+      rect(9.4, 13.8, 5.2, 7.2, 0, "accent"),
+      bar(9.8, 14.2, 14.2, 20.6, 1, "light"),
+      bar(14.2, 14.2, 9.8, 20.6, 1, "light"),
+      rect(10.4, 6.6, 3.2, 3, 0.4, "light"),
+      rect(11, 7.2, 2, 1.8, 0.2, "accent")
+    ]
+  },
+  {
+    name: "hand",
+    tags: ["wave", "hello", "glove", "hi", "stop"],
+    colors: { base: "#EEF2F6", shade: "#C3CDD8", light: "#FFFFFF", accent: "#4F7FD9" },
+    layers: [rect(6.6, 9.6, 11, 9.8, 4), bar(8.2, 10.4, 7.6, 4.8, 2.8), bar(11.2, 9.6, 11.2, 3.4, 2.8), bar(14.2, 9.6, 14.8, 4, 2.8), bar(16.8, 11, 18, 6.8, 2.6), bar(7.2, 15, 4, 11, 3), tone(rect(13.8, 11.4, 3.6, 7.6, 1.8, "shade")), rect(7.4, 18.6, 9.2, 3, 1, "accent")]
+  },
+  {
+    name: "point",
+    tags: ["pointer", "tap here", "tutorial", "hint", "finger"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF2B3", accent: "#4F7FD9" },
+    layers: [rect(9, 10.4, 10, 9.6, 3.6), bar(10.8, 12, 4.8, 6, 3.2), bar(10.6, 15.6, 7.8, 13.4, 3), tone(bar(13.4, 13.6, 17.6, 13.6, 0.9, "shade")), tone(bar(13.4, 16.8, 17.6, 16.8, 0.9, "shade")), bar(16.6, 19.6, 19.6, 21, 3.4, "accent"), circle(5.6, 6.8, 0.9, "light")]
+  },
+  {
+    name: "avatar",
+    tags: ["character", "player", "skin", "outfit", "emote"],
+    colors: { base: "#F6C945", shade: "#6F8BC4", light: "#FFF2B3", accent: "#EF5B6B" },
+    layers: [rect(8.2, 2.6, 7.6, 6.6, 2), rect(7, 9.6, 10, 6.6, 1.2, "accent"), rect(4, 9.6, 2.6, 6.2, 1), rect(17.4, 9.6, 2.6, 6.2, 1), rect(7.4, 16.4, 4.4, 5.2, 1, "shade"), rect(12.2, 16.4, 4.4, 5.2, 1, "shade"), circle(9.8, 4.4, 0.8, "light")],
+    raster: [
+      rect(8.2, 2.6, 7.6, 6.6, 2),
+      rect(7, 9.6, 10, 6.6, 1.2, "accent"),
+      rect(4, 9.6, 2.6, 6.2, 1),
+      rect(17.4, 9.6, 2.6, 6.2, 1),
+      rect(7.4, 16.4, 4.4, 5.2, 1, "shade"),
+      rect(12.2, 16.4, 4.4, 5.2, 1, "shade"),
+      circle(10.6, 5.6, 0.7, "shade"),
+      circle(13.4, 5.6, 0.7, "shade"),
+      circle(9.8, 4, 0.6, "light")
+    ]
+  },
+  {
+    name: "hoop",
+    tags: ["basketball hoop", "net", "goal", "sport", "score"],
+    colors: { base: "#F2F5F8", shade: "#C3CDD8", light: "#FFFFFF", accent: "#E8613C" },
+    layers: [rect(3.4, 3, 17.2, 11.6, 1.6), rect(8.6, 6.4, 6.8, 5, 0.8, "accent"), rect(9.8, 7.6, 4.4, 2.6, 0.4), rect(8, 14.6, 8, 6.4, 1, "shade"), diamond(10.2, 16.6, 1.1, 0, "knock"), diamond(13.8, 16.6, 1.1, 0, "knock"), diamond(12, 19, 1.1, 0, "knock"), bar(7, 14.2, 17, 14.2, 1.8, "accent")],
+    raster: [
+      rect(3.4, 3, 17.2, 11.6, 1.6),
+      tone(rect(3.4, 11.6, 17.2, 3, 1.4, "shade")),
+      rect(8.6, 6.4, 6.8, 5, 0.8, "accent"),
+      rect(9.8, 7.6, 4.4, 2.6, 0.4),
+      poly([[7.6, 14.4], [16.4, 14.4], [14.8, 21], [9.2, 21]], "shade", 0.4),
+      diamond(10.2, 16.6, 1.1, 0, "knock"),
+      diamond(13.8, 16.6, 1.1, 0, "knock"),
+      diamond(12, 19, 1.1, 0, "knock"),
+      bar(7, 14.2, 17, 14.2, 1.8, "accent")
+    ]
+  },
+  {
+    name: "cone",
+    tags: ["shape", "party hat", "primitive", "geometry", "spike"],
+    colors: { base: "#5FC46A", shade: "#3D8E48", light: "#A8E6AF", accent: "#2F6E39" },
+    layers: [bar(12, 4.4, 12, 8, 2.6), rect(8.6, 8, 6.8, 6, 1), rect(5.8, 13.6, 12.4, 6.4, 2), tone(rect(14.4, 8, 3.8, 12, 1.4, "shade")), bar(10.6, 7, 8.4, 15, 1.1, "light")],
+    raster: [
+      poly(eggPts(12, 18.8, 8, 2.4, 2.4), "base"),
+      poly([[12, 2.6], [20, 18.8], [4, 18.8]], "base", 0.8),
+      tone(poly([[12, 2.6], [20, 18.8], [17.4, 20.4], [14.4, 21.1]], "shade", 0.6)),
+      bar(10.6, 7, 7.6, 15.6, 1.1, "light")
+    ]
+  },
+  {
+    name: "hay-bale",
+    tags: ["hay", "farm", "straw", "feed", "harvest"],
+    colors: { base: "#E8C25A", shade: "#C49A2E", light: "#F6E19A", accent: "#A8693A" },
+    layers: [rect(2.8, 6, 18.4, 13.6, 2.4), rect(2.8, 6, 18.4, 3.6, 1.8, "light"), tone(bar(5, 12.4, 9, 12.4, 0.9, "shade")), tone(bar(10.6, 15.6, 14.6, 15.6, 0.9, "shade")), tone(bar(17.4, 12, 19.4, 12, 0.9, "shade")), rect(7, 6, 1.6, 13.6, 0, "accent"), rect(15.4, 6, 1.6, 13.6, 0, "accent")]
+  },
+  {
+    name: "rebirth",
+    tags: ["prestige", "reset", "reborn", "ascend", "cycle"],
+    colors: { base: "#F06292", shade: "#C2185B", light: "#FFFFFF", accent: "#F6C945" },
+    layers: [circle(12, 12, 9, "base", -90), circle(12, 12, 9, "light", 90), circle(12, 12, 6.4, "knock"), diamond(12, 12, 3.6, 0.5, "accent"), rect(9.4, 9.4, 5.2, 5.2, 0.5, "accent")],
+    raster: [
+      poly(bandPts([12, 12, 9], [12, 12, 6.2], 200, 340, 14), "base"),
+      poly([[21.77, 8.44], [16.7, 10.29], [19.48, 13.32]], "base", 0.4),
+      poly(bandPts([12, 12, 9], [12, 12, 6.2], 20, 160, 14), "light"),
+      poly([[2.23, 15.56], [7.3, 13.71], [4.52, 10.68]], "light", 0.4),
+      poly(starPts(12, 12.3, 4.2, 1.9), "accent", 0.5)
+    ]
+  },
+  {
+    name: "clapperboard",
+    tags: ["movie", "film", "cutscene", "video", "action"],
+    colors: { base: "#5E6878", shade: "#444C5A", light: "#F2F5F8", accent: "#E9475A" },
+    layers: [rect(3, 9.6, 18, 11.4, 1.6), rect(3, 9.6, 18, 3, 0.8, "shade"), bar(3.8, 8.4, 19.4, 4.4, 2.8, "shade"), bar(7.6, 10.2, 8.8, 12, 1.4, "light"), bar(12.4, 10.2, 13.6, 12, 1.4, "light"), bar(6, 15.6, 12.4, 15.6, 1, "light"), bar(6, 18.2, 10, 18.2, 1, "light"), circle(16.4, 17, 1.4, "accent")],
+    raster: [
+      rect(3, 9.6, 18, 11.4, 1.6),
+      rect(3, 9.6, 18, 3, 0.8, "shade"),
+      poly([[6, 9.6], [8.4, 9.6], [9.6, 12.6], [7.2, 12.6]], "light"),
+      poly([[11, 9.6], [13.4, 9.6], [14.6, 12.6], [12.2, 12.6]], "light"),
+      poly([[16, 9.6], [18.4, 9.6], [19.6, 12.6], [17.2, 12.6]], "light"),
+      poly([[3, 8.4], [19.4, 3.6], [20.4, 6.4], [3.6, 10.6]], "shade", 0.4),
+      poly([[6.4, 7.4], [8.8, 6.7], [10.6, 9.1], [8.2, 9.8]], "light"),
+      poly([[11.4, 5.9], [13.8, 5.2], [15.6, 7.6], [13.2, 8.3]], "light"),
+      circle(3.8, 9.6, 1, "accent"),
+      bar(6, 15.6, 12.4, 15.6, 1, "light"),
+      bar(6, 18.2, 10, 18.2, 1, "light"),
+      circle(16.4, 17, 1.4, "accent")
+    ]
+  },
+  {
+    name: "helicopter",
+    tags: ["chopper", "vehicle", "fly", "air", "transport"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#BFE3FF", accent: "#8A96A3" },
+    layers: [bar(7.4, 6.2, 17.6, 6.2, 1.6, "accent"), bar(11.8, 6.4, 11.8, 8, 1.4, "accent"), bar(14, 12.4, 20.6, 10, 2.4), bar(20.4, 10.4, 21.2, 7.4, 1.8), circle(10, 13, 5.8), circle(8, 12.2, 2.9, "light", 180), bar(5.4, 19.8, 14.6, 19.8, 1.4, "accent"), bar(8, 17.6, 7.6, 19.8, 1.2, "accent")],
+    raster: [
+      bar(7.4, 6.2, 17.6, 6.2, 1.6, "accent"),
+      bar(11.8, 6.4, 11.8, 8, 1.4, "accent"),
+      bar(14, 12.4, 20.6, 10, 2.4),
+      bar(20.4, 10.4, 21.2, 7.4, 1.8),
+      poly(eggPts(10, 13, 6.2, 5.8, 5.4), "base"),
+      tone(poly(eggPts(10, 13, 6.2, 5.8, 5.4).filter(([, y]) => y >= 13), "shade")),
+      circle(8, 12.2, 2.9, "light", 180),
+      bar(5.4, 19.8, 14.6, 19.8, 1.4, "accent"),
+      bar(8, 17.6, 7.6, 19.8, 1.2, "accent"),
+      bar(12.4, 17.6, 12.8, 19.8, 1.2, "accent")
+    ]
+  },
+  {
+    name: "thumbs-down",
+    tags: ["dislike", "bad", "reject", "vote", "no"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF2B3", accent: "#E9475A" },
+    layers: [rect(3, 3.4, 4.8, 10, 1.2, "accent"), bar(10.8, 12.4, 12.4, 19.8, 3.8), rect(8.4, 3, 11.2, 10.6, 2.6), tone(bar(15.4, 6.8, 19, 6.8, 0.9, "shade")), tone(bar(15.4, 10.2, 19, 10.2, 0.9, "shade")), circle(11.4, 18.4, 1, "light")]
+  },
+  {
+    name: "team",
+    tags: ["squad", "group", "party", "guild", "members"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF6CF", accent: "#3A2A1E" },
+    layers: [rect(2.8, 2.8, 8.6, 8.6, 3), rect(12.6, 2.8, 8.6, 8.6, 3), rect(2.8, 12.6, 8.6, 8.6, 3), rect(12.6, 12.6, 8.6, 8.6, 3), circle(7.1, 8.4, 1.8, "accent", 90), circle(16.9, 8.4, 1.8, "accent", 90), circle(7.1, 18.2, 1.8, "accent", 90), circle(16.9, 18.2, 1.8, "accent", 90)],
+    raster: TEAM_FACES
+  },
+  {
+    name: "scissors",
+    tags: ["cut", "trim", "craft", "edit", "snip"],
+    colors: { base: "#C9D3DE", shade: "#8A96A3", light: "#F2F5F8", accent: "#E9475A" },
+    layers: [circle(17.4, 14.4, 3.8, "accent"), circle(14.4, 17.4, 3.8, "accent"), circle(17.4, 14.4, 2.2, "knock"), circle(14.4, 17.4, 2.2, "knock"), bar(12.8, 12.8, 3.2, 5.8, 2.8), bar(12.8, 12.8, 5.8, 3.2, 2.8), circle(12, 12, 1.4, "shade")],
+    raster: [
+      circle(17.4, 14.4, 3.8, "accent"),
+      circle(14.4, 17.4, 3.8, "accent"),
+      circle(17.4, 14.4, 2.2, "knock"),
+      circle(14.4, 17.4, 2.2, "knock"),
+      poly(lensPts([13.6, 13.6], [2.6, 5.4], 1.7), "base", 0.3),
+      poly(lensPts([13.6, 13.6], [5.4, 2.6], 1.7), "base", 0.3),
+      tone(poly(lensPts([13.6, 13.6], [5.4, 2.6], 1.7, 1), "shade", 0.3)),
+      circle(12.2, 12.2, 1.4, "shade")
+    ]
+  },
+  {
+    name: "atom",
+    tags: ["science", "research", "lab", "tech", "physics"],
+    colors: { base: "#4F9BE0", shade: "#2F6FB8", light: "#BFE3FF", accent: "#E9475A" },
+    layers: [circle(12, 12, 9.4), circle(12, 12, 7.8, "knock"), circle(12, 12, 2.8, "accent"), circle(7.3, 3.9, 1.9, "light"), circle(16.7, 20.1, 1.5, "light")],
+    raster: [
+      poly(ellipseRing(12, 12, 9.4, 3.6, 1.6, 0), "base"),
+      poly(ellipseRing(12, 12, 9.4, 3.6, 1.6, 60), "base"),
+      poly(ellipseRing(12, 12, 9.4, 3.6, 1.6, 120), "shade"),
+      circle(12, 12, 2.8, "accent"),
+      circle(7.3, 3.9, 1.9, "light"),
+      circle(16.7, 20.1, 1.5, "light")
+    ]
+  },
+  // Stage 5 (ADR-034).
+  {
+    name: "fist",
+    tags: ["punch", "fight", "attack", "strength", "power"],
+    colors: { base: "#F6C945", shade: "#D9A21E", light: "#FFF2B3", accent: "#E9475A" },
+    layers: [rect(4.4, 7, 15.2, 10.6, 3.2), circle(7.2, 7.4, 2.6), circle(12, 6.8, 2.6), circle(16.8, 7.4, 2.6), tone(bar(9.6, 5.6, 9.6, 10.4, 0.9, "shade")), tone(bar(14.4, 5.6, 14.4, 10.4, 0.9, "shade")), tone(bar(5.8, 14.6, 13.8, 13, 0.9, "shade")), rect(6.4, 17, 11.2, 4.6, 1.2, "accent")],
+    raster: [
+      rect(4.4, 7, 15.2, 10.6, 3.2),
+      circle(7.2, 7.4, 2.6),
+      circle(12, 6.8, 2.6),
+      circle(16.8, 7.4, 2.6),
+      tone(rect(15.4, 8.4, 4.2, 9.2, 2, "shade")),
+      tone(bar(9.6, 5.6, 9.6, 10.4, 0.9, "shade")),
+      tone(bar(14.4, 5.6, 14.4, 10.4, 0.9, "shade")),
+      tone(bar(5.8, 14.8, 13.8, 13.2, 2.8, "shade")),
+      bar(5.8, 13.8, 13.8, 12.2, 2.8),
+      rect(6.4, 17, 11.2, 4.6, 1.2, "accent"),
+      circle(6.4, 6.6, 0.9, "light")
+    ]
+  },
+  {
+    name: "ruby",
+    tags: ["gem", "jewel", "red", "precious", "currency"],
+    colors: { base: "#E5394B", shade: "#A81D33", light: "#FF9AA6", accent: "#7A1022" },
+    layers: [rect(3.4, 4.4, 17.2, 15.2, 4.2), rect(3.4, 4.4, 17.2, 6, 4.2, "light"), rect(14.6, 4.4, 6, 15.2, 4.2, "shade"), rect(3.4, 13.6, 17.2, 6, 4.2, "accent"), rect(7.8, 8.4, 8.4, 7.2, 1, "base"), bar(9.6, 12.6, 12, 10.2, 0.9, "light")],
+    raster: [
+      poly([[7.6, 4.4], [16.4, 4.4], [20.6, 8.6], [20.6, 15.4], [16.4, 19.6], [7.6, 19.6], [3.4, 15.4], [3.4, 8.6]], "base", 0.5),
+      poly([[3.4, 15.4], [3.4, 8.6], [7.6, 4.4], [16.4, 4.4], [14.4, 8.4], [9.6, 8.4], [7.8, 10.2], [7.8, 13.8]], "light", 0.3),
+      poly([[20.6, 8.6], [20.6, 15.4], [16.4, 19.6], [14.4, 15.6], [16.2, 13.8], [16.2, 10.2]], "shade", 0.3),
+      poly([[16.4, 19.6], [7.6, 19.6], [9.6, 15.6], [14.4, 15.6]], "accent", 0.3),
+      bar(9.6, 12.6, 12, 10.2, 0.9, "light")
+    ]
+  },
+  {
+    name: "topaz",
+    tags: ["gem", "jewel", "amber", "precious", "pear"],
+    colors: { base: "#F5A623", shade: "#C27510", light: "#FFE0A3", accent: "#9A5508" },
+    layers: [circle(12, 14.4, 7), diamond(12, 10, 7.2, 2), tone(circle(12, 14.4, 7, "shade", 0)), tone(diamond(12, 10, 7.2, 2, "shade", 0)), circle(12, 14.4, 3.4, "light"), diamond(12, 11.4, 3.4, 0.6, "light"), circle(8.8, 12.4, 0.9, "light")],
+    raster: [
+      poly([[12, 2.8], ...arcPts(12, 14.4, 7, -37.1, 217.1, 28)], "base", 0.5),
+      tone(poly([[12, 2.8], ...arcPts(12, 14.4, 7, -37.1, 90, 14)], "shade", 0.3)),
+      bar(12, 3.6, 12, 8, 0.7, "accent"),
+      bar(5.4, 14.4, 8.6, 14.4, 0.7, "accent"),
+      bar(15.4, 14.4, 18.6, 14.4, 0.7, "accent"),
+      bar(12, 17.8, 12, 21, 0.7, "accent"),
+      poly([[12, 8], ...arcPts(12, 14.4, 3.6, -34.2, 214.2, 20)], "light", 0.3),
+      tone(poly([[12, 8], ...arcPts(12, 14.4, 3.6, -34.2, 90, 10)], "base", 0.3)),
+      circle(9, 11.8, 0.8, "light")
+    ]
+  },
+  {
+    name: "net",
+    tags: ["bug net", "catch", "capture", "pet", "collect"],
+    colors: { base: "#EEF2F6", shade: "#8A96A3", light: "#FFFFFF", accent: "#A8693A" },
+    layers: [bar(9.2, 14.8, 3.8, 20.2, 2.4, "accent"), circle(3.8, 20.2, 1.5, "accent"), circle(14.4, 9.6, 7.4, "shade"), circle(14.4, 9.6, 6, "base"), diamond(12.9, 8.1, 1.25, 0, "knock"), diamond(15.9, 8.1, 1.25, 0, "knock"), diamond(12.9, 11.1, 1.25, 0, "knock"), diamond(15.9, 11.1, 1.25, 0, "knock")],
+    raster: [
+      bar(7.6, 9.6, 3.6, 20, 2.2, "accent"),
+      circle(3.6, 20, 1.4, "accent"),
+      poly([[7.8, 8.5], [9.4, 14], [13.4, 18.6], [16.6, 20.6], [18.8, 17], [20.6, 11], [20.6, 5.1]]),
+      tone(poly([[17.2, 7.6], [20.6, 5.1], [20.6, 11], [18.8, 17], [16.6, 20.6], [16.4, 13]], "shade")),
+      ...NET_HOLES,
+      poly(turnPts(eggPts(14.2, 6.8, 6.6, 3.2, 3.2, 32), -15, [14.2, 6.8]), "light"),
+      poly(ellipseRing(14.2, 6.8, 6.6, 3.2, 1.4, -15), "shade")
+    ]
+  },
+  {
+    name: "marshmallow",
+    tags: ["campfire", "snack", "sweet", "roast", "candy"],
+    colors: { base: "#F8E7D6", shade: "#E2B68A", light: "#FFFFFF", accent: "#9C6234" },
+    layers: [bar(12, 14, 12, 21.4, 2, "accent"), rect(4.6, 3.6, 14.8, 11.6, 4), tone(rect(13.6, 3.6, 5.8, 11.6, 2.8, "shade")), rect(4.6, 3.6, 14.8, 4.4, 2.2, "light"), tone(rect(4.6, 11.4, 14.8, 3.8, 1.9, "shade")), bar(7.4, 9.4, 7.4, 11.4, 1.2, "light")],
+    raster: [
+      bar(12, 14, 12, 21.4, 2, "accent"),
+      rect(4.6, 3.6, 14.8, 11.6, 4),
+      tone(rect(13.6, 3.6, 5.8, 11.6, 2.8, "shade")),
+      poly(eggPts(12, 5.8, 7.4, 2.2, 2.2, 32), "light"),
+      tone(poly([[4.6, 11.4], [19.4, 11.4], [19.4, 11.6], ...arcPts(15.4, 11.2, 4, 0, 90, 6), ...arcPts(8.6, 11.2, 4, 90, 180, 6)], "shade", 0.2)),
+      circle(8.4, 12.8, 0.7, "accent"),
+      circle(15.8, 13.2, 0.6, "accent"),
+      bar(7.4, 9.4, 7.4, 10.8, 1.2, "light")
+    ]
+  },
+  {
+    name: "ore",
+    tags: ["mining", "mineral", "gold ore", "resource", "vein"],
+    colors: { base: "#8C96A1", shade: "#646E7A", light: "#C9D1D9", accent: "#F6C945" },
+    layers: [rect(3.2, 7.4, 17.6, 12.4, 4.2), circle(10.4, 8.8, 4.8), tone(rect(13.8, 10.4, 7, 9.4, 2.8, "shade")), diamond(8, 14.4, 2.6, 0.4, "accent"), diamond(15.2, 9.6, 2.2, 0.4, "accent"), diamond(14.4, 16, 1.8, 0.4, "accent"), circle(8.2, 6.8, 1.2, "light")],
+    raster: [
+      poly([[3.4, 18.6], [2.8, 12.6], [5.6, 7.4], [10.6, 4.2], [16.4, 5.2], [20.6, 10], [21.2, 16], [18.4, 19.8], [7.4, 20.2]], "base", 0.8),
+      tone(poly([[14, 11.4], [20.6, 10], [21.2, 16], [18.4, 19.8], [12.6, 20]], "shade", 0.4)),
+      tone(poly([[5.6, 7.4], [10.6, 4.2], [13.6, 6.6], [8.6, 10.2]], "light", 0.4)),
+      poly(ngonPts(8, 14.6, 2.8, 6), "accent", 0.3),
+      poly(ngonPts(15.2, 9, 2.4, 6, 0), "accent", 0.3),
+      poly(ngonPts(14.8, 16.2, 2, 6), "accent", 0.3),
+      circle(7.2, 13.6, 0.7, "light"),
+      circle(14.4, 8.2, 0.6, "light")
+    ]
+  },
+  {
+    name: "circus",
+    tags: ["tent", "carnival", "fair", "show", "event"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#F7F3EE", accent: "#F6C945" },
+    layers: [diamond(12, 11.4, 8.4, 1, "base", -90), diamond(12, 11.4, 3.6, 0.4, "light", -90), rect(4, 11, 16, 10.2, 1), rect(6.6, 12, 2.6, 9.2, 0, "light"), rect(14.8, 12, 2.6, 9.2, 0, "light"), rect(9.6, 14.4, 4.8, 6.8, 2.4, "shade"), circle(12, 2.8, 1.3, "accent")],
+    raster: [
+      bar(12, 3.4, 12, 1.4, 0.8, "shade"),
+      poly([[12.4, 1.2], [15.4, 2], [12.4, 2.8]], "accent", 0.2),
+      poly([[12, 3], [20.8, 11.6], [3.2, 11.6]], "base", 0.6),
+      poly([[12, 3], [6.4, 11.6], [9.2, 11.6]], "light", 0.2),
+      poly([[12, 3], [14.8, 11.6], [17.6, 11.6]], "light", 0.2),
+      rect(4.4, 11, 15.2, 10.2, 0.8),
+      rect(6.6, 12, 2.6, 9.2, 0, "light"),
+      rect(14.8, 12, 2.6, 9.2, 0, "light"),
+      rect(9.6, 14.4, 4.8, 6.8, 2.4, "shade"),
+      circle(4.9, 11.8, 1.9, "light"),
+      circle(8.45, 11.8, 1.9),
+      circle(12, 11.8, 1.9, "light"),
+      circle(15.55, 11.8, 1.9),
+      circle(19.1, 11.8, 1.9, "light")
+    ]
+  },
+  {
+    name: "tape",
+    tags: ["duct tape", "repair", "fix", "stick", "build"],
+    colors: { base: "#AEB8C3", shade: "#7F8B98", light: "#DCE3EA", accent: "#C9A274" },
+    layers: [rect(15.2, 10.6, 4.2, 10.8, 0.4), tone(rect(17.4, 10.6, 2, 10.8, 0.4, "shade")), circle(11, 10.6, 8.4), tone(circle(11, 10.6, 8.4, "shade", 0)), circle(11, 10.6, 4.4, "accent"), circle(11, 10.6, 3, "knock"), circle(6.8, 6.4, 1.2, "light")],
+    raster: [
+      poly([[15.2, 10.6], [19.4, 10.6], [19.4, 21.4], [18.35, 20.4], [17.3, 21.4], [16.25, 20.4], [15.2, 21.4]]),
+      tone(poly([[17.4, 10.6], [19.4, 10.6], [19.4, 21.4], [18.35, 20.4], [17.4, 21.3]], "shade")),
+      circle(11, 10.6, 8.4),
+      tone(circle(11, 10.6, 8.4, "shade", 0)),
+      circle(11, 10.6, 4.4, "accent"),
+      circle(11, 10.6, 3, "knock"),
+      poly(bandPts([11, 10.6, 7.6], [11, 10.6, 6.8], 190, 250, 8), "light")
+    ]
+  },
+  {
+    name: "saber",
+    tags: ["energy sword", "laser", "blade", "weapon", "glow"],
+    colors: { base: "#5EE0FF", shade: "#2FA8D6", light: "#F2FDFF", accent: "#5E6878" },
+    layers: [bar(10, 14, 19.6, 4.4, 4.4), bar(10.4, 13.6, 19.4, 4.6, 1.8, "light"), bar(4.2, 19.8, 9.6, 14.4, 3, "accent"), bar(6.8, 11.6, 12.4, 17.2, 2.6, "shade"), tone(bar(5.4, 17.4, 6.6, 18.6, 3.2, "shade")), circle(3.8, 20.2, 1.5, "shade")]
+  },
+  {
+    name: "bamboo",
+    tags: ["plant", "panda", "nature", "stalk", "zen"],
+    colors: { base: "#7CC35A", shade: "#4F9437", light: "#C8EBA6", accent: "#3D7A2A" },
+    layers: [rect(4.6, 2.8, 5.2, 18.4, 1.8), tone(rect(7.8, 2.8, 2, 18.4, 1, "shade")), rect(13.6, 7, 5.2, 14.2, 1.8), tone(rect(16.8, 7, 2, 14.2, 1, "shade")), bar(4.2, 9, 10.2, 9, 1.4, "accent"), bar(4.2, 15.4, 10.2, 15.4, 1.4, "accent"), bar(13.2, 13.6, 19.2, 13.6, 1.4, "accent"), bar(10.6, 8.4, 16.6, 3.8, 2.4, "accent")],
+    raster: [
+      rect(4.6, 2.8, 5.2, 18.4, 1.8),
+      tone(rect(7.8, 2.8, 2, 18.4, 1, "shade")),
+      rect(13.6, 7, 5.2, 14.2, 1.8),
+      tone(rect(16.8, 7, 2, 14.2, 1, "shade")),
+      bar(4.2, 9, 10.2, 9, 1.4, "accent"),
+      bar(4.2, 15.4, 10.2, 15.4, 1.4, "accent"),
+      bar(13.2, 13.6, 19.2, 13.6, 1.4, "accent"),
+      poly(lensPts([9.8, 8.8], [17.4, 3.2], 1.7), "accent", 0.3),
+      poly(lensPts([18.4, 13.2], [21.4, 9.4], 1.1), "accent", 0.3),
+      bar(6.2, 4.6, 6.2, 7.4, 1, "light"),
+      bar(15.2, 8.6, 15.2, 11.8, 1, "light")
+    ]
+  },
+  {
+    name: "bed",
+    tags: ["sleep", "rest", "respawn", "home", "furniture"],
+    colors: { base: "#4F7FD9", shade: "#2F5AA8", light: "#F2F5F8", accent: "#A8693A" },
+    layers: [rect(2.8, 5, 3.6, 16.2, 1.2, "accent"), rect(2.8, 15, 18.4, 3.4, 1, "accent"), rect(18.4, 15, 2.8, 6.2, 0.8, "accent"), rect(5.8, 10.6, 15.4, 5.6, 1.8), tone(rect(5.8, 14, 15.4, 2.2, 1, "shade")), rect(6.6, 7.8, 5.6, 3.8, 1.8, "light"), rect(12.6, 10.6, 1.4, 5.6, 0.4, "light")]
+  },
+  {
+    name: "tip-jar",
+    tags: ["donate", "tip", "money", "support", "jar"],
+    colors: { base: "#CFEAF6", shade: "#9CCBE0", light: "#FFFFFF", accent: "#F2B33D" },
+    layers: [rect(5, 6.6, 14, 14.6, 3.6), rect(5.6, 12.4, 12.8, 8.2, 3, "accent"), circle(8.6, 12.8, 2.2, "accent"), circle(12.4, 12.2, 2.2, "accent"), circle(15.8, 12.8, 2.2, "accent"), rect(6.4, 3.4, 11.2, 3.6, 1.2, "shade"), bar(7.4, 8.6, 7.4, 10.6, 1.2, "light")],
+    raster: [
+      rect(5, 6.6, 14, 14.6, 3.6),
+      tone(rect(15.4, 6.6, 3.6, 14.6, 2, "shade")),
+      rect(5.6, 12.4, 12.8, 8.2, 3, "accent"),
+      circle(8.6, 12.8, 2.2, "accent"),
+      circle(12.4, 12.2, 2.2, "accent"),
+      circle(15.8, 12.8, 2.2, "accent"),
+      bar(10.6, 16.4, 13.6, 16.4, 1, "light"),
+      rect(6.4, 3.4, 11.2, 3.6, 1.2, "shade"),
+      bar(10.2, 5.2, 13.8, 5.2, 0.9, "accent"),
+      bar(7.4, 8.6, 7.4, 10.6, 1.2, "light")
+    ]
+  },
+  {
+    name: "snowball",
+    tags: ["winter", "throw", "snow", "ice", "freeze"],
+    colors: { base: "#EEF6FC", shade: "#BCD3E6", light: "#FFFFFF", accent: "#8FB5D6" },
+    layers: [circle(12, 13, 7.8), circle(5.2, 9.4, 3), circle(14, 5.6, 3), circle(18.2, 16.4, 3.2), tone(circle(12, 13, 7.8, "shade", 0)), tone(circle(18.2, 16.4, 3.2, "shade", 0)), circle(9.4, 15.6, 1, "accent"), circle(15, 11.4, 0.9, "accent")],
+    raster: [
+      circle(12, 13, 7.8),
+      circle(5.2, 9.4, 3),
+      circle(14, 5.6, 3),
+      circle(18.2, 16.4, 3.2),
+      circle(8.6, 19, 2.4),
+      tone(circle(12, 13, 7.8, "shade", 0)),
+      tone(circle(18.2, 16.4, 3.2, "shade", 0)),
+      circle(9.4, 15.6, 1, "accent"),
+      circle(15, 11.4, 0.9, "accent"),
+      circle(12.4, 17.6, 0.7, "accent"),
+      circle(6.4, 8.4, 1.1, "light")
+    ]
+  },
+  {
+    name: "calculator",
+    tags: ["math", "numbers", "count", "stats", "compute"],
+    colors: { base: "#4A5260", shade: "#343A45", light: "#E8EDF2", accent: "#7FD99A" },
+    layers: [rect(4.4, 2.6, 15.2, 18.8, 2.6), rect(6.4, 4.6, 11.2, 4.6, 1, "accent"), bar(10.4, 6.9, 15.6, 6.9, 1.2, "shade"), rect(6.4, 11, 3.4, 3.4, 0.8, "light"), rect(10.4, 11, 3.4, 3.4, 0.8, "light"), rect(6.4, 15.4, 3.4, 3.4, 0.8, "light"), rect(10.4, 15.4, 3.4, 3.4, 0.8, "light"), rect(14.4, 11, 3.2, 7.8, 0.8, "accent")]
+  },
+  {
+    name: "seeds",
+    tags: ["seed packet", "farming", "plant", "grow", "sow"],
+    colors: { base: "#E8D3A8", shade: "#C4AA78", light: "#FFF6E0", accent: "#5FAF5A" },
+    layers: [rect(4.6, 3, 14.8, 18.4, 1.4), tone(rect(16.2, 3, 3.2, 18.4, 1, "shade")), rect(4.6, 3, 14.8, 3.2, 0.8, "shade"), circle(12, 13.6, 5.4, "light"), bar(12, 17.4, 12, 12.4, 1.4, "accent"), circle(9.6, 11.6, 2.2, "accent"), circle(14.4, 11, 2.2, "accent")],
+    raster: [
+      rect(4.6, 3, 14.8, 18.4, 1.4),
+      tone(rect(16.2, 3, 3.2, 18.4, 1, "shade")),
+      poly([[4.6, 3], [19.4, 3], [19.4, 6.2], [18.47, 5.4], [17.55, 6.2], [16.62, 5.4], [15.7, 6.2], [14.77, 5.4], [13.85, 6.2], [12.92, 5.4], [12, 6.2], [11.07, 5.4], [10.15, 6.2], [9.22, 5.4], [8.3, 6.2], [7.37, 5.4], [6.45, 6.2], [5.52, 5.4], [4.6, 6.2]], "shade"),
+      circle(12, 13.6, 5.4, "light"),
+      rect(8.2, 16.4, 7.6, 2.4, 1.2, "shade"),
+      bar(12, 17, 12, 12.4, 1.2, "accent"),
+      poly(lensPts([12, 12.8], [7.6, 10.4], 1.6), "accent", 0.2),
+      poly(lensPts([12, 12.2], [16.4, 9.4], 1.6), "accent", 0.2)
+    ]
+  },
+  {
+    name: "tire",
+    tags: ["tyre", "wheel", "car", "vehicle", "rubber"],
+    colors: { base: "#4F5764", shade: "#383F4A", light: "#9AA6B2", accent: "#C9D3DE" },
+    layers: [circle(12, 12, 9.4), tone(circle(12, 12, 9.4, "shade", 0)), circle(12, 12, 5.4, "accent"), circle(12, 12, 3.8, "shade"), circle(12, 12, 1.6, "accent"), circle(12, 9.4, 0.6, "light"), circle(14.4, 13.4, 0.6, "light"), circle(9.6, 13.4, 0.6, "light")],
+    raster: [
+      circle(12, 12, 9.6),
+      tone(circle(12, 12, 9.6, "shade", 0)),
+      ...TIRE_TREAD,
+      poly(bandPts([12, 12, 7.8], [12, 12, 7], 200, 250, 8), "light"),
+      circle(12, 12, 5.6, "accent"),
+      circle(12, 12, 4, "shade"),
+      circle(12, 12, 1.8, "accent"),
+      ...[0, 1, 2, 3, 4].map((i) => circle(round3(12 + 2.9 * Math.cos((-90 + 72 * i) * Math.PI / 180)), round3(12 + 2.9 * Math.sin((-90 + 72 * i) * Math.PI / 180)), 0.6, "light"))
+    ]
+  },
+  {
+    name: "train",
+    tags: ["subway", "metro", "rail", "transport", "travel"],
+    colors: { base: "#E9475A", shade: "#B42B40", light: "#D6EEFF", accent: "#3A3F4B" },
+    layers: [rect(5, 2.6, 14, 16.4, 4.2), rect(6.8, 4.8, 10.4, 5.6, 1.6, "light"), rect(5, 11.6, 14, 1.6, 0, "shade"), circle(8.6, 15, 1.4, "light"), circle(15.4, 15, 1.4, "light"), rect(7, 18.4, 10, 1.8, 0.6, "accent"), bar(6.4, 19.2, 4.4, 21.6, 1.2, "accent"), bar(17.6, 19.2, 19.6, 21.6, 1.2, "accent")],
+    raster: [
+      rect(5, 2.6, 14, 16.4, 4.2),
+      tone(rect(15.6, 2.6, 3.4, 16.4, 2, "shade")),
+      rect(6.8, 4.8, 10.4, 5.6, 1.6, "light"),
+      tone(poly([[12.6, 4.8], [17.2, 4.8], [17.2, 6.6], [14.4, 10.4], [9.6, 10.4]], "shade", 0.4)),
+      rect(5, 11.6, 14, 1.6, 0, "shade"),
+      circle(8.6, 15, 1.4, "light"),
+      circle(15.4, 15, 1.4, "light"),
+      rect(7, 18.4, 10, 1.8, 0.6, "accent"),
+      bar(6.4, 19.2, 4.4, 21.6, 1.2, "accent"),
+      bar(17.6, 19.2, 19.6, 21.6, 1.2, "accent")
+    ]
+  },
+  {
+    name: "locomotive",
+    tags: ["steam train", "engine", "rail", "transport", "railway"],
+    colors: { base: "#4F5868", shade: "#353C48", light: "#F6C945", accent: "#E9475A" },
+    layers: [rect(3, 9, 12.4, 7.6, 3.4), rect(13.6, 4.6, 7.6, 12, 1, "accent"), rect(15.4, 6.6, 4, 3.6, 0.8, "light"), rect(5.2, 4.2, 3.4, 5.6, 0.8), circle(6.8, 18.6, 2.6, "shade"), circle(12.2, 18.6, 2.6, "shade"), circle(18, 18.6, 2.6, "shade"), circle(3.6, 10.6, 1.2, "light")],
+    raster: [
+      rect(3, 9, 12.4, 7.6, 3.4),
+      tone(rect(3, 13.6, 12.4, 3, 1.5, "shade")),
+      rect(13.6, 4.6, 7.6, 12, 1, "accent"),
+      rect(13, 3.6, 8.8, 1.8, 0.6, "shade"),
+      rect(15.4, 6.6, 4, 3.6, 0.8, "light"),
+      poly([[5.6, 9.4], [8.2, 9.4], [9, 4.4], [4.8, 4.4]], "base", 0.3),
+      rect(4.4, 3.4, 4.8, 1.8, 0.6, "shade"),
+      rect(9.8, 7.4, 2.4, 2, 1, "light"),
+      poly([[2.4, 16.2], [5.2, 16.2], [5.2, 20.4], [2.6, 20.4]], "accent", 0.3),
+      circle(6.8, 18.6, 2.6, "shade"),
+      circle(12.2, 18.6, 2.6, "shade"),
+      circle(18, 18.6, 2.6, "shade"),
+      circle(6.8, 18.6, 0.9, "accent"),
+      circle(12.2, 18.6, 0.9, "accent"),
+      circle(18, 18.6, 0.9, "accent"),
+      bar(6.8, 18.6, 12.2, 18.6, 0.8, "light"),
+      circle(3.6, 10.6, 1.2, "light")
+    ]
+  },
+  {
+    name: "glass",
+    tags: ["drink", "juice", "cup", "beverage", "refresh"],
+    colors: { base: "#D6EEFA", shade: "#A7CDE3", light: "#FFFFFF", accent: "#F28C28" },
+    layers: [bar(13.6, 12, 17.8, 2.2, 1.4, "accent"), rect(6, 4, 12, 17.4, 2.2), rect(6.8, 9.4, 10.4, 11.2, 1.8, "accent"), diamond(10, 10.6, 1.8, 0.3, "light"), bar(8.2, 5.6, 8.2, 7.6, 1.2, "light"), tone(rect(14.8, 4, 3.2, 5.4, 1.4, "shade"))],
+    raster: [
+      bar(13.6, 12, 17.8, 2.2, 1.4, "accent"),
+      poly([[5.4, 3.6], [18.6, 3.6], [17.2, 21.2], [6.8, 21.2]], "base", 0.6),
+      tone(poly([[15.2, 3.6], [18.6, 3.6], [17.2, 21.2], [14.4, 21.2]], "shade", 0.4)),
+      poly([[6.3, 9.2], [17.7, 9.2], [16.7, 20.2], [7.3, 20.2]], "accent", 0.4),
+      poly(eggPts(12, 9.2, 5.7, 0.8, 0.8, 24), "accent"),
+      diamond(10, 10.8, 1.8, 0.3, "light"),
+      bar(8, 5.6, 8.6, 15.4, 1.1, "light")
+    ]
+  },
+  {
+    name: "energy-drink",
+    tags: ["can", "soda", "boost", "drink", "power"],
+    colors: { base: "#2FBF71", shade: "#1E8A50", light: "#E3EBF0", accent: "#F6C945" },
+    layers: [rect(6, 4.2, 12, 16.6, 2.4), tone(rect(14.6, 4.2, 3.4, 16.6, 1.6, "shade")), rect(6.6, 2.4, 10.8, 2.6, 1, "light"), rect(6.6, 19.6, 10.8, 2, 1, "light"), bar(13.4, 6.8, 10, 12.4, 2.2, "accent"), bar(10, 12.4, 14, 11.6, 2.2, "accent"), bar(14, 11.6, 10.6, 17.4, 2.2, "accent"), bar(8, 6.6, 8, 9.4, 1.2, "light")],
+    raster: [
+      rect(6, 4.2, 12, 16.6, 2.4),
+      tone(rect(14.6, 4.2, 3.4, 16.6, 1.6, "shade")),
+      rect(6.6, 2.4, 10.8, 2.6, 1, "light"),
+      rect(6.6, 19.6, 10.8, 2, 1, "light"),
+      poly([[12.6, 5.8], [8.6, 12.8], [11.6, 12.8], [10.4, 18.4], [15.4, 10.8], [12.4, 10.8], [14.6, 5.8]], "accent", 0.5),
+      bar(8, 6.6, 8, 9.4, 1.2, "light")
+    ]
+  },
+  {
+    name: "water-gun",
+    tags: ["squirt gun", "toy", "splash", "summer", "blaster"],
+    colors: { base: "#F28C28", shade: "#C2581A", light: "#BFE3FF", accent: "#4F9BE0" },
+    layers: [circle(11, 7.4, 3.6, "accent"), bar(4.6, 11, 16.4, 11, 4.4), tone(bar(5, 12.6, 16, 12.6, 1.4, "shade")), rect(16, 9.8, 4, 2.4, 0.8, "shade"), bar(7.4, 12.4, 5.6, 19.4, 3.4), bar(10.6, 13.2, 11.4, 15.8, 1.2, "shade"), circle(21.6, 11, 0.9, "accent"), circle(9.8, 6.2, 1, "light")],
+    raster: [
+      circle(11, 7.4, 3.6, "accent"),
+      rect(10.2, 3, 1.6, 1.4, 0.4, "shade"),
+      bar(4.6, 11, 16.4, 11, 4.4),
+      tone(bar(5, 12.6, 16, 12.6, 1.4, "shade")),
+      rect(16, 9.8, 4, 2.4, 0.8, "shade"),
+      bar(7.4, 12.4, 5.6, 19.4, 3.4),
+      tone(bar(8.4, 14, 7, 19.6, 1.2, "shade")),
+      bar(10.6, 13.2, 11.4, 15.8, 1.2, "shade"),
+      circle(21.6, 11, 0.9, "accent"),
+      circle(21, 8.2, 0.6, "accent"),
+      circle(9.8, 6.2, 1, "light")
+    ]
+  },
+  {
+    name: "paint-roller",
+    tags: ["paint", "decorate", "wall", "colour", "build"],
+    colors: { base: "#4F9BE0", shade: "#2F6FB8", light: "#BFE3FF", accent: "#B4BFCB" },
+    layers: [rect(2.8, 3, 15, 6.4, 3.2), tone(rect(2.8, 6.8, 15, 2.6, 1.3, "shade")), bar(5.4, 4.8, 12, 4.8, 1, "light"), bar(17.4, 6.2, 20.4, 6.2, 1.4, "accent"), bar(20.4, 6.2, 20.4, 11.6, 1.4, "accent"), bar(20.4, 11.6, 12.4, 13.4, 1.4, "accent"), bar(12.4, 13.4, 12.4, 21, 3, "accent")],
+    raster: [
+      rect(2.8, 3, 15, 6.4, 3.2),
+      tone(rect(2.8, 6.8, 15, 2.6, 1.3, "shade")),
+      bar(5.4, 4.8, 12, 4.8, 1, "light"),
+      bar(17.4, 6.2, 20.4, 6.2, 1.4, "accent"),
+      bar(20.4, 6.2, 20.4, 11.6, 1.4, "accent"),
+      bar(20.4, 11.6, 12.4, 13.4, 1.4, "accent"),
+      bar(12.4, 13.4, 12.4, 15.4, 1.6, "accent"),
+      rect(10.8, 15, 3.2, 6.6, 1.4, "shade"),
+      circle(6.4, 11.6, 1.1)
+    ]
+  },
+  {
+    name: "remote",
+    tags: ["remote control", "tv", "channel", "controls", "device"],
+    colors: { base: "#4A5260", shade: "#343A45", light: "#E8EDF2", accent: "#E9475A" },
+    layers: [rect(7.2, 2.6, 9.6, 18.8, 4.2), circle(12, 5.8, 1.3, "accent"), circle(12, 10.8, 2.8, "light"), circle(12, 10.8, 1.2, "shade"), circle(9.8, 15.2, 1, "light"), circle(14.2, 15.2, 1, "light"), circle(9.8, 18.2, 1, "light"), circle(14.2, 18.2, 1, "light")],
+    raster: [
+      rect(7.2, 2.6, 9.6, 18.8, 4.2),
+      tone(rect(14, 2.6, 2.8, 18.8, 1.4, "shade")),
+      circle(12, 5.8, 1.3, "accent"),
+      circle(12, 10.8, 2.8, "light"),
+      circle(12, 10.8, 1.2, "shade"),
+      circle(9.8, 15.2, 1, "light"),
+      circle(14.2, 15.2, 1, "light"),
+      circle(9.8, 18.2, 1, "light"),
+      circle(14.2, 18.2, 1, "light")
+    ]
+  },
+  {
+    name: "canoe",
+    tags: ["boat", "paddle", "river", "row", "travel"],
+    colors: { base: "#D9844A", shade: "#A85F2E", light: "#F4C59A", accent: "#8A5A2B" },
+    layers: [bar(17.4, 3.4, 11.4, 15, 1.4, "accent"), bar(10.8, 16.2, 8.6, 20.4, 3, "accent"), rect(3, 11.8, 18, 5.6, 2.8), tone(rect(3, 14.4, 18, 3, 1.5, "shade")), rect(2.6, 11.4, 18.8, 1.6, 0.8, "light"), bar(3.4, 12.2, 2.6, 10.4, 1.4), bar(20.6, 12.2, 21.4, 10.4, 1.4)],
+    raster: [
+      bar(17.4, 3.4, 11.4, 15, 1.4, "accent"),
+      poly(lensPts([11.6, 14.6], [8.2, 21.2], 1.8), "accent", 0.3),
+      poly([[2.2, 10.4], [4.6, 12.4], [19.4, 12.4], [21.8, 10.4], [20.8, 14], [17.6, 17.4], [6.4, 17.4], [3.2, 14]], "base", 0.6),
+      tone(poly([[3.1, 14.6], [20.9, 14.6], [20.4, 15], [17.6, 17.4], [6.4, 17.4], [3.6, 15]], "shade", 0.4)),
+      poly([[2.2, 10.4], [4.6, 12.4], [19.4, 12.4], [21.8, 10.4], [21.5, 11.6], [19.6, 13.6], [4.4, 13.6], [2.5, 11.6]], "light", 0.3),
+      rect(8.4, 12.4, 1.4, 1.2, 0, "accent"),
+      rect(14.2, 12.4, 1.4, 1.2, 0, "accent")
+    ]
+  },
+  {
+    name: "sticky-note",
+    tags: ["note", "memo", "reminder", "todo", "paper"],
+    colors: { base: "#F8D74A", shade: "#D9B21E", light: "#FFF1A8", accent: "#B58A12" },
+    layers: [rect(3.4, 3.4, 17.2, 17.2, 1.2), rect(3.4, 3.4, 17.2, 3.4, 1.2, "light"), bar(6.6, 9.8, 17.4, 9.8, 1.2, "accent"), bar(6.6, 13.2, 17.4, 13.2, 1.2, "accent"), bar(6.6, 16.6, 12.4, 16.6, 1.2, "accent"), diamond(20.6, 20.6, 4, 0, "knock")],
+    raster: [
+      poly([[3.4, 3.4], [20.6, 3.4], [20.6, 15.4], [15.4, 20.6], [3.4, 20.6]], "base", 0.6),
+      rect(3.4, 3.4, 17.2, 3.4, 1.2, "light"),
+      bar(6.6, 9.8, 17.4, 9.8, 1.2, "accent"),
+      bar(6.6, 13.2, 15.4, 13.2, 1.2, "accent"),
+      bar(6.6, 16.6, 11.4, 16.6, 1.2, "accent"),
+      poly([[20.6, 15.4], [15.4, 15.4], [15.4, 20.6]], "shade", 0.4)
+    ]
+  },
+  {
+    name: "football",
+    tags: ["american football", "rugby", "sport", "throw", "touchdown"],
+    colors: { base: "#A0522D", shade: "#7A3A1E", light: "#D99A6C", accent: "#F7F3EE" },
+    layers: [bar(7, 17, 17, 7, 9.6), bar(9.6, 14.4, 14.4, 9.6, 1, "accent"), bar(9.6, 12.8, 11.2, 14.4, 0.9, "accent"), bar(11.2, 11.2, 12.8, 12.8, 0.9, "accent"), bar(12.8, 9.6, 14.4, 11.2, 0.9, "accent"), bar(4.6, 15.4, 8.6, 19.4, 1.2, "accent"), bar(15.4, 4.6, 19.4, 8.6, 1.2, "accent"), circle(8.4, 11.4, 1, "light")],
+    raster: [
+      poly(lensPts([3, 21], [21, 3], 5.6, 0, 16), "base", 0.4),
+      tone(poly(lensPts([3, 21], [21, 3], 5.6, 1, 16), "shade", 0.4)),
+      bar(4.55, 15.35, 8.65, 19.45, 1.2, "accent"),
+      bar(15.35, 4.55, 19.45, 8.65, 1.2, "accent"),
+      bar(9.6, 14.4, 14.4, 9.6, 1, "accent"),
+      bar(9.6, 12.8, 11.2, 14.4, 0.9, "accent"),
+      bar(11.2, 11.2, 12.8, 12.8, 0.9, "accent"),
+      bar(12.8, 9.6, 14.4, 11.2, 0.9, "accent"),
+      circle(8, 11, 0.9, "light")
+    ]
+  },
+  {
+    name: "bowl",
+    tags: ["ramen", "soup", "food", "meal", "noodles"],
+    colors: { base: "#E9534A", shade: "#B03A33", light: "#FFE6B0", accent: "#8A5A2B" },
+    layers: [bar(12.6, 10.8, 20.4, 3.4, 1.2, "accent"), bar(14.2, 11.4, 21.4, 5.2, 1.2, "accent"), rect(3.2, 9.4, 17.6, 3.6, 1.8), rect(4.4, 9.9, 15.2, 2.6, 1.3, "light"), circle(12, 11.2, 8.8, "base", 90), rect(8.4, 18.8, 7.2, 2.4, 1, "shade"), bar(6.4, 14.8, 17.6, 14.8, 1, "light")],
+    raster: [
+      bar(12.6, 10.8, 20.4, 3.4, 1.2, "accent"),
+      bar(14.2, 11.4, 21.4, 5.2, 1.2, "accent"),
+      rect(8.4, 18.8, 7.2, 2.4, 1, "shade"),
+      poly(arcPts(12, 11.2, 8.8, 0, 180, 20), "base"),
+      tone(poly([[12, 11.2], ...arcPts(12, 11.2, 8.8, 0, 75, 10)], "shade")),
+      poly(eggPts(12, 11.2, 8.8, 1.8, 1.8, 32)),
+      poly(eggPts(12, 11.2, 7.6, 1.2, 1.2, 32), "light"),
+      bar(6.4, 15, 17.6, 15, 1, "light")
+    ]
+  },
+  {
+    name: "kettlebell",
+    tags: ["gym", "strength", "workout", "fitness", "weight"],
+    colors: { base: "#4A5260", shade: "#343A45", light: "#8A96A3", accent: "#F6C945" },
+    layers: [circle(12, 6.6, 5.2), circle(12, 6.6, 2.6, "knock"), circle(12, 14.6, 7), tone(circle(12, 14.6, 7, "shade", 0)), rect(9.6, 13.6, 4.8, 3.2, 0.8, "accent"), circle(8.6, 11.8, 1.2, "light")]
+  },
+  {
+    name: "satellite-dish",
+    tags: ["antenna", "signal", "broadcast", "radar", "network"],
+    colors: { base: "#E3E9EF", shade: "#AEB8C3", light: "#FFFFFF", accent: "#E9475A" },
+    layers: [bar(12, 15, 12, 19.6, 2, "shade"), rect(7.4, 19.2, 9.2, 2.2, 1, "shade"), circle(12, 8, 8, "base", 90), rect(4, 6.8, 16, 2.4, 1.2, "light"), bar(12, 8, 12, 3.8, 0.9, "shade"), circle(12, 3.4, 1.4, "accent")],
+    raster: [
+      bar(14.7, 15.4, 14.7, 19.6, 2, "shade"),
+      rect(10, 19.2, 9.4, 2.2, 1, "shade"),
+      poly(turnPts(arcPts(11, 9.4, 7.4, 0, 180, 16), -30, DISH)),
+      tone(poly(turnPts([[11, 9.4], ...arcPts(11, 9.4, 7.4, 0, 80, 8)], -30, DISH), "shade")),
+      poly(turnPts(eggPts(11, 9.4, 7.4, 1.5, 1.5, 32), -30, DISH), "light"),
+      poly(turnPts(eggPts(11, 9.4, 6, 0.9, 0.9, 32), -30, DISH), "shade"),
+      bar(11, 9.4, 8, 4.2, 0.9, "shade"),
+      circle(8, 4.2, 1.4, "accent")
+    ]
+  },
+  {
+    name: "tennis-ball",
+    tags: ["tennis", "sport", "ball", "serve", "court"],
+    colors: { base: "#CFE04A", shade: "#A3B52E", light: "#F1F8B5", accent: "#FFFFFF" },
+    layers: [circle(12, 12, 9.2), tone(circle(12, 12, 9.2, "shade", 0)), bar(6.4, 5.6, 8.8, 12, 1.4, "accent"), bar(8.8, 12, 6.4, 18.4, 1.4, "accent"), bar(17.6, 5.6, 15.2, 12, 1.4, "accent"), bar(15.2, 12, 17.6, 18.4, 1.4, "accent"), circle(12, 6, 1.1, "light")],
+    raster: [
+      circle(12, 12, 9.2),
+      tone(circle(12, 12, 9.2, "shade", 0)),
+      poly(bandPts([2.4, 12, 7.9], [2.4, 12, 6.5], -62, 62, 14), "accent"),
+      poly(bandPts([21.6, 12, 7.9], [21.6, 12, 6.5], 118, 242, 14), "accent"),
+      circle(12, 6, 1.1, "light")
+    ]
+  },
+  {
+    name: "screw",
+    tags: ["bolt", "hardware", "build", "fix", "craft"],
+    colors: { base: "#C9D3DE", shade: "#8A96A3", light: "#F2F5F8", accent: "#5E6878" },
+    layers: [rect(5.4, 4, 13.2, 4.4, 1.6), rect(11.1, 3.2, 1.8, 2.6, 0, "knock"), rect(9.2, 8, 5.6, 10, 0.6), diamond(12, 17.6, 2.8, 0.4, "base", 90), tone(rect(12.8, 8, 2, 10, 0.4, "shade")), bar(8.4, 10.6, 15.6, 9.2, 1.2, "shade"), bar(8.4, 13.6, 15.6, 12.2, 1.2, "shade"), bar(8.6, 16.6, 15.4, 15.2, 1.2, "shade")],
+    raster: [
+      rect(5.4, 4, 13.2, 4.4, 1.6),
+      tone(rect(5.4, 6.6, 13.2, 1.8, 0.9, "shade")),
+      rect(11.1, 3.2, 1.8, 2.6, 0, "knock"),
+      bar(7.4, 5.4, 9.6, 5.4, 0.9, "light"),
+      rect(9.2, 8, 5.6, 10, 0.6),
+      poly([[9.2, 17.4], [14.8, 17.4], [12, 20.6]], "base", 0.3),
+      tone(rect(12.8, 8, 2, 10, 0.4, "shade")),
+      bar(8.4, 10.6, 15.6, 9.2, 1.2, "shade"),
+      bar(8.4, 13.6, 15.6, 12.2, 1.2, "shade"),
+      bar(8.6, 16.6, 15.4, 15.2, 1.2, "shade")
+    ]
+  },
+  {
+    name: "boomerang",
+    tags: ["throw", "return", "toy", "weapon", "outback"],
+    colors: { base: "#D9844A", shade: "#A85F2E", light: "#F4C59A", accent: "#E9475A" },
+    layers: [bar(6.4, 6.4, 19.4, 7.6, 4.4), bar(6.4, 6.4, 7.6, 19.4, 4.4), tone(bar(9.4, 9.6, 19, 10, 1.2, "shade")), tone(bar(9.6, 9.4, 10, 19, 1.2, "shade")), bar(16.2, 5.2, 15.8, 9.8, 1.4, "accent"), bar(5.2, 16.2, 9.8, 15.8, 1.4, "accent"), bar(8, 5.2, 13.8, 5.6, 1, "light")],
+    raster: [
+      poly([[3.6, 5], [6.2, 3.2], [20.2, 5.6], [20.8, 8.6], [19.2, 10], [10.4, 9.2], [9.2, 10.4], [10, 19.2], [8.6, 20.8], [5.6, 20.2], [3.2, 6.2]], "base", 0.9),
+      tone(poly([[9.4, 8.2], [19.6, 8.8], [19.2, 10], [10.4, 9.2], [9.2, 10.4], [10, 19.2], [8.8, 19.6], [8.2, 9.4]], "shade", 0.4)),
+      bar(16.2, 5, 15.8, 9.4, 1.4, "accent"),
+      bar(5, 16.2, 9.4, 15.8, 1.4, "accent"),
+      bar(7.4, 4.8, 13.8, 5.4, 1, "light")
+    ]
+  },
+  {
+    name: "toilet",
+    tags: ["bathroom", "restroom", "wc", "potty", "meme"],
+    colors: { base: "#F2F5F8", shade: "#C3CDD8", light: "#FFFFFF", accent: "#4F9BE0" },
+    layers: [rect(5.4, 2.6, 13.2, 7.4, 1.6), tone(rect(5.4, 8, 13.2, 2, 0.8, "shade")), bar(6.8, 4.8, 9.2, 4.8, 1.2, "accent"), rect(8.6, 17.4, 6.8, 4, 0.8), circle(12, 12.2, 7, "base", 90), tone(rect(14.2, 12.4, 4.6, 5, 2, "shade")), rect(3.4, 10, 17.2, 3.4, 1.7, "shade")],
+    raster: [
+      rect(5.4, 2.6, 13.2, 7.4, 1.6),
+      tone(rect(5.4, 8, 13.2, 2, 0.8, "shade")),
+      bar(6.8, 4.8, 9.2, 4.8, 1.2, "accent"),
+      poly([[8.6, 17], [15.4, 17], [16, 21.4], [8, 21.4]], "base", 0.4),
+      poly(arcPts(12, 12, 7.2, 0, 180, 16), "base"),
+      tone(poly([[12, 12], ...arcPts(12, 12, 7.2, 0, 70, 8)], "shade")),
+      poly(eggPts(12, 11.8, 8.6, 1.8, 1.8, 32), "shade"),
+      poly(eggPts(12, 11.8, 6.6, 1, 1, 32), "accent")
+    ]
+  },
+  {
+    name: "galaxy",
+    tags: ["space", "universe", "cosmos", "stars", "nebula"],
+    colors: { base: "#9B7BF2", shade: "#3A2C7A", light: "#FFF4D6", accent: "#7FDBFF" },
+    layers: [circle(12, 12, 9.4, "shade"), bar(4.8, 8.4, 12, 12, 3.2), bar(12, 12, 19.2, 15.6, 3.2), circle(12, 12, 3.4), circle(12, 12, 2.2, "light"), diamond(6, 17, 1.4, 0, "accent"), diamond(18, 6.6, 1.4, 0, "accent")],
+    raster: [
+      circle(12, 12, 9.4, "shade"),
+      poly(spiralArm(200), "base", 0.3),
+      poly(spiralArm(20), "base", 0.3),
+      circle(12, 12, 3.2),
+      circle(12, 12, 2, "light"),
+      poly(starPts(6.4, 16.6, 1.6, 0.5, 4), "accent"),
+      poly(starPts(17.4, 6.4, 1.4, 0.45, 4), "accent"),
+      circle(16.6, 16.4, 0.6, "light"),
+      circle(7.2, 7.6, 0.5, "light")
     ]
   }
 ];
@@ -42410,8 +43664,8 @@ function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
     const g = Number(input2[1]);
     const b = Number(input2[2]);
     if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return fallback;
-    const scale = r > 1 || g > 1 || b > 1 ? 1 / 255 : 1;
-    return [round4(clamp01(r * scale)), round4(clamp01(g * scale)), round4(clamp01(b * scale))];
+    const scale2 = r > 1 || g > 1 || b > 1 ? 1 / 255 : 1;
+    return [round4(clamp01(r * scale2)), round4(clamp01(g * scale2)), round4(clamp01(b * scale2))];
   }
   if (typeof input2 === "string") {
     const key = input2.trim().toLowerCase().replace(/[\s-]+/g, "_");
@@ -42503,13 +43757,13 @@ function normalizeScale(s) {
   if (Array.isArray(s) && s.length === 3) return [s[0], s[1], s[2]];
   return [1, 1, 1];
 }
-function composeTransform(parent, pos2, mat, scale = [1, 1, 1]) {
+function composeTransform(parent, pos2, mat, scale2 = [1, 1, 1]) {
   const scaledLocal = [pos2[0] * parent.scale[0], pos2[1] * parent.scale[1], pos2[2] * parent.scale[2]];
   const rotated = matVec(parent.mat, scaledLocal);
   return {
     pos: [round4(parent.pos[0] + rotated[0]), round4(parent.pos[1] + rotated[1]), round4(parent.pos[2] + rotated[2])],
     mat: matMul(parent.mat, mat),
-    scale: [parent.scale[0] * scale[0], parent.scale[1] * scale[1], parent.scale[2] * scale[2]]
+    scale: [parent.scale[0] * scale2[0], parent.scale[1] * scale2[1], parent.scale[2] * scale2[2]]
   };
 }
 function obbToAabb(pos2, mat, size) {
@@ -44442,8 +45696,8 @@ function color3(hex3) {
 function u2(sx, sy) {
   return { UDim2: [[r42(sx), 0], [r42(sy), 0]] };
 }
-function corner(scale) {
-  return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r42(Math.min(0.5, scale)), 0] } } };
+function corner(scale2) {
+  return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r42(Math.min(0.5, scale2)), 0] } } };
 }
 function halfGradient(half, partRotation) {
   let rot3 = (half - partRotation) % 360;
@@ -47372,8 +48626,8 @@ function offsetRadius(corner2) {
   const v = corner2?.properties?.CornerRadius;
   const udim = isPlainObject3(v) && Array.isArray(v.UDim) ? v.UDim : Array.isArray(v) ? v : void 0;
   if (!udim || udim.length < 2) return void 0;
-  const [scale, offset] = [Number(udim[0]), Number(udim[1])];
-  return scale === 0 && offset > 0 && offset < 99 ? offset : void 0;
+  const [scale2, offset] = [Number(udim[0]), Number(udim[1])];
+  return scale2 === 0 && offset > 0 && offset < 99 ? offset : void 0;
 }
 function buttonWords(n2) {
   const own2 = n2.properties?.Text;
@@ -48258,8 +49512,8 @@ function contourArea(c) {
   }
   return s / 2;
 }
-function transformContour(c, scale, dx, dy) {
-  return c.map((p) => [p[0] * scale + dx, p[1] * scale + dy]);
+function transformContour(c, scale2, dx, dy) {
+  return c.map((p) => [p[0] * scale2 + dx, p[1] * scale2 + dy]);
 }
 
 // src/core/icon-3d.ts
@@ -48392,7 +49646,7 @@ function prof(t) {
   return Math.sqrt(1 - (1 - u) * (1 - u));
 }
 function heightField(def, px, inset) {
-  const scale = (px - 2 * inset) / ICON_GRID;
+  const scale2 = (px - 2 * inset) / ICON_GRID;
   const unit = px / 128;
   const n2 = px * px;
   const H = new Float32Array(n2);
@@ -48408,24 +49662,24 @@ function heightField(def, px, inset) {
       gx1 = Math.max(gx1, l.box[2]);
       gy1 = Math.max(gy1, l.box[3]);
     }
-    const reach = SMOOTH_UNION / 4 + 1 / scale;
-    const x0 = Math.max(0, Math.floor(inset + (gx0 - reach) * scale));
-    const y0 = Math.max(0, Math.floor(inset + (gy0 - reach) * scale));
-    const x1 = Math.min(px - 1, Math.ceil(inset + (gx1 + reach) * scale));
-    const y1 = Math.min(px - 1, Math.ceil(inset + (gy1 + reach) * scale));
+    const reach = SMOOTH_UNION / 4 + 1 / scale2;
+    const x0 = Math.max(0, Math.floor(inset + (gx0 - reach) * scale2));
+    const y0 = Math.max(0, Math.floor(inset + (gy0 - reach) * scale2));
+    const x1 = Math.min(px - 1, Math.ceil(inset + (gx1 + reach) * scale2));
+    const y1 = Math.min(px - 1, Math.ceil(inset + (gy1 + reach) * scale2));
     if (x1 < x0 || y1 < y0) continue;
     for (let y = y0; y <= y1; y++) sd.fill(-1e9, y * px + x0, y * px + x1 + 1);
     for (const l of part.layers) {
-      const lx0 = Math.max(x0, Math.floor(inset + (l.box[0] - SMOOTH_UNION) * scale) - 1);
-      const ly0 = Math.max(y0, Math.floor(inset + (l.box[1] - SMOOTH_UNION) * scale) - 1);
-      const lx1 = Math.min(x1, Math.ceil(inset + (l.box[2] + SMOOTH_UNION) * scale) + 1);
-      const ly1 = Math.min(y1, Math.ceil(inset + (l.box[3] + SMOOTH_UNION) * scale) + 1);
+      const lx0 = Math.max(x0, Math.floor(inset + (l.box[0] - SMOOTH_UNION) * scale2) - 1);
+      const ly0 = Math.max(y0, Math.floor(inset + (l.box[1] - SMOOTH_UNION) * scale2) - 1);
+      const lx1 = Math.min(x1, Math.ceil(inset + (l.box[2] + SMOOTH_UNION) * scale2) + 1);
+      const ly1 = Math.min(y1, Math.ceil(inset + (l.box[3] + SMOOTH_UNION) * scale2) + 1);
       let overlap2 = false;
       for (let y = ly0; y <= ly1; y++) {
-        const gy = (y + 0.5 - inset) / scale;
+        const gy = (y + 0.5 - inset) / scale2;
         for (let x = lx0; x <= lx1; x++) {
           const i = y * px + x;
-          const v = layerSdf(l, (x + 0.5 - inset) / scale, gy);
+          const v = layerSdf(l, (x + 0.5 - inset) / scale2, gy);
           e[i] = v;
           if (v > 0 && sd[i] > 0) overlap2 = true;
         }
@@ -48446,13 +49700,13 @@ function heightField(def, px, inset) {
     let total = 0;
     let inside2 = 0;
     for (let y = y0; y <= y1; y++) {
-      const gy = (y + 0.5 - inset) / scale;
+      const gy = (y + 0.5 - inset) / scale2;
       for (let x = x0; x <= x1; x++) {
         const i = y * px + x;
         let h = Infinity;
-        for (const k of part.holes) h = Math.min(h, -layerSdf(k, (x + 0.5 - inset) / scale, gy));
-        sd[i] = sd[i] * scale;
-        hd[i] = h * scale;
+        for (const k of part.holes) h = Math.min(h, -layerSdf(k, (x + 0.5 - inset) / scale2, gy));
+        sd[i] = sd[i] * scale2;
+        hd[i] = h * scale2;
         const v = Math.min(sd[i], hd[i]);
         if (v > maxD) maxD = v;
         if (v > 0) {
@@ -49124,6 +50378,14 @@ function turn(s, axis, deg) {
   }
   return solid(back(s.d), [lo[0], lo[1], lo[2]], [hi[0], hi[1], hi[2]], back(s.m));
 }
+function scale(s, k) {
+  return solid(
+    (x, y, z2) => k * s.d(x / k, y / k, z2 / k),
+    [s.lo[0] * k, s.lo[1] * k, s.lo[2] * k],
+    [s.hi[0] * k, s.hi[1] * k, s.hi[2] * k],
+    (x, y, z2) => s.m(x / k, y / k, z2 / k)
+  );
+}
 function mirrorX(s) {
   const h = Math.max(Math.abs(s.lo[0]), Math.abs(s.hi[0]));
   return solid(
@@ -49200,6 +50462,14 @@ function bevel(edge, slope, top) {
 }
 var metal = (color2, rough = 0.28) => ({ color: color2, metal: 1, rough });
 var gloss = (color2, rough = 0.35, coat = 0.5) => ({ color: color2, rough, coat });
+var matte = (color2, rough = 0.8, grain = 0.08) => ({ color: color2, rough, tex: { kind: "grain", scale: 12, amount: grain } });
+function chessMats(k, c) {
+  return [k.add(gloss(c.base, 0.35, 0.5)), k.add(gloss(c.shade, 0.4, 0.4))];
+}
+function chessBody(neck, top, body, band) {
+  const shape2 = lathe(profile(smooth([[0, -0.92], [0.62, -0.92], [0.62, -0.8], [0.5, -0.72], [0.46, -0.64], [neck + 0.1, -0.44], [neck, top - 0.1], [neck + 0.16, top - 0.04], [neck + 0.16, top], [0, top]], 3)));
+  return zones(shape2, (_x, y) => y > top - 0.12 || y < -0.7 && y > -0.82 ? band : body);
+}
 var MODELS = {
   coin(c) {
     const k = kit();
@@ -50391,6 +51661,905 @@ var MODELS = {
       return line && w > -0.2 ? seam : rubber;
     });
     return { solid: turn(ball, "y", -12), materials: k.mats, view: { yaw: 14, pitch: 10 } };
+  },
+  // ---- stage 3 (ADR-034) ----
+  token(c) {
+    const k = kit();
+    const rim = k.add(gloss(c.base, 0.3, 0.6));
+    const inner = k.add(gloss(c.accent, 0.25, 0.7));
+    const swirl = k.add(gloss(c.light, 0.3, 0.6));
+    const oct = poly2(Array.from({ length: 8 }, (_x, i) => [0.95 * Math.cos((22.5 + 45 * i) * Math.PI / 180), 0.95 * Math.sin((22.5 + 45 * i) * Math.PI / 180)]));
+    const body = sweep(offset2(oct, 0.03), bevel(0.06, 0.6, 0.18));
+    const face = move(turn(cylinder(0.64, 0.03, 0.02), "x", 90), [0, 0, 0.17]);
+    const arm = move(extrude2(cut2(cut2(circle2(0.5), circle2(0.33, 0.1, 0)), poly2([[0, 0], [0.7, 0.1], [0.7, -0.7]])), 0.03, 0.015), [0, 0, 0.2]);
+    const dot2 = move(turn(cylinder(0.14, 0.04, 0.02), "x", 90), [0, 0, 0.2]);
+    return { solid: union3(paint(body, rim), paint(face, inner), paint(arm, swirl), paint(dot2, swirl)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  basket(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.4, 0.4));
+    const rimM = k.add(gloss(c.shade, 0.4, 0.4));
+    const steel = k.add(metal(c.accent, 0.3));
+    const trap = poly2([[-0.82, 0.2], [0.82, 0.2], [0.64, -0.72], [-0.64, -0.72]]);
+    const hollow = cut(extrude2(offset2(trap, 0.04), 0.42, 0.08), move(box(0.72, 0.4, 0.34, 0.06), [0, 0.5, 0]), rimM);
+    const slots = union3(...[-0.36, 0, 0.36].map((x) => move(box(0.07, 0.24, 0.2, 0.05), [x, -0.28, 0.46])));
+    const body = cut(zones(hollow, (_x, y) => y > 0.08 ? rimM : red), slots, rimM);
+    const handle = inter(turn(torus(0.6, 0.05), "x", 90), move(box(0.8, 0.5, 0.2), [0, 0.6, 0]));
+    return { solid: union3(body, paint(move(handle, [0, 0.12, 0]), steel)), materials: k.mats, view: { yaw: 20, pitch: 22 } };
+  },
+  backpack(c) {
+    const k = kit();
+    const leather = k.add(matte(c.base, 0.6, 0.06));
+    const dark = k.add(matte(c.shade, 0.6, 0.06));
+    const strap = k.add(gloss(c.accent, 0.5, 0.3));
+    const body = box(0.68, 0.82, 0.36, 0.3);
+    const flap = move(box(0.56, 0.22, 0.06, 0.1), [0, 0.34, 0.36]);
+    const pocket = move(box(0.48, 0.3, 0.12, 0.1), [0, -0.36, 0.34]);
+    const band = move(box(0.49, 0.06, 0.13, 0.03), [0, -0.12, 0.34]);
+    const handle = move(turn(torus(0.16, 0.05), "x", 90), [0, 0.86, 0]);
+    return { solid: union3(paint(body, leather), paint(flap, dark), paint(pocket, dark), paint(band, strap), paint(handle, strap)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+  sneaker(c) {
+    const k = kit();
+    const cloth = k.add(gloss(c.base, 0.5, 0.3));
+    const heel = k.add(gloss(c.shade, 0.5, 0.3));
+    const sole = k.add({ color: c.accent, rough: 0.6 });
+    const ankle = move(box(0.3, 0.36, 0.28, 0.14), [-0.5, 0.02, 0]);
+    const toe = move(ellipsoid(0.62, 0.26, 0.29), [0.22, -0.3, 0]);
+    const upper = cut(blend(0.18, ankle, toe), move(box(1.2, 0.3, 0.6), [0, -0.74, 0]));
+    const base = extrude2(rect2(0.88, 0.12, 0.12, 0.04, -0.54), 0.3, 0.08);
+    const laces = union3(capsule([-0.24, 0.1, 0.24], [-0.08, -0.02, 0.27], 0.035), capsule([-0.02, -0.04, 0.27], [0.14, -0.12, 0.28], 0.035));
+    const shoe = zones(upper, (x) => x < -0.62 ? heel : cloth);
+    return { solid: union3(shoe, paint(base, sole), paint(laces, sole)), materials: k.mats, view: { yaw: 28, pitch: 16 } };
+  },
+  tag(c) {
+    const k = kit();
+    const card = k.add(gloss(c.base, 0.45, 0.4));
+    const ink = k.add({ color: c.accent, rough: 0.6 });
+    const outline = cut2(offset2(poly2([g2(4.6, 4.6), g2(11.95, 4.32), g2(20.44, 12.8), g2(12.8, 20.44), g2(4.32, 11.95)]), 0.04), circle2(0.15, g2(8.2, 8.2)[0], g2(8.2, 8.2)[1]));
+    const body = sweep(outline, bevel(0.04, 0.6, 0.1));
+    const lines = union3(move(extrude2(seg2(g2(11.4, 15.6), g2(15.6, 11.4), 0.06), 0.02), [0, 0, 0.1]), move(extrude2(seg2(g2(13.6, 17.8), g2(17.8, 13.6), 0.06), 0.02), [0, 0, 0.1]));
+    return { solid: union3(paint(body, card), paint(lines, ink)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
+  },
+  eraser(c) {
+    const k = kit();
+    const rubber = k.add(matte(c.base, 0.75, 0.05));
+    const sleeve = k.add(gloss(c.accent, 0.4, 0.4));
+    const block2 = zones(box(0.34, 0.98, 0.22, 0.2), (_x, y) => y < -0.28 && y > -0.62 ? sleeve : rubber);
+    return { solid: turn(block2, "z", 45), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  scroll(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.8, 0.06));
+    const roll2 = k.add(matte(c.shade, 0.7, 0.06));
+    const wax = k.add(gloss(c.accent, 0.3, 0.6));
+    const sheet = box(0.62, 0.64, 0.03, 0.02);
+    const rolls = union3(move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, 0.66, 0.02]), move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, -0.66, 0.02]));
+    const lines = union3(move(box(0.36, 0.03, 0.02, 0.01), [0, 0.24, 0.04]), move(box(0.26, 0.03, 0.02, 0.01), [-0.1, 0, 0.04]));
+    const seal = move(turn(cylinder(0.17, 0.04, 0.02), "x", 90), [0.32, -0.3, 0.06]);
+    return { solid: union3(paint(sheet, paper), paint(rolls, roll2), paint(lines, roll2), paint(seal, wax)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  rating(c) {
+    const k = kit();
+    const gold = k.add(metal(c.base, 0.3));
+    const starAt = (x, y, s) => move(inflate(sweep(offset2(poly2(starPts2(0, 0, 0.8 * s, 0.36 * s)), 0.06 * s), bevel(0.06 * s, 0.7, 0.3 * s)), 0.015), [x, y, 0]);
+    return { solid: paint(union3(starAt(0, 0.3, 0.85), starAt(-0.68, -0.5, 0.58), starAt(0.68, -0.5, 0.58)), gold), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  "fuel-can"(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.35, 0.5));
+    const dark = k.add(gloss(c.shade, 0.4, 0.4));
+    const cap = k.add(metal(c.accent, 0.35));
+    const body = cut(box(0.7, 0.72, 0.3, 0.12), move(turn(box(0.3, 0.3, 0.4), "z", 45), [0.72, 0.74, 0]));
+    const handle = cut(move(box(0.36, 0.17, 0.12, 0.06), [-0.2, 0.86, 0]), move(box(0.22, 0.07, 0.2, 0.03), [-0.2, 0.86, 0]));
+    const xMark = union3(move(turn(box(0.05, 0.6, 0.03, 0.02), "z", 45), [-0.02, -0.08, 0.3]), move(turn(box(0.05, 0.6, 0.03, 0.02), "z", -45), [-0.02, -0.08, 0.3]));
+    const spout = capsule([0.48, 0.56, 0], [0.78, 0.94, 0], 0.09);
+    return { solid: union3(paint(body, red), paint(handle, dark), paint(xMark, dark), paint(spout, cap)), materials: k.mats, view: { yaw: 24, pitch: 12 } };
+  },
+  arrow(c) {
+    const k = kit();
+    const wood = k.add(gloss(c.base, 0.45, 0.3));
+    const steel = k.add(metal(c.light, 0.25));
+    const feather = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 26, amount: 0.12 } });
+    const shaft = capsule([0, -1.05, 0], [0, 0.7, 0], 0.045);
+    const head = move(extrude2(offset2(poly2([[0, 0.42], [0.2, 0], [0.08, 0.04], [-0.08, 0.04], [-0.2, 0]]), 0.02), 0.03, 0.02), [0, 0.66, 0]);
+    const vane = extrude2(poly2([[0.03, -0.55], [0.2, -0.78], [0.2, -1.02], [0.03, -0.92]]), 0.012);
+    const vanes = union3(vane, mirrorX(vane), turn(vane, "y", 90), turn(mirrorX(vane), "y", 90));
+    return { solid: turn(union3(paint(shaft, wood), paint(head, steel), paint(vanes, feather)), "z", 45), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  "color-wheel"(c) {
+    const k = kit();
+    const mats = [k.add(gloss(c.base, 0.3, 0.6)), k.add(gloss(c.light, 0.3, 0.6)), k.add(gloss(c.shade, 0.3, 0.6)), k.add(gloss(c.accent, 0.3, 0.6))];
+    const disc = turn(cylinder(0.95, 0.12, 0.08), "x", 90);
+    const sector = (x, y) => mats[Math.floor((Math.atan2(-y, x) * 180 / Math.PI + 90 + 720) % 360 / 45) % 4];
+    const hub = paint(move(turn(cylinder(0.16, 0.05, 0.03), "x", 90), [0, 0, 0.13]), mats[2]);
+    return { solid: union3(zones(disc, sector), hub), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  spring(c) {
+    const k = kit();
+    const steel = k.add(metal(c.base, 0.25));
+    const plate = k.add(metal(c.accent, 0.35));
+    const coil = union3(...[0, 1, 2, 3, 4].map((i) => move(turn(torus(0.5, 0.075), "x", 10), [0, -0.6 + 0.3 * i, 0])));
+    const ends = union3(move(cylinder(0.6, 0.05, 0.02), [0, 0.88, 0]), move(cylinder(0.6, 0.05, 0.02), [0, -0.88, 0]));
+    return { solid: union3(paint(coil, steel), paint(ends, plate)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+  boombox(c) {
+    const k = kit();
+    const shell2 = k.add(gloss(c.base, 0.35, 0.5));
+    const trim = k.add(gloss(c.shade, 0.4, 0.4));
+    const grill = k.add({ color: c.accent, rough: 0.7 });
+    const screen = k.add({ color: c.light, rough: 0.2, coat: 0.6, emit: 0.15 });
+    const body = box(0.95, 0.55, 0.32, 0.12);
+    const speakers = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.3, 0.04, 0.02), "x", 90), [x, -0.1, 0.31])));
+    const cones = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.11, 0.05, 0.02), "x", 90), [x, -0.1, 0.34])));
+    const display = move(box(0.2, 0.1, 0.03, 0.02), [0, 0.28, 0.31]);
+    const handle = inter(turn(torus(0.4, 0.06), "x", 90), move(box(0.6, 0.4, 0.2), [0, 0.4, 0]));
+    return { solid: union3(paint(body, shell2), paint(speakers, grill), paint(cones, trim), paint(display, screen), paint(move(handle, [0, 0.52, 0]), trim)), materials: k.mats, view: { yaw: 20, pitch: 12 } };
+  },
+  ammo(c) {
+    const k = kit();
+    const brass = k.add(metal(c.base, 0.25));
+    const copper = k.add(metal(c.accent, 0.3));
+    const round = lathe(profile(smooth([[0, 0.62], [0.1, 0.56], [0.17, 0.4], [0.19, 0.2], [0.19, -0.74], [0.21, -0.76], [0.21, -0.84], [0, -0.84]], 3)));
+    const bullet = zones(round, (_x, y) => y > 0.18 ? copper : brass);
+    return { solid: union3(move(bullet, [-0.44, -0.04, 0]), move(bullet, [0, 0.1, 0]), move(bullet, [0.44, -0.04, 0])), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  "bulb-off"(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.12, coat: 1 });
+    const metalM = k.add({ color: c.accent, metal: 1, rough: 0.3, tex: { kind: "stripes", scale: 24, amount: 0.3, axis: "y" } });
+    const bulb = blend(0.2, move(sphere(0.62), [0, 0.32, 0]), move(cylinder(0.3, 0.2), [0, -0.3, 0]));
+    const base = lathe(profile([[0, -0.4], [0.32, -0.4], [0.32, -0.78], [0.2, -0.92], [0, -0.92]]));
+    return { solid: union3(paint(bulb, glass), paint(base, metalM)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  // ---- stage 4 (ADR-034) ----
+  grass(c) {
+    const k = kit();
+    const green = k.add(matte(c.base, 0.6, 0.05));
+    const dark = k.add(matte(c.shade, 0.6, 0.05));
+    const soil = k.add(matte(c.accent, 0.7, 0.08));
+    const blade = (pts, z2) => move(extrude2(offset2(poly2(pts.map(([x, y]) => g2(x, y))), 0.02), 0.05, 0.04), [0, 0, z2]);
+    const back = union3(blade([[4.2, 20.6], [3.4, 9], [8.2, 20.6]], -0.12), blade([[16.4, 20.6], [20.6, 9.6], [20.4, 20.6]], -0.12));
+    const front = union3(blade([[7.2, 20.6], [8.2, 5.2], [11.4, 20.6]], 0.08), blade([[13.4, 20.6], [16.6, 6], [17.4, 20.6]], 0.08), blade([[10.4, 20.6], [12.4, 3.2], [14.6, 20.6]], 0.16));
+    const clump = move(box(0.84, 0.1, 0.24, 0.08), [0, -0.82, 0]);
+    return { solid: union3(paint(back, dark), paint(front, green), paint(clump, soil)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
+  },
+  branch(c) {
+    const k = kit();
+    const bark = k.add({ color: c.base, rough: 0.75, tex: { kind: "stripes", scale: 18, amount: 0.12 } });
+    const leafM = k.add(gloss(c.accent, 0.45, 0.4));
+    const cutEnd = k.add(matte(c.light, 0.7, 0.06));
+    const [a, b, t, l] = [g2(4.6, 4.6), g2(19.4, 19.4), g2(15.6, 5.6), g2(18.4, 4.2)];
+    const stick = union3(capsule([a[0], a[1], 0], [b[0], b[1], 0], 0.17), capsule([-0.14, 0.14, 0], [t[0], t[1], 0], 0.1));
+    const shaped = zones(stick, (x, y) => Math.hypot(x - a[0], y - a[1]) < 0.1 ? cutEnd : bark);
+    const leaf = move(turn(ellipsoid(0.32, 0.14, 0.05), "z", 25), [l[0], l[1], 0.02]);
+    return { solid: union3(shaped, paint(leaf, leafM)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
+  },
+  "paint-can"(c) {
+    const k = kit();
+    const tin = k.add(metal(c.base, 0.3));
+    const rim = k.add(metal(c.shade, 0.35));
+    const paintM = k.add(gloss(c.accent, 0.2, 0.8));
+    const can = cylinder(0.68, 0.72, 0.05);
+    const lip = move(torus(0.68, 0.05), [0, 0.72, 0]);
+    const top = move(cylinder(0.64, 0.04, 0.02), [0, 0.74, 0]);
+    const drips = union3(...[[-0.3, 0.2], [0.12, 0.38], [0.42, 0.28]].map(([x, len2]) => capsule([x, 0.7, Math.sqrt(0.69 ** 2 - x ** 2)], [x, 0.7 - len2, Math.sqrt(0.69 ** 2 - x ** 2)], 0.075)));
+    return { solid: union3(paint(can, tin), paint(lip, rim), paint(union3(top, drips), paintM)), materials: k.mats, view: { yaw: 18, pitch: 20 } };
+  },
+  computer(c) {
+    const k = kit();
+    const shell2 = k.add(gloss(c.base, 0.4, 0.4));
+    const stand = k.add(gloss(c.shade, 0.4, 0.4));
+    const screen = k.add({ color: c.accent, rough: 0.15, coat: 0.8, emit: 0.25 });
+    const glow = k.add({ color: c.light, rough: 0.3, emit: 0.6 });
+    const monitor = move(box(0.95, 0.66, 0.1, 0.08), [0, 0.22, 0]);
+    const glass = move(box(0.8, 0.5, 0.02, 0.02), [0, 0.24, 0.1]);
+    const prompt = union3(move(turn(box(0.13, 0.025, 0.02), "z", -40), [-0.48, 0.4, 0.13]), move(turn(box(0.13, 0.025, 0.02), "z", 40), [-0.48, 0.24, 0.13]), move(box(0.16, 0.025, 0.02), [-0.14, 0.1, 0.13]));
+    const neck = move(box(0.14, 0.18, 0.06), [0, -0.58, -0.02]);
+    const foot = move(box(0.5, 0.06, 0.22, 0.04), [0, -0.78, 0]);
+    return { solid: union3(paint(monitor, shell2), paint(glass, screen), paint(prompt, glow), paint(union3(neck, foot), stand)), materials: k.mats, view: { yaw: 20, pitch: 10 } };
+  },
+  keycap(c) {
+    const k = kit();
+    const cap = k.add(gloss(c.base, 0.45, 0.3));
+    const skirt = k.add(gloss(c.shade, 0.45, 0.3));
+    const ink = k.add({ color: c.accent, rough: 0.5 });
+    const body = union3(paint(move(box(0.9, 0.9, 0.16, 0.18), [0, 0, -0.14]), skirt), paint(move(box(0.74, 0.74, 0.16, 0.2), [0, 0.04, 0.06]), cap));
+    const letter = union3(move(box(0.06, 0.34, 0.03, 0.02), [-0.22, 0.04, 0.22]), move(turn(box(0.06, 0.24, 0.03, 0.02), "z", -45), [0.04, 0.2, 0.22]), move(turn(box(0.06, 0.24, 0.03, 0.02), "z", 45), [0.04, -0.12, 0.22]));
+    return { solid: union3(body, paint(letter, ink)), materials: k.mats, view: { yaw: 20, pitch: 22 } };
+  },
+  mouse(c) {
+    const k = kit();
+    const shell2 = k.add(gloss(c.base, 0.4, 0.4));
+    const seam = k.add(gloss(c.shade, 0.5, 0.3));
+    const wheel = k.add(gloss(c.accent, 0.35, 0.5));
+    const body = inter(ellipsoid(0.58, 0.92, 0.42), move(box(1, 1, 0.6), [0, 0, 0.34]));
+    const grooves = union3(move(box(0.015, 0.4, 0.5), [0, 0.5, 0]), move(box(0.6, 0.015, 0.5), [0, 0.12, 0]));
+    const scroll = move(turn(cylinder(0.08, 0.05, 0.02), "z", 90), [0, 0.46, 0.38]);
+    return { solid: union3(cut(paint(body, shell2), grooves, seam), paint(scroll, wheel)), materials: k.mats, view: { yaw: 16, pitch: 26 } };
+  },
+  "fire-badge"(c) {
+    const k = kit();
+    const plate = k.add(gloss(c.base, 0.35, 0.5));
+    const inset = k.add(gloss(c.shade, 0.4, 0.4));
+    const fire = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.35 });
+    const core = k.add({ color: c.light, rough: 0.3, emit: 0.6 });
+    const hex3 = (r) => poly2(Array.from({ length: 6 }, (_x, i) => [r * Math.cos((90 + 60 * i) * Math.PI / 180), r * Math.sin((90 + 60 * i) * Math.PI / 180)]));
+    const body = sweep(offset2(hex3(0.92), 0.04), bevel(0.06, 0.6, 0.16));
+    const face = move(extrude2(hex3(0.68), 0.03, 0.02), [0, 0, 0.15]);
+    const flame = move(extrude2(offset2(poly2([g2(12, 5.2), g2(15.4, 9.8), g2(16, 13.4), g2(14.8, 16.6), g2(12, 18), g2(9.2, 16.6), g2(8, 13.4), g2(8.8, 10.4), g2(10.4, 12.2)]), 0.03), 0.05, 0.04), [0, 0, 0.2]);
+    const inner = move(extrude2(poly2([g2(12, 10.4), g2(13.8, 13.4), g2(13.4, 15.8), g2(12, 16.6), g2(10.6, 15.8), g2(10.2, 13.8)]), 0.03, 0.02), [0, 0, 0.26]);
+    return { solid: union3(paint(body, plate), paint(face, inset), paint(flame, fire), paint(inner, core)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  storm(c) {
+    const k = kit();
+    const puff = k.add({ color: c.base, rough: 0.6, coat: 0.15 });
+    const boltM = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.4 });
+    const shape2 = blend(0.22, move(sphere(0.42), [-0.55, 0.2, 0]), move(sphere(0.56), [-0.05, 0.44, 0]), move(sphere(0.4), [0.52, 0.24, 0]), move(sphere(0.34), [0.1, 0.12, 0.25]));
+    const cloudS = inter(shape2, move(box(2, 1, 2), [0, 1, 0]));
+    const bolt = move(extrude2(offset2(poly2([g2(13.6, 12.4), g2(8.8, 18.2), g2(11.8, 18.2), g2(10.4, 22), g2(15.6, 16), g2(12.6, 16), g2(14.8, 12.4)]), 0.02), 0.07, 0.05), [0, 0.1, 0.1]);
+    return { solid: union3(paint(cloudS, puff), paint(bolt, boltM)), materials: k.mats, view: { yaw: 14, pitch: 12 } };
+  },
+  tablet(c) {
+    const k = kit();
+    const bezel = k.add(gloss(c.base, 0.35, 0.5));
+    const screen = k.add({ color: c.accent, rough: 0.12, coat: 0.9, emit: 0.2 });
+    const glare = k.add({ color: c.light, rough: 0.2, emit: 0.3 });
+    const button = k.add(gloss(c.shade, 0.4, 0.4));
+    const body = box(0.7, 0.94, 0.06, 0.1);
+    const glass = move(box(0.6, 0.72, 0.01, 0.02), [0, 0.06, 0.06]);
+    const streak = move(turn(box(0.04, 0.3, 0.01), "z", -45), [-0.22, 0.3, 0.075]);
+    const home = move(turn(cylinder(0.06, 0.02, 0.01), "x", 90), [0, -0.8, 0.06]);
+    return { solid: union3(paint(body, bezel), paint(glass, screen), paint(streak, glare), paint(home, button)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  dash(c) {
+    const k = kit();
+    const orb = k.add(gloss(c.base, 0.3, 0.6));
+    const trail = k.add({ color: c.accent, rough: 0.35, coat: 0.4, emit: 0.2 });
+    const body = blend(0.2, move(sphere(0.56), [0.32, 0, 0]), capsule([0.3, 0, 0], [-0.4, 0, 0], 0.16));
+    const lines = union3(capsule([-0.95, 0.42, 0], [-0.3, 0.42, 0], 0.07), capsule([-1, 0, 0.1], [-0.55, 0, 0.1], 0.07), capsule([-0.95, -0.42, 0], [-0.3, -0.42, 0], 0.07));
+    return { solid: union3(paint(body, orb), paint(lines, trail)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+  "lucky-block"(c) {
+    const k = kit();
+    const gold = k.add(gloss(c.base, 0.35, 0.5));
+    const top = k.add(gloss(c.light, 0.35, 0.5));
+    const starM = k.add({ color: c.accent, rough: 0.3, coat: 0.5 });
+    const cube = zones(box(0.72, 0.72, 0.72, 0.12), (_x, y) => y > 0.68 ? top : gold);
+    const star = extrude2(offset2(poly2(starPts2(0, 0, 0.36, 0.16)), 0.02), 0.03, 0.015);
+    const stars = union3(move(star, [0, 0, 0.73]), move(turn(star, "y", 90), [0.73, 0, 0]));
+    return { solid: union3(cube, paint(stars, starM)), materials: k.mats, view: { yaw: 32, pitch: 26 } };
+  },
+  dog(c) {
+    const k = kit();
+    const fur = k.add(matte(c.base, 0.7, 0.06));
+    const ear = k.add(matte(c.shade, 0.7, 0.06));
+    const snout = k.add(matte(c.light, 0.7, 0.05));
+    const ink = k.add(gloss(c.accent, 0.25, 0.7));
+    const head = ellipsoid(0.72, 0.66, 0.58);
+    const ears = union3(move(turn(ellipsoid(0.2, 0.44, 0.12), "z", -12), [-0.7, 0.06, 0.02]), move(turn(ellipsoid(0.2, 0.44, 0.12), "z", 12), [0.7, 0.06, 0.02]));
+    const muzzle = move(ellipsoid(0.36, 0.28, 0.3), [0, -0.26, 0.4]);
+    const nose = move(ellipsoid(0.12, 0.09, 0.08), [0, -0.12, 0.68]);
+    const eyes = union3(move(sphere(0.08), [-0.28, 0.14, 0.52]), move(sphere(0.08), [0.28, 0.14, 0.52]));
+    return { solid: union3(paint(head, fur), paint(ears, ear), paint(muzzle, snout), paint(union3(nose, eyes), ink)), materials: k.mats, view: { yaw: 14, pitch: 6 } };
+  },
+  "banana-peel"(c) {
+    const k = kit();
+    const peel = k.add(gloss(c.base, 0.45, 0.35));
+    const inside2 = k.add(gloss(c.shade, 0.5, 0.3));
+    const tipM = k.add(matte(c.accent, 0.6, 0.05));
+    const stem = capsule([0, -0.1, 0], [0, 0.5, 0], 0.2);
+    const flap = (deg, mat) => paint(move(turn(move(ellipsoid(0.17, 0.52, 0.08), [0, -0.46, 0]), "z", deg), [0, -0.05, 0]), mat);
+    const tips = union3(move(sphere(0.1), [-0.66, -0.74, 0]), move(sphere(0.1), [0.66, -0.74, 0]), move(box(0.06, 0.12, 0.06, 0.03), [0, 0.76, 0]));
+    return { solid: union3(paint(stem, peel), flap(-45, peel), flap(45, peel), flap(0, inside2), paint(tips, tipM)), materials: k.mats, view: { yaw: 16, pitch: 14 } };
+  },
+  "chess-king"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    const crown = move(lathe(profile(smooth([[0, 0], [0.3, 0], [0.42, 0.3], [0.36, 0.38], [0, 0.38]], 3))), [0, 0.08, 0]);
+    const cross5 = union3(move(box(0.06, 0.2, 0.06, 0.02), [0, 0.68, 0]), move(box(0.17, 0.06, 0.06, 0.02), [0, 0.72, 0]));
+    return { solid: union3(chessBody(0.2, 0.1, body, band), paint(union3(crown, cross5), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  "chess-queen"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    const crown = move(lathe(profile(smooth([[0, 0], [0.26, 0], [0.42, 0.34], [0.3, 0.32], [0, 0.4]], 3))), [0, 0.06, 0]);
+    const balls = union3(around(move(sphere(0.07), [0.4, 0.44, 0]), 8), move(sphere(0.1), [0, 0.52, 0]));
+    return { solid: union3(chessBody(0.2, 0.08, body, band), paint(union3(crown, balls), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  "chess-rook"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    const slots = union3(move(box(0.7, 0.14, 0.08), [0, 0.78, 0]), move(box(0.08, 0.14, 0.7), [0, 0.78, 0]), move(cylinder(0.28, 0.2), [0, 0.86, 0]));
+    const crown = cut(move(cylinder(0.48, 0.28, 0.04), [0, 0.52, 0]), slots, band);
+    return { solid: union3(chessBody(0.3, 0.26, body, band), paint(crown, body)), materials: k.mats, view: { yaw: 24, pitch: 22 } };
+  },
+  "chess-knight"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    const eye = k.add(gloss(c.accent, 0.3, 0.6));
+    const head = move(extrude2(offset2(poly2([g2(7.6, 16.4), g2(8.2, 13.4), g2(5.4, 12.6), g2(4, 10.6), g2(5, 8.6), g2(8.4, 6.4), g2(10.4, 3.2), g2(12, 4.8), g2(14.8, 5.6), g2(17.4, 9), g2(17.8, 13.4), g2(16.6, 16.4)]), 0.04), 0.2, 0.1), [0, 0.08, 0]);
+    const eyes = union3(move(sphere(0.06), [-0.24, 0.43, 0.2]), move(sphere(0.06), [-0.24, 0.43, -0.2]));
+    return { solid: union3(chessBody(0.26, -0.3, body, band), paint(head, body), paint(eyes, eye)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
+  },
+  "chess-bishop"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    const mitre = cut(move(ellipsoid(0.3, 0.42, 0.3), [0, 0.44, 0]), move(turn(box(0.03, 0.2, 0.4), "z", -35), [0.12, 0.58, 0]), band);
+    const ball = move(sphere(0.09), [0, 0.92, 0]);
+    return { solid: union3(chessBody(0.2, 0.08, body, band), paint(union3(mitre, ball), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  "chess-pawn"(c) {
+    const k = kit();
+    const [body, band] = chessMats(k, c);
+    return { solid: union3(chessBody(0.2, -0.02, body, band), paint(move(sphere(0.32), [0, 0.32, 0]), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  prism(c) {
+    const k = kit();
+    const crystal = k.add({ color: c.base, rough: 0.12, coat: 1, emit: 0.08 });
+    const s = 0.9;
+    const planes = [];
+    for (const x of [-1, 1]) for (const y of [-0.62, 0.62]) for (const z2 of [-1, 1]) planes.push([x, y, z2, s]);
+    return { solid: paint(turn(hull(planes), "y", 22), crystal), materials: k.mats, view: { yaw: 10, pitch: 12 } };
+  },
+  barn(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.7, tex: { kind: "stripes", scale: 16, amount: 0.1, axis: "y" } });
+    const trim = k.add(matte(c.light, 0.6, 0.04));
+    const door = k.add(matte(c.accent, 0.7, 0.06));
+    const front = [g2(3.2, 10.6), g2(7, 4.8), g2(12, 3), g2(17, 4.8), g2(20.8, 10.6), g2(19.4, 21), g2(4.6, 21)];
+    const body = extrude2(poly2(front), 0.5, 0.06);
+    const edge = (a, b) => move(extrude2(seg2(a, b, 0.09), 0.53, 0.03), [0, 0, 0]);
+    const roofTrim = union3(edge(front[0], front[1]), edge(front[1], front[2]), edge(front[2], front[3]), edge(front[3], front[4]));
+    const frame = move(box(0.36, 0.4, 0.03, 0.02), [0, -0.5, 0.5]);
+    const panel = move(box(0.26, 0.34, 0.03, 0.01), [0, -0.5, 0.52]);
+    const cross5 = union3(move(turn(box(0.03, 0.4, 0.02), "z", 34), [0, -0.5, 0.55]), move(turn(box(0.03, 0.4, 0.02), "z", -34), [0, -0.5, 0.55]));
+    const loft = move(box(0.16, 0.15, 0.03, 0.02), [0, 0.38, 0.5]);
+    return { solid: union3(paint(body, wood), paint(roofTrim, trim), paint(frame, trim), paint(panel, door), paint(cross5, trim), paint(loft, trim)), materials: k.mats, view: { yaw: 24, pitch: 10 } };
+  },
+  hand(c) {
+    const k = kit();
+    const glove = k.add({ color: c.base, rough: 0.6, coat: 0.2 });
+    const cuffM = k.add(gloss(c.accent, 0.45, 0.35));
+    const palm = box(0.48, 0.42, 0.18, 0.16);
+    const fingers = union3(capsule([-0.32, 0.2, 0], [-0.4, 0.78, 0], 0.12), capsule([-0.1, 0.24, 0], [-0.1, 0.94, 0], 0.125), capsule([0.14, 0.24, 0], [0.2, 0.9, 0], 0.12), capsule([0.36, 0.14, 0], [0.5, 0.64, 0], 0.11));
+    const thumb = capsule([-0.36, -0.12, 0.02], [-0.78, 0.26, 0.04], 0.13);
+    const cuff = move(box(0.44, 0.13, 0.22, 0.08), [0, -0.56, 0]);
+    return { solid: union3(paint(blend(0.1, move(palm, [0, -0.08, 0]), fingers, thumb), glove), paint(cuff, cuffM)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  point(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
+    const fist = blend(0.12, box(0.42, 0.4, 0.28, 0.2), ...[0.18, -0.06, -0.3].map((y) => capsule([-0.36, y, 0.06], [0.1, y - 0.04, 0.12], 0.13)));
+    const finger = capsule([-0.2, 0.22, 0.06], [-0.78, 0.82, 0.06], 0.13);
+    const cuff = move(turn(box(0.2, 0.36, 0.32, 0.06), "z", 45), [0.56, -0.56, 0]);
+    return { solid: union3(paint(blend(0.1, move(fist, [0.14, -0.12, 0]), finger), skin), paint(cuff, sleeve)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  avatar(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const shirt = k.add(matte(c.accent, 0.6, 0.04));
+    const pants = k.add(matte(c.shade, 0.6, 0.04));
+    const ink = k.add({ color: c.shade, rough: 0.4 });
+    const head = move(box(0.28, 0.27, 0.26, 0.1), [0, 0.68, 0]);
+    const torso = move(box(0.42, 0.32, 0.2, 0.05), [0, 0.1, 0]);
+    const arms = union3(move(box(0.12, 0.3, 0.17, 0.05), [-0.56, 0.1, 0]), move(box(0.12, 0.3, 0.17, 0.05), [0.56, 0.1, 0]));
+    const legs = union3(move(box(0.19, 0.3, 0.19, 0.04), [-0.21, -0.52, 0]), move(box(0.19, 0.3, 0.19, 0.04), [0.21, -0.52, 0]));
+    const eyes = union3(move(sphere(0.045), [-0.1, 0.72, 0.26]), move(sphere(0.045), [0.1, 0.72, 0.26]));
+    return { solid: union3(paint(union3(head, arms), skin), paint(torso, shirt), paint(legs, pants), paint(eyes, ink)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
+  },
+  hoop(c) {
+    const k = kit();
+    const board = k.add(gloss(c.base, 0.35, 0.5));
+    const netM = k.add(matte(c.shade, 0.6, 0.03));
+    const rimM = k.add(gloss(c.accent, 0.35, 0.5));
+    const panel = move(box(0.95, 0.6, 0.05, 0.05), [0, 0.38, -0.3]);
+    const square = cut(move(box(0.32, 0.24, 0.02, 0.02), [0, 0.32, -0.24]), move(box(0.24, 0.16, 0.1), [0, 0.32, -0.24]));
+    const ring = move(torus(0.36, 0.045), [0, -0.12, 0.12]);
+    const net = union3(around(capsule([0.36, -0.12, 0], [0.2, -0.72, 0], 0.025), 10), move(torus(0.2, 0.025), [0, -0.72, 0]), move(torus(0.28, 0.025), [0, -0.42, 0]));
+    return { solid: union3(paint(panel, board), paint(square, rimM), paint(ring, rimM), paint(move(net, [0, 0, 0.12]), netM)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+  cone(c) {
+    const k = kit();
+    const green = k.add(gloss(c.base, 0.35, 0.5));
+    const shape2 = lathe(profile(smooth([[0, 0.96], [0.06, 0.9], [0.7, -0.7], [0.66, -0.82], [0, -0.84]], 3)));
+    return { solid: paint(shape2, green), materials: k.mats, view: { yaw: 18, pitch: 16 } };
+  },
+  "hay-bale"(c) {
+    const k = kit();
+    const straw = k.add({ color: c.base, rough: 0.85, tex: { kind: "stripes", scale: 22, amount: 0.16, axis: "x" } });
+    const twine = k.add(matte(c.accent, 0.7, 0.05));
+    const bale = box(0.95, 0.62, 0.55, 0.14);
+    const bands = union3(move(box(0.06, 0.64, 0.57, 0.03), [-0.42, 0, 0]), move(box(0.06, 0.64, 0.57, 0.03), [0.42, 0, 0]));
+    return { solid: union3(paint(bale, straw), paint(bands, twine)), materials: k.mats, view: { yaw: 24, pitch: 18 } };
+  },
+  rebirth(c) {
+    const k = kit();
+    const pink = k.add(gloss(c.base, 0.3, 0.6));
+    const white = k.add(gloss(c.light, 0.3, 0.6));
+    const gold = k.add(metal(c.accent, 0.3));
+    const ring = turn(torus(0.76, 0.12), "x", 90);
+    const upper = inter(ring, move(box(1.2, 0.6, 0.3), [0, 0.88, 0]));
+    const lower = inter(ring, move(box(1.2, 0.6, 0.3), [0, -0.88, 0]));
+    const head = extrude2(offset2(poly2([[0.48, 0.3], [0.98, 0.3], [0.73, -0.06]]), 0.03), 0.1, 0.05);
+    const star = sweep(offset2(poly2(starPts2(0, 0, 0.42, 0.19)), 0.03), bevel(0.04, 0.7, 0.14));
+    return { solid: union3(paint(union3(upper, head), pink), paint(union3(lower, turn(head, "z", 180)), white), paint(star, gold)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+  clapperboard(c) {
+    const k = kit();
+    const slate = k.add(gloss(c.base, 0.45, 0.3));
+    const darkM = k.add(gloss(c.shade, 0.45, 0.3));
+    const chalk = k.add(matte(c.light, 0.6, 0.03));
+    const dot2 = k.add(gloss(c.accent, 0.3, 0.6));
+    const stripes = (x, y) => Math.floor((x + y * 0.6) * 3.4 + 10) % 2 === 0 ? chalk : darkM;
+    const board = zones(move(box(0.92, 0.56, 0.07, 0.05), [0, -0.3, 0]), (x, y) => y > 0.08 ? stripes(x, y) : slate);
+    const clapper = zones(move(turn(move(box(0.92, 0.12, 0.07, 0.03), [0.92, 0, 0]), "z", 16), [-0.92, 0.42, 0]), stripes);
+    const lines = union3(move(box(0.32, 0.025, 0.01), [-0.4, -0.3, 0.075]), move(box(0.2, 0.025, 0.01), [-0.52, -0.52, 0.075]));
+    const light = move(turn(cylinder(0.09, 0.02, 0.01), "x", 90), [0.46, -0.44, 0.075]);
+    return { solid: union3(board, clapper, paint(lines, chalk), paint(light, dot2)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  helicopter(c) {
+    const k = kit();
+    const paintM = k.add(gloss(c.base, 0.3, 0.6));
+    const glass = k.add({ color: c.light, rough: 0.08, coat: 1, emit: 0.1 });
+    const steel = k.add(metal(c.accent, 0.35));
+    const cabin = move(ellipsoid(0.56, 0.48, 0.44), [-0.2, -0.06, 0]);
+    const body = zones(blend(0.12, cabin, capsule([0.2, 0.02, 0], [1, 0.22, 0], 0.1), move(box(0.03, 0.16, 0.12, 0.02), [0.98, 0.38, 0])), (x, y, z2) => x < -0.36 && y > -0.08 && z2 > -0.1 ? glass : paintM);
+    const rotor = union3(move(box(1, 0.025, 0.06, 0.02), [-0.2, 0.62, 0]), move(turn(box(1, 0.025, 0.06, 0.02), "y", 90), [-0.2, 0.62, 0]), move(cylinder(0.05, 0.12), [-0.2, 0.5, 0]));
+    const skids = union3(capsule([-0.68, -0.68, 0.28], [0.3, -0.68, 0.28], 0.04), capsule([-0.68, -0.68, -0.28], [0.3, -0.68, -0.28], 0.04), capsule([-0.4, -0.68, 0.28], [-0.36, -0.46, 0.2], 0.03), capsule([0.06, -0.68, 0.28], [0.02, -0.46, 0.2], 0.03));
+    return { solid: union3(body, paint(union3(rotor, skids), steel)), materials: k.mats, view: { yaw: 24, pitch: 14 } };
+  },
+  "thumbs-down"(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
+    const fist = blend(0.14, box(0.36, 0.42, 0.3, 0.2), ...[0.3, 0.1, -0.1, -0.3].map((y) => capsule([0.2, y, 0.05], [0.42, y, 0.05], 0.12)));
+    const thumb = capsule([-0.08, 0.3, 0.05], [0.02, 0.95, 0.05], 0.17);
+    const cuff = move(box(0.14, 0.5, 0.36, 0.06), [-0.56, -0.02, 0]);
+    return { solid: turn(union3(paint(blend(0.12, fist, thumb), skin), paint(cuff, sleeve)), "x", 180), materials: k.mats, view: { yaw: 20, pitch: 10 } };
+  },
+  team(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.35, 0.5));
+    const ink = k.add({ color: c.accent, rough: 0.5 });
+    const marks = (x, y) => {
+      const eye = (ex) => ((x - ex) / 0.1) ** 2 + ((y - 0.18) / 0.15) ** 2 < 1;
+      const smile = y < 0 && Math.abs(Math.hypot(x, y - 0.12) - 0.42) < 0.06 && Math.abs(x) < 0.36;
+      return eye(-0.3) || eye(0.3) || smile;
+    };
+    const head = zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z2) => z2 > 0.4 && marks(x, y) ? ink : skin);
+    const at2 = (x, y) => move(scale(head, 0.5), [x, y, 0]);
+    return { solid: union3(at2(-0.48, 0.48), at2(0.48, 0.48), at2(-0.48, -0.48), at2(0.48, -0.48)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  scissors(c) {
+    const k = kit();
+    const steel = k.add(metal(c.base, 0.22));
+    const grip = k.add(gloss(c.accent, 0.35, 0.5));
+    const pin = k.add(metal(c.shade, 0.3));
+    const lens = (a, b, w) => {
+      const out = [];
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const len2 = Math.hypot(dx, dy);
+      const [nx, ny] = [-dy / len2, dx / len2];
+      for (let i = 0; i <= 12; i++) out.push([a[0] + dx * i / 12 + nx * w * Math.sin(Math.PI * i / 12), a[1] + dy * i / 12 + ny * w * Math.sin(Math.PI * i / 12)]);
+      for (let i = 11; i > 0; i--) out.push([a[0] + dx * i / 12 - nx * w * Math.sin(Math.PI * i / 12), a[1] + dy * i / 12 - ny * w * Math.sin(Math.PI * i / 12)]);
+      return poly2(out);
+    };
+    const blades = union3(move(extrude2(lens(g2(13.6, 13.6), g2(2.6, 5.4), 0.17), 0.035, 0.02), [0, 0, 0.04]), move(extrude2(lens(g2(13.6, 13.6), g2(5.4, 2.6), 0.17), 0.035, 0.02), [0, 0, -0.04]));
+    const rings = union3(move(turn(torus(0.3, 0.08), "x", 90), [g2(17.4, 14.4)[0], g2(17.4, 14.4)[1], 0]), move(turn(torus(0.3, 0.08), "x", 90), [g2(14.4, 17.4)[0], g2(14.4, 17.4)[1], 0]));
+    const pivot = move(turn(cylinder(0.08, 0.1, 0.03), "x", 90), [g2(12.2, 12.2)[0], g2(12.2, 12.2)[1], 0]);
+    return { solid: union3(paint(blades, steel), paint(rings, grip), paint(pivot, pin)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
+  },
+  atom(c) {
+    const k = kit();
+    const orbit = k.add(gloss(c.base, 0.3, 0.6));
+    const core = k.add(gloss(c.accent, 0.3, 0.6));
+    const electron = k.add({ color: c.light, rough: 0.2, coat: 0.6, emit: 0.4 });
+    const ring = turn(torus(0.88, 0.045), "x", 20);
+    const orbits = union3(ring, turn(ring, "z", 60), turn(ring, "z", 120));
+    const dots = union3(move(sphere(0.08), [0.88, 0, 0]), move(sphere(0.08), [-0.44, 0.76, 0]), move(sphere(0.08), [-0.44, -0.76, 0]));
+    return { solid: union3(paint(orbits, orbit), paint(sphere(0.24), core), paint(turn(dots, "z", 15), electron)), materials: k.mats, view: { yaw: 14, pitch: 12 } };
+  },
+  // ---- stage 5 (ADR-034) ----
+  fist(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const cuffM = k.add(gloss(c.accent, 0.45, 0.35));
+    const knuckles = [-0.45, -0.15, 0.15, 0.45].map((x) => capsule([x, 0.42, 0.06], [x, 0.06, 0.26], 0.16));
+    const thumb = capsule([-0.6, -0.16, 0.3], [0.14, -0.14, 0.38], 0.14);
+    const hand = blend(0.08, box(0.6, 0.4, 0.3, 0.2), ...knuckles, thumb);
+    const cuff = move(box(0.5, 0.18, 0.32, 0.08), [0, -0.62, 0]);
+    return { solid: union3(paint(hand, skin), paint(cuff, cuffM)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+  ruby(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
+    const planes = [[0, 0, 1, 0.4], [0, 0, -1, 0.56]];
+    const sides = [[1, 0, 0.86], [-1, 0, 0.86], [0, 1, 0.76], [0, -1, 0.76], [0.707, 0.707, 1], [-0.707, 0.707, 1], [0.707, -0.707, 1], [-0.707, -0.707, 1]];
+    for (const [nx, ny, d] of sides) {
+      planes.push([nx, ny, 0, d]);
+      for (const [s, z2, tilt] of [[1, 0.04, 0.72], [-1, -0.1, 0.62]]) {
+        const [ax, ay, az] = [nx * tilt, ny * tilt, s * Math.sqrt(1 - tilt * tilt)];
+        planes.push([ax, ay, az, ax * nx * d + ay * ny * d + az * z2]);
+      }
+    }
+    return { solid: paint(hull(planes), stone), materials: k.mats, view: { yaw: 18, pitch: 20 } };
+  },
+  topaz(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.08 });
+    const facet = k.add({ color: c.shade, rough: 0.08, coat: 1, emit: 0.04 });
+    const table = k.add({ color: c.base, rough: 0.04, coat: 1, emit: 0.22 });
+    const pear = (tipY, cy, r) => {
+      const a = Math.asin(r / (cy - tipY));
+      const n2 = 28;
+      const arc2 = Array.from({ length: n2 + 1 }, (_x, i) => {
+        const t = -Math.PI / 2 + (Math.PI / 2 - a) + (2 * Math.PI - 2 * (Math.PI / 2 - a)) * i / n2;
+        return g2(12 + r * Math.cos(t), cy + r * Math.sin(t));
+      });
+      return poly2([g2(12, tipY), ...arc2]);
+    };
+    const sector = (x, y) => Math.floor((Math.atan2(y + 0.24, x) + Math.PI) / (2 * Math.PI) * 14) % 2;
+    const body = zones(sweep(offset2(pear(2.8, 14.4, 7), 0.02), bevel(0.05, 0.42, 0.24)), (x, y) => sector(x, y) === 0 ? stone : facet);
+    const top = move(extrude2(pear(8, 14.4, 3.4), 0.02, 0.01), [0, 0, 0.24]);
+    return { solid: union3(body, paint(top, table)), materials: k.mats, view: { yaw: 16, pitch: 14 } };
+  },
+  net(c) {
+    const k = kit();
+    const mesh = k.add(matte(c.base, 0.6, 0.03));
+    const rimM = k.add(metal(c.shade, 0.35));
+    const wood = k.add(matte(c.accent, 0.7, 0.06));
+    const hole = turn2(rect2(0.045, 0.045, 8e-3), 45);
+    const steps = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+    const holes = union2(...steps.flatMap((i) => steps.map((j) => move2(hole, [0.13 * i + (j % 2 === 0 ? 0 : 0.065), 0.13 * j]))));
+    const bag = cut(inter(shell(ellipsoid(0.6, 0.6, 0.9), 0.012), move(box(1, 1, 1), [0, 0, -1])), extrude2(holes, 2), mesh);
+    const rim = turn(torus(0.6, 0.05), "x", 90);
+    const head = move(scale(turn(turn(union3(paint(bag, mesh), paint(rim, rimM)), "x", -62), "y", -20), 1.35), [0.2, 0.36, 0]);
+    const handle = capsule([-0.5, 0.3, 0.1], [-1, -0.96, 0.2], 0.08);
+    return { solid: union3(head, paint(handle, wood)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+  marshmallow(c) {
+    const k = kit();
+    const soft = k.add({ color: c.base, rough: 0.75, coat: 0.1 });
+    const toast = k.add({ color: c.shade, rough: 0.7, coat: 0.1 });
+    const top = k.add({ color: c.light, rough: 0.75, coat: 0.1 });
+    const wood = k.add(matte(c.accent, 0.7, 0.06));
+    const puff = zones(move(cylinder(0.7, 0.5, 0.26), [0, 0.34, 0]), (_x, y) => y > 0.76 ? top : y < 0.1 ? toast : soft);
+    const stick = capsule([0, 0.1, 0], [0, -1, 0], 0.07);
+    return { solid: union3(puff, paint(stick, wood)), materials: k.mats, view: { yaw: 16, pitch: 22 } };
+  },
+  ore(c) {
+    const k = kit();
+    const stone = k.add(matte(c.base, 0.8, 0.12));
+    const gold = k.add({ color: c.accent, metal: 1, rough: 0.22, emit: 0.06 });
+    const rock = blend(0.25, move(ellipsoid(0.9, 0.58, 0.6), [0, -0.12, 0]), move(sphere(0.48), [-0.2, 0.3, 0.02]), move(sphere(0.38), [0.42, 0.12, -0.05]));
+    const nug = (x, y, r, a) => move(turn(turn(box(r, r, r, r * 0.25), "z", a), "x", 35), [x, y, 0.5 - r * 0.2]);
+    const nuggets = union3(nug(-0.4, -0.26, 0.17, 20), nug(0.3, 0.22, 0.14, 40), nug(0.26, -0.4, 0.12, 10));
+    return { solid: union3(paint(rock, stone), paint(nuggets, gold)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  circus(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.5, 0.3));
+    const white = k.add(gloss(c.light, 0.5, 0.3));
+    const door = k.add(matte(c.shade, 0.7, 0.04));
+    const flagM = k.add(gloss(c.accent, 0.4, 0.4));
+    const stripes = (x, _y, z2) => Math.floor((Math.atan2(z2, x) + Math.PI) / Math.PI * 6) % 2 === 0 ? red : white;
+    const tent = lathe(profile(smooth([[0, 0.92], [0.06, 0.88], [0.88, 0.1], [0.92, 0.06], [0.8, 0.04], [0.8, -0.9], [0, -0.9]], 2)));
+    const body = zones(tent, stripes);
+    const flap = move(box(0.2, 0.36, 0.1, 0.06), [0, -0.54, 0.74]);
+    const pole = capsule([0, 0.86, 0], [0, 1.12, 0], 0.025);
+    const pennant = move(extrude2(poly2([[0, 0], [0.28, -0.07], [0, -0.14]]), 0.015), [0.02, 1.12, 0]);
+    return { solid: union3(body, paint(flap, door), paint(pole, door), paint(pennant, flagM)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+  tape(c) {
+    const k = kit();
+    const tapeM = k.add({ color: c.base, rough: 0.35, metal: 0.4, tex: { kind: "grain", scale: 10, amount: 0.06 } });
+    const core = k.add(matte(c.accent, 0.8, 0.08));
+    const roll2 = turn(cut(cylinder(0.86, 0.3, 0.03), cylinder(0.5, 0.5)), "x", 90);
+    const ring = turn(cut(cylinder(0.5, 0.29), cylinder(0.38, 0.5)), "x", 90);
+    const tail = move(box(0.015, 0.56, 0.3, 0.01), [0.86, -0.56, 0]);
+    return { solid: union3(paint(union3(roll2, tail), tapeM), paint(ring, core)), materials: k.mats, view: { yaw: 34, pitch: 12 } };
+  },
+  saber(c) {
+    const k = kit();
+    const glow = k.add({ color: c.base, rough: 0.2, coat: 0.6, emit: 0.55 });
+    const steel = k.add(metal(c.accent, 0.3));
+    const ring = k.add(metal(c.shade, 0.3));
+    const [a, b, h] = [g2(10, 14), g2(19.6, 4.4), g2(4.2, 19.8)];
+    const blade = capsule([a[0], a[1], 0], [b[0], b[1], 0], 0.16);
+    const hilt = capsule([h[0], h[1], 0], [a[0] - 0.04, a[1] - 0.04, 0], 0.12);
+    const guard = capsule([a[0] - 0.28, a[1] + 0.24, 0], [a[0] + 0.28, a[1] - 0.32, 0], 0.1);
+    const pommel = move(sphere(0.14), [h[0] - 0.02, h[1] - 0.02, 0]);
+    return { solid: union3(paint(blade, glow), paint(union3(hilt, pommel), steel), paint(guard, ring)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+  bamboo(c) {
+    const k = kit();
+    const stalk = k.add(gloss(c.base, 0.4, 0.4));
+    const node2 = k.add(gloss(c.accent, 0.45, 0.3));
+    const left = move(cylinder(0.26, 0.92, 0.05), [-0.48, 0, 0]);
+    const right = move(cylinder(0.26, 0.7, 0.05), [0.42, -0.22, -0.12]);
+    const rings = union3(...[0.3, -0.34].map((y) => move(torus(0.26, 0.05), [-0.48, y, 0])), move(torus(0.26, 0.05), [0.42, -0.16, -0.12]));
+    const leaves = union3(move(turn(ellipsoid(0.42, 0.11, 0.04), "z", 35), [0.04, 0.6, 0.12]), move(turn(ellipsoid(0.26, 0.08, 0.035), "z", 55), [0.84, 0.16, -0.02]));
+    return { solid: union3(paint(union3(left, right), stalk), paint(union3(rings, leaves), node2)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+  bed(c) {
+    const k = kit();
+    const blanket = k.add({ color: c.base, rough: 0.7, coat: 0.1 });
+    const pillowM = k.add({ color: c.light, rough: 0.7, coat: 0.1 });
+    const wood = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1 } });
+    const head = move(box(0.14, 0.78, 0.52, 0.06), [-0.84, -0.04, 0]);
+    const rail = move(box(0.92, 0.16, 0.52, 0.04), [0, -0.46, 0]);
+    const legs = union3(move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, 0.42]), move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, -0.42]));
+    const cover = zones(move(box(0.78, 0.24, 0.5, 0.12), [0.08, -0.12, 0]), (x) => x < -0.24 ? pillowM : blanket);
+    const pillow = move(box(0.22, 0.12, 0.38, 0.1), [-0.52, 0.2, 0]);
+    return { solid: union3(paint(union3(head, rail, legs), wood), cover, paint(pillow, pillowM)), materials: k.mats, view: { yaw: 26, pitch: 18 } };
+  },
+  "tip-jar"(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
+    const coins = k.add({ color: c.accent, metal: 1, rough: 0.28 });
+    const lidM = k.add(metal(c.shade, 0.3));
+    const jar = zones(cylinder(0.64, 0.66, 0.22), (_x, y, z2) => y < 0.08 - 0.06 * Math.sin(Math.atan2(z2, _x) * 3) ? coins : glass);
+    const lid = cut(move(cylinder(0.56, 0.1, 0.04), [0, 0.76, 0]), move(box(0.24, 0.1, 0.04), [0, 0.86, 0]));
+    return { solid: union3(jar, paint(lid, lidM)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+  snowball(c) {
+    const k = kit();
+    const snow = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 14, amount: 0.12 } });
+    const ball = blend(0.14, sphere(0.7), move(sphere(0.3), [-0.56, 0.42, 0.06]), move(sphere(0.28), [0.2, 0.66, 0.02]), move(sphere(0.32), [0.58, -0.38, 0.04]), move(sphere(0.24), [-0.32, -0.6, 0.1]));
+    return { solid: paint(ball, snow), materials: k.mats, view: { yaw: 14, pitch: 10 } };
+  },
+  calculator(c) {
+    const k = kit();
+    const body = k.add(gloss(c.base, 0.45, 0.3));
+    const screen = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.3 });
+    const keyM = k.add(gloss(c.light, 0.4, 0.4));
+    const ink = k.add({ color: c.shade, rough: 0.5 });
+    const shell2 = box(0.74, 0.94, 0.1, 0.1);
+    const display = move(box(0.54, 0.22, 0.02, 0.02), [0, 0.54, 0.1]);
+    const digits = move(box(0.26, 0.04, 0.01), [0.14, 0.54, 0.12]);
+    const key = (x, y, h = 0.16) => move(box(0.16, h, 0.04, 0.05), [x, y, 0.1]);
+    const keys = union3(key(-0.38, 0.02), key(0, 0.02), key(-0.38, -0.42), key(0, -0.42));
+    const big = key(0.4, -0.2, 0.38);
+    return { solid: union3(paint(shell2, body), paint(display, screen), paint(digits, ink), paint(keys, keyM), paint(big, screen)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+  seeds(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.75, 0.06));
+    const crimp = k.add(matte(c.shade, 0.75, 0.06));
+    const label = k.add(matte(c.light, 0.7, 0.03));
+    const leaf = k.add(gloss(c.accent, 0.4, 0.4));
+    const packet = zones(box(0.72, 0.92, 0.09, 0.06), (_x, y) => y > 0.66 ? crimp : paper);
+    const window = move(turn(cylinder(0.52, 0.02, 0.01), "x", 90), [0, -0.16, 0.09]);
+    const soil = move(box(0.36, 0.1, 0.03, 0.04), [0, -0.46, 0.11]);
+    const sprout = union3(capsule([0, -0.44, 0.13], [0, -0.02, 0.13], 0.05), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", 30), [-0.2, 0.08, 0.13]), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", -30), [0.2, 0.14, 0.13]));
+    return { solid: union3(packet, paint(window, label), paint(soil, crimp), paint(sprout, leaf)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  tire(c) {
+    const k = kit();
+    const rubber = k.add({ color: c.base, rough: 0.8 });
+    const groove = k.add({ color: c.shade, rough: 0.85 });
+    const rim = k.add(metal(c.accent, 0.25));
+    const hubM = k.add(metal(c.shade, 0.35));
+    const tread = cut(torus(0.62, 0.32), around(move(box(0.08, 0.34, 0.05), [0.94, 0, 0]), 18), groove);
+    const wheel = cut(move(cylinder(0.46, 0.18, 0.03), [0, 0, 0]), move(cylinder(0.32, 0.1), [0, 0.16, 0]), hubM);
+    const nuts = around(move(cylinder(0.05, 0.1), [0.2, 0.2, 0]), 5);
+    const hub = cylinder(0.1, 0.26, 0.02);
+    const all = union3(paint(tread, rubber), paint(wheel, rim), paint(union3(nuts, hub), rim));
+    return { solid: turn(all, "x", 90), materials: k.mats, view: { yaw: 24, pitch: 10 } };
+  },
+  train(c) {
+    const k = kit();
+    const paintM = k.add(gloss(c.base, 0.3, 0.6));
+    const band = k.add(gloss(c.shade, 0.35, 0.5));
+    const glass = k.add({ color: c.light, rough: 0.08, coat: 1, emit: 0.15 });
+    const dark = k.add(gloss(c.accent, 0.5, 0.3));
+    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
+    const body = zones(move(box(0.7, 0.8, 0.62, 0.24), [0, 0.1, 0]), (_x, y) => y > -0.12 && y < 0.02 ? band : paintM);
+    const shield = move(box(0.52, 0.28, 0.03, 0.08), [0, 0.46, 0.61]);
+    const lamps = union3(move(sphere(0.1), [-0.4, -0.3, 0.6]), move(sphere(0.1), [0.4, -0.3, 0.6]));
+    const bogie = move(box(0.52, 0.1, 0.5, 0.04), [0, -0.8, 0]);
+    const rails = union3(capsule([-0.42, -0.94, 0.9], [-0.42, -0.94, -0.6], 0.04), capsule([0.42, -0.94, 0.9], [0.42, -0.94, -0.6], 0.04));
+    return { solid: union3(body, paint(shield, glass), paint(lamps, lamp), paint(union3(bogie, rails), dark)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+  locomotive(c) {
+    const k = kit();
+    const iron = k.add(gloss(c.base, 0.35, 0.5));
+    const cabM = k.add(gloss(c.accent, 0.35, 0.5));
+    const wheelM = k.add(metal(c.shade, 0.35));
+    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
+    const boiler = move(turn(cylinder(0.36, 0.58, 0.06), "z", 90), [-0.3, -0.06, 0]);
+    const chimney = move(lathe(profile([[0, -0.3], [0.12, -0.3], [0.12, 0.08], [0.22, 0.22], [0.22, 0.3], [0, 0.3]])), [-0.64, 0.56, 0]);
+    const dome = move(sphere(0.16), [-0.06, 0.3, 0]);
+    const cab = cut(move(box(0.34, 0.56, 0.38, 0.04), [0.6, 0.18, 0]), move(box(0.18, 0.16, 0.5), [0.62, 0.46, 0]), lamp);
+    const roof = move(box(0.42, 0.06, 0.44, 0.03), [0.6, 0.78, 0]);
+    const wheels = union3(...[-0.58, -0.04, 0.56].map((x) => move(turn(cylinder(0.26, 0.42, 0.03), "x", 90), [x, -0.66, 0])));
+    const light = move(sphere(0.11), [-0.92, 0.06, 0]);
+    return { solid: union3(paint(union3(boiler, chimney, dome, roof), iron), cab, paint(wheels, wheelM), paint(light, lamp)), materials: k.mats, view: { yaw: 26, pitch: 10 } };
+  },
+  glass(c) {
+    const k = kit();
+    const glassM = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.06 });
+    const juice = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.12 });
+    const iceM = k.add({ color: c.light, rough: 0.1, coat: 1, emit: 0.15 });
+    const body = lathe(profile([[0, -0.9], [0.5, -0.9], [0.64, 0.9], [0, 0.9]]));
+    const cup = zones(inter(shell(body, 0.035), move(box(1, 0.9, 1), [0, -0.02, 0])), (_x, y) => y < 0.28 ? juice : glassM);
+    const drink = inter(inflate(body, -0.04), move(box(1, 0.6, 1), [0, -0.32, 0]));
+    const ice = move(turn(box(0.14, 0.14, 0.14, 0.03), "y", 30), [-0.18, 0.3, 0.1]);
+    const straw = capsule([0.14, 0.1, -0.06], [0.42, 1.12, -0.06], 0.045);
+    return { solid: union3(cup, paint(drink, juice), paint(ice, iceM), paint(straw, juice)), materials: k.mats, view: { yaw: 16, pitch: 18 } };
+  },
+  "energy-drink"(c) {
+    const k = kit();
+    const can = k.add(gloss(c.base, 0.3, 0.6));
+    const tin = k.add(metal(c.light, 0.25));
+    const boltM = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.3 });
+    const bolt = poly2([g2(12.6, 5.8), g2(8.6, 12.8), g2(11.6, 12.8), g2(10.4, 18.4), g2(15.4, 10.8), g2(12.4, 10.8), g2(14.6, 5.8)]);
+    const body = zones(cylinder(0.52, 0.86, 0.08), (x, y, z2) => y > 0.74 || y < -0.74 ? tin : z2 > 0 && bolt.d(x / 0.9, y) < 0 ? boltM : can);
+    const tab = move(box(0.12, 0.02, 0.06, 0.02), [0, 0.88, 0.1]);
+    return { solid: union3(body, paint(tab, tin)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+  "water-gun"(c) {
+    const k = kit();
+    const plastic = k.add(gloss(c.base, 0.3, 0.6));
+    const dark = k.add(gloss(c.shade, 0.35, 0.5));
+    const tankM = k.add({ color: c.light, rough: 0.12, coat: 1, emit: 0.1 });
+    const water = k.add({ color: c.accent, rough: 0.1, coat: 1, emit: 0.25 });
+    const body = blend(0.08, capsule([-0.74, 0.1, 0], [0.44, 0.1, 0], 0.22), capsule([-0.46, 0, 0], [-0.64, -0.74, 0], 0.17));
+    const nozzle = move(turn(cylinder(0.1, 0.18, 0.02), "z", 90), [0.62, 0.1, 0]);
+    const trigger = capsule([-0.14, -0.14, 0], [-0.08, -0.4, 0], 0.05);
+    const tank = move(sphere(0.34), [-0.1, 0.48, 0]);
+    const cap = move(cylinder(0.09, 0.06, 0.02), [-0.1, 0.84, 0]);
+    const drops = union3(move(sphere(0.08), [0.96, 0.1, 0]), move(sphere(0.06), [0.9, 0.36, 0]));
+    return { solid: union3(paint(body, plastic), paint(union3(nozzle, trigger, cap), dark), paint(tank, tankM), paint(drops, water)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+  "paint-roller"(c) {
+    const k = kit();
+    const nap = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 14, amount: 0.1 } });
+    const steel = k.add(metal(c.accent, 0.3));
+    const grip = k.add(gloss(c.shade, 0.4, 0.4));
+    const roller = move(turn(cylinder(0.32, 0.72, 0.1), "z", 90), [-0.22, 0.62, 0]);
+    const frame = union3(capsule([0.5, 0.62, 0], [0.84, 0.62, 0], 0.04), capsule([0.84, 0.62, 0], [0.84, 0.1, 0], 0.04), capsule([0.84, 0.1, 0], [0.04, -0.06, 0], 0.04), capsule([0.04, -0.06, 0], [0.04, -0.3, 0], 0.05));
+    const handle = capsule([0.04, -0.34, 0], [0.04, -0.94, 0], 0.13);
+    return { solid: union3(paint(roller, nap), paint(frame, steel), paint(handle, grip)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  remote(c) {
+    const k = kit();
+    const body = k.add(gloss(c.base, 0.4, 0.4));
+    const keyM = k.add(gloss(c.light, 0.4, 0.4));
+    const power = k.add({ color: c.accent, rough: 0.3, coat: 0.6, emit: 0.2 });
+    const ink = k.add(gloss(c.shade, 0.4, 0.4));
+    const shell2 = box(0.4, 0.94, 0.12, 0.2);
+    const btn = (x, y, r) => move(turn(cylinder(r, 0.03, 0.02), "x", 90), [x, y, 0.12]);
+    const pad = cut(btn(0, 0.12, 0.27), move(turn(cylinder(0.1, 0.1), "x", 90), [0, 0.12, 0.14]), ink);
+    const keys = union3(btn(-0.2, -0.32, 0.09), btn(0.2, -0.32, 0.09), btn(-0.2, -0.62, 0.09), btn(0.2, -0.62, 0.09));
+    return { solid: union3(paint(shell2, body), paint(union3(pad, keys), keyM), paint(btn(0, 0.62, 0.12), power)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+  canoe(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1, axis: "y" } });
+    const rimM = k.add(gloss(c.light, 0.5, 0.3));
+    const paddleM = k.add(matte(c.accent, 0.6, 0.05));
+    const hullS = ellipsoid(1, 0.36, 0.34);
+    const hull2 = zones(inter(shell(hullS, 0.03), move(box(1.2, 0.5, 0.6), [0, -0.44, 0])), (_x, y) => y > -0.03 ? rimM : wood);
+    const seats = union3(move(box(0.05, 0.02, 0.3), [-0.3, -0.04, 0]), move(box(0.05, 0.02, 0.3), [0.3, -0.04, 0]));
+    const paddle = union3(capsule([0.5, 0.94, 0.1], [-0.1, -0.24, 0.1], 0.035), move(turn(ellipsoid(0.1, 0.26, 0.03), "z", -27), [-0.24, -0.5, 0.12]));
+    return { solid: union3(hull2, paint(seats, wood), paint(paddle, paddleM)), materials: k.mats, view: { yaw: 14, pitch: 24 } };
+  },
+  "sticky-note"(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.7, 0.04));
+    const top = k.add(matte(c.light, 0.7, 0.04));
+    const fold = k.add(matte(c.shade, 0.7, 0.04));
+    const ink = k.add({ color: c.accent, rough: 0.6 });
+    const corner2 = poly2([[0.86, -0.34], [0.86, -0.86], [0.34, -0.86]]);
+    const sheet = zones(extrude2(cut2(rect2(0.86, 0.86, 0.04), corner2), 0.05, 0.02), (_x, y) => y > 0.52 ? top : paper);
+    const flap = move(extrude2(poly2([[0.86, -0.34], [0.34, -0.34], [0.34, -0.86]]), 0.03, 0.015), [0, 0, 0.06]);
+    const lines = union3(move(box(0.54, 0.035, 0.01), [0.04, 0.22, 0.05]), move(box(0.44, 0.035, 0.01), [-0.06, -0.12, 0.05]), move(box(0.24, 0.035, 0.01), [-0.26, -0.46, 0.05]));
+    return { solid: union3(sheet, paint(flap, fold), paint(lines, ink)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+  football(c) {
+    const k = kit();
+    const leather = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 16, amount: 0.12 } });
+    const white = k.add(matte(c.accent, 0.5, 0.02));
+    const ball = zones(ellipsoid(1, 0.56, 0.56), (x) => Math.abs(Math.abs(x) - 0.66) < 0.06 ? white : leather);
+    const seam = capsule([-0.3, 0, 0.54], [0.3, 0, 0.54], 0.03);
+    const stitches = union3(...[-0.2, 0, 0.2].map((x) => move(box(0.025, 0.1, 0.03, 0.01), [x, 0, 0.54])));
+    return { solid: turn(union3(ball, paint(union3(seam, stitches), white)), "z", 45), materials: k.mats, view: { yaw: 10, pitch: 10 } };
+  },
+  bowl(c) {
+    const k = kit();
+    const glaze = k.add(gloss(c.base, 0.3, 0.6));
+    const broth = k.add({ color: c.light, rough: 0.3, coat: 0.4 });
+    const wood = k.add(matte(c.accent, 0.6, 0.05));
+    const footM = k.add(gloss(c.shade, 0.35, 0.5));
+    const shape2 = lathe(profile(smooth([[0, -0.62], [0.34, -0.62], [0.36, -0.54], [0.7, -0.3], [0.92, 0.12], [0.84, 0.12], [0.62, -0.26], [0, -0.4]], 3)));
+    const bowl = zones(shape2, (_x, y) => y < -0.5 ? footM : y > -0.2 && y < -0.12 ? broth : glaze);
+    const soup = move(cylinder(0.76, 0.02, 0.01), [0, 0, 0]);
+    const sticks = union3(capsule([0.1, 0.02, 0.12], [0.86, 0.9, -0.1], 0.035), capsule([0.2, 0.02, 0.2], [0.98, 0.78, 0.02], 0.035));
+    return { solid: union3(bowl, paint(soup, broth), paint(sticks, wood)), materials: k.mats, view: { yaw: 16, pitch: 24 } };
+  },
+  kettlebell(c) {
+    const k = kit();
+    const iron = k.add(gloss(c.base, 0.45, 0.3));
+    const label = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
+    const handle = move(turn(torus(0.36, 0.11), "x", 90), [0, 0.5, 0]);
+    const body = zones(move(sphere(0.66), [0, -0.24, 0]), (x, y, z2) => z2 > 0.3 && Math.abs(x) < 0.2 && Math.abs(y + 0.24) < 0.12 ? label : iron);
+    return { solid: union3(paint(handle, iron), body), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+  "satellite-dish"(c) {
+    const k = kit();
+    const white = k.add(gloss(c.base, 0.35, 0.5));
+    const steel = k.add(metal(c.shade, 0.35));
+    const feedM = k.add(gloss(c.accent, 0.3, 0.6));
+    const cap = move(inter(shell(sphere(1), 0.035), move(box(1.2, 1.2, 0.2), [0, 0, -0.82])), [0, 0, 0.8]);
+    const arm = capsule([0, 0, -0.18], [0, 0, 0.36], 0.03);
+    const feed = move(sphere(0.09), [0, 0, 0.42]);
+    const dish = move(turn(turn(union3(paint(cap, white), paint(arm, steel), paint(feed, feedM)), "x", -32), "y", -28), [-0.08, 0.2, 0]);
+    const post = capsule([0.1, 0, -0.1], [0.12, -0.78, -0.1], 0.06);
+    const foot = move(box(0.42, 0.06, 0.26, 0.04), [0.12, -0.84, -0.1]);
+    return { solid: union3(dish, paint(union3(post, foot), steel)), materials: k.mats, view: { yaw: 12, pitch: 12 } };
+  },
+  "tennis-ball"(c) {
+    const k = kit();
+    const felt = k.add({ color: c.base, rough: 0.9, tex: { kind: "grain", scale: 18, amount: 0.12 } });
+    const seam = k.add(matte(c.accent, 0.6, 0.02));
+    const ball = zones(sphere(0.9), (x, _y, z2) => Math.abs(x - 0.55 * z2 + 0.62) < 0.05 || Math.abs(x + 0.55 * z2 - 0.62) < 0.05 ? seam : felt);
+    return { solid: ball, materials: k.mats, view: { yaw: 10, pitch: 10 } };
+  },
+  screw(c) {
+    const k = kit();
+    const steel = k.add(metal(c.base, 0.25));
+    const dark = k.add(metal(c.shade, 0.35));
+    const head = cut(move(lathe(profile(smooth([[0, 0.5], [0.5, 0.5], [0.66, 0.6], [0.6, 0.8], [0, 0.86]], 3))), [0, 0.12, 0]), move(box(0.08, 0.16, 0.8), [0, 0.98, 0]), dark);
+    const shank = move(cylinder(0.24, 0.5), [0, 0.12, 0]);
+    const tip = move(lathe(profile([[0, -0.36], [0.24, 0.02], [0, 0.02]])), [0, -0.38, 0]);
+    const threads = union3(...[0.42, 0.18, -0.06, -0.3, -0.5].map((y) => move(turn(torus(0.25, 0.06), "z", 10), [0, y, 0])));
+    return { solid: union3(paint(union3(shank, tip, threads), steel), head), materials: k.mats, view: { yaw: 16, pitch: 18 } };
+  },
+  boomerang(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.2, tex: { kind: "stripes", scale: 14, amount: 0.08 } });
+    const stripe = k.add(gloss(c.accent, 0.4, 0.4));
+    const outline = poly2([g2(3.6, 5), g2(6.2, 3.2), g2(20.2, 5.6), g2(20.8, 8.6), g2(19.2, 10), g2(10.4, 9.2), g2(9.2, 10.4), g2(10, 19.2), g2(8.6, 20.8), g2(5.6, 20.2), g2(3.2, 6.2)]);
+    const [p, q] = [g2(16, 7.4), g2(7.4, 16)];
+    const body = zones(sweep(offset2(outline, 0.06), bevel(0.05, 0.6, 0.12)), (x, y) => Math.abs(x - p[0]) < 0.07 || Math.abs(y - q[1]) < 0.07 ? stripe : wood);
+    return { solid: body, materials: k.mats, view: { yaw: 14, pitch: 22 } };
+  },
+  toilet(c) {
+    const k = kit();
+    const china = k.add(gloss(c.base, 0.2, 0.8));
+    const seatM = k.add(gloss(c.shade, 0.3, 0.6));
+    const water = k.add({ color: c.accent, rough: 0.08, coat: 1, emit: 0.15 });
+    const tank = move(box(0.6, 0.34, 0.22, 0.08), [0, 0.6, -0.34]);
+    const bowl = move(inter(ellipsoid(0.62, 0.52, 0.56), move(box(1, 0.6, 1), [0, -0.6, 0])), [0, 0.04, 0.12]);
+    const seat = move(cut(ellipsoid(0.68, 0.07, 0.62), ellipsoid(0.46, 0.2, 0.42)), [0, 0.08, 0.12]);
+    const pool = move(ellipsoid(0.46, 0.03, 0.42), [0, 0.02, 0.12]);
+    const stand = move(box(0.26, 0.3, 0.26, 0.06), [0, -0.64, 0.08]);
+    const flush = move(box(0.1, 0.03, 0.03, 0.02), [-0.36, 0.74, -0.1]);
+    return { solid: union3(paint(union3(tank, bowl, stand), china), paint(seat, seatM), paint(pool, water), paint(flush, water)), materials: k.mats, view: { yaw: 22, pitch: 20 } };
+  },
+  galaxy(c) {
+    const k = kit();
+    const arms = k.add({ color: c.base, rough: 0.3, coat: 0.4, emit: 0.35 });
+    const core = k.add({ color: c.light, rough: 0.2, emit: 0.8 });
+    const space = k.add({ color: c.shade, rough: 0.4, coat: 0.3 });
+    const star = k.add({ color: c.accent, rough: 0.2, emit: 0.7 });
+    const arm = (a0) => {
+      const at2 = (t, side) => {
+        const a = (a0 + 250 * t) * Math.PI / 180;
+        const r = 1.6 + 7.4 * t + side * (1.9 * (1 - t) + 0.35);
+        return g2(12 + r * Math.cos(a), 12 + r * Math.sin(a));
+      };
+      return poly2([...Array.from({ length: 29 }, (_x, i) => at2(i / 28, 1)), ...Array.from({ length: 29 }, (_x, i) => at2(1 - i / 28, -1))]);
+    };
+    const g3 = (x, y, z2) => [...g2(x, y), z2];
+    const disc = turn(cylinder(0.94, 0.03, 0.02), "x", 90);
+    const spiral = move(extrude2(union2(arm(200), arm(20)), 0.04, 0.02), [0, 0, 0.04]);
+    const bulge = ellipsoid(0.32, 0.32, 0.18);
+    const stars = union3(move(sphere(0.07), g3(6.4, 16.6, 0.08)), move(sphere(0.06), g3(17.4, 6.4, 0.08)), move(sphere(0.04), g3(16.6, 16.4, 0.08)));
+    return { solid: union3(paint(disc, space), paint(spiral, arms), paint(bulge, core), paint(stars, star)), materials: k.mats, view: { yaw: 10, pitch: 24 } };
   }
 };
 var ICON_MODELS = MODELS;
@@ -51091,14 +53260,14 @@ function layerContour(l) {
 }
 function renderIcon(def, px, opts = {}) {
   const inset = opts.inset ?? 0;
-  const scale = (px - 2 * inset) / ICON_GRID;
+  const scale2 = (px - 2 * inset) / ICON_GRID;
   const band = Math.max(1, Math.round(px / 40));
   const img = newImage(px, px);
   let group;
   const flush = () => {
     if (!group) return;
     let m = fillContours(px, px, group.contours);
-    if (group.round > 0) m = dilateMask(m, group.round * scale);
+    if (group.round > 0) m = dilateMask(m, group.round * scale2);
     paintMask(img, m, group.color);
     if (opts.shade && group.shade) paintMask(img, cutMask(m, shiftMask(m, -Math.round(band * 0.4), -band)), darken(group.color, 0.78));
     group = void 0;
@@ -51107,7 +53276,7 @@ function renderIcon(def, px, opts = {}) {
     if (opts.form && l.tone) continue;
     if (l.role === "knock" || l.half !== void 0) {
       flush();
-      const m = layerMask(l, px, scale, inset);
+      const m = layerMask(l, px, scale2, inset);
       if (!m) continue;
       if (l.role !== "knock") paintMask(img, m, hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)));
       else if (opts.knock) paintMask(img, m, hexRgba(opts.knock));
@@ -51119,7 +53288,7 @@ function renderIcon(def, px, opts = {}) {
     const round = l.round ?? 0;
     if (group && (group.role !== l.role || group.round !== round)) flush();
     const shade = l.role !== "light" && minSide(l.shape) >= 2.2;
-    const scaled = transformContour(contour, scale, inset, inset);
+    const scaled = transformContour(contour, scale2, inset, inset);
     if (group) {
       group.contours.push(scaled);
       group.shade = group.shade || shade;
@@ -51130,11 +53299,11 @@ function renderIcon(def, px, opts = {}) {
   flush();
   return img;
 }
-function layerMask(l, px, scale, inset) {
+function layerMask(l, px, scale2, inset) {
   const contour = layerContour(l);
   if (contour.length === 0) return void 0;
-  const m = fillContours(px, px, [transformContour(contour, scale, inset, inset)]);
-  return l.round ? dilateMask(m, l.round * scale) : m;
+  const m = fillContours(px, px, [transformContour(contour, scale2, inset, inset)]);
+  return l.round ? dilateMask(m, l.round * scale2) : m;
 }
 function darken(c, f) {
   return { r: c.r * f, g: c.g * f, b: c.b * (f + (1 - f) * 0.25), a: c.a };
@@ -51145,14 +53314,14 @@ function minSide(s) {
   return Math.min(x1 - x0, y1 - y0);
 }
 function renderSilhouette(def, px, ink, inset) {
-  const scale = (px - 2 * inset) / ICON_GRID;
+  const scale2 = (px - 2 * inset) / ICON_GRID;
   const gap = Math.max(1, px / 128 * 3.2);
   const img = newImage(px, px);
   const color2 = hexRgba(ink);
   let prev;
   let cutBase;
   for (const l of def.raster ?? def.layers) {
-    const m = layerMask(l, px, scale, inset);
+    const m = layerMask(l, px, scale2, inset);
     if (!m) continue;
     if (l.role === "knock") {
       eraseMask(img, m);
@@ -59018,13 +61187,13 @@ function resolveSpec(spec) {
   if (spec.orient) def.orient = spec.orient;
   if (spec.cullDistance !== void 0) def.cullDistance = spec.cullDistance;
   if (spec.scalability) def.scalability = { ...def.scalability ?? {}, ...spec.scalability };
-  const scale = Math.min(20, Math.max(0.05, spec.scale ?? 1));
+  const scale2 = Math.min(20, Math.max(0.05, spec.scale ?? 1));
   const ctx = {
     palette: { ...def.palette, ...spec.palette ?? {} },
-    scale,
+    scale: scale2,
     intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
     textures: spec.textures ?? {},
-    size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v)),
+    size: scaleVec(def.size ?? [1, 1, 1], scale2).map((v) => Math.max(0.05, v)),
     generated: spec.generated ?? {},
     meshes: spec.meshes ?? {},
     previewMeshes: spec.previewMeshes === true
@@ -60848,21 +63017,21 @@ function drawShell(cv, cam, sh) {
     }
   }
 }
-function meshPoint(m, v, scale, angle) {
+function meshPoint(m, v, scale2, angle) {
   const c = Math.cos(angle);
   const s = Math.sin(angle);
-  const x = v[0] * m.size[0] * scale;
-  const y = v[1] * m.size[1] * scale;
-  const z2 = v[2] * m.size[2] * scale;
+  const x = v[0] * m.size[0] * scale2;
+  const y = v[1] * m.size[1] * scale2;
+  const z2 = v[2] * m.size[2] * scale2;
   const lx = x * c + z2 * s;
   const lz = -x * s + z2 * c;
   return add2(m.pos, add2(add2(mul3(m.frame.right, lx), mul3(m.frame.up, y)), mul3(m.frame.back, lz)));
 }
 function drawMesh(cv, cam, sm) {
-  const { m, scale, angle } = sm;
+  const { m, scale: scale2, angle } = sm;
   const alpha = clamp015(1 - sm.transparency);
-  if (alpha <= 0 || scale <= 0) return;
-  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale, angle));
+  if (alpha <= 0 || scale2 <= 0) return;
+  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale2, angle));
   const scr = pts.map((p) => project(cam, p));
   const tris = [];
   for (const tri2 of m.mesh.triangles) {
@@ -62280,7 +64449,7 @@ function composeMusic(spec) {
   const s = normalizeMusicSpec(spec);
   const profile2 = MUSIC_GENRE_PROFILES[s.genre];
   const intervals = MUSIC_MODES[s.mode];
-  const scale = intervals.map((iv) => (s.tonic + iv) % 12);
+  const scale2 = intervals.map((iv) => (s.tonic + iv) % 12);
   const at2 = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
   const rngChords = mulberry32(streamSeed(s.seed, "chords"));
   const rngMelody = mulberry32(streamSeed(s.seed, "melody"));
@@ -62357,7 +64526,7 @@ function composeMusic(spec) {
       }
     }
   }
-  const melodyPcs = profile2.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale;
+  const melodyPcs = profile2.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale2;
   const [lo, hi] = profile2.melody.range;
   const pool = [];
   for (let m = lo; m <= hi; m++) if (melodyPcs.includes(m % 12)) pool.push(m);
@@ -62449,7 +64618,7 @@ function composeMusic(spec) {
     key: s.keyName,
     tonic: s.tonic,
     mode: s.mode,
-    scale,
+    scale: scale2,
     bpm: s.bpm,
     bars: s.bars,
     beatsPerBar: BEATS_PER_BAR,
@@ -64990,7 +67159,7 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 144 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),

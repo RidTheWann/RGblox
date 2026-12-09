@@ -292,6 +292,12 @@ format (`.model.json` or Luau builder) used.
    the icons in a shop and a HUD. Expected: each reads as its object at phone size in `3d` and `render`; the anchor
    stays visible on a mid-grey panel; the paint brush points to the top left. Record any icon that reads as something
    else (ADR-034).
+8. Render the whole set at `icon_cell` 64 (`icons`: all 246 names from the dry run; `write: true`), upload it and
+   use stage-3 to stage-5 icons in a shop, a HUD and a settings screen (`caret-down`, `back`, `skip-next`, `users`,
+   `token`, `backpack`, `lucky-block`, `chess-knight`, `avatar`, `rebirth`, `net`, `ruby`, `topaz`, `kettlebell`,
+   `satellite-dish`, `galaxy`). Expected: one 1024 px sheet; each reads as its object at phone size in `3d` and
+   `render`; the net reads as a bug net, not a strainer; the topaz reads as a gem, not a drop. Record any icon that
+   reads as something else (ADR-034).
 
 ## 16. GUI styles and palettes
 
