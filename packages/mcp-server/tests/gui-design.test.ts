@@ -192,10 +192,10 @@ function recompress(png: Buffer, level: number): Buffer {
 }
 
 describe("icon set (ADR-013)", () => {
-  it("has 212 original icons: 56 one-colour system icons and 156 coloured content icons, 64 of them the core set", () => {
-    assert.equal(ICON_NAMES.length, 212);
+  it("has 246 original icons: 56 one-colour system icons and 190 coloured content icons, 64 of them the core set", () => {
+    assert.equal(ICON_NAMES.length, 246);
     assert.equal(SYSTEM_ICON_NAMES.length, 56);
-    assert.equal(CONTENT_ICON_NAMES.length, 156);
+    assert.equal(CONTENT_ICON_NAMES.length, 190);
     assert.equal(new Set(ICON_NAMES).size, ICON_NAMES.length);
     // The core set is the ADR-013 set, unchanged and first; the extended set (ADR-034) follows it.
     assert.equal(CORE_ICON_NAMES.length, 64);
@@ -449,12 +449,12 @@ describe("icon atlas", () => {
 
   it("adds extended icons only when named: the whole set fits one 64 px sheet", () => {
     const extended = ICON_NAMES.filter((n) => !CORE_ICON_NAMES.includes(n));
-    assert.equal(extended.length, 148);
+    assert.equal(extended.length, 182);
     const plan = planIconAtlas({ icons: extended.slice(0, 100), cell: 96 });
     assert.equal(plan.names.length, 100);
     assert.deepEqual(plan.size, [960, 960]);
-    assert.throws(() => planIconAtlas({ icons: [...ICON_NAMES] }), /212 icons do not fit one 1024px atlas at cell 128 \(max 64\)/);
-    assert.equal(planIconAtlas({ icons: [...ICON_NAMES], cell: 64 }).names.length, 212);
+    assert.throws(() => planIconAtlas({ icons: [...ICON_NAMES] }), /246 icons do not fit one 1024px atlas at cell 128 \(max 64\)/);
+    assert.equal(planIconAtlas({ icons: [...ICON_NAMES], cell: 64 }).names.length, 246);
   });
 
   it("writes one well-formed 24-unit SVG per icon", () => {
@@ -1142,12 +1142,12 @@ describe("icons in gui_build", () => {
     try {
       const res = parseResult(await toolCaller(dir)("gui_build", { mode: "icons" }));
       assert.equal(res.isError, false, res.summary);
-      assert.match(res.summary, /212 icons .* the 64 core ones/);
+      assert.match(res.summary, /246 icons .* the 64 core ones/);
       assert.match(res.summary, /renders 64 as a 3d atlas/);
       assert.equal(res.data.dry_run, true);
       assert.equal((res.data.system as string[]).length, 56);
-      assert.equal((res.data.content as string[]).length, 156);
-      assert.equal((res.data.extended as string[]).length, 148);
+      assert.equal((res.data.content as string[]).length, 190);
+      assert.equal((res.data.extended as string[]).length, 182);
       assert.ok((res.data.extended as string[]).includes("piggy-bank"));
       assert.deepEqual(res.data.files, { png: "assets/ui/icons/icons.png", manifest: "assets/ui/icons/icons.json", svg_dir: "assets/ui/icons/icons" });
       assert.deepEqual(res.data.atlas, { status: "not-rendered" });

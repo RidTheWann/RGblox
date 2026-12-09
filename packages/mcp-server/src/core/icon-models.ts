@@ -1968,6 +1968,440 @@ const MODELS: Record<string, Build> = {
     const dots = union(move(sphere(0.08), [0.88, 0, 0]), move(sphere(0.08), [-0.44, 0.76, 0]), move(sphere(0.08), [-0.44, -0.76, 0]));
     return { solid: union(paint(orbits, orbit), paint(sphere(0.24), core), paint(turn(dots, "z", 15), electron)), materials: k.mats, view: { yaw: 14, pitch: 12 } };
   },
+  // ---- stage 5 (ADR-034) ----
+
+  fist(c) {
+    const k = kit();
+    const skin = k.add(gloss(c.base, 0.4, 0.4));
+    const cuffM = k.add(gloss(c.accent, 0.45, 0.35));
+    const knuckles = [-0.45, -0.15, 0.15, 0.45].map((x) => capsule([x, 0.42, 0.06], [x, 0.06, 0.26], 0.16));
+    const thumb = capsule([-0.6, -0.16, 0.3], [0.14, -0.14, 0.38], 0.14);
+    const hand = blend(0.08, box(0.6, 0.4, 0.3, 0.2), ...knuckles, thumb);
+    const cuff = move(box(0.5, 0.18, 0.32, 0.08), [0, -0.62, 0]);
+    return { solid: union(paint(hand, skin), paint(cuff, cuffM)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
+  },
+
+  ruby(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
+    const planes: Array<[number, number, number, number]> = [[0, 0, 1, 0.4], [0, 0, -1, 0.56]];
+    const sides: Array<[number, number, number]> = [[1, 0, 0.86], [-1, 0, 0.86], [0, 1, 0.76], [0, -1, 0.76], [0.707, 0.707, 1.0], [-0.707, 0.707, 1.0], [0.707, -0.707, 1.0], [-0.707, -0.707, 1.0]];
+    for (const [nx, ny, d] of sides) {
+      planes.push([nx, ny, 0, d]);
+      for (const [s, z, tilt] of [[1, 0.04, 0.72], [-1, -0.1, 0.62]] as const) {
+        const [ax, ay, az] = [nx * tilt, ny * tilt, s * Math.sqrt(1 - tilt * tilt)];
+        planes.push([ax, ay, az, ax * nx * d + ay * ny * d + az * z]);
+      }
+    }
+    return { solid: paint(hull(planes), stone), materials: k.mats, view: { yaw: 18, pitch: 20 } };
+  },
+
+  topaz(c) {
+    const k = kit();
+    const stone = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.08 });
+    const facet = k.add({ color: c.shade, rough: 0.08, coat: 1, emit: 0.04 });
+    const table = k.add({ color: c.base, rough: 0.04, coat: 1, emit: 0.22 });
+    const pear = (tipY: number, cy: number, r: number) => {
+      const a = Math.asin(r / (cy - tipY));
+      const n = 28;
+      const arc = Array.from({ length: n + 1 }, (_x, i) => {
+        const t = -Math.PI / 2 + (Math.PI / 2 - a) + ((2 * Math.PI - 2 * (Math.PI / 2 - a)) * i) / n;
+        return g2(12 + r * Math.cos(t), cy + r * Math.sin(t));
+      });
+      return poly2([g2(12, tipY), ...arc]);
+    };
+    const sector = (x: number, y: number) => Math.floor(((Math.atan2(y + 0.24, x) + Math.PI) / (2 * Math.PI)) * 14) % 2;
+    const body = zones(sweep(offset2(pear(2.8, 14.4, 7), 0.02), bevel(0.05, 0.42, 0.24)), (x, y) => (sector(x, y) === 0 ? stone : facet));
+    const top = move(extrude(pear(8, 14.4, 3.4), 0.02, 0.01), [0, 0, 0.24]);
+    return { solid: union(body, paint(top, table)), materials: k.mats, view: { yaw: 16, pitch: 14 } };
+  },
+
+  net(c) {
+    const k = kit();
+    const mesh = k.add(matte(c.base, 0.6, 0.03));
+    const rimM = k.add(metal(c.shade, 0.35));
+    const wood = k.add(matte(c.accent, 0.7, 0.06));
+    const hole = turn2(rect2(0.045, 0.045, 0.008), 45);
+    const steps = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+    const holes = union2(...steps.flatMap((i) => steps.map((j) => move2(hole, [0.13 * i + (j % 2 === 0 ? 0 : 0.065), 0.13 * j]))));
+    const bag = cut(inter(shell(ellipsoid(0.6, 0.6, 0.9), 0.012), move(box(1, 1, 1), [0, 0, -1])), extrude(holes, 2), mesh);
+    const rim = turn(torus(0.6, 0.05), "x", 90);
+    const head = move(scale(turn(turn(union(paint(bag, mesh), paint(rim, rimM)), "x", -62), "y", -20), 1.35), [0.2, 0.36, 0]);
+    const handle = capsule([-0.5, 0.3, 0.1], [-1.0, -0.96, 0.2], 0.08);
+    return { solid: union(head, paint(handle, wood)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+
+  marshmallow(c) {
+    const k = kit();
+    const soft = k.add({ color: c.base, rough: 0.75, coat: 0.1 });
+    const toast = k.add({ color: c.shade, rough: 0.7, coat: 0.1 });
+    const top = k.add({ color: c.light, rough: 0.75, coat: 0.1 });
+    const wood = k.add(matte(c.accent, 0.7, 0.06));
+    const puff = zones(move(cylinder(0.7, 0.5, 0.26), [0, 0.34, 0]), (_x, y) => (y > 0.76 ? top : y < 0.1 ? toast : soft));
+    const stick = capsule([0, 0.1, 0], [0, -1.0, 0], 0.07);
+    return { solid: union(puff, paint(stick, wood)), materials: k.mats, view: { yaw: 16, pitch: 22 } };
+  },
+
+  ore(c) {
+    const k = kit();
+    const stone = k.add(matte(c.base, 0.8, 0.12));
+    const gold = k.add({ color: c.accent, metal: 1, rough: 0.22, emit: 0.06 });
+    const rock = blend(0.25, move(ellipsoid(0.9, 0.58, 0.6), [0, -0.12, 0]), move(sphere(0.48), [-0.2, 0.3, 0.02]), move(sphere(0.38), [0.42, 0.12, -0.05]));
+    const nug = (x: number, y: number, r: number, a: number) => move(turn(turn(box(r, r, r, r * 0.25), "z", a), "x", 35), [x, y, 0.5 - r * 0.2]);
+    const nuggets = union(nug(-0.4, -0.26, 0.17, 20), nug(0.3, 0.22, 0.14, 40), nug(0.26, -0.4, 0.12, 10));
+    return { solid: union(paint(rock, stone), paint(nuggets, gold)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  circus(c) {
+    const k = kit();
+    const red = k.add(gloss(c.base, 0.5, 0.3));
+    const white = k.add(gloss(c.light, 0.5, 0.3));
+    const door = k.add(matte(c.shade, 0.7, 0.04));
+    const flagM = k.add(gloss(c.accent, 0.4, 0.4));
+    const stripes = (x: number, _y: number, z: number) => (Math.floor(((Math.atan2(z, x) + Math.PI) / Math.PI) * 6) % 2 === 0 ? red : white);
+    const tent = lathe(profile(smooth([[0, 0.92], [0.06, 0.88], [0.88, 0.1], [0.92, 0.06], [0.8, 0.04], [0.8, -0.9], [0, -0.9]], 2)));
+    const body = zones(tent, stripes);
+    const flap = move(box(0.2, 0.36, 0.1, 0.06), [0, -0.54, 0.74]);
+    const pole = capsule([0, 0.86, 0], [0, 1.12, 0], 0.025);
+    const pennant = move(extrude(poly2([[0, 0], [0.28, -0.07], [0, -0.14]]), 0.015), [0.02, 1.12, 0]);
+    return { solid: union(body, paint(flap, door), paint(pole, door), paint(pennant, flagM)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
+  },
+
+  tape(c) {
+    const k = kit();
+    const tapeM = k.add({ color: c.base, rough: 0.35, metal: 0.4, tex: { kind: "grain", scale: 10, amount: 0.06 } });
+    const core = k.add(matte(c.accent, 0.8, 0.08));
+    const roll = turn(cut(cylinder(0.86, 0.3, 0.03), cylinder(0.5, 0.5)), "x", 90);
+    const ring = turn(cut(cylinder(0.5, 0.29), cylinder(0.38, 0.5)), "x", 90);
+    const tail = move(box(0.015, 0.56, 0.3, 0.01), [0.86, -0.56, 0]);
+    return { solid: union(paint(union(roll, tail), tapeM), paint(ring, core)), materials: k.mats, view: { yaw: 34, pitch: 12 } };
+  },
+
+  saber(c) {
+    const k = kit();
+    const glow = k.add({ color: c.base, rough: 0.2, coat: 0.6, emit: 0.55 });
+    const steel = k.add(metal(c.accent, 0.3));
+    const ring = k.add(metal(c.shade, 0.3));
+    const [a, b, h] = [g2(10, 14), g2(19.6, 4.4), g2(4.2, 19.8)];
+    const blade = capsule([a[0], a[1], 0], [b[0], b[1], 0], 0.16);
+    const hilt = capsule([h[0], h[1], 0], [a[0] - 0.04, a[1] - 0.04, 0], 0.12);
+    const guard = capsule([a[0] - 0.28, a[1] + 0.24, 0], [a[0] + 0.28, a[1] - 0.32, 0], 0.1);
+    const pommel = move(sphere(0.14), [h[0] - 0.02, h[1] - 0.02, 0]);
+    return { solid: union(paint(blade, glow), paint(union(hilt, pommel), steel), paint(guard, ring)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+
+  bamboo(c) {
+    const k = kit();
+    const stalk = k.add(gloss(c.base, 0.4, 0.4));
+    const node = k.add(gloss(c.accent, 0.45, 0.3));
+    const left = move(cylinder(0.26, 0.92, 0.05), [-0.48, 0, 0]);
+    const right = move(cylinder(0.26, 0.7, 0.05), [0.42, -0.22, -0.12]);
+    const rings = union(...[0.3, -0.34].map((y) => move(torus(0.26, 0.05), [-0.48, y, 0])), move(torus(0.26, 0.05), [0.42, -0.16, -0.12]));
+    const leaves = union(move(turn(ellipsoid(0.42, 0.11, 0.04), "z", 35), [0.04, 0.6, 0.12]), move(turn(ellipsoid(0.26, 0.08, 0.035), "z", 55), [0.84, 0.16, -0.02]));
+    return { solid: union(paint(union(left, right), stalk), paint(union(rings, leaves), node)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+
+  bed(c) {
+    const k = kit();
+    const blanket = k.add({ color: c.base, rough: 0.7, coat: 0.1 });
+    const pillowM = k.add({ color: c.light, rough: 0.7, coat: 0.1 });
+    const wood = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1 } });
+    const head = move(box(0.14, 0.78, 0.52, 0.06), [-0.84, -0.04, 0]);
+    const rail = move(box(0.92, 0.16, 0.52, 0.04), [0, -0.46, 0]);
+    const legs = union(move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, 0.42]), move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, -0.42]));
+    const cover = zones(move(box(0.78, 0.24, 0.5, 0.12), [0.08, -0.12, 0]), (x) => (x < -0.24 ? pillowM : blanket));
+    const pillow = move(box(0.22, 0.12, 0.38, 0.1), [-0.52, 0.2, 0]);
+    return { solid: union(paint(union(head, rail, legs), wood), cover, paint(pillow, pillowM)), materials: k.mats, view: { yaw: 26, pitch: 18 } };
+  },
+
+  "tip-jar"(c) {
+    const k = kit();
+    const glass = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
+    const coins = k.add({ color: c.accent, metal: 1, rough: 0.28 });
+    const lidM = k.add(metal(c.shade, 0.3));
+    const jar = zones(cylinder(0.64, 0.66, 0.22), (_x, y, z) => (y < 0.08 - 0.06 * Math.sin(Math.atan2(z, _x) * 3) ? coins : glass));
+    const lid = cut(move(cylinder(0.56, 0.1, 0.04), [0, 0.76, 0]), move(box(0.24, 0.1, 0.04), [0, 0.86, 0]));
+    return { solid: union(jar, paint(lid, lidM)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+
+  snowball(c) {
+    const k = kit();
+    const snow = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 14, amount: 0.12 } });
+    const ball = blend(0.14, sphere(0.7), move(sphere(0.3), [-0.56, 0.42, 0.06]), move(sphere(0.28), [0.2, 0.66, 0.02]), move(sphere(0.32), [0.58, -0.38, 0.04]), move(sphere(0.24), [-0.32, -0.6, 0.1]));
+    return { solid: paint(ball, snow), materials: k.mats, view: { yaw: 14, pitch: 10 } };
+  },
+
+  calculator(c) {
+    const k = kit();
+    const body = k.add(gloss(c.base, 0.45, 0.3));
+    const screen = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.3 });
+    const keyM = k.add(gloss(c.light, 0.4, 0.4));
+    const ink = k.add({ color: c.shade, rough: 0.5 });
+    const shell = box(0.74, 0.94, 0.1, 0.1);
+    const display = move(box(0.54, 0.22, 0.02, 0.02), [0, 0.54, 0.1]);
+    const digits = move(box(0.26, 0.04, 0.01), [0.14, 0.54, 0.12]);
+    const key = (x: number, y: number, h = 0.16) => move(box(0.16, h, 0.04, 0.05), [x, y, 0.1]);
+    const keys = union(key(-0.38, 0.02), key(0, 0.02), key(-0.38, -0.42), key(0, -0.42));
+    const big = key(0.4, -0.2, 0.38);
+    return { solid: union(paint(shell, body), paint(display, screen), paint(digits, ink), paint(keys, keyM), paint(big, screen)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
+  },
+
+  seeds(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.75, 0.06));
+    const crimp = k.add(matte(c.shade, 0.75, 0.06));
+    const label = k.add(matte(c.light, 0.7, 0.03));
+    const leaf = k.add(gloss(c.accent, 0.4, 0.4));
+    const packet = zones(box(0.72, 0.92, 0.09, 0.06), (_x, y) => (y > 0.66 ? crimp : paper));
+    const window = move(turn(cylinder(0.52, 0.02, 0.01), "x", 90), [0, -0.16, 0.09]);
+    const soil = move(box(0.36, 0.1, 0.03, 0.04), [0, -0.46, 0.11]);
+    const sprout = union(capsule([0, -0.44, 0.13], [0, -0.02, 0.13], 0.05), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", 30), [-0.2, 0.08, 0.13]), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", -30), [0.2, 0.14, 0.13]));
+    return { solid: union(packet, paint(window, label), paint(soil, crimp), paint(sprout, leaf)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+
+  tire(c) {
+    const k = kit();
+    const rubber = k.add({ color: c.base, rough: 0.8 });
+    const groove = k.add({ color: c.shade, rough: 0.85 });
+    const rim = k.add(metal(c.accent, 0.25));
+    const hubM = k.add(metal(c.shade, 0.35));
+    const tread = cut(torus(0.62, 0.32), around(move(box(0.08, 0.34, 0.05), [0.94, 0, 0]), 18), groove);
+    const wheel = cut(move(cylinder(0.46, 0.18, 0.03), [0, 0, 0]), move(cylinder(0.32, 0.1), [0, 0.16, 0]), hubM);
+    const nuts = around(move(cylinder(0.05, 0.1), [0.2, 0.2, 0]), 5);
+    const hub = cylinder(0.1, 0.26, 0.02);
+    const all = union(paint(tread, rubber), paint(wheel, rim), paint(union(nuts, hub), rim));
+    return { solid: turn(all, "x", 90), materials: k.mats, view: { yaw: 24, pitch: 10 } };
+  },
+
+  train(c) {
+    const k = kit();
+    const paintM = k.add(gloss(c.base, 0.3, 0.6));
+    const band = k.add(gloss(c.shade, 0.35, 0.5));
+    const glass = k.add({ color: c.light, rough: 0.08, coat: 1, emit: 0.15 });
+    const dark = k.add(gloss(c.accent, 0.5, 0.3));
+    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
+    const body = zones(move(box(0.7, 0.8, 0.62, 0.24), [0, 0.1, 0]), (_x, y) => (y > -0.12 && y < 0.02 ? band : paintM));
+    const shield = move(box(0.52, 0.28, 0.03, 0.08), [0, 0.46, 0.61]);
+    const lamps = union(move(sphere(0.1), [-0.4, -0.3, 0.6]), move(sphere(0.1), [0.4, -0.3, 0.6]));
+    const bogie = move(box(0.52, 0.1, 0.5, 0.04), [0, -0.8, 0]);
+    const rails = union(capsule([-0.42, -0.94, 0.9], [-0.42, -0.94, -0.6], 0.04), capsule([0.42, -0.94, 0.9], [0.42, -0.94, -0.6], 0.04));
+    return { solid: union(body, paint(shield, glass), paint(lamps, lamp), paint(union(bogie, rails), dark)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
+  },
+
+  locomotive(c) {
+    const k = kit();
+    const iron = k.add(gloss(c.base, 0.35, 0.5));
+    const cabM = k.add(gloss(c.accent, 0.35, 0.5));
+    const wheelM = k.add(metal(c.shade, 0.35));
+    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
+    const boiler = move(turn(cylinder(0.36, 0.58, 0.06), "z", 90), [-0.3, -0.06, 0]);
+    const chimney = move(lathe(profile([[0, -0.3], [0.12, -0.3], [0.12, 0.08], [0.22, 0.22], [0.22, 0.3], [0, 0.3]])), [-0.64, 0.56, 0]);
+    const dome = move(sphere(0.16), [-0.06, 0.3, 0]);
+    const cab = cut(move(box(0.34, 0.56, 0.38, 0.04), [0.6, 0.18, 0]), move(box(0.18, 0.16, 0.5), [0.62, 0.46, 0]), lamp);
+    const roof = move(box(0.42, 0.06, 0.44, 0.03), [0.6, 0.78, 0]);
+    const wheels = union(...[-0.58, -0.04, 0.56].map((x) => move(turn(cylinder(0.26, 0.42, 0.03), "x", 90), [x, -0.66, 0])));
+    const light = move(sphere(0.11), [-0.92, 0.06, 0]);
+    return { solid: union(paint(union(boiler, chimney, dome, roof), iron), cab, paint(wheels, wheelM), paint(light, lamp)), materials: k.mats, view: { yaw: 26, pitch: 10 } };
+  },
+
+  glass(c) {
+    const k = kit();
+    const glassM = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.06 });
+    const juice = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.12 });
+    const iceM = k.add({ color: c.light, rough: 0.1, coat: 1, emit: 0.15 });
+    const body = lathe(profile([[0, -0.9], [0.5, -0.9], [0.64, 0.9], [0, 0.9]]));
+    const cup = zones(inter(shell(body, 0.035), move(box(1, 0.9, 1), [0, -0.02, 0])), (_x, y) => (y < 0.28 ? juice : glassM));
+    const drink = inter(inflate(body, -0.04), move(box(1, 0.6, 1), [0, -0.32, 0]));
+    const ice = move(turn(box(0.14, 0.14, 0.14, 0.03), "y", 30), [-0.18, 0.3, 0.1]);
+    const straw = capsule([0.14, 0.1, -0.06], [0.42, 1.12, -0.06], 0.045);
+    return { solid: union(cup, paint(drink, juice), paint(ice, iceM), paint(straw, juice)), materials: k.mats, view: { yaw: 16, pitch: 18 } };
+  },
+
+  "energy-drink"(c) {
+    const k = kit();
+    const can = k.add(gloss(c.base, 0.3, 0.6));
+    const tin = k.add(metal(c.light, 0.25));
+    const boltM = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.3 });
+    const bolt = poly2([g2(12.6, 5.8), g2(8.6, 12.8), g2(11.6, 12.8), g2(10.4, 18.4), g2(15.4, 10.8), g2(12.4, 10.8), g2(14.6, 5.8)]);
+    const body = zones(cylinder(0.52, 0.86, 0.08), (x, y, z) => (y > 0.74 || y < -0.74 ? tin : z > 0 && bolt.d(x / 0.9, y) < 0 ? boltM : can));
+    const tab = move(box(0.12, 0.02, 0.06, 0.02), [0, 0.88, 0.1]);
+    return { solid: union(body, paint(tab, tin)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+
+  "water-gun"(c) {
+    const k = kit();
+    const plastic = k.add(gloss(c.base, 0.3, 0.6));
+    const dark = k.add(gloss(c.shade, 0.35, 0.5));
+    const tankM = k.add({ color: c.light, rough: 0.12, coat: 1, emit: 0.1 });
+    const water = k.add({ color: c.accent, rough: 0.1, coat: 1, emit: 0.25 });
+    const body = blend(0.08, capsule([-0.74, 0.1, 0], [0.44, 0.1, 0], 0.22), capsule([-0.46, 0, 0], [-0.64, -0.74, 0], 0.17));
+    const nozzle = move(turn(cylinder(0.1, 0.18, 0.02), "z", 90), [0.62, 0.1, 0]);
+    const trigger = capsule([-0.14, -0.14, 0], [-0.08, -0.4, 0], 0.05);
+    const tank = move(sphere(0.34), [-0.1, 0.48, 0]);
+    const cap = move(cylinder(0.09, 0.06, 0.02), [-0.1, 0.84, 0]);
+    const drops = union(move(sphere(0.08), [0.96, 0.1, 0]), move(sphere(0.06), [0.9, 0.36, 0]));
+    return { solid: union(paint(body, plastic), paint(union(nozzle, trigger, cap), dark), paint(tank, tankM), paint(drops, water)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
+  },
+
+  "paint-roller"(c) {
+    const k = kit();
+    const nap = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 14, amount: 0.1 } });
+    const steel = k.add(metal(c.accent, 0.3));
+    const grip = k.add(gloss(c.shade, 0.4, 0.4));
+    const roller = move(turn(cylinder(0.32, 0.72, 0.1), "z", 90), [-0.22, 0.62, 0]);
+    const frame = union(capsule([0.5, 0.62, 0], [0.84, 0.62, 0], 0.04), capsule([0.84, 0.62, 0], [0.84, 0.1, 0], 0.04), capsule([0.84, 0.1, 0], [0.04, -0.06, 0], 0.04), capsule([0.04, -0.06, 0], [0.04, -0.3, 0], 0.05));
+    const handle = capsule([0.04, -0.34, 0], [0.04, -0.94, 0], 0.13);
+    return { solid: union(paint(roller, nap), paint(frame, steel), paint(handle, grip)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  remote(c) {
+    const k = kit();
+    const body = k.add(gloss(c.base, 0.4, 0.4));
+    const keyM = k.add(gloss(c.light, 0.4, 0.4));
+    const power = k.add({ color: c.accent, rough: 0.3, coat: 0.6, emit: 0.2 });
+    const ink = k.add(gloss(c.shade, 0.4, 0.4));
+    const shell = box(0.4, 0.94, 0.12, 0.2);
+    const btn = (x: number, y: number, r: number) => move(turn(cylinder(r, 0.03, 0.02), "x", 90), [x, y, 0.12]);
+    const pad = cut(btn(0, 0.12, 0.27), move(turn(cylinder(0.1, 0.1), "x", 90), [0, 0.12, 0.14]), ink);
+    const keys = union(btn(-0.2, -0.32, 0.09), btn(0.2, -0.32, 0.09), btn(-0.2, -0.62, 0.09), btn(0.2, -0.62, 0.09));
+    return { solid: union(paint(shell, body), paint(union(pad, keys), keyM), paint(btn(0, 0.62, 0.12), power)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
+  },
+
+  canoe(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1, axis: "y" } });
+    const rimM = k.add(gloss(c.light, 0.5, 0.3));
+    const paddleM = k.add(matte(c.accent, 0.6, 0.05));
+    const hullS = ellipsoid(1.0, 0.36, 0.34);
+    const hull = zones(inter(shell(hullS, 0.03), move(box(1.2, 0.5, 0.6), [0, -0.44, 0])), (_x, y) => (y > -0.03 ? rimM : wood));
+    const seats = union(move(box(0.05, 0.02, 0.3), [-0.3, -0.04, 0]), move(box(0.05, 0.02, 0.3), [0.3, -0.04, 0]));
+    const paddle = union(capsule([0.5, 0.94, 0.1], [-0.1, -0.24, 0.1], 0.035), move(turn(ellipsoid(0.1, 0.26, 0.03), "z", -27), [-0.24, -0.5, 0.12]));
+    return { solid: union(hull, paint(seats, wood), paint(paddle, paddleM)), materials: k.mats, view: { yaw: 14, pitch: 24 } };
+  },
+
+  "sticky-note"(c) {
+    const k = kit();
+    const paper = k.add(matte(c.base, 0.7, 0.04));
+    const top = k.add(matte(c.light, 0.7, 0.04));
+    const fold = k.add(matte(c.shade, 0.7, 0.04));
+    const ink = k.add({ color: c.accent, rough: 0.6 });
+    const corner = poly2([[0.86, -0.34], [0.86, -0.86], [0.34, -0.86]]);
+    const sheet = zones(extrude(cut2(rect2(0.86, 0.86, 0.04), corner), 0.05, 0.02), (_x, y) => (y > 0.52 ? top : paper));
+    const flap = move(extrude(poly2([[0.86, -0.34], [0.34, -0.34], [0.34, -0.86]]), 0.03, 0.015), [0, 0, 0.06]);
+    const lines = union(move(box(0.54, 0.035, 0.01), [0.04, 0.22, 0.05]), move(box(0.44, 0.035, 0.01), [-0.06, -0.12, 0.05]), move(box(0.24, 0.035, 0.01), [-0.26, -0.46, 0.05]));
+    return { solid: union(sheet, paint(flap, fold), paint(lines, ink)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
+  },
+
+  football(c) {
+    const k = kit();
+    const leather = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 16, amount: 0.12 } });
+    const white = k.add(matte(c.accent, 0.5, 0.02));
+    const ball = zones(ellipsoid(1.0, 0.56, 0.56), (x) => (Math.abs(Math.abs(x) - 0.66) < 0.06 ? white : leather));
+    const seam = capsule([-0.3, 0, 0.54], [0.3, 0, 0.54], 0.03);
+    const stitches = union(...[-0.2, 0, 0.2].map((x) => move(box(0.025, 0.1, 0.03, 0.01), [x, 0, 0.54])));
+    return { solid: turn(union(ball, paint(union(seam, stitches), white)), "z", 45), materials: k.mats, view: { yaw: 10, pitch: 10 } };
+  },
+
+  bowl(c) {
+    const k = kit();
+    const glaze = k.add(gloss(c.base, 0.3, 0.6));
+    const broth = k.add({ color: c.light, rough: 0.3, coat: 0.4 });
+    const wood = k.add(matte(c.accent, 0.6, 0.05));
+    const footM = k.add(gloss(c.shade, 0.35, 0.5));
+    const shape = lathe(profile(smooth([[0, -0.62], [0.34, -0.62], [0.36, -0.54], [0.7, -0.3], [0.92, 0.12], [0.84, 0.12], [0.62, -0.26], [0, -0.4]], 3)));
+    const bowl = zones(shape, (_x, y) => (y < -0.5 ? footM : y > -0.2 && y < -0.12 ? broth : glaze));
+    const soup = move(cylinder(0.76, 0.02, 0.01), [0, 0, 0]);
+    const sticks = union(capsule([0.1, 0.02, 0.12], [0.86, 0.9, -0.1], 0.035), capsule([0.2, 0.02, 0.2], [0.98, 0.78, 0.02], 0.035));
+    return { solid: union(bowl, paint(soup, broth), paint(sticks, wood)), materials: k.mats, view: { yaw: 16, pitch: 24 } };
+  },
+
+  kettlebell(c) {
+    const k = kit();
+    const iron = k.add(gloss(c.base, 0.45, 0.3));
+    const label = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
+    const handle = move(turn(torus(0.36, 0.11), "x", 90), [0, 0.5, 0]);
+    const body = zones(move(sphere(0.66), [0, -0.24, 0]), (x, y, z) => (z > 0.3 && Math.abs(x) < 0.2 && Math.abs(y + 0.24) < 0.12 ? label : iron));
+    return { solid: union(paint(handle, iron), body), materials: k.mats, view: { yaw: 16, pitch: 10 } };
+  },
+
+  "satellite-dish"(c) {
+    const k = kit();
+    const white = k.add(gloss(c.base, 0.35, 0.5));
+    const steel = k.add(metal(c.shade, 0.35));
+    const feedM = k.add(gloss(c.accent, 0.3, 0.6));
+    const cap = move(inter(shell(sphere(1), 0.035), move(box(1.2, 1.2, 0.2), [0, 0, -0.82])), [0, 0, 0.8]);
+    const arm = capsule([0, 0, -0.18], [0, 0, 0.36], 0.03);
+    const feed = move(sphere(0.09), [0, 0, 0.42]);
+    const dish = move(turn(turn(union(paint(cap, white), paint(arm, steel), paint(feed, feedM)), "x", -32), "y", -28), [-0.08, 0.2, 0]);
+    const post = capsule([0.1, 0.0, -0.1], [0.12, -0.78, -0.1], 0.06);
+    const foot = move(box(0.42, 0.06, 0.26, 0.04), [0.12, -0.84, -0.1]);
+    return { solid: union(dish, paint(union(post, foot), steel)), materials: k.mats, view: { yaw: 12, pitch: 12 } };
+  },
+
+  "tennis-ball"(c) {
+    const k = kit();
+    const felt = k.add({ color: c.base, rough: 0.9, tex: { kind: "grain", scale: 18, amount: 0.12 } });
+    const seam = k.add(matte(c.accent, 0.6, 0.02));
+    const ball = zones(sphere(0.9), (x, _y, z) => (Math.abs(x - 0.55 * z + 0.62) < 0.05 || Math.abs(x + 0.55 * z - 0.62) < 0.05 ? seam : felt));
+    return { solid: ball, materials: k.mats, view: { yaw: 10, pitch: 10 } };
+  },
+
+  screw(c) {
+    const k = kit();
+    const steel = k.add(metal(c.base, 0.25));
+    const dark = k.add(metal(c.shade, 0.35));
+    const head = cut(move(lathe(profile(smooth([[0, 0.5], [0.5, 0.5], [0.66, 0.6], [0.6, 0.8], [0, 0.86]], 3))), [0, 0.12, 0]), move(box(0.08, 0.16, 0.8), [0, 0.98, 0]), dark);
+    const shank = move(cylinder(0.24, 0.5), [0, 0.12, 0]);
+    const tip = move(lathe(profile([[0, -0.36], [0.24, 0.02], [0, 0.02]])), [0, -0.38, 0]);
+    const threads = union(...[0.42, 0.18, -0.06, -0.3, -0.5].map((y) => move(turn(torus(0.25, 0.06), "z", 10), [0, y, 0])));
+    return { solid: union(paint(union(shank, tip, threads), steel), head), materials: k.mats, view: { yaw: 16, pitch: 18 } };
+  },
+
+  boomerang(c) {
+    const k = kit();
+    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.2, tex: { kind: "stripes", scale: 14, amount: 0.08 } });
+    const stripe = k.add(gloss(c.accent, 0.4, 0.4));
+    const outline = poly2([g2(3.6, 5), g2(6.2, 3.2), g2(20.2, 5.6), g2(20.8, 8.6), g2(19.2, 10), g2(10.4, 9.2), g2(9.2, 10.4), g2(10, 19.2), g2(8.6, 20.8), g2(5.6, 20.2), g2(3.2, 6.2)]);
+    const [p, q] = [g2(16, 7.4), g2(7.4, 16)];
+    const body = zones(sweep(offset2(outline, 0.06), bevel(0.05, 0.6, 0.12)), (x, y) => (Math.abs(x - p[0]) < 0.07 || Math.abs(y - q[1]) < 0.07 ? stripe : wood));
+    return { solid: body, materials: k.mats, view: { yaw: 14, pitch: 22 } };
+  },
+
+  toilet(c) {
+    const k = kit();
+    const china = k.add(gloss(c.base, 0.2, 0.8));
+    const seatM = k.add(gloss(c.shade, 0.3, 0.6));
+    const water = k.add({ color: c.accent, rough: 0.08, coat: 1, emit: 0.15 });
+    const tank = move(box(0.6, 0.34, 0.22, 0.08), [0, 0.6, -0.34]);
+    const bowl = move(inter(ellipsoid(0.62, 0.52, 0.56), move(box(1, 0.6, 1), [0, -0.6, 0])), [0, 0.04, 0.12]);
+    const seat = move(cut(ellipsoid(0.68, 0.07, 0.62), ellipsoid(0.46, 0.2, 0.42)), [0, 0.08, 0.12]);
+    const pool = move(ellipsoid(0.46, 0.03, 0.42), [0, 0.02, 0.12]);
+    const stand = move(box(0.26, 0.3, 0.26, 0.06), [0, -0.64, 0.08]);
+    const flush = move(box(0.1, 0.03, 0.03, 0.02), [-0.36, 0.74, -0.1]);
+    return { solid: union(paint(union(tank, bowl, stand), china), paint(seat, seatM), paint(pool, water), paint(flush, water)), materials: k.mats, view: { yaw: 22, pitch: 20 } };
+  },
+
+  galaxy(c) {
+    const k = kit();
+    const arms = k.add({ color: c.base, rough: 0.3, coat: 0.4, emit: 0.35 });
+    const core = k.add({ color: c.light, rough: 0.2, emit: 0.8 });
+    const space = k.add({ color: c.shade, rough: 0.4, coat: 0.3 });
+    const star = k.add({ color: c.accent, rough: 0.2, emit: 0.7 });
+    const arm = (a0: number) => {
+      const at = (t: number, side: number) => {
+        const a = ((a0 + 250 * t) * Math.PI) / 180;
+        const r = 1.6 + 7.4 * t + side * (1.9 * (1 - t) + 0.35);
+        return g2(12 + r * Math.cos(a), 12 + r * Math.sin(a));
+      };
+      return poly2([...Array.from({ length: 29 }, (_x, i) => at(i / 28, 1)), ...Array.from({ length: 29 }, (_x, i) => at(1 - i / 28, -1))]);
+    };
+    const g3 = (x: number, y: number, z: number): [number, number, number] => [...g2(x, y), z];
+    const disc = turn(cylinder(0.94, 0.03, 0.02), "x", 90);
+    const spiral = move(extrude(union2(arm(200), arm(20)), 0.04, 0.02), [0, 0, 0.04]);
+    const bulge = ellipsoid(0.32, 0.32, 0.18);
+    const stars = union(move(sphere(0.07), g3(6.4, 16.6, 0.08)), move(sphere(0.06), g3(17.4, 6.4, 0.08)), move(sphere(0.04), g3(16.6, 16.4, 0.08)));
+    return { solid: union(paint(disc, space), paint(spiral, arms), paint(bulge, core), paint(stars, star)), materials: k.mats, view: { yaw: 10, pitch: 24 } };
+  },
 };
 
 /** Hand-built 3D models of the content icons, by icon name. */
