@@ -34,6 +34,7 @@ Nothing to configure. Start a new session in your game folder and say "check my 
 - **Claude Code**: `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest`
 - **Google Antigravity**: `/init`, `/push`, `/pull`, `/selftest`
 - **Token-Saver Shorthands** (`compact_prompt`): `c:` (`/code`), `e:` (`/explain`), `f:` (`/fix`), `r:` (`/review`), `v:` (`/verify`), `p:` (`/push`), `d:` (`/doctor`), `3d:` (`/model`), `ui:` (`/ui`), `w:` (`/world`), `a:` (`/anim`), `fx:` (`/vfx`).
+  When a builder shorthand fits one of `token-saver`'s recipes, the build call comes first: same files, grade A and gates, fewer steps.
 
 ## When RGblox asks, and when it hands off
 

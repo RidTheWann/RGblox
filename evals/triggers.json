@@ -328,14 +328,17 @@
         "e: what does RunContext Client do?",
         "/code rate limiter module in Luau",
         "Keep answers short with no preamble to save tokens.",
-        "Load only the datastores reference doc on demand without loading all skills."
+        "Load only the datastores reference doc on demand without loading all skills.",
+        "Quick one: build a fantasy-themed shop screen for my game, just write the files.",
+        "Fast please: a snowy peaks world with arctic lighting and terrain for my map."
       ],
       "should_not_trigger": [
         "Write a detailed multi-page architecture design doc for our RPG.",
         "/rgblox:push",
         "Check whether my RGblox setup is healthy.",
         "Run my playtest scenarios in Studio.",
-        "Pull my scripts from Roblox Studio."
+        "Pull my scripts from Roblox Studio.",
+        "Design a custom inventory screen with drag-and-drop slots for my RPG with me, step by step."
       ]
     },
     "modeling-3d": {

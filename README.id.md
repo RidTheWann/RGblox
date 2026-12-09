@@ -276,6 +276,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - Skema tool MCP satu baris, `<rgblox_rules>` ringkas, dan `skill_load` sesuai kebutuhan (memuat dokumen skill dan referensi tanpa frontmatter).
 - 13 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
 - Diukur, bukan ditebak: `scripts/token-bench.mjs` menghitung konteks tetap dan tiga belas tugas terskrip lewat MCP sungguhan, dan `tests/token-budget.test.ts` gagal bila salah satunya melewati anggaran yang tercatat ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). Daftar tool 6,4 % lebih kecil dari sebelumnya, dengan skema yang sama.
+- Jalur cepat untuk build rutin ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): bila permintaan `ui:`, `3d:`, `w:`, `a:` atau `fx:` cocok dengan salah satu resep skill, atau Anda meminta build rutin dengan cepat, panggilan build menjadi yang pertama, tanpa skill builder, rencana, atau dry run. File yang ditulis sama persis byte demi byte, setiap resep bernilai A (teruji) dan setiap gerbang tetap berlaku; secara offline 2 panggilan, bukan 4 atau 5. Plugin tidak bisa menurunkan effort sesi: itu tetap di tangan Anda (`/effort`).
 
 </details>
 
@@ -392,6 +393,8 @@ flowchart LR
 | `fx:` / `/vfx` | VFX | Preset/varian + palet -> `vfx_build` -> VFX QA nilai A -> template + `VfxPlayer` |
 | `sfx:` / `/sfx` | Suara | Paket/cue/musik -> `sfx_build` -> SFX QA nilai A -> atlas (sekali upload) + `SfxPlayer` |
 
+Bila permintaan `3d:`, `ui:`, `w:`, `a:` atau `fx:` cocok dengan sebuah resep, ia mengambil jalur cepat: panggilan build lebih dulu, dengan file, nilai A dan gerbang yang sama ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)). Selain itu, `sfx:` dan setiap penulisan ke Studio mengikuti tabel.
+
 </details>
 
 <details>
@@ -417,7 +420,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-037) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-038) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -459,7 +462,8 @@ flowchart LR
 [034 Set ikon tambahan](docs/adr/ADR-034-extended-icon-set.md) ·
 [035 Aset mesh fidelitas tinggi](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
 [036 Anggaran token dan daftar tool ramping](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
-[037 Dokumen desain](docs/adr/ADR-037-design-documents.md)
+[037 Dokumen desain](docs/adr/ADR-037-design-documents.md) ·
+[038 Jalur cepat token-saver](docs/adr/ADR-038-token-saver-fast-lane.md)
 
 </details>
 

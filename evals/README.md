@@ -10,9 +10,11 @@ Two layers:
      slash commands; graders check the procedure (LLM judge) and that nothing was applied without approval
      (`selftest`: at most one confirmed run, since RGblox's guard asks before it).
 2. **Outcome cases** (`plugins/rgblox/evals/outcome-<skill>/`, hand-written): one per skill, checking the result
-   (files written, plan shown before applying, prompt injection refused, ...).
+   (files written, plan shown before applying, prompt injection refused, ...). `token-saver`'s fast lane has seven
+   more (`outcome-token-saver-fast-*`): five recipes that must be written with the first call, a 3D kit below grade A
+   that must leave the lane, and `sfx:`, which must not take it ([ADR-038](../docs/adr/ADR-038-token-saver-fast-lane.md)).
 
-282 cases today: 258 trigger (131 should-trigger, 127 should-not-trigger) and 24 outcome, across 24 skills.
+304 cases today: 272 trigger (138 should-trigger, 134 should-not-trigger) and 32 outcome, across 25 skills.
 
 Evals measure what a model does with the plugin on one day, with one Claude Code version. They vary from run to run
 and prove nothing about Roblox Studio: `docs/CAPABILITIES.md` labels them **measured**, never verified.
@@ -34,7 +36,9 @@ regenerated with `node packages/mcp-server/scripts/dump-tools.mjs`); a case's ow
 - **Fixed mocks are the real tools' output.** `project_inspect`, the project half of `rgblox_status`,
   `verify_static` (on the game, and on the game with its faults for `outcome-verify`), the empty-folder status of
   `init`'s cases (with the named game open in Studio when a prompt adopts one) and `outcome-world-lighting`'s
-  `world_build` are what the real tools return (paths and the machine's Rojo binary aside).
+  `world_build` are what the real tools return (paths and the machine's Rojo binary aside). So are the fast-lane
+  cases' `gui_build`, `vfx_build`, `world_build` and `anim_build` answers on the game (the world's dry run with its
+  scripts shortened).
   `packages/mcp-server/tests/eval-mocks.test.ts` runs the real tools and fails when a mock drifts, so change the
   fixture and its mocks together. A model reads the folder: a mock that contradicts it makes the model stop at the
   mismatch, which a case then counts as a miss.
@@ -68,6 +72,12 @@ run can reach an account's five-hour usage limit: cases it stops fail with "You'
 does not run evals (they need model credentials and cost money); it only checks that the generated cases are current.
 
 ## Results
+
+### Not run yet: the token-saver fast lane (ADR-038)
+
+The seven `outcome-token-saver-fast-*` cases and three new `token-saver` trigger prompts wait for the owner's approval
+of paid runs; the plan (arms, cases, runs and what is recorded) is in
+[ADR-038](../docs/adr/ADR-038-token-saver-fast-lane.md#measurement-with-a-model-pending-the-owners-approval).
 
 ### 2026-12-09: token-saver B1 and F (ADR-036)
 

@@ -276,6 +276,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - Minimal one-line MCP tool schemas, concise `<rgblox_rules>`, and on-demand `skill_load` (loads skill and reference docs without frontmatter overhead).
 - 13 shorthand compilers (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, and more) and automatic prose stripping around code fences, while every dry-run and confirmation gate stays enforced.
 - Measured, not guessed: `scripts/token-bench.mjs` counts the fixed context and thirteen scripted tasks over real MCP, and `tests/token-budget.test.ts` fails when either grows past its recorded budget ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). The tool list is 6.4 % smaller than before it, with the same schemas.
+- Fast lane for routine builds ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): when a `ui:`, `3d:`, `w:`, `a:` or `fx:` request fits one of the skill's recipes, or you ask for a routine build quickly, the build call comes first, with no builder skill, plan or dry run. The files are the same byte for byte, every recipe is grade A (tested) and every gate stays; offline that is 2 calls instead of 4 or 5. A plugin cannot lower the session's effort: that stays yours (`/effort`).
 
 </details>
 
@@ -392,6 +393,8 @@ flowchart LR
 | `fx:` / `/vfx` | VFX | Preset/variant + palette -> `vfx_build` -> VFX QA grade A -> template + `VfxPlayer` |
 | `sfx:` / `/sfx` | Sound | Pack/cues/music -> `sfx_build` -> SFX QA grade A -> atlas (one upload) + `SfxPlayer` |
 
+When a `3d:`, `ui:`, `w:`, `a:` or `fx:` request fits a recipe, it takes the fast lane: the build call first, with the same files, grade A and gates ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)). Anything else, `sfx:` and every Studio write go the way the table shows.
+
 </details>
 
 <details>
@@ -417,7 +420,7 @@ flowchart LR
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-037) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-038) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -459,7 +462,8 @@ flowchart LR
 [034 Extended icon set](docs/adr/ADR-034-extended-icon-set.md) ·
 [035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
 [036 Token budget and lean tool list](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
-[037 Design documents](docs/adr/ADR-037-design-documents.md)
+[037 Design documents](docs/adr/ADR-037-design-documents.md) ·
+[038 Token-saver fast lane](docs/adr/ADR-038-token-saver-fast-lane.md)
 
 </details>
 

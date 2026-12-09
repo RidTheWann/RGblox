@@ -255,6 +255,18 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Design runtime tested on the Lune engine mock (26 checks)
 - [ ] Design runtime checked in Studio (VERIFY step 26)
 
+## Phase 19: token-saver fast lane (ADR-038)
+
+- [x] Effort, skill, subagent and environment facts checked in the docs and with Claude Code 2.1.340 against a local
+  stand-in API (no spend); what a plugin can and cannot control written down (ADR-038)
+- [x] Fast lane in `token-saver`: a recipe table per builder, the build call first, an escape hatch and a never-list;
+  the skill's description and `rules/AGENTS.md` name it
+- [x] `tests/fast-lane.test.ts`: 2,778 recipe builds at grade A, and the table checked against the code
+- [x] Benchmark lanes and budget: 2 calls instead of 4 or 5, 41 to 57 % less context, written files byte-identical
+- [x] Eval cases: seven outcome cases and three trigger prompts, with mocks equal to the real builders' answers
+- [ ] Paid runs (wall-clock time, turns, thinking tokens, the new and affected cases) approved by the owner and run
+- [ ] Routing to a lower-effort subagent measured (optional arm), and kept only if it shortens the wait
+
 ## Readiness gate
 
 - [x] All P0 items done

@@ -15,8 +15,11 @@
 //   --fixed-only measures part 1 only (no Lune needed). --transcript <file> also saves every result text.
 //   --budget <file> writes the measured figures as the budget tests/token-budget.test.ts holds the server to: run it
 //   only on purpose (a change that is meant to cost more, or a saving), and say why in the commit.
+// The lane-* tasks run one builder request on the usual way and on token-saver's fast lane (ADR-038); the bench fails
+// unless both lanes write byte-identical files.
 // Needs `npm ci --ignore-scripts` in packages/mcp-server, and for part 2 Lune on PATH (or RGBLOX_LUNE).
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -185,6 +188,42 @@ const TASKS = [
   },
 ];
 
+/**
+ * Fast lane (ADR-038): one builder shorthand, the usual way and the fast lane. Both load token-saver (the shorthand
+ * loads it) and end in the same write call. The usual way also loads the builder's skill and dry-runs first, and for
+ * an effect looks at preview frames. It is modelled on the low side: it leaves out the project_inspect and presets
+ * steps the builder skills also name.
+ */
+const LANES = [
+  { name: "ui", skill: "ui", write: ["gui_build", { template: "shop", theme: "fantasy", write: true }] },
+  { name: "3d", skill: "modeling-3d", write: ["model_build", { template: "fps-cover-kit", write: true }] },
+  { name: "world", skill: "world-lighting", write: ["world_build", { biome: "snowy-peaks", lighting: "arctic-crisp", emit_terrain: true, emit_lighting_script: true, write: true }] },
+  { name: "anim", skill: "animation", write: ["anim_build", { pack: "brawler", write: true }] },
+  { name: "fx", skill: "vfx", preview: true, write: ["vfx_build", { preset: "fireball", write: true }] },
+];
+for (const lane of LANES) {
+  const [tool, args] = lane.write;
+  const { write: _write, ...dry } = args;
+  const tokenSaver = ["skill_load", { name: "token-saver" }];
+  TASKS.push(
+    {
+      name: `lane-${lane.name}-usual`,
+      lane: lane.name,
+      what: `${tool}: token-saver, the ${lane.skill} skill, dry run${lane.preview ? ", preview" : ""}, write`,
+      calls: [tokenSaver, ["skill_load", { name: lane.skill }], [tool, dry], ...(lane.preview ? [[tool, { ...dry, mode: "preview" }]] : []), lane.write],
+    },
+    { name: `lane-${lane.name}-fast`, lane: lane.name, what: `${tool}: token-saver, then the write as the first build call`, calls: [tokenSaver, lane.write] },
+  );
+}
+
+/** sha256 of every file a write result names (relative paths), to hold both lanes to byte-identical output. */
+function writtenFiles(project, text) {
+  const nl = text.indexOf("\n");
+  const data = nl < 0 ? {} : JSON.parse(text.slice(nl + 1));
+  const files = [data.file, data.controller_file, data.terrain_file, data.lighting_file, ...(data.runtimes ?? []).map((r) => r.file)].filter((f) => typeof f === "string");
+  return Object.fromEntries(files.sort().map((f) => [f, createHash("sha256").update(readFileSync(join(project, f))).digest("hex")]));
+}
+
 /** Image tokens, ESTIMATED as width x height / 750 (Anthropic's published rule of thumb) from the PNG header. */
 function imageTokenEstimate(base64) {
   const head = Buffer.from(base64.slice(0, 64), "base64");
@@ -236,6 +275,7 @@ if (!fixedOnly) {
         const e = await call(name, args);
         if (name === "studio_push") last = e;
         transcript.push({ task: task.name, tool: name, args, text: e.text });
+        if (task.lane && args.write) task.outputs = writtenFiles(project, e.text.split("<game>").join(project));
         calls.push({ tool: name, args_bytes: bytes(JSON.stringify(args)), result_bytes: bytes(e.text), image_bytes: e.imageBytes, image_tokens: e.imageTokens, error: e.isError, summary: e.text.split("\n")[0] });
       }
       // What the model reads over the task: before each step (each call, and the final answer) it reads the fixed
@@ -256,6 +296,7 @@ if (!fixedOnly) {
         read_bytes: calls.reduce((a, c) => a + c.result_bytes, 0),
         image_bytes: calls.reduce((a, c) => a + c.image_bytes, 0),
         image_tokens_estimate: calls.reduce((a, c) => a + c.image_tokens, 0),
+        ...(task.outputs ? { outputs: task.outputs } : {}),
         detail: calls,
       });
     }
@@ -266,11 +307,21 @@ if (!fixedOnly) {
   }
 }
 
+const lanes = LANES.map((l) => {
+  const usual = results.find((t) => t.name === `lane-${l.name}-usual`);
+  const fast = results.find((t) => t.name === `lane-${l.name}-fast`);
+  if (!usual || !fast) return undefined;
+  const identical = Object.keys(usual.outputs ?? {}).length > 0 && JSON.stringify(usual.outputs) === JSON.stringify(fast.outputs);
+  const delta = (k) => ({ usual: usual[k], fast: fast[k] });
+  return { lane: l.name, identical_outputs: identical, files: Object.keys(fast.outputs ?? {}), calls: delta("calls"), written_bytes: delta("written_bytes"), read_bytes: delta("read_bytes"), image_tokens_estimate: delta("image_tokens_estimate"), context_bytes: delta("context_bytes") };
+}).filter(Boolean);
+
 const report = {
   server: serverKind,
   bytes_per_token_estimate: BYTES_PER_TOKEN,
   fixed,
   tasks: results,
+  lanes,
   task_totals: {
     calls: results.reduce((a, t) => a + t.calls, 0),
     written_bytes: results.reduce((a, t) => a + t.written_bytes, 0),
@@ -307,4 +358,15 @@ if (results.length) {
   const tt = report.task_totals;
   console.log(`  images: ${tt.image_bytes.toLocaleString("en-US")} B of base64, ~${tt.image_tokens_estimate.toLocaleString("en-US")} tok (estimate: width x height / 750)`);
   console.log(`  ${pad("total", 18)}${String(tt.calls).padStart(3)}${num(tt.written_bytes)}${num(tt.read_bytes)}${num(tt.image_bytes)}${num(tt.context_bytes).padStart(11)} (~${Math.round(tt.context_bytes / BYTES_PER_TOKEN).toLocaleString("en-US")} tok)`);
+}
+if (lanes.length) {
+  console.log("Fast lane vs usual way (ADR-038): calls, read bytes, image tokens (estimate), context bytes; outputs byte-identical?");
+  for (const l of lanes) {
+    const f = (k) => `${l[k].usual.toLocaleString("en-US")} -> ${l[k].fast.toLocaleString("en-US")}`;
+    console.log(`  ${pad(l.lane, 6)} calls ${f("calls")}, read ${f("read_bytes")}, images ${f("image_tokens_estimate")}, context ${f("context_bytes")}; identical: ${l.identical_outputs ? "yes" : "NO"}`);
+  }
+  if (lanes.some((l) => !l.identical_outputs)) {
+    console.error("The fast lane wrote different files from the usual way: it must change the wait, never the result.");
+    process.exitCode = 1;
+  }
 }
