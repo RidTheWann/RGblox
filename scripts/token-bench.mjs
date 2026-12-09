@@ -161,6 +161,19 @@ const TASKS = [
     what: "vfx_build slash: dry run, preview frames, then write",
     calls: [["vfx_build", { preset: "slash-arc" }], ["vfx_build", { preset: "slash-arc", mode: "preview" }], ["vfx_build", { preset: "slash-arc", write: true }]],
   },
+  {
+    name: "design",
+    what: "gui_build mode=design on a shipped demo: validate, compile dry run, then write (the document is never sent)",
+    setup: async (_call, project) => {
+      const from = join(pkg, "..", "..", "plugins", "rgblox", "skills", "game-ui-pipeline", "assets", "design");
+      for (const f of ["library.design.json", "main-menu-settings.design.json"]) cpSync(join(from, f), join(project, "design", f));
+    },
+    calls: [
+      ["gui_build", { mode: "design", file: "design/main-menu-settings.design.json" }],
+      ["gui_build", { mode: "design", file: "design/main-menu-settings.design.json", design_action: "compile" }],
+      ["gui_build", { mode: "design", file: "design/main-menu-settings.design.json", design_action: "compile", write: true }],
+    ],
+  },
   { name: "sound", what: "sfx_build UI kit: dry run, then write", calls: [["sfx_build", { pack: "ui" }], ["sfx_build", { pack: "ui", write: true }]] },
   { name: "verify", what: "verify_static ladder", calls: [["verify_static", {}]] },
   { name: "inspect", what: "project_inspect, then GUI QA of the written HUD", calls: [["project_inspect", {}], ["gui_build", { mode: "inspect", file: "src/gui/MainHud.model.json" }]] },

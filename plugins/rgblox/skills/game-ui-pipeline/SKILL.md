@@ -117,6 +117,10 @@ Load `rgblox:ui`. Build every screen with the spec's theme object, the game's ow
 | Loading | no loading template: a custom `blueprint` with a `bar` and a `label` |
 | Menus | `"main-menu"`, `"pause"`, `"results"`, `"codes"`, `"daily-reward"`, `"quest-log"`, `"leaderboard"`, `"dialog"` |
 
+- For an interface that needs one component set across screens, phone and desktop layouts, light and dark modes or
+  a second theme, write a design document instead and compile it with `gui_build` `mode: "design"`. Start from the
+  shipped library and demos (`assets/design/`), and follow `references/design-documents.md`. The spec's theme and
+  colours become the document's modes and variables.
 - Dry run first (`write: false`). Write only screens that are new or that the owner asked to replace, each to its own
   `output`.
 - The UI shows server state and sends requests; purchases, rewards and upgrades are checked on the server.

@@ -48,6 +48,8 @@ const PROP_ENUM_MAP: Record<string, string> = {
   ApplyStrokeMode: "ApplyStrokeMode",
   LineJoinMode: "LineJoinMode",
   FlexMode: "UIFlexMode",
+  HorizontalFlex: "UIFlexAlignment",
+  VerticalFlex: "UIFlexAlignment",
   ItemLineAlignment: "ItemLineAlignment",
   EasingStyle: "EasingStyle",
   EasingDirection: "EasingDirection",

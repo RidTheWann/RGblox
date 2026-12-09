@@ -181,3 +181,14 @@ What shipped:
   loudly if an SDK update removes it. The fallback is to send the SDK's schemas unchanged.
 - The larger savings (B1 to B3, F) change what the model reads, so they need the owner's approval of an eval run and
   its cost before they ship.
+
+## Note (2026-12-09, with ADR-037)
+
+`leanTool` in `src/server.ts` also drops `execution: {taskSupport: "forbidden"}` from each tool. That is what a client
+assumes when the key is absent; any other value is kept. Measured with `token-bench.mjs --fixed-only`:
+
+- `tools/list` with the new `gui_build` design parameters: 29,894 B with the key, 29,054 B without it (-840 B).
+- Fixed context total: 50,903 B (budget 51,295 B).
+
+Class A: no tool, parameter or result changes. The benchmark gained a `design` task (3 calls, 257 B written, 2,095 B
+read), with its own budget entry.

@@ -1,6 +1,7 @@
 -- A small stand-in for the parts of the Roblox client a gui_build controller touches, for Lune.
 -- It is not Roblox: input routing below is a model of documented behaviour, used to drive the
 -- emitted Luau through scripted presses. Hit-testing, rendering and real gamepad selection are absent.
+local serde = require("@lune/serde")
 local Engine = {}
 
 local now = 0
@@ -141,6 +142,8 @@ local EVENTS = {
 	InputBegan = true,
 	LastInputTypeChanged = true,
 	Completed = true,
+	SelectionGained = true,
+	SelectionLost = true,
 }
 
 local Instance = {}
@@ -363,7 +366,22 @@ function methods:GetAttribute(name)
 end
 
 function methods:SetAttribute(name, value)
-	rawget(self, "_attributes")[name] = value
+	local attrs = rawget(self, "_attributes")
+	if attrs[name] == value then
+		return
+	end
+	attrs[name] = value
+	local s = rawget(self, "_changed")["@" .. name]
+	if s then
+		s:Fire()
+	end
+end
+
+-- Attribute signals share the property-signal table under "@<name>".
+function methods:GetAttributeChangedSignal(name)
+	local signals = rawget(self, "_changed")
+	signals["@" .. name] = signals["@" .. name] or Signal.new()
+	return signals["@" .. name]
 end
 
 function methods:Destroy()
@@ -394,6 +412,10 @@ Engine.UDim2 = {
 Engine.Color3 = {
 	new = function(r, g, b)
 		return { R = r, G = g, B = b }
+	end,
+	-- Colours from hex keep the hex, so a check can compare them with the token's value.
+	fromHex = function(hex)
+		return { Hex = string.upper((string.gsub(hex, "^#", ""))) }
 	end,
 }
 
@@ -434,7 +456,19 @@ function Engine.newWorld()
 			world.guid += 1
 			return string.format("guid-%04d", world.guid)
 		end,
+		JSONDecode = function(_, text)
+			return serde.decode("json", text)
+		end,
 	})
+
+	-- The camera the design runtime reads the device class from; tests change ViewportSize.
+	local workspace = service("Workspace")
+	local camera = Instance.new("Camera")
+	camera.ViewportSize = { X = 1920, Y = 1080 }
+	camera.Parent = workspace
+	workspace.CurrentCamera = camera
+	world.workspace = workspace
+	world.camera = camera
 
 	local uis = service("UserInputService")
 	rawset(uis, "_methods", {
@@ -603,6 +637,7 @@ function Engine.environment(world, scriptParent)
 		UDim2 = Engine.UDim2,
 		Color3 = Engine.Color3,
 		os = { clock = Engine.clock },
+		workspace = world.workspace,
 	}
 	return setmetatable(env, { __index = _G }), script
 end

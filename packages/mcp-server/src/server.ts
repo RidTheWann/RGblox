@@ -51,7 +51,15 @@ export function leanSchema(node: unknown): unknown {
   return out;
 }
 
-type ListTools = (request: unknown, extra: unknown) => Promise<{ tools: Array<{ inputSchema?: unknown }> }>;
+type ListTools = (request: unknown, extra: unknown) => Promise<{ tools: Array<{ inputSchema?: unknown; execution?: unknown }> }>;
+
+/** A tool without `execution: {taskSupport: "forbidden"}`, which is what a client assumes when the key is absent. */
+export function leanTool<T extends { inputSchema?: unknown; execution?: unknown }>(t: T): T {
+  const { execution, ...rest } = t;
+  const out = { ...rest, inputSchema: leanSchema(t.inputSchema) } as T;
+  if (execution !== undefined && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out.execution = execution;
+  return out;
+}
 
 export function createServer(ctx: ToolContext = defaultContext()): { server: McpServer; tools: string[] } {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
@@ -63,7 +71,7 @@ export function createServer(ctx: ToolContext = defaultContext()): { server: Mcp
   if (list) {
     handlers.set(ListToolsRequestSchema.shape.method.value, async (request, extra) => {
       const res = await list(request, extra);
-      return { ...res, tools: res.tools.map((t) => ({ ...t, inputSchema: leanSchema(t.inputSchema) })) };
+      return { ...res, tools: res.tools.map(leanTool) };
     });
   }
   return { server, tools };
