@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { leanSchema } from "../src/server.ts";
 import { which } from "../src/util/exec.ts";
 import { fixtures, luneBin, pkgRoot } from "./helpers.ts";
 
@@ -83,5 +84,36 @@ describe("token budget (ADR-036)", () => {
       rmSync(a, { recursive: true, force: true });
       rmSync(b, { recursive: true, force: true });
     }
+  });
+
+  it("drops only JSON-schema keys that say nothing, never a parameter or a constraint", async () => {
+    const sample = {
+      type: "object",
+      $schema: "http://json-schema.org/draft-07/schema#",
+      properties: {
+        maximum: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+        $schema: { type: "string" },
+        spec: { type: "object", propertyNames: { type: "string" }, additionalProperties: {} },
+        strict: { type: "object", propertyNames: { type: "string", pattern: "^a" }, additionalProperties: { type: "number" } },
+        count: { type: "integer", minimum: Number.MIN_SAFE_INTEGER, maximum: 10 },
+      },
+      required: ["spec"],
+    };
+    assert.deepEqual(leanSchema(sample), {
+      type: "object",
+      properties: {
+        maximum: { type: "integer", minimum: 0 },
+        $schema: { type: "string" },
+        spec: { type: "object" },
+        strict: { type: "object", propertyNames: { type: "string", pattern: "^a" }, additionalProperties: { type: "number" } },
+        count: { type: "integer", maximum: 10 },
+      },
+      required: ["spec"],
+    });
+    const { tools } = JSON.parse(await listed(pkgRoot, {})) as { tools: Array<{ name: string; inputSchema: { type: string; properties?: Record<string, unknown> } }> };
+    assert.equal(tools.length, 21);
+    const text = JSON.stringify(tools);
+    for (const key of ['"$schema"', '"propertyNames":{"type":"string"}', '"additionalProperties":{}', String(Number.MAX_SAFE_INTEGER)]) assert.ok(!text.includes(key), key);
+    for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
   });
 });

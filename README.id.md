@@ -274,6 +274,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 ### 8. Mode hemat token (`compact_prompt` dan `skill_load`)
 - Skema tool MCP satu baris, `<rgblox_rules>` ringkas, dan `skill_load` sesuai kebutuhan (memuat dokumen skill dan referensi tanpa frontmatter).
 - 13 compiler shorthand (`c:`, `3d:`, `ui:`, `w:`, `a:`, `fx:`, `sfx:`, dan lainnya) dan pemangkasan basa-basi di sekitar blok kode, dengan semua gerbang dry-run dan konfirmasi tetap berlaku.
+- Diukur, bukan ditebak: `scripts/token-bench.mjs` menghitung konteks tetap dan dua belas tugas terskrip lewat MCP sungguhan, dan `tests/token-budget.test.ts` gagal bila salah satunya melewati anggaran yang tercatat ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)). Daftar tool 6,4 % lebih kecil dari sebelumnya, dengan skema yang sama.
 
 </details>
 

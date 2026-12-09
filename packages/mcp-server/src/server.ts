@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { serverGuardMode, type ServerGuard } from "./core/guard-mode.ts";
 import { defaultContext, type ToolContext } from "./tools/context.ts";
 import { registerTools } from "./tools/registry.ts";
@@ -30,9 +31,41 @@ export function serverInstructions(mode: ServerGuard): string {
 
 export const SERVER_INSTRUCTIONS = serverInstructions("ask");
 
+/**
+ * A tool's input schema without the JSON-schema keys that tell neither a model nor a client anything (ADR-036): the
+ * draft URI, `propertyNames: {type: "string"}` (object keys are strings), `additionalProperties: {}` (any value, the
+ * default) and the JS safe-integer bounds zod puts on every integer. The schema accepts exactly what it did.
+ */
+export function leanSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(leanSchema);
+  if (node === null || typeof node !== "object") return node;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "$schema") continue;
+    if (k === "propertyNames" && JSON.stringify(v) === '{"type":"string"}') continue;
+    if (k === "additionalProperties" && JSON.stringify(v) === "{}") continue;
+    if ((k === "maximum" && v === Number.MAX_SAFE_INTEGER) || (k === "minimum" && v === Number.MIN_SAFE_INTEGER)) continue;
+    // Keys under `properties` are parameter names, not schema keywords: keep every one.
+    out[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
+  }
+  return out;
+}
+
+type ListTools = (request: unknown, extra: unknown) => Promise<{ tools: Array<{ inputSchema?: unknown }> }>;
+
 export function createServer(ctx: ToolContext = defaultContext()): { server: McpServer; tools: string[] } {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
   const tools = registerTools(server, ctx);
+  // The SDK builds tools/list from the zod shapes; wrap its handler to send the lean schemas (tests/token-budget.test.ts
+  // fails if the pinned SDK stops exposing it).
+  const handlers = (server.server as unknown as { _requestHandlers: Map<string, ListTools> })._requestHandlers;
+  const list = handlers.get(ListToolsRequestSchema.shape.method.value);
+  if (list) {
+    handlers.set(ListToolsRequestSchema.shape.method.value, async (request, extra) => {
+      const res = await list(request, extra);
+      return { ...res, tools: res.tools.map((t) => ({ ...t, inputSchema: leanSchema(t.inputSchema) })) };
+    });
+  }
   return { server, tools };
 }
 

@@ -202,7 +202,8 @@ if (!fixedOnly) {
     MOCK_STUDIO_DIR: state,
     MOCK_STUDIO_LUNE: lune,
   });
-  const scrub = (s) => s.split(project).join("<game>").split(state).join("<mock>");
+  // Paths and step timings vary from machine to machine and run to run: timings are counted as one digit.
+  const scrub = (s) => s.split(project).join("<game>").split(state).join("<mock>").replace(/"(ms|duration_ms)":\d+/g, '"$1":0');
   async function call(name, args) {
     const r = await client.callTool({ name, arguments: args });
     const parts = r.content ?? [];

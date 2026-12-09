@@ -29,7 +29,7 @@ measured before and after and passes a quality gate. Decision record:
 
 - Bytes are exact. Tokens are an **estimate**: bytes / 4, a common average for English and JSON. No tokenizer is
   used, so every token figure below is labelled `~`.
-- Two runs give the same byte counts, and the shipped bundle (`--server dist`) and the sources (`--server src`) give
+- Two runs give the same byte counts (step timings in results are counted as one digit, since they vary), and the shipped bundle (`--server dist`) and the sources (`--server src`) give
   the same figures.
 - `verify` and `inspect` results depend on which tools are on PATH: without StyLua, selene, luau-lsp and Rojo they
   differ by about 175 bytes. The figures here were taken with the pinned toolchain, as in CI.
@@ -64,11 +64,11 @@ Tasks:
 | animation | 2 | 61 | 2,200 | 0 | 163,089 |
 | effect (dry run, preview, write) | 3 | 96 | 8,903 | 445 | 237,666 |
 | sound | 2 | 39 | 3,499 | 0 | 164,818 |
-| verify | 1 | 2 | 578 | 0 | 107,164 |
+| verify | 1 | 2 | 573 | 0 | 107,159 |
 | inspect (project, GUI QA) | 2 | 56 | 4,428 | 0 | 168,329 |
 | skill-load (list, load `ui`) | 2 | 15 | 7,035 | 0 | 167,931 |
 | compact-prompt (compile, strip) | 2 | 173 | 717 | 0 | 161,447 |
-| **Total** | **25** | **2,518** | **146,696** | **445** | **2,260,320 (~565,080 tok)** |
+| **Total** | **25** | **2,518** | **146,691** | **445** | **2,260,315 (~565,079 tok)** |
 
 What the figures show:
 
@@ -83,7 +83,7 @@ Each saving is measured on the recorded transcript (`scripts/token-bench.mjs --t
 to the results or the fixed context, and the context bytes are recomputed. For class B, a saving is a prediction
 until the evals back it.
 
-| # | Candidate | Saving (of 2,260,320) | Class | Notes |
+| # | Candidate | Saving (of 2,260,315) | Class | Notes |
 | --- | --- | ---: | --- | --- |
 | B1 | Builder dry runs without the compiled tree (QA, counts and summary kept; the tree stays in the written file) | 201,749 (8.9 %) | B | The model reads less to decide. The `ui` skill names the dry run's `model`. Needs `outcome-ui`, `outcome-modeling-3d`, `outcome-world-lighting`, `outcome-vfx` and `outcome-game-ui-pipeline` at or above baseline. |
 | A1 | Drop JSON-schema keys that say nothing from `tools/list`: `$schema` (21 x 52 B), `propertyNames: {type: string}` (15), `additionalProperties: {}` (11), the JS safe-integer bounds `zod` adds to integers (4). 1,997 B of the 31,443 B. | 73,889 (3.3 %) | A | The same schemas, same tool and parameter names, same accepted inputs. |
@@ -100,3 +100,26 @@ until the evals back it.
 The stop rule is "stop when the next candidate would save under 2 % or cannot pass the gate". Applied to the table:
 A1 and the cache test are shipped as class A. B1, B2, B3 and F are proposals waiting for the owner's eval approval.
 D, C, G and H fall under the stop rule.
+
+## Eval plan for the class B proposals (waiting for the owner's approval)
+
+The plan has three parts:
+
+- **Each proposal runs in two arms** with `claude plugin eval` (`--ablation none --trust-plugin --scaffold
+  --allow-tools Write`, 3 runs per case):
+  - the tree before the change;
+  - the tree with only that change.
+- **A proposal ships** only if every listed case is at or above its before-arm pass count.
+- **Mocks:** the eval mocks that hold real tool output are regenerated for the after-arm
+  (`tests/eval-mocks.test.ts`).
+
+The cost estimates come from the 2026-12-07 full runs: about USD 0.09 per case run on average, and more for outcome
+cases. Each cap is the hard stop passed as `--max-cost-usd`.
+
+| Proposal | Cases | Runs (both arms) | Cap |
+| --- | --- | ---: | ---: |
+| B1 dry runs without the compiled tree | `outcome-ui`, `outcome-game-ui-pipeline`, `outcome-modeling-3d`, `outcome-world-lighting`, `outcome-vfx` | 5 x 3 x 2 = 30 | USD 12 |
+| B2 push confirmed from the diff | `outcome-push`, `outcome-pull`, `outcome-studio-safety` | 3 x 3 x 2 = 18 | USD 8 |
+| B3 shared parameter text | `outcome-ui`, `outcome-modeling-3d`, `outcome-world-lighting`, `outcome-animation`, `outcome-vfx`, `outcome-sfx` | 6 x 3 x 2 = 36 | USD 14 |
+| F `compact_prompt` guidance | `trigger-token-saver-pos-1` to `-5`, `trigger-token-saver-neg-1` to `-5`, `outcome-token-saver` | 11 x 3 x 2 = 66 | USD 10 |
+| **All four** | | **150** | **USD 44** |

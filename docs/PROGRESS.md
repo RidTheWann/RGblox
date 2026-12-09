@@ -235,6 +235,15 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] PBR meshes and moods checked in Studio (VERIFY step 25)
 - [ ] `mesh-pipeline` evals run with `claude plugin eval`
 
+## Phase 17: token budget, measured savings (ADR-036)
+
+- [x] Benchmark `scripts/token-bench.mjs` (fixed context by part, twelve scripted MCP tasks against MockStudio) and the
+  main baseline with ranked candidates (`docs/research/2026-12-09-token-saver.md`)
+- [x] Budget test `tests/token-budget.test.ts` (fixed context, every task, byte-identical tool list across sessions)
+- [x] Lean `tools/list` (class A): -1,997 B per session, task context -3.3 %, results byte-identical
+- [ ] Class B proposals (dry runs without the compiled tree, push confirmed from the diff, shared parameter text,
+  `compact_prompt` guidance) measured by the evals the owner approves
+
 ## Readiness gate
 
 - [x] All P0 items done
