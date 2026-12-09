@@ -495,15 +495,7 @@ export interface CompiledGui {
   qa: GuiQA;
   /** Icon names used, those drawn from the uploaded atlas, and unknown names that were left out. */
   icons: { used: string[]; fromAtlas: string[]; unknown: string[] };
-  /** Each native icon container in `model` and the icon it draws (for the dry-run preview). */
-  nativeIcons: ReadonlyMap<RojoModelNode, string>;
   controller?: string;
-}
-
-/** A native icon in a dry-run preview: its container without the frames that draw it. */
-export interface IconPreviewNode extends RojoModelNode {
-  icon: string;
-  parts: number;
 }
 
 export interface CompileGuiOptions {
@@ -525,8 +517,6 @@ interface BuildState {
   fromAtlas: Set<string>;
   /** Unknown icon name to the node that asked for it. */
   unknown: Map<string, string>;
-  /** Native icon containers built so far and their icon names. */
-  native: Map<RojoModelNode, string>;
   /** Corner radius (px) of the nearest rounded ancestor while its children compile. */
   radius?: number;
 }
@@ -891,9 +881,7 @@ function iconChild(state: BuildState, raw: unknown, placement: IconPlacement, at
   }
   state.used.add(icon);
   if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
-  const out = iconNode(icon, { ...placement, atlas: state.atlas });
-  if (out.className === "Frame") state.native.set(out, icon);
-  return out;
+  return iconNode(icon, { ...placement, atlas: state.atlas });
 }
 
 /** Lays a container out as [icon][text filling the rest]: a horizontal list with the label set to fill. */
@@ -3700,23 +3688,6 @@ function iconIssuesFor(state: BuildState, screenName: string, opts: CompileGuiOp
   return out;
 }
 
-/**
- * What a dry run shows: the compiled tree with each native icon as one node (name, class, placement, icon name and part
- * count) instead of its frames, so previews stay small. Writes always use the full model.
- */
-export function previewModel(res: CompiledGui): RojoModelNode {
-  const collapse = (n: RojoModelNode): RojoModelNode => {
-    const icon = res.nativeIcons.get(n);
-    if (icon !== undefined) {
-      const parts = (n.children ?? []).filter((c) => c.className === "Frame").length;
-      const preview: IconPreviewNode = { name: n.name, className: n.className, properties: n.properties, icon, parts };
-      return preview;
-    }
-    return n.children ? { ...n, children: n.children.map(collapse) } : n;
-  };
-  return collapse(res.model);
-}
-
 export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions = {}): CompiledGui {
   const blueprint = rawBlueprint.template
     ? {
@@ -3744,7 +3715,7 @@ export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions =
 
   const rootChildren: RojoModelNode[] = [];
   // A stale atlas (its PNG changed after the manifest was written) is never drawn from: its cells may have moved.
-  const state: BuildState = { count: 1, atlas: opts.atlasStale ? undefined : opts.atlas, used: new Set(), fromAtlas: new Set(), unknown: new Map(), native: new Map() };
+  const state: BuildState = { count: 1, atlas: opts.atlasStale ? undefined : opts.atlas, used: new Set(), fromAtlas: new Set(), unknown: new Map() };
 
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
@@ -3772,7 +3743,6 @@ export function compileGui(rawBlueprint: GuiBlueprint, opts: CompileGuiOptions =
     model,
     qa,
     icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) },
-    nativeIcons: state.native,
   };
   if (rawBlueprint.emitController) {
     // Menus take gamepad focus on start; HUDs never (focus there takes the thumbstick from the character), and

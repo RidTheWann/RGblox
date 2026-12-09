@@ -532,7 +532,7 @@
             "type": "string"
           },
           "write": {
-            "description": "Write output file to disk (default false: dry-run QA + preview).",
+            "description": "Write output file to disk (default false: dry-run QA).",
             "type": "boolean"
           },
           "file": {
@@ -640,7 +640,7 @@
             "type": "string"
           },
           "write": {
-            "description": "Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview).",
+            "description": "Write output (and controller if emit_controller) to disk (default false: dry-run QA).",
             "type": "boolean"
           },
           "emit_controller": {
@@ -830,7 +830,7 @@
             "type": "string"
           },
           "write": {
-            "description": "Write output files to disk (default false: dry-run QA + preview).",
+            "description": "Write output files to disk (default false: dry-run QA).",
             "type": "boolean"
           },
           "file": {

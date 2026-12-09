@@ -31,6 +31,13 @@ function toolCaller(dir: string): (name: string, args: Record<string, unknown>) 
   return (name, args) => tools[name]!.handler(args, {});
 }
 
+/** Builds a blueprint with write=true and reads the written model: dry runs carry no compiled tree (ADR-036 B1). */
+async function writtenGui(call: (name: string, args: Record<string, unknown>) => Promise<ToolResult>, dir: string, blueprint: unknown): Promise<RojoModelNode> {
+  const wrote = parseResult(await call("gui_build", { blueprint, format: "model.json", write: true }));
+  assert.equal(wrote.isError, false, wrote.summary);
+  return JSON.parse(readFileSync(join(dir, wrote.data.file as string), "utf8")) as RojoModelNode;
+}
+
 describe("no-emoji rule", () => {
   it("finds emoji, keycaps, flags, modifiers, ZWJ sequences and pictographic stars or hearts", () => {
     const positives: Array<[string, string]> = [
@@ -1182,8 +1189,7 @@ describe("icons in gui_build", () => {
       assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).image, "rbxassetid://12345");
 
       const blueprint = { name: "Wallet", children: [{ kind: "currency", name: "Coins", size: [0.3, 0.08] }] };
-      const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
-      const model = built.data.model as RojoModelNode;
+      const model = await writtenGui(call, dir, blueprint);
       assert.equal(findNode(model, "CoinIcon")!.className, "ImageLabel");
       assert.equal(findNode(model, "CoinIcon")!.properties?.Image, "rbxassetid://12345");
 
@@ -1197,8 +1203,7 @@ describe("icons in gui_build", () => {
       await call("gui_build", { mode: "icons", atlas_image: "rbxassetid://777", write: true });
       appendFileSync(join(dir, "assets/ui/icons/icons.png"), Buffer.from([0]));
       const stale = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
-      const staleModel = stale.data.model as RojoModelNode;
-      assert.equal(findNode(staleModel, "CoinIcon")!.className, "Frame");
+      assert.equal(findNode(await writtenGui(call, dir, blueprint), "CoinIcon")!.className, "Frame");
       const qa = stale.data.qa as { issues: Array<{ code: string; message: string }> };
       assert.match(qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /changed after/);
     } finally {
@@ -1309,7 +1314,7 @@ describe("icons in gui_build", () => {
           assert.equal(built.isError, false, built.summary);
         }
         const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
-        assert.equal(findNode(built.data.model as RojoModelNode, "CoinIcon")!.className, "Frame");
+        assert.equal(findNode(await writtenGui(call, dir, blueprint), "CoinIcon")!.className, "Frame");
         const qa = built.data.qa as { issues: Array<{ code: string; message: string }> };
         assert.match(qa.issues.find((i) => i.code === "icon-atlas-missing")!.message, /manifest is not usable/);
         const record = parseResult(await call("gui_build", { mode: "icons", atlas_image: "77", write: true }));
@@ -1317,8 +1322,7 @@ describe("icons in gui_build", () => {
         assert.match(record.summary, reason);
       }
       writeFileSync(manifestPath, JSON.stringify({ ...good, image: "4242" }));
-      const built = parseResult(await call("gui_build", { blueprint, format: "model.json" }));
-      assert.equal(findNode(built.data.model as RojoModelNode, "CoinIcon")!.properties?.Image, "rbxassetid://4242", "a bare id reads as rbxassetid");
+      assert.equal(findNode(await writtenGui(call, dir, blueprint), "CoinIcon")!.properties?.Image, "rbxassetid://4242", "a bare id reads as rbxassetid");
     } finally {
       cleanup(dir);
     }
@@ -1794,32 +1798,28 @@ describe("screen templates", () => {
     assert.equal(fill("Plain"), parseColor(res.tokens.success).join());
   });
 
-  it("gui_build dry runs show each native icon as one line and still write every part", async () => {
+  it("gui_build dry runs report QA and counts without the compiled tree, and writes keep every part", async () => {
     const dir = copyFixture("native-basic");
     try {
       const call = toolCaller(dir);
       const dry = parseResult(await call("gui_build", { template: "shop", format: "model.json" }));
       assert.equal(dry.isError, false, dry.summary);
-      const icon = findNode(dry.data.model as RojoModelNode, "SwordIcon") as (RojoModelNode & { icon?: string; parts?: number }) | undefined;
-      assert.ok(icon, "the icon keeps its name");
-      assert.equal(icon.className, "Frame");
-      assert.equal(icon.icon, "sword");
-      assert.ok((icon.parts ?? 0) >= 2);
-      assert.equal(icon.children, undefined);
-      assert.match(dry.summary, /native icon/);
-      const full = compileGui({ template: "shop" }).model;
-      assert.ok(JSON.stringify(dry.data.model).length < JSON.stringify(full).length * 0.75, "the preview is leaner");
+      assert.equal(dry.data.model, undefined, "no compiled tree in a dry run (ADR-036 B1)");
+      const compiled = compileGui({ template: "shop" });
+      assert.deepEqual(dry.data.qa, compiled.qa, "the dry run keeps every QA field");
+      assert.match(dry.summary, new RegExp(`grade ${compiled.qa.grade} \\(${compiled.qa.score}/100\\), ${compiled.qa.guiObjectCount} GuiObject`));
       const wrote = parseResult(await call("gui_build", { template: "shop", format: "model.json", write: true }));
       assert.equal(wrote.isError, false, wrote.summary);
       const written = JSON.parse(readFileSync(join(dir, wrote.data.file as string), "utf8")) as RojoModelNode;
       assert.ok(findNode(written, "SwordIcon")!.children!.length > 2, "the file keeps every part");
 
-      // A Luau dry run previews the same tree and says how long the builder is, instead of returning its source.
+      // A Luau dry run says how long the builder is instead of returning its source or its tree.
       const luauDry = parseResult(await call("gui_build", { template: "shop", format: "luau" }));
       assert.equal(luauDry.data.luau, undefined);
+      assert.equal(luauDry.data.model, undefined);
       assert.ok((luauDry.data.luau_lines as number) > 100);
-      assert.equal((findNode(luauDry.data.model as RojoModelNode, "SwordIcon") as { icon?: string }).icon, "sword");
-      assert.ok(JSON.stringify(luauDry.data).length < 30000, `${JSON.stringify(luauDry.data).length} chars`);
+      assert.match(luauDry.summary, new RegExp(`writes the ${luauDry.data.luau_lines}-line --!strict builder`));
+      assert.ok(JSON.stringify(luauDry.data).length < 10000, `${JSON.stringify(luauDry.data).length} chars`);
       const luauWrote = parseResult(await call("gui_build", { template: "shop", format: "luau", write: true }));
       const source = readFileSync(join(dir, luauWrote.data.file as string), "utf8");
       assert.equal(source.split("\n").length, luauDry.data.luau_lines);

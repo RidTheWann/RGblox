@@ -590,7 +590,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       project_mode: p.mode,
       qa,
       ...meshNote(pendingMeshes),
-      ...(single ? (fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : { model }) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
+      ...(single ? (fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : {}) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
     });
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);

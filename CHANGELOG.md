@@ -6,6 +6,11 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Token budget** ([ADR-036](docs/adr/ADR-036-token-budget-and-lean-tool-list.md)): `gui_build`, `model_build`,
+  `world_build` and `vfx_build` dry runs now return the grade, QA and counts without the compiled `model` tree;
+  `write: true` still writes every part. The benchmark's scripted tasks read 66 % fewer result bytes, and their context
+  is 9.3 % smaller. The token-saver skill no longer has the model run `compact_prompt` before answering a shorthand;
+  the tool is unchanged. Both changes passed their evals.
 - **3D**: high-fidelity PBR mesh assets ([ADR-035](docs/adr/ADR-035-high-fidelity-mesh-assets.md)).
   `model_build mode="meshes"` writes `treasure-chest`, `dungeon-kit` and `wolf` as OBJ + GLB with colour, OpenGL
   normal, roughness and metalness maps into `assets/meshes/`, with class triangle budgets, texel density and a

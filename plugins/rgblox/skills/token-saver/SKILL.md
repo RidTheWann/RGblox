@@ -35,5 +35,5 @@ allowed-tools: mcp__plugin_rgblox_rgblox__skill_load mcp__plugin_rgblox_rgblox__
 
 ## Tools
 
-- `compact_prompt`: pass user shorthand (`mode: "compile"`) to normalize contract + task, or (`mode: "strip"`) to strip prose around code fences.
+- Answer a shorthand in the form its row in the table above gives. Do not call `compact_prompt` to compile or strip it first: that is one more round trip, and the table already holds the contract. The tool stays for a user who asks for it by name.
 - `skill_load`: omit `name` to list skills/references; pass `name` (and optional `reference`) to load only the needed doc without frontmatter.

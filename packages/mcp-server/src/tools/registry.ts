@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { compileShorthand, stripProse } from "../core/compact.ts";
 import { guardNote, serverGuardMode, type ServerGuard } from "../core/guard-mode.ts";
-import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, previewModel, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
+import { analyzeGui, compileGui, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, RARITY_COLORS, VIEWPORT_PRESETS, type GuiBlueprint } from "../core/gui.ts";
 import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
 import { HIFI_ASSET_NAMES, HIFI_ASSETS, HIFI_FORMAT, hifiLayout, importHifiReport, parseHifiManifest, recordHifi, renderHifiAsset, type HifiAssetName, type HifiManifest, type MeshReport } from "../core/hifi-assets.ts";
@@ -606,7 +606,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
         format: z.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
-        write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
+        write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         mesh_asset: z.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: z.record(z.string(), z.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
@@ -671,7 +671,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           project_mode: p.mode,
           qa: res.qa,
           ...meshInfo,
-          ...(luauCode ? { luau: luauCode } : { model: res.model }),
+          ...(luauCode ? { luau: luauCode } : {}),
         });
       }
       const outRel =
@@ -705,7 +705,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
-        write: z.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
+        write: z.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA)."),
         emit_controller: z.boolean().optional().describe("Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus."),
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
@@ -776,17 +776,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : undefined;
       if (!a.write) {
-        // The preview shows each native icon as one node, and a Luau build by its length: write=true writes everything.
-        const native = res.nativeIcons.size;
+        // A dry run reports QA and counts, not the compiled tree (ADR-036 B1): write=true writes everything.
         const luauLines = luauCode ? luauCode.split("\n").length : undefined;
-        const preview = [native > 0 ? `${native} native icon(s) shown as one node each` : "", luauLines ? `write=true writes the ${luauLines}-line --!strict builder` : ""].filter(Boolean).join("; ");
-        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${preview ? ` Preview: ${preview}.` : ""}`, {
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${luauLines ? ` write=true writes the ${luauLines}-line --!strict builder.` : ""}`, {
           dry_run: true,
           format: fmt,
           project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          model: previewModel(res),
           ...(luauLines ? { luau_lines: luauLines } : {}),
           ...(res.controller ? { controller: res.controller } : {}),
         });
@@ -848,7 +845,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         terrain_output: z.string().optional().describe("Relative .luau path inside project for Terrain generator (when write=true)."),
         lighting_output: z.string().optional().describe("Relative .luau path inside project for Lighting applier (when write=true)."),
-        write: z.boolean().optional().describe("Write output files to disk (default false: dry-run QA + preview)."),
+        write: z.boolean().optional().describe("Write output files to disk (default false: dry-run QA)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -921,7 +918,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           lighting_mood: res.lightingMood,
           lighting_props: res.lightingRig.lightingProps,
           qa: res.qa,
-          ...(luauCode ? { luau: luauCode } : { model: res.model }),
+          ...(luauCode ? { luau: luauCode } : {}),
           ...(res.terrainScript ? { terrain_luau: res.terrainScript } : {}),
           ...(rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}),
         });
