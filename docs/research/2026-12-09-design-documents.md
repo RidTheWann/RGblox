@@ -78,6 +78,13 @@ at before and after each fix. Problems found this way and fixed:
 - a wrapping item grid measured one line high and spilled out of its window;
 - the phone XP bar reached into the thumbstick area.
 
+Contact sheets (preview approximations, not Roblox renders):
+
+- Action HUD in `scifi`, before and after the toast and XP-bar fixes:
+  [before](../evidence/2026-12-09-design-hud-before.png), [after](../evidence/2026-12-09-design-hud-after.png).
+- Main menu and settings restyled by modes alone: [dark](../evidence/2026-12-09-design-menu-dark.png),
+  [light](../evidence/2026-12-09-design-menu-light.png), [fantasy](../evidence/2026-12-09-design-menu-fantasy.png).
+
 ## Not verified
 
 The runtime (views by device, mode switches, states, actions, overlays) runs on a Lune mock of the engine
