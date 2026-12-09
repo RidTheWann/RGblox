@@ -452,6 +452,22 @@ export function encodePng(w: number, h: number, rgba8: Uint8Array): Buffer {
   return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
 }
 
+/** PNG: 8-bit greyscale (color type 0), otherwise as `encodePng` (roughness and metalness maps, ADR-035). */
+export function encodePngGray(w: number, h: number, gray8: Uint8Array): Buffer {
+  checkSize(w, h);
+  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
+  if (gray8.length !== w * h) throw new RangeError(`expected ${w * h} bytes, got ${gray8.length}`);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 0;
+  const raw = Buffer.alloc(h * (w + 1));
+  for (let y = 0; y < h; y++) raw.set(gray8.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
+}
+
 /** Drops consecutive duplicate points (including last == first). */
 function dedupe(c: Contour): Contour {
   const out: Contour = [];

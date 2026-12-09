@@ -1,0 +1,271 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { encodePng, encodePngGray } from "../src/core/raster.ts";
+import {
+  bakeTile,
+  chamferBox,
+  checkMaps,
+  checkMesh,
+  computeTangents,
+  cross,
+  cylinderMesh,
+  domeMesh,
+  dot,
+  gradeOf,
+  meshToGlb,
+  meshToObj,
+  newMesh,
+  objToMesh,
+  prismMesh,
+  readGlb,
+  readPng,
+  sub,
+  torusMesh,
+  unwrapAtlas,
+  xf,
+  type Mesh,
+  type V2,
+} from "../src/core/hifi-mesh.ts";
+import {
+  DUNGEON_TRIM,
+  HIFI_ASSET_NAMES,
+  HIFI_ASSETS,
+  HIFI_FORMAT,
+  KIT_GRID,
+  MESH_CLASSES,
+  TEXEL_TOLERANCE,
+  hifiGeometry,
+  hifiLayout,
+  parseHifiManifest,
+  recordHifi,
+  renderHifiAsset,
+  type HifiManifest,
+} from "../src/core/hifi-assets.ts";
+
+const codes = (issues: Array<{ code: string }>): string[] => [...new Set(issues.map((i) => i.code))].sort();
+
+function box(): Mesh {
+  const m = newMesh("Box");
+  chamferBox(m, xf([0, 1, 0]), [1, 1, 1], 0.1, "stone");
+  unwrapAtlas([m], { size: 256, density: 32, padding: 4 });
+  computeTangents(m);
+  return m;
+}
+
+/** Small renders shared by the tests (the 64 px bake keeps them fast; geometry and QA are the full-size ones). */
+const small = new Map<string, ReturnType<typeof renderHifiAsset>>();
+const render = (name: (typeof HIFI_ASSET_NAMES)[number]): ReturnType<typeof renderHifiAsset> => {
+  let r = small.get(name);
+  if (!r) small.set(name, (r = renderHifiAsset(name, { mapSize: 64, preview: 64 })));
+  return r;
+};
+
+describe("hifi mesh primitives", () => {
+  it("are closed, consistently wound and free of zero-area triangles", () => {
+    const m = newMesh("Prims");
+    chamferBox(m, xf([0, 0, 0], [10, 20, 30]), [1, 0.5, 0.7], 0.08, "a");
+    cylinderMesh(m, xf([3, 0, 0]), 0.5, 2, 16, "b", { smooth: true });
+    domeMesh(m, xf([6, 0, 0], [90, 0, 0]), 0.4, 0.3, 12, 3, "c");
+    torusMesh(m, xf([9, 0, 0]), 1, 0.2, 18, 8, "d");
+    const l: V2[] = [[0, 0], [2, 0], [2, 0.5], [0.5, 0.5], [0.5, 2], [0, 2]];
+    prismMesh(m, xf([12, 0, 0]), l, 0.3, "e");
+    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+    assert.deepEqual(checkMesh(m, "prims.obj", { mapSize: 512, padding: 4 }), []);
+  });
+
+  it("unwraps inside 0..1 at the requested texel density and gives right-handed unit tangents", () => {
+    const m = box();
+    assert.ok(m.uv.every((t) => t[0] >= 0 && t[0] <= 1 && t[1] >= 0 && t[1] <= 1));
+    for (let ti = 0; ti < m.tris.length; ti++) {
+      const [a, b, c] = m.tris[ti]!;
+      const t = m.tan[a]!;
+      assert.equal(Math.abs(t[3]), 1);
+      const n = m.nrm[a]!;
+      assert.ok(Math.abs(Math.hypot(t[0], t[1], t[2]) - 1) < 1e-6);
+      assert.ok(Math.abs(dot([t[0], t[1], t[2]], n)) < 1e-6);
+      // The tangent follows +u: the position delta along a triangle edge projects onto it like the u delta does.
+      const du = m.uv[b]![0] - m.uv[a]![0], dv = m.uv[c]![0] - m.uv[a]![0];
+      const pe = sub(m.pos[b]!, m.pos[a]!), pf = sub(m.pos[c]!, m.pos[a]!);
+      if (Math.abs(du) > 1e-4) assert.ok(Math.sign(dot(pe, [t[0], t[1], t[2]])) === Math.sign(du) || Math.abs(dot(pe, [t[0], t[1], t[2]])) < 1e-6);
+      if (Math.abs(dv) > 1e-4) assert.ok(Math.sign(dot(pf, [t[0], t[1], t[2]])) === Math.sign(dv) || Math.abs(dot(pf, [t[0], t[1], t[2]])) < 1e-6);
+      // Bitangent = w * (N x T) points up the image (decreasing image-space v) for the OpenGL convention.
+      const bt = cross(n, [t[0], t[1], t[2]]).map((x) => x * t[3]!);
+      const dvImg = m.uv[b]![1] - m.uv[a]![1];
+      if (Math.abs(dvImg) > 1e-4 && Math.abs(dot(pe, bt as never)) > 1e-6) assert.equal(Math.sign(dot(pe, bt as never)), -Math.sign(dvImg));
+    }
+  });
+
+  it("round-trips through OBJ and GLB with every attribute", () => {
+    const m = box();
+    const back = objToMesh("Box", meshToObj(m, "test"));
+    assert.equal(back.ngons, 0);
+    assert.equal(back.mesh.tris.length, m.tris.length);
+    assert.deepEqual(checkMesh(back.mesh, "box.obj", { mapSize: 256, padding: 4 }), []);
+    const g = readGlb(meshToGlb(m, "mat"));
+    assert.equal(g.triangles, m.tris.length);
+    assert.deepEqual(g.attributes, ["NORMAL", "POSITION", "TANGENT", "TEXCOORD_0"]);
+    const pos = (g.json.accessors as Array<{ min?: number[]; max?: number[] }>)[0]!;
+    assert.ok(pos.min && pos.max);
+  });
+});
+
+describe("hifi mesh file QA (one failing and one passing fixture per rule)", () => {
+  it("mesh-non-manifold: a missing triangle opens the box", () => {
+    const m = box();
+    m.tris.pop();
+    m.triPrim.pop();
+    assert.deepEqual(codes(checkMesh(m, "x.obj", { mapSize: 256 })), ["mesh-non-manifold"]);
+  });
+  it("mesh-flipped-normals: a triangle wound against its normals", () => {
+    const m = box();
+    const neighbourless = newMesh("Flip");
+    chamferBox(neighbourless, xf(), [1, 1, 1], 0, "a");
+    neighbourless.nrm = neighbourless.nrm.map((n) => [-n[0], -n[1], -n[2]]);
+    unwrapAtlas([neighbourless], { size: 256, density: 32, padding: 4 });
+    assert.ok(codes(checkMesh(neighbourless, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
+    assert.ok(!codes(checkMesh(m, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
+  });
+  it("mesh-zero-area: collapsed triangles", () => {
+    const m = box();
+    const t = m.tris[0]!;
+    m.pos[t[1]!] = [...m.pos[t[0]!]!];
+    m.pos[t[2]!] = [...m.pos[t[0]!]!];
+    assert.ok(codes(checkMesh(m, "x.obj", { mapSize: 256 })).includes("mesh-zero-area"));
+  });
+  it("mesh-uv-range: a UV outside 0..1", () => {
+    const m = box();
+    m.uv[0] = [1.2, 0.5];
+    assert.ok(codes(checkMesh(m, "x.obj", { mapSize: 256 })).includes("mesh-uv-range"));
+  });
+  it("mesh-uv-padding: islands closer than the padding", () => {
+    const m = box();
+    assert.deepEqual(checkMesh(m, "x.obj", { mapSize: 256, padding: 4 }), []);
+    // Pack every island onto the same spot.
+    const squash = newMesh("Squash");
+    chamferBox(squash, xf(), [1, 1, 1], 0, "a");
+    unwrapAtlas([squash], { size: 256, density: 32, padding: 4 });
+    squash.uv.forEach((t, i) => { squash.uv[i] = [t[0] * 0.05 + 0.1, t[1] * 0.05 + 0.1]; });
+    assert.deepEqual(codes(checkMesh(squash, "x.obj", { mapSize: 256, padding: 4 })), ["mesh-uv-padding"]);
+  });
+  it("mesh-uv-region: a trim-sheet face leaving its row", () => {
+    const kit = hifiGeometry("dungeon-kit").find((p) => p.name === "floor")!.mesh;
+    assert.deepEqual(checkMesh(kit, "floor.obj", { mapSize: 2048, trim: DUNGEON_TRIM }), []);
+    const bad: Mesh = { ...kit, uv: kit.uv.map((t) => [t[0], Math.min(1, t[1] + 0.03)] as V2) };
+    assert.deepEqual(codes(checkMesh(bad, "floor.obj", { mapSize: 2048, trim: DUNGEON_TRIM })), ["mesh-uv-region"]);
+  });
+
+  it("map rules: power of two, square, size match, greyscale and the normal-map convention", () => {
+    const rgba = (w: number, h: number, px: number[]): Buffer => encodePng(w, h, new Uint8Array(w * h * 4).map((_, i) => px[i % 4]!));
+    const gray = (s: number, v: number): Buffer => encodePngGray(s, s, new Uint8Array(s * s).fill(v));
+    const good = { color: rgba(64, 64, [120, 90, 60, 255]), normal: rgba(64, 64, [128, 128, 255, 255]), roughness: gray(64, 200), metalness: gray(64, 0) };
+    assert.deepEqual(checkMaps(good, "a/"), []);
+    assert.deepEqual(codes(checkMaps({ ...good, color: rgba(96, 96, [1, 2, 3, 255]) }, "a/")), ["map-not-pow2", "map-size-mismatch"]);
+    assert.ok(codes(checkMaps({ ...good, normal: rgba(64, 32, [128, 128, 255, 255]) }, "a/")).includes("map-not-square"));
+    assert.deepEqual(codes(checkMaps({ ...good, roughness: rgba(64, 64, [200, 200, 200, 255]) }, "a/")), ["map-not-greyscale"]);
+    assert.deepEqual(codes(checkMaps({ ...good, normal: rgba(64, 64, [120, 90, 60, 255]) }, "a/")), ["normal-map-convention"]);
+    assert.deepEqual(codes(checkMaps({ ...good, color: Buffer.from("not a png") }, "a/")), ["map-unreadable"]);
+    const info = readPng(gray(8, 77));
+    assert.deepEqual([info.width, info.colorType, info.rgba![0], info.rgba![3]], [8, 0, 77, 255]);
+  });
+
+  it("bakes OpenGL tangent-space normals: green rises toward the image top of a bump", () => {
+    const bump = (_row: string, u: number, v: number) => ({ color: [0.5, 0.5, 0.5] as [number, number, number], roughness: 0.5, metalness: 0, height: 0.05 * Math.exp(-((u - 1) ** 2 + (v - 1) ** 2) * 8) });
+    const maps = bakeTile("x", 2, 64, bump);
+    const px = (x: number, y: number): number[] => [...maps.normal.slice((y * 64 + x) * 4, (y * 64 + x) * 4 + 3)];
+    // Above the centre (smaller image y): the slope faces image-up, so green > 128; below it green < 128.
+    assert.ok(px(32, 26)[1]! > 140, `above ${px(32, 26)}`);
+    assert.ok(px(32, 38)[1]! < 116, `below ${px(32, 38)}`);
+    assert.ok(px(38, 32)[0]! > 140 && px(26, 32)[0]! < 116, "red rises to the right");
+  });
+
+  it("grades like the other QA", () => {
+    assert.deepEqual(gradeOf([]), { score: 100, grade: "A" });
+    assert.deepEqual(gradeOf([{ severity: "warning" }]), { score: 90, grade: "A" });
+    assert.deepEqual(gradeOf([{ severity: "error" }]), { score: 80, grade: "B" });
+  });
+});
+
+describe("generated hifi assets (ADR-035)", () => {
+  it("render deterministically", () => {
+    const a = renderHifiAsset("treasure-chest", { mapSize: 64, preview: 64 });
+    const b = render("treasure-chest");
+    assert.deepEqual(Object.keys(a.files).sort(), Object.keys(b.files).sort());
+    for (const [k, v] of Object.entries(a.files)) assert.ok(Buffer.from(v).equals(Buffer.from(b.files[k]!)), k);
+  });
+
+  it("meet the brief's budgets, scale and pivots, and grade A", () => {
+    for (const name of HIFI_ASSET_NAMES) {
+      const { entry, files } = render(name);
+      assert.equal(entry.qa.grade, "A", `${name}: ${JSON.stringify(entry.qa.issues)}`);
+      const cls = MESH_CLASSES[entry.class];
+      for (const [part, p] of Object.entries(entry.parts)) {
+        assert.ok(p.triangles <= Math.min(20000, cls.maxTris), `${name}/${part} ${p.triangles}`);
+        assert.ok(Math.abs(p.texelDensity / cls.texel - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${p.texelDensity}`);
+        assert.ok(typeof files[p.obj] === "string" && Buffer.isBuffer(files[p.glb]));
+      }
+      for (const k of ["color", "normal", "roughness", "metalness"] as const) assert.equal(readPng(files[entry.maps[k].file] as Buffer, false).width, 64);
+      const preview = readPng(files[`${name}/preview.png`] as Buffer, false);
+      assert.deepEqual([preview.width, preview.height], [128, 128]);
+    }
+    const chest = render("treasure-chest").entry;
+    const chestTris = chest.parts.body!.triangles + chest.parts.lid!.triangles;
+    assert.ok(chestTris >= 6000 && chestTris <= 12000, `chest ${chestTris}`);
+    assert.equal(chest.parts.lid!.pivot, "hinge");
+    assert.equal(chest.nominalMapSize, 2048);
+    assert.equal(chest.texelTarget, 102.4);
+    const wolf = render("wolf").entry;
+    const wolfTris = wolf.parts.body!.triangles + wolf.parts.head!.triangles;
+    assert.ok(wolfTris >= 12000 && wolfTris <= 20000, `wolf ${wolfTris}`);
+    assert.ok(Math.abs(wolf.parts.body!.bounds.min[1]) < 1e-6, "wolf feet on y = 0");
+    // R15-relative: a full R15 character is about 5 studs tall; the wolf stands below head height.
+    assert.ok(wolf.parts.body!.size[1] > 3 && wolf.parts.body!.size[1] < 5.5);
+  });
+
+  it("dungeon kit: seven pieces on the 4-stud grid, one trim sheet, a MaterialVariant tile and a 12+ piece demo", () => {
+    const { entry } = render("dungeon-kit");
+    assert.deepEqual(Object.keys(entry.parts).sort(), ["arch", "doorway", "floor", "pillar", "stairs", "wall", "wall-corner"]);
+    for (const p of Object.values(entry.parts)) {
+      assert.equal(p.pivot, "snap-corner");
+      assert.ok(p.snap!.every((s) => s % KIT_GRID === 0));
+    }
+    assert.equal(entry.mapping, "trim");
+    assert.equal(entry.materialVariant?.studsPerTile, 4);
+    assert.equal(entry.materialVariant?.baseMaterial, "Slate");
+    const layout = hifiLayout("dungeon-kit");
+    assert.ok(layout.nodes.length >= 12);
+    for (const n of layout.nodes) {
+      assert.ok(entry.parts[n.mesh.split("/")[1]!], n.mesh);
+      assert.ok(n.pos!.every((c) => c % KIT_GRID === 0), `${n.name} on the grid`);
+    }
+    assert.ok(layout.nodes.some((n) => n.light));
+  });
+
+  it("records ids only for unchanged files and drops them when a file changes", () => {
+    const { entry, files } = render("treasure-chest");
+    const manifest: HifiManifest = { format: HIFI_FORMAT, assets: { "treasure-chest": entry } };
+    const read = (rel: string): Uint8Array | undefined => (files[rel] === undefined ? undefined : Buffer.from(files[rel]!));
+    const rec = recordHifi(manifest, "treasure-chest", { lid: "rbxassetid://111", color: "222" }, read);
+    assert.equal(rec.assets["treasure-chest"]!.parts.lid!.id, "rbxassetid://111");
+    assert.equal(rec.assets["treasure-chest"]!.maps.color.id, "rbxassetid://222");
+    assert.equal(manifest.assets["treasure-chest"]!.parts.lid!.id, undefined, "the input manifest is not mutated");
+    assert.throws(() => recordHifi(manifest, "treasure-chest", { lid: "abc" }, read), /not an asset id/);
+    assert.throws(() => recordHifi(manifest, "treasure-chest", { lid: "5" }, () => Buffer.from("other")), /do not match/);
+    assert.throws(() => recordHifi(manifest, "treasure-chest", { nope: "5" }, read), /no part or map/);
+    assert.throws(() => recordHifi(manifest, "wolf", { body: "5" }, read), /no mesh asset/);
+    // Re-rendering keeps ids whose files are unchanged.
+    const again = renderHifiAsset("treasure-chest", { mapSize: 64, preview: 64, previous: rec });
+    assert.equal(again.entry.parts.lid!.id, "rbxassetid://111");
+    assert.deepEqual(again.dropped, []);
+    // A different bake changes the colour map: its id is dropped and reported.
+    const bigger = renderHifiAsset("treasure-chest", { mapSize: 128, preview: 64, previous: rec });
+    assert.equal(bigger.entry.maps.color.id, undefined);
+    assert.deepEqual(bigger.dropped, ["color"]);
+    assert.equal(bigger.entry.parts.lid!.id, "rbxassetid://111");
+    assert.deepEqual(parseHifiManifest(JSON.stringify(rec)), rec);
+    assert.ok("error" in parseHifiManifest("{}"));
+  });
+
+  it("describes every asset", () => {
+    for (const name of HIFI_ASSET_NAMES) assert.ok(HIFI_ASSETS[name].description.length > 20);
+  });
+});
