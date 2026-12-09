@@ -49606,9 +49606,7 @@ function iconChild(state, raw, placement, at2) {
   }
   state.used.add(icon);
   if (state.atlas?.image && state.atlas.icons[icon]) state.fromAtlas.add(icon);
-  const out = iconNode(icon, { ...placement, atlas: state.atlas });
-  if (out.className === "Frame") state.native.set(out, icon);
-  return out;
+  return iconNode(icon, { ...placement, atlas: state.atlas });
 }
 function leadingIconRow(target2, glyph, label, padded) {
   glyph.properties = { ...glyph.properties, LayoutOrder: 1 };
@@ -52160,18 +52158,6 @@ function iconIssuesFor(state, screenName, opts) {
   if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
   return out;
 }
-function previewModel(res) {
-  const collapse = (n2) => {
-    const icon = res.nativeIcons.get(n2);
-    if (icon !== void 0) {
-      const parts2 = (n2.children ?? []).filter((c) => c.className === "Frame").length;
-      const preview = { name: n2.name, className: n2.className, properties: n2.properties, icon, parts: parts2 };
-      return preview;
-    }
-    return n2.children ? { ...n2, children: n2.children.map(collapse) } : n2;
-  };
-  return collapse(res.model);
-}
 function compileGui(rawBlueprint, opts = {}) {
   const blueprint = rawBlueprint.template ? {
     ...buildTemplateBlueprint(rawBlueprint),
@@ -52192,7 +52178,7 @@ function compileGui(rawBlueprint, opts = {}) {
     rootProps.ScreenInsets = { Enum: ignoreInset ? "None" : "CoreUISafeInsets" };
   }
   const rootChildren = [];
-  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map(), native: /* @__PURE__ */ new Map() };
+  const state = { count: 1, atlas: opts.atlasStale ? void 0 : opts.atlas, used: /* @__PURE__ */ new Set(), fromAtlas: /* @__PURE__ */ new Set(), unknown: /* @__PURE__ */ new Map() };
   const baseNodes = blueprint.children ?? [];
   for (const child of baseNodes) {
     rootChildren.push(compileGuiNode(child, tokens, state));
@@ -52216,8 +52202,7 @@ function compileGui(rawBlueprint, opts = {}) {
     tokens,
     model,
     qa,
-    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) },
-    nativeIcons: state.native
+    icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) }
   };
   if (rawBlueprint.emitController) {
     out.controller = generateGuiController(screenName, { focusOnStart: rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template) });
@@ -66028,7 +66013,7 @@ async function vfxBuild(ctx, a) {
       project_mode: p.mode,
       qa,
       ...meshNote(pendingMeshes),
-      ...single ? fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : { model } : { note: "Bundle models omitted to save tokens; write=true writes them." }
+      ...single ? fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : {} : { note: "Bundle models omitted to save tokens; write=true writes them." }
     });
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);
@@ -69545,7 +69530,7 @@ function registerTools(server, ctx) {
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
-        write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA + preview)."),
+        write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
@@ -69610,7 +69595,7 @@ function registerTools(server, ctx) {
           project_mode: p.mode,
           qa: res.qa,
           ...meshInfo,
-          ...luauCode ? { luau: luauCode } : { model: res.model }
+          ...luauCode ? { luau: luauCode } : {}
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
@@ -69638,7 +69623,7 @@ function registerTools(server, ctx) {
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
-        write: external_exports.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA + preview)."),
+        write: external_exports.boolean().optional().describe("Write output (and controller if emit_controller) to disk (default false: dry-run QA)."),
         emit_controller: external_exports.boolean().optional().describe("Also generate a --!strict LocalScript: button tweens, and for each root panel with a CloseButton a backdrop, Esc/ButtonB close of the topmost modal and gamepad focus."),
         controller_output: external_exports.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
@@ -69697,16 +69682,13 @@ function registerTools(server, ctx) {
       const safeScreen = String(res.model.name ?? "AppGui").replace(/[^A-Za-z0-9_-]/g, "_");
       const luauCode = fmt === "luau" ? emitLuauBuilder(res.model, `RGblox GUI builder (${res.theme}): ${safeScreen}`) : void 0;
       if (!a.write) {
-        const native = res.nativeIcons.size;
         const luauLines = luauCode ? luauCode.split("\n").length : void 0;
-        const preview = [native > 0 ? `${native} native icon(s) shown as one node each` : "", luauLines ? `write=true writes the ${luauLines}-line --!strict builder` : ""].filter(Boolean).join("; ");
-        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${preview ? ` Preview: ${preview}.` : ""}`, {
+        return ok(`Dry run GUI (${res.theme}, ${fmt}): grade ${res.qa.grade} (${res.qa.score}/100), ${res.qa.guiObjectCount} GuiObject(s), ${res.qa.issues.length} issue(s).${luauLines ? ` write=true writes the ${luauLines}-line --!strict builder.` : ""}`, {
           dry_run: true,
           format: fmt,
           project_mode: p.mode,
           theme: res.theme,
           qa: res.qa,
-          model: previewModel(res),
           ...luauLines ? { luau_lines: luauLines } : {},
           ...res.controller ? { controller: res.controller } : {}
         });
@@ -69759,7 +69741,7 @@ function registerTools(server, ctx) {
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         terrain_output: external_exports.string().optional().describe("Relative .luau path inside project for Terrain generator (when write=true)."),
         lighting_output: external_exports.string().optional().describe("Relative .luau path inside project for Lighting applier (when write=true)."),
-        write: external_exports.boolean().optional().describe("Write output files to disk (default false: dry-run QA + preview)."),
+        write: external_exports.boolean().optional().describe("Write output files to disk (default false: dry-run QA)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect).")
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
@@ -69825,7 +69807,7 @@ function registerTools(server, ctx) {
           lighting_mood: res.lightingMood,
           lighting_props: res.lightingRig.lightingProps,
           qa: res.qa,
-          ...luauCode ? { luau: luauCode } : { model: res.model },
+          ...luauCode ? { luau: luauCode } : {},
           ...res.terrainScript ? { terrain_luau: res.terrainScript } : {},
           ...rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}
         });
