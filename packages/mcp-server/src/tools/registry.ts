@@ -557,7 +557,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 144 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets", "icons"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, or icons (list; write=true renders the atlas; atlas_image records its upload)."),
@@ -571,7 +571,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         controller_output: z.string().optional().describe("Relative .luau path inside project for controller (when write=true & emit_controller=true)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: z.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
-        icons: z.array(z.string()).optional().describe("mode=icons: icon names to render (default all 64)."),
+        icons: z.array(z.string()).optional().describe("mode=icons: icon names to render (default the 64 core icons; name extended ones to add them)."),
         icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: z.union([z.literal(ICON_CELLS[0]), z.literal(ICON_CELLS[1]), z.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
         icon_ink: z.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),

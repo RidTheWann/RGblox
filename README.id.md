@@ -99,11 +99,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 
 <table>
   <tr>
-    <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon game orisinal yang dirender gui_build dengan finish 3D"></td>
+    <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon inti game yang dirender gui_build dengan finish 3D"></td>
     <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 475 test, 475 lulus, 0 gagal, 0 dilewati, 97 suite"></td>
   </tr>
   <tr>
-    <td valign="top"><b>64 ikon orisinal</b>, dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
+    <td valign="top"><b>144 ikon orisinal</b> (yang tampil 64 ikon inti), dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali. Ditampilkan persis seperti yang ditulis tool.</td>
     <td valign="top"><b>475 test otomatis</b>, semua lulus, dijalankan dengan toolchain Luau sungguhan. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
@@ -207,7 +207,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 | Bidang | Yang bisa Anda minta | Cek kualitas bawaan |
 | --- | --- | --- |
-| **UI game** (`gui_build`) | 17 layar siap pakai (HUD, toko, inventori, hadiah harian, battle pass, gacha, menu utama...), 10 tema, 10 gaya, palet dari warna game Anda sendiri, 64 ikon orisinal | 19 aturan, nilai A–F: keterbacaan, ukuran tombol di HP/tablet/desktop, tanpa emoji, tanpa teks pengisi |
+| **UI game** (`gui_build`) | 17 layar siap pakai (HUD, toko, inventori, hadiah harian, battle pass, gacha, menu utama...), 10 tema, 10 gaya, palet dari warna game Anda sendiri, 144 ikon orisinal | 19 aturan, nilai A–F: keterbacaan, ukuran tombol di HP/tablet/desktop, tanpa emoji, tanpa teks pengisi |
 | **Model 3D** (`model_build`) | Properti dan bangunan dari 20 balok dasar (termasuk voxel), di-weld atau sebagai model prosedural yang bisa diubah, 8 kit genre (koridor horor, kuil anime, stage obby, sasis kendaraan...) | 14 aturan: z-fighting, part melayang, skala karakter, lampu atau neon berlebihan |
 | **World** (`world_build`) | 10 bioma lengkap, 8 suasana pencahayaan dengan angin, terrain halus otomatis | 10 aturan, nilai A–F: jarak pandang, ruang spawn, atmosfer, anggaran cahaya |
 | **Animasi** (`anim_build`) | 37 klip siap pakai (jalan, strafe, jongkok, berenang, roll, tebasan pedang, tendangan, sihir, kombo, emote, pet), 9 paket, keyframe Anda sendiri, state machine dan IK kaki/kepala | 13 aturan, nilai A–F: loop patah, batas sendi, marker hit yang hilang |
@@ -245,7 +245,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **10 gaya dan 12 palet:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`, dengan bayangan dari `UIShadow`. Pakai `palette` kurasi, atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya.
 - **17 screen kit dan 19 komponen:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Judul memakai font display tema dan teks isi font body-nya; bar mengambil warna isi dari warna tema (`variant`).
 - **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **19 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
-- **64 ikon orisinal** (27 sistem, 37 konten) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **144 ikon orisinal** (37 sistem, 107 konten; atlas berisi 64 ikon inti kecuali Anda menyebut yang lain) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
 - **Pipeline seluruh antarmuka** (skill `game-ui-pipeline`, ADR-020): untuk sistem HUD dan menu yang lengkap, sering dari gambar referensi. Spesifikasi gaya dan registri aset disimpan di proyek, rencana aset (ikon, panel, tekstur, dan suara offline gratis dari RGblox lebih dulu; generate berbayar hanya setelah Anda menyetujui biayanya), layar native, pemblokir di belakang setiap modal, pengecekan di ponsel, tablet, dan desktop, perbandingan screenshot dengan referensi, dan laporan yang menandai setiap item sebagai Generated, Imported, Implemented, Tested, atau Verified.
 
 ### 6. Engine animasi karakter (`anim_build`)

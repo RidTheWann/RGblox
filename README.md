@@ -99,11 +99,11 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 
 <table>
   <tr>
-    <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 original game icons rendered by gui_build in the 3D finish"></td>
+    <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="The 64 core game icons rendered by gui_build in the 3D finish"></td>
     <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 475 tests, 475 passed, 0 failed, 0 skipped, 97 suites"></td>
   </tr>
   <tr>
-    <td valign="top"><b>64 original icons</b>, rendered by <code>gui_build</code> into one image you upload to Roblox once. Shown exactly as the tool wrote it.</td>
+    <td valign="top"><b>144 original icons</b> (the 64 core ones shown), rendered by <code>gui_build</code> into one image you upload to Roblox once. Shown exactly as the tool wrote it.</td>
     <td valign="top"><b>475 automated tests</b>, all passing, run with the real Luau toolchain. CI runs them on every pull request.</td>
   </tr>
 </table>
@@ -207,7 +207,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 | Area | What you can ask for | Built-in quality check |
 | --- | --- | --- |
-| **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 64 original icons | 19 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
+| **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 144 original icons | 19 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
 | **3D models** (`model_build`) | Props and buildings from 20 building blocks (voxels too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...) | 14 rules: z-fighting, floating parts, character scale, too many lights or neon |
 | **Worlds** (`world_build`) | 10 complete biomes, 8 lighting moods with wind, smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
 | **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
@@ -245,7 +245,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **10 styles and 12 palettes:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (thick outline, hard drop shadow, cel shading), `soft`, `tactical`, `pixel` and `ornate`, with shadows drawn by `UIShadow`. Use a curated `palette`, or `palette_from` with one to three of your game's own colours: the accent stays exact and the rest is generated in OKLCH with readable text contrast. Layer them as `{ base, style, palette or palette_from, tokens }`. Nested corners always shrink inside their parent.
 - **17 screen kits and 19 components:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Titles use the theme's display font and body text its body font; bars take their fill from a theme colour (`variant`).
 - **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
-- **64 original icons** (27 system, 37 content) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
+- **144 original icons** (37 system, 107 content; an atlas holds the 64 core ones unless you name others) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
 - **Whole-interface pipeline** (`game-ui-pipeline` skill, ADR-020): for a complete HUD and menu system, often from a reference image. A style spec and an asset registry kept in the project, an asset plan (RGblox's free offline icons, panels, textures and sounds first; paid generation only after you approve its cost), native screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified.
 
 ### 6. Character animation engine (`anim_build`)

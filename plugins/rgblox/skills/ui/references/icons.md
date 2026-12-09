@@ -1,6 +1,7 @@
 # Icons (`gui_build`)
 
-64 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library). `gui_build` with
+144 original icons drawn for RGblox on a 24-unit grid (never copied from an icon library): the 64 core icons and 80
+extended ones (ADR-034). `gui_build` with
 `mode: "icons"` lists them.
 
 ## Names
@@ -13,6 +14,19 @@
   `trophy`, `clock`, `gift`, `bag`, `cart`, `flag`, `paw`, `star`, `bolt`, `flame`, `egg`, `skull`, `dice`, `crate`,
   `clover`, `book`, `cash`, `rocket`, `gamepad`, `car`, `wheel`, `bell`, `pin`, `hourglass`, `pickaxe`, `bomb`,
   `mail`, `face`.
+- **Extended system**: `unlock`, `edit`, `save`, `chat`, `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`.
+- **Extended content**: `apple`, `banana`, `tree`, `rock`, `cloud`, `sun`, `moon`, `snowflake`, `droplet`, `axe`,
+  `hammer`, `bow`, `swords`, `shuriken`, `wand`, `anvil`, `shirt`, `cap`, `helmet`, `boot`, `piggy-bank`, `credit-card`,
+  `gold-bar`, `target`, `bandage`, `thumbs-up`, `broken-heart`, `megaphone`, `lightbulb`, `magnet`, `map`, `castle`,
+  `balloon`, `lantern`, `ball`, `fish`, `compass`, `binoculars`, `safe`, `feather`, `ice`, `party-popper`, `joystick`,
+  `log`, `sparkles`, `bone`, `explosion`, `palette`, `hard-hat`, `flower`, `leaf`, `cactus`, `paint-brush`, `pants`,
+  `anchor`, `teddy`, `wallet`, `battery`, `watch`, `tornado`, `ghost`, `dna`, `crystal-ball`, `signpost`, `dumbbell`,
+  `portal`, `gauge`, `bucket`, `trident`, `basketball`.
+
+Extended icons work everywhere core icons do. An atlas holds them only when `icons` names them: without `icons` it
+renders the 64 core icons, all that fit one sheet at 128 px cells. A game that uses extended icons renders its own
+list (up to 64 at `icon_cell` 128, 100 at 96, 256 at 64); an icon missing from the uploaded atlas draws natively with
+`icon-atlas-missing`.
 
 An unknown name is the warning `unknown-icon` with the closest name; the icon is left out, the build goes on.
 

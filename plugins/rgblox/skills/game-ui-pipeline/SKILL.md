@@ -67,7 +67,8 @@ with the spec's theme is grade A with no errors.
 1. List every asset the screens need, by category: icons, panel and button frames, backgrounds, particle textures,
    UI sounds, music. Skip what the registry already holds as verified.
 2. Prefer RGblox's own sources: free, offline and the same every time.
-   - Icons: the atlas (`gui_build` `mode: "icons"`, the spec's `icon_finish` and `icon_palette`; 64 icons,
+   - Icons: the atlas (`gui_build` `mode: "icons"`, the spec's `icon_finish` and `icon_palette`; the 64 core icons, or the
+     names in `icons` for extended ones such as `apple` or `castle`,
      transparent cells). Dry run first: its `plan` gives the sheet size and whether the recorded upload stays
      (`upload: "kept"`) or would be dropped (`dropped_image`: the owner uploads again), and `palette_notes` lists
      colours that change nothing. A write reuses cells rendered before (`cells_reused`; cache in

@@ -7,11 +7,11 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { analyzeGui, compileGui, currencyIcon, GUI_NODE_KINDS, GUI_QA_RULES, GUI_STYLES, GUI_TEMPLATES, GUI_THEMES, VIEWPORT_PRESETS, type GuiBlueprint, type GuiCurrencySpec, type GuiNode } from "../src/core/gui.ts";
 import { hexToOklch } from "../src/core/color.ts";
 import { addGlints, extrude, heightField, POV, shadeFace, shadeTones, shapeSdf } from "../src/core/icon-3d.ts";
-import { atlasCapacity, ICON_CELLS, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { atlasCapacity, ICON_CELLS, planIconAtlas, ICON_FINISHES, iconSvg, renderCell, renderIcon, renderIconAtlas, sha256, shapeContour, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
 import { iconScene } from "../src/core/icon-models.ts";
 import { renderScene } from "../src/core/icon-render.ts";
 import { atlasIcon, iconNode, nativeIcon } from "../src/core/icon-native.ts";
-import { CONTENT_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
+import { CONTENT_ICON_NAMES, CORE_ICON_NAMES, ICON_NAMES, iconIssues, ICONS, NATIVE_PART_BUDGET, SYSTEM_ICON_NAMES, type IconDef, type IconShape } from "../src/core/icons.ts";
 import { fillContours, newImage, newMask, paintMask, toRgba8, transformContour, type Image } from "../src/core/raster.ts";
 import { parseColor, type RojoModelNode } from "../src/core/model3d.ts";
 import { fontFaceFor } from "../src/core/seq.ts";
@@ -192,11 +192,17 @@ function recompress(png: Buffer, level: number): Buffer {
 }
 
 describe("icon set (ADR-013)", () => {
-  it("has 64 original icons: 27 one-colour system icons and 37 coloured content icons", () => {
-    assert.equal(ICON_NAMES.length, 64);
-    assert.equal(SYSTEM_ICON_NAMES.length, 27);
-    assert.equal(CONTENT_ICON_NAMES.length, 37);
+  it("has 144 original icons: 37 one-colour system icons and 107 coloured content icons, 64 of them the core set", () => {
+    assert.equal(ICON_NAMES.length, 144);
+    assert.equal(SYSTEM_ICON_NAMES.length, 37);
+    assert.equal(CONTENT_ICON_NAMES.length, 107);
     assert.equal(new Set(ICON_NAMES).size, ICON_NAMES.length);
+    // The core set is the ADR-013 set, unchanged and first; the extended set (ADR-034) follows it.
+    assert.equal(CORE_ICON_NAMES.length, 64);
+    assert.deepEqual(CORE_ICON_NAMES.slice(0, 3), ["close", "check", "plus"]);
+    assert.equal(CORE_ICON_NAMES.at(-1), "face");
+    for (const name of ["unlock", "edit", "save", "chat"]) assert.equal(ICONS[name]?.kind, "system", name);
+    for (const name of ["apple", "tree", "axe", "shirt", "piggy-bank", "target", "magnet", "castle", "fish"]) assert.equal(ICONS[name]?.kind, "content", name);
     for (const name of ["close", "check", "plus", "settings", "lock", "play", "refresh", "swap", "question", "trash"]) assert.equal(ICONS[name]?.kind, "system", name);
     for (const name of ["coin", "gem", "heart", "sword", "chest", "star", "egg", "skull", "dice", "crate", "rocket", "face"]) assert.equal(ICONS[name]?.kind, "content", name);
   });
@@ -341,7 +347,7 @@ describe("native icons", () => {
 describe("icon atlas", () => {
   const atlas = renderIconAtlas();
 
-  it("renders all 64 icons into one deterministic 1024 px sheet in the default 3d finish with a matching manifest", () => {
+  it("renders the 64 core icons by default into one deterministic 1024 px sheet in the default 3d finish with a matching manifest", () => {
     assert.equal(atlas.manifest.format, "rgblox-icon-atlas/1");
     assert.equal(atlas.manifest.finish, "3d");
     assert.equal(atlas.manifest.cell, 128);
@@ -349,7 +355,8 @@ describe("icon atlas", () => {
     assert.equal(atlas.manifest.image, undefined);
     assert.equal(atlas.manifest.sha256, sha256(atlas.png));
     assert.equal(Object.keys(atlas.manifest.icons).length, 64);
-    assert.ok(ICON_NAMES.length <= atlasCapacity(128));
+    assert.deepEqual(Object.keys(atlas.manifest.icons), [...CORE_ICON_NAMES]);
+    assert.ok(CORE_ICON_NAMES.length <= atlasCapacity(128));
     const again = renderIconAtlas();
     assert.ok(again.png.equals(atlas.png), "same input, same bytes");
     const png = readPng(atlas.png);
@@ -440,8 +447,18 @@ describe("icon atlas", () => {
     assert.equal(atlasCapacity(64), 256);
   });
 
+  it("adds extended icons only when named: all 80 fit one 96 px sheet next to 20 core ones", () => {
+    const extended = ICON_NAMES.filter((n) => !CORE_ICON_NAMES.includes(n));
+    assert.equal(extended.length, 80);
+    const plan = planIconAtlas({ icons: [...CORE_ICON_NAMES.slice(0, 20), ...extended], cell: 96 });
+    assert.equal(plan.names.length, 100);
+    assert.deepEqual(plan.size, [960, 960]);
+    assert.throws(() => planIconAtlas({ icons: [...ICON_NAMES] }), /144 icons do not fit one 1024px atlas at cell 128 \(max 64\)/);
+    assert.equal(planIconAtlas({ icons: [...ICON_NAMES], cell: 64 }).names.length, 144);
+  });
+
   it("writes one well-formed 24-unit SVG per icon", () => {
-    assert.deepEqual(Object.keys(atlas.svgs).sort(), [...ICON_NAMES].sort());
+    assert.deepEqual(Object.keys(atlas.svgs).sort(), [...CORE_ICON_NAMES].sort());
     for (const [name, svg] of Object.entries(atlas.svgs)) {
       assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 24"/, name);
       assert.ok(!/NaN|undefined/.test(svg), name);
@@ -802,12 +819,12 @@ describe("3d icon finish", () => {
     assert.deepEqual(right(renderIcon(def, 64, { form: true })), [0x4f, 0x7f, 0xd9]);
   });
 
-  it("marks the baked-in shading of heart, potion and bag as tone, and the dice and crate drawings as isometric", () => {
+  it("marks the baked-in shading of heart, potion and bag as tone, and the dice, crate and ice drawings as isometric", () => {
     const toneAt = (name: string) => (ICONS[name]!.raster ?? ICONS[name]!.layers).flatMap((l, i) => (l.tone ? [i] : []));
     assert.deepEqual(toneAt("heart"), [3, 4]);
     assert.deepEqual(toneAt("potion"), [2]);
     assert.deepEqual(toneAt("bag"), [1]);
-    assert.deepEqual(ICON_NAMES.filter((n) => ICONS[n]!.iso), ["dice", "crate"]);
+    assert.deepEqual(ICON_NAMES.filter((n) => ICONS[n]!.iso), ["dice", "crate", "ice"]);
   });
 });
 
@@ -1125,10 +1142,13 @@ describe("icons in gui_build", () => {
     try {
       const res = parseResult(await toolCaller(dir)("gui_build", { mode: "icons" }));
       assert.equal(res.isError, false, res.summary);
-      assert.match(res.summary, /64 icons/);
+      assert.match(res.summary, /144 icons .* the 64 core ones/);
+      assert.match(res.summary, /renders 64 as a 3d atlas/);
       assert.equal(res.data.dry_run, true);
-      assert.equal((res.data.system as string[]).length, 27);
-      assert.equal((res.data.content as string[]).length, 37);
+      assert.equal((res.data.system as string[]).length, 37);
+      assert.equal((res.data.content as string[]).length, 107);
+      assert.equal((res.data.extended as string[]).length, 80);
+      assert.ok((res.data.extended as string[]).includes("piggy-bank"));
       assert.deepEqual(res.data.files, { png: "assets/ui/icons/icons.png", manifest: "assets/ui/icons/icons.json", svg_dir: "assets/ui/icons/icons" });
       assert.deepEqual(res.data.atlas, { status: "not-rendered" });
       assert.equal(existsSync(join(dir, "assets")), false);

@@ -619,7 +619,7 @@
     },
     {
       "name": "gui_build",
-      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 64 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      "description": "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 144 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -717,7 +717,7 @@
             "type": "string"
           },
           "icons": {
-            "description": "mode=icons: icon names to render (default all 64).",
+            "description": "mode=icons: icon names to render (default the 64 core icons; name extended ones to add them).",
             "type": "array",
             "items": {
               "type": "string"

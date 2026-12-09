@@ -3,7 +3,7 @@ import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
 import { iconScene } from "./icon-models.ts";
 import { DEFAULT_ICON_INK, parseIconColors, parseIconInk, type IconColorMap, type IconPalette } from "./icon-palette.ts";
 import { renderScene } from "./icon-render.ts";
-import { ICON_GRID, ICONS, iconRoleColor, isIconName, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
+import { CORE_ICON_NAMES, ICON_GRID, ICONS, iconRoleColor, isIconName, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
 import {
   blurMask,
   blurReach,
@@ -431,7 +431,7 @@ export interface IconAtlasPlan {
  * the ink or a per-icon colour is not a hex colour (or names an unknown icon or role).
  */
 export function planIconAtlas(opts: IconAtlasOptions = {}): IconAtlasPlan {
-  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : Object.keys(ICONS);
+  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : [...CORE_ICON_NAMES];
   const unknown = names.filter((n) => !isIconName(n));
   if (unknown.length > 0) throw new Error(`unknown icon(s): ${unknown.join(", ")}`);
   const cell = opts.cell ?? 128;
