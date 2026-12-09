@@ -54,7 +54,7 @@ and answers with scripted tool calls. No model was called and nothing was spent.
 | The Agent call's own `effort` parameter | Overrides the agent's field (v2.1.292 and later) | Agent without `effort`, session at xhigh: with the parameter `low`, the subagent runs low; without it, xhigh | True |
 | `CLAUDE_CODE_EFFORT_LEVEL` wins | It takes precedence over the skill's and the subagent's level | `high` with a skill at low: every request high. `xhigh` with the Agent parameter `low`: the subagent runs xhigh | True, over the Agent parameter as well |
 | `maxEffortLevel` caps | It "still limits the level the skill or subagent runs at" | `maxEffortLevel: medium`, `--effort high`, a skill at xhigh: every request medium | True |
-| A plugin cannot set the session's effort | No plugin component does: skills, agents, hooks, MCP and LSP servers, monitors, output styles | A skill's effort ends with its turn | True |
+| A plugin cannot set the session's effort | No plugin component does: skills, agents, hooks, MCP and LSP servers, monitors, output styles; a skill's level ends with its turn | Not run across turns (every run was a single turn) | True, on the docs |
 | Reasoning can be reduced but not switched off | Thinking cannot be turned off on the strong models this lane is for (adaptive thinking) | `MAX_THINKING_TOKENS=0` with `--effort low` still sends adaptive thinking | True: effort lowers it, nothing turns it off |
 | Google Antigravity parses these fields | | `agy` is not installed here | Unverified. This change adds no frontmatter field, so both loaders parse every plugin file as before (`check-plugin.mjs`) |
 
@@ -196,11 +196,11 @@ as in ADR-036; the figures are bytes, not tokens.
 
 | Lane | Request | Calls | Model-written B | Read B | Image tokens (est.) | Context B |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ui:` | `shop`, `fantasy` | 4 to 2 | 122 to 72 | 10,580 to 6,367 | 0 to 0 | 287,787 to 166,384 (-42.2 %) |
-| `3d:` | `fps-cover-kit` | 4 to 2 | 113 to 63 | 7,942 to 5,674 | 0 to 0 | 281,718 to 165,682 (-41.2 %) |
-| `w:` | `snowy-peaks`, `arctic-crisp`, both scripts | 4 to 2 | 254 to 132 | 14,289 to 5,968 | 0 to 0 | 292,627 to 166,045 (-43.3 %) |
-| `a:` | `brawler` | 4 to 2 | 91 to 53 | 11,520 to 6,600 | 0 to 0 | 289,818 to 166,598 (-42.5 %) |
-| `fx:` | `fireball`, previewed | 5 to 2 | 129 to 56 | 18,926 to 6,027 | 356 to 0 | 382,008 to 166,028 (-56.5 %) |
+| `ui:` | `shop`, `fantasy` | 4 to 2 | 122 to 72 | 10,580 to 6,367 | 0 to 0 | 285,827 to 165,208 (-42.2 %) |
+| `3d:` | `fps-cover-kit` | 4 to 2 | 113 to 63 | 7,942 to 5,674 | 0 to 0 | 279,758 to 164,506 (-41.2 %) |
+| `w:` | `snowy-peaks`, `arctic-crisp`, both scripts | 4 to 2 | 254 to 132 | 14,289 to 5,968 | 0 to 0 | 290,667 to 164,869 (-43.3 %) |
+| `a:` | `brawler` | 4 to 2 | 91 to 53 | 11,520 to 6,600 | 0 to 0 | 287,858 to 165,422 (-42.5 %) |
+| `fx:` | `fireball`, previewed | 5 to 2 | 129 to 56 | 18,926 to 6,027 | 356 to 0 | 379,656 to 164,852 (-56.6 %) |
 
 The written files are byte-identical in every lane.
 
@@ -210,7 +210,7 @@ The written files are byte-identical in every lane.
   loads, including for `c:`, `e:`, `f:` and `r:`, which never use the lane. Measured, the usual way reads 2,603 B more
   than before.
 - **Every session.** The description grows by 125 B and the rules by 185 B, so the fixed context grows by 310 B
-  (51,265 B to 51,575 B, +0.6 %). The benchmark's twelve other tasks grow by 0.58 % (1,983,363 B to 1,994,833 B).
+  (50,873 B to 51,183 B, +0.6 %). The benchmark's thirteen other tasks grow by 0.58 % (2,176,856 B to 2,189,566 B).
 
 **What the offline numbers cannot show: the wait.** Fewer steps and less to read should mean less waiting. How much the
 model thinks per step at a high effort can only be measured with the model: see "Measurement with a model".
