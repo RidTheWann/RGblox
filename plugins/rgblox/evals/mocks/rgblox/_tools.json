@@ -14,8 +14,7 @@
             "description": "Studio id from rgblox_status (needed if multiple Studios open).",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -46,16 +45,14 @@
           },
           "cursor": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "minimum": 0
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 500
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -75,8 +72,7 @@
             "description": "Game folder (default: cwd).",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -107,8 +103,7 @@
           "include_non_scripts": {
             "type": "boolean"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -154,8 +149,7 @@
             "description": "Opt-in download of pinned Roblox type definitions.",
             "type": "boolean"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -191,16 +185,14 @@
           },
           "cursor": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "minimum": 0
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 500
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -242,8 +234,7 @@
           "allow_with_rojo": {
             "type": "boolean"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -290,8 +281,7 @@
             "description": "Plan-only: raw execute_luau probe output.",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -333,8 +323,7 @@
           "plan": {
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -365,8 +354,7 @@
           "confirm": {
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -395,8 +383,7 @@
             "description": "Scenario file or \"all\".",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -424,8 +411,7 @@
           "confirm": {
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -450,8 +436,7 @@
             "description": "Output .rbxl/.rbxlx/.rbxm/.rbxmx inside project.",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -480,8 +465,7 @@
             "description": "Strip YAML frontmatter (default true).",
             "type": "boolean"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -516,8 +500,7 @@
         },
         "required": [
           "input"
-        ],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -577,11 +560,7 @@
           },
           "blueprint": {
             "description": "Custom 3D blueprint object (merged with template/style if provided).",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "format": {
             "description": "Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json).",
@@ -612,25 +591,19 @@
           "record": {
             "description": "mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written.",
             "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
             "additionalProperties": {
               "type": "string"
             }
           },
           "map_size": {
             "description": "mode=meshes write: PBR map size, a power of two 64-4096 (default 2048).",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "type": "integer"
           },
           "report": {
             "description": "mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets).",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -692,21 +665,13 @@
                 "type": "string"
               },
               {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
+                "type": "object"
               }
             ]
           },
           "blueprint": {
             "description": "Custom GUI blueprint object (merged with template/theme if provided).",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "format": {
             "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
@@ -787,14 +752,8 @@
           "icon_colors": {
             "description": "mode=icons: per-icon role colours, e.g. {\"coin\":{\"base\":\"#FFB703\",\"accent\":\"#9A5E12\"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.",
             "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
             "additionalProperties": {
               "type": "object",
-              "propertyNames": {
-                "type": "string"
-              },
               "additionalProperties": {
                 "type": "string"
               }
@@ -804,8 +763,7 @@
             "description": "mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true).",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -872,11 +830,7 @@
           },
           "world": {
             "description": "Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides).",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "format": {
             "description": "Output format: auto (adapts to project mode), model.json, or --!strict luau builder.",
@@ -915,8 +869,7 @@
             "description": "Existing .model.json path inside project (for mode=inspect).",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -1009,11 +962,7 @@
           },
           "clip": {
             "description": "Custom clip {name, keyframes:[{t, poses:{joint:{rot,pos,easing}}}], markers, loop, priority}.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "rig": {
             "description": "Rig (default R15).",
@@ -1050,19 +999,11 @@
           },
           "graph": {
             "description": "mode=graph: {packs, actions, locomotion, markers, animations, walkSpeed, runSpeed, sfx}.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "ik": {
             "description": "mode=ik: {footPlant, lookAt: camera|none, lookWeight}.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "format": {
             "description": "auto (by project mode), model.json, or --!strict luau builder.",
@@ -1089,8 +1030,7 @@
             "description": "mode=inspect: .model.json path inside the project.",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -1238,11 +1178,7 @@
           },
           "system": {
             "description": "Custom/override system {emitters, lights, timeline, scalability, loop, duration, size}.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "bundle": {
             "description": "Several systems into one Folder: preset names or preset:variant.",
@@ -1253,11 +1189,7 @@
           },
           "palette": {
             "description": "{primary, secondary, accent}: hex, color name or [r,g,b].",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "scale": {
             "description": "Size multiplier (0.05-20).",
@@ -1330,8 +1262,7 @@
               "null"
             ]
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,
@@ -1419,22 +1350,14 @@
                   "type": "string"
                 },
                 {
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
+                  "type": "object"
                 }
               ]
             }
           },
           "music": {
             "description": "mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {}
+            "type": "object"
           },
           "name": {
             "description": "Kit name (default Game).",
@@ -1443,9 +1366,6 @@
           "buses": {
             "description": "Bus volumes: master, ui, sfx, ambience, music.",
             "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
             "additionalProperties": {
               "type": "number"
             }
@@ -1490,8 +1410,7 @@
             "description": "mode=inspect: .wav path inside the project.",
             "type": "string"
           }
-        },
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        }
       },
       "annotations": {
         "readOnlyHint": false,

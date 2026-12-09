@@ -69921,9 +69921,30 @@ function serverInstructions(mode) {
   ].join("\n");
 }
 var SERVER_INSTRUCTIONS = serverInstructions("ask");
+function leanSchema(node2) {
+  if (Array.isArray(node2)) return node2.map(leanSchema);
+  if (node2 === null || typeof node2 !== "object") return node2;
+  const out = {};
+  for (const [k, v] of Object.entries(node2)) {
+    if (k === "$schema") continue;
+    if (k === "propertyNames" && JSON.stringify(v) === '{"type":"string"}') continue;
+    if (k === "additionalProperties" && JSON.stringify(v) === "{}") continue;
+    if (k === "maximum" && v === Number.MAX_SAFE_INTEGER || k === "minimum" && v === Number.MIN_SAFE_INTEGER) continue;
+    out[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
+  }
+  return out;
+}
 function createServer(ctx = defaultContext()) {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });
   const tools = registerTools(server, ctx);
+  const handlers = server.server._requestHandlers;
+  const list = handlers.get(ListToolsRequestSchema.shape.method.value);
+  if (list) {
+    handlers.set(ListToolsRequestSchema.shape.method.value, async (request, extra) => {
+      const res = await list(request, extra);
+      return { ...res, tools: res.tools.map((t) => ({ ...t, inputSchema: leanSchema(t.inputSchema) })) };
+    });
+  }
   return { server, tools };
 }
 async function main() {
