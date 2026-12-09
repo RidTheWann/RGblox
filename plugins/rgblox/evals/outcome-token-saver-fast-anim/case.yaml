@@ -1,0 +1,5 @@
+# Hand-written outcome case (ADR-038); starts in a copy of the Obby Rush fixture.
+schema_version: "1.0"
+name: outcome-token-saver-fast-anim
+context:
+  scaffold_script: scaffold.sh
