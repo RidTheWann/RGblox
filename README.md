@@ -232,7 +232,8 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **8 genre kits and 8 style palettes:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Surfaces, VFX and streaming metadata:** `SurfaceAppearance` PBR, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, and automatic `ModelStreamingMode: "Atomic"` (12–120 part Models).
 - **Welded assemblies and procedural models:** `assembly: "welded"` welds every part to one root so a prop moves as one; `format: "procedural"` writes a `ProceduralModel` whose attributes recolour, trim detail and resize it in Studio.
-- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming. Mesh nodes add 8 rules (unknown mesh, file QA, triangle budget, texel density, missing maps, stale upload id, kit grid, decorative collision), and the result is graded A–F.
+- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming. Look rules flag models that are valid but bland: one brightness band, one material, or mostly default grey. Mesh nodes add 8 rules (unknown mesh, file QA, triangle budget, texel density, missing maps, stale upload id, kit grid, decorative collision), and the result is graded A–F; one warning is a B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
+- **Offline preview** (`mode: "preview"`): one PNG of the model from four views (front three-quarter, back three-quarter, front, top), drawn without Studio so you, or the `art-director` agent, can judge the look before pushing. It is an approximation, so the Studio look is still to be checked.
 - **PBR mesh assets (`mode: "meshes"`, ADR-035):** a hinged `treasure-chest`, a 7-piece `dungeon-kit` on a 4-stud grid with one trim sheet and a 31-piece demo room, and a `wolf` sculpted in two parts, written as OBJ + GLB with colour, OpenGL normal, roughness and metalness maps at 2048 px, budgets and texel density checked (all grade A). You upload them, `record` the ids, and the `--!strict` Luau builder creates them with `AssetService:CreateMeshPartAsync`. The `mesh-pipeline` skill runs a bundled headless Blender script on your own `.glb`/`.fbx`/`.obj` files (cleanup, decimation, studs and pivot, atlas, PBR bake, GLB export) and the server grades the result the same way.
 
 ### 4. World building, terrain and lighting (`world_build`)
@@ -263,7 +264,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **`VfxPlayer.projectile`** flies a fireball (or any looping effect) to a point or a moving target, in an arc, and plays its impact on arrival.
 - **Generated particle textures** (`mode: "textures"`): twelve sheets (stars, droplets, shards, leaves, smoke puffs, flames, flame spikes, lightning arcs, ink strokes, a slash blade for beams...) drawn by RGblox, uploaded once each.
 - **Preview frames** (`mode: "preview"`): PNG frames of any effect, simulated from its timeline, seen from behind the player, the front, the side or above, so it can be judged and revised before Studio. An approximation of Roblox's renderer; the look is still confirmed in Play.
-- **15-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag.
+- **21-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag. Six look rules catch effects that read as one flat blob: fewer than three layers, everything on one beat, particles that pop out, particles that never change, no variation, and layers of one brightness. One warning is a B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
 
 ### 7b. Sound and music engine (`sfx_build`)
 - **RGblox makes the sound:** an offline synthesizer (oscillators, noise, FM, plucked strings, bells, filters) renders 50 presets in 13 packs (UI, pickups, combat, magic, sci-fi, movement, footsteps by floor material, ambience) and your own recipes.
@@ -343,7 +344,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>25 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>25 skills · 6 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```
@@ -369,7 +370,7 @@ flowchart LR
 - **P0 core:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
 - **P1 workflows:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `mesh-pipeline`, `world-lighting`, `game-ui-pipeline`
 - **P2 polish and growth:** `ui`, `animation`, `vfx`, `sfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
-- **Specialized subagents:** `rgblox:reviewer` (read-only Luau and security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist)
+- **Specialized subagents:** `rgblox:reviewer` (read-only Luau and security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist), `rgblox:art-director` (read-only visual QA: looks at the offline previews of models, VFX, meshes and icons and returns PASS, REVISE or REJECT)
 - **Commands:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` in Claude Code; `/init`, `/push`, `/pull`, `/selftest` in Antigravity.
 
 </details>
@@ -420,7 +421,7 @@ When a `3d:`, `ui:`, `w:`, `a:` or `fx:` request fits a recipe, it takes the fas
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-038) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-039) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -463,7 +464,8 @@ When a `3d:`, `ui:`, `w:`, `a:` or `fx:` request fits a recipe, it takes the fas
 [035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
 [036 Token budget and lean tool list](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
 [037 Design documents](docs/adr/ADR-037-design-documents.md) ·
-[038 Token-saver fast lane](docs/adr/ADR-038-token-saver-fast-lane.md)
+[038 Token-saver fast lane](docs/adr/ADR-038-token-saver-fast-lane.md) ·
+[039 Look QA, previews and art director](docs/adr/ADR-039-look-qa-previews-and-art-director.md)
 
 </details>
 

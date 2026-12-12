@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 63 presets (combat, magic, sci-fi, environment, rewards, movement) from master to basic craft with ink variants, generated texture sheets and spinning meshes, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 15-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
+description: Use whenever the user wants visual effects in a Roblox game - particles, hit sparks or impact effects (with an optional camera shake), ability VFX, auras, trails, beams, explosions, weather or reward bursts - including recolouring or retheming an existing effect, such as a blue fireball for the ice team. Builds Niagara-style VFX with `vfx_build`, from emitters (particles, beams, trails, shells), lights, a timeline and quality tiers to 63 presets (combat, magic, sci-fi, environment, rewards, movement) from master to basic craft with ink variants, generated texture sheets and spinning meshes, projectiles, palette, scale and intensity overrides, bundles, a VfxPlayer runtime and a 21-rule VFX QA. Not for animation clips (`rgblox:animation`), sounds (`rgblox:sfx`), Lighting or post-processing (`rgblox:world-lighting`), or GUI tweens (`rgblox:ui`).
 allowed-tools: mcp__plugin_rgblox_rgblox__vfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -123,7 +123,7 @@ red accent, for bright scenes.
   `acceleration`. Area emitters need a shape on the root (or an offset volume part); under an Attachment a particle
   spawns from one point.
 
-## VFX QA (15 rules)
+## VFX QA (21 rules)
 
 | Code | Severity | Fix |
 | --- | --- | --- |
@@ -141,8 +141,16 @@ red accent, for bright scenes.
 | `placeholder-texture` | error | Replace `rbxassetid://0` with a real id or a built-in texture name |
 | `squash-orientation` | warning | `VelocityParallel` with positive `squash`: make it negative |
 | `wind-without-drag` | warning | `windAffectsDrag` needs `drag` above 0 |
+| `vfx-thin-layering` | warning | Fewer than 3 layers: add a core, a secondary and a residue (sparks, smoke, ground mark) |
+| `vfx-single-beat` | warning | A one-shot with every event at one time: stage anticipation, hit and decay on the timeline |
+| `vfx-pop-out` | warning | Particles end big and opaque: shrink or fade them over the last part of life |
+| `vfx-static-particle` | warning | Size, transparency and colour all constant: animate at least one |
+| `vfx-no-variation` | warning | Most emitters with fixed lifetime and speed and no rotation range: give them ranges |
+| `vfx-flat-colour` | warning | Every layer the same brightness: a hot core, a mid and a darker edge |
 
-Score: 100 minus 20 per error and 6 per warning; ship grade `A`. `mode="inspect"` re-checks a `.model.json`.
+Score: 100 minus 20 per error and 11 per warning, so grade `A` means no issue at all (ADR-039); ship grade `A`. The
+last six are look rules: they catch effects that are valid but read as one flat blob. A grade is not a look: show the
+`mode="preview"` frames, and for a second opinion ask the `rgblox:art-director` agent, which looks at the pictures. `mode="inspect"` re-checks a `.model.json`.
 The peak follows the timeline: bursts at different times add while their particles live, `every` repeats in loops,
 and rate emitters count only while enabled. `peakByQuality` gives it per tier.
 

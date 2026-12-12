@@ -24,8 +24,8 @@ Use a scratch place for steps 4-8 (File > New > Baseplate, then File > Save to F
 /plugin install rgblox@rgblox
 ```
 
-Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 24 skills,
-5 agents, hooks and 1 MCP server (21 tools).
+Expected: install succeeds; `/mcp` lists `plugin:rgblox:rgblox` as connected. `/plugin` shows RGblox with 25 skills,
+6 agents, hooks and 1 MCP server (21 tools).
 
 ## 1b. Update an older install (ADR-017)
 

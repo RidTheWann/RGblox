@@ -935,7 +935,7 @@ export interface Model3dQA {
   r15HeightRatio: number;
   complexityTier: "prop" | "hero" | "structure" | "heavy";
   issues: Model3dIssue[];
-  /** Shared A-F grade (100 - 20 per error - 10 per warning); set by compileModel3d. */
+  /** Shared A-F grade (100 - 20 per error - 11 per warning, ADR-039); set by compileModel3d. */
   score?: number;
   grade?: "A" | "B" | "C" | "D" | "F";
 }
@@ -1197,8 +1197,9 @@ export function buildModel3dTemplate(
             wallMaterial: p.primaryMat,
             floorColor: p.secondary,
             floorMaterial: "Slate",
-            roofColor: p.trim,
-            roofMaterial: p.trimMat,
+            // The roof is the biggest surface: a quiet stone value, with the trim colour kept for the door frames.
+            roofColor: p.stone,
+            roofMaterial: "Slate",
             trimColor: p.trim,
             openings: [
               { wall: "N", width: 5, height: 8, bottom: 0, frame: true },
@@ -2798,9 +2799,9 @@ function stripInternalFields(node: RojoModelNode): void {
   for (const c of node.children ?? []) stripInternalFields(c);
 }
 
-const BASEPART_CLASSES = new Set(["Part", "WedgePart", "CornerWedgePart", "MeshPart", "TrussPart", "Seat", "VehicleSeat", "SpawnLocation"]);
+export const BASEPART_CLASSES = new Set(["Part", "WedgePart", "CornerWedgePart", "MeshPart", "TrussPart", "Seat", "VehicleSeat", "SpawnLocation"]);
 
-function parseVec3Prop(v: unknown): Vec3 | undefined {
+export function parseVec3Prop(v: unknown): Vec3 | undefined {
   if (Array.isArray(v) && v.length >= 3) return [Number(v[0]), Number(v[1]), Number(v[2])];
   if (isPlainObject(v) && Array.isArray(v.Vector3) && v.Vector3.length >= 3) {
     return [Number(v.Vector3[0]), Number(v.Vector3[1]), Number(v.Vector3[2])];
@@ -2808,7 +2809,7 @@ function parseVec3Prop(v: unknown): Vec3 | undefined {
   return undefined;
 }
 
-function parseCFrameProp(cfRaw: unknown, posRaw: unknown): { pos: Vec3; mat: Mat3 } {
+export function parseCFrameProp(cfRaw: unknown, posRaw: unknown): { pos: Vec3; mat: Mat3 } {
   const cf = isPlainObject(cfRaw) && isPlainObject(cfRaw.CFrame) ? cfRaw.CFrame : cfRaw;
   if (isPlainObject(cf) && Array.isArray(cf.position) && Array.isArray(cf.orientation)) {
     const p = cf.position as number[];

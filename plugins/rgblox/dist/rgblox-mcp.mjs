@@ -3390,9 +3390,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            const normalizedHex = hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            const normalizedHex = hex5.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decodeUnreserved && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3412,9 +3412,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            const normalizedHex = hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            const normalizedHex = hex5.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decoded !== "." && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3454,9 +3454,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            output2 += "%" + hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            output2 += "%" + hex5.toUpperCase();
             i += 2;
             continue;
           }
@@ -3492,9 +3492,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            output2 += "%" + hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            output2 += "%" + hex5.toUpperCase();
             i += 2;
             continue;
           }
@@ -3539,9 +3539,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            const normalizedHex = hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            const normalizedHex = hex5.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (isUnreserved(decoded)) {
               output2 += decoded;
@@ -3579,9 +3579,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex4 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex4)) {
-            output2 += "%" + hex4.toUpperCase();
+          const hex5 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex5)) {
+            output2 += "%" + hex5.toUpperCase();
             i += 2;
             continue;
           }
@@ -12752,8 +12752,8 @@ function base64urlToUint8Array(base64url3) {
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-function hexToUint8Array(hex4) {
-  const cleanHex = hex4.replace(/^0x/, "");
+function hexToUint8Array(hex5) {
+  const cleanHex = hex5.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
@@ -15468,7 +15468,7 @@ function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect = (iss, side) => {
+  const collect2 = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -15489,11 +15489,11 @@ function handleIntersectionResults(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect(iss, "l"))
+    if (!collect2(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect(iss, "r"))
+    if (!collect2(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -44633,7 +44633,76 @@ function readPng(buf, decode3 = true) {
   return { ...info, rgba };
 }
 var isPow2 = (n2) => n2 > 0 && (n2 & n2 - 1) === 0;
-function checkMaps(maps, prefix) {
+function uvCover(meshes, g) {
+  const out = new Uint8Array(g * g);
+  for (const m of meshes) for (const t of m.tris) {
+    const [a, b, c] = t.map((i) => [m.uv[i][0] * g, m.uv[i][1] * g]);
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (Math.abs(area) < 1e-12) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(g - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(g - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      const w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / area;
+      const w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / area;
+      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out[y * g + x] = 1;
+    }
+  }
+  return out;
+}
+function mapLook(infos, prefix, meshes) {
+  const issues = [];
+  const at2 = (info, i) => info?.rgba ? [info.rgba[i * 4], info.rgba[i * 4 + 1], info.rgba[i * 4 + 2]] : void 0;
+  const col = infos.color, rough = infos.roughness, metal2 = infos.metalness, nrm = infos.normal;
+  const stats = (vals) => {
+    const mean = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+    return { mean, sd: Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, vals.length)) };
+  };
+  const G = 256;
+  const cover = meshes.length ? uvCover(meshes, G) : void 0;
+  const sample3 = (info) => {
+    const idx = [];
+    for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
+      if (cover && !cover[gy * G + gx]) continue;
+      idx.push(Math.min(info.height - 1, Math.floor((gy + 0.5) * info.height / G)) * info.width + Math.min(info.width - 1, Math.floor((gx + 0.5) * info.width / G)));
+    }
+    return idx;
+  };
+  const luma2 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const same = (o) => !o || !col || o.width === col.width && o.height === col.height;
+  if (col?.rgba) {
+    const idx = sample3(col);
+    const isMetal = (i) => !!metal2?.rgba && same(metal2) && metal2.rgba[i * 4] > 200;
+    let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
+    const lums = [];
+    for (const i of idx) {
+      const l = luma2(at2(col, i));
+      lums.push(l);
+      if (isMetal(i)) {
+        metals++;
+        if (l < 0.4) darkMetal++;
+      } else {
+        dielectric++;
+        if (l < 0.1) crushed++;
+        if (l > 0.96) blown++;
+      }
+    }
+    const file2 = `${prefix}color.png`;
+    if (dielectric && (crushed + blown) / dielectric > 0.04) issues.push({ severity: "warning", code: "map-albedo-range", file: file2, message: `${Math.round((crushed + blown) / dielectric * 100)}% of non-metal texels are crushed black or blown white (PBR albedo stays about 30-240 sRGB); darkness comes from lighting and roughness, not from the base colour.` });
+    if (metals && darkMetal / metals > 0.3) issues.push({ severity: "warning", code: "map-metal-albedo", file: file2, message: `${Math.round(darkMetal / metals * 100)}% of metal texels have dark albedo (below 40% brightness); metals reflect their albedo, so these render black and dull. Brighten the metal colour and roughen it, or mark rust and grime non-metal.` });
+    if (stats(lums).sd < 0.025) issues.push({ severity: "warning", code: "map-flat-color", file: file2, message: "The colour map has almost no variation; add value breakup (wear, grime, edge highlights, tone shifts)." });
+  }
+  if (rough?.rgba) {
+    const r = sample3(rough).map((i) => rough.rgba[i * 4] / 255);
+    if (stats(r).sd < 0.015) issues.push({ severity: "warning", code: "map-flat-roughness", file: `${prefix}roughness.png`, message: "Roughness is one value everywhere, the CG-plastic look; vary it (worn edges, smudges, grain)." });
+  }
+  if (nrm?.rgba) {
+    const d = sample3(nrm).map((i) => Math.hypot((nrm.rgba[i * 4] - 128) / 127, (nrm.rgba[i * 4 + 1] - 128) / 127));
+    if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
+  }
+  return issues;
+}
+function checkMaps(maps, prefix, meshes = []) {
   const issues = [];
   const infos = {};
   for (const [k, buf] of Object.entries(maps)) {
@@ -44641,7 +44710,7 @@ function checkMaps(maps, prefix) {
     const file2 = `${prefix}${k}.png`;
     let info;
     try {
-      info = readPng(buf, k === "normal");
+      info = readPng(buf);
     } catch (e) {
       issues.push({ severity: "error", code: "map-unreadable", file: file2, message: e.message });
       continue;
@@ -44667,6 +44736,7 @@ function checkMaps(maps, prefix) {
       }
     }
   }
+  issues.push(...mapLook(infos, prefix, meshes));
   const base = infos.color;
   if (base) for (const [k, info] of Object.entries(infos)) {
     if (k !== "color" && info && (info.width !== base.width || info.height !== base.height)) {
@@ -44692,7 +44762,7 @@ function readGlb(buf) {
 }
 function gradeOf(issues) {
   const errs = issues.filter((i) => i.severity === "error").length;
-  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 10));
+  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 11));
   return { score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F" };
 }
 var PREVIEW_VIEWS = [
@@ -45306,11 +45376,12 @@ function chestMaterial(c) {
     const dent = fbm(p[0] * 16, p[1] * 16, p[2] * 16, 3, 43);
     const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
-    let col = mix(hex3("#2b2d30"), hex3("#4a4d52"), n1);
+    const bare = smoothstep(0.12, 0.55, polish) * (1 - rust);
+    let col = mix(hex3("#2b2d30"), hex3("#45474b"), n1);
     col = mix(col, mix(hex3("#5a2f17"), hex3("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
-    col = mix(col, hex3("#9ca1a6"), polish * 0.7);
-    const rough = lerp(lerp(0.5, 0.32, polish), 0.92, rust) + (dent - 0.5) * 0.1;
-    const metal2 = lerp(0.95, 0.12, rust);
+    col = mix(col, mix(hex3("#9a9ea3"), hex3("#c3c6ca"), dent), bare);
+    const rough = lerp(lerp(0.62, 0.3, bare), 0.92, rust) + (dent - 0.5) * 0.1;
+    const metal2 = lerp(0.08, 1, bare);
     const h = (dent - 0.5) * 8e-3 + rust * (fbm(p[0] * 30, p[1] * 30, p[2] * 30, 2, 59) - 0.4) * 0.01 - wearEdge * 6e-3;
     return S(col, rough, metal2, h);
   }
@@ -45319,7 +45390,7 @@ function chestMaterial(c) {
     const tarnish = smoothstep(0.45, 0.75, n1) * (1 - wearEdge);
     let col = mix(hex3("#b88d36"), hex3("#5d4a22"), tarnish * 0.8);
     col = mix(col, hex3("#e6c46a"), wearEdge * 0.6);
-    return S(col, 0.3 + tarnish * 0.35, 1, (n1 - 0.5) * 4e-3 - wearEdge * 4e-3);
+    return S(col, 0.3 + tarnish * 0.35, 1 - tarnish * 0.7, (n1 - 0.5) * 4e-3 - wearEdge * 4e-3);
   }
   return S(hex3("#0d0c0b"), 0.9, 0, 0);
 }
@@ -45635,9 +45706,24 @@ function dungeonLayout() {
   n2("Stairs", "stairs", [8, 0, 4]);
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
-var WOLF_EYES = [[0.25, 4.05, -3.3], [-0.25, 4.05, -3.3]];
+var WOLF_EYES = [[0.235, 4.09, -3.24], [-0.235, 4.09, -3.24]];
 var FUR_FLOW = norm([0, -0.35, 1]);
 var wolfShift = [0, 0, 0];
+function limb(a, b, ra, rb) {
+  const u = sub2(b, a);
+  const len22 = dot(u, u);
+  const r = Math.max(ra, rb);
+  return custom2(
+    (x, y, z2) => {
+      const pa = [x - a[0], y - a[1], z2 - a[2]];
+      const t = clamp012(dot(pa, u) / len22);
+      const d = sub2(pa, mul(u, t));
+      return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
+    },
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]
+  );
+}
 function wolfMaterial(c) {
   const p = sub2(c.p, wolfShift), n2 = c.n;
   if (c.mat === "nose") {
@@ -45647,98 +45733,122 @@ function wolfMaterial(c) {
   if (c.mat === "eye") {
     let best = WOLF_EYES[0];
     for (const e of WOLF_EYES) if (dot(sub2(p, e), sub2(p, e)) < dot(sub2(p, best), sub2(p, best))) best = e;
-    const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.4 : -0.4, 0.05, -1]));
-    const col2 = t > 0.9 ? hex3("#080706") : t > 0.5 ? mix(hex3("#7a4a0c"), hex3("#e8aa2a"), smoothstep(0.5, 0.9, t)) : hex3("#1a1512");
-    return S(col2, 0.06, 0, 0);
+    const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
+    const col2 = t > 0.9 ? hex3("#080706") : t > 0.55 ? mix(hex3("#8a4f0a"), hex3("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex3("#141110");
+    return S(col2, 0.05, 0, 0);
   }
   const flow = norm(sub2(FUR_FLOW, mul(n2, dot(n2, FUR_FLOW))));
   const along = dot(p, flow);
-  const q = sub2(mul(p, 26), mul(flow, along * 23));
+  const q = sub2(mul(p, 28), mul(flow, along * 25));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
   const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
-  const back = smoothstep(0.15, 0.75, n2[1]) * smoothstep(0.9, 0.1, Math.abs(p[0])) * smoothstep(2.6, 3.2, p[1]) * smoothstep(-3, -2.2, p[2]);
-  const belly = smoothstep(-0.1, -0.65, n2[1]) * smoothstep(1.2, 1.9, p[1]);
-  const chest = smoothstep(-1.5, -2.1, p[2]) * smoothstep(3.7, 2.6, p[1]) * smoothstep(0.2, -0.5, n2[2]) * smoothstep(1.4, 2, p[1]);
-  const muzzle = smoothstep(-3.25, -3.6, p[2]) * smoothstep(3.92, 3.62, p[1]);
-  const brow = smoothstep(-3, -3.3, p[2]) * smoothstep(4, 4.2, p[1]) * 0.6;
-  const leg = smoothstep(1.7, 1.1, p[1]);
-  const paws = smoothstep(0.42, 0.18, p[1]);
-  const tailTip = smoothstep(3, 3.45, p[2]) * smoothstep(1.7, 1.1, p[1]);
-  const ear = smoothstep(4.35, 4.6, p[1]) * smoothstep(-0.1, 0.4, n2[2]);
-  let col = mix(hex3("#857a6c"), hex3("#5d5750"), clump * 0.7);
-  col = mix(col, hex3("#8a7258"), leg * 0.8);
-  col = mix(col, hex3("#2f2c29"), Math.max(back * 0.8, brow, ear * 0.85));
-  col = mix(col, hex3("#ddd5c7"), clamp012(Math.max(belly * 0.85, chest * 0.9, muzzle * 0.85)));
-  col = mix(col, hex3("#221f1d"), Math.max(tailTip * 0.9, paws * 0.75));
-  col = shade(col, 0.8 + strand * 0.4);
-  const h = (strand - 0.5) * 0.02 + (clump - 0.5) * 0.014;
-  return S(col, 0.78 + strand * 0.14, 0, h);
+  const ax = Math.abs(p[0]);
+  const back = smoothstep(0.2, 0.8, n2[1]) * smoothstep(0.75, 0.15, ax) * smoothstep(2.9, 3.4, p[1]) * smoothstep(-2.4, -1.6, p[2]);
+  const belly = smoothstep(-0.3, -0.75, n2[1]) * smoothstep(1.6, 2.1, p[1]) * smoothstep(-2.8, -2, p[2]);
+  const chest = smoothstep(-1.8, -2.3, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(0, -0.6, n2[2]) * smoothstep(0.55, 0.15, ax) * smoothstep(1.6, 2.1, p[1]);
+  const inner = smoothstep(-0.1, -0.5, n2[0] * Math.sign(p[0] || 1)) * smoothstep(2.2, 1.6, p[1]);
+  const muzzle = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.92, 3.66, p[1]);
+  const cheek = smoothstep(0.22, 0.36, ax) * smoothstep(-2.5, -2.85, p[2]) * smoothstep(3.85, 3.65, p[1]) * smoothstep(3.35, 3.55, p[1]);
+  const brow = smoothstep(-3, -3.25, p[2]) * smoothstep(4.12, 4.28, p[1]) * smoothstep(-0.1, 0.4, n2[1]) * 0.7;
+  let rim = 0;
+  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.13, 0.095, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
+  const ears = smoothstep(4.35, 4.5, p[1]);
+  const earFront = ears * smoothstep(0.1, -0.4, n2[2]) * smoothstep(0.55, 0.38, ax);
+  const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n2[0] * Math.sign(p[0] || 1) - n2[2] * 0.3);
+  const paws = smoothstep(0.3, 0.12, p[1]);
+  const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
+  let col = mix(hex3("#8c8173"), hex3("#5f5952"), clump * 0.75);
+  col = mix(col, hex3("#9a7c5a"), lowerLeg * 0.7);
+  col = mix(col, hex3("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
+  col = mix(col, hex3("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
+  col = mix(col, hex3("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
+  col = shade(col, 0.78 + strand * 0.44);
+  const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
+  return S(col, 0.8 + strand * 0.14, 0, h);
 }
 function buildWolf() {
   const FUR = 0, NOSE = 1, EYE = 2;
-  const parts2 = [];
+  const legs = [];
+  const paw = (c) => {
+    legs.push(move(ellipsoid(0.15, 0.11, 0.19), [c[0], c[1] + 0.02, c[2] + 0.04]));
+    for (const [dx, dz] of [[-0.09, -0.12], [-0.035, -0.17], [0.035, -0.17], [0.09, -0.12]]) {
+      legs.push(move(sphere(0.06), [c[0] + dx, c[1] - 0.02, c[2] + dz]));
+    }
+  };
   for (const sx of [1, -1]) {
     const X = (p) => [p[0] * sx, p[1], p[2]];
-    parts2.push(move(ellipsoid(0.3, 0.62, 0.45), X([0.5, 2.55, -1.45])));
-    parts2.push(capsule(X([0.52, 2.25, -1.45]), X([0.48, 1.15, -1.55]), 0.23));
-    parts2.push(capsule(X([0.48, 1.15, -1.55]), X([0.46, 0.32, -1.62]), 0.155));
-    parts2.push(move(ellipsoid(0.22, 0.17, 0.3), X([0.46, 0.17, -1.78])));
-    parts2.push(move(ellipsoid(0.36, 0.72, 0.58), X([0.5, 2.45, 1.7])));
-    parts2.push(capsule(X([0.52, 2, 1.85]), X([0.54, 1.2, 2.35]), 0.22));
-    parts2.push(capsule(X([0.54, 1.2, 2.35]), X([0.48, 0.32, 2.12]), 0.155));
-    parts2.push(move(ellipsoid(0.21, 0.16, 0.29), X([0.48, 0.16, 1.98])));
+    legs.push(blend(
+      0.12,
+      move(ellipsoid(0.27, 0.6, 0.42), X([0.46, 2.75, -1.5])),
+      limb(X([0.47, 2.45, -1.45]), X([0.43, 1.75, -1.3]), 0.24, 0.16),
+      limb(X([0.43, 1.75, -1.3]), X([0.41, 0.52, -1.4]), 0.145, 0.095),
+      limb(X([0.41, 0.52, -1.4]), X([0.41, 0.2, -1.56]), 0.095, 0.09)
+    ));
+    paw(X([0.41, 0.11, -1.62]));
+    legs.push(blend(
+      0.12,
+      move(ellipsoid(0.37, 0.76, 0.62), X([0.46, 2.62, 1.62])),
+      limb(X([0.48, 2.4, 1.45]), X([0.48, 1.62, 1.2]), 0.31, 0.175),
+      limb(X([0.48, 1.62, 1.2]), X([0.45, 0.9, 1.92]), 0.165, 0.1),
+      move(sphere(0.11), X([0.45, 0.92, 1.95])),
+      limb(X([0.45, 0.9, 1.92]), X([0.43, 0.2, 1.86]), 0.1, 0.088)
+    ));
+    paw(X([0.43, 0.11, 1.78]));
   }
-  const bodySolid = paint(
-    blend(
-      0.38,
-      move(ellipsoid(0.86, 1.02, 1.3), [0, 2.78, -1.15]),
-      // deep ribcage
-      move(ellipsoid(0.6, 0.6, 1.25), [0, 2.95, 0.55]),
-      // tucked loin
-      move(ellipsoid(0.72, 0.72, 0.78), [0, 2.9, 1.65]),
-      // haunch
-      move(ellipsoid(0.82, 0.86, 0.62), [0, 3.25, -1.95]),
-      // neck ruff
-      capsule([0, 3.15, -1.75], [0, 3.8, -2.45], 0.5),
-      ...parts2
-    ),
-    FUR
+  const torso = blend(
+    0.4,
+    move(ellipsoid(0.82, 0.95, 1.25), [0, 2.85, -1.1]),
+    // deep ribcage
+    move(ellipsoid(0.58, 0.68, 0.55), [0, 2.58, -1.85]),
+    // forechest
+    move(ellipsoid(0.5, 0.47, 1.1), [0, 3.12, 0.55]),
+    // tucked loin
+    move(ellipsoid(0.64, 0.66, 0.72), [0, 3, 1.6]),
+    // croup and haunch
+    move(ellipsoid(0.84, 0.9, 0.64), [0, 3.38, -2.02]),
+    // neck ruff
+    limb([0, 3.3, -1.8], [0, 3.95, -2.5], 0.55, 0.42)
+    // neck
   );
-  const tailSolid = paint(blend(
-    0.3,
-    capsule([0, 3.05, 2.2], [0, 2.75, 2.8], 0.26),
-    capsule([0, 2.75, 2.8], [0, 2.15, 3.25], 0.4),
-    capsule([0, 2.15, 3.25], [0, 1.45, 3.4], 0.36),
-    capsule([0, 1.45, 3.4], [0, 1.05, 3.35], 0.2)
-  ), FUR);
+  const tail = blend(
+    0.25,
+    limb([0, 3.2, 2.1], [0, 2.95, 2.72], 0.2, 0.31),
+    limb([0, 2.95, 2.72], [0, 2.3, 3.12], 0.31, 0.37),
+    limb([0, 2.3, 3.12], [0, 1.62, 3.28], 0.37, 0.29),
+    limb([0, 1.62, 3.28], [0, 1.18, 3.22], 0.29, 0.09)
+  );
+  const bodySolid = paint(blend(0.2, blend(0.18, torso, ...legs), tail), FUR);
   const body = newMesh("WolfBody");
-  sdfMesh(body, blend(0.2, bodySolid, tailSolid), 0.118, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
-  const ear = (sx) => [
-    capsule([0.27 * sx, 4.3, -2.62], [0.32 * sx, 4.65, -2.6], 0.15),
-    capsule([0.32 * sx, 4.65, -2.6], [0.36 * sx, 4.92, -2.56], 0.08)
-  ];
+  sdfMesh(body, bodySolid, 0.1, () => "fur");
+  const ear = (sx) => {
+    const base = [0.27 * sx, 4.3, -2.62];
+    const tip = [0.42 * sx, 4.98, -2.55];
+    const slab = custom2((x, y, z2) => Math.abs(z2 - lerp(base[2], tip[2], clamp012((y - base[1]) / (tip[1] - base[1])))) - 0.06, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
+    return inter(limb(base, tip, 0.2, 0.025), slab);
+  };
   const headSolid = union3(
-    blend(
-      0.2,
-      paint(move(ellipsoid(0.55, 0.5, 0.62), [0, 4, -2.8]), FUR),
+    paint(blend(
+      0.18,
+      move(ellipsoid(0.48, 0.45, 0.55), [0, 4.05, -2.8]),
       // cranium
-      paint(capsule([0, 3.88, -3.2], [0, 3.74, -4.05], 0.25), FUR),
-      // muzzle
-      paint(move(ellipsoid(0.24, 0.14, 0.48), [0, 3.56, -3.45]), FUR),
-      // jaw
-      paint(move(ellipsoid(0.36, 0.36, 0.34), [0.4, 3.78, -2.62]), FUR),
+      limb([0, 3.94, -3.12], [0, 3.74, -4.02], 0.27, 0.15),
+      // muzzle, narrowing to the nose
+      limb([0, 3.63, -3], [0, 3.58, -3.85], 0.2, 0.1),
+      // lower jaw
+      move(ellipsoid(0.33, 0.38, 0.32), [0.36, 3.82, -2.65]),
       // cheek ruff
-      paint(move(ellipsoid(0.36, 0.36, 0.34), [-0.4, 3.78, -2.62]), FUR),
-      paint(capsule([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5), FUR),
-      ...ear(1).map((e) => paint(e, FUR)),
-      ...ear(-1).map((e) => paint(e, FUR))
-    ),
-    paint(move(sphere(0.11), [0, 3.8, -4.27]), NOSE),
-    paint(move(sphere(0.085), WOLF_EYES[0]), EYE),
-    paint(move(sphere(0.085), WOLF_EYES[1]), EYE)
+      move(ellipsoid(0.33, 0.38, 0.32), [-0.36, 3.82, -2.65]),
+      limb([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5, 0.45),
+      // neck stub hidden in the ruff
+      ear(1),
+      ear(-1)
+    ), FUR),
+    paint(move(ellipsoid(0.105, 0.085, 0.09), [0, 3.83, -4.13]), NOSE),
+    paint(move(sphere(0.08), WOLF_EYES[0]), EYE),
+    paint(move(sphere(0.08), WOLF_EYES[1]), EYE)
   );
   const head = newMesh("WolfHead");
-  sdfMesh(head, headSolid, 0.074, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
+  sdfMesh(head, headSolid, 0.066, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
   transformMesh(body, xf(wolfShift));
@@ -45839,7 +45949,7 @@ function qaHifiFiles(def, parts2, maps, prefix) {
     }
     if (p.snap && p.snap.some((s) => s % KIT_GRID !== 0)) issues.push({ severity: "warning", code: "mesh-kit-off-grid", file: file2, message: `footprint ${p.snap.join(" x ")} studs is not a multiple of the ${KIT_GRID}-stud grid` });
   }
-  issues.push(...checkMaps(maps, prefix));
+  issues.push(...checkMaps(maps, prefix, parts2.map((p) => p.mesh)));
   return { ...gradeOf(issues), issues };
 }
 var cleanId = (id) => {
@@ -46944,19 +47054,19 @@ function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
   if (typeof input2 === "string") {
     const key = input2.trim().toLowerCase().replace(/[\s-]+/g, "_");
     if (COLOR_PRESETS[key]) return [...COLOR_PRESETS[key]];
-    const hex4 = input2.trim().replace(/^#/, "");
-    if (/^[0-9a-f]{6}$/i.test(hex4)) {
+    const hex5 = input2.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{6}$/i.test(hex5)) {
       return [
-        round4(parseInt(hex4.slice(0, 2), 16) / 255),
-        round4(parseInt(hex4.slice(2, 4), 16) / 255),
-        round4(parseInt(hex4.slice(4, 6), 16) / 255)
+        round4(parseInt(hex5.slice(0, 2), 16) / 255),
+        round4(parseInt(hex5.slice(2, 4), 16) / 255),
+        round4(parseInt(hex5.slice(4, 6), 16) / 255)
       ];
     }
-    if (/^[0-9a-f]{3}$/i.test(hex4)) {
+    if (/^[0-9a-f]{3}$/i.test(hex5)) {
       return [
-        round4(parseInt(hex4[0] + hex4[0], 16) / 255),
-        round4(parseInt(hex4[1] + hex4[1], 16) / 255),
-        round4(parseInt(hex4[2] + hex4[2], 16) / 255)
+        round4(parseInt(hex5[0] + hex5[0], 16) / 255),
+        round4(parseInt(hex5[1] + hex5[1], 16) / 255),
+        round4(parseInt(hex5[2] + hex5[2], 16) / 255)
       ];
     }
   }
@@ -47311,8 +47421,9 @@ function buildModel3dTemplate(template, styleName, customName) {
             wallMaterial: p.primaryMat,
             floorColor: p.secondary,
             floorMaterial: "Slate",
-            roofColor: p.trim,
-            roofMaterial: p.trimMat,
+            // The roof is the biggest surface: a quiet stone value, with the trim colour kept for the door frames.
+            roofColor: p.stone,
+            roofMaterial: "Slate",
             trimColor: p.trim,
             openings: [
               { wall: "N", width: 5, height: 8, bottom: 0, frame: true },
@@ -47395,7 +47506,7 @@ function buildModel3dTemplate(template, styleName, customName) {
           { kind: "part", name: "MainStage", pos: [0, 0.75, -8], size: [16, 1.5, 10], color: p.primary, material: "Marble", reflectance: 0.25 },
           { kind: "part", name: "Catwalk", pos: [0, 0.75, 6], size: [6, 1.5, 18], color: p.primary, material: "Marble", reflectance: 0.25 },
           { kind: "part", name: "NeonEdgeStrip", pos: [2.85, 1.56, 6], size: [0.25, 0.12, 18], color: p.accent, material: "Neon", mirror: "x" },
-          { kind: "stairs", name: "StageSteps", pos: [0, 0, 15.8], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
+          { kind: "stairs", name: "StageSteps", pos: [0, 0, 16.6], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
           { kind: "arch", name: "BackdropArch", pos: [0, 1.5, -12], span: 12, height: 10.5, thickness: 1.2, depth: 1.4, color: p.accent, material: "SmoothPlastic" },
           { kind: "pillar", name: "StageColumn_L", pos: [-6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
           { kind: "pillar", name: "StageColumn_R", pos: [6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
@@ -47409,6 +47520,9 @@ function buildModel3dTemplate(template, styleName, customName) {
         parts: [
           { kind: "part", name: "StartPad", pos: [0, 0.6, 0], size: [8, 1.2, 8], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "JumpPad", pos: [0, 0.6, -7.5], size: [4.5, 1, 4.5], color: p.accent, material: "SmoothPlastic", repeat: { count: 3, step: [0, 0.8, -5.5] } },
+          // Posts under the raised pads, so they read as built rather than floating.
+          { kind: "part", name: "PadPost_2", pos: [0, 0.45, -13], size: [1.4, 0.9, 1.4], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "PadPost_3", pos: [0, 0.85, -18.5], size: [1.4, 1.7, 1.4], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "KillBar", pos: [0, 1.45, -7.5], size: [4.5, 0.5, 0.5], color: "#EF4444", material: "Neon", canCollide: false },
           { kind: "part", name: "CheckpointPad", pos: [0, 0.6, -24.5], size: [6, 1.2, 6], color: p.accent, material: "SmoothPlastic", highlight: { fillColor: p.accent, fillTransparency: 0.7, outlineColor: "#FFFFFF" } },
           { kind: "arch", name: "FinishGate", pos: [0, 1.2, -24.5], span: 5.5, height: 8, thickness: 0.7, depth: 0.8, color: p.trim, material: "Neon" }
@@ -47435,8 +47549,8 @@ function buildModel3dTemplate(template, styleName, customName) {
           { kind: "wedge", name: "FrontHood", pos: [0, 2.35, -4.1], size: [5.4, 0.6, 3.6], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "CabinPillar", pos: [2.2, 3.2, 1.8], size: [0.4, 2.3, 0.4], color: p.secondary, material: "Metal", mirror: "x" },
           { kind: "part", name: "CabinRoof", pos: [0, 4.55, 0.5], size: [5.2, 0.4, 4.6], color: p.primary, material: p.primaryMat },
-          { kind: "part", name: "Headlight", pos: [2, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
-          { kind: "part", name: "Taillight", pos: [2, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", mirror: "x" },
+          { kind: "part", name: "Headlight", pos: [2, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", castShadow: false, mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
+          { kind: "part", name: "Taillight", pos: [2, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", castShadow: false, mirror: "x" },
           { kind: "wheel", name: "Wheel_Front", pos: [3.2, 1.15, -3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
           { kind: "wheel", name: "Wheel_Rear", pos: [3.2, 1.15, 3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" }
         ]
@@ -47794,7 +47908,9 @@ function compileModel3d(rawBlueprint, opts = {}) {
           pos: tireXf.pos,
           mat: tireXf.mat,
           color: w.rimColor ?? "steel",
-          material: "Metal"
+          material: "Metal",
+          castShadow: false
+          // inside the tyre: its shadow is never seen
         })
       );
       const spokes = Math.max(0, Math.min(24, Math.floor(w.spokes ?? 6)));
@@ -47923,13 +48039,15 @@ function compileModel3d(rawBlueprint, opts = {}) {
             );
           }
           if (op.glass) {
-            const off = matVec2(wallMat, [ou, -rh / 2 + bottom + op.height / 2, 0]);
+            const inset = op.frame ? 0.2 : 0;
+            const gw = ow - 2 * inset, gh = op.height - inset;
+            const off = matVec2(wallMat, [ou, -rh / 2 + bottom + gh / 2, 0]);
             const gXf = composeTransform(world, [centerPos[0] + off[0], centerPos[1] + off[1], centerPos[2] + off[2]], wallMat);
             trackPart();
             kids.push(
               makePartNode({
                 name: `Wall_${wall}_Glass_${i + 1}`,
-                size: [ow, op.height, wt * 0.2],
+                size: [gw, gh, wt * 0.2],
                 pos: gXf.pos,
                 mat: gXf.mat,
                 color: "glass",
@@ -48263,6 +48381,7 @@ function compileModel3d(rawBlueprint, opts = {}) {
           mat: lXf.mat,
           color: lColor,
           material: "Neon",
+          canCollide: false,
           light: {
             type: isSpot ? "Spot" : "Point",
             color: lColor,
@@ -48854,6 +48973,23 @@ function parseCFrameProp(cfRaw, posRaw) {
   }
   return { pos: parseVec3Prop(posRaw) ?? [0, 0, 0], mat: IDENTITY_MAT };
 }
+var DEFAULT_GREY = [163 / 255, 162 / 255, 165 / 255];
+function lookRules(parts2, name, issues) {
+  const visible = parts2.filter((p) => p.transparency < 1 && !p.mesh);
+  if (visible.length < 8) return;
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const lums = visible.map((p) => lum(p.color ?? DEFAULT_GREY));
+  if (Math.max(...lums) - Math.min(...lums) < 0.15) {
+    issues.push({ severity: "warning", code: "model-flat-values", part: name, message: `All ${visible.length} visible parts sit within ${Math.round((Math.max(...lums) - Math.min(...lums)) * 100)}% brightness of each other, so the shapes do not read; give the model a value plan (a dark base or trim, a mid body, light accents).` });
+  }
+  if (new Set(visible.map((p) => p.material)).size === 1) {
+    issues.push({ severity: "warning", code: "model-single-material", part: name, message: `All ${visible.length} visible parts are ${visible[0].material}; mix surfaces (for example wood with metal fittings, stone with a plaster trim) so it does not read as a plastic block-out.` });
+  }
+  const grey = visible.filter((p) => !p.color || p.color.every((v, k) => Math.abs(v - DEFAULT_GREY[k]) < 0.02)).length;
+  if (grey * 2 >= visible.length) {
+    issues.push({ severity: "warning", code: "model-placeholder-grey", part: name, message: `${grey} of ${visible.length} visible parts keep Roblox's default grey; paint them from a palette (a style or explicit colours).` });
+  }
+}
 function analyzeModel3d(model) {
   const parts2 = [];
   const issues = [];
@@ -48922,7 +49058,12 @@ function analyzeModel3d(model) {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`
         });
       }
-      parts2.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material, ...n2.attributes?.RGbloxMesh !== void 0 ? { mesh: true } : {} });
+      const shapeVal = props.Shape;
+      const shape2 = n2.className !== "Part" ? n2.className : typeof shapeVal === "string" ? shapeVal : isPlainObject3(shapeVal) && typeof shapeVal.Enum === "string" ? shapeVal.Enum : "Block";
+      const axisAligned = mat.every((row) => row.filter((v) => Math.abs(v) > 1e-6).length === 1);
+      const col = isPlainObject3(props.Color) && Array.isArray(props.Color.Color3) ? props.Color.Color3.map(Number) : void 0;
+      const mesh = n2.attributes?.RGbloxMesh !== void 0;
+      parts2.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material, ...mesh ? { mesh: true } : {}, boxFaces: !mesh && shape2 === "Block" && axisAligned, ...col ? { color: col } : {}, shape: shape2 });
     }
     for (const c of n2.children ?? []) visit2(c, label);
   };
@@ -48999,7 +49140,9 @@ function analyzeModel3d(model) {
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
       if (overlapX >= -0.1 && overlapY >= -0.1 && overlapZ >= -0.1) touchesAny = true;
-      if (j <= i || j >= zCheckLimit || a.mesh || b.mesh) continue;
+      if (j <= i || j >= zCheckLimit || !a.boxFaces || !b.boxFaces) continue;
+      const sameLook = a.material === b.material && a.transparency === b.transparency && (a.color ?? DEFAULT_GREY).every((v, k) => Math.abs(v - (b.color ?? DEFAULT_GREY)[k]) < 1 / 255);
+      if (sameLook) continue;
       if (overlapY > 0.05 && overlapZ > 0.05) {
         if (Math.abs(a.aabb.min[0] - b.aabb.min[0]) < 5e-3 || Math.abs(a.aabb.max[0] - b.aabb.max[0]) < 5e-3) {
           if (overlapX > 0.01) {
@@ -49008,7 +49151,7 @@ function analyzeModel3d(model) {
         }
       }
       if (overlapX > 0.05 && overlapZ > 0.05) {
-        if (Math.abs(a.aabb.min[1] - b.aabb.min[1]) < 5e-3 || Math.abs(a.aabb.max[1] - b.aabb.max[1]) < 5e-3) {
+        if (Math.abs(a.aabb.min[1] - b.aabb.min[1]) < 5e-3 && a.aabb.min[1] > minY + 5e-3 || Math.abs(a.aabb.max[1] - b.aabb.max[1]) < 5e-3) {
           if (overlapY > 0.01) {
             issues.push({ severity: "warning", code: "z-fighting", part: `${a.path} <> ${b.path}`, message: "Coplanar Y faces overlap (< 0.005 studs); offset one part slightly to prevent z-fighting" });
           }
@@ -49031,6 +49174,7 @@ function analyzeModel3d(model) {
       });
     }
   }
+  lookRules(parts2, model.name ?? model.className, issues);
   const tier = parts2.length <= 25 ? "prop" : parts2.length <= 100 ? "hero" : parts2.length <= 250 ? "structure" : "heavy";
   return {
     partCount: parts2.length,
@@ -49051,8 +49195,8 @@ function r43(n2) {
   const v = Math.round(n2 * 1e4) / 1e4;
   return Object.is(v, -0) ? 0 : v;
 }
-function color3(hex4) {
-  return { Color3: parseColor(hex4) };
+function color3(hex5) {
+  return { Color3: parseColor(hex5) };
 }
 function u2(sx, sy) {
   return { UDim2: [[r43(sx), 0], [r43(sy), 0]] };
@@ -49192,8 +49336,8 @@ function normalizeHex(input2) {
   const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
   return `#${h.toUpperCase()}`;
 }
-function hexToRgb(hex4) {
-  const h = normalizeHex(hex4).slice(1);
+function hexToRgb(hex5) {
+  const h = normalizeHex(hex5).slice(1);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
 function rgbToHex(rgb) {
@@ -49224,8 +49368,8 @@ function oklabToRgb(lab) {
   ];
   return lin.map((c) => c < 0 ? -fromLinear(-c) : fromLinear(c));
 }
-function hexToOklch(hex4) {
-  const [L2, a, b] = rgbToOklab(hexToRgb(hex4));
+function hexToOklch(hex5) {
+  const [L2, a, b] = rgbToOklab(hexToRgb(hex5));
   const c = Math.hypot(a, b);
   const h = c < 1e-4 ? 0 : Math.atan2(b, a) * 180 / Math.PI;
   return [L2, c, (h + 360) % 360];
@@ -49251,8 +49395,8 @@ function oklchToHex(color2) {
   }
   return rgbToHex(oklchToRgb([l, c, h]));
 }
-function luminance(hex4) {
-  const [r, g, b] = hexToRgb(hex4).map(toLinear);
+function luminance(hex5) {
+  const [r, g, b] = hexToRgb(hex5).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function contrastRatio(a, b) {
@@ -49793,8 +49937,8 @@ function currencyIcon(name) {
 function mixHex(a, b, t) {
   const ca = parseColor(a);
   const cb = parseColor(b);
-  const hex4 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
-  return `#${hex4(0)}${hex4(1)}${hex4(2)}`.toUpperCase();
+  const hex5 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
+  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
 }
 function iconChild(state, raw, placement2, at2) {
   const icon = typeof raw === "string" ? raw : String(raw);
@@ -49951,8 +50095,8 @@ function shownFill(tokens, fill, t) {
     break;
   }
   const base = parseColor(fill);
-  const hex4 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
-  return `#${hex4(0)}${hex4(1)}${hex4(2)}`.toUpperCase();
+  const hex5 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
+  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
 }
 var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
@@ -52686,12 +52830,12 @@ function tones8(key) {
   if (hit) return hit;
   const { dark, light } = shadeTones(`#${key.toString(16).padStart(6, "0")}`);
   const out = new Float32Array(6);
-  [dark, light].forEach((hex4, k) => [1, 3, 5].forEach((o, j) => out[k * 3 + j] = parseInt(hex4.slice(o, o + 2), 16) / 255));
+  [dark, light].forEach((hex5, k) => [1, 3, 5].forEach((o, j) => out[k * 3 + j] = parseInt(hex5.slice(o, o + 2), 16) / 255));
   toneCache.set(key, out);
   return out;
 }
-function shadeTones(hex4) {
-  const [l, c, h] = hexToOklch(hex4);
+function shadeTones(hex5) {
+  const [l, c, h] = hexToOklch(hex5);
   const grey = c < 0.03;
   return {
     dark: oklchToHex([Math.min(l, Math.max(0.08, l * 0.7)), grey ? 0 : Math.min(0.32, c * 1.12 + 0.01), grey ? h : toward(h, 290, 14)]),
@@ -53518,14 +53662,14 @@ var MODELS = {
     const shaft = k.add({ color: c.shade, rough: 0.6 });
     const tip = k.add(metal("#C9D3DE", 0.3));
     const grip = k.add({ color: c.light, rough: 0.8, tex: { kind: "stripes", scale: 16, amount: 0.3 } });
-    const limb = inter(move(turn(torus(1.05, 0.07), "x", 90), [-0.55, 0, 0]), move(box(0.6, 1.2, 0.2), [0.2, 0, 0]));
+    const limb2 = inter(move(turn(torus(1.05, 0.07), "x", 90), [-0.55, 0, 0]), move(box(0.6, 1.2, 0.2), [0.2, 0, 0]));
     const ends = [1, -1].map((s) => [-0.55 + 1.05 * Math.cos(1), s * 1.05 * Math.sin(1), 0]);
     const string4 = capsule(ends[0], ends[1], 0.018);
     const arrow = capsule([-0.45, 0, 0.05], [0.72, 0, 0.05], 0.03);
     const head = move(turn(lathe(profile([[0, 0.2], [0.09, 0], [0, 0]])), "z", -90), [0.7, 0, 0.05]);
     const wrap = move(cylinder(0.1, 0.13, 0.03), [0.5, 0, 0]);
     return {
-      solid: union3(paint(limb, wood), paint(string4, stringM), paint(arrow, shaft), paint(head, tip), paint(wrap, grip)),
+      solid: union3(paint(limb2, wood), paint(string4, stringM), paint(arrow, shaft), paint(head, tip), paint(wrap, grip)),
       materials: k.mats,
       view: { yaw: 18, pitch: 10, roll: -135 }
     };
@@ -54354,9 +54498,9 @@ var MODELS = {
     const inset = k.add(gloss(c.shade, 0.4, 0.4));
     const fire = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.35 });
     const core = k.add({ color: c.light, rough: 0.3, emit: 0.6 });
-    const hex4 = (r) => poly2(Array.from({ length: 6 }, (_x, i) => [r * Math.cos((90 + 60 * i) * Math.PI / 180), r * Math.sin((90 + 60 * i) * Math.PI / 180)]));
-    const body = sweep(offset2(hex4(0.92), 0.04), bevel(0.06, 0.6, 0.16));
-    const face = move(extrude(hex4(0.68), 0.03, 0.02), [0, 0, 0.15]);
+    const hex5 = (r) => poly2(Array.from({ length: 6 }, (_x, i) => [r * Math.cos((90 + 60 * i) * Math.PI / 180), r * Math.sin((90 + 60 * i) * Math.PI / 180)]));
+    const body = sweep(offset2(hex5(0.92), 0.04), bevel(0.06, 0.6, 0.16));
+    const face = move(extrude(hex5(0.68), 0.03, 0.02), [0, 0, 0.15]);
     const flame = move(extrude(offset2(poly2([g2(12, 5.2), g2(15.4, 9.8), g2(16, 13.4), g2(14.8, 16.6), g2(12, 18), g2(9.2, 16.6), g2(8, 13.4), g2(8.8, 10.4), g2(10.4, 12.2)]), 0.03), 0.05, 0.04), [0, 0, 0.2]);
     const inner = move(extrude(poly2([g2(12, 10.4), g2(13.8, 13.4), g2(13.4, 15.8), g2(12, 16.6), g2(10.6, 15.8), g2(10.2, 13.8)]), 0.03, 0.02), [0, 0, 0.26]);
     return { solid: union3(paint(body, plate), paint(face, inset), paint(flame, fire), paint(inner, core)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
@@ -55114,9 +55258,9 @@ function parseIconColors(raw, where, suggest) {
     const entry = {};
     for (const role of ICON_ROLES) {
       if (!Object.prototype.hasOwnProperty.call(roles, role)) continue;
-      const hex4 = normalizeHex2(roles[role]);
-      if (!hex4) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
-      entry[role] = hex4;
+      const hex5 = normalizeHex2(roles[role]);
+      if (!hex5) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
+      entry[role] = hex5;
     }
     if (Object.keys(entry).length > 0) colors[name] = entry;
   }
@@ -55243,8 +55387,8 @@ function linearToSrgb(v) {
   const c = Math.max(0, Math.min(1, v));
   return c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
 }
-function hexLinear(hex4) {
-  const h = hex4.replace("#", "");
+function hexLinear(hex5) {
+  const h = hex5.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return [srgbToLinear((n2 >> 16 & 255) / 255), srgbToLinear((n2 >> 8 & 255) / 255), srgbToLinear((n2 & 255) / 255)];
 }
@@ -55680,8 +55824,8 @@ var ICON_CELLS = [64, 96, 128];
 var ATLAS_COLUMNS = 8;
 var ATLAS_MAX_SIZE = 1024;
 var ATLAS_FORMAT = "rgblox-icon-atlas/1";
-function hexRgba(hex4, a = 1) {
-  const h = hex4.replace("#", "");
+function hexRgba(hex5, a = 1) {
+  const h = hex5.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return { r: (n2 >> 16 & 255) / 255, g: (n2 >> 8 & 255) / 255, b: (n2 & 255) / 255, a };
 }
@@ -55897,8 +56041,8 @@ function renderCell(def, cell, finish, ink, colors) {
   if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
   if (finish === "duotone") {
     const c = hexRgba(ink);
-    const hex4 = (v) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
-    const soft = `#${hex4(c.r)}${hex4(c.g)}${hex4(c.b)}`;
+    const hex5 = (v) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
+    const soft = `#${hex5(c.r)}${hex5(c.g)}${hex5(c.b)}`;
     const tones = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
     return renderIcon(def, cell, { ink, colors: tones, inset: margin });
   }
@@ -56046,6 +56190,257 @@ function iconSvg(name, opts = {}) {
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>
 `;
+}
+
+// src/core/model-preview.ts
+var MODEL_PREVIEW_VIEWS = [
+  { name: "front three-quarter", view: { yaw: 215, pitch: 22 } },
+  { name: "back three-quarter", view: { yaw: 35, pitch: 22 } },
+  { name: "front", view: { yaw: 180, pitch: 6 } },
+  { name: "top", view: { yaw: 200, pitch: 68 } }
+];
+var STONE = /* @__PURE__ */ new Set(["Brick", "Cobblestone", "Concrete", "Granite", "Slate", "Basalt", "Rock", "Limestone", "Pavement", "Sandstone", "CrackedLava", "Asphalt", "Salt"]);
+var SOFT = /* @__PURE__ */ new Set(["Grass", "LeafyGrass", "Ground", "Mud", "Sand", "Snow", "Fabric", "Carpet", "Cardboard", "Leather", "Plaster", "Rubber"]);
+function materialFor(name, color2) {
+  switch (name) {
+    case "Neon":
+      return { color: color2, rough: 0.5, emit: 1.1 };
+    case "ForceField":
+      return { color: color2, rough: 0.3, emit: 0.6 };
+    case "Glass":
+      return { color: color2, rough: 0.05, coat: 1 };
+    case "Ice":
+    case "Glacier":
+      return { color: color2, rough: 0.15, coat: 0.6 };
+    case "Foil":
+      return { color: color2, rough: 0.2, metal: 1 };
+    case "Metal":
+      return { color: color2, rough: 0.38, metal: 0.9, tex: { kind: "brushed", scale: 6, amount: 0.12 } };
+    case "DiamondPlate":
+      return { color: color2, rough: 0.45, metal: 0.85, tex: { kind: "spots", scale: 5, amount: 0.25 } };
+    case "CorrodedMetal":
+      return { color: color2, rough: 0.75, metal: 0.5, tex: { kind: "spots", scale: 3, amount: 0.4 } };
+    case "Wood":
+      return { color: color2, rough: 0.7, tex: { kind: "wood", scale: 1.2, amount: 0.3 } };
+    case "WoodPlanks":
+      return { color: color2, rough: 0.72, tex: { kind: "stripes", scale: 1, amount: 0.25 } };
+    case "Marble":
+      return { color: color2, rough: 0.3, coat: 0.3, tex: { kind: "grain", scale: 3, amount: 0.15 } };
+    case "SmoothPlastic":
+      return { color: color2, rough: 0.35, coat: 0.15 };
+    case "Plastic":
+      return { color: color2, rough: 0.55 };
+    default:
+      if (STONE.has(name)) return { color: color2, rough: 0.85, tex: { kind: "grain", scale: 4, amount: 0.25 } };
+      if (SOFT.has(name)) return { color: color2, rough: 0.95, tex: { kind: "grain", scale: 6, amount: 0.18 } };
+      return { color: color2, rough: 0.5 };
+  }
+}
+var enumOf = (v, dflt) => typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : dflt;
+var hex4 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
+function localShape(shape2, hx, hy, hz2) {
+  const boxD = (x, y, z2, r) => {
+    const qx = Math.abs(x) - hx + r;
+    const qy = Math.abs(y) - hy + r;
+    const qz = Math.abs(z2) - hz2 + r;
+    const ox = Math.max(qx, 0);
+    const oy = Math.max(qy, 0);
+    const oz = Math.max(qz, 0);
+    return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0) - r;
+  };
+  const bevel2 = Math.min(0.03, 0.2 * Math.min(hx, hy, hz2));
+  if (shape2 === "Ball") {
+    const r = Math.min(hx, hy, hz2);
+    return (x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r;
+  }
+  if (shape2 === "Cylinder") {
+    const r = Math.min(hy, hz2);
+    return (x, y, z2) => {
+      const dr = Math.sqrt(y * y + z2 * z2) - r;
+      const dx = Math.abs(x) - hx;
+      return Math.min(Math.max(dr, dx), 0) + Math.hypot(Math.max(dr, 0), Math.max(dx, 0));
+    };
+  }
+  if (shape2 === "WedgePart") {
+    const l = Math.hypot(hz2, hy);
+    const ny = hz2 / l;
+    const nz = -hy / l;
+    return (x, y, z2) => Math.max(boxD(x, y, z2, 0), y * ny + z2 * nz);
+  }
+  if (shape2 === "CornerWedgePart") {
+    const l = Math.hypot(hz2, hy);
+    const lx = Math.hypot(hx, hy);
+    return (x, y, z2) => Math.max(boxD(x, y, z2, 0), (y * hz2 - z2 * hy) / l, (y * hx - x * hy) / lx);
+  }
+  return (x, y, z2) => boxD(x, y, z2, bevel2);
+}
+function obb(pos2, m, h) {
+  const e = [0, 0, 0];
+  for (let i = 0; i < 3; i++) e[i] = Math.abs(m[i][0]) * h[0] + Math.abs(m[i][1]) * h[1] + Math.abs(m[i][2]) * h[2];
+  return [
+    [pos2[0] - e[0], pos2[1] - e[1], pos2[2] - e[2]],
+    [pos2[0] + e[0], pos2[1] + e[1], pos2[2] + e[2]]
+  ];
+}
+function collect(model, materials, notes) {
+  const placed = [];
+  const matIndex = /* @__PURE__ */ new Map();
+  let hidden = 0;
+  let meshBoxes = 0;
+  let seeThrough = 0;
+  const unseen = /* @__PURE__ */ new Map();
+  const visit2 = (n2) => {
+    const cls = n2.className;
+    if (BASEPART_CLASSES.has(cls)) {
+      const props = n2.properties ?? {};
+      const transparency = typeof props.Transparency === "number" ? props.Transparency : 0;
+      const size = parseVec3Prop(props.Size) ?? [4, 1, 2];
+      if (transparency >= 0.95 || size.some((s) => !(s > 0))) {
+        hidden += 1;
+      } else {
+        if (transparency > 0.05) seeThrough += 1;
+        const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
+        const material = enumOf(props.Material, "Plastic");
+        const c = props.Color && typeof props.Color === "object" && Array.isArray(props.Color.Color3) ? props.Color.Color3 : [163 / 255, 162 / 255, 165 / 255];
+        const key = `${material}|${hex4(c)}`;
+        let mi = matIndex.get(key);
+        if (mi === void 0) {
+          mi = materials.length;
+          matIndex.set(key, mi);
+          materials.push(materialFor(material, hex4(c)));
+        }
+        const isMesh = cls === "MeshPart" || n2.attributes?.RGbloxMesh !== void 0 || (n2.children ?? []).some((k) => k.className === "SpecialMesh");
+        if (isMesh) meshBoxes += 1;
+        const shape2 = isMesh ? "Block" : cls === "Part" ? enumOf(props.Shape, "Block") : cls;
+        const h = [size[0] / 2, size[1] / 2, size[2] / 2];
+        const local = localShape(shape2, h[0], h[1], h[2]);
+        const [r00, r01, r02] = mat[0];
+        const [r10, r11, r12] = mat[1];
+        const [r20, r21, r22] = mat[2];
+        const [px, py, pz] = pos2;
+        const d = (x, y, z2) => {
+          const dx = x - px;
+          const dy = y - py;
+          const dz = z2 - pz;
+          return local(r00 * dx + r10 * dy + r20 * dz, r01 * dx + r11 * dy + r21 * dz, r02 * dx + r12 * dy + r22 * dz);
+        };
+        const [lo, hi] = obb(pos2, mat, h);
+        placed.push({ d, lo, hi, mat: mi });
+      }
+    } else if (/Emitter$|Light$|^Decal$|^Texture$|^SurfaceGui$|^Beam$|^Trail$|^Fire$|^Smoke$|^Sparkles$|^Highlight$/.test(cls)) {
+      unseen.set(cls, (unseen.get(cls) ?? 0) + 1);
+    }
+    for (const k of n2.children ?? []) visit2(k);
+  };
+  visit2(model);
+  if (hidden) notes.push(`${hidden} invisible part(s) (Transparency >= 0.95) left out.`);
+  if (seeThrough) notes.push(`${seeThrough} see-through part(s) drawn solid.`);
+  if (meshBoxes) notes.push(`${meshBoxes} mesh part(s) drawn as their bounding box: look at the mesh's own preview.png.`);
+  if (unseen.size) notes.push(`Not drawn: ${[...unseen].map(([k, v]) => `${v} ${k}`).join(", ")}.`);
+  return placed;
+}
+function gridSolid(parts2) {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of parts2) {
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(lo[i], p.lo[i]);
+      hi[i] = Math.max(hi[i], p.hi[i]);
+    }
+  }
+  const ext = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 1e-3);
+  const cell = ext / 24;
+  const dims = [0, 1, 2].map((i) => Math.max(1, Math.ceil((hi[i] - lo[i]) / cell)));
+  const reach = cell;
+  const cells = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
+  parts2.forEach((p, k) => {
+    const a = [0, 1, 2].map((i) => Math.max(0, Math.floor((p.lo[i] - reach - lo[i]) / cell)));
+    const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
+    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells[(x * dims[1] + y) * dims[2] + z2].push(k);
+  });
+  const gap22 = (p, x, y, z2) => {
+    const gx = Math.max(p.lo[0] - x, 0, x - p.hi[0]);
+    const gy = Math.max(p.lo[1] - y, 0, y - p.hi[1]);
+    const gz = Math.max(p.lo[2] - z2, 0, z2 - p.hi[2]);
+    return gx * gx + gy * gy + gz * gz;
+  };
+  const out = { d: 0 };
+  const nearest = (x, y, z2) => {
+    const qx = Math.min(Math.max(x, lo[0]), hi[0]);
+    const qy = Math.min(Math.max(y, lo[1]), hi[1]);
+    const qz = Math.min(Math.max(z2, lo[2]), hi[2]);
+    const g22 = (x - qx) ** 2 + (y - qy) ** 2 + (z2 - qz) ** 2;
+    const ix = Math.min(dims[0] - 1, Math.floor((qx - lo[0]) / cell));
+    const iy = Math.min(dims[1] - 1, Math.floor((qy - lo[1]) / cell));
+    const iz = Math.min(dims[2] - 1, Math.floor((qz - lo[2]) / cell));
+    let best = Math.sqrt(reach * reach + g22);
+    let k = -1;
+    for (const i of cells[(ix * dims[1] + iy) * dims[2] + iz]) {
+      const p = parts2[i];
+      const g = gap22(p, x, y, z2);
+      if (g > 0 && g >= best * best) continue;
+      const v = p.d(x, y, z2);
+      if (v < best) {
+        best = v;
+        k = i;
+      }
+    }
+    out.d = best;
+    return k;
+  };
+  return zones(
+    custom2(
+      (x, y, z2) => {
+        nearest(x, y, z2);
+        return out.d;
+      },
+      lo,
+      hi
+    ),
+    (x, y, z2) => {
+      const k = nearest(x, y, z2);
+      return k < 0 ? 0 : parts2[k].mat;
+    }
+  );
+}
+function modelSolid(model) {
+  const materials = [];
+  const notes = [];
+  const parts2 = collect(model, materials, notes);
+  if (parts2.length === 0) throw new Error("the model has no visible part to preview");
+  return { solid: gridSolid(parts2), materials, notes, parts: parts2.length };
+}
+function over2(sheet, img, x0, y0) {
+  for (let y = 0; y < img.h; y++) {
+    for (let x = 0; x < img.w; x++) {
+      const s = (y * img.w + x) * 4;
+      const d = ((y + y0) * sheet.w + x + x0) * 4;
+      const a = img.px[s + 3];
+      for (let c = 0; c < 3; c++) sheet.px[d + c] = img.px[s + c] + sheet.px[d + c] * (1 - a);
+    }
+  }
+}
+function renderModelPreview(model, opts = {}) {
+  const cell = Math.max(96, Math.min(768, Math.round(opts.cell ?? 384)));
+  const { solid: solid2, materials, notes, parts: parts2 } = modelSolid(model);
+  const sheet = newImage(cell * 2, cell * 2);
+  for (let y = 0; y < sheet.h; y++) {
+    const t = y / (sheet.h - 1);
+    const v = 0.36 - 0.16 * t;
+    for (let x = 0; x < sheet.w; x++) {
+      const i = (y * sheet.w + x) * 4;
+      sheet.px[i] = v;
+      sheet.px[i + 1] = v + 0.01;
+      sheet.px[i + 2] = v + 0.03;
+      sheet.px[i + 3] = 1;
+    }
+  }
+  MODEL_PREVIEW_VIEWS.forEach(({ view }, i) => {
+    const img = renderScene({ solid: solid2, materials, view, neutral: true }, cell, { fill: 0.84 });
+    over2(sheet, img, i % 2 * cell, Math.floor(i / 2) * cell);
+  });
+  notes.push("Offline look check, not Studio: lighting, post effects and real materials differ; verify in Studio.");
+  return { png: encodePng(sheet.w, sheet.h, toRgba8(sheet)), width: sheet.w, height: sheet.h, views: MODEL_PREVIEW_VIEWS.map((v) => v.name), parts: parts2, notes };
 }
 
 // src/core/world.ts
@@ -56645,8 +57040,8 @@ function terrainBox(opts = {}) {
   const top = Math.ceil((profile2.base + profile2.amp + 12) / VOXEL) * VOXEL;
   return { min: [-half, floor, -half], max: [half, top, half] };
 }
-function luauColor(hex4) {
-  const [r, g, b] = parseColor(hex4);
+function luauColor(hex5) {
+  const [r, g, b] = parseColor(hex5);
   return `Color3.fromRGB(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 }
 function generateTerrainLuau(opts = {}) {
@@ -56656,7 +57051,7 @@ function generateTerrainLuau(opts = {}) {
   const seed = (opts.seed ?? 1337) % 1e4 * 0.0131;
   const water = opts.waterLevel ?? p.water?.level;
   const m = p.materials;
-  const colorLines = Object.entries(p.colors).map(([mat, hex4]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex4)})`);
+  const colorLines = Object.entries(p.colors).map(([mat, hex5]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex5)})`);
   return [
     "--!strict",
     `-- Auto-generated by RGblox world_build: smooth voxel terrain (${biome}), written with WriteVoxels inside its own box.`,
@@ -59032,13 +59427,13 @@ function paint2(ctx, v, path) {
   if (v === void 0) return void 0;
   const r = resolveVal(ctx, v, path);
   if (!r) return void 0;
-  const hex4 = typeof r.value === "string" ? hexOf(r.value) : void 0;
-  if (!hex4) {
+  const hex5 = typeof r.value === "string" ? hexOf(r.value) : void 0;
+  if (!hex5) {
     ctx.errors.push({ path, message: `expected a colour (#RRGGBB or a colour variable), got ${JSON.stringify(r.value)}` });
     return void 0;
   }
   if (!r.token) ctx.raw.push(path);
-  return r.token ? { hex: hex4, token: r.token } : { hex: hex4 };
+  return r.token ? { hex: hex5, token: r.token } : { hex: hex5 };
 }
 var PLACEMENT_KEYS = ["name", "x", "y", "right", "bottom", "w", "h", "minW", "maxW", "minH", "maxH", "constraints", "absolute", "visible", "action"];
 function substitute(v, props, path, errors) {
@@ -59487,8 +59882,8 @@ function modeColors(reg, mode, tokens) {
   for (const t of [...tokens].sort()) {
     const m = ALIAS.exec(`{${t}}`);
     const r = m ? readVar(ctx, m[1], m[2], t, 2, []) : void 0;
-    const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-    if (hex4) out[t] = hex4;
+    const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+    if (hex5) out[t] = hex5;
   }
   return out;
 }
@@ -59586,8 +59981,8 @@ function walkR(n2, fn, parent) {
 function list(items, max = 4) {
   return items.length > max ? `${items.slice(0, max).join(", ")} and ${items.length - max} more` : items.join(", ");
 }
-function oklab(hex4) {
-  const [l, c, h] = hexToOklch(hex4);
+function oklab(hex5) {
+  const [l, c, h] = hexToOklch(hex5);
   const rad = h * Math.PI / 180;
   return [l, c * Math.cos(rad), c * Math.sin(rad)];
 }
@@ -59607,8 +60002,8 @@ function docRules(res) {
     for (const [vname, v] of Object.entries(c.variables)) {
       if (v.type !== "color") continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (hex4) colors.push([vname, hex4, r?.root]);
+      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (hex5) colors.push([vname, hex5, r?.root]);
     }
     const pairs = [];
     for (let i = 0; i < colors.length; i++) {
@@ -59632,10 +60027,10 @@ function docRules(res) {
       const rule = vname.startsWith("on-") ? void 0 : SEMANTIC_HUES.find(([re]) => re.test(vname));
       if (!rule) continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex4 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (!hex4) continue;
-      const [, chroma, hue] = hexToOklch(hex4);
-      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex4} (want ${rule[2]})`);
+      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (!hex5) continue;
+      const [, chroma, hue] = hexToOklch(hex5);
+      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex5} (want ${rule[2]})`);
     }
     if (bad.length > 0) warn("semantic-color", `collections.${cname}`, `${list(bad)}: a colour named for a meaning should look like it in every mode`);
   }
@@ -59775,13 +60170,13 @@ function checkMode(reg, mode, docIssues, opts = {}) {
   const perFrame = new Map(resolved.frames.map((f) => [f.frame.id, [...frameRules(resolved, f), ...viewportRules(f)]]));
   const issuesFor = (screen) => [...common, ...resolved.frames.filter((f) => f.frame.screen === screen).flatMap((f) => perFrame.get(f.frame.id) ?? [])];
   let screens = compileDesign(resolved, { ...opts, issues: issuesFor });
-  const over2 = /* @__PURE__ */ new Map();
+  const over3 = /* @__PURE__ */ new Map();
   for (const s of screens) {
     for (const [fid, count] of Object.entries(s.objects)) {
-      if (count > MAX_FRAME_OBJECTS) over2.set(s.name, [...over2.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
+      if (count > MAX_FRAME_OBJECTS) over3.set(s.name, [...over3.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
     }
   }
-  if (over2.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over2.get(s) ?? [], ...issuesFor(s)] });
+  if (over3.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over3.get(s) ?? [], ...issuesFor(s)] });
   const issues = /* @__PURE__ */ new Map();
   for (const s of screens) for (const i of s.compiled.qa.issues) issues.set(`${i.code}|${i.node}|${i.message}`, i);
   return {
@@ -62098,7 +62493,7 @@ var INK = (description, dark, extra = [], timeline = [], lights = []) => ({
   lights: lights.map((name) => ({ name, color: "accent" })),
   timeline
 });
-var INK_SPLASH = (name, over2 = {}) => ({
+var INK_SPLASH = (name, over3 = {}) => ({
   name,
   generated: "ink",
   burst: 10,
@@ -62122,7 +62517,7 @@ var INK_SPLASH = (name, over2 = {}) => ({
   texture: "spark",
   lightEmission: 0,
   lightInfluence: 0,
-  ...over2
+  ...over3
 });
 var burstAll = (names) => names.map((n2) => ({ t: 0, type: "burst", target: n2 }));
 var easeOut = (x) => 1 - (1 - x) ** 3;
@@ -62325,7 +62720,7 @@ var FLASH = (name, color2, peak, life = 0.12) => ({
   lightEmission: 1,
   zOffset: 0.5
 });
-var STREAKS = (name, burst, speed, over2 = {}) => ({
+var STREAKS = (name, burst, speed, over3 = {}) => ({
   name,
   generated: "dot",
   burst,
@@ -62350,9 +62745,9 @@ var STREAKS = (name, burst, speed, over2 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 5,
-  ...over2
+  ...over3
 });
-var GLINTS = (name, burst, size, over2 = {}) => ({
+var GLINTS = (name, burst, size, over3 = {}) => ({
   name,
   generated: "star",
   burst,
@@ -62372,7 +62767,7 @@ var GLINTS = (name, burst, size, over2 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 4,
-  ...over2
+  ...over3
 });
 var AURA_BASE = (rate) => [
   {
@@ -63014,7 +63409,7 @@ var VFX_PRESETS = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
+      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: [[0, 1], [0.08, 0.45], [0.85, 0.45], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
       { name: "Splash", rate: 60, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
       { name: "Ripples", rate: 30, shape: "box", direction: "Top", lifetime: [0.3, 0.4], speed: [0.01, 0.01], size: [[0, 0.1], [1, 1.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 0.1, lightInfluence: 1, orientation: "VelocityPerpendicular" },
       { name: "Mist", rate: 1.5, shape: "box", direction: "Top", lifetime: [4, 5], speed: [0.2, 0.5], size: [[0, 6], [1, 8]], transparency: [[0, 1], [0.4, 0.85], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 1, windAffectsDrag: true }
@@ -63022,15 +63417,15 @@ var VFX_PRESETS = {
   },
   snow: {
     family: "environment",
-    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye and tiny glints catching the light, all carried by the wind.",
-    palette: { primary: WHITE, secondary: "#dfeaff", accent: WHITE },
+    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye in a cooler shadowed tone (depth), and tiny glints catching the light, all carried by the wind.",
+    palette: { primary: WHITE, secondary: "#b4c4e0", accent: WHITE },
     loop: true,
     duration: 0,
     size: [60, 1, 60],
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: [[0, 1], [0.08, 0.1], [0.9, 0.1], [1, 1]], color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
       { name: "Drift", rate: 4, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [3, 5], spread: [20, 20], size: [[0, 0.6], [1, 0.5]], transparency: [[0, 1], [0.1, 0.4], [0.9, 0.4], [1, 1]], color: "secondary", texture: "glow", lightInfluence: 1, rotSpeed: [-40, 40], acceleration: [1.5, 0, 0.5], drag: 0.5, windAffectsDrag: true },
       { name: "Glints", rate: 5, shape: "box", direction: "Bottom", lifetime: [1.5, 2.5], speed: [3, 4], spread: [15, 15], size: [[0, 0], [0.5, 0.15], [1, 0]], color: "accent", texture: "spark", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true }
     ]
@@ -63059,7 +63454,7 @@ var VFX_PRESETS = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: 0.4, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
+      { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: [[0, 1], [0.08, 0.4], [0.85, 0.4], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
       { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 0.3, windAffectsDrag: true },
       { name: "Splash", rate: 50, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
       { name: "Leaves", generated: "leaf", rate: 4, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [14, 22], spread: [15, 15], size: 0.5, rotation: [0, 360], rotSpeed: [-400, 400], color: "#6b5a3a", texture: "spark", lightInfluence: 1, acceleration: [0, -2, 0], drag: 0.5, windAffectsDrag: true },
@@ -64642,7 +65037,8 @@ function particleNode(e, ctx) {
     Speed: { NumberRange: [r45(speed[0] * s), r45(speed[1] * s)] },
     SpreadAngle: { Vector2: e.spread ?? [0, 0] },
     Size: curve(e.size, 1, s),
-    Transparency: curve(e.transparency, 0),
+    // Unset: opaque, then a fade over the last fifth of the life, so particles never blink out (vfx-pop-out).
+    Transparency: e.transparency === void 0 ? numSeq([[0, 0], [0.8, 0], [1, 1]]) : curve(e.transparency, 0),
     Color: gradient(e.color ?? "primary", ctx),
     LightEmission: e.lightEmission ?? 0,
     LightInfluence: e.lightInfluence ?? 0,
@@ -65094,6 +65490,51 @@ function estimatePeak(particles, timeline, loop, duration3, mult, rank) {
   }
   return Math.round(peak);
 }
+var VFX_LOOK_RULES = ["vfx-thin-layering", "vfx-single-beat", "vfx-pop-out", "vfx-static-particle", "vfx-no-variation", "vfx-flat-colour"];
+function rangeMin(v) {
+  const r = v?.NumberRange;
+  return Array.isArray(r) ? Number(r[0] ?? 0) : 0;
+}
+function colourKeys(v) {
+  const c = v;
+  if (c?.ColorSequence?.keypoints) return c.ColorSequence.keypoints.map((k) => [Number(k.color[0] ?? 0), Number(k.color[1] ?? 0), Number(k.color[2] ?? 0)]);
+  if (Array.isArray(c?.Color3)) return [[Number(c.Color3[0] ?? 0), Number(c.Color3[1] ?? 0), Number(c.Color3[2] ?? 0)]];
+  return [];
+}
+var luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+function lookRules2(all, particles, timeline, loop, add4) {
+  const meshes = all.filter((n2) => n2.className === "Part" && n2.attributes?.RGbloxMesh !== void 0);
+  const ribbons = all.filter((n2) => n2.className === "Beam" || n2.className === "Trail");
+  const layers = particles.length + ribbons.length + meshes.length;
+  const root = all[0]?.name ?? "Vfx";
+  if (layers > 0 && layers < 3) add4("warning", "vfx-thin-layering", root, `${layers} visual layer(s); a readable effect stacks at least three (a bright core, a body, and detail such as sparks, streaks or dust).`);
+  if (!loop && layers > 0) {
+    const beats = new Set(timeline.filter((ev) => ev.type === "burst" || ev.type === "enable" || ev.type === "tween" || ev.type === "flash" || ev.type === "disable" && (ev.t ?? 0) > 0).map((ev) => Math.round((ev.t ?? 0) / 0.03)));
+    if (beats.size < 2) add4("warning", "vfx-single-beat", root, "Every layer starts on the same frame; stage it in beats (anticipation or flash, impact, follow-through such as lingering smoke or embers).");
+  }
+  let still = 0;
+  for (const p of particles) {
+    const size = seqValues(p.properties?.Size);
+    const tr = seqValues(p.properties?.Transparency);
+    const cols = colourKeys(p.properties?.Color);
+    const sMax = Math.max(0, ...size);
+    const endSize = size.length ? size[size.length - 1] : sMax;
+    const endTr = tr.length ? tr[tr.length - 1] : 0;
+    if (sMax > 0 && endSize > 0.35 * sMax && endTr < 0.6) add4("warning", "vfx-pop-out", p.name ?? "", `Particles end at ${Math.round(endSize / sMax * 100)}% size and ${Math.round((1 - endTr) * 100)}% opacity, so they vanish in one frame; fade Transparency to 1 or shrink Size to 0 at the end.`);
+    const sizeFlat = size.length < 2 || Math.max(...size) - Math.min(...size) <= 0.05 * Math.max(sMax, 1e-6);
+    const trFlat = tr.length < 2 || Math.max(...tr) - Math.min(...tr) < 0.05;
+    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma(c) - luma(cols[0])) < 0.03 && Math.abs(c[0] - cols[0][0]) + Math.abs(c[1] - cols[0][1]) + Math.abs(c[2] - cols[0][2]) < 0.06);
+    if (sizeFlat && trFlat && colFlat) add4("warning", "vfx-static-particle", p.name ?? "", "Size, Transparency and Color never change over the particle's life, so it reads as a sticker; give it a size curve and a fade.");
+    const lifeFixed = rangeMax(p.properties?.Lifetime) - rangeMin(p.properties?.Lifetime) < 1e-6;
+    const speedFixed = rangeMax(p.properties?.Speed) - rangeMin(p.properties?.Speed) < 1e-6;
+    const spin = rangeMax(p.properties?.RotSpeed) - rangeMin(p.properties?.RotSpeed) > 1e-6 || rangeMax(p.properties?.Rotation) - rangeMin(p.properties?.Rotation) > 1e-6;
+    if (lifeFixed && speedFixed && !spin) still++;
+  }
+  if (particles.length >= 2 && still * 2 > particles.length) add4("warning", "vfx-no-variation", root, `${still} of ${particles.length} emitters use one fixed lifetime and speed with no rotation range; particles move in lockstep. Give Lifetime and Speed ranges.`);
+  const lumas = [];
+  for (const n2 of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n2.properties?.Color)) lumas.push(luma(c));
+  if (layers >= 2 && lumas.length >= 2 && Math.max(...lumas) - Math.min(...lumas) < 0.12) add4("warning", "vfx-flat-colour", root, "Every layer has nearly the same brightness; give the effect a value hierarchy (a near-white hot core, a saturated body, darker or cooler edges and smoke).");
+}
 function analyzeVfx(root) {
   const issues = [];
   const name = root.name ?? "Vfx";
@@ -65178,9 +65619,10 @@ function analyzeVfx(root) {
   if (peak > 250 && !(scal && Number(scal.low ?? 1) < 1)) add4("warning", "missing-scalability", name, "Heavy system without a reduced low-quality tier; phones will render every particle.");
   const solid2 = all.filter((n2) => (n2 === root || n2.className === "Part") && (n2.properties?.CanCollide !== false || n2.properties?.CanQuery !== false || n2.properties?.CanTouch !== false));
   for (const n2 of solid2) add4("warning", "vfx-collision-waste", n2.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
+  lookRules2(all, particles, timeline, loop, add4);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11);
   return {
     system: name,
     loop,
@@ -66938,7 +67380,7 @@ var projectDirArg = external_exports.string().optional().describe("Game folder (
 var formatArg = external_exports.enum(["auto", "model.json", "luau"]).optional().describe("auto (by project mode), model.json, or --!strict luau builder.");
 var runtimeDirArg = external_exports.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox).");
 var ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
-var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag"];
+var VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag", ...VFX_LOOK_RULES];
 function rel2(rootAbs, abs2) {
   return relative5(rootAbs, abs2).split(sep4).join(posix5.sep);
 }
@@ -71493,7 +71935,7 @@ function registerTools(server, ctx) {
       description: "Build micro-detailed 3D Roblox models (21 node kinds incl. voxel and recorded PBR meshes, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with spatial and mesh QA graded A-F, inspect existing models, list presets, or write high-fidelity mesh assets (chest, dungeon kit, wolf: OBJ/GLB + 2K PBR maps) and record their uploaded ids.",
       inputSchema: {
         project_dir: projectDirArg3,
-        mode: external_exports.enum(["build", "inspect", "presets", "meshes"]).optional().describe("build (default), inspect (.model.json QA), presets, or meshes (list, write, record or import mesh assets under assets/meshes)."),
+        mode: external_exports.enum(["build", "inspect", "presets", "meshes", "preview"]).optional().describe("build (default), inspect (.model.json QA), presets, meshes (list, write, record or import assets/meshes), preview (offline PNG)."),
         template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
@@ -71511,7 +71953,7 @@ function registerTools(server, ctx) {
     async (a) => {
       const mode = a.mode ?? "build";
       if (mode === "meshes") return modelBuildMeshes(a);
-      if (a.mesh_asset && !a.blueprint && !a.template && mode === "build") {
+      if (a.mesh_asset && !a.blueprint && !a.template && (mode === "build" || mode === "preview")) {
         const layout = hifiLayout(a.mesh_asset);
         a = { ...a, blueprint: { name: layout.name, ...layout.streamingMode ? { streamingMode: layout.streamingMode } : {}, parts: layout.nodes } };
       }
@@ -71533,6 +71975,24 @@ function registerTools(server, ctx) {
       }
       const p = openProject(ctx, a.project_dir);
       const rootAbs = resolve12(p.root);
+      const preview = (model, label, qa) => {
+        const r = renderModelPreview(model);
+        const res2 = ok(`Preview ${label}: ${r.parts} part(s) drawn, views ${r.views.join(", ")}.`, {
+          size: `${r.width}x${r.height}`,
+          views: r.views,
+          qa: { grade: qa.grade, parts: qa.partCount, issues: qa.issues.map((i) => i.code) },
+          notes: r.notes
+        });
+        res2.content.push({ type: "image", data: r.png.toString("base64"), mimeType: "image/png" });
+        return res2;
+      };
+      if (mode === "preview" && typeof a.file === "string" && a.file.trim()) {
+        const target2 = resolve12(rootAbs, a.file);
+        if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync14(target2, "utf8"));
+        return preview(model, a.file, analyzeModel3d(model));
+      }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target2 = resolve12(rootAbs, a.file);
@@ -71546,9 +72006,10 @@ function registerTools(server, ctx) {
       if (a.template && !rawBp.template) rawBp.template = a.template;
       if (a.style && !rawBp.style) rawBp.style = a.style;
       if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
-      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail(`mode=${mode} requires template or blueprint${mode === "preview" ? " (or file)" : ""}.`);
       const meshes = readMeshManifest2(rootAbs);
       const res = compileModel3d(rawBp, meshes ? { meshes } : {});
+      if (mode === "preview") return preview(res.model, String(rawBp.name ?? res.model.name ?? "model"), res.qa);
       const fmt = resolveAssetFormat(a.format, p.mode);
       const usesMeshes = JSON.stringify(res.model).includes('"RGbloxMesh"');
       const meshInfo = {
@@ -71846,7 +72307,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 15-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

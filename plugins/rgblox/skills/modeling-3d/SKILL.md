@@ -23,8 +23,10 @@ Follow this pipeline for every 3D request:
 5. **Spatial QA gate (before writing or pushing; graded A-F, aim for A)**:
    - Run `model_build` dry-run (`write: false`, or `mode: "inspect"` on an existing `.model.json`).
    - Fix **all** `z-fighting`, `floating-part`, `size-out-of-bounds`, `non-orthonormal-cframe`, `door-too-small-for-r15`, `stairs-steep-rise`, `shadow-light-overload` (`> 6` shadow lights), `excessive-neon-bloom` (`> 20` Neon parts), `decorative-collision-waste` (tiny parts, `0.6` studs or less, keeping `CanCollide`), and `missing-streaming-atomic` (20–120 part `Model`s without `ModelStreamingMode`).
+   - Fix the look rules too (ADR-039; a warning costs 11, so one keeps a model from `A`): `model-flat-values` (8+ visible parts within one brightness band), `model-single-material` and `model-placeholder-grey` (mostly Roblox's default grey).
    - Mesh nodes add `mesh-unknown`, `mesh-file-qa`, `mesh-triangle-budget`, `mesh-texel-density`, `mesh-maps-missing`, `mesh-stale-id`, `mesh-kit-off-grid` and `mesh-decorative-collision`; report `pending_meshes` to the user rather than hiding them.
    - Check part budget (`<= 25` prop, `<= 100` hero, `<= 250` structure; above `250`, split or switch to `MeshPart`).
 6. **Write, push & inspect visually**:
+   - Look before writing: `model_build` `mode: "preview"` (same template, style and blueprint, or `file`) renders four views offline. Check silhouette, value and colour hierarchy yourself, or ask the `rgblox:art-director` agent for a verdict. It is not Studio: say the Studio look is unverified.
    - Write under a mapped folder (`src/workspace/...` or `src/shared/...Builder.luau`) with `model_build` (`write: true`).
    - Run `/rgblox:push` (or `/push` in Antigravity) after user approval (in handoff, without asking), then verify silhouette and lighting with `screen_capture`.

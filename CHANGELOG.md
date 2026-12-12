@@ -4,6 +4,16 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Look QA, previews and an art director** ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)): one
+  warning now grades B, so A means no issue. Look rules catch valid but bland results: six for VFX (thin layering,
+  one beat, pop-out, static particles, no variation, flat colour), three for models (one brightness, one material,
+  default grey) and five for PBR maps. The z-fighting rule no longer reports faces that do not exist. `model_build
+  mode=preview` draws a part-built model from four views offline, and the read-only `art-director` agent looks at the
+  previews and returns PASS, REVISE or REJECT with fixes. Templates, weather presets, the chest metal and the wolf
+  sculpt are reworked; Blender review scripts render assets in Cycles for maintainers.
+
 ## 0.5.0 (2026-12-09)
 
 - **Token-saver fast lane** ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): a `ui:`, `3d:`, `w:`, `a:` or

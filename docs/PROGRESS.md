@@ -267,6 +267,18 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Paid runs (wall-clock time, turns, thinking tokens, the new and affected cases) approved by the owner and run
 - [ ] Routing to a lower-effort subagent measured (optional arm), and kept only if it shortens the wait
 
+## Phase 20: look QA, previews and art director (ADR-039)
+
+- [x] Grades: one warning is a B in VFX QA and in the shared model and mesh grade
+- [x] Look rules: six for VFX, three for models, five for PBR maps (over UV-covered texels); tested
+- [x] Z-fighting limited to real box faces; 64 template × style builds and 74 VFX presets and variants with no issue
+- [x] Templates, presets, chest metal and wolf sculpt fixed (looked at in the offline and Blender renders)
+- [x] `model_build mode="preview"`: four-view offline PNG of part-built models (`tests/model-preview.test.ts`)
+- [x] `art-director` agent (read-only, rubric, PASS / REVISE / REJECT)
+- [x] Blender lookdev review scripts; Blender end-to-end mesh-pipeline test runs where Blender is installed
+- [ ] `art-director` eval run with a model
+- [ ] Studio look of the reworked wolf, chest metal, templates and VFX presets (VERIFY steps 14 and 25)
+
 ## Readiness gate
 
 - [x] All P0 items done

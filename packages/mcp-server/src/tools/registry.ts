@@ -10,7 +10,8 @@ import { GUI_PALETTES } from "../core/palette.ts";
 import { ICON_CELLS, ICON_FINISHES } from "../core/icon-atlas.ts";
 import { HIFI_ASSET_NAMES, HIFI_ASSETS, HIFI_FORMAT, hifiLayout, importHifiReport, parseHifiManifest, recordHifi, renderHifiAsset, type HifiAssetName, type HifiManifest, type MeshReport } from "../core/hifi-assets.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
-import { analyzeModel3d, COLOR_PRESETS, compileModel3d, proceduralModel, MATERIAL_PRESETS, MESH_QA_RULES, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
+import { analyzeModel3d, COLOR_PRESETS, compileModel3d, proceduralModel, MATERIAL_PRESETS, MESH_QA_RULES, MODEL3D_NODE_KINDS, MODEL3D_TEMPLATES, R15_SCALE_REFERENCE, STYLE_PALETTES, type Model3dBlueprint, type Model3dQA, type Model3dStyleName, type Model3dTemplateName, type RojoModelNode } from "../core/model3d.ts";
+import { renderModelPreview } from "../core/model-preview.ts";
 import { analyzeWorld, compileLightingRig, compileWorld, LIGHTING_PRESETS, WORLD_BIOMES, type LightingMood, type WorldBiomeName, type WorldBlueprint } from "../core/world.ts";
 import { runSelftest } from "../core/selftest.ts";
 import { listSnapshots } from "../core/snapshot.ts";
@@ -600,7 +601,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       description: "Build micro-detailed 3D Roblox models (21 node kinds incl. voxel and recorded PBR meshes, welded assemblies, decals/particles, 8 trending genre kits) as .model.json, --!strict Luau or a ProceduralModel (attributes recolour, trim detail and resize in Studio) with spatial and mesh QA graded A-F, inspect existing models, list presets, or write high-fidelity mesh assets (chest, dungeon kit, wolf: OBJ/GLB + 2K PBR maps) and record their uploaded ids.",
       inputSchema: {
         project_dir: projectDirArg,
-        mode: z.enum(["build", "inspect", "presets", "meshes"]).optional().describe("build (default), inspect (.model.json QA), presets, or meshes (list, write, record or import mesh assets under assets/meshes)."),
+        mode: z.enum(["build", "inspect", "presets", "meshes", "preview"]).optional().describe("build (default), inspect (.model.json QA), presets, meshes (list, write, record or import assets/meshes), preview (offline PNG)."),
         template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
         style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
@@ -616,9 +617,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (a) => {
-      const mode = (a.mode as "build" | "inspect" | "presets" | "meshes" | undefined) ?? "build";
+      const mode = (a.mode as "build" | "inspect" | "presets" | "meshes" | "preview" | undefined) ?? "build";
       if (mode === "meshes") return modelBuildMeshes(a);
-      if (a.mesh_asset && !a.blueprint && !a.template && mode === "build") {
+      if (a.mesh_asset && !a.blueprint && !a.template && (mode === "build" || mode === "preview")) {
         const layout = hifiLayout(a.mesh_asset as HifiAssetName);
         a = { ...a, blueprint: { name: layout.name, ...(layout.streamingMode ? { streamingMode: layout.streamingMode } : {}), parts: layout.nodes } };
       }
@@ -640,6 +641,25 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       }
       const p = openProject(ctx, a.project_dir as string | undefined);
       const rootAbs = resolve(p.root);
+      // mode=preview (ADR-039): an offline picture of the model, for the art-director agent or a person to look at.
+      const preview = (model: RojoModelNode, label: string, qa: Model3dQA): ToolResult => {
+        const r = renderModelPreview(model);
+        const res = ok(`Preview ${label}: ${r.parts} part(s) drawn, views ${r.views.join(", ")}.`, {
+          size: `${r.width}x${r.height}`,
+          views: r.views,
+          qa: { grade: qa.grade, parts: qa.partCount, issues: qa.issues.map((i) => i.code) },
+          notes: r.notes,
+        });
+        res.content.push({ type: "image", data: r.png.toString("base64"), mimeType: "image/png" });
+        return res;
+      };
+      if (mode === "preview" && typeof a.file === "string" && a.file.trim()) {
+        const target = resolve(rootAbs, a.file);
+        if (!target.startsWith(rootAbs + sep) || !target.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
+        if (!existsSync(target)) return fail(`File not found: ${a.file}`);
+        const model = JSON.parse(readFileSync(target, "utf8")) as RojoModelNode;
+        return preview(model, a.file, analyzeModel3d(model));
+      }
       if (mode === "inspect") {
         if (typeof a.file !== "string" || !a.file.trim()) return fail("mode=inspect requires file (relative .model.json path).");
         const target = resolve(rootAbs, a.file);
@@ -653,9 +673,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       if (a.template && !rawBp.template) rawBp.template = a.template as Model3dTemplateName;
       if (a.style && !rawBp.style) rawBp.style = a.style as Model3dStyleName;
       if (!rawBp.name && rawBp.template) rawBp.name = rawBp.template.replace(/[^A-Za-z0-9]/g, "");
-      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail("mode=build requires template or blueprint.");
+      if (!rawBp.template && !rawBp.parts && !rawBp.children) return fail(`mode=${mode} requires template or blueprint${mode === "preview" ? " (or file)" : ""}.`);
       const meshes = readMeshManifest(rootAbs);
       const res = compileModel3d(rawBp as Model3dBlueprint, meshes ? { meshes } : {});
+      if (mode === "preview") return preview(res.model, String(rawBp.name ?? res.model.name ?? "model"), res.qa);
       const fmt = resolveAssetFormat(a.format as AssetFormat | undefined, p.mode);
       const usesMeshes = JSON.stringify(res.model).includes('"RGbloxMesh"');
       const meshInfo = {

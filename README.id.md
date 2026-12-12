@@ -232,7 +232,8 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **8 kit genre dan 8 palet gaya:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Permukaan, VFX, dan metadata streaming:** PBR `SurfaceAppearance`, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, dan `ModelStreamingMode: "Atomic"` otomatis (Model 12–120 part).
 - **Rakitan weld dan model prosedural:** `assembly: "welded"` me-weld semua part ke satu root sehingga properti bergerak sebagai satu kesatuan; `format: "procedural"` menulis `ProceduralModel` yang atributnya mengganti warna, membuang detail, dan mengubah ukuran di Studio.
-- **14 aturan QA spasial:** mendeteksi part lepas di rakitan weld, part kecil yang memberi bayangan, z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`. Node mesh menambah 8 aturan (mesh tak dikenal, QA file, anggaran segitiga, kerapatan texel, map hilang, id upload usang, grid kit, kolisi dekoratif), dan hasilnya dinilai A–F.
+- **14 aturan QA spasial:** mendeteksi part lepas di rakitan weld, part kecil yang memberi bayangan, z-fighting, part melayang, kesalahan skala R15, kelebihan lampu bayangan (> 6), kelebihan Neon (> 20), kolisi dekoratif mubazir, dan model tanpa streaming `Atomic`. Aturan tampilan menandai model yang valid tetapi hambar: satu pita kecerahan, satu material, atau sebagian besar abu-abu bawaan. Node mesh menambah 8 aturan (mesh tak dikenal, QA file, anggaran segitiga, kerapatan texel, map hilang, id upload usang, grid kit, kolisi dekoratif), dan hasilnya dinilai A–F; satu peringatan berarti B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
+- **Preview offline** (`mode: "preview"`): satu PNG model dari empat sudut (tiga perempat depan, tiga perempat belakang, depan, atas), digambar tanpa Studio supaya kamu, atau agen `art-director`, bisa menilai tampilannya sebelum push. Ini perkiraan, jadi tampilan di Studio tetap perlu dicek.
 - **Aset mesh PBR (`mode: "meshes"`, ADR-035):** `treasure-chest` dengan tutup berengsel, `dungeon-kit` 7 bagian di grid 4 stud dengan satu trim sheet dan ruang demo 31 bagian, serta `wolf` yang dipahat dalam dua bagian, ditulis sebagai OBJ + GLB dengan map warna, normal OpenGL, roughness, dan metalness 2048 px, anggaran dan kerapatan texel dicek (semua nilai A). Kamu yang meng-upload, `record` id-nya, lalu builder Luau `--!strict` membuatnya dengan `AssetService:CreateMeshPartAsync`. Skill `mesh-pipeline` menjalankan skrip Blender headless bawaan pada file `.glb`/`.fbx`/`.obj` milikmu (pembersihan, decimate, stud dan pivot, atlas, bake PBR, ekspor GLB), lalu server menilai hasilnya dengan cara yang sama.
 
 ### 4. World building, terrain, dan pencahayaan (`world_build`)
@@ -263,7 +264,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **`VfxPlayer.projectile`** menerbangkan fireball (atau efek loop apa pun) ke sebuah titik atau target yang bergerak, melengkung, lalu memutar efek tumbukan saat tiba.
 - **Tekstur partikel buatan sendiri** (`mode: "textures"`): dua belas lembar (bintang, tetesan air, pecahan, daun, kepulan asap, api, duri api, busur petir, coretan tinta, bilah sabetan untuk beam...) digambar RGblox, masing-masing diupload sekali.
 - **Pratinjau frame** (`mode: "preview"`): frame PNG dari efek apa pun, disimulasikan dari timeline-nya, dilihat dari belakang pemain, depan, samping, atau atas, supaya bisa dinilai dan direvisi sebelum masuk Studio. Ini perkiraan renderer Roblox; tampilannya tetap dipastikan di Play.
-- **15 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder. Juga goresan yang terjepit ke arah yang salah dan angin tanpa drag.
+- **21 aturan VFX QA** (A–F): anggaran partikel, overdraw, attachment hilang, lampu berlebihan, emitter mati, efek sekali jalan yang tidak pernah selesai, tekstur placeholder. Juga goresan yang terjepit ke arah yang salah dan angin tanpa drag. Enam aturan tampilan menangkap efek yang terlihat seperti satu gumpalan datar: kurang dari tiga lapisan, semua di satu ketukan, partikel yang hilang tiba-tiba, partikel yang tidak pernah berubah, tanpa variasi, dan lapisan dengan kecerahan sama. Satu peringatan berarti B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
 
 ### 7b. Engine suara dan musik (`sfx_build`)
 - **RGblox membuat suaranya sendiri:** synthesizer offline (osilator, noise, FM, senar petik, lonceng, filter) me-render 50 preset dalam 13 paket (UI, pickup, combat, sihir, sci-fi, gerakan, langkah kaki sesuai material lantai, ambience) dan resep Anda sendiri.
@@ -343,7 +344,7 @@ Folder proyek Anda (di Git) adalah sumber kebenaran utama; Roblox Studio adalah 
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>25 skill · 5 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
+    AI["Claude Code / Google Antigravity<br/>25 skill · 6 agen · hook guard"] <--> MCP["MCP server RGblox (21 tool)<br/>diff/push · verify · 3D · world · GUI<br/>animasi · VFX · suara · runtime Luau"]
     MCP <--> Studio["MCP Roblox Studio<br/>place live"]
     Git[("Folder proyek Git<br/>sumber kebenaran")] <--> MCP
 ```
@@ -369,7 +370,7 @@ flowchart LR
 - **P0 inti:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
 - **P1 alur kerja:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(opsional)*, `modeling-3d`, `mesh-pipeline`, `world-lighting`, `game-ui-pipeline`
 - **P2 polesan dan pertumbuhan:** `ui`, `animation`, `vfx`, `sfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
-- **Subagen khusus:** `rgblox:reviewer` (review Luau dan keamanan, read-only), `rgblox:playtester`, `rgblox:builder-3d` (artis `model_build` + `world_build`), `rgblox:ui-designer` (arsitek UX `gui_build`), `rgblox:animator` (animator dan artis VFX `anim_build` + `vfx_build`)
+- **Subagen khusus:** `rgblox:reviewer` (review Luau dan keamanan, read-only), `rgblox:playtester`, `rgblox:builder-3d` (artis `model_build` + `world_build`), `rgblox:ui-designer` (arsitek UX `gui_build`), `rgblox:animator` (animator dan artis VFX `anim_build` + `vfx_build`), `rgblox:art-director` (QA visual read-only: melihat preview offline model, VFX, mesh dan ikon lalu memberi PASS, REVISE atau REJECT)
 - **Perintah:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` di Claude Code; `/init`, `/push`, `/pull`, `/selftest` di Antigravity.
 
 </details>
@@ -420,7 +421,7 @@ Bila permintaan `3d:`, `ui:`, `w:`, `a:` atau `fx:` cocok dengan sebuah resep, i
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Panduan langkah demi langkah verifikasi di Studio dan laporan owner |
 | [`docs/evidence/`](docs/evidence/) | Screenshot di balik laporan owner, dan bukti headless yang bisa dijalankan ulang di [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | Threat model STRIDE dan kontrol keamanan (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-038) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 sampai ADR-039) |
 | [`evals/README.md`](evals/README.md) | Harness eval, korpus 282 kasus (258 trigger + 24 outcome) dan hasilnya |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Daftar dependensi terbundel (hanya lisensi permisif) dan atribusi prior art |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Cara berkontribusi, cara melaporkan celah keamanan, dan aturan komunitas |
@@ -463,7 +464,8 @@ Bila permintaan `3d:`, `ui:`, `w:`, `a:` atau `fx:` cocok dengan sebuah resep, i
 [035 Aset mesh fidelitas tinggi](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
 [036 Anggaran token dan daftar tool ramping](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
 [037 Dokumen desain](docs/adr/ADR-037-design-documents.md) ·
-[038 Jalur cepat token-saver](docs/adr/ADR-038-token-saver-fast-lane.md)
+[038 Jalur cepat token-saver](docs/adr/ADR-038-token-saver-fast-lane.md) ·
+[039 QA tampilan, preview, dan art director](docs/adr/ADR-039-look-qa-previews-and-art-director.md)
 
 </details>
 
