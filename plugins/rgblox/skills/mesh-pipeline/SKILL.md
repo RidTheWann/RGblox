@@ -63,6 +63,8 @@ repair, texel density off target with a map size to try): pass them on before im
    - `mesh-texel-density`: change `--map-size` (density doubles with the map) or `--class`.
    - `mesh-non-manifold`, `mesh-flipped-normals`, `mesh-zero-area`: fix the source in Blender (holes, inside-out
      faces) or try without `--keep-uvs`; decimation rarely causes them.
+   - `mesh-coplanar-faces`: two separate pieces share a face plane and overlap (they flicker in Studio and render
+     black in Cycles); in Blender, sink one surface below the other or delete the hidden one.
    - `mesh-uv-range`, `mesh-uv-padding`: drop `--keep-uvs` so the script packs a fresh atlas.
    - `map-*`, `normal-map-convention`: rerun the script; do not hand-edit maps into other sizes.
    - `mesh-glb-attributes`: the GLB lacks tangents or UVs; rerun the script (it exports them).

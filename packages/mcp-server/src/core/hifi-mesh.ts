@@ -1268,6 +1268,8 @@ export function checkMesh(m: Mesh, file: string, opts: { mapSize: number; paddin
   if (nonManifold) issues.push({ severity: "error", code: "mesh-non-manifold", file, message: `${nonManifold} edge(s) not shared by exactly two opposite triangles (holes, fins or flipped neighbours)` });
   if (zero) issues.push({ severity: "error", code: "mesh-zero-area", file, message: `${zero} zero-area triangle(s)` });
   if (flipped) issues.push({ severity: "error", code: "mesh-flipped-normals", file, message: `${flipped} triangle(s) wound against their vertex normals (they render inside out)` });
+  const coplanar = coplanarOverlaps(m);
+  if (coplanar.pairs) issues.push({ severity: "error", code: "mesh-coplanar-faces", file, message: `${coplanar.pairs} pair(s) of overlapping triangles from different shells lie in one plane facing the same way (near ${coplanar.at.map((p) => `(${p.join(", ")})`).join(", ")}): they z-fight (flicker in Studio, render black in Blender's Cycles). Sink one surface below the other or trim it.` });
   let outside = 0;
   for (const t of m.uv) if (t[0] < -1e-6 || t[0] > 1 + 1e-6 || t[1] < -1e-6 || t[1] > 1 + 1e-6) outside++;
   if (outside) issues.push({ severity: "error", code: "mesh-uv-range", file, message: `${outside} UV(s) outside 0..1` });
@@ -1285,6 +1287,89 @@ export function checkMesh(m: Mesh, file: string, opts: { mapSize: number; paddin
     if (gap) issues.push({ severity: "warning", code: "mesh-uv-padding", file, message: `${gap} texel(s) where UV islands come closer than ${opts.padding} px at ${opts.mapSize} px (mip bleeding)` });
   }
   return issues;
+}
+
+/**
+ * Pairs of triangles from different shells (welded connected pieces) that lie in one plane, face the same way and
+ * overlap by more than a sliver (ADR-040). Kit pieces are built from overlapping solids; where two of their faces
+ * coincide, the renderer cannot tell which is in front. Found by importing the dungeon doorway into Blender.
+ */
+export function coplanarOverlaps(m: Mesh): { pairs: number; at: V3[] } {
+  const { weld } = triAdjacency(m);
+  // Shells: union-find over welded vertex ids (each below pos.length).
+  const parent = new Int32Array(m.pos.length).map((_, i) => i);
+  const find = (i: number): number => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]!]!;
+    return i;
+  };
+  m.tris.forEach((t) => {
+    const w = t.map((i) => weld[i]!);
+    const a = find(w[0]!);
+    for (const v of [w[1]!, w[2]!]) { const b = find(v); if (a !== b) parent[b] = a; }
+  });
+  // Surfaces closer than this along their normal still fight for depth at play distances.
+  const PLANE = 5e-3;
+  const buckets = new Map<string, number[]>();
+  const info: Array<{ n: V3; d: number; shell: number } | undefined> = [];
+  m.tris.forEach((t, ti) => {
+    const p0 = m.pos[t[0]]!, p1 = m.pos[t[1]]!, p2 = m.pos[t[2]]!;
+    const c = cross(sub(p1, p0), sub(p2, p0));
+    const l = len(c);
+    if (l < 1e-9) return;
+    const n: V3 = [c[0] / l, c[1] / l, c[2] / l];
+    const d = dot(n, p0);
+    info[ti] = { n, d, shell: find(weld[t[0]!]!) };
+    const k = `${Math.round(n[0] * 100)},${Math.round(n[1] * 100)},${Math.round(n[2] * 100)},${Math.floor(d / PLANE)}`;
+    const b = buckets.get(k);
+    if (b) b.push(ti); else buckets.set(k, [ti]);
+  });
+  const project = (ti: number, u: V3, v: V3): V2[] => m.tris[ti]!.map((i) => [dot(m.pos[i]!, u), dot(m.pos[i]!, v)] as V2);
+  // Separating axis test in the plane; touching along an edge or a sliver narrower than `gap` does not count.
+  const gap = 1e-3;
+  const overlap = (a: V2[], b: V2[]): boolean => {
+    for (const poly of [a, b]) {
+      for (let e = 0; e < 3; e++) {
+        const p = poly[e]!, q = poly[(e + 1) % 3]!;
+        const ax: V2 = [q[1] - p[1], p[0] - q[0]];
+        const al = Math.hypot(ax[0], ax[1]) || 1;
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const s of a) { const x = (s[0] * ax[0] + s[1] * ax[1]) / al; a0 = Math.min(a0, x); a1 = Math.max(a1, x); }
+        for (const s of b) { const x = (s[0] * ax[0] + s[1] * ax[1]) / al; b0 = Math.min(b0, x); b1 = Math.max(b1, x); }
+        if (Math.min(a1, b1) - Math.max(a0, b0) < gap) return false;
+      }
+    }
+    return true;
+  };
+  let pairs = 0;
+  const at: V3[] = [];
+  const centre = (ti: number): V3 => {
+    const [a, b, c] = m.tris[ti]!.map((i) => m.pos[i]!) as [V3, V3, V3];
+    return [+((a[0] + b[0] + c[0]) / 3).toFixed(2), +((a[1] + b[1] + c[1]) / 3).toFixed(2), +((a[2] + b[2] + c[2]) / 3).toFixed(2)];
+  };
+  const seen = new Set<string>();
+  for (const [k, list] of buckets) {
+    const parts = k.split(",");
+    const near = [-1, 0, 1].flatMap((o) => buckets.get(`${parts[0]},${parts[1]},${parts[2]},${Number(parts[3]) + o}`) ?? []);
+    for (const i of list) {
+      const A = info[i]!;
+      const u = norm(cross(A.n, Math.abs(A.n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const v = cross(A.n, u);
+      const pa = project(i, u, v);
+      for (const j of near) {
+        if (j <= i) continue;
+        const B = info[j]!;
+        if (B.shell === A.shell || dot(A.n, B.n) < 0.9999 || Math.abs(A.d - B.d) > PLANE) continue;
+        const key = `${i}_${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (overlap(pa, project(j, u, v))) {
+          pairs++;
+          if (at.length < 3) at.push(centre(i));
+        }
+      }
+    }
+  }
+  return { pairs, at };
 }
 
 /** Texels where two islands come within `padding` px of each other (or overlap). */

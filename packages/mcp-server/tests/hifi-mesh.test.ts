@@ -127,6 +127,26 @@ describe("hifi mesh file QA (one failing and one passing fixture per rule)", () 
     assert.ok(codes(checkMesh(neighbourless, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
     assert.ok(!codes(checkMesh(m, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
   });
+  it("mesh-coplanar-faces: two shells sharing a face plane z-fight; a 0.005-stud step does not", () => {
+    const fight = newMesh("Fight");
+    chamferBox(fight, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(fight, xf([0.5, 1.5, 0]), [1, 0.5, 1], 0, "a"); // same top (y 2) and same front/back planes
+    unwrapAtlas([fight], { size: 256, density: 32, padding: 4 });
+    const issue = checkMesh(fight, "x.obj", { mapSize: 256 }).find((i) => i.code === "mesh-coplanar-faces");
+    assert.ok(issue, "overlapping coincident faces are reported");
+    assert.equal(issue.severity, "error");
+    const clear = newMesh("Clear");
+    chamferBox(clear, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(clear, xf([0.5, 1.49, 0]), [1, 0.495, 0.99], 0, "a"); // top 0.005 lower, sides 0.01 in
+    unwrapAtlas([clear], { size: 256, density: 32, padding: 4 });
+    assert.ok(!codes(checkMesh(clear, "x.obj", { mapSize: 256 })).includes("mesh-coplanar-faces"));
+    // Boxes side by side share an edge-on plane but do not overlap in it.
+    const touching = newMesh("Touching");
+    chamferBox(touching, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(touching, xf([2, 1, 0]), [1, 1, 1], 0, "a");
+    unwrapAtlas([touching], { size: 256, density: 32, padding: 4 });
+    assert.ok(!codes(checkMesh(touching, "x.obj", { mapSize: 256 })).includes("mesh-coplanar-faces"));
+  });
   it("mesh-zero-area: collapsed triangles", () => {
     const m = box();
     const t = m.tris[0]!;

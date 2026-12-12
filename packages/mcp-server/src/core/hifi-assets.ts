@@ -216,11 +216,13 @@ function buildChest(): PartDef[] {
   // Rim bands at the top and bottom of the body.
   for (const [y, hh] of [[2.1, 0.09], [0.47, 0.08]] as Array<[number, number]>) {
     for (const sz of [-1, 1]) {
-      iron(body, xf([0, y, sz * (hd + 0.02)]), [hw + 0.02, hh, 0.025]);
+      // Bands sink 0.015 into the planks so their back faces stay clear of the straps' (coincident faces z-fight).
+      iron(body, xf([0, y, sz * (hd + 0.015)]), [hw + 0.02, hh, 0.03]);
       for (const x of [-1.75, -0.6, 0.6, 1.75]) rivet(body, [x, y, sz * (hd + 0.045)], [sz < 0 ? -90 : 90, 0, 0]);
     }
     for (const sx of [-1, 1]) {
-      iron(body, xf([sx * (hw + 0.02), y, 0]), [0.025, hh, hd + 0.02]);
+      // A hair narrower than the front and back bands, so their tops and bottoms do not share a plane at the corners.
+      iron(body, xf([sx * (hw + 0.015), y, 0]), [0.03, hh - 0.006, hd + 0.02]);
       for (const z of [-0.8, 0, 0.8]) rivet(body, [sx * (hw + 0.045), y, z], [0, 0, sx < 0 ? 90 : -90]);
     }
   }
@@ -267,13 +269,14 @@ function buildChest(): PartDef[] {
   for (const z of [-D + 0.1, -0.1]) chamferBox(lid, xf([0, 0.13, z - 0.02]), [hw - 0.04, 0.13, 0.1], 0.03, "wood", { grain: [1, 0, 0], seed: 0.61 });
   const profile: V2[] = [];
   const steps = 12;
-  profile.push([0.0, 0.0]);
+  // The caps' underside sits 0.012 above the rim boards' so the two never share the y = 0 plane.
+  profile.push([0.0, 0.012]);
   for (let i = 0; i <= steps; i++) {
     const a = amax - (i / steps) * 2 * amax;
     const p = arcAt(a, R - 0.02);
     profile.push([-p[2], p[1]]);
   }
-  profile.push([D + 0.04, 0]);
+  profile.push([D + 0.04, 0.012]);
   const area = profile.reduce((acc, p, i) => {
     const q = profile[(i + 1) % profile.length]!;
     return acc + p[0] * q[1] - q[0] * p[1];
@@ -415,7 +418,9 @@ const matV = (m: Xf["r"], v: V3): V3 => [dot(m[0], v), dot(m[1], v), dot(m[2], v
 /** A wall run in local coordinates: x 0..len along the grid line, z -0.5..0.5, y 0..8; plinth, cap and bricks. */
 function wallRun(m: Mesh, at: Xf, length: number, opts: { bricksFrom?: number; bricksTo?: number } = {}): void {
   const H = 8;
-  chamferBox(m, compose(at, [length / 2, H / 2 - 0.1, 0]), [length / 2, H / 2 - 0.1, 0.45], 0.0, "stone", { rows: ROWS_WALL, seed: 0.2 });
+  // The core stops 0.02 short of the run's ends and of the ground, so none of its faces lies in the plinth's, cap's or
+  // a quoin's plane (coincident faces z-fight, ADR-040).
+  chamferBox(m, compose(at, [length / 2, H / 2 - 0.09, 0]), [length / 2 - 0.02, H / 2 - 0.11, 0.45], 0.0, "stone", { rows: ROWS_WALL, seed: 0.2 });
   chamferBox(m, compose(at, [length / 2, 0.35, 0]), [length / 2 - 0.001, 0.35, 0.62], 0.05, "stone", { rows: ROWS_CUT, seed: 0.35 });
   chamferBox(m, compose(at, [length / 2, H - 0.3, 0]), [length / 2 - 0.002, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
   for (const dir of [-1, 1]) bricksOnFace(m, at, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
@@ -442,8 +447,9 @@ function buildDungeonKit(): PartDef[] {
   // Corner: runs along +x and +z from the corner, a corner post on the joint.
   const corner = newMesh("DungeonWallCorner");
   wallRun(corner, xf([0.5, 0, 0]), 3.5);
-  wallRun(corner, xf([0, 0, 4], [0, 90, 0]), 3.5);
-  chamferBox(corner, xf([0, 4.1, 0]), [0.8, 4.1, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  // The second run starts past the first's plinth (half depth 0.62) so their plinths never overlap in one plane.
+  wallRun(corner, xf([0, 0, 4], [0, 90, 0]), 3.37);
+  chamferBox(corner, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
   kit("wall-corner", corner, [4, 4], "PreciseConvexDecomposition");
   // Floor: a slab with four raised flagstones, top at y = 0.
   const floor = newMesh("DungeonFloor");
@@ -469,18 +475,21 @@ function buildDungeonKit(): PartDef[] {
   }
   voussoirs(arch, 4, 4.2, 3.0, 3.75, 9);
   // Spandrel wall over the arch: one concave polygon whose lower edge follows the extrados.
-  const spandrel: V2[] = [[0, 8], [0, 4.2]];
+  // Its top (7.97) clears the extrados crown (7.92) and hides inside the cap stone, sharing no plane with it (top 8.0) or the keystone (top 7.95).
+  const spandrel: V2[] = [[0, 7.97], [0, 4.2]];
   for (let i = 0; i <= 20; i++) { const a = Math.PI - (i / 20) * Math.PI; spandrel.push([4 + Math.cos(a) * 3.72, 4.2 + Math.sin(a) * 3.72]); }
-  spandrel.push([8, 4.2], [8, 8]);
+  spandrel.push([8, 4.2], [8, 7.97]);
   const sArea = spandrel.reduce((acc, p, i) => acc + p[0] * spandrel[(i + 1) % spandrel.length]![1] - spandrel[(i + 1) % spandrel.length]![0] * p[1], 0);
   prismMesh(arch, xf(), sArea < 0 ? spandrel.reverse() : spandrel, 0.45, "stone", { rows: ROWS_WALL, seed: 0.15 });
-  chamferBox(arch, xf([4, 7.7, 0]), [4, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.57 });
+  chamferBox(arch, xf([4, 7.7, 0]), [3.98, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.57 });
   kit("arch", arch, [8, 0], "PreciseConvexDecomposition");
   // Doorway: 8 wide, a 4 x 6.4 opening, quoins and a lintel.
   const door = newMesh("DungeonDoorway");
-  wallRun(door, xf(), 2);
-  wallRun(door, xf([6, 0, 0]), 2);
-  chamferBox(door, xf([4, 7.55, 0]), [2.02, 0.45, 0.45], 0.0, "stone", { rows: ROWS_WALL, seed: 0.22 });
+  // Bricks stop short of the quoins: a brick end buried 0.005 under a quoin face z-fights with it.
+  wallRun(door, xf(), 2, { bricksTo: 1.25 });
+  wallRun(door, xf([6, 0, 0]), 2, { bricksFrom: 0.75 });
+  // Lintel core under the cap stones: its top (y 7.74) stays below theirs and the jamb cores', so no two share the top plane.
+  chamferBox(door, xf([4, 7.42, 0]), [2.04, 0.32, 0.44], 0.0, "stone", { rows: ROWS_WALL, seed: 0.22 });
   chamferBox(door, xf([4, 7.7, 0]), [2.0, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.58 });
   chamferBox(door, xf([4, 6.85, 0]), [2.3, 0.45, 0.62], 0.07, "stone", { rows: ROWS_CUT, seed: 0.66 });
   for (let i = 0; i < 6; i++) {

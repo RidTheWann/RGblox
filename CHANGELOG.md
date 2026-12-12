@@ -13,6 +13,10 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   mode=preview` draws a part-built model from four views offline, and the read-only `art-director` agent looks at the
   previews and returns PASS, REVISE or REJECT with fixes. Templates, weather presets, the chest metal and the wolf
   sculpt are reworked; Blender review scripts render assets in Cycles for maintainers.
+- **Blender import test and coplanar faces** ([ADR-040](docs/adr/ADR-040-blender-import-test-and-coplanar-faces.md)):
+  every generated mesh was imported into Blender. The new `mesh-coplanar-faces` error finds separate pieces of one
+  mesh that share a face plane and overlap; they flicker in Studio and render black in Cycles. Six chest and dungeon
+  kit parts had them and are fixed; all 22 files now import into Blender closed, manifold and clean.
 
 ## 0.5.0 (2026-12-09)
 

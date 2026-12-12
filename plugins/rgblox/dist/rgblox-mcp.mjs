@@ -44518,6 +44518,8 @@ function checkMesh(m, file2, opts) {
   if (nonManifold) issues.push({ severity: "error", code: "mesh-non-manifold", file: file2, message: `${nonManifold} edge(s) not shared by exactly two opposite triangles (holes, fins or flipped neighbours)` });
   if (zero) issues.push({ severity: "error", code: "mesh-zero-area", file: file2, message: `${zero} zero-area triangle(s)` });
   if (flipped) issues.push({ severity: "error", code: "mesh-flipped-normals", file: file2, message: `${flipped} triangle(s) wound against their vertex normals (they render inside out)` });
+  const coplanar = coplanarOverlaps(m);
+  if (coplanar.pairs) issues.push({ severity: "error", code: "mesh-coplanar-faces", file: file2, message: `${coplanar.pairs} pair(s) of overlapping triangles from different shells lie in one plane facing the same way (near ${coplanar.at.map((p) => `(${p.join(", ")})`).join(", ")}): they z-fight (flicker in Studio, render black in Blender's Cycles). Sink one surface below the other or trim it.` });
   let outside = 0;
   for (const t of m.uv) if (t[0] < -1e-6 || t[0] > 1 + 1e-6 || t[1] < -1e-6 || t[1] > 1 + 1e-6) outside++;
   if (outside) issues.push({ severity: "error", code: "mesh-uv-range", file: file2, message: `${outside} UV(s) outside 0..1` });
@@ -44535,6 +44537,92 @@ function checkMesh(m, file2, opts) {
     if (gap) issues.push({ severity: "warning", code: "mesh-uv-padding", file: file2, message: `${gap} texel(s) where UV islands come closer than ${opts.padding} px at ${opts.mapSize} px (mip bleeding)` });
   }
   return issues;
+}
+function coplanarOverlaps(m) {
+  const { weld } = triAdjacency(m);
+  const parent = new Int32Array(m.pos.length).map((_, i) => i);
+  const find = (i) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  m.tris.forEach((t) => {
+    const w = t.map((i) => weld[i]);
+    const a = find(w[0]);
+    for (const v of [w[1], w[2]]) {
+      const b = find(v);
+      if (a !== b) parent[b] = a;
+    }
+  });
+  const PLANE = 5e-3;
+  const buckets = /* @__PURE__ */ new Map();
+  const info = [];
+  m.tris.forEach((t, ti) => {
+    const p0 = m.pos[t[0]], p1 = m.pos[t[1]], p2 = m.pos[t[2]];
+    const c = cross2(sub2(p1, p0), sub2(p2, p0));
+    const l = len(c);
+    if (l < 1e-9) return;
+    const n2 = [c[0] / l, c[1] / l, c[2] / l];
+    const d = dot(n2, p0);
+    info[ti] = { n: n2, d, shell: find(weld[t[0]]) };
+    const k = `${Math.round(n2[0] * 100)},${Math.round(n2[1] * 100)},${Math.round(n2[2] * 100)},${Math.floor(d / PLANE)}`;
+    const b = buckets.get(k);
+    if (b) b.push(ti);
+    else buckets.set(k, [ti]);
+  });
+  const project2 = (ti, u, v) => m.tris[ti].map((i) => [dot(m.pos[i], u), dot(m.pos[i], v)]);
+  const gap = 1e-3;
+  const overlap2 = (a, b) => {
+    for (const poly3 of [a, b]) {
+      for (let e = 0; e < 3; e++) {
+        const p = poly3[e], q = poly3[(e + 1) % 3];
+        const ax = [q[1] - p[1], p[0] - q[0]];
+        const al = Math.hypot(ax[0], ax[1]) || 1;
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const s of a) {
+          const x = (s[0] * ax[0] + s[1] * ax[1]) / al;
+          a0 = Math.min(a0, x);
+          a1 = Math.max(a1, x);
+        }
+        for (const s of b) {
+          const x = (s[0] * ax[0] + s[1] * ax[1]) / al;
+          b0 = Math.min(b0, x);
+          b1 = Math.max(b1, x);
+        }
+        if (Math.min(a1, b1) - Math.max(a0, b0) < gap) return false;
+      }
+    }
+    return true;
+  };
+  let pairs = 0;
+  const at2 = [];
+  const centre = (ti) => {
+    const [a, b, c] = m.tris[ti].map((i) => m.pos[i]);
+    return [+((a[0] + b[0] + c[0]) / 3).toFixed(2), +((a[1] + b[1] + c[1]) / 3).toFixed(2), +((a[2] + b[2] + c[2]) / 3).toFixed(2)];
+  };
+  const seen = /* @__PURE__ */ new Set();
+  for (const [k, list2] of buckets) {
+    const parts2 = k.split(",");
+    const near = [-1, 0, 1].flatMap((o) => buckets.get(`${parts2[0]},${parts2[1]},${parts2[2]},${Number(parts2[3]) + o}`) ?? []);
+    for (const i of list2) {
+      const A = info[i];
+      const u = norm(cross2(A.n, Math.abs(A.n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const v = cross2(A.n, u);
+      const pa = project2(i, u, v);
+      for (const j of near) {
+        if (j <= i) continue;
+        const B = info[j];
+        if (B.shell === A.shell || dot(A.n, B.n) < 0.9999 || Math.abs(A.d - B.d) > PLANE) continue;
+        const key = `${i}_${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (overlap2(pa, project2(j, u, v))) {
+          pairs++;
+          if (at2.length < 3) at2.push(centre(i));
+        }
+      }
+    }
+  }
+  return { pairs, at: at2 };
 }
 function islandGap(m, size, padding) {
   const { chartOf } = uvIslands(m);
@@ -45428,11 +45516,11 @@ function buildChest() {
   }
   for (const [y, hh] of [[2.1, 0.09], [0.47, 0.08]]) {
     for (const sz of [-1, 1]) {
-      iron(body, xf([0, y, sz * (hd + 0.02)]), [hw + 0.02, hh, 0.025]);
+      iron(body, xf([0, y, sz * (hd + 0.015)]), [hw + 0.02, hh, 0.03]);
       for (const x of [-1.75, -0.6, 0.6, 1.75]) rivet(body, [x, y, sz * (hd + 0.045)], [sz < 0 ? -90 : 90, 0, 0]);
     }
     for (const sx of [-1, 1]) {
-      iron(body, xf([sx * (hw + 0.02), y, 0]), [0.025, hh, hd + 0.02]);
+      iron(body, xf([sx * (hw + 0.015), y, 0]), [0.03, hh - 6e-3, hd + 0.02]);
       for (const z2 of [-0.8, 0, 0.8]) rivet(body, [sx * (hw + 0.045), y, z2], [0, 0, sx < 0 ? 90 : -90]);
     }
   }
@@ -45473,13 +45561,13 @@ function buildChest() {
   for (const z2 of [-D + 0.1, -0.1]) chamferBox(lid, xf([0, 0.13, z2 - 0.02]), [hw - 0.04, 0.13, 0.1], 0.03, "wood", { grain: [1, 0, 0], seed: 0.61 });
   const profile2 = [];
   const steps = 12;
-  profile2.push([0, 0]);
+  profile2.push([0, 0.012]);
   for (let i = 0; i <= steps; i++) {
     const a = amax - i / steps * 2 * amax;
     const p = arcAt(a, R - 0.02);
     profile2.push([-p[2], p[1]]);
   }
-  profile2.push([D + 0.04, 0]);
+  profile2.push([D + 0.04, 0.012]);
   const area = profile2.reduce((acc, p, i) => {
     const q = profile2[(i + 1) % profile2.length];
     return acc + p[0] * q[1] - q[0] * p[1];
@@ -45602,7 +45690,7 @@ var mulM = (a, b) => {
 var matV = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
 function wallRun(m, at2, length, opts = {}) {
   const H = 8;
-  chamferBox(m, compose(at2, [length / 2, H / 2 - 0.1, 0]), [length / 2, H / 2 - 0.1, 0.45], 0, "stone", { rows: ROWS_WALL, seed: 0.2 });
+  chamferBox(m, compose(at2, [length / 2, H / 2 - 0.09, 0]), [length / 2 - 0.02, H / 2 - 0.11, 0.45], 0, "stone", { rows: ROWS_WALL, seed: 0.2 });
   chamferBox(m, compose(at2, [length / 2, 0.35, 0]), [length / 2 - 1e-3, 0.35, 0.62], 0.05, "stone", { rows: ROWS_CUT, seed: 0.35 });
   chamferBox(m, compose(at2, [length / 2, H - 0.3, 0]), [length / 2 - 2e-3, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
   for (const dir of [-1, 1]) bricksOnFace(m, at2, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
@@ -45625,8 +45713,8 @@ function buildDungeonKit() {
   kit2("wall", wall, [4, 0], "Box");
   const corner2 = newMesh("DungeonWallCorner");
   wallRun(corner2, xf([0.5, 0, 0]), 3.5);
-  wallRun(corner2, xf([0, 0, 4], [0, 90, 0]), 3.5);
-  chamferBox(corner2, xf([0, 4.1, 0]), [0.8, 4.1, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  wallRun(corner2, xf([0, 0, 4], [0, 90, 0]), 3.37);
+  chamferBox(corner2, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
   kit2("wall-corner", corner2, [4, 4], "PreciseConvexDecomposition");
   const floor = newMesh("DungeonFloor");
   chamferBox(floor, xf([2, -0.55, 2]), [2, 0.45, 2], 0, "stone", { rows: { side: "cutstone", top: "flagstones" }, seed: 0.1 });
@@ -45648,20 +45736,20 @@ function buildDungeonKit() {
     chamferBox(arch, xf([x0 + 0.5, 4.1, 0]), [0.62, 0.1, 0.62], 0.04, "stone", { rows: ROWS_CUT, seed: 0.45 });
   }
   voussoirs(arch, 4, 4.2, 3, 3.75, 9);
-  const spandrel = [[0, 8], [0, 4.2]];
+  const spandrel = [[0, 7.97], [0, 4.2]];
   for (let i = 0; i <= 20; i++) {
     const a = Math.PI - i / 20 * Math.PI;
     spandrel.push([4 + Math.cos(a) * 3.72, 4.2 + Math.sin(a) * 3.72]);
   }
-  spandrel.push([8, 4.2], [8, 8]);
+  spandrel.push([8, 4.2], [8, 7.97]);
   const sArea = spandrel.reduce((acc, p, i) => acc + p[0] * spandrel[(i + 1) % spandrel.length][1] - spandrel[(i + 1) % spandrel.length][0] * p[1], 0);
   prismMesh(arch, xf(), sArea < 0 ? spandrel.reverse() : spandrel, 0.45, "stone", { rows: ROWS_WALL, seed: 0.15 });
-  chamferBox(arch, xf([4, 7.7, 0]), [4, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.57 });
+  chamferBox(arch, xf([4, 7.7, 0]), [3.98, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.57 });
   kit2("arch", arch, [8, 0], "PreciseConvexDecomposition");
   const door = newMesh("DungeonDoorway");
-  wallRun(door, xf(), 2);
-  wallRun(door, xf([6, 0, 0]), 2);
-  chamferBox(door, xf([4, 7.55, 0]), [2.02, 0.45, 0.45], 0, "stone", { rows: ROWS_WALL, seed: 0.22 });
+  wallRun(door, xf(), 2, { bricksTo: 1.25 });
+  wallRun(door, xf([6, 0, 0]), 2, { bricksFrom: 0.75 });
+  chamferBox(door, xf([4, 7.42, 0]), [2.04, 0.32, 0.44], 0, "stone", { rows: ROWS_WALL, seed: 0.22 });
   chamferBox(door, xf([4, 7.7, 0]), [2, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.58 });
   chamferBox(door, xf([4, 6.85, 0]), [2.3, 0.45, 0.62], 0.07, "stone", { rows: ROWS_CUT, seed: 0.66 });
   for (let i = 0; i < 6; i++) {

@@ -99,6 +99,7 @@ Three generated assets, all at 2048 px maps:
   additive `score` and `grade` (`100 - 20 x errors - 10 x warnings`, A at 90 or more), as world, GUI and VFX QA do.
   Box-face rules (z-fighting) skip mesh parts, whose bounding boxes are not their surfaces.
 - File QA (used for generated and imported assets): `mesh-non-manifold`, `mesh-zero-area`, `mesh-flipped-normals`,
+  `mesh-coplanar-faces` (added by ADR-040),
   `mesh-uv-range`, `mesh-uv-region` (trim rows), `mesh-uv-padding` (4 px), `mesh-glb-attributes`, `map-unreadable`,
   `map-not-square`, `map-not-pow2`, `map-size-mismatch`, `map-too-large`, `map-not-greyscale`,
   `normal-map-convention`, plus the budget and density rules above.
