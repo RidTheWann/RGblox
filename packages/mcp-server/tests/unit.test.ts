@@ -671,7 +671,7 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
       className: "Model",
       children: [
         { name: "FloorA", className: "Part", properties: { Anchored: true, Size: { Vector3: [4, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
-        { name: "FloorB", className: "Part", properties: { Anchored: false, Size: { Vector3: [2, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "FloorB", className: "Part", properties: { Anchored: false, Color: { Color3: [0.8, 0.2, 0.2] }, Size: { Vector3: [2, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
         { name: "Floater", className: "Part", properties: { Anchored: true, Size: { Vector3: [1, 1, 1] }, CFrame: { CFrame: { position: [0, 12, 0], orientation: [[2, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
         { name: "Huge", className: "Part", properties: { Anchored: true, Size: { Vector3: [3000, 1, 1] }, CFrame: { CFrame: { position: [0, 0.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
       ],
@@ -681,6 +681,24 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
     assert.ok(qa.issues.some((i) => i.code === "floating-part"));
     assert.ok(qa.issues.some((i) => i.code === "non-orthonormal-cframe"));
     assert.ok(qa.issues.some((i) => i.code === "size-out-of-bounds"));
+
+    // z-fighting reports only faces that exist and can flicker (ADR-039).
+    const box = (name: string, pos: number[], extra: Record<string, unknown> = {}, orientation = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]): RojoModelNode => ({ name, className: "Part", properties: { Anchored: true, Size: { Vector3: [2, 2, 2] }, CFrame: { CFrame: { position: pos, orientation } }, ...extra } });
+    const red = { Color: { Color3: [0.8, 0.2, 0.2] } };
+    const zf = (children: RojoModelNode[]): number => analyzeModel3d({ className: "Model", children }).issues.filter((i) => i.code === "z-fighting").length;
+    assert.ok(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], red)]) > 0, "coplanar faces of different looks flicker");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0])]), 0, "same colour and material draw the same pixels");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], red, [[0.7071, 0, 0.7071], [0, 1, 0], [-0.7071, 0, 0.7071]])]), 0, "a turned part's bounding box is not its surface");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], { ...red, Shape: { Enum: "Cylinder" } })]), 0, "a cylinder's bounding box is not its surface");
+    assert.equal(zf([box("A", [0, 1, 0]), box("B", [0.5, 1, 0], { ...red, Size: { Vector3: [2, 3, 1.5] }, CFrame: { CFrame: { position: [0.5, 1.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } })]), 0, "bottoms resting on the ground plane are hidden");
+
+    // Look rules: eight grey plastic blocks are a block-out, not a model; a painted, mixed one is clean.
+    const row = (n: number, f: (i: number) => Record<string, unknown>): RojoModelNode[] => Array.from({ length: n }, (_, i) => box(`P${i}`, [i * 2, 1, 0], f(i)));
+    const lookCodes = (children: RojoModelNode[]): string[] => analyzeModel3d({ className: "Model", children }).issues.map((i) => i.code).filter((c) => c.startsWith("model-")).sort();
+    assert.deepEqual(lookCodes(row(8, () => ({}))), ["model-flat-values", "model-placeholder-grey", "model-single-material"]);
+    assert.deepEqual(lookCodes(row(8, (i) => ({ Color: { Color3: i % 2 ? [0.15, 0.1, 0.08] : [0.85, 0.7, 0.4] }, Material: { Enum: i % 3 ? "Wood" : "Metal" } }))), []);
+    assert.deepEqual(lookCodes(row(8, (i) => ({ Color: { Color3: i % 2 ? [0.5, 0.25, 0.25] : [0.25, 0.4, 0.25] }, Material: { Enum: i % 3 ? "Wood" : "Metal" } }))), ["model-flat-values"]);
+    assert.deepEqual(lookCodes(row(7, () => ({}))), [], "under eight parts the look rules stay quiet");
 
     const heavy = compileModel3d({
       name: "HeavyModel",
@@ -757,7 +775,8 @@ describe("GUI engine (gui_build) and UX QA", () => {
           nineSlice: { image: "rbxassetid://999888", sliceCenter: [16, 16, 48, 48], sliceScale: 0.75 },
           children: [
             { kind: "header", name: "Hdr", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: "FORGE KIT" },
-            { kind: "currency", name: "Gold", pos: [0.04, 0.2], size: [0.32, 0.12], amount: "500" },
+            // Big enough that its add button meets the 28 px phone touch target (one warning is a B, ADR-041).
+            { kind: "currency", name: "Gold", pos: [0.04, 0.2], size: [0.42, 0.14], amount: "500" },
             { kind: "bar", name: "Mana", pos: [0.04, 0.35], size: [0.4, 0.1], value: 60, max: 100 },
             { kind: "input", name: "Search", pos: [0.5, 0.2], size: [0.46, 0.12], placeholder: "Filter..." },
             { kind: "viewport", name: "ModelView", pos: [0.04, 0.48], size: [0.24, 0.36] },
@@ -1167,6 +1186,27 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
     const qa2 = analyzeWorld(cluttered);
     assert.ok(qa2.issues.some((i) => i.code === "spawn-clutter"));
     assert.ok(qa2.issues.some((i) => i.code === "excessive-world-parts"));
+  });
+
+  it("grades every zone with the model QA, measuring the ground where untilted parts stand (ADR-041)", () => {
+    const rocks = (extra: Array<Record<string, unknown>>) =>
+      compileModel3d({
+        name: "Rocks",
+        parts: [
+          { kind: "boulder", name: "Big", pos: [0, 0, 0], size: [5, 3, 4], seed: 1 },
+          { kind: "part", name: "Pebble", size: [1, 1, 1], pos: [10, 0.5, 0], color: "stone", material: "Rock" },
+          ...extra,
+        ],
+      } as never);
+    // The boulder's tilted lobes reach below the ground with a corner; the pebble beside it rests on the ground.
+    assert.deepEqual(rocks([]).qa.issues.map((i) => i.code), []);
+    const kite = rocks([{ kind: "part", name: "Kite", size: [1, 1, 1], pos: [-8, 3, 0], color: "stone", material: "Rock" }]);
+    assert.deepEqual(kite.qa.issues.map((i) => i.code), ["floating-part"]);
+    const world = analyzeWorld({ name: "W", className: "Model", children: [{ ...kite.model, name: "Yard" }] });
+    const zone = world.issues.filter((i) => i.code === "zone-model-qa");
+    assert.equal(zone.length, 1);
+    assert.equal(zone[0]!.target, "Yard");
+    assert.match(zone[0]!.message, /fails model QA \(floating-part\)/);
   });
 
   it("compiles w: and /world shorthands to world-lighting skill", () => {

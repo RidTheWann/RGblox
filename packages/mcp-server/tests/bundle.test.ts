@@ -58,7 +58,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       );
       assert.ok(tools.length <= 21);
       const sfxPresets = await client.callTool({ name: "sfx_build", arguments: { mode: "presets" } });
-      assert.match((sfxPresets.content as Array<{ text: string }>)[0]!.text, /^SFX presets: 50 presets, 13 packs, 11 client sounds, 15 QA rules\./);
+      assert.match((sfxPresets.content as Array<{ text: string }>)[0]!.text, /^SFX presets: 50 presets, 13 packs, 11 client sounds, 17 QA rules\./);
       const sfxDry = await client.callTool({ name: "sfx_build", arguments: { pack: "pickups" } });
       assert.match((sfxDry.content as Array<{ text: string }>)[0]!.text, /^Dry run SFX kit Game: 8 cue\(s\), QA A/);
       const inspect = await client.callTool({ name: "project_inspect", arguments: {} });
@@ -101,7 +101,7 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       assert.match((modelQa.content as Array<{ text: string }>)[0]!.text, /QA src\/workspace\/Crate\.model\.json: 1 part/);
       const guiPresets = await client.callTool({ name: "gui_build", arguments: { mode: "presets" } });
-      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 10 styles, 12 palettes, 17 templates, 19 node kinds, 19 QA rules/);
+      assert.match((guiPresets.content as Array<{ text: string }>)[0]!.text, /GUI presets: 10 themes, 10 styles, 12 palettes, 17 templates, 19 node kinds, 21 QA rules/);
       const guiDry = await client.callTool({
         name: "gui_build",
         arguments: { template: "shop", theme: "cyberpunk", emit_controller: true },

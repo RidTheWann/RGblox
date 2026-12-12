@@ -1047,8 +1047,11 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
             name: "NeonGateBridge",
             parts: [
               { kind: "part", name: "BridgeDeck", size: [10, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "DiamondPlate" },
-              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_cyan", material: "Neon" },
-              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_purple", material: "Neon" },
+              // One glowing focal arch framed by a dark metal one and two thin edge rails: neon stays an accent.
+              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, segments: 10, color: "neon_cyan", material: "Neon" },
+              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "obsidian", material: "Metal" },
+              { kind: "part", name: "NeonRail_L", size: [0.3, 0.3, 17], pos: [-4.8, 1.15, 0], color: "neon_purple", material: "Neon" },
+              { kind: "part", name: "NeonRail_R", size: [0.3, 0.3, 17], pos: [4.8, 1.15, 0], color: "neon_purple", material: "Neon" },
             ],
           },
         },
@@ -1061,8 +1064,10 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
           blueprint: {
             name: "CyberSpire",
             parts: [
-              { kind: "stack", name: "SpireCore", pos: [0, 0, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
-              { kind: "dome", name: "RelayDome", pos: [0, 34, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true },
+              // A concrete plinth under the metal spire gives it a second surface and a base to stand on.
+              { kind: "part", name: "SpirePlinth", size: [18, 1.5, 18], pos: [0, 0.75, 0], color: "slate", material: "Concrete" },
+              { kind: "stack", name: "SpireCore", pos: [0, 1.5, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
+              { kind: "dome", name: "RelayDome", pos: [0, 35.5, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true },
             ],
           },
         },
@@ -1174,8 +1179,9 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
             name: "CanyonPass",
             parts: [
               { kind: "arch", name: "SandstoneArch", pos: [0, 0, 0], span: 14, height: 12, thickness: 2.5, depth: 4, color: "#C2703D", material: "Sandstone" },
-              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#B45F35", material: "Sandstone", seed },
-              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#B45F35", material: "Sandstone", seed: seed + 1 },
+              // Dark weathered slate boulders under the warm sandstone arch: a value plan and a second surface.
+              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#6E3B22", material: "Slate", seed },
+              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#6E3B22", material: "Slate", seed: seed + 1 },
             ],
           },
         },
@@ -1187,8 +1193,8 @@ export function buildBiomeBlueprint(bp: WorldBlueprint): {
             name: "MesaSpire",
             parts: [
               { kind: "stack", name: "Mesa", pos: [0, 0, 0], segments: 5, height: 34, bottomSize: [16, 14], topSize: [10, 9], color: "#C2703D", topColor: "#E0A060", material: "Sandstone" },
-              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#B45F35", material: "Sandstone", seed: seed + 2 },
-              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#B45F35", material: "Sandstone", seed: seed + 3 },
+              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#6E3B22", material: "Slate", seed: seed + 2 },
+              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#6E3B22", material: "Slate", seed: seed + 3 },
             ],
           },
         },
@@ -1466,6 +1472,17 @@ export function analyzeWorld(worldModel: RojoModelNode): WorldQA {
       zoneFootprints.push({ name: z.name ?? z.className, min: zQa.bounds.min, max: zQa.bounds.max });
       worldMin = [Math.min(worldMin[0], zQa.bounds.min[0]), Math.min(worldMin[1], zQa.bounds.min[1]), Math.min(worldMin[2], zQa.bounds.min[2])];
       worldMax = [Math.max(worldMax[0], zQa.bounds.max[0]), Math.max(worldMax[1], zQa.bounds.max[1]), Math.max(worldMax[2], zQa.bounds.max[2])];
+      // Each zone is a model and meets the model QA, look rules included (ADR-041): one finding per zone, as severe as
+      // its worst issue, so a floating prop or a one-material block-out no longer hides inside a grade-A world.
+      if (zQa.issues.length > 0) {
+        const codes = [...new Set(zQa.issues.map((i) => i.code))];
+        issues.push({
+          severity: zQa.issues.some((i) => i.severity === "error") ? "error" : "warning",
+          code: "zone-model-qa",
+          target: z.name ?? "Zone",
+          message: `Zone "${z.name ?? "Zone"}" fails model QA (${codes.join(", ")}): ${zQa.issues[0]!.message}`,
+        });
+      }
       if (z.className === "Model" && zQa.partCount >= 20 && zQa.partCount <= 120 && !z.properties?.ModelStreamingMode) {
         issues.push({
           severity: "warning",
@@ -1561,7 +1578,7 @@ export function analyzeWorld(worldModel: RojoModelNode): WorldQA {
 
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
-  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 10));
+  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 11)); // one warning grades B (ADR-041)
   const grade: WorldQA["grade"] = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
 
   return {
@@ -1617,7 +1634,7 @@ export function compileWorld(raw: WorldBlueprint): CompiledWorld {
     qa.issues.push({ severity: "warning", code: "deprecated-lighting-technology", target: "Lighting", message: "Lighting.Technology is deprecated and not scriptable; RGblox writes LightingStyle and PrioritizeLightingQuality instead" });
   }
   const errs = qa.issues.filter((i) => i.severity === "error").length;
-  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 10));
+  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 11));
   qa.grade = qa.score >= 90 ? "A" : qa.score >= 80 ? "B" : qa.score >= 70 ? "C" : qa.score >= 60 ? "D" : "F";
   const terrainScript =
     raw.emitTerrain !== false

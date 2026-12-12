@@ -4,6 +4,27 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Look QA, previews and an art director** ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)): one
+  warning now grades B, so A means no issue. Look rules catch valid but bland results: six for VFX (thin layering,
+  one beat, pop-out, static particles, no variation, flat colour), three for models (one brightness, one material,
+  default grey) and five for PBR maps. The z-fighting rule no longer reports faces that do not exist. `model_build
+  mode=preview` draws a part-built model from four views offline, and the read-only `art-director` agent looks at the
+  previews and returns PASS, REVISE or REJECT with fixes. Templates, weather presets, the chest metal and the wolf
+  sculpt are reworked; Blender review scripts render assets in Cycles for maintainers.
+- **Blender import test and coplanar faces** ([ADR-040](docs/adr/ADR-040-blender-import-test-and-coplanar-faces.md)):
+  every generated mesh was imported into Blender. The new `mesh-coplanar-faces` error finds separate pieces of one
+  mesh that share a face plane and overlap; they flicker in Studio and render black in Cycles. Six chest and dungeon
+  kit parts had them and are fixed; all 22 files now import into Blender closed, manifold and clean.
+- **Strict grades, a critic per feature and a QA judge** ([ADR-041](docs/adr/ADR-041-strict-grades-feature-critics-and-qa-judge.md)):
+  GUI, world, animation and SFX now grade like VFX and models (one warning is a B; a pending upload is listed but
+  free). New look rules: `zone-model-qa` (each world zone meets the model QA), `gui-default-style`,
+  `gui-flat-surfaces`, `barely-moves`, `single-limb-motion`, `sfx-late-onset` and `sfx-abrupt-end`. The cyber-city
+  and desert-canyon zones and the sit clip are reworked so every recipe still grades A. Six read-only critics
+  (`model-critic`, `world-critic`, `ui-critic`, `anim-critic`, `vfx-critic`, `sound-critic`) replace the unreleased
+  `art-director`, and `qa-judge` approves a result only when its re-run QA is A and its critic said PASS.
+
 ## 0.5.0 (2026-12-09)
 
 - **Token-saver fast lane** ([ADR-038](docs/adr/ADR-038-token-saver-fast-lane.md)): a `ui:`, `3d:`, `w:`, `a:` or

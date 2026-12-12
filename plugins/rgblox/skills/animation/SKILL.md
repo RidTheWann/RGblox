@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox: 37 procedural R15/R6 clips in smooth, snappy or weighty timing (locomotion, crouch, swim, sit, strafes and backpedal, roll, dash, punches, combos, kicks, sword, slaps, spin attack, ground slam, spellcasting, reactions, death, emotes, pets) in 9 packs, custom keyframe clips with markers, upper-body layering, an AnimGraph state machine (speed blend space, directional strafes for shift-lock cameras, crouch, swim, sit, marker VFX and sounds), IK (foot planting, head look-at, hand reach) and a 13-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk, run or strafe cycles, emotes, an animation state machine, animation markers, or IK. Not for particle effects (`rgblox:vfx`), sounds (`rgblox:sfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading or publishing animations, which the owner does by hand in Studio.
+description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox: 37 procedural R15/R6 clips in smooth, snappy or weighty timing (locomotion, crouch, swim, sit, strafes and backpedal, roll, dash, punches, combos, kicks, sword, slaps, spin attack, ground slam, spellcasting, reactions, death, emotes, pets) in 9 packs, custom keyframe clips with markers, upper-body layering, an AnimGraph state machine (speed blend space, directional strafes for shift-lock cameras, crouch, swim, sit, marker VFX and sounds), IK (foot planting, head look-at, hand reach) and a 15-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk, run or strafe cycles, emotes, an animation state machine, animation markers, or IK. Not for particle effects (`rgblox:vfx`), sounds (`rgblox:sfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading or publishing animations, which the owner does by hand in Studio.
 allowed-tools: mcp__plugin_rgblox_rgblox__anim_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -24,7 +24,8 @@ static runtimes that play them. It works like an engine animation toolset:
 3. Dry run first. Pass `generator` or `pack` with `rig` (default `R15`), `style` (`smooth`, `snappy`, `weighty`),
    `speed`, `intensity` and `mirror`, or pass a custom `clip` (`references/clip-authoring.md`). The dry run returns
    each clip's QA (grade, length, keyframes, markers, issues) without the large model.
-4. Fix QA until every clip is grade `A`, then `write: true`. Default output: `src/shared/Animations/<Name>.model.json`.
+4. Fix QA until every clip is grade `A`, then `write: true`. Before calling the set done, ask the `rgblox:anim-critic`
+   agent, then `rgblox:qa-judge` with its report. Default output: `src/shared/Animations/<Name>.model.json`.
 5. Drive the clips with `mode: "graph"` (`graph: { packs, actions, markers, animations, walkSpeed, runSpeed }`). It
    writes `<Name>AnimConfig.luau`, a client driver `src/client/<Name>Animate.client.luau` (replaces the default
    `Animate` script) and the `AnimGraph` runtime (`references/animgraph-runtime.md`).
@@ -90,8 +91,10 @@ clips (`layer: "upper"`) only pose the chest, head and arms, so legs keep walkin
 | `missing-hit-marker`, `missing-anticipation` | warning | Attacks need a `Hit` marker and a wind-up |
 | `priority-mismatch` | warning | Locomotion below Action; attacks at Action or higher |
 | `keyframe-bloat` | warning | 8-30 keys per second is enough |
+| `barely-moves` | warning | No joint turns 2 degrees: even an idle breathes 3-6 degrees in the chest and head |
+| `single-limb-motion` | warning | A full-body R15 action that moves or holds only one or two joints: add torso counter-rotation and follow-through |
 
-Score: 100 minus 20 per error and 6 per warning. Ship grade `A` (>= 90). `mode: "inspect"` re-checks a file.
+Score: 100 minus 20 per error and 11 per warning, so grade `A` means no issue (ADR-041). Ship grade `A`. `mode: "inspect"` re-checks a file.
 
 ## Safety
 

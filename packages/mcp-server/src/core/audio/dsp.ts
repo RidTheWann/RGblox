@@ -196,6 +196,26 @@ export function dcOffset(x: Float32Array): number {
 }
 
 /**
+ * The envelope at its ends, in 10 ms RMS windows (ADR-041): how long the sound waits before it reaches -30 dB of its
+ * loudest window (dead air at the start makes a cue feel late), and how loud its last window is against the loudest
+ * (a one-shot that ends near full level is cut off, not decayed).
+ */
+export function envelopeEnds(x: Float32Array, sampleRate: number): { onsetMs: number; tailDb: number } {
+  const w = Math.max(1, Math.round(sampleRate * 0.01));
+  const rms: number[] = [];
+  for (let i = 0; i < x.length; i += w) {
+    let s = 0;
+    const end = Math.min(x.length, i + w);
+    for (let j = i; j < end; j++) s += x[j]! ** 2;
+    rms.push(Math.sqrt(s / (end - i)));
+  }
+  const top = Math.max(0, ...rms);
+  if (top === 0) return { onsetMs: 0, tailDb: -Infinity };
+  const onset = rms.findIndex((v) => v > top * 0.0316);
+  return { onsetMs: onset * 10, tailDb: 20 * Math.log10(Math.max(rms[rms.length - 1]!, 1e-9) / top) };
+}
+
+/**
  * How hard a loop jumps where its end meets its start, relative to the signal's own sample-to-sample movement: the
  * wrap's step in value plus its step in slope, over the RMS step inside the sound. About 1 means the seam is as smooth
  * as the rest; a click stands out many times above it (noise moves a lot between samples, a low tone very little).

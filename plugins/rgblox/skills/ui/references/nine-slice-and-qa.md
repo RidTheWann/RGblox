@@ -46,12 +46,14 @@ When combining Studio-uploaded PNG frames/buttons (for example assets exported f
 | `scroll-missing-auto-canvas` | warning | `ScrollingFrame` with layout lacks `AutomaticCanvasSize` |
 | `unselectable-button` | warning | `Selectable = false` breaks gamepad navigation; set `true` |
 | `low-contrast-text` | warning | Opaque text element WCAG contrast < `3.0:1`; use high-contrast text color |
-| `high-gui-count` | warning | `> 150` GuiObjects; paginate lists or reuse pooled slots (native icons count; atlas icons are one each) |
+| `high-gui-count` | warning | `> 150` GuiObjects on screen at once (a design screen's device frames count one at a time); paginate lists or reuse pooled slots (native icons count; atlas icons are one each) |
 | `unknown-icon` | warning | `icon` names no RGblox icon; the message suggests the closest name, the icon is left out |
 | `icon-atlas-missing` | warning | Content icons drawn as flat native shapes (no uploaded atlas holds them, or its PNG changed after upload); render and upload the atlas (`references/icons.md`). One per screen |
 | `placeholder-copy` | warning | Filler text: lorem ipsum, John Doe, Acme, "placeholder", a leading TODO or FIXME, a bare "Label"/"Button", "Item 1". Write the game's own words |
 | `font-overload` | warning | More than three font families on one screen; keep the theme's display and body fonts (`font: "display"` or `"body"` on a node). One per screen |
 | `radius-nesting` | warning | Rounded children whose corner radius is not smaller than their rounded parent's (one warning per parent, naming them; pills are skipped); use the parent's radius minus the gap between them |
+| `gui-default-style` | warning | Visible nodes left in Roblox's unstyled defaults: the grey `163,162,165` fill or no font (legacy) on shown text. Give them theme colours and fonts (ADR-041). One per screen |
+| `gui-flat-surfaces` | warning | Six or more visible fills all within 4% brightness: panels, cards and buttons do not separate. Layer background, surface, raised card and accent (ADR-041). One per screen |
 | `text-glyph-button` | warning | A button's own text or `Label` is only a typed symbol (`X`, `+`, `>`, `?`, `...`); use `icon:` instead (the message names one), with a word where the action needs it |
 
 Scoring: starts at `100`, minus `15` per `error` and `5` per `warning`. Target `grade: "A"` (`>= 90`).

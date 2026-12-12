@@ -127,6 +127,26 @@ describe("hifi mesh file QA (one failing and one passing fixture per rule)", () 
     assert.ok(codes(checkMesh(neighbourless, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
     assert.ok(!codes(checkMesh(m, "x.obj", { mapSize: 256 })).includes("mesh-flipped-normals"));
   });
+  it("mesh-coplanar-faces: two shells sharing a face plane z-fight; a 0.005-stud step does not", () => {
+    const fight = newMesh("Fight");
+    chamferBox(fight, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(fight, xf([0.5, 1.5, 0]), [1, 0.5, 1], 0, "a"); // same top (y 2) and same front/back planes
+    unwrapAtlas([fight], { size: 256, density: 32, padding: 4 });
+    const issue = checkMesh(fight, "x.obj", { mapSize: 256 }).find((i) => i.code === "mesh-coplanar-faces");
+    assert.ok(issue, "overlapping coincident faces are reported");
+    assert.equal(issue.severity, "error");
+    const clear = newMesh("Clear");
+    chamferBox(clear, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(clear, xf([0.5, 1.49, 0]), [1, 0.495, 0.99], 0, "a"); // top 0.005 lower, sides 0.01 in
+    unwrapAtlas([clear], { size: 256, density: 32, padding: 4 });
+    assert.ok(!codes(checkMesh(clear, "x.obj", { mapSize: 256 })).includes("mesh-coplanar-faces"));
+    // Boxes side by side share an edge-on plane but do not overlap in it.
+    const touching = newMesh("Touching");
+    chamferBox(touching, xf([0, 1, 0]), [1, 1, 1], 0, "a");
+    chamferBox(touching, xf([2, 1, 0]), [1, 1, 1], 0, "a");
+    unwrapAtlas([touching], { size: 256, density: 32, padding: 4 });
+    assert.ok(!codes(checkMesh(touching, "x.obj", { mapSize: 256 })).includes("mesh-coplanar-faces"));
+  });
   it("mesh-zero-area: collapsed triangles", () => {
     const m = box();
     const t = m.tris[0]!;
@@ -159,13 +179,31 @@ describe("hifi mesh file QA (one failing and one passing fixture per rule)", () 
   it("map rules: power of two, square, size match, greyscale and the normal-map convention", () => {
     const rgba = (w: number, h: number, px: number[]): Buffer => encodePng(w, h, new Uint8Array(w * h * 4).map((_, i) => px[i % 4]!));
     const gray = (s: number, v: number): Buffer => encodePngGray(s, s, new Uint8Array(s * s).fill(v));
-    const good = { color: rgba(64, 64, [120, 90, 60, 255]), normal: rgba(64, 64, [128, 128, 255, 255]), roughness: gray(64, 200), metalness: gray(64, 0) };
+    // Maps with the variation a shippable material has (ADR-039 look rules): noisy colour, roughness and relief.
+    const noise = (i: number, k: number): number => ((Math.imul(i + 1, 2654435761) >>> (k + 8)) & 63) - 32;
+    const varied = (w: number, h: number, px: number[]): Buffer => encodePng(w, h, new Uint8Array(w * h * 4).map((_, i) => (i % 4 === 3 ? 255 : px[i % 4]! + noise(i >> 2, i % 4))));
+    const grayV = (s: number, v: number): Buffer => encodePngGray(s, s, new Uint8Array(s * s).map((_, i) => v + noise(i, 0)));
+    const good = { color: varied(64, 64, [120, 90, 60]), normal: varied(64, 64, [128, 128, 220]), roughness: grayV(64, 180), metalness: gray(64, 0) };
     assert.deepEqual(checkMaps(good, "a/"), []);
-    assert.deepEqual(codes(checkMaps({ ...good, color: rgba(96, 96, [1, 2, 3, 255]) }, "a/")), ["map-not-pow2", "map-size-mismatch"]);
+    assert.deepEqual(codes(checkMaps({ ...good, color: varied(96, 96, [120, 90, 60]) }, "a/")), ["map-not-pow2", "map-size-mismatch"]);
     assert.ok(codes(checkMaps({ ...good, normal: rgba(64, 32, [128, 128, 255, 255]) }, "a/")).includes("map-not-square"));
-    assert.deepEqual(codes(checkMaps({ ...good, roughness: rgba(64, 64, [200, 200, 200, 255]) }, "a/")), ["map-not-greyscale"]);
-    assert.deepEqual(codes(checkMaps({ ...good, normal: rgba(64, 64, [120, 90, 60, 255]) }, "a/")), ["normal-map-convention"]);
+    assert.deepEqual(codes(checkMaps({ ...good, roughness: varied(64, 64, [200, 200, 200]) }, "a/")), ["map-not-greyscale"]);
+    assert.deepEqual(codes(checkMaps({ ...good, normal: varied(64, 64, [120, 90, 60]) }, "a/")), ["normal-map-convention"]);
     assert.deepEqual(codes(checkMaps({ ...good, color: Buffer.from("not a png") }, "a/")), ["map-unreadable"]);
+    // Look rules: flat maps, crushed or blown albedo, dark metal.
+    assert.deepEqual(codes(checkMaps({ ...good, color: rgba(64, 64, [120, 90, 60, 255]) }, "a/")), ["map-flat-color"]);
+    assert.deepEqual(codes(checkMaps({ ...good, roughness: gray(64, 180) }, "a/")), ["map-flat-roughness"]);
+    assert.deepEqual(codes(checkMaps({ ...good, normal: rgba(64, 64, [128, 128, 255, 255]) }, "a/")), ["map-flat-normal"]);
+    assert.deepEqual(codes(checkMaps({ ...good, color: varied(64, 64, [14, 12, 10]) }, "a/")), ["map-albedo-range"]);
+    assert.deepEqual(codes(checkMaps({ ...good, metalness: gray(64, 255), color: varied(64, 64, [60, 60, 64]) }, "a/")), ["map-metal-albedo"]);
+    assert.deepEqual(checkMaps({ ...good, metalness: gray(64, 255), color: varied(64, 64, [170, 172, 176]) }, "a/"), [], "bright metal passes");
+    // Only texels inside UV islands count: a black atlas outside the islands is not crushed albedo.
+    const half = newMesh("Half");
+    half.uv.push([0, 0], [0.5, 0], [0, 1], [0.5, 1]);
+    half.tris.push([0, 1, 2], [1, 3, 2]);
+    const split = encodePng(64, 64, new Uint8Array(64 * 64 * 4).map((_, i) => (i % 4 === 3 ? 255 : (i >> 2) % 64 < 32 ? [120, 90, 60][i % 4]! + noise(i >> 2, i % 4) : 0)));
+    assert.deepEqual(codes(checkMaps({ ...good, color: split }, "a/")), ["map-albedo-range"]);
+    assert.deepEqual(checkMaps({ ...good, color: split }, "a/", [half]), []);
     const info = readPng(gray(8, 77));
     assert.deepEqual([info.width, info.colorType, info.rgba![0], info.rgba![3]], [8, 0, 77, 255]);
     // Over Roblox's 4096 px: a greyscale map whose header says 8192 (only the header is read for it).
@@ -202,7 +240,8 @@ describe("hifi mesh file QA (one failing and one passing fixture per rule)", () 
 
   it("grades like the other QA", () => {
     assert.deepEqual(gradeOf([]), { score: 100, grade: "A" });
-    assert.deepEqual(gradeOf([{ severity: "warning" }]), { score: 90, grade: "A" });
+    // A means no issue at all (ADR-039): a single warning is a B.
+    assert.deepEqual(gradeOf([{ severity: "warning" }]), { score: 89, grade: "B" });
     assert.deepEqual(gradeOf([{ severity: "error" }]), { score: 80, grade: "B" });
   });
 });
@@ -218,7 +257,10 @@ describe("generated hifi assets (ADR-035)", () => {
   it("meet the brief's budgets, scale and pivots, and grade A", () => {
     for (const name of HIFI_ASSET_NAMES) {
       const { entry, files } = render(name);
-      assert.equal(entry.qa.grade, "A", `${name}: ${JSON.stringify(entry.qa.issues)}`);
+      // Grade A at 128 px: at 64 px a normal map is too small to hold relief, which map-flat-normal rightly reports.
+      const at128 = renderHifiAsset(name, { mapSize: 128, preview: 64 }).entry.qa;
+      assert.equal(at128.grade, "A", `${name}: ${JSON.stringify(at128.issues)}`);
+      assert.deepEqual(entry.qa.issues.filter((i) => i.code !== "map-flat-normal"), [], name);
       const cls = MESH_CLASSES[entry.class];
       for (const [part, p] of Object.entries(entry.parts)) {
         assert.ok(p.triangles <= Math.min(20000, cls.maxTris), `${name}/${part} ${p.triangles}`);

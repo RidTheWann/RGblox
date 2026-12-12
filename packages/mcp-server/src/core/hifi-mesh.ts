@@ -1268,6 +1268,8 @@ export function checkMesh(m: Mesh, file: string, opts: { mapSize: number; paddin
   if (nonManifold) issues.push({ severity: "error", code: "mesh-non-manifold", file, message: `${nonManifold} edge(s) not shared by exactly two opposite triangles (holes, fins or flipped neighbours)` });
   if (zero) issues.push({ severity: "error", code: "mesh-zero-area", file, message: `${zero} zero-area triangle(s)` });
   if (flipped) issues.push({ severity: "error", code: "mesh-flipped-normals", file, message: `${flipped} triangle(s) wound against their vertex normals (they render inside out)` });
+  const coplanar = coplanarOverlaps(m);
+  if (coplanar.pairs) issues.push({ severity: "error", code: "mesh-coplanar-faces", file, message: `${coplanar.pairs} pair(s) of overlapping triangles from different shells lie in one plane facing the same way (near ${coplanar.at.map((p) => `(${p.join(", ")})`).join(", ")}): they z-fight (flicker in Studio, render black in Blender's Cycles). Sink one surface below the other or trim it.` });
   let outside = 0;
   for (const t of m.uv) if (t[0] < -1e-6 || t[0] > 1 + 1e-6 || t[1] < -1e-6 || t[1] > 1 + 1e-6) outside++;
   if (outside) issues.push({ severity: "error", code: "mesh-uv-range", file, message: `${outside} UV(s) outside 0..1` });
@@ -1285,6 +1287,89 @@ export function checkMesh(m: Mesh, file: string, opts: { mapSize: number; paddin
     if (gap) issues.push({ severity: "warning", code: "mesh-uv-padding", file, message: `${gap} texel(s) where UV islands come closer than ${opts.padding} px at ${opts.mapSize} px (mip bleeding)` });
   }
   return issues;
+}
+
+/**
+ * Pairs of triangles from different shells (welded connected pieces) that lie in one plane, face the same way and
+ * overlap by more than a sliver (ADR-040). Kit pieces are built from overlapping solids; where two of their faces
+ * coincide, the renderer cannot tell which is in front. Found by importing the dungeon doorway into Blender.
+ */
+export function coplanarOverlaps(m: Mesh): { pairs: number; at: V3[] } {
+  const { weld } = triAdjacency(m);
+  // Shells: union-find over welded vertex ids (each below pos.length).
+  const parent = new Int32Array(m.pos.length).map((_, i) => i);
+  const find = (i: number): number => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]!]!;
+    return i;
+  };
+  m.tris.forEach((t) => {
+    const w = t.map((i) => weld[i]!);
+    const a = find(w[0]!);
+    for (const v of [w[1]!, w[2]!]) { const b = find(v); if (a !== b) parent[b] = a; }
+  });
+  // Surfaces closer than this along their normal still fight for depth at play distances.
+  const PLANE = 5e-3;
+  const buckets = new Map<string, number[]>();
+  const info: Array<{ n: V3; d: number; shell: number } | undefined> = [];
+  m.tris.forEach((t, ti) => {
+    const p0 = m.pos[t[0]]!, p1 = m.pos[t[1]]!, p2 = m.pos[t[2]]!;
+    const c = cross(sub(p1, p0), sub(p2, p0));
+    const l = len(c);
+    if (l < 1e-9) return;
+    const n: V3 = [c[0] / l, c[1] / l, c[2] / l];
+    const d = dot(n, p0);
+    info[ti] = { n, d, shell: find(weld[t[0]!]!) };
+    const k = `${Math.round(n[0] * 100)},${Math.round(n[1] * 100)},${Math.round(n[2] * 100)},${Math.floor(d / PLANE)}`;
+    const b = buckets.get(k);
+    if (b) b.push(ti); else buckets.set(k, [ti]);
+  });
+  const project = (ti: number, u: V3, v: V3): V2[] => m.tris[ti]!.map((i) => [dot(m.pos[i]!, u), dot(m.pos[i]!, v)] as V2);
+  // Separating axis test in the plane; touching along an edge or a sliver narrower than `gap` does not count.
+  const gap = 1e-3;
+  const overlap = (a: V2[], b: V2[]): boolean => {
+    for (const poly of [a, b]) {
+      for (let e = 0; e < 3; e++) {
+        const p = poly[e]!, q = poly[(e + 1) % 3]!;
+        const ax: V2 = [q[1] - p[1], p[0] - q[0]];
+        const al = Math.hypot(ax[0], ax[1]) || 1;
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const s of a) { const x = (s[0] * ax[0] + s[1] * ax[1]) / al; a0 = Math.min(a0, x); a1 = Math.max(a1, x); }
+        for (const s of b) { const x = (s[0] * ax[0] + s[1] * ax[1]) / al; b0 = Math.min(b0, x); b1 = Math.max(b1, x); }
+        if (Math.min(a1, b1) - Math.max(a0, b0) < gap) return false;
+      }
+    }
+    return true;
+  };
+  let pairs = 0;
+  const at: V3[] = [];
+  const centre = (ti: number): V3 => {
+    const [a, b, c] = m.tris[ti]!.map((i) => m.pos[i]!) as [V3, V3, V3];
+    return [+((a[0] + b[0] + c[0]) / 3).toFixed(2), +((a[1] + b[1] + c[1]) / 3).toFixed(2), +((a[2] + b[2] + c[2]) / 3).toFixed(2)];
+  };
+  const seen = new Set<string>();
+  for (const [k, list] of buckets) {
+    const parts = k.split(",");
+    const near = [-1, 0, 1].flatMap((o) => buckets.get(`${parts[0]},${parts[1]},${parts[2]},${Number(parts[3]) + o}`) ?? []);
+    for (const i of list) {
+      const A = info[i]!;
+      const u = norm(cross(A.n, Math.abs(A.n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const v = cross(A.n, u);
+      const pa = project(i, u, v);
+      for (const j of near) {
+        if (j <= i) continue;
+        const B = info[j]!;
+        if (B.shell === A.shell || dot(A.n, B.n) < 0.9999 || Math.abs(A.d - B.d) > PLANE) continue;
+        const key = `${i}_${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (overlap(pa, project(j, u, v))) {
+          pairs++;
+          if (at.length < 3) at.push(centre(i));
+        }
+      }
+    }
+  }
+  return { pairs, at };
 }
 
 /** Texels where two islands come within `padding` px of each other (or overlap). */
@@ -1404,7 +1489,86 @@ const isPow2 = (n: number): boolean => n > 0 && (n & (n - 1)) === 0;
  * roughness and metalness single-channel, and the normal map a tangent-space map (blue mostly high, red and green
  * centred).
  */
-export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness", Uint8Array>>, prefix: string): FileIssue[] {
+/** Cells of a g x g grid over UV space (v down) whose centres fall inside a triangle of the meshes. */
+function uvCover(meshes: Mesh[], g: number): Uint8Array {
+  const out = new Uint8Array(g * g);
+  for (const m of meshes) for (const t of m.tris) {
+    const [a, b, c] = t.map((i) => [m.uv[i]![0] * g, m.uv[i]![1] * g] as const) as [readonly [number, number], readonly [number, number], readonly [number, number]];
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (Math.abs(area) < 1e-12) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(g - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(g - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      const w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / area;
+      const w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / area;
+      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out[y * g + x] = 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Look rules for PBR maps (ADR-039), the checks a technical artist runs before a material ships: non-metal albedo
+ * outside the physically plausible range (crushed black or blown white), metals with dark albedo (real metals
+ * reflect 50 % or more, so they read black and dull), and maps with no variation (flat colour, one roughness, a
+ * blank normal map: the CG-plastic look). Sampled on a grid, so 2K and 4K maps stay fast.
+ */
+function mapLook(infos: Partial<Record<string, PngInfo>>, prefix: string, meshes: Mesh[]): FileIssue[] {
+  const issues: FileIssue[] = [];
+  const at = (info: PngInfo | undefined, i: number): number[] | undefined => (info?.rgba ? [info.rgba[i * 4]!, info.rgba[i * 4 + 1]!, info.rgba[i * 4 + 2]!] : undefined);
+  const col = infos.color, rough = infos.roughness, metal = infos.metalness, nrm = infos.normal;
+  const stats = (vals: number[]): { mean: number; sd: number } => {
+    const mean = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+    return { mean, sd: Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, vals.length)) };
+  };
+  // Only texels inside the meshes' UV islands count: empty atlas space is whatever the baker left (often black).
+  const G = 256;
+  const cover = meshes.length ? uvCover(meshes, G) : undefined;
+  const sample = (info: PngInfo): number[] => {
+    const idx: number[] = [];
+    for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
+      if (cover && !cover[gy * G + gx]) continue;
+      idx.push(Math.min(info.height - 1, Math.floor(((gy + 0.5) * info.height) / G)) * info.width + Math.min(info.width - 1, Math.floor(((gx + 0.5) * info.width) / G)));
+    }
+    return idx;
+  };
+  const luma = (c: number[]): number => (0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!) / 255;
+  const same = (o?: PngInfo): boolean => !o || !col || (o.width === col.width && o.height === col.height);
+  if (col?.rgba) {
+    const idx = sample(col);
+    const isMetal = (i: number): boolean => !!metal?.rgba && same(metal) && metal.rgba[i * 4]! > 200;
+    let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
+    const lums: number[] = [];
+    for (const i of idx) {
+      const l = luma(at(col, i)!);
+      lums.push(l);
+      if (isMetal(i)) {
+        metals++;
+        if (l < 0.4) darkMetal++;
+      } else {
+        dielectric++;
+        if (l < 0.1) crushed++;
+        if (l > 0.96) blown++;
+      }
+    }
+    const file = `${prefix}color.png`;
+    if (dielectric && (crushed + blown) / dielectric > 0.04) issues.push({ severity: "warning", code: "map-albedo-range", file, message: `${Math.round(((crushed + blown) / dielectric) * 100)}% of non-metal texels are crushed black or blown white (PBR albedo stays about 30-240 sRGB); darkness comes from lighting and roughness, not from the base colour.` });
+    if (metals && darkMetal / metals > 0.3) issues.push({ severity: "warning", code: "map-metal-albedo", file, message: `${Math.round((darkMetal / metals) * 100)}% of metal texels have dark albedo (below 40% brightness); metals reflect their albedo, so these render black and dull. Brighten the metal colour and roughen it, or mark rust and grime non-metal.` });
+    if (stats(lums).sd < 0.025) issues.push({ severity: "warning", code: "map-flat-color", file, message: "The colour map has almost no variation; add value breakup (wear, grime, edge highlights, tone shifts)." });
+  }
+  if (rough?.rgba) {
+    const r = sample(rough).map((i) => rough.rgba![i * 4]! / 255);
+    if (stats(r).sd < 0.015) issues.push({ severity: "warning", code: "map-flat-roughness", file: `${prefix}roughness.png`, message: "Roughness is one value everywhere, the CG-plastic look; vary it (worn edges, smudges, grain)." });
+  }
+  if (nrm?.rgba) {
+    const d = sample(nrm).map((i) => Math.hypot((nrm.rgba![i * 4]! - 128) / 127, (nrm.rgba![i * 4 + 1]! - 128) / 127));
+    if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
+  }
+  return issues;
+}
+
+export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness", Uint8Array>>, prefix: string, meshes: Mesh[] = []): FileIssue[] {
   const issues: FileIssue[] = [];
   const infos: Partial<Record<string, PngInfo>> = {};
   for (const [k, buf] of Object.entries(maps)) {
@@ -1412,7 +1576,7 @@ export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" 
     const file = `${prefix}${k}.png`;
     let info: PngInfo;
     try {
-      info = readPng(buf, k === "normal");
+      info = readPng(buf);
     } catch (e) {
       issues.push({ severity: "error", code: "map-unreadable", file, message: (e as Error).message });
       continue;
@@ -1432,6 +1596,7 @@ export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" 
       }
     }
   }
+  issues.push(...mapLook(infos, prefix, meshes));
   const base = infos.color;
   if (base) for (const [k, info] of Object.entries(infos)) {
     if (k !== "color" && info && (info.width !== base.width || info.height !== base.height)) {
@@ -1458,10 +1623,11 @@ export function readGlb(buf: Uint8Array): { json: Record<string, unknown>; trian
   return { json: json as Record<string, unknown>, triangles, vertices, attributes: [...attributes].sort() };
 }
 
-/** QA grade shared with world, GUI and VFX QA: 100 - 20 per error - 10 per warning. */
+/** QA grade shared with world, GUI, VFX, animation and SFX QA: 100 - 20 per error - 11 per warning (ADR-039, ADR-041). */
 export function gradeOf(issues: Array<{ severity: "error" | "warning" }>): { score: number; grade: "A" | "B" | "C" | "D" | "F" } {
   const errs = issues.filter((i) => i.severity === "error").length;
-  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 10));
+  // A means no issue at all (ADR-039): one warning scores 89, a B.
+  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 11));
   return { score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F" };
 }
 

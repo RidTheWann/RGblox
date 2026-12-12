@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { dcOffset, integratedLoudness, loopSeam, peakDb } from "./audio/dsp.ts";
+import { dcOffset, envelopeEnds, integratedLoudness, loopSeam, peakDb } from "./audio/dsp.ts";
 import { normalizeMusicSpec, renderMusic, type MusicSpec } from "./audio/music.ts";
 import { DEFAULT_LUFS, renderRecipe, SAMPLE_RATE, type Rendered, type SynthLayer, type SynthRecipe } from "./audio/synth.ts";
 import { decodeWav, encodeWav } from "./audio/wav.ts";
@@ -320,6 +320,8 @@ export const SFX_QA_RULES = [
   "sfx-voice-budget",
   "sfx-hot-volume",
   "sfx-long-oneshot",
+  "sfx-late-onset",
+  "sfx-abrupt-end",
   "sfx-import-limits",
   "sfx-duplicate-cue",
 ] as const;
@@ -460,6 +462,9 @@ export interface RenderStat {
   lufs: number;
   dc: number;
   seam: number;
+  /** Envelope ends (ADR-041); absent for stats read back from an atlas manifest. */
+  onsetMs?: number;
+  tailDb?: number;
 }
 
 const renderCache = new Map<string, Rendered>();
@@ -510,7 +515,7 @@ export function renderPresetSound(name: SfxPresetName, lufs = DEFAULT_LUFS): Ren
 }
 
 function statOf(r: Rendered, loop: boolean): RenderStat {
-  return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0 };
+  return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0, ...envelopeEnds(r.samples, r.sampleRate) };
 }
 
 export const ATLAS_FORMAT = "rgblox-sfx-atlas/1";
@@ -682,6 +687,8 @@ export function analyzeSfxKit(cues: ResolvedCue[], stats: Record<string, RenderS
       if (st.loop && st.seam > 4) add("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
       if (Math.abs(st.dc) > 0.005) add("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
+      if (!c.loop && st.onsetMs !== undefined && st.onsetMs > 40) add("warning", "sfx-late-onset", c.name, `${st.onsetMs} ms of near silence before the sound starts: it feels late against the action; trim the head`);
+      if (!c.loop && st.tailDb !== undefined && st.tailDb > -18) add("warning", "sfx-abrupt-end", c.name, `Ends at ${st.tailDb.toFixed(1)} dB of its loudest moment: it is cut off, not decayed; give it a release`);
       if (!c.loop && st.seconds > limit) add("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
     }
     if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
@@ -700,8 +707,9 @@ export function analyzeSfxKit(cues: ResolvedCue[], stats: Record<string, RenderS
   if ((kit.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add("error", "sfx-import-limits", "*", `The atlas is ${(kit.atlasBytes! / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
   if (silent.length) add("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
-  const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  // One warning grades B (ADR-041); a kit waiting for its one upload is a workflow step and costs nothing.
+  const warnings = issues.filter((i) => i.severity === "warning" && i.code !== "sfx-asset-missing").length;
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11);
   return { cues: cues.length, silent, score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F", issues };
 }
 

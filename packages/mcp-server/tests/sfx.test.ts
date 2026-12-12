@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { biquadCoeffs, dcOffset, integratedLoudness, kWeighting, loopSeam, peakDb, spectralCentroid, type Biquad } from "../src/core/audio/dsp.ts";
+import { biquadCoeffs, dcOffset, envelopeEnds, integratedLoudness, kWeighting, loopSeam, peakDb, spectralCentroid, type Biquad } from "../src/core/audio/dsp.ts";
 import { DEFAULT_LUFS, renderRecipe, SAMPLE_RATE, type SynthRecipe } from "../src/core/audio/synth.ts";
 import { composeMusic, MUSIC_GENRES, renderMusic } from "../src/core/audio/music.ts";
 import { decodeWav, encodeWav } from "../src/core/audio/wav.ts";
@@ -17,7 +17,7 @@ import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { run, which } from "../src/util/exec.ts";
 import { cleanup, copyFixture, fixtures, LUNE_PRELUDE, luneBin, parseResult, pkgRoot, runLuneFiles, toolCaller } from "./helpers.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
-import { analyzeSfxKit, analyzeWav, CLIENT_SOUNDS, compileSfxKit, recordAtlas, renderAtlas, renderPresetSound, resolveCue, SFX_PACK_NAMES, SFX_PRESET_NAMES, SFX_PRESETS, SFX_QA_RULES, type SfxCueSpec } from "../src/core/sfx.ts";
+import { analyzeSfxKit, analyzeWav, CLIENT_SOUNDS, compileSfxKit, recordAtlas, renderAtlas, renderPresetSound, resolveCue, SFX_PACK_NAMES, SFX_PRESET_NAMES, SFX_PRESETS, SFX_QA_RULES, type RenderStat, type SfxCueSpec } from "../src/core/sfx.ts";
 
 const TEMPLATES = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
 const sha = (b: Uint8Array): string => createHash("sha256").update(b).digest("hex");
@@ -249,8 +249,19 @@ describe("sound kits: presets, atlas, config and QA (ADR-014)", () => {
     assert.deepEqual(Object.keys(atlas.manifest.cues).sort(), ["coin", "door-creak"]);
   });
 
+  it("measures the envelope's ends: dead air before the onset and the level of the last 10 ms", () => {
+    const sr = 1000;
+    const tone = (n: number, amp: (i: number) => number) => Float32Array.from({ length: n }, (_, i) => amp(i) * Math.sin(i));
+    const late = envelopeEnds(tone(500, (i) => (i < 100 ? 0 : Math.exp(-(i - 100) / 40))), sr);
+    assert.equal(late.onsetMs, 100);
+    assert.ok(late.tailDb < -40);
+    const cut = envelopeEnds(tone(300, () => 1), sr);
+    assert.equal(cut.onsetMs, 0);
+    assert.ok(cut.tailDb > -3);
+  });
+
   it("each SFX QA rule fires on a sound kit that breaks it", () => {
-    const stat = { seconds: 0.5, loop: false, peakDb: -1, lufs: -18, dc: 0, seam: 0 };
+    const stat: RenderStat = { seconds: 0.5, loop: false, peakDb: -1, lufs: -18, dc: 0, seam: 0 };
     const codes = (cues: SfxCueSpec[], stats: Record<string, typeof stat> = {}, kit: { maxVoices?: number; atlasSeconds?: number; atlasBytes?: number } = {}): string[] =>
       analyzeSfxKit(cues.map((c) => resolveCue(c)), stats, kit).issues.map((i) => i.code);
     assert.ok(codes([{ name: "a", assets: ["rbxasset://sounds/swordslash.wav"] }]).includes("sfx-unknown-native"));
@@ -270,8 +281,16 @@ describe("sound kits: presets, atlas, config and QA (ADR-014)", () => {
     assert.ok(codes([{ name: "a", preset: "coin" }], {}, { atlasSeconds: 500 }).includes("sfx-import-limits"));
     assert.ok(codes([{ name: "a", preset: "coin" }, { name: "a", preset: "gem" }]).includes("sfx-duplicate-cue"));
     assert.ok(codes([{ name: "a", preset: "coin" }]).includes("sfx-asset-missing"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, onsetMs: 120, tailDb: -60 } }).includes("sfx-late-onset"));
+    assert.ok(codes([{ name: "a", preset: "coin" }], { a: { ...stat, onsetMs: 0, tailDb: -6 } }).includes("sfx-abrupt-end"));
+    assert.deepEqual(codes([{ name: "a", preset: "coin" }], { a: { ...stat, onsetMs: 30, tailDb: -40 } }).filter((c) => c === "sfx-late-onset" || c === "sfx-abrupt-end"), []);
     for (const rule of SFX_QA_RULES) assert.ok(typeof rule === "string");
-    assert.equal(SFX_QA_RULES.length, 15);
+    assert.equal(SFX_QA_RULES.length, 17);
+    // One warning is a B; the pending upload is listed but free (ADR-041).
+    const one = analyzeSfxKit([resolveCue({ name: "a", preset: "coin" })], { a: { ...stat, dc: 0.02 } });
+    assert.deepEqual([one.score, one.grade], [89, "B"]);
+    const pending = analyzeSfxKit([resolveCue({ name: "a", preset: "coin" })], { a: stat });
+    assert.deepEqual([pending.issues.map((i) => i.code), pending.grade], [["sfx-asset-missing"], "A"]);
   });
 
   it("checks a WAV against Roblox's import rules before upload", () => {
@@ -414,7 +433,7 @@ describe("sfx_build tool (ADR-014)", () => {
     const dir = copyFixture("native-basic");
     try {
       const r = parseResult(await toolCaller(ctxFor(dir))("sfx_build", { mode: "presets" }));
-      assert.match(r.summary, /SFX presets: 50 presets, 13 packs, 11 client sounds, 15 QA rules\./);
+      assert.match(r.summary, /SFX presets: 50 presets, 13 packs, 11 client sounds, 17 QA rules\./);
       assert.equal((r.data.client_sounds as string[]).length, 11);
       assert.ok((r.data.presets as Record<string, unknown>).coin);
     } finally {

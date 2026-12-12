@@ -271,6 +271,8 @@ export const GUI_QA_RULES = [
   "font-overload",
   "radius-nesting",
   "text-glyph-button",
+  "gui-default-style",
+  "gui-flat-surfaces",
 ] as const;
 
 /** A theme: a name, or a base theme with a style, a palette and token overrides layered on top in that order. */
@@ -3344,12 +3346,17 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
     });
   }
 
-  if (guiObjectCount > 150) {
+  // A design screen's view layers (one per view and device class, RGbloxViewports) are alternatives the controller
+  // shows one at a time, so only the largest counts toward what is on screen at once (ADR-041).
+  const layerCount = (n: RojoModelNode): number => (GUI_OBJECT_CLASSES.has(n.className) ? 1 : 0) + (n.children ?? []).reduce((a, c) => a + layerCount(c), 0);
+  const views = (model.children ?? []).filter((c) => typeof c.attributes?.RGbloxViewports === "string").map(layerCount);
+  const shownCount = guiObjectCount - views.reduce((a, b) => a + b, 0) + Math.max(0, ...views);
+  if (shownCount > 150) {
     issues.push({
       severity: "warning",
       code: "high-gui-count",
       node: model.name ?? model.className,
-      message: `${guiObjectCount} GuiObjects exceed 150; paginate lists or pool slots`,
+      message: `${shownCount} GuiObjects on screen at once exceed 150; paginate lists or pool slots`,
     });
   }
 
@@ -3385,6 +3392,9 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
   const rootCount = topGuiChildren.length;
   const families = new Set<string>();
   const roundedParents: RoundedParent[] = [];
+  // Look rules (ADR-041): nodes left in Roblox's unstyled defaults, and the brightness of every visible fill.
+  const unstyled: string[] = [];
+  const fills: number[] = [];
 
   const walkGui = (
     n: RojoModelNode,
@@ -3406,9 +3416,17 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
         });
       }
     }
+    if (GUI_OBJECT_CLASSES.has(n.className) && n !== model && !(typeof props.BackgroundTransparency === "number" && props.BackgroundTransparency >= 0.95)) {
+      const bg = props.BackgroundColor3;
+      const rgb = isPlainObject(bg) && Array.isArray(bg.Color3) ? (bg.Color3 as number[]) : undefined;
+      if (bg === undefined || (rgb && rgb.every((v, k) => Math.abs(v - [163, 162, 165][k]! / 255) < 1 / 255))) unstyled.push(path);
+      else if (rgb) fills.push(0.2126 * rgb[0]! + 0.7152 * rgb[1]! + 0.0722 * rgb[2]!);
+    }
     if (TEXT_CLASSES.has(n.className)) {
       const family = fontFamilyOf(props);
       if (family) families.add(family);
+      const shows = (typeof props.Text === "string" && props.Text !== "") || (typeof props.PlaceholderText === "string" && props.PlaceholderText !== "");
+      if (shows && (!family || family === "Legacy")) unstyled.push(path);
       for (const [field, value] of [["Text", props.Text], ["PlaceholderText", props.PlaceholderText]] as const) {
         const text = typeof value === "string" ? stripTags(value) : "";
         if (text && FILLER_COPY.some((re) => re.test(text))) {
@@ -3631,11 +3649,30 @@ export function analyzeGui(model: RojoModelNode, extra: GuiIssue[] = []): GuiQA 
     });
   }
 
+  if (unstyled.length > 0) {
+    issues.push({
+      severity: "warning",
+      code: "gui-default-style",
+      node: unstyled[0]!,
+      message: `${unstyled.length} node(s) keep Roblox's unstyled defaults (grey fill or the legacy font): ${unstyled.slice(0, 4).join(", ")}${unstyled.length > 4 ? ", ..." : ""}; give them theme colours and fonts so the screen does not read as a placeholder (ADR-041)`,
+    });
+  }
+  if (fills.length >= 6 && Math.max(...fills) - Math.min(...fills) < 0.04) {
+    issues.push({
+      severity: "warning",
+      code: "gui-flat-surfaces",
+      node: model.name ?? model.className,
+      message: `All ${fills.length} visible fills are one brightness, so panels, cards and buttons do not separate; layer them (background, surface, raised card, accent action) (ADR-041)`,
+    });
+  }
+
   // Emoji errors lead the list, then build findings, so the 60-issue cap never hides them.
   issues.unshift(...emojiIssues, ...extra);
   const errCount = issues.filter((i) => i.severity === "error").length;
-  const warnCount = issues.filter((i) => i.severity === "warning").length;
-  const score = clamp(100 - errCount * 15 - warnCount * 5, 0, 100);
+  // One warning grades B, so A means no issue (ADR-041). A pending upload is a workflow step, not a flaw: it stays
+  // listed but costs nothing.
+  const warnCount = issues.filter((i) => i.severity === "warning" && i.code !== "icon-atlas-missing").length;
+  const score = clamp(100 - errCount * 20 - warnCount * 11, 0, 100);
   const grade: GuiQA["grade"] = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
 
   return {

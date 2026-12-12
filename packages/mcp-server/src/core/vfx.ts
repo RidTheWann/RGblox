@@ -1279,7 +1279,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: 0.45, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
+      { name: "Drops", rate: 250, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.9, 1.1], speed: [60, 70], size: 0.08, squash: -3, orientation: "VelocityParallel", transparency: [[0, 1], [0.08, 0.45], [0.85, 0.45], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, drag: 2, acceleration: [0, -90, 0], windAffectsDrag: true },
       { name: "Splash", rate: 60, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
       { name: "Ripples", rate: 30, shape: "box", direction: "Top", lifetime: [0.3, 0.4], speed: [0.01, 0.01], size: [[0, 0.1], [1, 1.2]], transparency: [[0, 0.4], [1, 1]], color: "primary", texture: "shockwave", lightEmission: 0.1, lightInfluence: 1, orientation: "VelocityPerpendicular" },
       { name: "Mist", rate: 1.5, shape: "box", direction: "Top", lifetime: [4, 5], speed: [0.2, 0.5], size: [[0, 6], [1, 8]], transparency: [[0, 1], [0.4, 0.85], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, rotation: [0, 360], drag: 1, windAffectsDrag: true },
@@ -1287,15 +1287,15 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   snow: {
     family: "environment",
-    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye and tiny glints catching the light, all carried by the wind.",
-    palette: { primary: WHITE, secondary: "#dfeaff", accent: WHITE },
+    description: "Looping snowfall volume: drifting flakes, a few big soft flakes close to the eye in a cooler shadowed tone (depth), and tiny glints catching the light, all carried by the wind.",
+    palette: { primary: WHITE, secondary: "#b4c4e0", accent: WHITE },
     loop: true,
     duration: 0,
     size: [60, 1, 60],
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: 0.1, color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
+      { name: "Flakes", rate: 50, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [4, 6], spread: [15, 15], size: [[0, 0.3], [1, 0.25]], transparency: [[0, 1], [0.08, 0.1], [0.9, 0.1], [1, 1]], color: "primary", texture: "glow", lightInfluence: 1, rotSpeed: [-60, 60], acceleration: [1, 0, 0.5], drag: 0.5, windAffectsDrag: true },
       { name: "Drift", rate: 4, shape: "box", direction: "Bottom", lifetime: [5, 7], speed: [3, 5], spread: [20, 20], size: [[0, 0.6], [1, 0.5]], transparency: [[0, 1], [0.1, 0.4], [0.9, 0.4], [1, 1]], color: "secondary", texture: "glow", lightInfluence: 1, rotSpeed: [-40, 40], acceleration: [1.5, 0, 0.5], drag: 0.5, windAffectsDrag: true },
       { name: "Glints", rate: 5, shape: "box", direction: "Bottom", lifetime: [1.5, 2.5], speed: [3, 4], spread: [15, 15], size: [[0, 0], [0.5, 0.15], [1, 0]], color: "accent", texture: "spark", lightEmission: 0.6, lightInfluence: 0.6, drag: 0.5, windAffectsDrag: true },
     ],
@@ -1324,7 +1324,7 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     cullDistance: 0,
     scalability: { low: 0.3, medium: 0.6, high: 1 },
     emitters: [
-      { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: 0.4, color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
+      { name: "Rain", rate: 220, shape: "box", offset: [0, 30, 0], direction: "Bottom", lifetime: [0.8, 1], speed: [70, 85], spread: [8, 8], size: 0.09, squash: -3.5, orientation: "VelocityParallel", transparency: [[0, 1], [0.08, 0.4], [0.85, 0.4], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [8, -105, 0], drag: 2, windAffectsDrag: true },
       { name: "Wind", rate: 6, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [18, 26], spread: [10, 10], size: [[0, 3], [1, 6]], transparency: [[0, 1], [0.3, 0.75], [1, 1]], color: "secondary", texture: "smoke", lightInfluence: 1, drag: 0.3, windAffectsDrag: true },
       { name: "Splash", rate: 50, shape: "box", direction: "Top", lifetime: [0.12, 0.2], speed: [3, 6], spread: [35, 35], size: [[0, 0.15], [1, 0.3]], transparency: [[0, 0.3], [1, 1]], color: "primary", texture: "spark", lightEmission: 0.1, lightInfluence: 1, acceleration: [0, -30, 0] },
       { name: "Leaves", generated: "leaf", rate: 4, shape: "box", offset: [0, 3, 0], direction: "Right", lifetime: [2, 3], speed: [14, 22], spread: [15, 15], size: 0.5, rotation: [0, 360], rotSpeed: [-400, 400], color: "#6b5a3a", texture: "spark", lightInfluence: 1, acceleration: [0, -2, 0], drag: 0.5, windAffectsDrag: true },
@@ -2962,7 +2962,8 @@ function particleNode(e: EmitterSpec, ctx: Ctx): RojoModelNode {
     Speed: { NumberRange: [r4(speed[0] * s), r4(speed[1] * s)] },
     SpreadAngle: { Vector2: e.spread ?? [0, 0] },
     Size: curve(e.size, 1, s),
-    Transparency: curve(e.transparency, 0),
+    // Unset: opaque, then a fade over the last fifth of the life, so particles never blink out (vfx-pop-out).
+    Transparency: e.transparency === undefined ? numSeq([[0, 0], [0.8, 0], [1, 1]]) : curve(e.transparency, 0),
     Color: gradient(e.color ?? "primary", ctx),
     LightEmission: e.lightEmission ?? 0,
     LightInfluence: e.lightInfluence ?? 0,
@@ -3470,6 +3471,63 @@ function estimatePeak(particles: RojoModelNode[], timeline: PeakEvent[], loop: b
   return Math.round(peak);
 }
 
+/** The look rules' codes (ADR-039), part of VFX QA. */
+export const VFX_LOOK_RULES: readonly string[] = ["vfx-thin-layering", "vfx-single-beat", "vfx-pop-out", "vfx-static-particle", "vfx-no-variation", "vfx-flat-colour"];
+
+function rangeMin(v: unknown): number {
+  const r = (v as { NumberRange?: number[] } | undefined)?.NumberRange;
+  return Array.isArray(r) ? Number(r[0] ?? 0) : 0;
+}
+
+function colourKeys(v: unknown): Array<[number, number, number]> {
+  const c = v as { ColorSequence?: { keypoints?: Array<{ color: number[] }> }; Color3?: number[] } | undefined;
+  if (c?.ColorSequence?.keypoints) return c.ColorSequence.keypoints.map((k) => [Number(k.color[0] ?? 0), Number(k.color[1] ?? 0), Number(k.color[2] ?? 0)]);
+  if (Array.isArray(c?.Color3)) return [[Number(c.Color3[0] ?? 0), Number(c.Color3[1] ?? 0), Number(c.Color3[2] ?? 0)]];
+  return [];
+}
+
+const luma = (c: [number, number, number]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/**
+ * Look rules (ADR-039): what a VFX lead rejects in review even when the effect is technically valid. Thin layering
+ * (no core, body and detail), one-frame timing in a one-shot (no anticipation, impact and follow-through), particles
+ * that blink out at full size and opacity, particles with no change over their life, no value hierarchy across the
+ * colours, and motion with no variation at all. Each is a warning, so an effect with any of them is not grade A.
+ */
+function lookRules(all: RojoModelNode[], particles: RojoModelNode[], timeline: PeakEvent[], loop: boolean, add: (severity: VfxIssue["severity"], code: string, target: string, message: string) => void): void {
+  const meshes = all.filter((n) => n.className === "Part" && n.attributes?.RGbloxMesh !== undefined);
+  const ribbons = all.filter((n) => n.className === "Beam" || n.className === "Trail");
+  const layers = particles.length + ribbons.length + meshes.length;
+  const root = all[0]?.name ?? "Vfx";
+  if (layers > 0 && layers < 3) add("warning", "vfx-thin-layering", root, `${layers} visual layer(s); a readable effect stacks at least three (a bright core, a body, and detail such as sparks, streaks or dust).`);
+  if (!loop && layers > 0) {
+    const beats = new Set(timeline.filter((ev) => ev.type === "burst" || ev.type === "enable" || ev.type === "tween" || ev.type === "flash" || (ev.type === "disable" && (ev.t ?? 0) > 0)).map((ev) => Math.round((ev.t ?? 0) / 0.03)));
+    if (beats.size < 2) add("warning", "vfx-single-beat", root, "Every layer starts on the same frame; stage it in beats (anticipation or flash, impact, follow-through such as lingering smoke or embers).");
+  }
+  let still = 0;
+  for (const p of particles) {
+    const size = seqValues(p.properties?.Size);
+    const tr = seqValues(p.properties?.Transparency);
+    const cols = colourKeys(p.properties?.Color);
+    const sMax = Math.max(0, ...size);
+    const endSize = size.length ? size[size.length - 1]! : sMax;
+    const endTr = tr.length ? tr[tr.length - 1]! : 0;
+    if (sMax > 0 && endSize > 0.35 * sMax && endTr < 0.6) add("warning", "vfx-pop-out", p.name ?? "", `Particles end at ${Math.round((endSize / sMax) * 100)}% size and ${Math.round((1 - endTr) * 100)}% opacity, so they vanish in one frame; fade Transparency to 1 or shrink Size to 0 at the end.`);
+    const sizeFlat = size.length < 2 || Math.max(...size) - Math.min(...size) <= 0.05 * Math.max(sMax, 1e-6);
+    const trFlat = tr.length < 2 || Math.max(...tr) - Math.min(...tr) < 0.05;
+    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma(c) - luma(cols[0]!)) < 0.03 && Math.abs(c[0] - cols[0]![0]) + Math.abs(c[1] - cols[0]![1]) + Math.abs(c[2] - cols[0]![2]) < 0.06);
+    if (sizeFlat && trFlat && colFlat) add("warning", "vfx-static-particle", p.name ?? "", "Size, Transparency and Color never change over the particle's life, so it reads as a sticker; give it a size curve and a fade.");
+    const lifeFixed = rangeMax(p.properties?.Lifetime) - rangeMin(p.properties?.Lifetime) < 1e-6;
+    const speedFixed = rangeMax(p.properties?.Speed) - rangeMin(p.properties?.Speed) < 1e-6;
+    const spin = rangeMax(p.properties?.RotSpeed) - rangeMin(p.properties?.RotSpeed) > 1e-6 || rangeMax(p.properties?.Rotation) - rangeMin(p.properties?.Rotation) > 1e-6;
+    if (lifeFixed && speedFixed && !spin) still++;
+  }
+  if (particles.length >= 2 && still * 2 > particles.length) add("warning", "vfx-no-variation", root, `${still} of ${particles.length} emitters use one fixed lifetime and speed with no rotation range; particles move in lockstep. Give Lifetime and Speed ranges.`);
+  const lumas: number[] = [];
+  for (const n of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n.properties?.Color)) lumas.push(luma(c));
+  if (layers >= 2 && lumas.length >= 2 && Math.max(...lumas) - Math.min(...lumas) < 0.12) add("warning", "vfx-flat-colour", root, "Every layer has nearly the same brightness; give the effect a value hierarchy (a near-white hot core, a saturated body, darker or cooler edges and smoke).");
+}
+
 export function analyzeVfx(root: RojoModelNode): VfxQA {
   const issues: VfxIssue[] = [];
   const name = root.name ?? "Vfx";
@@ -3558,9 +3616,12 @@ export function analyzeVfx(root: RojoModelNode): VfxQA {
   const solid = all.filter((n) => (n === root || n.className === "Part") && (n.properties?.CanCollide !== false || n.properties?.CanQuery !== false || n.properties?.CanTouch !== false));
   for (const n of solid) add("warning", "vfx-collision-waste", n.name ?? "", "VFX parts should set CanCollide, CanQuery and CanTouch to false.");
 
+  lookRules(all, particles, timeline, loop, add);
+
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  // A means no issue at all: one warning (a look problem included) is a B, so a weak effect cannot pass as A.
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11);
   return {
     system: name,
     loop,

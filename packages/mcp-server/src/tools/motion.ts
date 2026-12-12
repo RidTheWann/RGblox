@@ -7,7 +7,7 @@ import { compileAnim, compileAnimGraph, compileIkDriver, type AnimBuildSpec, typ
 import { ANIM_GENERATOR_NAMES, ANIM_GENERATORS, ANIM_PACK_NAMES, ANIM_PACKS, ANIM_STYLE_NAMES, type GeneratorName, type PackName } from "../core/anim-generators.ts";
 import { emitLuauBuilder, resolveAssetFormat, type AssetFormat } from "../core/luau-emit.ts";
 import type { RojoModelNode } from "../core/model3d.ts";
-import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_CRAFT_LEVELS, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
+import { analyzeVfxTree, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_CRAFT_LEVELS, VFX_LOOK_RULES, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES, VFX_TIMELINE_TYPES, type VfxPresetName, type VfxSystemSpec } from "../core/vfx.ts";
 import { renderVfxPreview, type PreviewView } from "../core/vfx-preview.ts";
 import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, MESH_FORMAT, recordMesh, renderMeshSet, type GenMeshName, type MeshManifest } from "../core/vfx-meshes.ts";
 import { GEN_TEXTURE_NAMES, GEN_TEXTURES, generatedTextures, recordTexture, renderTextureSet, TEXTURE_FORMAT, type GeneratedTexture, type GenTextureName, type TextureManifest } from "../core/vfx-textures.ts";
@@ -24,7 +24,7 @@ const formatArg = z.enum(["auto", "model.json", "luau"]).optional().describe("au
 const runtimeDirArg = z.string().optional().describe("Folder for the static Luau runtimes (default src/shared/RGblox).");
 
 export const ANIM_QA_RULES = ["too-few-keyframes", "zero-length", "marker-out-of-range", "unknown-joint", "root-drift", "loop-pop", "joint-limit", "pose-snap", "linear-only", "missing-hit-marker", "missing-anticipation", "priority-mismatch", "keyframe-bloat"];
-export const VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag"];
+export const VFX_QA_RULES = ["particle-budget", "overdraw-risk", "beam-missing-attachments", "trail-missing-attachments", "vfx-light-overload", "excessive-emitters", "oneshot-never-ends", "dead-emitter", "timeline-unknown-target", "long-lifetime", "missing-scalability", "vfx-collision-waste", "placeholder-texture", "squash-orientation", "wind-without-drag", ...VFX_LOOK_RULES];
 
 export function rel(rootAbs: string, abs: string): string {
   return relative(rootAbs, abs).split(sep).join(posix.sep);

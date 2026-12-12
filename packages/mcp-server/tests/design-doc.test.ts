@@ -497,7 +497,7 @@ describe("design documents: the shipped library and demos (ADR-037)", () => {
       for (const c of checks) for (const s of c.screens) assert.equal(s.grade, "A", `${file} ${c.mode} ${s.name}: ${s.score} ${c.issues.map((i) => i.code).join(", ")}`);
       // No error anywhere, and no design rule beyond what native icons without an atlas cost.
       const codes = new Set(checks.flatMap((c) => c.issues.map((i) => i.code)));
-      for (const code of codes) assert.ok(["icon-atlas-missing", "high-gui-count"].includes(code), `${file}: ${code}`);
+      for (const code of codes) assert.ok(code === "icon-atlas-missing", `${file}: ${code}`);
     });
   }
 

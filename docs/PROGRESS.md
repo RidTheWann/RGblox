@@ -267,6 +267,33 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Paid runs (wall-clock time, turns, thinking tokens, the new and affected cases) approved by the owner and run
 - [ ] Routing to a lower-effort subagent measured (optional arm), and kept only if it shortens the wait
 
+## Phase 20: look QA, previews and art director (ADR-039)
+
+- [x] Grades: one warning is a B in VFX QA and in the shared model and mesh grade
+- [x] Look rules: six for VFX, three for models, five for PBR maps (over UV-covered texels); tested
+- [x] Z-fighting limited to real box faces; 64 template × style builds and 74 VFX presets and variants with no issue
+- [x] Templates, presets, chest metal and wolf sculpt fixed (looked at in the offline and Blender renders)
+- [x] `model_build mode="preview"`: four-view offline PNG of part-built models (`tests/model-preview.test.ts`)
+- [x] `art-director` agent (read-only, rubric, PASS / REVISE / REJECT); replaced by the critics and judge of Phase 22
+- [x] Blender lookdev review scripts; Blender end-to-end mesh-pipeline test runs where Blender is installed
+- [ ] Studio look of the reworked wolf, chest metal, templates and VFX presets (VERIFY steps 14 and 25)
+
+## Phase 21: generated meshes tested in Blender (ADR-040)
+
+- [x] Every generated GLB and OBJ imported into Blender with the default importers and measured (22 files)
+- [x] `mesh-coplanar-faces` file rule; six chest and dungeon-kit parts fixed at the source; Cycles renders looked at
+- [ ] Studio look of the fixed doorway, arch, walls and chest
+
+## Phase 22: strict grades, a critic per feature and a QA judge (ADR-041)
+
+- [x] One grade scale in GUI, world, animation and SFX (one warning is a B; pending uploads listed but free)
+- [x] Look rules: `zone-model-qa`, `gui-default-style`, `gui-flat-surfaces`, `barely-moves`, `single-limb-motion`,
+  `sfx-late-onset`, `sfx-abrupt-end`; each with a failing and a passing test
+- [x] Shipped content kept at A: cyber and desert zones reworked, the sit clip breathes
+- [x] Six critic agents and the `qa-judge`; hand-off gated by rule 9 of `rules/AGENTS.md`
+- [ ] Critic and judge eval runs with a model
+- [ ] Studio look of the reworked cyber-city and desert-canyon zones
+
 ## Readiness gate
 
 - [x] All P0 items done

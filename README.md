@@ -207,12 +207,12 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 
 | Area | What you can ask for | Built-in quality check |
 | --- | --- | --- |
-| **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 246 original icons | 19 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
+| **Game UI** (`gui_build`) | 17 ready screens (HUD, shop, inventory, daily reward, battle pass, gacha, main menu...), 10 themes, 10 styles, palettes from your game's own colours, 246 original icons | 21 rules, grade A–F: readability, button size on phone/tablet/desktop, no emoji, no filler text |
 | **3D models** (`model_build`) | Props and buildings from 21 building blocks (voxels and meshes too), welded or as editable procedural models, 8 genre kits (horror corridor, anime shrine, obby stage, vehicle chassis...), PBR MeshParts with 2K maps (treasure chest, modular dungeon kit, wolf) and a Blender skill for your own mesh files | 22 rules, grade A–F: z-fighting, floating parts, character scale, too many lights or neon, triangle budgets, texel density, topology, UVs and maps |
-| **Worlds** (`world_build`) | 10 complete biomes, 11 lighting moods with wind (lookdev and cinematic ones too), smooth generated terrain | 10 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
-| **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 13 rules, grade A–F: loop pops, joint limits, missing hit markers |
+| **Worlds** (`world_build`) | 10 complete biomes, 11 lighting moods with wind (lookdev and cinematic ones too), smooth generated terrain | 11 rules, grade A–F: sightlines, spawn clearance, atmosphere, lighting budget |
+| **Animation** (`anim_build`) | 37 ready clips (walk, strafe, crouch, swim, roll, sword slash, kicks, spells, combos, emotes, pets), 9 packs, your own keyframes, a state machine and foot/head IK | 15 rules, grade A–F: loop pops, joint limits, missing hit markers |
 | **Visual effects** (`vfx_build`) | 63 presets from master to basic craft (combat, magic, status effects, weather, rewards...) and 17 aura variants, generated particle textures and meshes, projectiles, preview frames, plus a player script for culling, quality levels and cleanup | 15 rules, grade A–F: particle budget, overdraw, effects that never end |
-| **Sound and music** (`sfx_build`) | 50 sound effects in 13 packs, music loops in 6 genres, footsteps by floor material, a mixer, all made by RGblox and uploaded as one file | 15 rules, grade A–F: loudness, clipping, loop seams, voices, import limits |
+| **Sound and music** (`sfx_build`) | 50 sound effects in 13 packs, music loops in 6 genres, footsteps by floor material, a mixer, all made by RGblox and uploaded as one file | 17 rules, grade A–F: loudness, clipping, loop seams, late starts, cut-off tails, voices, import limits |
 | **Code** (`verify_static`, `verify_playtest`) | Strict-typed Luau, formatting, linting, type checking, unit tests, scripted playtests | StyLua, selene, luau-lsp and Lune |
 | **Studio sync** (`studio_*`, `snapshot_*`) | Send to Studio, pull Studio edits back, snapshots and restore | Plan approval code, conflict detection, read-back check |
 
@@ -232,20 +232,21 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **8 genre kits and 8 style palettes:** `horror-corridor`, `anime-shrine`, `fps-cover-kit`, `cozy-island-cabin`, `runway-stage`, `obby-stage`, `stylized-weapon`, `vehicle-chassis`.
 - **Surfaces, VFX and streaming metadata:** `SurfaceAppearance` PBR, `Decal`, `Texture`, `ParticleEmitter`, `Fire`, `SpawnLocation`, and automatic `ModelStreamingMode: "Atomic"` (12–120 part Models).
 - **Welded assemblies and procedural models:** `assembly: "welded"` welds every part to one root so a prop moves as one; `format: "procedural"` writes a `ProceduralModel` whose attributes recolour, trim detail and resize it in Studio.
-- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming. Mesh nodes add 8 rules (unknown mesh, file QA, triangle budget, texel density, missing maps, stale upload id, kit grid, decorative collision), and the result is graded A–F.
+- **14-rule spatial QA:** catches loose parts in welded assemblies, tiny shadow casters, z-fighting, floating parts, R15 scale errors, shadow light overload (> 6), Neon over-bloom (> 20), decorative collision waste, and missing `Atomic` streaming. Look rules flag models that are valid but bland: one brightness band, one material, or mostly default grey. Mesh nodes add 8 rules (unknown mesh, file QA, triangle budget, texel density, missing maps, stale upload id, kit grid, decorative collision), and the result is graded A–F; one warning is a B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
+- **Offline preview** (`mode: "preview"`): one PNG of the model from four views (front three-quarter, back three-quarter, front, top), drawn without Studio so you, or the `model-critic` agent, can judge the look before pushing. It is an approximation, so the Studio look is still to be checked.
 - **PBR mesh assets (`mode: "meshes"`, ADR-035):** a hinged `treasure-chest`, a 7-piece `dungeon-kit` on a 4-stud grid with one trim sheet and a 31-piece demo room, and a `wolf` sculpted in two parts, written as OBJ + GLB with colour, OpenGL normal, roughness and metalness maps at 2048 px, budgets and texel density checked (all grade A). You upload them, `record` the ids, and the `--!strict` Luau builder creates them with `AssetService:CreateMeshPartAsync`. The `mesh-pipeline` skill runs a bundled headless Blender script on your own `.glb`/`.fbx`/`.obj` files (cleanup, decimation, studs and pivot, atlas, PBR bake, GLB export) and the server grades the result the same way.
 
 ### 4. World building, terrain and lighting (`world_build`)
 - **10 biomes:** `tropical-island`, `cyber-city-hub`, `japanese-sanctuary`, `haunted-manor-grounds`, `tactical-arena`, `fashion-plaza`, `desert-canyon`, `snowy-peaks`, `volcanic-crater`, `enchanted-forest`.
 - **11 lighting and `Clouds` moods** (each sets `LightingStyle`, `PrioritizeLightingQuality` and `Workspace.GlobalWind`; the deprecated `Technology` is never written): `golden-hour`, `cyberpunk-night`, `stylized-day`, `horror-fog`, `cozy-dusk`, `arctic-crisp`, `volcanic-ember`, `glam-pastel`, plus `lookdev-stage`, `cinematic-day` and `moody-night` for presenting assets, emitted both as Rojo `LightingRig` trees and `--!strict` `luauApplier` scripts.
 - **Procedural `Workspace.Terrain` generator:** `--!strict` Luau writing smooth 4-stud voxels with `WriteVoxels` in chunks, per-biome materials and colours, water, and clearing only its own box (never the whole map).
-- **10-rule world QA (0–100, grade A–F):** soft shadows on a lighting style that ignores them, attempts to set `Technology`, 10–30 s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, and streaming modes.
+- **11-rule world QA (0–100, grade A–F):** soft shadows on a lighting style that ignores them, attempts to set `Technology`, 10–30 s sightlines to a tall hero landmark, spawn clearance (`spawn-clutter`), non-overlapping zones, atmosphere presence, shadow-light budget, streaming modes, and each zone passing the model QA with its look rules (`zone-model-qa`).
 
 ### 5. ForgeGUI-inspired native UI engine (`gui_build`)
 - **10 base themes:** `glam`, `cozy`, `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`, `military`, `cartoon`, each with its own colours, style and fonts. None defaults to an indigo or violet accent.
 - **10 styles and 12 palettes:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (thick outline, hard drop shadow, cel shading), `soft`, `tactical`, `pixel` and `ornate`, with shadows drawn by `UIShadow`. Use a curated `palette`, or `palette_from` with one to three of your game's own colours: the accent stays exact and the rest is generated in OKLCH with readable text contrast. Layer them as `{ base, style, palette or palette_from, tokens }`. Nested corners always shrink inside their parent.
 - **17 screen kits and 19 components:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Titles use the theme's display font and body text its body font; bars take their fill from a theme colour (`variant`).
-- **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **19-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
+- **Production polish:** optional gloss highlights, 9-slice `SliceCenter`/`SliceScale`, responsive `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint`, a `--!strict` `TweenService` + Esc/gamepad controller, and **21-rule WCAG and multi-viewport UX QA** (A–F). Emoji and pictographic symbols in GUI text or names are an error, and `gui_build` refuses to write them. Four rules catch the tells of generated UI: filler copy (lorem ipsum, "Item 1"), more than three fonts, inner corners as round as their parent's, and buttons that are a typed symbol instead of an icon.
 - **246 original icons** (56 system, 190 content; an atlas holds the 64 core ones unless you name others) on a 24-unit grid: icon nodes, and icons in buttons, currency pills, bars, toasts and item slots. They draw natively from Frames with no upload, or come from one icon atlas (`mode: "icons"`: PNG, SVGs and a manifest; a `3d` finish by default, thick icons lit from the top left with white glints and a navy outline, plus `render` (offline 3D renders of modelled objects under studio light, no outline), `chunky`, silhouettes and five more) that you upload to Roblox once. Close and add buttons use real icons, not the letters "X" and "+".
 - **Whole-interface pipeline** (`game-ui-pipeline` skill, ADR-020): for a complete HUD and menu system, often from a reference image. A style spec and an asset registry kept in the project, an asset plan (RGblox's free offline icons, panels, textures and sounds first; paid generation only after you approve its cost), native screens, a blocker behind each modal, phone, tablet and desktop checks, a screenshot comparison with the reference, and a report that marks each item Generated, Imported, Implemented, Tested or Verified.
 - **Design documents** (`mode: "design"`, ADR-037): one Figma-style JSON file per interface (`rgblox-design/1`) with variables in tiers and modes, text and effect styles, components with variants and states, auto layout, constraints and prototype actions. `gui_build` validates it, compiles it with the same compiler, QA and controller (16 more design rules in the same A–F grade), inspects one node at a time and writes an offline HTML preview (an approximation). A starter library and three demos (action HUD, shop and inventory, main menu and settings) ship with the skill; each restyles into a second theme by modes alone. The runtime (views, modes, states, actions) is tested on a Lune engine mock, not yet in Studio.
@@ -254,7 +255,7 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **37 procedural R15/R6 clips** in `smooth`, `snappy` or `weighty` timing: locomotion (`idle`, `walk`, `run`, `jump`, `fall`, `land`, `climb`, `crouch`, `crouch-walk`, `strafe-left`, `strafe-right`, `walk-back`, `swim`, `sit`), moves (`roll`, `dash`), combat (`punch`, `combo-3`, `sword-slash`, `slap`, `throw`, `grab`, `carry`, `block`, `hit-react`, `knockdown`, `kick`, `spin-attack`, `ground-slam`, `cast`, `death`), emotes (`wave`, `cheer`, `dance`, `victory`) and creatures (`pet-hop`, `pet-float`); 9 packs (`locomotion`, `movement-plus`, `brawler`, `martial`, `sword-fighter`, `mage`, `steal-and-slap`, `emotes`, `pet`).
 - **Custom keyframe clips and custom rigs** with gameplay markers (`Hit`, `TrailOn`, `Release`...), upper-body layering, mirroring and intensity.
 - **AnimGraph** (an Anim Blueprint-style state machine with a speed blend space, directional strafes for shift-lock cameras, crouch, swim and sit states, action slots and marker-driven VFX and sounds) and **IKRig** (foot planting, head look-at, hand reach on `IKControl`), both static `--!strict` runtimes.
-- **13-rule anim QA** (A–F): loop pops, root drift, joint limits, pose snaps, missing anticipation or hit markers, priorities. Publishing clips stays a manual Studio step.
+- **15-rule anim QA** (A–F): loop pops, root drift, joint limits, pose snaps, missing anticipation or hit markers, priorities, clips that barely move or move one limb. Publishing clips stays a manual Studio step.
 
 ### 7. Niagara-style VFX engine (`vfx_build`)
 - **Systems, not single emitters:** particles, beams, trails and shells with spawn/shape/init/update/render settings, lights, spinning meshes, an 11-event timeline (`burst`, `tween`, `flash`, `shake`, `highlight`, `jitter`, `spin`...) and low/medium/high scalability.
@@ -263,14 +264,14 @@ Only you can start a session in bypass mode; a project's settings cannot. Google
 - **`VfxPlayer.projectile`** flies a fireball (or any looping effect) to a point or a moving target, in an arc, and plays its impact on arrival.
 - **Generated particle textures** (`mode: "textures"`): twelve sheets (stars, droplets, shards, leaves, smoke puffs, flames, flame spikes, lightning arcs, ink strokes, a slash blade for beams...) drawn by RGblox, uploaded once each.
 - **Preview frames** (`mode: "preview"`): PNG frames of any effect, simulated from its timeline, seen from behind the player, the front, the side or above, so it can be judged and revised before Studio. An approximation of Roblox's renderer; the look is still confirmed in Play.
-- **15-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag.
+- **21-rule VFX QA** (A–F): particle budget, overdraw, missing attachments, light overload, dead emitters, one-shots that never end, placeholder textures. Also streaks squeezed the wrong way and wind without drag. Six look rules catch effects that read as one flat blob: fewer than three layers, everything on one beat, particles that pop out, particles that never change, no variation, and layers of one brightness. One warning is a B ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)).
 
 ### 7b. Sound and music engine (`sfx_build`)
 - **RGblox makes the sound:** an offline synthesizer (oscillators, noise, FM, plucked strings, bells, filters) renders 50 presets in 13 packs (UI, pickups, combat, magic, sci-fi, movement, footsteps by floor material, ambience) and your own recipes.
 - **Music loops in 6 genres** (`lofi`, `chiptune`, `upbeat`, `epic`, `ambient`, `spooky`), composed from music theory and a seed: in key, whole bars, seamless.
 - **One upload:** every sound and loop goes into one sound atlas you upload once; RGblox never uploads. Until then, sounds with a Roblox client sound already play.
 - **`SfxPlayer` on the Audio API:** buses and a volume mixer, voice limits, cooldowns, ducking, 3D sound at parts, footsteps, button sounds, server-to-client events, music crossfades; animation markers and VFX timelines play sounds too.
-- **15-rule SFX QA** (A–F): loudness, clipping, loop seams, DC offset, variation, voice budget, Roblox import limits.
+- **17-rule SFX QA** (A–F): loudness, clipping, loop seams, DC offset, variation, voice budget, Roblox import limits.
 
 ### 8. Token-saver mode (`compact_prompt` and `skill_load`)
 - Minimal one-line MCP tool schemas, concise `<rgblox_rules>`, and on-demand `skill_load` (loads skill and reference docs without frontmatter overhead).
@@ -343,7 +344,7 @@ Your project folder (in Git) is the single source of truth; Roblox Studio is the
 
 ```mermaid
 flowchart LR
-    AI["Claude Code / Google Antigravity<br/>25 skills · 5 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
+    AI["Claude Code / Google Antigravity<br/>25 skills · 12 agents · guard hooks"] <--> MCP["RGblox MCP server (21 tools)<br/>diff/push · verify · 3D · world · GUI<br/>animation · VFX · sound · Luau runtimes"]
     MCP <--> Studio["Roblox Studio MCP<br/>live place"]
     Git[("Git project folder<br/>source of truth")] <--> MCP
 ```
@@ -369,7 +370,7 @@ flowchart LR
 - **P0 core:** `init`, `doctor`, `push`, `verify`, `luau-core`, `studio-safety`
 - **P1 workflows:** `pull`, `architecture`, `playtest-qa`, `open-cloud`, `rojo-adapter` *(optional)*, `modeling-3d`, `mesh-pipeline`, `world-lighting`, `game-ui-pipeline`
 - **P2 polish and growth:** `ui`, `animation`, `vfx`, `sfx`, `assets`, `perf`, `monetization`, `release`, `selftest`, `token-saver`
-- **Specialized subagents:** `rgblox:reviewer` (read-only Luau and security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist)
+- **Specialized subagents:** `rgblox:reviewer` (read-only Luau and security review), `rgblox:playtester`, `rgblox:builder-3d` (`model_build` + `world_build` artist), `rgblox:ui-designer` (`gui_build` UX architect), `rgblox:animator` (`anim_build` + `vfx_build` animator and VFX artist), a read-only critic for each builder (`rgblox:model-critic`, `world-critic`, `ui-critic`, `anim-critic`, `vfx-critic`, `sound-critic`: each re-runs its QA, looks at the offline previews or measurements and returns PASS, REVISE or REJECT), and `rgblox:qa-judge`, which re-runs every QA and approves only grade A results whose critic said PASS
 - **Commands:** `/rgblox:init`, `/rgblox:push`, `/rgblox:pull`, `/rgblox:selftest` in Claude Code; `/init`, `/push`, `/pull`, `/selftest` in Antigravity.
 
 </details>
@@ -420,7 +421,7 @@ When a `3d:`, `ui:`, `w:`, `a:` or `fx:` request fits a recipe, it takes the fas
 | [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) | Step-by-step live Studio verification runbook and owner reports |
 | [`docs/evidence/`](docs/evidence/) | Screenshots behind the owner reports, and the re-runnable headless proof in [`headless/`](docs/evidence/headless/) |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE threat model and security controls (T1–T22) |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-038) |
+| [`docs/adr/`](docs/adr/) | Architecture Decision Records (ADR-001 to ADR-039) |
 | [`evals/README.md`](evals/README.md) | Eval harness, the 282-case corpus (258 trigger + 24 outcome) and its results |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Permissive-only bundled dependency inventory and prior-art attributions |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How to contribute, how to report a vulnerability, and the community rules |
@@ -463,7 +464,8 @@ When a `3d:`, `ui:`, `w:`, `a:` or `fx:` request fits a recipe, it takes the fas
 [035 High-fidelity mesh assets](docs/adr/ADR-035-high-fidelity-mesh-assets.md) ·
 [036 Token budget and lean tool list](docs/adr/ADR-036-token-budget-and-lean-tool-list.md) ·
 [037 Design documents](docs/adr/ADR-037-design-documents.md) ·
-[038 Token-saver fast lane](docs/adr/ADR-038-token-saver-fast-lane.md)
+[038 Token-saver fast lane](docs/adr/ADR-038-token-saver-fast-lane.md) ·
+[039 Look QA, previews and art director](docs/adr/ADR-039-look-qa-previews-and-art-director.md)
 
 </details>
 
