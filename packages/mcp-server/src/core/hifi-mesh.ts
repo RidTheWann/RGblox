@@ -1404,7 +1404,86 @@ const isPow2 = (n: number): boolean => n > 0 && (n & (n - 1)) === 0;
  * roughness and metalness single-channel, and the normal map a tangent-space map (blue mostly high, red and green
  * centred).
  */
-export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness", Uint8Array>>, prefix: string): FileIssue[] {
+/** Cells of a g x g grid over UV space (v down) whose centres fall inside a triangle of the meshes. */
+function uvCover(meshes: Mesh[], g: number): Uint8Array {
+  const out = new Uint8Array(g * g);
+  for (const m of meshes) for (const t of m.tris) {
+    const [a, b, c] = t.map((i) => [m.uv[i]![0] * g, m.uv[i]![1] * g] as const) as [readonly [number, number], readonly [number, number], readonly [number, number]];
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (Math.abs(area) < 1e-12) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(g - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(g - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      const w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / area;
+      const w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / area;
+      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out[y * g + x] = 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Look rules for PBR maps (ADR-039), the checks a technical artist runs before a material ships: non-metal albedo
+ * outside the physically plausible range (crushed black or blown white), metals with dark albedo (real metals
+ * reflect 50 % or more, so they read black and dull), and maps with no variation (flat colour, one roughness, a
+ * blank normal map: the CG-plastic look). Sampled on a grid, so 2K and 4K maps stay fast.
+ */
+function mapLook(infos: Partial<Record<string, PngInfo>>, prefix: string, meshes: Mesh[]): FileIssue[] {
+  const issues: FileIssue[] = [];
+  const at = (info: PngInfo | undefined, i: number): number[] | undefined => (info?.rgba ? [info.rgba[i * 4]!, info.rgba[i * 4 + 1]!, info.rgba[i * 4 + 2]!] : undefined);
+  const col = infos.color, rough = infos.roughness, metal = infos.metalness, nrm = infos.normal;
+  const stats = (vals: number[]): { mean: number; sd: number } => {
+    const mean = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+    return { mean, sd: Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, vals.length)) };
+  };
+  // Only texels inside the meshes' UV islands count: empty atlas space is whatever the baker left (often black).
+  const G = 256;
+  const cover = meshes.length ? uvCover(meshes, G) : undefined;
+  const sample = (info: PngInfo): number[] => {
+    const idx: number[] = [];
+    for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
+      if (cover && !cover[gy * G + gx]) continue;
+      idx.push(Math.min(info.height - 1, Math.floor(((gy + 0.5) * info.height) / G)) * info.width + Math.min(info.width - 1, Math.floor(((gx + 0.5) * info.width) / G)));
+    }
+    return idx;
+  };
+  const luma = (c: number[]): number => (0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!) / 255;
+  const same = (o?: PngInfo): boolean => !o || !col || (o.width === col.width && o.height === col.height);
+  if (col?.rgba) {
+    const idx = sample(col);
+    const isMetal = (i: number): boolean => !!metal?.rgba && same(metal) && metal.rgba[i * 4]! > 200;
+    let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
+    const lums: number[] = [];
+    for (const i of idx) {
+      const l = luma(at(col, i)!);
+      lums.push(l);
+      if (isMetal(i)) {
+        metals++;
+        if (l < 0.4) darkMetal++;
+      } else {
+        dielectric++;
+        if (l < 0.1) crushed++;
+        if (l > 0.96) blown++;
+      }
+    }
+    const file = `${prefix}color.png`;
+    if (dielectric && (crushed + blown) / dielectric > 0.04) issues.push({ severity: "warning", code: "map-albedo-range", file, message: `${Math.round(((crushed + blown) / dielectric) * 100)}% of non-metal texels are crushed black or blown white (PBR albedo stays about 30-240 sRGB); darkness comes from lighting and roughness, not from the base colour.` });
+    if (metals && darkMetal / metals > 0.3) issues.push({ severity: "warning", code: "map-metal-albedo", file, message: `${Math.round((darkMetal / metals) * 100)}% of metal texels have dark albedo (below 40% brightness); metals reflect their albedo, so these render black and dull. Brighten the metal colour and roughen it, or mark rust and grime non-metal.` });
+    if (stats(lums).sd < 0.025) issues.push({ severity: "warning", code: "map-flat-color", file, message: "The colour map has almost no variation; add value breakup (wear, grime, edge highlights, tone shifts)." });
+  }
+  if (rough?.rgba) {
+    const r = sample(rough).map((i) => rough.rgba![i * 4]! / 255);
+    if (stats(r).sd < 0.015) issues.push({ severity: "warning", code: "map-flat-roughness", file: `${prefix}roughness.png`, message: "Roughness is one value everywhere, the CG-plastic look; vary it (worn edges, smudges, grain)." });
+  }
+  if (nrm?.rgba) {
+    const d = sample(nrm).map((i) => Math.hypot((nrm.rgba![i * 4]! - 128) / 127, (nrm.rgba![i * 4 + 1]! - 128) / 127));
+    if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
+  }
+  return issues;
+}
+
+export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness", Uint8Array>>, prefix: string, meshes: Mesh[] = []): FileIssue[] {
   const issues: FileIssue[] = [];
   const infos: Partial<Record<string, PngInfo>> = {};
   for (const [k, buf] of Object.entries(maps)) {
@@ -1412,7 +1491,7 @@ export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" 
     const file = `${prefix}${k}.png`;
     let info: PngInfo;
     try {
-      info = readPng(buf, k === "normal");
+      info = readPng(buf);
     } catch (e) {
       issues.push({ severity: "error", code: "map-unreadable", file, message: (e as Error).message });
       continue;
@@ -1432,6 +1511,7 @@ export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" 
       }
     }
   }
+  issues.push(...mapLook(infos, prefix, meshes));
   const base = infos.color;
   if (base) for (const [k, info] of Object.entries(infos)) {
     if (k !== "color" && info && (info.width !== base.width || info.height !== base.height)) {
@@ -1461,7 +1541,8 @@ export function readGlb(buf: Uint8Array): { json: Record<string, unknown>; trian
 /** QA grade shared with world, GUI and VFX QA: 100 - 20 per error - 10 per warning. */
 export function gradeOf(issues: Array<{ severity: "error" | "warning" }>): { score: number; grade: "A" | "B" | "C" | "D" | "F" } {
   const errs = issues.filter((i) => i.severity === "error").length;
-  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 10));
+  // A means no issue at all (ADR-039): one warning scores 89, a B.
+  const score = Math.max(0, Math.min(100, 100 - errs * 20 - (issues.length - errs) * 11));
   return { score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F" };
 }
 

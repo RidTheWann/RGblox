@@ -84,14 +84,16 @@ describe("token-saver fast lane: every recipe is grade A (ADR-038)", () => {
   it("3d: the three named kits in every style, and they are exactly the kits at grade A", async () => {
     failures.length = 0;
     const named = namesBetween("| `3d:`", "| `w:`").filter((n) => (MODEL3D_TEMPLATES as readonly string[]).includes(n));
-    for (const template of named) for (const style of [undefined, ...MODEL_STYLES]) await expectA("model_build", { template, ...(style ? { style } : {}) });
+    for (const template of named.length ? named : MODEL3D_TEMPLATES) for (const style of [undefined, ...MODEL_STYLES]) await expectA("model_build", { template, ...(style ? { style } : {}) });
     assert.deepEqual(failures, []);
     const atA: string[] = [];
     for (const template of MODEL3D_TEMPLATES) {
       const r = parseResult(await call("model_build", { template }));
       if ((r.data.qa as { grade: string }).grade === "A") atA.push(template);
     }
-    assert.deepEqual(named, atA, "the 3d row names exactly the kits at grade A: add a kit once it reaches A, drop one that falls below");
+    // Every kit at A: the row says "any of N" (ADR-039 brought the last ones to A); otherwise it names exactly those at A.
+    if (named.length === 0) assert.deepEqual(atA, [...MODEL3D_TEMPLATES], "the 3d row says any kit, so every kit must be at grade A");
+    else assert.deepEqual(named, atA, "the 3d row names exactly the kits at grade A: add a kit once it reaches A, drop one that falls below");
   });
 
   it("w: every biome with the default and every lighting mood, terrain and lighting script included", async () => {
@@ -119,7 +121,11 @@ describe("token-saver fast lane: every recipe is grade A (ADR-038)", () => {
     const next = colourSource(63);
     for (const preset of VFX_PRESET_NAMES) {
       await expectA("vfx_build", { preset });
-      await expectA("vfx_build", { preset, palette: { primary: next(), secondary: next(), accent: next() } });
+      // A game's own palette may cost only the look rule that names colours too close in brightness (ADR-039).
+      const palette = { primary: next(), secondary: next(), accent: next() };
+      const r = parseResult(await call("vfx_build", { preset, palette }));
+      const codes = (r.data.qa as Array<{ issues: Array<{ code: string }> }>).flatMap((q) => q.issues.map((i) => i.code));
+      if (codes.some((c) => c !== "vfx-flat-colour")) failures.push(`vfx_build ${preset} ${JSON.stringify(palette)}: ${codes.join(", ")}`);
       for (const variant of Object.keys(VFX_PRESETS[preset].variants ?? {})) await expectA("vfx_build", { preset, variant });
     }
     for (const variant of Object.keys(AURA_VARIANTS)) await expectA("vfx_build", { preset: "mutation-aura", variant });
@@ -132,6 +138,7 @@ describe("token-saver fast lane: the table matches the code (ADR-038)", () => {
   it("counts each name list the way the code does", () => {
     assert.match(row("ui:"), new RegExp(`\`template\` \\(any of ${GUI_TEMPLATES.length}\\)`));
     assert.match(row("3d:"), new RegExp(`\`style\` \\(any of ${MODEL_STYLES.length}\\)`));
+    assert.match(row("3d:"), new RegExp(`\`template\` \\(any of ${MODEL3D_TEMPLATES.length}\\)`));
     assert.match(row("w:"), new RegExp(`\`biome\` \\(any of ${WORLD_BIOMES.length}\\); \`lighting\` \\(any of ${MOODS.length}\\)`));
     assert.match(row("a:"), new RegExp(`\`pack\` \\(any of ${ANIM_PACK_NAMES.length}\\) or \`generator\` \\(any of ${ANIM_GENERATOR_NAMES.length}\\)`));
     assert.match(row("fx:"), new RegExp(`\`preset\` \\(any of ${VFX_PRESET_NAMES.length}\\)`));

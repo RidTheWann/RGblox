@@ -54,7 +54,7 @@ import {
   type V3,
   type Xf,
 } from "./hifi-mesh.ts";
-import { blend, capsule, ellipsoid, move, paint, sphere, union } from "./sdf3.ts";
+import { blend, custom, ellipsoid, inter, move, paint, sphere, union, type Solid } from "./sdf3.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Classes, budgets and targets (ADR-035)
@@ -153,11 +153,14 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
     const dent = fbm(p[0] * 16, p[1] * 16, p[2] * 16, 3, 43);
     const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
-    let col = mix(hex("#2b2d30"), hex("#4a4d52"), n1);
+    // Blackened iron: a dark oxide skin (not metal in PBR terms) worn through to bright bare metal on edges and
+    // rivet heads; a dark metallic albedo would render black and dull (map-metal-albedo, ADR-039).
+    const bare = smoothstep(0.12, 0.55, polish) * (1 - rust);
+    let col = mix(hex("#2b2d30"), hex("#45474b"), n1);
     col = mix(col, mix(hex("#5a2f17"), hex("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
-    col = mix(col, hex("#9ca1a6"), polish * 0.7);
-    const rough = lerp(lerp(0.5, 0.32, polish), 0.92, rust) + (dent - 0.5) * 0.1;
-    const metal = lerp(0.95, 0.12, rust);
+    col = mix(col, mix(hex("#9a9ea3"), hex("#c3c6ca"), dent), bare);
+    const rough = lerp(lerp(0.62, 0.3, bare), 0.92, rust) + (dent - 0.5) * 0.1;
+    const metal = lerp(0.08, 1, bare);
     const h = (dent - 0.5) * 0.008 + rust * (fbm(p[0] * 30, p[1] * 30, p[2] * 30, 2, 59) - 0.4) * 0.01 - wearEdge * 0.006;
     return S(col, rough, metal, h);
   }
@@ -166,7 +169,7 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
     const tarnish = smoothstep(0.45, 0.75, n1) * (1 - wearEdge);
     let col = mix(hex("#b88d36"), hex("#5d4a22"), tarnish * 0.8);
     col = mix(col, hex("#e6c46a"), wearEdge * 0.6);
-    return S(col, 0.3 + tarnish * 0.35, 1, (n1 - 0.5) * 0.004 - wearEdge * 0.004);
+    return S(col, 0.3 + tarnish * 0.35, 1 - tarnish * 0.7, (n1 - 0.5) * 0.004 - wearEdge * 0.004);
   }
   return S(hex("#0d0c0b"), 0.9, 0, 0);
 }
@@ -528,11 +531,28 @@ function dungeonLayout(): { name: string; streamingMode: "Atomic"; nodes: Layout
 // ---------------------------------------------------------------------------------------------------------------
 // Wolf (signed-distance sculpt, display pose)
 
-const WOLF_EYES: V3[] = [[0.25, 4.05, -3.3], [-0.25, 4.05, -3.3]];
+const WOLF_EYES: V3[] = [[0.235, 4.09, -3.24], [-0.235, 4.09, -3.24]];
 /** Fur flow: toward the tail and down. */
 const FUR_FLOW: V3 = norm([0, -0.35, 1]);
 /** Offset that put the sculpt's feet on y = 0 (set when the wolf is built; the material works in sculpt space). */
 let wolfShift: V3 = [0, 0, 0];
+
+/** A rod from a (radius ra) to b (radius rb): the tapered limbs, muzzle, ears and tail of the sculpt. */
+function limb(a: V3, b: V3, ra: number, rb: number): Solid {
+  const u = sub(b, a);
+  const len2 = dot(u, u);
+  const r = Math.max(ra, rb);
+  return custom(
+    (x, y, z) => {
+      const pa: V3 = [x - a[0], y - a[1], z - a[2]];
+      const t = clamp01(dot(pa, u) / len2);
+      const d = sub(pa, mul(u, t));
+      return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
+    },
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r],
+  );
+}
 
 function wolfMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
   const p = sub(c.p, wolfShift), n = c.n;
@@ -543,94 +563,116 @@ function wolfMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
   if (c.mat === "eye") {
     let best = WOLF_EYES[0]!;
     for (const e of WOLF_EYES) if (dot(sub(p, e), sub(p, e)) < dot(sub(p, best), sub(p, best))) best = e;
-    const t = dot(norm(sub(p, best)), norm([best[0] > 0 ? 0.4 : -0.4, 0.05, -1]));
-    const col = t > 0.9 ? hex("#080706") : t > 0.5 ? mix(hex("#7a4a0c"), hex("#e8aa2a"), smoothstep(0.5, 0.9, t)) : hex("#1a1512");
-    return S(col, 0.06, 0, 0);
+    const t = dot(norm(sub(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
+    const col = t > 0.9 ? hex("#080706") : t > 0.55 ? mix(hex("#8a4f0a"), hex("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex("#141110");
+    return S(col, 0.05, 0, 0);
   }
-  // Fur: dark saddle and tail top, grey-brown flanks, pale chest, belly, inner legs and muzzle; tan lower legs,
-  // dark paws, tail tip and ear backs; strands follow the flow from head to tail.
+  // Fur: a dark saddle down the back and tail top, grey-brown flanks, cream mask on the cheeks, muzzle, throat,
+  // chest, belly and inner legs, warm tan on the lower legs' outer side, dark brows, eye rims, ear backs and tail
+  // tip; strands follow the flow from head to tail and clump into locks.
   const flow = norm(sub(FUR_FLOW, mul(n, dot(n, FUR_FLOW))));
   const along = dot(p, flow);
-  const q = sub(mul(p, 26), mul(flow, along * 23));
+  const q = sub(mul(p, 28), mul(flow, along * 25));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
   const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
-  const back = smoothstep(0.15, 0.75, n[1]) * smoothstep(0.9, 0.1, Math.abs(p[0])) * smoothstep(2.6, 3.2, p[1]) * smoothstep(-3.0, -2.2, p[2]);
-  const belly = smoothstep(-0.1, -0.65, n[1]) * smoothstep(1.2, 1.9, p[1]);
-  const chest = smoothstep(-1.5, -2.1, p[2]) * smoothstep(3.7, 2.6, p[1]) * smoothstep(0.2, -0.5, n[2]) * smoothstep(1.4, 2.0, p[1]);
-  const muzzle = smoothstep(-3.25, -3.6, p[2]) * smoothstep(3.92, 3.62, p[1]);
-  const brow = smoothstep(-3.0, -3.3, p[2]) * smoothstep(4.0, 4.2, p[1]) * 0.6;
-  const leg = smoothstep(1.7, 1.1, p[1]);
-  const paws = smoothstep(0.42, 0.18, p[1]);
-  const tailTip = smoothstep(3.0, 3.45, p[2]) * smoothstep(1.7, 1.1, p[1]);
-  const ear = smoothstep(4.35, 4.6, p[1]) * smoothstep(-0.1, 0.4, n[2]);
-  let col = mix(hex("#857a6c"), hex("#5d5750"), clump * 0.7);
-  col = mix(col, hex("#8a7258"), leg * 0.8);
-  col = mix(col, hex("#2f2c29"), Math.max(back * 0.8, brow, ear * 0.85));
-  col = mix(col, hex("#ddd5c7"), clamp01(Math.max(belly * 0.85, chest * 0.9, muzzle * 0.85)));
-  col = mix(col, hex("#221f1d"), Math.max(tailTip * 0.9, paws * 0.75));
-  col = shade(col, 0.8 + strand * 0.4);
-  const h = (strand - 0.5) * 0.02 + (clump - 0.5) * 0.014;
-  return S(col, 0.78 + strand * 0.14, 0, h);
+  const ax = Math.abs(p[0]);
+  const back = smoothstep(0.2, 0.8, n[1]) * smoothstep(0.75, 0.15, ax) * smoothstep(2.9, 3.4, p[1]) * smoothstep(-2.4, -1.6, p[2]);
+  const belly = smoothstep(-0.3, -0.75, n[1]) * smoothstep(1.6, 2.1, p[1]) * smoothstep(-2.8, -2.0, p[2]);
+  const chest = smoothstep(-1.8, -2.3, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(0.0, -0.6, n[2]) * smoothstep(0.55, 0.15, ax) * smoothstep(1.6, 2.1, p[1]);
+  const inner = smoothstep(-0.1, -0.5, n[0] * Math.sign(p[0] || 1)) * smoothstep(2.2, 1.6, p[1]);
+  const muzzle = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.92, 3.66, p[1]);
+  const cheek = smoothstep(0.22, 0.36, ax) * smoothstep(-2.5, -2.85, p[2]) * smoothstep(3.85, 3.65, p[1]) * smoothstep(3.35, 3.55, p[1]);
+  const brow = smoothstep(-3.0, -3.25, p[2]) * smoothstep(4.12, 4.28, p[1]) * smoothstep(-0.1, 0.4, n[1]) * 0.7;
+  let rim = 0;
+  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.13, 0.095, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
+  const ears = smoothstep(4.35, 4.5, p[1]);
+  const earFront = ears * smoothstep(0.1, -0.4, n[2]) * smoothstep(0.55, 0.38, ax);
+  const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n[0] * Math.sign(p[0] || 1) - n[2] * 0.3);
+  const paws = smoothstep(0.3, 0.12, p[1]);
+  const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
+  let col = mix(hex("#8c8173"), hex("#5f5952"), clump * 0.75);
+  col = mix(col, hex("#9a7c5a"), lowerLeg * 0.7);
+  col = mix(col, hex("#2c2926"), clamp01(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
+  col = mix(col, hex("#e2d9ca"), clamp01(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
+  col = mix(col, hex("#1f1c1a"), clamp01(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
+  col = shade(col, 0.78 + strand * 0.44);
+  const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
+  return S(col, 0.8 + strand * 0.14, 0, h);
 }
 
 function buildWolf(): PartDef[] {
   const FUR = 0, NOSE = 1, EYE = 2;
-  const parts: Array<ReturnType<typeof capsule>> = [];
+  const legs: Solid[] = [];
+  // A paw: a compact pad with four toes splayed ahead (claws are too small for the mesh; the maps darken the tips).
+  const paw = (c: V3): void => {
+    legs.push(move(ellipsoid(0.15, 0.11, 0.19), [c[0], c[1] + 0.02, c[2] + 0.04]));
+    for (const [dx, dz] of [[-0.09, -0.12], [-0.035, -0.17], [0.035, -0.17], [0.09, -0.12]] as const) {
+      legs.push(move(sphere(0.06), [c[0] + dx, c[1] - 0.02, c[2] + dz]));
+    }
+  };
   for (const sx of [1, -1]) {
     const X = (p: V3): V3 => [p[0] * sx, p[1], p[2]];
-    // Foreleg: shoulder blade, forearm, pastern, paw.
-    parts.push(move(ellipsoid(0.3, 0.62, 0.45), X([0.5, 2.55, -1.45])));
-    parts.push(capsule(X([0.52, 2.25, -1.45]), X([0.48, 1.15, -1.55]), 0.23));
-    parts.push(capsule(X([0.48, 1.15, -1.55]), X([0.46, 0.32, -1.62]), 0.155));
-    parts.push(move(ellipsoid(0.22, 0.17, 0.3), X([0.46, 0.17, -1.78])));
-    // Hind leg: thigh, gaskin angled back, hock down, paw.
-    parts.push(move(ellipsoid(0.36, 0.72, 0.58), X([0.5, 2.45, 1.7])));
-    parts.push(capsule(X([0.52, 2.0, 1.85]), X([0.54, 1.2, 2.35]), 0.22));
-    parts.push(capsule(X([0.54, 1.2, 2.35]), X([0.48, 0.32, 2.12]), 0.155));
-    parts.push(move(ellipsoid(0.21, 0.16, 0.29), X([0.48, 0.16, 1.98])));
+    // Foreleg: shoulder, upper arm back to the elbow, straight forearm, sloped pastern, paw.
+    legs.push(blend(0.12,
+      move(ellipsoid(0.27, 0.6, 0.42), X([0.46, 2.75, -1.5])),
+      limb(X([0.47, 2.45, -1.45]), X([0.43, 1.75, -1.3]), 0.24, 0.16),
+      limb(X([0.43, 1.75, -1.3]), X([0.41, 0.52, -1.4]), 0.145, 0.095),
+      limb(X([0.41, 0.52, -1.4]), X([0.41, 0.2, -1.56]), 0.095, 0.09),
+    ));
+    paw(X([0.41, 0.11, -1.62]));
+    // Hind leg: thigh, stifle forward, gaskin back to the hock, near-upright metatarsus, paw.
+    legs.push(blend(0.12,
+      move(ellipsoid(0.37, 0.76, 0.62), X([0.46, 2.62, 1.62])),
+      limb(X([0.48, 2.4, 1.45]), X([0.48, 1.62, 1.2]), 0.31, 0.175),
+      limb(X([0.48, 1.62, 1.2]), X([0.45, 0.9, 1.92]), 0.165, 0.1),
+      move(sphere(0.11), X([0.45, 0.92, 1.95])),
+      limb(X([0.45, 0.9, 1.92]), X([0.43, 0.2, 1.86]), 0.1, 0.088),
+    ));
+    paw(X([0.43, 0.11, 1.78]));
   }
-  const bodySolid = paint(
-    blend(
-      0.38,
-      move(ellipsoid(0.86, 1.02, 1.3), [0, 2.78, -1.15]), // deep ribcage
-      move(ellipsoid(0.6, 0.6, 1.25), [0, 2.95, 0.55]), // tucked loin
-      move(ellipsoid(0.72, 0.72, 0.78), [0, 2.9, 1.65]), // haunch
-      move(ellipsoid(0.82, 0.86, 0.62), [0, 3.25, -1.95]), // neck ruff
-      capsule([0, 3.15, -1.75], [0, 3.8, -2.45], 0.5),
-      ...parts,
-    ),
-    FUR,
+  const torso = blend(
+    0.4,
+    move(ellipsoid(0.82, 0.95, 1.25), [0, 2.85, -1.1]), // deep ribcage
+    move(ellipsoid(0.58, 0.68, 0.55), [0, 2.58, -1.85]), // forechest
+    move(ellipsoid(0.5, 0.47, 1.1), [0, 3.12, 0.55]), // tucked loin
+    move(ellipsoid(0.64, 0.66, 0.72), [0, 3.0, 1.6]), // croup and haunch
+    move(ellipsoid(0.84, 0.9, 0.64), [0, 3.38, -2.02]), // neck ruff
+    limb([0, 3.3, -1.8], [0, 3.95, -2.5], 0.55, 0.42), // neck
   );
-  const tailSolid = paint(blend(0.3,
-    capsule([0, 3.05, 2.2], [0, 2.75, 2.8], 0.26),
-    capsule([0, 2.75, 2.8], [0, 2.15, 3.25], 0.4),
-    capsule([0, 2.15, 3.25], [0, 1.45, 3.4], 0.36),
-    capsule([0, 1.45, 3.4], [0, 1.05, 3.35], 0.2),
-  ), FUR);
+  const tail = blend(0.25,
+    limb([0, 3.2, 2.1], [0, 2.95, 2.72], 0.2, 0.31),
+    limb([0, 2.95, 2.72], [0, 2.3, 3.12], 0.31, 0.37),
+    limb([0, 2.3, 3.12], [0, 1.62, 3.28], 0.37, 0.29),
+    limb([0, 1.62, 3.28], [0, 1.18, 3.22], 0.29, 0.09),
+  );
+  const bodySolid = paint(blend(0.2, blend(0.18, torso, ...legs), tail), FUR);
   const body = newMesh("WolfBody");
-  sdfMesh(body, blend(0.2, bodySolid, tailSolid), 0.118, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "fur"));
-  const ear = (sx: number): Array<ReturnType<typeof capsule>> => [
-    capsule([0.27 * sx, 4.3, -2.62], [0.32 * sx, 4.65, -2.6], 0.15),
-    capsule([0.32 * sx, 4.65, -2.6], [0.36 * sx, 4.92, -2.56], 0.08),
-  ];
+  sdfMesh(body, bodySolid, 0.1, () => "fur");
+  // Ears: tapered, flattened front to back, tipped outward, set high and back on the skull.
+  const ear = (sx: number): Solid => {
+    const base: V3 = [0.27 * sx, 4.3, -2.62];
+    const tip: V3 = [0.42 * sx, 4.98, -2.55];
+    const slab = custom((x, y, z) => Math.abs(z - lerp(base[2], tip[2], clamp01((y - base[1]) / (tip[1] - base[1])))) - 0.06, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
+    return inter(limb(base, tip, 0.2, 0.025), slab);
+  };
   const headSolid = union(
-    blend(
-      0.2,
-      paint(move(ellipsoid(0.55, 0.5, 0.62), [0, 4.0, -2.8]), FUR), // cranium
-      paint(capsule([0, 3.88, -3.2], [0, 3.74, -4.05], 0.25), FUR), // muzzle
-      paint(move(ellipsoid(0.24, 0.14, 0.48), [0, 3.56, -3.45]), FUR), // jaw
-      paint(move(ellipsoid(0.36, 0.36, 0.34), [0.4, 3.78, -2.62]), FUR), // cheek ruff
-      paint(move(ellipsoid(0.36, 0.36, 0.34), [-0.4, 3.78, -2.62]), FUR),
-      paint(capsule([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5), FUR), // neck stub hidden in the ruff
-      ...ear(1).map((e) => paint(e, FUR)),
-      ...ear(-1).map((e) => paint(e, FUR)),
-    ),
-    paint(move(sphere(0.11), [0, 3.8, -4.27]), NOSE),
-    paint(move(sphere(0.085), WOLF_EYES[0]!), EYE),
-    paint(move(sphere(0.085), WOLF_EYES[1]!), EYE),
+    paint(blend(
+      0.18,
+      move(ellipsoid(0.48, 0.45, 0.55), [0, 4.05, -2.8]), // cranium
+      limb([0, 3.94, -3.12], [0, 3.74, -4.02], 0.27, 0.15), // muzzle, narrowing to the nose
+      limb([0, 3.63, -3.0], [0, 3.58, -3.85], 0.2, 0.1), // lower jaw
+      move(ellipsoid(0.33, 0.38, 0.32), [0.36, 3.82, -2.65]), // cheek ruff
+      move(ellipsoid(0.33, 0.38, 0.32), [-0.36, 3.82, -2.65]),
+      limb([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5, 0.45), // neck stub hidden in the ruff
+      ear(1),
+      ear(-1),
+    ), FUR),
+    paint(move(ellipsoid(0.105, 0.085, 0.09), [0, 3.83, -4.13]), NOSE),
+    paint(move(sphere(0.08), WOLF_EYES[0]!), EYE),
+    paint(move(sphere(0.08), WOLF_EYES[1]!), EYE),
   );
   const head = newMesh("WolfHead");
-  sdfMesh(head, headSolid, 0.074, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "fur"));
+  sdfMesh(head, headSolid, 0.066, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "fur"));
   // Feet on y = 0, centred on x and z.
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
@@ -805,7 +847,7 @@ export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" 
     }
     if (p.snap && p.snap.some((s) => s % KIT_GRID !== 0)) issues.push({ severity: "warning", code: "mesh-kit-off-grid", file, message: `footprint ${p.snap.join(" x ")} studs is not a multiple of the ${KIT_GRID}-stud grid` });
   }
-  issues.push(...checkMaps(maps, prefix));
+  issues.push(...checkMaps(maps, prefix, parts.map((p) => p.mesh)));
   return { ...gradeOf(issues), issues };
 }
 

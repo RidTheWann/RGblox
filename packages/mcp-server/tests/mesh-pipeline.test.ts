@@ -110,7 +110,8 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
       assert.equal(entry.parts.body!.triangles, m.tris.length);
       assert.equal(entry.parts.body!.pivot, "base-center");
       const codes = new Set(entry.qa.issues.map((i) => i.code));
-      for (const c of codes) assert.ok(!/^(map-|normal-map|mesh-glb|mesh-non-manifold|mesh-flipped)/.test(c), `unexpected ${c}`);
+      // The fixture maps are single flat values, which only the look rules (map-flat-*) may report.
+      for (const c of codes) assert.ok(!/^(map-(?!flat-)|normal-map|mesh-glb|mesh-non-manifold|mesh-flipped)/.test(c), `unexpected ${c}`);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -134,7 +135,9 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
       const warnings = (report as unknown as { pipeline: { warnings: string[] } }).pipeline.warnings;
       assert.ok(warnings.some((w) => w.includes("open or shared edges")), warnings.join("; "));
       assert.ok(entry.qa.issues.some((i) => i.code === "mesh-non-manifold"));
-      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|map-|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+      // Suzanne carries no material, so its baked colour and roughness are one flat value: the look rules say so.
+      assert.ok(entry.qa.issues.some((i) => i.code === "map-flat-color") && entry.qa.issues.some((i) => i.code === "map-flat-roughness"));
+      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

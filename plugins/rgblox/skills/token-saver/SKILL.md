@@ -42,10 +42,10 @@ routine work: decide quickly and weigh no alternatives.
 | Shorthand | First call, `write: true` | The request picks |
 | --- | --- | --- |
 | `ui:` / `/ui` | `gui_build` | `template` (any of 17); `theme`: a name, `{ base, style }` or `{ base, palette_from }` (1 to 3 hex: accent, secondary, background); `blueprint: { title }`; `emit_controller: true` for animated buttons |
-| `3d:` / `/model` | `model_build` | `template`: `anime-shrine`, `fps-cover-kit` or `stylized-weapon` (the other kits are below grade A); `style` (any of 8) |
+| `3d:` / `/model` | `model_build` | `template` (any of 8); `style` (any of 8) |
 | `w:` / `/world` | `world_build`, `emit_terrain: true`, `emit_lighting_script: true` | `biome` (any of 10); `lighting` (any of 11) |
 | `a:` / `/anim` | `anim_build` | `pack` (any of 9) or `generator` (any of 37); `style`; `rig: "R6"` for an R6 game |
-| `fx:` / `/vfx` | `vfx_build` | `preset` (any of 63) with a `variant` its schema lists, or `bundle`; `palette: { primary, secondary, accent }` |
+| `fx:` / `/vfx` | `vfx_build` | `preset` (any of 63) with a `variant` its schema lists, or `bundle`; `palette: { primary, secondary, accent }` (too-close brightness: `vfx-flat-colour`) |
 
 Theme names (`theme`, `base`): `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`,
 `military`, `cartoon`, `glam`, `cozy`. Styles: `glossy`, `bevel`, `neon`, `flat`, `sticker`, `chunky`, `soft`,

@@ -1285,7 +1285,7 @@ export function buildModel3dTemplate(
           { kind: "part", name: "MainStage", pos: [0, 0.75, -8], size: [16, 1.5, 10], color: p.primary, material: "Marble", reflectance: 0.25 },
           { kind: "part", name: "Catwalk", pos: [0, 0.75, 6], size: [6, 1.5, 18], color: p.primary, material: "Marble", reflectance: 0.25 },
           { kind: "part", name: "NeonEdgeStrip", pos: [2.85, 1.56, 6], size: [0.25, 0.12, 18], color: p.accent, material: "Neon", mirror: "x" },
-          { kind: "stairs", name: "StageSteps", pos: [0, 0, 15.8], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
+          { kind: "stairs", name: "StageSteps", pos: [0, 0, 16.6], rot: [0, 180, 0], steps: 3, width: 5, rise: 0.5, run: 0.8, color: p.secondary, material: "SmoothPlastic" },
           { kind: "arch", name: "BackdropArch", pos: [0, 1.5, -12], span: 12, height: 10.5, thickness: 1.2, depth: 1.4, color: p.accent, material: "SmoothPlastic" },
           { kind: "pillar", name: "StageColumn_L", pos: [-6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
           { kind: "pillar", name: "StageColumn_R", pos: [6.8, 1.5, -12], height: 11, radius: 0.75, round: true, color: p.primary, trimColor: p.trim, material: "Marble" },
@@ -1300,6 +1300,9 @@ export function buildModel3dTemplate(
         parts: [
           { kind: "part", name: "StartPad", pos: [0, 0.6, 0], size: [8, 1.2, 8], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "JumpPad", pos: [0, 0.6, -7.5], size: [4.5, 1.0, 4.5], color: p.accent, material: "SmoothPlastic", repeat: { count: 3, step: [0, 0.8, -5.5] } },
+          // Posts under the raised pads, so they read as built rather than floating.
+          { kind: "part", name: "PadPost_2", pos: [0, 0.45, -13], size: [1.4, 0.9, 1.4], color: p.primary, material: p.primaryMat },
+          { kind: "part", name: "PadPost_3", pos: [0, 0.85, -18.5], size: [1.4, 1.7, 1.4], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "KillBar", pos: [0, 1.45, -7.5], size: [4.5, 0.5, 0.5], color: "#EF4444", material: "Neon", canCollide: false },
           { kind: "part", name: "CheckpointPad", pos: [0, 0.6, -24.5], size: [6, 1.2, 6], color: p.accent, material: "SmoothPlastic", highlight: { fillColor: p.accent, fillTransparency: 0.7, outlineColor: "#FFFFFF" } },
           { kind: "arch", name: "FinishGate", pos: [0, 1.2, -24.5], span: 5.5, height: 8, thickness: 0.7, depth: 0.8, color: p.trim, material: "Neon" },
@@ -1328,8 +1331,8 @@ export function buildModel3dTemplate(
           { kind: "wedge", name: "FrontHood", pos: [0, 2.35, -4.1], size: [5.4, 0.6, 3.6], color: p.primary, material: p.primaryMat },
           { kind: "part", name: "CabinPillar", pos: [2.2, 3.2, 1.8], size: [0.4, 2.3, 0.4], color: p.secondary, material: "Metal", mirror: "x" },
           { kind: "part", name: "CabinRoof", pos: [0, 4.55, 0.5], size: [5.2, 0.4, 4.6], color: p.primary, material: p.primaryMat },
-          { kind: "part", name: "Headlight", pos: [2.0, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
-          { kind: "part", name: "Taillight", pos: [2.0, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", mirror: "x" },
+          { kind: "part", name: "Headlight", pos: [2.0, 1.5, -6.1], size: [0.8, 0.5, 0.2], color: p.light, material: "Neon", castShadow: false, mirror: "x", light: { type: "Spot", color: p.light, range: 36, brightness: 2.2, angle: 60, face: "Front", shadows: false } },
+          { kind: "part", name: "Taillight", pos: [2.0, 1.6, 6.1], size: [0.9, 0.4, 0.2], color: "#EF4444", material: "Neon", castShadow: false, mirror: "x" },
           { kind: "wheel", name: "Wheel_Front", pos: [3.2, 1.15, -3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
           { kind: "wheel", name: "Wheel_Rear", pos: [3.2, 1.15, 3.6], radius: 1.15, width: 0.9, tireColor: "#111827", rimColor: p.accent, spokes: 5, mirror: "x" },
         ],
@@ -1705,6 +1708,7 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
           mat: tireXf.mat,
           color: w.rimColor ?? "steel",
           material: "Metal",
+          castShadow: false, // inside the tyre: its shadow is never seen
         }),
       );
       const spokes = Math.max(0, Math.min(24, Math.floor(w.spokes ?? 6)));
@@ -1836,13 +1840,17 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
             );
           }
           if (op.glass) {
-            const off = matVec(wallMat, [ou, -rh / 2 + bottom + op.height / 2, 0]);
+            // Inside a frame the pane fills only the space between the frame pieces: a pane as wide as the opening
+            // shared the frame's outer faces, and glass coplanar with wood z-fights.
+            const inset = op.frame ? 0.2 : 0;
+            const gw = ow - 2 * inset, gh = op.height - inset;
+            const off = matVec(wallMat, [ou, -rh / 2 + bottom + gh / 2, 0]);
             const gXf = composeTransform(world, [centerPos[0] + off[0], centerPos[1] + off[1], centerPos[2] + off[2]], wallMat);
             trackPart();
             kids.push(
               makePartNode({
                 name: `Wall_${wall}_Glass_${i + 1}`,
-                size: [ow, op.height, wt * 0.2],
+                size: [gw, gh, wt * 0.2],
                 pos: gXf.pos,
                 mat: gXf.mat,
                 color: "glass",
@@ -1852,7 +1860,7 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
             );
           }
           if (op.frame) {
-            const frameT = 0.2;
+            const frameT = 0.2; // the glass inset above matches it
             const frameD = wt + 0.16;
             const cy = -rh / 2 + bottom + op.height / 2;
             for (const [fName, fu, fy, fw, fh] of [
@@ -2183,6 +2191,7 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
           mat: lXf.mat,
           color: lColor,
           material: "Neon",
+          canCollide: false,
           light: {
             type: isSpot ? "Spot" : "Point",
             color: lColor,
@@ -2837,6 +2846,35 @@ interface ExtractedPart {
   material: string;
   /** A recorded mesh (ADR-035): its bounding box is not its surface, so box-face rules skip it. */
   mesh?: boolean;
+  /** Its bounding box is its surface: a block-shaped Part turned only by multiples of 90 degrees (z-fighting rule). */
+  boxFaces: boolean;
+  color?: [number, number, number];
+  shape: string;
+}
+
+/** A part's Color when none is written: Roblox's default Medium stone grey (163, 162, 165). */
+const DEFAULT_GREY: [number, number, number] = [163 / 255, 162 / 255, 165 / 255];
+
+/**
+ * Look rules (ADR-039): what an art lead rejects even when every part is valid. Eight or more visible parts that are
+ * all one brightness (no value contrast to read the shapes), all one material (no surface contrast), or mostly
+ * Roblox's default grey (an unpainted placeholder). Warnings, so such a model is not grade A.
+ */
+function lookRules(parts: ExtractedPart[], name: string, issues: Model3dIssue[]): void {
+  const visible = parts.filter((p) => p.transparency < 1 && !p.mesh);
+  if (visible.length < 8) return;
+  const lum = (c: [number, number, number]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const lums = visible.map((p) => lum(p.color ?? DEFAULT_GREY));
+  if (Math.max(...lums) - Math.min(...lums) < 0.15) {
+    issues.push({ severity: "warning", code: "model-flat-values", part: name, message: `All ${visible.length} visible parts sit within ${Math.round((Math.max(...lums) - Math.min(...lums)) * 100)}% brightness of each other, so the shapes do not read; give the model a value plan (a dark base or trim, a mid body, light accents).` });
+  }
+  if (new Set(visible.map((p) => p.material)).size === 1) {
+    issues.push({ severity: "warning", code: "model-single-material", part: name, message: `All ${visible.length} visible parts are ${visible[0]!.material}; mix surfaces (for example wood with metal fittings, stone with a plaster trim) so it does not read as a plastic block-out.` });
+  }
+  const grey = visible.filter((p) => !p.color || p.color.every((v, k) => Math.abs(v - DEFAULT_GREY[k]!) < 0.02)).length;
+  if (grey * 2 >= visible.length) {
+    issues.push({ severity: "warning", code: "model-placeholder-grey", part: name, message: `${grey} of ${visible.length} visible parts keep Roblox's default grey; paint them from a palette (a style or explicit colours).` });
+  }
 }
 
 export function analyzeModel3d(model: RojoModelNode): Model3dQA {
@@ -2911,7 +2949,12 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
           message: `Tiny decorative part [${size.join(", ")}] has CanCollide=true; set CanCollide=false & CanQuery=false`,
         });
       }
-      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material, ...(n.attributes?.RGbloxMesh !== undefined ? { mesh: true } : {}) });
+      const shapeVal = props.Shape;
+      const shape = n.className !== "Part" ? n.className : typeof shapeVal === "string" ? shapeVal : isPlainObject(shapeVal) && typeof shapeVal.Enum === "string" ? shapeVal.Enum : "Block";
+      const axisAligned = mat.every((row) => row.filter((v) => Math.abs(v) > 1e-6).length === 1);
+      const col = isPlainObject(props.Color) && Array.isArray(props.Color.Color3) ? (props.Color.Color3 as number[]).map(Number) as [number, number, number] : undefined;
+      const mesh = n.attributes?.RGbloxMesh !== undefined;
+      parts.push({ path: label, size, pos, mat, aabb: obbToAabb(pos, mat, size), anchored, transparency, material, ...(mesh ? { mesh: true } : {}), boxFaces: !mesh && shape === "Block" && axisAligned, ...(col ? { color: col } : {}), shape });
     }
     for (const c of n.children ?? []) visit(c, label);
   };
@@ -3000,7 +3043,12 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
       if (overlapX >= -0.1 && overlapY >= -0.1 && overlapZ >= -0.1) touchesAny = true;
-      if (j <= i || j >= zCheckLimit || a.mesh || b.mesh) continue;
+      // Only true box faces can z-fight here: a turned part, a cylinder, ball, wedge or mesh has a bounding box
+      // that is not its surface, and testing those boxes reported faces that do not exist.
+      if (j <= i || j >= zCheckLimit || !a.boxFaces || !b.boxFaces) continue;
+      // Coplanar faces of the same colour and material draw the same pixels, so they cannot flicker.
+      const sameLook = a.material === b.material && a.transparency === b.transparency && (a.color ?? DEFAULT_GREY).every((v, k) => Math.abs(v - (b.color ?? DEFAULT_GREY)[k]!) < 1 / 255);
+      if (sameLook) continue;
       // Coplanar check on each axis (only meaningful when faces actually lie in the same plane and overlap on the other 2 axes).
       if (overlapY > 0.05 && overlapZ > 0.05) {
         if (Math.abs(a.aabb.min[0] - b.aabb.min[0]) < 0.005 || Math.abs(a.aabb.max[0] - b.aabb.max[0]) < 0.005) {
@@ -3010,7 +3058,8 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
         }
       }
       if (overlapX > 0.05 && overlapZ > 0.05) {
-        if (Math.abs(a.aabb.min[1] - b.aabb.min[1]) < 0.005 || Math.abs(a.aabb.max[1] - b.aabb.max[1]) < 0.005) {
+        // Bottom faces resting on the model's ground plane are hidden against the ground.
+        if ((Math.abs(a.aabb.min[1] - b.aabb.min[1]) < 0.005 && a.aabb.min[1] > minY + 0.005) || Math.abs(a.aabb.max[1] - b.aabb.max[1]) < 0.005) {
           if (overlapY > 0.01) {
             issues.push({ severity: "warning", code: "z-fighting", part: `${a.path} <> ${b.path}`, message: "Coplanar Y faces overlap (< 0.005 studs); offset one part slightly to prevent z-fighting" });
           }
@@ -3033,6 +3082,8 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
       });
     }
   }
+
+  lookRules(parts, model.name ?? model.className, issues);
 
   const tier = parts.length <= 25 ? "prop" : parts.length <= 100 ? "hero" : parts.length <= 250 ? "structure" : "heavy";
   return {

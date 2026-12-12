@@ -671,7 +671,7 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
       className: "Model",
       children: [
         { name: "FloorA", className: "Part", properties: { Anchored: true, Size: { Vector3: [4, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
-        { name: "FloorB", className: "Part", properties: { Anchored: false, Size: { Vector3: [2, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
+        { name: "FloorB", className: "Part", properties: { Anchored: false, Color: { Color3: [0.8, 0.2, 0.2] }, Size: { Vector3: [2, 2, 4] }, CFrame: { CFrame: { position: [0, 1, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
         { name: "Floater", className: "Part", properties: { Anchored: true, Size: { Vector3: [1, 1, 1] }, CFrame: { CFrame: { position: [0, 12, 0], orientation: [[2, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
         { name: "Huge", className: "Part", properties: { Anchored: true, Size: { Vector3: [3000, 1, 1] }, CFrame: { CFrame: { position: [0, 0.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } } },
       ],
@@ -681,6 +681,24 @@ describe("3D modeling engine (model3d) and extended value comparisons", () => {
     assert.ok(qa.issues.some((i) => i.code === "floating-part"));
     assert.ok(qa.issues.some((i) => i.code === "non-orthonormal-cframe"));
     assert.ok(qa.issues.some((i) => i.code === "size-out-of-bounds"));
+
+    // z-fighting reports only faces that exist and can flicker (ADR-039).
+    const box = (name: string, pos: number[], extra: Record<string, unknown> = {}, orientation = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]): RojoModelNode => ({ name, className: "Part", properties: { Anchored: true, Size: { Vector3: [2, 2, 2] }, CFrame: { CFrame: { position: pos, orientation } }, ...extra } });
+    const red = { Color: { Color3: [0.8, 0.2, 0.2] } };
+    const zf = (children: RojoModelNode[]): number => analyzeModel3d({ className: "Model", children }).issues.filter((i) => i.code === "z-fighting").length;
+    assert.ok(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], red)]) > 0, "coplanar faces of different looks flicker");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0])]), 0, "same colour and material draw the same pixels");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], red, [[0.7071, 0, 0.7071], [0, 1, 0], [-0.7071, 0, 0.7071]])]), 0, "a turned part's bounding box is not its surface");
+    assert.equal(zf([box("A", [0, 3, 0]), box("B", [0.5, 3, 0], { ...red, Shape: { Enum: "Cylinder" } })]), 0, "a cylinder's bounding box is not its surface");
+    assert.equal(zf([box("A", [0, 1, 0]), box("B", [0.5, 1, 0], { ...red, Size: { Vector3: [2, 3, 1.5] }, CFrame: { CFrame: { position: [0.5, 1.5, 0], orientation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } } })]), 0, "bottoms resting on the ground plane are hidden");
+
+    // Look rules: eight grey plastic blocks are a block-out, not a model; a painted, mixed one is clean.
+    const row = (n: number, f: (i: number) => Record<string, unknown>): RojoModelNode[] => Array.from({ length: n }, (_, i) => box(`P${i}`, [i * 2, 1, 0], f(i)));
+    const lookCodes = (children: RojoModelNode[]): string[] => analyzeModel3d({ className: "Model", children }).issues.map((i) => i.code).filter((c) => c.startsWith("model-")).sort();
+    assert.deepEqual(lookCodes(row(8, () => ({}))), ["model-flat-values", "model-placeholder-grey", "model-single-material"]);
+    assert.deepEqual(lookCodes(row(8, (i) => ({ Color: { Color3: i % 2 ? [0.15, 0.1, 0.08] : [0.85, 0.7, 0.4] }, Material: { Enum: i % 3 ? "Wood" : "Metal" } }))), []);
+    assert.deepEqual(lookCodes(row(8, (i) => ({ Color: { Color3: i % 2 ? [0.5, 0.25, 0.25] : [0.25, 0.4, 0.25] }, Material: { Enum: i % 3 ? "Wood" : "Metal" } }))), ["model-flat-values"]);
+    assert.deepEqual(lookCodes(row(7, () => ({}))), [], "under eight parts the look rules stay quiet");
 
     const heavy = compileModel3d({
       name: "HeavyModel",

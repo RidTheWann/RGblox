@@ -10,7 +10,7 @@ import { ANIM_GENERATOR_NAMES, ANIM_PACK_NAMES, generateClip } from "../src/core
 import { compileAnim, compileAnimGraph } from "../src/core/anim-build.ts";
 import { compileClip, type ClipSpec } from "../src/core/anim.ts";
 import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
-import { compileVfx, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
+import { compileVfx, VFX_LOOK_RULES, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
 import { FLIPBOOK_GRID, GEN_TEXTURE_NAMES, generatedTextures, recordTexture, renderTextureSet, renderTextureSheet } from "../src/core/vfx-textures.ts";
 import { SFX_PRESET_NAMES } from "../src/core/sfx.ts";
 import type { ToolResult } from "../src/tools/context.ts";
@@ -680,13 +680,45 @@ describe("vfx_build: eight presets, wind-following weather, projectiles (ADR-015
   });
 
   it("QA flags squash against VelocityParallel and wind without drag; flipbooks can blend frames", () => {
+    // One-emitter fixtures also draw the look rules (ADR-039); these cases check the technical rules only.
+    const tech = (qa: { issues: Array<{ code: string }> }): string[] => qa.issues.map((i) => i.code).filter((c) => !VFX_LOOK_RULES.includes(c));
     const sq = compileVfx({ name: "Streak", loop: true, emitters: [{ name: "Streak", rate: 5, orientation: "VelocityParallel", squash: 2 }] });
-    assert.deepEqual(sq.qa.issues.map((i) => i.code), ["squash-orientation"]);
+    assert.deepEqual(tech(sq.qa), ["squash-orientation"]);
     const wind = compileVfx({ name: "Drift", loop: true, emitters: [{ name: "Drift", rate: 5, windAffectsDrag: true }] });
-    assert.deepEqual(wind.qa.issues.map((i) => i.code), ["wind-without-drag"]);
+    assert.deepEqual(tech(wind.qa), ["wind-without-drag"]);
     const flip = compileVfx({ name: "Flip", loop: true, emitters: [{ name: "Flip", rate: 5, flipbook: { layout: "Grid4x4", blend: true } }] });
     assert.equal(particlesOf(flip.model)[0]!.properties?.FlipbookBlendFrames, true);
-    assert.deepEqual(flip.qa.issues, []);
+    assert.deepEqual(tech(flip.qa), []);
+  });
+
+  it("look rules (ADR-039): a placeholder effect is not grade A, a crafted one is, and each rule fires alone", () => {
+    const codes = (spec: Parameters<typeof compileVfx>[0]): string[] => compileVfx(spec).qa.issues.map((i) => i.code).sort();
+    // The slop: one grey sticker that pops in on frame 0 and blinks out.
+    const slop = compileVfx({ name: "Slop", duration: 1, emitters: [{ name: "Blob", burst: 10, rate: 0, lifetime: [1, 1], speed: [5, 5], size: 1, transparency: 0, color: "#888888" }], timeline: [{ t: 0, type: "burst", target: "Blob" }] });
+    assert.notEqual(slop.qa.grade, "A");
+    assert.deepEqual(slop.qa.issues.map((i) => i.code).sort(), ["vfx-pop-out", "vfx-single-beat", "vfx-static-particle", "vfx-thin-layering"]);
+    // Three staged layers with a hot core, curves, fades and ranges: clean.
+    type Spec = Parameters<typeof compileVfx>[0];
+    const layer = (name: string, color: string): NonNullable<Spec["emitters"]>[number] => ({ name, burst: 8, rate: 0, lifetime: [0.4, 0.7], speed: [4, 9], size: [[0, 0.5], [1, 0]], color });
+    const good: Spec = {
+      name: "Good",
+      duration: 1,
+      emitters: [layer("Core", "#ffffff"), layer("Body", "#ff7a1a"), layer("Smoke", "#3a2a22")],
+      timeline: [{ t: 0, type: "burst", target: "Core" }, { t: 0.05, type: "burst", target: "Body" }, { t: 0.15, type: "burst", target: "Smoke" }],
+    };
+    assert.deepEqual(codes(good), []);
+    assert.equal(compileVfx(good).qa.grade, "A");
+    // Each rule alone.
+    const em = good.emitters!;
+    assert.deepEqual(codes({ ...good, emitters: em.slice(0, 2), timeline: good.timeline!.slice(0, 2) }), ["vfx-thin-layering"]);
+    assert.deepEqual(codes({ ...good, timeline: good.timeline!.map((ev) => ({ ...ev, t: 0 })) }), ["vfx-single-beat"]);
+    assert.deepEqual(codes({ ...good, emitters: em.map((e) => ({ ...e, color: "#ff7a1a" })) }), ["vfx-flat-colour"]);
+    assert.deepEqual(codes({ ...good, emitters: em.map((e) => ({ ...e, lifetime: [0.5, 0.5] as [number, number], speed: [6, 6] as [number, number] })) }), ["vfx-no-variation"]);
+    assert.deepEqual(codes({ ...good, emitters: [{ ...em[0]!, size: [[0, 0.5], [1, 0.5]], transparency: [[0, 0], [1, 0.2]] }, ...em.slice(1)] }), ["vfx-pop-out"]);
+    assert.deepEqual(codes({ ...good, emitters: [{ ...em[0]!, size: 0.5, transparency: 0.2 }, ...em.slice(1)] }), ["vfx-pop-out", "vfx-static-particle"]);
+    // Unset transparency fades over the last fifth, so a default emitter never blinks out.
+    const plain = particlesOf(compileVfx({ name: "Plain", loop: true, emitters: [{ name: "P", rate: 5 }] }).model)[0]!;
+    assert.deepEqual((plain.properties?.Transparency as { NumberSequence: { keypoints: Array<{ value: number }> } }).NumberSequence.keypoints.map((k) => k.value), [0, 0, 1]);
   });
 
   it("VfxPlayer._projectileStep moves toward the target, arcs, and reports arrival", { skip: luneBin() ? false : "lune not found" }, () => {
