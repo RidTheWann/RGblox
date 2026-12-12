@@ -732,7 +732,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: z.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: z.array(z.string()).optional().describe("mode=icons: icon names to render (default the 64 core icons; name extended ones to add them)."),
-        icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_finish: z.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower), pack (the owner's icon pack style; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: z.union([z.literal(ICON_CELLS[0]), z.literal(ICON_CELLS[1]), z.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
         icon_ink: z.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
         icon_colors: z

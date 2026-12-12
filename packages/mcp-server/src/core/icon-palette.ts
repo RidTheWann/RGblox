@@ -1,6 +1,7 @@
 import { isPlainObject } from "../util/json.ts";
 import type { IconFinish } from "./icon-atlas.ts";
 import { ICON_MODELS } from "./icon-models.ts";
+import { hasPackDesign } from "./icon-pack.ts";
 import { ICONS, isIconName, type IconColors } from "./icons.ts";
 
 // Icon palette (ADR-022): the colours an icon atlas is rendered with. `ink` paints system icons (and every icon in the
@@ -115,12 +116,14 @@ function rolesOfModel(name: string): ReadonlySet<IconColorRole> | undefined {
 /**
  * The colour roles that can change an icon's cell in a finish. Silhouette and duotone draw from the ink alone; system
  * icons take one colour (`base`, else the ink); the 3d and render finishes leave out shading layers (their light does
- * that); hand-built render models read whichever roles their materials use.
+ * that); hand-built render models read whichever roles their materials use. In the pack finish, an icon the pack draws
+ * keeps the pack's own colours (no role), and every other icon reads all its roles.
  */
 export function iconRolesUsed(name: string, finish: IconFinish): ReadonlySet<IconColorRole> {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
   if (finish === "silhouette" || finish === "duotone") return new Set();
+  if (finish === "pack" && hasPackDesign(name)) return new Set();
   if (def.kind === "system") return new Set(["base"]);
   if (finish === "render") {
     const model = rolesOfModel(name);
@@ -137,12 +140,14 @@ export function iconRolesUsed(name: string, finish: IconFinish): ReadonlySet<Ico
 
 /**
  * Whether the ink can change an icon's cell in a finish: always in silhouette and duotone; for system icons unless a
- * `base` colour replaces it, though the 3d, outlined, chunky and sticker rims still pick dark or white by the ink.
+ * `base` colour replaces it, though the 3d, outlined, chunky and sticker rims still pick dark or white by the ink. The pack
+ * finish's outline is always navy, and the icons the pack draws keep their own colours.
  */
 export function iconUsesInk(name: string, finish: IconFinish, colors?: Partial<IconColors>): boolean {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
   if (finish === "silhouette" || finish === "duotone") return true;
+  if (finish === "pack") return def.kind === "system" && !hasPackDesign(name) && colors?.base === undefined;
   if (def.kind !== "system") return false;
   if (colors?.base === undefined) return true;
   return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
@@ -163,7 +168,9 @@ export function paletteNotes(palette: IconPalette, icons: readonly string[], fin
     const why =
       finish === "silhouette" || finish === "duotone"
         ? `the ${finish} finish draws every icon in the ink`
-        : ICONS[name]!.kind === "system"
+        : finish === "pack" && used.size === 0
+          ? `the pack finish draws ${name} in the pack's own colours`
+          : ICONS[name]!.kind === "system"
           ? "system icons take one colour (base, else the ink)"
           : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
     notes.push(`colors.${name}: ${idle.join(", ")} ${idle.length === 1 ? "has" : "have"} no effect: ${why}`);

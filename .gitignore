@@ -5,3 +5,5 @@ node_modules/
 coverage/
 packages/*/build/
 plugins/rgblox/evals/results/
+tools/icon-pack/out/
+__pycache__/

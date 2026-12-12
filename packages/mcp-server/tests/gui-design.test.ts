@@ -416,7 +416,7 @@ describe("icon atlas", () => {
   });
 
   it("supports every finish and cell size, and cuts knocks out as transparent pixels", () => {
-    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"]);
+    assert.deepEqual([...ICON_FINISHES], ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render", "pack"]);
     for (const finish of ICON_FINISHES) {
       for (const cell of [64, 96, 128]) {
         const a = renderIconAtlas({ icons: ["info", "coin", "skull"], finish, cell });

@@ -74,6 +74,7 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 | `silhouette` | one colour (white by default), inner details cut out |
 | `duotone` | two tones of one colour |
 | `render` | an offline 3D render: content icons as modelled objects seen from above and a little to the right, studio light, soft shading and materials, no outline; system icons as grey bevelled shapes that still tint. A new sheet takes seconds to render; cells already drawn are reused |
+| `pack` | the owner's icon pack style: thick navy outline, faceted warm bevel, diagonal sheen, a slab toward the lower left, each icon filling its cell. Icons the pack draws keep its own colours (no palette, no tint); the others are RGblox drawings in the same style and take the palette. Slower to render the first time |
 
 Atlas steps:
 

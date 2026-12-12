@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { ICON_FINISHES, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
+import { hasPackDesign } from "../src/core/icon-pack.ts";
 import { iconRolesUsed, iconUsesInk, normalizeHex, paletteNotes, parseIconPalette } from "../src/core/icon-palette.ts";
 import { CONTENT_ICON_NAMES, ICONS, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
 import { toRgba8 } from "../src/core/raster.ts";
@@ -64,10 +65,12 @@ describe("icon palette: what each finish uses", () => {
       const def = ICONS[name]!;
       for (const finish of ICON_FINISHES) {
         const roles = iconRolesUsed(name, finish);
-        if (finish === "silhouette" || finish === "duotone") assert.deepEqual([...roles], [], `${name} ${finish}`);
+        // The pack finish draws the icons its own drawings cover in their own colours (ADR-042).
+        const own = finish === "pack" && hasPackDesign(name);
+        if (finish === "silhouette" || finish === "duotone" || own) assert.deepEqual([...roles], [], `${name} ${finish}`);
         else if (def.kind === "system") assert.deepEqual([...roles], ["base"], `${name} ${finish}`);
         else assert.ok(roles.size > 0, `${name} ${finish}`);
-        assert.equal(iconUsesInk(name, finish), def.kind === "system" || finish === "silhouette" || finish === "duotone", `${name} ${finish}`);
+        assert.equal(iconUsesInk(name, finish), (def.kind === "system" && !own) || finish === "silhouette" || finish === "duotone", `${name} ${finish}`);
       }
     }
   });
