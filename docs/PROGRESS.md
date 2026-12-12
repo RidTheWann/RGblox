@@ -294,6 +294,14 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [ ] Critic and judge eval runs with a model
 - [ ] Studio look of the reworked cyber-city and desert-canyon zones
 
+## Phase 23: the owner's icon pack (ADR-042)
+
+- [x] Option 3: the `pack` finish, a TypeScript port of `build_pd_icons.py`, held to the Python cells by fixtures
+- [x] Option 2: `scripts/icon-pack-import.mjs` copies the script's sheets into an atlas byte for byte
+- [x] Pack goldens recorded after review; every other finish's cells unchanged
+- [ ] Owner's choice between options 2 and 3, and removal of the other
+- [ ] Studio look of a `pack` atlas at phone size
+
 ## Readiness gate
 
 - [x] All P0 items done

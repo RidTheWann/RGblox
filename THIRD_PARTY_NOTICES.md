@@ -45,6 +45,12 @@ shipped in the plugin.
 
 Test-only code (`packages/mcp-server/mock-studio`, `tests/`) is not part of the plugin.
 
+## Font outlines
+
+`packages/mcp-server/src/core/icon-pack-designs.ts` (ADR-042) holds the outlines of two glyphs, `$` and `?`, from
+Inter Display Black (Copyright 2020 The Inter Project Authors, SIL Open Font License 1.1), baked into icon drawings
+by `tools/icon-pack/export_rgblox.py`. No font file is shipped.
+
 ## Specifications and documentation consulted
 
 - Roblox Creator Docs (`Roblox/creator-docs`): prose under CC-BY-4.0, code samples under MIT (per that repository's

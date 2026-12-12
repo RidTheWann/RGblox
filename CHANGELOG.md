@@ -24,6 +24,10 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   and desert-canyon zones and the sit clip are reworked so every recipe still grades A. Six read-only critics
   (`model-critic`, `world-critic`, `ui-critic`, `anim-critic`, `vfx-critic`, `sound-critic`) replace the unreleased
   `art-director`, and `qa-judge` approves a result only when its re-run QA is A and its critic said PASS.
+- **The owner's icon pack, two ways** ([ADR-042](docs/adr/ADR-042-owner-icon-pack-finish-and-import.md)): the
+  Python pipeline in `tools/icon-pack/` is now the tenth icon finish, `pack`, ported to TypeScript (thick navy
+  outline, faceted warm bevel, sheen, slab), which draws all 246 icons; `scripts/icon-pack-import.mjs` instead copies
+  the script's own 128 px sheets into an atlas. Both are under evaluation; one will be removed.
 
 ## 0.5.0 (2026-12-09)
 
