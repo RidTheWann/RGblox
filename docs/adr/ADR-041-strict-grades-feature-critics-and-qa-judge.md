@@ -151,5 +151,7 @@ Focused tests have a failing and a passing case for each new rule:
   - the always-loaded agent descriptions grow from 3,196 to 4,996 bytes;
   - `rules/AGENTS.md` grows from 2,845 to 3,405 bytes, for rule 9;
   - the fixed context grows from 51,738 to 54,098 bytes (+4.6 %).
+  - The `inspect` task keeps `main`'s 4,428-byte read budget: `project_inspect` reports the absolute path of the `rojo`
+    binary, so its size depends on the machine. A budget recorded where that path is shorter failed CI by 2 bytes.
 - A judge approval is offline. Looks, motion and sound stay unverified until the owner checks them in Studio
   (`docs/VERIFY-ON-DESKTOP.md`). The critics and the judge have not been run in an eval with a model yet.

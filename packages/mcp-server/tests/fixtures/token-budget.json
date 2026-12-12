@@ -82,9 +82,9 @@
     "inspect": {
       "calls": 2,
       "written_bytes": 56,
-      "read_bytes": 4417,
+      "read_bytes": 4428,
       "image_tokens_estimate": 0,
-      "context_bytes": 170725
+      "context_bytes": 170736
     },
     "skill-load": {
       "calls": 2,
