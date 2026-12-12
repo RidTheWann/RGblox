@@ -3032,11 +3032,16 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
     });
   }
 
+  // The ground for the floating rule: where the untilted parts stand. A tilted rock sunk into the ground reaches below
+  // it with a corner, and measured from that corner every prop resting on the ground would float (ADR-041). A sunk
+  // corner reaches at most a stud down, so the ground never rises more than that above the lowest point.
+  const untilted = parts.filter((p) => p.mat[1].every((v) => Math.abs(v) < 1e-3 || Math.abs(v) > 1 - 1e-3));
+  const ground = untilted.length ? Math.min(minY + 1, ...untilted.map((p) => p.aabb.min[1])) : minY;
   // Check z-fighting (coplanar AABB faces within 0.005 studs & 2D overlap > 0.01) & floating parts.
   const zCheckLimit = Math.min(parts.length, 400);
   for (let i = 0; i < zCheckLimit; i++) {
     const a = parts[i]!;
-    let touchesAny = a.aabb.min[1] <= minY + 0.1;
+    let touchesAny = a.aabb.min[1] <= ground + 0.1;
     for (let j = 0; j < parts.length; j++) {
       if (i === j) continue;
       const b = parts[j]!;
@@ -3074,7 +3079,7 @@ export function analyzeModel3d(model: RojoModelNode): Model3dQA {
         }
       }
     }
-    if (parts.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
+    if (parts.length > 1 && !touchesAny && a.aabb.min[1] > ground + 0.1) {
       issues.push({
         severity: "warning",
         code: "floating-part",

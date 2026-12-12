@@ -1,6 +1,8 @@
 # ADR-039: Look rules, offline previews and an art-director agent
 
 - Status: accepted. Everything below is tested offline. How any result looks in Studio is unverified.
+- Superseded in part by ADR-041 (2026-12-12): the `art-director` agent is replaced by one critic agent per feature and
+  a `qa-judge`, and the one-warning-is-a-B grade now covers GUI, world, animation and SFX as well.
 - Date: 2026-12-12
 - Decided by: maintainer, on three requests from the owner (RidTheWann) on 2026-12-12:
   - make the 3D modelling and VFX much better, using Blender to make the results professional;

@@ -641,7 +641,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       }
       const p = openProject(ctx, a.project_dir as string | undefined);
       const rootAbs = resolve(p.root);
-      // mode=preview (ADR-039): an offline picture of the model, for the art-director agent or a person to look at.
+      // mode=preview (ADR-039): an offline picture of the model, for the model-critic agent or a person to look at.
       const preview = (model: RojoModelNode, label: string, qa: Model3dQA): ToolResult => {
         const r = renderModelPreview(model);
         const res = ok(`Preview ${label}: ${r.parts} part(s) drawn, views ${r.views.join(", ")}.`, {
@@ -717,7 +717,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 21-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
@@ -853,7 +853,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "world_build",
     {
-      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 10-rule World QA, inspect worlds, or list presets.",
+      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 11-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
@@ -1004,7 +1004,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "anim_build",
     {
-      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       inputSchema: animBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -1024,7 +1024,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "sfx_build",
     {
-      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 17-rule SFX QA. Dry run unless write=true.",
       inputSchema: sfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

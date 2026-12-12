@@ -1623,7 +1623,7 @@ export function readGlb(buf: Uint8Array): { json: Record<string, unknown>; trian
   return { json: json as Record<string, unknown>, triangles, vertices, attributes: [...attributes].sort() };
 }
 
-/** QA grade shared with world, GUI and VFX QA: 100 - 20 per error - 10 per warning. */
+/** QA grade shared with world, GUI, VFX, animation and SFX QA: 100 - 20 per error - 11 per warning (ADR-039, ADR-041). */
 export function gradeOf(issues: Array<{ severity: "error" | "warning" }>): { score: number; grade: "A" | "B" | "C" | "D" | "F" } {
   const errs = issues.filter((i) => i.severity === "error").length;
   // A means no issue at all (ADR-039): one warning scores 89, a B.

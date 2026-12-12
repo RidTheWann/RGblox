@@ -1119,7 +1119,7 @@ describe("icons in gui_build", () => {
     assert.equal(missing.length, 1, JSON.stringify(native.qa.issues));
     assert.match(missing[0]!.message, /coin, gem/);
     assert.match(missing[0]!.message, /mode=icons/);
-    assert.equal(native.qa.score, 95);
+    assert.equal(native.qa.score, 100, "a pending upload is listed but costs nothing (ADR-041)");
     assert.equal(findNode(native.model, "CoinIcon")!.className, "Frame");
 
     const uploaded = compileGui(bp, { atlas: uploadedManifest });
@@ -1420,6 +1420,34 @@ describe("anti-slop QA rules", () => {
       children: [label("A", family("Bangers")), label("B", family("Creepster")), label("C", { Font: { Enum: "Oswald" } }), label("D", { Font: "Merriweather" })],
     };
     assert.equal(analyzeGui(handMade).issues.filter((i) => i.code === "font-overload").length, 1, "reads FontFace and legacy Font");
+  });
+
+  it("look rules: unstyled Roblox defaults and one-brightness surfaces grade B (ADR-041)", () => {
+    const frame = (name: string, props: Record<string, unknown> = {}): RojoModelNode => ({ name, className: "Frame", properties: { Size: { UDim2: [[0.2, 0], [0.1, 0]] }, ...props } });
+    const fill = (rgb: [number, number, number]) => ({ BackgroundColor3: { Color3: rgb } });
+    const screen = (children: RojoModelNode[]): RojoModelNode => ({ name: "Hand", className: "ScreenGui", properties: { ZIndexBehavior: { Enum: "Sibling" } }, children });
+    const grey = analyzeGui(screen([frame("Plain"), { name: "Title", className: "TextLabel", properties: { Text: "Shop", BackgroundTransparency: 1 } }]));
+    assert.equal(at({ qa: grey } as never, "gui-default-style").length, 1);
+    assert.match(grey.issues.find((i) => i.code === "gui-default-style")!.message, /2 node\(s\).*Plain, Title/);
+    assert.equal(grey.grade, "B");
+    const flat = analyzeGui(screen(Array.from({ length: 6 }, (_, i) => frame(`F${i}`, fill([0.2, 0.2, 0.21])))));
+    assert.deepEqual(flat.issues.map((i) => i.code), ["gui-flat-surfaces"]);
+    const layered = analyzeGui(screen([0.1, 0.15, 0.2, 0.25, 0.3, 0.8].map((v, i) => frame(`L${i}`, fill([v, v, v])))));
+    assert.deepEqual(layered.issues, []);
+    // An empty-text button keeps no font to style; a transparent frame shows no fill.
+    const quiet = analyzeGui(screen([{ name: "Hit", className: "TextButton", properties: { Text: "", ...fill([0.2, 0.6, 0.3]) } }, frame("Glass", { BackgroundTransparency: 1 })]));
+    assert.deepEqual(quiet.issues.filter((i) => i.code.startsWith("gui-")), []);
+  });
+
+  it("high-gui-count counts one design view layer at a time, and every other layer in full (ADR-041)", () => {
+    const labels = (n: number): RojoModelNode[] => Array.from({ length: n }, (_, i) => ({ name: `T${i}`, className: "TextLabel", properties: { Text: "x", BackgroundTransparency: 1 } }));
+    const layer = (name: string, n: number, viewports?: string): RojoModelNode => ({ name, className: "Frame", properties: { BackgroundTransparency: 1 }, ...(viewports ? { attributes: { RGbloxViewports: viewports } } : {}), children: labels(n) });
+    const screen = (children: RojoModelNode[]): RojoModelNode => ({ name: "Hud", className: "ScreenGui", children });
+    const codes = (m: RojoModelNode) => analyzeGui(m).issues.filter((i) => i.code === "high-gui-count");
+    assert.deepEqual(codes(screen([layer("Desktop", 100, "desktop"), layer("Phone", 100, "phone")])), [], "device frames are alternatives");
+    const plain = codes(screen([layer("Desktop", 100), layer("Phone", 100)]));
+    assert.match(plain[0]!.message, /^202 GuiObjects on screen at once/, "plain panels all count");
+    assert.equal(codes(screen([layer("Desktop", 160, "desktop"), layer("Phone", 10, "phone")])).length, 1, "the largest view still counts");
   });
 
   it("warns when a rounded child is as round as its rounded parent, and skips pills, scale corners and square parents", () => {

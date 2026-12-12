@@ -775,7 +775,8 @@ describe("GUI engine (gui_build) and UX QA", () => {
           nineSlice: { image: "rbxassetid://999888", sliceCenter: [16, 16, 48, 48], sliceScale: 0.75 },
           children: [
             { kind: "header", name: "Hdr", pos: [0.5, 0.03], size: [0.94, 0.14], anchor: [0.5, 0], title: "FORGE KIT" },
-            { kind: "currency", name: "Gold", pos: [0.04, 0.2], size: [0.32, 0.12], amount: "500" },
+            // Big enough that its add button meets the 28 px phone touch target (one warning is a B, ADR-041).
+            { kind: "currency", name: "Gold", pos: [0.04, 0.2], size: [0.42, 0.14], amount: "500" },
             { kind: "bar", name: "Mana", pos: [0.04, 0.35], size: [0.4, 0.1], value: 60, max: 100 },
             { kind: "input", name: "Search", pos: [0.5, 0.2], size: [0.46, 0.12], placeholder: "Filter..." },
             { kind: "viewport", name: "ModelView", pos: [0.04, 0.48], size: [0.24, 0.36] },
@@ -1185,6 +1186,27 @@ describe("World building engine (world_build) & 3D micro-detailing", () => {
     const qa2 = analyzeWorld(cluttered);
     assert.ok(qa2.issues.some((i) => i.code === "spawn-clutter"));
     assert.ok(qa2.issues.some((i) => i.code === "excessive-world-parts"));
+  });
+
+  it("grades every zone with the model QA, measuring the ground where untilted parts stand (ADR-041)", () => {
+    const rocks = (extra: Array<Record<string, unknown>>) =>
+      compileModel3d({
+        name: "Rocks",
+        parts: [
+          { kind: "boulder", name: "Big", pos: [0, 0, 0], size: [5, 3, 4], seed: 1 },
+          { kind: "part", name: "Pebble", size: [1, 1, 1], pos: [10, 0.5, 0], color: "stone", material: "Rock" },
+          ...extra,
+        ],
+      } as never);
+    // The boulder's tilted lobes reach below the ground with a corner; the pebble beside it rests on the ground.
+    assert.deepEqual(rocks([]).qa.issues.map((i) => i.code), []);
+    const kite = rocks([{ kind: "part", name: "Kite", size: [1, 1, 1], pos: [-8, 3, 0], color: "stone", material: "Rock" }]);
+    assert.deepEqual(kite.qa.issues.map((i) => i.code), ["floating-part"]);
+    const world = analyzeWorld({ name: "W", className: "Model", children: [{ ...kite.model, name: "Yard" }] });
+    const zone = world.issues.filter((i) => i.code === "zone-model-qa");
+    assert.equal(zone.length, 1);
+    assert.equal(zone[0]!.target, "Yard");
+    assert.match(zone[0]!.message, /fails model QA \(floating-part\)/);
   });
 
   it("compiles w: and /world shorthands to world-lighting skill", () => {

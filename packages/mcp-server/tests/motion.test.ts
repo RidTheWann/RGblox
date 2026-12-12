@@ -194,6 +194,8 @@ describe("anim engine", () => {
         },
       ],
       ["priority-mismatch", { name: "Walk", priority: "Action", keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [5, 0, 0] } } }] }],
+      ["barely-moves", { name: "Frozen", keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [1, 0, 0] } } }] }],
+      ["single-limb-motion", { name: "Swing", category: "combat", priority: "Action", keyframes: [{ t: 0, poses: { "upperArm.R": { rot: [0, 0, 0] } } }, { t: 0.4, poses: { "upperArm.R": { rot: [80, 0, 0] } } }] }],
       ["keyframe-bloat", { name: "Dense", keyframes: Array.from({ length: 300 }, (_, i) => ({ t: i / 100, poses: { head: { rot: [Math.sin(i / 10) * 10, 0, 0] as [number, number, number] } } })) }],
     ];
     for (const [code, spec] of cases) {
@@ -201,6 +203,11 @@ describe("anim engine", () => {
       assert.ok(codes(res.qa.issues).includes(code), `${code}: got ${codes(res.qa.issues).join(",")}`);
     }
     assert.equal(analyzeAnimation({ name: "Empty", className: "KeyframeSequence" }).issues[0]!.code, "too-few-keyframes");
+    // A held guard counts every posed joint, so its tremble is not "one limb"; one warning is a B (ADR-041).
+    const guard = compileClip({ rig: "R15", name: "Guard", category: "combat", priority: "Action", loop: true, keyframes: [0, 0.5].map((t) => ({ t, poses: { chest: { rot: [-10, 0, 0] as [number, number, number] }, "upperArm.R": { rot: [80 + t * 4, 0, 0] as [number, number, number] }, "upperArm.L": { rot: [80, 0, 0] as [number, number, number] }, "upperLeg.R": { rot: [-10, 0, 0] as [number, number, number] } } })).concat([{ t: 1, poses: { chest: { rot: [-10, 0, 0] }, "upperArm.R": { rot: [80, 0, 0] }, "upperArm.L": { rot: [80, 0, 0] }, "upperLeg.R": { rot: [-10, 0, 0] } } }]) });
+    assert.ok(!codes(guard.qa.issues).includes("single-limb-motion"), codes(guard.qa.issues).join(","));
+    const swing = compileClip({ rig: "R15", name: "Frozen", keyframes: [{ t: 0, poses: rest }, { t: 1, poses: { head: { rot: [1, 0, 0] } } }] });
+    assert.deepEqual([swing.qa.issues.length, swing.qa.score], [1, 89]);
   });
 
   it("emits graph configs, drivers and IK drivers that name every clip they need", () => {

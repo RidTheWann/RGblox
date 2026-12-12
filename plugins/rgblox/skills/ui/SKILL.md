@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Use whenever you create, change or review Roblox game UI, including small edits to an existing menu script - HUDs, main and pause menus, shops, inventories, gachas, battle passes, settings, game icons or an icon atlas, gamepad navigation, restyles (pixel-art, chunky, sticker), brand colours and fonts, or menus that look generic or AI-made. It runs RGblox's `gui_build` (10 themes, 10 styles, 12 palettes or one from the game's colours, 17 screen templates, 246 original icons drawn natively or as one uploaded 3D atlas, 9-slice, UI juice, a Luau tween controller with modal and gamepad focus, `.model.json` or `--!strict` Luau) and a 19-rule WCAG + viewport + anti-slop UX QA graded A-F, no emoji. Not for a whole interface planned with its assets and checked against a reference (`rgblox:game-ui-pipeline`), 3D models (`rgblox:modeling-3d`), world lighting (`rgblox:world-lighting`), UI sounds (`rgblox:sfx`), Studio plugin widgets, animation, particle VFX (`rgblox:animation`, `rgblox:vfx`), or non-UI gameplay logic.
+description: Use whenever you create, change or review Roblox game UI, including small edits to an existing menu script - HUDs, main and pause menus, shops, inventories, gachas, battle passes, settings, game icons or an icon atlas, gamepad navigation, restyles (pixel-art, chunky, sticker), brand colours and fonts, or menus that look generic or AI-made. It runs RGblox's `gui_build` (10 themes, 10 styles, 12 palettes or one from the game's colours, 17 screen templates, 246 original icons drawn natively or as one uploaded 3D atlas, 9-slice, UI juice, a Luau tween controller with modal and gamepad focus, `.model.json` or `--!strict` Luau) and a 21-rule WCAG + viewport + anti-slop UX QA graded A-F, no emoji. Not for a whole interface planned with its assets and checked against a reference (`rgblox:game-ui-pipeline`), 3D models (`rgblox:modeling-3d`), world lighting (`rgblox:world-lighting`), UI sounds (`rgblox:sfx`), Studio plugin widgets, animation, particle VFX (`rgblox:animation`, `rgblox:vfx`), or non-UI gameplay logic.
 allowed-tools: mcp__plugin_rgblox_rgblox__gui_build mcp__plugin_rgblox_rgblox__project_inspect mcp__plugin_rgblox_rgblox__project_validate mcp__plugin_rgblox_rgblox__studio_diff Read Glob
 ---
 
@@ -20,9 +20,12 @@ Check UI APIs with `rgblox:luau-core`; UI APIs (layouts, styling, text, input) c
 5. **Optional 9-Slice Image Skinning**: when importing raster artwork (e.g., from ForgeGUI), set `nineSlice: { image, sliceCenter, sliceScale }` so `ScaleType = Slice` keeps beveled corners crisp (`references/nine-slice-and-qa.md`).
 6. **Dry-run UX QA Gate (`write: false`)**:
    - Require `score >= 90` (`grade: "A"`), `0` errors (`pixel-size-root`, `nine-slice-missing-center`, `emoji-text`), zero WCAG `low-contrast-text` issues, no `unknown-icon` (fix the name it suggests), and phone targets `>= 28px`. `icon-atlas-missing` stays until the atlas is uploaded.
-   - Clear every anti-slop warning: `placeholder-copy` (write the game's own words), `text-glyph-button` (use `icon`), `font-overload` (`font: "display"` or `"body"`) and `radius-nesting`.
+   - Clear every anti-slop warning: `placeholder-copy` (write the game's own words), `text-glyph-button` (use `icon`), `font-overload` (`font: "display"` or `"body"`), `radius-nesting`, `gui-default-style` and `gui-flat-surfaces`. One warning
+     grades B (ADR-041); `icon-atlas-missing`, the pending upload, is listed but costs nothing.
    - A dry run returns the grade, QA issues and counts, not the compiled tree (a Luau dry run also reports `luau_lines`); `write: true` writes every part.
 7. **Write, push & check visually**:
+   - Before calling a screen done or pushing it, ask the `rgblox:ui-critic` agent, then `rgblox:qa-judge` with its
+     report; fix and repeat while the judge says BLOCKED.
    - Call `gui_build` with `write: true` (`.model.json` or `--!strict` Luau builder) + `screen_capture` playtest verification.
    - Report only what was proven: a written screen with a clean dry run is implemented, not tested; it is tested once a playtest that clicks through it passes (`verify_playtest`, `rgblox:playtest-qa`), and verified only when the owner has seen it in Studio on their devices and accepted it.
 

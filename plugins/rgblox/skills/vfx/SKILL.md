@@ -150,7 +150,7 @@ red accent, for bright scenes.
 
 Score: 100 minus 20 per error and 11 per warning, so grade `A` means no issue at all (ADR-039); ship grade `A`. The
 last six are look rules: they catch effects that are valid but read as one flat blob. A grade is not a look: show the
-`mode="preview"` frames, and for a second opinion ask the `rgblox:art-director` agent, which looks at the pictures. `mode="inspect"` re-checks a `.model.json`.
+`mode="preview"` frames, and for a second opinion ask the `rgblox:vfx-critic` agent, which looks at the pictures, then the `rgblox:qa-judge`. `mode="inspect"` re-checks a `.model.json`.
 The peak follows the timeline: bursts at different times add while their particles live, `every` repeats in loops,
 and rate emitters count only while enabled. `peakByQuality` gives it per tier.
 

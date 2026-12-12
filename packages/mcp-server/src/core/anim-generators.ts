@@ -774,8 +774,9 @@ function sit(): RawClip {
   return {
     keyframes: cycle(3.0, 6, (p) => ({
       root: { rot: [0, 0, 0], pos: [0, 0, 0] },
-      chest: rot(-4 + 1.5 * S(p)),
-      head: rot(2 - S(p)),
+      // Breathing big enough to read (2.5 deg chest, the head settling against it), not a frozen seat.
+      chest: rot(-4 + 2.5 * S(p)),
+      head: rot(2 - 1.5 * S(p)),
       "upperLeg.R": rot(90, 0, 6),
       "upperLeg.L": rot(90, 0, -6),
       "lowerLeg.R": rot(-90),

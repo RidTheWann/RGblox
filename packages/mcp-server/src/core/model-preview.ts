@@ -5,7 +5,7 @@ import { custom, zones, type Solid } from "./sdf3.ts";
 
 // Offline preview of a part-built model (ADR-039): every visible BasePart becomes a signed-distance shape placed by its
 // CFrame, and the icon renderer (ADR-019) draws the whole model from four views on a grey backdrop, so a reviewer (the
-// art-director agent or a person) can look at the result without Studio. A spatial grid keeps models of hundreds of
+// model-critic agent or a person) can look at the result without Studio. A spatial grid keeps models of hundreds of
 // parts quick. It is a look check, not Studio: no decals, textures, particles, lights, terrain or real mesh surfaces.
 
 /** The four views in sheet order (left to right, top to bottom). Roblox's front is -Z, the renderer's yaw 0 is +Z. */

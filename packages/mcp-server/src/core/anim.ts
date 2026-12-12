@@ -698,6 +698,30 @@ export function analyzeAnimation(
     add("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
   }
 
+  // Look rules (ADR-041). A clip whose joints barely turn reads as a still frame; a full-body action that moves one or
+  // two joints reads as a puppet, because a body balances every swing with the torso and the opposite limbs.
+  const swing = new Map<string, number>();
+  if (keys.length >= 2) {
+    const base = keys[0]!;
+    for (const k of keys) {
+      for (const [p, v] of k.parts) {
+        const b = base.parts.get(p);
+        if (!b || v.weight === 0) continue;
+        const moved = Math.max(rotationAngle(b.m, v.m), Math.max(...v.pos.map((x, i) => Math.abs(x - b.pos[i]!))) * 60);
+        swing.set(p, Math.max(swing.get(p) ?? 0, moved));
+      }
+    }
+    const most = Math.max(0, ...swing.values());
+    if (length > 0 && most < 2) add("warning", "barely-moves", name, `No joint turns more than ${r4(most)} deg; the clip reads as a still pose. Even an idle needs 3-6 deg of breathing in the chest and head.`);
+  }
+  const fullBody = rig?.type === "R15" && !/idle|sit|pose|emote|wave|point|look|breath/i.test(name) && (category === "combat" || /walk|run|sprint|jump|attack|slash|punch|kick|swing|strike|throw|dash/i.test(name));
+  // A joint takes part when it moves or is held away from rest (a guard holds its pose and only trembles).
+  const held = (p: string): number => Math.max(0, ...keys.map((k) => { const v = k.parts.get(p); return v && v.weight > 0 ? Math.max(...v.rot.map(Math.abs)) : 0; }));
+  const moving = [...swing.entries()].filter(([p, d]) => d >= 3 || held(p) >= 3).length;
+  if (fullBody && swing.size > 0 && moving > 0 && moving < 3) {
+    add("warning", "single-limb-motion", name, `Only ${moving} joint(s) move in a full-body ${category} clip; let the torso counter-rotate and the other limbs follow through.`);
+  }
+
   const isCombat = category === "combat" || COMBAT_NAME.test(name);
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
@@ -747,7 +771,7 @@ export function analyzeAnimation(
 
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11); // one warning grades B (ADR-041)
   return {
     clip: name,
     rig: rig?.type ?? "custom",

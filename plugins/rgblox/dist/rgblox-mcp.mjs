@@ -49217,10 +49217,12 @@ function analyzeModel3d(model) {
       message: `${parts2.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
     });
   }
+  const untilted = parts2.filter((p) => p.mat[1].every((v) => Math.abs(v) < 1e-3 || Math.abs(v) > 1 - 1e-3));
+  const ground = untilted.length ? Math.min(minY + 1, ...untilted.map((p) => p.aabb.min[1])) : minY;
   const zCheckLimit = Math.min(parts2.length, 400);
   for (let i = 0; i < zCheckLimit; i++) {
     const a = parts2[i];
-    let touchesAny = a.aabb.min[1] <= minY + 0.1;
+    let touchesAny = a.aabb.min[1] <= ground + 0.1;
     for (let j = 0; j < parts2.length; j++) {
       if (i === j) continue;
       const b = parts2[j];
@@ -49253,7 +49255,7 @@ function analyzeModel3d(model) {
         }
       }
     }
-    if (parts2.length > 1 && !touchesAny && a.aabb.min[1] > minY + 0.1) {
+    if (parts2.length > 1 && !touchesAny && a.aabb.min[1] > ground + 0.1) {
       issues.push({
         severity: "warning",
         code: "floating-part",
@@ -49729,7 +49731,9 @@ var GUI_QA_RULES = [
   "placeholder-copy",
   "font-overload",
   "radius-nesting",
-  "text-glyph-button"
+  "text-glyph-button",
+  "gui-default-style",
+  "gui-flat-surfaces"
 ];
 var MAX_GUI_NODES = 600;
 function round42(n2) {
@@ -52317,12 +52321,15 @@ function analyzeGui(model, extra = []) {
       message: `Name contains emoji or pictographic symbols (${rootEmoji.join(" ")}); use plain words (ADR-013)`
     });
   }
-  if (guiObjectCount > 150) {
+  const layerCount = (n2) => (GUI_OBJECT_CLASSES.has(n2.className) ? 1 : 0) + (n2.children ?? []).reduce((a, c) => a + layerCount(c), 0);
+  const views = (model.children ?? []).filter((c) => typeof c.attributes?.RGbloxViewports === "string").map(layerCount);
+  const shownCount = guiObjectCount - views.reduce((a, b) => a + b, 0) + Math.max(0, ...views);
+  if (shownCount > 150) {
     issues.push({
       severity: "warning",
       code: "high-gui-count",
       node: model.name ?? model.className,
-      message: `${guiObjectCount} GuiObjects exceed 150; paginate lists or pool slots`
+      message: `${shownCount} GuiObjects on screen at once exceed 150; paginate lists or pool slots`
     });
   }
   const rootProps = model.properties ?? {};
@@ -52354,6 +52361,8 @@ function analyzeGui(model, extra = []) {
   const rootCount = topGuiChildren.length;
   const families = /* @__PURE__ */ new Set();
   const roundedParents = [];
+  const unstyled = [];
+  const fills = [];
   const walkGui = (n2, path, depth, vpBoxes, rounded) => {
     const props = n2.properties ?? {};
     const children = n2.children ?? [];
@@ -52368,9 +52377,17 @@ function analyzeGui(model, extra = []) {
         });
       }
     }
+    if (GUI_OBJECT_CLASSES.has(n2.className) && n2 !== model && !(typeof props.BackgroundTransparency === "number" && props.BackgroundTransparency >= 0.95)) {
+      const bg = props.BackgroundColor3;
+      const rgb = isPlainObject3(bg) && Array.isArray(bg.Color3) ? bg.Color3 : void 0;
+      if (bg === void 0 || rgb && rgb.every((v, k) => Math.abs(v - [163, 162, 165][k] / 255) < 1 / 255)) unstyled.push(path);
+      else if (rgb) fills.push(0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]);
+    }
     if (TEXT_CLASSES.has(n2.className)) {
       const family = fontFamilyOf(props);
       if (family) families.add(family);
+      const shows = typeof props.Text === "string" && props.Text !== "" || typeof props.PlaceholderText === "string" && props.PlaceholderText !== "";
+      if (shows && (!family || family === "Legacy")) unstyled.push(path);
       for (const [field, value] of [["Text", props.Text], ["PlaceholderText", props.PlaceholderText]]) {
         const text = typeof value === "string" ? stripTags(value) : "";
         if (text && FILLER_COPY.some((re) => re.test(text))) {
@@ -52571,10 +52588,26 @@ function analyzeGui(model, extra = []) {
       message: `${list2.length} font families (${list2.join(", ")}); keep a display and a body font, ${MAX_FONT_FAMILIES} at most (ADR-013)`
     });
   }
+  if (unstyled.length > 0) {
+    issues.push({
+      severity: "warning",
+      code: "gui-default-style",
+      node: unstyled[0],
+      message: `${unstyled.length} node(s) keep Roblox's unstyled defaults (grey fill or the legacy font): ${unstyled.slice(0, 4).join(", ")}${unstyled.length > 4 ? ", ..." : ""}; give them theme colours and fonts so the screen does not read as a placeholder (ADR-041)`
+    });
+  }
+  if (fills.length >= 6 && Math.max(...fills) - Math.min(...fills) < 0.04) {
+    issues.push({
+      severity: "warning",
+      code: "gui-flat-surfaces",
+      node: model.name ?? model.className,
+      message: `All ${fills.length} visible fills are one brightness, so panels, cards and buttons do not separate; layer them (background, surface, raised card, accent action) (ADR-041)`
+    });
+  }
   issues.unshift(...emojiIssues, ...extra);
   const errCount = issues.filter((i) => i.severity === "error").length;
-  const warnCount = issues.filter((i) => i.severity === "warning").length;
-  const score = clamp2(100 - errCount * 15 - warnCount * 5, 0, 100);
+  const warnCount = issues.filter((i) => i.severity === "warning" && i.code !== "icon-atlas-missing").length;
+  const score = clamp2(100 - errCount * 20 - warnCount * 11, 0, 100);
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
   return {
     nodeCount,
@@ -57434,8 +57467,11 @@ function buildBiomeBlueprint(bp2) {
             name: "NeonGateBridge",
             parts: [
               { kind: "part", name: "BridgeDeck", size: [10, 1, 18], pos: [0, 0.5, 0], color: "slate", material: "DiamondPlate" },
-              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_cyan", material: "Neon" },
-              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "neon_purple", material: "Neon" }
+              // One glowing focal arch framed by a dark metal one and two thin edge rails: neon stays an accent.
+              { kind: "arch", name: "CyberArch_Front", pos: [0, 1, 6], span: 9, height: 10, thickness: 1.1, depth: 1.2, segments: 10, color: "neon_cyan", material: "Neon" },
+              { kind: "arch", name: "CyberArch_Back", pos: [0, 1, -6], span: 9, height: 10, thickness: 1.1, depth: 1.2, color: "obsidian", material: "Metal" },
+              { kind: "part", name: "NeonRail_L", size: [0.3, 0.3, 17], pos: [-4.8, 1.15, 0], color: "neon_purple", material: "Neon" },
+              { kind: "part", name: "NeonRail_R", size: [0.3, 0.3, 17], pos: [4.8, 1.15, 0], color: "neon_purple", material: "Neon" }
             ]
           }
         },
@@ -57448,8 +57484,10 @@ function buildBiomeBlueprint(bp2) {
           blueprint: {
             name: "CyberSpire",
             parts: [
-              { kind: "stack", name: "SpireCore", pos: [0, 0, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
-              { kind: "dome", name: "RelayDome", pos: [0, 34, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true }
+              // A concrete plinth under the metal spire gives it a second surface and a base to stand on.
+              { kind: "part", name: "SpirePlinth", size: [18, 1.5, 18], pos: [0, 0.75, 0], color: "slate", material: "Concrete" },
+              { kind: "stack", name: "SpireCore", pos: [0, 1.5, 0], segments: 6, height: 34, bottomSize: [14, 14], topSize: [4.5, 4.5], twistDeg: 35, color: "obsidian", topColor: "neon_cyan", material: "Metal" },
+              { kind: "dome", name: "RelayDome", pos: [0, 35.5, 0], radius: 3.5, height: 5, color: "obsidian", trimColor: "neon_cyan", material: "Metal", finial: true }
             ]
           }
         }
@@ -57558,8 +57596,9 @@ function buildBiomeBlueprint(bp2) {
             name: "CanyonPass",
             parts: [
               { kind: "arch", name: "SandstoneArch", pos: [0, 0, 0], span: 14, height: 12, thickness: 2.5, depth: 4, color: "#C2703D", material: "Sandstone" },
-              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#B45F35", material: "Sandstone", seed },
-              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#B45F35", material: "Sandstone", seed: seed + 1 }
+              // Dark weathered slate boulders under the warm sandstone arch: a value plan and a second surface.
+              { kind: "boulder", name: "Boulder_L", pos: [-13, 0, 5], size: [6, 5, 6], color: "#6E3B22", material: "Slate", seed },
+              { kind: "boulder", name: "Boulder_R", pos: [13, 0, -4], size: [5, 4, 7], color: "#6E3B22", material: "Slate", seed: seed + 1 }
             ]
           }
         },
@@ -57571,8 +57610,8 @@ function buildBiomeBlueprint(bp2) {
             name: "MesaSpire",
             parts: [
               { kind: "stack", name: "Mesa", pos: [0, 0, 0], segments: 5, height: 34, bottomSize: [16, 14], topSize: [10, 9], color: "#C2703D", topColor: "#E0A060", material: "Sandstone" },
-              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#B45F35", material: "Sandstone", seed: seed + 2 },
-              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#B45F35", material: "Sandstone", seed: seed + 3 }
+              { kind: "boulder", name: "MesaFoot_L", pos: [-12, 0, 5], size: [7, 5, 6], color: "#6E3B22", material: "Slate", seed: seed + 2 },
+              { kind: "boulder", name: "MesaFoot_R", pos: [11, 0, -6], size: [6, 4, 6], color: "#6E3B22", material: "Slate", seed: seed + 3 }
             ]
           }
         }
@@ -57830,6 +57869,15 @@ function analyzeWorld(worldModel) {
       zoneFootprints.push({ name: z2.name ?? z2.className, min: zQa.bounds.min, max: zQa.bounds.max });
       worldMin = [Math.min(worldMin[0], zQa.bounds.min[0]), Math.min(worldMin[1], zQa.bounds.min[1]), Math.min(worldMin[2], zQa.bounds.min[2])];
       worldMax = [Math.max(worldMax[0], zQa.bounds.max[0]), Math.max(worldMax[1], zQa.bounds.max[1]), Math.max(worldMax[2], zQa.bounds.max[2])];
+      if (zQa.issues.length > 0) {
+        const codes = [...new Set(zQa.issues.map((i) => i.code))];
+        issues.push({
+          severity: zQa.issues.some((i) => i.severity === "error") ? "error" : "warning",
+          code: "zone-model-qa",
+          target: z2.name ?? "Zone",
+          message: `Zone "${z2.name ?? "Zone"}" fails model QA (${codes.join(", ")}): ${zQa.issues[0].message}`
+        });
+      }
       if (z2.className === "Model" && zQa.partCount >= 20 && zQa.partCount <= 120 && !z2.properties?.ModelStreamingMode) {
         issues.push({
           severity: "warning",
@@ -57920,7 +57968,7 @@ function analyzeWorld(worldModel) {
   }
   const errCount = issues.filter((i) => i.severity === "error").length;
   const warnCount = issues.filter((i) => i.severity === "warning").length;
-  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 10));
+  const score = Math.max(0, Math.min(100, 100 - errCount * 20 - warnCount * 11));
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
   return {
     zoneCount: zoneFootprints.length,
@@ -57971,7 +58019,7 @@ function compileWorld(raw) {
     qa.issues.push({ severity: "warning", code: "deprecated-lighting-technology", target: "Lighting", message: "Lighting.Technology is deprecated and not scriptable; RGblox writes LightingStyle and PrioritizeLightingQuality instead" });
   }
   const errs = qa.issues.filter((i) => i.severity === "error").length;
-  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 10));
+  qa.score = Math.max(0, Math.min(100, 100 - errs * 20 - (qa.issues.length - errs) * 11));
   qa.grade = qa.score >= 90 ? "A" : qa.score >= 80 ? "B" : qa.score >= 70 ? "C" : qa.score >= 60 ? "D" : "F";
   const terrainScript = raw.emitTerrain !== false ? generateTerrainLuau({ biome: cfg.biome, size: raw.size ?? 160, seed: raw.seed ?? 1337 }) : void 0;
   return {
@@ -61180,6 +61228,29 @@ function analyzeAnimation(ks, ctx = {}) {
   if (!loop && keys.length >= 3 && easings.size === 1 && easings.has("Linear")) {
     add4("warning", "linear-only", name, "Every pose uses Linear easing; actions read as robotic. Use CubicV2 In into strikes and Out after them.");
   }
+  const swing = /* @__PURE__ */ new Map();
+  if (keys.length >= 2) {
+    const base = keys[0];
+    for (const k of keys) {
+      for (const [p, v] of k.parts) {
+        const b = base.parts.get(p);
+        if (!b || v.weight === 0) continue;
+        const moved = Math.max(rotationAngle(b.m, v.m), Math.max(...v.pos.map((x, i) => Math.abs(x - b.pos[i]))) * 60);
+        swing.set(p, Math.max(swing.get(p) ?? 0, moved));
+      }
+    }
+    const most = Math.max(0, ...swing.values());
+    if (length > 0 && most < 2) add4("warning", "barely-moves", name, `No joint turns more than ${r44(most)} deg; the clip reads as a still pose. Even an idle needs 3-6 deg of breathing in the chest and head.`);
+  }
+  const fullBody = rig?.type === "R15" && !/idle|sit|pose|emote|wave|point|look|breath/i.test(name) && (category === "combat" || /walk|run|sprint|jump|attack|slash|punch|kick|swing|strike|throw|dash/i.test(name));
+  const held = (p) => Math.max(0, ...keys.map((k) => {
+    const v = k.parts.get(p);
+    return v && v.weight > 0 ? Math.max(...v.rot.map(Math.abs)) : 0;
+  }));
+  const moving = [...swing.entries()].filter(([p, d]) => d >= 3 || held(p) >= 3).length;
+  if (fullBody && swing.size > 0 && moving > 0 && moving < 3) {
+    add4("warning", "single-limb-motion", name, `Only ${moving} joint(s) move in a full-body ${category} clip; let the torso counter-rotate and the other limbs follow through.`);
+  }
   const isCombat = category === "combat" || COMBAT_NAME.test(name);
   const isAttack = isCombat && !loop && !/react|block|knock|stagger|flinch|dodge|guard/i.test(name);
   if (isAttack) {
@@ -61224,7 +61295,7 @@ function analyzeAnimation(ks, ctx = {}) {
   }
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11);
   return {
     clip: name,
     rig: rig?.type ?? "custom",
@@ -61823,8 +61894,9 @@ function sit() {
   return {
     keyframes: cycle(3, 6, (p) => ({
       root: { rot: [0, 0, 0], pos: [0, 0, 0] },
-      chest: rot(-4 + 1.5 * S2(p)),
-      head: rot(2 - S2(p)),
+      // Breathing big enough to read (2.5 deg chest, the head settling against it), not a frozen seat.
+      chest: rot(-4 + 2.5 * S2(p)),
+      head: rot(2 - 1.5 * S2(p)),
       "upperLeg.R": rot(90, 0, 6),
       "upperLeg.L": rot(90, 0, -6),
       "lowerLeg.R": rot(-90),
@@ -68701,6 +68773,20 @@ function dcOffset(x) {
   for (const v of x) s += v;
   return x.length ? s / x.length : 0;
 }
+function envelopeEnds(x, sampleRate) {
+  const w = Math.max(1, Math.round(sampleRate * 0.01));
+  const rms = [];
+  for (let i = 0; i < x.length; i += w) {
+    let s = 0;
+    const end = Math.min(x.length, i + w);
+    for (let j = i; j < end; j++) s += x[j] ** 2;
+    rms.push(Math.sqrt(s / (end - i)));
+  }
+  const top = Math.max(0, ...rms);
+  if (top === 0) return { onsetMs: 0, tailDb: -Infinity };
+  const onset = rms.findIndex((v) => v > top * 0.0316);
+  return { onsetMs: onset * 10, tailDb: 20 * Math.log10(Math.max(rms[rms.length - 1], 1e-9) / top) };
+}
 function loopSeam(x) {
   const n2 = x.length;
   if (n2 < 4) return 0;
@@ -70223,6 +70309,8 @@ var SFX_QA_RULES = [
   "sfx-voice-budget",
   "sfx-hot-volume",
   "sfx-long-oneshot",
+  "sfx-late-onset",
+  "sfx-abrupt-end",
   "sfx-import-limits",
   "sfx-duplicate-cue"
 ];
@@ -70323,7 +70411,7 @@ function cueKey(c, lufs) {
   return c.music ? recipeKey({ music: c.music }, lufs) : recipeKey(c.recipe, lufs);
 }
 function statOf(r, loop) {
-  return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0 };
+  return { seconds: r.samples.length / r.sampleRate, loop, peakDb: r.peakDb, lufs: r.lufs, dc: dcOffset(r.samples), seam: loop ? loopSeam(r.samples) : 0, ...envelopeEnds(r.samples, r.sampleRate) };
 }
 var ATLAS_FORMAT2 = "rgblox-sfx-atlas/1";
 var ATLAS_FILE = "sfx-atlas.wav";
@@ -70428,6 +70516,8 @@ function analyzeSfxKit(cues, stats, kit2 = {}) {
       if (st.loop && st.seam > 4) add4("warning", "sfx-loop-seam", c.name, `The loop's end does not meet its start (seam ${st.seam.toFixed(1)}x the sound's own movement): it clicks each time it loops`);
       if (Math.abs(st.dc) > 5e-3) add4("warning", "sfx-dc-offset", c.name, `DC offset ${st.dc.toFixed(3)}: starts and stops click; high-pass the recipe`);
       const limit = c.category === "ui" ? 1.5 : 4;
+      if (!c.loop && st.onsetMs !== void 0 && st.onsetMs > 40) add4("warning", "sfx-late-onset", c.name, `${st.onsetMs} ms of near silence before the sound starts: it feels late against the action; trim the head`);
+      if (!c.loop && st.tailDb !== void 0 && st.tailDb > -18) add4("warning", "sfx-abrupt-end", c.name, `Ends at ${st.tailDb.toFixed(1)} dB of its loudest moment: it is cut off, not decayed; give it a release`);
       if (!c.loop && st.seconds > limit) add4("warning", "sfx-long-oneshot", c.name, `One-shot lasts ${st.seconds.toFixed(2)} s (over ${limit} s for ${c.category}); long tails pile up when it repeats`);
     }
     if (c.frequent && c.pitchJitter === 0 && c.volumeJitter === 0 && (c.assets?.length ?? 1) <= 1) add4("warning", "sfx-no-variation", c.name, "Plays often but never varies: give it pitchJitter or volumeJitter, or several assets, so repeats do not sound mechanical");
@@ -70446,8 +70536,8 @@ function analyzeSfxKit(cues, stats, kit2 = {}) {
   if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add4("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
   if (silent.length) add4("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
-  const warnings = issues.length - errors;
-  const score = Math.max(0, 100 - errors * 20 - warnings * 6);
+  const warnings = issues.filter((i) => i.severity === "warning" && i.code !== "sfx-asset-missing").length;
+  const score = Math.max(0, 100 - errors * 20 - warnings * 11);
   return { cues: cues.length, silent, score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F", issues };
 }
 var COLUMN_WIDTH = 120;
@@ -72132,7 +72222,7 @@ function registerTools(server, ctx) {
   reg(
     "gui_build",
     {
-      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 19-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
+      description: "Build themed Roblox GUIs (10 ForgeGUI-style themes, 10 styles, 12 palettes or one from the game's own colours, 17 screen kits, 246 original icons drawn natively or from one uploaded atlas, 9-slice, Luau tween controller) as .model.json or --!strict Luau with 21-rule UX QA (no emoji: writes refused); inspect existing GUI, list presets, or render the icon atlas.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
@@ -72255,7 +72345,7 @@ function registerTools(server, ctx) {
   reg(
     "world_build",
     {
-      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 10-rule World QA, inspect worlds, or list presets.",
+      description: "Build AAA Roblox world zones (10 biomes, 8 lighting/Clouds moods with LightingStyle and wind, smooth voxel Terrain Luau, sightlines) as .model.json or --!strict Luau with 11-rule World QA, inspect worlds, or list presets.",
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
@@ -72386,7 +72476,7 @@ function registerTools(server, ctx) {
   reg(
     "anim_build",
     {
-      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 13-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       inputSchema: animBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
@@ -72404,7 +72494,7 @@ function registerTools(server, ctx) {
   reg(
     "sfx_build",
     {
-      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 15-rule SFX QA. Dry run unless write=true.",
+      description: "Build sound kits RGblox synthesizes itself: 50 presets (UI, pickups, combat, magic, sci-fi, movement, footsteps, ambience), 13 packs, procedural music loops (6 genres), custom recipes or own asset ids, one sound atlas to upload once, SfxPlayer on Roblox's Audio API, 17-rule SFX QA. Dry run unless write=true.",
       inputSchema: sfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

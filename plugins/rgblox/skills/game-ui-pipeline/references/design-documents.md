@@ -151,9 +151,9 @@ The 16 design rules add to the compiler's own GUI QA in one A-F grade: `design-r
 frame), `hud-center` (the middle 30% of a HUD stays clear), `text-expansion` (fit at 100%, warn at 135%),
 `motion-token` (0.05 to 0.6 s, a known easing) and `instance-budget` (150 GuiObjects per frame).
 
-Native icons are several frames each: a screen with many icons and several device frames passes 150 GuiObjects, and
-`icon-atlas-missing` and `high-gui-count` both stay until the icon atlas is uploaded and recorded (phase 2). Keep the
-rest of the screen clean so it still grades A.
+Native icons are several frames each, and `icon-atlas-missing` stays until the icon atlas is uploaded and recorded
+(phase 2); it costs no grade. `high-gui-count` counts one device frame of a screen at a time (the controller shows one),
+so a frame inside `instance-budget` keeps the screen under it too. Keep the rest of the screen clean so it grades A.
 
 ## Not covered
 

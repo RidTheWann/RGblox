@@ -17,6 +17,13 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   every generated mesh was imported into Blender. The new `mesh-coplanar-faces` error finds separate pieces of one
   mesh that share a face plane and overlap; they flicker in Studio and render black in Cycles. Six chest and dungeon
   kit parts had them and are fixed; all 22 files now import into Blender closed, manifold and clean.
+- **Strict grades, a critic per feature and a QA judge** ([ADR-041](docs/adr/ADR-041-strict-grades-feature-critics-and-qa-judge.md)):
+  GUI, world, animation and SFX now grade like VFX and models (one warning is a B; a pending upload is listed but
+  free). New look rules: `zone-model-qa` (each world zone meets the model QA), `gui-default-style`,
+  `gui-flat-surfaces`, `barely-moves`, `single-limb-motion`, `sfx-late-onset` and `sfx-abrupt-end`. The cyber-city
+  and desert-canyon zones and the sit clip are reworked so every recipe still grades A. Six read-only critics
+  (`model-critic`, `world-critic`, `ui-critic`, `anim-critic`, `vfx-critic`, `sound-critic`) replace the unreleased
+  `art-director`, and `qa-judge` approves a result only when its re-run QA is A and its critic said PASS.
 
 ## 0.5.0 (2026-12-09)
 

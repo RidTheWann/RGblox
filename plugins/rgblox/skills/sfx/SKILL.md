@@ -1,6 +1,6 @@
 ---
 name: sfx
-description: Use whenever the user wants sound in a Roblox game - sound effects, button click and hover sounds or other UI sounds, pickup sounds, jingles, footsteps, hit or explosion sounds, ambience, background music, a music volume slider or mixer, music ducked under dialogue, or sounds on animation markers and VFX - and load it before asking the user for sound asset ids: RGblox makes the sounds itself. `sfx_build` is the sound engine RGblox runs itself on Roblox's Audio API; it synthesizes 50 presets in 13 packs, custom synth recipes and procedural music loops in 6 genres, renders them into one sound atlas the owner uploads once, and adds a SfxPlayer runtime (buses, voices, cooldowns, ducking, 3D sound, footsteps, music) with a 15-rule SFX QA. Not for uploading or publishing audio (the owner does that by hand), voice chat, licensed songs or Creator Store searches (`rgblox:assets`), particle effects (`rgblox:vfx`) or animation clips (`rgblox:animation`).
+description: Use whenever the user wants sound in a Roblox game - sound effects, button click and hover sounds or other UI sounds, pickup sounds, jingles, footsteps, hit or explosion sounds, ambience, background music, a music volume slider or mixer, music ducked under dialogue, or sounds on animation markers and VFX - and load it before asking the user for sound asset ids: RGblox makes the sounds itself. `sfx_build` is the sound engine RGblox runs itself on Roblox's Audio API; it synthesizes 50 presets in 13 packs, custom synth recipes and procedural music loops in 6 genres, renders them into one sound atlas the owner uploads once, and adds a SfxPlayer runtime (buses, voices, cooldowns, ducking, 3D sound, footsteps, music) with a 17-rule SFX QA. Not for uploading or publishing audio (the owner does that by hand), voice chat, licensed songs or Creator Store searches (`rgblox:assets`), particle effects (`rgblox:vfx`) or animation clips (`rgblox:animation`).
 allowed-tools: mcp__plugin_rgblox_rgblox__sfx_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -98,7 +98,7 @@ The runtime API is in `references/sfxplayer-runtime.md`. The essentials:
 - 3D sound needs a listener: SfxPlayer makes one on the camera unless `SoundService.DefaultListenerLocation` is
   `Character` or `Camera`, where the engine makes it.
 
-## SFX QA (15 rules)
+## SFX QA (17 rules)
 
 | Code | Severity | Fix |
 | --- | --- | --- |
@@ -115,10 +115,14 @@ The runtime API is in `references/sfxplayer-runtime.md`. The essentials:
 | `sfx-voice-budget` | warning | Over 32 voices, or over 8 loops |
 | `sfx-hot-volume` | warning | Volume over 3: change the mix instead |
 | `sfx-long-oneshot` | warning | One-shots over 4 s (1.5 s for UI) pile up |
+| `sfx-late-onset` | warning | Over 40 ms of near silence before a one-shot starts: it feels late; trim the head |
+| `sfx-abrupt-end` | warning | A one-shot ending within 18 dB of its loudest moment is cut off: give it a release |
 | `sfx-import-limits` | error | Atlas over 7 minutes or 20 MB: split the kit |
 | `sfx-duplicate-cue` | error | Two cues with one name |
 
-Score: 100 minus 20 per error and 6 per warning; ship grade `A`. `mode="inspect" file="..."` checks any WAV against
+Score: 100 minus 20 per error and 11 per warning (`sfx-asset-missing`, the pending upload, is listed but free), so
+grade `A` means no issue (ADR-041); ship grade `A`, then ask the `rgblox:sound-critic` agent and `rgblox:qa-judge`
+before calling the kit done. `mode="inspect" file="..."` checks any WAV against
 Roblox's import rules before an upload.
 
 ## Safety

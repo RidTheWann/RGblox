@@ -57,7 +57,8 @@ repair, texel density off target with a map size to try): pass them on before im
 ## 3. Import and QA
 
 1. `model_build` `mode: "meshes"`, `report: "<asset>.report.json"` (dry run): reads the files, computes triangles,
-   size, texel density and topology, and grades A-F (100 - 20 per error - 10 per warning).
+   size, texel density and topology, and grades A-F (100 - 20 per error - 11 per warning:
+   one warning is a B).
 2. Fix until grade A, or explain each remaining warning to the user:
    - `mesh-triangle-budget`: lower `--target-tris`, or a bigger class if the asset really is a hero.
    - `mesh-texel-density`: change `--map-size` (density doubles with the map) or `--class`.

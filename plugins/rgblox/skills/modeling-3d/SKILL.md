@@ -27,6 +27,6 @@ Follow this pipeline for every 3D request:
    - Mesh nodes add `mesh-unknown`, `mesh-file-qa`, `mesh-triangle-budget`, `mesh-texel-density`, `mesh-maps-missing`, `mesh-stale-id`, `mesh-kit-off-grid` and `mesh-decorative-collision`; report `pending_meshes` to the user rather than hiding them.
    - Check part budget (`<= 25` prop, `<= 100` hero, `<= 250` structure; above `250`, split or switch to `MeshPart`).
 6. **Write, push & inspect visually**:
-   - Look before writing: `model_build` `mode: "preview"` (same template, style and blueprint, or `file`) renders four views offline. Check silhouette, value and colour hierarchy yourself, or ask the `rgblox:art-director` agent for a verdict. It is not Studio: say the Studio look is unverified.
+   - Look before writing: `model_build` `mode: "preview"` (same template, style and blueprint, or `file`) renders four views offline. Check silhouette, value and colour hierarchy yourself, then ask the `rgblox:model-critic` agent for a verdict and the `rgblox:qa-judge` for approval. It is not Studio: say the Studio look is unverified.
    - Write under a mapped folder (`src/workspace/...` or `src/shared/...Builder.luau`) with `model_build` (`write: true`).
    - Run `/rgblox:push` (or `/push` in Antigravity) after user approval (in handoff, without asking), then verify silhouette and lighting with `screen_capture`.
