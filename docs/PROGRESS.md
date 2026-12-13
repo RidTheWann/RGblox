@@ -297,10 +297,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 ## Phase 23: the owner's icon pack (ADR-042)
 
 - [x] Option 3: the `pack` finish, a TypeScript port of `build_pd_icons.py`, held to the Python cells by fixtures
-- [x] Option 2: `scripts/icon-pack-import.mjs` copies the script's sheets into an atlas byte for byte
+- [x] Option 2: `scripts/icon-pack-import.mjs` copied the script's sheets into an atlas byte for byte (removed
+  2026-12-13 at the owner's request)
 - [x] Pack goldens recorded after review; every other finish's cells unchanged
 - [x] Owner's choice: the `pack` finish as it is, with the atlas gutter (2026-12-13)
-- [ ] Owner's decision on option 2's importer (kept for now)
+- [x] Owner's decision on option 2: the importer is deleted (2026-12-13)
 - [ ] Studio look of a `pack` atlas at phone size
 
 ## Readiness gate
