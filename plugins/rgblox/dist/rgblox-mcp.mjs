@@ -43824,8 +43824,8 @@ function distanceTransform(feature, w, h) {
   const out1 = new Float64Array(n2);
   const v = new Int32Array(n2);
   const z2 = new Float64Array(n2 + 1);
-  const pass = (len3, get, set2) => {
-    for (let k = 0; k < len3; k++) line[k] = get(k);
+  const pass = (len3, first, step) => {
+    for (let k = 0; k < len3; k++) line[k] = f[first + k * step];
     let k0 = 0;
     v[0] = 0;
     z2[0] = -Infinity;
@@ -43846,10 +43846,10 @@ function distanceTransform(feature, w, h) {
       while (z2[k0 + 1] < q) k0++;
       out1[q] = (q - v[k0]) * (q - v[k0]) + line[v[k0]];
     }
-    for (let k = 0; k < len3; k++) set2(k, out1[k]);
+    for (let k = 0; k < len3; k++) f[first + k * step] = out1[k];
   };
-  for (let x = 0; x < w; x++) pass(h, (k) => f[k * w + x], (k, val) => f[k * w + x] = val);
-  for (let y = 0; y < h; y++) pass(w, (k) => f[y * w + k], (k, val) => f[y * w + k] = val);
+  for (let x = 0; x < w; x++) pass(h, x, w);
+  for (let y = 0; y < h; y++) pass(w, y * w, 1);
   const out = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) out[i] = Math.sqrt(f[i]);
   return out;
@@ -43868,23 +43868,20 @@ function gaussian(src, w, h, sigma) {
     }
   };
   const pad = new Float64Array(Math.max(w, h) + 2 * r);
-  const line = (n2, get, set2) => {
+  const line = (src2, dst, n2, first, step) => {
     let any2 = false;
-    for (let i = -r; i < n2 + r; i++) if ((pad[i + r] = get(reflect(i, n2))) !== 0) any2 = true;
+    for (let i = -r; i < n2 + r; i++) if ((pad[i + r] = src2[first + reflect(i, n2) * step]) !== 0) any2 = true;
+    if (!any2) return;
     for (let i = 0; i < n2; i++) {
-      if (!any2) {
-        set2(i, 0);
-        continue;
-      }
       let s = 0;
       for (let j = 0; j <= 2 * r; j++) s += k[j] * pad[i + j];
-      set2(i, s);
+      dst[first + i * step] = s;
     }
   };
   const tmp = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) line(w, (i) => src[y * w + i], (i, v) => tmp[y * w + i] = v);
+  for (let y = 0; y < h; y++) line(src, tmp, w, y * w, 1);
   const out = new Float32Array(w * h);
-  for (let x = 0; x < w; x++) line(h, (i) => tmp[i * w + x], (i, v) => out[i * w + x] = v);
+  for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
   return out;
 }
 function windowOf(box2, margin, size) {
@@ -43982,11 +43979,25 @@ var INK = [27 / 255, 16 / 255, 52 / 255];
 var SLAB = 0.08;
 var SLAB_DIR = [-0.6, 0.8];
 function over(c, color2, alpha) {
-  const per = color2 instanceof Float32Array;
+  if (!Array.isArray(color2)) {
+    const [x0, y0, w, h] = color2.win;
+    const size = Math.round(Math.sqrt(alpha.length));
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y0 + y) * size + x0 + x;
+        const t = alpha[i];
+        if (t === 0) continue;
+        const j = (y * w + x) * 3;
+        for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k] * (1 - t) + color2.rgb[j + k] * t;
+        c.a[i] = c.a[i] * (1 - t) + t;
+      }
+    }
+    return;
+  }
   for (let i = 0; i < alpha.length; i++) {
     const t = alpha[i];
     if (t === 0) continue;
-    for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k] * (1 - t) + (per ? color2[i * 3 + k] : color2[k]) * t;
+    for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k] * (1 - t) + color2[k] * t;
     c.a[i] = c.a[i] * (1 - t) + t;
   }
 }
@@ -44038,20 +44049,18 @@ function bevelLayer(m, size, base, box2, width, k) {
     la[i] = lit2[i] > 0.25 && inside2[i] ? 1 : 0;
     sa[i] = lit2[i] < -0.55 && inside2[i] ? 1 : 0;
   }
-  const lightA = new Float32Array(size * size);
-  const shadeA = new Float32Array(size * size);
-  paste(lightA, size, soften(la, w, h, 0.9 * k), win);
-  paste(shadeA, size, soften(sa, w, h, 0.9 * k), win);
-  const col = new Float32Array(size * size * 3);
-  for (let i = 0; i < size * size; i++) {
+  const lightA = soften(la, w, h, 0.9 * k);
+  const shadeA = soften(sa, w, h, 0.9 * k);
+  const rgb = new Float32Array(w * h * 3);
+  for (let j = 0; j < w * h; j++) {
     for (let c = 0; c < 3; c++) {
       let v = base[c];
-      v = v * (1 - lightA[i]) + light[c] * lightA[i];
-      v = v * (1 - shadeA[i]) + shade2[c] * shadeA[i];
-      col[i * 3 + c] = v;
+      v = v * (1 - lightA[j]) + light[c] * lightA[j];
+      v = v * (1 - shadeA[j]) + shade2[c] * shadeA[j];
+      rgb[j * 3 + c] = v;
     }
   }
-  return col;
+  return { rgb, win };
 }
 function sheen(col, m, size, base, box2, k) {
   const win = windowOf(box2, Math.ceil(4 * k) + 2, size);
@@ -44073,7 +44082,8 @@ function sheen(col, m, size, base, box2, k) {
       const i = (y0 + y) * size + x0 + x;
       const b = soft[y * w + x] * m[i] * 0.55;
       if (b === 0) continue;
-      for (let c = 0; c < 3; c++) col[i * 3 + c] = col[i * 3 + c] * (1 - b) + lift[c] * b;
+      const j = ((y0 + y - col.win[1]) * col.win[2] + x0 + x - col.win[0]) * 3;
+      for (let c = 0; c < 3; c++) col.rgb[j + c] = col.rgb[j + c] * (1 - b) + lift[c] * b;
     }
   }
 }
@@ -44262,6 +44272,7 @@ function resampleToCell(work, cell, gutter) {
     if (!any2) continue;
     for (let x = 0; x < cell; x++) {
       const { start, w } = wx[x];
+      if (start > x1 || start + w.length <= x0) continue;
       for (let c = 0; c < 4; c++) {
         let s = 0;
         for (let j = 0; j < w.length; j++) s += w[j] * src[(y * size + start + j) * 4 + c];
@@ -44272,12 +44283,21 @@ function resampleToCell(work, cell, gutter) {
   for (let y = 0; y < cell; y++) {
     const { start, w } = wy[y];
     for (let x = 0; x < cell; x++) {
-      const v = [0, 0, 0, 0];
-      for (let j = 0; j < w.length; j++) for (let c = 0; c < 4; c++) v[c] = v[c] + w[j] * tmp[((start + j) * cell + x) * 4 + c];
-      const a = Math.max(0, Math.min(1, v[3]));
+      let [r, g, b, al] = [0, 0, 0, 0];
+      for (let j = 0; j < w.length; j++) {
+        const t = ((start + j) * cell + x) * 4;
+        const wj = w[j];
+        r += wj * tmp[t];
+        g += wj * tmp[t + 1];
+        b += wj * tmp[t + 2];
+        al += wj * tmp[t + 3];
+      }
+      const a = Math.max(0, Math.min(1, al));
       const q = (y * cell + x) * 4;
       if (a * 255 < 0.5) continue;
-      for (let c = 0; c < 3; c++) img.px[q + c] = Math.max(0, Math.min(a, v[c]));
+      img.px[q] = Math.max(0, Math.min(a, r));
+      img.px[q + 1] = Math.max(0, Math.min(a, g));
+      img.px[q + 2] = Math.max(0, Math.min(a, b));
       img.px[q + 3] = a;
     }
   }
@@ -56976,22 +56996,34 @@ function iconGutter(cell) {
 function packLayersOf(def, ink, colors) {
   const out = [];
   let key = "";
+  const res = ICON_GRID * 4;
+  const under = new Float32Array(res * res);
+  const cover = (piece) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4]))).a;
   for (const l of def.raster ?? def.layers) {
     const contour = layerContour(l);
     if (contour.length === 0) continue;
     const piece = [[contour]];
     if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
+    const c = cover(piece);
     if (l.role === "knock") {
       for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
       key = "";
       continue;
     }
-    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}`;
-    const solid2 = !l.tone && l.role !== "light" && minSide(l.shape) >= 2.2;
+    let area = 0;
+    let onTop = 0;
+    for (let i = 0; i < c.length; i++) {
+      area += c[i];
+      onTop += Math.min(c[i], under[i]);
+      under[i] = Math.max(under[i], c[i]);
+    }
+    const detail = area > 0 && onTop / area > 0.8;
+    const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
+    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
     const last = out[out.length - 1];
     if (last && k === key) {
       last.pieces.push(...piece);
-      if (solid2) last.opts = {};
       continue;
     }
     out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });

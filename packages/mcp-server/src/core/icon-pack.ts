@@ -326,9 +326,10 @@ function distanceTransform(feature: Uint8Array, w: number, h: number): Field {
   const out1 = new Float64Array(n);
   const v = new Int32Array(n);
   const z = new Float64Array(n + 1);
-  // Felzenszwalb and Huttenlocher's lower envelope of parabolas, by columns then rows.
-  const pass = (len: number, get: (k: number) => number, set: (k: number, val: number) => void) => {
-    for (let k = 0; k < len; k++) line[k] = get(k);
+  // Felzenszwalb and Huttenlocher's lower envelope of parabolas, by columns then rows: `line` holds one column or
+  // row (read from `f` at `first`, `first + step`, ...) and the result goes back to the same places.
+  const pass = (len: number, first: number, step: number) => {
+    for (let k = 0; k < len; k++) line[k] = f[first + k * step]!;
     let k0 = 0;
     v[0] = 0;
     z[0] = -Infinity;
@@ -349,10 +350,10 @@ function distanceTransform(feature: Uint8Array, w: number, h: number): Field {
       while (z[k0 + 1]! < q) k0++;
       out1[q] = (q - v[k0]!) * (q - v[k0]!) + line[v[k0]!]!;
     }
-    for (let k = 0; k < len; k++) set(k, out1[k]!);
+    for (let k = 0; k < len; k++) f[first + k * step] = out1[k]!;
   };
-  for (let x = 0; x < w; x++) pass(h, (k) => f[k * w + x]!, (k, val) => (f[k * w + x] = val));
-  for (let y = 0; y < h; y++) pass(w, (k) => f[y * w + k]!, (k, val) => (f[y * w + k] = val));
+  for (let x = 0; x < w; x++) pass(h, x, w);
+  for (let y = 0; y < h; y++) pass(w, y * w, 1);
   const out = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) out[i] = Math.sqrt(f[i]!);
   return out;
@@ -372,25 +373,23 @@ function gaussian(src: Field, w: number, h: number, sigma: number): Field {
       else return i;
     }
   };
-  // One line at a time, copied with its reflected ends into a padded buffer, then convolved without index checks.
+  // One line at a time (read from `src` at `first`, `first + step`, ...), copied with its reflected ends into a
+  // padded buffer, then convolved without index checks; a line that is all zero stays zero.
   const pad = new Float64Array(Math.max(w, h) + 2 * r);
-  const line = (n: number, get: (i: number) => number, set: (i: number, v: number) => void) => {
+  const line = (src: Field, dst: Field, n: number, first: number, step: number) => {
     let any = false;
-    for (let i = -r; i < n + r; i++) if ((pad[i + r] = get(reflect(i, n))) !== 0) any = true;
+    for (let i = -r; i < n + r; i++) if ((pad[i + r] = src[first + reflect(i, n) * step]!) !== 0) any = true;
+    if (!any) return;
     for (let i = 0; i < n; i++) {
-      if (!any) {
-        set(i, 0);
-        continue;
-      }
       let s = 0;
       for (let j = 0; j <= 2 * r; j++) s += k[j]! * pad[i + j]!;
-      set(i, s);
+      dst[first + i * step] = s;
     }
   };
   const tmp = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) line(w, (i) => src[y * w + i]!, (i, v) => (tmp[y * w + i] = v));
+  for (let y = 0; y < h; y++) line(src, tmp, w, y * w, 1);
   const out = new Float32Array(w * h);
-  for (let x = 0; x < w; x++) line(h, (i) => tmp[i * w + x]!, (i, v) => (out[i * w + x] = v));
+  for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
   return out;
 }
 
@@ -531,12 +530,33 @@ interface Canvas {
   a: Float32Array;
 }
 
-function over(c: Canvas, color: Rgb | Float32Array, alpha: Field): void {
-  const per = color instanceof Float32Array;
+/** Per-pixel colours of a window [x0, y0, w, h] of the canvas. */
+interface Patch {
+  rgb: Float32Array;
+  win: [number, number, number, number];
+}
+
+function over(c: Canvas, color: Rgb | Patch, alpha: Field): void {
+  if (!Array.isArray(color)) {
+    // Coverage outside the patch's window is zero.
+    const [x0, y0, w, h] = color.win;
+    const size = Math.round(Math.sqrt(alpha.length));
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y0 + y) * size + x0 + x;
+        const t = alpha[i]!;
+        if (t === 0) continue;
+        const j = (y * w + x) * 3;
+        for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k]! * (1 - t) + color.rgb[j + k]! * t;
+        c.a[i] = c.a[i]! * (1 - t) + t;
+      }
+    }
+    return;
+  }
   for (let i = 0; i < alpha.length; i++) {
     const t = alpha[i]!;
     if (t === 0) continue;
-    for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k]! * (1 - t) + (per ? color[i * 3 + k]! : color[k]!) * t;
+    for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k]! * (1 - t) + color[k]! * t;
     c.a[i] = c.a[i]! * (1 - t) + t;
   }
 }
@@ -569,7 +589,7 @@ function soften(a: Field, w: number, h: number, r: number): Field {
  * Faceted cel bevel: a height field rising from the edge (capped at `width` of the part's size) lit from the top left,
  * quantised to three tones; a wide bevel meets at the ridge, so stars and gems split into flat facets.
  */
-function bevelLayer(m: Field, size: number, base: Rgb, box: Box, width: number, k: number): Float32Array {
+function bevelLayer(m: Field, size: number, base: Rgb, box: Box, width: number, k: number): Patch {
   const { shade, light } = tones(base);
   const win = windowOf(box, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
   const [, , w, h] = win;
@@ -597,24 +617,23 @@ function bevelLayer(m: Field, size: number, base: Rgb, box: Box, width: number, 
     la[i] = lit2[i]! > 0.25 && inside[i] ? 1 : 0;
     sa[i] = lit2[i]! < -0.55 && inside[i] ? 1 : 0;
   }
-  const lightA = new Float32Array(size * size);
-  const shadeA = new Float32Array(size * size);
-  paste(lightA, size, soften(la, w, h, 0.9 * k), win);
-  paste(shadeA, size, soften(sa, w, h, 0.9 * k), win);
-  const col = new Float32Array(size * size * 3);
-  for (let i = 0; i < size * size; i++) {
+  const lightA = soften(la, w, h, 0.9 * k);
+  const shadeA = soften(sa, w, h, 0.9 * k);
+  // Colours of the window round the part (the part's coverage is zero outside it).
+  const rgb = new Float32Array(w * h * 3);
+  for (let j = 0; j < w * h; j++) {
     for (let c = 0; c < 3; c++) {
       let v = base[c]!;
-      v = v * (1 - lightA[i]!) + light[c]! * lightA[i]!;
-      v = v * (1 - shadeA[i]!) + shade[c]! * shadeA[i]!;
-      col[i * 3 + c] = v;
+      v = v * (1 - lightA[j]!) + light[c]! * lightA[j]!;
+      v = v * (1 - shadeA[j]!) + shade[c]! * shadeA[j]!;
+      rgb[j * 3 + c] = v;
     }
   }
-  return col;
+  return { rgb, win };
 }
 
 /** A soft lighter stripe running bottom left to top right across the part. */
-function sheen(col: Float32Array, m: Field, size: number, base: Rgb, box: Box, k: number): void {
+function sheen(col: Patch, m: Field, size: number, base: Rgb, box: Box, k: number): void {
   const win = windowOf(box, Math.ceil(4 * k) + 2, size);
   const [x0, y0, w, h] = win;
   const band = new Float32Array(w * h);
@@ -634,7 +653,9 @@ function sheen(col: Float32Array, m: Field, size: number, base: Rgb, box: Box, k
       const i = (y0 + y) * size + x0 + x;
       const b = soft[y * w + x]! * m[i]! * 0.55;
       if (b === 0) continue;
-      for (let c = 0; c < 3; c++) col[i * 3 + c] = col[i * 3 + c]! * (1 - b) + lift[c]! * b;
+      // The same pixel in the bevel's window, which holds this one.
+      const j = ((y0 + y - col.win[1]) * col.win[2] + x0 + x - col.win[0]) * 3;
+      for (let c = 0; c < 3; c++) col.rgb[j + c] = col.rgb[j + c]! * (1 - b) + lift[c]! * b;
     }
   }
 }
@@ -846,6 +867,8 @@ export function resampleToCell(work: { size: number; rgba: Uint8Array }, cell: n
     if (!any) continue;
     for (let x = 0; x < cell; x++) {
       const { start, w } = wx[x]!;
+      // Taps wholly outside the icon's columns add up to zero.
+      if (start > x1 || start + w.length <= x0) continue;
       for (let c = 0; c < 4; c++) {
         let s = 0;
         for (let j = 0; j < w.length; j++) s += w[j]! * src[(y * size + start + j) * 4 + c]!;
@@ -856,13 +879,22 @@ export function resampleToCell(work: { size: number; rgba: Uint8Array }, cell: n
   for (let y = 0; y < cell; y++) {
     const { start, w } = wy[y]!;
     for (let x = 0; x < cell; x++) {
-      const v = [0, 0, 0, 0];
-      for (let j = 0; j < w.length; j++) for (let c = 0; c < 4; c++) v[c] = v[c]! + w[j]! * tmp[((start + j) * cell + x) * 4 + c]!;
-      const a = Math.max(0, Math.min(1, v[3]!));
+      let [r, g, b, al] = [0, 0, 0, 0];
+      for (let j = 0; j < w.length; j++) {
+        const t = ((start + j) * cell + x) * 4;
+        const wj = w[j]!;
+        r += wj * tmp[t]!;
+        g += wj * tmp[t + 1]!;
+        b += wj * tmp[t + 2]!;
+        al += wj * tmp[t + 3]!;
+      }
+      const a = Math.max(0, Math.min(1, al));
       const q = (y * cell + x) * 4;
       // 8-bit alpha below half a step is nothing: Lanczos's outer lobes leave no faint halo in the gutter.
       if (a * 255 < 0.5) continue;
-      for (let c = 0; c < 3; c++) img.px[q + c] = Math.max(0, Math.min(a, v[c]!));
+      img.px[q] = Math.max(0, Math.min(a, r));
+      img.px[q + 1] = Math.max(0, Math.min(a, g));
+      img.px[q + 2] = Math.max(0, Math.min(a, b));
       img.px[q + 3] = a;
     }
   }

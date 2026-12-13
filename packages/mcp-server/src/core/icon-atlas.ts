@@ -370,25 +370,39 @@ export function iconGutter(cell: number): number {
  * sheen, glints) unless it is light or shading or too thin; a knock cuts every layer before it; rounded corners are
  * a round-joined stroke as wide as the growth, as pd_designs.py rounds its polygons.
  */
-function packLayersOf(def: IconDef, ink: string, colors?: Partial<IconColors>): PackLayer[] {
+export function packLayersOf(def: IconDef, ink: string, colors?: Partial<IconColors>): PackLayer[] {
   const out: PackLayer[] = [];
   let key = "";
+  // What earlier layers cover, at 4 px a grid unit: a part drawn mostly on top of them is a detail (eyes, spots,
+  // stripes) and stays flat, as the pack's own details do; only parts that shape the silhouette get bevel and glints.
+  const res = ICON_GRID * 4;
+  const under = new Float32Array(res * res);
+  const cover = (piece: Contour[][]) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4] as const))).a;
   for (const l of def.raster ?? def.layers) {
     const contour = layerContour(l);
     if (contour.length === 0) continue;
     const piece: Contour[][] = [[contour]];
     if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length]!, 2 * l.round!, 12)));
+    const c = cover(piece);
     if (l.role === "knock") {
       for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (let i = 0; i < c.length; i++) under[i] = under[i]! * (1 - c[i]!);
       key = "";
       continue;
     }
-    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== undefined ? 1 : 0}`;
-    const solid = !l.tone && l.role !== "light" && minSide(l.shape) >= 2.2;
+    let area = 0;
+    let onTop = 0;
+    for (let i = 0; i < c.length; i++) {
+      area += c[i]!;
+      onTop += Math.min(c[i]!, under[i]!);
+      under[i] = Math.max(under[i]!, c[i]!);
+    }
+    const detail = area > 0 && onTop / area > 0.8;
+    const solid = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
+    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== undefined ? 1 : 0}/${solid ? 1 : 0}`;
     const last = out[out.length - 1];
     if (last && k === key) {
       last.pieces.push(...piece);
-      if (solid) last.opts = {};
       continue;
     }
     out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid ? {} : { shade: false } });

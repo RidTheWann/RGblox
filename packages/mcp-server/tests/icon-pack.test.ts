@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { iconGutter, renderCell, renderIconAtlas } from "../src/core/icon-atlas.ts";
+import { iconGutter, packLayersOf, renderCell, renderIconAtlas } from "../src/core/icon-atlas.ts";
 import { atlasIcon } from "../src/core/icon-native.ts";
 import { PACK_DESIGNS } from "../src/core/icon-pack-designs.ts";
 import { designLayers, hasPackDesign, packCamera, parseTransform, pathPolylines, renderPackWork, resampleToCell, svgPieces } from "../src/core/icon-pack.ts";
@@ -128,6 +128,15 @@ describe("pack finish: render", () => {
     assert.notDeepEqual(red, a, "an RGblox drawing takes the palette");
     const coin = toRgba8(renderCell(ICONS.coin!, 64, "pack", "#FFFFFF"));
     assert.deepEqual(toRgba8(renderCell(ICONS.coin!, 64, "pack", "#13A8F0", { base: "#2F8CFF" })), coin, "a pack drawing keeps its own colours");
+  });
+
+  it("keeps details drawn on top of a part flat, as the pack's own details are, and shades the parts", () => {
+    // Shaded layers get the slab, bevel and glints; the skull's eyes, nose and teeth sit on the skull, so a glint
+    // there would read as a white ring in each eye.
+    const flat = (name: string) => packLayersOf(ICONS[name]!, "#FFFFFF").map((l) => l.opts.shade === false);
+    assert.deepEqual(flat("skull"), [false, true]);
+    // The apple's leaf stands out of the fruit and keeps its shading; its shade tone, thin stalk and light are flat.
+    assert.deepEqual(flat("apple"), [false, true, true, false, true]);
   });
 
   it("is right about the roles RGblox drawings read in the pack finish (sampled, 64 px)", () => {
