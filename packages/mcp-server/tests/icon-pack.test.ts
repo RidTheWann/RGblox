@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { iconGutter, packLayersOf, renderCell, renderIconAtlas } from "../src/core/icon-atlas.ts";
@@ -9,7 +7,6 @@ import { atlasIcon } from "../src/core/icon-native.ts";
 import { PACK_DESIGNS } from "../src/core/icon-pack-designs.ts";
 import { designLayers, hasPackDesign, packCamera, parseTransform, pathPolylines, renderPackWork, resampleToCell, svgPieces } from "../src/core/icon-pack.ts";
 import { iconRolesUsed, iconUsesInk } from "../src/core/icon-palette.ts";
-import { parseManifest } from "../src/tools/gui-icons.ts";
 import { ICON_NAMES, ICONS } from "../src/core/icons.ts";
 import { toRgba8 } from "../src/core/raster.ts";
 import { decodePng } from "./helpers.ts";
@@ -164,32 +161,5 @@ describe("pack finish: render", () => {
     const tint = (icon: string) => (atlasIcon(icon, manifest, { ink: "#FF0000" }).properties as Record<string, unknown>).ImageColor3;
     assert.equal(tint("close"), undefined, "the pack's red close badge is not tinted");
     assert.ok(tint("trash"), "a white RGblox system icon still is");
-  });
-});
-
-describe("pack finish: importing the Python script's own sheets (cara 2)", () => {
-  it("copies the script's cells byte for byte into an atlas gui_build reads", () => {
-    const sheets = join(FIXTURES, "sheets");
-    const game = mkdtempSync(join(tmpdir(), "rgblox-pack-"));
-    try {
-      const script = join(import.meta.dirname, "..", "scripts", "icon-pack-import.mjs");
-      const said = execFileSync(process.execPath, [script, sheets, game], { encoding: "utf8" });
-      assert.match(said, /Imported 2 icons/);
-      const parsed = parseManifest(readFileSync(join(game, "assets/ui/icons/pack.json"), "utf8"));
-      assert.ok("manifest" in parsed, JSON.stringify(parsed));
-      const { manifest } = parsed as { manifest: { finish: string; icons: Record<string, { offset: [number, number] }> } };
-      assert.equal(manifest.finish, "pack");
-      const atlas = decodePng(readFileSync(join(game, "assets/ui/icons/pack.png")));
-      // The fixture sheet is PIL's PNG (sub, up and Paeth filters); its cells must come through unchanged.
-      for (const [name, file] of [["coin", "coin.png"], ["close", undefined]] as const) {
-        const [ox, oy] = manifest.icons[name]!.offset;
-        const cell = new Uint8Array(128 * 128 * 4);
-        for (let y = 0; y < 128; y++) cell.set(atlas.rgba.subarray(((oy + y) * atlas.w + ox) * 4, ((oy + y) * atlas.w + ox + 128) * 4), y * 128 * 4);
-        if (file) assert.deepEqual(cell, decodePng(readFileSync(join(FIXTURES, file))).rgba, name);
-        else assert.ok(cell.some((v, i) => i % 4 === 3 && v === 255), `${name} is drawn`);
-      }
-    } finally {
-      rmSync(game, { recursive: true, force: true });
-    }
   });
 });

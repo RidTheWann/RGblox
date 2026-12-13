@@ -24,13 +24,13 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   and desert-canyon zones and the sit clip are reworked so every recipe still grades A. Six read-only critics
   (`model-critic`, `world-critic`, `ui-critic`, `anim-critic`, `vfx-critic`, `sound-critic`) replace the unreleased
   `art-director`, and `qa-judge` approves a result only when its re-run QA is A and its critic said PASS.
-- **The owner's icon pack, two ways** ([ADR-042](docs/adr/ADR-042-owner-icon-pack-finish-and-import.md)): the
-  Python pipeline in `tools/icon-pack/` is now the tenth icon finish, `pack`, ported to TypeScript (thick navy
-  outline, faceted warm bevel, sheen, slab), which draws all 246 icons; `scripts/icon-pack-import.mjs` instead copies
-  the script's own 128 px sheets into an atlas. Details drawn on top of a part stay flat, as in the pack's own
-  drawings, and the render is about 14 % faster with identical pixels. The owner kept the `pack` finish as it is,
-  with the atlas gutter (icons about 7 % smaller than the script's, which reach the cell edge). The README's icon
-  atlas is now drawn in the `pack` finish; `3d` stays the default.
+- **The owner's icon pack** ([ADR-042](docs/adr/ADR-042-owner-icon-pack-finish-and-import.md)): the Python pipeline
+  in `tools/icon-pack/` is now the tenth icon finish, `pack`, ported to TypeScript (thick navy outline, faceted warm
+  bevel, sheen, slab), which draws all 246 icons. An importer that copied the script's own sheets into an atlas was
+  built for comparison and removed. Details drawn on top of a part stay flat, as in the pack's own drawings, and the
+  render is about 14 % faster with identical pixels. The owner kept the `pack` finish as it is, with the atlas gutter
+  (icons about 7 % smaller than the script's, which reach the cell edge). The README's icon atlas is now drawn in the
+  `pack` finish; `3d` stays the default.
 
 ## 0.5.0 (2026-12-09)
 

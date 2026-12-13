@@ -18,7 +18,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy scipy resvg-py fontt
 `PD_GLYPH_FONT` names the font for the `$` and `?` glyphs. It defaults to Windows' Segoe UI Black; RGblox uses
 Inter Display Black (SIL OFL 1.1), for example `/usr/share/fonts/opentype/inter/InterDisplay-Black.otf`.
 
-## Option 3: the `pack` finish
+## The `pack` finish
 
 After any change to `pd_designs.py`, regenerate the TypeScript designs, then review the cells and record their goldens
 (see the root `AGENTS.md`):
@@ -30,13 +30,13 @@ node scripts/icon-review.mjs coin,gem,heart --finishes pack --before <older copy
 node scripts/icon-goldens.mjs --write
 ```
 
-## Option 2: import the script's sheets as an atlas
+## The Python reference
+
+`build_pd_icons.py` renders the script's own sheets, which the `pack` finish is held to
+(`packages/mcp-server/tests/fixtures/icon-pack-python/`):
 
 ```bash
-PD_GLYPH_FONT=<font> PD_ICON_OUT=/tmp/pd .venv/bin/python -I tools/icon-pack/build_pd_icons.py
-node packages/mcp-server/scripts/icon-pack-import.mjs /tmp/pd <game project> [--set pack] [--icons coin,gem]
+PD_GLYPH_FONT=<font> .venv/bin/python -I tools/icon-pack/build_pd_icons.py
 ```
 
-The importer writes `assets/ui/icons/<set>.png` and `<set>.json` in the game project, copying the cells byte for byte.
-It prints the core icons the pack does not draw. The script's icons reach their cell edges, so check them in Studio
-for bleeding from the next cell. `PD_ICON_OUT` defaults to `tools/icon-pack/out/`, which git ignores.
+`PD_ICON_OUT` names the output folder; it defaults to `tools/icon-pack/out/`, which git ignores.

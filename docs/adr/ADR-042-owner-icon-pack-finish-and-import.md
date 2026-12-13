@@ -1,7 +1,7 @@
 # ADR-042: the owner's icon pack script as the `pack` finish and as an imported atlas
 
 - Status: accepted for option 3. On 2026-12-13 the owner kept the `pack` finish as it is, with the atlas gutter
-  ("just use the current one"). Option 2's importer stays in the tree until the owner decides about it.
+  ("just use the current one"), then asked to delete option 2's importer, which is removed.
 - Date: 2026-12-12
 - Decided by: owner (RidTheWann), 2026-12-12. The owner shared a Python icon pack pipeline (`build_pd_icons.py`,
   `pd_designs.py`) and asked to apply it to RGblox rather than improve RGblox's own finish. From the three ways
@@ -9,7 +9,7 @@
   chose: "try ways 2 and 3 first, I want to judge them".
 - Amends: ADR-013 (icons), ADR-022 (icon palette), ADR-024 (golden icon cells). Related: ADR-019, ADR-023, ADR-034
 - Related: `tools/icon-pack/`, `packages/mcp-server/src/core/icon-pack.ts`, `src/core/icon-pack-designs.ts`,
-  `src/core/icon-atlas.ts`, `scripts/icon-pack-import.mjs`, `tests/icon-pack.test.ts`
+  `src/core/icon-atlas.ts`, `tests/icon-pack.test.ts`
 
 ## Context
 
@@ -32,16 +32,16 @@ and resvg are not available to a user's game project.
 
 ## Decision
 
-Options 2 and 3 are both in the tree so the owner can compare them in Studio. Once the owner has chosen, the option
-they do not choose is removed in a follow-up.
+Options 2 and 3 were both built so the owner could compare them. The owner chose option 3, and option 2 was removed
+(see Consequences).
 
-**Option 2, the importer.** `node scripts/icon-pack-import.mjs <sheets dir> <game root> [--set pack] [--icons a,b]`
-does the following:
+**Option 2, the importer (removed).**
+`node scripts/icon-pack-import.mjs <sheets dir> <game root> [--set pack] [--icons a,b]` did the following:
 
-- reads the script's `pd.json` and sheets with its own PNG reader;
-- copies each 128 px cell byte for byte into an atlas with finish `pack`;
-- writes `assets/ui/icons/<set>.png` and its manifest;
-- names the core icons the pack does not draw.
+- read the script's `pd.json` and sheets with its own PNG reader;
+- copied each 128 px cell byte for byte into an atlas with finish `pack`;
+- wrote `assets/ui/icons/<set>.png` and its manifest;
+- named the core icons the pack does not draw.
 
 **Option 3, the `pack` finish.**
 
@@ -115,5 +115,6 @@ Changes to existing rules:
 - The glyphs use Inter Display Black (SIL OFL 1.1) in place of Segoe UI Black, which the script read from Windows and
   RGblox may not redistribute. The baked outlines are the only font data shipped.
 - `pack_icon_pack.py` from the same folder repacks a third-party icon pack. It is not part of RGblox.
-- **Unverified:** how `pack` cells read in Studio at phone size, and whether option 2's edge-to-edge cells bleed.
-  Both need VERIFY step 15 with a `pack` atlas.
+- Option 2's importer (`scripts/icon-pack-import.mjs`), its test and its sheet fixture were deleted at the owner's
+  request on 2026-12-13. `build_pd_icons.py` stays: it renders the Python cells the `pack` finish is held to.
+- **Unverified:** how `pack` cells read in Studio at phone size. That needs VERIFY step 15 with a `pack` atlas.
