@@ -8,7 +8,7 @@ re-created by anyone with the repository. None of it is a Roblox Studio screensh
 | --- | --- |
 | `transcript.json` | Every MCP call the script made and the exact text the server returned. The server is the bundled `plugins/rgblox/dist/rgblox-mcp.mjs`, connected over stdio to MockStudio (whose `execute_luau` runs in Lune) with a copy of `packages/mcp-server/tests/fixtures/native-basic` as the game folder (shown as `<game>`). |
 | `tests.txt` | The counts and suite names from `npm test` in `packages/mcp-server`. |
-| `icon-atlas.png` | The atlas `gui_build mode=icons write=true` wrote, byte for byte (its sha256 is in `transcript.json`). |
+| `icon-atlas.png` | The atlas `gui_build mode=icons write=true icon_finish=pack` wrote, byte for byte (its sha256 is in `transcript.json`). |
 | `safe-push.png` | The `studio_diff` / `studio_push` calls from `transcript.json`, drawn as a card. |
 | `builders-qa.png` | The builder dry runs from `transcript.json`, with the grade or first QA issue each returned. |
 | `tests.png` | `tests.txt`, drawn as a card. |

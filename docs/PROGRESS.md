@@ -299,7 +299,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Option 3: the `pack` finish, a TypeScript port of `build_pd_icons.py`, held to the Python cells by fixtures
 - [x] Option 2: `scripts/icon-pack-import.mjs` copies the script's sheets into an atlas byte for byte
 - [x] Pack goldens recorded after review; every other finish's cells unchanged
-- [ ] Owner's choice between options 2 and 3, and removal of the other
+- [x] Owner's choice: the `pack` finish as it is, with the atlas gutter (2026-12-13)
+- [ ] Owner's decision on option 2's importer (kept for now)
 - [ ] Studio look of a `pack` atlas at phone size
 
 ## Readiness gate
@@ -511,3 +512,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `package.json` and the Antigravity manifest say `0.5.0`, the Claude Code manifest `0.5.0+<hash>`; `CHANGELOG.md`
   lists the changes since 0.4.0 (ADR-034 to ADR-038), with the entries #26 and #27 had left out. Headless proof
   re-recorded. Tag and GitHub release follow the merge, with the owner's approval.
+- 2026-12-13: Release 0.6.0 at the owner's request (after 0.5.0): `package.json`, `src/version.ts` and the
+  Antigravity manifest say `0.6.0`, the Claude Code manifest `0.6.0+<hash>`; `CHANGELOG.md` lists ADR-039 to
+  ADR-042. Headless proof re-recorded with the icon atlas in the `pack` finish. Tag and GitHub release follow the
+  merge, with the owner's approval.

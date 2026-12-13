@@ -55,8 +55,8 @@
         "confirm": "f32221bb8f98af82"
       },
       "isError": false,
-      "summary": "Pushed 8 op(s) and verified by read-back. Snapshot 20261209-130553-ca3104 (undo: snapshot_restore).",
-      "result": "Pushed 8 op(s) and verified by read-back. Snapshot 20261209-130553-ca3104 (undo: snapshot_restore).\n{\"verified\":true,\"plan_hash\":\"f32221bb8f98af82\",\"snapshot\":\"20261209-130553-ca3104\",\"chunks\":1,\"change_history_recording\":false,\"failed\":[],\"via\":[\"Source\"],\"fallbacks\":[],\"remaining\":{\"plan_hash\":\"aa2aeca3e605259c\",\"counts\":{\"create\":0,\"update\":0,\"delete\":0,\"unchanged\":7,\"conflicts\":0,\"blocked\":0,\"unmanaged\":0},\"blockers\":[],\"ops\":[],\"next_cursor\":null,\"issues\":[],\"issues_total\":0}}"
+      "summary": "Pushed 8 op(s) and verified by read-back. Snapshot 20261213-002512-1766a9 (undo: snapshot_restore).",
+      "result": "Pushed 8 op(s) and verified by read-back. Snapshot 20261213-002512-1766a9 (undo: snapshot_restore).\n{\"verified\":true,\"plan_hash\":\"f32221bb8f98af82\",\"snapshot\":\"20261213-002512-1766a9\",\"chunks\":1,\"change_history_recording\":false,\"failed\":[],\"via\":[\"Source\"],\"fallbacks\":[],\"remaining\":{\"plan_hash\":\"aa2aeca3e605259c\",\"counts\":{\"create\":0,\"update\":0,\"delete\":0,\"unchanged\":7,\"conflicts\":0,\"blocked\":0,\"unmanaged\":0},\"blockers\":[],\"ops\":[],\"next_cursor\":null,\"issues\":[],\"issues_total\":0}}"
     },
     {
       "tool": "studio_diff",
@@ -72,8 +72,8 @@
         "theme": "simulator"
       },
       "isError": false,
-      "summary": "Dry run GUI (simulator, model.json): grade A (95/100), 84 GuiObject(s), 1 issue(s).",
-      "result": "Dry run GUI (simulator, model.json): grade A (95/100), 84 GuiObject(s), 1 issue(s).\n{\"dry_run\":true,\"format\":\"model.json\",\"project_mode\":\"native\",\"theme\":\"simulator\",\"qa\":{\"nodeCount\":219,\"guiObjectCount\":84,\"interactiveCount\":2,\"constraintCount\":113,\"score\":95,\"grade\":\"A\",\"viewports\":{\"phone\":{\"viewport\":[844,390],\"minButtonPx\":29.4466,\"rootCount\":4},\"tablet\":{\"viewport\":[1024,768],\"minButtonPx\":48.048,\"rootCount\":4},\"desktop\":{\"viewport\":[1920,1080],\"minButtonPx\":48.048,\"rootCount\":4}},\"issues\":[{\"severity\":\"warning\",\"code\":\"icon-atlas-missing\",\"node\":\"MainHud\",\"message\":\"Content icons bomb, coin, gem, heart, pickaxe, potion, star, sword render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.\"}]}}"
+      "summary": "Dry run GUI (simulator, model.json): grade A (100/100), 84 GuiObject(s), 1 issue(s).",
+      "result": "Dry run GUI (simulator, model.json): grade A (100/100), 84 GuiObject(s), 1 issue(s).\n{\"dry_run\":true,\"format\":\"model.json\",\"project_mode\":\"native\",\"theme\":\"simulator\",\"qa\":{\"nodeCount\":219,\"guiObjectCount\":84,\"interactiveCount\":2,\"constraintCount\":113,\"score\":100,\"grade\":\"A\",\"viewports\":{\"phone\":{\"viewport\":[844,390],\"minButtonPx\":29.4466,\"rootCount\":4},\"tablet\":{\"viewport\":[1024,768],\"minButtonPx\":48.048,\"rootCount\":4},\"desktop\":{\"viewport\":[1920,1080],\"minButtonPx\":48.048,\"rootCount\":4}},\"issues\":[{\"severity\":\"warning\",\"code\":\"icon-atlas-missing\",\"node\":\"MainHud\",\"message\":\"Content icons bomb, coin, gem, heart, pickaxe, potion, star, sword render as flat native frames; render the atlas (gui_build mode=icons write=true), upload its PNG once and record it with atlas_image for the 3D look.\"}]}}"
     },
     {
       "tool": "model_build",
@@ -81,8 +81,8 @@
         "template": "anime-shrine"
       },
       "isError": false,
-      "summary": "Dry run 3D model (model.json): 23 part(s), 1 QA issue(s), tier=prop.",
-      "result": "Dry run 3D model (model.json): 23 part(s), 1 QA issue(s), tier=prop.\n{\"dry_run\":true,\"format\":\"model.json\",\"project_mode\":\"native\",\"qa\":{\"partCount\":23,\"bounds\":{\"min\":[-12.5315,0,-9.4145],\"max\":[12.5315,13.429,9.4145],\"size\":[25.063,13.429,18.829],\"center\":[0,6.7145,0]},\"r15HeightRatio\":2.4416,\"complexityTier\":\"prop\",\"issues\":[{\"severity\":\"warning\",\"code\":\"z-fighting\",\"part\":\"Model.Dais.Seg_1 <> Model.SakuraTree.Trunk\",\"message\":\"Coplanar Y faces overlap (< 0.005 studs); offset one part slightly to prevent z-fighting\"}],\"score\":90,\"grade\":\"A\"}}"
+      "summary": "Dry run 3D model (model.json): 23 part(s), 0 QA issue(s), tier=prop.",
+      "result": "Dry run 3D model (model.json): 23 part(s), 0 QA issue(s), tier=prop.\n{\"dry_run\":true,\"format\":\"model.json\",\"project_mode\":\"native\",\"qa\":{\"partCount\":23,\"bounds\":{\"min\":[-12.5315,0,-9.4145],\"max\":[12.5315,13.429,9.4145],\"size\":[25.063,13.429,18.829],\"center\":[0,6.7145,0]},\"r15HeightRatio\":2.4416,\"complexityTier\":\"prop\",\"issues\":[],\"score\":100,\"grade\":\"A\"}}"
     },
     {
       "tool": "world_build",
@@ -116,11 +116,12 @@
       "tool": "gui_build",
       "args": {
         "mode": "icons",
-        "write": true
+        "write": true,
+        "icon_finish": "pack"
       },
       "isError": false,
-      "summary": "Rendered 64 icons (3d, 128px cells) into assets/ui/icons/icons.png (1024x1024, 406 KB), assets/ui/icons/icons.json and 64 SVGs. Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.",
-      "result": "Rendered 64 icons (3d, 128px cells) into assets/ui/icons/icons.png (1024x1024, 406 KB), assets/ui/icons/icons.json and 64 SVGs. Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.\n{\"files\":{\"png\":\"assets/ui/icons/icons.png\",\"manifest\":\"assets/ui/icons/icons.json\",\"svg_dir\":\"assets/ui/icons/icons\"},\"size\":[1024,1024],\"bytes\":415730,\"sha256\":\"80424985331e753c118542a689b4e9b9235a1d811cf05df193c3f3d199afd86a\",\"finish\":\"3d\",\"cell\":128,\"icons\":64,\"upload\":\"needed\",\"svgs_removed\":[],\"palette\":{\"ink\":\"#FFFFFF\",\"colors\":{},\"source\":{\"ink\":\"default\",\"colors\":\"default\"}},\"cells_drawn\":64,\"cells_reused\":0}"
+      "summary": "Rendered 64 icons (pack, 128px cells) into assets/ui/icons/icons.png (1024x1024, 750 KB), assets/ui/icons/icons.json and 64 SVGs. Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.",
+      "result": "Rendered 64 icons (pack, 128px cells) into assets/ui/icons/icons.png (1024x1024, 750 KB), assets/ui/icons/icons.json and 64 SVGs. Next: upload the PNG once with Roblox Studio's image upload, then record its id with atlas_image.\n{\"files\":{\"png\":\"assets/ui/icons/icons.png\",\"manifest\":\"assets/ui/icons/icons.json\",\"svg_dir\":\"assets/ui/icons/icons\"},\"size\":[1024,1024],\"bytes\":767086,\"sha256\":\"25a71395be655e84c991fc420374ffd5cc1d762c094250f097f86098078321c5\",\"finish\":\"pack\",\"cell\":128,\"icons\":64,\"upload\":\"needed\",\"svgs_removed\":[],\"palette\":{\"ink\":\"#FFFFFF\",\"colors\":{},\"source\":{\"ink\":\"default\",\"colors\":\"default\"}},\"cells_drawn\":64,\"cells_reused\":0}"
     }
   ]
 }

@@ -4,7 +4,7 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.6.0 (2026-12-13)
 
 - **Look QA, previews and an art director** ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)): one
   warning now grades B, so A means no issue. Look rules catch valid but bland results: six for VFX (thin layering,
@@ -27,7 +27,10 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 - **The owner's icon pack, two ways** ([ADR-042](docs/adr/ADR-042-owner-icon-pack-finish-and-import.md)): the
   Python pipeline in `tools/icon-pack/` is now the tenth icon finish, `pack`, ported to TypeScript (thick navy
   outline, faceted warm bevel, sheen, slab), which draws all 246 icons; `scripts/icon-pack-import.mjs` instead copies
-  the script's own 128 px sheets into an atlas. Both are under evaluation; one will be removed.
+  the script's own 128 px sheets into an atlas. Details drawn on top of a part stay flat, as in the pack's own
+  drawings, and the render is about 14 % faster with identical pixels. The owner kept the `pack` finish as it is,
+  with the atlas gutter (icons about 7 % smaller than the script's, which reach the cell edge). The README's icon
+  atlas is now drawn in the `pack` finish; `3d` stays the default.
 
 ## 0.5.0 (2026-12-09)
 

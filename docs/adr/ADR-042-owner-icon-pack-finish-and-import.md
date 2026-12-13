@@ -1,6 +1,7 @@
 # ADR-042: the owner's icon pack script as the `pack` finish and as an imported atlas
 
-- Status: proposed (two options built side by side for the owner to judge; one of them may be removed afterwards)
+- Status: accepted for option 3. On 2026-12-13 the owner kept the `pack` finish as it is, with the atlas gutter
+  ("just use the current one"). Option 2's importer stays in the tree until the owner decides about it.
 - Date: 2026-12-12
 - Decided by: owner (RidTheWann), 2026-12-12. The owner shared a Python icon pack pipeline (`build_pd_icons.py`,
   `pd_designs.py`) and asked to apply it to RGblox rather than improve RGblox's own finish. From the three ways
