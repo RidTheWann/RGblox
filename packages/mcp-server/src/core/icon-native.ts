@@ -1,5 +1,6 @@
 import { ICON_GRID, ICONS, iconRoleColor, type IconColors, type IconLayer } from "./icons.ts";
 import type { IconAtlasManifest } from "./icon-atlas.ts";
+import { hasPackDesign } from "./icon-pack.ts";
 import { parseColor, type RojoModelNode } from "./model3d.ts";
 import { numSeq } from "./seq.ts";
 
@@ -149,8 +150,10 @@ export function atlasIcon(icon: string, manifest: IconAtlasManifest, opts: IconP
   const def = ICONS[icon];
   const cell = manifest.icons[icon];
   if (!def || !cell || !manifest.image) throw new Error(`icon ${icon} is not in an uploaded atlas`);
-  // System icons, duotone and silhouette sheets are drawn in the atlas ink (white by default) so ImageColor3 can tint them.
-  const tint = def.kind === "system" || manifest.finish === "duotone" || manifest.finish === "silhouette" ? (opts.ink ?? opts.colors?.base) : undefined;
+  // System icons, duotone and silhouette sheets are drawn in the atlas ink (white by default) so ImageColor3 can tint them;
+  // the icons the pack finish draws in its own colours are not tinted.
+  const own = manifest.finish === "pack" && hasPackDesign(icon);
+  const tint = !own && (def.kind === "system" || manifest.finish === "duotone" || manifest.finish === "silhouette") ? (opts.ink ?? opts.colors?.base) : undefined;
   return {
     name: opts.name ?? `${pascal(icon)}Icon`,
     className: "ImageLabel",

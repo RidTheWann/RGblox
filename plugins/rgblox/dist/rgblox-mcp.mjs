@@ -39200,7 +39200,7 @@ var StdioClientTransport = class {
 import { readFileSync as readFileSync2 } from "node:fs";
 import { dirname, join as join2 } from "node:path";
 import { fileURLToPath } from "node:url";
-var VERSION = "0.5.0";
+var VERSION = "0.6.0";
 function installedVersion(bundleUrl = import.meta.url) {
   const root = join2(dirname(fileURLToPath(bundleUrl)), "..");
   for (const rel4 of [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
@@ -42993,11 +42993,112 @@ function iconRoleColor(def, role, colors, ink) {
   return merged[role];
 }
 
-// src/core/hifi-assets.ts
-import { createHash as createHash2 } from "node:crypto";
-
-// src/core/hifi-mesh.ts
-import { inflateSync } from "node:zlib";
+// src/core/icon-pack-designs.ts
+var PACK_DESIGNS = {
+  "arrow-right": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<polygon points="10,40 52,40 52,18 90,50 52,82 52,60 10,60" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}]] },
+  "avatar": { "tilt": 0, "boxed": false, "layers": [["#FFCF3A", '<rect x="14" y="36" width="14" height="30" rx="6" transform="rotate(0 21 51)"/><rect x="72" y="36" width="14" height="30" rx="6" transform="rotate(0 79 51)"/>', {}], ["#3CC84A", '<rect x="30" y="64" width="19" height="28" rx="5" transform="rotate(0 39.5 78)"/><rect x="51" y="64" width="19" height="28" rx="5" transform="rotate(0 60.5 78)"/>', {}], ["#2F8CFF", '<rect x="28" y="34" width="44" height="34" rx="8" transform="rotate(0 50 51)"/>', {}], ["#FFCF3A", '<rect x="33" y="4" width="34" height="34" rx="10.88" transform="rotate(0 50 21)"/>', {}], ["#1A1B3D", '<ellipse cx="44.56" cy="19.98" rx="3.74" ry="4.675" transform="rotate(0 44.56 19.98)"/><ellipse cx="55.44" cy="19.98" rx="3.74" ry="4.675" transform="rotate(0 55.44 19.98)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="43.54" cy="18.28" r="1.5708"/><circle cx="54.42" cy="18.28" r="1.5708"/>', { "shade": false }], ["#1A1B3D", '<path d="M46.6 27.12 Q50 30.18 53.4 27.12" fill="none" stroke="#fff" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "axe": { "tilt": 0, "boxed": false, "layers": [["#DE9645", '<g transform="rotate(-30 50 50)"><rect x="45" y="18" width="11" height="78" rx="5" transform="rotate(0 50.5 57)"/></g>', {}], ["#B6C0DA", '<g transform="rotate(-30 50 50)"><path d="M52 14 Q86 10 88 40 Q70 44 52 40 Z"/></g>', {}]] },
+  "back": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<polygon points="90,40 48,40 48,18 10,50 48,82 48,60 90,60" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}]] },
+  "backpack": { "tilt": -8, "boxed": false, "layers": [["#C9823C", '<path d="M38 20 Q38 8 50 8 Q62 8 62 20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FF8A1F", '<rect x="20" y="18" width="60" height="72" rx="20" transform="rotate(0 50 54)"/>', {}], ["#C9823C", '<rect x="30" y="56" width="40" height="26" rx="9" transform="rotate(0 50 69)"/>', {}], ["#FFBE1F", '<rect x="45" y="50" width="10" height="10" rx="3" transform="rotate(0 50 55)"/>', { "shade": false }]] },
+  "ball": { "tilt": -10, "boxed": false, "layers": [["#F6F8FF", '<circle cx="50" cy="50" r="40"/>', {}], ["#3B4180", '<polygon points="50,37 62.3637,45.9828 57.6412,60.5172 42.3588,60.5172 37.6363,45.9828" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><polygon points="50,23 41.4405,16.7812 44.7099,6.71885 55.2901,6.71885 58.5595,16.7812"/><polygon points="94.5595,44.7812 86,51 77.4405,44.7812 80.7099,34.7188 91.2901,34.7188"/><polygon points="79.2901,76.7188 82.5595,86.7812 74,93 65.4405,86.7812 68.7099,76.7188"/><polygon points="31.2901,91.2812 20.7099,91.2812 17.4405,81.2188 26,75 34.5595,81.2188"/><polygon points="5.44049,44.7812 8.70993,34.7188 19.2901,34.7188 22.5595,44.7812 14,51"/>', { "shade": false }]] },
+  "balloon": { "tilt": -10, "boxed": false, "layers": [["#B6C0DA", '<path d="M50 72 Q42 84 52 96" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#EE3461", '<ellipse cx="50" cy="40" rx="32" ry="36" transform="rotate(0 50 40)"/><polygon points="44,80 56,80 50,72"/>', {}]] },
+  "basketball": { "tilt": -10, "boxed": false, "layers": [["#FF8A1F", '<circle cx="50" cy="50" r="40"/>', {}], ["#3B4180", '<line x1="10" y1="50" x2="90" y2="50" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="10" x2="50" y2="90" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 22 Q38 50 22 78" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 22 Q62 50 78 78" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "binoculars": { "tilt": -8, "boxed": false, "layers": [["#3B4180", '<rect x="14" y="22" width="28" height="50" rx="10" transform="rotate(0 28 47)"/><rect x="58" y="22" width="28" height="50" rx="10" transform="rotate(0 72 47)"/><rect x="38" y="34" width="24" height="18" rx="5" transform="rotate(0 50 43)"/>', {}], ["#6FD0FF", '<circle cx="28" cy="72" r="16"/><circle cx="72" cy="72" r="16"/>', {}]] },
+  "bolt": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<polygon points="58,6 20,56 46,56 38,94 80,40 54,40 64,6" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] },
+  "bomb": { "tilt": -10, "boxed": false, "layers": [["#DE9645", '<path d="M64 26 Q72 12 84 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#3B4180", '<circle cx="46" cy="56" r="34"/>', {}], ["#B6C0DA", '<rect x="54" y="20" width="18" height="14" rx="4" transform="rotate(40 63 27)"/>', {}], ["#FFBE1F", '<polygon points="86,2 88.8,9.2 96,12 88.8,14.8 86,22 83.2,14.8 76,12 83.2,9.2"/>', { "shade": false }]] },
+  "boombox": { "tilt": -6, "boxed": false, "layers": [["#B6C0DA", '<path d="M28 30 V18 H72 V30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#EE3461", '<rect x="8" y="30" width="84" height="58" rx="10" transform="rotate(0 50 59)"/>', {}], ["#3B4180", '<circle cx="30" cy="62" r="14"/><circle cx="70" cy="62" r="14"/>', { "shade": false }], ["#B6C0DA", '<circle cx="30" cy="62" r="6"/><circle cx="70" cy="62" r="6"/><rect x="42" y="38" width="16" height="8" rx="3" transform="rotate(0 50 42)"/>', { "shade": false }]] },
+  "calculator": { "tilt": -6, "boxed": false, "layers": [["#8FA0CC", '<rect x="16" y="8" width="68" height="86" rx="10" transform="rotate(0 50 51)"/>', {}], ["#3CC84A", '<rect x="24" y="16" width="52" height="22" rx="5" transform="rotate(0 50 27)"/>', { "shade": false }], ["#F6F8FF", '<rect x="24" y="48" width="12" height="9" rx="3" transform="rotate(0 30 52.5)"/><rect x="42" y="48" width="12" height="9" rx="3" transform="rotate(0 48 52.5)"/><rect x="60" y="48" width="12" height="9" rx="3" transform="rotate(0 66 52.5)"/><rect x="24" y="62" width="12" height="9" rx="3" transform="rotate(0 30 66.5)"/><rect x="42" y="62" width="12" height="9" rx="3" transform="rotate(0 48 66.5)"/><rect x="60" y="62" width="12" height="9" rx="3" transform="rotate(0 66 66.5)"/><rect x="24" y="76" width="12" height="9" rx="3" transform="rotate(0 30 80.5)"/><rect x="42" y="76" width="12" height="9" rx="3" transform="rotate(0 48 80.5)"/><rect x="60" y="76" width="12" height="9" rx="3" transform="rotate(0 66 80.5)"/>', { "shade": false }]] },
+  "calendar": { "tilt": 0, "boxed": false, "layers": [["#F6F8FF", '<rect x="12" y="16" width="76" height="76" rx="12" transform="rotate(0 50 54)"/>', {}], ["#EE3461", '<rect x="12" y="16" width="76" height="24" rx="12" transform="rotate(0 50 28)"/><rect x="12" y="28" width="76" height="12" rx="0" transform="rotate(0 50 34)"/>', { "shade": false }], ["#C9D2EC", '<rect x="24" y="46" width="13" height="10" rx="3" transform="rotate(0 30.5 51)"/><rect x="43" y="46" width="13" height="10" rx="3" transform="rotate(0 49.5 51)"/><rect x="62" y="46" width="13" height="10" rx="3" transform="rotate(0 68.5 51)"/><rect x="24" y="61" width="13" height="10" rx="3" transform="rotate(0 30.5 66)"/><rect x="43" y="61" width="13" height="10" rx="3" transform="rotate(0 49.5 66)"/><rect x="62" y="61" width="13" height="10" rx="3" transform="rotate(0 68.5 66)"/><rect x="24" y="76" width="13" height="10" rx="3" transform="rotate(0 30.5 81)"/><rect x="43" y="76" width="13" height="10" rx="3" transform="rotate(0 49.5 81)"/><rect x="62" y="76" width="13" height="10" rx="3" transform="rotate(0 68.5 81)"/>', { "shade": false }], ["#B6C0DA", '<rect x="28" y="6" width="10" height="20" rx="4" transform="rotate(0 33 16)"/><rect x="62" y="6" width="10" height="20" rx="4" transform="rotate(0 67 16)"/>', {}]] },
+  "car": { "tilt": -6, "boxed": false, "layers": [["#6FD0FF", '<polygon points="28,46 36,24 66,24 76,46" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<rect x="6" y="44" width="88" height="30" rx="12" transform="rotate(0 50 59)"/>', {}], ["#3B4180", '<circle cx="28" cy="76" r="11"/><circle cx="72" cy="76" r="11"/>', {}], ["#FFBE1F", '<rect x="80" y="52" width="10" height="7" rx="3" transform="rotate(0 85 55.5)"/>', { "shade": false }]] },
+  "cart": { "tilt": -4, "boxed": false, "layers": [["#8FA0CC", '<path d="M6 18 H18 L28 64 H78" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FF8A1F", '<rect x="32" y="14" width="22" height="22" rx="4" transform="rotate(-8 43 25)"/>', {}], ["#2F8CFF", '<polygon points="20,30 88,30 80,62 28,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#6FD0FF", '<line x1="40" y1="38" x2="40" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="54" y1="38" x2="54" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="68" y1="38" x2="67" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>', { "shade": false }], ["#3B4180", '<circle cx="34" cy="80" r="9"/><circle cx="72" cy="80" r="9"/>', {}]] },
+  "castle": { "tilt": -4, "boxed": false, "layers": [["#B6C0DA", '<rect x="14" y="40" width="72" height="50" rx="4" transform="rotate(0 50 65)"/>', {}], ["#B6C0DA", '<rect x="8" y="24" width="26" height="66" rx="4" transform="rotate(0 21 57)"/><rect x="66" y="24" width="26" height="66" rx="4" transform="rotate(0 79 57)"/><rect x="8" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 11.3333 20)"/><rect x="17.6667" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 21 20)"/><rect x="27.3333" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 30.6667 20)"/><rect x="66" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 69.3333 20)"/><rect x="75.6667" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 79 20)"/><rect x="85.3333" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 88.6667 20)"/>', {}], ["#3B4180", '<path d="M40 90 V70 Q40 58 50 58 Q60 58 60 70 V90 Z"/>', { "shade": false }], ["#EE3461", '<polygon points="48,4 66,10 48,16"/>', { "shade": false }]] },
+  "chat": { "tilt": -4, "boxed": false, "layers": [["#F6F8FF", '<rect x="8" y="14" width="84" height="58" rx="20" transform="rotate(0 50 43)"/><polygon points="22,64 40,64 18,88" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#2F8CFF", '<circle cx="30" cy="43" r="7"/><circle cx="50" cy="43" r="7"/><circle cx="70" cy="43" r="7"/>', { "shade": false }]] },
+  "check": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<circle cx="50" cy="50" r="44"/>', {}], ["#EAF7EA", '<polygon points="22,52 34,41 44,51 68,27 80,39 44,74" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>', { "drop": "#1B7A2C", "shade": false }]] },
+  "chess-king": { "tilt": -8, "boxed": false, "layers": [["#FFF1D2", '<rect x="20" y="78" width="60" height="14" rx="5" transform="rotate(0 50 85)"/>', {}], ["#FFF1D2", '<path d="M34 78 Q36 52 40 40 H60 Q64 52 66 78 Z"/>', {}], ["#FFF1D2", '<rect x="30" y="32" width="40" height="12" rx="5" transform="rotate(0 50 38)"/>', {}], ["#FFBE1F", '<rect x="46" y="4" width="8" height="26" rx="3" transform="rotate(0 50 17)"/><rect x="39" y="10" width="22" height="8" rx="3" transform="rotate(0 50 14)"/>', {}], ["#FFF1D2", '<circle cx="50" cy="32" r="10"/>', {}]] },
+  "chess-pawn": { "tilt": -8, "boxed": false, "layers": [["#DE9645", '<rect x="20" y="76" width="60" height="16" rx="6" transform="rotate(0 50 84)"/>', {}], ["#DE9645", '<path d="M34 76 Q38 56 44 46 H56 Q62 56 66 76 Z"/>', {}], ["#DE9645", '<rect x="34" y="44" width="32" height="9" rx="4" transform="rotate(0 50 48.5)"/>', {}], ["#DE9645", '<circle cx="50" cy="28" r="16"/>', {}]] },
+  "chess-rook": { "tilt": -8, "boxed": false, "layers": [["#FFF1D2", '<rect x="18" y="78" width="64" height="14" rx="5" transform="rotate(0 50 85)"/>', {}], ["#FFF1D2", '<rect x="30" y="34" width="40" height="46" rx="4" transform="rotate(0 50 57)"/>', {}], ["#FFF1D2", '<polygon points="22,12 34,12 34,22 44,22 44,12 56,12 56,22 66,22 66,12 78,12 78,36 22,36" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}]] },
+  "chest": { "tilt": -6, "boxed": false, "layers": [["#DE9645", '<rect x="10" y="44" width="80" height="46" rx="6" transform="rotate(0 50 67)"/>', {}], ["#C9823C", '<path d="M10 46 V36 Q10 14 50 14 Q90 14 90 36 V46 Z"/>', {}], ["#FFBE1F", '<rect x="10" y="42" width="80" height="8" rx="2" transform="rotate(0 50 46)"/>', { "shade": false }], ["#FFBE1F", '<rect x="40" y="40" width="20" height="24" rx="5" transform="rotate(0 50 52)"/>', {}], ["#1A1B3D", '<circle cx="50" cy="50" r="3.5"/>', { "shade": false }]] },
+  "chevron-left": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<path d="M66 16 L32 50 L66 84" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>', {}]] },
+  "chevron-right": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<path d="M34 16 L68 50 L34 84" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>', {}]] },
+  "clapperboard": { "tilt": -8, "boxed": false, "layers": [["#3B4180", '<rect x="10" y="38" width="80" height="52" rx="8" transform="rotate(0 50 64)"/>', {}], ["#3B4180", '<g transform="rotate(-12 12 34)"><rect x="10" y="16" width="80" height="18" rx="4" transform="rotate(0 50 25)"/></g>', {}], ["#F6F8FF", '<g transform="rotate(-12 12 34)"><polygon points="14,18 24,18 16,32 6,32"/><polygon points="32,18 42,18 34,32 24,32"/><polygon points="50,18 60,18 52,32 42,32"/><polygon points="68,18 78,18 70,32 60,32"/><polygon points="86,18 96,18 88,32 78,32"/></g>', { "shade": false }], ["#F6F8FF", '<rect x="20" y="54" width="40" height="6" rx="3" transform="rotate(0 40 57)"/><rect x="20" y="68" width="28" height="6" rx="3" transform="rotate(0 34 71)"/>', { "shade": false }], ["#EE3461", '<circle cx="76" cy="74" r="6"/>', { "shade": false }]] },
+  "clock": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<circle cx="50" cy="50" r="42"/>', {}], ["#F6F8FF", '<circle cx="50" cy="50" r="31"/>', { "shade": false }], ["#3B4180", '<line x1="50" y1="50" x2="50" y2="30" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="64" y2="58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>', { "shade": false }], ["#EE3461", '<circle cx="50" cy="50" r="4"/>', { "shade": false }]] },
+  "close": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<circle cx="50" cy="50" r="44"/>', {}], ["#FFF0F4", '<g transform="rotate(45 50 50)"><rect x="39" y="18" width="22" height="64" rx="2" transform="rotate(0 50 50)"/><rect x="18" y="39" width="64" height="22" rx="2" transform="rotate(0 50 50)"/></g>', { "drop": "#A3123D", "shade": false }]] },
+  "coin": { "tilt": -6, "boxed": false, "layers": [["#FF8C1A", '<circle cx="50" cy="56" r="38"/>', { "shade": false }], ["#FFBE1F", '<circle cx="50" cy="48" r="38"/>', {}], ["#FFB21A", '<circle cx="50" cy="48" r="27"/>', { "shade": false }], ["#FFF1B0", '<path d="M48.05815160955348 68.0H52.50259605399792V63.86708203530634C59.37694704049844 63.18172377985463 63.2398753894081 59.609553478712364 63.2398753894081 53.79439252336449C63.2398753894081 48.8515057113188 60.22845275181724 46.110072689511945 53.12564901349948 44.80166147455867L52.50259605399792 44.677050882658364V39.29802699896158C53.74870197300103 39.858774662512985 54.51713395638629 40.91796469366563 54.662512980269995 42.33021806853583H62.59605399792316C62.40913811007269 36.57736240913812 58.71235721703012 32.92211838006231 52.50259605399792 32.174454828660444V28.0H48.05815160955348V32.11214953271028C41.599169262720665 32.755970924195225 37.34164070612669 36.556593977154726 37.34164070612669 41.91484942886812C37.34164070612669 46.504672897196265 40.58151609553479 49.68224299065421 46.56282450674974 50.8245067497404L48.05815160955348 51.11526479750779V56.88888888888889C46.16822429906542 56.36967808930426 45.02596053997923 55.06126687435099 44.9221183800623 53.17133956386293H36.7601246105919C36.7601246105919 59.56801661474559 40.74766355140187 63.32710280373832 48.05815160955348 63.887850467289724ZM52.50259605399792 56.82658359293874V52.15368639667705C53.99792315680166 52.714434060228456 54.70404984423676 53.44132917964694 54.70404984423676 54.438213914849435C54.70404984423676 55.53894080996885 53.873312564901354 56.39044652128764 52.50259605399792 56.82658359293874ZM48.05815160955348 43.700934579439256C46.666666666666664 43.18172377985462 46.02284527518172 42.49636552440291 46.02284527518172 41.49948078920042C46.02284527518172 40.440290758047766 46.81204569055036 39.60955347871236 48.05815160955348 39.17341640706127Z"/>', { "drop": "#D9750F", "shade": false }]] },
+  "compass": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<circle cx="50" cy="50" r="40"/>', {}], ["#F6F8FF", '<circle cx="50" cy="50" r="29"/>', { "shade": false }], ["#EE3461", '<polygon points="50,24 59,50 41,50"/>', { "shade": false }], ["#2F8CFF", '<polygon points="50,76 59,50 41,50"/>', { "shade": false }], ["#3B4180", '<circle cx="50" cy="50" r="4"/>', { "shade": false }]] },
+  "crate": { "tilt": 0, "boxed": true, "layers": [["#DE9645", '<polygon points="6,31 55,45 55,97 6,81"/>', { "depth": 0, "shade": false }], ["#C9823C", '<polygon points="55,45 94,26 94,75 55,97"/>', { "depth": 0, "shade": false }], ["#F0B46A", '<polygon points="6,31 46,13 94,26 55,45"/>', { "depth": 0, "shade": false }], ["#FFFFFF", '<polygon points="9,31.5 54,44.5 55,48 8,35"/><polygon points="55,45 58,43.5 58,62 55,66"/><polygon points="40,16 50,15 38,20"/>', { "shade": false }], ["#C9823C", '<g transform="matrix(0.942 0.269 0 0.962 6 31)"><rect x="0" y="0" width="52" height="7" rx="0" transform="rotate(0 26 3.5)"/><rect x="0" y="45" width="52" height="7" rx="0" transform="rotate(0 26 48.5)"/><rect x="0" y="0" width="7" height="52" rx="0" transform="rotate(0 3.5 26)"/><rect x="45" y="0" width="7" height="52" rx="0" transform="rotate(0 48.5 26)"/><line x1="6" y1="46" x2="46" y2="6" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>', { "shade": false }], ["#C9783A", '<g transform="matrix(0.975 -0.475 0 1 55 45)"><rect x="0" y="0" width="40" height="6" rx="0" transform="rotate(0 20 3)"/><rect x="0" y="46" width="40" height="6" rx="0" transform="rotate(0 20 49)"/><line x1="5" y1="46" x2="35" y2="6" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>', { "shade": false }]] },
+  "crown": { "tilt": -10, "boxed": false, "layers": [["#FFBE1F", '<polygon points="10,30 30,50 50,18 70,50 90,30 82,78 18,78" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#FF8C1A", '<rect x="16" y="70" width="68" height="14" rx="4" transform="rotate(0 50 77)"/>', {}], ["#EE3461", '<circle cx="50" cy="60" r="7"/>', {}], ["#6FD0FF", '<circle cx="28" cy="64" r="5"/><circle cx="72" cy="64" r="5"/>', {}], ["#F6F8FF", '<circle cx="10" cy="28" r="6"/><circle cx="50" cy="16" r="6"/><circle cx="90" cy="28" r="6"/>', { "shade": false }]] },
+  "crystal-ball": { "tilt": -6, "boxed": false, "layers": [["#FFBE1F", '<polygon points="22,92 30,72 70,72 78,92" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#9C5CFF", '<circle cx="50" cy="44" r="34"/>', {}], ["#C7A4FF", '<polygon points="60,26 62.8,33.2 70,36 62.8,38.8 60,46 57.2,38.8 50,36 57.2,33.2"/>', { "shade": false }]] },
+  "dice": { "tilt": 0, "boxed": true, "layers": [["#E4E9F7", '<polygon points="6,31 55,45 55,97 6,81"/>', { "depth": 0, "shade": false }], ["#C3CCE6", '<polygon points="55,45 94,26 94,75 55,97"/>', { "depth": 0, "shade": false }], ["#F6F8FF", '<polygon points="6,31 46,13 94,26 55,45"/>', { "depth": 0, "shade": false }], ["#FFFFFF", '<polygon points="9,31.5 54,44.5 55,48 8,35"/><polygon points="55,45 58,43.5 58,62 55,66"/><polygon points="40,16 50,15 38,20"/>', { "shade": false }], ["#EE3461", '<g transform="matrix(0.942 0.269 0 0.962 6 31)"><circle cx="14" cy="14" r="6"/><circle cx="26" cy="26" r="6"/><circle cx="38" cy="38" r="6"/></g><g transform="matrix(0.975 -0.475 0 1 55 45)"><circle cx="12" cy="14" r="5.5"/><circle cx="28" cy="38" r="5.5"/></g><g transform="matrix(1.2 0.325 -1 0.45 46 13)"><circle cx="20" cy="20" r="6"/></g>', { "shade": false }]] },
+  "edit": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<g transform="rotate(45 50 50)"><rect x="38" y="4" width="24" height="62" rx="3" transform="rotate(0 50 35)"/></g>', {}], ["#FF63A8", '<g transform="rotate(45 50 50)"><rect x="38" y="0" width="24" height="14" rx="5" transform="rotate(0 50 7)"/></g>', {}], ["#FFF1D2", '<g transform="rotate(45 50 50)"><polygon points="38,66 62,66 50,92"/></g>', {}], ["#3B4180", '<g transform="rotate(45 50 50)"><polygon points="45,82 55,82 50,92"/></g>', { "shade": false }]] },
+  "exclamation": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<polygon points="36,8 64,8 58,64 42,64" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="82" r="10"/>', {}]] },
+  "face": { "tilt": 0, "boxed": false, "layers": [["#FFCF3A", '<rect x="12" y="12" width="76" height="76" rx="24.32" transform="rotate(0 50 50)"/>', {}], ["#1A1B3D", '<ellipse cx="37.84" cy="47.72" rx="8.36" ry="10.45" transform="rotate(0 37.84 47.72)"/><ellipse cx="62.16" cy="47.72" rx="8.36" ry="10.45" transform="rotate(0 62.16 47.72)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="35.56" cy="43.92" r="3.5112"/><circle cx="59.88" cy="43.92" r="3.5112"/>', { "shade": false }], ["#1A1B3D", '<path d="M42.4 63.68 Q50 70.52 57.6 63.68" fill="none" stroke="#fff" stroke-width="4.56" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FF8FA8", '<ellipse cx="27.2" cy="60.64" rx="5.32" ry="3.42" transform="rotate(0 27.2 60.64)"/><ellipse cx="72.8" cy="60.64" rx="5.32" ry="3.42" transform="rotate(0 72.8 60.64)"/>', { "shade": false }]] },
+  "fire-badge": { "tilt": -6, "boxed": false, "layers": [["#EE3461", '<polygon points="50,8 86.3731,29 86.3731,71 50,92 13.6269,71 13.6269,29" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}], ["#FF8A1F", '<path d="M50 78.8 C32.64 78.8 27.68 60.2 36.36 46.56 C40.08 54 45.04 52.76 46.28 47.8 C47.52 35.4 56.2 29.2 57.44 26.72 C74.8 41.6 72.32 78.8 50 78.8 Z"/>', {}], ["#FFBE1F", '<path d="M50 76.32 C40.08 76.32 40.08 61.44 48.76 54 C61.16 61.44 59.92 76.32 50 76.32 Z"/>', {}]] },
+  "fish": { "tilt": -10, "boxed": false, "layers": [["#2F8CFF", '<polygon points="70,50 94,28 94,72" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#6FD0FF", '<ellipse cx="44" cy="50" rx="34" ry="24" transform="rotate(0 44 50)"/>', {}], ["#1A1B3D", '<circle cx="28" cy="44" r="5"/>', { "shade": false }], ["#2F8CFF", '<polygon points="40,28 60,22 58,34"/>', { "shade": false }]] },
+  "flag": { "tilt": -6, "boxed": false, "layers": [["#B6C0DA", '<rect x="14" y="8" width="9" height="86" rx="4" transform="rotate(0 18.5 51)"/>', {}], ["#EE3461", '<path d="M23 12 Q42 4 58 14 Q74 24 90 14 V52 Q74 62 58 52 Q42 42 23 50 Z"/>', {}]] },
+  "flame": { "tilt": -6, "boxed": false, "layers": [["#FF8A1F", '<path d="M50 92 C22 92 14 62 28 40 C34 52 42 50 44 42 C46 22 60 12 62 8 C90 32 86 92 50 92 Z"/>', {}], ["#FFBE1F", '<path d="M50 88 C34 88 34 64 48 52 C68 64 66 88 50 88 Z"/>', {}]] },
+  "flower": { "tilt": -10, "boxed": false, "layers": [["#FF63A8", '<g transform="rotate(0 50 50)"><ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(0 50 24)"/></g><g transform="rotate(72 50 50)"><ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(0 50 24)"/></g><g transform="rotate(144 50 50)"><ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(0 50 24)"/></g><g transform="rotate(216 50 50)"><ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(0 50 24)"/></g><g transform="rotate(288 50 50)"><ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(0 50 24)"/></g>', {}], ["#FFBE1F", '<circle cx="50" cy="50" r="15"/>', {}]] },
+  "galaxy": { "tilt": 0, "boxed": false, "layers": [["#7A4BFF", '<circle cx="50" cy="50" r="40"/>', {}], ["#C7A4FF", '<path d="M50 50 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -20 0 a18 18 0 1 1 36 0 a26 26 0 1 1 -48 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#F6F8FF", '<circle cx="50" cy="50" r="5"/>', { "shade": false }]] },
+  "gamepad": { "tilt": -8, "boxed": false, "layers": [["#7A4BFF", '<path d="M22 26 H78 Q94 26 96 46 L98 70 Q99 86 86 86 Q78 86 72 74 L68 66 H32 L28 74 Q22 86 14 86 Q1 86 2 70 L4 46 Q6 26 22 26 Z"/>', {}], ["#F6F8FF", '<rect x="18" y="44" width="22" height="8" rx="3" transform="rotate(0 29 48)"/><rect x="25" y="37" width="8" height="22" rx="3" transform="rotate(0 29 48)"/>', { "shade": false }], ["#FFBE1F", '<circle cx="68" cy="42" r="5.5"/>', { "shade": false }], ["#3CC84A", '<circle cx="80" cy="52" r="5.5"/>', { "shade": false }], ["#EE3461", '<circle cx="68" cy="60" r="5.5"/>', { "shade": false }]] },
+  "gem": { "tilt": -8, "boxed": false, "layers": [["#2F8CFF", '<polygon points="26,18 74,18 92,40 50,90 8,40" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#6FD0FF", '<polygon points="26,18 74,18 92,40 8,40"/>', { "shade": false }], ["#B8ECFF", '<polygon points="38,18 62,18 68,40 32,40"/>', { "shade": false }]] },
+  "ghost": { "tilt": -6, "boxed": false, "layers": [["#F6F8FF", '<path d="M18 90 V44 Q18 10 50 10 Q82 10 82 44 V90 L70 80 L60 90 L50 80 L40 90 L30 80 Z"/>', {}], ["#1A1B3D", '<ellipse cx="38" cy="44" rx="6" ry="9" transform="rotate(0 38 44)"/><ellipse cx="62" cy="44" rx="6" ry="9" transform="rotate(0 62 44)"/>', { "shade": false }]] },
+  "gift": { "tilt": 0, "boxed": true, "layers": [["#EE3461", '<polygon points="6,31 55,45 55,97 6,81"/>', { "depth": 0, "shade": false }], ["#D9213F", '<polygon points="55,45 94,26 94,75 55,97"/>', { "depth": 0, "shade": false }], ["#FF6F8E", '<polygon points="6,31 46,13 94,26 55,45"/>', { "depth": 0, "shade": false }], ["#FFFFFF", '<polygon points="9,31.5 54,44.5 55,48 8,35"/><polygon points="55,45 58,43.5 58,62 55,66"/><polygon points="40,16 50,15 38,20"/>', { "shade": false }], ["#FFBE1F", '<g transform="matrix(0.942 0.269 0 0.962 6 31)"><rect x="20" y="0" width="12" height="52" rx="0" transform="rotate(0 26 26)"/></g><g transform="matrix(0.975 -0.475 0 1 55 45)"><rect x="14" y="0" width="11" height="52" rx="0" transform="rotate(0 19.5 26)"/></g><g transform="matrix(1.2 0.325 -1 0.45 46 13)"><rect x="14" y="0" width="12" height="40" rx="0" transform="rotate(0 20 20)"/><rect x="0" y="14" width="40" height="12" rx="0" transform="rotate(0 20 20)"/></g>', { "shade": false }], ["#FFBE1F", '<ellipse cx="37" cy="18" rx="16" ry="11" transform="rotate(20 37 18)"/><ellipse cx="64" cy="18" rx="16" ry="11" transform="rotate(-25 64 18)"/>', { "depth": 0.5 }], ["#FF8C1A", '<circle cx="50" cy="25" r="7.5"/>', { "depth": 0.5 }]] },
+  "hammer": { "tilt": 0, "boxed": false, "layers": [["#DE9645", '<g transform="rotate(-40 50 50)"><rect x="44" y="30" width="12" height="66" rx="5" transform="rotate(0 50 63)"/></g>', {}], ["#B6C0DA", '<g transform="rotate(-40 50 50)"><rect x="22" y="10" width="56" height="24" rx="6" transform="rotate(0 50 22)"/></g>', {}]] },
+  "hand": { "tilt": 0, "boxed": false, "layers": [["#FFCF3A", '<rect x="28" y="19" width="12" height="44" rx="6" transform="rotate(0 34 41)"/><rect x="41" y="13" width="12" height="44" rx="6" transform="rotate(0 47 35)"/><rect x="54" y="13" width="12" height="44" rx="6" transform="rotate(0 60 35)"/><rect x="67" y="19" width="12" height="44" rx="6" transform="rotate(0 73 41)"/><rect x="24" y="40" width="56" height="50" rx="16" transform="rotate(0 52 65)"/><g transform="rotate(-35 20 60)"><rect x="6" y="52" width="30" height="13" rx="6" transform="rotate(0 21 58.5)"/></g>', {}]] },
+  "heart": { "tilt": -10, "boxed": false, "layers": [["#EE3461", '<path d="M50 86 C40 76 8 58 10 36 C12 16 38 12 50 32 C62 12 88 16 90 36 C92 58 60 76 50 86 Z"/>', {}]] },
+  "home": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<rect x="22" y="44" width="56" height="46" rx="6" transform="rotate(0 50 67)"/>', {}], ["#2F8CFF", '<polygon points="8,50 50,12 92,50" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}], ["#3B4180", '<rect x="42" y="62" width="16" height="28" rx="4" transform="rotate(0 50 76)"/>', { "shade": false }]] },
+  "hourglass": { "tilt": -8, "boxed": false, "layers": [["#C9EEFF", '<polygon points="26,16 74,16 54,50 74,84 26,84 46,50" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', { "shade": false }], ["#FFBE1F", '<polygon points="34,84 66,84 50,64" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><polygon points="38,30 62,30 50,44" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#DE9645", '<rect x="16" y="6" width="68" height="12" rx="5" transform="rotate(0 50 12)"/><rect x="16" y="82" width="68" height="12" rx="5" transform="rotate(0 50 88)"/>', {}]] },
+  "info": { "tilt": 0, "boxed": false, "layers": [["#2F8CFF", '<circle cx="50" cy="50" r="42"/>', {}], ["#F6F8FF", '<circle cx="50" cy="28" r="7"/><rect x="43" y="40" width="14" height="34" rx="6" transform="rotate(0 50 57)"/>', { "shade": false }]] },
+  "joystick": { "tilt": -6, "boxed": false, "layers": [["#B6C0DA", '<rect x="46" y="26" width="8" height="40" rx="3" transform="rotate(0 50 46)"/>', {}], ["#2F8CFF", '<path d="M12 72 Q12 60 26 60 H74 Q88 60 88 72 V82 Q88 90 80 90 H20 Q12 90 12 82 Z"/>', {}], ["#EE3461", '<circle cx="50" cy="24" r="16"/>', {}], ["#FFBE1F", '<circle cx="74" cy="74" r="5"/>', { "shade": false }]] },
+  "key": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<g transform="rotate(-35 50 50)"><circle cx="26" cy="50" r="18"/><rect x="38" y="44" width="52" height="13" rx="5" transform="rotate(0 64 50.5)"/><rect x="74" y="54" width="9" height="14" rx="3" transform="rotate(0 78.5 61)"/><rect x="62" y="54" width="8" height="11" rx="3" transform="rotate(0 66 59.5)"/></g>', {}], ["#3B4180", '<circle cx="26.32" cy="64" r="6"/>', { "shade": false }]] },
+  "lantern": { "tilt": -8, "boxed": false, "layers": [["#3B4180", '<path d="M38 16 Q50 2 62 16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<rect x="28" y="26" width="44" height="56" rx="8" transform="rotate(0 50 54)"/>', { "shade": false }], ["#FFF2A8", '<rect x="36" y="34" width="28" height="40" rx="6" transform="rotate(0 50 54)"/>', { "shade": false }], ["#3B4180", '<rect x="22" y="16" width="56" height="12" rx="5" transform="rotate(0 50 22)"/><rect x="22" y="80" width="56" height="12" rx="5" transform="rotate(0 50 86)"/>', {}]] },
+  "lightbulb": { "tilt": -10, "boxed": false, "layers": [["#B6C0DA", '<rect x="36" y="66" width="28" height="22" rx="6" transform="rotate(0 50 77)"/>', {}], ["#FFBE1F", '<circle cx="50" cy="40" r="32"/>', {}], ["#3B4180", '<rect x="40" y="86" width="20" height="8" rx="4" transform="rotate(0 50 90)"/>', {}], ["#FF8C1A", '<path d="M42 50 L50 58 L58 50" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "lock": { "tilt": -6, "boxed": false, "layers": [["#B6C0DA", '<path d="M32 46 V32 Q32 12 50 12 Q68 12 68 32 V46" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<rect x="18" y="42" width="64" height="50" rx="12" transform="rotate(0 50 67)"/>', {}], ["#1A1B3D", '<circle cx="50" cy="62" r="7"/><rect x="46.5" y="62" width="7" height="16" rx="3" transform="rotate(0 50 70)"/>', { "shade": false }]] },
+  "lucky-block": { "tilt": 0, "boxed": true, "layers": [["#FFAE1C", '<polygon points="6,31 55,45 55,97 6,81"/>', { "depth": 0, "shade": false }], ["#F48A12", '<polygon points="55,45 94,26 94,75 55,97"/>', { "depth": 0, "shade": false }], ["#FFD24A", '<polygon points="6,31 46,13 94,26 55,45"/>', { "depth": 0, "shade": false }], ["#FFFFFF", '<polygon points="9,31.5 54,44.5 55,48 8,35"/><polygon points="55,45 58,43.5 58,62 55,66"/><polygon points="40,16 50,15 38,20"/>', { "shade": false }], ["#F6F8FF", '<g transform="matrix(0.942 0.269 0 0.962 6 31)"><path d="M20.827207325049052 33.25517331589273H29.89948986265533V32.300196206671025C29.89948986265533 29.62095487246566 32.39304120340091 28.02932635709614 35.49671680837149 26.039790712884233C38.89219097449313 23.864565075212553 40.51034663178548 20.707835186396334 40.51034663178548 16.5961281883584C40.51034663178548 10.229614126880307 34.64784826684107 5.719999999999992 26.23874427730543 5.719999999999992C17.378678875081754 5.719999999999992 11.489653368214517 11.23764551994767 11.489653368214517 18.77135382603008H21.357750163505557C21.357750163505557 15.90642249836494 23.24117724002616 13.996468279921512 26.079581425768477 13.996468279921512C28.62618705035971 13.996468279921512 30.376978417266187 15.588096795291033 30.376978417266187 17.869431000654018C30.376978417266187 19.726330935251795 29.236311314584697 21.371013734466967 26.79581425768476 22.564735120994108C22.20661870503597 24.819542184434265 20.827207325049052 26.9417135382603 20.827207325049052 31.716599084368866ZM25.522511445389142 46.28C28.57313276651406 46.28 31.040156965336823 43.81297580117724 31.040156965336823 40.76235448005232C31.040156965336823 37.7117331589274 28.57313276651406 35.24470896010464 25.522511445389142 35.24470896010464C22.471890124264224 35.24470896010464 20.004865925441464 37.7117331589274 20.004865925441464 40.76235448005232C20.004865925441464 43.81297580117724 22.471890124264224 46.28 25.522511445389142 46.28Z"/></g><g transform="matrix(0.975 -0.475 0 1 55 45)"><path d="M14.82720732504905 33.25517331589273H23.89948986265533V32.300196206671025C23.89948986265533 29.62095487246566 26.393041203400916 28.02932635709614 29.496716808371485 26.039790712884233C32.89219097449313 23.864565075212553 34.51034663178548 20.707835186396334 34.51034663178548 16.5961281883584C34.51034663178548 10.229614126880307 28.647848266841073 5.719999999999992 20.23874427730543 5.719999999999992C11.378678875081752 5.719999999999992 5.489653368214517 11.23764551994767 5.489653368214517 18.77135382603008H15.357750163505559C15.357750163505559 15.90642249836494 17.24117724002616 13.996468279921512 20.079581425768477 13.996468279921512C22.62618705035971 13.996468279921512 24.376978417266187 15.588096795291033 24.376978417266187 17.869431000654018C24.376978417266187 19.726330935251795 23.236311314584697 21.371013734466967 20.79581425768476 22.564735120994108C16.20661870503597 24.819542184434265 14.82720732504905 26.9417135382603 14.82720732504905 31.716599084368866ZM19.522511445389142 46.28C22.57313276651406 46.28 25.040156965336823 43.81297580117724 25.040156965336823 40.76235448005232C25.040156965336823 37.7117331589274 22.57313276651406 35.24470896010464 19.522511445389142 35.24470896010464C16.471890124264224 35.24470896010464 14.004865925441464 37.7117331589274 14.004865925441464 40.76235448005232C14.004865925441464 43.81297580117724 16.471890124264224 46.28 19.522511445389142 46.28Z"/></g>', { "shade": false }], ["#F6F8FF", '<g transform="matrix(1.2 0.325 -1 0.45 46 13)"><path d="M16.020928711576193 25.580902550686723H22.999607586657948V24.84630477436233C22.999607586657948 22.785349901896666 24.91772400261609 21.56102027468934 27.305166775670372 20.030608240680184C29.91706998037933 18.357357750163505 31.161805101373446 15.929103989535644 31.161805101373446 12.766252452583387C31.161805101373446 7.868933943754087 26.65219097449313 4.399999999999999 20.183649444081098 4.399999999999999C13.368214519293655 4.399999999999999 8.838194898626552 8.644342707652061 8.838194898626552 14.439502943100067H16.429038587311968C16.429038587311968 12.235709614126879 17.87782864617397 10.766514061478091 20.06121648136037 10.766514061478091C22.020143884892086 10.766514061478091 23.366906474820144 11.990843688685416 23.366906474820144 13.74571615434925C23.366906474820144 15.174100719424462 22.48947024198823 16.439241334205363 20.612164813603663 17.357488554610857C17.08201438848921 19.0919555264879 16.020928711576193 20.724395029431 16.020928711576193 24.397383911052977ZM19.632701111837804 35.6C21.97933289731851 35.6 23.877043819489863 33.702289077828645 23.877043819489863 31.355657292347942C23.877043819489863 29.009025506867236 21.97933289731851 27.111314584695883 19.632701111837804 27.111314584695883C17.286069326357097 27.111314584695883 15.388358404185743 29.009025506867236 15.388358404185743 31.355657292347942C15.388358404185743 33.702289077828645 17.286069326357097 35.6 19.632701111837804 35.6Z"/></g>', { "shade": false }]] },
+  "magnet": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<path d="M24 56 V40 A26 26 0 0 1 76 40 V56" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#B6C0DA", '<rect x="13" y="56" width="22" height="22" rx="3" transform="rotate(0 24 67)"/><rect x="65" y="56" width="22" height="22" rx="3" transform="rotate(0 76 67)"/>', {}]] },
+  "map": { "tilt": -6, "boxed": false, "layers": [["#F7E6B8", '<polygon points="8,20 36,10 64,20 92,10 92,80 64,90 36,80 8,90" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#E9CF8E", '<polygon points="36,10 64,20 64,90 36,80"/>', { "shade": false }], ["#3CC84A", '<ellipse cx="24" cy="40" rx="10" ry="8" transform="rotate(0 24 40)"/>', { "shade": false }], ["#EE3461", '<line x1="66" y1="52" x2="80" y2="66" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="80" y1="52" x2="66" y2="66" stroke="#fff" stroke-width="6" stroke-linecap="round"/>', { "shade": false }], ["#EE3461", '<path d="M24 62 Q40 76 52 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "medal": { "tilt": -8, "boxed": false, "layers": [["#2F8CFF", '<polygon points="22,4 42,4 56,40 40,46" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#EE3461", '<polygon points="78,4 58,4 44,40 60,46" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<circle cx="50" cy="64" r="30"/>', {}], ["#FF8C1A", '<polygon points="50,49 54.4084,58.9324 65.2169,60.0557 57.1329,67.3176 59.4046,77.9443 50,72.5 40.5954,77.9443 42.8671,67.3176 34.7831,60.0557 45.5916,58.9324" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>', { "shade": false }]] },
+  "megaphone": { "tilt": -8, "boxed": false, "layers": [["#B6C0DA", '<rect x="26" y="58" width="14" height="28" rx="5" transform="rotate(-20 33 72)"/>', {}], ["#EE3461", '<polygon points="12,40 36,40 84,14 84,86 36,62 12,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#F6F8FF", '<rect x="78" y="12" width="12" height="76" rx="6" transform="rotate(0 84 50)"/>', {}]] },
+  "minus": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<rect x="10" y="38" width="80" height="24" rx="10" transform="rotate(0 50 50)"/>', {}]] },
+  "moon": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<path d="M58 8 A42 42 0 1 0 92 66 A34 34 0 1 1 58 8 Z"/>', {}]] },
+  "music": { "tilt": -8, "boxed": false, "layers": [["#FF63A8", '<rect x="36" y="14" width="10" height="62" rx="4" transform="rotate(0 41 45)"/><rect x="70" y="8" width="10" height="58" rx="4" transform="rotate(0 75 37)"/><polygon points="36,14 80,6 80,24 36,32" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#FF63A8", '<ellipse cx="30" cy="76" rx="15" ry="11" transform="rotate(-20 30 76)"/><ellipse cx="64" cy="70" rx="15" ry="11" transform="rotate(-20 64 70)"/>', {}]] },
+  "mute": { "tilt": 0, "boxed": false, "layers": [["#8FA0CC", '<polygon points="10,38 28,38 50,18 50,82 28,62 10,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#EE3461", '<line x1="62" y1="36" x2="88" y2="64" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="88" y1="36" x2="62" y2="64" stroke="#fff" stroke-width="10" stroke-linecap="round"/>', {}]] },
+  "paint-brush": { "tilt": 0, "boxed": false, "layers": [["#DE9645", '<g transform="rotate(40 50 50)"><rect x="44" y="40" width="12" height="56" rx="5" transform="rotate(0 50 68)"/></g>', {}], ["#B6C0DA", '<g transform="rotate(40 50 50)"><rect x="41" y="30" width="18" height="14" rx="3" transform="rotate(0 50 37)"/></g>', {}], ["#FF63A8", '<g transform="rotate(40 50 50)"><path d="M41 30 Q40 10 50 2 Q60 10 59 30 Z"/></g>', {}]] },
+  "palette": { "tilt": -8, "boxed": false, "layers": [["#FFF1D2", '<path d="M50 10 Q90 10 92 46 Q92 64 76 62 Q64 60 66 74 Q66 90 48 90 Q10 88 8 52 Q8 10 50 10 Z"/>', {}], ["#EE3461", '<circle cx="30" cy="36" r="7"/>', { "shade": false }], ["#2F8CFF", '<circle cx="50" cy="26" r="7"/>', { "shade": false }], ["#3CC84A", '<circle cx="72" cy="34" r="7"/>', { "shade": false }], ["#FFBE1F", '<circle cx="26" cy="60" r="7"/>', { "shade": false }]] },
+  "party-popper": { "tilt": 0, "boxed": false, "layers": [["#9C5CFF", '<polygon points="12,90 34,34 66,66" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<polygon points="22,64 28,48 50,70 36,76"/>', { "shade": false }], ["#24D6C8", '<rect x="60" y="10" width="8" height="14" rx="3" transform="rotate(30 64 17)"/>', { "shade": false }], ["#FF63A8", '<circle cx="80" cy="30" r="6"/>', { "shade": false }], ["#FFBE1F", '<rect x="70" y="44" width="14" height="7" rx="3" transform="rotate(-20 77 47.5)"/>', { "shade": false }], ["#6FD0FF", '<circle cx="48" cy="14" r="5"/>', { "shade": false }], ["#3CC84A", '<rect x="84" y="58" width="7" height="12" rx="3" transform="rotate(20 87.5 64)"/>', { "shade": false }]] },
+  "play": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="26,14 84,50 26,86" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>', {}]] },
+  "plus": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="38,10 62,10 62,38 90,38 90,62 62,62 62,90 38,90 38,62 10,62 10,38 38,38" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}]] },
+  "point": { "tilt": 0, "boxed": false, "layers": [["#F6F8FF", '<polygon points="20,8 78,52 52,56 66,84 54,90 40,62 22,78" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}]] },
+  "potion": { "tilt": -8, "boxed": false, "layers": [["#DE9645", '<rect x="40" y="4" width="20" height="14" rx="4" transform="rotate(0 50 11)"/>', {}], ["#C9EEFF", '<rect x="38" y="16" width="24" height="20" rx="4" transform="rotate(0 50 26)"/>', { "shade": false }], ["#9C5CFF", '<path d="M38 32 H62 Q90 50 82 76 Q76 94 50 94 Q24 94 18 76 Q10 50 38 32 Z"/>', {}]] },
+  "rating": { "tilt": -12, "boxed": false, "layers": [["#FFBE1F", '<polygon points="50,8 62.3435,35.0106 91.8465,38.4033 69.9722,58.4894 75.8626,87.5967 50,73 24.1374,87.5967 30.0278,58.4894 8.15351,38.4033 37.6565,35.0106" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', { "bevel": 0.6 }]] },
+  "refresh": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<path d="M20 46 A30 30 0 0 1 72 28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="64,14 88,26 66,42" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#3CC84A", '<path d="M80 54 A30 30 0 0 1 28 72" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="36,86 12,74 34,58" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}]] },
+  "rocket": { "tilt": 20, "boxed": false, "layers": [["#FF8A1F", '<path d="M40 80 Q50 100 60 80 Z"/>', {}], ["#EE3461", '<polygon points="30,58 16,80 36,74"/><polygon points="70,58 84,80 64,74"/>', {}], ["#F6F8FF", '<path d="M50 4 Q74 26 68 76 H32 Q26 26 50 4 Z"/>', {}], ["#EE3461", '<path d="M50 4 Q64 14 68 30 H32 Q36 14 50 4 Z"/>', { "shade": false }], ["#6FD0FF", '<circle cx="50" cy="46" r="10"/>', { "shade": false }]] },
+  "ruby": { "tilt": -8, "boxed": false, "layers": [["#EE3461", '<polygon points="90,50 70,84.641 30,84.641 10,50 30,15.359 70,15.359" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FF7F96", '<polygon points="72,50 61,69.0526 39,69.0526 28,50 39,30.9474 61,30.9474"/>', { "shade": false }]] },
+  "scissors": { "tilt": 0, "boxed": false, "layers": [["#B6C0DA", '<polygon points="46,60 76,6 84,12 56,64" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<path d="M30 64 A13 13 0 1 0 30.1 64 Z" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#B6C0DA", '<polygon points="54,60 24,6 16,12 44,64" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<path d="M70 64 A13 13 0 1 1 69.9 64 Z" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#3B4180", '<circle cx="50" cy="58" r="4"/>', { "shade": false }]] },
+  "scroll": { "tilt": -8, "boxed": false, "layers": [["#F7E6B8", '<rect x="22" y="22" width="56" height="56" rx="4" transform="rotate(0 50 50)"/>', {}], ["#C9823C", '<line x1="32" y1="40" x2="68" y2="40" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><line x1="32" y1="50" x2="68" y2="50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><line x1="32" y1="60" x2="56" y2="60" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>', { "shade": false }], ["#DE9645", '<rect x="14" y="12" width="72" height="16" rx="8" transform="rotate(0 50 20)"/>', {}], ["#DE9645", '<rect x="14" y="72" width="72" height="16" rx="8" transform="rotate(0 50 80)"/>', {}], ["#EE3461", '<circle cx="66" cy="64" r="8"/>', {}]] },
+  "search": { "tilt": 0, "boxed": false, "layers": [["#3B4180", '<line x1="62" y1="62" x2="86" y2="86" stroke="#fff" stroke-width="16" stroke-linecap="round"/>', {}], ["#C9EEFF", '<circle cx="40" cy="40" r="24"/>', { "shade": false }], ["#FFBE1F", '<path d="M40 16 A24 24 0 1 1 39.9 16 Z" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>', {}]] },
+  "settings": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<g transform="rotate(0 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(45 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(90 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(135 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(180 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(225 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(270 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><g transform="rotate(315 50 50)"><rect x="41" y="5" width="18" height="22" rx="5" transform="rotate(0 50 16)"/></g><circle cx="50" cy="50" r="32"/>', {}], ["#3B6FB8", '<circle cx="50" cy="50" r="15"/>', { "shade": false }]] },
+  "shield": { "tilt": -8, "boxed": false, "layers": [["#2F8CFF", '<path d="M50 6 L88 18 V46 Q88 78 50 94 Q12 78 12 46 V18 Z"/>', {}], ["#FFBE1F", '<polygon points="50,28 55.2901,40.7188 69.0211,41.8197 58.5595,50.7812 61.7557,64.1803 50,57 38.2443,64.1803 41.4405,50.7812 30.9789,41.8197 44.7099,40.7188"/>', { "shade": false }]] },
+  "shirt": { "tilt": -6, "boxed": false, "layers": [["#2F8CFF", '<polygon points="30,12 42,12 50,22 58,12 70,12 92,30 80,46 72,40 72,90 28,90 28,40 20,46 8,30" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#F6F8FF", '<rect x="30" y="56" width="40" height="8" rx="3" transform="rotate(0 50 60)"/>', { "shade": false }]] },
+  "sound": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<path d="M62 34 Q70 50 62 66" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 22 Q88 50 74 78" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#8FA0CC", '<polygon points="10,38 28,38 50,18 50,82 28,62 10,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}]] },
+  "sparkles": { "tilt": 0, "boxed": false, "layers": [["#FFBE1F", '<polygon points="40,22 49.52,46.48 74,56 49.52,65.52 40,90 30.48,65.52 6,56 30.48,46.48" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<polygon points="76,6 80.48,17.52 92,22 80.48,26.48 76,38 71.52,26.48 60,22 71.52,17.52" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<polygon points="78,66 81.36,74.64 90,78 81.36,81.36 78,90 74.64,81.36 66,78 74.64,74.64" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>', {}]] },
+  "star": { "tilt": -12, "boxed": false, "layers": [["#FFBE1F", '<polygon points="50,8 62.3435,35.0106 91.8465,38.4033 69.9722,58.4894 75.8626,87.5967 50,73 24.1374,87.5967 30.0278,58.4894 8.15351,38.4033 37.6565,35.0106" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', { "bevel": 0.6 }]] },
+  "sticky-note": { "tilt": -6, "boxed": false, "layers": [["#FFBE1F", '<polygon points="12,12 88,12 88,66 66,88 12,88" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FF8C1A", '<polygon points="88,66 66,66 66,88" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', { "shade": false }], ["#FF8C1A", '<line x1="26" y1="34" x2="72" y2="34" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="26" y1="50" x2="72" y2="50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="26" y1="66" x2="52" y2="66" stroke="#fff" stroke-width="6" stroke-linecap="round"/>', { "shade": false }]] },
+  "sun": { "tilt": -8, "boxed": false, "layers": [["#FF8A1F", '<g transform="rotate(0 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(45 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(90 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(135 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(180 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(225 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(270 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(315 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>', {}], ["#FFBE1F", '<circle cx="50" cy="50" r="28"/>', {}]] },
+  "swap": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="10,28 60,28 60,14 88,34 60,54 60,40 10,40" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#2F8CFF", '<polygon points="90,66 40,66 40,52 12,72 40,92 40,78 90,78" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] },
+  "sword": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<g transform="rotate(45 50 50)"><polygon points="43,62 43,12 50,2 57,12 57,62" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>', {}], ["#FFBE1F", '<g transform="rotate(45 50 50)"><rect x="30" y="60" width="40" height="10" rx="4" transform="rotate(0 50 65)"/></g>', {}], ["#DE9645", '<g transform="rotate(45 50 50)"><rect x="45" y="68" width="10" height="20" rx="3" transform="rotate(0 50 78)"/></g>', {}], ["#FFBE1F", '<g transform="rotate(45 50 50)"><circle cx="50" cy="92" r="6"/></g>', {}]] },
+  "target": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<circle cx="50" cy="50" r="42"/>', {}], ["#F6F8FF", '<circle cx="50" cy="50" r="30"/>', { "shade": false }], ["#EE3461", '<circle cx="50" cy="50" r="19"/>', { "shade": false }], ["#F6F8FF", '<circle cx="50" cy="50" r="8"/>', { "shade": false }]] },
+  "team": { "tilt": 0, "boxed": false, "layers": [["#FF8A1F", '<rect x="42" y="10" width="46" height="46" rx="14.72" transform="rotate(0 65 33)"/>', {}], ["#1A1B3D", '<ellipse cx="57.64" cy="31.62" rx="5.06" ry="6.325" transform="rotate(0 57.64 31.62)"/><ellipse cx="72.36" cy="31.62" rx="5.06" ry="6.325" transform="rotate(0 72.36 31.62)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="56.26" cy="29.32" r="2.1252"/><circle cx="70.98" cy="29.32" r="2.1252"/>', { "shade": false }], ["#1A1B3D", '<path d="M60.4 41.28 Q65 45.42 69.6 41.28" fill="none" stroke="#fff" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FFCF3A", '<rect x="10" y="36" width="52" height="52" rx="16.64" transform="rotate(0 36 62)"/>', {}], ["#1A1B3D", '<ellipse cx="27.68" cy="60.44" rx="5.72" ry="7.15" transform="rotate(0 27.68 60.44)"/><ellipse cx="44.32" cy="60.44" rx="5.72" ry="7.15" transform="rotate(0 44.32 60.44)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="26.12" cy="57.84" r="2.4024"/><circle cx="42.76" cy="57.84" r="2.4024"/>', { "shade": false }], ["#1A1B3D", '<path d="M30.8 71.36 Q36 76.04 41.2 71.36" fill="none" stroke="#fff" stroke-width="3.12" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FF8FA8", '<ellipse cx="20.4" cy="69.28" rx="3.64" ry="2.34" transform="rotate(0 20.4 69.28)"/><ellipse cx="51.6" cy="69.28" rx="3.64" ry="2.34" transform="rotate(0 51.6 69.28)"/>', { "shade": false }]] },
+  "tennis-ball": { "tilt": -10, "boxed": false, "layers": [["#B8F03A", '<circle cx="50" cy="50" r="40"/>', {}], ["#F6F8FF", '<path d="M20 24 Q40 50 20 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 24 Q60 50 80 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "thumbs-up": { "tilt": 0, "boxed": false, "layers": [["#2F8CFF", '<rect x="8" y="44" width="20" height="46" rx="5" transform="rotate(0 18 67)"/>', {}], ["#FFCF3A", '<path d="M30 46 L46 12 Q58 10 56 26 L52 40 H80 Q92 42 88 54 L82 82 Q80 90 70 90 H30 Z"/>', {}]] },
+  "token": { "tilt": -6, "boxed": false, "layers": [["#FF8C1A", '<circle cx="50" cy="56" r="38"/>', { "shade": false }], ["#FFBE1F", '<circle cx="50" cy="48" r="38"/>', {}], ["#FFB21A", '<circle cx="50" cy="48" r="27"/>', { "shade": false }], ["#FFF1B0", '<path d="M48.05815160955348 68.0H52.50259605399792V63.86708203530634C59.37694704049844 63.18172377985463 63.2398753894081 59.609553478712364 63.2398753894081 53.79439252336449C63.2398753894081 48.8515057113188 60.22845275181724 46.110072689511945 53.12564901349948 44.80166147455867L52.50259605399792 44.677050882658364V39.29802699896158C53.74870197300103 39.858774662512985 54.51713395638629 40.91796469366563 54.662512980269995 42.33021806853583H62.59605399792316C62.40913811007269 36.57736240913812 58.71235721703012 32.92211838006231 52.50259605399792 32.174454828660444V28.0H48.05815160955348V32.11214953271028C41.599169262720665 32.755970924195225 37.34164070612669 36.556593977154726 37.34164070612669 41.91484942886812C37.34164070612669 46.504672897196265 40.58151609553479 49.68224299065421 46.56282450674974 50.8245067497404L48.05815160955348 51.11526479750779V56.88888888888889C46.16822429906542 56.36967808930426 45.02596053997923 55.06126687435099 44.9221183800623 53.17133956386293H36.7601246105919C36.7601246105919 59.56801661474559 40.74766355140187 63.32710280373832 48.05815160955348 63.887850467289724ZM52.50259605399792 56.82658359293874V52.15368639667705C53.99792315680166 52.714434060228456 54.70404984423676 53.44132917964694 54.70404984423676 54.438213914849435C54.70404984423676 55.53894080996885 53.873312564901354 56.39044652128764 52.50259605399792 56.82658359293874ZM48.05815160955348 43.700934579439256C46.666666666666664 43.18172377985462 46.02284527518172 42.49636552440291 46.02284527518172 41.49948078920042C46.02284527518172 40.440290758047766 46.81204569055036 39.60955347871236 48.05815160955348 39.17341640706127Z"/>', { "drop": "#D9750F", "shade": false }]] },
+  "tree": { "tilt": -4, "boxed": false, "layers": [["#C9823C", '<rect x="42" y="58" width="16" height="34" rx="5" transform="rotate(0 50 75)"/>', {}], ["#3CC84A", '<circle cx="50" cy="34" r="26"/><circle cx="28" cy="52" r="20"/><circle cx="72" cy="52" r="20"/>', {}]] },
+  "trophy": { "tilt": -6, "boxed": false, "layers": [["#FF8C1A", '<path d="M28 26 Q10 26 12 40 Q14 52 32 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 26 Q90 26 88 40 Q86 52 68 52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FF8C1A", '<rect x="43" y="58" width="14" height="16" rx="3" transform="rotate(0 50 66)"/>', {}], ["#FFBE1F", '<path d="M24 12 H76 V32 Q76 62 50 62 Q24 62 24 32 Z"/>', {}], ["#C9783A", '<rect x="28" y="72" width="44" height="18" rx="6" transform="rotate(0 50 81)"/>', {}], ["#F6F8FF", '<polygon points="50,23 52.9389,29.9549 60.4616,30.6008 54.7553,35.5451 56.4656,42.8992 50,39 43.5344,42.8992 45.2447,35.5451 39.5384,30.6008 47.0611,29.9549"/>', { "shade": false }]] },
+  "unlock": { "tilt": -6, "boxed": false, "layers": [["#B6C0DA", '<path d="M32 46 V32 Q32 12 50 12 Q66 12 68 26" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#6FD0FF", '<rect x="18" y="42" width="64" height="50" rx="12" transform="rotate(0 50 67)"/>', {}], ["#1A1B3D", '<circle cx="50" cy="62" r="7"/><rect x="46.5" y="62" width="7" height="16" rx="3" transform="rotate(0 50 70)"/>', { "shade": false }]] },
+  "user-plus": { "tilt": 0, "boxed": false, "layers": [["#FFCF3A", '<rect x="8" y="22" width="60" height="60" rx="19.2" transform="rotate(0 38 52)"/>', {}], ["#1A1B3D", '<ellipse cx="28.4" cy="50.2" rx="6.6" ry="8.25" transform="rotate(0 28.4 50.2)"/><ellipse cx="47.6" cy="50.2" rx="6.6" ry="8.25" transform="rotate(0 47.6 50.2)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="26.6" cy="47.2" r="2.772"/><circle cx="45.8" cy="47.2" r="2.772"/>', { "shade": false }], ["#1A1B3D", '<path d="M32 62.8 Q38 68.2 44 62.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FF8FA8", '<ellipse cx="20" cy="60.4" rx="4.2" ry="2.7" transform="rotate(0 20 60.4)"/><ellipse cx="56" cy="60.4" rx="4.2" ry="2.7" transform="rotate(0 56 60.4)"/>', { "shade": false }], ["#3CC84A", '<polygon points="70,46 80,46 80,56 90,56 90,66 80,66 80,76 70,76 70,66 60,66 60,56 70,56" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] },
+  "users": { "tilt": 0, "boxed": false, "layers": [["#FF8A1F", '<rect x="8" y="12" width="40" height="40" rx="12.8" transform="rotate(0 28 32)"/>', {}], ["#1A1B3D", '<ellipse cx="21.6" cy="30.8" rx="4.4" ry="5.5" transform="rotate(0 21.6 30.8)"/><ellipse cx="34.4" cy="30.8" rx="4.4" ry="5.5" transform="rotate(0 34.4 30.8)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="20.4" cy="28.8" r="1.848"/><circle cx="33.2" cy="28.8" r="1.848"/>', { "shade": false }], ["#1A1B3D", '<path d="M24 39.2 Q28 42.8 32 39.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FF63A8", '<rect x="52" y="12" width="40" height="40" rx="12.8" transform="rotate(0 72 32)"/>', {}], ["#1A1B3D", '<ellipse cx="65.6" cy="30.8" rx="4.4" ry="5.5" transform="rotate(0 65.6 30.8)"/><ellipse cx="78.4" cy="30.8" rx="4.4" ry="5.5" transform="rotate(0 78.4 30.8)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="64.4" cy="28.8" r="1.848"/><circle cx="77.2" cy="28.8" r="1.848"/>', { "shade": false }], ["#1A1B3D", '<path d="M68 39.2 Q72 42.8 76 39.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FFCF3A", '<rect x="28" y="46" width="44" height="44" rx="14.08" transform="rotate(0 50 68)"/>', {}], ["#1A1B3D", '<ellipse cx="42.96" cy="66.68" rx="4.84" ry="6.05" transform="rotate(0 42.96 66.68)"/><ellipse cx="57.04" cy="66.68" rx="4.84" ry="6.05" transform="rotate(0 57.04 66.68)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="41.64" cy="64.48" r="2.0328"/><circle cx="55.72" cy="64.48" r="2.0328"/>', { "shade": false }], ["#1A1B3D", '<path d="M45.6 75.92 Q50 79.88 54.4 75.92" fill="none" stroke="#fff" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }]] },
+  "vip": { "tilt": -6, "boxed": false, "layers": [["#FFBE1F", '<polygon points="8,30 28,46 50,16 72,46 92,30 84,64 16,64" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#9C5CFF", '<rect x="4" y="56" width="92" height="36" rx="12" transform="rotate(0 50 74)"/>', {}], ["#F6F8FF", '<polygon points="16,64 22,64 28,80 34,64 40,64 31,86 25,86"/><rect x="44" y="64" width="7" height="22" rx="2" transform="rotate(0 47.5 75)"/><path d="M56 64 H68 Q78 64 78 72 Q78 80 68 80 H63 V86 H56 Z M63 70 V74 H67 Q70 74 70 72 Q70 70 67 70 Z"/>', { "shade": false }]] },
+  "wand": { "tilt": 0, "boxed": false, "layers": [["#3B4180", '<line x1="18" y1="86" x2="60" y2="44" stroke="#fff" stroke-width="11" stroke-linecap="round"/>', {}], ["#F6F8FF", '<line x1="18" y1="86" x2="28" y2="76" stroke="#fff" stroke-width="11" stroke-linecap="round"/>', { "shade": false }], ["#FFBE1F", '<polygon points="70,4 77.0534,20.2918 94.7275,21.9656 81.4127,33.7082 85.2824,51.0344 70,42 54.7176,51.0344 58.5873,33.7082 45.2725,21.9656 62.9466,20.2918" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] }
+};
 
 // src/core/raster.ts
 import { deflateSync } from "node:zlib";
@@ -43474,10 +43575,743 @@ function transformContour(c, scale2, dx, dy) {
   return c.map((p) => [p[0] * scale2 + dx, p[1] * scale2 + dy]);
 }
 
+// src/core/icon-pack.ts
+function hasPackDesign(name) {
+  return Object.hasOwn(PACK_DESIGNS, name);
+}
+function packDesign(name) {
+  return hasPackDesign(name) ? PACK_DESIGNS[name] : void 0;
+}
+var IDENTITY = [1, 0, 0, 1, 0, 0];
+function mul(p, q) {
+  return [
+    p[0] * q[0] + p[2] * q[1],
+    p[1] * q[0] + p[3] * q[1],
+    p[0] * q[2] + p[2] * q[3],
+    p[1] * q[2] + p[3] * q[3],
+    p[0] * q[4] + p[2] * q[5] + p[4],
+    p[1] * q[4] + p[3] * q[5] + p[5]
+  ];
+}
+function apply(m, p) {
+  return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+}
+var rotation = (deg, cx = 0, cy = 0) => {
+  const t = deg * Math.PI / 180;
+  const c = Math.cos(t);
+  const s = Math.sin(t);
+  return [c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy];
+};
+function parseTransform(text) {
+  let m = IDENTITY;
+  for (const [, fn, args] of text.matchAll(/(matrix|translate|rotate|scale)\s*\(([^)]*)\)/g)) {
+    const v = args.trim().split(/[\s,]+/).map(Number);
+    if (fn === "matrix") m = mul(m, [v[0], v[1], v[2], v[3], v[4], v[5]]);
+    else if (fn === "translate") m = mul(m, [1, 0, 0, 1, v[0], v[1] ?? 0]);
+    else if (fn === "scale") m = mul(m, [v[0], 0, 0, v[1] ?? v[0], 0, 0]);
+    else m = mul(m, rotation(v[0], v[1] ?? 0, v[2] ?? 0));
+  }
+  return m;
+}
+var CURVE_STEPS = 24;
+function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep3, x2, y2) {
+  let rx = Math.abs(rxIn);
+  let ry = Math.abs(ryIn);
+  if (rx === 0 || ry === 0 || x1 === x2 && y1 === y2) return [[x2, y2]];
+  const phi = phiDeg * Math.PI / 180;
+  const cos = Math.cos(phi);
+  const sin = Math.sin(phi);
+  const dx = (x1 - x2) / 2;
+  const dy = (y1 - y2) / 2;
+  const xp = cos * dx + sin * dy;
+  const yp = -sin * dx + cos * dy;
+  const lam = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+  if (lam > 1) {
+    rx *= Math.sqrt(lam);
+    ry *= Math.sqrt(lam);
+  }
+  const num3 = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
+  const den = rx * rx * yp * yp + ry * ry * xp * xp;
+  const co = Math.sqrt(Math.max(0, num3 / den)) * (large === sweep3 ? -1 : 1);
+  const cxp = co * rx * yp / ry;
+  const cyp = -co * ry * xp / rx;
+  const cx = cos * cxp - sin * cyp + (x1 + x2) / 2;
+  const cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+  const angle = (ux2, uy2, vx, vy) => Math.atan2(ux2 * vy - uy2 * vx, ux2 * vx + uy2 * vy);
+  const ux = (xp - cxp) / rx;
+  const uy = (yp - cyp) / ry;
+  const t1 = angle(1, 0, ux, uy);
+  let dt = angle(ux, uy, (-xp - cxp) / rx, (-yp - cyp) / ry);
+  if (!sweep3 && dt > 0) dt -= 2 * Math.PI;
+  if (sweep3 && dt < 0) dt += 2 * Math.PI;
+  const n2 = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 48)));
+  const out = [];
+  for (let i = 1; i <= n2; i++) {
+    const t = t1 + dt * i / n2;
+    const ex = rx * Math.cos(t);
+    const ey = ry * Math.sin(t);
+    out.push([cx + cos * ex - sin * ey, cy + sin * ex + cos * ey]);
+  }
+  out[out.length - 1] = [x2, y2];
+  return out;
+}
+function pathPolylines(d) {
+  const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? [];
+  const out = [];
+  let cur;
+  let x = 0;
+  let y = 0;
+  let sx = 0;
+  let sy = 0;
+  let cmd = "";
+  let i = 0;
+  const num3 = () => Number(tokens[i++]);
+  const isNum = () => i < tokens.length && !/^[A-Za-z]$/.test(tokens[i]);
+  const lineTo = (nx, ny) => {
+    cur.pts.push([nx, ny]);
+    x = nx;
+    y = ny;
+  };
+  while (i < tokens.length) {
+    if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
+    const rel4 = cmd === cmd.toLowerCase();
+    const ox = rel4 ? x : 0;
+    const oy = rel4 ? y : 0;
+    switch (cmd.toUpperCase()) {
+      case "M": {
+        const nx = num3() + ox;
+        const ny = num3() + oy;
+        cur = { pts: [[nx, ny]], closed: false };
+        out.push(cur);
+        x = sx = nx;
+        y = sy = ny;
+        cmd = rel4 ? "l" : "L";
+        break;
+      }
+      case "L":
+        lineTo(num3() + ox, num3() + oy);
+        break;
+      case "H":
+        lineTo(num3() + ox, y);
+        break;
+      case "V":
+        lineTo(x, num3() + oy);
+        break;
+      case "Q": {
+        const [qx, qy, ex, ey] = [num3() + ox, num3() + oy, num3() + ox, num3() + oy];
+        for (let k = 1; k <= CURVE_STEPS; k++) {
+          const t = k / CURVE_STEPS;
+          const u = 1 - t;
+          cur.pts.push([u * u * x + 2 * u * t * qx + t * t * ex, u * u * y + 2 * u * t * qy + t * t * ey]);
+        }
+        x = ex;
+        y = ey;
+        break;
+      }
+      case "C": {
+        const [ax, ay, bx, by, ex, ey] = [num3() + ox, num3() + oy, num3() + ox, num3() + oy, num3() + ox, num3() + oy];
+        for (let k = 1; k <= CURVE_STEPS; k++) {
+          const t = k / CURVE_STEPS;
+          const u = 1 - t;
+          cur.pts.push([
+            u * u * u * x + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * ex,
+            u * u * u * y + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * ey
+          ]);
+        }
+        x = ex;
+        y = ey;
+        break;
+      }
+      case "A": {
+        const [rx, ry, rot3, large, sweep3] = [num3(), num3(), num3(), num3(), num3()];
+        const [ex, ey] = [num3() + ox, num3() + oy];
+        cur.pts.push(...arcPoints(x, y, rx, ry, rot3, large !== 0, sweep3 !== 0, ex, ey));
+        x = ex;
+        y = ey;
+        break;
+      }
+      case "Z":
+        if (isNum()) throw new Error("numbers after a path's Z");
+        if (cur) cur.closed = true;
+        x = sx;
+        y = sy;
+        cur = { pts: [[sx, sy]], closed: false };
+        out.push(cur);
+        break;
+      default:
+        throw new Error(`unsupported path command ${cmd}`);
+    }
+  }
+  return out.filter((p) => p.pts.length > 1 || p.closed);
+}
+function strokeContours(pts, closed, width) {
+  const out = [];
+  const n2 = pts.length;
+  if (n2 === 1) out.push(capsuleContour(pts[0], pts[0], width));
+  for (let k = 0; k + 1 < n2; k++) out.push(capsuleContour(pts[k], pts[k + 1], width));
+  if (closed && n2 > 2) out.push(capsuleContour(pts[n2 - 1], pts[0], width));
+  return out.filter((c) => c.length > 2);
+}
+function ellipseContour(cx, cy, rx, ry) {
+  const n2 = Math.max(24, Math.ceil(2 * Math.PI * Math.max(rx, ry) / 1.5));
+  return Array.from({ length: n2 }, (_, k) => [cx + rx * Math.cos(2 * Math.PI * k / n2), cy + ry * Math.sin(2 * Math.PI * k / n2)]);
+}
+var attrs = (text) => Object.fromEntries([...text.matchAll(/([a-zA-Z0-9-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+function svgPieces(svg, base = IDENTITY) {
+  const pieces = [];
+  const stack = [base];
+  for (const [, close, tag, body, self] of svg.matchAll(/<(\/?)([a-z]+)([^>]*?)(\/?)>/g)) {
+    if (close) {
+      if (tag === "g") stack.pop();
+      continue;
+    }
+    const a = attrs(body);
+    const m = a.transform ? mul(stack[stack.length - 1], parseTransform(a.transform)) : stack[stack.length - 1];
+    if (tag === "g") {
+      if (!self) stack.push(m);
+      continue;
+    }
+    const n2 = (k) => Number(a[k] ?? 0);
+    let fill = [];
+    let lines = [];
+    if (tag === "circle") fill = [circleContour(n2("cx"), n2("cy"), n2("r"))];
+    else if (tag === "ellipse") fill = [ellipseContour(n2("cx"), n2("cy"), n2("rx"), n2("ry"))];
+    else if (tag === "rect") fill = [roundRectContour(n2("x"), n2("y"), n2("width"), n2("height"), n2("rx"))];
+    else if (tag === "polygon") {
+      const v = (a.points ?? "").trim().split(/[\s,]+/).map(Number);
+      const pts = [];
+      for (let k = 0; k + 1 < v.length; k += 2) pts.push([v[k], v[k + 1]]);
+      fill = [polygonContour(pts)];
+      lines = [{ pts, closed: true }];
+    } else if (tag === "path") {
+      lines = pathPolylines(a.d ?? "");
+      fill = lines.map((l) => l.pts);
+    } else if (tag === "line") {
+      lines = [{ pts: [[n2("x1"), n2("y1")], [n2("x2"), n2("y2")]], closed: false }];
+    } else throw new Error(`unsupported SVG element <${tag}>`);
+    if (a.fill === "none" || tag === "line") fill = [];
+    const t = (cs) => cs.filter((c) => c.length > 2).map((c) => c.map((p) => apply(m, p)));
+    if (fill.length > 0) pieces.push(t(fill));
+    const width = n2("stroke-width");
+    if (a.stroke && a.stroke !== "none" && width > 0) {
+      const stroke = lines.flatMap((l) => strokeContours(l.pts, l.closed, width));
+      if (stroke.length > 0) pieces.push(t(stroke));
+    }
+  }
+  return pieces.filter((p) => p.length > 0);
+}
+function designLayers(design, camera) {
+  return design.layers.map(([color2, svg, opts]) => ({ color: color2, pieces: svgPieces(svg, camera), opts }));
+}
+function placeLayers(layers, gridScale, tilt, boxed) {
+  const m = mul(packCamera(tilt, boxed), [gridScale, 0, 0, gridScale, 0, 0]);
+  const t = (cs) => cs.map((p) => p.map((c) => c.map((q) => apply(m, q))));
+  return layers.map((l) => ({ ...l, pieces: t(l.pieces), ...l.cuts ? { cuts: t(l.cuts) } : {} }));
+}
+var YAW_X = 0.93;
+var PITCH_Y = 0.95;
+var SHEAR = 0.07;
+function packCamera(tilt, boxed) {
+  if (boxed) return IDENTITY;
+  return mul(mul(mul([1, 0, 0, 1, 50, 50], [YAW_X, SHEAR, 0, PITCH_Y, 0, 0]), rotation(tilt)), [1, 0, 0, 1, -50, -50]);
+}
+function distanceTransform(feature, w, h) {
+  const INF = 1e20;
+  const f = new Float64Array(w * h);
+  for (let i = 0; i < w * h; i++) f[i] = feature[i] ? INF : 0;
+  const n2 = Math.max(w, h);
+  const line = new Float64Array(n2);
+  const out1 = new Float64Array(n2);
+  const v = new Int32Array(n2);
+  const z2 = new Float64Array(n2 + 1);
+  const pass = (len3, first, step) => {
+    for (let k = 0; k < len3; k++) line[k] = f[first + k * step];
+    let k0 = 0;
+    v[0] = 0;
+    z2[0] = -Infinity;
+    z2[1] = Infinity;
+    for (let q = 1; q < len3; q++) {
+      let s = (line[q] + q * q - (line[v[k0]] + v[k0] * v[k0])) / (2 * q - 2 * v[k0]);
+      while (s <= z2[k0]) {
+        k0--;
+        s = (line[q] + q * q - (line[v[k0]] + v[k0] * v[k0])) / (2 * q - 2 * v[k0]);
+      }
+      k0++;
+      v[k0] = q;
+      z2[k0] = s;
+      z2[k0 + 1] = Infinity;
+    }
+    k0 = 0;
+    for (let q = 0; q < len3; q++) {
+      while (z2[k0 + 1] < q) k0++;
+      out1[q] = (q - v[k0]) * (q - v[k0]) + line[v[k0]];
+    }
+    for (let k = 0; k < len3; k++) f[first + k * step] = out1[k];
+  };
+  for (let x = 0; x < w; x++) pass(h, x, w);
+  for (let y = 0; y < h; y++) pass(w, y * w, 1);
+  const out = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out[i] = Math.sqrt(f[i]);
+  return out;
+}
+function gaussian(src, w, h, sigma) {
+  const r = Math.floor(4 * sigma + 0.5);
+  const k = new Float64Array(2 * r + 1);
+  let sum = 0;
+  for (let i = -r; i <= r; i++) sum += k[i + r] = Math.exp(-0.5 * i * i / (sigma * sigma));
+  for (let i = 0; i < k.length; i++) k[i] = k[i] / sum;
+  const reflect = (i, n2) => {
+    for (; ; ) {
+      if (i < 0) i = -i - 1;
+      else if (i >= n2) i = 2 * n2 - i - 1;
+      else return i;
+    }
+  };
+  const pad = new Float64Array(Math.max(w, h) + 2 * r);
+  const line = (src2, dst, n2, first, step) => {
+    let any2 = false;
+    for (let i = -r; i < n2 + r; i++) if ((pad[i + r] = src2[first + reflect(i, n2) * step]) !== 0) any2 = true;
+    if (!any2) return;
+    for (let i = 0; i < n2; i++) {
+      let s = 0;
+      for (let j = 0; j <= 2 * r; j++) s += k[j] * pad[i + j];
+      dst[first + i * step] = s;
+    }
+  };
+  const tmp = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) line(src, tmp, w, y * w, 1);
+  const out = new Float32Array(w * h);
+  for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
+  return out;
+}
+function windowOf(box2, margin, size) {
+  const x0 = Math.max(0, box2.x0 - margin);
+  const y0 = Math.max(0, box2.y0 - margin);
+  return [x0, y0, Math.min(size, box2.x1 + margin) - x0, Math.min(size, box2.y1 + margin) - y0];
+}
+function crop(a, size, win) {
+  const [x0, y0, w, h] = win;
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) out.set(a.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), y * w);
+  return out;
+}
+function paste(dst, size, src, win) {
+  const [x0, y0, w, h] = win;
+  for (let y = 0; y < h; y++) dst.set(src.subarray(y * w, y * w + w), (y0 + y) * size + x0);
+}
+function shift(a, size, dx, dy) {
+  const out = new Float32Array(size * size);
+  for (let y = Math.max(0, dy); y < Math.min(size, size + dy); y++) {
+    const sy = y - dy;
+    const x0 = Math.max(0, dx);
+    const x1 = Math.min(size, size + dx);
+    if (x1 > x0) out.set(a.subarray(sy * size + x0 - dx, sy * size + x1 - dx), y * size + x0);
+  }
+  return out;
+}
+function pyRound(v) {
+  const f = Math.floor(v);
+  const d = v - f;
+  if (d > 0.5) return f + 1;
+  if (d < 0.5) return f;
+  return f % 2 === 0 ? f : f + 1;
+}
+function bbox(m, size) {
+  let [x0, y0, x1, y1] = [size, size, -1, -1];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (m[y * size + x] <= 0.5) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return void 0;
+  return { x0, y0, x1: x1 + 1, y1: y1 + 1, size: Math.max(y1 + 1 - y0, x1 + 1 - x0) };
+}
+function rgbToHsv([r, g, b]) {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  if (mx === mn) return [0, 0, mx];
+  const s = (mx - mn) / mx;
+  const rc = (mx - r) / (mx - mn);
+  const gc = (mx - g) / (mx - mn);
+  const bc = (mx - b) / (mx - mn);
+  const h = r === mx ? bc - gc : g === mx ? 2 + rc - bc : 4 + gc - rc;
+  return [(h / 6 % 1 + 1) % 1, s, mx];
+}
+function hsvToRgb(h, s, v) {
+  if (s === 0) return [v, v, v];
+  let i = Math.floor(h * 6);
+  const f = h * 6 - i;
+  const p = v * (1 - s);
+  const q = v * (1 - s * f);
+  const t = v * (1 - s * (1 - f));
+  i %= 6;
+  return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i];
+}
+var clip01 = (c) => c.map((v) => Math.max(0, Math.min(1, v)));
+function hsvTone(c, dh, ds, dv) {
+  const [h, sat, v] = rgbToHsv(c);
+  if (sat < 0.08) return clip01(hsvToRgb(0.64, Math.min(1, sat + 0.12 * (ds - 1) * 4), v * dv));
+  return clip01(hsvToRgb(((h + dh) % 1 + 1) % 1, Math.min(1, sat * ds), Math.min(1, v * dv)));
+}
+function warmShift(base, amount) {
+  const h = rgbToHsv(base)[0];
+  if (h < 0.2) return -Math.min(amount, h * 0.6);
+  if (h > 0.8) return Math.min(amount, (1 - h) * 0.6);
+  return h < 0.66 ? amount * 0.5 : -amount * 0.3;
+}
+function tones(base) {
+  const shade2 = hsvTone(base, warmShift(base, 0.04), 1.08, 0.95);
+  const l = hsvTone(base, -warmShift(base, 0.025), 0.78, 1.14);
+  return { shade: shade2, light: l.map((v) => v + (1 - v) * 0.12) };
+}
+function hexRgb(hex5) {
+  const h = hex5.replace("#", "");
+  const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
+  return [(n2 >> 16 & 255) / 255, (n2 >> 8 & 255) / 255, (n2 & 255) / 255];
+}
+var workSize = (cell) => Math.round(480 * cell / 128);
+var VIEW = [-4, -4, 108];
+var INK = [27 / 255, 16 / 255, 52 / 255];
+var SLAB = 0.08;
+var SLAB_DIR = [-0.6, 0.8];
+function over(c, color2, alpha) {
+  if (!Array.isArray(color2)) {
+    const [x0, y0, w, h] = color2.win;
+    const size = Math.round(Math.sqrt(alpha.length));
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y0 + y) * size + x0 + x;
+        const t = alpha[i];
+        if (t === 0) continue;
+        const j = (y * w + x) * 3;
+        for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k] * (1 - t) + color2.rgb[j + k] * t;
+        c.a[i] = c.a[i] * (1 - t) + t;
+      }
+    }
+    return;
+  }
+  for (let i = 0; i < alpha.length; i++) {
+    const t = alpha[i];
+    if (t === 0) continue;
+    for (let k = 0; k < 3; k++) c.rgb[i * 3 + k] = c.rgb[i * 3 + k] * (1 - t) + color2[k] * t;
+    c.a[i] = c.a[i] * (1 - t) + t;
+  }
+}
+function layerMask(layer, view, size) {
+  const m = new Float32Array(size * size);
+  const raster = (piece) => fillContours(size, size, piece.map((c) => c.map((p) => apply(view, p)))).a;
+  for (const piece of layer.pieces) {
+    const p = raster(piece);
+    for (let i = 0; i < m.length; i++) m[i] = m[i] + p[i] * (1 - m[i]);
+  }
+  for (const cut3 of layer.cuts ?? []) {
+    const p = raster(cut3);
+    for (let i = 0; i < m.length; i++) m[i] = m[i] * (1 - p[i]);
+  }
+  return m;
+}
+function soften(a, w, h, r) {
+  const q = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) q[i] = Math.floor(Math.max(0, Math.min(1, a[i])) * 255);
+  const b = gaussian(q, w, h, r);
+  for (let i = 0; i < b.length; i++) b[i] = Math.round(b[i]) / 255;
+  return b;
+}
+function bevelLayer(m, size, base, box2, width, k) {
+  const { shade: shade2, light } = tones(base);
+  const win = windowOf(box2, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
+  const [, , w, h] = win;
+  const mw = crop(m, size, win);
+  const inside2 = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) inside2[i] = mw[i] > 0.5 ? 1 : 0;
+  const d = distanceTransform(inside2, w, h);
+  const cap = Math.max(2, width * box2.size);
+  for (let i = 0; i < d.length; i++) d[i] = Math.min(d[i], cap);
+  const sm = gaussian(d, w, h, 6 * k);
+  const lit = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const gx = x === 0 ? sm[i + 1] - sm[i] : x === w - 1 ? sm[i] - sm[i - 1] : (sm[i + 1] - sm[i - 1]) / 2;
+      const gy = y === 0 ? sm[i + w] - sm[i] : y === h - 1 ? sm[i] - sm[i - w] : (sm[i + w] - sm[i - w]) / 2;
+      const mag = Math.hypot(gx, gy);
+      lit[i] = mag > 0.2 ? (gx + gy) / Math.max(mag, 1e-6) / Math.SQRT2 : 0;
+    }
+  }
+  const lit2 = gaussian(lit, w, h, 2 * k);
+  const la = new Float32Array(w * h);
+  const sa = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    la[i] = lit2[i] > 0.25 && inside2[i] ? 1 : 0;
+    sa[i] = lit2[i] < -0.55 && inside2[i] ? 1 : 0;
+  }
+  const lightA = soften(la, w, h, 0.9 * k);
+  const shadeA = soften(sa, w, h, 0.9 * k);
+  const rgb = new Float32Array(w * h * 3);
+  for (let j = 0; j < w * h; j++) {
+    for (let c = 0; c < 3; c++) {
+      let v = base[c];
+      v = v * (1 - lightA[j]) + light[c] * lightA[j];
+      v = v * (1 - shadeA[j]) + shade2[c] * shadeA[j];
+      rgb[j * 3 + c] = v;
+    }
+  }
+  return { rgb, win };
+}
+function sheen(col, m, size, base, box2, k) {
+  const win = windowOf(box2, Math.ceil(4 * k) + 2, size);
+  const [x0, y0, w, h] = win;
+  const band = new Float32Array(w * h);
+  const cx = (box2.x0 + box2.x1) / 2;
+  const cy = (box2.y0 + box2.y1) / 2;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = (x0 + x - cx + (y0 + y - cy)) / box2.size;
+      band[y * w + x] = u > -0.32 && u < -0.08 ? 1 : 0;
+    }
+  }
+  const soft = soften(band, w, h, 1 * k);
+  const { light } = tones(base);
+  const lift = base.map((v, c) => v + (light[c] - v) * 0.55);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y0 + y) * size + x0 + x;
+      const b = soft[y * w + x] * m[i] * 0.55;
+      if (b === 0) continue;
+      const j = ((y0 + y - col.win[1]) * col.win[2] + x0 + x - col.win[0]) * 3;
+      for (let c = 0; c < 3; c++) col.rgb[j + c] = col.rgb[j + c] * (1 - b) + lift[c] * b;
+    }
+  }
+}
+function erode(m, size, box2, px) {
+  const win = windowOf(box2, 2, size);
+  const [, , w, h] = win;
+  const mw = crop(m, size, win);
+  const feat = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) feat[i] = mw[i] > 0.5 ? 1 : 0;
+  const d = distanceTransform(feat, w, h);
+  for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, d[i] - px + 0.5)) * mw[i];
+  const out = new Float32Array(size * size);
+  paste(out, size, d, win);
+  return out;
+}
+function glints(m, size, box2) {
+  const inner = erode(m, size, box2, box2.size * 0.035);
+  const g = Math.max(3, Math.trunc(box2.size * 0.09));
+  const g22 = Math.max(2, Math.trunc(box2.size * 0.04));
+  const a = shift(inner, size, g, g);
+  const b = shift(inner, size, -g22, -g22);
+  const out = new Float32Array(size * size);
+  const bw = Math.max(1, box2.x1 - box2.x0);
+  const bh = Math.max(1, box2.y1 - box2.y0);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      if (inner[i] <= 0) continue;
+      const diag = (x - box2.x0) / bw + (y - box2.y0) / bh;
+      const crest = inner[i] * (1 - a[i]) * Math.max(0, Math.min(1, (0.55 - diag) / 0.14));
+      const tail = inner[i] * (1 - b[i]) * Math.max(0, Math.min(1, (diag - 1.52) / 0.1));
+      out[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
+    }
+  }
+  return out;
+}
+function grow(m, size, px) {
+  const box2 = bbox(m, size);
+  if (!box2) return new Float32Array(m);
+  const win = windowOf(box2, Math.ceil(px) + 3, size);
+  const [, , w, h] = win;
+  const mw = crop(m, size, win);
+  const feat = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) feat[i] = mw[i] < 0.5 ? 1 : 0;
+  const d = distanceTransform(feat, w, h);
+  for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, Math.max(mw[i], px + 0.5 - d[i])));
+  const out = new Float32Array(m);
+  paste(out, size, d, win);
+  return out;
+}
+function fitView(layers, size) {
+  const u = size / VIEW[2];
+  const at2 = [u, 0, 0, u, -VIEW[0] * u, -VIEW[1] * u];
+  const all = layerMask({ color: "#FFFFFF", pieces: layers.flatMap((l) => l.pieces), opts: {} }, at2, size);
+  const box2 = bbox(all, size);
+  if (!box2) return [...VIEW];
+  const outline = 6 * u;
+  const gx0 = VIEW[0] + (box2.x0 - 0.05 * box2.size) / u;
+  const gx1 = VIEW[0] + box2.x1 / u;
+  const gy0 = VIEW[1] + box2.y0 / u;
+  const gy1 = VIEW[1] + (box2.y1 + 0.065 * box2.size) / u;
+  const side = Math.max(gx1 - gx0, gy1 - gy0) / (1 - 2 * (outline / size + 0.012));
+  return [(gx0 + gx1) / 2 - side / 2, (gy0 + gy1) / 2 - side / 2, side];
+}
+function renderPackWork(layers, cell) {
+  const size = workSize(cell);
+  const k = size / 480;
+  const u = size / VIEW[2];
+  const outlinePx = 6 * u;
+  const [vx, vy, vs] = fitView(layers, size);
+  const s = size / vs;
+  const view = [s, 0, 0, s, -vx * s, -vy * s];
+  const canvas = { rgb: new Float32Array(size * size * 3), a: new Float32Array(size * size) };
+  let total = new Float32Array(size * size);
+  const maxInto = (dst, src) => {
+    for (let i = 0; i < dst.length; i++) if (src[i] > dst[i]) dst[i] = src[i];
+  };
+  for (const layer of layers) {
+    const m = layerMask(layer, view, size);
+    maxInto(total, m);
+    const base = hsvTone(hexRgb(layer.color), 0, 1.05, 1.05);
+    const box2 = bbox(m, size);
+    if (!box2) continue;
+    const o = layer.opts;
+    if (o.shade ?? true) {
+      const depth = (o.depth ?? 1) * SLAB * size * Math.min(1, 0.45 + box2.size / size);
+      if (depth >= 1) {
+        const ext = new Float32Array(m);
+        const steps = Math.max(4, Math.trunc(depth / 3));
+        for (let j = 1; j <= steps; j++) {
+          const t = depth * j / steps;
+          const dx = pyRound(SLAB_DIR[0] * t);
+          const dy = pyRound(SLAB_DIR[1] * t);
+          for (let y = Math.max(0, box2.y0 - 2 + dy, dy); y < Math.min(size, box2.y1 + 2 + dy, size + dy); y++) {
+            for (let x = Math.max(0, box2.x0 - 2 + dx, dx); x < Math.min(size, box2.x1 + 2 + dx, size + dx); x++) {
+              const v = m[(y - dy) * size + x - dx];
+              if (v > ext[y * size + x]) ext[y * size + x] = v;
+            }
+          }
+        }
+        const { shade: shade2 } = tones(base);
+        over(canvas, hsvTone(shade2, warmShift(shade2, 0.015), 1.04, 0.93), ext);
+        maxInto(total, ext);
+      }
+      const col = bevelLayer(m, size, base, box2, o.bevel ?? 0.16, k);
+      if (o.sheen ?? true) sheen(col, m, size, base, box2, k);
+      over(canvas, col, m);
+      if (o.glint ?? true) over(canvas, [1, 1, 1], glints(m, size, box2));
+    } else {
+      if (o.drop !== void 0) {
+        const d = Math.max(2, Math.trunc(box2.size * 0.07));
+        over(canvas, hexRgb(o.drop), shift(m, size, Math.trunc(d * 0.5), d));
+      }
+      over(canvas, base, m);
+    }
+  }
+  total = grow(total, size, outlinePx);
+  const rgba = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const o = total[i];
+    const a = canvas.a[i];
+    for (let c = 0; c < 3; c++) {
+      const v = INK[c] * o * (1 - a) + canvas.rgb[i * 3 + c] * a;
+      rgba[i * 4 + c] = Math.floor(Math.max(0, Math.min(1, v)) * 255);
+    }
+    rgba[i * 4 + 3] = Math.floor(Math.max(0, Math.min(1, Math.max(o, a))) * 255);
+  }
+  return { size, rgba };
+}
+function lanczos(x) {
+  if (x === 0) return 1;
+  if (x <= -3 || x >= 3) return 0;
+  const px = Math.PI * x;
+  return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px);
+}
+function weights(out, from, span, inSize) {
+  const scale2 = span / out;
+  const support = 3 * Math.max(1, scale2);
+  const ss = 1 / Math.max(1, scale2);
+  return Array.from({ length: out }, (_, i) => {
+    const center = from + (i + 0.5) * scale2;
+    const start = Math.max(0, Math.floor(center - support + 0.5));
+    const end = Math.min(inSize, Math.floor(center + support + 0.5));
+    const w = new Float64Array(Math.max(0, end - start));
+    let sum = 0;
+    for (let j = 0; j < w.length; j++) sum += w[j] = lanczos((start + j - center + 0.5) * ss);
+    if (sum !== 0) for (let j = 0; j < w.length; j++) w[j] = w[j] / sum;
+    return { start, w };
+  });
+}
+function resampleToCell(work, cell, gutter) {
+  const { size, rgba } = work;
+  let [x0, y0, x1, y1] = [size, size, -1, -1];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (rgba[(y * size + x) * 4 + 3] === 0) continue;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+  }
+  const img = newImage(cell, cell);
+  if (x1 < 0) return img;
+  const room = cell - 2 * (gutter + 3);
+  const long = Math.max(x1 + 1 - x0, y1 + 1 - y0);
+  const ratio = size / cell;
+  const fits = x0 / ratio >= gutter + 3 && y0 / ratio >= gutter + 3 && (size - 1 - x1) / ratio >= gutter + 3 && (size - 1 - y1) / ratio >= gutter + 3;
+  const span = fits ? size : long * cell / room;
+  const sx = fits ? 0 : (x0 + x1 + 1) / 2 - span / 2;
+  const sy = fits ? 0 : (y0 + y1 + 1) / 2 - span / 2;
+  const src = new Float32Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const a = rgba[i * 4 + 3] / 255;
+    for (let c = 0; c < 3; c++) src[i * 4 + c] = rgba[i * 4 + c] / 255 * a;
+    src[i * 4 + 3] = a;
+  }
+  const wx = weights(cell, sx, span, size);
+  const wy = weights(cell, sy, span, size);
+  const tmp = new Float32Array(size * cell * 4);
+  const rowFrom = Math.min(...wy.map((r) => r.start));
+  const rowTo = Math.max(...wy.map((r) => r.start + r.w.length));
+  for (let y = rowFrom; y < rowTo; y++) {
+    let any2 = false;
+    for (let x = 0; x < size && !any2; x++) any2 = src[(y * size + x) * 4 + 3] > 0;
+    if (!any2) continue;
+    for (let x = 0; x < cell; x++) {
+      const { start, w } = wx[x];
+      if (start > x1 || start + w.length <= x0) continue;
+      for (let c = 0; c < 4; c++) {
+        let s = 0;
+        for (let j = 0; j < w.length; j++) s += w[j] * src[(y * size + start + j) * 4 + c];
+        tmp[(y * cell + x) * 4 + c] = s;
+      }
+    }
+  }
+  for (let y = 0; y < cell; y++) {
+    const { start, w } = wy[y];
+    for (let x = 0; x < cell; x++) {
+      let [r, g, b, al] = [0, 0, 0, 0];
+      for (let j = 0; j < w.length; j++) {
+        const t = ((start + j) * cell + x) * 4;
+        const wj = w[j];
+        r += wj * tmp[t];
+        g += wj * tmp[t + 1];
+        b += wj * tmp[t + 2];
+        al += wj * tmp[t + 3];
+      }
+      const a = Math.max(0, Math.min(1, al));
+      const q = (y * cell + x) * 4;
+      if (a * 255 < 0.5) continue;
+      img.px[q] = Math.max(0, Math.min(a, r));
+      img.px[q + 1] = Math.max(0, Math.min(a, g));
+      img.px[q + 2] = Math.max(0, Math.min(a, b));
+      img.px[q + 3] = a;
+    }
+  }
+  return img;
+}
+
+// src/core/hifi-assets.ts
+import { createHash as createHash2 } from "node:crypto";
+
 // src/core/hifi-mesh.ts
+import { inflateSync } from "node:zlib";
 var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-var mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+var mul2 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 var cross2 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 var len = (a) => Math.sqrt(dot(a, a));
@@ -43703,7 +44537,7 @@ function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
     for (let j = 0; j < sides; j++) {
       const b = j / sides * Math.PI * 2;
       const n2 = [c[0] * Math.cos(b), Math.sin(b), c[2] * Math.cos(b)];
-      row.push(vert(m, xfApply(at2, add(mul(c, R), mul(n2, r))), norm(matVec(at2.r, n2))));
+      row.push(vert(m, xfApply(at2, add(mul2(c, R), mul2(n2, r))), norm(matVec(at2.r, n2))));
     }
     ids.push(row);
   }
@@ -43763,7 +44597,7 @@ function prismMesh(m, at2, poly3, hz2, mat, opts = {}) {
   const tris = earClip(poly3);
   const front = poly3.map((p) => xfApply(at2, [p[0], p[1], hz2]));
   const back = poly3.map((p) => xfApply(at2, [p[0], p[1], -hz2]));
-  const nf = norm(matVec(at2.r, [0, 0, 1])), nb = mul(nf, -1);
+  const nf = norm(matVec(at2.r, [0, 0, 1])), nb = mul2(nf, -1);
   const fi = front.map((p) => vert(m, p, nf));
   const bi = back.map((p) => vert(m, p, nb));
   for (const [a, b, c] of tris) {
@@ -43811,7 +44645,7 @@ function sdfMesh(m, s, cell, matOf, opts = {}) {
       const g = grad(p);
       const dist = s.d(p[0], p[1], p[2]);
       const step = Math.max(-cell * 0.5, Math.min(cell * 0.5, dist));
-      p = sub2(p, mul(g, step));
+      p = sub2(p, mul2(g, step));
     }
     cellVert[ci(i, j, k)] = base + cellPos.length;
     cellPos.push(p);
@@ -43836,7 +44670,7 @@ function sdfMesh(m, s, cell, matOf, opts = {}) {
     for (const t of [t1, t2]) {
       const p0 = m.pos[t[0]], p1 = m.pos[t[1]], p2 = m.pos[t[2]];
       if (len(cross2(sub2(p1, p0), sub2(p2, p0))) < 1e-10) continue;
-      tri(m, t[0], t[1], t[2], primFor(mul(add(add(p0, p1), p2), 1 / 3)));
+      tri(m, t[0], t[1], t[2], primFor(mul2(add(add(p0, p1), p2), 1 / 3)));
     }
   };
   const cv = (i, j, k) => i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : cellVert[ci(i, j, k)];
@@ -43893,7 +44727,7 @@ function faceBasis(n2, upright = false) {
     const U = [0, 1, 0];
     return { U, Vup: norm(cross2(n2, U)) };
   }
-  const Vup = norm(sub2([0, 1, 0], mul(n2, n2[1])));
+  const Vup = norm(sub2([0, 1, 0], mul2(n2, n2[1])));
   return { U: norm(cross2(Vup, n2)), Vup };
 }
 var posKey = (p) => `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)},${Math.round(p[2] * 1e4)}`;
@@ -44140,8 +44974,8 @@ function computeTangents(m) {
     const det = du1 * dv2 - du2 * dv1;
     if (Math.abs(det) < 1e-14) continue;
     const r = 1 / det;
-    const sdir = mul(sub2(mul(e1, dv2), mul(e2, dv1)), r);
-    const tdir = mul(sub2(mul(e2, du1), mul(e1, du2)), r);
+    const sdir = mul2(sub2(mul2(e1, dv2), mul2(e2, dv1)), r);
+    const tdir = mul2(sub2(mul2(e2, du1), mul2(e1, du2)), r);
     for (const i of t) {
       T[i] = add(T[i], sdir);
       B[i] = add(B[i], tdir);
@@ -44149,7 +44983,7 @@ function computeTangents(m) {
   }
   m.tan = m.pos.map((_, i) => {
     const n2 = m.nrm[i];
-    let t = sub2(T[i], mul(n2, dot(n2, T[i])));
+    let t = sub2(T[i], mul2(n2, dot(n2, T[i])));
     if (len(t) < 1e-9) t = faceBasis(n2).U;
     t = norm(t);
     const w = dot(cross2(n2, t), B[i]) < 0 ? -1 : 1;
@@ -44931,14 +45765,14 @@ function renderContactSheet(instances, tex, cell = 512) {
           depth[di] = z2;
           const uv0 = m.uv[i0] ?? [0, 0], uv1 = m.uv[i1] ?? [0, 0], uv2 = m.uv[i2] ?? [0, 0];
           const u = uv0[0] * w0 + uv1[0] * w1 + uv2[0] * w2, v = uv0[1] * w0 + uv1[1] * w1 + uv2[1] * w2;
-          const n2 = norm(add(add(mul(w.nrm[i0], w0), mul(w.nrm[i1], w1)), mul(w.nrm[i2], w2)));
+          const n2 = norm(add(add(mul2(w.nrm[i0], w0), mul2(w.nrm[i1], w1)), mul2(w.nrm[i2], w2)));
           let sn = n2;
           const ta = w.tan[i0];
           if (ta) {
-            const tv = norm(add(add(mul([ta[0], ta[1], ta[2]], w0), mul([w.tan[i1][0], w.tan[i1][1], w.tan[i1][2]], w1)), mul([w.tan[i2][0], w.tan[i2][1], w.tan[i2][2]], w2)));
-            const bt = mul(cross2(n2, tv), ta[3]);
+            const tv = norm(add(add(mul2([ta[0], ta[1], ta[2]], w0), mul2([w.tan[i1][0], w.tan[i1][1], w.tan[i1][2]], w1)), mul2([w.tan[i2][0], w.tan[i2][1], w.tan[i2][2]], w2)));
+            const bt = mul2(cross2(n2, tv), ta[3]);
             const nm = sampleRgb(tex.normal, u, v).map((q) => q * 2 - 1);
-            sn = norm(add(add(mul(tv, nm[0]), mul(bt, nm[1])), mul(n2, nm[2])));
+            sn = norm(add(add(mul2(tv, nm[0]), mul2(bt, nm[1])), mul2(n2, nm[2])));
           }
           const alb = sampleRgb(tex.color, u, v);
           const rough = sampleGrey(tex.roughness, u, v);
@@ -44981,9 +45815,9 @@ function gap2d(s, x, y) {
   return dx * dx + dy * dy;
 }
 var beyond = (g22, limit) => g22 > 0 && (limit <= 0 || g22 >= limit * limit);
-var box3 = (lo, hi, grow = 0) => [
-  [lo[0] - grow, lo[1] - grow, lo[2] - grow],
-  [hi[0] + grow, hi[1] + grow, hi[2] + grow]
+var box3 = (lo, hi, grow2 = 0) => [
+  [lo[0] - grow2, lo[1] - grow2, lo[2] - grow2],
+  [hi[0] + grow2, hi[1] + grow2, hi[2] + grow2]
 ];
 function circle2(r, cx = 0, cy = 0) {
   return shape((x, y) => Math.hypot(x - cx, y - cy) - r, [cx - r, cy - r], [cx + r, cy + r]);
@@ -45444,7 +46278,7 @@ function chestMaterial(c) {
   if (c.mat === "wood") {
     const g = c.grain;
     const along = dot(p, g);
-    const q = sub2(mul(p, 9), mul(g, along * 8.2));
+    const q = sub2(mul2(p, 9), mul2(g, along * 8.2));
     const streak = fbm(q[0], q[1], q[2], 4, 11);
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
@@ -45602,7 +46436,7 @@ var DUNGEON_TRIM = {
 var COURSE = 8 / 12;
 var BRICK = 2;
 var tfbm = (u, v, f, oct, seed, vWrap = false) => vWrap ? fbm(u * f, v * f, 0.5, oct, seed, 4 * f) : fbm(u * f, 0.5 + seed * 0.01, v * f, oct, seed, 4 * f);
-function blockSample(u, v, bw, bh, offset, gap, tones, seed, vWrap = false) {
+function blockSample(u, v, bw, bh, offset, gap, tones2, seed, vWrap = false) {
   const row = Math.floor(v / bh);
   const bu = u + (row % 2 ? offset : 0);
   const col = Math.floor(bu / bw);
@@ -45614,7 +46448,7 @@ function blockSample(u, v, bw, bh, offset, gap, tones, seed, vWrap = false) {
   const mortar = d < gap / 2;
   const n2 = tfbm(u, v, 3, 4, seed + 1, vWrap);
   const fine = tfbm(u, v, 12, 3, seed + 2, vWrap);
-  let c = mix(hex3(tones[0]), hex3(tones[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
+  let c = mix(hex3(tones2[0]), hex3(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
   c = shade(c, 0.9 + fine * 0.2);
   const bevel2 = smoothstep(gap / 2, gap / 2 + 0.07, d);
   const h = mortar ? -0.02 : 0.012 * bevel2 + (n2 - 0.5) * 0.014 + (fine - 0.5) * 4e-3;
@@ -45805,7 +46639,7 @@ function limb(a, b, ra, rb) {
     (x, y, z2) => {
       const pa = [x - a[0], y - a[1], z2 - a[2]];
       const t = clamp012(dot(pa, u) / len22);
-      const d = sub2(pa, mul(u, t));
+      const d = sub2(pa, mul2(u, t));
       return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
     },
     [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
@@ -45825,9 +46659,9 @@ function wolfMaterial(c) {
     const col2 = t > 0.9 ? hex3("#080706") : t > 0.55 ? mix(hex3("#8a4f0a"), hex3("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex3("#141110");
     return S(col2, 0.05, 0, 0);
   }
-  const flow = norm(sub2(FUR_FLOW, mul(n2, dot(n2, FUR_FLOW))));
+  const flow = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
   const along = dot(p, flow);
-  const q = sub2(mul(p, 28), mul(flow, along * 25));
+  const q = sub2(mul2(p, 28), mul2(flow, along * 25));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
   const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
   const ax = Math.abs(p[0]);
@@ -49324,7 +50158,7 @@ function layerFrame(l, index, color2, z2) {
     ZIndex: z2
   };
   const children = [];
-  let rotation = 0;
+  let rotation2 = 0;
   const s = l.shape;
   switch (s.k) {
     case "circle":
@@ -49343,7 +50177,7 @@ function layerFrame(l, index, color2, z2) {
       const dx = s.b[0] - s.a[0];
       const dy = s.b[1] - s.a[1];
       const len3 = Math.hypot(dx, dy);
-      rotation = Math.atan2(dy, dx) * 180 / Math.PI;
+      rotation2 = Math.atan2(dy, dx) * 180 / Math.PI;
       props.AnchorPoint = { Vector2: [0.5, 0.5] };
       props.Position = u2((s.a[0] + s.b[0]) / 2 / g, (s.a[1] + s.b[1]) / 2 / g);
       props.Size = u2((len3 + s.w) / g, s.w / g);
@@ -49352,7 +50186,7 @@ function layerFrame(l, index, color2, z2) {
     }
     case "diamond": {
       const side = s.d * Math.SQRT2;
-      rotation = 45;
+      rotation2 = 45;
       props.AnchorPoint = { Vector2: [0.5, 0.5] };
       props.Position = u2(s.c[0] / g, s.c[1] / g);
       props.Size = u2(side / g, side / g);
@@ -49362,8 +50196,8 @@ function layerFrame(l, index, color2, z2) {
     case "poly":
       throw new Error("polygon layers have no native form");
   }
-  if (rotation !== 0) props.Rotation = r43(rotation);
-  if (l.half !== void 0) children.push(halfGradient(l.half, rotation));
+  if (rotation2 !== 0) props.Rotation = r43(rotation2);
+  if (l.half !== void 0) children.push(halfGradient(l.half, rotation2));
   const role = l.role[0].toUpperCase() + l.role.slice(1);
   return { name: `L${index + 1}${role}`, className: "Frame", properties: props, ...children.length ? { children } : {} };
 }
@@ -49392,7 +50226,8 @@ function atlasIcon(icon, manifest, opts = {}) {
   const def = ICONS[icon];
   const cell = manifest.icons[icon];
   if (!def || !cell || !manifest.image) throw new Error(`icon ${icon} is not in an uploaded atlas`);
-  const tint = def.kind === "system" || manifest.finish === "duotone" || manifest.finish === "silhouette" ? opts.ink ?? opts.colors?.base : void 0;
+  const own2 = manifest.finish === "pack" && hasPackDesign(icon);
+  const tint = !own2 && (def.kind === "system" || manifest.finish === "duotone" || manifest.finish === "silhouette") ? opts.ink ?? opts.colors?.base : void 0;
   return {
     name: opts.name ?? `${pascal(icon)}Icon`,
     className: "ImageLabel",
@@ -52798,9 +53633,9 @@ function shapeSdf(s, x, y) {
   }
 }
 function prepare(l) {
-  const grow = l.round ?? 0;
+  const grow2 = l.round ?? 0;
   const b = shapeBounds(l.shape);
-  const p = { shape: l.shape, grow, box: [b[0] - grow, b[1] - grow, b[2] + grow, b[3] + grow] };
+  const p = { shape: l.shape, grow: grow2, box: [b[0] - grow2, b[1] - grow2, b[2] + grow2, b[3] + grow2] };
   if (l.half !== void 0) {
     const [cx, cy] = shapeCenter(l.shape);
     const q = (Math.round(l.half / 90) % 4 + 4) % 4;
@@ -55433,6 +56268,7 @@ function iconRolesUsed(name, finish) {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
   if (finish === "silhouette" || finish === "duotone") return /* @__PURE__ */ new Set();
+  if (finish === "pack" && hasPackDesign(name)) return /* @__PURE__ */ new Set();
   if (def.kind === "system") return /* @__PURE__ */ new Set(["base"]);
   if (finish === "render") {
     const model = rolesOfModel(name);
@@ -55450,6 +56286,7 @@ function iconUsesInk(name, finish, colors) {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
   if (finish === "silhouette" || finish === "duotone") return true;
+  if (finish === "pack") return def.kind === "system" && !hasPackDesign(name) && colors?.base === void 0;
   if (def.kind !== "system") return false;
   if (colors?.base === void 0) return true;
   return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
@@ -55465,7 +56302,7 @@ function paletteNotes(palette, icons, finish) {
     const used = iconRolesUsed(name, finish);
     const idle2 = ICON_ROLES.filter((r) => roles[r] !== void 0 && !used.has(r));
     if (idle2.length === 0) continue;
-    const why = finish === "silhouette" || finish === "duotone" ? `the ${finish} finish draws every icon in the ink` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
+    const why = finish === "silhouette" || finish === "duotone" ? `the ${finish} finish draws every icon in the ink` : finish === "pack" && used.size === 0 ? `the pack finish draws ${name} in the pack's own colours` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
     notes.push(`colors.${name}: ${idle2.join(", ")} ${idle2.length === 1 ? "has" : "have"} no effect: ${why}`);
   }
   if (palette.ink !== void 0 && !icons.some((n2) => iconUsesInk(n2, finish, palette.colors?.[n2]))) {
@@ -55940,7 +56777,7 @@ function renderScene(scene, size, opts = {}) {
 }
 
 // src/core/icon-atlas.ts
-var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"];
+var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render", "pack"];
 var ICON_CELLS = [64, 96, 128];
 var ATLAS_COLUMNS = 8;
 var ATLAS_MAX_SIZE = 1024;
@@ -56011,7 +56848,7 @@ function renderIcon(def, px, opts = {}) {
     if (opts.form && l.tone) continue;
     if (l.role === "knock" || l.half !== void 0) {
       flush();
-      const m = layerMask(l, px, scale2, inset);
+      const m = layerMask2(l, px, scale2, inset);
       if (!m) continue;
       if (l.role !== "knock") paintMask(img, m, hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)));
       else if (opts.knock) paintMask(img, m, hexRgba(opts.knock));
@@ -56034,7 +56871,7 @@ function renderIcon(def, px, opts = {}) {
   flush();
   return img;
 }
-function layerMask(l, px, scale2, inset) {
+function layerMask2(l, px, scale2, inset) {
   const contour = layerContour(l);
   if (contour.length === 0) return void 0;
   const m = fillContours(px, px, [transformContour(contour, scale2, inset, inset)]);
@@ -56056,7 +56893,7 @@ function renderSilhouette(def, px, ink, inset) {
   let prev;
   let cutBase;
   for (const l of def.raster ?? def.layers) {
-    const m = layerMask(l, px, scale2, inset);
+    const m = layerMask2(l, px, scale2, inset);
     if (!m) continue;
     if (l.role === "knock") {
       eraseMask(img, m);
@@ -56094,7 +56931,7 @@ function alphaMask(img) {
   for (let i = 0; i < img.w * img.h; i++) m.a[i] = img.px[i * 4 + 3];
   return m;
 }
-function over(bottom, top) {
+function over2(bottom, top) {
   const b = bottom.px;
   const t = top.px;
   for (let i = 0; i < b.length; i += 4) {
@@ -56144,18 +56981,65 @@ function render3d(def, cell, ink, colors) {
   const holes = newMask(cell, cell);
   for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid2.a[i] - face.a[i]);
   eraseMask(body, holes);
-  over(body, shadeFace(albedo, heightField(def, cell, margin), unit));
+  over2(body, shadeFace(albedo, heightField(def, cell, margin), unit));
   if (def.kind === "content") addGlints(body, face, unit);
   const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
   const out = newImage(cell, cell);
   const lightInk = luminance2(hexRgba(ink)) > 0.5;
   paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
-  over(out, centred);
+  over2(out, centred);
   return out;
+}
+function iconGutter(cell) {
+  return Math.max(2, Math.round(cell / 32));
+}
+function packLayersOf(def, ink, colors) {
+  const out = [];
+  let key = "";
+  const res = ICON_GRID * 4;
+  const under = new Float32Array(res * res);
+  const cover = (piece) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4]))).a;
+  for (const l of def.raster ?? def.layers) {
+    const contour = layerContour(l);
+    if (contour.length === 0) continue;
+    const piece = [[contour]];
+    if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
+    const c = cover(piece);
+    if (l.role === "knock") {
+      for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
+      key = "";
+      continue;
+    }
+    let area = 0;
+    let onTop = 0;
+    for (let i = 0; i < c.length; i++) {
+      area += c[i];
+      onTop += Math.min(c[i], under[i]);
+      under[i] = Math.max(under[i], c[i]);
+    }
+    const detail = area > 0 && onTop / area > 0.8;
+    const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
+    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
+    const last = out[out.length - 1];
+    if (last && k === key) {
+      last.pieces.push(...piece);
+      continue;
+    }
+    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
+    key = k;
+  }
+  return out;
+}
+function renderPack(def, cell, ink, colors) {
+  const design = packDesign(def.name);
+  const layers = design ? designLayers(design, packCamera(design.tilt, design.boxed)) : placeLayers(packLayersOf(def, ink, colors), 100 / ICON_GRID, 0, def.iso === true);
+  return resampleToCell(renderPackWork(layers, cell), cell, iconGutter(cell));
 }
 function renderCell(def, cell, finish, ink, colors) {
   if (finish === "3d") return render3d(def, cell, ink, colors);
   if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
+  if (finish === "pack") return renderPack(def, cell, ink, colors);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;
@@ -56164,8 +57048,8 @@ function renderCell(def, cell, finish, ink, colors) {
     const c = hexRgba(ink);
     const hex5 = (v) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
     const soft = `#${hex5(c.r)}${hex5(c.g)}${hex5(c.b)}`;
-    const tones = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
-    return renderIcon(def, cell, { ink, colors: tones, inset: margin });
+    const tones2 = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
+    return renderIcon(def, cell, { ink, colors: tones2, inset: margin });
   }
   const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
   if (finish === "flat" || finish === "shaded") return icon;
@@ -56185,7 +57069,7 @@ function renderCell(def, cell, finish, ink, colors) {
     paintMask(out, shadow, hexRgba("#000000", 0.35));
     paintMask(out, outline, hexRgba(def.kind === "system" && lightInk ? OUTLINE : "#FFFFFF"));
   }
-  over(out, icon);
+  over2(out, icon);
   return out;
 }
 var OUTLINE = "#1B1D29";
@@ -56531,7 +57415,7 @@ function modelSolid(model) {
   if (parts2.length === 0) throw new Error("the model has no visible part to preview");
   return { solid: gridSolid(parts2), materials, notes, parts: parts2.length };
 }
-function over2(sheet, img, x0, y0) {
+function over3(sheet, img, x0, y0) {
   for (let y = 0; y < img.h; y++) {
     for (let x = 0; x < img.w; x++) {
       const s = (y * img.w + x) * 4;
@@ -56558,7 +57442,7 @@ function renderModelPreview(model, opts = {}) {
   }
   MODEL_PREVIEW_VIEWS.forEach(({ view }, i) => {
     const img = renderScene({ solid: solid2, materials, view, neutral: true }, cell, { fill: 0.84 });
-    over2(sheet, img, i % 2 * cell, Math.floor(i / 2) * cell);
+    over3(sheet, img, i % 2 * cell, Math.floor(i / 2) * cell);
   });
   notes.push("Offline look check, not Studio: lighting, post effects and real materials differ; verify in Studio.");
   return { png: encodePng(sheet.w, sheet.h, toRgba8(sheet)), width: sheet.w, height: sheet.h, views: MODEL_PREVIEW_VIEWS.map((v) => v.name), parts: parts2, notes };
@@ -58325,9 +59209,9 @@ function touchedFromPlan(plan) {
   return plan.ops.map((o) => {
     const t = { p: o.path, kind: o.kind };
     if (o.wire.props) t.props = Object.keys(o.wire.props);
-    const attrs = Object.keys(o.wire.attrs ?? {});
-    if (o.wire.mark) attrs.push(MARKER_ATTRIBUTE);
-    if (attrs.length) t.attrs = attrs;
+    const attrs2 = Object.keys(o.wire.attrs ?? {});
+    if (o.wire.mark) attrs2.push(MARKER_ATTRIBUTE);
+    if (attrs2.length) t.attrs = attrs2;
     return t;
   });
 }
@@ -58415,16 +59299,16 @@ function buildRestorePlan(snap) {
         if (Object.keys(props).length) op.props = props;
       }
       if (t.attrs?.length) {
-        const attrs = {};
+        const attrs2 = {};
         for (const k of t.attrs) {
           if (k === MARKER_ATTRIBUTE) {
-            if (!b.m) attrs[k] = { Remove: true };
+            if (!b.m) attrs2[k] = { Remove: true };
             continue;
           }
           const v = b.a?.[k];
-          attrs[k] = v === void 0 ? { Remove: true } : v;
+          attrs2[k] = v === void 0 ? { Remove: true } : v;
         }
-        if (Object.keys(attrs).length) op.attrs = attrs;
+        if (Object.keys(attrs2).length) op.attrs = attrs2;
       }
       updates.push(op);
     } else if (t.kind === "delete") {
@@ -58464,7 +59348,7 @@ async function runSelftest(session, studio) {
   const add4 = (id, ok4, detail) => {
     checks.push({ id, ok: ok4, detail });
   };
-  const apply = async (ops, plan) => session.execLuau(
+  const apply2 = async (ops, plan) => session.execLuau(
     applyPayload({ plan, chunk: "1/1", ops: ops.map((o, i) => ({ ...o, i })), allowDeleteUnmanaged: false, stopOnError: false }),
     studio,
     "Edit"
@@ -58490,7 +59374,7 @@ return "B" -- ]] ]=] unicode \u2713
 return "C"
 `;
   try {
-    const r12 = await apply(
+    const r12 = await apply2(
       [
         { k: "create", p: root, parent: ["ServerStorage"], name: root[1], c: "Folder", mark: true },
         { k: "create", p: mod, parent: root, name: "Probe", c: "ModuleScript", src: srcA, mark: true, attrs: { Kind: { String: "selftest" } } }
@@ -58503,7 +59387,7 @@ return "C"
     facts.changeHistoryRecording = r12.recording === true;
     const h1 = await liveHash();
     add4("readback.hash.create", h1 === contentHash(srcA), `live ${h1} vs local ${contentHash(srcA)}`);
-    const r2 = await apply([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
+    const r2 = await apply2([{ k: "update", p: mod, c: "ModuleScript", src: srcB, expect: contentHash(srcA) }], `selftest-${stamp2}-2`);
     const via = r2.results?.[0]?.via;
     facts.executeLuauSourceWritePath = via ?? null;
     const h2 = await liveHash();
@@ -58521,14 +59405,14 @@ return "C"
     const before = parseLiveState(await session.execLuau(capturePayload({ targets: [{ p: mod, subtree: false }], withProps: false, propsByClass: [], maxNodes: 5, maxDepth: 0 }, "selftest"), studio, "Edit"));
     const snap = { version: 1, id: `selftest-${stamp2}`, createdAt: (/* @__PURE__ */ new Date()).toISOString(), reason: "selftest", placeKey: "selftest", studioName: studio.name, touched: [{ p: mod, kind: "update" }], before: before.nodes };
     const beforeHash = before.nodes[0]?.h;
-    await apply([{ k: "update", p: mod, c: "ModuleScript", src: `return "changed"
+    await apply2([{ k: "update", p: mod, c: "ModuleScript", src: `return "changed"
 ` }], `selftest-${stamp2}-4`);
     const restore = buildRestorePlan(snap);
-    await apply(restore.ops, `selftest-${stamp2}-restore`);
+    await apply2(restore.ops, `selftest-${stamp2}-restore`);
     const h4 = await liveHash();
     add4("undo.snapshot_restore", h4 !== void 0 && h4 === beforeHash, `restored ${h4} vs captured ${beforeHash}`);
     await session.execLuau(`local f = Instance.new("Folder") f.Name = "Unmanaged" f.Parent = game:GetService("ServerStorage"):FindFirstChild("${root[1]}") return "RGBLOX<<{}>>RGBLOX"`, studio, "Edit");
-    const r5 = await apply([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp2}-5`);
+    const r5 = await apply2([{ k: "delete", p: [...root, "Unmanaged"] }], `selftest-${stamp2}-5`);
     add4("safety.refuse_unmanaged_delete", r5.results?.[0]?.ok === false && /unmanaged/.test(r5.results?.[0]?.err ?? ""), r5.results?.[0]?.err ?? "deleted (unexpected)");
   } catch (e) {
     add4("selftest.exception", false, e.message);
@@ -59932,15 +60816,15 @@ function toGui(n2, parent, ctx, order) {
     g.textX = TEXT_X[n2.textLook.align];
     g.textWrapped = n2.textLook.wrap;
   }
-  const attrs = {};
+  const attrs2 = {};
   if (ctx.binds) {
     const b = bindsOf(n2);
-    if (Object.keys(b).length > 0) attrs.RGbloxBind = JSON.stringify(b);
-    if (n2.states && Object.keys(n2.states).length > 0) attrs.RGbloxStates = JSON.stringify(n2.states);
+    if (Object.keys(b).length > 0) attrs2.RGbloxBind = JSON.stringify(b);
+    if (n2.states && Object.keys(n2.states).length > 0) attrs2.RGbloxStates = JSON.stringify(n2.states);
   }
-  if (n2.action) attrs.RGbloxAction = n2.action;
-  if (n2.props?.state === "disabled") attrs.RGbloxDisabled = true;
-  if (Object.keys(attrs).length > 0) g.attributes = attrs;
+  if (n2.action) attrs2.RGbloxAction = n2.action;
+  if (n2.props?.state === "disabled") attrs2.RGbloxDisabled = true;
+  if (Object.keys(attrs2).length > 0) g.attributes = attrs2;
   switch (n2.type) {
     case "button":
       g.kind = "button";
@@ -60063,14 +60947,14 @@ function compileDesign(res, opts = {}) {
       delete layer.anchor;
       delete layer.layoutOrder;
       if (f.frame.displayOrder !== void 0) layer.zIndex = f.frame.displayOrder;
-      const attrs2 = { ...layer.attributes ?? {} };
+      const attrs3 = { ...layer.attributes ?? {} };
       if (f.frame.role === "overlay") layer.visible = false;
       else if (viewed) {
-        attrs2.RGbloxView = f.frame.view ?? "main";
-        attrs2.RGbloxViewports = f.serves.join(",");
+        attrs3.RGbloxView = f.frame.view ?? "main";
+        attrs3.RGbloxViewports = f.serves.join(",");
         layer.visible = (f.frame.view ?? "main") === firstView && f.serves.includes("desktop");
       }
-      if (Object.keys(attrs2).length > 0) layer.attributes = attrs2;
+      if (Object.keys(attrs3).length > 0) layer.attributes = attrs3;
       return layer;
     });
     const usesMenu = frames.some((f) => f.frame.role === "menu");
@@ -60086,7 +60970,7 @@ function compileDesign(res, opts = {}) {
       },
       { atlas: opts.atlas, atlasStale: opts.atlasStale, ...opts.atlasError ? { atlasError: opts.atlasError } : {}, extraIssues: opts.issues?.(screen) ?? [] }
     );
-    const attrs = { RGbloxMode: res.mode };
+    const attrs2 = { RGbloxMode: res.mode };
     if (binds) {
       const tokens = /* @__PURE__ */ new Set();
       for (const f of frames) {
@@ -60096,12 +60980,12 @@ function compileDesign(res, opts = {}) {
           for (const b of Object.values(n2.states ?? {})) for (const t of Object.values(b)) tokens.add(t);
         });
       }
-      attrs.RGbloxModes = JSON.stringify(Object.fromEntries(runtime.map((m) => [m, modeColors(reg, m, tokens)])));
+      attrs2.RGbloxModes = JSON.stringify(Object.fromEntries(runtime.map((m) => [m, modeColors(reg, m, tokens)])));
     }
-    if (viewed) attrs.RGbloxView = firstView ?? "main";
+    if (viewed) attrs2.RGbloxView = firstView ?? "main";
     const motion = reg.motion.get("default") ?? [...reg.motion.values()][0];
-    if (motion) attrs.RGbloxMotion = JSON.stringify(motion);
-    compiled.model.attributes = { ...compiled.model.attributes ?? {}, ...attrs };
+    if (motion) attrs2.RGbloxMotion = JSON.stringify(motion);
+    compiled.model.attributes = { ...compiled.model.attributes ?? {}, ...attrs2 };
     const objects = {};
     for (const f of frames) {
       const layer = (compiled.model.children ?? []).find((c) => c.name === f.name);
@@ -60306,13 +61190,13 @@ function checkMode(reg, mode, docIssues, opts = {}) {
   const perFrame = new Map(resolved.frames.map((f) => [f.frame.id, [...frameRules(resolved, f), ...viewportRules(f)]]));
   const issuesFor = (screen) => [...common, ...resolved.frames.filter((f) => f.frame.screen === screen).flatMap((f) => perFrame.get(f.frame.id) ?? [])];
   let screens = compileDesign(resolved, { ...opts, issues: issuesFor });
-  const over3 = /* @__PURE__ */ new Map();
+  const over4 = /* @__PURE__ */ new Map();
   for (const s of screens) {
     for (const [fid, count] of Object.entries(s.objects)) {
-      if (count > MAX_FRAME_OBJECTS) over3.set(s.name, [...over3.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
+      if (count > MAX_FRAME_OBJECTS) over4.set(s.name, [...over4.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
     }
   }
-  if (over3.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over3.get(s) ?? [], ...issuesFor(s)] });
+  if (over4.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over4.get(s) ?? [], ...issuesFor(s)] });
   const issues = /* @__PURE__ */ new Map();
   for (const s of screens) for (const i of s.compiled.qa.issues) issues.set(`${i.code}|${i.node}|${i.message}`, i);
   return {
@@ -60842,7 +61726,7 @@ function r44(n2) {
   const r = Math.round(n2 * 1e4) / 1e4;
   return Object.is(r, -0) ? 0 : r;
 }
-function mul2(a, b) {
+function mul3(a, b) {
   const out = [[], [], []];
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 3; j++) out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
@@ -60984,7 +61868,7 @@ function compileClip(spec) {
       const prev = out.get(part);
       const ez = easingDefault(k, pk);
       if (prev) {
-        const rot3 = prev.rot && pk.rot ? toAnglesXYZ(mul2(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
+        const rot3 = prev.rot && pk.rot ? toAnglesXYZ(mul3(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
         const pos2 = prev.pos && pk.pos ? lerpVec(prev.pos, pk.pos, 0.5) : pk.pos ?? prev.pos;
         out.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
       } else {
@@ -61032,7 +61916,7 @@ function compileClip(spec) {
       const key = filled[i].get(part);
       const a = rig.c0.get(part) ?? ID;
       const d = anglesXYZ(key?.rot ?? [0, 0, 0]);
-      const m = rig.c0.has(part) ? mul2(mul2(transpose(a), d), a) : d;
+      const m = rig.c0.has(part) ? mul3(mul3(transpose(a), d), a) : d;
       const pos2 = rig.c0.has(part) ? mulVec(transpose(a), key?.pos ?? [0, 0, 0]) : key?.pos ?? [0, 0, 0];
       const kids = childrenOf(part).map(buildPose);
       return {
@@ -61117,7 +62001,7 @@ function parseSequence(ks, rig) {
       let pos2 = cf2?.position ?? [0, 0, 0];
       const a = rig?.c0.get(n2.name ?? "");
       if (a) {
-        m = mul2(mul2(a, m), transpose(a));
+        m = mul3(mul3(a, m), transpose(a));
         pos2 = mulVec(a, pos2);
       }
       const easing = String(n2.properties?.EasingStyle ?? "Linear");
@@ -62645,7 +63529,7 @@ var VFX_TEXTURES = {
 };
 var WHITE = "#ffffff";
 var INK_PALETTE = { primary: "#16121c", secondary: "#3b3046", accent: "#ff3348" };
-var INK = (description, dark, extra = [], timeline = [], lights = []) => ({
+var INK2 = (description, dark, extra = [], timeline = [], lights = []) => ({
   description,
   palette: { ...INK_PALETTE },
   emitters: [...dark.map((name) => ({ name, lightEmission: 0, lightInfluence: 0 })), ...extra],
@@ -62653,7 +63537,7 @@ var INK = (description, dark, extra = [], timeline = [], lights = []) => ({
   lights: lights.map((name) => ({ name, color: "accent" })),
   timeline
 });
-var INK_SPLASH = (name, over3 = {}) => ({
+var INK_SPLASH = (name, over4 = {}) => ({
   name,
   generated: "ink",
   burst: 10,
@@ -62677,7 +63561,7 @@ var INK_SPLASH = (name, over3 = {}) => ({
   texture: "spark",
   lightEmission: 0,
   lightInfluence: 0,
-  ...over3
+  ...over4
 });
 var burstAll = (names) => names.map((n2) => ({ t: 0, type: "burst", target: n2 }));
 var easeOut = (x) => 1 - (1 - x) ** 3;
@@ -62880,7 +63764,7 @@ var FLASH = (name, color2, peak, life = 0.12) => ({
   lightEmission: 1,
   zOffset: 0.5
 });
-var STREAKS = (name, burst, speed, over3 = {}) => ({
+var STREAKS = (name, burst, speed, over4 = {}) => ({
   name,
   generated: "dot",
   burst,
@@ -62905,9 +63789,9 @@ var STREAKS = (name, burst, speed, over3 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 5,
-  ...over3
+  ...over4
 });
-var GLINTS = (name, burst, size, over3 = {}) => ({
+var GLINTS = (name, burst, size, over4 = {}) => ({
   name,
   generated: "star",
   burst,
@@ -62927,7 +63811,7 @@ var GLINTS = (name, burst, size, over3 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 4,
-  ...over3
+  ...over4
 });
 var AURA_BASE = (rate) => [
   {
@@ -63102,7 +63986,7 @@ var VFX_PRESETS = {
         { t: 0.07, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink cross slash: two black brush blades around red-hot cores, a red flash and dark ring where they cross, red sparks and ink splashing out.",
           ["Slash1", "Slash2", "Ring"],
           [
@@ -63155,7 +64039,7 @@ var VFX_PRESETS = {
       { t: 0, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 22, minQuality: "medium" }
     ],
     variants: {
-      ink: INK(
+      ink: INK2(
         "Ink eruption: black brush spikes and arcs burst from the ground with the ink strokes, a dark ring, a red flash, red sparks and ink splashing out.",
         ["Spikes", "Wave", "Arc1", "Arc2"],
         [
@@ -63209,7 +64093,7 @@ var VFX_PRESETS = {
         { t: 0, type: "shake", magnitude: 0.3, duration: 0.18, frequency: 24, minQuality: "medium" }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink star burst: four black brush rays and a dark dome arc and ring around a red flash, with red star glints and sparks.",
           ["RayRight", "RayLeft", "RayUp", "RayDown", "Dome", "Ring"],
           [
@@ -63889,7 +64773,7 @@ var VFX_PRESETS = {
       lights: [{ name: "Glow", color: "primary", brightness: 2, range: 12, enabled: true }],
       timeline: sheath.timeline,
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink power-up: a black brush flame sheath and foot fan with a dark core and ground ring, red lightning, red sparkles and motes.",
           ["Aura", "Fan", "Wisps", "Core", "Pulse"],
           [
@@ -63939,7 +64823,7 @@ var VFX_PRESETS = {
         { t: 0, type: "flash", target: "Gust", brightness: 2.5, duration: 0.5 }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink vortex: black brush bands with a red top band, ink splashing out at the feet, dark streaks and dust.",
           ["Streaks"],
           [{ name: "Dust", color: "secondary" }, INK_SPLASH("InkSplash", { offset: [0, -2.4, 0], direction: "Top", spread: [70, 70], speed: [8, 14], acceleration: [0, -25, 0] })],
@@ -63986,7 +64870,7 @@ var VFX_PRESETS = {
       { t: 0, type: "flicker", target: "Glow", amount: 0.35, every: 0.1 }
     ],
     variants: {
-      ink: INK(
+      ink: INK2(
         "Ink tornado: black and dark violet funnels, red lightning, dark dust and ink flecks whirled upward.",
         ["Debris"],
         [
@@ -64026,7 +64910,7 @@ var VFX_PRESETS = {
       { t: 0, type: "flicker", target: "Glow", amount: 0.2, every: 0.08 }
     ],
     variants: {
-      ink: INK(
+      ink: INK2(
         "Ink crescent: a black brush blade with a red edge, dark speed strokes and ink wash trailing it, ink drops flung off.",
         ["Streaks", "Wisps"],
         [{ name: "Streaks", color: "primary" }, INK_SPLASH("InkDrops", { burst: void 0, rate: 10, shape: "box", shapeStyle: "Volume", direction: "Back", speed: [6, 12], spread: [50, 50], acceleration: [0, -20, 0] })],
@@ -64036,7 +64920,7 @@ var VFX_PRESETS = {
     }
   },
   "drill-thrust": (() => {
-    const grow = (name, at2, from, to, d, fade3) => [
+    const grow2 = (name, at2, from, to, d, fade3) => [
       { t: at2, type: "tween", target: name, prop: "Scale", to: from, duration: 0 },
       { t: at2, type: "tween", target: name, prop: "Transparency", to: 0.08, duration: 0.05, easing: "Quad", direction: "Out" },
       { t: at2 + 0.01, type: "tween", target: name, prop: "Scale", to, duration: d, easing: "Quart", direction: "Out" },
@@ -64062,12 +64946,12 @@ var VFX_PRESETS = {
       timeline: [
         { t: 0, type: "sound", cue: "whoosh" },
         { t: 0.1, type: "sound", cue: "hit-heavy", volume: 0.5 },
-        ...grow("Drill", 0, 0.15, 1, 0.14, 0.42),
-        ...grow("Core", 0, 0.15, 1, 0.12, 0.4),
+        ...grow2("Drill", 0, 0.15, 1, 0.14, 0.42),
+        ...grow2("Core", 0, 0.15, 1, 0.12, 0.4),
         { t: 0, type: "spin", target: "Drill", amount: 1500 },
         { t: 0, type: "spin", target: "Core", amount: 2100 },
-        ...grow("VortexA", 0.1, 0.3, 1.3, 0.6, 0.48),
-        ...grow("VortexB", 0.12, 0.3, 1.5, 0.6, 0.45),
+        ...grow2("VortexA", 0.1, 0.3, 1.3, 0.6, 0.48),
+        ...grow2("VortexB", 0.12, 0.3, 1.5, 0.6, 0.45),
         { t: 0.1, type: "spin", target: "VortexA", amount: 720 },
         { t: 0.12, type: "spin", target: "VortexB", amount: -1e3 },
         { t: 0.02, type: "burst", target: "Lines" },
@@ -64077,7 +64961,7 @@ var VFX_PRESETS = {
         { t: 0.1, type: "shake", magnitude: 0.3, duration: 0.2, frequency: 22, minQuality: "medium" }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink drill: black brush strands around a red core, a black and red vortex, ink spattered from the tip.",
           ["Lines"],
           [{ name: "Core", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { offset: [0, 0, -12] })],
@@ -64132,7 +65016,7 @@ var VFX_PRESETS = {
         { t: 0, type: "flash", target: "Flash", brightness: 5, duration: 0.35 }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink dash: black rings and brush spikes along the path with red bolts and a dark core, ink spattered along it.",
           ["Core", "Spikes"],
           [
@@ -64183,7 +65067,7 @@ var VFX_PRESETS = {
         { t: 0.02, type: "flash", target: "Pop", brightness: 3, duration: 0.3 }
       ],
       variants: {
-        ink: INK(
+        ink: INK2(
           "Ink claw: black brush strokes sweeping round with a red inner claw, ink flung off and a dark wash left behind.",
           ["Wake"],
           [{ name: "Wake", color: "secondary" }, { name: "Glints", color: "accent" }, { name: "Sparks", color: [[0, WHITE], [1, "accent"]] }, INK_SPLASH("InkSplash", { shape: "cylinder", shapeStyle: "Surface", speed: [8, 14] })],
@@ -64216,7 +65100,7 @@ var VFX_PRESETS = {
       { t: 0, type: "burst", target: "Ripple", every: 1.2 }
     ],
     variants: {
-      ink: INK(
+      ink: INK2(
         "Ink whirlpool: black brush strokes turning on the floor around a red centre, ink flecks rising, a dark ripple.",
         [],
         [{ name: "Ripple", color: "accent" }, INK_SPLASH("InkFlecks", { burst: void 0, rate: 6, shape: "disc", shapeStyle: "Volume", direction: "Top", speed: [3, 6], spread: [20, 20], acceleration: [0, -6, 0], size: [[0, 0.5], [0.3, 1], [1, 0.4]] })],
@@ -65165,17 +66049,17 @@ function gradient(g, ctx) {
     [1, c]
   ]);
 }
-function curve(c, fallback, mul5 = 1) {
+function curve(c, fallback, mul6 = 1) {
   if (typeof c === "number") {
     return numSeq([
-      [0, c * mul5],
-      [1, c * mul5]
+      [0, c * mul6],
+      [1, c * mul6]
     ]);
   }
-  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul5, (e ?? 0) * mul5]));
+  if (Array.isArray(c) && c.length > 0) return numSeq(c.map(([t, v, e]) => [t, v * mul6, (e ?? 0) * mul6]));
   return numSeq([
-    [0, fallback * mul5],
-    [1, fallback * mul5]
+    [0, fallback * mul6],
+    [1, fallback * mul6]
   ]);
 }
 function texture(name, emitter, ctx) {
@@ -65811,7 +66695,7 @@ var smooth2 = (a, b, x) => {
 };
 var add2 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-var mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+var mul4 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 var cross4 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 var norm5 = (a) => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
@@ -65826,7 +66710,7 @@ function sweep2(m, steps, at2, bulge) {
     const ahead = at2(Math.min(1, s + 1e-3)).c;
     const behind = at2(Math.max(0, s - 1e-3)).c;
     const n2 = norm5(cross4(sub3(ahead, behind), across));
-    grid.push(rows.map((k) => add2(add2(c, mul3(across, (k - 0.5) * 2 * hw)), mul3(n2, (k === 0.5 ? bulge : 0) * hw))));
+    grid.push(rows.map((k) => add2(add2(c, mul4(across, (k - 0.5) * 2 * hw)), mul4(n2, (k === 0.5 ? bulge : 0) * hw))));
   }
   for (const side of [1, -1]) {
     const base = m.positions.length;
@@ -65836,7 +66720,7 @@ function sweep2(m, steps, at2, bulge) {
         const du = sub3(grid[Math.min(steps, i + 1)][r], grid[Math.max(0, i - 1)][r]);
         const dv = sub3(grid[i][Math.min(2, r + 1)], grid[i][Math.max(0, r - 1)]);
         m.positions.push(p);
-        m.normals.push(mul3(norm5(cross4(du, dv)), side));
+        m.normals.push(mul4(norm5(cross4(du, dv)), side));
         m.uvs.push([i / steps, rows[r]]);
       }
     }
@@ -65880,7 +66764,7 @@ var GEN_MESHES = {
           const out = [Math.cos(th), 0, Math.sin(th)];
           const r = 0.5 * (0.7 + 0.3 * s) - 0.04;
           const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth2(0.9, 1, s)) + 4e-3;
-          return { c: add2(mul3(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm5(add2([0, 1, 0], mul3(out, 0.45))), hw };
+          return { c: add2(mul4(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm5(add2([0, 1, 0], mul4(out, 0.45))), hw };
         },
         0.18
       );
@@ -65905,7 +66789,7 @@ var GEN_MESHES = {
             const out = [Math.cos(th), 0, Math.sin(th)];
             const slope = (radius(Math.min(1, s + 1e-3)) - radius(Math.max(0, s - 1e-3))) / (2e-3 * height);
             const hw = (0.045 + 0.13 * s) * smooth2(0, 0.1, s) * (1 - 0.45 * smooth2(0.9, 1, s)) + 4e-3;
-            return { c: add2(mul3(out, radius(s)), [0, height * s, 0]), across: norm5(add2([0, 1, 0], mul3(out, slope))), hw };
+            return { c: add2(mul4(out, radius(s)), [0, height * s, 0]), across: norm5(add2([0, 1, 0], mul4(out, slope))), hw };
           },
           0.2
         );
@@ -65926,8 +66810,8 @@ var GEN_MESHES = {
           const phi = (s * 2 - 1) * span;
           const out = [0, Math.sin(phi), -Math.cos(phi)];
           const depth = 0.4 * Math.cos(phi / span * (Math.PI / 2)) ** 0.75 + 0.01;
-          const edge = mul3(out, 0.5);
-          return { c: add2(add2(edge, mul3(out, -depth / 2)), [0, 0, 0.29]), across: out, hw: depth / 2 };
+          const edge = mul4(out, 0.5);
+          return { c: add2(add2(edge, mul4(out, -depth / 2)), [0, 0, 0.29]), across: out, hw: depth / 2 };
         },
         0.35
       );
@@ -65952,7 +66836,7 @@ var GEN_MESHES = {
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
             const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul3(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm5(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
+            return { c: add2(mul4(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm5(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
           },
           0.15
         );
@@ -65971,7 +66855,7 @@ var GEN_MESHES = {
         (s) => {
           const th = s * Math.PI * 2;
           const out = [Math.cos(th), 0, Math.sin(th)];
-          return { c: mul3(out, 0.48), across: norm5(add2([0, 1, 0], mul3(out, 0.3))), hw: 0.06 };
+          return { c: mul4(out, 0.48), across: norm5(add2([0, 1, 0], mul4(out, 0.3))), hw: 0.06 };
         },
         0.25
       );
@@ -66023,7 +66907,7 @@ var GEN_MESHES = {
           (s) => {
             const th = start + s * span;
             const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul3(out, r), [0, y, 0]), across: norm5(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
+            return { c: add2(mul4(out, r), [0, y, 0]), across: norm5(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
           },
           0.12
         );
@@ -66585,7 +67469,7 @@ function generatedTextures(manifest) {
 // src/core/vfx-preview.ts
 var add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub4 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-var mul4 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+var mul5 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 var dot2 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 var cross5 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 var len2 = (a) => Math.hypot(a[0], a[1], a[2]);
@@ -66598,7 +67482,7 @@ var clamp016 = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x;
 function rotate(v, axis2, ang) {
   const c = Math.cos(ang);
   const s = Math.sin(ang);
-  return add3(add3(mul4(v, c), mul4(cross5(axis2, v), s)), mul4(axis2, dot2(axis2, v) * (1 - c)));
+  return add3(add3(mul5(v, c), mul5(cross5(axis2, v), s)), mul5(axis2, dot2(axis2, v) * (1 - c)));
 }
 function rng(seed) {
   let a = seed >>> 0;
@@ -66663,15 +67547,15 @@ var ROOT_FRAME = { pos: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0], back: [0, 0,
 function faceDir(f, face) {
   switch (face) {
     case "Bottom":
-      return mul4(f.up, -1);
+      return mul5(f.up, -1);
     case "Right":
       return f.right;
     case "Left":
-      return mul4(f.right, -1);
+      return mul5(f.right, -1);
     case "Back":
       return f.back;
     case "Front":
-      return mul4(f.back, -1);
+      return mul5(f.back, -1);
     default:
       return f.up;
   }
@@ -66931,7 +67815,7 @@ function simulate(sys, times, quality, seed) {
     const life = range(p.Lifetime);
     const speed = range(p.Speed);
     const spread = p.SpreadAngle?.Vector2 ?? [0, 0];
-    const rotation = range(p.Rotation);
+    const rotation2 = range(p.Rotation);
     const rotSpeed = range(p.RotSpeed);
     for (let i = 0; i < count; i++) {
       let pos2 = em.frame.pos;
@@ -66945,7 +67829,7 @@ function simulate(sys, times, quality, seed) {
           pos2 = add3(pos2, [Math.cos(a) * r, shape2 === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
         } else if (shape2 === "Sphere") {
           const d = norm6([R() - 0.5, R() - 0.5, R() - 0.5]);
-          pos2 = add3(pos2, mul4(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
+          pos2 = add3(pos2, mul5(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
         } else pos2 = add3(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
       let dir = faceDir(em.frame, p.EmissionDirection);
@@ -66953,8 +67837,8 @@ function simulate(sys, times, quality, seed) {
       const ax2 = norm6(cross5(dir, ax1));
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
       dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
-      if (p.ShapeInOut === "Inward") dir = mul4(dir, -1);
-      parts2.push({ em, pos: pos2, vel: mul4(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation[0], rotation[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+      if (p.ShapeInOut === "Inward") dir = mul5(dir, -1);
+      parts2.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
@@ -67016,8 +67900,8 @@ function simulate(sys, times, quality, seed) {
         continue;
       }
       const acc = vec3(q.em.p.Acceleration);
-      q.vel = mul4(add3(q.vel, mul4(acc, dt * ts)), 2 ** (-num2(q.em.p.Drag, 0) * dt * ts));
-      q.pos = add3(q.pos, mul4(q.vel, dt * ts));
+      q.vel = mul5(add3(q.vel, mul5(acc, dt * ts)), 2 ** (-num2(q.em.p.Drag, 0) * dt * ts));
+      q.pos = add3(q.pos, mul5(q.vel, dt * ts));
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
@@ -67051,7 +67935,7 @@ function makeCamera(view, target2, radius, size) {
   const fov = 40 * Math.PI / 180;
   const dir = VIEW_DIR[view];
   const dist = Math.max(4, radius * 1.12 / Math.tan(fov / 2));
-  const pos2 = add3(target2, mul4(dir, dist));
+  const pos2 = add3(target2, mul5(dir, dist));
   const fwd = norm6(sub4(target2, pos2));
   const right = norm6(cross5(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
   const up = cross5(right, fwd);
@@ -67091,8 +67975,8 @@ function drawGrid(cv, cam, ground, center, span) {
     const za = dot2(sub4(a, cam.pos), cam.fwd);
     const zb = dot2(sub4(b, cam.pos), cam.fwd);
     if (za < near && zb < near) return void 0;
-    if (za < near) a = add3(a, mul4(sub4(b, a), (near - za) / (zb - za)));
-    else if (zb < near) b = add3(b, mul4(sub4(a, b), (near - zb) / (za - zb)));
+    if (za < near) a = add3(a, mul5(sub4(b, a), (near - za) / (zb - za)));
+    else if (zb < near) b = add3(b, mul5(sub4(a, b), (near - zb) / (za - zb)));
     return [project(cam, a), project(cam, b)];
   };
   for (let i = -n2; i <= n2; i++) {
@@ -67218,14 +68102,14 @@ function drawParticle(cv, cam, q) {
   const orient = p.Orientation;
   let flat;
   if (orient === "VelocityParallel" && len2(q.vel) > 1e-4) {
-    const s2 = project(cam, add3(q.pos, mul4(norm6(q.vel), 0.05)));
+    const s2 = project(cam, add3(q.pos, mul5(norm6(q.vel), 0.05)));
     ang = Math.atan2(s2.x - s.x, -(s2.y - s.y));
   } else if (orient === "VelocityPerpendicular") {
     const n2 = norm6(len2(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
     const a1 = norm6(cross5(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
     const b1 = cross5(n2, a1);
-    const pa = project(cam, add3(q.pos, mul4(a1, size / 2)));
-    const pb = project(cam, add3(q.pos, mul4(b1, size / 2)));
+    const pa = project(cam, add3(q.pos, mul5(a1, size / 2)));
+    const pb = project(cam, add3(q.pos, mul5(b1, size / 2)));
     flat = { ux: pa.x - s.x, uy: pa.y - s.y, vx: pb.x - s.x, vy: pb.y - s.y };
     half = Math.max(Math.hypot(flat.ux, flat.uy), Math.hypot(flat.vx, flat.vy));
   }
@@ -67317,8 +68201,8 @@ function drawBeam(cv, cam, rb) {
   if (!A || !B) return;
   const P0 = rb.a;
   const P3 = rb.b;
-  const P1 = add3(P0, mul4(A.right, num2(p.CurveSize0, 0)));
-  const P2 = sub4(P3, mul4(B.right, num2(p.CurveSize1, 0)));
+  const P1 = add3(P0, mul5(A.right, num2(p.CurveSize0, 0)));
+  const P2 = sub4(P3, mul5(B.right, num2(p.CurveSize1, 0)));
   const n2 = Math.max(8, Math.min(48, num2(p.Segments, 10)));
   const tr = numSeq2(p.Transparency, 0);
   const cs = colSeq(p.Color);
@@ -67327,7 +68211,7 @@ function drawBeam(cv, cam, rb) {
   for (let i = 0; i <= n2; i++) {
     const u = i / n2;
     const v = 1 - u;
-    const w = add3(add3(mul4(P0, v * v * v), mul4(P1, 3 * v * v * u)), add3(mul4(P2, 3 * v * u * u), mul4(P3, u * u * u)));
+    const w = add3(add3(mul5(P0, v * v * v), mul5(P1, 3 * v * v * u)), add3(mul5(P2, 3 * v * u * u), mul5(P3, u * u * u)));
     const s = project(cam, w);
     if (s.z <= 0.2) continue;
     const col = colAt(cs, u);
@@ -67343,7 +68227,7 @@ function drawTrail(cv, cam, rb, t) {
   const cs = colSeq(p.Color);
   const pts = rb.pts.map((q) => {
     const age = clamp016((t - q.t) / life);
-    const mid = mul4(add3(q.a, q.b), 0.5);
+    const mid = mul5(add3(q.a, q.b), 0.5);
     const s = project(cam, mid);
     return { x: s.x, y: s.y, hw: len2(sub4(q.a, q.b)) / 2 * at(ws, age) * s.k, col: colAt(cs, age), a: clamp016(1 - at(tr, age)), z: s.z, u: 1 - age };
   }).filter((q) => q.z > 0.2);
@@ -67379,7 +68263,7 @@ function meshPoint(m, v, scale2, angle) {
   const z2 = v[2] * m.size[2] * scale2;
   const lx = x * c + z2 * s;
   const lz = -x * s + z2 * c;
-  return add3(m.pos, add3(add3(mul4(m.frame.right, lx), mul4(m.frame.up, y)), mul4(m.frame.back, lz)));
+  return add3(m.pos, add3(add3(mul5(m.frame.right, lx), mul5(m.frame.up, y)), mul5(m.frame.back, lz)));
 }
 function drawMesh(cv, cam, sm) {
   const { m, scale: scale2, angle } = sm;
@@ -67458,7 +68342,7 @@ function renderVfxPreview(model, opts = {}) {
   const sys = readSystem(structuredClone(model), generated);
   const snaps = simulate(sys, times, quality, seed);
   const notes = new Set(sys.notes);
-  const pts = [[0, 0, 0], mul4(sys.rootSize, 0.5), mul4(sys.rootSize, -0.5)];
+  const pts = [[0, 0, 0], mul5(sys.rootSize, 0.5), mul5(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
   const meshCorners = [];
   for (const m of sys.meshes) {
@@ -67469,7 +68353,7 @@ function renderVfxPreview(model, opts = {}) {
   pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
-  const center = mul4(pts.reduce((a, b) => add3(a, b), [0, 0, 0]), 1 / pts.length);
+  const center = mul5(pts.reduce((a, b) => add3(a, b), [0, 0, 0]), 1 / pts.length);
   const dists = pts.map((p) => len2(sub4(p, center))).sort((a, b) => a - b);
   let radius = Math.max(2.5, dists[Math.floor(dists.length * 0.75)] ?? 2.5);
   if (reference && ground !== null) radius = Math.max(radius, len2(sub4([0, ground, 0], center)) * 1.1, len2(sub4([0, ground + 5.2, 0], center)) * 1.1);
@@ -67495,7 +68379,7 @@ function renderVfxPreview(model, opts = {}) {
     const items = [];
     for (const q of snap.parts) items.push({ z: dot2(sub4(q.pos, cam.pos), cam.fwd) - num2(q.em.p.ZOffset, 0), draw: () => drawParticle(cv, cam, q) });
     for (const rb of snap.ribbons) {
-      const mid = mul4(add3(rb.a, rb.b), 0.5);
+      const mid = mul5(add3(rb.a, rb.b), 0.5);
       items.push({ z: dot2(sub4(mid, cam.pos), cam.fwd), draw: () => rb.r.kind === "beam" ? drawBeam(cv, cam, rb) : drawTrail(cv, cam, rb, snap.t) });
     }
     for (const sh of snap.shells) items.push({ z: dot2(sub4(sh.s.pos, cam.pos), cam.fwd), draw: () => drawShell(cv, cam, sh) });
@@ -69418,8 +70302,8 @@ function composeMusic(spec) {
     } else if (profile2.chords.style === "stabs") {
       for (let k = 0; k < 4; k++) for (const m of ch.midi) notes.push({ t: t0 + k + 0.5, dur: 0.35, midi: m, vel: 0.75, voice: chordVoice });
     } else {
-      const tones = [...ch.midi, ch.midi[0] + 12];
-      for (let k = 0; k < 16; k++) notes.push({ t: t0 + k * 0.25, dur: 0.22, midi: tones[k % tones.length], vel: k % 4 === 0 ? 0.85 : 0.65, voice: chordVoice });
+      const tones2 = [...ch.midi, ch.midi[0] + 12];
+      for (let k = 0; k < 16; k++) notes.push({ t: t0 + k * 0.25, dur: 0.22, midi: tones2[k % tones2.length], vel: k % 4 === 0 ? 0.85 : 0.65, voice: chordVoice });
     }
   }
   if (profile2.bass) {
@@ -71106,14 +71990,14 @@ function diffFields(n2, L2, wire, why) {
     wire.props = props;
     why.push("props:" + Object.keys(props).sort().join(","));
   }
-  const attrs = {};
+  const attrs2 = {};
   for (const [k, v] of Object.entries(n2.attributes)) {
     if (k === MARKER_ATTRIBUTE) continue;
-    if (!valuesEqual(v, L2?.a?.[k])) attrs[k] = v;
+    if (!valuesEqual(v, L2?.a?.[k])) attrs2[k] = v;
   }
-  if (Object.keys(attrs).length) {
-    wire.attrs = attrs;
-    why.push("attrs:" + Object.keys(attrs).sort().join(","));
+  if (Object.keys(attrs2).length) {
+    wire.attrs = attrs2;
+    why.push("attrs:" + Object.keys(attrs2).sort().join(","));
   }
 }
 function summarizePlan(plan, limit = 50, cursor = 0) {
@@ -72095,9 +72979,9 @@ function registerTools(server, ctx) {
     const node2 = proceduralModel(res.model, safeName2);
     const gen = (node2.children ?? []).find((c) => c.name === "Generator");
     const source = String(gen?.properties?.Source ?? "");
-    const attrs = [...source.matchAll(/^\t(Color\d+|Detail) = /gm)].map((m) => m[1]);
-    const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs, generator_lines: source.split("\n").length };
-    if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs.join(", ")}.`, { dry_run: true, ...summary });
+    const attrs2 = [...source.matchAll(/^\t(Color\d+|Detail) = /gm)].map((m) => m[1]);
+    const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs2, generator_lines: source.split("\n").length };
+    if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs2.join(", ")}.`, { dry_run: true, ...summary });
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
     const out = resolve12(rootAbs, outRel);
     if (!out.startsWith(rootAbs + sep10) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
@@ -72237,7 +73121,7 @@ function registerTools(server, ctx) {
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default the 64 core icons; name extended ones to add them)."),
-        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower), pack (the owner's icon pack style; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
         icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
         icon_colors: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional().describe(`mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.`),

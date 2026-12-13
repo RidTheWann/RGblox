@@ -1,6 +1,6 @@
-# tests 572
-# suites 117
-# pass 571
+# tests 592
+# suites 121
+# pass 591
 # fail 0
 # cancelled 0
 # skipped 1
@@ -48,6 +48,9 @@ ok  icon cell cache: storage
 ok  gui_build mode=icons with the cell cache
 ok  icon atlas assembly
 ok  golden icon cells
+ok  pack finish: SVG subset
+ok  pack finish: render
+ok  pack finish: importing the Python script's own sheets (cara 2)
 ok  icon palette: values
 ok  icon palette: what each finish uses
 ok  gui_build mode=icons palette
@@ -58,6 +61,7 @@ ok  3D icon models (icon-models)
 ok  verify_static ladder with the real toolchain
 ok  PostToolUse format hook
 ok  mesh-pipeline Blender script
+ok  model preview (ADR-039)
 ok  anim engine
 ok  vfx engine
 ok  vfx QA peak particles (timeline-aware)

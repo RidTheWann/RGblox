@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { addGlints, extrude, heightField, POV, shadeFace } from "./icon-3d.ts";
 import { iconScene } from "./icon-models.ts";
+import { designLayers, packCamera, packDesign, placeLayers, renderPackWork, resampleToCell, type PackLayer } from "./icon-pack.ts";
 import { DEFAULT_ICON_INK, parseIconColors, parseIconInk, type IconColorMap, type IconPalette } from "./icon-palette.ts";
 import { renderScene } from "./icon-render.ts";
 import { CORE_ICON_NAMES, ICON_GRID, ICONS, iconRoleColor, isIconName, shapeBounds, shapeCenter, type IconColors, type IconDef, type IconLayer, type IconShape } from "./icons.ts";
@@ -42,8 +43,11 @@ import {
  * one ink, parts separated by thin gaps (white by default, so `ImageColor3` tints it; black with ink "#000000").
  * duotone: two tones of one ink. render: an offline 3D render (`icon-render.ts`) of the icon's hand-built model, or of
  * its drawing extruded for icons without one: three-quarter camera, studio light, materials, no outline (ADR-019).
+ * pack: the owner's icon pack (`icon-pack.ts`, ADR-042): a thick navy outline, faceted bevels with warm shades, a
+ * diagonal sheen, a slab of thickness, glints and a slight lean, each icon filling its cell; the pack's own drawings
+ * where tools/icon-pack/pd_designs.py has one, RGblox's drawing otherwise.
  */
-export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"] as const;
+export const ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render", "pack"] as const;
 export type IconFinish = (typeof ICON_FINISHES)[number];
 export const ICON_CELLS = [64, 96, 128] as const;
 export type IconCell = (typeof ICON_CELLS)[number];
@@ -356,6 +360,64 @@ function render3d(def: IconDef, cell: number, ink: string, colors?: Partial<Icon
   return out;
 }
 
+/** The transparent gutter every cell keeps round its icon, px, so a neighbouring cell never bleeds in. */
+export function iconGutter(cell: number): number {
+  return Math.max(2, Math.round(cell / 32));
+}
+
+/**
+ * An RGblox drawing as pack layers (24-unit grid): each run of same-role parts is one layer, shaded (bevel, slab,
+ * sheen, glints) unless it is light or shading or too thin; a knock cuts every layer before it; rounded corners are
+ * a round-joined stroke as wide as the growth, as pd_designs.py rounds its polygons.
+ */
+export function packLayersOf(def: IconDef, ink: string, colors?: Partial<IconColors>): PackLayer[] {
+  const out: PackLayer[] = [];
+  let key = "";
+  // What earlier layers cover, at 4 px a grid unit: a part drawn mostly on top of them is a detail (eyes, spots,
+  // stripes) and stays flat, as the pack's own details do; only parts that shape the silhouette get bevel and glints.
+  const res = ICON_GRID * 4;
+  const under = new Float32Array(res * res);
+  const cover = (piece: Contour[][]) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4] as const))).a;
+  for (const l of def.raster ?? def.layers) {
+    const contour = layerContour(l);
+    if (contour.length === 0) continue;
+    const piece: Contour[][] = [[contour]];
+    if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length]!, 2 * l.round!, 12)));
+    const c = cover(piece);
+    if (l.role === "knock") {
+      for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (let i = 0; i < c.length; i++) under[i] = under[i]! * (1 - c[i]!);
+      key = "";
+      continue;
+    }
+    let area = 0;
+    let onTop = 0;
+    for (let i = 0; i < c.length; i++) {
+      area += c[i]!;
+      onTop += Math.min(c[i]!, under[i]!);
+      under[i] = Math.max(under[i]!, c[i]!);
+    }
+    const detail = area > 0 && onTop / area > 0.8;
+    const solid = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
+    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== undefined ? 1 : 0}/${solid ? 1 : 0}`;
+    const last = out[out.length - 1];
+    if (last && k === key) {
+      last.pieces.push(...piece);
+      continue;
+    }
+    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid ? {} : { shade: false } });
+    key = k;
+  }
+  return out;
+}
+
+/** The pack finish: the pack's drawing of the icon, or RGblox's, rendered as tools/icon-pack/build_pd_icons.py does. */
+function renderPack(def: IconDef, cell: number, ink: string, colors?: Partial<IconColors>): Image {
+  const design = packDesign(def.name);
+  const layers = design ? designLayers(design, packCamera(design.tilt, design.boxed)) : placeLayers(packLayersOf(def, ink, colors), 100 / ICON_GRID, 0, def.iso === true);
+  return resampleToCell(renderPackWork(layers, cell), cell, iconGutter(cell));
+}
+
 /**
  * One finished cell: the icon plus the finish's outline, tone or shadow. A finish whose shadow hangs below the icon
  * shrinks it by the drop and lifts it by half, so icon and shadow sit centred with a clear gutter round the cell.
@@ -364,6 +426,7 @@ export function renderCell(def: IconDef, cell: number, finish: IconFinish, ink: 
   if (finish === "3d") return render3d(def, cell, ink, colors);
   // The render finish (ADR-019): the icon's 3D model, or its drawing extruded, ray-marched under the studio rig.
   if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
+  if (finish === "pack") return renderPack(def, cell, ink, colors);
   const lift = Math.ceil(shadowDrop(finish, cell) / 2);
   const margin = Math.round(cell / 16) + lift;
   const unit = cell / 128;

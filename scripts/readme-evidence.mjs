@@ -97,7 +97,7 @@ await call("model_build", { template: "anime-shrine" });
 await call("world_build", { biome: "tropical-island", lighting: "golden-hour" });
 await call("anim_build", { pack: "sword-fighter" });
 await call("vfx_build", { preset: "slash-arc" });
-await call("gui_build", { mode: "icons", write: true });
+await call("gui_build", { mode: "icons", write: true, icon_finish: "pack" });
 await client.close();
 
 writeFileSync(
