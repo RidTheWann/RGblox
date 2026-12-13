@@ -53,19 +53,31 @@ does the following:
   - the script's view fitting;
   - a premultiplied Lanczos-3 resample.
 - The 101 RGblox icons the pack draws use its drawing. The other 145 icons are RGblox drawings converted to pack
-  layers: one layer per run of shapes with the same role, tone and half, with knock-outs as cuts. They are then drawn
-  through the same pipeline.
+  layers: one layer per run of shapes with the same role, tone, half and shading, with knock-outs as cuts. They are
+  then drawn through the same pipeline. As in the pack's own drawings, only parts that shape the silhouette are
+  shaded (slab, bevel, sheen, glints). Tones, light spots, thin parts and details lying at least 80 % on earlier
+  layers (eyes, spots, stripes) are drawn flat. Without that rule a glint drew a white ring inside each of the
+  skull's eyes.
 
 Changes to existing rules:
 
 - Pack-drawn icons keep the pack's own colours. They take no palette roles, no ink and no `ImageColor3` tint.
 - RGblox-drawn icons keep the palette as in every other finish.
 - The `pack` finish keeps RGblox's atlas gutter (`max(2, cell/32)` px): an icon that would touch the cell edge is
-  scaled down until the gutter plus 3 px is clear. This makes such icons about 8 % smaller than the script's at
-  128 px.
+  scaled down until the gutter plus 3 px is clear. Measured over all 246 icons at 128 px, the longest side
+  averages 118.9 px against the script's 127.6 px (about 7 % smaller). That is the largest size a 4 px gutter allows
+  (128 - 2 x 4 - 1 = 119). Searching for the smallest margin that keeps the gutter clear gave 119.1 px, so the fixed
+  margin stays. Making the icons larger means giving up the gutter.
 
 ## Evidence
 
+- **Where the remaining difference comes from.**
+  - The script's framing (`fit_view`) gives the same view in TypeScript, except for chest and hand, whose silhouette
+    bounds differ by 1 px.
+  - The rest of the difference is a thin line along every edge: resvg's anti-aliasing against RGblox's exact-area
+    coverage.
+  - Shifting the TypeScript render by a quarter or half pixel helps some icons and hurts others, so this is not an
+    offset to correct. Removing it would need resvg itself.
 - **Fidelity of option 3.** All 103 designs were rendered in the script's own framing (gutter switched off) over
   navy and compared with the Python output:
   - mean absolute difference: median 2.30/255, worst 5.89/255;
@@ -83,8 +95,11 @@ Changes to existing rules:
     `book`, `cash`, `wheel`, `bell`, `pin`, `pickaxe`, `mail`).
   - Option 3 draws all 246 icons.
 - **Cost.**
-  - Option 3 takes about 0.3 s per new 128 px cell and 0.06 s per 64 px cell. The atlas cell cache (ADR-023)
-    reuses drawn cells.
+  - Option 3 takes about 0.2 s per new 128 px cell and 0.05 s per 64 px cell, averaged over all 246 icons. It was
+    0.23 s and 0.054 s before the distance transform and Gaussian lost their per-pixel closures and the bevel, sheen
+    and composite were confined to each part's window. These changes leave every pixel identical; the goldens are
+    the check. The atlas cell cache (ADR-023) reuses drawn cells. Further speed would mean approximating the
+    Gaussian, which changes the facets.
   - The golden cells grow by 246 (2,460 in all). Recording them takes about 40 s.
 - **Goldens.** Every other finish's cells are byte-identical after the change. The pack cells were looked at before
   they were recorded.
