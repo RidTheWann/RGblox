@@ -521,3 +521,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   Antigravity manifest say `0.6.0`, the Claude Code manifest `0.6.0+<hash>`; `CHANGELOG.md` lists ADR-039 to
   ADR-042. Headless proof re-recorded with the icon atlas in the `pack` finish. Tag and GitHub release follow the
   merge, with the owner's approval.
+- 2026-12-14: Release notes when a tag is pushed (ADR-046): `scripts/changelog.mjs` and
+  `.github/workflows/release.yml` write the GitHub release from `CHANGELOG.md` plus the commits since the previous
+  tag, and open a pull request that dates `Unreleased`. 7 tests in `tests/changelog.test.ts`; the git steps were
+  run in a scratch clone. The `gh` steps are unverified until the first tag after the merge.

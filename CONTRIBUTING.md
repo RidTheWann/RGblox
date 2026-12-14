@@ -91,6 +91,9 @@ On macOS or Windows, install the tools with [Rokit](https://github.com/rojo-rbx/
 - Use small [Conventional Commits](https://www.conventionalcommits.org/) (`feat(gui): ...`, `fix(sync): ...`,
   `docs(readme): ...`).
 - No force-pushes to shared branches, and no tags or releases: the maintainer makes those.
+- Add a line under `## Unreleased` in `CHANGELOG.md` for a notable change. When the maintainer pushes a `v*` tag, the
+  release workflow turns those lines into the release notes and dates them
+  ([ADR-046](docs/adr/ADR-046-changelog-on-tag.md)).
 - Never commit secrets, API keys or `.env` files.
 
 ## License
