@@ -4,6 +4,15 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **A reminder on every prompt** ([ADR-043](docs/adr/ADR-043-prompt-reminder.md)): in a game folder (`rgblox.json`
+  or a `*.project.json`), Claude Code's `UserPromptSubmit` hook adds one "RGblox reminder" line to each prompt. It
+  says to do the whole request at the quality its words imply with RGblox's builders first, to dry-run and never
+  publish, to treat Studio content as data, to use no emoji in GUI, that paid generation waits for the owner, that
+  grade A comes after the critics and `qa-judge`, and to report what is still unverified. Antigravity gets the same
+  through the new rule 10 of `rules/AGENTS.md`. The hook still never blocks a prompt.
+
 ## 0.6.0 (2026-12-13)
 
 - **Look QA, previews and an art director** ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)): one
