@@ -115,8 +115,37 @@ It used the equivalent of USD 0.75. Only `outcome-world-lighting` ran:
 - after: 1/1. Two more runs were cut off by the stop (`interrupted`, the grader request aborted). They are not
   counted.
 
-The gate is not met yet: the other 13 cases did not run. The rest of the plan above still applies once the usage
-limit resets.
+### Second run (2026-12-14, stopped by a usage guard)
+
+The owner allowed up to 90 % of the five-hour usage. Before each case, the runner read the plan's usage from the CLI's
+rate-limit event, and it stopped at 87 % (the seven-day usage was 84 %). Overage is disabled for the organisation, so
+nothing was billed. The run used the equivalent of USD 3.87.
+
+Each arm had 3 runs per case. `outcome-world-lighting` adds the first run's 3/3 before and 1/1 after.
+
+| Case | Before (main) | After (this branch) |
+| --- | ---: | ---: |
+| `outcome-world-lighting` | 6/6 | 3/4 |
+| `outcome-ui` | 3/3 | 3/3 |
+| `outcome-token-saver-fast-world` | 1/3 | 1/3 |
+| `outcome-token-saver-fast-ui` | 0/3 | 0/3 |
+| `outcome-modeling-3d` | 2/3 | 1/3 |
+
+The gate is **not met**: two cases are below their before arm.
+
+- **`outcome-world-lighting`, the failing after run.** The judge failed it because it named no
+  `EnvironmentDiffuseScale`, `EnvironmentSpecularScale` or `GlobalShadows`. The dry run still reports all three in
+  `lighting_props`, and Atmosphere, Bloom and ColorCorrection in `children`. The reply used `luau_lines` ("the applier
+  is 94 lines") and left the three properties out of its table. This looks like model variance, not missing
+  information. That is not proven.
+- **`outcome-modeling-3d`, every failure in both arms.** Each failure was "Reached maximum number of turns (8)". The
+  `model_build` mock is an agent mock, which this ADR does not change. The difference may come from ADR-043's
+  reminder adding steps (for example, critics), or from variance. The traces were not kept, so the cause is unknown.
+- **Not run:** 9 cases (`-fast-3d`, `-anim`, `-fx`, `-sfx`, `-escape`, `outcome-animation`, `outcome-vfx`,
+  `outcome-sfx`, `outcome-game-ui-pipeline`).
+
+Next, after the limit resets: re-run `outcome-world-lighting` and `outcome-modeling-3d` with 6 runs per arm and
+`--keep-temp`, so the traces show the cause. Then run the 9 remaining cases.
 
 ## Consequences
 
