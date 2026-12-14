@@ -1,6 +1,6 @@
 # ADR-047: `pack` is the only icon finish, and four pack icons are recoloured
 
-- Status: accepted
+- Status: accepted; the recolours of `cart`, `refresh` and `swap` are superseded by ADR-048 (six upgraded icons)
 - Date: 2026-12-14
 - Decided by: owner (RidTheWann), 2026-12-14, before the 0.7.0 release. Two requests:
   - "delete the old icon pack generation so that everything uses the newest; the newest is the one in the README"

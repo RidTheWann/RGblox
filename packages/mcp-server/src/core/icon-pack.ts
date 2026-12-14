@@ -18,6 +18,8 @@ export interface PackOptions {
   depth?: number;
   bevel?: number;
   drop?: string;
+  /** A gloss pass over the parts below: the sheen stripe in white and the glints, painting nothing else (ADR-048). */
+  gloss?: boolean;
 }
 
 /** One icon of pd_designs.py: its lean in degrees, whether it is drawn as a 3/4 box, and its layers back to front. */
@@ -632,8 +634,8 @@ function bevelLayer(m: Field, size: number, base: Rgb, box: Box, width: number, 
   return { rgb, win };
 }
 
-/** A soft lighter stripe running bottom left to top right across the part. */
-function sheen(col: Patch, m: Field, size: number, base: Rgb, box: Box, k: number): void {
+/** The sheen stripe (bottom left to top right) across the part's box, softened, over the part's window. */
+function sheenBand(m: Field, size: number, box: Box, k: number): { band: Field; win: [number, number, number, number] } {
   const win = windowOf(box, Math.ceil(4 * k) + 2, size);
   const [x0, y0, w, h] = win;
   const band = new Float32Array(w * h);
@@ -646,12 +648,19 @@ function sheen(col: Patch, m: Field, size: number, base: Rgb, box: Box, k: numbe
     }
   }
   const soft = soften(band, w, h, 1.0 * k);
+  return { band: soft, win };
+}
+
+/** A soft lighter stripe running bottom left to top right across the part. */
+function sheen(col: Patch, m: Field, size: number, base: Rgb, box: Box, k: number): void {
+  const { band, win } = sheenBand(m, size, box, k);
+  const [x0, y0, w, h] = win;
   const { light } = tones(base);
   const lift = base.map((v, c) => v + (light[c]! - v) * 0.55);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y0 + y) * size + x0 + x;
-      const b = soft[y * w + x]! * m[i]! * 0.55;
+      const b = band[y * w + x]! * m[i]! * 0.55;
       if (b === 0) continue;
       // The same pixel in the bevel's window, which holds this one.
       const j = ((y0 + y - col.win[1]) * col.win[2] + x0 + x - col.win[0]) * 3;
@@ -750,6 +759,16 @@ export function renderPackWork(layers: readonly PackLayer[], cell: number): { si
     const box = bbox(m, size);
     if (!box) continue;
     const o = layer.opts;
+    if (o.gloss) {
+      // The pack's sheen and glints over a flat-layer drawing, whose own light and shade are in its colours.
+      const { band, win } = sheenBand(m, size, box, k);
+      const stripe = new Float32Array(size * size);
+      paste(stripe, size, band, win);
+      for (let i = 0; i < stripe.length; i++) stripe[i] = stripe[i]! * m[i]! * 0.3;
+      over(canvas, [1, 1, 1], stripe);
+      over(canvas, [1, 1, 1], glints(m, size, box));
+      continue;
+    }
     if (o.shade ?? true) {
       const depth = (o.depth ?? 1) * SLAB * size * Math.min(1, 0.45 + box.size / size);
       if (depth >= 1) {

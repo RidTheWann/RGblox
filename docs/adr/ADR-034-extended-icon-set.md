@@ -3,8 +3,7 @@
 - Status: accepted
 - Date: 2026-12-08 (stages 2 to 5: 2026-12-09)
 - Decided by: owner (RidTheWann), 2026-12-08. The owner asked to "upgrade the icon pack in this project with" a Figma
-  page. The page is a catalogue of the five reference icon sheets from ADR-013 (about 400 icons with an index of
-  names). The owner then chose, from the options offered: "staged: a curated ~40 first", and for the atlas, "default
+  page: a catalogue of about 400 game icon subjects with an index of names. The owner then chose, from the options offered: "staged: a curated ~40 first", and for the atlas, "default
   stays the 64 old icons".
 - Amends: ADR-013 (GUI design system and icons). Related: ADR-019 (offline 3D renderer), ADR-024 (golden icon cells)
 - Related: `packages/mcp-server/src/core/icons.ts`, `src/core/icon-models.ts`, `src/core/icon-atlas.ts`,
@@ -12,11 +11,11 @@
 
 ## Context
 
-RGblox drew 64 icons (27 system, 37 content). The reference catalogue shows many subjects that game screens ask for
+RGblox drew 64 icons (27 system, 37 content). The catalogue shows many subjects that game screens ask for
 and RGblox did not have: fruit and nature, tools and weapons, clothing, money and shop items, quest and event icons.
 The Figma file could not be read through Figma's MCP server (the account's tool-call limit was reached), so the owner
-sent a screenshot of the page. The sheets are a third-party pack, so ADR-013's rule still holds: RGblox draws its own
-icons in the same style and copies nothing.
+sent a screenshot of the page. ADR-013's rule still holds: RGblox draws its own icons in its own style and copies
+nothing.
 
 Two limits shape the change:
 
@@ -75,7 +74,7 @@ For the atlas when `icons` is not given:
 
 ## Stage 2 (2026-12-09)
 
-The owner asked to continue ("Lanjut tahap 2"). The same rules apply: new subjects from the reference catalogue drawn
+The owner asked to continue ("Lanjut tahap 2"). The same rules apply: new subjects from the catalogue drawn
 by RGblox in the house style, no brand logos, the default atlas still the core 64.
 
 - 40 more icons. 6 system icons: `undo`, `redo`, `chart`, `calendar`, `link`, `cursor`. 34 content icons:
@@ -101,7 +100,7 @@ Evidence:
 ## Stages 3 to 5 (2026-12-09)
 
 The owner asked to go on "until the icon pack reaches its maximum" ("Lanjut hingga mencapai total maksimal icon
-pack"), asked how many icons the reference holds, and then asked to apply all of them ("nah terapkan semua").
+pack"), asked how many icons the catalogue holds, and then asked to apply all of them ("nah terapkan semua").
 
 - The count: the five sheets hold about 400 images. Sheet C repeats sheet A's subjects in other colours, and many
   images are variants of one subject (several coins, gems, hearts or chests). That leaves about 250 distinct

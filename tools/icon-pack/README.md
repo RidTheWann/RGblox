@@ -5,7 +5,8 @@ MCP server never run them.
 
 | File | What it does |
 | --- | --- |
-| `pd_designs.py` | 103 icon drawings as SVG layers on a 100-unit grid (the source of truth) |
+| `pd_designs.py` | 104 icon drawings as SVG layers on a 100-unit grid (the source of truth) |
+| `flat_icons.py` | six detailed icons as flat colour layers, which `pd_designs.py` grades to the pack (ADR-048) |
 | `build_pd_icons.py` | renders the drawings to 128 px sheets (`sheet-1.png`, `sheet-2.png`), `pd.json` and `preview.png` |
 | `export_rgblox.py` | exports the drawings to `packages/mcp-server/src/core/icon-pack-designs.ts` for the `pack` finish |
 

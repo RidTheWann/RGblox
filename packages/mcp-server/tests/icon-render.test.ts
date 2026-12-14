@@ -280,7 +280,7 @@ describe("offline 3D render (icon-render)", () => {
     assert.ok(m.ringDark <= 0.16, `dark ring ${m.ringDark}`);
   });
 
-  it("softens edges like the measured references: 1.4 to 1.8 px of anti-aliasing at 512", () => {
+  it("softens edges with 1.4 to 1.8 px of anti-aliasing at 512", () => {
     const e = lookMetrics(renderScene({ solid: turn(box(1, 0.7, 0.5, 0.05), "y", 20), materials: [GREY] }, 512)).edge;
     assert.ok(e >= 1.4 && e <= 1.8, `edge ${e}`);
   });

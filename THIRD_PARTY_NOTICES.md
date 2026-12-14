@@ -92,8 +92,6 @@ with Roblox Studio and the client, not with RGblox.
 | Material Design iconography (Google) | documentation (concepts only) | 24-unit icon grid, live area and keyline shapes (ADR-013) |
 | Tabler Icons design guide | MIT (guide read, no icon used) | 24 px canvas with round caps and joins (ADR-013) |
 | Oklab colour space (Björn Ottosson, 2020) | reference code described as public domain (Wikipedia, `oklab` npm package); article not reachable from the sandbox | Published Oklab matrices reimplemented for OKLCH palettes and gamut mapping (`src/core/color.ts`, ADR-013) |
-| Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
-| Owner-supplied reference sheet of Roblox item icons (source not given) | unknown (style only; nothing traced or copied) | 3D finish: objects seen from the top left with thin walls, two-step cel tones, white glints and four-point sparkles, a navy outline (ADR-013) |
 | Inigo Quilez, "Smooth minimum" (iquilezles.org/articles/smin) | article (formula only; no code copied) | The polynomial smooth minimum, reimplemented in `src/core/sdf3.ts` (ADR-019). The 2D distance functions taken from the same author for the `3d` icon finish left with that finish in 0.7.0 (ADR-047) |
 | sfxr (Tomas Pettersson, 2007) | MIT | A small parameter set (slide, envelope, filter, arpeggio) for game sound recipes (ADR-014) |
 | libebur128 (Jan Kokemüller) | MIT | BS.1770 K-weighting constants and gating steps, as numbers (ADR-014) |

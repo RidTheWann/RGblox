@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 import pd_designs  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "..", "packages", "mcp-server", "src", "core", "icon-pack-designs.ts")
-OPTION_KEYS = {"shade", "glint", "sheen", "depth", "bevel", "drop", "line"}
+OPTION_KEYS = {"shade", "glint", "sheen", "depth", "bevel", "drop", "line", "gloss"}
 
 
 def main():

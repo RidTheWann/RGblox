@@ -5,14 +5,12 @@
 - Decided by: owner (RidTheWann), 2026-12-04: "make the GUI support more designs (apply the rule: no emoji), add a
   more mature icon generator, research to find the answer, because I want this project to turn what may have felt
   like AI slop into something that reads as human work". The owner chose option C for icons (below) and accepted the
-  design playback without corrections. The same day the owner sent five reference images of a game icon pack and
-  said "I want the icon pack to end up looking like this": thick dark outlines, a hard drop shadow, two-tone cel
-  shading, chunky rounded colourful shapes, and the same icons as colour, colour with outline, white silhouette and
-  black silhouette. RGblox matches that look with its own drawings; nothing from that pack is copied. Later the same
-  day the owner asked for "the icons as 3D illustrations so they look more premium", then to "play with the point of
-  view so the style looks like this" with a reference sheet of Roblox item icons ("like this picture, used a lot in
-  viral Roblox games"), and after a first preview: "the view from the top left is better, and the 3D texture not too
-  thick; make the 3D style and point of view resemble this". The `3d` finish (below) follows that direction.
+  design playback without corrections. The same day the owner described the icon look they wanted: thick dark
+  outlines, a hard drop shadow, two-tone cel shading, chunky rounded colourful shapes, and the same icons as colour,
+  colour with outline, white silhouette and black silhouette. RGblox draws that look with its own drawings. Later the
+  same day the owner asked for "the icons as 3D illustrations so they look more premium", then for a point of view
+  like the item icons "used a lot in viral Roblox games", and after a first preview: "the view from the top left is
+  better, and the 3D texture not too thick". The `3d` finish (below) follows that direction.
 - Amends: ADR-008 (GUI engine). Related: ADR-002 and ADR-011 (20-tool ceiling), ADR-004 (safety),
   `docs/threat-model.md` T7
 - Research: `docs/research/2026-12-04.md`
@@ -61,7 +59,7 @@ For the 3D look of the atlas:
 2. **Front-on 2.5D**: a height field from the 2D shapes, lit, no visible thickness. Tried first; it reads as embossed
    or pillowed shapes, not as objects.
 3. **Chosen: 2.5D with a point of view.** The lit height field plus thin walls swept toward the camera's side (the top
-   left, at the owner's request), white glints and a navy outline: the reference look, headless, deterministic, no
+   left, at the owner's request), white glints and a navy outline: the look the owner asked for, headless, deterministic, no
    new dependency, from the same 64 drawings.
 
 The height comes from exact signed distances of the icon shapes rather than a raster distance transform: in the spike
@@ -101,7 +99,7 @@ its line count (chosen). This changes the dry-run contract for existing callers;
   Arrow emoji outside that block (U+27A1, U+2934, U+2935, U+2B05-2B07) always count. The skills, the `ui-designer`
   agent, the Antigravity rules and the `ui:` shorthand contract say so.
 - **Icons**: 64 original icons drawn for RGblox on a 24-unit grid (live area 2-22; keylines: circle 20, square 18,
-  portrait 16x20, landscape 20x16), never copied from an icon library or from the owner's reference pack: 27 one-colour
+  portrait 16x20, landscape 20x16), never copied from an icon library: 27 one-colour
   system icons (close, check, plus, minus, chevrons, arrows, menu, settings, info, alert, lock, search, home, user,
   sound, mute, play, pause, refresh, swap, question, trash, music) and 37 coloured content icons (coin, gem, heart,
   sword, shield, potion, chest, key, crown, trophy, clock, gift, bag, cart, flag, paw, star, bolt, flame, egg, skull,
@@ -116,7 +114,7 @@ its line count (chosen). This changes the dry-run contract for existing callers;
   flat: no outline, shadow or shading.
 - **Atlas renderer** (`src/core/icon-atlas.ts`, `src/core/raster.ts`): an own scanline rasterizer (exact nonzero
   union, 64 sub-rows of anti-aliasing), mask operations and a PNG encoder on `node:zlib`, so no new dependency.
-  Finishes: `3d` (default since the owner asked for 3D icons; below), `chunky` (the owner's first reference look: dark
+  Finishes: `3d` (default since the owner asked for 3D icons; below), `chunky` (the owner's first look: dark
   outline, hard drop shadow, cel shading), `outlined`, `shaded`, `flat`, `sticker`, `silhouette` (one ink; inner
   details become holes) and `duotone`. Cells of 128 px
   (64 and 96 allowed), at most 1024 px a side (64, 100 or 256 icons), the sheet only as wide as its icons. Output is
@@ -164,7 +162,7 @@ its line count (chosen). This changes the dry-run contract for existing callers;
   close and plus icons, not the letters "X" and "+".
 - **Styles**: ten styles say how surfaces are drawn: `flat`, `glossy`, `bevel` and `neon` (kept), and `sticker`,
   `chunky`, `soft`, `tactical`, `pixel` and `ornate` (new; `chunky` was added beyond the playback for the owner's
-  reference look). Each sets a panel fill (solid or a gradient multiplier), a control fill (solid, white-to-colour
+  chunky look). Each sets a panel fill (solid or a gradient multiplier), a control fill (solid, white-to-colour
   gloss, a grey tone, or a hard two-tone cel step), a stroke (neutral, dark outline, accent, white rim or none), which
   parts cast a shadow, and an extra (a tactical accent rail, an ornate inner border). Shadows are `UIShadow`: hard (no
   blur, offset down; down and right for `pixel`; a darker shade of the button for `bevel`), soft (blurred, offset

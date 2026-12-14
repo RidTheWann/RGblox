@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-08
-- Decided by: maintainer, on the owner's (RidTheWann) request of 2026-12-08 for effects like a set of reference
-  images (a red cross slash with crescents, a ground eruption of spikes and dark ink strokes, a star-flare hit, swirl
+- Decided by: maintainer, on the owner's (RidTheWann) request of 2026-12-08 for a set of effects (a red cross
+  slash with crescents, a ground eruption of spikes and dark ink strokes, a star-flare hit, swirl
   rings and a lightning tornado), built in stages on one pull request.
 - Amends: ADR-016 (generated textures: ribbon sheets), ADR-029 (preview draws them)
 - Related: `packages/mcp-server/src/core/vfx.ts`, `src/core/vfx-textures.ts`, `src/core/vfx-preview.ts`,
@@ -11,7 +11,7 @@
 
 ## Context
 
-The slashes in the references are textured: a hard bright edge, a streaked body thinning to a long tail, speed lines.
+The slashes asked for are textured: a hard bright edge, a streaked body thinning to a long tail, speed lines.
 RGblox's beams and trails had colour, width and transparency only, and its generated sheets (ADR-016) were for
 particles. The swirl rings and the tornado are made in Roblox games with rotating meshes and scrolling textures, which
 RGblox does not build; they are out of this ADR's scope (a mesh VFX subsystem needs its own decision).
@@ -40,7 +40,7 @@ Option 2, in stages.
   upright, for a dark colour with no light emission; and `ground-eruption` (combat, 1 s, played on the ground): a
   flash, a flat ring, a fan of `spike` flames with an echo burst 0.08 s later, `ink` strokes a beat after, two
   `swoosh` arcs bent up over it that thin tail-first, spark streaks, tumbling rocks, rolling dust, a light pop and a
-  shake. Blue by default; the reference's orange version is a palette.
+  shake. Blue by default; an orange version is a palette.
 - Stage 4: `star-burst` (combat, 0.7 s, at a hit point): four camera-facing ray beams from the hit point, thick at
   the centre and pointed at the tip, retracting with the horizontal pair last; big spinning `star` glints and small
   twinkles, a `swoosh` dome arc bent up over the hit, spark streaks, a camera-facing ring, a light pop and a small

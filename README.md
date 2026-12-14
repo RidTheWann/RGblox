@@ -100,11 +100,11 @@ The images below are not mock-ups. [`scripts/readme-evidence.mjs`](scripts/readm
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="The 64 core game icons rendered by gui_build in the pack finish"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 591 tests, 590 passed, 0 failed, 1 skipped, 120 suites"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 587 tests, 586 passed, 0 failed, 1 skipped, 121 suites"></td>
   </tr>
   <tr>
     <td valign="top"><b>246 original icons</b> (the 64 core ones shown), rendered by <code>gui_build</code> into one image you upload to Roblox once, here in the <code>pack</code> finish. Shown exactly as the tool wrote it.</td>
-    <td valign="top"><b>591 automated tests</b>, run with the real Luau toolchain: 590 pass, and one skips where Blender is absent. CI runs them on every pull request.</td>
+    <td valign="top"><b>587 automated tests</b>, run with the real Luau toolchain: 586 pass, and one skips where Blender is absent. CI runs them on every pull request.</td>
   </tr>
 </table>
 
@@ -288,7 +288,7 @@ RGblox **0.7.0** is its current release ([changelog](CHANGELOG.md)). Here is exa
 | Status | What | Evidence |
 | --- | --- | --- |
 | **Used in real Roblox Studio** | Game development in the owner's games from Google Antigravity and Claude Code Desktop, including the GUI, 3D, animation and VFX builders shown above | Owner reports R1–R4 in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshots in [`docs/evidence/`](docs/evidence/) |
-| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **591 automated tests**, run in CI on every pull request |
+| **Verified automatically (headless)** | Diff and push plans, MockStudio/Lune payloads, the Luau check ladder, all six builders, the Luau runtimes and the plugin contracts | **587 automated tests**, run in CI on every pull request |
 | **Measured with a model** | Whether Claude loads the right skill and follows it, on a small fixture game with mocked tools | **258 trigger + 24 outcome evals**, run with `claude plugin eval` (not in CI; results in [`evals/README.md`](evals/README.md)) |
 | **Not verified yet** | The push transport in detail, Studio's own Undo of a push, conflicts, guard prompts and handoff, several Studios at once, and the newest GUI icons, styles and screens | Stays `unverified` until the checklist in [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) covers it |
 
@@ -479,7 +479,7 @@ npm run typecheck
 npm run build                         # Regenerate plugins/rgblox/dist and stamp the plugin version (run it last after any change under plugins/rgblox; CI checks drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Embedded Luau runtimes match src/luau/runtime/*.luau
-npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 591 tests
+npm test                              # Put Lune/StyLua/selene/luau-lsp/Rojo on PATH to run all 587 tests
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

@@ -1,12 +1,21 @@
-# tests 591
-# suites 120
-# pass 590
+# tests 587
+# suites 121
+# pass 586
 # fail 0
 # cancelled 0
 # skipped 1
 # node v22.23.5
 ok  adopting an existing place (services mapped to folders)
+ok  Roblox API names (ADR-044)
+ok  Roblox API names with the pinned definitions
 ok  committed bundles
+ok  section returns a version's or Unreleased's entries, and undefined when absent
+ok  absolutize points relative links at the tag and leaves URLs and anchors alone
+ok  release notes: the version's section, the commits since the previous tag and a compare link
+ok  release notes fall back to Unreleased, then to a plain line, and skip commits without a previous tag
+ok  releaseChangelog dates Unreleased as the version and refuses when there is nothing to move
+ok  the release workflow runs on v* tags, uses the script and never creates tags or force-pushes
+ok  CHANGELOG.md of this repository parses: Unreleased, if present, comes before the newest version
 ok  design runtime on the Lune engine mock (ADR-037)
 ok  design documents: schema and resolution (ADR-037)
 ok  design documents: layout engine (ADR-037)
@@ -25,7 +34,7 @@ ok  no-emoji rule
 ok  icon set (ADR-013)
 ok  native icons
 ok  icon atlas
-ok  3d icon finish
+ok  icon drawings
 ok  icons in gui_build
 ok  anti-slop QA rules
 ok  screen templates
@@ -51,12 +60,11 @@ ok  golden icon cells
 ok  pack finish: SVG subset
 ok  pack finish: render
 ok  icon palette: values
-ok  icon palette: what each finish uses
+ok  icon palette: what the pack finish uses
 ok  gui_build mode=icons palette
 ok  3D signed distances (sdf3)
 ok  look metrics (icon-look)
 ok  offline 3D render (icon-render)
-ok  3D icon models (icon-models)
 ok  verify_static ladder with the real toolchain
 ok  PostToolUse format hook
 ok  mesh-pipeline Blender script

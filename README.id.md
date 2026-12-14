@@ -100,11 +100,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon inti game yang dirender gui_build dengan finish pack"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 591 test, 590 lulus, 0 gagal, 1 dilewati, 120 suite"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 587 test, 586 lulus, 0 gagal, 1 dilewati, 121 suite"></td>
   </tr>
   <tr>
     <td valign="top"><b>246 ikon orisinal</b> (yang tampil 64 ikon inti), dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali, di sini dengan finish <code>pack</code>. Ditampilkan persis seperti yang ditulis tool.</td>
-    <td valign="top"><b>591 test otomatis</b>, dijalankan dengan toolchain Luau sungguhan: 590 lulus, dan satu dilewati bila Blender tidak ada. CI menjalankannya di setiap pull request.</td>
+    <td valign="top"><b>587 test otomatis</b>, dijalankan dengan toolchain Luau sungguhan: 586 lulus, dan satu dilewati bila Blender tidak ada. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
 
@@ -288,7 +288,7 @@ RGblox **0.7.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yan
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **591 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **587 test otomatis**, dijalankan di CI pada setiap pull request |
 | **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
@@ -479,7 +479,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-591 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-587 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

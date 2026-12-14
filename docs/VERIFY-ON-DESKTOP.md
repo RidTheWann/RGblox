@@ -276,8 +276,9 @@ format (`.model.json` or Luau builder) used.
    in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
    and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
 5. In the atlas from 3, look at `cart`, `play`, `pause`, `refresh` and `swap` on a light and a dark panel (ADR-047).
-   Expected: the cart is red with light stripes, play is white like pause, and refresh and swap each have a red top
-   arrow and a white bottom arrow that read apart at phone size.
+   Expected: play is white like pause. The six upgraded icons (ADR-048) read at phone size:
+   `trophy` (gold goblet with a "1"), `cash` (stack of notes with a band), `cart` (red basket), `settings` (pale gear
+   with a dark hole), `swap` (red top arrow, white bottom arrow), `refresh` (pink and white arrows).
 6. Render an atlas of extended icons (`icons`: `apple`, `axe`, `piggy-bank`, `castle`, `fish`, `unlock`, `chat` and a
    few core ones; `write: true`), upload it and record its id as in 3. Use the icons in a shop and a HUD. Expected:
    each reads as its object at phone size in the `pack` finish; the banana, bow and wand lean to the top left; a
