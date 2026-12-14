@@ -106,6 +106,18 @@ measured together with this change.
 - **Complete** (also every trigger case, since ADR-043's reminder rides on every prompt): 304 cases x 2 arms x 3 runs
   = 1,824 runs. At about USD 23 to 27 per suite run, the estimate is USD 140 to 160.
 
+### Partial run (2026-12-14)
+
+The focused run was started and then stopped by the owner's request to save the plan's weekly usage before merging.
+It used the equivalent of USD 0.75. Only `outcome-world-lighting` ran:
+
+- before: 3/3;
+- after: 1/1. Two more runs were cut off by the stop (`interrupted`, the grader request aborted). They are not
+  counted.
+
+The gate is not met yet: the other 13 cases did not run. The rest of the plan above still applies once the usage
+limit resets.
+
 ## Consequences
 
 - Less is read in every dry run. The largest savings are in Luau-format projects, where the whole builder used to
