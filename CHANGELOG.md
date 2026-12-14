@@ -6,6 +6,13 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Roblox API name checks and leaner tool descriptions** ([ADR-044](docs/adr/ADR-044-api-name-checks-and-lean-descriptions.md)):
+  invented API names are the usual model mistake in Roblox code. `verify_static` and the edit hook now add "did you
+  mean" to luau-lsp's findings about a service, class, Enum or member that does not exist ("Invalid class name
+  'Prat'; did you mean Part?"), and drop the 500-byte enum type dumps luau-lsp prints. Without luau-lsp, both still
+  check `Instance.new("...")`, `:GetService("...")` and `Enum.X.Y` offline against the cached Roblox definitions.
+  Tool parameters no longer repeat their enum values in the description: the tool list is 894 bytes (3.1 %) smaller
+  in every step, and `anim_build`'s `pack` no longer lists only 6 of its 9 packs.
 - **A reminder on every prompt** ([ADR-043](docs/adr/ADR-043-prompt-reminder.md)): in a game folder (`rgblox.json`
   or a `*.project.json`), Claude Code's `UserPromptSubmit` hook adds one "RGblox reminder" line to each prompt. It
   says to do the whole request at the quality its words imply with RGblox's builders first, to dry-run and never

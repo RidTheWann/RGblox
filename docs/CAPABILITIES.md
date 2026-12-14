@@ -52,6 +52,8 @@ not Studio's behaviour.
 | verify_static ladder: schema, StyLua, selene, luau-lsp (Roblox types + sourcemap), Lune tests | verified-headless (real binaries in CI) | `tests/ladder.test.ts`, `tests/templates.test.ts` |
 | Pinned + checksummed Roblox definitions | verified-headless (checksum recorded); download path unverified on Desktop | `src/verify/definitions.ts`, CI install script |
 | PostToolUse format/lint/analyze hook, fails open | verified-headless | `tests/ladder.test.ts` |
+| Roblox API name checks (ADR-044): luau-lsp findings for invented services, classes, Enum names and class members get a "did you mean" from the pinned definitions, and enum type dumps are dropped; without luau-lsp, `verify_static` and the edit hook still check `Instance.new`, `GetService`/`FindService` and `Enum.X.Y` names offline when definitions are cached | verified-headless | `tests/api-names.test.ts` (synthetic definitions, the pinned file and real luau-lsp) |
+| Fewer repeated attempts at invented API names in a model session | unverified (no eval run) | ADR-044 |
 | Prompt reminder (ADR-043): in a game folder every Claude Code prompt carries one "RGblox reminder" line restating the rules (whole request, builders first, dry run, never publish, no emoji, paid generation approval, grade A with critics, report what is unverified); nothing outside a game folder or for Antigravity, whose rule 10 says the same; fails open | verified-headless | `tests/unit.test.ts` ("reminds of RGblox's rules"), `tests/bundle.test.ts` |
 | Prompt reminder changes what a model does over a long session | unverified (no trigger or outcome eval run with it) | ADR-043 |
 | PreToolUse guard decisions | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |
