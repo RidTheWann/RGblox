@@ -6,6 +6,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Dry runs without generated source** ([ADR-045](docs/adr/ADR-045-dry-runs-without-generated-source.md)): a
+  builder's dry run reports how long the Luau it would write is (`luau_lines`, `controller_lines`, `terrain_lines`,
+  `lighting_lines`, `config_lines`, `driver_lines`) instead of returning the source, as `sfx_build` already did.
+  `gui_build`, `world_build` (both modes), `model_build`, `vfx_build` and `anim_build` (`graph`, `ik`) change; every
+  written file is byte-identical. A custom GUI dry run reads 3,691 bytes instead of 17,861, a world 1,417 instead of
+  6,267; in Luau projects the whole builder no longer comes back with every dry run.
 - **Roblox API name checks and leaner tool descriptions** ([ADR-044](docs/adr/ADR-044-api-name-checks-and-lean-descriptions.md)):
   invented API names are the usual model mistake in Roblox code. `verify_static` and the edit hook now add "did you
   mean" to luau-lsp's findings about a service, class, Enum or member that does not exist ("Invalid class name

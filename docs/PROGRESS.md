@@ -141,6 +141,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Handoff drops the guard's asks (client permission mode decides, never `allow`), keeps the publish deny, denies forged payloads and unreadable input; RGblox dry runs and every bypass prompt (`UserPromptSubmit` hook) carry a handoff note; prompts in auto/dontAsk say only bypass hands off
 - [x] Prompt reminder (ADR-043): every Claude Code prompt in a game folder carries the "RGblox reminder" line; rule 10 of `rules/AGENTS.md` for Antigravity; unit and bundle tests
 - [x] Roblox API name checks and lean parameter descriptions (ADR-044): hints on luau-lsp's name findings, offline `Instance.new`/`GetService`/`Enum` check without luau-lsp, no enum lists repeated in tool descriptions (tools/list 29,087 -> 28,193 B, guarded by a test)
+- [x] Dry runs without generated source (ADR-045): line counts instead of Luau in every builder's dry run; read bytes -16.5 % over the benchmark, written files unchanged
+- [ ] Evals for ADR-043 to ADR-045 (before and after arms, 3 runs per case), after the owner approves the budget
 - [x] No approvals at all in handoff: skills, rules and server instructions let Claude settle conflicts, `force`, unmanaged deletes and permanent writes itself and report them
 - [x] `.mcp.json` starts the server with `RGBLOX_GUARD=bypass`; `rgblox_status.guard`, server instructions, rules and skills (push, pull, selftest, doctor, studio-safety, assets, open-cloud, token-saver, playtest-qa) follow the mode
 - [x] Tests: `tests/unit.test.ts`, `tests/bundle.test.ts`, `tests/studio-tools.test.ts`; ADR-012, threat model T22, READMEs
