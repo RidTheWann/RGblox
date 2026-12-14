@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -312,6 +312,23 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     const entry = JSON.parse(readFileSync(join(pluginDir, "hooks", "hooks.json"), "utf8")).hooks.UserPromptSubmit?.[0]?.hooks?.[0];
     assert.deepEqual(entry?.args, ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-hooks.mjs", "user-prompt-submit"]);
     assert.equal(entry?.onFailure, undefined);
+    // In a game folder (the hook input's cwd) every prompt carries RGblox's reminder (ADR-043); elsewhere it does not.
+    const game = mkdtempSync(join(tmpdir(), "rgblox-prompt-"));
+    try {
+      const at = (cwd: string, permission_mode = "default") => run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode, cwd, prompt: "add a sword slash" }));
+      assert.equal(at(game), "");
+      writeFileSync(join(game, "rgblox.json"), "{}");
+      const reminder = JSON.parse(at(game)).hookSpecificOutput;
+      assert.equal(reminder.hookEventName, "UserPromptSubmit");
+      assert.match(reminder.additionalContext, /RGblox reminder/);
+      assert.doesNotMatch(reminder.additionalContext, /handoff/);
+      assert.match(JSON.parse(at(game, "bypassPermissions")).hookSpecificOutput.additionalContext, /RGblox reminder[\s\S]*handoff/);
+      assert.equal(at(join(game, "missing")), "");
+      // Antigravity has no prompt hook in its hooks.json; its always-on rules carry rule 10.
+      assert.equal(run(JSON.stringify({ hookEventName: "UserPromptSubmit", workspacePaths: [game], prompt: "add a sword slash" })), "");
+    } finally {
+      rmSync(game, { recursive: true, force: true });
+    }
   });
 
   it("guard mode handoff in Antigravity comes from RGBLOX_GUARD", () => {

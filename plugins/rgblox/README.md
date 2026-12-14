@@ -53,8 +53,9 @@ RGblox never saves or publishes your place, never uploads animations or assets, 
   for checks and builds. It installs nothing.
 - **Hooks**: `PreToolUse` on Studio-writing tools (Roblox Studio's, and RGblox's push, pull, restore and selftest) asks
   before risky writes, and denies Open Cloud publishing and RGblox Studio code that differs from its own; it never
-  approves a tool call itself. `UserPromptSubmit` adds a note that the session is handed off, only in a
-  bypass-permissions session. `PostToolUse` on `Write`, `Edit` and `MultiEdit` of a `.luau` file formats that file in
+  approves a tool call itself. `UserPromptSubmit` adds short notes to your prompts and never blocks one: in a
+  game folder (`rgblox.json` or a `*.project.json`), a reminder of RGblox's rules on every prompt; the token-saver
+  skill for a shorthand prompt; and, in a bypass-permissions session, that the session is handed off. `PostToolUse` on `Write`, `Edit` and `MultiEdit` of a `.luau` file formats that file in
   place with StyLua and reports what selene and luau-lsp find, when those tools are installed.
 - **Reads**: your project folder and, through Studio's MCP server, the place open in Studio.
 - **Writes**: files in your project folder when a tool you call writes them (builders, `studio_pull`), RGblox state
