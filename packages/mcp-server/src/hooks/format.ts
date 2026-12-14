@@ -1,10 +1,11 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { loadProject } from "../project/load.ts";
 import { buildSourcemap } from "../project/sourcemap.ts";
 import { ensureStateDir } from "../core/state.ts";
 import { INSTALL_HINTS, run, which } from "../util/exec.ts";
+import { checkApiNames, explainFindings, loadRobloxApi } from "../verify/api-names.ts";
 import { resolveDefinitions } from "../verify/definitions.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, type Finding } from "../verify/ladder.ts";
 import { normalizeHookInput, type HookInput } from "./guard.ts";
@@ -37,7 +38,10 @@ function noticeOnce(sessionId: string | undefined, key: string): boolean {
   return true;
 }
 
-/** PostToolUse on Write/Edit/MultiEdit (or Antigravity write_file/edit_file): StyLua (in place), selene and luau-lsp analyze on the edited Luau file. Fails open. */
+/**
+ * PostToolUse on Write/Edit/MultiEdit (or Antigravity write_file/edit_file): StyLua (in place), selene and luau-lsp
+ * analyze on the edited Luau file; without luau-lsp, the Roblox API name check (ADR-044). Fails open.
+ */
 export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = process.env): Promise<FormatOutcome> {
   const norm = normalizeHookInput(input);
   const file =
@@ -82,8 +86,9 @@ export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = proc
   } else if (!selene) missing.push(`selene (${INSTALL_HINTS.selene})`);
 
   const lsp = which("luau-lsp", env);
-  if (lsp && root) {
-    const defs = await resolveDefinitions({ projectRoot: root, allowDownload: false, env });
+  const defs = root ? await resolveDefinitions({ projectRoot: root, allowDownload: false, env }) : undefined;
+  const api = defs?.path ? loadRobloxApi(defs.path) : undefined;
+  if (lsp && root && defs) {
     if (defs.path) {
       try {
         const project = loadProject(root);
@@ -92,14 +97,21 @@ export async function formatHook(input: HookInput, env: NodeJS.ProcessEnv = proc
         const args = ["analyze", `--sourcemap=${sm}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
         if (existsSync(join(root, ".luaurc"))) args.push(`--base-luaurc=${join(root, ".luaurc")}`);
         const r = await run(lsp, [...args, relFile], { cwd, env, timeoutMs: 45_000 });
-        findings.push(...parseAnalyzeOutput(r.stdout + "\n" + r.stderr, cwd));
+        findings.push(...explainFindings(parseAnalyzeOutput(r.stdout + "\n" + r.stderr, cwd), api));
       } catch (e) {
         lines.push(`luau-lsp analyze skipped: ${(e as Error).message.slice(0, 200)}`);
       }
     } else if (noticeOnce(norm.sessionId, "defs")) {
       lines.push("Type checking skipped: Roblox definitions are not cached yet. Run verify_static with download_definitions: true once.");
     }
-  } else if (!lsp) missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
+  } else if (!lsp) {
+    missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
+    // Without luau-lsp, the Roblox API names models most often invent are still checked, offline (ADR-044).
+    if (api) findings.push(...checkApiNames(readFileSync(abs, "utf8"), relFile, api));
+    else if (root && noticeOnce(norm.sessionId, "defs")) {
+      lines.push("Roblox API names unchecked: definitions are not cached yet. Run verify_static with download_definitions: true once.");
+    }
+  }
 
   if (findings.length) {
     const shown = findings.slice(0, 15).map((f) => `${f.file}${f.line ? ":" + f.line : ""} ${f.severity} ${f.code}: ${f.message}`);

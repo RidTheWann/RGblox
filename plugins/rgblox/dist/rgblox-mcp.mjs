@@ -39225,9 +39225,9 @@ var PlanOnlyRequired = class extends Error {
 };
 var StudioUnavailable = class extends Error {
   hint;
-  constructor(message, hint) {
+  constructor(message, hint2) {
     super(message);
-    this.hint = hint;
+    this.hint = hint2;
   }
 };
 var EXPECTED_STUDIO_TOOLS = [
@@ -39559,7 +39559,7 @@ function fail(message, data = {}) {
 }
 
 // src/tools/registry.ts
-import { existsSync as existsSync17, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync12 } from "node:fs";
+import { existsSync as existsSync17, mkdirSync as mkdirSync11, readFileSync as readFileSync16, writeFileSync as writeFileSync12 } from "node:fs";
 import { createHash as createHash11 } from "node:crypto";
 import { dirname as dirname8, join as join15, posix as posix8, relative as relative8, resolve as resolve12, sep as sep10 } from "node:path";
 
@@ -50417,6 +50417,23 @@ function paletteFrom(colors, mode) {
   };
 }
 
+// src/util/edit-distance.ts
+function editDistance(a, b, transpositions = false) {
+  let prev2 = [];
+  let prev = Array.from({ length: b.length + 1 }, (_v, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (transpositions && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+      row.push(d);
+    }
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
 // src/core/gui.ts
 var VIEWPORT_PRESETS = {
   phone: [844, 390],
@@ -50814,19 +50831,6 @@ function gridItemArt(art) {
   const v = String(art);
   if (/^\d{1,20}$/.test(v)) return { image: `rbxassetid://${v}` };
   return ASSET_URI.test(v) ? { image: v } : { icon: v };
-}
-function editDistance(a, b) {
-  const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    let diag = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const up = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diag = up;
-    }
-  }
-  return row[b.length];
 }
 function suggestIcon(name) {
   const n2 = name.toLowerCase().trim();
@@ -53476,12 +53480,12 @@ function atlasMissingMessage(opts, list2) {
 function iconIssuesFor(state, screenName, opts) {
   const out = [];
   for (const [icon, at2] of state.unknown) {
-    const hint = icon ? suggestIcon(icon) : void 0;
+    const hint2 = icon ? suggestIcon(icon) : void 0;
     out.push({
       severity: "warning",
       code: "unknown-icon",
       node: at2,
-      message: icon ? `Unknown icon "${icon}"${hint ? `; did you mean ${hint}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
+      message: icon ? `Unknown icon "${icon}"${hint2 ? `; did you mean ${hint2}?` : "."} It was left out (gui_build mode=icons lists all ${ICON_NAMES.length}).` : "Icon node names no icon; set icon to one of the names gui_build mode=icons lists."
     });
   }
   const native = [...state.used].filter((n2) => ICONS[n2].kind === "content" && !state.fromAtlas.has(n2)).sort();
@@ -56204,8 +56208,8 @@ function parseIconColors(raw, where, suggest) {
   const colors = {};
   for (const name of Object.keys(raw).sort()) {
     if (!isIconName(name)) {
-      const hint = suggest?.(name);
-      return { error: `${where} has an unknown icon ${JSON.stringify(name)}${hint ? ` (did you mean ${hint}?)` : ""}` };
+      const hint2 = suggest?.(name);
+      return { error: `${where} has an unknown icon ${JSON.stringify(name)}${hint2 ? ` (did you mean ${hint2}?)` : ""}` };
     }
     const roles = raw[name];
     if (!isPlainObject3(roles)) return { error: `${where}.${name} must be an object of role colours, e.g. {"base":"#FFB703"}` };
@@ -59508,12 +59512,200 @@ var INSTALL_HINTS = {
 };
 
 // src/verify/ladder.ts
-import { existsSync as existsSync8, readdirSync as readdirSync3, writeFileSync as writeFileSync4 } from "node:fs";
+import { existsSync as existsSync8, readdirSync as readdirSync3, readFileSync as readFileSync7, writeFileSync as writeFileSync4 } from "node:fs";
 import { join as join8, posix as posix3, relative as relative2, resolve as resolve4, sep as sep2 } from "node:path";
+
+// src/verify/api-names.ts
+import { readFileSync as readFileSync5 } from "node:fs";
+var TYPE_HEAD = /^declare (?:extern type|class) ([A-Za-z_]\w*)(?: extends ([A-Za-z_]\w*))?(?: with)?\s*(end)?\s*$/;
+var MEMBER = /^\t+(?:function\s+)?([A-Za-z_]\w*)\s*[:(]/;
+var ENUM_ENTRY = /^\t([A-Za-z_]\w*): ([A-Za-z_]\w*),?\s*$/;
+function parseDefinitions(text) {
+  const members2 = /* @__PURE__ */ new Map();
+  const parents = /* @__PURE__ */ new Map();
+  const enumTypes = /* @__PURE__ */ new Map();
+  let current;
+  let inEnumList = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (inEnumList) {
+      if (line.startsWith("}")) inEnumList = false;
+      else {
+        const m = ENUM_ENTRY.exec(line);
+        if (m) enumTypes.set(m[1], m[2]);
+      }
+      continue;
+    }
+    if (current) {
+      if (line === "end") current = void 0;
+      else {
+        const m = MEMBER.exec(line);
+        if (m) current.add(m[1]);
+      }
+      continue;
+    }
+    if (line.startsWith("type ENUM_LIST = {")) {
+      inEnumList = true;
+      continue;
+    }
+    const head = TYPE_HEAD.exec(line);
+    if (head) {
+      const set2 = /* @__PURE__ */ new Set();
+      members2.set(head[1], set2);
+      if (head[2]) parents.set(head[1], head[2]);
+      if (!head[3]) current = set2;
+    }
+  }
+  const classes = /* @__PURE__ */ new Map();
+  for (const [name, own2] of members2) {
+    for (let c = name, depth = 0; c && depth < 64; c = parents.get(c), depth++) {
+      if (c === "Instance") {
+        classes.set(name, own2);
+        break;
+      }
+    }
+  }
+  const enums = /* @__PURE__ */ new Map();
+  for (const [name, type] of enumTypes) enums.set(name, members2.get(type) ?? /* @__PURE__ */ new Set());
+  return { classes, parents, enums };
+}
+var loaded = /* @__PURE__ */ new Map();
+function loadRobloxApi(path) {
+  const hit = loaded.get(path);
+  if (hit) return hit;
+  try {
+    const api = parseDefinitions(readFileSync5(path, "utf8"));
+    if (api.classes.size === 0) return void 0;
+    loaded.set(path, api);
+    return api;
+  } catch {
+    return void 0;
+  }
+}
+function closestName(name, candidates) {
+  const n2 = name.toLowerCase();
+  const limit = Math.max(2, Math.floor(name.length / 4));
+  let best;
+  let bestD = Infinity;
+  for (const c of candidates) {
+    if (Math.abs(c.length - name.length) > limit) continue;
+    const d = editDistance(n2, c.toLowerCase(), true);
+    if (d <= limit && (d < bestD || d === bestD && best !== void 0 && c < best)) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best;
+}
+function membersOf(api, cls) {
+  const out = /* @__PURE__ */ new Set();
+  for (let c = cls, depth = 0; c && depth < 64; c = api.parents.get(c), depth++) {
+    for (const m of api.classes.get(c) ?? []) out.add(m);
+  }
+  return out;
+}
+var hint = (s) => s ? `; did you mean ${s}?` : "";
+var ENUM_KEY = /^Key '(\w+)' not found in external type 'Enum\.(\w+)'$/;
+var CLASS_KEY = /^Key '(\w+)' not found in external type '(\w+)'$/;
+var BAD_SERVICE = /^Invalid service name '(\w+)'$/;
+var BAD_CLASS = /^Invalid class name '(\w+)'$/;
+var NO_KEY = /^Type '(.*)' does not have key '(\w+)'$/s;
+function explainFindings(findings, api) {
+  return findings.map((f) => {
+    const msg = f.message;
+    let m;
+    let next;
+    if (m = NO_KEY.exec(msg)) {
+      const enumList = m[1].includes("AccessModifierType: Enum.AccessModifierType");
+      if (enumList) next = `Enum has no enum '${m[2]}'${hint(api && closestName(m[2], api.enums.keys()))}`;
+      else if (m[1].length > 80) next = `Type '${m[1].slice(0, 60)}...' does not have key '${m[2]}'`;
+    } else if (api && (m = ENUM_KEY.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.enums.get(m[2]) ?? []));
+    } else if (api && (m = BAD_SERVICE.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.classes.keys()));
+    } else if (api && (m = BAD_CLASS.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.classes.keys()));
+    } else if (api && (m = CLASS_KEY.exec(msg)) && api.classes.has(m[2])) {
+      next = msg + hint(closestName(m[1], membersOf(api, m[2])));
+    }
+    return next && next !== msg ? { ...f, message: next } : f;
+  });
+}
+function maskLuau(src, keepStrings) {
+  const out = src.split("");
+  const blank = (from, to) => {
+    for (let k = from; k < to && k < out.length; k++) if (out[k] !== "\n") out[k] = " ";
+  };
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "-" && src[i + 1] === "-") {
+      const long = /^\[(=*)\[/.exec(src.slice(i + 2, i + 2 + 64));
+      const end = long ? src.indexOf(`]${long[1]}]`, i + 2 + long[0].length) : src.indexOf("\n", i);
+      const stop = end < 0 ? src.length : long ? end + long[1].length + 2 : end;
+      blank(i, stop);
+      i = stop;
+      continue;
+    }
+    if (ch === "[") {
+      const long = /^\[(=*)\[/.exec(src.slice(i, i + 64));
+      if (long) {
+        const end = src.indexOf(`]${long[1]}]`, i + long[0].length);
+        const stop = end < 0 ? src.length : end + long[1].length + 2;
+        if (!keepStrings) blank(i + long[0].length, stop - long[1].length - 2);
+        i = stop;
+        continue;
+      }
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let j = i + 1;
+      while (j < src.length && src[j] !== ch && src[j] !== "\n") j += src[j] === "\\" ? 2 : 1;
+      if (!keepStrings) blank(i + 1, j);
+      i = j + 1;
+      continue;
+    }
+    i++;
+  }
+  return out.join("");
+}
+function lineCol(src, offset) {
+  let line = 1;
+  let start = 0;
+  for (let k = src.indexOf("\n"); k >= 0 && k < offset; k = src.indexOf("\n", k + 1)) {
+    line++;
+    start = k + 1;
+  }
+  return { line, col: offset - start + 1 };
+}
+var NEW_OR_SERVICE = /(?<![\w.:])Instance\.new\s*\(\s*(["'])(\w+)\1|:\s*(?:GetService|FindService)\s*\(\s*(["'])(\w+)\3/g;
+var ENUM_PATH = /(?<![\w.:])Enum\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?/g;
+function checkApiNames(src, file2, api) {
+  const out = [];
+  const at2 = (offset, code2, message) => {
+    out.push({ file: file2, ...lineCol(src, offset), severity: "error", code: code2, message });
+  };
+  const code = maskLuau(src, true);
+  for (const m of code.matchAll(NEW_OR_SERVICE)) {
+    const isNew = m[2] !== void 0;
+    const name = isNew ? m[2] : m[4];
+    if (api.classes.has(name)) continue;
+    at2(m.index, isNew ? "unknown-class" : "unknown-service", `${isNew ? "Invalid class name" : "Invalid service name"} '${name}'${hint(closestName(name, api.classes.keys()))}`);
+  }
+  const noStrings = maskLuau(src, false);
+  for (const m of noStrings.matchAll(ENUM_PATH)) {
+    const items = api.enums.get(m[1]);
+    if (!items) {
+      at2(m.index, "unknown-enum", `Enum has no enum '${m[1]}'${hint(closestName(m[1], api.enums.keys()))}`);
+    } else if (m[2] !== void 0 && !items.has(m[2]) && !ENUM_METHODS.has(m[2])) {
+      at2(m.index, "unknown-enum-item", `Enum.${m[1]} has no item '${m[2]}'${hint(closestName(m[2], items))}`);
+    }
+  }
+  return out.sort((a, b) => a.line - b.line || a.col - b.col);
+}
+var ENUM_METHODS = /* @__PURE__ */ new Set(["GetEnumItems", "FromName", "FromValue"]);
 
 // src/verify/definitions.ts
 import { createHash as createHash4 } from "node:crypto";
-import { existsSync as existsSync7, mkdirSync as mkdirSync3, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
+import { existsSync as existsSync7, mkdirSync as mkdirSync3, readFileSync as readFileSync6, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { join as join7, resolve as resolve3 } from "node:path";
 var DEFINITIONS_PIN = {
@@ -59554,7 +59746,7 @@ async function resolveDefinitions(opts) {
   return { path: cached2, source: "downloaded" };
 }
 function sha256File(file2) {
-  return createHash4("sha256").update(readFileSync5(file2)).digest("hex");
+  return createHash4("sha256").update(readFileSync6(file2)).digest("hex");
 }
 
 // src/verify/ladder.ts
@@ -59704,11 +59896,24 @@ async function runLadder(project2, opts = {}) {
         continue;
       }
       const bin = which("luau-lsp", env);
+      const defs = await resolveDefinitions({ projectRoot: project2.root, configured: cfg.definitions, allowDownload: opts.downloadDefinitions === true, env });
+      const api = defs.path ? loadRobloxApi(defs.path) : void 0;
       if (!bin) {
-        finish(step, start, "skipped", [], `luau-lsp not found. Install: ${INSTALL_HINTS["luau-lsp"]}`);
+        const missing = `luau-lsp not found. Install: ${INSTALL_HINTS["luau-lsp"]}`;
+        if (!api) {
+          finish(step, start, "skipped", [], defs.path ? missing : `${missing}. ${defs.note}`);
+          continue;
+        }
+        const f2 = files.flatMap((file2) => {
+          try {
+            return checkApiNames(readFileSync7(join8(project2.root, file2), "utf8"), file2, api);
+          } catch {
+            return [];
+          }
+        });
+        finish(step, start, f2.length ? "failed" : "passed", f2, `${missing}; checked only Roblox API names (Instance.new, GetService, Enum) against definitions: ${defs.source}`);
         continue;
       }
-      const defs = await resolveDefinitions({ projectRoot: project2.root, configured: cfg.definitions, allowDownload: opts.downloadDefinitions === true, env });
       if (!defs.path) {
         finish(step, start, "skipped", [], defs.note);
         continue;
@@ -59718,7 +59923,7 @@ async function runLadder(project2, opts = {}) {
       const args = ["analyze", `--sourcemap=${smPath}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
       if (existsSync8(join8(project2.root, ".luaurc"))) args.push(`--base-luaurc=${join8(project2.root, ".luaurc")}`);
       const r = await run(bin, [...args, ...files], { cwd: project2.root, env, timeoutMs: 3e5 });
-      const f = parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project2.root);
+      const f = explainFindings(parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project2.root), api);
       if (r.code !== 0 && r.code !== 1 && f.length === 0) {
         finish(step, start, "error", [], `luau-lsp exited ${r.code}: ${r.stderr.slice(0, 300)}`);
         continue;
@@ -59754,7 +59959,7 @@ async function runLadder(project2, opts = {}) {
 }
 
 // src/verify/playtest.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync6, writeFileSync as writeFileSync5 } from "node:fs";
+import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync8, writeFileSync as writeFileSync5 } from "node:fs";
 import { join as join9, posix as posix4, relative as relative3, resolve as resolve5, sep as sep3 } from "node:path";
 var PLAYTEST_ALLOWED_TOOLS = /* @__PURE__ */ new Set([
   "get_studio_state",
@@ -59804,7 +60009,7 @@ function listScenarios(project2) {
 function loadScenario(project2, file2) {
   const abs2 = resolve5(project2.root, file2);
   if (!abs2.startsWith(resolve5(project2.root) + sep3)) throw new Error("scenario must be inside the project");
-  const raw = JSON.parse(readFileSync6(abs2, "utf8"));
+  const raw = JSON.parse(readFileSync8(abs2, "utf8"));
   if (!isPlainObject3(raw) || !Array.isArray(raw.steps)) throw new Error(`${file2}: a scenario needs "steps": [...]`);
   return { name: typeof raw.name === "string" ? raw.name : file2, steps: raw.steps };
 }
@@ -59974,7 +60179,7 @@ async function runScenario(session, studio, project2, file2) {
 }
 
 // src/tools/gui-design.ts
-import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync10, writeFileSync as writeFileSync7 } from "node:fs";
 import { dirname as dirname3, posix as posix6, relative as relative6, resolve as resolve7, sep as sep5 } from "node:path";
 
 // src/core/gui-design-layout.ts
@@ -61600,7 +61805,7 @@ function escapeHtml(s) {
 
 // src/tools/motion.ts
 import { createHash as createHash7 } from "node:crypto";
-import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync7, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync10, mkdirSync as mkdirSync5, readFileSync as readFileSync9, writeFileSync as writeFileSync6 } from "node:fs";
 import { dirname as dirname2, join as join10, posix as posix5, relative as relative5, resolve as resolve6, sep as sep4 } from "node:path";
 
 // src/core/anim.ts
@@ -68449,7 +68654,7 @@ function instancePathForDir(p, relDir) {
   return [...found.path, ...rest];
 }
 function ownedBy(file2, header) {
-  return !existsSync10(file2) || readFileSync7(file2, "utf8").startsWith(header);
+  return !existsSync10(file2) || readFileSync9(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
   const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
@@ -68457,7 +68662,7 @@ function writeRuntime(rootAbs, runtimeDir, name) {
   const code = LUAU_RUNTIMES[name];
   const file2 = rel2(rootAbs, out);
   if (existsSync10(out)) {
-    return { file: file2, status: readFileSync7(out, "utf8") === code ? "unchanged" : "kept-existing" };
+    return { file: file2, status: readFileSync9(out, "utf8") === code ? "unchanged" : "kept-existing" };
   }
   mkdirSync5(dirname2(out), { recursive: true });
   writeFileSync6(out, code);
@@ -68485,10 +68690,10 @@ var animBuildSchema = {
   project_dir: projectDirArg,
   mode: external_exports.enum(["build", "graph", "ik", "inspect", "presets"]).optional().describe("build (clips, default), graph (AnimGraph config + client driver), ik (IK driver), inspect (.model.json QA), presets."),
   generator: external_exports.enum(ANIM_GENERATOR_NAMES).optional().describe("Procedural character clip (see presets)."),
-  pack: external_exports.enum(ANIM_PACK_NAMES).optional().describe("Clip pack: locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet."),
+  pack: external_exports.enum(ANIM_PACK_NAMES).optional().describe("Clip pack."),
   clip: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom clip {name, keyframes:[{t, poses:{joint:{rot,pos,easing}}}], markers, loop, priority}."),
   rig: external_exports.enum(["R15", "R6"]).optional().describe("Rig (default R15)."),
-  style: external_exports.enum(ANIM_STYLE_NAMES).optional().describe("Timing feel: smooth, snappy, weighty."),
+  style: external_exports.enum(ANIM_STYLE_NAMES).optional().describe("Timing feel."),
   speed: external_exports.number().optional().describe("Playback rate baked into key times (0.25-4)."),
   intensity: external_exports.number().optional().describe("Pose amplitude (0.25-2, clamped to joint limits)."),
   mirror: external_exports.boolean().optional().describe("Mirror left/right."),
@@ -68527,7 +68732,7 @@ async function animBuild(ctx, a) {
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
     if (!existsSync10(target2)) return fail(`File not found: ${f}`);
-    const qa = analyzeAnimationTree(JSON.parse(readFileSync7(target2, "utf8")));
+    const qa = analyzeAnimationTree(JSON.parse(readFileSync9(target2, "utf8")));
     if (qa.length === 0) return fail(`${f} has no KeyframeSequence`);
     const worst2 = qa.reduce((m, q) => Math.min(m, q.score), 100);
     return ok(`Anim QA ${f}: ${qa.length} clip(s), lowest ${worst2}/100, ${qa.reduce((n2, q) => n2 + q.issues.length, 0)} issue(s).`, { file: f, qa });
@@ -68664,7 +68869,7 @@ var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Imp
 var MESH_UPLOAD = "Upload each .obj once yourself (Studio: Asset Manager > Import) and copy its mesh id; RGblox never uploads. Then vfx_build mode=textures mesh=<name> asset=rbxassetid://<id> write=true, and rebuild the effects. Until then mesh emitters are left out of builds.";
 function readMeshManifest(file2) {
   if (!existsSync10(file2)) return void 0;
-  const m = JSON.parse(readFileSync7(file2, "utf8"));
+  const m = JSON.parse(readFileSync9(file2, "utf8"));
   if (m.format !== MESH_FORMAT || typeof m.meshes !== "object") throw new Error(`${file2} is not an RGblox mesh manifest`);
   return m;
 }
@@ -68679,7 +68884,7 @@ function meshPresets() {
 }
 function readTextureManifest(file2) {
   if (!existsSync10(file2)) return void 0;
-  const m = JSON.parse(readFileSync7(file2, "utf8"));
+  const m = JSON.parse(readFileSync9(file2, "utf8"));
   if (m.format !== TEXTURE_FORMAT || typeof m.textures !== "object") throw new Error(`${file2} is not an RGblox texture manifest`);
   return m;
 }
@@ -68698,7 +68903,7 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
     if (!meshes.previous?.meshes[meshName]) return fail(`No written ${meshName} mesh yet: run vfx_build mode=textures write=true first.`);
     const obj = join10(dir, meshes.previous.meshes[meshName].file);
     if (!existsSync10(obj)) return fail(`${rel2(rootAbs, obj)} is missing: write the meshes again.`);
-    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync7(obj)), id);
+    const rec = recordMesh(meshes.previous, meshName, new Uint8Array(readFileSync9(obj)), id);
     const asset = rec.meshes[meshName].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, obj)}.`, { dry_run: true, mesh: meshName, asset });
     writeFileSync6(meshes.file, prettyJson(rec));
@@ -68709,7 +68914,7 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
     if (!previous?.textures[name]) return fail(`No rendered ${name} sheet yet: run vfx_build mode=textures write=true first.`);
     const png = join10(dir, previous.textures[name].file);
     if (!existsSync10(png)) return fail(`${rel2(rootAbs, png)} is missing: render the sheets again.`);
-    const rec = recordTexture(previous, name, new Uint8Array(readFileSync7(png)), id);
+    const rec = recordTexture(previous, name, new Uint8Array(readFileSync9(png)), id);
     const asset = rec.textures[name].asset;
     if (!a.write) return ok(`Dry run: would record ${asset} for ${rel2(rootAbs, png)}.`, { dry_run: true, texture: name, asset });
     writeFileSync6(manifestFile, prettyJson(rec));
@@ -68742,7 +68947,7 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   for (const n2 of GEN_TEXTURE_NAMES) {
     const file2 = join10(dir, set2.manifest.textures[n2].file);
     const bytes = set2.files[n2];
-    const same = existsSync10(file2) && createHash7("sha256").update(readFileSync7(file2)).digest("hex") === set2.manifest.textures[n2].png;
+    const same = existsSync10(file2) && createHash7("sha256").update(readFileSync9(file2)).digest("hex") === set2.manifest.textures[n2].png;
     if (!same) {
       writeFileSync6(file2, bytes);
       written++;
@@ -68751,7 +68956,7 @@ function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   for (const n2 of GEN_MESH_NAMES) {
     const file2 = join10(dir, meshSet.manifest.meshes[n2].file);
     const text = meshSet.files[n2];
-    if (!(existsSync10(file2) && readFileSync7(file2, "utf8") === text)) {
+    if (!(existsSync10(file2) && readFileSync9(file2, "utf8") === text)) {
       writeFileSync6(file2, text);
       written++;
     }
@@ -68839,7 +69044,7 @@ async function vfxBuild(ctx, a) {
     const target2 = inside(rootAbs, f, ".model.json");
     if (!target2) return fail("file must be a .model.json path inside the project");
     if (!existsSync10(target2)) return fail(`File not found: ${f}`);
-    const qa2 = analyzeVfxTree(JSON.parse(readFileSync7(target2, "utf8")));
+    const qa2 = analyzeVfxTree(JSON.parse(readFileSync9(target2, "utf8")));
     if (qa2.length === 0) return fail(`${f} has no VFX system (Part with emitters)`);
     return ok(`VFX QA ${f}: ${qa2.length} system(s), lowest ${qa2.reduce((m, q) => Math.min(m, q.score), 100)}/100.`, { file: f, qa: qa2 });
   }
@@ -68862,7 +69067,7 @@ async function vfxBuild(ctx, a) {
       if (n2.className === "Part" && typeof n2.attributes?.RGbloxVfx === "string") found.push(n2);
       else for (const c of n2.children ?? []) find(c);
     };
-    find(JSON.parse(readFileSync7(target2, "utf8")));
+    find(JSON.parse(readFileSync9(target2, "utf8")));
     const pick2 = str(a.name) ? found.find((n2) => n2.name === str(a.name)) : found[0];
     if (!pick2) return fail(found.length ? `${f} has no system named ${str(a.name)} (${found.map((n2) => n2.name).join(", ")})` : `${f} has no VFX system (Part with an RGbloxVfx attribute)`);
     return previewResult(rootAbs, pick2, a, { generated: recorded, systems: found.length > 1 ? found.map((n2) => String(n2.name)) : void 0 });
@@ -68962,7 +69167,7 @@ function load(rootAbs, file2) {
   const abs2 = inside(rootAbs, file2, ".design.json");
   if (!abs2) throw new DesignInvalid([{ path: "file", message: "file must be a .design.json path inside the project" }]);
   if (!existsSync11(abs2)) throw new DesignInvalid([{ path: "file", message: `not found: ${file2}` }]);
-  const read = (p) => JSON.parse(readFileSync8(p, "utf8"));
+  const read = (p) => JSON.parse(readFileSync10(p, "utf8"));
   return loadDesign(read(abs2), (lib) => {
     const libAbs = resolve7(dirname3(abs2), lib);
     if (!libAbs.startsWith(rootAbs + sep5) || !libAbs.endsWith(".design.json")) throw new Error("a library is a .design.json path inside the project");
@@ -69065,12 +69270,12 @@ function designMode(rootAbs, a, projectMode, atlas) {
 }
 
 // src/tools/gui-icons.ts
-import { existsSync as existsSync13, mkdirSync as mkdirSync8, readdirSync as readdirSync6, readFileSync as readFileSync10, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync9 } from "node:fs";
+import { existsSync as existsSync13, mkdirSync as mkdirSync8, readdirSync as readdirSync6, readFileSync as readFileSync12, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync9 } from "node:fs";
 import { join as join12, resolve as resolve8, sep as sep6 } from "node:path";
 
 // src/core/icon-cache.ts
 import { createHash as createHash8, randomBytes } from "node:crypto";
-import { existsSync as existsSync12, mkdirSync as mkdirSync7, readdirSync as readdirSync5, readFileSync as readFileSync9, renameSync as renameSync2, rmSync, statSync as statSync2, utimesSync, writeFileSync as writeFileSync8 } from "node:fs";
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, readdirSync as readdirSync5, readFileSync as readFileSync11, renameSync as renameSync2, rmSync, statSync as statSync2, utimesSync, writeFileSync as writeFileSync8 } from "node:fs";
 import { dirname as dirname4, join as join11 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 var CELL_CACHE_DIR = `${STATE_DIR}/cache/icons`;
@@ -69086,9 +69291,9 @@ function codeFingerprint() {
     const self = fileURLToPath2(import.meta.url);
     if (self.endsWith(".ts")) {
       const dir = dirname4(self);
-      for (const file2 of readdirSync5(dir).filter((f) => f.endsWith(".ts")).sort()) hash4.update(file2).update("\0").update(readFileSync9(join11(dir, file2)));
+      for (const file2 of readdirSync5(dir).filter((f) => f.endsWith(".ts")).sort()) hash4.update(file2).update("\0").update(readFileSync11(join11(dir, file2)));
     } else {
-      hash4.update(readFileSync9(self));
+      hash4.update(readFileSync11(self));
     }
   } catch {
     hash4.update(randomBytes(32));
@@ -69237,7 +69442,7 @@ var IconCellCache = class {
 function readEntry(file2, key, cell) {
   let buf;
   try {
-    buf = readFileSync9(file2);
+    buf = readFileSync11(file2);
   } catch {
     return void 0;
   }
@@ -69315,11 +69520,11 @@ function readIconAtlas(rootAbs, set2) {
   const paths = iconSetPaths(set2);
   const manifestAbs = abs(rootAbs, paths.manifest);
   if (!existsSync13(manifestAbs)) return { stale: false, status: { status: "not-rendered" } };
-  const parsed = parseManifest(readFileSync10(manifestAbs, "utf8"));
+  const parsed = parseManifest(readFileSync12(manifestAbs, "utf8"));
   if ("error" in parsed) return { invalid: parsed.error, stale: false, status: { status: "invalid", reason: parsed.error } };
   const manifest = parsed.manifest;
   const pngAbs = abs(rootAbs, paths.png);
-  const stale = existsSync13(pngAbs) && sha2562(readFileSync10(pngAbs)) !== manifest.sha256;
+  const stale = existsSync13(pngAbs) && sha2562(readFileSync12(pngAbs)) !== manifest.sha256;
   const status = stale ? "changed" : manifest.image ? "uploaded" : "rendered";
   return {
     manifest,
@@ -69342,7 +69547,7 @@ function readStylePalette(rootAbs) {
   if (!existsSync13(file2)) return { palette: {} };
   let style;
   try {
-    style = JSON.parse(readFileSync10(file2, "utf8"));
+    style = JSON.parse(readFileSync12(file2, "utf8"));
   } catch {
     return { error: `${STYLE_FILE} is not JSON; fix it before rendering icons (it sets their icon_palette)` };
   }
@@ -69497,7 +69702,7 @@ function iconsMode(rootAbs, a) {
 
 // src/tools/sound.ts
 import { createHash as createHash10 } from "node:crypto";
-import { existsSync as existsSync14, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
+import { existsSync as existsSync14, mkdirSync as mkdirSync9, readFileSync as readFileSync13, writeFileSync as writeFileSync10 } from "node:fs";
 import { dirname as dirname5, join as join13, resolve as resolve9, sep as sep7 } from "node:path";
 
 // src/core/audio/dsp.ts
@@ -71532,7 +71737,7 @@ var packEnum = external_exports.enum(SFX_PACK_NAMES);
 var sfxBuildSchema = {
   project_dir: projectDirArg2,
   mode: external_exports.enum(["build", "render", "record", "runtime", "inspect", "music", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), music (compose a loop to audition), presets."),
-  pack: external_exports.union([packEnum, external_exports.array(packEnum)]).optional().describe("Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby."),
+  pack: external_exports.union([packEnum, external_exports.array(packEnum)]).optional().describe("Cue pack(s)."),
   cues: external_exports.array(external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|music|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
   music: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}."),
   name: external_exports.string().optional().describe("Kit name (default Game)."),
@@ -71562,7 +71767,7 @@ function kitFromArgs(a) {
 }
 function readManifest(file2) {
   if (!existsSync14(file2)) return void 0;
-  const m = JSON.parse(readFileSync11(file2, "utf8"));
+  const m = JSON.parse(readFileSync13(file2, "utf8"));
   if (m.format !== "rgblox-sfx-atlas/1" || typeof m.pcm !== "string" || typeof m.cues !== "object") throw new Error(`${file2} is not an RGblox sound atlas manifest`);
   return m;
 }
@@ -71606,7 +71811,7 @@ async function sfxBuild(ctx, a) {
     const target2 = inside(rootAbs, f, ".wav");
     if (!target2) return fail("file must be a .wav path inside the project");
     if (!existsSync14(target2)) return fail(`File not found: ${f}`);
-    const report = analyzeWav(new Uint8Array(readFileSync11(target2)));
+    const report = analyzeWav(new Uint8Array(readFileSync13(target2)));
     const errors = report.issues.filter((i) => i.severity === "error").length;
     return ok(`WAV ${f}: ${report.sampleRate} Hz, ${report.channels} ch, ${report.seconds} s, ${report.lufs} LUFS, peak ${report.peakDb} dBFS; ${errors ? `${errors} import error(s)` : "Roblox can import it"}.`, { file: f, ...report });
   }
@@ -71644,7 +71849,7 @@ async function sfxBuild(ctx, a) {
     if (!existsSync14(atlasFile)) return fail(`${rel2(rootAbs, atlasFile)} is missing: render it again.`);
     const id = str(a.asset);
     if (!id) return fail("mode=record requires asset (the id Roblox gave the uploaded atlas, rbxassetid://...).");
-    const recorded = recordAtlas(previous, new Uint8Array(readFileSync11(atlasFile)), id);
+    const recorded = recordAtlas(previous, new Uint8Array(readFileSync13(atlasFile)), id);
     if (!a.write) return ok(`Dry run: would record ${recorded.asset} for ${rel2(rootAbs, atlasFile)} (${Object.keys(recorded.cues).length} cue(s)).`, { dry_run: true, asset: recorded.asset, cues: Object.keys(recorded.cues) });
     writeFileSync10(manifestFile, prettyJson(recorded));
     return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
@@ -71656,7 +71861,7 @@ async function sfxBuild(ctx, a) {
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
     if (existsSync14(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
-    const unchanged = existsSync14(atlasFile) && sha2565(new Uint8Array(readFileSync11(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
+    const unchanged = existsSync14(atlasFile) && sha2565(new Uint8Array(readFileSync13(atlasFile))) === res2.manifest.sha256 && previous?.pcm === res2.manifest.pcm;
     mkdirSync9(assetsDir, { recursive: true });
     if (!unchanged) writeFileSync10(atlasFile, res2.wav);
     writeFileSync10(manifestFile, prettyJson(res2.manifest));
@@ -71723,7 +71928,7 @@ async function sfxBuild(ctx, a) {
 }
 
 // src/tools/skills.ts
-import { existsSync as existsSync15, readdirSync as readdirSync7, readFileSync as readFileSync12 } from "node:fs";
+import { existsSync as existsSync15, readdirSync as readdirSync7, readFileSync as readFileSync14 } from "node:fs";
 import { dirname as dirname6, join as join14, resolve as resolve10, sep as sep8 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 var here = dirname6(fileURLToPath3(import.meta.url));
@@ -71777,7 +71982,7 @@ function loadSkillDoc(skillsDir, name, reference, compact = true) {
   if (!existsSync15(target2)) {
     throw new Error(reference ? `Skill reference not found: ${name}/references/${reference}` : `Skill not found: ${name}`);
   }
-  const raw = readFileSync12(target2, "utf8");
+  const raw = readFileSync14(target2, "utf8");
   const content = compact ? stripFrontmatter(raw) : raw;
   return {
     name,
@@ -72019,7 +72224,7 @@ function summarizePlan(plan, limit = 50, cursor = 0) {
 }
 
 // src/core/pull.ts
-import { existsSync as existsSync16, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync11 } from "node:fs";
+import { existsSync as existsSync16, mkdirSync as mkdirSync10, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
 import { dirname as dirname7, posix as posix7, relative as relative7, resolve as resolve11, sep as sep9 } from "node:path";
 function pullCaptureRequest(project2, scope, only) {
   const containers = dirMappedContainers(project2).map((n2) => n2.path);
@@ -72062,7 +72267,7 @@ function computePull(project2, captured, scope) {
   const writeFile = (relFile, content, instance, note) => {
     const abs2 = safeJoin(project2.root, "", relFile);
     if (existsSync16(abs2)) {
-      const cur = readFileSync13(abs2, "utf8");
+      const cur = readFileSync15(abs2, "utf8");
       if (cur === content) return;
       writes.push({ file: relFile, action: "update", content, instance, ...note ? { note } : {} });
     } else {
@@ -72858,7 +73063,7 @@ function registerTools(server, ctx) {
   const readMeshManifest2 = (rootAbs) => {
     const file2 = join15(rootAbs, MESH_DIR, "manifest.json");
     if (!existsSync17(file2)) return void 0;
-    const m = parseHifiManifest(readFileSync14(file2, "utf8"));
+    const m = parseHifiManifest(readFileSync16(file2, "utf8"));
     if ("error" in m) throw new Error(`${MESH_DIR}/manifest.json: ${m.error}`);
     return m;
   };
@@ -72895,7 +73100,7 @@ function registerTools(server, ctx) {
     };
     const read = (rel4) => {
       const f = inDir(rel4);
-      return f && existsSync17(f) ? new Uint8Array(readFileSync14(f)) : void 0;
+      return f && existsSync17(f) ? new Uint8Array(readFileSync16(f)) : void 0;
     };
     const name = typeof a.mesh_asset === "string" ? a.mesh_asset.trim() : void 0;
     if (a.record !== void 0) {
@@ -72909,7 +73114,7 @@ function registerTools(server, ctx) {
     if (typeof a.report === "string") {
       const reportFile = inDir(a.report.startsWith(`${MESH_DIR}/`) ? a.report.slice(MESH_DIR.length + 1) : a.report);
       if (!reportFile || !reportFile.endsWith(".json") || !existsSync17(reportFile)) return fail(`report must be a .json file inside ${MESH_DIR} (the mesh-pipeline scripts write it there).`);
-      const imp = importHifiReport(JSON.parse(readFileSync14(reportFile, "utf8")), read, previous);
+      const imp = importHifiReport(JSON.parse(readFileSync16(reportFile, "utf8")), read, previous);
       const next = { format: HIFI_FORMAT, assets: { ...previous?.assets ?? {}, [imp.name]: imp.entry } };
       const head = `${imp.name}: ${Object.keys(imp.entry.parts).length} part(s), QA ${imp.entry.qa.grade} (${imp.entry.qa.score})`;
       if (!a.write) return ok(`Dry run import ${head}.`, { dry_run: true, ...meshStatus(next, imp.name), qa_issues: imp.entry.qa.issues });
@@ -72946,7 +73151,7 @@ function registerTools(server, ctx) {
       }
       for (const [rel4, bytes] of Object.entries(r.files)) {
         const f = join15(dir, rel4);
-        if (existsSync17(f) && hash4(readFileSync14(f)) === hash4(bytes)) continue;
+        if (existsSync17(f) && hash4(readFileSync16(f)) === hash4(bytes)) continue;
         mkdirSync11(dirname8(f), { recursive: true });
         writeFileSync12(f, bytes);
         written++;
@@ -72998,8 +73203,8 @@ function registerTools(server, ctx) {
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "meshes", "preview"]).optional().describe("build (default), inspect (.model.json QA), presets, meshes (list, write, record or import assets/meshes), preview (offline PNG)."),
-        template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
-        style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
+        template: external_exports.enum(MODEL3D_TEMPLATES).optional().describe("Trending 3D genre kit."),
+        style: external_exports.enum(Object.keys(STYLE_PALETTES)).optional().describe("Style palette."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
@@ -73052,7 +73257,7 @@ function registerTools(server, ctx) {
         const target2 = resolve12(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync14(target2, "utf8"));
+        const model = JSON.parse(readFileSync16(target2, "utf8"));
         return preview(model, a.file, analyzeModel3d(model));
       }
       if (mode === "inspect") {
@@ -73060,7 +73265,7 @@ function registerTools(server, ctx) {
         const target2 = resolve12(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync14(target2, "utf8"));
+        const model = JSON.parse(readFileSync16(target2, "utf8"));
         const qa = analyzeModel3d(model);
         return ok(`QA ${a.file}: ${qa.partCount} part(s), ${qa.issues.length} issue(s), tier=${qa.complexityTier}.`, { file: a.file, qa });
       }
@@ -73110,7 +73315,7 @@ function registerTools(server, ctx) {
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
-        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
+        template: external_exports.enum(GUI_TEMPLATES).optional().describe("Screen kit."),
         theme: external_exports.union([external_exports.string(), external_exports.record(external_exports.string(), external_exports.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
@@ -73160,7 +73365,7 @@ function registerTools(server, ctx) {
         const target2 = resolve12(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync14(target2, "utf8"));
+        const model = JSON.parse(readFileSync16(target2, "utf8"));
         const qa = analyzeGui(model);
         return ok(`GUI QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.guiObjectCount} GuiObject(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }
@@ -73233,8 +73438,8 @@ function registerTools(server, ctx) {
       inputSchema: {
         project_dir: projectDirArg3,
         mode: external_exports.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
-        biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
-        lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night."),
+        biome: external_exports.enum(WORLD_BIOMES).optional().describe("Biome preset."),
+        lighting: external_exports.enum(Object.keys(LIGHTING_PRESETS)).optional().describe("Lighting mood; lookdev-stage is neutral, for judging PBR meshes."),
         world: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: external_exports.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: external_exports.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),
@@ -73285,7 +73490,7 @@ function registerTools(server, ctx) {
         const target2 = resolve12(rootAbs, a.file);
         if (!target2.startsWith(rootAbs + sep10) || !target2.endsWith(".model.json")) return fail("file must be a .model.json path inside the project");
         if (!existsSync17(target2)) return fail(`File not found: ${a.file}`);
-        const model = JSON.parse(readFileSync14(target2, "utf8"));
+        const model = JSON.parse(readFileSync16(target2, "utf8"));
         const qa = analyzeWorld(model);
         return ok(`World QA ${a.file}: grade ${qa.grade} (${qa.score}/100), ${qa.zoneCount} zone(s), ${qa.totalParts} part(s), ${qa.issues.length} issue(s).`, { file: a.file, qa });
       }

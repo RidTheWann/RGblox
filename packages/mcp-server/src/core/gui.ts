@@ -8,6 +8,7 @@ import { oklchToHex } from "./color.ts";
 import { parseColor, type RojoModelNode, type Vec3 } from "./model3d.ts";
 import { GUI_PALETTES, paletteFrom, type GuiPaletteColors, type PaletteMode } from "./palette.ts";
 import { colorSeq, fontFaceFor, fontFaces, implicitEnums, numSeq } from "./seq.ts";
+import { editDistance } from "../util/edit-distance.ts";
 
 export type RarityTier = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 export type GuiTemplateName =
@@ -806,20 +807,6 @@ function gridItemArt(art: unknown): { icon?: string; image?: string } {
   const v = String(art);
   if (/^\d{1,20}$/.test(v)) return { image: `rbxassetid://${v}` };
   return ASSET_URI.test(v) ? { image: v } : { icon: v };
-}
-
-function editDistance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_v, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    let diag = row[0]!;
-    row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const up = row[j]!;
-      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diag = up;
-    }
-  }
-  return row[b.length]!;
 }
 
 /** The closest icon name: a prefix match ("rocketship": rocket) or at most two edits ("coins": coin). */

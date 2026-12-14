@@ -24,7 +24,8 @@ describe("verify_static ladder with the real toolchain", () => {
       if (have("selene")) assert.equal(byStep.selene!.status, "passed", JSON.stringify(byStep.selene));
       if (have("luau-lsp") && defs) assert.equal(byStep.analyze!.status, "passed", JSON.stringify(byStep.analyze));
       if (have("lune")) assert.equal(byStep.tests!.status, "passed", JSON.stringify(byStep.tests));
-      const none = await runLadder(loadProject(dir), { env: { PATH: "/nonexistent" } });
+      // No tools and no cached definitions (ADR-044 checks API names whenever definitions are cached).
+      const none = await runLadder(loadProject(dir), { env: { PATH: "/nonexistent", CLAUDE_PLUGIN_DATA: "/nonexistent" } });
       assert.ok(none.steps.filter((s) => s.step !== "schema").every((s) => s.status === "skipped"), JSON.stringify(none.steps));
       assert.equal(none.ok, true);
     } finally {

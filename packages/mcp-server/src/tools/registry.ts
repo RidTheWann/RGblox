@@ -602,8 +602,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets", "meshes", "preview"]).optional().describe("build (default), inspect (.model.json QA), presets, meshes (list, write, record or import assets/meshes), preview (offline PNG)."),
-        template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis."),
-        style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy."),
+        template: z.enum(MODEL3D_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Trending 3D genre kit."),
+        style: z.enum(Object.keys(STYLE_PALETTES) as [string, ...string[]]).optional().describe("Style palette."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom 3D blueprint object (merged with template/style if provided)."),
         format: z.enum(["auto", "model.json", "luau", "procedural"]).optional().describe("Output format: auto (adapts to project mode), model.json, --!strict luau builder, or procedural (ProceduralModel + generator, .model.json)."),
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
@@ -721,7 +721,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "inspect", "presets", "icons", "design"]).optional().describe("build (default), inspect (.model.json GUI QA), presets, icons (list; write=true renders the atlas; atlas_image records its upload), or design (a .design.json in file)."),
-        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth."),
+        template: z.enum(GUI_TEMPLATES as unknown as [string, ...string[]]).optional().describe("Screen kit."),
         theme: z.union([z.string(), z.record(z.string(), z.unknown())]).optional().describe("Theme name, or { base, style, palette or palette_from (1-3 hex: accent, secondary, background), mode (dark|light), tokens }."),
         blueprint: z.record(z.string(), z.unknown()).optional().describe("Custom GUI blueprint object (merged with template/theme if provided)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
@@ -857,8 +857,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
       inputSchema: {
         project_dir: projectDirArg,
         mode: z.enum(["build", "lighting", "inspect", "presets"]).optional().describe("build (default), lighting (LightingStyle rig + wind + Atmosphere/Clouds/PostFX), inspect (.model.json World QA), or presets."),
-        biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest."),
-        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night."),
+        biome: z.enum(WORLD_BIOMES as unknown as [string, ...string[]]).optional().describe("Biome preset."),
+        lighting: z.enum(Object.keys(LIGHTING_PRESETS) as [string, ...string[]]).optional().describe("Lighting mood; lookdev-stage is neutral, for judging PBR meshes."),
         world: z.record(z.string(), z.unknown()).optional().describe("Custom WorldBlueprint object (zones, size, seed, style, biome, lighting, lightingOverrides)."),
         format: z.enum(["auto", "model.json", "luau"]).optional().describe("Output format: auto (adapts to project mode), model.json, or --!strict luau builder."),
         emit_terrain: z.boolean().optional().describe("Emit --!strict chunked math.noise Workspace.Terrain Luau generator (default true in dry-run preview)."),

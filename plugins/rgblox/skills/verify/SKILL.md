@@ -21,7 +21,9 @@ not a failure, but say what was not checked. Never claim "verified" for a skippe
      explain any you leave.
    - **analyze** (luau-lsp, `--!strict`): fix `TypeError`s properly. Do not silence them with `any` casts or by
      removing `--!strict`. If a type looks wrong because an engine API changed, check the API (see
-     `rgblox:luau-core`, API-currency protocol) before working around it.
+     `rgblox:luau-core`, API-currency protocol) before working around it. Without luau-lsp it checks only Roblox API
+     names (`unknown-class`, `unknown-service`, `unknown-enum`, `unknown-enum-item`). A finding that says "did you
+     mean X?" names the real API: use it. Without a hint, look the API up; never replace one guessed name with another.
    - **tests**: failing Lune specs show the last lines of output; reproduce by reading the spec.
 3. `analyze` skipped because definitions are not cached: ask the user once (in handoff, don't), then run
    `verify_static` with `download_definitions: true` (fetches a pinned, checksummed file from

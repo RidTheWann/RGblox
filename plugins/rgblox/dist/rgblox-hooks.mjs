@@ -1175,7 +1175,7 @@ function verdict(input, mode) {
 }
 
 // src/hooks/format.ts
-import { existsSync as existsSync5, writeFileSync as writeFileSync3 } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
 import { dirname, join as join6, posix as posix3, relative as relative3, resolve as resolve4, sep as sep3 } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -1270,9 +1270,216 @@ var INSTALL_HINTS = {
   rojo: "rokit add rojo-rbx/rojo"
 };
 
+// src/verify/api-names.ts
+import { readFileSync as readFileSync3 } from "node:fs";
+
+// src/util/edit-distance.ts
+function editDistance(a, b, transpositions = false) {
+  let prev2 = [];
+  let prev = Array.from({ length: b.length + 1 }, (_v, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let d = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (transpositions && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+      row.push(d);
+    }
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+// src/verify/api-names.ts
+var TYPE_HEAD = /^declare (?:extern type|class) ([A-Za-z_]\w*)(?: extends ([A-Za-z_]\w*))?(?: with)?\s*(end)?\s*$/;
+var MEMBER = /^\t+(?:function\s+)?([A-Za-z_]\w*)\s*[:(]/;
+var ENUM_ENTRY = /^\t([A-Za-z_]\w*): ([A-Za-z_]\w*),?\s*$/;
+function parseDefinitions(text) {
+  const members = /* @__PURE__ */ new Map();
+  const parents = /* @__PURE__ */ new Map();
+  const enumTypes = /* @__PURE__ */ new Map();
+  let current;
+  let inEnumList = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (inEnumList) {
+      if (line.startsWith("}")) inEnumList = false;
+      else {
+        const m = ENUM_ENTRY.exec(line);
+        if (m) enumTypes.set(m[1], m[2]);
+      }
+      continue;
+    }
+    if (current) {
+      if (line === "end") current = void 0;
+      else {
+        const m = MEMBER.exec(line);
+        if (m) current.add(m[1]);
+      }
+      continue;
+    }
+    if (line.startsWith("type ENUM_LIST = {")) {
+      inEnumList = true;
+      continue;
+    }
+    const head = TYPE_HEAD.exec(line);
+    if (head) {
+      const set = /* @__PURE__ */ new Set();
+      members.set(head[1], set);
+      if (head[2]) parents.set(head[1], head[2]);
+      if (!head[3]) current = set;
+    }
+  }
+  const classes = /* @__PURE__ */ new Map();
+  for (const [name, own] of members) {
+    for (let c = name, depth = 0; c && depth < 64; c = parents.get(c), depth++) {
+      if (c === "Instance") {
+        classes.set(name, own);
+        break;
+      }
+    }
+  }
+  const enums = /* @__PURE__ */ new Map();
+  for (const [name, type] of enumTypes) enums.set(name, members.get(type) ?? /* @__PURE__ */ new Set());
+  return { classes, parents, enums };
+}
+var loaded = /* @__PURE__ */ new Map();
+function loadRobloxApi(path) {
+  const hit = loaded.get(path);
+  if (hit) return hit;
+  try {
+    const api = parseDefinitions(readFileSync3(path, "utf8"));
+    if (api.classes.size === 0) return void 0;
+    loaded.set(path, api);
+    return api;
+  } catch {
+    return void 0;
+  }
+}
+function closestName(name, candidates) {
+  const n = name.toLowerCase();
+  const limit = Math.max(2, Math.floor(name.length / 4));
+  let best;
+  let bestD = Infinity;
+  for (const c of candidates) {
+    if (Math.abs(c.length - name.length) > limit) continue;
+    const d = editDistance(n, c.toLowerCase(), true);
+    if (d <= limit && (d < bestD || d === bestD && best !== void 0 && c < best)) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best;
+}
+function membersOf(api, cls) {
+  const out = /* @__PURE__ */ new Set();
+  for (let c = cls, depth = 0; c && depth < 64; c = api.parents.get(c), depth++) {
+    for (const m of api.classes.get(c) ?? []) out.add(m);
+  }
+  return out;
+}
+var hint = (s) => s ? `; did you mean ${s}?` : "";
+var ENUM_KEY = /^Key '(\w+)' not found in external type 'Enum\.(\w+)'$/;
+var CLASS_KEY = /^Key '(\w+)' not found in external type '(\w+)'$/;
+var BAD_SERVICE = /^Invalid service name '(\w+)'$/;
+var BAD_CLASS = /^Invalid class name '(\w+)'$/;
+var NO_KEY = /^Type '(.*)' does not have key '(\w+)'$/s;
+function explainFindings(findings, api) {
+  return findings.map((f) => {
+    const msg = f.message;
+    let m;
+    let next;
+    if (m = NO_KEY.exec(msg)) {
+      const enumList = m[1].includes("AccessModifierType: Enum.AccessModifierType");
+      if (enumList) next = `Enum has no enum '${m[2]}'${hint(api && closestName(m[2], api.enums.keys()))}`;
+      else if (m[1].length > 80) next = `Type '${m[1].slice(0, 60)}...' does not have key '${m[2]}'`;
+    } else if (api && (m = ENUM_KEY.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.enums.get(m[2]) ?? []));
+    } else if (api && (m = BAD_SERVICE.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.classes.keys()));
+    } else if (api && (m = BAD_CLASS.exec(msg))) {
+      next = msg + hint(closestName(m[1], api.classes.keys()));
+    } else if (api && (m = CLASS_KEY.exec(msg)) && api.classes.has(m[2])) {
+      next = msg + hint(closestName(m[1], membersOf(api, m[2])));
+    }
+    return next && next !== msg ? { ...f, message: next } : f;
+  });
+}
+function maskLuau(src, keepStrings) {
+  const out = src.split("");
+  const blank = (from, to) => {
+    for (let k = from; k < to && k < out.length; k++) if (out[k] !== "\n") out[k] = " ";
+  };
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "-" && src[i + 1] === "-") {
+      const long = /^\[(=*)\[/.exec(src.slice(i + 2, i + 2 + 64));
+      const end = long ? src.indexOf(`]${long[1]}]`, i + 2 + long[0].length) : src.indexOf("\n", i);
+      const stop = end < 0 ? src.length : long ? end + long[1].length + 2 : end;
+      blank(i, stop);
+      i = stop;
+      continue;
+    }
+    if (ch === "[") {
+      const long = /^\[(=*)\[/.exec(src.slice(i, i + 64));
+      if (long) {
+        const end = src.indexOf(`]${long[1]}]`, i + long[0].length);
+        const stop = end < 0 ? src.length : end + long[1].length + 2;
+        if (!keepStrings) blank(i + long[0].length, stop - long[1].length - 2);
+        i = stop;
+        continue;
+      }
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let j = i + 1;
+      while (j < src.length && src[j] !== ch && src[j] !== "\n") j += src[j] === "\\" ? 2 : 1;
+      if (!keepStrings) blank(i + 1, j);
+      i = j + 1;
+      continue;
+    }
+    i++;
+  }
+  return out.join("");
+}
+function lineCol(src, offset) {
+  let line = 1;
+  let start = 0;
+  for (let k = src.indexOf("\n"); k >= 0 && k < offset; k = src.indexOf("\n", k + 1)) {
+    line++;
+    start = k + 1;
+  }
+  return { line, col: offset - start + 1 };
+}
+var NEW_OR_SERVICE = /(?<![\w.:])Instance\.new\s*\(\s*(["'])(\w+)\1|:\s*(?:GetService|FindService)\s*\(\s*(["'])(\w+)\3/g;
+var ENUM_PATH = /(?<![\w.:])Enum\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?/g;
+function checkApiNames(src, file, api) {
+  const out = [];
+  const at = (offset, code2, message) => {
+    out.push({ file, ...lineCol(src, offset), severity: "error", code: code2, message });
+  };
+  const code = maskLuau(src, true);
+  for (const m of code.matchAll(NEW_OR_SERVICE)) {
+    const isNew = m[2] !== void 0;
+    const name = isNew ? m[2] : m[4];
+    if (api.classes.has(name)) continue;
+    at(m.index, isNew ? "unknown-class" : "unknown-service", `${isNew ? "Invalid class name" : "Invalid service name"} '${name}'${hint(closestName(name, api.classes.keys()))}`);
+  }
+  const noStrings = maskLuau(src, false);
+  for (const m of noStrings.matchAll(ENUM_PATH)) {
+    const items = api.enums.get(m[1]);
+    if (!items) {
+      at(m.index, "unknown-enum", `Enum has no enum '${m[1]}'${hint(closestName(m[1], api.enums.keys()))}`);
+    } else if (m[2] !== void 0 && !items.has(m[2]) && !ENUM_METHODS.has(m[2])) {
+      at(m.index, "unknown-enum-item", `Enum.${m[1]} has no item '${m[2]}'${hint(closestName(m[2], items))}`);
+    }
+  }
+  return out.sort((a, b) => a.line - b.line || a.col - b.col);
+}
+var ENUM_METHODS = /* @__PURE__ */ new Set(["GetEnumItems", "FromName", "FromValue"]);
+
 // src/verify/definitions.ts
 import { createHash } from "node:crypto";
-import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync3, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
 import { homedir } from "node:os";
 import { join as join4, resolve as resolve2 } from "node:path";
 var DEFINITIONS_PIN = {
@@ -1313,7 +1520,7 @@ async function resolveDefinitions(opts) {
   return { path: cached, source: "downloaded" };
 }
 function sha256File(file) {
-  return createHash("sha256").update(readFileSync3(file)).digest("hex");
+  return createHash("sha256").update(readFileSync4(file)).digest("hex");
 }
 
 // src/verify/ladder.ts
@@ -1408,8 +1615,9 @@ async function formatHook(input, env = process.env) {
     if (r.code !== 0 && !r.stdout.includes('"type":"Summary"')) lines.push(`selene did not run: ${(r.stderr || r.stdout).trim().split("\n")[0]?.slice(0, 200)}`);
   } else if (!selene) missing.push(`selene (${INSTALL_HINTS.selene})`);
   const lsp = which("luau-lsp", env);
-  if (lsp && root) {
-    const defs = await resolveDefinitions({ projectRoot: root, allowDownload: false, env });
+  const defs = root ? await resolveDefinitions({ projectRoot: root, allowDownload: false, env }) : void 0;
+  const api = defs?.path ? loadRobloxApi(defs.path) : void 0;
+  if (lsp && root && defs) {
     if (defs.path) {
       try {
         const project = loadProject(root);
@@ -1418,14 +1626,20 @@ async function formatHook(input, env = process.env) {
         const args = ["analyze", `--sourcemap=${sm}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
         if (existsSync5(join6(root, ".luaurc"))) args.push(`--base-luaurc=${join6(root, ".luaurc")}`);
         const r = await run(lsp, [...args, relFile], { cwd, env, timeoutMs: 45e3 });
-        findings.push(...parseAnalyzeOutput(r.stdout + "\n" + r.stderr, cwd));
+        findings.push(...explainFindings(parseAnalyzeOutput(r.stdout + "\n" + r.stderr, cwd), api));
       } catch (e) {
         lines.push(`luau-lsp analyze skipped: ${e.message.slice(0, 200)}`);
       }
     } else if (noticeOnce(norm.sessionId, "defs")) {
       lines.push("Type checking skipped: Roblox definitions are not cached yet. Run verify_static with download_definitions: true once.");
     }
-  } else if (!lsp) missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
+  } else if (!lsp) {
+    missing.push(`luau-lsp (${INSTALL_HINTS["luau-lsp"]})`);
+    if (api) findings.push(...checkApiNames(readFileSync5(abs, "utf8"), relFile, api));
+    else if (root && noticeOnce(norm.sessionId, "defs")) {
+      lines.push("Roblox API names unchecked: definitions are not cached yet. Run verify_static with download_definitions: true once.");
+    }
+  }
   if (findings.length) {
     const shown = findings.slice(0, 15).map((f) => `${f.file}${f.line ? ":" + f.line : ""} ${f.severity} ${f.code}: ${f.message}`);
     lines.push(`RGblox checks on ${relFile}: ${findings.length} finding(s)`, ...shown);

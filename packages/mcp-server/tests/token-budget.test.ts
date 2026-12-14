@@ -126,4 +126,24 @@ describe("token budget (ADR-036)", () => {
     for (const key of ['"$schema"', '"propertyNames":{"type":"string"}', '"additionalProperties":{}', String(Number.MAX_SAFE_INTEGER)]) assert.ok(!text.includes(key), key);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
   });
+
+  it("never lists a parameter's enum values again in its description (ADR-044)", async () => {
+    const { tools } = JSON.parse(await listed(pkgRoot, {})) as { tools: Array<{ name: string; inputSchema: { properties?: Record<string, unknown> } }> };
+    const enumOf = (s: Record<string, unknown>): unknown[] =>
+      (s.enum as unknown[] | undefined) ?? ((s.items as Record<string, unknown> | undefined)?.enum as unknown[] | undefined) ?? ((s.anyOf as Array<Record<string, unknown>> | undefined) ?? []).flatMap(enumOf);
+    const bare: string[] = [];
+    for (const t of tools) {
+      for (const [name, raw] of Object.entries(t.inputSchema.properties ?? {})) {
+        const s = raw as Record<string, unknown>;
+        const values = new Set(enumOf(s).map(String));
+        const d = typeof s.description === "string" ? s.description : "";
+        const colon = d.indexOf(": ");
+        if (values.size < 3 || colon < 0) continue;
+        // "Label: a, b, or c." where every item is one of the enum's values says nothing the schema does not.
+        const items = d.slice(colon + 2).replace(/\.$/, "").split(/,\s*(?:or\s+)?/);
+        if (items.length >= 3 && items.every((i) => values.has(i.trim()))) bare.push(`${t.name}.${name}`);
+      }
+    }
+    assert.deepEqual(bare, [], "these descriptions repeat the enum the schema already sends");
+  });
 });
