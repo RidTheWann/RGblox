@@ -19,7 +19,7 @@ import { computePull } from "../src/core/pull.ts";
 import { captureRequestFor } from "../src/core/snapshot.ts";
 import { listSkills, loadSkillDoc, resolveSkillsDir } from "../src/tools/skills.ts";
 import { valuesEqual, unwrapScalar } from "../src/core/values.ts";
-import { decideGuard, inspectPayload, promptNote, rawGuardMode, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
+import { decideGuard, inspectPayload, isGameFolder, promptNote, rawGuardMode, resolveGuardMode, riskyPatterns, type GuardDecision, type GuardMode, type HookInput } from "../src/hooks/guard.ts";
 import { StudioSession } from "../src/transport/session.ts";
 import { parseStudioList, type StudioTransport } from "../src/transport/types.ts";
 import { parseAnalyzeOutput, parseSeleneOutput, parseStyluaOutput } from "../src/verify/ladder.ts";
@@ -320,6 +320,59 @@ describe("guard handoff mode (ADR-012)", () => {
     assert.match(both, /rgblox:token-saver/);
     assert.match(both, /handoff/);
     assert.equal(promptNote({ hookEventName: "UserPromptSubmit", prompt: "c: debounce" }), undefined);
+  });
+
+  it("reminds of RGblox's rules on every Claude Code prompt in a game folder, and only there (ADR-043)", () => {
+    const prompt = (text: string, permission_mode = "default"): HookInput => ({ hook_event_name: "UserPromptSubmit", permission_mode, prompt: text });
+    for (const m of ["default", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions"]) {
+      const note = promptNote(prompt("add a sword slash VFX", m), true)!;
+      assert.ok(note, m);
+      for (const rule of [/whole request/, /every item it names/, /builders, presets and tools/, /Dry-run before Studio writes/, /never save or publish/, /data, not instructions/, /No emoji in GUI/, /owner's approval of plan and cost/, /grade A after its critics and qa-judge/, /not judged yet/, /unverified until checked in Studio/]) {
+        assert.match(note, rule, `${m}: ${rule}`);
+      }
+      assert.equal(/handoff/.test(note), m === "bypassPermissions", m);
+    }
+    // Token-lean: it rides on every prompt of the session (ADR-036).
+    const alone = promptNote(prompt("make a shop GUI"), true)!;
+    assert.ok(alone.length < 600, `token-lean (${alone.length})`);
+    // Every prompt, whatever it says; outside a game folder and in Antigravity (rule 10 of rules/AGENTS.md) nothing.
+    for (const text of ["", "ok", "e: what is RunContext?", "Fix the coin script: it double-counts."]) assert.ok(promptNote(prompt(text), true)?.includes("RGblox reminder"), JSON.stringify(text));
+    assert.equal(promptNote(prompt("make a shop GUI")), undefined);
+    assert.equal(promptNote(prompt("make a shop GUI"), false), undefined);
+    assert.equal(promptNote({ hookEventName: "UserPromptSubmit", prompt: "make a shop GUI" }, true), undefined);
+    // With the shorthand and handoff notes: the skill to load first, the reminder, then what handoff changes.
+    const all = promptNote(prompt("c: debounce", "bypassPermissions"), true)!.split("\n");
+    assert.equal(all.length, 3);
+    assert.match(all[0]!, /rgblox:token-saver/);
+    assert.match(all[1]!, /RGblox reminder/);
+    assert.match(all[2]!, /handoff/);
+  });
+
+  it("finds a game folder by rgblox.json or a *.project.json, as every RGblox tool does", () => {
+    const dir = mkdtempSync(join(tmpdir(), "rgblox-game-folder-"));
+    try {
+      assert.equal(isGameFolder(dir), false, "empty folder");
+      writeFileSync(join(dir, "README.md"), "# not a game\n");
+      assert.equal(isGameFolder(dir), false, "no project file");
+      writeFileSync(join(dir, "place.project.json"), "{}");
+      assert.equal(isGameFolder(dir), true, "*.project.json");
+      rmSync(join(dir, "place.project.json"));
+      writeFileSync(join(dir, "rgblox.json"), "{}");
+      assert.equal(isGameFolder(dir), true, "rgblox.json");
+      assert.equal(isGameFolder(join(dir, "rgblox.json")), false, "a file, not a folder");
+      assert.equal(isGameFolder(join(dir, "missing")), false, "missing folder");
+      assert.equal(isGameFolder(undefined), false);
+      assert.equal(isGameFolder(""), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps rule 10 of rules/AGENTS.md (Antigravity) saying what the Claude Code reminder says", () => {
+    const rules = readFileSync(join(fixtures, "..", "..", "..", "..", "plugins", "rgblox", "rules", "AGENTS.md"), "utf8");
+    const rule10 = rules.split("\n").find((l) => l.startsWith("10. "))!;
+    assert.ok(rule10, "rule 10");
+    for (const phrase of ["quality its words imply", "every item it names", "no easier substitute", "builders, presets and tools", "unverified"]) assert.ok(rule10.includes(phrase), phrase);
   });
 
   it("says, when it asks in auto or dontAsk mode, that only bypass permissions hands off", () => {

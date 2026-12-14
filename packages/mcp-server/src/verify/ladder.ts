@@ -1,10 +1,11 @@
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, posix, relative, resolve, sep } from "node:path";
 import { ensureStateDir } from "../core/state.ts";
 import { walk } from "../project/load.ts";
 import { buildSourcemap } from "../project/sourcemap.ts";
 import type { LoadedProject } from "../project/types.ts";
 import { INSTALL_HINTS, run, which } from "../util/exec.ts";
+import { checkApiNames, explainFindings, loadRobloxApi } from "./api-names.ts";
 import { resolveDefinitions } from "./definitions.ts";
 
 export type StepName = "schema" | "stylua" | "selene" | "analyze" | "tests";
@@ -167,15 +168,29 @@ export async function runLadder(project: LoadedProject, opts: LadderOptions = {}
     if (step === "analyze") {
       if (cfg.analyze === false) { finish(step, start, "skipped", [], "disabled in rgblox.json"); continue; }
       const bin = which("luau-lsp", env);
-      if (!bin) { finish(step, start, "skipped", [], `luau-lsp not found. Install: ${INSTALL_HINTS["luau-lsp"]}`); continue; }
       const defs = await resolveDefinitions({ projectRoot: project.root, configured: (cfg as { definitions?: string }).definitions, allowDownload: opts.downloadDefinitions === true, env });
+      const api = defs.path ? loadRobloxApi(defs.path) : undefined;
+      if (!bin) {
+        const missing = `luau-lsp not found. Install: ${INSTALL_HINTS["luau-lsp"]}`;
+        if (!api) { finish(step, start, "skipped", [], defs.path ? missing : `${missing}. ${defs.note}`); continue; }
+        // Without luau-lsp, check the Roblox API names models most often invent, offline (ADR-044).
+        const f = files.flatMap((file) => {
+          try {
+            return checkApiNames(readFileSync(join(project.root, file), "utf8"), file, api);
+          } catch {
+            return [];
+          }
+        });
+        finish(step, start, f.length ? "failed" : "passed", f, `${missing}; checked only Roblox API names (Instance.new, GetService, Enum) against definitions: ${defs.source}`);
+        continue;
+      }
       if (!defs.path) { finish(step, start, "skipped", [], defs.note); continue; }
       const smPath = join(ensureStateDir(project.root), "sourcemap.json");
       writeFileSync(smPath, JSON.stringify(buildSourcemap(project.tree, true)));
       const args = ["analyze", `--sourcemap=${smPath}`, `--definitions=@roblox=${defs.path}`, "--formatter=plain"];
       if (existsSync(join(project.root, ".luaurc"))) args.push(`--base-luaurc=${join(project.root, ".luaurc")}`);
       const r = await run(bin, [...args, ...files], { cwd: project.root, env, timeoutMs: 300_000 });
-      const f = parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project.root);
+      const f = explainFindings(parseAnalyzeOutput(r.stdout + "\n" + r.stderr, project.root), api);
       if (r.code !== 0 && r.code !== 1 && f.length === 0) { finish(step, start, "error", [], `luau-lsp exited ${r.code}: ${r.stderr.slice(0, 300)}`); continue; }
       finish(step, start, f.some((x) => x.severity === "error") ? "failed" : "passed", f, `definitions: ${defs.source}${f.length ? `; ${f.filter((x) => x.severity === "warning").length} lint warning(s)` : ""}`);
       continue;

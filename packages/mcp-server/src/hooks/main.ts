@@ -1,4 +1,4 @@
-import { decideGuard, isAntigravityInput, promptNote, rawGuardMode, resolveGuardMode, type HookInput } from "./guard.ts";
+import { decideGuard, isAntigravityInput, isGameFolder, promptNote, rawGuardMode, resolveGuardMode, type HookInput } from "./guard.ts";
 import { formatHook } from "./format.ts";
 
 async function readStdin(): Promise<string> {
@@ -54,7 +54,7 @@ async function main(): Promise<void> {
   }
   if (event === "user-prompt-submit") {
     // Claude Code only, informational: never blocks a prompt (an error exits 0 with no output).
-    const note = promptNote(input);
+    const note = promptNote(input, isGameFolder(typeof input.cwd === "string" ? input.cwd : process.cwd()));
     if (note) emit({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: note } });
     return;
   }

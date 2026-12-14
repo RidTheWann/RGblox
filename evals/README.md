@@ -37,8 +37,9 @@ regenerated with `node packages/mcp-server/scripts/dump-tools.mjs`); a case's ow
   `verify_static` (on the game, and on the game with its faults for `outcome-verify`), the empty-folder status of
   `init`'s cases (with the named game open in Studio when a prompt adopts one) and `outcome-world-lighting`'s
   `world_build` are what the real tools return (paths and the machine's Rojo binary aside). So are the fast-lane
-  cases' `gui_build`, `vfx_build`, `world_build` and `anim_build` answers on the game (the world's dry run with its
-  scripts shortened).
+  cases' `gui_build`, `vfx_build`, `world_build` and `anim_build` answers on the game. Dry runs report the length of the
+  Luau they would write, not its source ([ADR-045](../docs/adr/ADR-045-dry-runs-without-generated-source.md)), so
+  every one of these answers is the real one, unshortened.
   `packages/mcp-server/tests/eval-mocks.test.ts` runs the real tools and fails when a mock drifts, so change the
   fixture and its mocks together. A model reads the folder: a mock that contradicts it makes the model stop at the
   mismatch, which a case then counts as a miss.

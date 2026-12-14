@@ -8,7 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { leanSchema } from "../src/server.ts";
 import { which } from "../src/util/exec.ts";
-import { fixtures, luneBin, pkgRoot } from "./helpers.ts";
+import { cleanup, copyFixture, fixtures, luneBin, parseResult, pkgRoot, toolCaller } from "./helpers.ts";
 
 // ADR-036: what RGblox puts in a model's context must not grow by accident. The budget holds the figures
 // scripts/token-bench.mjs measured; raise one only on purpose (`--budget`), with the reason in the commit.
@@ -125,5 +125,52 @@ describe("token budget (ADR-036)", () => {
     const text = JSON.stringify(tools);
     for (const key of ['"$schema"', '"propertyNames":{"type":"string"}', '"additionalProperties":{}', String(Number.MAX_SAFE_INTEGER)]) assert.ok(!text.includes(key), key);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
+  });
+
+  it("dry runs report the length of the Luau they would write, never its source (ADR-045)", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no studio"); } });
+      const cases: Array<[string, Record<string, unknown>, string[]]> = [
+        ["model_build", { template: "obby-stage", format: "luau" }, ["luau_lines"]],
+        ["gui_build", { template: "shop", format: "luau", emit_controller: true }, ["luau_lines", "controller_lines"]],
+        ["world_build", { biome: "snowy-peaks", lighting: "arctic-crisp", format: "luau", emit_terrain: true, emit_lighting_script: true }, ["luau_lines", "terrain_lines", "lighting_lines"]],
+        ["world_build", { mode: "lighting", lighting: "cyberpunk-night" }, ["luau_lines"]],
+        ["vfx_build", { preset: "fireball", format: "luau" }, ["luau_lines"]],
+        ["anim_build", { mode: "graph", pack: "locomotion" }, ["config_lines", "driver_lines"]],
+        ["anim_build", { mode: "ik", ik: { footPlant: true } }, ["driver_lines"]],
+      ];
+      for (const [tool, args, counts] of cases) {
+        const r = parseResult(await call(tool, args));
+        const what = `${tool} ${JSON.stringify(args)}`;
+        assert.equal(r.isError, false, `${what}: ${r.summary}`);
+        assert.equal(r.data.dry_run, true, what);
+        for (const k of counts) assert.ok(Number.isInteger(r.data[k]) && (r.data[k] as number) > 5, `${what}: ${k} = ${String(r.data[k])}`);
+        for (const k of ["luau", "controller", "terrain_luau", "lighting_luau", "config", "driver", "model"]) assert.equal(r.data[k], undefined, `${what}: ${k}`);
+        assert.ok(!JSON.stringify(r.data).includes("--!strict"), `${what} holds Luau source`);
+      }
+    } finally {
+      cleanup(dir);
+    }
+  });
+
+  it("never lists a parameter's enum values again in its description (ADR-044)", async () => {
+    const { tools } = JSON.parse(await listed(pkgRoot, {})) as { tools: Array<{ name: string; inputSchema: { properties?: Record<string, unknown> } }> };
+    const enumOf = (s: Record<string, unknown>): unknown[] =>
+      (s.enum as unknown[] | undefined) ?? ((s.items as Record<string, unknown> | undefined)?.enum as unknown[] | undefined) ?? ((s.anyOf as Array<Record<string, unknown>> | undefined) ?? []).flatMap(enumOf);
+    const bare: string[] = [];
+    for (const t of tools) {
+      for (const [name, raw] of Object.entries(t.inputSchema.properties ?? {})) {
+        const s = raw as Record<string, unknown>;
+        const values = new Set(enumOf(s).map(String));
+        const d = typeof s.description === "string" ? s.description : "";
+        const colon = d.indexOf(": ");
+        if (values.size < 3 || colon < 0) continue;
+        // "Label: a, b, or c." where every item is one of the enum's values says nothing the schema does not.
+        const items = d.slice(colon + 2).replace(/\.$/, "").split(/,\s*(?:or\s+)?/);
+        if (items.length >= 3 && items.every((i) => values.has(i.trim()))) bare.push(`${t.name}.${name}`);
+      }
+    }
+    assert.deepEqual(bare, [], "these descriptions repeat the enum the schema already sends");
   });
 });

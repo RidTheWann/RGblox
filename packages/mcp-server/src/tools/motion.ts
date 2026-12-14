@@ -101,10 +101,10 @@ export const animBuildSchema = {
   project_dir: projectDirArg,
   mode: z.enum(["build", "graph", "ik", "inspect", "presets"]).optional().describe("build (clips, default), graph (AnimGraph config + client driver), ik (IK driver), inspect (.model.json QA), presets."),
   generator: z.enum(ANIM_GENERATOR_NAMES as [string, ...string[]]).optional().describe("Procedural character clip (see presets)."),
-  pack: z.enum(ANIM_PACK_NAMES as [string, ...string[]]).optional().describe("Clip pack: locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet."),
+  pack: z.enum(ANIM_PACK_NAMES as [string, ...string[]]).optional().describe("Clip pack."),
   clip: z.record(z.string(), z.unknown()).optional().describe("Custom clip {name, keyframes:[{t, poses:{joint:{rot,pos,easing}}}], markers, loop, priority}."),
   rig: z.enum(["R15", "R6"]).optional().describe("Rig (default R15)."),
-  style: z.enum(ANIM_STYLE_NAMES as [string, ...string[]]).optional().describe("Timing feel: smooth, snappy, weighty."),
+  style: z.enum(ANIM_STYLE_NAMES as [string, ...string[]]).optional().describe("Timing feel."),
   speed: z.number().optional().describe("Playback rate baked into key times (0.25-4)."),
   intensity: z.number().optional().describe("Pose amplitude (0.25-2, clamped to joint limits)."),
   mirror: z.boolean().optional().describe("Mirror left/right."),
@@ -166,7 +166,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     const sfxNeeded = [...new Set(items.filter((x) => x.startsWith("sfx:")).map((x) => x.slice(4).split("@")[0]!))].filter(Boolean);
     const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states as object), actions: Object.keys((g.config.actions as object | undefined) ?? {}), markers: g.markers, vfx_needed: vfxNeeded, ...(sfxNeeded.length ? { sfx_needed: sfxNeeded } : {}), notes: paths.notes };
     if (!a.write) {
-      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
+      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config_lines: g.configLuau.split("\n").length, driver_lines: g.driverLuau.split("\n").length });
     }
     const driverOut = resolve(rootAbs, `src/client/${g.name}Animate.client.luau`);
     if (!driverOut.startsWith(rootAbs + sep)) return fail("driver path escapes the project");
@@ -200,7 +200,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     const outRel = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
     const out = inside(rootAbs, outRel, ".luau");
     if (!out) return fail("output must be a .luau path inside the project");
-    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
+    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver_lines: ik.driverLuau.split("\n").length, notes: paths.notes });
     if (!ownedBy(out, "--!strict\n-- RGblox IK driver")) return fail(`${outRel} exists and was not written by anim_build; pick another output.`);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, ik.driverLuau);
@@ -590,7 +590,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       project_mode: p.mode,
       qa,
       ...meshNote(pendingMeshes),
-      ...(single ? (fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : {}) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
+      ...(single ? (fmt === "luau" ? { luau_lines: emitLuauBuilder(model, `RGblox VFX builder: ${name}`).split("\n").length } : {}) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
     });
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);

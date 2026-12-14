@@ -41,7 +41,7 @@ const packEnum = z.enum(SFX_PACK_NAMES as [string, ...string[]]);
 export const sfxBuildSchema = {
   project_dir: projectDirArg,
   mode: z.enum(["build", "render", "record", "runtime", "inspect", "music", "presets"]).optional().describe("build (config + SfxPlayer, default), render (sound atlas WAV + manifest), record (store the uploaded atlas id), runtime, inspect (check a WAV before upload), music (compose a loop to audition), presets."),
-  pack: z.union([packEnum, z.array(packEnum)]).optional().describe("Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby."),
+  pack: z.union([packEnum, z.array(packEnum)]).optional().describe("Cue pack(s)."),
   cues: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])).optional().describe("Preset names or custom cues {name, preset|recipe|music|assets, category, spatial, volume, pitchJitter, volumeJitter, cooldown, maxVoices, priority, loop, rolloff}."),
   music: z.record(z.string(), z.unknown()).optional().describe("mode=music: {genre (lofi, chiptune, upbeat, epic, ambient, spooky), seed, key, mode, bpm, bars}; the same object makes a kit cue {name, music}."),
   name: z.string().optional().describe("Kit name (default Game)."),

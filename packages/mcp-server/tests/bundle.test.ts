@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -82,7 +82,9 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const modelLuauText = (modelLuau.content as Array<{ text: string }>)[0]!.text;
       assert.match(modelLuauText, /Dry run 3D model \(luau\):/);
-      assert.match(modelLuauText, /--!strict/);
+      // Dry runs report the builder's length, not its source (ADR-045).
+      assert.match(modelLuauText, /"luau_lines":\d+/);
+      assert.doesNotMatch(modelLuauText, /--!strict\\n/);
       const modelWrite = await client.callTool({
         name: "model_build",
         arguments: {
@@ -113,7 +115,8 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const guiLuauText = (guiLuau.content as Array<{ text: string }>)[0]!.text;
       assert.match(guiLuauText, /Dry run GUI \(glam, luau\): grade A/);
-      assert.match(guiLuauText, /--!strict/);
+      assert.match(guiLuauText, /"luau_lines":\d+/);
+      assert.doesNotMatch(guiLuauText, /--!strict\\n/);
       const guiWrite = await client.callTool({
         name: "gui_build",
         arguments: {
@@ -150,15 +153,23 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const worldLightingText = (worldLighting.content as Array<{ text: string }>)[0]!.text;
       assert.match(worldLightingText, /Dry run lighting rig \(cyberpunk-night, LightingStyle Realistic\):/);
-      assert.match(worldLightingText, /Enum\.LightingStyle\.Realistic/);
-      assert.doesNotMatch(worldLightingText, /Technology/);
+      assert.match(worldLightingText, /"luau_lines":\d+/);
+      // The applier it writes sets LightingStyle, never the deprecated Technology.
+      const lightingWrite = await client.callTool({ name: "world_build", arguments: { mode: "lighting", lighting: "cyberpunk-night", write: true } });
+      const applierFile = join(dir, JSON.parse((lightingWrite.content as Array<{ text: string }>)[0]!.text.split("\n")[1]!).file as string);
+      const applier = readFileSync(applierFile, "utf8");
+      rmSync(applierFile); // the push below counts the project's files
+      assert.match(applier, /^--!strict/);
+      assert.match(applier, /Enum\.LightingStyle\.Realistic/);
+      assert.doesNotMatch(applier, /Technology/);
       const worldDry = await client.callTool({
         name: "world_build",
         arguments: { biome: "tropical-island", format: "luau", emit_terrain: true },
       });
       const worldDryText = (worldDry.content as Array<{ text: string }>)[0]!.text;
       assert.match(worldDryText, /Dry run world \(tropical-island, golden-hour, luau\): grade A/);
-      assert.match(worldDryText, /--!strict/);
+      assert.match(worldDryText, /"luau_lines":\d+,"terrain_lines":\d+/);
+      assert.doesNotMatch(worldDryText, /--!strict\\n/);
       const worldWrite = await client.callTool({
         name: "world_build",
         arguments: {
@@ -312,6 +323,23 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
     const entry = JSON.parse(readFileSync(join(pluginDir, "hooks", "hooks.json"), "utf8")).hooks.UserPromptSubmit?.[0]?.hooks?.[0];
     assert.deepEqual(entry?.args, ["${CLAUDE_PLUGIN_ROOT}/dist/rgblox-hooks.mjs", "user-prompt-submit"]);
     assert.equal(entry?.onFailure, undefined);
+    // In a game folder (the hook input's cwd) every prompt carries RGblox's reminder (ADR-043); elsewhere it does not.
+    const game = mkdtempSync(join(tmpdir(), "rgblox-prompt-"));
+    try {
+      const at = (cwd: string, permission_mode = "default") => run(JSON.stringify({ hook_event_name: "UserPromptSubmit", permission_mode, cwd, prompt: "add a sword slash" }));
+      assert.equal(at(game), "");
+      writeFileSync(join(game, "rgblox.json"), "{}");
+      const reminder = JSON.parse(at(game)).hookSpecificOutput;
+      assert.equal(reminder.hookEventName, "UserPromptSubmit");
+      assert.match(reminder.additionalContext, /RGblox reminder/);
+      assert.doesNotMatch(reminder.additionalContext, /handoff/);
+      assert.match(JSON.parse(at(game, "bypassPermissions")).hookSpecificOutput.additionalContext, /RGblox reminder[\s\S]*handoff/);
+      assert.equal(at(join(game, "missing")), "");
+      // Antigravity has no prompt hook in its hooks.json; its always-on rules carry rule 10.
+      assert.equal(run(JSON.stringify({ hookEventName: "UserPromptSubmit", workspacePaths: [game], prompt: "add a sword slash" })), "");
+    } finally {
+      rmSync(game, { recursive: true, force: true });
+    }
   });
 
   it("guard mode handoff in Antigravity comes from RGBLOX_GUARD", () => {

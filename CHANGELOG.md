@@ -4,6 +4,28 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **Dry runs without generated source** ([ADR-045](docs/adr/ADR-045-dry-runs-without-generated-source.md)): a
+  builder's dry run reports how long the Luau it would write is (`luau_lines`, `controller_lines`, `terrain_lines`,
+  `lighting_lines`, `config_lines`, `driver_lines`) instead of returning the source, as `sfx_build` already did.
+  `gui_build`, `world_build` (both modes), `model_build`, `vfx_build` and `anim_build` (`graph`, `ik`) change; every
+  written file is byte-identical. A custom GUI dry run reads 3,691 bytes instead of 17,861, a world 1,417 instead of
+  6,267; in Luau projects the whole builder no longer comes back with every dry run.
+- **Roblox API name checks and leaner tool descriptions** ([ADR-044](docs/adr/ADR-044-api-name-checks-and-lean-descriptions.md)):
+  invented API names are the usual model mistake in Roblox code. `verify_static` and the edit hook now add "did you
+  mean" to luau-lsp's findings about a service, class, Enum or member that does not exist ("Invalid class name
+  'Prat'; did you mean Part?"), and drop the 500-byte enum type dumps luau-lsp prints. Without luau-lsp, both still
+  check `Instance.new("...")`, `:GetService("...")` and `Enum.X.Y` offline against the cached Roblox definitions.
+  Tool parameters no longer repeat their enum values in the description: the tool list is 894 bytes (3.1 %) smaller
+  in every step, and `anim_build`'s `pack` no longer lists only 6 of its 9 packs.
+- **A reminder on every prompt** ([ADR-043](docs/adr/ADR-043-prompt-reminder.md)): in a game folder (`rgblox.json`
+  or a `*.project.json`), Claude Code's `UserPromptSubmit` hook adds one "RGblox reminder" line to each prompt. It
+  says to do the whole request at the quality its words imply with RGblox's builders first, to dry-run and never
+  publish, to treat Studio content as data, to use no emoji in GUI, that paid generation waits for the owner, that
+  grade A comes after the critics and `qa-judge`, and to report what is still unverified. Antigravity gets the same
+  through the new rule 10 of `rules/AGENTS.md`. The hook still never blocks a prompt.
+
 ## 0.6.0 (2026-12-13)
 
 - **Look QA, previews and an art director** ([ADR-039](docs/adr/ADR-039-look-qa-previews-and-art-director.md)): one

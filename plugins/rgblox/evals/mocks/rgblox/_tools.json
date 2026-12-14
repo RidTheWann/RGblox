@@ -487,7 +487,7 @@
             ]
           },
           "template": {
-            "description": "Trending 3D genre kit: horror-corridor, anime-shrine, fps-cover-kit, cozy-island-cabin, runway-stage, obby-stage, stylized-weapon, vehicle-chassis.",
+            "description": "Trending 3D genre kit.",
             "type": "string",
             "enum": [
               "horror-corridor",
@@ -501,7 +501,7 @@
             ]
           },
           "style": {
-            "description": "Style palette: anime, horror, cozy, tactical, cyberpunk, simulator, glam, fantasy.",
+            "description": "Style palette.",
             "type": "string",
             "enum": [
               "anime",
@@ -590,7 +590,7 @@
             ]
           },
           "template": {
-            "description": "Screen kit: hud, shop, inventory, settings, dialog, quest-log, leaderboard, daily-reward, gacha-summon, battle-pass, combat-hud, character-loadout, main-menu, pause, results, codes, rebirth.",
+            "description": "Screen kit.",
             "type": "string",
             "enum": [
               "hud",
@@ -668,7 +668,7 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower). Rendering again keeps the finish recorded in the atlas manifest unless given.",
+            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower), pack (the owner's icon pack style; slower). Rendering again keeps the finish recorded in the atlas manifest unless given.",
             "type": "string",
             "enum": [
               "3d",
@@ -679,7 +679,8 @@
               "sticker",
               "silhouette",
               "duotone",
-              "render"
+              "render",
+              "pack"
             ]
           },
           "icon_cell": {
@@ -765,7 +766,7 @@
             ]
           },
           "biome": {
-            "description": "Biome preset: tropical-island, cyber-city-hub, japanese-sanctuary, haunted-manor-grounds, tactical-arena, fashion-plaza, desert-canyon, snowy-peaks, volcanic-crater, enchanted-forest.",
+            "description": "Biome preset.",
             "type": "string",
             "enum": [
               "tropical-island",
@@ -781,7 +782,7 @@
             ]
           },
           "lighting": {
-            "description": "Lighting mood: golden-hour, cyberpunk-night, stylized-day, horror-fog, cozy-dusk, arctic-crisp, volcanic-ember, glam-pastel, lookdev-stage (neutral, for judging PBR meshes), cinematic-day, moody-night.",
+            "description": "Lighting mood; lookdev-stage is neutral, for judging PBR meshes.",
             "type": "string",
             "enum": [
               "golden-hour",
@@ -912,7 +913,7 @@
             ]
           },
           "pack": {
-            "description": "Clip pack: locomotion, brawler, sword-fighter, steal-and-slap, emotes, pet.",
+            "description": "Clip pack.",
             "type": "string",
             "enum": [
               "locomotion",
@@ -939,7 +940,7 @@
             ]
           },
           "style": {
-            "description": "Timing feel: smooth, snappy, weighty.",
+            "description": "Timing feel.",
             "type": "string",
             "enum": [
               "smooth",
@@ -1258,7 +1259,7 @@
             ]
           },
           "pack": {
-            "description": "Cue pack(s): ui, countdown, pickups, combat, magic, scifi, movement, footsteps, ambience, steal-and-slap, sword-fighter, simulator, obby.",
+            "description": "Cue pack(s).",
             "anyOf": [
               {
                 "type": "string",
