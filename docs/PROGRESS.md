@@ -525,3 +525,11 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   `.github/workflows/release.yml` write the GitHub release from `CHANGELOG.md` plus the commits since the previous
   tag, and open a pull request that dates `Unreleased`. 7 tests in `tests/changelog.test.ts`; the git steps were
   run in a scratch clone. The `gh` steps are unverified until the first tag after the merge.
+- 2026-12-14: `pack` is the only icon finish (ADR-047), at the owner's request before 0.7.0: the nine older finishes,
+  `icon-3d.ts` and `icon-models.ts` removed; old manifests still read and drawn again in `pack`. `cart`, `play`,
+  `refresh` and `swap` recoloured in `pd_designs.py` and exported; exactly those four goldens changed (246 cells
+  remain). Studio look: VERIFY step 15.5.
+- 2026-12-14: Release 0.7.0 at the owner's request (after 0.6.0): `package.json`, `src/version.ts` and the Antigravity
+  manifest say `0.7.0`, the Claude Code manifest `0.7.0+<hash>`; `CHANGELOG.md` lists ADR-043 to ADR-047. Headless
+  proof re-recorded. Tag and GitHub release follow the merge, with the owner's approval; the release workflow
+  (ADR-046) writes the notes.

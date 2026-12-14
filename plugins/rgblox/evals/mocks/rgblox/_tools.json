@@ -668,18 +668,9 @@
             }
           },
           "icon_finish": {
-            "description": "mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower), pack (the owner's icon pack style; slower). Rendering again keeps the finish recorded in the atlas manifest unless given.",
+            "description": "mode=icons: pack, the only finish (thick navy outline, faceted bevels, sheen, glints).",
             "type": "string",
             "enum": [
-              "3d",
-              "chunky",
-              "outlined",
-              "shaded",
-              "flat",
-              "sticker",
-              "silhouette",
-              "duotone",
-              "render",
               "pack"
             ]
           },
@@ -701,7 +692,7 @@
             ]
           },
           "icon_ink": {
-            "description": "mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3).",
+            "description": "mode=icons: #RRGGBB of system icons the pack does not draw (default #FFFFFF, tintable by ImageColor3).",
             "type": "string"
           },
           "icon_colors": {

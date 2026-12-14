@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { ICON_FINISHES, renderCell, renderIconAtlas, sha256, type IconAtlasManifest } from "../src/core/icon-atlas.ts";
 import { hasPackDesign } from "../src/core/icon-pack.ts";
 import { iconRolesUsed, iconUsesInk, normalizeHex, paletteNotes, parseIconPalette } from "../src/core/icon-palette.ts";
-import { CONTENT_ICON_NAMES, ICONS, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
+import { ICONS, SYSTEM_ICON_NAMES } from "../src/core/icons.ts";
 import { toRgba8 } from "../src/core/raster.ts";
 import { PlanOnlyTransport, StudioSession } from "../src/transport/session.ts";
 import type { ToolResult } from "../src/tools/context.ts";
@@ -59,47 +59,32 @@ describe("icon palette: values", () => {
   });
 });
 
-describe("icon palette: what each finish uses", () => {
-  it("uses no role colours in silhouette and duotone, only base for system icons, and the ink only where it shows", () => {
+describe("icon palette: what the pack finish uses", () => {
+  it("uses no role colours for the icons the pack draws, only base for system icons, and the ink only where it shows", () => {
     for (const name of Object.keys(ICONS)) {
       const def = ICONS[name]!;
       for (const finish of ICON_FINISHES) {
         const roles = iconRolesUsed(name, finish);
         // The pack finish draws the icons its own drawings cover in their own colours (ADR-042).
-        const own = finish === "pack" && hasPackDesign(name);
-        if (finish === "silhouette" || finish === "duotone" || own) assert.deepEqual([...roles], [], `${name} ${finish}`);
+        const own = hasPackDesign(name);
+        if (own) assert.deepEqual([...roles], [], `${name} ${finish}`);
         else if (def.kind === "system") assert.deepEqual([...roles], ["base"], `${name} ${finish}`);
         else assert.ok(roles.size > 0, `${name} ${finish}`);
-        assert.equal(iconUsesInk(name, finish), (def.kind === "system" && !own) || finish === "silhouette" || finish === "duotone", `${name} ${finish}`);
+        assert.equal(iconUsesInk(name, finish), def.kind === "system" && !own, `${name} ${finish}`);
       }
     }
   });
 
-  it("is right about every role of every content icon in the 2D finishes: a used role changes pixels, an unused one never does", () => {
-    for (const finish of ["shaded", "3d"] as const) {
-      for (const name of CONTENT_ICON_NAMES) {
-        const base = cellHash(name, finish, "#FFFFFF");
-        const used = iconRolesUsed(name, finish);
-        for (const role of ["base", "accent", "shade", "light"] as const) {
-          const changed = cellHash(name, finish, "#FFFFFF", { [role]: "#13A8F0" }) !== base;
-          assert.equal(changed, used.has(role), `${name} ${finish} ${role}: pixels ${changed ? "changed" : "unchanged"}`);
-        }
-      }
+  it("is right about system icons the pack does not draw: base recolours them, the other roles never do", () => {
+    for (const name of SYSTEM_ICON_NAMES.filter((n) => !hasPackDesign(n)).slice(0, 6)) {
+      const plain = cellHash(name, "pack", "#FFFFFF");
+      assert.notEqual(cellHash(name, "pack", "#FFFFFF", { base: "#13A8F0" }), plain, `${name} base`);
+      for (const role of ["accent", "shade", "light"]) assert.equal(cellHash(name, "pack", "#FFFFFF", { [role]: "#13A8F0" }), plain, `${name} ${role}`);
     }
   });
 
-  it("is right about system icons: base recolours them, the other roles never do", () => {
-    for (const name of SYSTEM_ICON_NAMES.slice(0, 6)) {
-      for (const finish of ["flat", "outlined", "render"] as const) {
-        const plain = cellHash(name, finish, "#FFFFFF");
-        assert.notEqual(cellHash(name, finish, "#FFFFFF", { base: "#13A8F0" }), plain, `${name} ${finish} base`);
-        for (const role of ["accent", "shade", "light"]) assert.equal(cellHash(name, finish, "#FFFFFF", { [role]: "#13A8F0" }), plain, `${name} ${finish} ${role}`);
-      }
-    }
-  });
-
-  it("is right about the ink in every finish: it changes the cell exactly where iconUsesInk says so", () => {
-    for (const name of ["coin", "gem", "plus", "close"]) {
+  it("is right about the ink: it changes the cell exactly where iconUsesInk says so", () => {
+    for (const name of ["coin", "gem", "plus", "close", "menu", "skull"]) {
       for (const finish of ICON_FINISHES) {
         for (const colors of [undefined, { base: "#E63946" }]) {
           const changed = cellHash(name, finish, "#FFFFFF", colors) !== cellHash(name, finish, "#13A8F0", colors);
@@ -109,37 +94,27 @@ describe("icon palette: what each finish uses", () => {
     }
   });
 
-  it("is right about the roles the render finish's models read (sampled models, 64 px)", () => {
-    for (const name of ["coin", "gem", "sword", "potion", "chest", "heart", "shield", "key"]) {
-      const base = cellHash(name, "render", "#FFFFFF");
-      const used = iconRolesUsed(name, "render");
-      for (const role of ["base", "accent", "shade", "light"] as const) {
-        const changed = cellHash(name, "render", "#FFFFFF", { [role]: "#13A8F0" }) !== base;
-        assert.equal(changed, used.has(role), `${name} render ${role}: pixels ${changed ? "changed" : "unchanged"}`);
-      }
-    }
-  });
-
   it("names every override that changes nothing, instead of ignoring it", () => {
-    const notes = paletteNotes({ ink: "#000000", colors: { coin: { base: "#123456" }, plus: { accent: "#123456" }, heart: { base: "#654321" } } }, ["coin", "plus"], "duotone");
-    assert.ok(notes.some((n) => /coin.*base.*no effect.*duotone/.test(n)), notes.join(" | "));
-    assert.ok(notes.some((n) => /plus.*accent/.test(n)), notes.join(" | "));
+    const notes = paletteNotes({ ink: "#000000", colors: { coin: { base: "#123456" }, menu: { accent: "#123456" }, heart: { base: "#654321" } } }, ["coin", "menu"], "pack");
+    assert.ok(notes.some((n) => /coin.*base.*no effect.*pack's own colours/.test(n)), notes.join(" | "));
+    assert.ok(notes.some((n) => /menu.*accent.*system icons take one colour/.test(n)), notes.join(" | "));
     assert.ok(notes.some((n) => /heart.*not in this set/.test(n)), notes.join(" | "));
-    assert.deepEqual(paletteNotes({ ink: "#000000" }, ["coin"], "flat"), ["ink #000000 has no effect: no icon in this set uses it in the flat finish"]);
-    assert.deepEqual(paletteNotes({ colors: { coin: { base: "#123456" } } }, ["coin"], "flat"), []);
+    assert.deepEqual(paletteNotes({ ink: "#000000" }, ["coin"], "pack"), ["ink #000000 has no effect: no icon in this set uses it in the pack finish"]);
+    assert.deepEqual(paletteNotes({ colors: { skull: { base: "#123456" } } }, ["skull"], "pack"), []);
   });
 });
 
 describe("gui_build mode=icons palette", () => {
-  const icons = ["coin", "gem", "plus", "close"];
+  // skull and menu are drawn from RGblox's drawings, so colours and the ink reach them; the pack draws the others.
+  const icons = ["coin", "gem", "skull", "menu"];
 
   it("renders the default palette when none is given: the same pixels as before palettes existed", async () => {
     const dir = copyFixture("native-basic");
     try {
-      const wrote = parseResult(await callIn(dir)("gui_build", { mode: "icons", write: true, icons, icon_finish: "chunky", icon_cell: 64 }));
+      const wrote = parseResult(await callIn(dir)("gui_build", { mode: "icons", write: true, icons, icon_finish: "pack", icon_cell: 64 }));
       assert.equal(wrote.isError, false, wrote.summary);
       const manifest = JSON.parse(readFileSync(join(dir, "assets/ui/icons/icons.json"), "utf8")) as IconAtlasManifest;
-      assert.equal(manifest.pixels, renderIconAtlas({ icons, finish: "chunky", cell: 64 }).manifest.pixels);
+      assert.equal(manifest.pixels, renderIconAtlas({ icons, finish: "pack", cell: 64 }).manifest.pixels);
       assert.deepEqual(manifest.palette, { ink: "#FFFFFF" });
       assert.deepEqual(wrote.data.palette, { ink: "#FFFFFF", colors: {}, source: { ink: "default", colors: "default" } });
     } finally {
@@ -151,23 +126,23 @@ describe("gui_build mode=icons palette", () => {
     const dir = copyFixture("native-basic");
     try {
       const call = callIn(dir);
-      const plain = renderIconAtlas({ icons, finish: "flat", cell: 64 });
-      const wrote = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "flat", icon_cell: 64, icon_ink: "#1b2440", icon_colors: { coin: { base: "#3A86FF" } } }));
+      const plain = renderIconAtlas({ icons, finish: "pack", cell: 64 });
+      const wrote = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "pack", icon_cell: 64, icon_ink: "#1b2440", icon_colors: { skull: { base: "#3A86FF" } } }));
       assert.equal(wrote.isError, false, wrote.summary);
       const manifest = JSON.parse(readFileSync(join(dir, "assets/ui/icons/icons.json"), "utf8")) as IconAtlasManifest;
-      assert.deepEqual(manifest.palette, { ink: "#1B2440", colors: { coin: { base: "#3A86FF" } } });
-      const painted = renderIconAtlas({ icons, finish: "flat", cell: 64, ink: "#1B2440", colors: { coin: { base: "#3A86FF" } } });
+      assert.deepEqual(manifest.palette, { ink: "#1B2440", colors: { skull: { base: "#3A86FF" } } });
+      const painted = renderIconAtlas({ icons, finish: "pack", cell: 64, ink: "#1B2440", colors: { skull: { base: "#3A86FF" } } });
       assert.equal(manifest.pixels, painted.manifest.pixels, "the manifest describes the image on disk");
       const before = plain.png;
       const after = readFileSync(join(dir, "assets/ui/icons/icons.png"));
-      assert.notEqual(cellBytes(after, manifest, "coin"), cellBytes(before, plain.manifest, "coin"), "coin repainted");
+      assert.notEqual(cellBytes(after, manifest, "skull"), cellBytes(before, plain.manifest, "skull"), "skull repainted");
       assert.equal(cellBytes(after, manifest, "gem"), cellBytes(before, plain.manifest, "gem"), "gem untouched");
-      assert.notEqual(cellBytes(after, manifest, "plus"), cellBytes(before, plain.manifest, "plus"), "system icon in the ink");
+      assert.notEqual(cellBytes(after, manifest, "menu"), cellBytes(before, plain.manifest, "menu"), "system icon in the ink");
 
       // The next render with no palette arguments keeps the recorded one: same pixels.
       const again = parseResult(await call("gui_build", { mode: "icons", write: true, icons }));
       assert.equal(again.isError, false, again.summary);
-      assert.deepEqual(again.data.palette, { ink: "#1B2440", colors: { coin: { base: "#3A86FF" } }, source: { ink: "manifest", colors: "manifest" } });
+      assert.deepEqual(again.data.palette, { ink: "#1B2440", colors: { skull: { base: "#3A86FF" } }, source: { ink: "manifest", colors: "manifest" } });
       assert.equal(JSON.parse(readFileSync(join(dir, "assets/ui/icons/icons.json"), "utf8")).pixels, manifest.pixels);
       // icon_colors {} clears the per-icon colours; the ink stays.
       const cleared = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_colors: {} }));
@@ -182,27 +157,27 @@ describe("gui_build mode=icons palette", () => {
     try {
       const call = callIn(dir);
       mkdirSync(join(dir, "assets/ui"), { recursive: true });
-      writeFileSync(join(dir, "assets/ui/style.json"), JSON.stringify({ theme: { base: "simulator" }, icon_palette: { colors: { coin: { base: "#2EC27E" } } } }));
-      const first = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "flat", icon_cell: 64 }));
-      assert.deepEqual(first.data.palette, { ink: "#FFFFFF", colors: { coin: { base: "#2EC27E" } }, source: { ink: "default", colors: "style" } });
+      writeFileSync(join(dir, "assets/ui/style.json"), JSON.stringify({ theme: { base: "simulator" }, icon_palette: { colors: { skull: { base: "#2EC27E" } } } }));
+      const first = parseResult(await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "pack", icon_cell: 64 }));
+      assert.deepEqual(first.data.palette, { ink: "#FFFFFF", colors: { skull: { base: "#2EC27E" } }, source: { ink: "default", colors: "style" } });
       await call("gui_build", { mode: "icons", atlas_image: "4242", write: true });
 
       const same = parseResult(await call("gui_build", { mode: "icons", icons }));
       assert.equal((same.data.plan as { upload: string }).upload, "kept", "unchanged palette: same pixels, upload kept");
-      const unused = parseResult(await call("gui_build", { mode: "icons", icons, icon_colors: { coin: { base: "#2EC27E" }, gem: { accent: "#000000" }, plus: { accent: "#000000" } } }));
+      const unused = parseResult(await call("gui_build", { mode: "icons", icons, icon_colors: { skull: { base: "#2EC27E" }, gem: { accent: "#000000" }, menu: { accent: "#000000" } } }));
       assert.equal((unused.data.plan as { upload: string }).upload, "kept", "an override with no effect keeps the pixels");
       const notes = unused.data.palette_notes as string[];
-      assert.ok(notes.some((n) => /plus.*accent/.test(n)) && notes.some((n) => /gem.*accent/.test(n)), JSON.stringify(notes));
-      const changed = parseResult(await call("gui_build", { mode: "icons", icons, icon_colors: { coin: { base: "#E63946" } } }));
+      assert.ok(notes.some((n) => /menu.*accent/.test(n)) && notes.some((n) => /gem.*accent/.test(n)), JSON.stringify(notes));
+      const changed = parseResult(await call("gui_build", { mode: "icons", icons, icon_colors: { skull: { base: "#E63946" } } }));
       assert.equal((changed.data.plan as { upload: string; dropped_image?: string }).upload, "needed");
       assert.equal((changed.data.plan as { dropped_image?: string }).dropped_image, "rbxassetid://4242");
       assert.equal((changed.data.palette as { source: { colors: string } }).source.colors, "args");
       // Arguments are one render's override: the manifest records them, but the style spec wins again next time.
-      await call("gui_build", { mode: "icons", write: true, icons, icon_colors: { coin: { base: "#E63946" } } });
+      await call("gui_build", { mode: "icons", write: true, icons, icon_colors: { skull: { base: "#E63946" } } });
       const recorded = JSON.parse(readFileSync(join(dir, "assets/ui/icons/icons.json"), "utf8")) as IconAtlasManifest;
-      assert.deepEqual(recorded.palette?.colors, { coin: { base: "#E63946" } });
+      assert.deepEqual(recorded.palette?.colors, { skull: { base: "#E63946" } });
       const back = parseResult(await call("gui_build", { mode: "icons", icons }));
-      assert.deepEqual(back.data.palette, { ink: "#FFFFFF", colors: { coin: { base: "#2EC27E" } }, source: { ink: "manifest", colors: "style" } });
+      assert.deepEqual(back.data.palette, { ink: "#FFFFFF", colors: { skull: { base: "#2EC27E" } }, source: { ink: "manifest", colors: "style" } });
       assert.equal((back.data.plan as { upload: string }).upload, "needed", "back to the style's colours: new pixels");
     } finally {
       cleanup(dir);
@@ -244,7 +219,7 @@ describe("gui_build mode=icons palette", () => {
     try {
       const call = callIn(dir);
       const path = join(dir, "assets/ui/icons/icons.json");
-      await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "flat", icon_cell: 64 });
+      await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "pack", icon_cell: 64 });
       const mixed = parseResult(await call("gui_build", { mode: "icons", atlas_image: "77", icon_ink: "#000000", write: true }));
       assert.equal(mixed.isError, true);
       assert.match(mixed.summary, /atlas_image only records an upload/);
@@ -259,13 +234,13 @@ describe("gui_build mode=icons palette", () => {
   });
 
   it("renders the same bytes for the same palette, and reads manifests written before palettes existed", async () => {
-    const a = renderIconAtlas({ icons, finish: "sticker", cell: 64, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
-    const b = renderIconAtlas({ icons, finish: "sticker", cell: 64, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
+    const a = renderIconAtlas({ icons, finish: "pack", cell: 64, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
+    const b = renderIconAtlas({ icons, finish: "pack", cell: 64, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
     assert.equal(sha256(a.png), sha256(b.png));
     const dir = copyFixture("native-basic");
     try {
       const call = callIn(dir);
-      await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "flat", icon_cell: 64 });
+      await call("gui_build", { mode: "icons", write: true, icons, icon_finish: "pack", icon_cell: 64 });
       const path = join(dir, "assets/ui/icons/icons.json");
       const { palette: _drop, ...old } = JSON.parse(readFileSync(path, "utf8")) as IconAtlasManifest;
       writeFileSync(path, JSON.stringify({ ...old, image: "rbxassetid://99" }));

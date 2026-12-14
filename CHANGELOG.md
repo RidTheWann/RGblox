@@ -6,6 +6,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## 0.7.0 (2026-12-14)
 
+- **One icon finish, `pack`, and four recoloured icons** ([ADR-047](docs/adr/ADR-047-pack-is-the-only-icon-finish.md)):
+  the icon atlas is drawn only in the `pack` finish. The nine older finishes (`3d`, `chunky`, `outlined`, `shaded`,
+  `flat`, `sticker`, `silhouette`, `duotone`, `render`) and their code are removed, and `icon_finish` accepts only
+  `pack`. An atlas recorded in an old finish is still read and shown, and rendering it again draws it in `pack` (one
+  new upload). `cart` is now red, `play` white like `pause`, and `refresh` and `swap` have a red top arrow and a white
+  bottom arrow. Every other icon's pixels are unchanged, and the tool list is 391 bytes smaller.
 - **Release notes when a tag is pushed** ([ADR-046](docs/adr/ADR-046-changelog-on-tag.md)): pushing a `v*` tag runs
   `.github/workflows/release.yml`. It creates the GitHub release with the version's `CHANGELOG.md` section (or its
   `Unreleased` entries), links pointed at the tag, the commits since the previous tag and a compare link. If

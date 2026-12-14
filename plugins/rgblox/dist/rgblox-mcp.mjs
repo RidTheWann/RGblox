@@ -3210,28 +3210,28 @@ var require_utils = __commonJS({
         if (left.length === 1 && left[0] === "") left.length = 0;
         if (right.length === 1 && right[0] === "") right.length = 0;
       }
-      const parts2 = left.concat(right);
+      const parts = left.concat(right);
       let hextetCount = 0;
-      for (let i = 0; i < parts2.length; i++) {
-        const part = parts2[i];
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
         if (part === "") return void 0;
         if (part.indexOf(".") !== -1) {
-          if (i !== parts2.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
+          if (i !== parts.length - 1 || compression !== -1 && right.length === 0 || !isIPv4(part)) return void 0;
           hextetCount += 2;
           continue;
         }
         if (!isHextet(part)) return void 0;
-        parts2[i] = parseInt(part, 16).toString(16);
+        parts[i] = parseInt(part, 16).toString(16);
         hextetCount++;
       }
       if (compression === -1) {
         if (hextetCount !== 8) return void 0;
-        return compressIPv6ZeroRun(parts2);
+        return compressIPv6ZeroRun(parts);
       }
       if (hextetCount >= 8) return void 0;
-      const expanded = parts2.slice(0, left.length);
+      const expanded = parts.slice(0, left.length);
       for (let i = hextetCount; i < 8; i++) expanded.push("0");
-      for (let i = left.length; i < parts2.length; i++) expanded.push(parts2[i]);
+      for (let i = left.length; i < parts.length; i++) expanded.push(parts[i]);
       return compressIPv6ZeroRun(expanded);
     }
     function normalizeIPv6(host) {
@@ -10089,9 +10089,9 @@ var ZodObject = class _ZodObject extends ZodType {
   _getCached() {
     if (this._cached !== null)
       return this._cached;
-    const shape2 = this._def.shape();
-    const keys = util.objectKeys(shape2);
-    this._cached = { shape: shape2, keys };
+    const shape = this._def.shape();
+    const keys = util.objectKeys(shape);
+    this._cached = { shape, keys };
     return this._cached;
   }
   _parse(input2) {
@@ -10106,7 +10106,7 @@ var ZodObject = class _ZodObject extends ZodType {
       return INVALID;
     }
     const { status, ctx } = this._processInputParams(input2);
-    const { shape: shape2, keys: shapeKeys } = this._getCached();
+    const { shape, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
       for (const key in ctx.data) {
@@ -10117,7 +10117,7 @@ var ZodObject = class _ZodObject extends ZodType {
     }
     const pairs = [];
     for (const key of shapeKeys) {
-      const keyValidator = shape2[key];
+      const keyValidator = shape[key];
       const value = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
@@ -10323,27 +10323,27 @@ var ZodObject = class _ZodObject extends ZodType {
     });
   }
   pick(mask) {
-    const shape2 = {};
+    const shape = {};
     for (const key of util.objectKeys(mask)) {
       if (mask[key] && this.shape[key]) {
-        shape2[key] = this.shape[key];
+        shape[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape2
+      shape: () => shape
     });
   }
   omit(mask) {
-    const shape2 = {};
+    const shape = {};
     for (const key of util.objectKeys(this.shape)) {
       if (!mask[key]) {
-        shape2[key] = this.shape[key];
+        shape[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape2
+      shape: () => shape
     });
   }
   /**
@@ -10390,27 +10390,27 @@ var ZodObject = class _ZodObject extends ZodType {
     return createZodEnum(util.objectKeys(this.shape));
   }
 };
-ZodObject.create = (shape2, params) => {
+ZodObject.create = (shape, params) => {
   return new ZodObject({
-    shape: () => shape2,
+    shape: () => shape,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.strictCreate = (shape2, params) => {
+ZodObject.strictCreate = (shape, params) => {
   return new ZodObject({
-    shape: () => shape2,
+    shape: () => shape,
     unknownKeys: "strict",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.lazycreate = (shape2, params) => {
+ZodObject.lazycreate = (shape, params) => {
   return new ZodObject({
-    shape: shape2,
+    shape,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
@@ -12469,9 +12469,9 @@ function stringifyPrimitive(value) {
     return `"${value}"`;
   return `${value}`;
 }
-function optionalKeys(shape2) {
-  return Object.keys(shape2).filter((k) => {
-    return shape2[k]._zod.optin !== void 0 && shape2[k]._zod.optout === "optional";
+function optionalKeys(shape) {
+  return Object.keys(shape).filter((k) => {
+    return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
   });
 }
 var NUMBER_FORMAT_RANGES = /* @__PURE__ */ (() => ({
@@ -12520,33 +12520,33 @@ function omit(schema, mask) {
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function extend(schema, shape2) {
-  if (!isPlainObject(shape2)) {
+function extend(schema, shape) {
+  if (!isPlainObject(shape)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const checks = schema._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = sourceShape(schema);
-    for (const key of Reflect.ownKeys(shape2)) {
+    for (const key of Reflect.ownKeys(shape)) {
       if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
 }
-function extended(schema, shape2) {
+function extended(schema, shape) {
   const newShape = {};
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
-  mirrorProps(newShape, shape2);
+  mirrorProps(newShape, shape);
   return newShape;
 }
-function safeExtend(schema, shape2) {
-  if (!isPlainObject(shape2)) {
+function safeExtend(schema, shape) {
+  if (!isPlainObject(shape)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
-  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
+  return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
 }
 function merge(a, b) {
   if (!b?._zod?.def) {
@@ -14428,10 +14428,10 @@ var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 function isValidCIDRv6(value) {
-  const parts2 = value.split("/");
-  if (parts2.length !== 2)
+  const parts = value.split("/");
+  if (parts.length !== 2)
     return false;
-  const [address, prefix] = parts2;
+  const [address, prefix] = parts;
   if (!prefix)
     return false;
   const prefixNum = Number(prefix);
@@ -14994,10 +14994,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   }
   const _normalized = cached(() => normalizeDef(def));
   defineLazyInternal(inst, "propValues", (zod) => {
-    const shape2 = zod.def.shape;
+    const shape = zod.def.shape;
     const propValues = {};
-    for (const key in shape2) {
-      const field = shape2[key]._zod;
+    for (const key in shape) {
+      const field = shape[key]._zod;
       if (field.values) {
         if (!Object.prototype.hasOwnProperty.call(propValues, key)) {
           assignProp(propValues, key, /* @__PURE__ */ new Set());
@@ -15029,7 +15029,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     payload.value = memo3 ? memo3.alloc(inst, payload, {}, ctx) : {};
     const proms = [];
-    const shape2 = value.shape;
+    const shape = value.shape;
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
     for (const key of value.allKeys) {
@@ -15040,7 +15040,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
       }
       if (key === "__proto__")
         continue;
-      const el = shape2[key];
+      const el = shape[key];
       const optin = el._zod.optin;
       const optout = el._zod.optout;
       const r = el._zod.run({ value: input2[key], issues: [] }, ctx);
@@ -15061,10 +15061,10 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   const superParse = inst._zod.parse;
   const _normalized = cached(() => normalizeDef(def));
   const memo3 = globalConfig.memoizer;
-  const generateFastpass = (shape2) => {
+  const generateFastpass = (shape) => {
     const normalized = _normalized.value;
     const syms = normalized.symbolKeys;
-    const doc = new Doc(["payload", "ctx"], { shape: shape2, inst, memo: memo3, syms });
+    const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo3, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     const prefixStr = (id, k) => `
           let ${id}_ab = false;
@@ -15091,7 +15091,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const id = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
-      const schema = shape2[key];
+      const schema = shape[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
@@ -15306,8 +15306,8 @@ var $ZodXor = /* @__PURE__ */ $constructor("$ZodXor", (inst, def) => {
     });
   };
 });
-function getDiscriminatedOption(union4, value) {
-  const internals = union4._zod;
+function getDiscriminatedOption(union3, value) {
+  const internals = union3._zod;
   let map2 = internals.bag.optionsMap;
   if (!map2) {
     map2 = discriminatorMap(internals.def);
@@ -16530,7 +16530,7 @@ function isRecursive(inst, stack, resolve13) {
         result = answer;
     }
   };
-  const shape2 = (sh, spread) => {
+  const shape = (sh, spread) => {
     let answer = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
@@ -16551,7 +16551,7 @@ function isRecursive(inst, stack, resolve13) {
   switch (kind) {
     case "object": {
       const raw = rawShape(def);
-      merge3(raw ? shape2(raw, true) : ASSUMED);
+      merge3(raw ? shape(raw, true) : ASSUMED);
       check2(def.catchall);
       break;
     }
@@ -24762,12 +24762,12 @@ function generatePropertiesChecks(doc, ctx, def, accessor) {
     throw new ZodCompileUnsupportedError(`check with a custom "when" condition`);
   }
   doc.write(`if (${accessor} == null) return INVALID;`);
-  const shape2 = def.shape;
-  for (const key of Reflect.ownKeys(shape2)) {
+  const shape = def.shape;
+  for (const key of Reflect.ownKeys(shape)) {
     const keyExpr = typeof key === "symbol" ? addConstant(ctx, key) : esc(key);
     const inputVar = newVar(ctx);
     doc.write(`const ${inputVar} = ${accessor}[${keyExpr}];`);
-    compileChild(doc, ctx, shape2[key], inputVar, false);
+    compileChild(doc, ctx, shape[key], inputVar, false);
   }
 }
 function generatePropertyCheck(doc, ctx, def, accessor) {
@@ -25149,13 +25149,13 @@ function generateDateCheck(doc, accessor) {
 function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
   doc.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
-  const shape2 = def.shape;
-  const keys = Object.keys(shape2);
-  const symbolKeys = Object.getOwnPropertySymbols(shape2);
+  const shape = def.shape;
+  const keys = Object.keys(shape);
+  const symbolKeys = Object.getOwnPropertySymbols(shape);
   const allKeys = symbolKeys.length ? [...keys, ...symbolKeys] : keys;
   const keyExpr = (k) => typeof k === "symbol" ? addConstant(ctx, k) : esc(k);
   const propKey = (k) => typeof k === "symbol" ? `[${keyExpr(k)}]` : esc(k);
-  const propShape = shape2;
+  const propShape = shape;
   if (keys.includes("__proto__")) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
@@ -26662,10 +26662,10 @@ function _property(property, schema, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _properties(shape2, params) {
+function _properties(shape, params) {
   return new $ZodCheckProperties({
     check: "properties",
-    shape: shape2,
+    shape,
     ...normalizeParams(params)
   });
 }
@@ -26888,10 +26888,10 @@ function _readonly(Class2, innerType) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _templateLiteral(Class2, parts2, params) {
+function _templateLiteral(Class2, parts, params) {
   return new Class2({
     type: "template_literal",
-    parts: parts2,
+    parts,
     ...normalizeParams(params)
   });
 }
@@ -26911,13 +26911,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm7 = normalizeParams(_params);
-  norm7.abort ?? (norm7.abort = true);
+  const norm6 = normalizeParams(_params);
+  norm6.abort ?? (norm6.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm7
+    ...norm6
   });
   return schema;
 }
@@ -27304,15 +27304,15 @@ function foldObjects(members2) {
     for (const key in object3.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
-      const parts2 = [];
+      const parts = [];
       for (const other of objects) {
         const part = other.properties?.[key] ?? undeclaredConstraint(other);
         if (part === null || part === void 0)
           continue;
-        if (!parts2.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
-          parts2.push(part);
+        if (!parts.some((seen) => JSON.stringify(seen) === JSON.stringify(part)))
+          parts.push(part);
       }
-      const merged = parts2.length === 1 ? parts2[0] : foldObjects(parts2) ?? { allOf: parts2 };
+      const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
       assignProp(properties, key, merged);
     }
     for (const key of object3.required ?? [])
@@ -27349,12 +27349,12 @@ function foldIntersection(json2) {
   if (!unions.length) {
     folded = foldObjects(allOf);
   } else {
-    const union4 = unions[0];
-    const keyword = UNION_KEYS.find((k) => Array.isArray(union4[k]));
-    if (Object.keys(union4).length !== 1)
+    const union3 = unions[0];
+    const keyword = UNION_KEYS.find((k) => Array.isArray(union3[k]));
+    if (Object.keys(union3).length !== 1)
       return;
-    const rest = allOf.filter((m) => m !== union4);
-    const branches = union4[keyword].map((branch) => foldObjects([...rest, branch]));
+    const rest = allOf.filter((m) => m !== union3);
+    const branches = union3[keyword].map((branch) => foldObjects([...rest, branch]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -27927,21 +27927,21 @@ function inputOptin(schema) {
 var objectProcessor = (schema, ctx, _json, params) => {
   const json2 = _json;
   const def = schema._zod.def;
-  const shape2 = def.shape;
-  const symbolKeys = Object.getOwnPropertySymbols(shape2);
+  const shape = def.shape;
+  const symbolKeys = Object.getOwnPropertySymbols(shape);
   if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
     return;
   }
   json2.type = "object";
   json2.properties = {};
-  for (const key in shape2) {
-    assignProp(json2.properties, key, processSchema(shape2[key], ctx, {
+  for (const key in shape) {
+    assignProp(json2.properties, key, processSchema(shape[key], ctx, {
       ...params,
       path: [...params.path, "properties", key]
     }));
   }
   const requiredKeys = [];
-  for (const key of Object.keys(shape2)) {
+  for (const key of Object.keys(shape)) {
     const field = def.shape[key];
     if (ctx.io === "input" ? inputOptin(field) === void 0 : field._zod.optout === void 0) {
       requiredKeys.push(key);
@@ -28475,10 +28475,10 @@ var ZodMiniObject = /* @__PURE__ */ $constructor("ZodMiniObject", (inst, def) =>
   installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
 });
 // @__NO_SIDE_EFFECTS__
-function object(shape2, params) {
+function object(shape, params) {
   const def = {
     type: "object",
-    shape: shape2 ?? {},
+    shape: shape ?? {},
     ...normalizeParams(params)
   };
   return new ZodMiniObject(def);
@@ -28644,16 +28644,16 @@ function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
 }
-function objectFromShape(shape2) {
-  const values = Object.values(shape2);
+function objectFromShape(shape) {
+  const values = Object.values(shape);
   if (values.length === 0)
     return object({});
   const allV4 = values.every(isZ4Schema);
   const allV3 = values.every((s) => !isZ4Schema(s));
   if (allV4)
-    return object(shape2);
+    return object(shape);
   if (allV3)
-    return objectType(shape2);
+    return objectType(shape);
   throw new Error("Mixed Zod versions detected in object shape.");
 }
 function safeParse2(schema, data) {
@@ -30147,8 +30147,8 @@ function array(element, params) {
   return _array(ZodArray2, element, params);
 }
 function keyof(schema) {
-  const shape2 = schema._zod.def.shape;
-  return _enum2(Object.keys(shape2));
+  const shape = schema._zod.def.shape;
+  return _enum2(Object.keys(shape));
 }
 var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   _ensureDefaultMemoizer();
@@ -30200,26 +30200,26 @@ var ZodObject2 = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
     return util_exports.required(ZodNonOptional, this, args[0]);
   }
 });
-function object2(shape2, params) {
+function object2(shape, params) {
   const def = {
     type: "object",
-    shape: shape2 ?? {},
+    shape: shape ?? {},
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject2(def);
 }
-function strictObject(shape2, params) {
+function strictObject(shape, params) {
   return new ZodObject2({
     type: "object",
-    shape: shape2,
+    shape,
     catchall: never(),
     ...util_exports.normalizeParams(params)
   });
 }
-function looseObject(shape2, params) {
+function looseObject(shape, params) {
   return new ZodObject2({
     type: "object",
-    shape: shape2,
+    shape,
     catchall: unknown(),
     ...util_exports.normalizeParams(params)
   });
@@ -30688,10 +30688,10 @@ var ZodTemplateLiteral = /* @__PURE__ */ $constructor("ZodTemplateLiteral", (ins
   ZodType2.init(inst, def);
   inst._zod.processJSONSchema = (ctx, json2, params) => templateLiteralProcessor(inst, ctx, json2, params);
 });
-function templateLiteral(parts2, params) {
+function templateLiteral(parts, params) {
   return new ZodTemplateLiteral({
     type: "template_literal",
-    parts: parts2,
+    parts,
     ...util_exports.normalizeParams(params)
   });
 }
@@ -30758,8 +30758,8 @@ var meta2 = meta;
 var ZodInstanceOf = /* @__PURE__ */ $constructor("ZodInstanceOf", (inst, def) => {
   ZodCustom.init(inst, def);
 }, {
-  properties(shape2, params) {
-    return this.check(_properties(shape2, params));
+  properties(shape, params) {
+    return this.check(_properties(shape, params));
   }
 });
 function _instanceof(cls, params = {}) {
@@ -31031,24 +31031,24 @@ function canonicalKey(value, seen) {
   seen.add(value);
   try {
     if (Array.isArray(value)) {
-      const parts3 = [];
+      const parts2 = [];
       for (const item of value) {
         const key = canonicalKey(item, seen);
         if (key === null)
           return null;
-        parts3.push(key);
+        parts2.push(key);
       }
-      return `a${parts3.length}:[${parts3.join(",")}]`;
+      return `a${parts2.length}:[${parts2.join(",")}]`;
     }
     const keys = Object.keys(value).sort();
-    const parts2 = [];
+    const parts = [];
     for (const k of keys) {
       const key = canonicalKey(value[k], seen);
       if (key === null)
         return null;
-      parts2.push(`${k.length}:${k}=${key}`);
+      parts.push(`${k.length}:${k}=${key}`);
     }
-    return `o${parts2.length}:{${parts2.join(",")}}`;
+    return `o${parts.length}:{${parts.join(",")}}`;
   } finally {
     seen.delete(value);
   }
@@ -31345,13 +31345,13 @@ function convertBaseSchema(schema, ctx) {
       break;
     }
     case "object": {
-      const shape2 = {};
+      const shape = {};
       const properties = schema.properties || {};
       const requiredSet = new Set(schema.required || []);
       const additionalSchema = typeof schema.additionalProperties === "object" ? convertSchema(schema.additionalProperties, ctx) : void 0;
       for (const [key, propSchema] of Object.entries(properties)) {
         const propZodSchema = convertSchema(propSchema, ctx);
-        assignProp(shape2, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
+        assignProp(shape, key, requiredSet.has(key) ? propZodSchema : propZodSchema.optional());
       }
       if (schema.patternProperties) {
         const patternProps = schema.patternProperties;
@@ -31363,8 +31363,8 @@ function convertBaseSchema(schema, ctx) {
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
         const schemasToIntersect = [];
-        if (Object.keys(shape2).length > 0) {
-          schemasToIntersect.push(z.object(shape2).passthrough());
+        if (Object.keys(shape).length > 0) {
+          schemasToIntersect.push(z.object(shape).passthrough());
         }
         schemasToIntersect.push(...looseRecords);
         if (schemasToIntersect.length === 0) {
@@ -31379,7 +31379,7 @@ function convertBaseSchema(schema, ctx) {
           zodSchema = result;
         }
         if (schema.additionalProperties === false) {
-          const propertyKeys = Object.keys(shape2);
+          const propertyKeys = Object.keys(shape);
           const patterns = patternKeys.map((p) => new RegExp(p));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
@@ -31404,7 +31404,7 @@ function convertBaseSchema(schema, ctx) {
           });
         }
       } else {
-        const objectSchema = z.object(shape2);
+        const objectSchema = z.object(shape);
         if (schema.additionalProperties === false) {
           zodSchema = objectSchema.strict();
         } else if (additionalSchema) {
@@ -34109,9 +34109,9 @@ function parseObjectDef(def, refs) {
     properties: {}
   };
   const required2 = [];
-  const shape2 = def.shape();
-  for (const propName in shape2) {
-    let propDef = shape2[propName];
+  const shape = def.shape();
+  for (const propName in shape) {
+    let propDef = shape[propName];
     if (propDef === void 0 || propDef._def === void 0) {
       continue;
     }
@@ -34497,8 +34497,8 @@ function toJsonSchemaCompat(schema, opts) {
   });
 }
 function getMethodLiteral(schema) {
-  const shape2 = getObjectShape(schema);
-  const methodSchema = shape2?.method;
+  const shape = getObjectShape(schema);
+  const methodSchema = shape?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -35870,8 +35870,8 @@ var Server = class extends Protocol {
    * Override request handler registration to enforce server-side validation for tools/call.
    */
   setRequestHandler(requestSchema, handler) {
-    const shape2 = getObjectShape(requestSchema);
-    const methodSchema = shape2?.method;
+    const shape = getObjectShape(requestSchema);
+    const methodSchema = shape?.method;
     if (!methodSchema) {
       throw new Error("Schema is missing a method literal");
     }
@@ -37067,10 +37067,10 @@ function getZodSchemaObject(schema) {
   return schema;
 }
 function promptArgumentsFromSchema(schema) {
-  const shape2 = getObjectShape(schema);
-  if (!shape2)
+  const shape = getObjectShape(schema);
+  if (!shape)
     return [];
-  return Object.entries(shape2).map(([name, field]) => {
+  return Object.entries(shape).map(([name, field]) => {
     const description = getSchemaDescription(field);
     const isOptional = isSchemaOptional(field);
     return {
@@ -37081,8 +37081,8 @@ function promptArgumentsFromSchema(schema) {
   });
 }
 function getMethodValue(schema) {
-  const shape2 = getObjectShape(schema);
-  const methodSchema = shape2?.method;
+  const shape = getObjectShape(schema);
+  const methodSchema = shape?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -38626,8 +38626,8 @@ var Client = class extends Protocol {
    * Override request handler registration to enforce client-side validation for elicitation.
    */
   setRequestHandler(requestSchema, handler) {
-    const shape2 = getObjectShape(requestSchema);
-    const methodSchema = shape2?.method;
+    const shape = getObjectShape(requestSchema);
+    const methodSchema = shape?.method;
     if (!methodSchema) {
       throw new Error("Schema is missing a method literal");
     }
@@ -41027,9 +41027,9 @@ function turnPts(pts, deg, c) {
   const [co, si] = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
   return pts.map(([x, y]) => [round3(c[0] + (x - c[0]) * co - (y - c[1]) * si), round3(c[1] + (x - c[0]) * si + (y - c[1]) * co)]);
 }
-function spiralArm(a0, sweep3 = 250, n2 = 28) {
+function spiralArm(a0, sweep2 = 250, n2 = 28) {
   const at2 = (t, side) => {
-    const a = (a0 + sweep3 * t) * Math.PI / 180;
+    const a = (a0 + sweep2 * t) * Math.PI / 180;
     const r = 1.6 + 7.4 * t + side * (1.9 * (1 - t) + 0.35);
     return [round3(12 + r * Math.cos(a)), round3(12 + r * Math.sin(a))];
   };
@@ -43010,7 +43010,7 @@ var PACK_DESIGNS = {
   "calculator": { "tilt": -6, "boxed": false, "layers": [["#8FA0CC", '<rect x="16" y="8" width="68" height="86" rx="10" transform="rotate(0 50 51)"/>', {}], ["#3CC84A", '<rect x="24" y="16" width="52" height="22" rx="5" transform="rotate(0 50 27)"/>', { "shade": false }], ["#F6F8FF", '<rect x="24" y="48" width="12" height="9" rx="3" transform="rotate(0 30 52.5)"/><rect x="42" y="48" width="12" height="9" rx="3" transform="rotate(0 48 52.5)"/><rect x="60" y="48" width="12" height="9" rx="3" transform="rotate(0 66 52.5)"/><rect x="24" y="62" width="12" height="9" rx="3" transform="rotate(0 30 66.5)"/><rect x="42" y="62" width="12" height="9" rx="3" transform="rotate(0 48 66.5)"/><rect x="60" y="62" width="12" height="9" rx="3" transform="rotate(0 66 66.5)"/><rect x="24" y="76" width="12" height="9" rx="3" transform="rotate(0 30 80.5)"/><rect x="42" y="76" width="12" height="9" rx="3" transform="rotate(0 48 80.5)"/><rect x="60" y="76" width="12" height="9" rx="3" transform="rotate(0 66 80.5)"/>', { "shade": false }]] },
   "calendar": { "tilt": 0, "boxed": false, "layers": [["#F6F8FF", '<rect x="12" y="16" width="76" height="76" rx="12" transform="rotate(0 50 54)"/>', {}], ["#EE3461", '<rect x="12" y="16" width="76" height="24" rx="12" transform="rotate(0 50 28)"/><rect x="12" y="28" width="76" height="12" rx="0" transform="rotate(0 50 34)"/>', { "shade": false }], ["#C9D2EC", '<rect x="24" y="46" width="13" height="10" rx="3" transform="rotate(0 30.5 51)"/><rect x="43" y="46" width="13" height="10" rx="3" transform="rotate(0 49.5 51)"/><rect x="62" y="46" width="13" height="10" rx="3" transform="rotate(0 68.5 51)"/><rect x="24" y="61" width="13" height="10" rx="3" transform="rotate(0 30.5 66)"/><rect x="43" y="61" width="13" height="10" rx="3" transform="rotate(0 49.5 66)"/><rect x="62" y="61" width="13" height="10" rx="3" transform="rotate(0 68.5 66)"/><rect x="24" y="76" width="13" height="10" rx="3" transform="rotate(0 30.5 81)"/><rect x="43" y="76" width="13" height="10" rx="3" transform="rotate(0 49.5 81)"/><rect x="62" y="76" width="13" height="10" rx="3" transform="rotate(0 68.5 81)"/>', { "shade": false }], ["#B6C0DA", '<rect x="28" y="6" width="10" height="20" rx="4" transform="rotate(0 33 16)"/><rect x="62" y="6" width="10" height="20" rx="4" transform="rotate(0 67 16)"/>', {}]] },
   "car": { "tilt": -6, "boxed": false, "layers": [["#6FD0FF", '<polygon points="28,46 36,24 66,24 76,46" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<rect x="6" y="44" width="88" height="30" rx="12" transform="rotate(0 50 59)"/>', {}], ["#3B4180", '<circle cx="28" cy="76" r="11"/><circle cx="72" cy="76" r="11"/>', {}], ["#FFBE1F", '<rect x="80" y="52" width="10" height="7" rx="3" transform="rotate(0 85 55.5)"/>', { "shade": false }]] },
-  "cart": { "tilt": -4, "boxed": false, "layers": [["#8FA0CC", '<path d="M6 18 H18 L28 64 H78" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FF8A1F", '<rect x="32" y="14" width="22" height="22" rx="4" transform="rotate(-8 43 25)"/>', {}], ["#2F8CFF", '<polygon points="20,30 88,30 80,62 28,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#6FD0FF", '<line x1="40" y1="38" x2="40" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="54" y1="38" x2="54" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="68" y1="38" x2="67" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>', { "shade": false }], ["#3B4180", '<circle cx="34" cy="80" r="9"/><circle cx="72" cy="80" r="9"/>', {}]] },
+  "cart": { "tilt": -4, "boxed": false, "layers": [["#8FA0CC", '<path d="M6 18 H18 L28 64 H78" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#FF8A1F", '<rect x="32" y="14" width="22" height="22" rx="4" transform="rotate(-8 43 25)"/>', {}], ["#EE3461", '<polygon points="20,30 88,30 80,62 28,62" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}], ["#FFC9D6", '<line x1="40" y1="38" x2="40" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="54" y1="38" x2="54" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="68" y1="38" x2="67" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>', { "shade": false }], ["#3B4180", '<circle cx="34" cy="80" r="9"/><circle cx="72" cy="80" r="9"/>', {}]] },
   "castle": { "tilt": -4, "boxed": false, "layers": [["#B6C0DA", '<rect x="14" y="40" width="72" height="50" rx="4" transform="rotate(0 50 65)"/>', {}], ["#B6C0DA", '<rect x="8" y="24" width="26" height="66" rx="4" transform="rotate(0 21 57)"/><rect x="66" y="24" width="26" height="66" rx="4" transform="rotate(0 79 57)"/><rect x="8" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 11.3333 20)"/><rect x="17.6667" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 21 20)"/><rect x="27.3333" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 30.6667 20)"/><rect x="66" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 69.3333 20)"/><rect x="75.6667" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 79 20)"/><rect x="85.3333" y="14" width="6.66667" height="12" rx="2" transform="rotate(0 88.6667 20)"/>', {}], ["#3B4180", '<path d="M40 90 V70 Q40 58 50 58 Q60 58 60 70 V90 Z"/>', { "shade": false }], ["#EE3461", '<polygon points="48,4 66,10 48,16"/>', { "shade": false }]] },
   "chat": { "tilt": -4, "boxed": false, "layers": [["#F6F8FF", '<rect x="8" y="14" width="84" height="58" rx="20" transform="rotate(0 50 43)"/><polygon points="22,64 40,64 18,88" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#2F8CFF", '<circle cx="30" cy="43" r="7"/><circle cx="50" cy="43" r="7"/><circle cx="70" cy="43" r="7"/>', { "shade": false }]] },
   "check": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<circle cx="50" cy="50" r="44"/>', {}], ["#EAF7EA", '<polygon points="22,52 34,41 44,51 68,27 80,39 44,74" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>', { "drop": "#1B7A2C", "shade": false }]] },
@@ -43065,12 +43065,12 @@ var PACK_DESIGNS = {
   "paint-brush": { "tilt": 0, "boxed": false, "layers": [["#DE9645", '<g transform="rotate(40 50 50)"><rect x="44" y="40" width="12" height="56" rx="5" transform="rotate(0 50 68)"/></g>', {}], ["#B6C0DA", '<g transform="rotate(40 50 50)"><rect x="41" y="30" width="18" height="14" rx="3" transform="rotate(0 50 37)"/></g>', {}], ["#FF63A8", '<g transform="rotate(40 50 50)"><path d="M41 30 Q40 10 50 2 Q60 10 59 30 Z"/></g>', {}]] },
   "palette": { "tilt": -8, "boxed": false, "layers": [["#FFF1D2", '<path d="M50 10 Q90 10 92 46 Q92 64 76 62 Q64 60 66 74 Q66 90 48 90 Q10 88 8 52 Q8 10 50 10 Z"/>', {}], ["#EE3461", '<circle cx="30" cy="36" r="7"/>', { "shade": false }], ["#2F8CFF", '<circle cx="50" cy="26" r="7"/>', { "shade": false }], ["#3CC84A", '<circle cx="72" cy="34" r="7"/>', { "shade": false }], ["#FFBE1F", '<circle cx="26" cy="60" r="7"/>', { "shade": false }]] },
   "party-popper": { "tilt": 0, "boxed": false, "layers": [["#9C5CFF", '<polygon points="12,90 34,34 66,66" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FFBE1F", '<polygon points="22,64 28,48 50,70 36,76"/>', { "shade": false }], ["#24D6C8", '<rect x="60" y="10" width="8" height="14" rx="3" transform="rotate(30 64 17)"/>', { "shade": false }], ["#FF63A8", '<circle cx="80" cy="30" r="6"/>', { "shade": false }], ["#FFBE1F", '<rect x="70" y="44" width="14" height="7" rx="3" transform="rotate(-20 77 47.5)"/>', { "shade": false }], ["#6FD0FF", '<circle cx="48" cy="14" r="5"/>', { "shade": false }], ["#3CC84A", '<rect x="84" y="58" width="7" height="12" rx="3" transform="rotate(20 87.5 64)"/>', { "shade": false }]] },
-  "play": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="26,14 84,50 26,86" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>', {}]] },
+  "play": { "tilt": 0, "boxed": false, "layers": [["#F6F8FF", '<polygon points="26,14 84,50 26,86" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>', {}]] },
   "plus": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="38,10 62,10 62,38 90,38 90,62 62,62 62,90 38,90 38,62 10,62 10,38 38,38" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', {}]] },
   "point": { "tilt": 0, "boxed": false, "layers": [["#F6F8FF", '<polygon points="20,8 78,52 52,56 66,84 54,90 40,62 22,78" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>', {}]] },
   "potion": { "tilt": -8, "boxed": false, "layers": [["#DE9645", '<rect x="40" y="4" width="20" height="14" rx="4" transform="rotate(0 50 11)"/>', {}], ["#C9EEFF", '<rect x="38" y="16" width="24" height="20" rx="4" transform="rotate(0 50 26)"/>', { "shade": false }], ["#9C5CFF", '<path d="M38 32 H62 Q90 50 82 76 Q76 94 50 94 Q24 94 18 76 Q10 50 38 32 Z"/>', {}]] },
   "rating": { "tilt": -12, "boxed": false, "layers": [["#FFBE1F", '<polygon points="50,8 62.3435,35.0106 91.8465,38.4033 69.9722,58.4894 75.8626,87.5967 50,73 24.1374,87.5967 30.0278,58.4894 8.15351,38.4033 37.6565,35.0106" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', { "bevel": 0.6 }]] },
-  "refresh": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<path d="M20 46 A30 30 0 0 1 72 28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="64,14 88,26 66,42" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#3CC84A", '<path d="M80 54 A30 30 0 0 1 28 72" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="36,86 12,74 34,58" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}]] },
+  "refresh": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<path d="M20 46 A30 30 0 0 1 72 28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="64,14 88,26 66,42" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}], ["#F6F8FF", '<path d="M80 54 A30 30 0 0 1 28 72" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><polygon points="36,86 12,74 34,58" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', {}]] },
   "rocket": { "tilt": 20, "boxed": false, "layers": [["#FF8A1F", '<path d="M40 80 Q50 100 60 80 Z"/>', {}], ["#EE3461", '<polygon points="30,58 16,80 36,74"/><polygon points="70,58 84,80 64,74"/>', {}], ["#F6F8FF", '<path d="M50 4 Q74 26 68 76 H32 Q26 26 50 4 Z"/>', {}], ["#EE3461", '<path d="M50 4 Q64 14 68 30 H32 Q36 14 50 4 Z"/>', { "shade": false }], ["#6FD0FF", '<circle cx="50" cy="46" r="10"/>', { "shade": false }]] },
   "ruby": { "tilt": -8, "boxed": false, "layers": [["#EE3461", '<polygon points="90,50 70,84.641 30,84.641 10,50 30,15.359 70,15.359" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FF7F96", '<polygon points="72,50 61,69.0526 39,69.0526 28,50 39,30.9474 61,30.9474"/>', { "shade": false }]] },
   "scissors": { "tilt": 0, "boxed": false, "layers": [["#B6C0DA", '<polygon points="46,60 76,6 84,12 56,64" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<path d="M30 64 A13 13 0 1 0 30.1 64 Z" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#B6C0DA", '<polygon points="54,60 24,6 16,12 44,64" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#EE3461", '<path d="M70 64 A13 13 0 1 1 69.9 64 Z" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>', {}], ["#3B4180", '<circle cx="50" cy="58" r="4"/>', { "shade": false }]] },
@@ -43084,7 +43084,7 @@ var PACK_DESIGNS = {
   "star": { "tilt": -12, "boxed": false, "layers": [["#FFBE1F", '<polygon points="50,8 62.3435,35.0106 91.8465,38.4033 69.9722,58.4894 75.8626,87.5967 50,73 24.1374,87.5967 30.0278,58.4894 8.15351,38.4033 37.6565,35.0106" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>', { "bevel": 0.6 }]] },
   "sticky-note": { "tilt": -6, "boxed": false, "layers": [["#FFBE1F", '<polygon points="12,12 88,12 88,66 66,88 12,88" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#FF8C1A", '<polygon points="88,66 66,66 66,88" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>', { "shade": false }], ["#FF8C1A", '<line x1="26" y1="34" x2="72" y2="34" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="26" y1="50" x2="72" y2="50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><line x1="26" y1="66" x2="52" y2="66" stroke="#fff" stroke-width="6" stroke-linecap="round"/>', { "shade": false }]] },
   "sun": { "tilt": -8, "boxed": false, "layers": [["#FF8A1F", '<g transform="rotate(0 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(45 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(90 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(135 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(180 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(225 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(270 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g><g transform="rotate(315 50 50)"><polygon points="44,12 56,12 50,2" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>', {}], ["#FFBE1F", '<circle cx="50" cy="50" r="28"/>', {}]] },
-  "swap": { "tilt": 0, "boxed": false, "layers": [["#3CC84A", '<polygon points="10,28 60,28 60,14 88,34 60,54 60,40 10,40" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#2F8CFF", '<polygon points="90,66 40,66 40,52 12,72 40,92 40,78 90,78" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] },
+  "swap": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<polygon points="10,28 60,28 60,14 88,34 60,54 60,40 10,40" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}], ["#F6F8FF", '<polygon points="90,66 40,66 40,52 12,72 40,92 40,78 90,78" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] },
   "sword": { "tilt": 0, "boxed": false, "layers": [["#6FD0FF", '<g transform="rotate(45 50 50)"><polygon points="43,62 43,12 50,2 57,12 57,62" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>', {}], ["#FFBE1F", '<g transform="rotate(45 50 50)"><rect x="30" y="60" width="40" height="10" rx="4" transform="rotate(0 50 65)"/></g>', {}], ["#DE9645", '<g transform="rotate(45 50 50)"><rect x="45" y="68" width="10" height="20" rx="3" transform="rotate(0 50 78)"/></g>', {}], ["#FFBE1F", '<g transform="rotate(45 50 50)"><circle cx="50" cy="92" r="6"/></g>', {}]] },
   "target": { "tilt": 0, "boxed": false, "layers": [["#EE3461", '<circle cx="50" cy="50" r="42"/>', {}], ["#F6F8FF", '<circle cx="50" cy="50" r="30"/>', { "shade": false }], ["#EE3461", '<circle cx="50" cy="50" r="19"/>', { "shade": false }], ["#F6F8FF", '<circle cx="50" cy="50" r="8"/>', { "shade": false }]] },
   "team": { "tilt": 0, "boxed": false, "layers": [["#FF8A1F", '<rect x="42" y="10" width="46" height="46" rx="14.72" transform="rotate(0 65 33)"/>', {}], ["#1A1B3D", '<ellipse cx="57.64" cy="31.62" rx="5.06" ry="6.325" transform="rotate(0 57.64 31.62)"/><ellipse cx="72.36" cy="31.62" rx="5.06" ry="6.325" transform="rotate(0 72.36 31.62)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="56.26" cy="29.32" r="2.1252"/><circle cx="70.98" cy="29.32" r="2.1252"/>', { "shade": false }], ["#1A1B3D", '<path d="M60.4 41.28 Q65 45.42 69.6 41.28" fill="none" stroke="#fff" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FFCF3A", '<rect x="10" y="36" width="52" height="52" rx="16.64" transform="rotate(0 36 62)"/>', {}], ["#1A1B3D", '<ellipse cx="27.68" cy="60.44" rx="5.72" ry="7.15" transform="rotate(0 27.68 60.44)"/><ellipse cx="44.32" cy="60.44" rx="5.72" ry="7.15" transform="rotate(0 44.32 60.44)"/>', { "shade": false }], ["#F6F8FF", '<circle cx="26.12" cy="57.84" r="2.4024"/><circle cx="42.76" cy="57.84" r="2.4024"/>', { "shade": false }], ["#1A1B3D", '<path d="M30.8 71.36 Q36 76.04 41.2 71.36" fill="none" stroke="#fff" stroke-width="3.12" stroke-linecap="round" stroke-linejoin="round"/>', { "shade": false }], ["#FF8FA8", '<ellipse cx="20.4" cy="69.28" rx="3.64" ry="2.34" transform="rotate(0 20.4 69.28)"/><ellipse cx="51.6" cy="69.28" rx="3.64" ry="2.34" transform="rotate(0 51.6 69.28)"/>', { "shade": false }]] },
@@ -43105,9 +43105,6 @@ import { deflateSync } from "node:zlib";
 var SUBROWS = 64;
 function checkSize(w, h) {
   if (!Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0) throw new RangeError(`invalid size ${w}x${h}`);
-}
-function sameSize(a, b) {
-  if (a.w !== b.w || a.h !== b.h) throw new RangeError(`mask sizes differ: ${a.w}x${a.h} vs ${b.w}x${b.h}`);
 }
 function clamp01(v) {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
@@ -43235,70 +43232,6 @@ function fillContours(w, h, contours) {
   if (rowStarted >= 0) flushRow(rowStarted);
   return out;
 }
-function cutMask(a, b) {
-  sameSize(a, b);
-  const out = newMask(a.w, a.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = a.a[i] * (1 - b.a[i]);
-  return out;
-}
-function dilateMask(m, radius) {
-  const out = copyMask(m);
-  if (!(radius > 0)) return out;
-  const reach = Math.ceil(radius + 1);
-  const offX = [];
-  const offY = [];
-  const offK = [];
-  for (let dy = -reach; dy <= reach; dy++) {
-    for (let dx = -reach; dx <= reach; dx++) {
-      const k = radius - Math.hypot(dx, dy);
-      if (k <= -1) continue;
-      offX.push(dx);
-      offY.push(dy);
-      offK.push(k);
-    }
-  }
-  const { w, h } = m;
-  const full = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m.a[y * w + x] >= 1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const v = m.a[y * w + x];
-      if (v <= 0) continue;
-      if (v >= 1 && full(x - 1, y - 1) && full(x, y - 1) && full(x + 1, y - 1) && full(x - 1, y) && full(x + 1, y) && full(x - 1, y + 1) && full(x, y + 1) && full(x + 1, y + 1)) continue;
-      for (let k = 0; k < offK.length; k++) {
-        const qx = x + offX[k];
-        const qy = y + offY[k];
-        if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
-        const nv = Math.min(1, v + offK[k]);
-        const q = qy * w + qx;
-        if (nv > out.a[q]) out.a[q] = nv;
-      }
-    }
-  }
-  return out;
-}
-function erodeMask(m, radius) {
-  if (!(radius > 0)) return copyMask(m);
-  const outside = newMask(m.w, m.h);
-  for (let i = 0; i < outside.a.length; i++) outside.a[i] = 1 - clamp01(m.a[i]);
-  const grown = dilateMask(outside, radius);
-  const out = newMask(m.w, m.h);
-  for (let i = 0; i < out.a.length; i++) out.a[i] = clamp01(1 - grown.a[i]);
-  return out;
-}
-function shiftMask(m, dx, dy) {
-  const out = newMask(m.w, m.h);
-  const sx = Math.round(dx);
-  const sy = Math.round(dy);
-  const { w, h } = m;
-  const x0 = Math.max(0, sx);
-  const x1 = Math.min(w, w + sx);
-  if (x1 <= x0) return out;
-  for (let y = Math.max(0, sy); y < Math.min(h, h + sy); y++) {
-    const src = (y - sy) * w;
-    out.a.set(m.a.subarray(src + x0 - sx, src + x1 - sx), y * w + x0);
-  }
-  return out;
-}
 function gaussBoxes(sigma) {
   const n2 = 3;
   const ideal = Math.sqrt(12 * sigma * sigma / n2 + 1);
@@ -43308,10 +43241,6 @@ function gaussBoxes(sigma) {
   const mIdeal = (12 * sigma * sigma - n2 * lo * lo - 4 * n2 * lo - 3 * n2) / (-4 * lo - 4);
   const m = Math.round(mIdeal);
   return Array.from({ length: n2 }, (_, i) => i < m ? lo : hi);
-}
-function blurReach(radius) {
-  if (!(radius > 0)) return 0;
-  return gaussBoxes(radius).reduce((sum, size) => sum + Math.max(0, (size - 1) / 2), 0);
 }
 function boxLine(src, off, step, len3, r, line) {
   for (let i = 0; i < len3; i++) line[i] = src[off + i * step];
@@ -43342,60 +43271,6 @@ function blurMask(m, radius) {
 function newImage(w, h) {
   checkSize(w, h);
   return { w, h, px: new Float32Array(w * h * 4) };
-}
-function overlap(img, m, x0, y0, fn) {
-  const ox = Math.round(x0);
-  const oy = Math.round(y0);
-  const mxStart = Math.max(0, -ox);
-  const mxEnd = Math.min(m.w, img.w - ox);
-  const myStart = Math.max(0, -oy);
-  const myEnd = Math.min(m.h, img.h - oy);
-  for (let my = myStart; my < myEnd; my++) {
-    for (let mx = mxStart; mx < mxEnd; mx++) fn(my * m.w + mx, ((my + oy) * img.w + mx + ox) * 4);
-  }
-}
-function paintMask(img, m, color2, x0 = 0, y0 = 0) {
-  const r = clamp01(color2.r);
-  const g = clamp01(color2.g);
-  const b = clamp01(color2.b);
-  const alpha = clamp01(color2.a);
-  const px = img.px;
-  overlap(img, m, x0, y0, (mi, pi) => {
-    const c = clamp01(m.a[mi]) * alpha;
-    if (c <= 0) return;
-    const keep = 1 - c;
-    px[pi] = r * c + px[pi] * keep;
-    px[pi + 1] = g * c + px[pi + 1] * keep;
-    px[pi + 2] = b * c + px[pi + 2] * keep;
-    px[pi + 3] = c + px[pi + 3] * keep;
-  });
-}
-function paintAtop(img, m, color2, x0 = 0, y0 = 0) {
-  const r = clamp01(color2.r);
-  const g = clamp01(color2.g);
-  const b = clamp01(color2.b);
-  const alpha = clamp01(color2.a);
-  const px = img.px;
-  overlap(img, m, x0, y0, (mi, pi) => {
-    const c = clamp01(m.a[mi]) * alpha;
-    const below = px[pi + 3];
-    if (c <= 0 || below <= 0) return;
-    const keep = 1 - c;
-    px[pi] = r * c * below + px[pi] * keep;
-    px[pi + 1] = g * c * below + px[pi + 1] * keep;
-    px[pi + 2] = b * c * below + px[pi + 2] * keep;
-  });
-}
-function eraseMask(img, m, x0 = 0, y0 = 0) {
-  const px = img.px;
-  overlap(img, m, x0, y0, (mi, pi) => {
-    const keep = 1 - clamp01(m.a[mi]);
-    if (keep >= 1) return;
-    px[pi] = px[pi] * keep;
-    px[pi + 1] = px[pi + 1] * keep;
-    px[pi + 2] = px[pi + 2] * keep;
-    px[pi + 3] = px[pi + 3] * keep;
-  });
 }
 function toRgba8(img) {
   const n2 = img.w * img.h;
@@ -43526,35 +43401,35 @@ function polygonContour(points) {
   const out = points.map((p) => [p[0], p[1]]);
   return contourArea(out) < 0 ? out.reverse() : out;
 }
-function clipContour(c, rect3) {
-  const [rx, ry, rw, rh] = rect3;
+function clipContour(c, rect2) {
+  const [rx, ry, rw, rh] = rect2;
   const planes = [
     [0, 1, -rx],
     [0, -1, rx + rw],
     [1, 1, -ry],
     [1, -1, ry + rh]
   ];
-  let poly3 = c.slice();
+  let poly2 = c.slice();
   for (const [axis2, sign, off] of planes) {
-    if (poly3.length === 0) break;
-    const input2 = poly3;
-    poly3 = [];
+    if (poly2.length === 0) break;
+    const input2 = poly2;
+    poly2 = [];
     const side = (p) => sign * p[axis2] + off;
     let prev = input2[input2.length - 1];
     let ps = side(prev);
     for (const cur of input2) {
       const cs = side(cur);
       if (cs >= 0) {
-        if (ps < 0) poly3.push(cross(prev, cur, ps, cs));
-        poly3.push(cur);
+        if (ps < 0) poly2.push(cross(prev, cur, ps, cs));
+        poly2.push(cur);
       } else if (ps >= 0) {
-        poly3.push(cross(prev, cur, ps, cs));
+        poly2.push(cross(prev, cur, ps, cs));
       }
       prev = cur;
       ps = cs;
     }
   }
-  const out = dedupe(poly3);
+  const out = dedupe(poly2);
   return out.length < 3 ? [] : out;
 }
 function cross(p, q, ps, qs) {
@@ -43570,9 +43445,6 @@ function contourArea(c) {
     s += p[0] * q[1] - q[0] * p[1];
   }
   return s / 2;
-}
-function transformContour(c, scale2, dx, dy) {
-  return c.map((p) => [p[0] * scale2 + dx, p[1] * scale2 + dy]);
 }
 
 // src/core/icon-pack.ts
@@ -43614,7 +43486,7 @@ function parseTransform(text) {
   return m;
 }
 var CURVE_STEPS = 24;
-function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep3, x2, y2) {
+function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep2, x2, y2) {
   let rx = Math.abs(rxIn);
   let ry = Math.abs(ryIn);
   if (rx === 0 || ry === 0 || x1 === x2 && y1 === y2) return [[x2, y2]];
@@ -43632,7 +43504,7 @@ function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep3, x2, y2) {
   }
   const num3 = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
   const den = rx * rx * yp * yp + ry * ry * xp * xp;
-  const co = Math.sqrt(Math.max(0, num3 / den)) * (large === sweep3 ? -1 : 1);
+  const co = Math.sqrt(Math.max(0, num3 / den)) * (large === sweep2 ? -1 : 1);
   const cxp = co * rx * yp / ry;
   const cyp = -co * ry * xp / rx;
   const cx = cos * cxp - sin * cyp + (x1 + x2) / 2;
@@ -43642,8 +43514,8 @@ function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep3, x2, y2) {
   const uy = (yp - cyp) / ry;
   const t1 = angle(1, 0, ux, uy);
   let dt = angle(ux, uy, (-xp - cxp) / rx, (-yp - cyp) / ry);
-  if (!sweep3 && dt > 0) dt -= 2 * Math.PI;
-  if (sweep3 && dt < 0) dt += 2 * Math.PI;
+  if (!sweep2 && dt > 0) dt -= 2 * Math.PI;
+  if (sweep2 && dt < 0) dt += 2 * Math.PI;
   const n2 = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 48)));
   const out = [];
   for (let i = 1; i <= n2; i++) {
@@ -43723,9 +43595,9 @@ function pathPolylines(d) {
         break;
       }
       case "A": {
-        const [rx, ry, rot3, large, sweep3] = [num3(), num3(), num3(), num3(), num3()];
+        const [rx, ry, rot3, large, sweep2] = [num3(), num3(), num3(), num3(), num3()];
         const [ex, ey] = [num3() + ox, num3() + oy];
-        cur.pts.push(...arcPoints(x, y, rx, ry, rot3, large !== 0, sweep3 !== 0, ex, ey));
+        cur.pts.push(...arcPoints(x, y, rx, ry, rot3, large !== 0, sweep2 !== 0, ex, ey));
         x = ex;
         y = ey;
         break;
@@ -43884,10 +43756,10 @@ function gaussian(src, w, h, sigma) {
   for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
   return out;
 }
-function windowOf(box2, margin, size) {
-  const x0 = Math.max(0, box2.x0 - margin);
-  const y0 = Math.max(0, box2.y0 - margin);
-  return [x0, y0, Math.min(size, box2.x1 + margin) - x0, Math.min(size, box2.y1 + margin) - y0];
+function windowOf(box, margin, size) {
+  const x0 = Math.max(0, box.x0 - margin);
+  const y0 = Math.max(0, box.y0 - margin);
+  return [x0, y0, Math.min(size, box.x1 + margin) - x0, Math.min(size, box.y1 + margin) - y0];
 }
 function crop(a, size, win) {
   const [x0, y0, w, h] = win;
@@ -44008,8 +43880,8 @@ function layerMask(layer, view, size) {
     const p = raster(piece);
     for (let i = 0; i < m.length; i++) m[i] = m[i] + p[i] * (1 - m[i]);
   }
-  for (const cut3 of layer.cuts ?? []) {
-    const p = raster(cut3);
+  for (const cut of layer.cuts ?? []) {
+    const p = raster(cut);
     for (let i = 0; i < m.length; i++) m[i] = m[i] * (1 - p[i]);
   }
   return m;
@@ -44021,15 +43893,15 @@ function soften(a, w, h, r) {
   for (let i = 0; i < b.length; i++) b[i] = Math.round(b[i]) / 255;
   return b;
 }
-function bevelLayer(m, size, base, box2, width, k) {
+function bevelLayer(m, size, base, box, width, k) {
   const { shade: shade2, light } = tones(base);
-  const win = windowOf(box2, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
+  const win = windowOf(box, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
   const [, , w, h] = win;
   const mw = crop(m, size, win);
   const inside2 = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) inside2[i] = mw[i] > 0.5 ? 1 : 0;
   const d = distanceTransform(inside2, w, h);
-  const cap = Math.max(2, width * box2.size);
+  const cap = Math.max(2, width * box.size);
   for (let i = 0; i < d.length; i++) d[i] = Math.min(d[i], cap);
   const sm = gaussian(d, w, h, 6 * k);
   const lit = new Float32Array(w * h);
@@ -44062,15 +43934,15 @@ function bevelLayer(m, size, base, box2, width, k) {
   }
   return { rgb, win };
 }
-function sheen(col, m, size, base, box2, k) {
-  const win = windowOf(box2, Math.ceil(4 * k) + 2, size);
+function sheen(col, m, size, base, box, k) {
+  const win = windowOf(box, Math.ceil(4 * k) + 2, size);
   const [x0, y0, w, h] = win;
   const band = new Float32Array(w * h);
-  const cx = (box2.x0 + box2.x1) / 2;
-  const cy = (box2.y0 + box2.y1) / 2;
+  const cx = (box.x0 + box.x1) / 2;
+  const cy = (box.y0 + box.y1) / 2;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const u = (x0 + x - cx + (y0 + y - cy)) / box2.size;
+      const u = (x0 + x - cx + (y0 + y - cy)) / box.size;
       band[y * w + x] = u > -0.32 && u < -0.08 ? 1 : 0;
     }
   }
@@ -44087,8 +43959,8 @@ function sheen(col, m, size, base, box2, k) {
     }
   }
 }
-function erode(m, size, box2, px) {
-  const win = windowOf(box2, 2, size);
+function erode(m, size, box, px) {
+  const win = windowOf(box, 2, size);
   const [, , w, h] = win;
   const mw = crop(m, size, win);
   const feat = new Uint8Array(w * h);
@@ -44099,20 +43971,20 @@ function erode(m, size, box2, px) {
   paste(out, size, d, win);
   return out;
 }
-function glints(m, size, box2) {
-  const inner = erode(m, size, box2, box2.size * 0.035);
-  const g = Math.max(3, Math.trunc(box2.size * 0.09));
-  const g22 = Math.max(2, Math.trunc(box2.size * 0.04));
+function glints(m, size, box) {
+  const inner = erode(m, size, box, box.size * 0.035);
+  const g = Math.max(3, Math.trunc(box.size * 0.09));
+  const g2 = Math.max(2, Math.trunc(box.size * 0.04));
   const a = shift(inner, size, g, g);
-  const b = shift(inner, size, -g22, -g22);
+  const b = shift(inner, size, -g2, -g2);
   const out = new Float32Array(size * size);
-  const bw = Math.max(1, box2.x1 - box2.x0);
-  const bh = Math.max(1, box2.y1 - box2.y0);
+  const bw = Math.max(1, box.x1 - box.x0);
+  const bh = Math.max(1, box.y1 - box.y0);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = y * size + x;
       if (inner[i] <= 0) continue;
-      const diag = (x - box2.x0) / bw + (y - box2.y0) / bh;
+      const diag = (x - box.x0) / bw + (y - box.y0) / bh;
       const crest = inner[i] * (1 - a[i]) * Math.max(0, Math.min(1, (0.55 - diag) / 0.14));
       const tail = inner[i] * (1 - b[i]) * Math.max(0, Math.min(1, (diag - 1.52) / 0.1));
       out[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
@@ -44121,9 +43993,9 @@ function glints(m, size, box2) {
   return out;
 }
 function grow(m, size, px) {
-  const box2 = bbox(m, size);
-  if (!box2) return new Float32Array(m);
-  const win = windowOf(box2, Math.ceil(px) + 3, size);
+  const box = bbox(m, size);
+  if (!box) return new Float32Array(m);
+  const win = windowOf(box, Math.ceil(px) + 3, size);
   const [, , w, h] = win;
   const mw = crop(m, size, win);
   const feat = new Uint8Array(w * h);
@@ -44138,13 +44010,13 @@ function fitView(layers, size) {
   const u = size / VIEW[2];
   const at2 = [u, 0, 0, u, -VIEW[0] * u, -VIEW[1] * u];
   const all = layerMask({ color: "#FFFFFF", pieces: layers.flatMap((l) => l.pieces), opts: {} }, at2, size);
-  const box2 = bbox(all, size);
-  if (!box2) return [...VIEW];
+  const box = bbox(all, size);
+  if (!box) return [...VIEW];
   const outline = 6 * u;
-  const gx0 = VIEW[0] + (box2.x0 - 0.05 * box2.size) / u;
-  const gx1 = VIEW[0] + box2.x1 / u;
-  const gy0 = VIEW[1] + box2.y0 / u;
-  const gy1 = VIEW[1] + (box2.y1 + 0.065 * box2.size) / u;
+  const gx0 = VIEW[0] + (box.x0 - 0.05 * box.size) / u;
+  const gx1 = VIEW[0] + box.x1 / u;
+  const gy0 = VIEW[1] + box.y0 / u;
+  const gy1 = VIEW[1] + (box.y1 + 0.065 * box.size) / u;
   const side = Math.max(gx1 - gx0, gy1 - gy0) / (1 - 2 * (outline / size + 0.012));
   return [(gx0 + gx1) / 2 - side / 2, (gy0 + gy1) / 2 - side / 2, side];
 }
@@ -44165,11 +44037,11 @@ function renderPackWork(layers, cell) {
     const m = layerMask(layer, view, size);
     maxInto(total, m);
     const base = hsvTone(hexRgb(layer.color), 0, 1.05, 1.05);
-    const box2 = bbox(m, size);
-    if (!box2) continue;
+    const box = bbox(m, size);
+    if (!box) continue;
     const o = layer.opts;
     if (o.shade ?? true) {
-      const depth = (o.depth ?? 1) * SLAB * size * Math.min(1, 0.45 + box2.size / size);
+      const depth = (o.depth ?? 1) * SLAB * size * Math.min(1, 0.45 + box.size / size);
       if (depth >= 1) {
         const ext = new Float32Array(m);
         const steps = Math.max(4, Math.trunc(depth / 3));
@@ -44177,8 +44049,8 @@ function renderPackWork(layers, cell) {
           const t = depth * j / steps;
           const dx = pyRound(SLAB_DIR[0] * t);
           const dy = pyRound(SLAB_DIR[1] * t);
-          for (let y = Math.max(0, box2.y0 - 2 + dy, dy); y < Math.min(size, box2.y1 + 2 + dy, size + dy); y++) {
-            for (let x = Math.max(0, box2.x0 - 2 + dx, dx); x < Math.min(size, box2.x1 + 2 + dx, size + dx); x++) {
+          for (let y = Math.max(0, box.y0 - 2 + dy, dy); y < Math.min(size, box.y1 + 2 + dy, size + dy); y++) {
+            for (let x = Math.max(0, box.x0 - 2 + dx, dx); x < Math.min(size, box.x1 + 2 + dx, size + dx); x++) {
               const v = m[(y - dy) * size + x - dx];
               if (v > ext[y * size + x]) ext[y * size + x] = v;
             }
@@ -44188,13 +44060,13 @@ function renderPackWork(layers, cell) {
         over(canvas, hsvTone(shade2, warmShift(shade2, 0.015), 1.04, 0.93), ext);
         maxInto(total, ext);
       }
-      const col = bevelLayer(m, size, base, box2, o.bevel ?? 0.16, k);
-      if (o.sheen ?? true) sheen(col, m, size, base, box2, k);
+      const col = bevelLayer(m, size, base, box, o.bevel ?? 0.16, k);
+      if (o.sheen ?? true) sheen(col, m, size, base, box, k);
       over(canvas, col, m);
-      if (o.glint ?? true) over(canvas, [1, 1, 1], glints(m, size, box2));
+      if (o.glint ?? true) over(canvas, [1, 1, 1], glints(m, size, box));
     } else {
       if (o.drop !== void 0) {
-        const d = Math.max(2, Math.trunc(box2.size * 0.07));
+        const d = Math.max(2, Math.trunc(box.size * 0.07));
         over(canvas, hexRgb(o.drop), shift(m, size, Math.trunc(d * 0.5), d));
       }
       over(canvas, base, m);
@@ -44220,11 +44092,11 @@ function lanczos(x) {
   return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px);
 }
 function weights(out, from, span, inSize) {
-  const scale2 = span / out;
-  const support = 3 * Math.max(1, scale2);
-  const ss = 1 / Math.max(1, scale2);
+  const scale = span / out;
+  const support = 3 * Math.max(1, scale);
+  const ss = 1 / Math.max(1, scale);
   return Array.from({ length: out }, (_, i) => {
-    const center = from + (i + 0.5) * scale2;
+    const center = from + (i + 0.5) * scale;
     const start = Math.max(0, Math.floor(center - support + 0.5));
     const end = Math.min(inSize, Math.floor(center + support + 0.5));
     const w = new Float64Array(Math.max(0, end - start));
@@ -44394,8 +44266,8 @@ function flatPoly(m, pts, prim) {
   for (let i = 1; i + 1 < ids.length; i++) tri(m, ids[0], ids[i], ids[i + 1], prim);
 }
 var mid3 = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
-function chamferBox(m, at2, half, bevel2, mat, opts = {}) {
-  const b = Math.max(0, Math.min(bevel2, half[0] * 0.45, half[1] * 0.45, half[2] * 0.45));
+function chamferBox(m, at2, half, bevel, mat, opts = {}) {
+  const b = Math.max(0, Math.min(bevel, half[0] * 0.45, half[1] * 0.45, half[2] * 0.45));
   const [hx, hy, hz2] = half;
   const prim = addPrim(m, {
     mat,
@@ -44550,8 +44422,8 @@ function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
     }
   }
 }
-function earClip(poly3) {
-  const idx = poly3.map((_, i) => i);
+function earClip(poly2) {
+  const idx = poly2.map((_, i) => i);
   const out = [];
   const area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   const inside2 = (p, a, b, c) => area2(a, b, p) > 1e-12 && area2(b, c, p) > 1e-12 && area2(c, a, p) > 1e-12;
@@ -44560,9 +44432,9 @@ function earClip(poly3) {
     let clipped = false;
     for (let k = 0; k < idx.length; k++) {
       const i0 = idx[(k + idx.length - 1) % idx.length], i1 = idx[k], i2 = idx[(k + 1) % idx.length];
-      const a = poly3[i0], b = poly3[i1], c = poly3[i2];
+      const a = poly2[i0], b = poly2[i1], c = poly2[i2];
       if (area2(a, b, c) <= 1e-12) continue;
-      if (idx.some((j) => j !== i0 && j !== i1 && j !== i2 && inside2(poly3[j], a, b, c))) continue;
+      if (idx.some((j) => j !== i0 && j !== i1 && j !== i2 && inside2(poly2[j], a, b, c))) continue;
       out.push([i0, i1, i2]);
       idx.splice(k, 1);
       clipped = true;
@@ -44573,11 +44445,11 @@ function earClip(poly3) {
   if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
   return out;
 }
-function prismMesh(m, at2, poly3, hz2, mat, opts = {}) {
+function prismMesh(m, at2, poly2, hz2, mat, opts = {}) {
   const segDist = (x, y) => {
     let best = Infinity;
-    for (let i = 0; i < poly3.length; i++) {
-      const a = poly3[i], b = poly3[(i + 1) % poly3.length];
+    for (let i = 0; i < poly2.length; i++) {
+      const a = poly2[i], b = poly2[(i + 1) % poly2.length];
       const dx = b[0] - a[0], dy = b[1] - a[1];
       const t = clamp012(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
       best = Math.min(best, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
@@ -44594,9 +44466,9 @@ function prismMesh(m, at2, poly3, hz2, mat, opts = {}) {
     ...opts.seed !== void 0 ? { seed: opts.seed } : {},
     ...opts.rows ? { rows: opts.rows } : {}
   });
-  const tris = earClip(poly3);
-  const front = poly3.map((p) => xfApply(at2, [p[0], p[1], hz2]));
-  const back = poly3.map((p) => xfApply(at2, [p[0], p[1], -hz2]));
+  const tris = earClip(poly2);
+  const front = poly2.map((p) => xfApply(at2, [p[0], p[1], hz2]));
+  const back = poly2.map((p) => xfApply(at2, [p[0], p[1], -hz2]));
   const nf = norm(matVec(at2.r, [0, 0, 1])), nb = mul2(nf, -1);
   const fi = front.map((p) => vert(m, p, nf));
   const bi = back.map((p) => vert(m, p, nb));
@@ -44604,8 +44476,8 @@ function prismMesh(m, at2, poly3, hz2, mat, opts = {}) {
     tri(m, fi[a], fi[b], fi[c], prim);
     tri(m, bi[a], bi[c], bi[b], prim);
   }
-  for (let i = 0; i < poly3.length; i++) {
-    const j = (i + 1) % poly3.length;
+  for (let i = 0; i < poly2.length; i++) {
+    const j = (i + 1) % poly2.length;
     flatPoly(m, [back[i], back[j], front[j], front[i]], prim);
   }
 }
@@ -44852,7 +44724,7 @@ function unwrapAtlas(meshes, opts) {
     projArea += Math.abs((b[0] - a[0]) * (cc[1] - a[1]) - (b[1] - a[1]) * (cc[0] - a[0])) / 2;
   }
   const projK = worldArea > 0 ? Math.sqrt(projArea / worldArea) : 1;
-  let scale2 = opts.density / projK;
+  let scale = opts.density / projK;
   const order = charts.map((_, i) => i).sort((a, b) => {
     const ha = charts[a].max[1] - charts[a].min[1], hb = charts[b].max[1] - charts[b].min[1];
     return hb - ha || charts[b].max[0] - charts[b].min[0] - (charts[a].max[0] - charts[a].min[0]) || a - b;
@@ -44861,8 +44733,8 @@ function unwrapAtlas(meshes, opts) {
     let x = 0, y = 0, rowH = 0, ok4 = true;
     for (const i of order) {
       const c = charts[i];
-      const w = Math.ceil((c.max[0] - c.min[0]) * scale2) + 2 * opts.padding;
-      const h = Math.ceil((c.max[1] - c.min[1]) * scale2) + 2 * opts.padding;
+      const w = Math.ceil((c.max[0] - c.min[0]) * scale) + 2 * opts.padding;
+      const h = Math.ceil((c.max[1] - c.min[1]) * scale) + 2 * opts.padding;
       if (x + w > opts.size) {
         x = 0;
         y += rowH;
@@ -44878,17 +44750,17 @@ function unwrapAtlas(meshes, opts) {
       rowH = Math.max(rowH, h);
     }
     if (ok4) break;
-    scale2 *= 0.97;
+    scale *= 0.97;
   }
   meshes.forEach((m, mi) => {
     const chartOf = chartIds[mi];
     rebuildWithUv(m, chartOf, (ti, corner2) => {
       const c = charts[chartOf[ti]];
       const p = c.coords.get(ti)[corner2];
-      return [(c.x + (p[0] - c.min[0]) * scale2) / opts.size, (c.y + (c.max[1] - p[1]) * scale2) / opts.size];
+      return [(c.x + (p[0] - c.min[0]) * scale) / opts.size, (c.y + (c.max[1] - p[1]) * scale) / opts.size];
     });
   });
-  return scale2 * projK;
+  return scale * projK;
 }
 function trimRowsUv(sheet) {
   const out = /* @__PURE__ */ new Map();
@@ -45062,7 +44934,7 @@ function newBuffers(size) {
   const n2 = size * size;
   return { size, color: new Float32Array(n2 * 3), rough: new Float32Array(n2), metal: new Float32Array(n2), height: new Float32Array(n2), chart: new Int32Array(n2), scale: new Float32Array(n2) };
 }
-function store(bf, i, s, chart, scale2) {
+function store(bf, i, s, chart, scale) {
   bf.color[i * 3] = s.color[0];
   bf.color[i * 3 + 1] = s.color[1];
   bf.color[i * 3 + 2] = s.color[2];
@@ -45070,7 +44942,7 @@ function store(bf, i, s, chart, scale2) {
   bf.metal[i] = s.metalness;
   bf.height[i] = s.height;
   bf.chart[i] = chart;
-  bf.scale[i] = scale2;
+  bf.scale[i] = scale;
 }
 function finishMaps(bf, fill, wrap = false) {
   const { size } = bf;
@@ -45161,7 +45033,7 @@ function bakeAtlas(meshes, size, material, opts) {
       if (Math.abs(area) < 1e-9) continue;
       const p0 = m.pos[i0], p1 = m.pos[i1], p2 = m.pos[i2];
       const worldA = len(cross2(sub2(p1, p0), sub2(p2, p0)));
-      const scale2 = Math.sqrt(Math.abs(area) / (worldA || 1));
+      const scale = Math.sqrt(Math.abs(area) / (worldA || 1));
       const n0 = m.nrm[i0], n1 = m.nrm[i1], n2 = m.nrm[i2];
       const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx) - 1)), x1 = Math.min(size - 1, Math.ceil(Math.max(ax, bx, cx) + 1));
       const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy) - 1)), y1 = Math.min(size - 1, Math.ceil(Math.max(ay, by, cy) + 1));
@@ -45177,7 +45049,7 @@ function bakeAtlas(meshes, size, material, opts) {
         if (bf.chart[i] && !inside2) continue;
         const p = [p0[0] * w0 + p1[0] * w1 + p2[0] * w2, p0[1] * w0 + p1[1] * w1 + p2[1] * w2, p0[2] * w0 + p1[2] * w1 + p2[2] * w2];
         const nn = norm([n0[0] * w0 + n1[0] * w1 + n2[0] * w2, n0[1] * w0 + n1[1] * w1 + n2[1] * w2, n0[2] * w0 + n1[2] * w1 + n2[2] * w2]);
-        store(bf, i, material({ mat: prim.mat, p, n: nn, edge: prim.edge(p), grain: prim.grain, seed: prim.seed }), chartBase + chartOf[ti] + 1, scale2);
+        store(bf, i, material({ mat: prim.mat, p, n: nn, edge: prim.edge(p), grain: prim.grain, seed: prim.seed }), chartBase + chartOf[ti] + 1, scale);
       }
     }
     chartBase += count;
@@ -45405,10 +45277,10 @@ function coplanarOverlaps(m) {
   });
   const project2 = (ti, u, v) => m.tris[ti].map((i) => [dot(m.pos[i], u), dot(m.pos[i], v)]);
   const gap = 1e-3;
-  const overlap2 = (a, b) => {
-    for (const poly3 of [a, b]) {
+  const overlap = (a, b) => {
+    for (const poly2 of [a, b]) {
       for (let e = 0; e < 3; e++) {
-        const p = poly3[e], q = poly3[(e + 1) % 3];
+        const p = poly2[e], q = poly2[(e + 1) % 3];
         const ax = [q[1] - p[1], p[0] - q[0]];
         const al = Math.hypot(ax[0], ax[1]) || 1;
         let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
@@ -45435,8 +45307,8 @@ function coplanarOverlaps(m) {
   };
   const seen = /* @__PURE__ */ new Set();
   for (const [k, list2] of buckets) {
-    const parts2 = k.split(",");
-    const near = [-1, 0, 1].flatMap((o) => buckets.get(`${parts2[0]},${parts2[1]},${parts2[2]},${Number(parts2[3]) + o}`) ?? []);
+    const parts = k.split(",");
+    const near = [-1, 0, 1].flatMap((o) => buckets.get(`${parts[0]},${parts[1]},${parts[2]},${Number(parts[3]) + o}`) ?? []);
     for (const i of list2) {
       const A = info[i];
       const u = norm(cross2(A.n, Math.abs(A.n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
@@ -45449,7 +45321,7 @@ function coplanarOverlaps(m) {
         const key = `${i}_${j}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        if (overlap2(pa, project2(j, u, v))) {
+        if (overlap(pa, project2(j, u, v))) {
           pairs++;
           if (at2.length < 3) at2.push(centre(i));
         }
@@ -45575,14 +45447,14 @@ function uvCover(meshes, g) {
 function mapLook(infos, prefix, meshes) {
   const issues = [];
   const at2 = (info, i) => info?.rgba ? [info.rgba[i * 4], info.rgba[i * 4 + 1], info.rgba[i * 4 + 2]] : void 0;
-  const col = infos.color, rough = infos.roughness, metal2 = infos.metalness, nrm = infos.normal;
+  const col = infos.color, rough = infos.roughness, metal = infos.metalness, nrm = infos.normal;
   const stats = (vals) => {
     const mean = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
     return { mean, sd: Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, vals.length)) };
   };
   const G = 256;
   const cover = meshes.length ? uvCover(meshes, G) : void 0;
-  const sample3 = (info) => {
+  const sample2 = (info) => {
     const idx = [];
     for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
       if (cover && !cover[gy * G + gx]) continue;
@@ -45593,8 +45465,8 @@ function mapLook(infos, prefix, meshes) {
   const luma2 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   const same = (o) => !o || !col || o.width === col.width && o.height === col.height;
   if (col?.rgba) {
-    const idx = sample3(col);
-    const isMetal = (i) => !!metal2?.rgba && same(metal2) && metal2.rgba[i * 4] > 200;
+    const idx = sample2(col);
+    const isMetal = (i) => !!metal?.rgba && same(metal) && metal.rgba[i * 4] > 200;
     let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
     const lums = [];
     for (const i of idx) {
@@ -45615,11 +45487,11 @@ function mapLook(infos, prefix, meshes) {
     if (stats(lums).sd < 0.025) issues.push({ severity: "warning", code: "map-flat-color", file: file2, message: "The colour map has almost no variation; add value breakup (wear, grime, edge highlights, tone shifts)." });
   }
   if (rough?.rgba) {
-    const r = sample3(rough).map((i) => rough.rgba[i * 4] / 255);
+    const r = sample2(rough).map((i) => rough.rgba[i * 4] / 255);
     if (stats(r).sd < 0.015) issues.push({ severity: "warning", code: "map-flat-roughness", file: `${prefix}roughness.png`, message: "Roughness is one value everywhere, the CG-plastic look; vary it (worn edges, smudges, grain)." });
   }
   if (nrm?.rgba) {
-    const d = sample3(nrm).map((i) => Math.hypot((nrm.rgba[i * 4] - 128) / 127, (nrm.rgba[i * 4 + 1] - 128) / 127));
+    const d = sample2(nrm).map((i) => Math.hypot((nrm.rgba[i * 4] - 128) / 127, (nrm.rgba[i * 4 + 1] - 128) / 127));
     if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
   }
   return issues;
@@ -45776,15 +45648,15 @@ function renderContactSheet(instances, tex, cell = 512) {
           }
           const alb = sampleRgb(tex.color, u, v);
           const rough = sampleGrey(tex.roughness, u, v);
-          const metal2 = sampleGrey(tex.metalness, u, v);
+          const metal = sampleGrey(tex.metalness, u, v);
           const diff = Math.max(0, dot(sn, light)) * 0.95 + Math.max(0, dot(sn, fill)) * 0.25 + 0.22 + Math.max(0, sn[1]) * 0.08;
           const h = norm(add(light, fwd));
           const shin = lerp(90, 4, rough);
-          const spec = Math.pow(Math.max(0, dot(sn, h)), shin) * lerp(0.6, 0.04, rough) * (1 + metal2 * 1.5);
+          const spec = Math.pow(Math.max(0, dot(sn, h)), shin) * lerp(0.6, 0.04, rough) * (1 + metal * 1.5);
           const rim = Math.pow(1 - Math.max(0, dot(sn, fwd)), 3) * 0.12;
           const col = alb.map((q) => {
-            const d = q * diff * (1 - metal2 * 0.7);
-            const s = spec * lerp(1, q * 1.4, metal2);
+            const d = q * diff * (1 - metal * 0.7);
+            const s = spec * lerp(1, q * 1.4, metal);
             return Math.round(clamp012(Math.pow(clamp012(d + s + rim), 1 / 1.1)) * 255);
           });
           img.set([col[0], col[1], col[2], 255], ((oy + y) * W2 + ox + x) * 4);
@@ -45800,155 +45672,23 @@ var NONE2 = () => 0;
 function solid(d, lo, hi, m = NONE2) {
   return { d, m, lo, hi };
 }
-function shape(d, lo, hi) {
-  return { d, lo, hi };
-}
 function gap2(s, x, y, z2) {
   const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
   const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
   const dz = Math.max(s.lo[2] - z2, 0, z2 - s.hi[2]);
   return dx * dx + dy * dy + dz * dz;
 }
-function gap2d(s, x, y) {
-  const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
-  const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
-  return dx * dx + dy * dy;
-}
-var beyond = (g22, limit) => g22 > 0 && (limit <= 0 || g22 >= limit * limit);
+var beyond = (g2, limit) => g2 > 0 && (limit <= 0 || g2 >= limit * limit);
 var box3 = (lo, hi, grow2 = 0) => [
   [lo[0] - grow2, lo[1] - grow2, lo[2] - grow2],
   [hi[0] + grow2, hi[1] + grow2, hi[2] + grow2]
 ];
-function circle2(r, cx = 0, cy = 0) {
-  return shape((x, y) => Math.hypot(x - cx, y - cy) - r, [cx - r, cy - r], [cx + r, cy + r]);
-}
-function rect2(hw, hh, r = 0, cx = 0, cy = 0) {
-  const rr = Math.min(r, hw, hh);
-  return shape(
-    (x, y) => {
-      const qx = Math.abs(x - cx) - hw + rr;
-      const qy = Math.abs(y - cy) - hh + rr;
-      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr;
-    },
-    [cx - hw, cy - hh],
-    [cx + hw, cy + hh]
-  );
-}
-function segDist2(x, y, ax, ay, bx, by) {
-  const ux = bx - ax;
-  const uy = by - ay;
-  const len22 = ux * ux + uy * uy;
-  const t = len22 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / len22)) : 0;
-  const dx = x - ax - t * ux;
-  const dy = y - ay - t * uy;
-  return dx * dx + dy * dy;
-}
-function seg2(a, b, w) {
-  const r = w / 2;
-  return shape(
-    (x, y) => Math.sqrt(segDist2(x, y, a[0], a[1], b[0], b[1])) - r,
-    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r],
-    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r]
-  );
-}
-function poly2(pts) {
-  const n2 = pts.length;
-  const xs = new Float64Array(n2);
-  const ys = new Float64Array(n2);
-  pts.forEach((p, i) => {
-    xs[i] = p[0];
-    ys[i] = p[1];
-  });
-  return shape(
-    (x, y) => {
-      let d2 = Infinity;
-      let winding = 0;
-      for (let i = 0, j = n2 - 1; i < n2; j = i++) {
-        const ax = xs[j];
-        const ay = ys[j];
-        const bx = xs[i];
-        const by = ys[i];
-        const e = segDist2(x, y, ax, ay, bx, by);
-        if (e < d2) d2 = e;
-        if (ay <= y === by <= y) continue;
-        if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1;
-      }
-      const dist = Math.sqrt(d2);
-      return winding !== 0 ? -dist : dist;
-    },
-    [Math.min(...xs), Math.min(...ys)],
-    [Math.max(...xs), Math.max(...ys)]
-  );
-}
-function union2(...parts2) {
-  if (parts2.length === 1) return parts2[0];
-  const n2 = parts2.length;
-  return shape(
-    (x, y) => {
-      let best = Infinity;
-      for (let i = 0; i < n2; i++) {
-        const p = parts2[i];
-        if (beyond(gap2d(p, x, y), best)) continue;
-        const v = p.d(x, y);
-        if (v < best) best = v;
-      }
-      return best;
-    },
-    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1]))],
-    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1]))]
-  );
-}
-function cut2(a, b) {
-  return shape((x, y) => Math.max(a.d(x, y), -b.d(x, y)), a.lo, a.hi);
-}
-function inter2(a, b) {
-  return shape(
-    (x, y) => Math.max(a.d(x, y), b.d(x, y)),
-    [Math.max(a.lo[0], b.lo[0]), Math.max(a.lo[1], b.lo[1])],
-    [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1])]
-  );
-}
-function offset2(s, r) {
-  const g = Math.max(r, 0);
-  return shape((x, y) => s.d(x, y) - r, [s.lo[0] - g, s.lo[1] - g], [s.hi[0] + g, s.hi[1] + g]);
-}
 function smin(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - h * h * k / 4;
 }
-function move2(s, t) {
-  return shape((x, y) => s.d(x - t[0], y - t[1]), [s.lo[0] + t[0], s.lo[1] + t[1]], [s.hi[0] + t[0], s.hi[1] + t[1]]);
-}
-function turn2(s, deg) {
-  const t = deg * Math.PI / 180;
-  const c = Math.cos(t);
-  const sn = Math.sin(t);
-  const xs = [];
-  const ys = [];
-  for (const [x, y] of [[s.lo[0], s.lo[1]], [s.hi[0], s.lo[1]], [s.lo[0], s.hi[1]], [s.hi[0], s.hi[1]]]) {
-    xs.push(x * c - y * sn);
-    ys.push(x * sn + y * c);
-  }
-  return shape((x, y) => s.d(x * c + y * sn, -x * sn + y * c), [Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]);
-}
 function sphere(r) {
   return solid((x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r, [-r, -r, -r], [r, r, r]);
-}
-function box(hx, hy, hz2, r = 0) {
-  const rr = Math.min(r, hx, hy, hz2);
-  return solid(
-    (x, y, z2) => {
-      const qx = Math.abs(x) - hx + rr;
-      const qy = Math.abs(y) - hy + rr;
-      const qz = Math.abs(z2) - hz2 + rr;
-      const ox = Math.max(qx, 0);
-      const oy = Math.max(qy, 0);
-      const oz = Math.max(qz, 0);
-      return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0) - rr;
-    },
-    [-hx, -hy, -hz2],
-    [hx, hy, hz2]
-  );
 }
 function ellipsoid(rx, ry, rz) {
   const m = Math.min(rx, ry, rz);
@@ -45968,126 +45708,17 @@ function ellipsoid(rx, ry, rz) {
     [rx, ry, rz]
   );
 }
-function cylinder(r, h, round2 = 0) {
-  const rr = Math.min(round2, r, h);
-  return solid(
-    (x, y, z2) => {
-      const dx = Math.sqrt(x * x + z2 * z2) - r + rr;
-      const dy = Math.abs(y) - h + rr;
-      return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - rr;
-    },
-    [-r, -h, -r],
-    [r, h, r]
-  );
-}
-function torus(R, r) {
-  const o = R + r;
-  return solid(
-    (x, y, z2) => {
-      const q = Math.sqrt(x * x + z2 * z2) - R;
-      return Math.sqrt(q * q + y * y) - r;
-    },
-    [-o, -r, -o],
-    [o, r, o]
-  );
-}
-function capsule(a, b, r) {
-  const ux = b[0] - a[0];
-  const uy = b[1] - a[1];
-  const uz = b[2] - a[2];
-  const len22 = ux * ux + uy * uy + uz * uz;
-  return solid(
-    (x, y, z2) => {
-      const px = x - a[0];
-      const py = y - a[1];
-      const pz = z2 - a[2];
-      const t = len22 > 0 ? Math.max(0, Math.min(1, (px * ux + py * uy + pz * uz) / len22)) : 0;
-      const dx = px - t * ux;
-      const dy = py - t * uy;
-      const dz = pz - t * uz;
-      return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
-    },
-    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
-    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]
-  );
-}
-function lathe(profile2) {
-  const R = Math.max(profile2.hi[0], 0);
-  return solid((x, y, z2) => profile2.d(Math.sqrt(x * x + z2 * z2), y), [-R, profile2.lo[1], -R], [R, profile2.hi[1], R]);
-}
-function extrude(s, h, round2 = 0) {
-  const rr = Math.min(round2, h);
-  return solid(
-    (x, y, z2) => {
-      const u = s.d(x, y) + rr;
-      const w = Math.abs(z2) - h + rr;
-      return Math.min(Math.max(u, w), 0) + Math.hypot(Math.max(u, 0), Math.max(w, 0)) - rr;
-    },
-    [s.lo[0], s.lo[1], -h],
-    [s.hi[0], s.hi[1], h]
-  );
-}
-function sweep(outline, section) {
-  const g = Math.max(section.hi[0], 0);
-  return solid(
-    (x, y, z2) => section.d(outline.d(x, y), z2),
-    [outline.lo[0] - g, outline.lo[1] - g, section.lo[1]],
-    [outline.hi[0] + g, outline.hi[1] + g, section.hi[1]]
-  );
-}
-function hull(planes) {
-  const P = planes.map(([a, b, c, o]) => {
-    const l = Math.hypot(a, b, c);
-    return [a / l, b / l, c / l, o / l];
-  });
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < P.length; i++) {
-    for (let j = i + 1; j < P.length; j++) {
-      for (let k = j + 1; k < P.length; k++) {
-        const [a, b, c] = [P[i], P[j], P[k]];
-        const det = a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
-        if (Math.abs(det) < 1e-9) continue;
-        const x = (a[3] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[3] * c[2] - b[2] * c[3]) + a[2] * (b[3] * c[1] - b[1] * c[3])) / det;
-        const y = (a[0] * (b[3] * c[2] - b[2] * c[3]) - a[3] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[3] - b[3] * c[0])) / det;
-        const z2 = (a[0] * (b[1] * c[3] - b[3] * c[1]) - a[1] * (b[0] * c[3] - b[3] * c[0]) + a[3] * (b[0] * c[1] - b[1] * c[0])) / det;
-        if (P.some((q) => q[0] * x + q[1] * y + q[2] * z2 > q[3] + 1e-7)) continue;
-        lo[0] = Math.min(lo[0], x);
-        lo[1] = Math.min(lo[1], y);
-        lo[2] = Math.min(lo[2], z2);
-        hi[0] = Math.max(hi[0], x);
-        hi[1] = Math.max(hi[1], y);
-        hi[2] = Math.max(hi[2], z2);
-      }
-    }
-  }
-  if (!(lo[0] <= hi[0])) throw new Error("the planes enclose nothing");
-  const n2 = P.length;
-  const flat = Float64Array.from(P.flat());
-  return solid(
-    (x, y, z2) => {
-      let d = -Infinity;
-      for (let i = 0; i < n2; i++) {
-        const v = flat[i * 4] * x + flat[i * 4 + 1] * y + flat[i * 4 + 2] * z2 - flat[i * 4 + 3];
-        if (v > d) d = v;
-      }
-      return d;
-    },
-    [lo[0], lo[1], lo[2]],
-    [hi[0], hi[1], hi[2]]
-  );
-}
 function custom2(d, lo, hi) {
   return solid(d, lo, hi);
 }
-function union3(...parts2) {
-  if (parts2.length === 1) return parts2[0];
-  const n2 = parts2.length;
+function union2(...parts) {
+  if (parts.length === 1) return parts[0];
+  const n2 = parts.length;
   const nearest = (x, y, z2) => {
     let best = Infinity;
     let k = 0;
     for (let i = 0; i < n2; i++) {
-      const p = parts2[i];
+      const p = parts[i];
       if (beyond(gap2(p, x, y, z2), best)) continue;
       const v = p.d(x, y, z2);
       if (v < best) {
@@ -46101,30 +45732,30 @@ function union3(...parts2) {
     (x, y, z2) => {
       let best = Infinity;
       for (let i = 0; i < n2; i++) {
-        const p = parts2[i];
+        const p = parts[i];
         if (beyond(gap2(p, x, y, z2), best)) continue;
         const v = p.d(x, y, z2);
         if (v < best) best = v;
       }
       return best;
     },
-    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1])), Math.min(...parts2.map((p) => p.lo[2]))],
-    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1])), Math.max(...parts2.map((p) => p.hi[2]))],
-    (x, y, z2) => parts2[nearest(x, y, z2)].m(x, y, z2)
+    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
+    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
+    (x, y, z2) => parts[nearest(x, y, z2)].m(x, y, z2)
   );
 }
-function blend(k, ...parts2) {
-  const n2 = parts2.length;
+function blend(k, ...parts) {
+  const n2 = parts.length;
   const [lo, hi] = box3(
-    [Math.min(...parts2.map((p) => p.lo[0])), Math.min(...parts2.map((p) => p.lo[1])), Math.min(...parts2.map((p) => p.lo[2]))],
-    [Math.max(...parts2.map((p) => p.hi[0])), Math.max(...parts2.map((p) => p.hi[1])), Math.max(...parts2.map((p) => p.hi[2]))],
+    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
+    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
     k / 4
   );
   return solid(
     (x, y, z2) => {
       let best = Infinity;
       for (let i = 0; i < n2; i++) {
-        const p = parts2[i];
+        const p = parts[i];
         if (beyond(gap2(p, x, y, z2), best + k)) continue;
         const v = p.d(x, y, z2);
         best = best === Infinity ? v : smin(best, v, k);
@@ -46137,7 +45768,7 @@ function blend(k, ...parts2) {
       let best = Infinity;
       let k2 = 0;
       for (let i = 0; i < n2; i++) {
-        const p = parts2[i];
+        const p = parts[i];
         if (beyond(gap2(p, x, y, z2), best)) continue;
         const v = p.d(x, y, z2);
         if (v < best) {
@@ -46145,21 +45776,8 @@ function blend(k, ...parts2) {
           k2 = i;
         }
       }
-      return parts2[k2].m(x, y, z2);
+      return parts[k2].m(x, y, z2);
     }
-  );
-}
-function cut(a, b, mat) {
-  return solid(
-    (x, y, z2) => {
-      const av = a.d(x, y, z2);
-      const g22 = gap2(b, x, y, z2);
-      if (g22 > 0 && av * Math.abs(av) >= -g22) return av;
-      return Math.max(av, -b.d(x, y, z2));
-    },
-    a.lo,
-    a.hi,
-    (x, y, z2) => mat !== void 0 && -b.d(x, y, z2) >= a.d(x, y, z2) ? mat : a.m(x, y, z2)
   );
 }
 function inter(a, b) {
@@ -46169,14 +45787,6 @@ function inter(a, b) {
     [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1]), Math.min(a.hi[2], b.hi[2])],
     (x, y, z2) => a.m(x, y, z2)
   );
-}
-function inflate(s, r) {
-  const [lo, hi] = box3(s.lo, s.hi, Math.max(r, 0));
-  return solid((x, y, z2) => s.d(x, y, z2) - r, lo, hi, s.m);
-}
-function shell(s, t) {
-  const [lo, hi] = box3(s.lo, s.hi, t);
-  return solid((x, y, z2) => Math.abs(s.d(x, y, z2)) - t, lo, hi, s.m);
 }
 function paint(s, mat) {
   return solid(s.d, s.lo, s.hi, () => mat);
@@ -46192,67 +45802,6 @@ function move(s, t) {
     [s.hi[0] + tx, s.hi[1] + ty, s.hi[2] + tz],
     (x, y, z2) => s.m(x - tx, y - ty, z2 - tz)
   );
-}
-function turn(s, axis2, deg) {
-  const t = deg * Math.PI / 180;
-  const c = Math.abs(Math.cos(t)) < 1e-15 ? 0 : Math.cos(t);
-  const sn = Math.abs(Math.sin(t)) < 1e-15 ? 0 : Math.sin(t);
-  const R = axis2 === "x" ? [1, 0, 0, 0, c, -sn, 0, sn, c] : axis2 === "y" ? [c, 0, sn, 0, 1, 0, -sn, 0, c] : [c, -sn, 0, sn, c, 0, 0, 0, 1];
-  const [r0, r12, r2, r3, r47, r5, r6, r7, r8] = R;
-  const back = (f) => (x, y, z2) => f(r0 * x + r3 * y + r6 * z2, r12 * x + r47 * y + r7 * z2, r2 * x + r5 * y + r8 * z2);
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (const x of [s.lo[0], s.hi[0]]) {
-    for (const y of [s.lo[1], s.hi[1]]) {
-      for (const z2 of [s.lo[2], s.hi[2]]) {
-        const p = [r0 * x + r12 * y + r2 * z2, r3 * x + r47 * y + r5 * z2, r6 * x + r7 * y + r8 * z2];
-        for (let i = 0; i < 3; i++) {
-          lo[i] = Math.min(lo[i], p[i]);
-          hi[i] = Math.max(hi[i], p[i]);
-        }
-      }
-    }
-  }
-  return solid(back(s.d), [lo[0], lo[1], lo[2]], [hi[0], hi[1], hi[2]], back(s.m));
-}
-function scale(s, k) {
-  return solid(
-    (x, y, z2) => k * s.d(x / k, y / k, z2 / k),
-    [s.lo[0] * k, s.lo[1] * k, s.lo[2] * k],
-    [s.hi[0] * k, s.hi[1] * k, s.hi[2] * k],
-    (x, y, z2) => s.m(x / k, y / k, z2 / k)
-  );
-}
-function mirrorX(s) {
-  const h = Math.max(Math.abs(s.lo[0]), Math.abs(s.hi[0]));
-  return solid(
-    (x, y, z2) => s.d(Math.abs(x), y, z2),
-    [-h, s.lo[1], s.lo[2]],
-    [h, s.hi[1], s.hi[2]],
-    (x, y, z2) => s.m(Math.abs(x), y, z2)
-  );
-}
-function mirrorZ(s) {
-  const h = Math.max(Math.abs(s.lo[2]), Math.abs(s.hi[2]));
-  return solid(
-    (x, y, z2) => s.d(x, y, Math.abs(z2)),
-    [s.lo[0], s.lo[1], -h],
-    [s.hi[0], s.hi[1], h],
-    (x, y, z2) => s.m(x, y, Math.abs(z2))
-  );
-}
-function around(s, n2) {
-  const sector = 2 * Math.PI / n2;
-  let R = 0;
-  for (const x of [s.lo[0], s.hi[0]]) for (const z2 of [s.lo[2], s.hi[2]]) R = Math.max(R, Math.hypot(x, z2));
-  const fold = (f) => (x, y, z2) => {
-    const r = Math.sqrt(x * x + z2 * z2);
-    let a = Math.atan2(z2, x) + sector / 2;
-    a -= sector * Math.floor(a / sector);
-    a -= sector / 2;
-    return f(r * Math.cos(a), y, r * Math.sin(a));
-  };
-  return solid(fold(s.d), [-R, s.lo[1], -R], [R, s.hi[1], R], fold(s.m));
 }
 
 // src/core/hifi-assets.ts
@@ -46303,9 +45852,9 @@ function chestMaterial(c) {
     col = mix(col, mix(hex3("#5a2f17"), hex3("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
     col = mix(col, mix(hex3("#9a9ea3"), hex3("#c3c6ca"), dent), bare);
     const rough = lerp(lerp(0.62, 0.3, bare), 0.92, rust) + (dent - 0.5) * 0.1;
-    const metal2 = lerp(0.08, 1, bare);
+    const metal = lerp(0.08, 1, bare);
     const h = (dent - 0.5) * 8e-3 + rust * (fbm(p[0] * 30, p[1] * 30, p[2] * 30, 2, 59) - 0.4) * 0.01 - wearEdge * 6e-3;
-    return S(col, rough, metal2, h);
+    return S(col, rough, metal, h);
   }
   if (c.mat === "brass") {
     const n1 = fbm(p[0] * 9, p[1] * 9, p[2] * 9, 4, 61);
@@ -46393,21 +45942,21 @@ function buildChest() {
     }
   }
   for (const z2 of [-D + 0.1, -0.1]) chamferBox(lid, xf([0, 0.13, z2 - 0.02]), [hw - 0.04, 0.13, 0.1], 0.03, "wood", { grain: [1, 0, 0], seed: 0.61 });
-  const profile2 = [];
+  const profile = [];
   const steps = 12;
-  profile2.push([0, 0.012]);
+  profile.push([0, 0.012]);
   for (let i = 0; i <= steps; i++) {
     const a = amax - i / steps * 2 * amax;
     const p = arcAt(a, R - 0.02);
-    profile2.push([-p[2], p[1]]);
+    profile.push([-p[2], p[1]]);
   }
-  profile2.push([D + 0.04, 0.012]);
-  const area = profile2.reduce((acc, p, i) => {
-    const q = profile2[(i + 1) % profile2.length];
+  profile.push([D + 0.04, 0.012]);
+  const area = profile.reduce((acc, p, i) => {
+    const q = profile[(i + 1) % profile.length];
     return acc + p[0] * q[1] - q[0] * p[1];
   }, 0);
-  if (area < 0) profile2.reverse();
-  for (const sx of [-1, 1]) prismMesh(lid, xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]), profile2, 0.1, "wood", { grain: [0, 0, 1], seed: 0.4 + sx * 0.1 });
+  if (area < 0) profile.reverse();
+  for (const sx of [-1, 1]) prismMesh(lid, xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]), profile, 0.1, "wood", { grain: [0, 0, 1], seed: 0.4 + sx * 0.1 });
   lidIron(xf([0, 0.12, -D - 0.045]), [hw + 0.02, 0.09, 0.025]);
   for (const x of [-1.75, -0.6, 0.6, 1.75]) domeMesh(lid, xf([x, 0.12, -D - 0.07], [-90, 0, 0]), 0.052, 0.04, 10, 3, "rivet");
   chamferBox(lid, xf([0, -0.12, -D - 0.085]), [0.13, 0.26, 0.022], 0.015, "brass");
@@ -46450,8 +45999,8 @@ function blockSample(u, v, bw, bh, offset, gap, tones2, seed, vWrap = false) {
   const fine = tfbm(u, v, 12, 3, seed + 2, vWrap);
   let c = mix(hex3(tones2[0]), hex3(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
   c = shade(c, 0.9 + fine * 0.2);
-  const bevel2 = smoothstep(gap / 2, gap / 2 + 0.07, d);
-  const h = mortar ? -0.02 : 0.012 * bevel2 + (n2 - 0.5) * 0.014 + (fine - 0.5) * 4e-3;
+  const bevel = smoothstep(gap / 2, gap / 2 + 0.07, d);
+  const h = mortar ? -0.02 : 0.012 * bevel + (n2 - 0.5) * 0.014 + (fine - 0.5) * 4e-3;
   return { col: c, h, rough: 0.8 + fine * 0.15, mortar, d, id };
 }
 function dungeonPattern(row, u, v) {
@@ -46538,22 +46087,22 @@ function voussoirs(m, cx, cy, r0, r12, n2) {
   }
 }
 function buildDungeonKit() {
-  const parts2 = [];
-  const kit2 = (name, mesh, snap, collision) => {
-    parts2.push({ name, mesh, pivot: "snap-corner", decorative: false, metallic: false, collision, snap });
+  const parts = [];
+  const kit = (name, mesh, snap, collision) => {
+    parts.push({ name, mesh, pivot: "snap-corner", decorative: false, metallic: false, collision, snap });
   };
   const wall = newMesh("DungeonWall");
   wallRun(wall, xf(), 4);
-  kit2("wall", wall, [4, 0], "Box");
+  kit("wall", wall, [4, 0], "Box");
   const corner2 = newMesh("DungeonWallCorner");
   wallRun(corner2, xf([0.5, 0, 0]), 3.5);
   wallRun(corner2, xf([0, 0, 4], [0, 90, 0]), 3.37);
   chamferBox(corner2, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
-  kit2("wall-corner", corner2, [4, 4], "PreciseConvexDecomposition");
+  kit("wall-corner", corner2, [4, 4], "PreciseConvexDecomposition");
   const floor = newMesh("DungeonFloor");
   chamferBox(floor, xf([2, -0.55, 2]), [2, 0.45, 2], 0, "stone", { rows: { side: "cutstone", top: "flagstones" }, seed: 0.1 });
   for (const x of [1, 3]) for (const z2 of [1, 3]) chamferBox(floor, xf([x, -0.06, z2]), [0.955, 0.06, 0.955], 0.03, "stone", { rows: { side: "cutstone", top: "flagstones" }, seed: hashInt(x, z2, 3) });
-  kit2("floor", floor, [4, 4], "Box");
+  kit("floor", floor, [4, 4], "Box");
   const pillar = newMesh("DungeonPillar");
   chamferBox(pillar, xf([0, 0.3, 0]), [0.95, 0.3, 0.95], 0.06, "stone", { rows: ROWS_CUT, seed: 0.3 });
   chamferBox(pillar, xf([0, 0.75, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.4 });
@@ -46562,7 +46111,7 @@ function buildDungeonKit() {
   for (const y of [2.6, 5.6]) prismMesh(pillar, xf([0, y, 0], [-90, 0, 0]), oct.map((p) => [p[0] * 1.09, p[1] * 1.09]), 0.08, "stone", { rows: { side: "cutstone", top: "cutstone" }, seed: y / 10 });
   chamferBox(pillar, xf([0, 7.45, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.6 });
   chamferBox(pillar, xf([0, 7.8, 0]), [1, 0.2, 1], 0.07, "stone", { rows: ROWS_CUT, seed: 0.7 });
-  kit2("pillar", pillar, [0, 0], "Box");
+  kit("pillar", pillar, [0, 0], "Box");
   const arch = newMesh("DungeonArch");
   for (const x0 of [0, 7]) {
     chamferBox(arch, xf([x0 + 0.5, 2, 0]), [0.5, 2, 0.5], 0, "stone", { rows: ROWS_WALL, seed: 0.25 });
@@ -46579,7 +46128,7 @@ function buildDungeonKit() {
   const sArea = spandrel.reduce((acc, p, i) => acc + p[0] * spandrel[(i + 1) % spandrel.length][1] - spandrel[(i + 1) % spandrel.length][0] * p[1], 0);
   prismMesh(arch, xf(), sArea < 0 ? spandrel.reverse() : spandrel, 0.45, "stone", { rows: ROWS_WALL, seed: 0.15 });
   chamferBox(arch, xf([4, 7.7, 0]), [3.98, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.57 });
-  kit2("arch", arch, [8, 0], "PreciseConvexDecomposition");
+  kit("arch", arch, [8, 0], "PreciseConvexDecomposition");
   const door = newMesh("DungeonDoorway");
   wallRun(door, xf(), 2, { bricksTo: 1.25 });
   wallRun(door, xf([6, 0, 0]), 2, { bricksFrom: 0.75 });
@@ -46590,19 +46139,19 @@ function buildDungeonKit() {
     const w = i % 2 ? 0.32 : 0.48;
     for (const [x, s] of [[2, 1], [6, -1]]) chamferBox(door, xf([x - s * w, 1.175 + i * 0.95, 0]), [w, 0.45, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, x) });
   }
-  kit2("doorway", door, [8, 0], "PreciseConvexDecomposition");
+  kit("doorway", door, [8, 0], "PreciseConvexDecomposition");
   const stairs = newMesh("DungeonStairs");
-  const prof2 = [[0, 0], [8, 0]];
-  for (let i = 7; i >= 0; i--) prof2.push([i + 1, (i + 1) * 0.5 - 0.06], [i, (i + 1) * 0.5 - 0.06]);
+  const prof = [[0, 0], [8, 0]];
+  for (let i = 7; i >= 0; i--) prof.push([i + 1, (i + 1) * 0.5 - 0.06], [i, (i + 1) * 0.5 - 0.06]);
   const profCcw = (() => {
-    const pts = prof2.map((p) => [p[0], p[1]]);
+    const pts = prof.map((p) => [p[0], p[1]]);
     const ar = pts.reduce((acc, p, i) => acc + p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1], 0);
     return ar < 0 ? pts.reverse() : pts;
   })();
   prismMesh(stairs, xf([2, 0, 0], [0, -90, 0]), profCcw, 1.95, "stone", { rows: { side: "bricks", top: "steps" }, seed: 0.33 });
   for (let i = 0; i < 8; i++) chamferBox(stairs, xf([2, (i + 1) * 0.5 - 0.06, i + 0.52]), [2, 0.07, 0.56], 0.035, "stone", { rows: { side: "steps", top: "steps" }, seed: hashInt(i, 77) });
-  kit2("stairs", stairs, [4, 8], "PreciseConvexDecomposition");
-  return parts2;
+  kit("stairs", stairs, [4, 8], "PreciseConvexDecomposition");
+  return parts;
 }
 function dungeonLayout() {
   const nodes = [];
@@ -46748,7 +46297,7 @@ function buildWolf() {
     const slab = custom2((x, y, z2) => Math.abs(z2 - lerp(base[2], tip[2], clamp012((y - base[1]) / (tip[1] - base[1])))) - 0.06, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
     return inter(limb(base, tip, 0.2, 0.025), slab);
   };
-  const headSolid = union3(
+  const headSolid = union2(
     paint(blend(
       0.18,
       move(ellipsoid(0.48, 0.45, 0.55), [0, 4.05, -2.8]),
@@ -46827,34 +46376,34 @@ var geomMemo = /* @__PURE__ */ new Map();
 function hifiGeometry(name) {
   const def = HIFI_ASSETS[name];
   if (!def) throw new Error(`unknown mesh asset ${String(name)} (${HIFI_ASSET_NAMES.join(", ")})`);
-  let parts2 = geomMemo.get(name);
-  if (!parts2) {
-    parts2 = def.build();
-    const meshes = parts2.map((p) => p.mesh);
+  let parts = geomMemo.get(name);
+  if (!parts) {
+    parts = def.build();
+    const meshes = parts.map((p) => p.mesh);
     if (def.mapping === "atlas") unwrapAtlas(meshes, { size: def.mapSize, density: MESH_CLASSES[def.class].texel, padding: PADDING });
     else for (const m of meshes) mapTrim(m, def.trim);
     for (const m of meshes) computeTangents(m);
-    geomMemo.set(name, parts2);
+    geomMemo.set(name, parts);
   }
-  return parts2;
+  return parts;
 }
 function buildHifiAsset(name, opts = {}) {
   const def = HIFI_ASSETS[name];
-  const parts2 = hifiGeometry(name);
+  const parts = hifiGeometry(name);
   const size = opts.mapSize ?? def.mapSize;
   if (!(size >= 64 && size <= 4096 && (size & size - 1) === 0)) throw new Error(`map size ${size} must be a power of two from 64 to 4096`);
-  const maps = def.mapping === "atlas" ? bakeAtlas(parts2.map((p) => p.mesh), size, def.material, { padding: Math.max(1, Math.round(PADDING * size / def.mapSize)) }) : bakeTrim(def.trim, size, def.pattern);
+  const maps = def.mapping === "atlas" ? bakeAtlas(parts.map((p) => p.mesh), size, def.material, { padding: Math.max(1, Math.round(PADDING * size / def.mapSize)) }) : bakeTrim(def.trim, size, def.pattern);
   const tile = def.tile ? bakeTile(def.tile.row, def.tile.studs, Math.max(64, Math.round(def.tile.size * size / def.mapSize)), def.pattern) : void 0;
-  return { name, def, parts: parts2, maps, ...tile ? { tile } : {} };
+  return { name, def, parts, maps, ...tile ? { tile } : {} };
 }
-function layoutInstances(name, parts2) {
-  const byName = new Map(parts2.map((p) => [`${name}/${p.name}`, p.mesh]));
+function layoutInstances(name, parts) {
+  const byName = new Map(parts.map((p) => [`${name}/${p.name}`, p.mesh]));
   return HIFI_ASSETS[name].layout().nodes.map((n2) => ({ mesh: byName.get(n2.mesh), at: xf(n2.pos ?? [0, 0, 0], n2.rot ?? [0, 0, 0]) }));
 }
-function qaHifiFiles(def, parts2, maps, prefix) {
+function qaHifiFiles(def, parts, maps, prefix) {
   const issues = [];
   const cls = MESH_CLASSES[def.class];
-  for (const p of parts2) {
+  for (const p of parts) {
     const file2 = `${prefix}${p.name}`;
     const st = meshStats(p.mesh, def.mapSize);
     if (st.triangles > MESH_TRI_LIMIT) issues.push({ severity: "error", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed Roblox's ${MESH_TRI_LIMIT} per mesh` });
@@ -46871,7 +46420,7 @@ function qaHifiFiles(def, parts2, maps, prefix) {
     }
     if (p.snap && p.snap.some((s) => s % KIT_GRID !== 0)) issues.push({ severity: "warning", code: "mesh-kit-off-grid", file: file2, message: `footprint ${p.snap.join(" x ")} studs is not a multiple of the ${KIT_GRID}-stud grid` });
   }
-  issues.push(...checkMaps(maps, prefix, parts2.map((p) => p.mesh)));
+  issues.push(...checkMaps(maps, prefix, parts.map((p) => p.mesh)));
   return { ...gradeOf(issues), issues };
 }
 var cleanId = (id) => {
@@ -46885,7 +46434,7 @@ function renderHifiAsset(name, opts = {}) {
   const files = {};
   const dropped = [];
   const old = opts.previous?.assets[name];
-  const parts2 = {};
+  const parts = {};
   const qaParts = [];
   for (const p of built.parts) {
     const obj = meshToObj(p.mesh, `RGblox ${name}/${p.name} (ADR-035): ${def.description}`);
@@ -46913,7 +46462,7 @@ function renderHifiAsset(name, opts = {}) {
         e.recordedSha = e.sha256;
       } else dropped.push(p.name);
     }
-    parts2[p.name] = e;
+    parts[p.name] = e;
     files[e.obj] = obj;
     files[e.glb] = glb;
     qaParts.push({ name: p.name, mesh: p.mesh, glb, ...p.snap ? { snap: p.snap } : {} });
@@ -46963,7 +46512,7 @@ function renderHifiAsset(name, opts = {}) {
     mapSize: built.maps.size,
     texelTarget: MESH_CLASSES[def.class].texel,
     ...def.mapping === "trim" ? { grid: KIT_GRID } : {},
-    parts: parts2,
+    parts,
     maps: mapEntries,
     ...materialVariant ? { materialVariant } : {},
     qa: { grade: qa.grade, score: qa.score, issues: qa.issues }
@@ -47039,14 +46588,14 @@ function importHifiReport(report, read, previous) {
     }
     return e;
   };
-  const parts2 = {};
+  const parts = {};
   const qaParts = [];
   for (const p of report.parts) {
-    if (!PART_NAME.test(String(p.name)) || parts2[p.name]) throw new Error(`part name ${JSON.stringify(p.name)} must be unique lowercase letters, digits and hyphens`);
+    if (!PART_NAME.test(String(p.name)) || parts[p.name]) throw new Error(`part name ${JSON.stringify(p.name)} must be unique lowercase letters, digits and hyphens`);
     const obj = need(p.obj), glb = need(p.glb);
     const { mesh } = objToMesh(p.name, Buffer.from(obj).toString("utf8"));
     const st = meshStats(mesh, size);
-    parts2[p.name] = keep({
+    parts[p.name] = keep({
       obj: p.obj,
       glb: p.glb,
       sha256: sha256(obj, glb),
@@ -47080,7 +46629,7 @@ function importHifiReport(report, read, previous) {
       nominalMapSize: size,
       mapSize: size,
       texelTarget: MESH_CLASSES[cls].texel,
-      parts: parts2,
+      parts,
       maps,
       qa: { grade: qa.grade, score: qa.score, issues: qa.issues }
     },
@@ -47970,8 +47519,8 @@ function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
     const g = Number(input2[1]);
     const b = Number(input2[2]);
     if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return fallback;
-    const scale2 = r > 1 || g > 1 || b > 1 ? 1 / 255 : 1;
-    return [round4(clamp013(r * scale2)), round4(clamp013(g * scale2)), round4(clamp013(b * scale2))];
+    const scale = r > 1 || g > 1 || b > 1 ? 1 / 255 : 1;
+    return [round4(clamp013(r * scale)), round4(clamp013(g * scale)), round4(clamp013(b * scale))];
   }
   if (typeof input2 === "string") {
     const key = input2.trim().toLowerCase().replace(/[\s-]+/g, "_");
@@ -48063,13 +47612,13 @@ function normalizeScale(s) {
   if (Array.isArray(s) && s.length === 3) return [s[0], s[1], s[2]];
   return [1, 1, 1];
 }
-function composeTransform(parent, pos2, mat, scale2 = [1, 1, 1]) {
+function composeTransform(parent, pos2, mat, scale = [1, 1, 1]) {
   const scaledLocal = [pos2[0] * parent.scale[0], pos2[1] * parent.scale[1], pos2[2] * parent.scale[2]];
   const rotated = matVec2(parent.mat, scaledLocal);
   return {
     pos: [round4(parent.pos[0] + rotated[0]), round4(parent.pos[1] + rotated[1]), round4(parent.pos[2] + rotated[2])],
     mat: matMul2(parent.mat, mat),
-    scale: [parent.scale[0] * scale2[0], parent.scale[1] * scale2[1], parent.scale[2] * scale2[2]]
+    scale: [parent.scale[0] * scale[0], parent.scale[1] * scale[1], parent.scale[2] * scale[2]]
   };
 }
 function obbToAabb(pos2, mat, size) {
@@ -48092,7 +47641,7 @@ function norm2(v) {
   if (len3 < 1e-9) return [1, 0, 0];
   return [v[0] / len3, v[1] / len3, v[2] / len3];
 }
-function tubeTransform(from, to, radius, shape2) {
+function tubeTransform(from, to, radius, shape) {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const dz = to[2] - from[2];
@@ -48100,7 +47649,7 @@ function tubeTransform(from, to, radius, shape2) {
   const dir = norm2([dx, dy, dz]);
   const pos2 = [round4((from[0] + to[0]) / 2), round4((from[1] + to[1]) / 2), round4((from[2] + to[2]) / 2)];
   const ref = Math.abs(dir[1]) < 0.99 ? [0, 1, 0] : [0, 0, 1];
-  if (shape2 === "Cylinder") {
+  if (shape === "Cylinder") {
     const back = norm2(cross3(dir, ref));
     const up2 = cross3(back, dir);
     const mat2 = [
@@ -48639,14 +48188,14 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const lm = t.rot ? eulerToMat(t.rot[0], t.rot[1], t.rot[2]) : IDENTITY_MAT;
       const mir = applyMirrorPosMat(lp2, lm, mx, mz);
       const world = composeTransform(xf2, mir.pos, mir.mat);
-      const shape2 = t.shape ?? "Cylinder";
-      const res = tubeTransform(t.from, t.to, t.radius, shape2);
+      const shape = t.shape ?? "Cylinder";
+      const res = tubeTransform(t.from, t.to, t.radius, shape);
       const partWorld = composeTransform(world, res.pos, res.mat);
       trackPart();
       return [
         makePartNode({
           name: baseName,
-          shape: shape2,
+          shape,
           size: [res.size[0] * partWorld.scale[0], res.size[1] * partWorld.scale[1], res.size[2] * partWorld.scale[2]],
           pos: partWorld.pos,
           mat: partWorld.mat,
@@ -49789,16 +49338,16 @@ function partVolume(n2) {
   return v ? v[0] * v[1] * v[2] : 0;
 }
 function weldAssembly(model, bp2, issues) {
-  const parts2 = [];
+  const parts = [];
   const walkParts = (n2) => {
-    if (BASEPART_CLASSES.has(n2.className)) parts2.push(n2);
+    if (BASEPART_CLASSES.has(n2.className)) parts.push(n2);
     for (const c of n2.children ?? []) walkParts(c);
   };
   walkParts(model);
-  if (parts2.length === 0) return;
-  let root = bp2.rootPart ? parts2.find((p) => p.name === bp2.rootPart) : void 0;
+  if (parts.length === 0) return;
+  let root = bp2.rootPart ? parts.find((p) => p.name === bp2.rootPart) : void 0;
   if (bp2.rootPart && !root) issues.push({ severity: "warning", code: "unwelded-loose-part", part: bp2.rootPart, message: `rootPart ${bp2.rootPart} not found; the largest part is the root` });
-  root ??= parts2.reduce((a, b) => partVolume(b) > partVolume(a) ? b : a);
+  root ??= parts.reduce((a, b) => partVolume(b) > partVolume(a) ? b : a);
   const idOf = (n2, fallback) => {
     n2.attributes ??= {};
     if (typeof n2.attributes.Rojo_Id !== "string") n2.attributes.Rojo_Id = fallback;
@@ -49809,7 +49358,7 @@ function weldAssembly(model, bp2, issues) {
   if (bp2.anchorRoot === false) root.properties.Anchored = false;
   else root.properties.Anchored = true;
   const welds = [];
-  parts2.forEach((p, i) => {
+  parts.forEach((p, i) => {
     if (p === root) return;
     p.properties ??= {};
     p.properties.Anchored = false;
@@ -49896,8 +49445,8 @@ function parseCFrameProp(cfRaw, posRaw) {
   return { pos: parseVec3Prop(posRaw) ?? [0, 0, 0], mat: IDENTITY_MAT };
 }
 var DEFAULT_GREY = [163 / 255, 162 / 255, 165 / 255];
-function lookRules(parts2, name, issues) {
-  const visible = parts2.filter((p) => p.transparency < 1 && !p.mesh);
+function lookRules(parts, name, issues) {
+  const visible = parts.filter((p) => p.transparency < 1 && !p.mesh);
   if (visible.length < 8) return;
   const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const lums = visible.map((p) => lum(p.color ?? DEFAULT_GREY));
@@ -49913,7 +49462,7 @@ function lookRules(parts2, name, issues) {
   }
 }
 function analyzeModel3d(model) {
-  const parts2 = [];
+  const parts = [];
   const issues = [];
   let shadowLightCount = 0;
   let neonPartCount = 0;
@@ -49981,21 +49530,21 @@ function analyzeModel3d(model) {
         });
       }
       const shapeVal = props.Shape;
-      const shape2 = n2.className !== "Part" ? n2.className : typeof shapeVal === "string" ? shapeVal : isPlainObject3(shapeVal) && typeof shapeVal.Enum === "string" ? shapeVal.Enum : "Block";
+      const shape = n2.className !== "Part" ? n2.className : typeof shapeVal === "string" ? shapeVal : isPlainObject3(shapeVal) && typeof shapeVal.Enum === "string" ? shapeVal.Enum : "Block";
       const axisAligned = mat.every((row) => row.filter((v) => Math.abs(v) > 1e-6).length === 1);
       const col = isPlainObject3(props.Color) && Array.isArray(props.Color.Color3) ? props.Color.Color3.map(Number) : void 0;
       const mesh = n2.attributes?.RGbloxMesh !== void 0;
-      parts2.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material, ...mesh ? { mesh: true } : {}, boxFaces: !mesh && shape2 === "Block" && axisAligned, ...col ? { color: col } : {}, shape: shape2 });
+      parts.push({ path: label, size, pos: pos2, mat, aabb: obbToAabb(pos2, mat, size), anchored, transparency, material, ...mesh ? { mesh: true } : {}, boxFaces: !mesh && shape === "Block" && axisAligned, ...col ? { color: col } : {}, shape });
     }
     for (const c of n2.children ?? []) visit2(c, label);
   };
   visit2(model, "");
-  if (model.className === "Model" && parts2.length >= 20 && parts2.length <= 120 && !model.properties?.ModelStreamingMode) {
+  if (model.className === "Model" && parts.length >= 20 && parts.length <= 120 && !model.properties?.ModelStreamingMode) {
     issues.push({
       severity: "warning",
       code: "missing-streaming-atomic",
       part: model.name ?? model.className,
-      message: `Model with ${parts2.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
+      message: `Model with ${parts.length} parts lacks ModelStreamingMode="Atomic" to prevent partial streaming pop-in`
     });
   }
   if (smallCasters >= 8) {
@@ -50022,7 +49571,7 @@ function analyzeModel3d(model) {
       message: `${neonPartCount} Neon parts may cause bloom washout; use Neon sparingly for focal accents`
     });
   }
-  if (parts2.length === 0) {
+  if (parts.length === 0) {
     return {
       partCount: 0,
       bounds: { min: [0, 0, 0], max: [0, 0, 0], size: [0, 0, 0], center: [0, 0, 0] },
@@ -50033,7 +49582,7 @@ function analyzeModel3d(model) {
   }
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-  for (const p of parts2) {
+  for (const p of parts) {
     minX = Math.min(minX, p.aabb.min[0]);
     minY = Math.min(minY, p.aabb.min[1]);
     minZ = Math.min(minZ, p.aabb.min[2]);
@@ -50043,23 +49592,23 @@ function analyzeModel3d(model) {
   }
   const bSize = [round4(maxX - minX), round4(maxY - minY), round4(maxZ - minZ)];
   const bCenter = [round4((minX + maxX) / 2), round4((minY + maxY) / 2), round4((minZ + maxZ) / 2)];
-  if (parts2.length > 250) {
+  if (parts.length > 250) {
     issues.push({
       severity: "warning",
       code: "high-part-count",
       part: model.name ?? model.className,
-      message: `${parts2.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
+      message: `${parts.length} parts exceeds 250; consider MeshPart, CSG union, or LOD grouping`
     });
   }
-  const untilted = parts2.filter((p) => p.mat[1].every((v) => Math.abs(v) < 1e-3 || Math.abs(v) > 1 - 1e-3));
+  const untilted = parts.filter((p) => p.mat[1].every((v) => Math.abs(v) < 1e-3 || Math.abs(v) > 1 - 1e-3));
   const ground = untilted.length ? Math.min(minY + 1, ...untilted.map((p) => p.aabb.min[1])) : minY;
-  const zCheckLimit = Math.min(parts2.length, 400);
+  const zCheckLimit = Math.min(parts.length, 400);
   for (let i = 0; i < zCheckLimit; i++) {
-    const a = parts2[i];
+    const a = parts[i];
     let touchesAny = a.aabb.min[1] <= ground + 0.1;
-    for (let j = 0; j < parts2.length; j++) {
+    for (let j = 0; j < parts.length; j++) {
       if (i === j) continue;
-      const b = parts2[j];
+      const b = parts[j];
       const overlapX = Math.min(a.aabb.max[0], b.aabb.max[0]) - Math.max(a.aabb.min[0], b.aabb.min[0]);
       const overlapY = Math.min(a.aabb.max[1], b.aabb.max[1]) - Math.max(a.aabb.min[1], b.aabb.min[1]);
       const overlapZ = Math.min(a.aabb.max[2], b.aabb.max[2]) - Math.max(a.aabb.min[2], b.aabb.min[2]);
@@ -50089,7 +49638,7 @@ function analyzeModel3d(model) {
         }
       }
     }
-    if (parts2.length > 1 && !touchesAny && a.aabb.min[1] > ground + 0.1) {
+    if (parts.length > 1 && !touchesAny && a.aabb.min[1] > ground + 0.1) {
       issues.push({
         severity: "warning",
         code: "floating-part",
@@ -50098,10 +49647,10 @@ function analyzeModel3d(model) {
       });
     }
   }
-  lookRules(parts2, model.name ?? model.className, issues);
-  const tier = parts2.length <= 25 ? "prop" : parts2.length <= 100 ? "hero" : parts2.length <= 250 ? "structure" : "heavy";
+  lookRules(parts, model.name ?? model.className, issues);
+  const tier = parts.length <= 25 ? "prop" : parts.length <= 100 ? "hero" : parts.length <= 250 ? "structure" : "heavy";
   return {
-    partCount: parts2.length,
+    partCount: parts.length,
     bounds: {
       min: [round4(minX), round4(minY), round4(minZ)],
       max: [round4(maxX), round4(maxY), round4(maxZ)],
@@ -50125,8 +49674,8 @@ function color3(hex5) {
 function u2(sx, sy) {
   return { UDim2: [[r43(sx), 0], [r43(sy), 0]] };
 }
-function corner(scale2) {
-  return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r43(Math.min(0.5, scale2)), 0] } } };
+function corner(scale) {
+  return { name: "UICorner", className: "UICorner", properties: { CornerRadius: { UDim: [r43(Math.min(0.5, scale)), 0] } } };
 }
 function halfGradient(half, partRotation) {
   let rot3 = (half - partRotation) % 360;
@@ -50206,7 +49755,7 @@ function nativeIcon(icon, opts = {}) {
   if (!def) throw new Error(`unknown icon: ${icon}`);
   const z2 = opts.zIndex ?? 1;
   const surface = opts.surface ?? "#1B1F27";
-  const parts2 = def.layers.map((l, i) => layerFrame(l, i, l.role === "knock" ? surface : iconRoleColor(def, l.role, opts.colors, opts.ink), z2 + 1 + i));
+  const parts = def.layers.map((l, i) => layerFrame(l, i, l.role === "knock" ? surface : iconRoleColor(def, l.role, opts.colors, opts.ink), z2 + 1 + i));
   return {
     name: opts.name ?? `${pascal(icon)}Icon`,
     className: "Frame",
@@ -50219,7 +49768,7 @@ function nativeIcon(icon, opts = {}) {
       ZIndex: z2,
       ...opts.layoutOrder !== void 0 ? { LayoutOrder: opts.layoutOrder } : {}
     },
-    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }, ...parts2]
+    children: [{ name: "UIAspectRatioConstraint", className: "UIAspectRatioConstraint", properties: { AspectRatio: 1 } }, ...parts]
   };
 }
 function atlasIcon(icon, manifest, opts = {}) {
@@ -51033,8 +50582,8 @@ var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
   if (tokens.shadow === "none") return void 0;
   const look = STYLE_LOOKS[tokens.style];
-  const parts2 = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
-  if (!parts2.includes(part)) return void 0;
+  const parts = look.shadowParts.length > 0 ? look.shadowParts : ["panel"];
+  if (!parts.includes(part)) return void 0;
   const k = PART_INDEX[part];
   let color2 = tokens.outline;
   let blur = 0;
@@ -51871,7 +51420,7 @@ function compileGuiNode(node2, tokens, state) {
   }
   if (kind === "input") {
     const inputR = ownRadius();
-    const box2 = {
+    const box = {
       name: node2.name || "InputBox",
       className: "TextBox",
       properties: {
@@ -51883,15 +51432,15 @@ function compileGuiNode(node2, tokens, state) {
       children: [makeCorner(inputR)]
     };
     if (node2.plain) {
-      box2.children = plainDeco(inputR);
-      return attachModifiers(box2, true, false, inputR);
+      box.children = plainDeco(inputR);
+      return attachModifiers(box, true, false, inputR);
     }
     const edge = styleStroke(tokens, "card", {
       color: node2.strokeColor ?? (STYLE_LOOKS[tokens.style].stroke === "none" ? tokens.stroke : void 0),
       thickness: node2.strokeThickness
     });
-    if (edge) box2.children.push(edge);
-    return attachModifiers(box2, true, false, inputR);
+    if (edge) box.children.push(edge);
+    return attachModifiers(box, true, false, inputR);
   }
   if (kind === "image") {
     const props = {
@@ -53101,8 +52650,8 @@ function offsetRadius(corner2) {
   const v = corner2?.properties?.CornerRadius;
   const udim = isPlainObject3(v) && Array.isArray(v.UDim) ? v.UDim : Array.isArray(v) ? v : void 0;
   if (!udim || udim.length < 2) return void 0;
-  const [scale2, offset] = [Number(udim[0]), Number(udim[1])];
-  return scale2 === 0 && offset > 0 && offset < 99 ? offset : void 0;
+  const [scale, offset] = [Number(udim[0]), Number(udim[1])];
+  return scale === 0 && offset > 0 && offset < 99 ? offset : void 0;
 }
 function buttonWords(n2) {
   const own2 = n2.properties?.Text;
@@ -53550,2643 +53099,6 @@ function compileGui(rawBlueprint, opts = {}) {
 // src/core/icon-atlas.ts
 import { createHash as createHash3 } from "node:crypto";
 
-// src/core/icon-3d.ts
-var POV = {
-  /** Image direction the depth recedes in: up and a little less to the left, so the top and left walls show. */
-  dir: [-0.6, -1],
-  /** Thickness of the walls, px at 128. */
-  depth: 6,
-  /** Outline width, px at 128. */
-  outline: 5,
-  /** Outline colour: a dark navy, softer than black. */
-  outlineColor: "#1A1A40"
-};
-var norm3 = (x, y, z2) => {
-  const l = Math.hypot(x, y, z2);
-  return [x / l, y / l, z2 / l];
-};
-var LIGHT = norm3(-0.5, -0.7, 0.85);
-var HALF = norm3(LIGHT[0], LIGHT[1], LIGHT[2] + 1);
-var BOUNCE = norm3(0.45, 0.8, 0.4);
-var WALL_LIGHT = (() => {
-  const l = Math.hypot(-0.3, -1);
-  return [-0.3 / l, -1 / l];
-})();
-var CAP = 10;
-var DECAL = 0.35;
-var DOME = 0.15;
-var DOME_BLUR = 0.45;
-var SMOOTH = 0.9;
-var AO_RADIUS = 3;
-var AO = 0.06;
-var SHININESS = 28;
-var SPECULAR = 0.4;
-var BOUNCE_K = 0.18;
-var HOLE_R = 4;
-var SMOOTH_UNION = 3;
-var SIDE_DARK = 0.3;
-var SIDE_SPAN = 0.4;
-var GLINT_INSET = 4;
-var GLINT_WIDTH = 4.5;
-var GLINT_ARC = 70;
-var GLINT_ALPHA = 0.95;
-var SPARK_R = 11;
-var sstep = (a, b, x) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-function segmentDist2(x, y, ax, ay, bx, by) {
-  const ex = bx - ax;
-  const ey = by - ay;
-  const l2 = ex * ex + ey * ey;
-  const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2)) : 0;
-  return (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2;
-}
-function roundBox(px, py, hx, hy, r) {
-  const qx = Math.abs(px) - hx + r;
-  const qy = Math.abs(py) - hy + r;
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
-}
-function shapeSdf(s, x, y) {
-  switch (s.k) {
-    case "circle":
-      return s.r - Math.hypot(x - s.c[0], y - s.c[1]);
-    case "rect":
-      return -roundBox(x - (s.x + s.w / 2), y - (s.y + s.h / 2), s.w / 2, s.h / 2, Math.min(s.r, s.w / 2, s.h / 2));
-    case "bar":
-      return s.w / 2 - Math.sqrt(segmentDist2(x, y, s.a[0], s.a[1], s.b[0], s.b[1]));
-    case "diamond": {
-      const side = s.d * Math.SQRT2;
-      const dx = x - s.c[0];
-      const dy = y - s.c[1];
-      return -roundBox((dx + dy) * Math.SQRT1_2, (dy - dx) * Math.SQRT1_2, side / 2, side / 2, Math.min(s.r, side / 2));
-    }
-    case "poly": {
-      const v = s.pts;
-      let d2 = Infinity;
-      let winding = 0;
-      for (let i = 0; i < v.length; i++) {
-        const [ax, ay] = v[i];
-        const [bx, by] = v[(i + 1) % v.length];
-        d2 = Math.min(d2, segmentDist2(x, y, ax, ay, bx, by));
-        if (ay <= y === by <= y) continue;
-        if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1;
-      }
-      return winding !== 0 ? Math.sqrt(d2) : -Math.sqrt(d2);
-    }
-  }
-}
-function prepare(l) {
-  const grow2 = l.round ?? 0;
-  const b = shapeBounds(l.shape);
-  const p = { shape: l.shape, grow: grow2, box: [b[0] - grow2, b[1] - grow2, b[2] + grow2, b[3] + grow2] };
-  if (l.half !== void 0) {
-    const [cx, cy] = shapeCenter(l.shape);
-    const q = (Math.round(l.half / 90) % 4 + 4) % 4;
-    p.half = [[1, 0], [0, 1], [-1, 0], [0, -1]][q].concat([cx, cy]);
-  }
-  return p;
-}
-function layerSdf(p, x, y) {
-  const d = shapeSdf(p.shape, x, y) + p.grow;
-  if (!p.half) return d;
-  const [nx, ny, cx, cy] = p.half;
-  return Math.min(d, (x - cx) * nx + (y - cy) * ny);
-}
-function parts(def) {
-  const out = [];
-  let cur;
-  let key = "";
-  for (const l of def.raster ?? def.layers) {
-    if (l.tone) continue;
-    if (l.role === "knock") {
-      const hole = prepare(l);
-      for (const p of out) p.holes.push(hole);
-      cur = void 0;
-      continue;
-    }
-    const k = `${l.role}/${l.round ?? 0}`;
-    if (!cur || k !== key) {
-      cur = { layers: [], holes: [] };
-      out.push(cur);
-      key = k;
-    }
-    cur.layers.push(prepare(l));
-  }
-  return out;
-}
-function prof(t) {
-  const u = t < 0 ? 0 : t > 1 ? 1 : t;
-  return Math.sqrt(1 - (1 - u) * (1 - u));
-}
-function heightField(def, px, inset) {
-  const scale2 = (px - 2 * inset) / ICON_GRID;
-  const unit = px / 128;
-  const n2 = px * px;
-  const H = new Float32Array(n2);
-  const under = new Float32Array(n2).fill(-1);
-  const sd = new Float32Array(n2);
-  const hd = new Float32Array(n2);
-  const e = new Float32Array(n2);
-  for (const part of parts(def)) {
-    let [gx0, gy0, gx1, gy1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const l of part.layers) {
-      gx0 = Math.min(gx0, l.box[0]);
-      gy0 = Math.min(gy0, l.box[1]);
-      gx1 = Math.max(gx1, l.box[2]);
-      gy1 = Math.max(gy1, l.box[3]);
-    }
-    const reach = SMOOTH_UNION / 4 + 1 / scale2;
-    const x0 = Math.max(0, Math.floor(inset + (gx0 - reach) * scale2));
-    const y0 = Math.max(0, Math.floor(inset + (gy0 - reach) * scale2));
-    const x1 = Math.min(px - 1, Math.ceil(inset + (gx1 + reach) * scale2));
-    const y1 = Math.min(px - 1, Math.ceil(inset + (gy1 + reach) * scale2));
-    if (x1 < x0 || y1 < y0) continue;
-    for (let y = y0; y <= y1; y++) sd.fill(-1e9, y * px + x0, y * px + x1 + 1);
-    for (const l of part.layers) {
-      const lx0 = Math.max(x0, Math.floor(inset + (l.box[0] - SMOOTH_UNION) * scale2) - 1);
-      const ly0 = Math.max(y0, Math.floor(inset + (l.box[1] - SMOOTH_UNION) * scale2) - 1);
-      const lx1 = Math.min(x1, Math.ceil(inset + (l.box[2] + SMOOTH_UNION) * scale2) + 1);
-      const ly1 = Math.min(y1, Math.ceil(inset + (l.box[3] + SMOOTH_UNION) * scale2) + 1);
-      let overlap2 = false;
-      for (let y = ly0; y <= ly1; y++) {
-        const gy = (y + 0.5 - inset) / scale2;
-        for (let x = lx0; x <= lx1; x++) {
-          const i = y * px + x;
-          const v = layerSdf(l, (x + 0.5 - inset) / scale2, gy);
-          e[i] = v;
-          if (v > 0 && sd[i] > 0) overlap2 = true;
-        }
-      }
-      for (let y = ly0; y <= ly1; y++) {
-        for (let x = lx0; x <= lx1; x++) {
-          const i = y * px + x;
-          const v = e[i];
-          const d = sd[i];
-          if (overlap2) {
-            const h = Math.max(SMOOTH_UNION - Math.abs(d - v), 0) / SMOOTH_UNION;
-            sd[i] = Math.max(d, v) + h * h * SMOOTH_UNION / 4;
-          } else sd[i] = Math.max(d, v);
-        }
-      }
-    }
-    let maxD = 0;
-    let total = 0;
-    let inside2 = 0;
-    for (let y = y0; y <= y1; y++) {
-      const gy = (y + 0.5 - inset) / scale2;
-      for (let x = x0; x <= x1; x++) {
-        const i = y * px + x;
-        let h = Infinity;
-        for (const k of part.holes) h = Math.min(h, -layerSdf(k, (x + 0.5 - inset) / scale2, gy));
-        sd[i] = sd[i] * scale2;
-        hd[i] = h * scale2;
-        const v = Math.min(sd[i], hd[i]);
-        if (v > maxD) maxD = v;
-        if (v > 0) {
-          total++;
-          if (under[i] > 0) inside2++;
-        }
-      }
-    }
-    const relief = total > 0 && inside2 / total > 0.97 ? DECAL : 1;
-    const R = Math.max(1, Math.min(maxD, CAP * unit));
-    const hr = HOLE_R * unit;
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const i = y * px + x;
-        const d = sd[i];
-        const hole = hd[i];
-        if (d <= 0 || hole <= 0) continue;
-        let h = R * prof(d / R);
-        if (hole < Infinity) h *= prof(hole / hr);
-        H[i] = H[i] + relief * h;
-        under[i] = Math.max(under[i], Math.min(d, hole));
-      }
-    }
-  }
-  let maxU = 0;
-  const um = newMask(px, px);
-  for (let i = 0; i < n2; i++) {
-    if (under[i] > maxU) maxU = under[i];
-    um.a[i] = under[i] > 0 ? 1 : 0;
-  }
-  if (maxU <= 0) return H;
-  const dome = blurMask(um, Math.max(1, DOME_BLUR * maxU)).a;
-  let top = 0;
-  for (let i = 0; i < n2; i++) if (um.a[i] > 0 && dome[i] > top) top = dome[i];
-  if (top > 0) {
-    for (let i = 0; i < n2; i++) if (um.a[i] > 0) H[i] = H[i] + DOME * maxU * dome[i] / top;
-  }
-  return H;
-}
-var toward = (from, to, max) => {
-  const d = (to - from + 540) % 360 - 180;
-  return from + Math.max(-max, Math.min(max, d));
-};
-var toneCache = /* @__PURE__ */ new Map();
-function tones8(key) {
-  const hit = toneCache.get(key);
-  if (hit) return hit;
-  const { dark, light } = shadeTones(`#${key.toString(16).padStart(6, "0")}`);
-  const out = new Float32Array(6);
-  [dark, light].forEach((hex5, k) => [1, 3, 5].forEach((o, j) => out[k * 3 + j] = parseInt(hex5.slice(o, o + 2), 16) / 255));
-  toneCache.set(key, out);
-  return out;
-}
-function shadeTones(hex5) {
-  const [l, c, h] = hexToOklch(hex5);
-  const grey = c < 0.03;
-  return {
-    dark: oklchToHex([Math.min(l, Math.max(0.08, l * 0.7)), grey ? 0 : Math.min(0.32, c * 1.12 + 0.01), grey ? h : toward(h, 290, 14)]),
-    light: oklchToHex([Math.max(l, Math.min(0.985, l + 0.15)), grey ? 0 : c * 0.8, grey ? h : toward(h, 85, 8)])
-  };
-}
-var to8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
-function shadeFace(albedo, height, unit) {
-  const { w, h } = albedo;
-  const smooth4 = blurMask({ w, h, a: height }, SMOOTH * unit).a;
-  const wide = blurMask({ w, h, a: height }, AO_RADIUS * unit).a;
-  const out = newImage(w, h);
-  const flat = LIGHT[2];
-  let lastKey = -1;
-  let tone2 = new Float32Array(6);
-  for (let y = 0; y < h; y++) {
-    const ya = y > 0 ? y - 1 : 0;
-    const yb = y < h - 1 ? y + 1 : h - 1;
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const q = i * 4;
-      const a = albedo.px[q + 3];
-      if (a <= 0) continue;
-      const xa = x > 0 ? x - 1 : 0;
-      const xb = x < w - 1 ? x + 1 : w - 1;
-      const gx = (smooth4[y * w + xb] - smooth4[y * w + xa]) / 2;
-      const gy = (smooth4[yb * w + x] - smooth4[ya * w + x]) / 2;
-      const nl = Math.sqrt(gx * gx + gy * gy + 1);
-      const nx = -gx / nl;
-      const ny = -gy / nl;
-      const nz = 1 / nl;
-      const ndl = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
-      let t = ndl >= flat ? (ndl - flat) / (1 - flat) : (ndl - flat) / (flat + 0.25);
-      t = t < -1 ? -1 : t > 1 ? 1 : t;
-      const ndh = nx * HALF[0] + ny * HALF[1] + nz * HALF[2];
-      const spec = ndh > 0 ? Math.pow(ndh, SHININESS) * SPECULAR : 0;
-      const ndb = nx * BOUNCE[0] + ny * BOUNCE[1] + nz * BOUNCE[2];
-      const bounce = ndb > 0 ? ndb * ndb * BOUNCE_K * (1 - nz) : 0;
-      let ao = (wide[i] - height[i]) * AO;
-      ao = ao < 0 ? 0 : ao > 0.75 ? 0.75 : ao;
-      const kd = 0.55 * sstep(-0.12, -0.32, t) + 0.25 * (t < 0 ? Math.min(1, -t) : 0);
-      const kl = 0.5 * sstep(0.35, 0.55, t);
-      const r0 = albedo.px[q] / a;
-      const g0 = albedo.px[q + 1] / a;
-      const b0 = albedo.px[q + 2] / a;
-      const key = to8(r0) << 16 | to8(g0) << 8 | to8(b0);
-      if (key !== lastKey) {
-        lastKey = key;
-        tone2 = tones8(key);
-      }
-      for (let c = 0; c < 3; c++) {
-        const base = c === 0 ? r0 : c === 1 ? g0 : b0;
-        let v = base + (tone2[c] - base) * kd;
-        v += (tone2[3 + c] - v) * kl;
-        v += (tone2[3 + c] - v) * bounce;
-        v += (tone2[c] - v) * ao;
-        v += (1 - v) * spec;
-        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * a;
-      }
-      out.px[q + 3] = a;
-    }
-  }
-  return out;
-}
-function sample(a, w, h, x, y) {
-  if (x < 0 || y < 0 || x > w - 1 || y > h - 1) return 0;
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const fx = x - x0;
-  const fy = y - y0;
-  const x1 = Math.min(w - 1, x0 + 1);
-  const y1 = Math.min(h - 1, y0 + 1);
-  return (a[y0 * w + x0] * (1 - fx) + a[y0 * w + x1] * fx) * (1 - fy) + (a[y1 * w + x0] * (1 - fx) + a[y1 * w + x1] * fx) * fy;
-}
-function extrude2(face, albedo, depth, dir) {
-  const { w, h } = face;
-  const out = newImage(w, h);
-  if (!(depth > 0)) return out;
-  const dl = Math.hypot(dir[0], dir[1]);
-  const dx = dir[0] / dl;
-  const dy = dir[1] / dl;
-  const A = face.a;
-  const soft = blurMask(face, 1.2).a;
-  let [bx0, by0, bx1, by1] = [w, h, -1, -1];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (A[y * w + x] <= 0) continue;
-      bx0 = Math.min(bx0, x);
-      by0 = Math.min(by0, y);
-      bx1 = Math.max(bx1, x);
-      by1 = Math.max(by1, y);
-    }
-  }
-  if (bx1 < 0) return out;
-  const x0 = Math.max(0, Math.floor(bx0 + Math.min(0, depth * dx)) - 1);
-  const x1 = Math.min(w - 1, Math.ceil(bx1 + Math.max(0, depth * dx)) + 1);
-  const y0 = Math.max(0, Math.floor(by0 + Math.min(0, depth * dy)) - 1);
-  const y1 = Math.min(h - 1, Math.ceil(by1 + Math.max(0, depth * dy)) + 1);
-  const step = 0.5;
-  const col = [0, 0, 0];
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      if (A[y * w + x] >= 1) continue;
-      let cov = 0;
-      let hit = -1;
-      for (let k2 = step; k2 <= depth + 1e-9; k2 += step) {
-        const v = sample(A, w, h, x - k2 * dx, y - k2 * dy);
-        if (v > cov) cov = v;
-        if (hit < 0 && v >= 0.5) hit = k2;
-        if (hit >= 0 && cov >= 1) break;
-      }
-      if (cov <= 2e-3) continue;
-      const k = hit < 0 ? depth : hit;
-      const fx = x - k * dx;
-      const fy = y - k * dy;
-      const gx = sample(soft, w, h, fx + 1, fy) - sample(soft, w, h, fx - 1, fy);
-      const gy = sample(soft, w, h, fx, fy + 1) - sample(soft, w, h, fx, fy - 1);
-      const gl = Math.sqrt(gx * gx + gy * gy) || 1;
-      const nx = -gx / gl;
-      const ny = -gy / gl;
-      let qi = (Math.min(h - 1, Math.max(0, Math.round(fy - ny * 1.5))) * w + Math.min(w - 1, Math.max(0, Math.round(fx - nx * 1.5)))) * 4;
-      if (albedo.px[qi + 3] <= 0.01) qi = (Math.min(h - 1, Math.max(0, Math.round(fy))) * w + Math.min(w - 1, Math.max(0, Math.round(fx)))) * 4;
-      const ca = albedo.px[qi + 3] || 1;
-      col[0] = albedo.px[qi] / ca;
-      col[1] = albedo.px[qi + 1] / ca;
-      col[2] = albedo.px[qi + 2] / ca;
-      const tone2 = tones8(to8(col[0]) << 16 | to8(col[1]) << 8 | to8(col[2]));
-      const facing = Math.max(0, nx * WALL_LIGHT[0] + ny * WALL_LIGHT[1]);
-      const kd = Math.min(1, SIDE_DARK + SIDE_SPAN * (1 - facing) + 0.1 * (k / depth));
-      const q = (y * w + x) * 4;
-      for (let c = 0; c < 3; c++) {
-        const v = col[c] + (tone2[c] - col[c]) * kd;
-        out.px[q + c] = (v < 0 ? 0 : v > 1 ? 1 : v) * cov;
-      }
-      out.px[q + 3] = cov;
-    }
-  }
-  return out;
-}
-function sparkle(img, cx, cy, r) {
-  const k = r * 0.2;
-  const pts = [
-    [cx, cy - r],
-    [cx + k, cy - k],
-    [cx + r, cy],
-    [cx + k, cy + k],
-    [cx, cy + r],
-    [cx - k, cy + k],
-    [cx - r, cy],
-    [cx - k, cy - k]
-  ];
-  paintAtop(img, fillContours(img.w, img.h, [pts]), { r: 1, g: 1, b: 1, a: 1 });
-}
-function addGlints(body, face, unit) {
-  const { w, h } = face;
-  let sx = 0;
-  let sy = 0;
-  let sa = 0;
-  for (let i = 0; i < w * h; i++) {
-    const a = face.a[i];
-    sx += i % w * a;
-    sy += Math.floor(i / w) * a;
-    sa += a;
-  }
-  if (sa <= 0) return;
-  const cx = sx / sa;
-  const cy = sy / sa;
-  const inner = erodeMask(face, GLINT_INSET * unit);
-  const s = GLINT_WIDTH * unit;
-  const moved = shiftMask(inner, s * 0.75, s);
-  const band = newMask(w, h);
-  const toLight = Math.atan2(LIGHT[1], LIGHT[0]);
-  const lo = Math.cos(GLINT_ARC * Math.PI / 180);
-  const hi = Math.cos(GLINT_ARC * 0.45 * Math.PI / 180);
-  let best = 0;
-  let bx = 0;
-  let by = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const v = inner.a[i] * (1 - moved.a[i]);
-      if (v <= 0) continue;
-      const g = v * sstep(lo, hi, Math.cos(Math.atan2(y - cy, x - cx) - toLight));
-      band.a[i] = g;
-      const reach = g * ((x - cx) * LIGHT[0] + (y - cy) * LIGHT[1]);
-      if (reach > best) {
-        best = reach;
-        bx = x + 0.5;
-        by = y + 0.5;
-      }
-    }
-  }
-  paintAtop(body, blurMask(band, 0.4 * unit), { r: 1, g: 1, b: 1, a: GLINT_ALPHA });
-  if (best > 0) sparkle(body, bx + 2.5 * unit, by + 2.5 * unit, SPARK_R * unit);
-}
-
-// src/core/icon-models.ts
-function kit() {
-  const mats = [];
-  return {
-    mats,
-    add: (m) => {
-      mats.push(m);
-      return mats.length - 1;
-    }
-  };
-}
-var g2 = (x, y) => [(x - 12) / 10, (12 - y) / 10];
-function profile(pts) {
-  return poly2([...pts, ...[...pts].reverse().map(([r, y]) => [-r, y])]);
-}
-function smooth(pts, n2 = 6) {
-  const out = [];
-  const at2 = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [p0, p1, p2, p3] = [at2(i - 1), at2(i), at2(i + 1), at2(i + 2)];
-    for (let k = 0; k < n2; k++) {
-      const t = k / n2;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const c = (a, b, d, e) => 0.5 * (2 * b + (-a + d) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (-a + 3 * b - 3 * d + e) * t3);
-      out.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
-    }
-  }
-  out.push(pts[pts.length - 1]);
-  return out;
-}
-function starPts2(cx, cy, ro, ri, n2 = 5) {
-  return Array.from({ length: n2 * 2 }, (_x, i) => {
-    const a = Math.PI / 2 + i * Math.PI / n2;
-    const r = i % 2 === 0 ? ro : ri;
-    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-  });
-}
-function bevel(edge, slope, top) {
-  const run3 = (top - edge) / slope;
-  return poly2([[0, edge], [-run3, top], [-50, top], [-50, -top], [-run3, -top], [0, -edge]]);
-}
-var metal = (color2, rough = 0.28) => ({ color: color2, metal: 1, rough });
-var gloss = (color2, rough = 0.35, coat = 0.5) => ({ color: color2, rough, coat });
-var matte = (color2, rough = 0.8, grain = 0.08) => ({ color: color2, rough, tex: { kind: "grain", scale: 12, amount: grain } });
-function chessMats(k, c) {
-  return [k.add(gloss(c.base, 0.35, 0.5)), k.add(gloss(c.shade, 0.4, 0.4))];
-}
-function chessBody(neck, top, body, band) {
-  const shape2 = lathe(profile(smooth([[0, -0.92], [0.62, -0.92], [0.62, -0.8], [0.5, -0.72], [0.46, -0.64], [neck + 0.1, -0.44], [neck, top - 0.1], [neck + 0.16, top - 0.04], [neck + 0.16, top], [0, top]], 3)));
-  return zones(shape2, (_x, y) => y > top - 0.12 || y < -0.7 && y > -0.82 ? band : body);
-}
-var MODELS = {
-  coin(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.26));
-    const face = k.add(metal(c.base, 0.36));
-    const T = 0.17;
-    const disc = turn(cylinder(1, T, 0.07), "x", 90);
-    const well = mirrorZ(move(turn(cylinder(0.8, 0.045), "x", 90), [0, 0, T]));
-    const mark = move(extrude(seg2([0, -0.42], [0, 0.42], 0.22), 0.05, 0.035), [0, 0, T - 0.04]);
-    return { solid: union3(cut(paint(disc, gold), well, face), paint(mark, gold)), materials: k.mats, view: { yaw: 32, pitch: 12 } };
-  },
-  gem(c) {
-    const k = kit();
-    const stone = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.06 });
-    const planes = [[0, 1, 0, 0.45]];
-    for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4;
-      const b = a + Math.PI / 8;
-      planes.push([0.6 * Math.cos(a), 0.8, 0.6 * Math.sin(a), 0.72]);
-      planes.push([0.669 * Math.cos(b), -0.743, 0.669 * Math.sin(b), 0.632]);
-    }
-    for (let i = 0; i < 16; i++) planes.push([Math.cos(i * Math.PI / 8), 0, Math.sin(i * Math.PI / 8), 1]);
-    return { solid: paint(hull(planes), stone), materials: k.mats, view: { yaw: 20, pitch: 24 } };
-  },
-  heart(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.32, 0.6));
-    const outline = union2(circle2(0.49, -0.39, 0.26), circle2(0.49, 0.39, 0.26), move2(turn2(rect2(0.573, 0.573, 0.14), 45), [0, -0.06]));
-    return { solid: paint(extrude(outline, 0.34, 0.33), red), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  sword(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.22, tex: { kind: "brushed", scale: 8, amount: 0.06 } });
-    const gold = k.add(metal(c.accent, 0.3));
-    const grip = k.add({ color: "#5A3A22", rough: 0.75, tex: { kind: "stripes", scale: 14, amount: 0.35 } });
-    const blade = sweep(poly2([[-0.21, -0.1], [0.21, -0.1], [0.21, 1.3], [0, 1.62], [-0.21, 1.3]]), bevel(0.014, 0.42, 0.075));
-    const guard = union3(capsule([-0.46, -0.195, 0], [0.46, -0.195, 0], 0.12), mirrorX(move(sphere(0.15), [0.49, -0.195, 0])));
-    const handle = move(cylinder(0.105, 0.25, 0.02), [0, -0.545, 0]);
-    const pommel = move(sphere(0.17), [0, -0.925, 0]);
-    return {
-      solid: union3(paint(blade, steel), paint(union3(guard, pommel), gold), paint(handle, grip)),
-      materials: k.mats,
-      view: { yaw: -28, pitch: 8, roll: 45 }
-    };
-  },
-  shield(c) {
-    const k = kit();
-    const enamel = k.add({ color: c.base, rough: 0.45, coat: 0.35, tex: { kind: "grain", scale: 7, amount: 0.05 } });
-    const gold = k.add(metal(c.accent, 0.3));
-    const side = smooth([[0.75, 0.05], [0.66, -0.45], [0.36, -0.78], [0, -0.96]], 4);
-    const outline = poly2([[-0.75, 0.78], [0.75, 0.78], ...side, ...[...side].reverse().slice(1).map(([x, y]) => [-x, y])]);
-    const dome = move(sphere(2.2), [0, 0, -1.9]);
-    const plate = inter(shell(dome, 0.07), extrude(outline, 1.5));
-    const rim = inter(shell(dome, 0.1), extrude(cut2(offset2(outline, 0.012), offset2(outline, -0.11)), 1.5));
-    const stripe = inter(shell(dome, 0.095), extrude(inter2(rect2(0.11, 2), offset2(outline, -0.05)), 1.5));
-    return { solid: union3(paint(plate, enamel), paint(union3(rim, stripe), gold)), materials: k.mats, view: { yaw: 24, pitch: 10 } };
-  },
-  potion(c) {
-    const k = kit();
-    const liquid = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.12 });
-    const glass = k.add({ color: c.shade, rough: 0.05, coat: 1 });
-    const cork = k.add({ color: c.accent, rough: 0.85, tex: { kind: "grain", scale: 18, amount: 0.25 } });
-    const flask = zones(blend(0.12, sphere(0.78), move(cylinder(0.22, 0.25, 0.03), [0, 0.85, 0])), (_x, y) => y < 0.3 ? liquid : glass);
-    const lip = paint(move(torus(0.235, 0.06), [0, 1.08, 0]), glass);
-    const stopper = paint(move(cylinder(0.2, 0.14, 0.05), [0, 1.2, 0]), cork);
-    return { solid: union3(flask, lip, stopper), materials: k.mats, view: { yaw: 20, pitch: 12 } };
-  },
-  chest(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.7, tex: { kind: "wood", scale: 2.2, amount: 0.3 } });
-    const gold = k.add(metal(c.accent, 0.32));
-    const dark = k.add({ color: "#2A1A0E", rough: 0.9 });
-    const W2 = 1;
-    const D = 0.62;
-    const base = move(box(W2, 0.42, D, 0.04), [0, -0.3, 0]);
-    const lid = inter(move(turn(cylinder(0.64, W2, 0.04), "z", 90), [0, 0.12, 0]), move(box(W2 + 0.05, 0.4, 0.7), [0, 0.5, 0]));
-    const body = union3(base, lid);
-    const grooves = inter(shell(base, 0.02), union3(move(box(2, 0.012, 2), [0, -0.3, 0]), move(box(2, 0.012, 2), [0, -0.02, 0])));
-    const straps = inter(inflate(body, 0.025), mirrorX(move(box(0.08, 2, 2), [0.6, 0, 0])));
-    const trim = inter(inflate(body, 0.02), move(box(2, 0.035, 2), [0, 0.12, 0]));
-    const lock = move(box(0.15, 0.17, 0.05, 0.03), [0, 0.04, D + 0.03]);
-    const keyhole = move(extrude(union2(circle2(0.045, 0, 0.03), rect2(0.022, 0.06, 0, 0, -0.04)), 0.1), [0, 0.04, D + 0.1]);
-    return {
-      solid: union3(cut(paint(body, wood), grooves), paint(union3(straps, trim), gold), cut(paint(lock, gold), keyhole, dark)),
-      materials: k.mats,
-      view: { yaw: 28, pitch: 22 }
-    };
-  },
-  key(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.28));
-    const ring = extrude(cut2(circle2(0.44, -0.62, 0), circle2(0.2, -0.62, 0)), 0.085, 0.06);
-    const shaft = capsule([-0.2, 0, 0], [1.02, 0, 0], 0.085);
-    const collar = move(turn(torus(0.1, 0.045), "z", 90), [-0.16, 0, 0]);
-    const teeth = union3(move(box(0.075, 0.17, 0.07, 0.025), [0.62, -0.2, 0]), move(box(0.075, 0.12, 0.07, 0.025), [0.92, -0.15, 0]));
-    return { solid: paint(union3(ring, shaft, collar, teeth), gold), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  crown(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.28));
-    const gem = k.add({ color: c.accent, rough: 0.06, coat: 1, emit: 0.08 });
-    const velvet = k.add({ color: c.accent, rough: 0.95, tex: { kind: "grain", scale: 10, amount: 0.15 } });
-    const band = lathe(rect2(0.08, 0.24, 0.03, 0.92, -0.12));
-    const spike = move(turn(extrude(poly2([[-0.36, 0], [0.36, 0], [0, 0.62]]), 0.05, 0.03), "y", 90), [0.92, 0.08, 0]);
-    const tip = move(sphere(0.1), [0.92, 0.74, 0]);
-    const metalPart = paint(union3(band, around(spike, 5), around(tip, 5)), gold);
-    const gems = paint(around(move(ellipsoid(0.06, 0.1, 0.1), [1, -0.12, 0]), 5), gem);
-    const cushion = paint(move(ellipsoid(0.84, 0.42, 0.84), [0, 0.02, 0]), velvet);
-    return { solid: turn(union3(metalPart, gems, cushion), "y", -18), materials: k.mats, view: { yaw: 25, pitch: 24 } };
-  },
-  trophy(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.26));
-    const plinth = k.add({ color: c.accent, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 3, amount: 0.2 } });
-    const cup = lathe(profile([[0, 0], [0.18, 0.02], [0.5, 0.25], [0.7, 0.6], [0.76, 1], [0.78, 1.06], [0.7, 1.06], [0.66, 0.68], [0.48, 0.38], [0.2, 0.18], [0, 0.15]]));
-    const stem = blend(0.1, move(cylinder(0.09, 0.28), [0, -0.22, 0]), move(sphere(0.15), [0, -0.2, 0]));
-    const foot = lathe(rect2(0.42, 0.05, 0.03, 0, -0.55));
-    const handle = mirrorX(inter(move(turn(torus(0.28, 0.06), "x", 90), [0.76, 0.62, 0]), move(box(0.4, 0.5, 0.2), [1.12, 0.62, 0])));
-    const base = move(box(0.56, 0.16, 0.42, 0.04), [0, -0.76, 0]);
-    return { solid: union3(paint(union3(cup, stem, foot, handle), gold), paint(base, plinth)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
-  },
-  clock(c) {
-    const k = kit();
-    const case_ = k.add(gloss(c.base, 0.32, 0.6));
-    const dial = k.add({ color: c.light, rough: 0.55 });
-    const ink = k.add({ color: c.accent, rough: 0.4 });
-    const body = cut(cylinder(1, 0.16, 0.08), move(cylinder(0.86, 0.1), [0, 0.2, 0]), dial);
-    const bezel = move(torus(0.9, 0.09), [0, 0.13, 0]);
-    const ticks = around(move(box(0.07, 0.015, 0.025), [0.7, 0.115, 0]), 12);
-    const hands = union3(move(box(0.045, 0.015, 0.22), [0, 0.13, -0.2]), move(box(0.3, 0.015, 0.035), [0.28, 0.145, 0]), move(cylinder(0.06, 0.03), [0, 0.15, 0]));
-    const model = union3(paint(body, case_), paint(bezel, case_), paint(union3(ticks, hands), ink));
-    return { solid: turn(model, "x", 90), materials: k.mats, view: { yaw: 24, pitch: 12 } };
-  },
-  gift(c) {
-    const k = kit();
-    const wrap = k.add(gloss(c.base, 0.5, 0.35));
-    const ribbon = k.add({ color: c.accent, rough: 0.3, metal: 0.4, coat: 0.4 });
-    const crate = move(box(0.82, 0.58, 0.82, 0.04), [0, -0.3, 0]);
-    const lid = move(box(0.9, 0.14, 0.9, 0.05), [0, 0.38, 0]);
-    const skin = inflate(union3(crate, lid), 0.015);
-    const ribbons = union3(inter(skin, box(0.14, 2, 2)), inter(skin, box(2, 2, 0.14)));
-    const loop = (s) => move(turn(turn(torus(0.2, 0.07), "x", 90), "z", s * 35), [s * 0.22, 0.68, 0]);
-    const bow = union3(loop(1), loop(-1), move(sphere(0.12), [0, 0.58, 0]));
-    return { solid: union3(paint(union3(crate, lid), wrap), paint(union3(ribbons, bow), ribbon)), materials: k.mats, view: { yaw: 28, pitch: 24 } };
-  },
-  bag(c) {
-    const k = kit();
-    const cloth = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 12, amount: 0.12 } });
-    const cord = k.add({ color: c.accent, rough: 0.55, metal: 0.3 });
-    const sack = blend(0.3, move(ellipsoid(0.86, 0.74, 0.8), [0, -0.28, 0]), move(cylinder(0.24, 0.22), [0, 0.42, 0]));
-    const top = blend(0.12, move(ellipsoid(0.36, 0.16, 0.36), [0, 0.72, 0]), around(move(ellipsoid(0.16, 0.12, 0.12), [0.26, 0.7, 0]), 5));
-    const tie = move(torus(0.27, 0.07), [0, 0.5, 0]);
-    return { solid: union3(paint(blend(0.12, sack, top), cloth), paint(tie, cord)), materials: k.mats, view: { yaw: 20, pitch: 16 } };
-  },
-  cart(c) {
-    const k = kit();
-    const basket = k.add(gloss(c.base, 0.4, 0.4));
-    const frame = k.add(metal(c.accent, 0.3));
-    const rubber = k.add({ color: "#2C313C", rough: 0.7 });
-    const outer = extrude(poly2([[-0.55, -0.2], [0.72, -0.2], [0.92, 0.55], [-0.62, 0.55]]), 0.48, 0.05);
-    const inner = extrude(poly2([[-0.47, -0.12], [0.66, -0.12], [0.86, 0.75], [-0.56, 0.75]]), 0.4);
-    const slots = union3(move(box(0.5, 0.035, 0.6), [0.15, 0.08, 0]), move(box(0.55, 0.035, 0.6), [0.17, 0.3, 0]));
-    const tub = cut(cut(outer, inner), slots);
-    const handle = union3(mirrorZ(capsule([-0.6, 0.5, 0.42], [-0.82, 0.85, 0.42], 0.045)), capsule([-0.82, 0.85, -0.5], [-0.82, 0.85, 0.5], 0.055));
-    const rails = mirrorZ(union3(capsule([-0.45, -0.38, 0.38], [0.7, -0.38, 0.38], 0.04), capsule([-0.4, -0.2, 0.38], [-0.4, -0.38, 0.38], 0.035), capsule([0.62, -0.2, 0.38], [0.62, -0.38, 0.38], 0.035)));
-    const wheels = mirrorZ(union3(move(turn(cylinder(0.11, 0.045, 0.02), "x", 90), [-0.38, -0.5, 0.38]), move(turn(cylinder(0.11, 0.045, 0.02), "x", 90), [0.62, -0.5, 0.38])));
-    return { solid: union3(paint(tub, basket), paint(union3(handle, rails), frame), paint(wheels, rubber)), materials: k.mats, view: { yaw: 30, pitch: 18 } };
-  },
-  flag(c) {
-    const k = kit();
-    const cloth = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 14, amount: 0.08 } });
-    const pole = k.add(metal(c.accent, 0.3));
-    const flat = extrude(cut2(rect2(0.79, 0.38, 0.02, 0.07, 0.62), poly2([[0.9, 0.24], [0.9, 1], [0.6, 0.62]])), 0.025, 0.02);
-    const wave2 = (x, y) => (0.22 * Math.sin(5 * (x + 0.72)) + 0.05 * Math.sin(3 * y)) * Math.min(1, (x + 0.72) / 0.4);
-    const sheet = custom2((x, y, z2) => flat.d(x, y, z2 - wave2(x, y)) / 1.9, [flat.lo[0], flat.lo[1], -0.32], [flat.hi[0], flat.hi[1], 0.32]);
-    const staff = union3(move(cylinder(0.055, 1.05, 0.02), [-0.76, 0, 0]), move(sphere(0.1), [-0.76, 1.12, 0]));
-    return { solid: union3(paint(sheet, cloth), paint(staff, pole)), materials: k.mats, view: { yaw: 34, pitch: 12 } };
-  },
-  paw(c) {
-    const k = kit();
-    const pad = k.add({ color: c.base, rough: 0.5, coat: 0.3, tex: { kind: "grain", scale: 10, amount: 0.06 } });
-    const lobe = (x, y, r, depth) => move(ellipsoid(r, r, depth), [x, y, 0]);
-    const palm = blend(0.16, lobe(-0.17, -0.4, 0.42, 0.26), lobe(0.17, -0.4, 0.42, 0.26), lobe(0, -0.18, 0.3, 0.22));
-    const toe = (x, y, r) => move(ellipsoid(r, r * 1.08, r * 0.8), [x, y, 0]);
-    const toes = union3(toe(-0.64, 0.14, 0.23), toe(-0.26, 0.54, 0.24), toe(0.26, 0.54, 0.24), toe(0.64, 0.14, 0.23));
-    return { solid: paint(union3(palm, toes), pad), materials: k.mats, view: { yaw: 16, pitch: 14 } };
-  },
-  star(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.3));
-    const outline = offset2(poly2(starPts2(0, -0.08, 0.8, 0.36)), 0.06);
-    return { solid: paint(inflate(sweep(outline, bevel(0.06, 0.7, 0.3)), 0.015), gold), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  bolt(c) {
-    const k = kit();
-    const charge = k.add({ color: c.base, rough: 0.3, coat: 0.6, emit: 0.05 });
-    const pts = [g2(14.4, 3.2), g2(6.2, 13.2), g2(11.6, 13.2), g2(9.6, 20.8), g2(17.8, 10.4), g2(12.6, 10.4)];
-    return { solid: paint(sweep(offset2(poly2(pts), 0.05), bevel(0.08, 0.6, 0.2)), charge), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  flame(c) {
-    const k = kit();
-    const outer = k.add({ color: c.base, rough: 0.5, emit: 0.55 });
-    const inner = k.add({ color: c.light, rough: 0.5, emit: 0.9 });
-    const big = [g2(12, 2.5), g2(15.2, 7.2), g2(18.2, 11), g2(18.6, 15.6), g2(16.4, 19.6), g2(12, 21.5), g2(7.6, 19.6), g2(5.4, 15.6), g2(6.2, 11.4), g2(8.4, 9.2), g2(9, 12.2), g2(10.6, 8)];
-    const small = [g2(12, 11), g2(14.6, 14.4), g2(15, 17.4), g2(12, 19.8), g2(9, 17.4), g2(9.6, 14.6)];
-    return {
-      solid: union3(paint(extrude(poly2(big), 0.22, 0.21), outer), paint(move(extrude(poly2(small), 0.16, 0.15), [0, 0, 0.12]), inner)),
-      materials: k.mats,
-      view: { yaw: 16, pitch: 8 }
-    };
-  },
-  egg(c) {
-    const k = kit();
-    const shellM = k.add({ color: c.base, rough: 0.45, coat: 0.3 });
-    const spotM = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
-    const radius = (y) => {
-      const t = Math.acos(Math.max(-1, Math.min(1, y)));
-      return 0.72 * Math.sin(t) * (1 - 0.13 * Math.cos(t));
-    };
-    const pts = [];
-    for (let i = 0; i <= 40; i++) pts.push([radius(Math.cos(i / 40 * Math.PI)), Math.cos(i / 40 * Math.PI)]);
-    const spots = [[-25, -0.32, 0.17], [24, 0.1, 0.14], [20, -0.56, 0.12], [72, 0.38, 0.13], [80, -0.3, 0.11], [-75, 0.3, 0.11], [-10, 0.62, 0.09]].map(([a, y, r]) => {
-      const t = a * Math.PI / 180;
-      return [radius(y) * Math.sin(t), y, radius(y) * Math.cos(t), r];
-    });
-    const spotted = zones(lathe(profile(pts)), (x, y, z2) => spots.some(([sx, sy, sz, r]) => (x - sx) ** 2 + (y - sy) ** 2 + (z2 - sz) ** 2 < r * r) ? spotM : shellM);
-    return { solid: spotted, materials: k.mats, view: { yaw: 20, pitch: 12 } };
-  },
-  skull(c) {
-    const k = kit();
-    const bone = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 9, amount: 0.06 } });
-    const hole = k.add({ color: c.accent, rough: 0.9 });
-    const head = blend(0.25, move(ellipsoid(0.82, 0.76, 0.8), [0, 0.2, -0.04]), move(box(0.6, 0.3, 0.5, 0.26), [0, -0.22, 0.12]), move(box(0.4, 0.2, 0.36, 0.16), [0, -0.6, 0.16]));
-    const holes = union3(mirrorX(move(ellipsoid(0.21, 0.23, 0.3), [0.3, -0.06, 0.6])), move(ellipsoid(0.07, 0.11, 0.3), [0, -0.3, 0.62]));
-    const teeth = union3(...[-0.15, 0, 0.15].map((x) => move(box(0.012, 0.1, 0.3), [x, -0.62, 0.5])));
-    return { solid: cut(cut(paint(head, bone), holes, hole), teeth, hole), materials: k.mats, view: { yaw: 18, pitch: 6 } };
-  },
-  dice(c) {
-    const k = kit();
-    const body = k.add(gloss(c.base, 0.3, 0.6));
-    const pip = k.add({ color: c.accent, rough: 0.5 });
-    const s = 0.8;
-    const off = 0.065;
-    const dent = (x, y, z2, r = 0.12) => move(sphere(r), [x, y, z2]);
-    const pips = union3(
-      dent(0, s + 0.06, 0, 0.17),
-      dent(-0.35, 0.35, s + off),
-      dent(0.35, -0.35, s + off),
-      dent(s + off, 0.38, -0.38),
-      dent(s + off, 0, 0),
-      dent(s + off, -0.38, 0.38)
-    );
-    return { solid: cut(paint(box(s, s, s, 0.17), body), pips, pip), materials: k.mats, view: { yaw: 32, pitch: 26 } };
-  },
-  crate(c) {
-    const k = kit();
-    const card = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 16, amount: 0.08 } });
-    const tape = k.add(gloss(c.accent, 0.35, 0.3));
-    const body = box(0.9, 0.62, 0.72, 0.03);
-    const seam = move(box(0.95, 0.04, 8e-3), [0, 0.62, 0]);
-    const strip = inter(inter(inflate(body, 0.012), box(2, 2, 0.15)), move(box(2, 0.6, 2), [0, 0.5, 0]));
-    return { solid: union3(cut(paint(body, card), seam), paint(strip, tape)), materials: k.mats, view: { yaw: 32, pitch: 26 } };
-  },
-  clover(c) {
-    const k = kit();
-    const leafM = k.add(gloss(c.base, 0.45, 0.35));
-    const stem = k.add({ color: c.shade, rough: 0.6 });
-    const leaf = blend(0.14, move(ellipsoid(0.25, 0.25, 0.11), [-0.16, 0.56, 0]), move(ellipsoid(0.25, 0.25, 0.11), [0.16, 0.56, 0]), move(ellipsoid(0.13, 0.3, 0.08), [0, 0.24, 0]));
-    const leaves = union3(...[45, 135, 225, 315].map((a) => turn(leaf, "z", a)));
-    const stalk = union3(capsule([0.02, -0.1, -0.04], [0.14, -0.6, -0.04], 0.06), capsule([0.14, -0.6, -0.04], [0.3, -1, -0.04], 0.06));
-    return { solid: union3(paint(leaves, leafM), paint(stalk, stem)), materials: k.mats, view: { yaw: 14, pitch: 16 } };
-  },
-  book(c) {
-    const k = kit();
-    const cover = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 10, amount: 0.08 } });
-    const pages = k.add({ color: c.light, rough: 0.7, tex: { kind: "stripes", scale: 40, amount: 0.25, axis: "z" } });
-    const label = k.add({ color: c.accent, rough: 0.5 });
-    const boards = union3(mirrorZ(move(box(0.7, 0.95, 0.045, 0.02), [0, 0, 0.19])), move(box(0.12, 0.95, 0.235, 0.1), [-0.66, 0, 0]));
-    const block2 = move(box(0.66, 0.91, 0.15, 0.01), [0.02, 0, 0]);
-    const plate = move(box(0.36, 0.2, 0.012, 0.01), [0.05, 0.35, 0.235]);
-    return { solid: union3(paint(boards, cover), paint(block2, pages), paint(plate, label)), materials: k.mats, view: { yaw: 34, pitch: 14 } };
-  },
-  cash(c) {
-    const k = kit();
-    const note = k.add({ color: c.base, rough: 0.75, tex: { kind: "grain", scale: 14, amount: 0.06 } });
-    const edges = k.add({ color: c.base, rough: 0.8, tex: { kind: "stripes", scale: 40, amount: 0.25 } });
-    const print = k.add({ color: c.light, rough: 0.7 });
-    const band = k.add(gloss(c.accent, 0.4, 0.3));
-    const stack = paint(move(box(0.95, 0.14, 0.52, 0.02), [0, -0.05, 0]), edges);
-    const tilt = 7 * Math.PI / 180;
-    const top = zones(turn(move(box(0.95, 0.014, 0.52, 0.01), [0, 0.105, 0]), "y", 7), (x, _y, z2) => {
-      const lx = x * Math.cos(tilt) - z2 * Math.sin(tilt);
-      const lz = x * Math.sin(tilt) + z2 * Math.cos(tilt);
-      const framed = Math.abs(lx) > 0.82 || Math.abs(lz) > 0.4;
-      const seal = (lx / 0.22) ** 2 + (lz / 0.2) ** 2 < 1;
-      return framed || seal ? print : note;
-    });
-    const strap = paint(inter(inflate(union3(stack, top), 0.012), move(box(0.16, 1, 1), [-0.45, 0, 0])), band);
-    return { solid: union3(stack, top, strap), materials: k.mats, view: { yaw: 22, pitch: 34 } };
-  },
-  rocket(c) {
-    const k = kit();
-    const hullM = k.add(gloss(c.base, 0.35, 0.5));
-    const red = k.add(gloss(c.accent, 0.35, 0.5));
-    const glass = k.add({ color: c.shade, rough: 0.06, coat: 1 });
-    const steel = k.add(metal("#8A96A3", 0.35));
-    const fire = k.add({ color: c.light, rough: 0.6, emit: 1.1 });
-    const body = zones(lathe(profile(smooth([[0, 1.15], [0.12, 1.08], [0.25, 0.9], [0.34, 0.65], [0.38, 0.35], [0.38, -0.35], [0.33, -0.58], [0.26, -0.68], [0, -0.68]], 5))), (_x, y) => y > 0.62 ? red : hullM);
-    const fins = paint(around(extrude(poly2([[0.3, -0.05], [0.62, -0.42], [0.66, -0.82], [0.3, -0.55]]), 0.045, 0.03), 3), red);
-    const port = paint(move(turn(cylinder(0.14, 0.05, 0.03), "x", 90), [0, 0.22, 0.35]), glass);
-    const rim = paint(move(turn(torus(0.15, 0.035), "x", 90), [0, 0.22, 0.37]), steel);
-    const nozzle = paint(lathe(profile([[0, -0.66], [0.2, -0.66], [0.25, -0.82], [0, -0.82]])), steel);
-    const flame = paint(lathe(profile(smooth([[0, -0.8], [0.18, -0.88], [0.15, -1], [0.06, -1.15], [0, -1.25]], 4))), fire);
-    return { solid: union3(body, fins, port, rim, nozzle, flame), materials: k.mats, view: { yaw: 25, pitch: 10, roll: -35 } };
-  },
-  gamepad(c) {
-    const k = kit();
-    const shellM = k.add(gloss(c.base, 0.4, 0.45));
-    const pad = k.add(gloss(c.light, 0.4, 0.3));
-    const red = k.add(gloss(c.accent, 0.25, 0.8));
-    const blue = k.add(gloss(c.shade, 0.25, 0.8));
-    const stick = k.add({ color: "#2B2F38", rough: 0.6 });
-    const body = blend(0.22, box(0.6, 0.12, 0.3, 0.11), mirrorX(capsule([0.42, -0.06, 0], [0.64, -0.1, 0.42], 0.2)));
-    const top = 0.12;
-    const dpad = move(union3(box(0.17, 0.04, 0.055, 0.02), box(0.055, 0.04, 0.17, 0.02)), [-0.4, top + 0.02, -0.02]);
-    const button = (x, z2) => move(cylinder(0.062, 0.045, 0.02), [x, top + 0.03, z2]);
-    const sticks = union3(...[-0.17, 0.17].map((x) => move(union3(cylinder(0.05, 0.05), move(cylinder(0.085, 0.025, 0.02), [0, 0.05, 0])), [x, top + 0.03, 0.17])));
-    return {
-      solid: union3(
-        paint(body, shellM),
-        paint(union3(dpad, button(0.4, -0.15), button(0.4, 0.11)), pad),
-        paint(button(0.53, -0.02), red),
-        paint(button(0.27, -0.02), blue),
-        paint(sticks, stick)
-      ),
-      materials: k.mats,
-      view: { yaw: 8, pitch: 38 }
-    };
-  },
-  car(c) {
-    const k = kit();
-    const paintM = k.add(gloss(c.base, 0.25, 0.8));
-    const glass = k.add({ color: c.light, rough: 0.05, coat: 1 });
-    const tire = k.add({ color: c.accent, rough: 0.75 });
-    const hub = k.add(metal("#C9D3DE", 0.3));
-    const lamp = k.add({ color: "#FFF4C2", rough: 0.2, emit: 0.6 });
-    const arches = mirrorX(mirrorZ(move(turn(cylinder(0.29, 0.2), "x", 90), [0.6, -0.22, 0.5])));
-    const shellS = cut(blend(0.12, box(1, 0.24, 0.5, 0.18), move(box(0.52, 0.24, 0.42, 0.16), [-0.1, 0.38, 0])), arches);
-    const bodyS = zones(shellS, (x, y) => y > 0.3 && y < 0.56 && Math.abs(x + 0.1) < 0.5 ? glass : paintM);
-    const tires = mirrorX(mirrorZ(move(turn(cylinder(0.24, 0.1, 0.06), "x", 90), [0.6, -0.22, 0.45])));
-    const hubs = mirrorX(mirrorZ(move(turn(cylinder(0.12, 0.112, 0.02), "x", 90), [0.6, -0.22, 0.45])));
-    const lamps = mirrorZ(move(sphere(0.07), [0.98, 0.05, 0.3]));
-    return { solid: union3(bodyS, paint(tires, tire), paint(hubs, hub), paint(lamps, lamp)), materials: k.mats, view: { yaw: 40, pitch: 20 } };
-  },
-  wheel(c) {
-    const k = kit();
-    const segs = [k.add(gloss(c.base)), k.add(gloss(c.shade)), k.add(gloss(c.light)), k.add(gloss(c.accent))];
-    const gold = k.add(metal("#E8B93E", 0.28));
-    const bulb = k.add({ color: "#FFF6D8", rough: 0.3, emit: 0.7 });
-    const pointerM = k.add(gloss(c.shade, 0.3, 0.6));
-    const disc = zones(cylinder(0.92, 0.09, 0.02), (x, _y, z2) => segs[(Math.floor(Math.atan2(z2, x) / (2 * Math.PI) * 8) % 8 + 8) % 8 % 4]);
-    const rim = torus(0.95, 0.07);
-    const dividers = around(move(box(0.42, 0.105, 0.012), [0.5, 0, 0]), 8);
-    const hubS = cylinder(0.16, 0.13, 0.04);
-    const bulbs = paint(around(move(sphere(0.045), [0.95, 0.07, 0]), 16), bulb);
-    const face = turn(union3(disc, paint(union3(rim, dividers, hubS), gold), bulbs), "x", 90);
-    const pointer = paint(move(extrude(poly2([[-0.16, 0.14], [0.16, 0.14], [0, -0.16]]), 0.06, 0.03), [0, 1, 0.12]), pointerM);
-    return { solid: union3(face, pointer), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  bell(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.26));
-    const clapperM = k.add(metal(c.accent, 0.35));
-    const body = lathe(profile([...smooth([[0, 0.95], [0.26, 0.92], [0.44, 0.74], [0.52, 0.44], [0.56, 0.06], [0.68, -0.3], [0.88, -0.54], [0.97, -0.66]], 4), [0.93, -0.72], [0.62, -0.6], [0, -0.52]]));
-    const loop = move(turn(torus(0.16, 0.055), "x", 90), [0, 1.07, 0]);
-    const clapper = move(sphere(0.17), [0, -0.72, 0]);
-    return { solid: union3(paint(union3(body, loop), gold), paint(clapper, clapperM)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  pin(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.3, 0.7));
-    const white = k.add(gloss(c.light, 0.4, 0.3));
-    const body = blend(0.25, move(sphere(0.62), [0, 0.3, 0]), lathe(profile([[0, -1.05], [0.4, -0.05], [0, -0.05]])));
-    const dot3 = move(turn(cylinder(0.25, 0.06, 0.03), "x", 90), [0, 0.3, 0.57]);
-    return { solid: union3(paint(body, red), paint(dot3, white)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
-  },
-  hourglass(c) {
-    const k = kit();
-    const glass = k.add({ color: c.base, rough: 0.05, coat: 1 });
-    const sand = k.add({ color: c.shade, rough: 0.8, tex: { kind: "grain", scale: 25, amount: 0.15 } });
-    const wood = k.add({ color: c.accent, rough: 0.6, tex: { kind: "wood", scale: 3, amount: 0.25 } });
-    const pts = smooth([[0, 0.92], [0.32, 0.9], [0.45, 0.72], [0.42, 0.42], [0.24, 0.16], [0.07, 0.02], [0.07, -0.02], [0.24, -0.16], [0.42, -0.42], [0.45, -0.72], [0.32, -0.9], [0, -0.92]], 4);
-    const bulbs = zones(lathe(profile(pts)), (_x, y) => y < -0.55 || y > 0.06 && y < 0.36 ? sand : glass);
-    const frame = union3(move(cylinder(0.58, 0.06, 0.03), [0, 0.98, 0]), move(cylinder(0.58, 0.06, 0.03), [0, -0.98, 0]), around(move(cylinder(0.045, 0.93), [0.5, 0, 0]), 3));
-    return { solid: union3(bulbs, paint(frame, wood)), materials: k.mats, view: { yaw: 22, pitch: 14 } };
-  },
-  pickaxe(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.32, tex: { kind: "brushed", scale: 7, amount: 0.06 } });
-    const dark = k.add(metal(c.shade, 0.4));
-    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
-    const handle = capsule([0, -1.05, 0], [0, 0.78, 0], 0.075);
-    const outerR = 1.42;
-    const cy = -0.55;
-    const span = 50;
-    const outer = [];
-    const innerArc = [];
-    for (let i = 0; i <= 20; i++) {
-      const a = (-span + 2 * span * i / 20) * Math.PI / 180;
-      const t = 0.18 * (1 - Math.abs(a / (span * Math.PI / 180)) ** 1.5);
-      outer.push([outerR * Math.sin(a), cy + outerR * Math.cos(a)]);
-      innerArc.push([(outerR - t) * Math.sin(a), cy + (outerR - t) * Math.cos(a)]);
-    }
-    const head = extrude(poly2([...outer, ...innerArc.reverse()]), 0.085, 0.05);
-    const collar = move(box(0.11, 0.16, 0.1, 0.03), [0, 0.78, 0]);
-    return { solid: union3(paint(handle, wood), paint(head, steel), paint(collar, dark)), materials: k.mats, view: { yaw: 22, pitch: 10, roll: -40 } };
-  },
-  bomb(c) {
-    const k = kit();
-    const iron = k.add(gloss(c.base, 0.32, 0.6));
-    const capM = k.add(metal(c.shade, 0.35));
-    const rope = k.add({ color: "#C8B48A", rough: 0.9, tex: { kind: "stripes", scale: 30, amount: 0.3 } });
-    const spark = k.add({ color: c.accent, rough: 0.5, emit: 1.3 });
-    const cap = move(turn(cylinder(0.22, 0.12, 0.04), "z", -32), [0.4, 0.7, 0]);
-    const fuse = union3(capsule([0.47, 0.82, 0], [0.6, 1, 0.02], 0.045), capsule([0.6, 1, 0.02], [0.8, 1.08, 0.04], 0.045));
-    const centre = [0.84, 1.1, 0.04];
-    const rays = [0, 60, 120, 180, 240, 300].map((a) => {
-      const t = a * Math.PI / 180;
-      return capsule(centre, [centre[0] + 0.17 * Math.cos(t), centre[1] + 0.17 * Math.sin(t), centre[2]], 0.022);
-    });
-    return {
-      solid: union3(paint(sphere(0.82), iron), paint(cap, capM), paint(fuse, rope), paint(union3(move(sphere(0.09), centre), ...rays), spark)),
-      materials: k.mats,
-      view: { yaw: 16, pitch: 10 }
-    };
-  },
-  mail(c) {
-    const k = kit();
-    const paper = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.05 } });
-    const flapM = k.add({ color: c.base, rough: 0.75 });
-    const wax = k.add(gloss(c.accent, 0.3, 0.6));
-    const env = box(0.95, 0.62, 0.05, 0.04);
-    const flap = move(extrude(offset2(poly2([[-0.9, 0.58], [0.9, 0.58], [0, -0.1]]), 0.02), 0.018, 0.012), [0, 0, 0.065]);
-    const seal = move(turn(cylinder(0.16, 0.04, 0.03), "x", 90), [0, -0.08, 0.1]);
-    return { solid: union3(paint(env, paper), paint(flap, flapM), paint(seal, wax)), materials: k.mats, view: { yaw: 20, pitch: 14 } };
-  },
-  face(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.35, 0.5));
-    const ink = k.add({ color: c.accent, rough: 0.5 });
-    const marks = (x, y) => {
-      const eye = (ex) => ((x - ex) / 0.1) ** 2 + ((y - 0.18) / 0.15) ** 2 < 1;
-      const smile = y < 0 && Math.abs(Math.hypot(x, y - 0.12) - 0.42) < 0.06 && Math.abs(x) < 0.36;
-      return eye(-0.3) || eye(0.3) || smile;
-    };
-    return { solid: zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z2) => z2 > 0.4 && marks(x, y) ? ink : skin), materials: k.mats, view: { yaw: 18, pitch: 8 } };
-  },
-  // ---- the extended set (ADR-034) ----
-  apple(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.28, 0.7));
-    const leafM = k.add(gloss(c.accent, 0.45, 0.35));
-    const stemM = k.add({ color: "#6B4A22", rough: 0.8 });
-    const body = blend(0.35, move(sphere(0.6), [-0.27, 0, 0]), move(sphere(0.6), [0.27, 0, 0]), move(sphere(0.58), [0, -0.22, 0.02]));
-    const fruit = cut(body, move(sphere(0.2), [0, 0.62, 0]), skin);
-    const stem = capsule([0, 0.42, 0], [0.09, 0.86, 0], 0.05);
-    const leaf = move(turn(ellipsoid(0.28, 0.11, 0.035), "z", 28), [0.34, 0.8, 0]);
-    return { solid: union3(paint(fruit, skin), paint(stem, stemM), paint(leaf, leafM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  banana(c) {
-    const k = kit();
-    const peel = k.add(gloss(c.base, 0.4, 0.4));
-    const tip = k.add({ color: c.accent, rough: 0.8 });
-    const at2 = (deg) => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180), 0];
-    const beads = [200, 220, 240, 260, 280, 300, 320, 340].map((a) => {
-      const r = 0.26 * Math.sin((a - 190) / 160 * Math.PI) + 0.05;
-      return move(ellipsoid(r * 1.25, r, r), at2(a));
-    });
-    const fruit = blend(0.2, ...beads);
-    const stem = capsule(at2(200), [-1.12, 0.02, 0], 0.07);
-    const end = move(sphere(0.07), at2(340));
-    return { solid: union3(paint(fruit, peel), paint(union3(stem, end), tip)), materials: k.mats, view: { yaw: 16, pitch: 20, roll: 135 } };
-  },
-  tree(c) {
-    const k = kit();
-    const leaves = k.add(gloss(c.base, 0.5, 0.3));
-    const bark = k.add({ color: c.accent, rough: 0.8, tex: { kind: "wood", scale: 4, amount: 0.3 } });
-    const crown = blend(0.25, move(sphere(0.56), [0, 0.38, 0]), move(sphere(0.42), [-0.5, 0.08, 0.05]), move(sphere(0.42), [0.5, 0.08, 0.05]), move(sphere(0.4), [0, 0.1, 0.32]));
-    const trunk = blend(0.08, move(cylinder(0.15, 0.45, 0.04), [0, -0.55, 0]), move(cylinder(0.24, 0.05, 0.04), [0, -0.96, 0]));
-    return { solid: union3(paint(crown, leaves), paint(trunk, bark)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  rock(c) {
-    const k = kit();
-    const stone = k.add({ color: c.base, rough: 0.75, tex: { kind: "grain", scale: 10, amount: 0.12 } });
-    const dirs = [
-      [0, -1, 0, 0.42],
-      [0, 1, 0.1, 0.55],
-      [1, 0.3, 0.2, 0.78],
-      [-1, 0.25, 0.1, 0.8],
-      [0.2, 0.2, 1, 0.6],
-      [-0.3, 0.1, -1, 0.6],
-      [0.7, 0.9, 0.4, 0.75],
-      [-0.6, 0.9, 0.5, 0.72],
-      [0.8, -0.3, 0.7, 0.8],
-      [-0.7, -0.2, 0.8, 0.78],
-      [0.5, 0.8, -0.6, 0.8],
-      [-0.4, 0.7, -0.7, 0.8]
-    ];
-    return { solid: paint(inflate(hull(dirs), 0.05), stone), materials: k.mats, view: { yaw: 22, pitch: 18 } };
-  },
-  cloud(c) {
-    const k = kit();
-    const puff = k.add({ color: c.base, rough: 0.55, coat: 0.2 });
-    const shape2 = blend(0.22, move(sphere(0.42), [-0.55, -0.12, 0]), move(sphere(0.56), [-0.05, 0.12, 0]), move(sphere(0.4), [0.52, -0.08, 0]), move(sphere(0.34), [0.1, -0.2, 0.25]));
-    return { solid: paint(inter(shape2, move(box(2, 1, 2), [0, 0.68, 0])), puff), materials: k.mats, view: { yaw: 14, pitch: 14 } };
-  },
-  sun(c) {
-    const k = kit();
-    const core = k.add({ color: c.base, rough: 0.35, coat: 0.5, emit: 0.35 });
-    const rayM = k.add({ color: c.accent, rough: 0.4, coat: 0.4, emit: 0.3 });
-    const ray = extrude(offset2(poly2([[0.66, -0.14], [1, 0], [0.66, 0.14]]), 0.03), 0.08, 0.06);
-    const rays = union3(...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => turn(ray, "z", a)));
-    return { solid: union3(paint(ellipsoid(0.6, 0.6, 0.34), core), paint(rays, rayM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  moon(c) {
-    const k = kit();
-    const rockM = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 9, amount: 0.08 } });
-    const crater = k.add({ color: c.accent, rough: 0.7 });
-    const outline = cut2(circle2(0.9, -0.05, -0.04), circle2(0.74, 0.45, 0.38));
-    const body = extrude(outline, 0.26, 0.25);
-    const pits = union3(move(sphere(0.13), [-0.55, -0.2, 0.28]), move(sphere(0.1), [-0.15, -0.62, 0.27]));
-    return { solid: cut(paint(body, rockM), pits, crater), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  snowflake(c) {
-    const k = kit();
-    const ice = k.add({ color: c.base, rough: 0.12, coat: 1, emit: 0.05 });
-    const hub = k.add({ color: c.light, rough: 0.2, coat: 1 });
-    const arm = union3(
-      move(box(0.08, 0.92, 0.07, 0.05), [0, 0, 0]),
-      ...[1, -1].flatMap((s) => [capsule([0, 0.48, 0], [s * 0.26, 0.74, 0], 0.065), capsule([0, -0.48, 0], [s * 0.26, -0.74, 0], 0.065)])
-    );
-    const arms = union3(arm, turn(arm, "z", 60), turn(arm, "z", -60));
-    return { solid: union3(paint(arms, ice), paint(turn(cylinder(0.2, 0.1, 0.05), "x", 90), hub)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  droplet(c) {
-    const k = kit();
-    const water = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.05 });
-    const drop = lathe(profile(smooth([[0, 1], [0.18, 0.62], [0.44, 0.15], [0.6, -0.25], [0.56, -0.6], [0.34, -0.84], [0, -0.9]], 6)));
-    return { solid: paint(drop, water), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  axe(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.28, tex: { kind: "brushed", scale: 7, amount: 0.06 } });
-    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
-    const handle = capsule([0, -1, 0], [0, 0.95, 0], 0.08);
-    const edge = [];
-    for (let i = 0; i <= 12; i++) {
-      const a = (140 + 80 * i / 12) * Math.PI / 180;
-      edge.push([0.1 + 0.78 * Math.cos(a), 0.52 + 0.62 * Math.sin(a)]);
-    }
-    const head = sweep(poly2([[0.16, 0.86], [0.16, 0.22], ...edge.reverse(), [-0.06, 0.86]]), bevel(0.012, 0.5, 0.1));
-    return { solid: union3(paint(handle, wood), paint(head, steel)), materials: k.mats, view: { yaw: 22, pitch: 8, roll: -32 } };
-  },
-  hammer(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.32 });
-    const wood = k.add({ color: c.accent, rough: 0.65, tex: { kind: "wood", scale: 6, amount: 0.25 } });
-    const handle = capsule([0, -1.05, 0], [0, 0.6, 0], 0.09);
-    const head = union3(move(box(0.55, 0.22, 0.22, 0.05), [0, 0.72, 0]), move(turn(cylinder(0.25, 0.08, 0.04), "z", 90), [0.58, 0.72, 0]), move(turn(cylinder(0.25, 0.08, 0.04), "z", 90), [-0.58, 0.72, 0]));
-    return { solid: union3(paint(handle, wood), paint(head, steel)), materials: k.mats, view: { yaw: 24, pitch: 12, roll: -34 } };
-  },
-  bow(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 5, amount: 0.2 } });
-    const stringM = k.add({ color: c.accent, rough: 0.6 });
-    const shaft = k.add({ color: c.shade, rough: 0.6 });
-    const tip = k.add(metal("#C9D3DE", 0.3));
-    const grip = k.add({ color: c.light, rough: 0.8, tex: { kind: "stripes", scale: 16, amount: 0.3 } });
-    const limb2 = inter(move(turn(torus(1.05, 0.07), "x", 90), [-0.55, 0, 0]), move(box(0.6, 1.2, 0.2), [0.2, 0, 0]));
-    const ends = [1, -1].map((s) => [-0.55 + 1.05 * Math.cos(1), s * 1.05 * Math.sin(1), 0]);
-    const string4 = capsule(ends[0], ends[1], 0.018);
-    const arrow = capsule([-0.45, 0, 0.05], [0.72, 0, 0.05], 0.03);
-    const head = move(turn(lathe(profile([[0, 0.2], [0.09, 0], [0, 0]])), "z", -90), [0.7, 0, 0.05]);
-    const wrap = move(cylinder(0.1, 0.13, 0.03), [0.5, 0, 0]);
-    return {
-      solid: union3(paint(limb2, wood), paint(string4, stringM), paint(arrow, shaft), paint(head, tip), paint(wrap, grip)),
-      materials: k.mats,
-      view: { yaw: 18, pitch: 10, roll: -135 }
-    };
-  },
-  swords(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.22, tex: { kind: "brushed", scale: 8, amount: 0.06 } });
-    const gold = k.add(metal(c.accent, 0.3));
-    const one = (deg, z2) => move(
-      turn(
-        union3(
-          paint(sweep(poly2([[-0.14, -0.2], [0.14, -0.2], [0.14, 1.12], [0, 1.34], [-0.14, 1.12]]), bevel(0.012, 0.4, 0.055)), steel),
-          paint(union3(capsule([-0.32, -0.26, 0], [0.32, -0.26, 0], 0.08), move(cylinder(0.07, 0.2, 0.02), [0, -0.5, 0]), move(sphere(0.12), [0, -0.78, 0])), gold)
-        ),
-        "z",
-        deg
-      ),
-      [0, 0, z2]
-    );
-    return { solid: union3(one(45, 0.06), one(-45, -0.06)), materials: k.mats, view: { yaw: 10, pitch: 12 } };
-  },
-  shuriken(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.26, tex: { kind: "brushed", scale: 6, amount: 0.05 } });
-    const outline = cut2(offset2(poly2(starPts2(0, 0, 1, 0.3, 4)), 0.03), circle2(0.14));
-    return { solid: paint(sweep(outline, bevel(0.015, 0.45, 0.11)), steel), materials: k.mats, view: { yaw: 20, pitch: 24, roll: 12 } };
-  },
-  wand(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.28));
-    const stick = k.add(gloss(c.accent, 0.35, 0.5));
-    const star = move(sweep(offset2(poly2(starPts2(0, 0, 0.5, 0.22)), 0.04), bevel(0.04, 0.7, 0.18)), [0, 0.78, 0]);
-    const rod = union3(capsule([0, -1.05, 0], [0, 0.32, 0], 0.07), move(cylinder(0.11, 0.06, 0.02), [0, -0.78, 0]));
-    return { solid: union3(paint(star, gold), paint(rod, stick)), materials: k.mats, view: { yaw: 18, pitch: 10, roll: -38 } };
-  },
-  anvil(c) {
-    const k = kit();
-    const iron = k.add({ color: c.base, metal: 0.8, rough: 0.4 });
-    const face = k.add({ color: c.light, metal: 1, rough: 0.25 });
-    const side = poly2([[-1, 0.42], [0.78, 0.42], [0.78, 0.14], [0.36, 0.08], [0.26, -0.18], [0.26, -0.3], [0.55, -0.44], [0.55, -0.62], [-0.55, -0.62], [-0.55, -0.44], [-0.26, -0.3], [-0.26, -0.18], [-0.38, 0.08], [-0.62, 0.14]]);
-    const body = extrude(side, 0.32, 0.05);
-    return { solid: zones(body, (_x, y) => y > 0.38 ? face : iron), materials: k.mats, view: { yaw: 28, pitch: 20 } };
-  },
-  shirt(c) {
-    const k = kit();
-    const cloth = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 14, amount: 0.08 } });
-    const stripe = k.add({ color: c.accent, rough: 0.8 });
-    const outline = cut2(poly2([g2(8.6, 3.6), g2(15.4, 3.6), g2(21.2, 7.4), g2(19.2, 11.8), g2(16.8, 10.6), g2(16.8, 20.6), g2(7.2, 20.6), g2(7.2, 10.6), g2(4.8, 11.8), g2(2.8, 7.4)]), circle2(0.32, 0, 0.86));
-    const body = sweep(offset2(outline, 0.03), bevel(0.06, 0.5, 0.16));
-    return { solid: zones(body, (_x, y) => y > -0.24 && y < -0.02 ? stripe : cloth), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  cap(c) {
-    const k = kit();
-    const cloth = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 12, amount: 0.08 } });
-    const brimM = k.add({ color: c.shade, rough: 0.6 });
-    const button = k.add({ color: c.accent, rough: 0.5 });
-    const dome = inter(sphere(0.75), move(box(1, 0.8, 1), [0, 0.78, 0]));
-    const brim = move(cylinder(0.5, 0.035, 0.03), [0, 0.03, 0.62]);
-    const top = move(sphere(0.09), [0, 0.76, 0]);
-    return { solid: turn(union3(paint(dome, cloth), paint(inter(brim, move(box(1, 1, 0.6), [0, 0, 0.9])), brimM), paint(top, button)), "y", -30), materials: k.mats, view: { yaw: 16, pitch: 22 } };
-  },
-  helmet(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 1, rough: 0.3 });
-    const dark = k.add({ color: "#2A2F38", rough: 0.9 });
-    const plumeM = k.add({ color: c.accent, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.15 } });
-    const helm = blend(0.1, move(sphere(0.7), [0, 0.12, 0]), move(cylinder(0.7, 0.42, 0.12), [0, -0.3, 0]));
-    const slit = union3(move(box(0.48, 0.05, 0.5), [0, -0.02, 0.55]), move(box(0.05, 0.3, 0.5), [0, -0.28, 0.55]));
-    const plume = blend(0.1, move(ellipsoid(0.16, 0.24, 0.2), [0, 0.86, -0.05]), move(ellipsoid(0.13, 0.15, 0.26), [0, 0.92, -0.32]));
-    return { solid: union3(cut(paint(helm, steel), slit, dark), paint(plume, plumeM)), materials: k.mats, view: { yaw: 22, pitch: 10 } };
-  },
-  boot(c) {
-    const k = kit();
-    const leather = k.add({ color: c.base, rough: 0.55, coat: 0.25, tex: { kind: "grain", scale: 10, amount: 0.06 } });
-    const sole = k.add({ color: c.shade, rough: 0.8 });
-    const cuff = k.add({ color: c.light, rough: 0.6 });
-    const outline = poly2([g2(6, 3.4), g2(13.6, 3.4), g2(13.6, 12.6), g2(19.4, 14), g2(21, 16.4), g2(21, 20.6), g2(5.4, 20.6), g2(5.4, 13)]);
-    const body = extrude(offset2(outline, -0.02), 0.32, 0.14);
-    return { solid: zones(body, (_x, y) => y < -0.68 ? sole : y > 0.6 ? cuff : leather), materials: k.mats, view: { yaw: 26, pitch: 10 } };
-  },
-  "piggy-bank"(c) {
-    const k = kit();
-    const pink = k.add(gloss(c.base, 0.35, 0.5));
-    const dark = k.add({ color: c.accent, rough: 0.6 });
-    const body = blend(
-      0.12,
-      ellipsoid(0.78, 0.6, 0.6),
-      move(turn(cylinder(0.24, 0.12, 0.06), "z", 90), [0.78, 0, 0]),
-      ...[[-0.38, 0.3], [0.38, 0.3], [-0.38, -0.3], [0.38, -0.3]].map(([x, z2]) => move(cylinder(0.12, 0.2, 0.05), [x, -0.56, z2])),
-      ...[0.22, -0.22].map((z2) => move(turn(extrude(poly2([[-0.14, 0], [0.14, 0], [0, 0.24]]), 0.04, 0.03), "y", 90), [0.42, 0.52, z2]))
-    );
-    const slot = move(box(0.2, 0.06, 0.04), [-0.05, 0.6, 0]);
-    const eyes = union3(...[0.2, -0.2].map((z2) => move(sphere(0.06), [0.55, 0.2, z2 * 1.6])));
-    return { solid: union3(cut(paint(body, pink), slot, dark), paint(eyes, dark)), materials: k.mats, view: { yaw: 36, pitch: 16 } };
-  },
-  "credit-card"(c) {
-    const k = kit();
-    const plastic = k.add(gloss(c.base, 0.25, 0.7));
-    const chip = k.add(metal(c.accent, 0.3));
-    const print = k.add({ color: c.light, rough: 0.5 });
-    const card = box(0.95, 0.62, 0.035, 0.03);
-    const marks = (x, y) => x > -0.62 && x < 0.1 && y > -0.36 && y < -0.28 || x > 0.38 && x < 0.62 && y > -0.42 && y < -0.2;
-    const face = zones(card, (x, y, z2) => z2 > 0.02 && marks(x, y) ? print : plastic);
-    const contact = move(box(0.17, 0.13, 0.02, 0.03), [-0.52, 0.14, 0.035]);
-    return { solid: union3(face, paint(contact, chip)), materials: k.mats, view: { yaw: 22, pitch: 22, roll: 8 } };
-  },
-  "gold-bar"(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.24));
-    const planes = [[0, 1, 0, 0.3], [0, -1, 0, 0.3], [1, 0.35, 0, 0.88], [-1, 0.35, 0, 0.88], [0, 0.35, 1, 0.42], [0, 0.35, -1, 0.42]];
-    return { solid: paint(inflate(hull(planes), 0.03), gold), materials: k.mats, view: { yaw: 26, pitch: 26 } };
-  },
-  target(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.35, 0.4));
-    const white = k.add(gloss(c.light, 0.45, 0.3));
-    const gold = k.add(gloss(c.accent, 0.3, 0.6));
-    const disc = zones(cylinder(1, 0.12, 0.08), (x, _y, z2) => {
-      const r = Math.hypot(x, z2);
-      return r < 0.23 ? gold : r < 0.48 ? red : r < 0.74 ? white : red;
-    });
-    return { solid: turn(disc, "x", 90), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  bandage(c) {
-    const k = kit();
-    const strip = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 16, amount: 0.06 } });
-    const pad = k.add({ color: c.light, rough: 0.85, tex: { kind: "grain", scale: 22, amount: 0.12 } });
-    const hole = k.add({ color: c.shade, rough: 0.8 });
-    const band = zones(box(1, 0.3, 0.05, 0.05), (x) => Math.abs(x) < 0.3 ? pad : strip);
-    const holes = union3(...[-0.72, -0.56, 0.56, 0.72].flatMap((x) => [-0.1, 0.1].map((y) => move(sphere(0.035), [x, y, 0.065]))));
-    return { solid: turn(cut(band, holes, hole), "z", 45), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  "thumbs-up"(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.4, 0.4));
-    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
-    const fist = blend(0.14, box(0.36, 0.42, 0.3, 0.2), ...[0.3, 0.1, -0.1, -0.3].map((y) => capsule([0.2, y, 0.05], [0.42, y, 0.05], 0.12)));
-    const thumb = capsule([-0.08, 0.3, 0.05], [0.02, 0.95, 0.05], 0.17);
-    const cuff = move(box(0.14, 0.5, 0.36, 0.06), [-0.56, -0.02, 0]);
-    return { solid: union3(paint(blend(0.12, fist, thumb), skin), paint(cuff, sleeve)), materials: k.mats, view: { yaw: 20, pitch: 10 } };
-  },
-  "broken-heart"(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.32, 0.6));
-    const outline = union2(circle2(0.49, -0.39, 0.26), circle2(0.49, 0.39, 0.26), move2(turn2(rect2(0.573, 0.573, 0.14), 45), [0, -0.06]));
-    const crack = [[0.02, 1.2], [0.02, 0.62], [-0.14, 0.24], [0.12, -0.1], [-0.06, -0.5], [0.02, -1.2]];
-    const left = poly2([...crack, [-1.4, -1.2], [-1.4, 1.2]]);
-    const right = poly2([...crack, [1.4, -1.2], [1.4, 1.2]].reverse());
-    const half = (side, dx, deg) => move(turn(extrude(inter2(outline, offset2(side, -0.035)), 0.3, 0.29), "z", deg), [dx, 0, 0]);
-    return { solid: paint(union3(half(left, -0.06, 6), half(right, 0.06, -6)), red), materials: k.mats, view: { yaw: 20, pitch: 12 } };
-  },
-  megaphone(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.3, 0.6));
-    const rim = k.add(gloss(c.accent, 0.4, 0.4));
-    const grip = k.add({ color: c.shade, rough: 0.6 });
-    const cone = lathe(profile([[0, -0.8], [0.22, -0.8], [0.62, 0.62], [0.62, 0.7], [0.54, 0.7], [0.16, -0.62], [0, -0.62]]));
-    const lip = move(torus(0.6, 0.07), [0, 0.68, 0]);
-    const handle = capsule([0, -0.3, 0.22], [0, -0.42, 0.62], 0.08);
-    const model = union3(paint(cone, red), paint(lip, rim), paint(move(cylinder(0.2, 0.1, 0.04), [0, -0.82, 0]), grip), paint(handle, grip));
-    return { solid: turn(model, "z", -70), materials: k.mats, view: { yaw: 24, pitch: 10 } };
-  },
-  lightbulb(c) {
-    const k = kit();
-    const glass = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.55 });
-    const metalM = k.add({ color: c.accent, metal: 1, rough: 0.3, tex: { kind: "stripes", scale: 24, amount: 0.3, axis: "y" } });
-    const bulb = blend(0.2, move(sphere(0.62), [0, 0.32, 0]), move(cylinder(0.3, 0.2), [0, -0.3, 0]));
-    const base = lathe(profile([[0, -0.4], [0.32, -0.4], [0.32, -0.78], [0.2, -0.92], [0, -0.92]]));
-    return { solid: union3(paint(bulb, glass), paint(base, metalM)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  magnet(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.3, 0.6));
-    const tipM = k.add(metal(c.accent, 0.25));
-    const outline = union2(cut2(circle2(0.86, 0, 0.12), circle2(0.4, 0, 0.12)), rect2(0.23, 0.5, 0, -0.63, -0.38), rect2(0.23, 0.5, 0, 0.63, -0.38));
-    const body = inter2(outline, union2(rect2(1, 0.6, 0, 0, 0.6), cut2(rect2(1, 1, 0, 0, -0.4), rect2(0.4, 1, 0, 0, -0.4))));
-    return { solid: zones(extrude(body, 0.26, 0.1), (_x, y) => y < -0.5 ? tipM : red), materials: k.mats, view: { yaw: 20, pitch: 12 } };
-  },
-  map(c) {
-    const k = kit();
-    const paper = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 12, amount: 0.06 } });
-    const fold = k.add({ color: c.shade, rough: 0.8 });
-    const land2 = k.add({ color: c.light, rough: 0.8 });
-    const mark = k.add({ color: c.accent, rough: 0.5 });
-    const panel = (x, deg) => move(turn(box(0.31, 0.82, 0.02, 0.01), "y", deg), [x, 0, 0]);
-    const sheet = union3(panel(-0.6, 18), panel(0, -18), panel(0.6, 18));
-    const paintAt = (x, y) => {
-      if (Math.abs(Math.abs(x - 0.5) - Math.abs(y + 0.35)) < 0.05 && Math.abs(x - 0.5) < 0.16) return mark;
-      if ((x + 0.65) ** 2 / 0.06 + (y - 0.3) ** 2 / 0.12 < 1) return land2;
-      return Math.abs(x) < 0.3 ? fold : paper;
-    };
-    return { solid: zones(sheet, (x, y) => paintAt(x, y)), materials: k.mats, view: { yaw: 14, pitch: 16 } };
-  },
-  castle(c) {
-    const k = kit();
-    const stone = k.add({ color: c.base, rough: 0.7, tex: { kind: "grain", scale: 10, amount: 0.1 } });
-    const door = k.add({ color: c.accent, rough: 0.7, tex: { kind: "wood", scale: 6, amount: 0.25 } });
-    const flagM = k.add(gloss("#E9475A", 0.5, 0.3));
-    const merlons = (w, y, z2) => union3(...[-1, 0, 1].map((i) => move(box(0.08, 0.08, 0.08, 0.01), [i * w, y, z2])));
-    const tower = (x) => union3(move(box(0.24, 0.68, 0.24, 0.02), [x, -0.22, 0]), move(box(0.28, 0.06, 0.28, 0.02), [x, 0.5, 0]), merlons(0.18, 0.62, 0.2));
-    const wall = union3(move(box(0.5, 0.46, 0.2, 0.02), [0, -0.44, 0]), merlons(0.3, 0.1, 0.12));
-    const body = union3(tower(-0.7), tower(0.7), wall);
-    const gate = move(extrude(union2(rect2(0.16, 0.16, 0, 0, -0.74), circle2(0.16, 0, -0.58)), 0.05), [0, 0, 0.18]);
-    const pole = move(cylinder(0.02, 0.2), [-0.7, 0.85, 0]);
-    const flag = move(extrude(poly2([[0, 0], [0.28, 0.08], [0, 0.16]]), 0.015), [-0.7, 0.86, 0]);
-    return { solid: union3(cut(paint(body, stone), gate, door), paint(union3(pole, flag), flagM)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  balloon(c) {
-    const k = kit();
-    const rubber = k.add(gloss(c.base, 0.18, 0.9));
-    const cord = k.add({ color: c.accent, rough: 0.7 });
-    const body = lathe(profile(smooth([[0, 1], [0.42, 0.88], [0.66, 0.5], [0.62, 0], [0.38, -0.42], [0.1, -0.62], [0, -0.64]], 6)));
-    const knot = lathe(profile([[0, -0.58], [0.1, -0.74], [0, -0.74]]));
-    const string4 = union3(capsule([0, -0.74, 0], [0.08, -0.92, 0], 0.018), capsule([0.08, -0.92, 0], [-0.02, -1.1, 0], 0.018));
-    return { solid: union3(paint(union3(body, knot), rubber), paint(string4, cord)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  lantern(c) {
-    const k = kit();
-    const glow = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.7 });
-    const frame = k.add(metal(c.accent, 0.4));
-    const flame = k.add({ color: c.light, rough: 0.4, emit: 1.2 });
-    const glass = cylinder(0.36, 0.42, 0.06);
-    const posts = around(move(cylinder(0.05, 0.42), [0.37, 0, 0]), 4);
-    const caps = union3(move(cylinder(0.46, 0.07, 0.04), [0, 0.48, 0]), move(cylinder(0.46, 0.07, 0.04), [0, -0.48, 0]), lathe(profile([[0, 0.8], [0.36, 0.52], [0, 0.52]])));
-    const ring = move(turn(torus(0.14, 0.04), "x", 90), [0, 0.94, 0]);
-    const fire = move(ellipsoid(0.1, 0.18, 0.1), [0, -0.04, 0.3]);
-    return { solid: union3(paint(glass, glow), paint(union3(turn(posts, "y", 45), caps, ring), frame), paint(fire, flame)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  ball(c) {
-    const k = kit();
-    const white = k.add(gloss(c.base, 0.35, 0.5));
-    const black = k.add(gloss(c.accent, 0.4, 0.4));
-    const t = (1 + Math.sqrt(5)) / 2;
-    const raw = [];
-    for (const a of [-1, 1]) for (const b of [-t, t]) raw.push([0, a, b], [a, b, 0], [b, 0, a]);
-    const dirs = raw.map(([x, y, z2]) => {
-      const l = Math.hypot(x, y, z2);
-      const a = Math.atan2(1, t);
-      return [x / l, (y * Math.cos(a) - z2 * Math.sin(a)) / l, (y * Math.sin(a) + z2 * Math.cos(a)) / l];
-    });
-    const ballS = zones(sphere(0.9), (x, y, z2) => {
-      const l = Math.hypot(x, y, z2) || 1;
-      return dirs.some(([a, b, cz]) => (a * x + b * y + cz * z2) / l > 0.94) ? black : white;
-    });
-    return { solid: ballS, materials: k.mats, view: { yaw: 14, pitch: 10 } };
-  },
-  fish(c) {
-    const k = kit();
-    const scales = k.add(gloss(c.base, 0.3, 0.6));
-    const fin = k.add(gloss(c.shade, 0.4, 0.4));
-    const eyeM = k.add({ color: c.accent, rough: 0.3, coat: 0.8 });
-    const white = k.add({ color: "#F4F7FB", rough: 0.4 });
-    const body = ellipsoid(0.78, 0.5, 0.3);
-    const tail = move(extrude(offset2(poly2([[0, 0], [0.5, 0.42], [0.42, 0], [0.5, -0.42]]), 0.03), 0.05, 0.04), [0.62, 0, 0]);
-    const top = move(extrude(offset2(poly2([[-0.3, 0.3], [0.05, 0.66], [0.3, 0.32]]), 0.03), 0.04, 0.03), [0, 0, 0]);
-    const eye = move(sphere(0.1), [-0.45, 0.12, 0.2]);
-    const pupil = move(sphere(0.055), [-0.48, 0.12, 0.27]);
-    return { solid: union3(paint(body, scales), paint(union3(tail, top), fin), paint(eye, white), paint(pupil, eyeM)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  // ---- stage 2 (ADR-034) ----
-  compass(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.28));
-    const face = k.add({ color: c.light, rough: 0.5 });
-    const north = k.add(gloss(c.accent, 0.3, 0.6));
-    const south = k.add(gloss(c.shade, 0.3, 0.6));
-    const body = cut(cylinder(0.92, 0.14, 0.07), move(cylinder(0.76, 0.1), [0, 0.16, 0]), face);
-    const ring = move(turn(torus(0.14, 0.05), "x", 90), [0, 0, -1.02]);
-    const half = (dir) => move(turn(extrude(poly2([[-0.15, 0], [0.15, 0], [0, 0.62 * dir]]), 0.035, 0.02), "x", -90), [0, 0.1, 0]);
-    const model = union3(paint(body, gold), paint(ring, gold), paint(half(1), north), paint(half(-1), south), paint(move(cylinder(0.08, 0.06), [0, 0.12, 0]), gold));
-    return { solid: turn(model, "x", 90), materials: k.mats, view: { yaw: 22, pitch: 14 } };
-  },
-  binoculars(c) {
-    const k = kit();
-    const body = k.add(gloss(c.base, 0.4, 0.4));
-    const rubber = k.add({ color: c.shade, rough: 0.7 });
-    const lens = k.add({ color: c.light, rough: 0.05, coat: 1, emit: 0.1 });
-    const bridge = k.add(metal(c.accent, 0.3));
-    const tube = (x) => union3(paint(move(turn(cylinder(0.34, 0.5, 0.08), "x", 90), [x, 0, 0]), body), paint(move(turn(cylinder(0.38, 0.12, 0.05), "x", 90), [x, 0, -0.42]), rubber), paint(move(turn(cylinder(0.26, 0.04, 0.02), "x", 90), [x, 0, 0.5]), lens));
-    const hinge = paint(move(box(0.22, 0.16, 0.3, 0.05), [0, 0.12, -0.05]), bridge);
-    return { solid: union3(tube(-0.42), tube(0.42), hinge), materials: k.mats, view: { yaw: 22, pitch: 24 } };
-  },
-  safe(c) {
-    const k = kit();
-    const steel = k.add({ color: c.base, metal: 0.8, rough: 0.35 });
-    const door = k.add({ color: c.shade, metal: 0.8, rough: 0.4 });
-    const dial = k.add(metal(c.light, 0.25));
-    const handle = k.add(metal(c.accent, 0.3));
-    const body = cut(box(0.86, 0.78, 0.7, 0.08), move(box(0.66, 0.58, 0.05), [0, 0.04, 0.72]), door);
-    const knob = move(turn(cylinder(0.2, 0.06, 0.03), "x", 90), [-0.12, 0.06, 0.72]);
-    const lever = move(box(0.04, 0.22, 0.05, 0.02), [0.42, 0.06, 0.74]);
-    const feet = mirrorX(move(box(0.1, 0.06, 0.1, 0.02), [0.6, -0.84, 0.4]));
-    return { solid: union3(paint(body, steel), paint(knob, dial), paint(lever, handle), paint(feet, door)), materials: k.mats, view: { yaw: 26, pitch: 18 } };
-  },
-  feather(c) {
-    const k = kit();
-    const vane = k.add({ color: c.base, rough: 0.7, tex: { kind: "stripes", scale: 30, amount: 0.12 } });
-    const quill = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
-    const outline = [];
-    for (let i = 0; i <= 16; i++) outline.push([0.32 * Math.sin(Math.PI * i / 16), -0.75 + 1.75 * i / 16]);
-    for (let i = 15; i > 0; i--) outline.push([-0.32 * Math.sin(Math.PI * i / 16), -0.75 + 1.75 * i / 16]);
-    const blade = extrude(cut2(poly2(outline), seg2([0.32, -0.1], [0.05, 0.05], 0.04)), 0.035, 0.03);
-    const shaft = capsule([0, -1.05, 0.02], [0, 0.95, 0.02], 0.035);
-    return { solid: union3(paint(blade, vane), paint(shaft, quill)), materials: k.mats, view: { yaw: 16, pitch: 10, roll: 45 } };
-  },
-  ice(c) {
-    const k = kit();
-    const iceM = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.06 });
-    const frost = k.add({ color: c.light, rough: 0.3, coat: 0.5 });
-    const cube = zones(box(0.72, 0.72, 0.72, 0.16), (x, y, z2) => Math.max(Math.abs(x), Math.abs(y), Math.abs(z2)) > 0.69 && (Math.abs(x) > 0.62 ? 1 : 0) + (Math.abs(y) > 0.62 ? 1 : 0) + (Math.abs(z2) > 0.62 ? 1 : 0) >= 2 ? frost : iceM);
-    return { solid: cube, materials: k.mats, view: { yaw: 32, pitch: 26 } };
-  },
-  "party-popper"(c) {
-    const k = kit();
-    const cone = k.add(gloss(c.base, 0.4, 0.4));
-    const stripe = k.add(gloss(c.accent, 0.4, 0.4));
-    const blue = k.add(gloss(c.light, 0.3, 0.6));
-    const body = zones(lathe(profile([[0, -0.9], [0.06, -0.9], [0.42, 0.5], [0.42, 0.56], [0, 0.56]])), (_x, y) => Math.abs(y + 0.35) < 0.07 || Math.abs(y - 0.12) < 0.07 ? stripe : cone);
-    const bits = union3(
-      paint(move(sphere(0.09), [0.1, 0.92, 0]), blue),
-      paint(move(turn(box(0.05, 0.12, 0.03), "z", 30), [-0.3, 0.84, 0.05]), stripe),
-      paint(move(sphere(0.07), [0.44, 0.78, -0.05]), stripe),
-      paint(move(turn(box(0.11, 0.05, 0.03), "z", -20), [-0.05, 1.12, 0]), blue),
-      paint(move(sphere(0.06), [0.34, 1.12, 0.05]), cone)
-    );
-    return { solid: turn(union3(body, bits), "z", -40), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  joystick(c) {
-    const k = kit();
-    const boxM = k.add(gloss(c.base, 0.4, 0.4));
-    const stickM = k.add(metal(c.light, 0.3));
-    const ball = k.add(gloss(c.accent, 0.2, 0.9));
-    const base = box(0.9, 0.22, 0.6, 0.1);
-    const stick = capsule([0, 0.1, 0], [0, 0.85, 0], 0.06);
-    const top = move(sphere(0.28), [0, 0.98, 0]);
-    const button = move(cylinder(0.11, 0.05, 0.02), [0.55, 0.24, 0.22]);
-    return { solid: union3(paint(base, boxM), paint(stick, stickM), paint(union3(top, button), ball)), materials: k.mats, view: { yaw: 24, pitch: 22 } };
-  },
-  log(c) {
-    const k = kit();
-    const bark = k.add({ color: c.base, rough: 0.85, tex: { kind: "stripes", scale: 18, amount: 0.3, axis: "y" } });
-    const wood = k.add({ color: c.light, rough: 0.6, tex: { kind: "wood", scale: 9, amount: 0.35 } });
-    const log = turn(cylinder(0.42, 0.9, 0.06), "z", 90);
-    return { solid: zones(log, (x) => Math.abs(x) > 0.86 ? wood : bark), materials: k.mats, view: { yaw: 40, pitch: 16 } };
-  },
-  sparkles(c) {
-    const k = kit();
-    const gold = k.add({ color: c.base, rough: 0.25, coat: 0.7, emit: 0.25 });
-    const star = (x, y, r) => move(sweep(offset2(poly2(starPts2(0, 0, r, r * 0.28, 4)), 0.02), bevel(0.02, 0.8, r * 0.2)), [x, y, 0]);
-    return { solid: paint(union3(star(-0.22, -0.15, 0.82), star(0.62, 0.62, 0.36), star(0.62, -0.62, 0.26)), gold), materials: k.mats, view: { yaw: 16, pitch: 12 } };
-  },
-  bone(c) {
-    const k = kit();
-    const boneM = k.add({ color: c.base, rough: 0.55, coat: 0.2 });
-    const end = (x) => union3(move(sphere(0.26), [x, 0.18, 0]), move(sphere(0.26), [x, -0.18, 0]));
-    const shape2 = blend(0.12, capsule([-0.7, 0, 0], [0.7, 0, 0], 0.15), end(-0.78), end(0.78));
-    return { solid: turn(paint(shape2, boneM), "z", 40), materials: k.mats, view: { yaw: 16, pitch: 16 } };
-  },
-  explosion(c) {
-    const k = kit();
-    const fire = k.add({ color: c.base, rough: 0.5, emit: 0.6 });
-    const core = k.add({ color: c.light, rough: 0.5, emit: 1 });
-    const outer = sweep(offset2(poly2(starPts2(0, 0, 1, 0.55, 9)), 0.03), bevel(0.04, 0.6, 0.18));
-    const inner = move(sweep(offset2(poly2(starPts2(0, 0, 0.6, 0.34, 7)), 0.03), bevel(0.04, 0.6, 0.16)), [0, 0, 0.1]);
-    return { solid: union3(paint(outer, fire), paint(inner, core)), materials: k.mats, view: { yaw: 14, pitch: 10 } };
-  },
-  palette(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 4, amount: 0.2 } });
-    const dots = [k.add(gloss(c.accent, 0.2, 0.8)), k.add(gloss(c.light, 0.2, 0.8)), k.add(gloss(c.shade, 0.2, 0.8)), k.add(gloss(c.accent, 0.2, 0.8))];
-    const board = extrude(cut2(union2(circle2(0.86, -0.08, 0), circle2(0.42, 0.46, -0.34)), circle2(0.18, 0.46, -0.34)), 0.06, 0.05);
-    const blob = (i, x, y) => paint(move(ellipsoid(0.16, 0.16, 0.09), [x, y, 0.07]), dots[i]);
-    return { solid: union3(paint(board, wood), blob(0, -0.48, 0.24), blob(1, -0.06, 0.52), blob(2, 0.4, 0.32), blob(3, -0.44, -0.3)), materials: k.mats, view: { yaw: 18, pitch: 22 } };
-  },
-  "hard-hat"(c) {
-    const k = kit();
-    const plastic = k.add(gloss(c.base, 0.3, 0.6));
-    const ridge = k.add(gloss(c.accent, 0.3, 0.6));
-    const dome = inter(sphere(0.72), move(box(1, 0.8, 1), [0, 0.78, 0]));
-    const brim = inter(move(cylinder(0.92, 0.04, 0.03), [0, 0.02, 0.08]), move(box(1, 1, 1), [0, 0, 0]));
-    const rib = inter(inflate(dome, 0.035), box(0.09, 2, 2));
-    return { solid: union3(paint(union3(dome, brim), plastic), paint(rib, ridge)), materials: k.mats, view: { yaw: 22, pitch: 18 } };
-  },
-  flower(c) {
-    const k = kit();
-    const petal = k.add(gloss(c.base, 0.45, 0.35));
-    const middle = k.add({ color: c.accent, rough: 0.6, tex: { kind: "grain", scale: 20, amount: 0.2 } });
-    const one = move(ellipsoid(0.34, 0.4, 0.14), [0, 0.5, 0]);
-    const petals = union3(...[0, 72, 144, 216, 288].map((a) => turn(one, "z", a)));
-    return { solid: union3(paint(petals, petal), paint(move(ellipsoid(0.3, 0.3, 0.18), [0, 0, 0.08]), middle)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
-  },
-  leaf(c) {
-    const k = kit();
-    const green = k.add(gloss(c.base, 0.4, 0.4));
-    const vein = k.add({ color: c.accent, rough: 0.6 });
-    const outline = [];
-    for (let i = 0; i <= 16; i++) outline.push([0.46 * Math.sin(Math.PI * i / 16), -0.8 + 1.75 * i / 16]);
-    for (let i = 15; i > 0; i--) outline.push([-0.46 * Math.sin(Math.PI * i / 16), -0.8 + 1.75 * i / 16]);
-    const blade = sweep(poly2(outline), bevel(0.012, 0.25, 0.07));
-    const rib = union3(capsule([0, -1.05, 0.05], [0, 0.75, 0.05], 0.028), ...[-0.4, -0.1, 0.2].flatMap((y) => [capsule([0, y, 0.05], [0.26, y + 0.24, 0.04], 0.018), capsule([0, y, 0.05], [-0.26, y + 0.24, 0.04], 0.018)]));
-    return { solid: union3(paint(blade, green), paint(rib, vein)), materials: k.mats, view: { yaw: 18, pitch: 12, roll: 45 } };
-  },
-  cactus(c) {
-    const k = kit();
-    const green = k.add({ color: c.base, rough: 0.5, coat: 0.3, tex: { kind: "stripes", scale: 10, amount: 0.15, axis: "x" } });
-    const clay = k.add({ color: c.accent, rough: 0.75 });
-    const body = blend(0.1, capsule([0, -0.45, 0], [0, 0.82, 0], 0.27), capsule([-0.27, 0.05, 0], [-0.55, 0.05, 0], 0.15), capsule([-0.55, 0.05, 0], [-0.55, 0.42, 0], 0.15), capsule([0.27, 0.22, 0], [0.55, 0.22, 0], 0.15), capsule([0.55, 0.22, 0], [0.55, 0.62, 0], 0.15));
-    const pot = lathe(profile([[0, -1], [0.36, -1], [0.46, -0.48], [0.5, -0.48], [0.5, -0.36], [0, -0.36]]));
-    return { solid: union3(paint(body, green), paint(pot, clay)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  "paint-brush"(c) {
-    const k = kit();
-    const wood = k.add(gloss(c.base, 0.4, 0.4));
-    const steel = k.add(metal(c.light, 0.3));
-    const paintM = k.add(gloss(c.accent, 0.25, 0.7));
-    const handle = capsule([0, 0.05, 0], [0, 1.05, 0], 0.09);
-    const ferrule = move(cylinder(0.12, 0.16, 0.02), [0, -0.1, 0]);
-    const tip = lathe(profile(smooth([[0, -0.95], [0.08, -0.82], [0.15, -0.5], [0.13, -0.25], [0, -0.25]], 4)));
-    return { solid: union3(paint(handle, wood), paint(ferrule, steel), paint(tip, paintM)), materials: k.mats, view: { yaw: 18, pitch: 10, roll: 135 } };
-  },
-  pants(c) {
-    const k = kit();
-    const denim = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 16, amount: 0.1 } });
-    const band = k.add({ color: c.shade, rough: 0.7 });
-    const button = k.add(metal(c.accent, 0.3));
-    const outline = poly2([g2(5, 3.6), g2(19, 3.6), g2(20.4, 20.8), g2(14, 20.8), g2(12, 10.4), g2(10, 20.8), g2(3.6, 20.8)]);
-    const body = sweep(offset2(outline, 0.02), bevel(0.06, 0.5, 0.16));
-    const snap = move(turn(cylinder(0.06, 0.03, 0.01), "x", 90), [0, 0.71, 0.16]);
-    return { solid: union3(zones(body, (_x, y) => y > 0.6 ? band : denim), paint(snap, button)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  anchor(c) {
-    const k = kit();
-    const iron = k.add({ color: c.base, metal: 0.9, rough: 0.35 });
-    const brass = k.add(metal(c.accent, 0.3));
-    const ring = move(turn(torus(0.17, 0.06), "x", 90), [0, 0.88, 0]);
-    const shank = capsule([0, 0.7, 0], [0, -0.78, 0], 0.08);
-    const arc2 = inter(move(turn(torus(0.72, 0.08), "x", 90), [0, -0.05, 0]), move(box(1, 0.8, 0.2), [0, -0.85, 0]));
-    const fluke = (s) => move(turn(extrude(poly2([[0, 0.2], [0.16, -0.08], [-0.16, -0.08]]), 0.06, 0.03), "z", s * 40), [s * 0.74, -0.02, 0]);
-    const stock = capsule([-0.42, 0.5, 0], [0.42, 0.5, 0], 0.07);
-    return { solid: union3(paint(union3(ring, shank, arc2, fluke(1), fluke(-1)), iron), paint(stock, brass)), materials: k.mats, view: { yaw: 20, pitch: 10 } };
-  },
-  teddy(c) {
-    const k = kit();
-    const fur = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 14, amount: 0.15 } });
-    const muzzleM = k.add({ color: c.light, rough: 0.8 });
-    const dark = k.add(gloss(c.accent, 0.25, 0.8));
-    const head = blend(0.1, ellipsoid(0.74, 0.68, 0.6), mirrorX(move(sphere(0.26), [0.58, 0.56, -0.05])));
-    const inner = mirrorX(move(ellipsoid(0.13, 0.13, 0.06), [0.6, 0.6, 0.2]));
-    const muzzle = move(ellipsoid(0.3, 0.24, 0.2), [0, -0.22, 0.48]);
-    const face = union3(move(ellipsoid(0.1, 0.07, 0.06), [0, -0.1, 0.66]), mirrorX(move(sphere(0.07), [0.27, 0.12, 0.54])));
-    return { solid: union3(paint(head, fur), paint(union3(inner, muzzle), muzzleM), paint(face, dark)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  wallet(c) {
-    const k = kit();
-    const leather = k.add({ color: c.base, rough: 0.55, coat: 0.25, tex: { kind: "grain", scale: 10, amount: 0.08 } });
-    const strap = k.add({ color: c.shade, rough: 0.55 });
-    const stud = k.add(metal(c.accent, 0.28));
-    const bill = k.add({ color: "#5FAF5A", rough: 0.75 });
-    const body = box(0.9, 0.66, 0.16, 0.08);
-    const flap = move(box(0.36, 0.24, 0.04, 0.06), [0.62, 0, 0.16]);
-    const note = move(box(0.62, 0.2, 0.02, 0.01), [-0.12, 0.66, -0.04]);
-    return { solid: union3(paint(body, leather), paint(flap, strap), paint(move(turn(cylinder(0.07, 0.03, 0.01), "x", 90), [0.7, 0, 0.21]), stud), paint(note, bill)), materials: k.mats, view: { yaw: 22, pitch: 16 } };
-  },
-  battery(c) {
-    const k = kit();
-    const casing = k.add(gloss(c.base, 0.35, 0.4));
-    const cap = k.add(metal(c.shade, 0.3));
-    const charge = k.add({ color: c.accent, rough: 0.3, coat: 0.6, emit: 0.3 });
-    const body = turn(cylinder(0.42, 0.78, 0.08), "z", 90);
-    const tip = move(turn(cylinder(0.16, 0.08, 0.03), "z", 90), [0.84, 0, 0]);
-    return { solid: union3(zones(body, (x, _y, z2) => z2 > 0.3 && x > -0.7 && x < 0.15 ? charge : casing), paint(tip, cap)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  watch(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.26));
-    const face = k.add({ color: c.light, rough: 0.4, coat: 0.6 });
-    const strapM = k.add({ color: c.accent, rough: 0.7, tex: { kind: "grain", scale: 12, amount: 0.1 } });
-    const ink = k.add({ color: c.shade, rough: 0.4 });
-    const caseS = cut(cylinder(0.62, 0.12, 0.05), move(cylinder(0.5, 0.08), [0, 0.14, 0]), face);
-    const strap = union3(move(box(0.32, 0.05, 0.45, 0.04), [0, -0.04, 0.95]), move(box(0.32, 0.05, 0.45, 0.04), [0, -0.04, -0.95]));
-    const hands = union3(move(box(0.03, 0.012, 0.2), [0, 0.08, -0.18]), move(box(0.16, 0.012, 0.03), [0.15, 0.09, 0]));
-    const crown = move(turn(cylinder(0.07, 0.06, 0.02), "z", 90), [0.68, 0, 0]);
-    return { solid: turn(union3(paint(caseS, gold), paint(strap, strapM), paint(hands, ink), paint(crown, gold)), "x", 90), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  tornado(c) {
-    const k = kit();
-    const air = k.add({ color: c.base, rough: 0.5, coat: 0.2, tex: { kind: "stripes", scale: 14, amount: 0.2, axis: "y" } });
-    const rings = union3(...[0, 1, 2, 3, 4].map((i) => move(torus(0.86 - i * 0.17, 0.13 - i * 0.012), [0.06 * Math.sin(i * 1.4), 0.78 - i * 0.38, 0])));
-    return { solid: paint(blend(0.12, rings), air), materials: k.mats, view: { yaw: 14, pitch: 18 } };
-  },
-  ghost(c) {
-    const k = kit();
-    const sheet = k.add({ color: c.base, rough: 0.5, coat: 0.3 });
-    const eyes = k.add(gloss(c.accent, 0.2, 0.8));
-    const body = cut(blend(0.2, move(sphere(0.66), [0, 0.28, 0]), move(cylinder(0.66, 0.4), [0, -0.3, 0])), union3(...[-0.44, 0, 0.44].map((x) => move(sphere(0.2), [x, -0.72, 0.1]))));
-    const face = mirrorX(move(ellipsoid(0.09, 0.13, 0.06), [0.24, 0.3, 0.62]));
-    return { solid: union3(paint(body, sheet), paint(face, eyes)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  dna(c) {
-    const k = kit();
-    const blue = k.add(gloss(c.base, 0.3, 0.6));
-    const red = k.add(gloss(c.accent, 0.3, 0.6));
-    const rungM = k.add(gloss(c.light, 0.35, 0.4));
-    const strand = (phase) => {
-      const parts2 = [];
-      for (let i = 0; i < 16; i++) {
-        const at2 = (t) => [0.5 * Math.sin(t * 2 * Math.PI + phase), -1 + 2 * t, 0.5 * Math.cos(t * 2 * Math.PI + phase)];
-        parts2.push(capsule(at2(i / 16), at2((i + 1) / 16), 0.09));
-      }
-      return union3(...parts2);
-    };
-    const rungs = union3(...[0.12, 0.3, 0.45, 0.62, 0.8].map((t) => {
-      const a = t * 2 * Math.PI;
-      return capsule([0.5 * Math.sin(a), -1 + 2 * t, 0.5 * Math.cos(a)], [-0.5 * Math.sin(a), -1 + 2 * t, -0.5 * Math.cos(a)], 0.04);
-    }));
-    return { solid: union3(paint(strand(0), blue), paint(strand(Math.PI), red), paint(rungs, rungM)), materials: k.mats, view: { yaw: 16, pitch: 10, roll: -20 } };
-  },
-  "crystal-ball"(c) {
-    const k = kit();
-    const glass = k.add({ color: c.base, rough: 0.05, coat: 1, emit: 0.25 });
-    const wood = k.add({ color: c.accent, rough: 0.55, coat: 0.3, tex: { kind: "wood", scale: 4, amount: 0.2 } });
-    const stand = lathe(profile([[0, -0.95], [0.6, -0.95], [0.62, -0.82], [0.4, -0.66], [0.34, -0.5], [0, -0.5]]));
-    return { solid: union3(paint(move(sphere(0.72), [0, 0.15, 0]), glass), paint(stand, wood)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  signpost(c) {
-    const k = kit();
-    const plank = k.add({ color: c.base, rough: 0.7, tex: { kind: "wood", scale: 5, amount: 0.3 } });
-    const lower = k.add({ color: c.light, rough: 0.7, tex: { kind: "wood", scale: 5, amount: 0.3 } });
-    const postM = k.add({ color: c.accent, rough: 0.8, tex: { kind: "wood", scale: 6, amount: 0.3 } });
-    const post = move(box(0.09, 0.95, 0.09, 0.02), [0, -0.1, -0.1]);
-    const right = extrude(poly2([[-0.75, 0.38], [0.55, 0.38], [0.85, 0.6], [0.55, 0.82], [-0.75, 0.82]]), 0.06, 0.03);
-    const left = extrude(poly2([[0.75, -0.33], [-0.48, -0.33], [-0.78, -0.11], [-0.48, 0.11], [0.75, 0.11]]), 0.06, 0.03);
-    return { solid: union3(paint(post, postM), paint(right, plank), paint(left, lower)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  dumbbell(c) {
-    const k = kit();
-    const plate = k.add(gloss(c.base, 0.3, 0.6));
-    const outer = k.add(gloss(c.shade, 0.3, 0.6));
-    const steel = k.add(metal(c.accent, 0.28));
-    const barS = turn(cylinder(0.07, 0.95, 0.02), "z", 90);
-    const plates = mirrorX(move(turn(cylinder(0.42, 0.1, 0.04), "z", 90), [0.58, 0, 0]));
-    const small = mirrorX(move(turn(cylinder(0.3, 0.07, 0.03), "z", 90), [0.78, 0, 0]));
-    return { solid: union3(paint(barS, steel), paint(plates, plate), paint(small, outer)), materials: k.mats, view: { yaw: 28, pitch: 18, roll: 20 } };
-  },
-  portal(c) {
-    const k = kit();
-    const rim = k.add(gloss(c.base, 0.3, 0.6));
-    const swirl = k.add({ color: c.accent, rough: 0.3, emit: 0.7 });
-    const deep = k.add({ color: c.shade, rough: 0.4, emit: 0.3 });
-    const ring = turn(inter(torus(0.66, 0.16), box(1, 1, 1)), "x", 90);
-    const frame = custom2((x, y, z2) => ring.d(x, y * 0.78, z2), [-0.82, -1.06, -0.16], [0.82, 1.06, 0.16]);
-    const vortex = zones(extrude(poly2(Array.from({ length: 24 }, (_x, i) => [0.68 * Math.cos(i / 24 * 2 * Math.PI), 0.88 * Math.sin(i / 24 * 2 * Math.PI)])), 0.05), (x, y) => {
-      const a = Math.atan2(y / 0.88, x / 0.66);
-      const r = Math.hypot(x / 0.66, y / 0.88);
-      return Math.sin(3 * a + 9 * r) > 0.2 ? swirl : deep;
-    });
-    return { solid: union3(paint(frame, rim), vortex), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  gauge(c) {
-    const k = kit();
-    const face = k.add({ color: c.base, rough: 0.5, coat: 0.3 });
-    const green = k.add(gloss(c.shade, 0.35, 0.4));
-    const yellow = k.add(gloss(c.light, 0.35, 0.4));
-    const red = k.add(gloss(c.accent, 0.3, 0.6));
-    const dial = zones(extrude(union2(inter2(circle2(0.95, 0, -0.3), rect2(1, 0.5, 0, 0, 0.2)), rect2(0.95, 0.14, 0.06, 0, -0.34)), 0.1, 0.06), (x, y, z2) => {
-      const r = Math.hypot(x, y + 0.3);
-      if (z2 < 0.06 || r < 0.66 || y < -0.28) return face;
-      const a = Math.atan2(y + 0.3, x);
-      return a > 2 * Math.PI / 3 ? green : a > Math.PI / 3 ? yellow : red;
-    });
-    const needle = paint(capsule([0, -0.3, 0.14], [0.4, 0.3, 0.14], 0.045), red);
-    const hub = paint(move(turn(cylinder(0.11, 0.05, 0.02), "x", 90), [0, -0.3, 0.14]), red);
-    return { solid: union3(dial, needle, hub), materials: k.mats, view: { yaw: 16, pitch: 14 } };
-  },
-  bucket(c) {
-    const k = kit();
-    const tin = k.add({ color: c.base, metal: 0.8, rough: 0.35 });
-    const water = k.add({ color: c.accent, rough: 0.05, coat: 1, emit: 0.05 });
-    const handleM = k.add(metal(c.light, 0.3));
-    const pail = lathe(profile([[0, -0.72], [0.48, -0.72], [0.64, 0.5], [0.7, 0.5], [0.7, 0.6], [0.58, 0.6], [0.44, -0.6], [0, -0.6]]));
-    const fill = move(cylinder(0.58, 0.02), [0, 0.42, 0]);
-    const handle = inter(move(turn(torus(0.68, 0.035), "x", 90), [0, 0.55, 0]), move(box(1, 0.8, 0.2), [0, 1.3, 0]));
-    return { solid: union3(paint(pail, tin), paint(fill, water), paint(handle, handleM)), materials: k.mats, view: { yaw: 18, pitch: 22 } };
-  },
-  trident(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.26));
-    const gem = k.add({ color: c.accent, rough: 0.06, coat: 1, emit: 0.1 });
-    const shaft = capsule([0, -1.1, 0], [0, 0.1, 0], 0.06);
-    const fork = extrude(cut2(union2(inter2(circle2(0.52, 0, 0.32), rect2(0.6, 0.3, 0, 0, 0.02)), rect2(0.065, 0.34, 0.03, -0.46, 0.62), rect2(0.065, 0.34, 0.03, 0.46, 0.62), rect2(0.075, 0.48, 0.03, 0, 0.6)), circle2(0.34, 0, 0.32)), 0.06, 0.03);
-    const tips = union3(...[-0.46, 0, 0.46].map((x) => move(extrude(poly2([[-0.11, 0], [0.11, 0], [0, 0.24]]), 0.05, 0.02), [x, x === 0 ? 1.06 : 0.94, 0])));
-    const jewel = move(sphere(0.1), [0, 0.06, 0.06]);
-    return { solid: union3(paint(union3(shaft, fork, tips), gold), paint(jewel, gem)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
-  },
-  basketball(c) {
-    const k = kit();
-    const rubber = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 22, amount: 0.12 } });
-    const seam = k.add({ color: c.accent, rough: 0.6 });
-    const ball = zones(sphere(0.9), (x, y, z2) => {
-      const l = Math.hypot(x, y, z2) || 1;
-      const [u, v, w] = [x / l, y / l, z2 / l];
-      const line = Math.abs(u) < 0.035 || Math.abs(v) < 0.035 || Math.abs(Math.hypot(u - 0.95, v) - 0.6) < 0.035 || Math.abs(Math.hypot(u + 0.95, v) - 0.6) < 0.035;
-      return line && w > -0.2 ? seam : rubber;
-    });
-    return { solid: turn(ball, "y", -12), materials: k.mats, view: { yaw: 14, pitch: 10 } };
-  },
-  // ---- stage 3 (ADR-034) ----
-  token(c) {
-    const k = kit();
-    const rim = k.add(gloss(c.base, 0.3, 0.6));
-    const inner = k.add(gloss(c.accent, 0.25, 0.7));
-    const swirl = k.add(gloss(c.light, 0.3, 0.6));
-    const oct = poly2(Array.from({ length: 8 }, (_x, i) => [0.95 * Math.cos((22.5 + 45 * i) * Math.PI / 180), 0.95 * Math.sin((22.5 + 45 * i) * Math.PI / 180)]));
-    const body = sweep(offset2(oct, 0.03), bevel(0.06, 0.6, 0.18));
-    const face = move(turn(cylinder(0.64, 0.03, 0.02), "x", 90), [0, 0, 0.17]);
-    const arm = move(extrude(cut2(cut2(circle2(0.5), circle2(0.33, 0.1, 0)), poly2([[0, 0], [0.7, 0.1], [0.7, -0.7]])), 0.03, 0.015), [0, 0, 0.2]);
-    const dot3 = move(turn(cylinder(0.14, 0.04, 0.02), "x", 90), [0, 0, 0.2]);
-    return { solid: union3(paint(body, rim), paint(face, inner), paint(arm, swirl), paint(dot3, swirl)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  basket(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.4, 0.4));
-    const rimM = k.add(gloss(c.shade, 0.4, 0.4));
-    const steel = k.add(metal(c.accent, 0.3));
-    const trap = poly2([[-0.82, 0.2], [0.82, 0.2], [0.64, -0.72], [-0.64, -0.72]]);
-    const hollow = cut(extrude(offset2(trap, 0.04), 0.42, 0.08), move(box(0.72, 0.4, 0.34, 0.06), [0, 0.5, 0]), rimM);
-    const slots = union3(...[-0.36, 0, 0.36].map((x) => move(box(0.07, 0.24, 0.2, 0.05), [x, -0.28, 0.46])));
-    const body = cut(zones(hollow, (_x, y) => y > 0.08 ? rimM : red), slots, rimM);
-    const handle = inter(turn(torus(0.6, 0.05), "x", 90), move(box(0.8, 0.5, 0.2), [0, 0.6, 0]));
-    return { solid: union3(body, paint(move(handle, [0, 0.12, 0]), steel)), materials: k.mats, view: { yaw: 20, pitch: 22 } };
-  },
-  backpack(c) {
-    const k = kit();
-    const leather = k.add(matte(c.base, 0.6, 0.06));
-    const dark = k.add(matte(c.shade, 0.6, 0.06));
-    const strap = k.add(gloss(c.accent, 0.5, 0.3));
-    const body = box(0.68, 0.82, 0.36, 0.3);
-    const flap = move(box(0.56, 0.22, 0.06, 0.1), [0, 0.34, 0.36]);
-    const pocket = move(box(0.48, 0.3, 0.12, 0.1), [0, -0.36, 0.34]);
-    const band = move(box(0.49, 0.06, 0.13, 0.03), [0, -0.12, 0.34]);
-    const handle = move(turn(torus(0.16, 0.05), "x", 90), [0, 0.86, 0]);
-    return { solid: union3(paint(body, leather), paint(flap, dark), paint(pocket, dark), paint(band, strap), paint(handle, strap)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  sneaker(c) {
-    const k = kit();
-    const cloth = k.add(gloss(c.base, 0.5, 0.3));
-    const heel = k.add(gloss(c.shade, 0.5, 0.3));
-    const sole = k.add({ color: c.accent, rough: 0.6 });
-    const ankle = move(box(0.3, 0.36, 0.28, 0.14), [-0.5, 0.02, 0]);
-    const toe = move(ellipsoid(0.62, 0.26, 0.29), [0.22, -0.3, 0]);
-    const upper = cut(blend(0.18, ankle, toe), move(box(1.2, 0.3, 0.6), [0, -0.74, 0]));
-    const base = extrude(rect2(0.88, 0.12, 0.12, 0.04, -0.54), 0.3, 0.08);
-    const laces = union3(capsule([-0.24, 0.1, 0.24], [-0.08, -0.02, 0.27], 0.035), capsule([-0.02, -0.04, 0.27], [0.14, -0.12, 0.28], 0.035));
-    const shoe = zones(upper, (x) => x < -0.62 ? heel : cloth);
-    return { solid: union3(shoe, paint(base, sole), paint(laces, sole)), materials: k.mats, view: { yaw: 28, pitch: 16 } };
-  },
-  tag(c) {
-    const k = kit();
-    const card = k.add(gloss(c.base, 0.45, 0.4));
-    const ink = k.add({ color: c.accent, rough: 0.6 });
-    const outline = cut2(offset2(poly2([g2(4.6, 4.6), g2(11.95, 4.32), g2(20.44, 12.8), g2(12.8, 20.44), g2(4.32, 11.95)]), 0.04), circle2(0.15, g2(8.2, 8.2)[0], g2(8.2, 8.2)[1]));
-    const body = sweep(outline, bevel(0.04, 0.6, 0.1));
-    const lines = union3(move(extrude(seg2(g2(11.4, 15.6), g2(15.6, 11.4), 0.06), 0.02), [0, 0, 0.1]), move(extrude(seg2(g2(13.6, 17.8), g2(17.8, 13.6), 0.06), 0.02), [0, 0, 0.1]));
-    return { solid: union3(paint(body, card), paint(lines, ink)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
-  },
-  eraser(c) {
-    const k = kit();
-    const rubber = k.add(matte(c.base, 0.75, 0.05));
-    const sleeve = k.add(gloss(c.accent, 0.4, 0.4));
-    const block2 = zones(box(0.34, 0.98, 0.22, 0.2), (_x, y) => y < -0.28 && y > -0.62 ? sleeve : rubber);
-    return { solid: turn(block2, "z", 45), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  scroll(c) {
-    const k = kit();
-    const paper = k.add(matte(c.base, 0.8, 0.06));
-    const roll2 = k.add(matte(c.shade, 0.7, 0.06));
-    const wax = k.add(gloss(c.accent, 0.3, 0.6));
-    const sheet = box(0.62, 0.64, 0.03, 0.02);
-    const rolls = union3(move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, 0.66, 0.02]), move(turn(cylinder(0.15, 0.8, 0.06), "z", 90), [0, -0.66, 0.02]));
-    const lines = union3(move(box(0.36, 0.03, 0.02, 0.01), [0, 0.24, 0.04]), move(box(0.26, 0.03, 0.02, 0.01), [-0.1, 0, 0.04]));
-    const seal = move(turn(cylinder(0.17, 0.04, 0.02), "x", 90), [0.32, -0.3, 0.06]);
-    return { solid: union3(paint(sheet, paper), paint(rolls, roll2), paint(lines, roll2), paint(seal, wax)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  rating(c) {
-    const k = kit();
-    const gold = k.add(metal(c.base, 0.3));
-    const starAt = (x, y, s) => move(inflate(sweep(offset2(poly2(starPts2(0, 0, 0.8 * s, 0.36 * s)), 0.06 * s), bevel(0.06 * s, 0.7, 0.3 * s)), 0.015), [x, y, 0]);
-    return { solid: paint(union3(starAt(0, 0.3, 0.85), starAt(-0.68, -0.5, 0.58), starAt(0.68, -0.5, 0.58)), gold), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  "fuel-can"(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.35, 0.5));
-    const dark = k.add(gloss(c.shade, 0.4, 0.4));
-    const cap = k.add(metal(c.accent, 0.35));
-    const body = cut(box(0.7, 0.72, 0.3, 0.12), move(turn(box(0.3, 0.3, 0.4), "z", 45), [0.72, 0.74, 0]));
-    const handle = cut(move(box(0.36, 0.17, 0.12, 0.06), [-0.2, 0.86, 0]), move(box(0.22, 0.07, 0.2, 0.03), [-0.2, 0.86, 0]));
-    const xMark = union3(move(turn(box(0.05, 0.6, 0.03, 0.02), "z", 45), [-0.02, -0.08, 0.3]), move(turn(box(0.05, 0.6, 0.03, 0.02), "z", -45), [-0.02, -0.08, 0.3]));
-    const spout = capsule([0.48, 0.56, 0], [0.78, 0.94, 0], 0.09);
-    return { solid: union3(paint(body, red), paint(handle, dark), paint(xMark, dark), paint(spout, cap)), materials: k.mats, view: { yaw: 24, pitch: 12 } };
-  },
-  arrow(c) {
-    const k = kit();
-    const wood = k.add(gloss(c.base, 0.45, 0.3));
-    const steel = k.add(metal(c.light, 0.25));
-    const feather = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 26, amount: 0.12 } });
-    const shaft = capsule([0, -1.05, 0], [0, 0.7, 0], 0.045);
-    const head = move(extrude(offset2(poly2([[0, 0.42], [0.2, 0], [0.08, 0.04], [-0.08, 0.04], [-0.2, 0]]), 0.02), 0.03, 0.02), [0, 0.66, 0]);
-    const vane = extrude(poly2([[0.03, -0.55], [0.2, -0.78], [0.2, -1.02], [0.03, -0.92]]), 0.012);
-    const vanes = union3(vane, mirrorX(vane), turn(vane, "y", 90), turn(mirrorX(vane), "y", 90));
-    return { solid: turn(union3(paint(shaft, wood), paint(head, steel), paint(vanes, feather)), "z", 45), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  "color-wheel"(c) {
-    const k = kit();
-    const mats = [k.add(gloss(c.base, 0.3, 0.6)), k.add(gloss(c.light, 0.3, 0.6)), k.add(gloss(c.shade, 0.3, 0.6)), k.add(gloss(c.accent, 0.3, 0.6))];
-    const disc = turn(cylinder(0.95, 0.12, 0.08), "x", 90);
-    const sector = (x, y) => mats[Math.floor((Math.atan2(-y, x) * 180 / Math.PI + 90 + 720) % 360 / 45) % 4];
-    const hub = paint(move(turn(cylinder(0.16, 0.05, 0.03), "x", 90), [0, 0, 0.13]), mats[2]);
-    return { solid: union3(zones(disc, sector), hub), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  spring(c) {
-    const k = kit();
-    const steel = k.add(metal(c.base, 0.25));
-    const plate = k.add(metal(c.accent, 0.35));
-    const coil = union3(...[0, 1, 2, 3, 4].map((i) => move(turn(torus(0.5, 0.075), "x", 10), [0, -0.6 + 0.3 * i, 0])));
-    const ends = union3(move(cylinder(0.6, 0.05, 0.02), [0, 0.88, 0]), move(cylinder(0.6, 0.05, 0.02), [0, -0.88, 0]));
-    return { solid: union3(paint(coil, steel), paint(ends, plate)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
-  },
-  boombox(c) {
-    const k = kit();
-    const shell2 = k.add(gloss(c.base, 0.35, 0.5));
-    const trim = k.add(gloss(c.shade, 0.4, 0.4));
-    const grill = k.add({ color: c.accent, rough: 0.7 });
-    const screen = k.add({ color: c.light, rough: 0.2, coat: 0.6, emit: 0.15 });
-    const body = box(0.95, 0.55, 0.32, 0.12);
-    const speakers = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.3, 0.04, 0.02), "x", 90), [x, -0.1, 0.31])));
-    const cones = union3(...[-0.46, 0.46].map((x) => move(turn(cylinder(0.11, 0.05, 0.02), "x", 90), [x, -0.1, 0.34])));
-    const display = move(box(0.2, 0.1, 0.03, 0.02), [0, 0.28, 0.31]);
-    const handle = inter(turn(torus(0.4, 0.06), "x", 90), move(box(0.6, 0.4, 0.2), [0, 0.4, 0]));
-    return { solid: union3(paint(body, shell2), paint(speakers, grill), paint(cones, trim), paint(display, screen), paint(move(handle, [0, 0.52, 0]), trim)), materials: k.mats, view: { yaw: 20, pitch: 12 } };
-  },
-  ammo(c) {
-    const k = kit();
-    const brass = k.add(metal(c.base, 0.25));
-    const copper = k.add(metal(c.accent, 0.3));
-    const round2 = lathe(profile(smooth([[0, 0.62], [0.1, 0.56], [0.17, 0.4], [0.19, 0.2], [0.19, -0.74], [0.21, -0.76], [0.21, -0.84], [0, -0.84]], 3)));
-    const bullet = zones(round2, (_x, y) => y > 0.18 ? copper : brass);
-    return { solid: union3(move(bullet, [-0.44, -0.04, 0]), move(bullet, [0, 0.1, 0]), move(bullet, [0.44, -0.04, 0])), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  "bulb-off"(c) {
-    const k = kit();
-    const glass = k.add({ color: c.base, rough: 0.12, coat: 1 });
-    const metalM = k.add({ color: c.accent, metal: 1, rough: 0.3, tex: { kind: "stripes", scale: 24, amount: 0.3, axis: "y" } });
-    const bulb = blend(0.2, move(sphere(0.62), [0, 0.32, 0]), move(cylinder(0.3, 0.2), [0, -0.3, 0]));
-    const base = lathe(profile([[0, -0.4], [0.32, -0.4], [0.32, -0.78], [0.2, -0.92], [0, -0.92]]));
-    return { solid: union3(paint(bulb, glass), paint(base, metalM)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  // ---- stage 4 (ADR-034) ----
-  grass(c) {
-    const k = kit();
-    const green = k.add(matte(c.base, 0.6, 0.05));
-    const dark = k.add(matte(c.shade, 0.6, 0.05));
-    const soil = k.add(matte(c.accent, 0.7, 0.08));
-    const blade = (pts, z2) => move(extrude(offset2(poly2(pts.map(([x, y]) => g2(x, y))), 0.02), 0.05, 0.04), [0, 0, z2]);
-    const back = union3(blade([[4.2, 20.6], [3.4, 9], [8.2, 20.6]], -0.12), blade([[16.4, 20.6], [20.6, 9.6], [20.4, 20.6]], -0.12));
-    const front = union3(blade([[7.2, 20.6], [8.2, 5.2], [11.4, 20.6]], 0.08), blade([[13.4, 20.6], [16.6, 6], [17.4, 20.6]], 0.08), blade([[10.4, 20.6], [12.4, 3.2], [14.6, 20.6]], 0.16));
-    const clump = move(box(0.84, 0.1, 0.24, 0.08), [0, -0.82, 0]);
-    return { solid: union3(paint(back, dark), paint(front, green), paint(clump, soil)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
-  },
-  branch(c) {
-    const k = kit();
-    const bark = k.add({ color: c.base, rough: 0.75, tex: { kind: "stripes", scale: 18, amount: 0.12 } });
-    const leafM = k.add(gloss(c.accent, 0.45, 0.4));
-    const cutEnd = k.add(matte(c.light, 0.7, 0.06));
-    const [a, b, t, l] = [g2(4.6, 4.6), g2(19.4, 19.4), g2(15.6, 5.6), g2(18.4, 4.2)];
-    const stick = union3(capsule([a[0], a[1], 0], [b[0], b[1], 0], 0.17), capsule([-0.14, 0.14, 0], [t[0], t[1], 0], 0.1));
-    const shaped = zones(stick, (x, y) => Math.hypot(x - a[0], y - a[1]) < 0.1 ? cutEnd : bark);
-    const leaf = move(turn(ellipsoid(0.32, 0.14, 0.05), "z", 25), [l[0], l[1], 0.02]);
-    return { solid: union3(shaped, paint(leaf, leafM)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
-  },
-  "paint-can"(c) {
-    const k = kit();
-    const tin = k.add(metal(c.base, 0.3));
-    const rim = k.add(metal(c.shade, 0.35));
-    const paintM = k.add(gloss(c.accent, 0.2, 0.8));
-    const can = cylinder(0.68, 0.72, 0.05);
-    const lip = move(torus(0.68, 0.05), [0, 0.72, 0]);
-    const top = move(cylinder(0.64, 0.04, 0.02), [0, 0.74, 0]);
-    const drips = union3(...[[-0.3, 0.2], [0.12, 0.38], [0.42, 0.28]].map(([x, len3]) => capsule([x, 0.7, Math.sqrt(0.69 ** 2 - x ** 2)], [x, 0.7 - len3, Math.sqrt(0.69 ** 2 - x ** 2)], 0.075)));
-    return { solid: union3(paint(can, tin), paint(lip, rim), paint(union3(top, drips), paintM)), materials: k.mats, view: { yaw: 18, pitch: 20 } };
-  },
-  computer(c) {
-    const k = kit();
-    const shell2 = k.add(gloss(c.base, 0.4, 0.4));
-    const stand = k.add(gloss(c.shade, 0.4, 0.4));
-    const screen = k.add({ color: c.accent, rough: 0.15, coat: 0.8, emit: 0.25 });
-    const glow = k.add({ color: c.light, rough: 0.3, emit: 0.6 });
-    const monitor = move(box(0.95, 0.66, 0.1, 0.08), [0, 0.22, 0]);
-    const glass = move(box(0.8, 0.5, 0.02, 0.02), [0, 0.24, 0.1]);
-    const prompt = union3(move(turn(box(0.13, 0.025, 0.02), "z", -40), [-0.48, 0.4, 0.13]), move(turn(box(0.13, 0.025, 0.02), "z", 40), [-0.48, 0.24, 0.13]), move(box(0.16, 0.025, 0.02), [-0.14, 0.1, 0.13]));
-    const neck = move(box(0.14, 0.18, 0.06), [0, -0.58, -0.02]);
-    const foot = move(box(0.5, 0.06, 0.22, 0.04), [0, -0.78, 0]);
-    return { solid: union3(paint(monitor, shell2), paint(glass, screen), paint(prompt, glow), paint(union3(neck, foot), stand)), materials: k.mats, view: { yaw: 20, pitch: 10 } };
-  },
-  keycap(c) {
-    const k = kit();
-    const cap = k.add(gloss(c.base, 0.45, 0.3));
-    const skirt = k.add(gloss(c.shade, 0.45, 0.3));
-    const ink = k.add({ color: c.accent, rough: 0.5 });
-    const body = union3(paint(move(box(0.9, 0.9, 0.16, 0.18), [0, 0, -0.14]), skirt), paint(move(box(0.74, 0.74, 0.16, 0.2), [0, 0.04, 0.06]), cap));
-    const letter = union3(move(box(0.06, 0.34, 0.03, 0.02), [-0.22, 0.04, 0.22]), move(turn(box(0.06, 0.24, 0.03, 0.02), "z", -45), [0.04, 0.2, 0.22]), move(turn(box(0.06, 0.24, 0.03, 0.02), "z", 45), [0.04, -0.12, 0.22]));
-    return { solid: union3(body, paint(letter, ink)), materials: k.mats, view: { yaw: 20, pitch: 22 } };
-  },
-  mouse(c) {
-    const k = kit();
-    const shell2 = k.add(gloss(c.base, 0.4, 0.4));
-    const seam = k.add(gloss(c.shade, 0.5, 0.3));
-    const wheel = k.add(gloss(c.accent, 0.35, 0.5));
-    const body = inter(ellipsoid(0.58, 0.92, 0.42), move(box(1, 1, 0.6), [0, 0, 0.34]));
-    const grooves = union3(move(box(0.015, 0.4, 0.5), [0, 0.5, 0]), move(box(0.6, 0.015, 0.5), [0, 0.12, 0]));
-    const scroll = move(turn(cylinder(0.08, 0.05, 0.02), "z", 90), [0, 0.46, 0.38]);
-    return { solid: union3(cut(paint(body, shell2), grooves, seam), paint(scroll, wheel)), materials: k.mats, view: { yaw: 16, pitch: 26 } };
-  },
-  "fire-badge"(c) {
-    const k = kit();
-    const plate = k.add(gloss(c.base, 0.35, 0.5));
-    const inset = k.add(gloss(c.shade, 0.4, 0.4));
-    const fire = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.35 });
-    const core = k.add({ color: c.light, rough: 0.3, emit: 0.6 });
-    const hex5 = (r) => poly2(Array.from({ length: 6 }, (_x, i) => [r * Math.cos((90 + 60 * i) * Math.PI / 180), r * Math.sin((90 + 60 * i) * Math.PI / 180)]));
-    const body = sweep(offset2(hex5(0.92), 0.04), bevel(0.06, 0.6, 0.16));
-    const face = move(extrude(hex5(0.68), 0.03, 0.02), [0, 0, 0.15]);
-    const flame = move(extrude(offset2(poly2([g2(12, 5.2), g2(15.4, 9.8), g2(16, 13.4), g2(14.8, 16.6), g2(12, 18), g2(9.2, 16.6), g2(8, 13.4), g2(8.8, 10.4), g2(10.4, 12.2)]), 0.03), 0.05, 0.04), [0, 0, 0.2]);
-    const inner = move(extrude(poly2([g2(12, 10.4), g2(13.8, 13.4), g2(13.4, 15.8), g2(12, 16.6), g2(10.6, 15.8), g2(10.2, 13.8)]), 0.03, 0.02), [0, 0, 0.26]);
-    return { solid: union3(paint(body, plate), paint(face, inset), paint(flame, fire), paint(inner, core)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  storm(c) {
-    const k = kit();
-    const puff = k.add({ color: c.base, rough: 0.6, coat: 0.15 });
-    const boltM = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.4 });
-    const shape2 = blend(0.22, move(sphere(0.42), [-0.55, 0.2, 0]), move(sphere(0.56), [-0.05, 0.44, 0]), move(sphere(0.4), [0.52, 0.24, 0]), move(sphere(0.34), [0.1, 0.12, 0.25]));
-    const cloudS = inter(shape2, move(box(2, 1, 2), [0, 1, 0]));
-    const bolt = move(extrude(offset2(poly2([g2(13.6, 12.4), g2(8.8, 18.2), g2(11.8, 18.2), g2(10.4, 22), g2(15.6, 16), g2(12.6, 16), g2(14.8, 12.4)]), 0.02), 0.07, 0.05), [0, 0.1, 0.1]);
-    return { solid: union3(paint(cloudS, puff), paint(bolt, boltM)), materials: k.mats, view: { yaw: 14, pitch: 12 } };
-  },
-  tablet(c) {
-    const k = kit();
-    const bezel = k.add(gloss(c.base, 0.35, 0.5));
-    const screen = k.add({ color: c.accent, rough: 0.12, coat: 0.9, emit: 0.2 });
-    const glare = k.add({ color: c.light, rough: 0.2, emit: 0.3 });
-    const button = k.add(gloss(c.shade, 0.4, 0.4));
-    const body = box(0.7, 0.94, 0.06, 0.1);
-    const glass = move(box(0.6, 0.72, 0.01, 0.02), [0, 0.06, 0.06]);
-    const streak = move(turn(box(0.04, 0.3, 0.01), "z", -45), [-0.22, 0.3, 0.075]);
-    const home = move(turn(cylinder(0.06, 0.02, 0.01), "x", 90), [0, -0.8, 0.06]);
-    return { solid: union3(paint(body, bezel), paint(glass, screen), paint(streak, glare), paint(home, button)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  dash(c) {
-    const k = kit();
-    const orb = k.add(gloss(c.base, 0.3, 0.6));
-    const trail = k.add({ color: c.accent, rough: 0.35, coat: 0.4, emit: 0.2 });
-    const body = blend(0.2, move(sphere(0.56), [0.32, 0, 0]), capsule([0.3, 0, 0], [-0.4, 0, 0], 0.16));
-    const lines = union3(capsule([-0.95, 0.42, 0], [-0.3, 0.42, 0], 0.07), capsule([-1, 0, 0.1], [-0.55, 0, 0.1], 0.07), capsule([-0.95, -0.42, 0], [-0.3, -0.42, 0], 0.07));
-    return { solid: union3(paint(body, orb), paint(lines, trail)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  "lucky-block"(c) {
-    const k = kit();
-    const gold = k.add(gloss(c.base, 0.35, 0.5));
-    const top = k.add(gloss(c.light, 0.35, 0.5));
-    const starM = k.add({ color: c.accent, rough: 0.3, coat: 0.5 });
-    const cube = zones(box(0.72, 0.72, 0.72, 0.12), (_x, y) => y > 0.68 ? top : gold);
-    const star = extrude(offset2(poly2(starPts2(0, 0, 0.36, 0.16)), 0.02), 0.03, 0.015);
-    const stars = union3(move(star, [0, 0, 0.73]), move(turn(star, "y", 90), [0.73, 0, 0]));
-    return { solid: union3(cube, paint(stars, starM)), materials: k.mats, view: { yaw: 32, pitch: 26 } };
-  },
-  dog(c) {
-    const k = kit();
-    const fur = k.add(matte(c.base, 0.7, 0.06));
-    const ear = k.add(matte(c.shade, 0.7, 0.06));
-    const snout = k.add(matte(c.light, 0.7, 0.05));
-    const ink = k.add(gloss(c.accent, 0.25, 0.7));
-    const head = ellipsoid(0.72, 0.66, 0.58);
-    const ears = union3(move(turn(ellipsoid(0.2, 0.44, 0.12), "z", -12), [-0.7, 0.06, 0.02]), move(turn(ellipsoid(0.2, 0.44, 0.12), "z", 12), [0.7, 0.06, 0.02]));
-    const muzzle = move(ellipsoid(0.36, 0.28, 0.3), [0, -0.26, 0.4]);
-    const nose = move(ellipsoid(0.12, 0.09, 0.08), [0, -0.12, 0.68]);
-    const eyes = union3(move(sphere(0.08), [-0.28, 0.14, 0.52]), move(sphere(0.08), [0.28, 0.14, 0.52]));
-    return { solid: union3(paint(head, fur), paint(ears, ear), paint(muzzle, snout), paint(union3(nose, eyes), ink)), materials: k.mats, view: { yaw: 14, pitch: 6 } };
-  },
-  "banana-peel"(c) {
-    const k = kit();
-    const peel = k.add(gloss(c.base, 0.45, 0.35));
-    const inside2 = k.add(gloss(c.shade, 0.5, 0.3));
-    const tipM = k.add(matte(c.accent, 0.6, 0.05));
-    const stem = capsule([0, -0.1, 0], [0, 0.5, 0], 0.2);
-    const flap = (deg, mat) => paint(move(turn(move(ellipsoid(0.17, 0.52, 0.08), [0, -0.46, 0]), "z", deg), [0, -0.05, 0]), mat);
-    const tips = union3(move(sphere(0.1), [-0.66, -0.74, 0]), move(sphere(0.1), [0.66, -0.74, 0]), move(box(0.06, 0.12, 0.06, 0.03), [0, 0.76, 0]));
-    return { solid: union3(paint(stem, peel), flap(-45, peel), flap(45, peel), flap(0, inside2), paint(tips, tipM)), materials: k.mats, view: { yaw: 16, pitch: 14 } };
-  },
-  "chess-king"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    const crown = move(lathe(profile(smooth([[0, 0], [0.3, 0], [0.42, 0.3], [0.36, 0.38], [0, 0.38]], 3))), [0, 0.08, 0]);
-    const cross6 = union3(move(box(0.06, 0.2, 0.06, 0.02), [0, 0.68, 0]), move(box(0.17, 0.06, 0.06, 0.02), [0, 0.72, 0]));
-    return { solid: union3(chessBody(0.2, 0.1, body, band), paint(union3(crown, cross6), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  "chess-queen"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    const crown = move(lathe(profile(smooth([[0, 0], [0.26, 0], [0.42, 0.34], [0.3, 0.32], [0, 0.4]], 3))), [0, 0.06, 0]);
-    const balls = union3(around(move(sphere(0.07), [0.4, 0.44, 0]), 8), move(sphere(0.1), [0, 0.52, 0]));
-    return { solid: union3(chessBody(0.2, 0.08, body, band), paint(union3(crown, balls), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  "chess-rook"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    const slots = union3(move(box(0.7, 0.14, 0.08), [0, 0.78, 0]), move(box(0.08, 0.14, 0.7), [0, 0.78, 0]), move(cylinder(0.28, 0.2), [0, 0.86, 0]));
-    const crown = cut(move(cylinder(0.48, 0.28, 0.04), [0, 0.52, 0]), slots, band);
-    return { solid: union3(chessBody(0.3, 0.26, body, band), paint(crown, body)), materials: k.mats, view: { yaw: 24, pitch: 22 } };
-  },
-  "chess-knight"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    const eye = k.add(gloss(c.accent, 0.3, 0.6));
-    const head = move(extrude(offset2(poly2([g2(7.6, 16.4), g2(8.2, 13.4), g2(5.4, 12.6), g2(4, 10.6), g2(5, 8.6), g2(8.4, 6.4), g2(10.4, 3.2), g2(12, 4.8), g2(14.8, 5.6), g2(17.4, 9), g2(17.8, 13.4), g2(16.6, 16.4)]), 0.04), 0.2, 0.1), [0, 0.08, 0]);
-    const eyes = union3(move(sphere(0.06), [-0.24, 0.43, 0.2]), move(sphere(0.06), [-0.24, 0.43, -0.2]));
-    return { solid: union3(chessBody(0.26, -0.3, body, band), paint(head, body), paint(eyes, eye)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
-  },
-  "chess-bishop"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    const mitre = cut(move(ellipsoid(0.3, 0.42, 0.3), [0, 0.44, 0]), move(turn(box(0.03, 0.2, 0.4), "z", -35), [0.12, 0.58, 0]), band);
-    const ball = move(sphere(0.09), [0, 0.92, 0]);
-    return { solid: union3(chessBody(0.2, 0.08, body, band), paint(union3(mitre, ball), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  "chess-pawn"(c) {
-    const k = kit();
-    const [body, band] = chessMats(k, c);
-    return { solid: union3(chessBody(0.2, -0.02, body, band), paint(move(sphere(0.32), [0, 0.32, 0]), body)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  prism(c) {
-    const k = kit();
-    const crystal = k.add({ color: c.base, rough: 0.12, coat: 1, emit: 0.08 });
-    const s = 0.9;
-    const planes = [];
-    for (const x of [-1, 1]) for (const y of [-0.62, 0.62]) for (const z2 of [-1, 1]) planes.push([x, y, z2, s]);
-    return { solid: paint(turn(hull(planes), "y", 22), crystal), materials: k.mats, view: { yaw: 10, pitch: 12 } };
-  },
-  barn(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.7, tex: { kind: "stripes", scale: 16, amount: 0.1, axis: "y" } });
-    const trim = k.add(matte(c.light, 0.6, 0.04));
-    const door = k.add(matte(c.accent, 0.7, 0.06));
-    const front = [g2(3.2, 10.6), g2(7, 4.8), g2(12, 3), g2(17, 4.8), g2(20.8, 10.6), g2(19.4, 21), g2(4.6, 21)];
-    const body = extrude(poly2(front), 0.5, 0.06);
-    const edge = (a, b) => move(extrude(seg2(a, b, 0.09), 0.53, 0.03), [0, 0, 0]);
-    const roofTrim = union3(edge(front[0], front[1]), edge(front[1], front[2]), edge(front[2], front[3]), edge(front[3], front[4]));
-    const frame = move(box(0.36, 0.4, 0.03, 0.02), [0, -0.5, 0.5]);
-    const panel = move(box(0.26, 0.34, 0.03, 0.01), [0, -0.5, 0.52]);
-    const cross6 = union3(move(turn(box(0.03, 0.4, 0.02), "z", 34), [0, -0.5, 0.55]), move(turn(box(0.03, 0.4, 0.02), "z", -34), [0, -0.5, 0.55]));
-    const loft = move(box(0.16, 0.15, 0.03, 0.02), [0, 0.38, 0.5]);
-    return { solid: union3(paint(body, wood), paint(roofTrim, trim), paint(frame, trim), paint(panel, door), paint(cross6, trim), paint(loft, trim)), materials: k.mats, view: { yaw: 24, pitch: 10 } };
-  },
-  hand(c) {
-    const k = kit();
-    const glove = k.add({ color: c.base, rough: 0.6, coat: 0.2 });
-    const cuffM = k.add(gloss(c.accent, 0.45, 0.35));
-    const palm = box(0.48, 0.42, 0.18, 0.16);
-    const fingers = union3(capsule([-0.32, 0.2, 0], [-0.4, 0.78, 0], 0.12), capsule([-0.1, 0.24, 0], [-0.1, 0.94, 0], 0.125), capsule([0.14, 0.24, 0], [0.2, 0.9, 0], 0.12), capsule([0.36, 0.14, 0], [0.5, 0.64, 0], 0.11));
-    const thumb = capsule([-0.36, -0.12, 0.02], [-0.78, 0.26, 0.04], 0.13);
-    const cuff = move(box(0.44, 0.13, 0.22, 0.08), [0, -0.56, 0]);
-    return { solid: union3(paint(blend(0.1, move(palm, [0, -0.08, 0]), fingers, thumb), glove), paint(cuff, cuffM)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  point(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.4, 0.4));
-    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
-    const fist = blend(0.12, box(0.42, 0.4, 0.28, 0.2), ...[0.18, -0.06, -0.3].map((y) => capsule([-0.36, y, 0.06], [0.1, y - 0.04, 0.12], 0.13)));
-    const finger = capsule([-0.2, 0.22, 0.06], [-0.78, 0.82, 0.06], 0.13);
-    const cuff = move(turn(box(0.2, 0.36, 0.32, 0.06), "z", 45), [0.56, -0.56, 0]);
-    return { solid: union3(paint(blend(0.1, move(fist, [0.14, -0.12, 0]), finger), skin), paint(cuff, sleeve)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  avatar(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.4, 0.4));
-    const shirt = k.add(matte(c.accent, 0.6, 0.04));
-    const pants = k.add(matte(c.shade, 0.6, 0.04));
-    const ink = k.add({ color: c.shade, rough: 0.4 });
-    const head = move(box(0.28, 0.27, 0.26, 0.1), [0, 0.68, 0]);
-    const torso = move(box(0.42, 0.32, 0.2, 0.05), [0, 0.1, 0]);
-    const arms = union3(move(box(0.12, 0.3, 0.17, 0.05), [-0.56, 0.1, 0]), move(box(0.12, 0.3, 0.17, 0.05), [0.56, 0.1, 0]));
-    const legs = union3(move(box(0.19, 0.3, 0.19, 0.04), [-0.21, -0.52, 0]), move(box(0.19, 0.3, 0.19, 0.04), [0.21, -0.52, 0]));
-    const eyes = union3(move(sphere(0.045), [-0.1, 0.72, 0.26]), move(sphere(0.045), [0.1, 0.72, 0.26]));
-    return { solid: union3(paint(union3(head, arms), skin), paint(torso, shirt), paint(legs, pants), paint(eyes, ink)), materials: k.mats, view: { yaw: 18, pitch: 8 } };
-  },
-  hoop(c) {
-    const k = kit();
-    const board = k.add(gloss(c.base, 0.35, 0.5));
-    const netM = k.add(matte(c.shade, 0.6, 0.03));
-    const rimM = k.add(gloss(c.accent, 0.35, 0.5));
-    const panel = move(box(0.95, 0.6, 0.05, 0.05), [0, 0.38, -0.3]);
-    const square = cut(move(box(0.32, 0.24, 0.02, 0.02), [0, 0.32, -0.24]), move(box(0.24, 0.16, 0.1), [0, 0.32, -0.24]));
-    const ring = move(torus(0.36, 0.045), [0, -0.12, 0.12]);
-    const net = union3(around(capsule([0.36, -0.12, 0], [0.2, -0.72, 0], 0.025), 10), move(torus(0.2, 0.025), [0, -0.72, 0]), move(torus(0.28, 0.025), [0, -0.42, 0]));
-    return { solid: union3(paint(panel, board), paint(square, rimM), paint(ring, rimM), paint(move(net, [0, 0, 0.12]), netM)), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  cone(c) {
-    const k = kit();
-    const green = k.add(gloss(c.base, 0.35, 0.5));
-    const shape2 = lathe(profile(smooth([[0, 0.96], [0.06, 0.9], [0.7, -0.7], [0.66, -0.82], [0, -0.84]], 3)));
-    return { solid: paint(shape2, green), materials: k.mats, view: { yaw: 18, pitch: 16 } };
-  },
-  "hay-bale"(c) {
-    const k = kit();
-    const straw = k.add({ color: c.base, rough: 0.85, tex: { kind: "stripes", scale: 22, amount: 0.16, axis: "x" } });
-    const twine = k.add(matte(c.accent, 0.7, 0.05));
-    const bale = box(0.95, 0.62, 0.55, 0.14);
-    const bands = union3(move(box(0.06, 0.64, 0.57, 0.03), [-0.42, 0, 0]), move(box(0.06, 0.64, 0.57, 0.03), [0.42, 0, 0]));
-    return { solid: union3(paint(bale, straw), paint(bands, twine)), materials: k.mats, view: { yaw: 24, pitch: 18 } };
-  },
-  rebirth(c) {
-    const k = kit();
-    const pink = k.add(gloss(c.base, 0.3, 0.6));
-    const white = k.add(gloss(c.light, 0.3, 0.6));
-    const gold = k.add(metal(c.accent, 0.3));
-    const ring = turn(torus(0.76, 0.12), "x", 90);
-    const upper = inter(ring, move(box(1.2, 0.6, 0.3), [0, 0.88, 0]));
-    const lower = inter(ring, move(box(1.2, 0.6, 0.3), [0, -0.88, 0]));
-    const head = extrude(offset2(poly2([[0.48, 0.3], [0.98, 0.3], [0.73, -0.06]]), 0.03), 0.1, 0.05);
-    const star = sweep(offset2(poly2(starPts2(0, 0, 0.42, 0.19)), 0.03), bevel(0.04, 0.7, 0.14));
-    return { solid: union3(paint(union3(upper, head), pink), paint(union3(lower, turn(head, "z", 180)), white), paint(star, gold)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  clapperboard(c) {
-    const k = kit();
-    const slate = k.add(gloss(c.base, 0.45, 0.3));
-    const darkM = k.add(gloss(c.shade, 0.45, 0.3));
-    const chalk = k.add(matte(c.light, 0.6, 0.03));
-    const dot3 = k.add(gloss(c.accent, 0.3, 0.6));
-    const stripes = (x, y) => Math.floor((x + y * 0.6) * 3.4 + 10) % 2 === 0 ? chalk : darkM;
-    const board = zones(move(box(0.92, 0.56, 0.07, 0.05), [0, -0.3, 0]), (x, y) => y > 0.08 ? stripes(x, y) : slate);
-    const clapper = zones(move(turn(move(box(0.92, 0.12, 0.07, 0.03), [0.92, 0, 0]), "z", 16), [-0.92, 0.42, 0]), stripes);
-    const lines = union3(move(box(0.32, 0.025, 0.01), [-0.4, -0.3, 0.075]), move(box(0.2, 0.025, 0.01), [-0.52, -0.52, 0.075]));
-    const light = move(turn(cylinder(0.09, 0.02, 0.01), "x", 90), [0.46, -0.44, 0.075]);
-    return { solid: union3(board, clapper, paint(lines, chalk), paint(light, dot3)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  helicopter(c) {
-    const k = kit();
-    const paintM = k.add(gloss(c.base, 0.3, 0.6));
-    const glass = k.add({ color: c.light, rough: 0.08, coat: 1, emit: 0.1 });
-    const steel = k.add(metal(c.accent, 0.35));
-    const cabin = move(ellipsoid(0.56, 0.48, 0.44), [-0.2, -0.06, 0]);
-    const body = zones(blend(0.12, cabin, capsule([0.2, 0.02, 0], [1, 0.22, 0], 0.1), move(box(0.03, 0.16, 0.12, 0.02), [0.98, 0.38, 0])), (x, y, z2) => x < -0.36 && y > -0.08 && z2 > -0.1 ? glass : paintM);
-    const rotor = union3(move(box(1, 0.025, 0.06, 0.02), [-0.2, 0.62, 0]), move(turn(box(1, 0.025, 0.06, 0.02), "y", 90), [-0.2, 0.62, 0]), move(cylinder(0.05, 0.12), [-0.2, 0.5, 0]));
-    const skids = union3(capsule([-0.68, -0.68, 0.28], [0.3, -0.68, 0.28], 0.04), capsule([-0.68, -0.68, -0.28], [0.3, -0.68, -0.28], 0.04), capsule([-0.4, -0.68, 0.28], [-0.36, -0.46, 0.2], 0.03), capsule([0.06, -0.68, 0.28], [0.02, -0.46, 0.2], 0.03));
-    return { solid: union3(body, paint(union3(rotor, skids), steel)), materials: k.mats, view: { yaw: 24, pitch: 14 } };
-  },
-  "thumbs-down"(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.4, 0.4));
-    const sleeve = k.add(gloss(c.accent, 0.5, 0.3));
-    const fist = blend(0.14, box(0.36, 0.42, 0.3, 0.2), ...[0.3, 0.1, -0.1, -0.3].map((y) => capsule([0.2, y, 0.05], [0.42, y, 0.05], 0.12)));
-    const thumb = capsule([-0.08, 0.3, 0.05], [0.02, 0.95, 0.05], 0.17);
-    const cuff = move(box(0.14, 0.5, 0.36, 0.06), [-0.56, -0.02, 0]);
-    return { solid: turn(union3(paint(blend(0.12, fist, thumb), skin), paint(cuff, sleeve)), "x", 180), materials: k.mats, view: { yaw: 20, pitch: 10 } };
-  },
-  team(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.35, 0.5));
-    const ink = k.add({ color: c.accent, rough: 0.5 });
-    const marks = (x, y) => {
-      const eye = (ex) => ((x - ex) / 0.1) ** 2 + ((y - 0.18) / 0.15) ** 2 < 1;
-      const smile = y < 0 && Math.abs(Math.hypot(x, y - 0.12) - 0.42) < 0.06 && Math.abs(x) < 0.36;
-      return eye(-0.3) || eye(0.3) || smile;
-    };
-    const head = zones(box(0.85, 0.82, 0.62, 0.34), (x, y, z2) => z2 > 0.4 && marks(x, y) ? ink : skin);
-    const at2 = (x, y) => move(scale(head, 0.5), [x, y, 0]);
-    return { solid: union3(at2(-0.48, 0.48), at2(0.48, 0.48), at2(-0.48, -0.48), at2(0.48, -0.48)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  scissors(c) {
-    const k = kit();
-    const steel = k.add(metal(c.base, 0.22));
-    const grip = k.add(gloss(c.accent, 0.35, 0.5));
-    const pin = k.add(metal(c.shade, 0.3));
-    const lens = (a, b, w) => {
-      const out = [];
-      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-      const len3 = Math.hypot(dx, dy);
-      const [nx, ny] = [-dy / len3, dx / len3];
-      for (let i = 0; i <= 12; i++) out.push([a[0] + dx * i / 12 + nx * w * Math.sin(Math.PI * i / 12), a[1] + dy * i / 12 + ny * w * Math.sin(Math.PI * i / 12)]);
-      for (let i = 11; i > 0; i--) out.push([a[0] + dx * i / 12 - nx * w * Math.sin(Math.PI * i / 12), a[1] + dy * i / 12 - ny * w * Math.sin(Math.PI * i / 12)]);
-      return poly2(out);
-    };
-    const blades = union3(move(extrude(lens(g2(13.6, 13.6), g2(2.6, 5.4), 0.17), 0.035, 0.02), [0, 0, 0.04]), move(extrude(lens(g2(13.6, 13.6), g2(5.4, 2.6), 0.17), 0.035, 0.02), [0, 0, -0.04]));
-    const rings = union3(move(turn(torus(0.3, 0.08), "x", 90), [g2(17.4, 14.4)[0], g2(17.4, 14.4)[1], 0]), move(turn(torus(0.3, 0.08), "x", 90), [g2(14.4, 17.4)[0], g2(14.4, 17.4)[1], 0]));
-    const pivot = move(turn(cylinder(0.08, 0.1, 0.03), "x", 90), [g2(12.2, 12.2)[0], g2(12.2, 12.2)[1], 0]);
-    return { solid: union3(paint(blades, steel), paint(rings, grip), paint(pivot, pin)), materials: k.mats, view: { yaw: 16, pitch: 12 } };
-  },
-  atom(c) {
-    const k = kit();
-    const orbit = k.add(gloss(c.base, 0.3, 0.6));
-    const core = k.add(gloss(c.accent, 0.3, 0.6));
-    const electron = k.add({ color: c.light, rough: 0.2, coat: 0.6, emit: 0.4 });
-    const ring = turn(torus(0.88, 0.045), "x", 20);
-    const orbits = union3(ring, turn(ring, "z", 60), turn(ring, "z", 120));
-    const dots = union3(move(sphere(0.08), [0.88, 0, 0]), move(sphere(0.08), [-0.44, 0.76, 0]), move(sphere(0.08), [-0.44, -0.76, 0]));
-    return { solid: union3(paint(orbits, orbit), paint(sphere(0.24), core), paint(turn(dots, "z", 15), electron)), materials: k.mats, view: { yaw: 14, pitch: 12 } };
-  },
-  // ---- stage 5 (ADR-034) ----
-  fist(c) {
-    const k = kit();
-    const skin = k.add(gloss(c.base, 0.4, 0.4));
-    const cuffM = k.add(gloss(c.accent, 0.45, 0.35));
-    const knuckles = [-0.45, -0.15, 0.15, 0.45].map((x) => capsule([x, 0.42, 0.06], [x, 0.06, 0.26], 0.16));
-    const thumb = capsule([-0.6, -0.16, 0.3], [0.14, -0.14, 0.38], 0.14);
-    const hand = blend(0.08, box(0.6, 0.4, 0.3, 0.2), ...knuckles, thumb);
-    const cuff = move(box(0.5, 0.18, 0.32, 0.08), [0, -0.62, 0]);
-    return { solid: union3(paint(hand, skin), paint(cuff, cuffM)), materials: k.mats, view: { yaw: 16, pitch: 8 } };
-  },
-  ruby(c) {
-    const k = kit();
-    const stone = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
-    const planes = [[0, 0, 1, 0.4], [0, 0, -1, 0.56]];
-    const sides = [[1, 0, 0.86], [-1, 0, 0.86], [0, 1, 0.76], [0, -1, 0.76], [0.707, 0.707, 1], [-0.707, 0.707, 1], [0.707, -0.707, 1], [-0.707, -0.707, 1]];
-    for (const [nx, ny, d] of sides) {
-      planes.push([nx, ny, 0, d]);
-      for (const [s, z2, tilt] of [[1, 0.04, 0.72], [-1, -0.1, 0.62]]) {
-        const [ax, ay, az] = [nx * tilt, ny * tilt, s * Math.sqrt(1 - tilt * tilt)];
-        planes.push([ax, ay, az, ax * nx * d + ay * ny * d + az * z2]);
-      }
-    }
-    return { solid: paint(hull(planes), stone), materials: k.mats, view: { yaw: 18, pitch: 20 } };
-  },
-  topaz(c) {
-    const k = kit();
-    const stone = k.add({ color: c.base, rough: 0.06, coat: 1, emit: 0.08 });
-    const facet = k.add({ color: c.shade, rough: 0.08, coat: 1, emit: 0.04 });
-    const table = k.add({ color: c.base, rough: 0.04, coat: 1, emit: 0.22 });
-    const pear = (tipY, cy, r) => {
-      const a = Math.asin(r / (cy - tipY));
-      const n2 = 28;
-      const arc2 = Array.from({ length: n2 + 1 }, (_x, i) => {
-        const t = -Math.PI / 2 + (Math.PI / 2 - a) + (2 * Math.PI - 2 * (Math.PI / 2 - a)) * i / n2;
-        return g2(12 + r * Math.cos(t), cy + r * Math.sin(t));
-      });
-      return poly2([g2(12, tipY), ...arc2]);
-    };
-    const sector = (x, y) => Math.floor((Math.atan2(y + 0.24, x) + Math.PI) / (2 * Math.PI) * 14) % 2;
-    const body = zones(sweep(offset2(pear(2.8, 14.4, 7), 0.02), bevel(0.05, 0.42, 0.24)), (x, y) => sector(x, y) === 0 ? stone : facet);
-    const top = move(extrude(pear(8, 14.4, 3.4), 0.02, 0.01), [0, 0, 0.24]);
-    return { solid: union3(body, paint(top, table)), materials: k.mats, view: { yaw: 16, pitch: 14 } };
-  },
-  net(c) {
-    const k = kit();
-    const mesh = k.add(matte(c.base, 0.6, 0.03));
-    const rimM = k.add(metal(c.shade, 0.35));
-    const wood = k.add(matte(c.accent, 0.7, 0.06));
-    const hole = turn2(rect2(0.045, 0.045, 8e-3), 45);
-    const steps = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
-    const holes = union2(...steps.flatMap((i) => steps.map((j) => move2(hole, [0.13 * i + (j % 2 === 0 ? 0 : 0.065), 0.13 * j]))));
-    const bag = cut(inter(shell(ellipsoid(0.6, 0.6, 0.9), 0.012), move(box(1, 1, 1), [0, 0, -1])), extrude(holes, 2), mesh);
-    const rim = turn(torus(0.6, 0.05), "x", 90);
-    const head = move(scale(turn(turn(union3(paint(bag, mesh), paint(rim, rimM)), "x", -62), "y", -20), 1.35), [0.2, 0.36, 0]);
-    const handle = capsule([-0.5, 0.3, 0.1], [-1, -0.96, 0.2], 0.08);
-    return { solid: union3(head, paint(handle, wood)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
-  },
-  marshmallow(c) {
-    const k = kit();
-    const soft = k.add({ color: c.base, rough: 0.75, coat: 0.1 });
-    const toast = k.add({ color: c.shade, rough: 0.7, coat: 0.1 });
-    const top = k.add({ color: c.light, rough: 0.75, coat: 0.1 });
-    const wood = k.add(matte(c.accent, 0.7, 0.06));
-    const puff = zones(move(cylinder(0.7, 0.5, 0.26), [0, 0.34, 0]), (_x, y) => y > 0.76 ? top : y < 0.1 ? toast : soft);
-    const stick = capsule([0, 0.1, 0], [0, -1, 0], 0.07);
-    return { solid: union3(puff, paint(stick, wood)), materials: k.mats, view: { yaw: 16, pitch: 22 } };
-  },
-  ore(c) {
-    const k = kit();
-    const stone = k.add(matte(c.base, 0.8, 0.12));
-    const gold = k.add({ color: c.accent, metal: 1, rough: 0.22, emit: 0.06 });
-    const rock = blend(0.25, move(ellipsoid(0.9, 0.58, 0.6), [0, -0.12, 0]), move(sphere(0.48), [-0.2, 0.3, 0.02]), move(sphere(0.38), [0.42, 0.12, -0.05]));
-    const nug = (x, y, r, a) => move(turn(turn(box(r, r, r, r * 0.25), "z", a), "x", 35), [x, y, 0.5 - r * 0.2]);
-    const nuggets = union3(nug(-0.4, -0.26, 0.17, 20), nug(0.3, 0.22, 0.14, 40), nug(0.26, -0.4, 0.12, 10));
-    return { solid: union3(paint(rock, stone), paint(nuggets, gold)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  circus(c) {
-    const k = kit();
-    const red = k.add(gloss(c.base, 0.5, 0.3));
-    const white = k.add(gloss(c.light, 0.5, 0.3));
-    const door = k.add(matte(c.shade, 0.7, 0.04));
-    const flagM = k.add(gloss(c.accent, 0.4, 0.4));
-    const stripes = (x, _y, z2) => Math.floor((Math.atan2(z2, x) + Math.PI) / Math.PI * 6) % 2 === 0 ? red : white;
-    const tent = lathe(profile(smooth([[0, 0.92], [0.06, 0.88], [0.88, 0.1], [0.92, 0.06], [0.8, 0.04], [0.8, -0.9], [0, -0.9]], 2)));
-    const body = zones(tent, stripes);
-    const flap = move(box(0.2, 0.36, 0.1, 0.06), [0, -0.54, 0.74]);
-    const pole = capsule([0, 0.86, 0], [0, 1.12, 0], 0.025);
-    const pennant = move(extrude(poly2([[0, 0], [0.28, -0.07], [0, -0.14]]), 0.015), [0.02, 1.12, 0]);
-    return { solid: union3(body, paint(flap, door), paint(pole, door), paint(pennant, flagM)), materials: k.mats, view: { yaw: 18, pitch: 12 } };
-  },
-  tape(c) {
-    const k = kit();
-    const tapeM = k.add({ color: c.base, rough: 0.35, metal: 0.4, tex: { kind: "grain", scale: 10, amount: 0.06 } });
-    const core = k.add(matte(c.accent, 0.8, 0.08));
-    const roll2 = turn(cut(cylinder(0.86, 0.3, 0.03), cylinder(0.5, 0.5)), "x", 90);
-    const ring = turn(cut(cylinder(0.5, 0.29), cylinder(0.38, 0.5)), "x", 90);
-    const tail = move(box(0.015, 0.56, 0.3, 0.01), [0.86, -0.56, 0]);
-    return { solid: union3(paint(union3(roll2, tail), tapeM), paint(ring, core)), materials: k.mats, view: { yaw: 34, pitch: 12 } };
-  },
-  saber(c) {
-    const k = kit();
-    const glow = k.add({ color: c.base, rough: 0.2, coat: 0.6, emit: 0.55 });
-    const steel = k.add(metal(c.accent, 0.3));
-    const ring = k.add(metal(c.shade, 0.3));
-    const [a, b, h] = [g2(10, 14), g2(19.6, 4.4), g2(4.2, 19.8)];
-    const blade = capsule([a[0], a[1], 0], [b[0], b[1], 0], 0.16);
-    const hilt = capsule([h[0], h[1], 0], [a[0] - 0.04, a[1] - 0.04, 0], 0.12);
-    const guard = capsule([a[0] - 0.28, a[1] + 0.24, 0], [a[0] + 0.28, a[1] - 0.32, 0], 0.1);
-    const pommel = move(sphere(0.14), [h[0] - 0.02, h[1] - 0.02, 0]);
-    return { solid: union3(paint(blade, glow), paint(union3(hilt, pommel), steel), paint(guard, ring)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  bamboo(c) {
-    const k = kit();
-    const stalk = k.add(gloss(c.base, 0.4, 0.4));
-    const node2 = k.add(gloss(c.accent, 0.45, 0.3));
-    const left = move(cylinder(0.26, 0.92, 0.05), [-0.48, 0, 0]);
-    const right = move(cylinder(0.26, 0.7, 0.05), [0.42, -0.22, -0.12]);
-    const rings = union3(...[0.3, -0.34].map((y) => move(torus(0.26, 0.05), [-0.48, y, 0])), move(torus(0.26, 0.05), [0.42, -0.16, -0.12]));
-    const leaves = union3(move(turn(ellipsoid(0.42, 0.11, 0.04), "z", 35), [0.04, 0.6, 0.12]), move(turn(ellipsoid(0.26, 0.08, 0.035), "z", 55), [0.84, 0.16, -0.02]));
-    return { solid: union3(paint(union3(left, right), stalk), paint(union3(rings, leaves), node2)), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  bed(c) {
-    const k = kit();
-    const blanket = k.add({ color: c.base, rough: 0.7, coat: 0.1 });
-    const pillowM = k.add({ color: c.light, rough: 0.7, coat: 0.1 });
-    const wood = k.add({ color: c.accent, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1 } });
-    const head = move(box(0.14, 0.78, 0.52, 0.06), [-0.84, -0.04, 0]);
-    const rail = move(box(0.92, 0.16, 0.52, 0.04), [0, -0.46, 0]);
-    const legs = union3(move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, 0.42]), move(box(0.12, 0.2, 0.08, 0.03), [0.82, -0.66, -0.42]));
-    const cover = zones(move(box(0.78, 0.24, 0.5, 0.12), [0.08, -0.12, 0]), (x) => x < -0.24 ? pillowM : blanket);
-    const pillow = move(box(0.22, 0.12, 0.38, 0.1), [-0.52, 0.2, 0]);
-    return { solid: union3(paint(union3(head, rail, legs), wood), cover, paint(pillow, pillowM)), materials: k.mats, view: { yaw: 26, pitch: 18 } };
-  },
-  "tip-jar"(c) {
-    const k = kit();
-    const glass = k.add({ color: c.base, rough: 0.1, coat: 1, emit: 0.06 });
-    const coins = k.add({ color: c.accent, metal: 1, rough: 0.28 });
-    const lidM = k.add(metal(c.shade, 0.3));
-    const jar = zones(cylinder(0.64, 0.66, 0.22), (_x, y, z2) => y < 0.08 - 0.06 * Math.sin(Math.atan2(z2, _x) * 3) ? coins : glass);
-    const lid = cut(move(cylinder(0.56, 0.1, 0.04), [0, 0.76, 0]), move(box(0.24, 0.1, 0.04), [0, 0.86, 0]));
-    return { solid: union3(jar, paint(lid, lidM)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
-  },
-  snowball(c) {
-    const k = kit();
-    const snow = k.add({ color: c.base, rough: 0.85, tex: { kind: "grain", scale: 14, amount: 0.12 } });
-    const ball = blend(0.14, sphere(0.7), move(sphere(0.3), [-0.56, 0.42, 0.06]), move(sphere(0.28), [0.2, 0.66, 0.02]), move(sphere(0.32), [0.58, -0.38, 0.04]), move(sphere(0.24), [-0.32, -0.6, 0.1]));
-    return { solid: paint(ball, snow), materials: k.mats, view: { yaw: 14, pitch: 10 } };
-  },
-  calculator(c) {
-    const k = kit();
-    const body = k.add(gloss(c.base, 0.45, 0.3));
-    const screen = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.3 });
-    const keyM = k.add(gloss(c.light, 0.4, 0.4));
-    const ink = k.add({ color: c.shade, rough: 0.5 });
-    const shell2 = box(0.74, 0.94, 0.1, 0.1);
-    const display = move(box(0.54, 0.22, 0.02, 0.02), [0, 0.54, 0.1]);
-    const digits = move(box(0.26, 0.04, 0.01), [0.14, 0.54, 0.12]);
-    const key = (x, y, h = 0.16) => move(box(0.16, h, 0.04, 0.05), [x, y, 0.1]);
-    const keys = union3(key(-0.38, 0.02), key(0, 0.02), key(-0.38, -0.42), key(0, -0.42));
-    const big = key(0.4, -0.2, 0.38);
-    return { solid: union3(paint(shell2, body), paint(display, screen), paint(digits, ink), paint(keys, keyM), paint(big, screen)), materials: k.mats, view: { yaw: 18, pitch: 18 } };
-  },
-  seeds(c) {
-    const k = kit();
-    const paper = k.add(matte(c.base, 0.75, 0.06));
-    const crimp = k.add(matte(c.shade, 0.75, 0.06));
-    const label = k.add(matte(c.light, 0.7, 0.03));
-    const leaf = k.add(gloss(c.accent, 0.4, 0.4));
-    const packet = zones(box(0.72, 0.92, 0.09, 0.06), (_x, y) => y > 0.66 ? crimp : paper);
-    const window = move(turn(cylinder(0.52, 0.02, 0.01), "x", 90), [0, -0.16, 0.09]);
-    const soil = move(box(0.36, 0.1, 0.03, 0.04), [0, -0.46, 0.11]);
-    const sprout = union3(capsule([0, -0.44, 0.13], [0, -0.02, 0.13], 0.05), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", 30), [-0.2, 0.08, 0.13]), move(turn(ellipsoid(0.24, 0.1, 0.04), "z", -30), [0.2, 0.14, 0.13]));
-    return { solid: union3(packet, paint(window, label), paint(soil, crimp), paint(sprout, leaf)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  tire(c) {
-    const k = kit();
-    const rubber = k.add({ color: c.base, rough: 0.8 });
-    const groove = k.add({ color: c.shade, rough: 0.85 });
-    const rim = k.add(metal(c.accent, 0.25));
-    const hubM = k.add(metal(c.shade, 0.35));
-    const tread = cut(torus(0.62, 0.32), around(move(box(0.08, 0.34, 0.05), [0.94, 0, 0]), 18), groove);
-    const wheel = cut(move(cylinder(0.46, 0.18, 0.03), [0, 0, 0]), move(cylinder(0.32, 0.1), [0, 0.16, 0]), hubM);
-    const nuts = around(move(cylinder(0.05, 0.1), [0.2, 0.2, 0]), 5);
-    const hub = cylinder(0.1, 0.26, 0.02);
-    const all = union3(paint(tread, rubber), paint(wheel, rim), paint(union3(nuts, hub), rim));
-    return { solid: turn(all, "x", 90), materials: k.mats, view: { yaw: 24, pitch: 10 } };
-  },
-  train(c) {
-    const k = kit();
-    const paintM = k.add(gloss(c.base, 0.3, 0.6));
-    const band = k.add(gloss(c.shade, 0.35, 0.5));
-    const glass = k.add({ color: c.light, rough: 0.08, coat: 1, emit: 0.15 });
-    const dark = k.add(gloss(c.accent, 0.5, 0.3));
-    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
-    const body = zones(move(box(0.7, 0.8, 0.62, 0.24), [0, 0.1, 0]), (_x, y) => y > -0.12 && y < 0.02 ? band : paintM);
-    const shield = move(box(0.52, 0.28, 0.03, 0.08), [0, 0.46, 0.61]);
-    const lamps = union3(move(sphere(0.1), [-0.4, -0.3, 0.6]), move(sphere(0.1), [0.4, -0.3, 0.6]));
-    const bogie = move(box(0.52, 0.1, 0.5, 0.04), [0, -0.8, 0]);
-    const rails = union3(capsule([-0.42, -0.94, 0.9], [-0.42, -0.94, -0.6], 0.04), capsule([0.42, -0.94, 0.9], [0.42, -0.94, -0.6], 0.04));
-    return { solid: union3(body, paint(shield, glass), paint(lamps, lamp), paint(union3(bogie, rails), dark)), materials: k.mats, view: { yaw: 22, pitch: 12 } };
-  },
-  locomotive(c) {
-    const k = kit();
-    const iron = k.add(gloss(c.base, 0.35, 0.5));
-    const cabM = k.add(gloss(c.accent, 0.35, 0.5));
-    const wheelM = k.add(metal(c.shade, 0.35));
-    const lamp = k.add({ color: c.light, rough: 0.2, emit: 0.7 });
-    const boiler = move(turn(cylinder(0.36, 0.58, 0.06), "z", 90), [-0.3, -0.06, 0]);
-    const chimney = move(lathe(profile([[0, -0.3], [0.12, -0.3], [0.12, 0.08], [0.22, 0.22], [0.22, 0.3], [0, 0.3]])), [-0.64, 0.56, 0]);
-    const dome = move(sphere(0.16), [-0.06, 0.3, 0]);
-    const cab = cut(move(box(0.34, 0.56, 0.38, 0.04), [0.6, 0.18, 0]), move(box(0.18, 0.16, 0.5), [0.62, 0.46, 0]), lamp);
-    const roof = move(box(0.42, 0.06, 0.44, 0.03), [0.6, 0.78, 0]);
-    const wheels = union3(...[-0.58, -0.04, 0.56].map((x) => move(turn(cylinder(0.26, 0.42, 0.03), "x", 90), [x, -0.66, 0])));
-    const light = move(sphere(0.11), [-0.92, 0.06, 0]);
-    return { solid: union3(paint(union3(boiler, chimney, dome, roof), iron), cab, paint(wheels, wheelM), paint(light, lamp)), materials: k.mats, view: { yaw: 26, pitch: 10 } };
-  },
-  glass(c) {
-    const k = kit();
-    const glassM = k.add({ color: c.base, rough: 0.08, coat: 1, emit: 0.06 });
-    const juice = k.add({ color: c.accent, rough: 0.2, coat: 0.6, emit: 0.12 });
-    const iceM = k.add({ color: c.light, rough: 0.1, coat: 1, emit: 0.15 });
-    const body = lathe(profile([[0, -0.9], [0.5, -0.9], [0.64, 0.9], [0, 0.9]]));
-    const cup = zones(inter(shell(body, 0.035), move(box(1, 0.9, 1), [0, -0.02, 0])), (_x, y) => y < 0.28 ? juice : glassM);
-    const drink = inter(inflate(body, -0.04), move(box(1, 0.6, 1), [0, -0.32, 0]));
-    const ice = move(turn(box(0.14, 0.14, 0.14, 0.03), "y", 30), [-0.18, 0.3, 0.1]);
-    const straw = capsule([0.14, 0.1, -0.06], [0.42, 1.12, -0.06], 0.045);
-    return { solid: union3(cup, paint(drink, juice), paint(ice, iceM), paint(straw, juice)), materials: k.mats, view: { yaw: 16, pitch: 18 } };
-  },
-  "energy-drink"(c) {
-    const k = kit();
-    const can = k.add(gloss(c.base, 0.3, 0.6));
-    const tin = k.add(metal(c.light, 0.25));
-    const boltM = k.add({ color: c.accent, rough: 0.3, coat: 0.5, emit: 0.3 });
-    const bolt = poly2([g2(12.6, 5.8), g2(8.6, 12.8), g2(11.6, 12.8), g2(10.4, 18.4), g2(15.4, 10.8), g2(12.4, 10.8), g2(14.6, 5.8)]);
-    const body = zones(cylinder(0.52, 0.86, 0.08), (x, y, z2) => y > 0.74 || y < -0.74 ? tin : z2 > 0 && bolt.d(x / 0.9, y) < 0 ? boltM : can);
-    const tab = move(box(0.12, 0.02, 0.06, 0.02), [0, 0.88, 0.1]);
-    return { solid: union3(body, paint(tab, tin)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
-  },
-  "water-gun"(c) {
-    const k = kit();
-    const plastic = k.add(gloss(c.base, 0.3, 0.6));
-    const dark = k.add(gloss(c.shade, 0.35, 0.5));
-    const tankM = k.add({ color: c.light, rough: 0.12, coat: 1, emit: 0.1 });
-    const water = k.add({ color: c.accent, rough: 0.1, coat: 1, emit: 0.25 });
-    const body = blend(0.08, capsule([-0.74, 0.1, 0], [0.44, 0.1, 0], 0.22), capsule([-0.46, 0, 0], [-0.64, -0.74, 0], 0.17));
-    const nozzle = move(turn(cylinder(0.1, 0.18, 0.02), "z", 90), [0.62, 0.1, 0]);
-    const trigger = capsule([-0.14, -0.14, 0], [-0.08, -0.4, 0], 0.05);
-    const tank = move(sphere(0.34), [-0.1, 0.48, 0]);
-    const cap = move(cylinder(0.09, 0.06, 0.02), [-0.1, 0.84, 0]);
-    const drops = union3(move(sphere(0.08), [0.96, 0.1, 0]), move(sphere(0.06), [0.9, 0.36, 0]));
-    return { solid: union3(paint(body, plastic), paint(union3(nozzle, trigger, cap), dark), paint(tank, tankM), paint(drops, water)), materials: k.mats, view: { yaw: 18, pitch: 10 } };
-  },
-  "paint-roller"(c) {
-    const k = kit();
-    const nap = k.add({ color: c.base, rough: 0.8, tex: { kind: "grain", scale: 14, amount: 0.1 } });
-    const steel = k.add(metal(c.accent, 0.3));
-    const grip = k.add(gloss(c.shade, 0.4, 0.4));
-    const roller = move(turn(cylinder(0.32, 0.72, 0.1), "z", 90), [-0.22, 0.62, 0]);
-    const frame = union3(capsule([0.5, 0.62, 0], [0.84, 0.62, 0], 0.04), capsule([0.84, 0.62, 0], [0.84, 0.1, 0], 0.04), capsule([0.84, 0.1, 0], [0.04, -0.06, 0], 0.04), capsule([0.04, -0.06, 0], [0.04, -0.3, 0], 0.05));
-    const handle = capsule([0.04, -0.34, 0], [0.04, -0.94, 0], 0.13);
-    return { solid: union3(paint(roller, nap), paint(frame, steel), paint(handle, grip)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  remote(c) {
-    const k = kit();
-    const body = k.add(gloss(c.base, 0.4, 0.4));
-    const keyM = k.add(gloss(c.light, 0.4, 0.4));
-    const power = k.add({ color: c.accent, rough: 0.3, coat: 0.6, emit: 0.2 });
-    const ink = k.add(gloss(c.shade, 0.4, 0.4));
-    const shell2 = box(0.4, 0.94, 0.12, 0.2);
-    const btn = (x, y, r) => move(turn(cylinder(r, 0.03, 0.02), "x", 90), [x, y, 0.12]);
-    const pad = cut(btn(0, 0.12, 0.27), move(turn(cylinder(0.1, 0.1), "x", 90), [0, 0.12, 0.14]), ink);
-    const keys = union3(btn(-0.2, -0.32, 0.09), btn(0.2, -0.32, 0.09), btn(-0.2, -0.62, 0.09), btn(0.2, -0.62, 0.09));
-    return { solid: union3(paint(shell2, body), paint(union3(pad, keys), keyM), paint(btn(0, 0.62, 0.12), power)), materials: k.mats, view: { yaw: 18, pitch: 14 } };
-  },
-  canoe(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.6, tex: { kind: "stripes", scale: 16, amount: 0.1, axis: "y" } });
-    const rimM = k.add(gloss(c.light, 0.5, 0.3));
-    const paddleM = k.add(matte(c.accent, 0.6, 0.05));
-    const hullS = ellipsoid(1, 0.36, 0.34);
-    const hull2 = zones(inter(shell(hullS, 0.03), move(box(1.2, 0.5, 0.6), [0, -0.44, 0])), (_x, y) => y > -0.03 ? rimM : wood);
-    const seats = union3(move(box(0.05, 0.02, 0.3), [-0.3, -0.04, 0]), move(box(0.05, 0.02, 0.3), [0.3, -0.04, 0]));
-    const paddle = union3(capsule([0.5, 0.94, 0.1], [-0.1, -0.24, 0.1], 0.035), move(turn(ellipsoid(0.1, 0.26, 0.03), "z", -27), [-0.24, -0.5, 0.12]));
-    return { solid: union3(hull2, paint(seats, wood), paint(paddle, paddleM)), materials: k.mats, view: { yaw: 14, pitch: 24 } };
-  },
-  "sticky-note"(c) {
-    const k = kit();
-    const paper = k.add(matte(c.base, 0.7, 0.04));
-    const top = k.add(matte(c.light, 0.7, 0.04));
-    const fold = k.add(matte(c.shade, 0.7, 0.04));
-    const ink = k.add({ color: c.accent, rough: 0.6 });
-    const corner2 = poly2([[0.86, -0.34], [0.86, -0.86], [0.34, -0.86]]);
-    const sheet = zones(extrude(cut2(rect2(0.86, 0.86, 0.04), corner2), 0.05, 0.02), (_x, y) => y > 0.52 ? top : paper);
-    const flap = move(extrude(poly2([[0.86, -0.34], [0.34, -0.34], [0.34, -0.86]]), 0.03, 0.015), [0, 0, 0.06]);
-    const lines = union3(move(box(0.54, 0.035, 0.01), [0.04, 0.22, 0.05]), move(box(0.44, 0.035, 0.01), [-0.06, -0.12, 0.05]), move(box(0.24, 0.035, 0.01), [-0.26, -0.46, 0.05]));
-    return { solid: union3(sheet, paint(flap, fold), paint(lines, ink)), materials: k.mats, view: { yaw: 14, pitch: 14 } };
-  },
-  football(c) {
-    const k = kit();
-    const leather = k.add({ color: c.base, rough: 0.6, tex: { kind: "grain", scale: 16, amount: 0.12 } });
-    const white = k.add(matte(c.accent, 0.5, 0.02));
-    const ball = zones(ellipsoid(1, 0.56, 0.56), (x) => Math.abs(Math.abs(x) - 0.66) < 0.06 ? white : leather);
-    const seam = capsule([-0.3, 0, 0.54], [0.3, 0, 0.54], 0.03);
-    const stitches = union3(...[-0.2, 0, 0.2].map((x) => move(box(0.025, 0.1, 0.03, 0.01), [x, 0, 0.54])));
-    return { solid: turn(union3(ball, paint(union3(seam, stitches), white)), "z", 45), materials: k.mats, view: { yaw: 10, pitch: 10 } };
-  },
-  bowl(c) {
-    const k = kit();
-    const glaze = k.add(gloss(c.base, 0.3, 0.6));
-    const broth = k.add({ color: c.light, rough: 0.3, coat: 0.4 });
-    const wood = k.add(matte(c.accent, 0.6, 0.05));
-    const footM = k.add(gloss(c.shade, 0.35, 0.5));
-    const shape2 = lathe(profile(smooth([[0, -0.62], [0.34, -0.62], [0.36, -0.54], [0.7, -0.3], [0.92, 0.12], [0.84, 0.12], [0.62, -0.26], [0, -0.4]], 3)));
-    const bowl = zones(shape2, (_x, y) => y < -0.5 ? footM : y > -0.2 && y < -0.12 ? broth : glaze);
-    const soup = move(cylinder(0.76, 0.02, 0.01), [0, 0, 0]);
-    const sticks = union3(capsule([0.1, 0.02, 0.12], [0.86, 0.9, -0.1], 0.035), capsule([0.2, 0.02, 0.2], [0.98, 0.78, 0.02], 0.035));
-    return { solid: union3(bowl, paint(soup, broth), paint(sticks, wood)), materials: k.mats, view: { yaw: 16, pitch: 24 } };
-  },
-  kettlebell(c) {
-    const k = kit();
-    const iron = k.add(gloss(c.base, 0.45, 0.3));
-    const label = k.add({ color: c.accent, rough: 0.4, coat: 0.3 });
-    const handle = move(turn(torus(0.36, 0.11), "x", 90), [0, 0.5, 0]);
-    const body = zones(move(sphere(0.66), [0, -0.24, 0]), (x, y, z2) => z2 > 0.3 && Math.abs(x) < 0.2 && Math.abs(y + 0.24) < 0.12 ? label : iron);
-    return { solid: union3(paint(handle, iron), body), materials: k.mats, view: { yaw: 16, pitch: 10 } };
-  },
-  "satellite-dish"(c) {
-    const k = kit();
-    const white = k.add(gloss(c.base, 0.35, 0.5));
-    const steel = k.add(metal(c.shade, 0.35));
-    const feedM = k.add(gloss(c.accent, 0.3, 0.6));
-    const cap = move(inter(shell(sphere(1), 0.035), move(box(1.2, 1.2, 0.2), [0, 0, -0.82])), [0, 0, 0.8]);
-    const arm = capsule([0, 0, -0.18], [0, 0, 0.36], 0.03);
-    const feed = move(sphere(0.09), [0, 0, 0.42]);
-    const dish = move(turn(turn(union3(paint(cap, white), paint(arm, steel), paint(feed, feedM)), "x", -32), "y", -28), [-0.08, 0.2, 0]);
-    const post = capsule([0.1, 0, -0.1], [0.12, -0.78, -0.1], 0.06);
-    const foot = move(box(0.42, 0.06, 0.26, 0.04), [0.12, -0.84, -0.1]);
-    return { solid: union3(dish, paint(union3(post, foot), steel)), materials: k.mats, view: { yaw: 12, pitch: 12 } };
-  },
-  "tennis-ball"(c) {
-    const k = kit();
-    const felt = k.add({ color: c.base, rough: 0.9, tex: { kind: "grain", scale: 18, amount: 0.12 } });
-    const seam = k.add(matte(c.accent, 0.6, 0.02));
-    const ball = zones(sphere(0.9), (x, _y, z2) => Math.abs(x - 0.55 * z2 + 0.62) < 0.05 || Math.abs(x + 0.55 * z2 - 0.62) < 0.05 ? seam : felt);
-    return { solid: ball, materials: k.mats, view: { yaw: 10, pitch: 10 } };
-  },
-  screw(c) {
-    const k = kit();
-    const steel = k.add(metal(c.base, 0.25));
-    const dark = k.add(metal(c.shade, 0.35));
-    const head = cut(move(lathe(profile(smooth([[0, 0.5], [0.5, 0.5], [0.66, 0.6], [0.6, 0.8], [0, 0.86]], 3))), [0, 0.12, 0]), move(box(0.08, 0.16, 0.8), [0, 0.98, 0]), dark);
-    const shank = move(cylinder(0.24, 0.5), [0, 0.12, 0]);
-    const tip = move(lathe(profile([[0, -0.36], [0.24, 0.02], [0, 0.02]])), [0, -0.38, 0]);
-    const threads = union3(...[0.42, 0.18, -0.06, -0.3, -0.5].map((y) => move(turn(torus(0.25, 0.06), "z", 10), [0, y, 0])));
-    return { solid: union3(paint(union3(shank, tip, threads), steel), head), materials: k.mats, view: { yaw: 16, pitch: 18 } };
-  },
-  boomerang(c) {
-    const k = kit();
-    const wood = k.add({ color: c.base, rough: 0.55, coat: 0.2, tex: { kind: "stripes", scale: 14, amount: 0.08 } });
-    const stripe = k.add(gloss(c.accent, 0.4, 0.4));
-    const outline = poly2([g2(3.6, 5), g2(6.2, 3.2), g2(20.2, 5.6), g2(20.8, 8.6), g2(19.2, 10), g2(10.4, 9.2), g2(9.2, 10.4), g2(10, 19.2), g2(8.6, 20.8), g2(5.6, 20.2), g2(3.2, 6.2)]);
-    const [p, q] = [g2(16, 7.4), g2(7.4, 16)];
-    const body = zones(sweep(offset2(outline, 0.06), bevel(0.05, 0.6, 0.12)), (x, y) => Math.abs(x - p[0]) < 0.07 || Math.abs(y - q[1]) < 0.07 ? stripe : wood);
-    return { solid: body, materials: k.mats, view: { yaw: 14, pitch: 22 } };
-  },
-  toilet(c) {
-    const k = kit();
-    const china = k.add(gloss(c.base, 0.2, 0.8));
-    const seatM = k.add(gloss(c.shade, 0.3, 0.6));
-    const water = k.add({ color: c.accent, rough: 0.08, coat: 1, emit: 0.15 });
-    const tank = move(box(0.6, 0.34, 0.22, 0.08), [0, 0.6, -0.34]);
-    const bowl = move(inter(ellipsoid(0.62, 0.52, 0.56), move(box(1, 0.6, 1), [0, -0.6, 0])), [0, 0.04, 0.12]);
-    const seat = move(cut(ellipsoid(0.68, 0.07, 0.62), ellipsoid(0.46, 0.2, 0.42)), [0, 0.08, 0.12]);
-    const pool = move(ellipsoid(0.46, 0.03, 0.42), [0, 0.02, 0.12]);
-    const stand = move(box(0.26, 0.3, 0.26, 0.06), [0, -0.64, 0.08]);
-    const flush = move(box(0.1, 0.03, 0.03, 0.02), [-0.36, 0.74, -0.1]);
-    return { solid: union3(paint(union3(tank, bowl, stand), china), paint(seat, seatM), paint(pool, water), paint(flush, water)), materials: k.mats, view: { yaw: 22, pitch: 20 } };
-  },
-  galaxy(c) {
-    const k = kit();
-    const arms = k.add({ color: c.base, rough: 0.3, coat: 0.4, emit: 0.35 });
-    const core = k.add({ color: c.light, rough: 0.2, emit: 0.8 });
-    const space = k.add({ color: c.shade, rough: 0.4, coat: 0.3 });
-    const star = k.add({ color: c.accent, rough: 0.2, emit: 0.7 });
-    const arm = (a0) => {
-      const at2 = (t, side) => {
-        const a = (a0 + 250 * t) * Math.PI / 180;
-        const r = 1.6 + 7.4 * t + side * (1.9 * (1 - t) + 0.35);
-        return g2(12 + r * Math.cos(a), 12 + r * Math.sin(a));
-      };
-      return poly2([...Array.from({ length: 29 }, (_x, i) => at2(i / 28, 1)), ...Array.from({ length: 29 }, (_x, i) => at2(1 - i / 28, -1))]);
-    };
-    const g3 = (x, y, z2) => [...g2(x, y), z2];
-    const disc = turn(cylinder(0.94, 0.03, 0.02), "x", 90);
-    const spiral = move(extrude(union2(arm(200), arm(20)), 0.04, 0.02), [0, 0, 0.04]);
-    const bulge = ellipsoid(0.32, 0.32, 0.18);
-    const stars = union3(move(sphere(0.07), g3(6.4, 16.6, 0.08)), move(sphere(0.06), g3(17.4, 6.4, 0.08)), move(sphere(0.04), g3(16.6, 16.4, 0.08)));
-    return { solid: union3(paint(disc, space), paint(spiral, arms), paint(bulge, core), paint(stars, star)), materials: k.mats, view: { yaw: 10, pitch: 24 } };
-  }
-};
-var ICON_MODELS = MODELS;
-var SLAB_DEPTH = 0.16;
-var SLAB_BEVEL = 0.1;
-var SLAB_VIEW = { yaw: 16, pitch: -14 };
-function layerShape(l) {
-  const s = l.shape;
-  const [x0, y0, x1, y1] = shapeBounds(s);
-  let out = { d: (x, y) => -shapeSdf(s, 12 + x * 10, 12 - y * 10) / 10, lo: [(x0 - 12) / 10, (12 - y1) / 10], hi: [(x1 - 12) / 10, (12 - y0) / 10] };
-  if (l.round) out = offset2(out, l.round / 10);
-  if (l.half !== void 0) {
-    const [cx, cy] = shapeCenter(s);
-    const t = l.half * Math.PI / 180;
-    const [mx, my] = g2(cx, cy);
-    const dx = Math.cos(t);
-    const dy = -Math.sin(t);
-    out = inter2(out, { d: (x, y) => -((x - mx) * dx + (y - my) * dy), lo: [-1e3, -1e3], hi: [1e3, 1e3] });
-  }
-  return out;
-}
-function extrudedScene(def, ink, colors) {
-  const layers = (def.raster ?? def.layers).filter((l) => !l.tone).map((l) => ({ role: l.role, shape: layerShape(l) }));
-  let outline;
-  for (const l of layers) {
-    if (l.role === "knock") outline = outline ? cut2(outline, l.shape) : outline;
-    else outline = outline ? union2(outline, l.shape) : l.shape;
-  }
-  if (!outline) throw new Error(`icon ${def.name} has nothing to extrude`);
-  const k = kit();
-  const byRole = /* @__PURE__ */ new Map();
-  for (const l of layers) {
-    if (l.role === "knock" || byRole.has(l.role)) continue;
-    const color2 = iconRoleColor(def, l.role, colors, ink);
-    byRole.set(l.role, k.add(def.kind === "system" ? { color: color2, rough: 0.38, coat: 0.35 } : gloss(color2, 0.4, 0.4)));
-  }
-  const first = byRole.values().next().value ?? 0;
-  const solid2 = zones(extrude(outline, SLAB_DEPTH, SLAB_BEVEL), (x, y) => {
-    for (let i = layers.length - 1; i >= 0; i--) {
-      const l = layers[i];
-      if (l.role === "knock") continue;
-      if (l.shape.d(x, y) < 0.01) return byRole.get(l.role) ?? first;
-    }
-    return first;
-  });
-  return { solid: solid2, materials: k.mats, view: SLAB_VIEW, neutral: def.kind === "system" };
-}
-function iconScene(def, ink, colors) {
-  const build2 = def.kind === "content" ? MODELS[def.name] : void 0;
-  if (build2 && def.colors) return build2({ ...def.colors, ...colors ?? {} });
-  return extrudedScene(def, ink, colors);
-}
-
 // src/core/icon-palette.ts
 var ICON_ROLES = ["base", "accent", "shade", "light"];
 var DEFAULT_ICON_INK = "#FFFFFF";
@@ -56243,57 +53155,19 @@ function parseIconPalette(raw, where, suggest) {
   }
   return { palette };
 }
-var modelRoles = /* @__PURE__ */ new Map();
-function rolesOfModel(name) {
-  const build2 = ICON_MODELS[name];
-  const defaults = ICONS[name]?.colors;
-  if (!build2 || !defaults) return void 0;
-  let used = modelRoles.get(name);
-  if (!used) {
-    const seen = /* @__PURE__ */ new Set();
-    const isRole = (key) => typeof key === "string" && ICON_ROLES.includes(key);
-    build2(
-      new Proxy(
-        { ...defaults },
-        {
-          get(target2, key, receiver) {
-            if (isRole(key)) seen.add(key);
-            return Reflect.get(target2, key, receiver);
-          }
-        }
-      )
-    );
-    used = seen;
-    modelRoles.set(name, used);
-  }
-  return used;
-}
-function iconRolesUsed(name, finish) {
+function iconRolesUsed(name, _finish) {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
-  if (finish === "silhouette" || finish === "duotone") return /* @__PURE__ */ new Set();
-  if (finish === "pack" && hasPackDesign(name)) return /* @__PURE__ */ new Set();
+  if (hasPackDesign(name)) return /* @__PURE__ */ new Set();
   if (def.kind === "system") return /* @__PURE__ */ new Set(["base"]);
-  if (finish === "render") {
-    const model = rolesOfModel(name);
-    if (model) return model;
-  }
-  const form = finish === "3d" || finish === "render";
   const used = /* @__PURE__ */ new Set();
-  for (const l of def.raster ?? def.layers) {
-    if (l.role === "knock" || form && l.tone) continue;
-    used.add(l.role);
-  }
+  for (const l of def.raster ?? def.layers) if (l.role !== "knock") used.add(l.role);
   return used;
 }
-function iconUsesInk(name, finish, colors) {
+function iconUsesInk(name, _finish, colors) {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
-  if (finish === "silhouette" || finish === "duotone") return true;
-  if (finish === "pack") return def.kind === "system" && !hasPackDesign(name) && colors?.base === void 0;
-  if (def.kind !== "system") return false;
-  if (colors?.base === void 0) return true;
-  return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
+  return def.kind === "system" && !hasPackDesign(name) && colors?.base === void 0;
 }
 function paletteNotes(palette, icons, finish) {
   const notes = [];
@@ -56306,7 +53180,7 @@ function paletteNotes(palette, icons, finish) {
     const used = iconRolesUsed(name, finish);
     const idle2 = ICON_ROLES.filter((r) => roles[r] !== void 0 && !used.has(r));
     if (idle2.length === 0) continue;
-    const why = finish === "silhouette" || finish === "duotone" ? `the ${finish} finish draws every icon in the ink` : finish === "pack" && used.size === 0 ? `the pack finish draws ${name} in the pack's own colours` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
+    const why = used.size === 0 ? `the ${finish} finish draws ${name} in the pack's own colours` : ICONS[name].kind === "system" ? "system icons take one colour (base, else the ink)" : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
     notes.push(`colors.${name}: ${idle2.join(", ")} ${idle2.length === 1 ? "has" : "have"} no effect: ${why}`);
   }
   if (palette.ink !== void 0 && !icons.some((n2) => iconUsesInk(n2, finish, palette.colors?.[n2]))) {
@@ -56315,19 +53189,243 @@ function paletteNotes(palette, icons, finish) {
   return notes;
 }
 
+// src/core/icon-atlas.ts
+var ICON_FINISHES = ["pack"];
+var LEGACY_ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render"];
+var ICON_CELLS = [64, 96, 128];
+var ATLAS_COLUMNS = 8;
+var ATLAS_MAX_SIZE = 1024;
+var ATLAS_FORMAT = "rgblox-icon-atlas/1";
+function rotateAbout(c, cx, cy, deg) {
+  const t = deg * Math.PI / 180;
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  return c.map((p) => [cx + (p[0] - cx) * cos - (p[1] - cy) * sin, cy + (p[0] - cx) * sin + (p[1] - cy) * cos]);
+}
+function shapeContour(s) {
+  switch (s.k) {
+    case "circle":
+      return circleContour(s.c[0], s.c[1], s.r, 64);
+    case "rect":
+      return s.r > 0 ? roundRectContour(s.x, s.y, s.w, s.h, Math.min(s.r, s.w / 2, s.h / 2), 12) : polygonContour([[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]]);
+    case "bar":
+      return capsuleContour(s.a, s.b, s.w, 32);
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      const sq = s.r > 0 ? roundRectContour(s.c[0] - side / 2, s.c[1] - side / 2, side, side, Math.min(s.r, side / 2), 12) : polygonContour([[s.c[0] - side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] + side / 2], [s.c[0] - side / 2, s.c[1] + side / 2]]);
+      return rotateAbout(sq, s.c[0], s.c[1], 45);
+    }
+    case "poly":
+      return polygonContour(s.pts);
+  }
+}
+var FAR = 1e3;
+function halfRect(half, cx, cy) {
+  const q = (Math.round(half / 90) % 4 + 4) % 4;
+  return [
+    [cx, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy, 2 * FAR, 2 * FAR],
+    [cx - 2 * FAR, -FAR, 2 * FAR, 2 * FAR],
+    [-FAR, cy - 2 * FAR, 2 * FAR, 2 * FAR]
+  ][q];
+}
+function layerContour(l) {
+  const c = shapeContour(l.shape);
+  if (l.half === void 0) return c;
+  const [cx, cy] = shapeCenter(l.shape);
+  return clipContour(c, halfRect(l.half, cx, cy));
+}
+function minSide(s) {
+  if (s.k === "bar") return s.w;
+  const [x0, y0, x1, y1] = shapeBounds(s);
+  return Math.min(x1 - x0, y1 - y0);
+}
+function iconGutter(cell) {
+  return Math.max(2, Math.round(cell / 32));
+}
+function packLayersOf(def, ink, colors) {
+  const out = [];
+  let key = "";
+  const res = ICON_GRID * 4;
+  const under = new Float32Array(res * res);
+  const cover = (piece) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4]))).a;
+  for (const l of def.raster ?? def.layers) {
+    const contour = layerContour(l);
+    if (contour.length === 0) continue;
+    const piece = [[contour]];
+    if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
+    const c = cover(piece);
+    if (l.role === "knock") {
+      for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
+      key = "";
+      continue;
+    }
+    let area = 0;
+    let onTop = 0;
+    for (let i = 0; i < c.length; i++) {
+      area += c[i];
+      onTop += Math.min(c[i], under[i]);
+      under[i] = Math.max(under[i], c[i]);
+    }
+    const detail = area > 0 && onTop / area > 0.8;
+    const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
+    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
+    const last = out[out.length - 1];
+    if (last && k === key) {
+      last.pieces.push(...piece);
+      continue;
+    }
+    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
+    key = k;
+  }
+  return out;
+}
+function renderPack(def, cell, ink, colors) {
+  const design = packDesign(def.name);
+  const layers = design ? designLayers(design, packCamera(design.tilt, design.boxed)) : placeLayers(packLayersOf(def, ink, colors), 100 / ICON_GRID, 0, def.iso === true);
+  return resampleToCell(renderPackWork(layers, cell), cell, iconGutter(cell));
+}
+function renderCell(def, cell, _finish, ink, colors) {
+  return renderPack(def, cell, ink, colors);
+}
+function atlasColumns(cell) {
+  return Math.min(Math.floor(ATLAS_COLUMNS * 128 / cell), Math.floor(ATLAS_MAX_SIZE / cell));
+}
+function atlasCapacity(cell) {
+  return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
+}
+function planIconAtlas(opts = {}) {
+  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : [...CORE_ICON_NAMES];
+  const unknown2 = names.filter((n2) => !isIconName(n2));
+  if (unknown2.length > 0) throw new Error(`unknown icon(s): ${unknown2.join(", ")}`);
+  const cell = opts.cell ?? 128;
+  if (!ICON_CELLS.includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
+  const finish = opts.finish ?? "pack";
+  if (!ICON_FINISHES.includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
+  const dup = names.find((n2, i) => names.indexOf(n2) !== i);
+  if (dup) throw new Error(`icon listed twice: ${dup}`);
+  const columns = atlasColumns(cell);
+  const capacity = atlasCapacity(cell);
+  if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
+  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
+  if ("error" in inkOk) throw new Error(inkOk.error);
+  let colors = {};
+  if (opts.colors !== void 0) {
+    const parsed = parseIconColors(opts.colors, "colors");
+    if ("error" in parsed) throw new Error(parsed.error);
+    colors = parsed.colors;
+  }
+  const icons = {};
+  names.forEach((name, i) => {
+    icons[name] = { offset: [i % columns * cell, Math.floor(i / columns) * cell], size: [cell, cell] };
+  });
+  const size = [Math.min(names.length, columns) * cell, Math.ceil(names.length / columns) * cell];
+  return { set: opts.set ?? "icons", names, finish, cell, ink: inkOk.ink, colors, size, icons };
+}
+function renderCellRgba(plan, name) {
+  return toRgba8(renderCell(ICONS[name], plan.cell, plan.finish, plan.ink, plan.colors[name]));
+}
+function atlasPixels(plan, cells = renderCellRgba) {
+  const [w, h] = plan.size;
+  const rgba = new Uint8Array(w * h * 4);
+  const stride = plan.cell * 4;
+  for (const name of plan.names) {
+    const img = cells(plan, name);
+    if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
+    const [x, y] = plan.icons[name].offset;
+    for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
+  }
+  const pixels = createHash3("sha256").update(JSON.stringify({ finish: plan.finish, cell: plan.cell, size: plan.size, icons: plan.icons })).update(rgba).digest("hex");
+  return { rgba, pixels };
+}
+function atlasSvgs(plan) {
+  return Object.fromEntries(plan.names.map((name) => [name, iconSvg(name, { ink: plan.ink, colors: plan.colors[name] })]));
+}
+function planPalette(plan) {
+  return { ink: plan.ink, ...Object.keys(plan.colors).length > 0 ? { colors: plan.colors } : {} };
+}
+function encodeIconAtlas(plan, sheet) {
+  const [w, h] = plan.size;
+  const png = encodePng(w, h, sheet.rgba);
+  return {
+    png,
+    svgs: atlasSvgs(plan),
+    manifest: {
+      format: ATLAS_FORMAT,
+      set: plan.set,
+      finish: plan.finish,
+      cell: plan.cell,
+      size: [w, h],
+      sha256: sha2562(png),
+      pixels: sheet.pixels,
+      palette: planPalette(plan),
+      icons: plan.icons
+    }
+  };
+}
+function sha2562(buf) {
+  return createHash3("sha256").update(buf).digest("hex");
+}
+function n(v) {
+  return String(Math.round(v * 1e3) / 1e3);
+}
+function roundAttrs(round2, fill) {
+  return round2 ? ` stroke="${fill}" stroke-width="${n(round2 * 2)}" stroke-linejoin="round"` : "";
+}
+function shapeSvg(s, fill, round2) {
+  switch (s.k) {
+    case "circle":
+      return `<circle cx="${n(s.c[0])}" cy="${n(s.c[1])}" r="${n(s.r)}" fill="${fill}"/>`;
+    case "rect":
+      return `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r > 0 ? ` rx="${n(Math.min(s.r, s.w / 2, s.h / 2))}"` : ""} fill="${fill}"/>`;
+    case "bar":
+      return `<line x1="${n(s.a[0])}" y1="${n(s.a[1])}" x2="${n(s.b[0])}" y2="${n(s.b[1])}" stroke="${fill}" stroke-width="${n(s.w)}" stroke-linecap="round"/>`;
+    case "diamond": {
+      const side = s.d * Math.SQRT2;
+      return `<rect x="${n(s.c[0] - side / 2)}" y="${n(s.c[1] - side / 2)}" width="${n(side)}" height="${n(side)}"${s.r > 0 ? ` rx="${n(s.r)}"` : ""} transform="rotate(45 ${n(s.c[0])} ${n(s.c[1])})" fill="${fill}"/>`;
+    }
+    case "poly":
+      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round2, fill)}/>`;
+  }
+}
+function iconSvg(name, opts = {}) {
+  const def = ICONS[name];
+  if (!def) throw new Error(`unknown icon: ${name}`);
+  const defs = [];
+  let body = "";
+  (def.raster ?? def.layers).forEach((l, i) => {
+    if (l.half !== void 0) {
+      const [cx, cy] = shapeCenter(l.shape);
+      const [x, y, w, h] = halfRect(l.half, cx, cy);
+      defs.push(`<clipPath id="h${i}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`);
+    }
+    const clip = l.half !== void 0 ? ` clip-path="url(#h${i})"` : "";
+    if (l.role === "knock") {
+      defs.push(`<mask id="k${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g${clip}>${shapeSvg(l.shape, "#000", l.round)}</g></mask>`);
+      body = `<g mask="url(#k${i})">${body}</g>`;
+      return;
+    }
+    const el = shapeSvg(l.shape, iconRoleColor(def, l.role, opts.colors, opts.ink ?? "#FFFFFF"), l.round);
+    body += clip ? `<g${clip}>${el}</g>` : el;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>
+`;
+}
+
 // src/core/icon-render.ts
 var RENDER_FILL = 0.76;
 var RENDER_VIEW = { yaw: 25, pitch: 20 };
 var MAX_STEPS = 256;
 var RELAX = 0.9;
 var EXPOSURE = 0.62;
-var norm4 = (x, y, z2) => {
+var norm3 = (x, y, z2) => {
   const l = Math.hypot(x, y, z2);
   return [x / l, y / l, z2 / l];
 };
-var KEY = norm4(-0.6, 0.72, 0.55);
-var FILL = norm4(0.8, -0.05, 0.6);
-var RIM = norm4(0.45, 0.55, -0.7);
+var KEY = norm3(-0.6, 0.72, 0.55);
+var FILL = norm3(0.8, -0.05, 0.6);
+var RIM = norm3(0.45, 0.55, -0.7);
 var WARM = {
   key: [2.7, 2.57, 2.38],
   fill: [0.27, 0.31, 0.39],
@@ -56427,9 +53525,9 @@ function textured(m, x, y, z2, out) {
 function cameraFor(view) {
   const yaw = view.yaw * Math.PI / 180;
   const pitch = view.pitch * Math.PI / 180;
-  const back = norm4(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const back = norm3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   const f = [-back[0], -back[1], -back[2]];
-  let r = norm4(-f[2], 0, f[0]);
+  let r = norm3(-f[2], 0, f[0]);
   if (!Number.isFinite(r[0])) r = [1, 0, 0];
   let u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
   const roll2 = (view.roll ?? 0) * Math.PI / 180;
@@ -56443,7 +53541,7 @@ function cameraFor(view) {
   return { r, u, f };
 }
 function toWorld(cam, d) {
-  return norm4(
+  return norm3(
     d[0] * cam.r[0] + d[1] * cam.u[0] - d[2] * cam.f[0],
     d[0] * cam.r[1] + d[1] * cam.u[1] - d[2] * cam.f[1],
     d[0] * cam.r[2] + d[1] * cam.u[2] - d[2] * cam.f[2]
@@ -56572,12 +53670,12 @@ function renderScene(scene, size, opts = {}) {
     const base2 = up >= 0 ? 0.6 + 0.35 * Math.sqrt(up) : 0.6 - 0.25 * Math.min(1, -up * 2);
     const toKey = rx * key[0] + ry * key[1] + rz * key[2];
     const width = 0.06 + 0.5 * rough;
-    const box2 = Math.min(1, Math.max(0, (toKey - (0.9 - width)) / width));
+    const box = Math.min(1, Math.max(0, (toKey - (0.9 - width)) / width));
     const flat = 0.5;
     const toCam = rx * vx + ry * vy + rz * vz;
     const cw = Math.min(1, Math.max(0, (toCam + 0.1) / 0.8));
     const card = cw * cw * (3 - 2 * cw) * (0.7 + 0.25 * Math.max(-1, Math.min(1, up * 2)));
-    return base2 + (flat - base2) * rough * 0.6 + card * (1 - 0.4 * rough) + box2 * box2 * (3 - 2 * box2) * 2.2 * (1 - 0.5 * rough);
+    return base2 + (flat - base2) * rough * 0.6 + card * (1 - 0.4 * rough) + box * box * (3 - 2 * box) * 2.2 * (1 - 0.5 * rough);
   };
   const occlusion = (x, y, z2, nx, ny, nz) => {
     let occ = 0;
@@ -56674,11 +53772,11 @@ function renderScene(scene, size, opts = {}) {
     const ry = 2 * nv * ny - vy;
     const rz = 2 * nv * nz - vz;
     const fres = (1 - nv) ** 5 * (mat2.metal > 0 ? 1 : 0.55);
-    const gloss2 = (1 - rough) * (1 - rough);
+    const gloss = (1 - rough) * (1 - rough);
     const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao);
-    const er = envBase * (f0r + (Math.max(1 - rough, f0r) - f0r) * fres) * (mat2.metal > 0 ? 1 : gloss2);
-    const eg = envBase * (f0g + (Math.max(1 - rough, f0g) - f0g) * fres) * (mat2.metal > 0 ? 1 : gloss2);
-    const eb = envBase * (f0b + (Math.max(1 - rough, f0b) - f0b) * fres) * (mat2.metal > 0 ? 1 : gloss2);
+    const er = envBase * (f0r + (Math.max(1 - rough, f0r) - f0r) * fres) * (mat2.metal > 0 ? 1 : gloss);
+    const eg = envBase * (f0g + (Math.max(1 - rough, f0g) - f0g) * fres) * (mat2.metal > 0 ? 1 : gloss);
+    const eb = envBase * (f0b + (Math.max(1 - rough, f0b) - f0b) * fres) * (mat2.metal > 0 ? 1 : gloss);
     r += er;
     g += eg;
     bl += eb;
@@ -56716,7 +53814,7 @@ function renderScene(scene, size, opts = {}) {
   const img = newImage(size, size);
   const OFFS = [-0.75, -0.25, 0.25, 0.75];
   const W2 = [0.25, 0.75, 0.75, 0.25];
-  const sample3 = new Float64Array(3);
+  const sample2 = new Float64Array(3);
   const depthStep = 3 * ps;
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
@@ -56757,10 +53855,10 @@ function renderScene(scene, size, opts = {}) {
             const [ox, oy, oz] = pixelOrigin(i + 0.5 + OFFS[si], j + 0.5 + OFFS[sj]);
             const t = trace(ox, oy, oz, hitEps);
             if (t < 0) continue;
-            shade2(ox, oy, oz, t, sample3, 0);
-            cr += w * sample3[0];
-            cg += w * sample3[1];
-            cb += w * sample3[2];
+            shade2(ox, oy, oz, t, sample2, 0);
+            cr += w * sample2[0];
+            cg += w * sample2[1];
+            cb += w * sample2[2];
             cov += w;
           }
         }
@@ -56778,427 +53876,6 @@ function renderScene(scene, size, opts = {}) {
     }
   }
   return img;
-}
-
-// src/core/icon-atlas.ts
-var ICON_FINISHES = ["3d", "chunky", "outlined", "shaded", "flat", "sticker", "silhouette", "duotone", "render", "pack"];
-var ICON_CELLS = [64, 96, 128];
-var ATLAS_COLUMNS = 8;
-var ATLAS_MAX_SIZE = 1024;
-var ATLAS_FORMAT = "rgblox-icon-atlas/1";
-function hexRgba(hex5, a = 1) {
-  const h = hex5.replace("#", "");
-  const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
-  return { r: (n2 >> 16 & 255) / 255, g: (n2 >> 8 & 255) / 255, b: (n2 & 255) / 255, a };
-}
-function luminance2(c) {
-  const lin = (v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
-}
-function rotateAbout(c, cx, cy, deg) {
-  const t = deg * Math.PI / 180;
-  const cos = Math.cos(t);
-  const sin = Math.sin(t);
-  return c.map((p) => [cx + (p[0] - cx) * cos - (p[1] - cy) * sin, cy + (p[0] - cx) * sin + (p[1] - cy) * cos]);
-}
-function shapeContour(s) {
-  switch (s.k) {
-    case "circle":
-      return circleContour(s.c[0], s.c[1], s.r, 64);
-    case "rect":
-      return s.r > 0 ? roundRectContour(s.x, s.y, s.w, s.h, Math.min(s.r, s.w / 2, s.h / 2), 12) : polygonContour([[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]]);
-    case "bar":
-      return capsuleContour(s.a, s.b, s.w, 32);
-    case "diamond": {
-      const side = s.d * Math.SQRT2;
-      const sq = s.r > 0 ? roundRectContour(s.c[0] - side / 2, s.c[1] - side / 2, side, side, Math.min(s.r, side / 2), 12) : polygonContour([[s.c[0] - side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] - side / 2], [s.c[0] + side / 2, s.c[1] + side / 2], [s.c[0] - side / 2, s.c[1] + side / 2]]);
-      return rotateAbout(sq, s.c[0], s.c[1], 45);
-    }
-    case "poly":
-      return polygonContour(s.pts);
-  }
-}
-var FAR = 1e3;
-function halfRect(half, cx, cy) {
-  const q = (Math.round(half / 90) % 4 + 4) % 4;
-  return [
-    [cx, -FAR, 2 * FAR, 2 * FAR],
-    [-FAR, cy, 2 * FAR, 2 * FAR],
-    [cx - 2 * FAR, -FAR, 2 * FAR, 2 * FAR],
-    [-FAR, cy - 2 * FAR, 2 * FAR, 2 * FAR]
-  ][q];
-}
-function layerContour(l) {
-  const c = shapeContour(l.shape);
-  if (l.half === void 0) return c;
-  const [cx, cy] = shapeCenter(l.shape);
-  return clipContour(c, halfRect(l.half, cx, cy));
-}
-function renderIcon(def, px, opts = {}) {
-  const inset = opts.inset ?? 0;
-  const scale2 = (px - 2 * inset) / ICON_GRID;
-  const band = Math.max(1, Math.round(px / 40));
-  const img = newImage(px, px);
-  let group;
-  const flush = () => {
-    if (!group) return;
-    let m = fillContours(px, px, group.contours);
-    if (group.round > 0) m = dilateMask(m, group.round * scale2);
-    paintMask(img, m, group.color);
-    if (opts.shade && group.shade) paintMask(img, cutMask(m, shiftMask(m, -Math.round(band * 0.4), -band)), darken(group.color, 0.78));
-    group = void 0;
-  };
-  for (const l of def.raster ?? def.layers) {
-    if (opts.form && l.tone) continue;
-    if (l.role === "knock" || l.half !== void 0) {
-      flush();
-      const m = layerMask2(l, px, scale2, inset);
-      if (!m) continue;
-      if (l.role !== "knock") paintMask(img, m, hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)));
-      else if (opts.knock) paintMask(img, m, hexRgba(opts.knock));
-      else eraseMask(img, m);
-      continue;
-    }
-    const contour = layerContour(l);
-    if (contour.length === 0) continue;
-    const round2 = l.round ?? 0;
-    if (group && (group.role !== l.role || group.round !== round2)) flush();
-    const shade2 = l.role !== "light" && minSide(l.shape) >= 2.2;
-    const scaled = transformContour(contour, scale2, inset, inset);
-    if (group) {
-      group.contours.push(scaled);
-      group.shade = group.shade || shade2;
-    } else {
-      group = { role: l.role, contours: [scaled], round: round2, color: hexRgba(iconRoleColor(def, l.role, opts.colors, opts.ink)), shade: shade2 };
-    }
-  }
-  flush();
-  return img;
-}
-function layerMask2(l, px, scale2, inset) {
-  const contour = layerContour(l);
-  if (contour.length === 0) return void 0;
-  const m = fillContours(px, px, [transformContour(contour, scale2, inset, inset)]);
-  return l.round ? dilateMask(m, l.round * scale2) : m;
-}
-function darken(c, f) {
-  return { r: c.r * f, g: c.g * f, b: c.b * (f + (1 - f) * 0.25), a: c.a };
-}
-function minSide(s) {
-  if (s.k === "bar") return s.w;
-  const [x0, y0, x1, y1] = shapeBounds(s);
-  return Math.min(x1 - x0, y1 - y0);
-}
-function renderSilhouette(def, px, ink, inset) {
-  const scale2 = (px - 2 * inset) / ICON_GRID;
-  const gap = Math.max(1, px / 128 * 3.2);
-  const img = newImage(px, px);
-  const color2 = hexRgba(ink);
-  let prev;
-  let cutBase;
-  for (const l of def.raster ?? def.layers) {
-    const m = layerMask2(l, px, scale2, inset);
-    if (!m) continue;
-    if (l.role === "knock") {
-      eraseMask(img, m);
-      continue;
-    }
-    const formPart = l.role !== "light" && !l.tone && (l.half === void 0 || l.role === "accent");
-    if (formPart && prev !== void 0) {
-      if (l.role !== prev) cutBase = erodeMask(alphaMask(img), gap);
-      if (cutBase && insideOf(m, cutBase)) {
-        eraseMask(img, m);
-        prev = l.role;
-        continue;
-      }
-      if (l.role !== prev) eraseMask(img, dilateMask(m, gap));
-    }
-    if (formPart && l.role !== prev) cutBase = void 0;
-    paintMask(img, m, color2);
-    if (formPart) prev = l.role;
-  }
-  return img;
-}
-function insideOf(part, whole) {
-  let total = 0;
-  let inside2 = 0;
-  for (let i = 0; i < part.a.length; i++) {
-    const v = part.a[i];
-    if (v <= 0) continue;
-    total += v;
-    inside2 += Math.min(v, whole.a[i]);
-  }
-  return total > 0 && inside2 / total >= 0.97;
-}
-function alphaMask(img) {
-  const m = newMask(img.w, img.h);
-  for (let i = 0; i < img.w * img.h; i++) m.a[i] = img.px[i * 4 + 3];
-  return m;
-}
-function over2(bottom, top) {
-  const b = bottom.px;
-  const t = top.px;
-  for (let i = 0; i < b.length; i += 4) {
-    const keep = 1 - t[i + 3];
-    b[i] = t[i] + b[i] * keep;
-    b[i + 1] = t[i + 1] + b[i + 1] * keep;
-    b[i + 2] = t[i + 2] + b[i + 2] * keep;
-    b[i + 3] = t[i + 3] + b[i + 3] * keep;
-  }
-}
-function shadowDrop(finish, cell) {
-  const unit = cell / 128;
-  if (finish === "chunky") return Math.round(5 * unit);
-  if (finish === "sticker") return Math.round(4 * unit) + blurReach(2.5 * unit);
-  return 0;
-}
-function raise(img, dy) {
-  if (dy <= 0) return img;
-  const out = newImage(img.w, img.h);
-  out.px.set(img.px.subarray(dy * img.w * 4));
-  return out;
-}
-function shiftImage(img, dx, dy) {
-  const out = newImage(img.w, img.h);
-  const sx = Math.round(dx);
-  const sy = Math.round(dy);
-  const x0 = Math.max(0, sx);
-  const x1 = Math.min(img.w, img.w + sx);
-  if (x1 <= x0) return out;
-  for (let y = Math.max(0, sy); y < Math.min(img.h, img.h + sy); y++) {
-    const src = ((y - sy) * img.w + x0 - sx) * 4;
-    out.px.set(img.px.subarray(src, src + (x1 - x0) * 4), (y * img.w + x0) * 4);
-  }
-  return out;
-}
-function render3d(def, cell, ink, colors) {
-  const unit = cell / 128;
-  const depth = def.iso ? 0 : POV.depth * unit;
-  const dl = Math.hypot(POV.dir[0], POV.dir[1]);
-  const ex = depth * POV.dir[0] / dl;
-  const ey = depth * POV.dir[1] / dl;
-  const margin = Math.round(cell / 16) + Math.ceil(Math.max(Math.abs(ex), Math.abs(ey)) / 2);
-  const albedo = renderIcon(def, cell, { ink, colors, inset: margin, form: true });
-  const face = alphaMask(albedo);
-  const body = extrude2(face, albedo, depth, POV.dir);
-  const solid2 = alphaMask(renderIcon(def, cell, { ink, colors, inset: margin, form: true, knock: "#000000" }));
-  const holes = newMask(cell, cell);
-  for (let i = 0; i < holes.a.length; i++) holes.a[i] = Math.max(0, solid2.a[i] - face.a[i]);
-  eraseMask(body, holes);
-  over2(body, shadeFace(albedo, heightField(def, cell, margin), unit));
-  if (def.kind === "content") addGlints(body, face, unit);
-  const centred = shiftImage(body, -Math.round(ex / 2), -Math.round(ey / 2));
-  const out = newImage(cell, cell);
-  const lightInk = luminance2(hexRgba(ink)) > 0.5;
-  paintMask(out, dilateMask(alphaMask(centred), POV.outline * unit), hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : POV.outlineColor));
-  over2(out, centred);
-  return out;
-}
-function iconGutter(cell) {
-  return Math.max(2, Math.round(cell / 32));
-}
-function packLayersOf(def, ink, colors) {
-  const out = [];
-  let key = "";
-  const res = ICON_GRID * 4;
-  const under = new Float32Array(res * res);
-  const cover = (piece) => fillContours(res, res, piece.flat().map((c) => c.map(([x, y]) => [x * 4, y * 4]))).a;
-  for (const l of def.raster ?? def.layers) {
-    const contour = layerContour(l);
-    if (contour.length === 0) continue;
-    const piece = [[contour]];
-    if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
-    const c = cover(piece);
-    if (l.role === "knock") {
-      for (const layer of out) (layer.cuts ??= []).push(...piece);
-      for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
-      key = "";
-      continue;
-    }
-    let area = 0;
-    let onTop = 0;
-    for (let i = 0; i < c.length; i++) {
-      area += c[i];
-      onTop += Math.min(c[i], under[i]);
-      under[i] = Math.max(under[i], c[i]);
-    }
-    const detail = area > 0 && onTop / area > 0.8;
-    const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
-    const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
-    const last = out[out.length - 1];
-    if (last && k === key) {
-      last.pieces.push(...piece);
-      continue;
-    }
-    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
-    key = k;
-  }
-  return out;
-}
-function renderPack(def, cell, ink, colors) {
-  const design = packDesign(def.name);
-  const layers = design ? designLayers(design, packCamera(design.tilt, design.boxed)) : placeLayers(packLayersOf(def, ink, colors), 100 / ICON_GRID, 0, def.iso === true);
-  return resampleToCell(renderPackWork(layers, cell), cell, iconGutter(cell));
-}
-function renderCell(def, cell, finish, ink, colors) {
-  if (finish === "3d") return render3d(def, cell, ink, colors);
-  if (finish === "render") return renderScene(iconScene(def, ink, colors), cell);
-  if (finish === "pack") return renderPack(def, cell, ink, colors);
-  const lift = Math.ceil(shadowDrop(finish, cell) / 2);
-  const margin = Math.round(cell / 16) + lift;
-  const unit = cell / 128;
-  if (finish === "silhouette") return renderSilhouette(def, cell, ink, margin);
-  if (finish === "duotone") {
-    const c = hexRgba(ink);
-    const hex5 = (v) => Math.round(v * 0.6 * 255).toString(16).padStart(2, "0");
-    const soft = `#${hex5(c.r)}${hex5(c.g)}${hex5(c.b)}`;
-    const tones2 = def.kind === "system" ? void 0 : { base: soft, light: soft, shade: ink, accent: ink };
-    return renderIcon(def, cell, { ink, colors: tones2, inset: margin });
-  }
-  const icon = raise(renderIcon(def, cell, { ink, colors, inset: margin, shade: finish !== "flat" }), lift);
-  if (finish === "flat" || finish === "shaded") return icon;
-  const silhouette = alphaMask(icon);
-  const out = newImage(cell, cell);
-  const lightInk = luminance2(hexRgba(ink)) > 0.5;
-  const dark = hexRgba(def.kind === "system" && !lightInk ? "#FFFFFF" : OUTLINE);
-  if (finish === "outlined") {
-    paintMask(out, dilateMask(silhouette, 5 * unit), dark);
-  } else if (finish === "chunky") {
-    const outline = dilateMask(silhouette, 5 * unit);
-    paintMask(out, shiftMask(outline, 0, Math.round(5 * unit)), dark);
-    paintMask(out, outline, dark);
-  } else {
-    const outline = dilateMask(silhouette, 6 * unit);
-    const shadow = blurMask(shiftMask(outline, 0, Math.round(4 * unit)), 2.5 * unit);
-    paintMask(out, shadow, hexRgba("#000000", 0.35));
-    paintMask(out, outline, hexRgba(def.kind === "system" && lightInk ? OUTLINE : "#FFFFFF"));
-  }
-  over2(out, icon);
-  return out;
-}
-var OUTLINE = "#1B1D29";
-function atlasColumns(cell) {
-  return Math.min(Math.floor(ATLAS_COLUMNS * 128 / cell), Math.floor(ATLAS_MAX_SIZE / cell));
-}
-function atlasCapacity(cell) {
-  return atlasColumns(cell) * Math.floor(ATLAS_MAX_SIZE / cell);
-}
-function planIconAtlas(opts = {}) {
-  const names = opts.icons && opts.icons.length > 0 ? [...opts.icons] : [...CORE_ICON_NAMES];
-  const unknown2 = names.filter((n2) => !isIconName(n2));
-  if (unknown2.length > 0) throw new Error(`unknown icon(s): ${unknown2.join(", ")}`);
-  const cell = opts.cell ?? 128;
-  if (!ICON_CELLS.includes(cell)) throw new Error(`cell must be one of ${ICON_CELLS.join(", ")}`);
-  const finish = opts.finish ?? "3d";
-  if (!ICON_FINISHES.includes(finish)) throw new Error(`finish must be one of ${ICON_FINISHES.join(", ")}`);
-  const dup = names.find((n2, i) => names.indexOf(n2) !== i);
-  if (dup) throw new Error(`icon listed twice: ${dup}`);
-  const columns = atlasColumns(cell);
-  const capacity = atlasCapacity(cell);
-  if (names.length > capacity) throw new Error(`${names.length} icons do not fit one ${ATLAS_MAX_SIZE}px atlas at cell ${cell} (max ${capacity}); split them into two sets`);
-  const inkOk = parseIconInk(opts.ink ?? DEFAULT_ICON_INK, "ink");
-  if ("error" in inkOk) throw new Error(inkOk.error);
-  let colors = {};
-  if (opts.colors !== void 0) {
-    const parsed = parseIconColors(opts.colors, "colors");
-    if ("error" in parsed) throw new Error(parsed.error);
-    colors = parsed.colors;
-  }
-  const icons = {};
-  names.forEach((name, i) => {
-    icons[name] = { offset: [i % columns * cell, Math.floor(i / columns) * cell], size: [cell, cell] };
-  });
-  const size = [Math.min(names.length, columns) * cell, Math.ceil(names.length / columns) * cell];
-  return { set: opts.set ?? "icons", names, finish, cell, ink: inkOk.ink, colors, size, icons };
-}
-function renderCellRgba(plan, name) {
-  return toRgba8(renderCell(ICONS[name], plan.cell, plan.finish, plan.ink, plan.colors[name]));
-}
-function atlasPixels(plan, cells = renderCellRgba) {
-  const [w, h] = plan.size;
-  const rgba = new Uint8Array(w * h * 4);
-  const stride = plan.cell * 4;
-  for (const name of plan.names) {
-    const img = cells(plan, name);
-    if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
-    const [x, y] = plan.icons[name].offset;
-    for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
-  }
-  const pixels = createHash3("sha256").update(JSON.stringify({ finish: plan.finish, cell: plan.cell, size: plan.size, icons: plan.icons })).update(rgba).digest("hex");
-  return { rgba, pixels };
-}
-function atlasSvgs(plan) {
-  return Object.fromEntries(plan.names.map((name) => [name, iconSvg(name, { ink: plan.ink, colors: plan.colors[name] })]));
-}
-function planPalette(plan) {
-  return { ink: plan.ink, ...Object.keys(plan.colors).length > 0 ? { colors: plan.colors } : {} };
-}
-function encodeIconAtlas(plan, sheet) {
-  const [w, h] = plan.size;
-  const png = encodePng(w, h, sheet.rgba);
-  return {
-    png,
-    svgs: atlasSvgs(plan),
-    manifest: {
-      format: ATLAS_FORMAT,
-      set: plan.set,
-      finish: plan.finish,
-      cell: plan.cell,
-      size: [w, h],
-      sha256: sha2562(png),
-      pixels: sheet.pixels,
-      palette: planPalette(plan),
-      icons: plan.icons
-    }
-  };
-}
-function sha2562(buf) {
-  return createHash3("sha256").update(buf).digest("hex");
-}
-function n(v) {
-  return String(Math.round(v * 1e3) / 1e3);
-}
-function roundAttrs(round2, fill) {
-  return round2 ? ` stroke="${fill}" stroke-width="${n(round2 * 2)}" stroke-linejoin="round"` : "";
-}
-function shapeSvg(s, fill, round2) {
-  switch (s.k) {
-    case "circle":
-      return `<circle cx="${n(s.c[0])}" cy="${n(s.c[1])}" r="${n(s.r)}" fill="${fill}"/>`;
-    case "rect":
-      return `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r > 0 ? ` rx="${n(Math.min(s.r, s.w / 2, s.h / 2))}"` : ""} fill="${fill}"/>`;
-    case "bar":
-      return `<line x1="${n(s.a[0])}" y1="${n(s.a[1])}" x2="${n(s.b[0])}" y2="${n(s.b[1])}" stroke="${fill}" stroke-width="${n(s.w)}" stroke-linecap="round"/>`;
-    case "diamond": {
-      const side = s.d * Math.SQRT2;
-      return `<rect x="${n(s.c[0] - side / 2)}" y="${n(s.c[1] - side / 2)}" width="${n(side)}" height="${n(side)}"${s.r > 0 ? ` rx="${n(s.r)}"` : ""} transform="rotate(45 ${n(s.c[0])} ${n(s.c[1])})" fill="${fill}"/>`;
-    }
-    case "poly":
-      return `<polygon points="${s.pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" ")}" fill="${fill}"${roundAttrs(round2, fill)}/>`;
-  }
-}
-function iconSvg(name, opts = {}) {
-  const def = ICONS[name];
-  if (!def) throw new Error(`unknown icon: ${name}`);
-  const defs = [];
-  let body = "";
-  (def.raster ?? def.layers).forEach((l, i) => {
-    if (l.half !== void 0) {
-      const [cx, cy] = shapeCenter(l.shape);
-      const [x, y, w, h] = halfRect(l.half, cx, cy);
-      defs.push(`<clipPath id="h${i}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`);
-    }
-    const clip = l.half !== void 0 ? ` clip-path="url(#h${i})"` : "";
-    if (l.role === "knock") {
-      defs.push(`<mask id="k${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g${clip}>${shapeSvg(l.shape, "#000", l.round)}</g></mask>`);
-      body = `<g mask="url(#k${i})">${body}</g>`;
-      return;
-    }
-    const el = shapeSvg(l.shape, iconRoleColor(def, l.role, opts.colors, opts.ink ?? "#FFFFFF"), l.round);
-    body += clip ? `<g${clip}>${el}</g>` : el;
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</svg>
-`;
 }
 
 // src/core/model-preview.ts
@@ -57247,7 +53924,7 @@ function materialFor(name, color2) {
 }
 var enumOf = (v, dflt) => typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : dflt;
 var hex4 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
-function localShape(shape2, hx, hy, hz2) {
+function localShape(shape, hx, hy, hz2) {
   const boxD = (x, y, z2, r) => {
     const qx = Math.abs(x) - hx + r;
     const qy = Math.abs(y) - hy + r;
@@ -57257,12 +53934,12 @@ function localShape(shape2, hx, hy, hz2) {
     const oz = Math.max(qz, 0);
     return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0) - r;
   };
-  const bevel2 = Math.min(0.03, 0.2 * Math.min(hx, hy, hz2));
-  if (shape2 === "Ball") {
+  const bevel = Math.min(0.03, 0.2 * Math.min(hx, hy, hz2));
+  if (shape === "Ball") {
     const r = Math.min(hx, hy, hz2);
     return (x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r;
   }
-  if (shape2 === "Cylinder") {
+  if (shape === "Cylinder") {
     const r = Math.min(hy, hz2);
     return (x, y, z2) => {
       const dr = Math.sqrt(y * y + z2 * z2) - r;
@@ -57270,18 +53947,18 @@ function localShape(shape2, hx, hy, hz2) {
       return Math.min(Math.max(dr, dx), 0) + Math.hypot(Math.max(dr, 0), Math.max(dx, 0));
     };
   }
-  if (shape2 === "WedgePart") {
+  if (shape === "WedgePart") {
     const l = Math.hypot(hz2, hy);
     const ny = hz2 / l;
     const nz = -hy / l;
     return (x, y, z2) => Math.max(boxD(x, y, z2, 0), y * ny + z2 * nz);
   }
-  if (shape2 === "CornerWedgePart") {
+  if (shape === "CornerWedgePart") {
     const l = Math.hypot(hz2, hy);
     const lx = Math.hypot(hx, hy);
     return (x, y, z2) => Math.max(boxD(x, y, z2, 0), (y * hz2 - z2 * hy) / l, (y * hx - x * hy) / lx);
   }
-  return (x, y, z2) => boxD(x, y, z2, bevel2);
+  return (x, y, z2) => boxD(x, y, z2, bevel);
 }
 function obb(pos2, m, h) {
   const e = [0, 0, 0];
@@ -57320,9 +53997,9 @@ function collect(model, materials, notes) {
         }
         const isMesh = cls === "MeshPart" || n2.attributes?.RGbloxMesh !== void 0 || (n2.children ?? []).some((k) => k.className === "SpecialMesh");
         if (isMesh) meshBoxes += 1;
-        const shape2 = isMesh ? "Block" : cls === "Part" ? enumOf(props.Shape, "Block") : cls;
+        const shape = isMesh ? "Block" : cls === "Part" ? enumOf(props.Shape, "Block") : cls;
         const h = [size[0] / 2, size[1] / 2, size[2] / 2];
-        const local = localShape(shape2, h[0], h[1], h[2]);
+        const local = localShape(shape, h[0], h[1], h[2]);
         const [r00, r01, r02] = mat[0];
         const [r10, r11, r12] = mat[1];
         const [r20, r21, r22] = mat[2];
@@ -57348,10 +54025,10 @@ function collect(model, materials, notes) {
   if (unseen.size) notes.push(`Not drawn: ${[...unseen].map(([k, v]) => `${v} ${k}`).join(", ")}.`);
   return placed;
 }
-function gridSolid(parts2) {
+function gridSolid(parts) {
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
-  for (const p of parts2) {
+  for (const p of parts) {
     for (let i = 0; i < 3; i++) {
       lo[i] = Math.min(lo[i], p.lo[i]);
       hi[i] = Math.max(hi[i], p.hi[i]);
@@ -57362,7 +54039,7 @@ function gridSolid(parts2) {
   const dims = [0, 1, 2].map((i) => Math.max(1, Math.ceil((hi[i] - lo[i]) / cell)));
   const reach = cell;
   const cells = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
-  parts2.forEach((p, k) => {
+  parts.forEach((p, k) => {
     const a = [0, 1, 2].map((i) => Math.max(0, Math.floor((p.lo[i] - reach - lo[i]) / cell)));
     const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
     for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells[(x * dims[1] + y) * dims[2] + z2].push(k);
@@ -57378,14 +54055,14 @@ function gridSolid(parts2) {
     const qx = Math.min(Math.max(x, lo[0]), hi[0]);
     const qy = Math.min(Math.max(y, lo[1]), hi[1]);
     const qz = Math.min(Math.max(z2, lo[2]), hi[2]);
-    const g22 = (x - qx) ** 2 + (y - qy) ** 2 + (z2 - qz) ** 2;
+    const g2 = (x - qx) ** 2 + (y - qy) ** 2 + (z2 - qz) ** 2;
     const ix = Math.min(dims[0] - 1, Math.floor((qx - lo[0]) / cell));
     const iy = Math.min(dims[1] - 1, Math.floor((qy - lo[1]) / cell));
     const iz = Math.min(dims[2] - 1, Math.floor((qz - lo[2]) / cell));
-    let best = Math.sqrt(reach * reach + g22);
+    let best = Math.sqrt(reach * reach + g2);
     let k = -1;
     for (const i of cells[(ix * dims[1] + iy) * dims[2] + iz]) {
-      const p = parts2[i];
+      const p = parts[i];
       const g = gap22(p, x, y, z2);
       if (g > 0 && g >= best * best) continue;
       const v = p.d(x, y, z2);
@@ -57408,18 +54085,18 @@ function gridSolid(parts2) {
     ),
     (x, y, z2) => {
       const k = nearest(x, y, z2);
-      return k < 0 ? 0 : parts2[k].mat;
+      return k < 0 ? 0 : parts[k].mat;
     }
   );
 }
 function modelSolid(model) {
   const materials = [];
   const notes = [];
-  const parts2 = collect(model, materials, notes);
-  if (parts2.length === 0) throw new Error("the model has no visible part to preview");
-  return { solid: gridSolid(parts2), materials, notes, parts: parts2.length };
+  const parts = collect(model, materials, notes);
+  if (parts.length === 0) throw new Error("the model has no visible part to preview");
+  return { solid: gridSolid(parts), materials, notes, parts: parts.length };
 }
-function over3(sheet, img, x0, y0) {
+function over2(sheet, img, x0, y0) {
   for (let y = 0; y < img.h; y++) {
     for (let x = 0; x < img.w; x++) {
       const s = (y * img.w + x) * 4;
@@ -57431,7 +54108,7 @@ function over3(sheet, img, x0, y0) {
 }
 function renderModelPreview(model, opts = {}) {
   const cell = Math.max(96, Math.min(768, Math.round(opts.cell ?? 384)));
-  const { solid: solid2, materials, notes, parts: parts2 } = modelSolid(model);
+  const { solid: solid2, materials, notes, parts } = modelSolid(model);
   const sheet = newImage(cell * 2, cell * 2);
   for (let y = 0; y < sheet.h; y++) {
     const t = y / (sheet.h - 1);
@@ -57446,10 +54123,10 @@ function renderModelPreview(model, opts = {}) {
   }
   MODEL_PREVIEW_VIEWS.forEach(({ view }, i) => {
     const img = renderScene({ solid: solid2, materials, view, neutral: true }, cell, { fill: 0.84 });
-    over3(sheet, img, i % 2 * cell, Math.floor(i / 2) * cell);
+    over2(sheet, img, i % 2 * cell, Math.floor(i / 2) * cell);
   });
   notes.push("Offline look check, not Studio: lighting, post effects and real materials differ; verify in Studio.");
-  return { png: encodePng(sheet.w, sheet.h, toRgba8(sheet)), width: sheet.w, height: sheet.h, views: MODEL_PREVIEW_VIEWS.map((v) => v.name), parts: parts2, notes };
+  return { png: encodePng(sheet.w, sheet.h, toRgba8(sheet)), width: sheet.w, height: sheet.h, views: MODEL_PREVIEW_VIEWS.map((v) => v.name), parts, notes };
 }
 
 // src/core/world.ts
@@ -58042,11 +54719,11 @@ var TERRAIN_PROFILES = {
 };
 var VOXEL = 4;
 function terrainBox(opts = {}) {
-  const profile2 = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
+  const profile = TERRAIN_PROFILES[opts.biome ?? "tropical-island"];
   const half = Math.max(32, Math.round((opts.size ?? 160) / 2 / VOXEL) * VOXEL);
-  const water = opts.waterLevel ?? profile2.water?.level ?? profile2.base;
-  const floor = Math.floor((Math.min(water, profile2.base) - 20) / VOXEL) * VOXEL;
-  const top = Math.ceil((profile2.base + profile2.amp + 12) / VOXEL) * VOXEL;
+  const water = opts.waterLevel ?? profile.water?.level ?? profile.base;
+  const floor = Math.floor((Math.min(water, profile.base) - 20) / VOXEL) * VOXEL;
+  const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
   return { min: [-half, floor, -half], max: [half, top, half] };
 }
 function luauColor(hex5) {
@@ -58056,7 +54733,7 @@ function luauColor(hex5) {
 function generateTerrainLuau(opts = {}) {
   const biome = opts.biome ?? "tropical-island";
   const p = TERRAIN_PROFILES[biome];
-  const box2 = terrainBox(opts);
+  const box = terrainBox(opts);
   const seed = (opts.seed ?? 1337) % 1e4 * 0.0131;
   const water = opts.waterLevel ?? p.water?.level;
   const m = p.materials;
@@ -58070,10 +54747,10 @@ function generateTerrainLuau(opts = {}) {
     // Decoration and GrassLength are missing from luau-lsp's Roblox types; an `any` alias keeps --!strict quiet.
     ...p.grass !== void 0 ? ["local terrainAny: any = terrain"] : [],
     "",
-    `local MIN = Vector3.new(${box2.min.join(", ")})`,
-    `local MAX = Vector3.new(${box2.max.join(", ")})`,
+    `local MIN = Vector3.new(${box.min.join(", ")})`,
+    `local MAX = Vector3.new(${box.max.join(", ")})`,
     `local RES = ${VOXEL}`,
-    `local HALF = ${box2.max[0]}`,
+    `local HALF = ${box.max[0]}`,
     `local SEED = ${seed}`,
     `local MODE = "${p.mode}"`,
     `local AMP = ${p.amp}`,
@@ -60191,9 +56868,9 @@ function glyphEm(ch) {
   if (/[a-z]/.test(ch)) return /[ilj]/.test(ch) ? 0.26 : /[mw]/.test(ch) ? 0.8 : 0.52;
   return 0.34;
 }
-function measureText(text, look, scale2 = 1, maxW) {
+function measureText(text, look, scale = 1, maxW) {
   const em = [...text].reduce((a, ch) => a + glyphEm(ch), 0) * (look.display ? 1.06 : 1);
-  const width = em * look.size * scale2;
+  const width = em * look.size * scale;
   const line = look.size * 1.2;
   if (look.wrap && maxW !== void 0 && maxW > 0 && width > maxW) return [maxW, Math.ceil(width / maxW) * line];
   return [width, line];
@@ -60259,34 +56936,34 @@ function constrain(c, pos2, size, designSize, parentDesign, parent, stretch) {
   if (c === "center") return [parent / 2 + (pos2 + designSize / 2 - parentDesign / 2) - size / 2, size];
   return [pos2, size];
 }
-function place(n2, box2, ctx) {
-  ctx.boxes.set(n2.id, box2);
+function place(n2, box, ctx) {
+  ctx.boxes.set(n2.id, box);
   if (n2.text && n2.textLook && (n2.type === "text" || n2.children.length === 0) && n2.w !== "hug") {
-    const inner = n2.type === "text" ? box2.w : box2.w - TEXT_PAD[1] * 2;
+    const inner = n2.type === "text" ? box.w : box.w - TEXT_PAD[1] * 2;
     const [tw, th] = measureText(n2.text, n2.textLook, ctx.scale, inner);
     if (!n2.textLook.wrap && tw > inner + 0.5) ctx.overflow.push({ id: n2.id, why: `text needs ${r1(tw)}px, has ${r1(inner)}px` });
-    else if (n2.textLook.wrap && n2.h !== "hug" && th > box2.h + 0.5) ctx.overflow.push({ id: n2.id, why: `wrapped text needs ${r1(th)}px of height, has ${r1(box2.h)}px` });
+    else if (n2.textLook.wrap && n2.h !== "hug" && th > box.h + 0.5) ctx.overflow.push({ id: n2.id, why: `wrapped text needs ${r1(th)}px of height, has ${r1(box.h)}px` });
   }
   const visible = n2.children.filter((c) => c.visible);
   const designParent = ctx.design?.get(n2.id);
   for (const c of visible.filter((c2) => c2.absolute || !n2.layout)) {
     const [bw, bh] = childBase(c, ctx);
     const d = ctx.design?.get(c.id);
-    const pw = designParent?.w ?? box2.w;
-    const ph = designParent?.h ?? box2.h;
+    const pw = designParent?.w ?? box.w;
+    const ph = designParent?.h ?? box.h;
     const dw = d?.w ?? (c.w === "fill" ? Math.max(0, pw - c.x - (c.right ?? c.x)) : bw);
     const dh = d?.h ?? (c.h === "fill" ? Math.max(0, ph - c.y - (c.bottom ?? c.y)) : bh);
     const dx = d?.x ?? (c.right !== void 0 && c.w !== "fill" ? pw - c.right - dw : c.autoX ? (pw - dw) / 2 : c.x);
     const dy = d?.y ?? (c.bottom !== void 0 && c.h !== "fill" ? ph - c.bottom - dh : c.autoY ? (ph - dh) / 2 : c.y);
-    const [x, w] = constrain(c.h_c, dx, c.w === "hug" ? bw : dw, dw, pw, box2.w, c.w === "fill");
-    const [y, h] = constrain(c.v_c, dy, c.h === "hug" ? bh : dh, dh, ph, box2.h, c.h === "fill");
-    place(c, { x: box2.x + x, y: box2.y + y, w: clampSize(w, c.minW, c.maxW), h: clampSize(h, c.minH, c.maxH) }, ctx);
+    const [x, w] = constrain(c.h_c, dx, c.w === "hug" ? bw : dw, dw, pw, box.w, c.w === "fill");
+    const [y, h] = constrain(c.v_c, dy, c.h === "hug" ? bh : dh, dh, ph, box.h, c.h === "fill");
+    place(c, { x: box.x + x, y: box.y + y, w: clampSize(w, c.minW, c.maxW), h: clampSize(h, c.minH, c.maxH) }, ctx);
   }
   if (!n2.layout) return;
   const L2 = n2.layout;
   const row = L2.dir === "row";
   const [pt, pr, pb, pl] = L2.padding;
-  const content = { x: box2.x + pl, y: box2.y + pt, w: Math.max(0, box2.w - pl - pr), h: Math.max(0, box2.h - pt - pb) };
+  const content = { x: box.x + pl, y: box.y + pt, w: Math.max(0, box.w - pl - pr), h: Math.max(0, box.h - pt - pb) };
   const flow = visible.filter((c) => !c.absolute);
   const mainOf = (b) => row ? b[0] : b[1];
   const crossOf = (b) => row ? b[1] : b[0];
@@ -60950,8 +57627,8 @@ function axis(c, pos2, size, parent) {
 function placement(n2, parent, ctx, order) {
   const twin = parent.children.find((c) => c !== n2 && c.w === n2.w && c.h === n2.h && ctx.rel.has(c.id));
   const tb = twin ? ctx.rel.get(twin.id) : void 0;
-  const box2 = ctx.rel.get(n2.id) ?? { x: n2.x, y: n2.y, w: typeof n2.w === "number" ? n2.w : tb?.w ?? 0, h: typeof n2.h === "number" ? n2.h : tb?.h ?? 0 };
-  const pBox = ctx.rel.get(parent.id) ?? box2;
+  const box = ctx.rel.get(n2.id) ?? { x: n2.x, y: n2.y, w: typeof n2.w === "number" ? n2.w : tb?.w ?? 0, h: typeof n2.h === "number" ? n2.h : tb?.h ?? 0 };
+  const pBox = ctx.rel.get(parent.id) ?? box;
   const inFlow = parent.layout !== void 0 && !n2.absolute;
   const auto = (n2.w === "hug" ? "X" : "") + (n2.h === "hug" ? "Y" : "");
   const out = {};
@@ -60964,8 +57641,8 @@ function placement(n2, parent, ctx, order) {
     const row = parent.layout.dir === "row";
     const mainFill = (row ? n2.w : n2.h) === "fill";
     const crossFill = (row ? n2.h : n2.w) === "fill";
-    const w = row ? [0, round(box2.w)] : crossFill ? [1, 0] : [0, round(box2.w)];
-    const h = row ? crossFill ? [1, 0] : [0, round(box2.h)] : [0, round(box2.h)];
+    const w = row ? [0, round(box.w)] : crossFill ? [1, 0] : [0, round(box.w)];
+    const h = row ? crossFill ? [1, 0] : [0, round(box.h)] : [0, round(box.h)];
     out.size = [w[0], h[0]];
     out.sizeOffset = [w[1], h[1]];
     out.pos = [0, 0];
@@ -60973,8 +57650,8 @@ function placement(n2, parent, ctx, order) {
     if (mainFill) out.flexFill = true;
     return out;
   }
-  const ax = axis(n2.w === "fill" ? "both" : n2.h_c, box2.x, box2.w, pBox.w);
-  const ay = axis(n2.h === "fill" ? "both" : n2.v_c, box2.y, box2.h, pBox.h);
+  const ax = axis(n2.w === "fill" ? "both" : n2.h_c, box.x, box.w, pBox.w);
+  const ay = axis(n2.h === "fill" ? "both" : n2.v_c, box.y, box.h, pBox.h);
   out.pos = [ax.pS, ay.pS];
   out.posOffset = [round(ax.pO), round(ay.pO)];
   out.size = [ax.sS, ay.sS];
@@ -61361,20 +58038,20 @@ function viewportRules(f) {
   const seen = /* @__PURE__ */ new Set();
   for (const device of f.serves) {
     const vp = [...VIEWPORT_PRESETS[device]];
-    for (const scale2 of [1, TEXT_EXPANSION]) {
-      const res = layoutFrame(f.root, vp, f.frame.size, scale2);
+    for (const scale of [1, TEXT_EXPANSION]) {
+      const res = layoutFrame(f.root, vp, f.frame.size, scale);
       for (const o of res.overflow) {
-        const key = `${o.id}@${scale2}`;
+        const key = `${o.id}@${scale}`;
         if (seen.has(key)) continue;
         seen.add(key);
         out.push({
-          severity: scale2 === 1 ? "error" : "warning",
+          severity: scale === 1 ? "error" : "warning",
           code: "text-expansion",
           node: o.id === FRAME_ROOT ? f.frame.id : `${f.frame.id}/${o.id}`,
-          message: scale2 === 1 ? `does not fit at ${device} ${vp.join("x")}: ${o.why}` : `does not fit with text ${Math.round((TEXT_EXPANSION - 1) * 100)}% longer (translations) at ${device} ${vp.join("x")}: ${o.why}`
+          message: scale === 1 ? `does not fit at ${device} ${vp.join("x")}: ${o.why}` : `does not fit with text ${Math.round((TEXT_EXPANSION - 1) * 100)}% longer (translations) at ${device} ${vp.join("x")}: ${o.why}`
         });
       }
-      if (scale2 !== 1 || f.frame.role !== "hud") continue;
+      if (scale !== 1 || f.frame.role !== "hud") continue;
       const zone = { x: vp[0] * 0.35, y: vp[1] * 0.35, w: vp[0] * 0.3, h: vp[1] * 0.3 };
       for (const c of f.root.children) {
         const b = res.boxes.get(c.id);
@@ -61395,13 +58072,13 @@ function checkMode(reg, mode, docIssues, opts = {}) {
   const perFrame = new Map(resolved.frames.map((f) => [f.frame.id, [...frameRules(resolved, f), ...viewportRules(f)]]));
   const issuesFor = (screen) => [...common, ...resolved.frames.filter((f) => f.frame.screen === screen).flatMap((f) => perFrame.get(f.frame.id) ?? [])];
   let screens = compileDesign(resolved, { ...opts, issues: issuesFor });
-  const over4 = /* @__PURE__ */ new Map();
+  const over3 = /* @__PURE__ */ new Map();
   for (const s of screens) {
     for (const [fid, count] of Object.entries(s.objects)) {
-      if (count > MAX_FRAME_OBJECTS) over4.set(s.name, [...over4.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
+      if (count > MAX_FRAME_OBJECTS) over3.set(s.name, [...over3.get(s.name) ?? [], { severity: "warning", code: "instance-budget", node: fid, message: `${count} GuiObjects in one frame (budget ${MAX_FRAME_OBJECTS}); page lists, pool slots or simplify components` }]);
     }
   }
-  if (over4.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over4.get(s) ?? [], ...issuesFor(s)] });
+  if (over3.size > 0) screens = compileDesign(resolved, { ...opts, issues: (s) => [...over3.get(s) ?? [], ...issuesFor(s)] });
   const issues = /* @__PURE__ */ new Map();
   for (const s of screens) for (const i of s.compiled.qa.issues) issues.set(`${i.code}|${i.node}|${i.message}`, i);
   return {
@@ -62015,11 +58692,11 @@ function resolveRig(spec) {
     for (const [k, v] of Object.entries(spec.jointMap ?? {})) if (names.has(v)) map2[k] = v;
     return { type, root: [...roots][0], parentOf: parentOf2, c0: /* @__PURE__ */ new Map(), map: map2, hipHeight: 0 };
   }
-  const prof2 = RIG_PROFILES[type];
-  const parentOf = new Map(prof2.joints.map((j) => [j.part, j.parent]));
+  const prof = RIG_PROFILES[type];
+  const parentOf = new Map(prof.joints.map((j) => [j.part, j.parent]));
   const c0 = /* @__PURE__ */ new Map();
-  for (const j of prof2.joints) if (j.c0) c0.set(j.part, j.c0);
-  return { type, root: prof2.root, parentOf, c0, map: { ...prof2.map }, hipHeight: prof2.hipHeight };
+  for (const j of prof.joints) if (j.c0) c0.set(j.part, j.c0);
+  return { type, root: prof.root, parentOf, c0, map: { ...prof.map }, hipHeight: prof.hipHeight };
 }
 var DEFAULT_EASING = "CubicV2";
 var DEFAULT_DIRECTION = "InOut";
@@ -62193,7 +58870,7 @@ function parseSequence(ks, rig) {
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
-    const parts2 = /* @__PURE__ */ new Map();
+    const parts = /* @__PURE__ */ new Map();
     const markers = [];
     const visit2 = (n2) => {
       if (n2.className === "KeyframeMarker") {
@@ -62210,11 +58887,11 @@ function parseSequence(ks, rig) {
         pos2 = mulVec(a, pos2);
       }
       const easing = String(n2.properties?.EasingStyle ?? "Linear");
-      parts2.set(n2.name ?? "", { rot: toAnglesXYZ(m), m, pos: pos2, easing: typeof n2.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n2.properties?.Weight ?? 1) });
+      parts.set(n2.name ?? "", { rot: toAnglesXYZ(m), m, pos: pos2, easing: typeof n2.properties?.EasingStyle === "object" ? "Enum" : easing, weight: Number(n2.properties?.Weight ?? 1) });
       for (const c of n2.children ?? []) visit2(c);
     };
     for (const c of kf.children ?? []) visit2(c);
-    out.push({ t, parts: parts2, markers });
+    out.push({ t, parts, markers });
   }
   return out.sort((a, b) => a.t - b.t);
 }
@@ -63742,7 +60419,7 @@ var INK2 = (description, dark, extra = [], timeline = [], lights = []) => ({
   lights: lights.map((name) => ({ name, color: "accent" })),
   timeline
 });
-var INK_SPLASH = (name, over4 = {}) => ({
+var INK_SPLASH = (name, over3 = {}) => ({
   name,
   generated: "ink",
   burst: 10,
@@ -63766,7 +60443,7 @@ var INK_SPLASH = (name, over4 = {}) => ({
   texture: "spark",
   lightEmission: 0,
   lightInfluence: 0,
-  ...over4
+  ...over3
 });
 var burstAll = (names) => names.map((n2) => ({ t: 0, type: "burst", target: n2 }));
 var easeOut = (x) => 1 - (1 - x) ** 3;
@@ -63969,7 +60646,7 @@ var FLASH = (name, color2, peak, life = 0.12) => ({
   lightEmission: 1,
   zOffset: 0.5
 });
-var STREAKS = (name, burst, speed, over4 = {}) => ({
+var STREAKS = (name, burst, speed, over3 = {}) => ({
   name,
   generated: "dot",
   burst,
@@ -63994,9 +60671,9 @@ var STREAKS = (name, burst, speed, over4 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 5,
-  ...over4
+  ...over3
 });
-var GLINTS = (name, burst, size, over4 = {}) => ({
+var GLINTS = (name, burst, size, over3 = {}) => ({
   name,
   generated: "star",
   burst,
@@ -64016,7 +60693,7 @@ var GLINTS = (name, burst, size, over4 = {}) => ({
   texture: "spark",
   lightEmission: 1,
   drag: 4,
-  ...over4
+  ...over3
 });
 var AURA_BASE = (rate) => [
   {
@@ -65240,7 +61917,7 @@ var VFX_PRESETS = {
     };
   })(),
   "streak-slash": (() => {
-    const sweep3 = (name, at2, spin) => [
+    const sweep2 = (name, at2, spin) => [
       { t: at2, type: "tween", target: name, prop: "Scale", to: 0.85, duration: 0 },
       { t: at2, type: "tween", target: name, prop: "Transparency", to: 0.05, duration: 0.04 },
       { t: at2, type: "spin", target: name, amount: spin, duration: 0.3 },
@@ -65264,8 +61941,8 @@ var VFX_PRESETS = {
       lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14 }],
       timeline: [
         { t: 0, type: "sound", cue: "sword-slash" },
-        ...sweep3("Strokes", 0, -650),
-        ...sweep3("Inner", 0.04, -800),
+        ...sweep2("Strokes", 0, -650),
+        ...sweep2("Inner", 0.04, -800),
         { t: 0.05, type: "burst", target: "Glints" },
         { t: 0.05, type: "burst", target: "Sparks" },
         { t: 0.1, type: "burst", target: "Wake" },
@@ -66584,13 +63261,13 @@ function resolveSpec(spec) {
   if (spec.orient) def.orient = spec.orient;
   if (spec.cullDistance !== void 0) def.cullDistance = spec.cullDistance;
   if (spec.scalability) def.scalability = { ...def.scalability ?? {}, ...spec.scalability };
-  const scale2 = Math.min(20, Math.max(0.05, spec.scale ?? 1));
+  const scale = Math.min(20, Math.max(0.05, spec.scale ?? 1));
   const ctx = {
     palette: { ...def.palette, ...spec.palette ?? {} },
-    scale: scale2,
+    scale,
     intensity: Math.min(4, Math.max(0.1, spec.intensity ?? 1)),
     textures: spec.textures ?? {},
-    size: scaleVec(def.size ?? [1, 1, 1], scale2).map((v) => Math.max(0.05, v)),
+    size: scaleVec(def.size ?? [1, 1, 1], scale).map((v) => Math.max(0.05, v)),
     generated: spec.generated ?? {},
     meshes: spec.meshes ?? {},
     previewMeshes: spec.previewMeshes === true
@@ -66894,7 +63571,7 @@ function analyzeVfxTree(node2) {
 // src/core/vfx-meshes.ts
 import { createHash as createHash5 } from "node:crypto";
 var clamp014 = (x) => Math.min(1, Math.max(0, x));
-var smooth2 = (a, b, x) => {
+var smooth = (a, b, x) => {
   const t = clamp014((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
@@ -66902,11 +63579,11 @@ var add2 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var mul4 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 var cross4 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-var norm5 = (a) => {
+var norm4 = (a) => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-function sweep2(m, steps, at2, bulge) {
+function sweep(m, steps, at2, bulge) {
   const rows = [0, 0.5, 1];
   const grid = [];
   for (let i = 0; i <= steps; i++) {
@@ -66914,7 +63591,7 @@ function sweep2(m, steps, at2, bulge) {
     const { c, across, hw } = at2(s);
     const ahead = at2(Math.min(1, s + 1e-3)).c;
     const behind = at2(Math.max(0, s - 1e-3)).c;
-    const n2 = norm5(cross4(sub3(ahead, behind), across));
+    const n2 = norm4(cross4(sub3(ahead, behind), across));
     grid.push(rows.map((k) => add2(add2(c, mul4(across, (k - 0.5) * 2 * hw)), mul4(n2, (k === 0.5 ? bulge : 0) * hw))));
   }
   for (const side of [1, -1]) {
@@ -66925,7 +63602,7 @@ function sweep2(m, steps, at2, bulge) {
         const du = sub3(grid[Math.min(steps, i + 1)][r], grid[Math.max(0, i - 1)][r]);
         const dv = sub3(grid[i][Math.min(2, r + 1)], grid[i][Math.max(0, r - 1)]);
         m.positions.push(p);
-        m.normals.push(mul4(norm5(cross4(du, dv)), side));
+        m.normals.push(mul4(norm4(cross4(du, dv)), side));
         m.uvs.push([i / steps, rows[r]]);
       }
     }
@@ -66961,15 +63638,15 @@ var GEN_MESHES = {
     build: () => {
       const m = empty();
       const turns = 1.3;
-      sweep2(
+      sweep(
         m,
         120,
         (s) => {
           const th = s * turns * Math.PI * 2;
           const out = [Math.cos(th), 0, Math.sin(th)];
           const r = 0.5 * (0.7 + 0.3 * s) - 0.04;
-          const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth2(0.9, 1, s)) + 4e-3;
-          return { c: add2(mul4(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm5(add2([0, 1, 0], mul4(out, 0.45))), hw };
+          const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth(0.9, 1, s)) + 4e-3;
+          return { c: add2(mul4(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, 0.45))), hw };
         },
         0.18
       );
@@ -66986,15 +63663,15 @@ var GEN_MESHES = {
       const radius = (s) => 0.06 + 0.44 * s ** 1.35;
       for (let j = 0; j < 3; j++) {
         const phase = j * Math.PI * 2 / 3;
-        sweep2(
+        sweep(
           m,
           140,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
             const out = [Math.cos(th), 0, Math.sin(th)];
             const slope = (radius(Math.min(1, s + 1e-3)) - radius(Math.max(0, s - 1e-3))) / (2e-3 * height);
-            const hw = (0.045 + 0.13 * s) * smooth2(0, 0.1, s) * (1 - 0.45 * smooth2(0.9, 1, s)) + 4e-3;
-            return { c: add2(mul4(out, radius(s)), [0, height * s, 0]), across: norm5(add2([0, 1, 0], mul4(out, slope))), hw };
+            const hw = (0.045 + 0.13 * s) * smooth(0, 0.1, s) * (1 - 0.45 * smooth(0.9, 1, s)) + 4e-3;
+            return { c: add2(mul4(out, radius(s)), [0, height * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, slope))), hw };
           },
           0.2
         );
@@ -67008,7 +63685,7 @@ var GEN_MESHES = {
     build: () => {
       const m = empty();
       const span = 80 * Math.PI / 180;
-      sweep2(
+      sweep(
         m,
         96,
         (s) => {
@@ -67035,13 +63712,13 @@ var GEN_MESHES = {
         const turns = 0.45 + 0.35 * rnd();
         const width = 0.035 + 0.035 * rnd();
         const lift = 0.04 * (rnd() - 0.5);
-        sweep2(
+        sweep(
           m,
           56,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
             const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm5(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
+            return { c: add2(mul4(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
           },
           0.15
         );
@@ -67054,13 +63731,13 @@ var GEN_MESHES = {
     origin: "center",
     build: () => {
       const m = empty();
-      sweep2(
+      sweep(
         m,
         96,
         (s) => {
           const th = s * Math.PI * 2;
           const out = [Math.cos(th), 0, Math.sin(th)];
-          return { c: mul4(out, 0.48), across: norm5(add2([0, 1, 0], mul4(out, 0.3))), hw: 0.06 };
+          return { c: mul4(out, 0.48), across: norm4(add2([0, 1, 0], mul4(out, 0.3))), hw: 0.06 };
         },
         0.25
       );
@@ -67079,14 +63756,14 @@ var GEN_MESHES = {
           const th = phase + y * 1.25 * Math.PI * 2;
           return [Math.cos(th) * radius(y), y, Math.sin(th) * radius(y)];
         };
-        sweep2(
+        sweep(
           m,
           90,
           (y) => {
             const p = point(y);
-            const t = norm5(sub3(point(Math.min(1, y + 1e-3)), point(Math.max(0, y - 1e-3))));
-            const n2 = norm5([p[0], 0, p[2]]);
-            return { c: p, across: norm5(cross4(n2, t)), hw: 0.62 * radius(y) * (0.4 + 0.6 * Math.sin(Math.PI * y) ** 0.5) };
+            const t = norm4(sub3(point(Math.min(1, y + 1e-3)), point(Math.max(0, y - 1e-3))));
+            const n2 = norm4([p[0], 0, p[2]]);
+            return { c: p, across: norm4(cross4(n2, t)), hw: 0.62 * radius(y) * (0.4 + 0.6 * Math.sin(Math.PI * y) ** 0.5) };
           },
           0.15
         );
@@ -67106,13 +63783,13 @@ var GEN_MESHES = {
         const start = -Math.PI / 2 - span / 2 + 0.3 * (rnd() - 0.5);
         const width = 0.02 + 0.03 * rnd();
         const y = 0.12 * (rnd() - 0.5);
-        sweep2(
+        sweep(
           m,
           48,
           (s) => {
             const th = start + s * span;
             const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, r), [0, y, 0]), across: norm5(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
+            return { c: add2(mul4(out, r), [0, y, 0]), across: norm4(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
           },
           0.12
         );
@@ -67203,7 +63880,7 @@ function generatedMeshes(manifest) {
 import { createHash as createHash6 } from "node:crypto";
 var FLIPBOOK_GRID = { None: [1, 1], Grid2x2: [2, 2], Grid4x4: [4, 4] };
 var PAD = 6;
-var smooth3 = (e0, e1, x) => {
+var smooth2 = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
@@ -67235,15 +63912,15 @@ function valueNoise(seed) {
   return (x, y, octaves = 3, periodY = 0) => {
     let sum = 0;
     let amp = 1;
-    let norm7 = 0;
+    let norm6 = 0;
     let f = 1;
     for (let o = 0; o < octaves; o++) {
       sum += amp * one(x * f, y * f, periodY > 0 ? periodY * f : 0);
-      norm7 += amp;
+      norm6 += amp;
       amp *= 0.5;
       f *= 2;
     }
-    return sum / norm7;
+    return sum / norm6;
   };
 }
 function sdPolygon(u, v, pts) {
@@ -67377,9 +64054,9 @@ var GEN_TEXTURES = {
       const r = Math.hypot(ru, rv);
       const th = Math.atan2(rv, ru) + Math.PI / 2;
       const edge = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.cos(points * th), 2.5);
-      const core = smooth3(edge + 0.05, edge - 0.03, r);
+      const core = smooth2(edge + 0.05, edge - 0.03, r);
       const glow = 0.4 * Math.exp(-(r * r) / 0.12);
-      return Math.max(core, glow) * smooth3(1, 0.9, r);
+      return Math.max(core, glow) * smooth2(1, 0.9, r);
     }
   },
   dot: {
@@ -67391,7 +64068,7 @@ var GEN_TEXTURES = {
     fallback: "glow",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return Math.max(smooth3(0.74, 0.66, r), 0.25 * smooth3(0.98, 0.7, r));
+      return Math.max(smooth2(0.74, 0.66, r), 0.25 * smooth2(0.98, 0.7, r));
     }
   },
   droplet: {
@@ -67407,9 +64084,9 @@ var GEN_TEXTURES = {
       const r0 = 0.42;
       const cy = -0.28;
       const w = rv < cy ? Math.sqrt(Math.max(0, r0 * r0 - (rv - cy) * (rv - cy))) : r0 * Math.pow(clamp015(1 - (rv - cy) / 0.9), 0.8);
-      return smooth3(w + 0.05, w - 0.04, Math.abs(ru)) * smooth3(-0.78, -0.66, rv) * smooth3(cy + 0.9, cy + 0.74, rv);
+      return smooth2(w + 0.05, w - 0.04, Math.abs(ru)) * smooth2(-0.78, -0.66, rv) * smooth2(cy + 0.9, cy + 0.74, rv);
     },
-    light: (u, v) => 0.8 + 0.2 * smooth3(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
+    light: (u, v) => 0.8 + 0.2 * smooth2(0.3, -0.2, Math.hypot(u + 0.15, v + 0.4))
   },
   ring: {
     description: "A clean ring with soft edges: shockwaves, ripples, pulses (lay it flat with VelocityPerpendicular).",
@@ -67420,7 +64097,7 @@ var GEN_TEXTURES = {
     fallback: "shockwave",
     alpha: (u, v) => {
       const r = Math.hypot(u, v);
-      return smooth3(0.88, 0.8, r) * smooth3(0.58, 0.68, r) + 0.12 * smooth3(0.8, 0.3, r) * smooth3(0.3, 0.6, r);
+      return smooth2(0.88, 0.8, r) * smooth2(0.58, 0.68, r) + 0.12 * smooth2(0.8, 0.3, r) * smooth2(0.3, 0.6, r);
     }
   },
   shard: {
@@ -67439,7 +64116,7 @@ var GEN_TEXTURES = {
         pts.push([Math.cos(a) * r * 0.55, Math.sin(a) * r]);
       }
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
-      return smooth3(0.04, -0.02, sdPolygon(ru, rv, pts));
+      return smooth2(0.04, -0.02, sdPolygon(ru, rv, pts));
     },
     light: (u, v, c) => {
       const [ru, rv] = rot2(u, v, c.rnd(2) * Math.PI);
@@ -67457,13 +64134,13 @@ var GEN_TEXTURES = {
       const s = 0.8 + 0.15 * c.rnd(1);
       const [ru, rv] = rot2(u / s, v / s, (c.rnd(2) - 0.5) * 1.6);
       const w = 0.4 * Math.pow(clamp015(1 - rv * rv), 0.75) * (1 + 0.18 * rv);
-      const body = smooth3(w + 0.04, w - 0.03, Math.abs(ru)) * smooth3(-0.95, -0.85, rv) * smooth3(0.95, 0.85, rv);
-      const stem = smooth3(0.035, 0.015, Math.abs(ru)) * smooth3(-1, -0.92, rv) * smooth3(-0.8, -0.86, rv);
+      const body = smooth2(w + 0.04, w - 0.03, Math.abs(ru)) * smooth2(-0.95, -0.85, rv) * smooth2(0.95, 0.85, rv);
+      const stem = smooth2(0.035, 0.015, Math.abs(ru)) * smooth2(-1, -0.92, rv) * smooth2(-0.8, -0.86, rv);
       return Math.max(body, stem);
     },
     light: (u, v, c) => {
       const [ru] = rot2(u, v, (c.rnd(2) - 0.5) * 1.6);
-      return 0.75 + 0.25 * smooth3(0.012, 0.04, Math.abs(ru));
+      return 0.75 + 0.25 * smooth2(0.012, 0.04, Math.abs(ru));
     }
   },
   "smoke-puff": {
@@ -67481,8 +64158,8 @@ var GEN_TEXTURES = {
       const r = Math.hypot(u, v) / radius;
       const n2 = c.noise(u * 2.8 + 7, v * 2.8 - t * 1.5, 4);
       const density = 1 - 0.18 * t;
-      const body = clamp015((smooth3(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
-      return body * density * smooth3(1, 0.86, Math.hypot(u, v));
+      const body = clamp015((smooth2(1.05, 0.25, r) * (0.55 + 0.75 * n2) - 0.45 * t) * 1.7);
+      return body * density * smooth2(1, 0.86, Math.hypot(u, v));
     },
     light: (u, v, c) => 0.75 + 0.25 * c.noise(u * 3 + 3, v * 3 + 9, 2)
   },
@@ -67502,11 +64179,11 @@ var GEN_TEXTURES = {
       const n2 = c.noise(u * 2.2 + 11, v * 2 - scroll, 3, 4);
       const sway = 0.08 * Math.sin(phase) * h * h;
       const du = 0.34 * (n2 - 0.5) * h * h + sway;
-      const base = Math.pow(smooth3(-0.02, 0.28, h), 0.5);
+      const base = Math.pow(smooth2(-0.02, 0.28, h), 0.5);
       const width = 0.5 * Math.pow(clamp015(1 - h), 0.85) * base * (0.85 + 0.3 * c.noise(u + 5, v * 1.5 - scroll, 2, 4));
-      return smooth3(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth3(0.98, 0.86, v) * smooth3(1.02, 0.9, h);
+      return smooth2(width + 0.07, width - 0.05, Math.abs(u - du)) * smooth2(0.98, 0.86, v) * smooth2(1.02, 0.9, h);
     },
-    light: (u, v) => 0.7 + 0.3 * smooth3(0.6, -0.6, v) * smooth3(0.5, 0, Math.abs(u))
+    light: (u, v) => 0.7 + 0.3 * smooth2(0.6, -0.6, v) * smooth2(0.5, 0, Math.abs(u))
   },
   spike: {
     description: "Four sharp flame spikes with barbs as random variants, pointing up: anime power-up auras, energy flares, spiky fire.",
@@ -67519,9 +64196,9 @@ var GEN_TEXTURES = {
     alpha: (u, v, c) => {
       let d = Infinity;
       for (const t of spikeShape(c).tris) d = Math.min(d, sdPolygon(u, v, t));
-      return Math.max(smooth3(0.025, -0.02, d), 0.3 * smooth3(0.16, 0, d)) * smooth3(-0.97, -0.55, v);
+      return Math.max(smooth2(0.025, -0.02, d), 0.3 * smooth2(0.16, 0, d)) * smooth2(-0.97, -0.55, v);
     },
-    light: (u, v, c) => 0.6 + 0.4 * smooth3(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth3(0.9, 0.2, v)
+    light: (u, v, c) => 0.6 + 0.4 * smooth2(0.1, 0, Math.abs(u - spikeShape(c).axis(v))) * smooth2(0.9, 0.2, v)
   },
   swoosh: {
     description: "A slash blade for a Beam or Trail (stretched along it, tail at Attachment0, head at Attachment1): a hard bright edge, a streaked body thinning to a long tail and a pointed head, and loose speed lines. Bent beams make crescents.",
@@ -67537,14 +64214,14 @@ var GEN_TEXTURES = {
       const d = (edge - v) / Math.max(th, 1e-3);
       const streak = 0.5 + 0.5 * c.noise(t * 3 + 2, v * 16, 2);
       const body = Math.pow(clamp015(1 - d), 0.55) * (0.55 + 0.45 * streak);
-      const rim = smooth3(0.12, 0.02, d);
-      const blade = Math.max(rim, body) * smooth3(edge + 0.03, edge - 0.01, v) * smooth3(-0.02, 0.02, d);
-      const lines = 0.55 * smooth3(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth3(1.4, 1, d) * smooth3(0.95, 1.05, d) * Math.min(1, th * 4);
-      return Math.max(blade, lines) * smooth3(1, 0.94, Math.abs(u));
+      const rim = smooth2(0.12, 0.02, d);
+      const blade = Math.max(rim, body) * smooth2(edge + 0.03, edge - 0.01, v) * smooth2(-0.02, 0.02, d);
+      const lines = 0.55 * smooth2(0.62, 0.8, c.noise(t * 2 + 9, v * 40, 1)) * smooth2(1.4, 1, d) * smooth2(0.95, 1.05, d) * Math.min(1, th * 4);
+      return Math.max(blade, lines) * smooth2(1, 0.94, Math.abs(u));
     },
     light: (u, v) => {
       const th = bladeThickness((u + 1) / 2);
-      return 0.65 + 0.35 * smooth3(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
+      return 0.65 + 0.35 * smooth2(0.2, 0.02, (0.82 - v) / Math.max(th, 1e-3));
     }
   },
   ink: {
@@ -67562,10 +64239,10 @@ var GEN_TEXTURES = {
       const rag = 0.7 + 0.6 * c.noise(m.s * 9 + 3, (u + v) * 4, 2);
       const wm = (0.15 * Math.pow(1 - m.s, 0.8) + 8e-3) * rag;
       const wf = (0.09 * (1 - f.s) + 6e-3) * rag;
-      const dry = smooth3(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
-      const stroke = Math.max(smooth3(wm + 0.02, wm - 0.015, m.d) * dry, smooth3(wf + 0.02, wf - 0.015, f.d));
-      const dots = smooth3(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth3(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
-      return clamp015(Math.max(stroke, dots)) * smooth3(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
+      const dry = smooth2(0.18, 0.32, c.noise(m.s * 14 + 7, (u - v) * 9, 2) + 0.25 * m.s);
+      const stroke = Math.max(smooth2(wm + 0.02, wm - 0.015, m.d) * dry, smooth2(wf + 0.02, wf - 0.015, f.d));
+      const dots = smooth2(0.06, 0.035, Math.hypot(u - main2[24][0] * 0.8 - 0.12, v - 0.75)) + smooth2(0.045, 0.025, Math.hypot(u - main2[20][0] + 0.2, v - 0.55));
+      return clamp015(Math.max(stroke, dots)) * smooth2(1, 0.92, Math.max(Math.abs(u), Math.abs(v)));
     }
   },
   bolt: {
@@ -67577,9 +64254,9 @@ var GEN_TEXTURES = {
     fallback: "spark",
     alpha: (u, v, c) => {
       const d = Math.min(...boltPath(c).map((p) => distToPath(u, v, p)));
-      return Math.max(smooth3(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth3(1, 0.9, Math.hypot(u, v));
+      return Math.max(smooth2(0.035, 0.012, d), 0.45 * Math.exp(-((d / 0.08) ** 2))) * smooth2(1, 0.9, Math.hypot(u, v));
     },
-    light: (u, v, c) => 0.55 + 0.45 * smooth3(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p))))
+    light: (u, v, c) => 0.55 + 0.45 * smooth2(0.03, 0.01, Math.min(...boltPath(c).map((p) => distToPath(u, v, p))))
   }
 };
 var GEN_TEXTURE_NAMES = Object.keys(GEN_TEXTURES);
@@ -67678,7 +64355,7 @@ var mul5 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 var dot2 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 var cross5 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 var len2 = (a) => Math.hypot(a[0], a[1], a[2]);
-var norm6 = (a) => {
+var norm5 = (a) => {
   const l = len2(a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
@@ -67962,7 +64639,7 @@ function flipbookFrame(s, q) {
   const i = s.play === "variants" ? q.k * f.length : s.play === "oneshot" ? q.age / q.life * f.length : q.k * f.length + q.age * (s.fps ?? 20);
   return f[Math.floor(i) % f.length];
 }
-function sample2(s, u, v) {
+function sample(s, u, v) {
   const tab = s instanceof Float32Array ? s : s.a;
   const x = (u + 1) / 2 * SPRITE - 0.5;
   const y = (1 - v) / 2 * SPRITE - 0.5;
@@ -68008,7 +64685,7 @@ function simulate(sys, times, quality, seed) {
   const byName = (n2) => [...sys.emitters, ...sys.ribbons, ...sys.lights, ...sys.shells, ...sys.meshes].filter((x) => x.name === n2);
   const tweens = [];
   const flashes = [];
-  const parts2 = [];
+  const parts = [];
   const out = [];
   let ei = 0;
   let ended = false;
@@ -68027,23 +64704,23 @@ function simulate(sys, times, quality, seed) {
       if (em.onRoot) {
         const [sx, sy, sz] = sys.rootSize;
         const surf = p.ShapeStyle === "Surface";
-        const shape2 = String(p.Shape ?? "Box");
-        if (shape2 === "Cylinder" || shape2 === "Disc") {
+        const shape = String(p.Shape ?? "Box");
+        if (shape === "Cylinder" || shape === "Disc") {
           const a = R() * Math.PI * 2;
           const r = sx / 2 * (surf ? 1 : Math.sqrt(R()));
-          pos2 = add3(pos2, [Math.cos(a) * r, shape2 === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
-        } else if (shape2 === "Sphere") {
-          const d = norm6([R() - 0.5, R() - 0.5, R() - 0.5]);
+          pos2 = add3(pos2, [Math.cos(a) * r, shape === "Disc" ? 0 : (R() - 0.5) * sy, Math.sin(a) * r]);
+        } else if (shape === "Sphere") {
+          const d = norm5([R() - 0.5, R() - 0.5, R() - 0.5]);
           pos2 = add3(pos2, mul5(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
         } else pos2 = add3(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
       let dir = faceDir(em.frame, p.EmissionDirection);
-      const ax1 = norm6(cross5(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-      const ax2 = norm6(cross5(dir, ax1));
+      const ax1 = norm5(cross5(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+      const ax2 = norm5(cross5(dir, ax1));
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
       dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
       if (p.ShapeInOut === "Inward") dir = mul5(dir, -1);
-      parts2.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+      parts.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
@@ -68096,12 +64773,12 @@ function simulate(sys, times, quality, seed) {
       r.pts = r.pts.filter((q) => t - q.t < life);
       if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
     }
-    for (let i = parts2.length - 1; i >= 0; i--) {
-      const q = parts2[i];
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i];
       const ts = num2(q.em.p.TimeScale, 1);
       q.age += dt * ts;
       if (q.age >= q.life) {
-        parts2.splice(i, 1);
+        parts.splice(i, 1);
         continue;
       }
       const acc = vec3(q.em.p.Acceleration);
@@ -68112,7 +64789,7 @@ function simulate(sys, times, quality, seed) {
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
       out.push({
         t: wanted[next],
-        parts: parts2.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
+        parts: parts.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
         ribbons: sys.ribbons.map((r) => ({ r, width0: num2(r.p.Width0, 1), width1: num2(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
         shells: sys.shells.map((s) => ({ s, transparency: num2(s.p.Transparency, 0) })),
@@ -68131,18 +64808,18 @@ function project(c, p) {
 }
 var VIEW_DIR = {
   // From behind the character (it faces -Z), a little above and to the right: the usual player camera.
-  game: norm6([0.45, 0.42, 1]),
-  front: norm6([0.15, 0.25, -1]),
-  side: norm6([1, 0.2, 0.05]),
-  top: norm6([0.05, 1, 0.25])
+  game: norm5([0.45, 0.42, 1]),
+  front: norm5([0.15, 0.25, -1]),
+  side: norm5([1, 0.2, 0.05]),
+  top: norm5([0.05, 1, 0.25])
 };
 function makeCamera(view, target2, radius, size) {
   const fov = 40 * Math.PI / 180;
   const dir = VIEW_DIR[view];
   const dist = Math.max(4, radius * 1.12 / Math.tan(fov / 2));
   const pos2 = add3(target2, mul5(dir, dist));
-  const fwd = norm6(sub4(target2, pos2));
-  const right = norm6(cross5(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
+  const fwd = norm5(sub4(target2, pos2));
+  const right = norm5(cross5(fwd, Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0]));
   const up = cross5(right, fwd);
   return { pos: pos2, fwd, right, up, f: size / 2 / Math.tan(fov / 2), cx: size / 2, cy: size / 2 };
 }
@@ -68228,7 +64905,7 @@ function fillPoly(cv, pts, col, alpha, emission) {
   }
 }
 function drawFigure(cv, cam, ground) {
-  const box2 = (c, h, shade2) => {
+  const box = (c, h, shade2) => {
     const corners = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push([c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]]);
     const faces = [
@@ -68251,7 +64928,7 @@ function drawFigure(cv, cam, ground) {
       const n2 = normals[i];
       const center = add3(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
       if (dot2(n2, sub4(cam.pos, center)) <= 0) return;
-      const lit = 0.55 + 0.45 * Math.max(0, dot2(n2, norm6([0.4, 0.8, 0.3])));
+      const lit = 0.55 + 0.45 * Math.max(0, dot2(n2, norm5([0.4, 0.8, 0.3])));
       const g = shade2 * lit;
       fillPoly(cv, f.map((k) => {
         const p = project(cam, corners[k]);
@@ -68260,12 +64937,12 @@ function drawFigure(cv, cam, ground) {
     });
   };
   const y = ground;
-  box2([-0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
-  box2([0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
-  box2([0, y + 3, 0], [1, 1, 0.5], 0.24);
-  box2([-1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
-  box2([1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
-  box2([0, y + 4.6, 0], [0.55, 0.55, 0.55], 0.26);
+  box([-0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
+  box([0.5, y + 1, 0], [0.48, 1, 0.48], 0.2);
+  box([0, y + 3, 0], [1, 1, 0.5], 0.24);
+  box([-1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
+  box([1.5, y + 3, 0], [0.48, 1, 0.48], 0.21);
+  box([0, y + 4.6, 0], [0.55, 0.55, 0.55], 0.26);
 }
 function drawGlow(cv, p, radius, col, intensity) {
   if (p.z <= 0.1 || radius < 0.5 || intensity <= 0) return;
@@ -68307,11 +64984,11 @@ function drawParticle(cv, cam, q) {
   const orient = p.Orientation;
   let flat;
   if (orient === "VelocityParallel" && len2(q.vel) > 1e-4) {
-    const s2 = project(cam, add3(q.pos, mul5(norm6(q.vel), 0.05)));
+    const s2 = project(cam, add3(q.pos, mul5(norm5(q.vel), 0.05)));
     ang = Math.atan2(s2.x - s.x, -(s2.y - s.y));
   } else if (orient === "VelocityPerpendicular") {
-    const n2 = norm6(len2(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
-    const a1 = norm6(cross5(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
+    const n2 = norm5(len2(q.vel) > 1e-4 ? q.vel : [0, 1, 0]);
+    const a1 = norm5(cross5(n2, Math.abs(n2[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1]));
     const b1 = cross5(n2, a1);
     const pa = project(cam, add3(q.pos, mul5(a1, size / 2)));
     const pb = project(cam, add3(q.pos, mul5(b1, size / 2)));
@@ -68347,7 +65024,7 @@ function drawParticle(cv, cam, q) {
         vv = -ry / (half * sy);
       }
       if (uu < -1 || uu > 1 || vv < -1 || vv > 1) continue;
-      const a = sample2(tab, uu, vv) * alpha * boost;
+      const a = sample(tab, uu, vv) * alpha * boost;
       if (a > 2e-3) blend2(cv, y * cv.w + x, c, Math.min(1, a), emission);
     }
   }
@@ -68392,7 +65069,7 @@ function drawRibbon(cv, pts, emission, tex) {
         const cx = a.x + ex * bt;
         const cy = a.y + ey * bt;
         const side = ex * (py - cy) - ey * (px - cx) < 0 ? -1 : 1;
-        alpha *= sample2(tex, lerp3(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
+        alpha *= sample(tex, lerp3(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
       }
       const col = [lerp3(a.col[0], b.col[0], bt), lerp3(a.col[1], b.col[1], bt), lerp3(a.col[2], b.col[2], bt)];
       blend2(cv, y * cv.w + x, col, alpha, emission);
@@ -68460,21 +65137,21 @@ function drawShell(cv, cam, sh) {
     }
   }
 }
-function meshPoint(m, v, scale2, angle) {
+function meshPoint(m, v, scale, angle) {
   const c = Math.cos(angle);
   const s = Math.sin(angle);
-  const x = v[0] * m.size[0] * scale2;
-  const y = v[1] * m.size[1] * scale2;
-  const z2 = v[2] * m.size[2] * scale2;
+  const x = v[0] * m.size[0] * scale;
+  const y = v[1] * m.size[1] * scale;
+  const z2 = v[2] * m.size[2] * scale;
   const lx = x * c + z2 * s;
   const lz = -x * s + z2 * c;
   return add3(m.pos, add3(add3(mul5(m.frame.right, lx), mul5(m.frame.up, y)), mul5(m.frame.back, lz)));
 }
 function drawMesh(cv, cam, sm) {
-  const { m, scale: scale2, angle } = sm;
+  const { m, scale, angle } = sm;
   const alpha = clamp016(1 - sm.transparency);
-  if (alpha <= 0 || scale2 <= 0) return;
-  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale2, angle));
+  if (alpha <= 0 || scale <= 0) return;
+  const pts = m.mesh.positions.map((v) => meshPoint(m, v, scale, angle));
   const scr = pts.map((p) => project(cam, p));
   const tris = [];
   for (const tri3 of m.mesh.triangles) {
@@ -68484,11 +65161,11 @@ function drawMesh(cv, cam, sm) {
     tris.push({ z: (a.z + b.z + c.z) / 3, i: tri3 });
   }
   tris.sort((p, q) => q.z - p.z);
-  const light = norm6([0.4, 0.8, 0.3]);
+  const light = norm5([0.4, 0.8, 0.3]);
   for (const { i } of tris) {
     const [a, b, c] = i.map((k) => scr[k]);
     const [ua, ub, uc] = i.map((k) => m.mesh.uvs[k]);
-    const n2 = norm6(cross5(sub4(pts[i[1]], pts[i[0]]), sub4(pts[i[2]], pts[i[0]])));
+    const n2 = norm5(cross5(sub4(pts[i[1]], pts[i[0]]), sub4(pts[i[2]], pts[i[0]])));
     const shade2 = 0.72 + 0.28 * Math.abs(dot2(n2, light));
     const col = [m.col[0] * shade2, m.col[1] * shade2, m.col[2] * shade2];
     const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -68508,7 +65185,7 @@ function drawMesh(cv, cam, sm) {
         if (m.tex) {
           const u = w0 * ua[0] + w1 * ub[0] + w2 * uc[0];
           const v = w0 * ua[1] + w1 * ub[1] + w2 * uc[1];
-          k *= sample2(m.tex, u * 2 - 1, v * 2 - 1);
+          k *= sample(m.tex, u * 2 - 1, v * 2 - 1);
         }
         blend2(cv, y * cv.w + x, col, k, 0.5);
       }
@@ -69301,8 +65978,8 @@ function codeFingerprint() {
   fingerprint = hash4.digest("hex");
   return fingerprint;
 }
-function cellKey(parts2, code = codeFingerprint()) {
-  return createHash8("sha256").update(JSON.stringify([code, parts2.name, parts2.finish, parts2.cell, parts2.ink, parts2.colors ?? null])).digest("hex");
+function cellKey(parts, code = codeFingerprint()) {
+  return createHash8("sha256").update(JSON.stringify([code, parts.name, parts.finish, parts.cell, parts.ink, parts.colors ?? null])).digest("hex");
 }
 function atlasRenderKey(plan, code = codeFingerprint()) {
   const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
@@ -69492,7 +66169,7 @@ function parseManifest(text) {
   if (!isPlainObject3(m)) return { error: "it is not a JSON object" };
   if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
   if (typeof m.set !== "string") return { error: "set is missing" };
-  if (!ICON_FINISHES.includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  if (![...ICON_FINISHES, ...LEGACY_ICON_FINISHES].includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
   if (!ICON_CELLS.includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
   if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
   if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
@@ -69605,7 +66282,7 @@ function iconsMode(rootAbs, a) {
     const hints = unknown2.map((n2) => `${n2}${suggestIcon(n2) ? ` (did you mean ${suggestIcon(n2)}?)` : ""}`);
     return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
   }
-  const finish = a.icon_finish ?? current.manifest?.finish ?? "3d";
+  const finish = a.icon_finish ?? "pack";
   if (!ICON_FINISHES.includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!ICON_CELLS.includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);
@@ -70412,16 +67089,16 @@ function streamSeed(seed, part) {
 }
 function normalizeMusicSpec(spec) {
   if (!spec || typeof spec !== "object") throw new Error("music needs {genre, seed, key, mode, bpm, bars}");
-  const profile2 = MUSIC_GENRE_PROFILES[spec.genre];
-  if (!profile2) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
+  const profile = MUSIC_GENRE_PROFILES[spec.genre];
+  if (!profile) throw new Error(`unknown music genre ${JSON.stringify(spec.genre)} (${MUSIC_GENRES.join(", ")})`);
   const seed = Number.isFinite(spec.seed) ? Math.abs(Math.trunc(spec.seed)) >>> 0 : 1;
   const rng2 = mulberry32(streamSeed(seed, "setup"));
   const keyRoll = rng2();
   const bpmRoll = rng2();
-  const key = parseKey(spec.key ?? profile2.keys[Math.floor(keyRoll * profile2.keys.length)]);
-  const mode = spec.mode ?? profile2.mode;
+  const key = parseKey(spec.key ?? profile.keys[Math.floor(keyRoll * profile.keys.length)]);
+  const mode = spec.mode ?? profile.mode;
   if (!MUSIC_MODES[mode]) throw new Error(`unknown mode ${JSON.stringify(mode)} (${Object.keys(MUSIC_MODES).join(", ")})`);
-  const bpm = spec.bpm ?? Math.round(profile2.bpm[0] + bpmRoll * (profile2.bpm[1] - profile2.bpm[0]));
+  const bpm = spec.bpm ?? Math.round(profile.bpm[0] + bpmRoll * (profile.bpm[1] - profile.bpm[0]));
   if (typeof bpm !== "number" || !Number.isFinite(bpm) || bpm < 50 || bpm > 180) throw new Error("bpm must be a number from 50 to 180");
   const bars = spec.bars ?? 8;
   if (!Number.isInteger(bars) || bars < 2 || bars > 16) throw new Error("bars must be a whole number from 2 to 16");
@@ -70446,19 +67123,19 @@ function nearestWithPc(pc, center) {
 }
 function composeMusic(spec) {
   const s = normalizeMusicSpec(spec);
-  const profile2 = MUSIC_GENRE_PROFILES[s.genre];
+  const profile = MUSIC_GENRE_PROFILES[s.genre];
   const intervals = MUSIC_MODES[s.mode];
-  const scale2 = intervals.map((iv) => (s.tonic + iv) % 12);
+  const scale = intervals.map((iv) => (s.tonic + iv) % 12);
   const at2 = (k) => s.tonic + intervals[(k % 7 + 7) % 7] + 12 * Math.floor(k / 7);
   const rngChords = mulberry32(streamSeed(s.seed, "chords"));
   const rngMelody = mulberry32(streamSeed(s.seed, "melody"));
   const rngDrums = mulberry32(streamSeed(s.seed, "drums"));
   const rngFeel = mulberry32(streamSeed(s.seed, "feel"));
-  const progression = profile2.progressions[Math.floor(rngChords() * profile2.progressions.length)];
+  const progression = profile.progressions[Math.floor(rngChords() * profile.progressions.length)];
   const swingAt = (beat) => {
     const frac = beat - Math.floor(beat);
-    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile2.swing * 0.5;
-    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile2.swing * 0.25;
+    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile.swing * 0.5;
+    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile.swing * 0.25;
     return beat;
   };
   const notes = [];
@@ -70466,70 +67143,70 @@ function composeMusic(spec) {
   const chords = [];
   let prevVoicing;
   for (let bar2 = 0; bar2 < s.bars; bar2++) {
-    const degree = progression[Math.floor(bar2 / profile2.chordBars) % progression.length];
-    const tonesPc = [0, 2, 4, ...profile2.sevenths ? [6] : []].map((k) => (at2(degree + k) % 12 + 12) % 12);
+    const degree = progression[Math.floor(bar2 / profile.chordBars) % progression.length];
+    const tonesPc = [0, 2, 4, ...profile.sevenths ? [6] : []].map((k) => (at2(degree + k) % 12 + 12) % 12);
     let best = [];
     let bestCost = Infinity;
     for (let inv = 0; inv < tonesPc.length; inv++) {
       const order = [...tonesPc.slice(inv), ...tonesPc.slice(0, inv)];
       const voicing = [];
-      let cur = nearestWithPc(order[0], profile2.chords.center - 5);
+      let cur = nearestWithPc(order[0], profile.chords.center - 5);
       for (const pc of order) {
         while ((cur % 12 + 12) % 12 !== pc) cur++;
         voicing.push(cur);
         cur++;
       }
       const mean = voicing.reduce((x, y) => x + y, 0) / voicing.length;
-      const move3 = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
-      const cost = Math.abs(mean - profile2.chords.center) * 2 + move3;
+      const move2 = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
+      const cost = Math.abs(mean - profile.chords.center) * 2 + move2;
       if (cost < bestCost) {
         bestCost = cost;
         best = voicing;
       }
     }
     prevVoicing = best;
-    chords.push({ bar: bar2, degree, numeral: numeralFor(intervals, degree, profile2.sevenths), midi: best });
+    chords.push({ bar: bar2, degree, numeral: numeralFor(intervals, degree, profile.sevenths), midi: best });
   }
-  const chordVoice = profile2.chords.voice;
+  const chordVoice = profile.chords.voice;
   for (const ch of chords) {
     const t0 = ch.bar * BEATS_PER_BAR;
-    if (profile2.chords.style === "pad") {
-      if (ch.bar % profile2.chordBars !== 0) continue;
-      const len3 = Math.min(profile2.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
+    if (profile.chords.style === "pad") {
+      if (ch.bar % profile.chordBars !== 0) continue;
+      const len3 = Math.min(profile.chordBars, s.bars - ch.bar) * BEATS_PER_BAR;
       for (const m of ch.midi) notes.push({ t: t0, dur: len3, midi: m, vel: 0.8, voice: chordVoice });
-    } else if (profile2.chords.style === "comp") {
+    } else if (profile.chords.style === "comp") {
       for (const [on, dur, vel] of [
         [0, 2.5, 0.85],
         [2.75, 1.25, 0.65]
       ]) {
         for (const m of ch.midi) notes.push({ t: swingAt(t0 + on), dur, midi: m, vel: vel * (0.92 + rngFeel() * 0.08), voice: chordVoice });
       }
-    } else if (profile2.chords.style === "stabs") {
+    } else if (profile.chords.style === "stabs") {
       for (let k = 0; k < 4; k++) for (const m of ch.midi) notes.push({ t: t0 + k + 0.5, dur: 0.35, midi: m, vel: 0.75, voice: chordVoice });
     } else {
       const tones2 = [...ch.midi, ch.midi[0] + 12];
       for (let k = 0; k < 16; k++) notes.push({ t: t0 + k * 0.25, dur: 0.22, midi: tones2[k % tones2.length], vel: k % 4 === 0 ? 0.85 : 0.65, voice: chordVoice });
     }
   }
-  if (profile2.bass) {
+  if (profile.bass) {
     for (const ch of chords) {
-      const span = profile2.chordBars;
-      if (ch.bar % span !== 0 && profile2.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
-      const root = nearestWithPc((at2(ch.degree) % 12 + 12) % 12, profile2.bass.center);
+      const span = profile.chordBars;
+      if (ch.bar % span !== 0 && profile.bass.pattern.some(([, dur]) => dur > BEATS_PER_BAR)) continue;
+      const root = nearestWithPc((at2(ch.degree) % 12 + 12) % 12, profile.bass.center);
       const fifthPc = (at2(ch.degree + 4) % 12 + 12) % 12;
       const fifth = nearestWithPc(fifthPc, root + 7);
-      for (const [on, dur, role] of profile2.bass.pattern) {
+      for (const [on, dur, role] of profile.bass.pattern) {
         const len3 = Math.min(dur, (s.bars - ch.bar) * BEATS_PER_BAR - on);
         if (len3 <= 0) continue;
-        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len3, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile2.bass.voice });
+        notes.push({ t: swingAt(ch.bar * BEATS_PER_BAR + on), dur: len3, midi: role === "root" ? root : role === "fifth" ? fifth : root + 12, vel: on === 0 ? 0.95 : 0.8, voice: profile.bass.voice });
       }
     }
   }
-  const melodyPcs = profile2.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale2;
-  const [lo, hi] = profile2.melody.range;
+  const melodyPcs = profile.melody.pentatonic ? pentatonicOf(intervals).map((iv) => (s.tonic + iv) % 12) : scale;
+  const [lo, hi] = profile.melody.range;
   const pool = [];
   for (let m = lo; m <= hi; m++) if (melodyPcs.includes(m % 12)) pool.push(m);
-  const rhythms = RHYTHMS[profile2.melody.rhythm];
+  const rhythms = RHYTHMS[profile.melody.rhythm];
   const pickBar = () => rhythms[Math.floor(rngMelody() * rhythms.length)];
   const pickMotif = () => {
     const motif = [pickBar(), pickBar()];
@@ -70586,11 +67263,11 @@ function composeMusic(spec) {
         prevIdx = idx;
         if (letter === "A" && p === 0) phraseA.push(idx);
         k++;
-        notes.push({ t: swingAt(bar2 * BEATS_PER_BAR + on), dur, midi: pool[idx], vel: (strong ? 0.95 : 0.8) * (0.94 + rngMelody() * 0.06), voice: profile2.melody.voice });
+        notes.push({ t: swingAt(bar2 * BEATS_PER_BAR + on), dur, midi: pool[idx], vel: (strong ? 0.95 : 0.8) * (0.94 + rngMelody() * 0.06), voice: profile.melody.voice });
       }
     }
   }
-  for (const lane of profile2.drums ?? []) {
+  for (const lane of profile.drums ?? []) {
     const pattern2 = lane.patterns[Math.floor(rngDrums() * lane.patterns.length)];
     for (let bar2 = 0; bar2 < s.bars; bar2++) {
       for (let step = 0; step < 16; step++) {
@@ -70601,10 +67278,10 @@ function composeMusic(spec) {
       }
     }
   }
-  for (const ex of profile2.extras ?? []) {
+  for (const ex of profile.extras ?? []) {
     for (let bar2 = 0; bar2 + ex.everyBars <= s.bars; bar2 += ex.everyBars) hits.push({ t: bar2 * BEATS_PER_BAR + ex.atBeat, vel: 1, voice: ex.voice });
   }
-  if (profile2.master.crackle) {
+  if (profile.master.crackle) {
     const beats = s.bars * BEATS_PER_BAR;
     const count = Math.round(beats * 60 / s.bpm * 5);
     for (let i = 0; i < count; i++) hits.push({ t: rngFeel() * beats, vel: 0.3 + rngFeel() * 0.7, voice: "crackle" });
@@ -70617,13 +67294,13 @@ function composeMusic(spec) {
     key: s.keyName,
     tonic: s.tonic,
     mode: s.mode,
-    scale: scale2,
+    scale,
     bpm: s.bpm,
     bars: s.bars,
     beatsPerBar: BEATS_PER_BAR,
     seconds: s.bars * BEATS_PER_BAR * 60 / s.bpm,
     chords,
-    melodyVoice: profile2.melody.voice,
+    melodyVoice: profile.melody.voice,
     notes,
     hits
   };
@@ -70740,7 +67417,7 @@ function softLimit(x, ceiling) {
 }
 function renderMusic(spec, opts = {}) {
   const comp = composeMusic(spec);
-  const profile2 = MUSIC_GENRE_PROFILES[comp.genre];
+  const profile = MUSIC_GENRE_PROFILES[comp.genre];
   const fs = opts.sampleRate ?? SAMPLE_RATE;
   const spb = 60 / comp.bpm;
   const n2 = Math.round(comp.seconds * fs);
@@ -70764,8 +67441,8 @@ function renderMusic(spec, opts = {}) {
     }
   }
   let mix2 = buf;
-  if (profile2.master.echo) mix2 = echoWrapped(mix2, Math.round(profile2.master.echo.beats * spb * fs), profile2.master.echo.feedback, profile2.master.echo.mix);
-  if (profile2.master.lowpass) mix2 = filterWrapped(mix2, "lowpass", profile2.master.lowpass, fs);
+  if (profile.master.echo) mix2 = echoWrapped(mix2, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
+  if (profile.master.lowpass) mix2 = filterWrapped(mix2, "lowpass", profile.master.lowpass, fs);
   mix2 = filterWrapped(mix2, "highpass", 30, fs);
   const samples = Float32Array.from(mix2);
   const target2 = opts.lufs ?? DEFAULT_LUFS;
@@ -71511,12 +68188,12 @@ function renderAtlas(spec, previous) {
   const lufs = spec.lufs ?? DEFAULT_LUFS;
   const cues = kitCues(spec).filter(rendered);
   if (!cues.length) throw new Error("no cue in this kit has a recipe or music to render (own asset ids are not rendered)");
-  const parts2 = cues.map((c) => ({ name: c.name, r: renderCue(c, lufs), loop: c.loop }));
+  const parts = cues.map((c) => ({ name: c.name, r: renderCue(c, lufs), loop: c.loop }));
   const fs = SAMPLE_RATE;
   let cursor = ATLAS_PREROLL;
   const regions = {};
   const stats = {};
-  for (const p of parts2) {
+  for (const p of parts) {
     const len3 = p.r.samples.length / fs;
     const st = statOf(p.r, p.loop);
     stats[p.name] = st;
@@ -71525,7 +68202,7 @@ function renderAtlas(spec, previous) {
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
   const mix2 = new Float32Array(total);
-  for (const p of parts2) {
+  for (const p of parts) {
     const at2 = Math.round(regions[p.name].start * fs);
     mix2.set(p.r.samples, at2);
   }
@@ -71551,7 +68228,7 @@ function renderAtlas(spec, previous) {
     } else droppedAsset = previous.asset;
   }
   const files = {};
-  for (const p of parts2) files[p.name] = encodeWav(p.r.samples, fs);
+  for (const p of parts) files[p.name] = encodeWav(p.r.samples, fs);
   return { wav, manifest, files, stats, ...droppedAsset ? { droppedAsset } : {} };
 }
 function normalizeAssetId(id) {
@@ -71577,8 +68254,8 @@ function playableAssets(c, atlas) {
   if (c.native) return [{ id: `rbxasset://sounds/${c.native}` }];
   return [];
 }
-function analyzeSfxKit(cues, stats, kit2 = {}) {
-  const target2 = kit2.lufs ?? DEFAULT_LUFS;
+function analyzeSfxKit(cues, stats, kit = {}) {
+  const target2 = kit.lufs ?? DEFAULT_LUFS;
   const issues = [];
   const add4 = (severity, code, cue, message) => {
     issues.push({ severity, code, cue, message });
@@ -71597,7 +68274,7 @@ function analyzeSfxKit(cues, stats, kit2 = {}) {
       }
     }
     if (c.native && !CLIENT_SOUNDS.includes(c.native)) add4("error", "sfx-unknown-native", c.name, `rbxasset://sounds/${c.native} does not ship with the Roblox client`);
-    if (playableAssets(c, kit2.atlas).length === 0) silent.push(c.name);
+    if (playableAssets(c, kit.atlas).length === 0) silent.push(c.name);
     const st = stats[c.name];
     if (st) {
       if (st.peakDb > -1 + 0.01) add4("error", "sfx-clipping", c.name, `Peak ${st.peakDb.toFixed(2)} dBFS is above the -1 dBFS ceiling; it can clip after Roblox's transcode`);
@@ -71618,11 +68295,11 @@ function analyzeSfxKit(cues, stats, kit2 = {}) {
     }
     if (c.volume > 3) add4("warning", "sfx-hot-volume", c.name, `Volume ${c.volume} is above 3; raise it in the mix (bus) or re-render instead`);
   }
-  if ((kit2.maxVoices ?? 24) > 32) add4("warning", "sfx-voice-budget", "*", `maxVoices ${kit2.maxVoices} is above 32 voices; phones mix fewer sounds well`);
+  if ((kit.maxVoices ?? 24) > 32) add4("warning", "sfx-voice-budget", "*", `maxVoices ${kit.maxVoices} is above 32 voices; phones mix fewer sounds well`);
   const loops = cues.filter((c) => c.loop).length;
   if (loops > 8) add4("warning", "sfx-voice-budget", "*", `${loops} looping cues: keep at most 8 beds and drones in one kit`);
-  if ((kit2.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add4("error", "sfx-import-limits", "*", `The atlas lasts ${kit2.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
-  if ((kit2.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add4("error", "sfx-import-limits", "*", `The atlas is ${(kit2.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
+  if ((kit.atlasSeconds ?? 0) > IMPORT_LIMITS.seconds) add4("error", "sfx-import-limits", "*", `The atlas lasts ${kit.atlasSeconds} s; Roblox imports audio shorter than 7 minutes: split the kit`);
+  if ((kit.atlasBytes ?? 0) > IMPORT_LIMITS.bytes) add4("error", "sfx-import-limits", "*", `The atlas is ${(kit.atlasBytes / 1048576).toFixed(1)} MB; Roblox imports audio under 20 MB: split the kit`);
   if (silent.length) add4("warning", "sfx-asset-missing", silent.join(", "), `Silent until the sound atlas id is recorded (render, upload once, record): ${silent.join(", ")}`);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.filter((i) => i.severity === "warning" && i.code !== "sfx-asset-missing").length;
@@ -71854,10 +68531,10 @@ async function sfxBuild(ctx, a) {
     writeFileSync10(manifestFile, prettyJson(recorded));
     return ok(`Recorded ${recorded.asset} in ${rel2(rootAbs, manifestFile)}; sfx_build write=true now plays every rendered cue from the atlas.`, { asset: recorded.asset, manifest: rel2(rootAbs, manifestFile), next: ["sfx_build write=true", "studio_push (dry run, then confirm)"] });
   }
-  const kit2 = kitFromArgs(a) ?? previous?.kit;
-  if (!kit2) return fail("Give pack and/or cues (see sfx_build mode=presets), or render a kit first.");
+  const kit = kitFromArgs(a) ?? previous?.kit;
+  if (!kit) return fail("Give pack and/or cues (see sfx_build mode=presets), or render a kit first.");
   if (mode === "render") {
-    const res2 = renderAtlas(kit2, previous);
+    const res2 = renderAtlas(kit, previous);
     const summary = { cues: Object.keys(res2.manifest.cues).length, seconds: res2.manifest.seconds, mb: Math.round(res2.manifest.bytes / 1048576 * 100) / 100, regions: res2.manifest.cues, ...res2.droppedAsset ? { dropped_asset: res2.droppedAsset } : {} };
     if (!a.write) return ok(`Dry run sound atlas: ${summary.cues} cue(s), ${summary.seconds} s, ${summary.mb} MB.`, { dry_run: true, ...summary });
     if (existsSync14(atlasFile) && !previous) return fail(`${rel2(rootAbs, atlasFile)} exists and was not written by sfx_build; pick another assets_dir.`);
@@ -71885,7 +68562,7 @@ async function sfxBuild(ctx, a) {
       ...res2.droppedAsset ? { note: `The atlas changed, so ${res2.droppedAsset} no longer matches it: upload the new file and record its id.` } : {}
     });
   }
-  const res = compileSfxKit(kit2, previous);
+  const res = compileSfxKit(kit, previous);
   const cues = res.cues.map((c) => ({
     name: c.name,
     category: c.category,
@@ -73326,9 +70003,9 @@ function registerTools(server, ctx) {
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
         icon_set: external_exports.string().optional().describe("Icon atlas name under assets/ui/icons (default icons); build reads it, mode=icons writes it."),
         icons: external_exports.array(external_exports.string()).optional().describe("mode=icons: icon names to render (default the 64 core icons; name extended ones to add them)."),
-        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: 3d (default: thick, lit from the top left, glints, navy outline), chunky (outline + drop shadow), outlined, shaded, flat, sticker, silhouette, duotone, render (offline 3D render of modelled objects: studio light, materials, no outline; slower), pack (the owner's icon pack style; slower). Rendering again keeps the finish recorded in the atlas manifest unless given."),
+        icon_finish: external_exports.enum(ICON_FINISHES).optional().describe("mode=icons: pack, the only finish (thick navy outline, faceted bevels, sheen, glints)."),
         icon_cell: external_exports.union([external_exports.literal(ICON_CELLS[0]), external_exports.literal(ICON_CELLS[1]), external_exports.literal(ICON_CELLS[2])]).optional().describe("mode=icons: atlas cell size in px (default 128, or the one recorded in the atlas manifest)."),
-        icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons and of all icons in silhouette/duotone (default #FFFFFF, tintable by ImageColor3)."),
+        icon_ink: external_exports.string().optional().describe("mode=icons: #RRGGBB of system icons the pack does not draw (default #FFFFFF, tintable by ImageColor3)."),
         icon_colors: external_exports.record(external_exports.string(), external_exports.record(external_exports.string(), external_exports.string())).optional().describe(`mode=icons: per-icon role colours, e.g. {"coin":{"base":"#FFB703","accent":"#9A5E12"}} (roles base, accent, shade, light); replaces the set for this render, {} clears. Both default to assets/ui/style.json icon_palette, then the manifest's recorded palette.`),
         atlas_image: external_exports.string().optional().describe("mode=icons: asset id of the uploaded atlas PNG, recorded in its manifest (write=true)."),
         design_action: external_exports.enum(["validate", "compile", "preview", "inspect"]).optional().describe("mode=design: validate (default; QA of every mode), compile (screens + controllers), preview (offline HTML), inspect."),

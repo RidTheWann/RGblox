@@ -270,33 +270,29 @@ format (`.model.json` or Luau builder) used.
 3. Upload the PNG with Roblox's `upload_image` (the guard asks: the upload is permanent), then have Claude record the
    id (`atlas_image`, `write: true`). Rebuild the GUI and push. Expected: each icon is one `ImageLabel` showing the
    right cell, sharp at phone and desktop sizes, with no neighbouring cell bleeding in; one-colour icons take the
-   colour of the text beside them and keep their light and dark sides; at phone size the walls and glints still read
+   colour of the text beside them and keep their light and dark sides; at phone size the slab and glints still read
    (not muddy); no `icon-atlas-missing` warning.
 4. Record whether buttons with a leading icon keep their label beside the icon at all three sizes (`UIFlexItem`),
    in the default theme and in a glossy theme such as `glam`, and on a 9-slice button (its text is a `Label` child);
    and whether the gear's hole on a glossy icon-only button matches the button colour behind it.
-5. Render the atlas again with `icon_finish: "render"` (`write: true`; it takes several seconds), upload the new PNG
-   and record its id as in 3. Expected: content icons are small 3D objects seen from above and a little to the right,
-   lit from the top left, with soft shading, no outline and nothing cut off at cell edges; system icons are grey
-   bevelled shapes that take the text colour. Record whether the icons read at phone size against a light and a dark
-   panel, and whether the bevels of small system icons look muddy. Also record: the potion reads as coloured liquid in
-   tinted glass (not a pale flask), and the sword's blade is broad enough to read at phone size and points to the
-   upper right, as in the other finishes (ADR-024).
+5. In the atlas from 3, look at `cart`, `play`, `pause`, `refresh` and `swap` on a light and a dark panel (ADR-047).
+   Expected: the cart is red with light stripes, play is white like pause, and refresh and swap each have a red top
+   arrow and a white bottom arrow that read apart at phone size.
 6. Render an atlas of extended icons (`icons`: `apple`, `axe`, `piggy-bank`, `castle`, `fish`, `unlock`, `chat` and a
    few core ones; `write: true`), upload it and record its id as in 3. Use the icons in a shop and a HUD. Expected:
-   each reads as its object at phone size in `3d` and `render`; the banana, bow and wand lean to the top left; a
+   each reads as its object at phone size in the `pack` finish; the banana, bow and wand lean to the top left; a
    plain `mode: "icons"` render still holds only the 64 core icons. Record any icon that reads as something else
    (ADR-034).
 7. Render a second atlas of stage-2 extended icons at `icon_cell` 96 (`icons`: `undo`, `calendar`, `compass`, `safe`,
    `ice`, `paint-brush`, `anchor`, `teddy`, `ghost`, `dna`, `portal`, `basketball`; `write: true`), upload it and use
-   the icons in a shop and a HUD. Expected: each reads as its object at phone size in `3d` and `render`; the anchor
+   the icons in a shop and a HUD. Expected: each reads as its object at phone size in the `pack` finish; the anchor
    stays visible on a mid-grey panel; the paint brush points to the top left. Record any icon that reads as something
    else (ADR-034).
 8. Render the whole set at `icon_cell` 64 (`icons`: all 246 names from the dry run; `write: true`), upload it and
    use stage-3 to stage-5 icons in a shop, a HUD and a settings screen (`caret-down`, `back`, `skip-next`, `users`,
    `token`, `backpack`, `lucky-block`, `chess-knight`, `avatar`, `rebirth`, `net`, `ruby`, `topaz`, `kettlebell`,
-   `satellite-dish`, `galaxy`). Expected: one 1024 px sheet; each reads as its object at phone size in `3d` and
-   `render`; the net reads as a bug net, not a strainer; the topaz reads as a gem, not a drop. Record any icon that
+   `satellite-dish`, `galaxy`). Expected: one 1024 px sheet; each reads as its object at phone size in the
+   `pack` finish; the net reads as a bug net, not a strainer; the topaz reads as a gem, not a drop. Record any icon that
    reads as something else (ADR-034).
 
 ## 16. GUI styles and palettes
@@ -489,7 +485,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
 | 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
-| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `render` finish) | | | | | |
+| 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `pack` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |
 | 18 | Sound kit and atlas (regions, client-sound fallback, seamless music loop, buses) | | | | | |

@@ -67,8 +67,8 @@ by `tools/icon-pack/export_rgblox.py`. No font file is shipped.
 - Published algorithms reimplemented from their descriptions: two-operator FM synthesis (Chowning, 1973), plucked
   strings (Karplus and Strong, 1983), PolyBLEP band-limited edges, Voss-McCartney pink noise, the mulberry32 generator,
   FNV-1a hashing and the murmur3 finalizer (both public domain), and free-free bar mode ratios for bells (ADR-014/016).
-- Published rendering methods reimplemented from their descriptions for the `render` icon finish
-  (`packages/mcp-server/src/core/icon-render.ts`, `sdf3.ts`, ADR-019): sphere tracing of signed distances (Hart,
+- Published rendering methods reimplemented from their descriptions for the offline 3D renderer that draws
+  `model_build` previews (`packages/mcp-server/src/core/icon-render.ts`, `sdf3.ts`, ADR-019): sphere tracing of signed distances (Hart,
   1996), the GGX microfacet distribution (Walter et al., 2007) with Schlick's Fresnel approximation (1994), the
   widely published curve fit of the ACES filmic tone curve (Krzysztof Narkowicz), and soft shadows and ambient
   occlusion estimated from the distance field, as described in Inigo Quilez's articles.
@@ -94,7 +94,7 @@ with Roblox Studio and the client, not with RGblox.
 | Oklab colour space (Björn Ottosson, 2020) | reference code described as public domain (Wikipedia, `oklab` npm package); article not reachable from the sandbox | Published Oklab matrices reimplemented for OKLCH palettes and gamut mapping (`src/core/color.ts`, ADR-013) |
 | Owner-supplied reference images of a game icon pack (source not given) | unknown (style only; nothing traced or copied) | Chunky finish: thick dark outline, hard drop shadow, two-tone shading, white and black silhouettes (ADR-013) |
 | Owner-supplied reference sheet of Roblox item icons (source not given) | unknown (style only; nothing traced or copied) | 3D finish: objects seen from the top left with thin walls, two-step cel tones, white glints and four-point sparkles, a navy outline (ADR-013) |
-| Inigo Quilez, "2D distance functions" and "Smooth minimum" (iquilezles.org/articles/distfunctions2d, /articles/smin) | articles (formulas only; no code copied) | The rounded-box distance, distances to a polygon's edges and the polynomial smooth minimum, reimplemented for the 3D finish's height field (`src/core/icon-3d.ts`, ADR-013); polygons are signed by winding number instead, like RGblox's rasterizer |
+| Inigo Quilez, "Smooth minimum" (iquilezles.org/articles/smin) | article (formula only; no code copied) | The polynomial smooth minimum, reimplemented in `src/core/sdf3.ts` (ADR-019). The 2D distance functions taken from the same author for the `3d` icon finish left with that finish in 0.7.0 (ADR-047) |
 | sfxr (Tomas Pettersson, 2007) | MIT | A small parameter set (slide, envelope, filter, arpeggio) for game sound recipes (ADR-014) |
 | libebur128 (Jan Kokemüller) | MIT | BS.1770 K-weighting constants and gating steps, as numbers (ADR-014) |
 | Paid generator services (for example ForgeGUI's generation tools) | proprietary (method only, observed from their tool list) | Prompt to structured spec, generate, check, retry: RGblox's offline music and texture generators (ADR-016) |

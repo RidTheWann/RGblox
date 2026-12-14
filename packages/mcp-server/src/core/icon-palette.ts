@@ -1,11 +1,10 @@
 import { isPlainObject } from "../util/json.ts";
 import type { IconFinish } from "./icon-atlas.ts";
-import { ICON_MODELS } from "./icon-models.ts";
 import { hasPackDesign } from "./icon-pack.ts";
 import { ICONS, isIconName, type IconColors } from "./icons.ts";
 
-// Icon palette (ADR-022): the colours an icon atlas is rendered with. `ink` paints system icons (and every icon in the
-// silhouette and duotone finishes); `colors` sets content icons' four roles, per icon. Values are #RRGGBB, upper case,
+// Icon palette (ADR-022): the colours an icon atlas is rendered with. `ink` paints system icons the pack does not draw;
+// `colors` sets the four roles of icons drawn from RGblox's drawings, per icon. Values are #RRGGBB, upper case,
 // so the same palette always writes the same manifest. Which finish reads which colour is answered here, from the
 // renderers' own rules, so an override that cannot change the image is reported instead of silently dropped.
 
@@ -86,71 +85,29 @@ export function parseIconPalette(raw: unknown, where: string, suggest?: (name: s
   return { palette };
 }
 
-/** Roles a hand-built model reads, recorded by building it once with a colour table that notes each read. */
-const modelRoles = new Map<string, ReadonlySet<IconColorRole>>();
-function rolesOfModel(name: string): ReadonlySet<IconColorRole> | undefined {
-  const build = ICON_MODELS[name];
-  const defaults = ICONS[name]?.colors;
-  if (!build || !defaults) return undefined;
-  let used = modelRoles.get(name);
-  if (!used) {
-    const seen = new Set<IconColorRole>();
-    const isRole = (key: string | symbol): key is IconColorRole => typeof key === "string" && (ICON_ROLES as readonly string[]).includes(key);
-    build(
-      new Proxy(
-        { ...defaults },
-        {
-          get(target, key, receiver) {
-            if (isRole(key)) seen.add(key);
-            return Reflect.get(target, key, receiver);
-          },
-        },
-      ),
-    );
-    used = seen;
-    modelRoles.set(name, used);
-  }
-  return used;
-}
-
 /**
- * The colour roles that can change an icon's cell in a finish. Silhouette and duotone draw from the ink alone; system
- * icons take one colour (`base`, else the ink); the 3d and render finishes leave out shading layers (their light does
- * that); hand-built render models read whichever roles their materials use. In the pack finish, an icon the pack draws
- * keeps the pack's own colours (no role), and every other icon reads all its roles.
+ * The colour roles that can change an icon's cell in the pack finish (ADR-042): an icon the pack draws keeps the
+ * pack's own colours (no role), a system icon takes one colour (`base`, else the ink), and every other icon reads all
+ * its roles.
  */
-export function iconRolesUsed(name: string, finish: IconFinish): ReadonlySet<IconColorRole> {
+export function iconRolesUsed(name: string, _finish: IconFinish): ReadonlySet<IconColorRole> {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
-  if (finish === "silhouette" || finish === "duotone") return new Set();
-  if (finish === "pack" && hasPackDesign(name)) return new Set();
+  if (hasPackDesign(name)) return new Set();
   if (def.kind === "system") return new Set(["base"]);
-  if (finish === "render") {
-    const model = rolesOfModel(name);
-    if (model) return model;
-  }
-  const form = finish === "3d" || finish === "render";
   const used = new Set<IconColorRole>();
-  for (const l of def.raster ?? def.layers) {
-    if (l.role === "knock" || (form && l.tone)) continue;
-    used.add(l.role);
-  }
+  for (const l of def.raster ?? def.layers) if (l.role !== "knock") used.add(l.role);
   return used;
 }
 
 /**
- * Whether the ink can change an icon's cell in a finish: always in silhouette and duotone; for system icons unless a
- * `base` colour replaces it, though the 3d, outlined, chunky and sticker rims still pick dark or white by the ink. The pack
- * finish's outline is always navy, and the icons the pack draws keep their own colours.
+ * Whether the ink can change an icon's cell: only for a system icon the pack does not draw and that has no `base`
+ * colour. The pack's outline is always navy, and the icons the pack draws keep their own colours.
  */
-export function iconUsesInk(name: string, finish: IconFinish, colors?: Partial<IconColors>): boolean {
+export function iconUsesInk(name: string, _finish: IconFinish, colors?: Partial<IconColors>): boolean {
   const def = ICONS[name];
   if (!def) throw new Error(`unknown icon: ${name}`);
-  if (finish === "silhouette" || finish === "duotone") return true;
-  if (finish === "pack") return def.kind === "system" && !hasPackDesign(name) && colors?.base === undefined;
-  if (def.kind !== "system") return false;
-  if (colors?.base === undefined) return true;
-  return finish === "3d" || finish === "outlined" || finish === "chunky" || finish === "sticker";
+  return def.kind === "system" && !hasPackDesign(name) && colors?.base === undefined;
 }
 
 /** One line per palette value that cannot change this render, saying why; empty when every value counts. */
@@ -166,11 +123,9 @@ export function paletteNotes(palette: IconPalette, icons: readonly string[], fin
     const idle = ICON_ROLES.filter((r) => roles[r] !== undefined && !used.has(r));
     if (idle.length === 0) continue;
     const why =
-      finish === "silhouette" || finish === "duotone"
-        ? `the ${finish} finish draws every icon in the ink`
-        : finish === "pack" && used.size === 0
-          ? `the pack finish draws ${name} in the pack's own colours`
-          : ICONS[name]!.kind === "system"
+      used.size === 0
+        ? `the ${finish} finish draws ${name} in the pack's own colours`
+        : ICONS[name]!.kind === "system"
           ? "system icons take one colour (base, else the ink)"
           : `in the ${finish} finish ${name} uses ${ICON_ROLES.filter((r) => used.has(r)).join(", ")}`;
     notes.push(`colors.${name}: ${idle.join(", ")} ${idle.length === 1 ? "has" : "have"} no effect: ${why}`);
