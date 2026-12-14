@@ -56,6 +56,7 @@ not Studio's behaviour.
 | Fewer repeated attempts at invented API names in a model session | unverified (no eval run) | ADR-044 |
 | Builder dry runs report generated Luau as line counts, never its source; written files unchanged (ADR-045) | verified-headless | `tests/token-budget.test.ts` ("dry runs report the length"), `tests/bundle.test.ts`, `tests/eval-mocks.test.ts`, `scripts/token-bench.mjs` |
 | Models do as well with ADR-043 to ADR-045 as without (trigger and outcome evals, before and after arms) | unverified (eval run waits for the owner's budget) | ADR-045 |
+| Release notes and the `CHANGELOG.md` date from a pushed `v*` tag (ADR-046) | verified-headless for `scripts/changelog.mjs`; the GitHub workflow is unverified until the first tag | `tests/changelog.test.ts`, ADR-046 |
 | Prompt reminder (ADR-043): in a game folder every Claude Code prompt carries one "RGblox reminder" line restating the rules (whole request, builders first, dry run, never publish, no emoji, paid generation approval, grade A with critics, report what is unverified); nothing outside a game folder or for Antigravity, whose rule 10 says the same; fails open | verified-headless | `tests/unit.test.ts` ("reminds of RGblox's rules"), `tests/bundle.test.ts` |
 | Prompt reminder changes what a model does over a long session | unverified (no trigger or outcome eval run with it) | ADR-043 |
 | PreToolUse guard decisions | verified-headless | `tests/unit.test.ts`, `tests/bundle.test.ts` |

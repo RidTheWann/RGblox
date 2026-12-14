@@ -6,6 +6,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Release notes when a tag is pushed** ([ADR-046](docs/adr/ADR-046-changelog-on-tag.md)): pushing a `v*` tag runs
+  `.github/workflows/release.yml`. It creates the GitHub release with the version's `CHANGELOG.md` section (or its
+  `Unreleased` entries), links pointed at the tag, the commits since the previous tag and a compare link. If
+  `Unreleased` was not dated yet, it opens a pull request that dates it as the version (`scripts/changelog.mjs`).
+  Run by hand, it fills an existing release whose notes are empty, such as `v0.6.0`. It never creates tags.
+
 - **Dry runs without generated source** ([ADR-045](docs/adr/ADR-045-dry-runs-without-generated-source.md)): a
   builder's dry run reports how long the Luau it would write is (`luau_lines`, `controller_lines`, `terrain_lines`,
   `lighting_lines`, `config_lines`, `driver_lines`) instead of returning the source, as `sfx_build` already did.
