@@ -26,9 +26,9 @@
     "custom-gui": {
       "calls": 2,
       "written_bytes": 1769,
-      "read_bytes": 17861,
+      "read_bytes": 3691,
       "image_tokens_estimate": 0,
-      "context_bytes": 196816
+      "context_bytes": 168476
     },
     "model": {
       "calls": 2,
@@ -40,9 +40,9 @@
     "world": {
       "calls": 2,
       "written_bytes": 117,
-      "read_bytes": 6267,
+      "read_bytes": 1417,
       "image_tokens_estimate": 0,
-      "context_bytes": 172631
+      "context_bytes": 162931
     },
     "animation": {
       "calls": 2,
@@ -75,9 +75,9 @@
     "verify": {
       "calls": 1,
       "written_bytes": 2,
-      "read_bytes": 807,
+      "read_bytes": 573,
       "image_tokens_estimate": 0,
-      "context_bytes": 107827
+      "context_bytes": 107593
     },
     "inspect": {
       "calls": 2,
@@ -131,9 +131,9 @@
     "lane-world-usual": {
       "calls": 4,
       "written_bytes": 254,
-      "read_bytes": 17199,
+      "read_bytes": 9935,
       "image_tokens_estimate": 0,
-      "context_bytes": 315144
+      "context_bytes": 300616
     },
     "lane-world-fast": {
       "calls": 2,

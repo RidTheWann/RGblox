@@ -237,7 +237,7 @@ describe("fast-lane eval mocks are the real builders' answers on the fixture", (
     ["ui", "gui_build", { template: "shop", theme: "fantasy" }, ["write", "dry"]],
     ["fx", "vfx_build", { preset: "fireball" }, ["write", "dry", "preview"]],
     ["anim", "anim_build", { pack: "brawler" }, ["write", "dry"]],
-    ["world", "world_build", { biome: "snowy-peaks", lighting: "arctic-crisp", emit_terrain: true, emit_lighting_script: true }, ["write"]],
+    ["world", "world_build", { biome: "snowy-peaks", lighting: "arctic-crisp", emit_terrain: true, emit_lighting_script: true }, ["write", "dry"]],
   ];
   for (const [lane, tool, recipe, order] of cases) {
     it(`outcome-token-saver-fast-${lane}: ${tool}`, async () => {
@@ -249,18 +249,8 @@ describe("fast-lane eval mocks are the real builders' answers on the fixture", (
       const real: Record<string, string> = { dry: await text(recipe), write: await text({ ...recipe, write: true }) };
       if (order.includes("preview")) real.preview = await text({ ...recipe, mode: "preview" });
       const rel = `outcome-token-saver-fast-${lane}/mocks/rgblox/${tool}.md`;
+      // Every answer, the world's dry run included, is the real one: dry runs report script lengths (ADR-045).
       assert.deepEqual(exactAnswers(rel), order.map((k) => real[k]), `regenerate ${rel} from ${tool} on the fixture`);
-      if (lane === "world") {
-        // The dry run's scripts are shortened in the mock; the rest is the real answer.
-        const lines = readFileSync(join(evals, rel), "utf8").split("\n");
-        const i = lines.findIndex((l) => l.includes("(a dry run)"));
-        const mockDry = split(`${lines[i + 1]}\n${lines[i + 2]}`);
-        const realDry = split(real.dry!);
-        assert.equal(mockDry.summary, realDry.summary);
-        const strip = (d: Record<string, unknown>) => Object.fromEntries(Object.entries(d).filter(([k]) => k !== "terrain_luau" && k !== "lighting_luau"));
-        assert.deepEqual(strip(mockDry.data), strip(realDry.data));
-        assert.deepEqual(Object.keys(mockDry.data), Object.keys(realDry.data));
-      }
     });
   }
 });

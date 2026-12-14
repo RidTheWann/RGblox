@@ -166,7 +166,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     const sfxNeeded = [...new Set(items.filter((x) => x.startsWith("sfx:")).map((x) => x.slice(4).split("@")[0]!))].filter(Boolean);
     const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states as object), actions: Object.keys((g.config.actions as object | undefined) ?? {}), markers: g.markers, vfx_needed: vfxNeeded, ...(sfxNeeded.length ? { sfx_needed: sfxNeeded } : {}), notes: paths.notes };
     if (!a.write) {
-      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
+      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config_lines: g.configLuau.split("\n").length, driver_lines: g.driverLuau.split("\n").length });
     }
     const driverOut = resolve(rootAbs, `src/client/${g.name}Animate.client.luau`);
     if (!driverOut.startsWith(rootAbs + sep)) return fail("driver path escapes the project");
@@ -200,7 +200,7 @@ export async function animBuild(ctx: ToolContext, a: Record<string, unknown>): P
     const outRel = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
     const out = inside(rootAbs, outRel, ".luau");
     if (!out) return fail("output must be a .luau path inside the project");
-    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
+    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver_lines: ik.driverLuau.split("\n").length, notes: paths.notes });
     if (!ownedBy(out, "--!strict\n-- RGblox IK driver")) return fail(`${outRel} exists and was not written by anim_build; pick another output.`);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, ik.driverLuau);
@@ -590,7 +590,7 @@ export async function vfxBuild(ctx: ToolContext, a: Record<string, unknown>): Pr
       project_mode: p.mode,
       qa,
       ...meshNote(pendingMeshes),
-      ...(single ? (fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : {}) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
+      ...(single ? (fmt === "luau" ? { luau_lines: emitLuauBuilder(model, `RGblox VFX builder: ${name}`).split("\n").length } : {}) : { note: "Bundle models omitted to save tokens; write=true writes them." }),
     });
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);

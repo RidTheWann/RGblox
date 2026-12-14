@@ -692,7 +692,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           project_mode: p.mode,
           qa: res.qa,
           ...meshInfo,
-          ...(luauCode ? { luau: luauCode } : {}),
+          ...(luauCode ? { luau_lines: luauCode.split("\n").length } : {}),
         });
       }
       const outRel =
@@ -806,7 +806,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           theme: res.theme,
           qa: res.qa,
           ...(luauLines ? { luau_lines: luauLines } : {}),
-          ...(res.controller ? { controller: res.controller } : {}),
+          ...(res.controller ? { controller_lines: res.controller.split("\n").length } : {}),
         });
       }
       const emoji = res.qa.issues.filter((i) => i.code === "emoji-text");
@@ -893,7 +893,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
             mood: rig.mood,
             lighting_props: rig.lightingProps,
             children: rig.children,
-            luau: rig.luauApplier,
+            luau_lines: rig.luauApplier.split("\n").length,
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim()
@@ -939,9 +939,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
           lighting_mood: res.lightingMood,
           lighting_props: res.lightingRig.lightingProps,
           qa: res.qa,
-          ...(luauCode ? { luau: luauCode } : {}),
-          ...(res.terrainScript ? { terrain_luau: res.terrainScript } : {}),
-          ...(rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}),
+          ...(luauCode ? { luau_lines: luauCode.split("\n").length } : {}),
+          ...(res.terrainScript ? { terrain_lines: res.terrainScript.split("\n").length } : {}),
+          ...(rawBp.emitLightingScript ? { lighting_lines: res.lightingRig.luauApplier.split("\n").length } : {}),
         });
       }
 

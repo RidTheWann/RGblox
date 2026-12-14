@@ -756,7 +756,8 @@ describe("motion tools", () => {
       const dry = await vfxBuild(ctx, { preset: "mutation-aura", variant: "rainbow" });
       assert.match(text(dry), /Dry run VFX MutationAuraRainbow \(model\.json\): 1 system\(s\), lowest QA 100\/100/);
       const luau = await vfxBuild(ctx, { preset: "slash-arc", format: "luau" });
-      assert.match(text(luau), /--!strict/);
+      assert.match(text(luau), /"luau_lines":\d+/);
+      assert.doesNotMatch(text(luau), /--!strict\\n/, "a dry run reports the builder's length, not its source (ADR-045)");
       const wrote = await vfxBuild(ctx, { bundle: ["hit-spark", "slap-impact", "mutation-aura:gold"], write: true });
       assert.match(text(wrote), /Wrote src\/shared\/VFX\/VFX\.model\.json \(3 system\(s\), lowest QA 100\/100, model\.json\) and src\/shared\/RGblox\/VfxPlayer\.luau \(written\)/);
       assert.match(text(wrote), /"library":"game\.ReplicatedStorage\.Shared\.VFX"/);

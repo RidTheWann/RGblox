@@ -8,7 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { leanSchema } from "../src/server.ts";
 import { which } from "../src/util/exec.ts";
-import { fixtures, luneBin, pkgRoot } from "./helpers.ts";
+import { cleanup, copyFixture, fixtures, luneBin, parseResult, pkgRoot, toolCaller } from "./helpers.ts";
 
 // ADR-036: what RGblox puts in a model's context must not grow by accident. The budget holds the figures
 // scripts/token-bench.mjs measured; raise one only on purpose (`--budget`), with the reason in the commit.
@@ -125,6 +125,33 @@ describe("token budget (ADR-036)", () => {
     const text = JSON.stringify(tools);
     for (const key of ['"$schema"', '"propertyNames":{"type":"string"}', '"additionalProperties":{}', String(Number.MAX_SAFE_INTEGER)]) assert.ok(!text.includes(key), key);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
+  });
+
+  it("dry runs report the length of the Luau they would write, never its source (ADR-045)", async () => {
+    const dir = copyFixture("native-basic");
+    try {
+      const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no studio"); } });
+      const cases: Array<[string, Record<string, unknown>, string[]]> = [
+        ["model_build", { template: "obby-stage", format: "luau" }, ["luau_lines"]],
+        ["gui_build", { template: "shop", format: "luau", emit_controller: true }, ["luau_lines", "controller_lines"]],
+        ["world_build", { biome: "snowy-peaks", lighting: "arctic-crisp", format: "luau", emit_terrain: true, emit_lighting_script: true }, ["luau_lines", "terrain_lines", "lighting_lines"]],
+        ["world_build", { mode: "lighting", lighting: "cyberpunk-night" }, ["luau_lines"]],
+        ["vfx_build", { preset: "fireball", format: "luau" }, ["luau_lines"]],
+        ["anim_build", { mode: "graph", pack: "locomotion" }, ["config_lines", "driver_lines"]],
+        ["anim_build", { mode: "ik", ik: { footPlant: true } }, ["driver_lines"]],
+      ];
+      for (const [tool, args, counts] of cases) {
+        const r = parseResult(await call(tool, args));
+        const what = `${tool} ${JSON.stringify(args)}`;
+        assert.equal(r.isError, false, `${what}: ${r.summary}`);
+        assert.equal(r.data.dry_run, true, what);
+        for (const k of counts) assert.ok(Number.isInteger(r.data[k]) && (r.data[k] as number) > 5, `${what}: ${k} = ${String(r.data[k])}`);
+        for (const k of ["luau", "controller", "terrain_luau", "lighting_luau", "config", "driver", "model"]) assert.equal(r.data[k], undefined, `${what}: ${k}`);
+        assert.ok(!JSON.stringify(r.data).includes("--!strict"), `${what} holds Luau source`);
+      }
+    } finally {
+      cleanup(dir);
+    }
   });
 
   it("never lists a parameter's enum values again in its description (ADR-044)", async () => {

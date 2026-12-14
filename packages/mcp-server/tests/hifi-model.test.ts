@@ -265,7 +265,11 @@ describe("model_build mode=meshes", () => {
       assert.match(rec.summary, /^Recorded 6 id\(s\) for treasure-chest/);
       const built = parseResult(await call("model_build", { mesh_asset: "treasure-chest", format: "luau" }));
       assert.equal(built.data.pending_meshes, undefined);
-      assert.match(String(built.data.luau), /CreateMeshPartAsync\(Content\.fromAssetId\(12\)/);
+      // A dry run reports the builder's length, not its source (ADR-045); the written builder holds the ids.
+      assert.equal(built.data.luau, undefined);
+      assert.ok((built.data.luau_lines as number) > 10);
+      const wroteLuau = parseResult(await call("model_build", { mesh_asset: "treasure-chest", format: "luau", write: true }));
+      assert.match(readFileSync(join(dir, wroteLuau.data.file as string), "utf8"), /CreateMeshPartAsync\(Content\.fromAssetId\(12\)/);
       const json = parseResult(await call("model_build", { mesh_asset: "treasure-chest", format: "model.json" }));
       assert.match(String(json.data.mesh_note), /format=luau/);
       // An edited file refuses its id.

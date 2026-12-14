@@ -82,7 +82,9 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const modelLuauText = (modelLuau.content as Array<{ text: string }>)[0]!.text;
       assert.match(modelLuauText, /Dry run 3D model \(luau\):/);
-      assert.match(modelLuauText, /--!strict/);
+      // Dry runs report the builder's length, not its source (ADR-045).
+      assert.match(modelLuauText, /"luau_lines":\d+/);
+      assert.doesNotMatch(modelLuauText, /--!strict\\n/);
       const modelWrite = await client.callTool({
         name: "model_build",
         arguments: {
@@ -113,7 +115,8 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const guiLuauText = (guiLuau.content as Array<{ text: string }>)[0]!.text;
       assert.match(guiLuauText, /Dry run GUI \(glam, luau\): grade A/);
-      assert.match(guiLuauText, /--!strict/);
+      assert.match(guiLuauText, /"luau_lines":\d+/);
+      assert.doesNotMatch(guiLuauText, /--!strict\\n/);
       const guiWrite = await client.callTool({
         name: "gui_build",
         arguments: {
@@ -150,15 +153,23 @@ describe("committed bundles", { skip: existsSync(serverBundle) ? false : "run np
       });
       const worldLightingText = (worldLighting.content as Array<{ text: string }>)[0]!.text;
       assert.match(worldLightingText, /Dry run lighting rig \(cyberpunk-night, LightingStyle Realistic\):/);
-      assert.match(worldLightingText, /Enum\.LightingStyle\.Realistic/);
-      assert.doesNotMatch(worldLightingText, /Technology/);
+      assert.match(worldLightingText, /"luau_lines":\d+/);
+      // The applier it writes sets LightingStyle, never the deprecated Technology.
+      const lightingWrite = await client.callTool({ name: "world_build", arguments: { mode: "lighting", lighting: "cyberpunk-night", write: true } });
+      const applierFile = join(dir, JSON.parse((lightingWrite.content as Array<{ text: string }>)[0]!.text.split("\n")[1]!).file as string);
+      const applier = readFileSync(applierFile, "utf8");
+      rmSync(applierFile); // the push below counts the project's files
+      assert.match(applier, /^--!strict/);
+      assert.match(applier, /Enum\.LightingStyle\.Realistic/);
+      assert.doesNotMatch(applier, /Technology/);
       const worldDry = await client.callTool({
         name: "world_build",
         arguments: { biome: "tropical-island", format: "luau", emit_terrain: true },
       });
       const worldDryText = (worldDry.content as Array<{ text: string }>)[0]!.text;
       assert.match(worldDryText, /Dry run world \(tropical-island, golden-hour, luau\): grade A/);
-      assert.match(worldDryText, /--!strict/);
+      assert.match(worldDryText, /"luau_lines":\d+,"terrain_lines":\d+/);
+      assert.doesNotMatch(worldDryText, /--!strict\\n/);
       const worldWrite = await client.callTool({
         name: "world_build",
         arguments: {

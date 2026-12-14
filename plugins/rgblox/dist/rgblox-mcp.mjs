@@ -68752,7 +68752,7 @@ async function animBuild(ctx, a) {
     const sfxNeeded = [...new Set(items.filter((x) => x.startsWith("sfx:")).map((x) => x.slice(4).split("@")[0]))].filter(Boolean);
     const summary = { name: g.name, clips: g.clipsNeeded, states: Object.keys(g.config.states), actions: Object.keys(g.config.actions ?? {}), markers: g.markers, vfx_needed: vfxNeeded, ...sfxNeeded.length ? { sfx_needed: sfxNeeded } : {}, notes: paths.notes };
     if (!a.write) {
-      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config: g.configLuau, driver: g.driverLuau });
+      return ok(`Dry run AnimGraph ${g.name}: ${summary.states.length} state(s), ${summary.actions.length} action(s), ${g.clipsNeeded.length} clip(s).`, { dry_run: true, ...summary, config_lines: g.configLuau.split("\n").length, driver_lines: g.driverLuau.split("\n").length });
     }
     const driverOut = resolve6(rootAbs, `src/client/${g.name}Animate.client.luau`);
     if (!driverOut.startsWith(rootAbs + sep4)) return fail("driver path escapes the project");
@@ -68785,7 +68785,7 @@ async function animBuild(ctx, a) {
     const outRel2 = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
     const out2 = inside(rootAbs, outRel2, ".luau");
     if (!out2) return fail("output must be a .luau path inside the project");
-    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver: ik.driverLuau, notes: paths.notes });
+    if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver_lines: ik.driverLuau.split("\n").length, notes: paths.notes });
     if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
     mkdirSync5(dirname2(out2), { recursive: true });
     writeFileSync6(out2, ik.driverLuau);
@@ -69131,7 +69131,7 @@ async function vfxBuild(ctx, a) {
       project_mode: p.mode,
       qa,
       ...meshNote(pendingMeshes),
-      ...single ? fmt === "luau" ? { luau: emitLuauBuilder(model, `RGblox VFX builder: ${name}`) } : {} : { note: "Bundle models omitted to save tokens; write=true writes them." }
+      ...single ? fmt === "luau" ? { luau_lines: emitLuauBuilder(model, `RGblox VFX builder: ${name}`).split("\n").length } : {} : { note: "Bundle models omitted to save tokens; write=true writes them." }
     });
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);
@@ -73292,7 +73292,7 @@ function registerTools(server, ctx) {
           project_mode: p.mode,
           qa: res.qa,
           ...meshInfo,
-          ...luauCode ? { luau: luauCode } : {}
+          ...luauCode ? { luau_lines: luauCode.split("\n").length } : {}
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
@@ -73396,7 +73396,7 @@ function registerTools(server, ctx) {
           theme: res.theme,
           qa: res.qa,
           ...luauLines ? { luau_lines: luauLines } : {},
-          ...res.controller ? { controller: res.controller } : {}
+          ...res.controller ? { controller_lines: res.controller.split("\n").length } : {}
         });
       }
       const emoji3 = res.qa.issues.filter((i) => i.code === "emoji-text");
@@ -73474,7 +73474,7 @@ function registerTools(server, ctx) {
             mood: rig.mood,
             lighting_props: rig.lightingProps,
             children: rig.children,
-            luau: rig.luauApplier
+            luau_lines: rig.luauApplier.split("\n").length
           });
         }
         const lOutRel = typeof a.lighting_output === "string" && a.lighting_output.trim() ? a.lighting_output : typeof a.output === "string" && a.output.trim() ? a.output : `src/server/${safeMood}Lighting.luau`;
@@ -73513,9 +73513,9 @@ function registerTools(server, ctx) {
           lighting_mood: res.lightingMood,
           lighting_props: res.lightingRig.lightingProps,
           qa: res.qa,
-          ...luauCode ? { luau: luauCode } : {},
-          ...res.terrainScript ? { terrain_luau: res.terrainScript } : {},
-          ...rawBp.emitLightingScript ? { lighting_luau: res.lightingRig.luauApplier } : {}
+          ...luauCode ? { luau_lines: luauCode.split("\n").length } : {},
+          ...res.terrainScript ? { terrain_lines: res.terrainScript.split("\n").length } : {},
+          ...rawBp.emitLightingScript ? { lighting_lines: res.lightingRig.luauApplier.split("\n").length } : {}
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
