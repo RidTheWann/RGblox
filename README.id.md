@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml"><img src="https://github.com/RidTheWann/RGblox/actions/workflows/ci.yml/badge.svg?branch=main" alt="Status CI"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.6.0-2dd4bf" alt="Versi 0.6.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.7.0-2dd4bf" alt="Versi 0.7.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="Lisensi MIT"></a>
   <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="Star GitHub"></a>
   <a href="https://github.com/RidTheWann/RGblox/graphs/contributors"><img src="https://img.shields.io/github/contributors/RidTheWann/RGblox?color=2dd4bf" alt="Kontributor"></a>
@@ -100,11 +100,11 @@ Gambar di bawah bukan mock-up. [`scripts/readme-evidence.mjs`](scripts/readme-ev
 <table>
   <tr>
     <td width="42%" valign="top"><img src="docs/evidence/headless/icon-atlas.png" alt="64 ikon inti game yang dirender gui_build dengan finish pack"></td>
-    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 591 test, 590 lulus, 0 gagal, 1 dilewati, 120 suite"></td>
+    <td width="58%" valign="top"><img src="docs/evidence/headless/tests.png" alt="npm test: 587 test, 586 lulus, 0 gagal, 1 dilewati, 121 suite"></td>
   </tr>
   <tr>
     <td valign="top"><b>246 ikon orisinal</b> (yang tampil 64 ikon inti), dirender oleh <code>gui_build</code> menjadi satu gambar yang cukup di-upload ke Roblox sekali, di sini dengan finish <code>pack</code>. Ditampilkan persis seperti yang ditulis tool.</td>
-    <td valign="top"><b>591 test otomatis</b>, dijalankan dengan toolchain Luau sungguhan: 590 lulus, dan satu dilewati bila Blender tidak ada. CI menjalankannya di setiap pull request.</td>
+    <td valign="top"><b>587 test otomatis</b>, dijalankan dengan toolchain Luau sungguhan: 586 lulus, dan satu dilewati bila Blender tidak ada. CI menjalankannya di setiap pull request.</td>
   </tr>
 </table>
 
@@ -247,7 +247,7 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 - **10 gaya dan 12 palet:** `flat`, `glossy`, `bevel`, `neon`, `sticker`, `chunky` (outline tebal, bayangan keras, shading dua tone), `soft`, `tactical`, `pixel`, dan `ornate`, dengan bayangan dari `UIShadow`. Pakai `palette` kurasi, atau `palette_from` berisi satu sampai tiga warna game Anda sendiri: warna aksen dipakai persis, sisanya dibuat di OKLCH dengan kontras teks yang tetap terbaca. Susun sebagai `{ base, style, palette atau palette_from, tokens }`. Sudut yang bersarang selalu lebih kecil dari induknya.
 - **17 screen kit dan 19 komponen:** `hud`, `shop`, `inventory`, `settings`, `dialog`, `quest-log`, `leaderboard`, `daily-reward`, `gacha-summon`, `battle-pass`, `combat-hud`, `character-loadout`, `main-menu`, `pause`, `results`, `codes`, `rebirth`. Judul memakai font display tema dan teks isi font body-nya; bar mengambil warna isi dari warna tema (`variant`).
 - **Sentuhan produksi:** kilau opsional, 9-slice `SliceCenter`/`SliceScale`, `UIScale` / `UIAspectRatioConstraint` / `UITextSizeConstraint` responsif, controller `--!strict` `TweenService` + Esc/gamepad, dan **21 aturan QA WCAG dan multi-viewport** (A–F). Emoji dan simbol piktografik di teks atau nama GUI dihitung error, dan `gui_build` menolak menulisnya. Empat aturan menangkap ciri UI hasil generator: teks pengisi (lorem ipsum, "Item 1"), lebih dari tiga font, sudut dalam yang sebulat induknya, dan tombol berisi simbol ketikan alih-alih ikon.
-- **246 ikon orisinal** (56 sistem, 190 konten; atlas berisi 64 ikon inti kecuali Anda menyebut yang lain) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; finish bawaan `3d`, ikon tebal yang disinari dari kiri atas dengan kilau putih dan outline navy, plus `render` (render 3D offline dari objek yang dimodelkan, dengan cahaya studio, tanpa outline), `pack` (outline navy tebal, bevel faceted hangat dan sheen, dari script icon pack milik owner), `chunky`, siluet, dan lima finish lain) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
+- **246 ikon orisinal** (56 sistem, 190 konten; atlas berisi 64 ikon inti kecuali Anda menyebut yang lain) di grid 24 unit: node ikon, serta ikon di tombol, pil mata uang, bar, toast, dan slot item. Ikon digambar native dari Frame tanpa upload, atau diambil dari satu atlas ikon (`mode: "icons"`: PNG, SVG, dan manifest; dengan finish `pack`: outline navy tebal, bevel faceted hangat, sheen dan kilau, dari script icon pack milik owner) yang di-upload ke Roblox sekali saja. Tombol tutup dan tambah memakai ikon sungguhan, bukan huruf "X" dan "+".
 - **Pipeline seluruh antarmuka** (skill `game-ui-pipeline`, ADR-020): untuk sistem HUD dan menu yang lengkap, sering dari gambar referensi. Spesifikasi gaya dan registri aset disimpan di proyek, rencana aset (ikon, panel, tekstur, dan suara offline gratis dari RGblox lebih dulu; generate berbayar hanya setelah Anda menyetujui biayanya), layar native, pemblokir di belakang setiap modal, pengecekan di ponsel, tablet, dan desktop, perbandingan screenshot dengan referensi, dan laporan yang menandai setiap item sebagai Generated, Imported, Implemented, Tested, atau Verified.
 - **Dokumen desain** (`mode: "design"`, ADR-037): satu file JSON ala Figma per antarmuka (`rgblox-design/1`) berisi variabel bertingkat dengan mode, gaya teks dan efek, komponen dengan varian dan state, auto layout, constraint dan aksi prototipe. `gui_build` memvalidasinya, mengompilasinya dengan compiler, QA dan controller yang sama (16 aturan desain tambahan dalam nilai A–F yang sama), memeriksa satu node sekali jalan, dan menulis preview HTML offline (sebuah perkiraan). Satu pustaka awal dan tiga demo (HUD aksi, toko dan inventaris, menu utama dan pengaturan) ikut di skill; masing-masing berganti ke tema kedua hanya lewat mode. Runtime-nya (view, mode, state, aksi) diuji di tiruan engine Lune, belum di Studio.
 
@@ -283,12 +283,12 @@ Hanya Anda yang bisa memulai sesi dalam mode bypass; settings proyek tidak bisa.
 
 ## Status proyek
 
-RGblox **0.6.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
+RGblox **0.7.0** adalah rilis terbarunya ([changelog](CHANGELOG.md)). Inilah yang sudah terbukti, dan bagaimana caranya:
 
 | Status | Apa | Bukti |
 | --- | --- | --- |
 | **Dipakai di Roblox Studio sungguhan** | Pengembangan game milik owner dari Google Antigravity dan Claude Code Desktop, termasuk builder GUI, 3D, animasi, dan VFX yang terlihat di atas | Laporan owner R1–R4 di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md), screenshot di [`docs/evidence/`](docs/evidence/) |
-| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **591 test otomatis**, dijalankan di CI pada setiap pull request |
+| **Terverifikasi otomatis (headless)** | Rencana diff dan push, payload MockStudio/Lune, tangga cek Luau, keenam builder, runtime Luau, dan kontrak plugin | **587 test otomatis**, dijalankan di CI pada setiap pull request |
 | **Diukur dengan model** | Apakah Claude memuat skill yang tepat dan mengikutinya, pada game fixture kecil dengan tool tiruan (mock) | **258 trigger + 24 outcome eval**, dijalankan dengan `claude plugin eval` (tidak di CI; hasil di [`evals/README.md`](evals/README.md)) |
 | **Belum terverifikasi** | Detail transport push, Undo bawaan Studio untuk sebuah push, konflik, prompt guard dan handoff, beberapa Studio sekaligus, serta ikon, gaya, dan layar GUI terbaru | Tetap `unverified` sampai daftar cek di [`docs/VERIFY-ON-DESKTOP.md`](docs/VERIFY-ON-DESKTOP.md) mencakupnya |
 
@@ -479,7 +479,7 @@ npm run typecheck
 npm run build                         # Membuat ulang plugins/rgblox/dist dan men-stamp versi plugin (jalankan terakhir setelah mengubah apa pun di plugins/rgblox; CI mengecek drift)
 npm run check-bundle
 node scripts/gen-runtime.mjs --check  # Runtime Luau tertanam sama dengan src/luau/runtime/*.luau
-npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-591 test jalan
+npm test                              # Taruh Lune/StyLua/selene/luau-lsp/Rojo di PATH agar ke-587 test jalan
 
 cd ../..
 node packages/mcp-server/scripts/dump-tools.mjs

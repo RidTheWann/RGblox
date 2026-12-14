@@ -17,7 +17,7 @@ touching the other models, and for a regression check that would show any other 
 
 Measured on the models as they were (96 px unless stated; the band test's size):
 
-- Potion: 37 % of its pixels near-white (the references: under 1 % in every sample), 35 % with luminance above
+- Potion: 37 % of its pixels near-white (the measured bands: under 1 % in every sample), 35 % with luminance above
   0.85 (set median 7 %), luminance spread 0.22 (band 0.11-0.18). Its upper half is glass in the icon's `light` colour
   (#D6BDFF), a mirror finish with a full clear coat, so the studio light washes it to white: a milky flask. The
   drawing it depicts is a purple body, a darker neck in `shade` and one small `light` highlight.
@@ -34,7 +34,7 @@ Measured on the models as they were (96 px unless stated; the band test's size):
 ## Options
 
 1. Change the renderer (a narrower filter on diagonals, less clear coat for every glossy material). Changes all 64
-   icons for two models' problems, and the filter is already the one the references match on level edges. Rejected.
+   icons for two models' problems, and the filter already meets the bands on level edges. Rejected.
 2. Change only the two models, keep every other cell byte-identical, and prove that with a fingerprint of every cell.
 3. Change the edge metric to be angle-independent. The research bands were measured with the current metric; changing
    it would leave them uncomparable. Not done; the angle dependence is recorded and tested instead.
@@ -93,7 +93,7 @@ Option 2.
 - In `render`, the potion's glass follows `shade`, and `light` no longer changes it: `gui_build` lists
   `colors.potion: light has no effect` in `palette_notes` (computed from the model, as ADR-022 does for every icon).
   Other finishes still use the drawing's roles.
-- The potion's outer ring at 512 px is 1.25, a light rim (rim light on darker glass), just above the references'
+- The potion's outer ring at 512 px is 1.25, a light rim (rim light on darker glass), just above the band's
   0.64-1.20; at 96 px it is 0.84 and the set median is unchanged. Clear coats of 0.6 instead of 1, or a liquid line
   at 0.45, move it by 0.04 at most; it is left as it is.
 - Two other models still differ from their drawings in direction: the pickaxe leans the other way (principal axis

@@ -132,7 +132,7 @@ NOLINE = {"shade": False, "line": 0}
 # ---------------------------------------------------------------- icons
 ICONS = {}
 
-# Camera: objects lean a little, as in the reference pack (degrees, negative = top to the left).
+# Camera: objects lean a little (degrees, negative = top to the left).
 # UI glyphs (arrows, badges, plus/minus) and the 3/4 boxes stay upright.
 TILT = {
     "star": -12, "rating": -12, "heart": -10, "crown": -10, "music": -8, "gem": -8, "medal": -8,
@@ -154,7 +154,7 @@ def icon(name, sparkle=False):
     return deco
 
 
-# Boxes seen from above and the left, as in the reference pack: a big top, the front-left face
+# Boxes seen from above and the left: a big top, the front-left face
 # and the right face. A = top-left corner, B = back, C = right, D = front (nearest) corner.
 BOX_A, BOX_B, BOX_C, BOX_D = (6, 31), (46, 13), (94, 26), (55, 45)
 BOX_FRONT = (BOX_A, BOX_D, (55, 97), (6, 81))
@@ -205,8 +205,8 @@ def cart():
     return [
         (STEEL, [S("M6 18 H18 L28 64 H78", 8)], {}),
         (ORANGE, [R(32, 14, 22, 22, 4, -8)], {}),
-        (BLUE, [P((20, 30), (88, 30), (80, 62), (28, 62), round_=8)], {}),
-        (SKY, [L(40, 38, 40, 54, 4), L(54, 38, 54, 54, 4), L(68, 38, 67, 54, 4)], DETAIL),
+        (RED, [P((20, 30), (88, 30), (80, 62), (28, 62), round_=8)], {}),
+        ("#FFC9D6", [L(40, 38, 40, 54, 4), L(54, 38, 54, 54, 4), L(68, 38, 67, 54, 4)], DETAIL),
         (DARK, [C(34, 80, 9), C(72, 80, 9)], {}),
     ]
 
@@ -305,7 +305,7 @@ ICONS["token"] = ICONS["coin"]
 
 @icon("play")
 def play():
-    return [(GREEN, [P((26, 14), (84, 50), (26, 86), round_=16)], {})]
+    return [(WHITE, [P((26, 14), (84, 50), (26, 86), round_=16)], {})]
 
 
 @icon("close")
@@ -614,16 +614,16 @@ def home():
 @icon("refresh")
 def refresh():
     return [
-        (GREEN, [S("M20 46 A30 30 0 0 1 72 28", 12), P((64, 14), (88, 26), (66, 42), round_=4)], {}),
-        (GREEN, [S("M80 54 A30 30 0 0 1 28 72", 12), P((36, 86), (12, 74), (34, 58), round_=4)], {}),
+        (RED, [S("M20 46 A30 30 0 0 1 72 28", 12), P((64, 14), (88, 26), (66, 42), round_=4)], {}),
+        (WHITE, [S("M80 54 A30 30 0 0 1 28 72", 12), P((36, 86), (12, 74), (34, 58), round_=4)], {}),
     ]
 
 
 @icon("swap")
 def swap():
     return [
-        (GREEN, [P((10, 28), (60, 28), (60, 14), (88, 34), (60, 54), (60, 40), (10, 40), round_=6)], {}),
-        (BLUE, [P((90, 66), (40, 66), (40, 52), (12, 72), (40, 92), (40, 78), (90, 78), round_=6)], {}),
+        (RED, [P((10, 28), (60, 28), (60, 14), (88, 34), (60, 54), (60, 40), (10, 40), round_=6)], {}),
+        (WHITE, [P((90, 66), (40, 66), (40, 52), (12, 72), (40, 92), (40, 78), (90, 78), round_=6)], {}),
     ]
 
 
@@ -1105,3 +1105,85 @@ def vip():
                  D("M56 64 H68 Q78 64 78 72 Q78 80 68 80 H63 V86 H56 Z M63 70 V74 H67 Q70 74 70 72 Q70 70 67 70 Z")],
          {"shade": False, "line": 5}),
     ]
+
+
+# ---------------------------------------------------------------- flat colour layer icons (ADR-048)
+# These icons are detailed drawings in flat colour layers (flat_icons.py). Their light and shade are in those colours, so the pack renderer draws them flat and without its camera (as the 3/4
+# boxes); grade() moves each colour onto this pack's palette, and a gloss layer adds the pack's sheen and glints.
+import colorsys  # noqa: E402
+
+from flat_icons import FLAT_ICONS  # noqa: E402
+
+_PALETTE = [GOLD, GOLD_D, ORANGE, RED, RED_D, PINK, GREEN, LIME, TEAL, BLUE, SKY, PURPLE, VIOLET, BROWN, WOOD, SKIN]
+
+
+def _hsv(hexc):
+    return colorsys.rgb_to_hsv(*(int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+
+
+_PALETTE_HUES = [_hsv(c)[0] for c in _PALETTE]
+
+
+def grade(hexc):
+    """A layer colour in this pack's grading: the nearest palette hue, a little more saturation and brightness;
+    greys and whites take the palette's cool blue tint."""
+    h, s, v = _hsv(hexc)
+    if s >= 0.12:
+        h = min(_PALETTE_HUES, key=lambda p: min(abs(p - h), 1 - abs(p - h)))
+        s, v = min(1, s * 1.18), min(1, v * 1.04)
+    else:
+        h, s = _hsv(GREY)[0], max(s, 0.06 + 0.1 * (1 - v))
+    r, g, b = colorsys.hsv_to_rgb(h, s, v)
+    return "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def _rgb_hex(h, s, v):
+    r, g, b = colorsys.hsv_to_rgb(h, max(0.0, min(1.0, s)), max(0.0, min(1.0, v)))
+    return "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def _swap_tone(hexc):
+    """swap in the owner's colours (ADR-047): a red top arrow and a white bottom arrow, shades kept."""
+    h, s, v = _hsv(hexc)
+    if 0.45 < h < 0.75:
+        return _rgb_hex(_hsv(RED)[0], s, v)
+    r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+    return _rgb_hex(_hsv(GREY)[0], 0.05, 0.78 + (luma - 0.55) * 0.9)
+
+
+def _refresh_tone(hexc):
+    """refresh's pink arrow in the pack's full saturation."""
+    h, s, v = _hsv(hexc)
+    return _rgb_hex(h, s * 1.7, v) if (h > 0.85 and s > 0.3) else hexc
+
+
+_TONES = {"swap": _swap_tone, "refresh": _refresh_tone}
+
+
+def _flat(name):
+    def fn():
+        tone = _TONES.get(name, lambda c: c)
+        layers = [(tone(grade(color)), shapes, {"shade": False, "depth": 0}) for color, shapes in FLAT_ICONS[name]]
+        if name != "trophy":  # the trophy's own highlight is gloss enough
+            # The pack's sheen and glints over the whole drawing, so it shines like the pack's own icons.
+            layers.append(("#FFFFFF", FLAT_ICONS[name][0][1], {"shade": False, "depth": 0, "gloss": True}))
+        return layers
+    return fn
+
+
+for _name in FLAT_ICONS:
+    ICONS[_name] = (_flat(_name), ICONS.get(_name, (None, False))[1])
+    TILT.pop(_name, None)
+    BOXED.add(_name)
+
+
+def _trophy_flat():
+    # The cup's "1", crisp, on a patch of the cup's own gold.
+    return _flat("trophy")() + [
+        (grade("#F1BD44"), [E(50, 42, 14, 15)], {"shade": False, "depth": 0}),
+        (grade("#C96D39"), [glyph("1", 51, 42, 21)], {"shade": False, "depth": 0}),
+    ]
+
+
+ICONS["trophy"] = (_trophy_flat, ICONS["trophy"][1])

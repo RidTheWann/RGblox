@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-12-08
 - Decided by: maintainer, on the owner's (RidTheWann) requests of 2026-12-08: "lanjut buat mesh VFX untuk pusaran dan
-  tornado" (the swirl rings and lightning tornado ADR-031 left out), then more effects like five reference images (a
+  tornado" (the swirl rings and lightning tornado ADR-031 left out), then five more effects (a
   crescent slash wave, a drill thrust with a vortex at its tip, a lightning dash through shock rings, a stroke-claw
   slash, a ground vortex, three character auras) with an ink version of each.
 - Amends: ADR-016 (generated assets: meshes beside sheets), ADR-029 (the preview draws meshes), ADR-031 (its
@@ -53,7 +53,7 @@ Option 3, on the ADR-016 pipeline.
 - Presets that use them: `swirl`, `lightning-tornado` (loop), `crescent-wave` (loop, for `VfxPlayer.projectile`),
   `drill-thrust`, `lightning-dash`, `streak-slash`, `ground-vortex` (loop). Presets other than `mutation-aura` may now
   declare `variants`; each new preset has an `ink` variant (dark non-glowing layers, a red accent, ink splashes).
-  Three more `mutation-aura` variants from the aura references: `sparkle`, `cloud` and `blaze`.
+  Three more `mutation-aura` variants for character auras: `sparkle`, `cloud` and `blaze`.
 - Six production files change (`vfx-meshes.ts` new; `vfx.ts`; `vfx-preview.ts`; `motion.ts`; `VfxPlayer.luau` with
   its generated `runtime.ts`), because a mesh touches each stage: generation, compile, preview, tool, runtime. No
   new tool, MCP schema break or format break: existing presets compile as before.

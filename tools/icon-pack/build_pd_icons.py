@@ -1,5 +1,5 @@
-"""Render PlayDistrict's own icon set (tools/icons/pd_designs.py) in the style of the reference
-"Free Icon Pack": one thick navy outline around the whole icon (no inner lines), faceted cel bevels
+"""Render PlayDistrict's own icon set (tools/icons/pd_designs.py) in its own pack style:
+one thick navy outline around the whole icon (no inner lines), faceted cel bevels
 lit from the top left with warm hue-shifted shades, a lighter diagonal sheen stripe, a slab of
 thickness under each part (camera slightly above), bold white glints, a slight lean per icon
 (pd_designs.TILT) and 3/4 boxes. Each icon is auto-fitted to fill its cell, rendered at 480 px
@@ -113,7 +113,7 @@ def soften(a, r=0.9):
 def bevel_layer(mask, base, box, width):
     """Faceted cel bevel: a height field rising from the edge (capped at `width`) lit from the
     top left, quantised to three tones. A wide bevel meets at the ridge, so stars and gems
-    split into flat light and dark facets like the reference pack."""
+    split into flat light and dark facets."""
     shade, light = tones(base)
     size = box[4]
     inside = mask > 0.5
@@ -163,7 +163,7 @@ def glints(mask, box):
     return np.clip(crest + tail * 0.9, 0, 1)
 
 
-# Camera like the reference pack: objects turn a little to their right and the camera sits a
+# Camera: objects turn a little to their right and the camera sits a
 # little above, so faces are foreshortened and each part shows its thickness to the lower left.
 SLAB = 0.08  # thickness as a share of the render
 SLAB_DIR = (-0.6, 0.8)
@@ -183,8 +183,8 @@ def camera(name):
 
 
 def fit_view(layers):
-    """Zoom each icon so its silhouette (plus extrusion and outline) fills the cell, like the
-    reference pack, keeping the outline the same width on every icon."""
+    """Zoom each icon so its silhouette (plus extrusion and outline) fills the cell,
+    keeping the outline the same width on every icon."""
     allshapes = [sh for _, shapes, _ in layers for sh in shapes]
     m = mask_of(allshapes)
     box = bbox(m)

@@ -16,7 +16,6 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
     "mode": "dark",
     "tokens": { "cornerRadius": 18, "strokeThickness": 3 }
   },
-  "icon_finish": "render",
   "icon_palette": { "colors": { "coin": { "base": "#FFB703", "accent": "#9A5E12" } } },
   "fonts": { "display": "FredokaOne", "body": "GothamBold" },
   "light": "top left, warm key, soft shadow down and right",
@@ -27,7 +26,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
 }
 ```
 
-- `theme` is passed to `gui_build` exactly as it is; `icon_finish` goes to `mode: "icons"`. `gui_build` reads
+- `theme` is passed to `gui_build` exactly as it is. `gui_build` reads
   `icon_palette` (`ink` and per-icon `colors`, see the `ui` skill's `references/icons.md`) by itself on every
   `mode: "icons"` render. Everything else is for people and generators: write it from the reference, not from taste.
 - Change it only when the owner asks, and add a `changes` line saying what and why.
@@ -50,7 +49,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
       "kind": "icon-atlas",
       "file": "assets/ui/icons/icons.png",
       "manifest": "assets/ui/icons/icons.json",
-      "source": "gui_build mode=icons, icon_finish=render",
+      "source": "gui_build mode=icons",
       "status": "imported",
       "asset_id": "rbxassetid://1234567890",
       "evidence": "atlas_image recorded; owner upload"

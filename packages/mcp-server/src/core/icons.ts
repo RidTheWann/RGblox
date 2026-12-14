@@ -31,8 +31,7 @@ export interface IconLayer {
   /** Atlas only: grow the shape by this many grid units to round its corners (stars, bolts, flames). */
   round?: number;
   /**
-   * Shading only: changes colour, not form, so silhouettes merge it instead of setting it off, and the 3D finish
-   * leaves it out (its own light does that shading).
+   * Shading only: changes colour, not form, so the pack finish draws it flat (no bevel, slab or glints).
    */
   tone?: boolean;
 }
@@ -54,7 +53,7 @@ export interface IconDef {
   raster?: readonly IconLayer[];
   /** Default colours (content icons); system icons take one colour from the theme. */
   colors?: IconColors;
-  /** Drawn in isometric view with its own top and sides: the 3D finish lights it but adds no walls. */
+  /** Drawn in isometric view with its own top and sides: the pack finish adds no lean. */
   iso?: boolean;
 }
 
@@ -71,7 +70,7 @@ const rect = (x: number, y: number, w: number, h: number, r = 0, role: IconRole 
 const bar = (x1: number, y1: number, x2: number, y2: number, w = W, role: IconRole = "base"): IconLayer => ({ role, shape: { k: "bar", a: [x1, y1], b: [x2, y2], w } });
 const diamond = (x: number, y: number, d: number, r = 0, role: IconRole = "base", half?: number): IconLayer => ({ role, shape: { k: "diamond", c: [x, y], d, r }, ...(half === undefined ? {} : { half }) });
 const poly = (pts: Array<[number, number]>, role: IconRole = "base", round?: number): IconLayer => ({ role, shape: { k: "poly", pts }, ...(round ? { round } : {}) });
-/** A shading layer: same shape rules, but silhouettes merge it. */
+/** A shading layer: same shape rules, drawn flat. */
 const tone = (l: IconLayer): IconLayer => ({ ...l, tone: true });
 
 /** Polygon for a regular star (outer radius ro, inner ri), first point straight up. */

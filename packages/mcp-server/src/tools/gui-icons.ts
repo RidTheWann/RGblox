@@ -9,6 +9,7 @@ import {
   encodeIconAtlas,
   ICON_CELLS,
   ICON_FINISHES,
+  LEGACY_ICON_FINISHES,
   planIconAtlas,
   planPalette,
   sha256,
@@ -88,7 +89,8 @@ export function parseManifest(text: string): { manifest: IconAtlasManifest } | {
   if (!isPlainObject(m)) return { error: "it is not a JSON object" };
   if (m.format !== ATLAS_FORMAT) return { error: `format is not ${ATLAS_FORMAT}` };
   if (typeof m.set !== "string") return { error: "set is missing" };
-  if (!(ICON_FINISHES as readonly unknown[]).includes(m.finish)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
+  // Finishes from before 0.7.0 are still read, so an uploaded atlas keeps working until it is rendered again (ADR-047).
+  if (![...ICON_FINISHES, ...LEGACY_ICON_FINISHES].includes(m.finish as never)) return { error: `finish ${JSON.stringify(m.finish)} is not one of ${ICON_FINISHES.join(", ")}` };
   if (!(ICON_CELLS as readonly unknown[]).includes(m.cell)) return { error: `cell ${JSON.stringify(m.cell)} is not one of ${ICON_CELLS.join(", ")}` };
   if (!isPair(m.size, 1, ATLAS_MAX_SIZE)) return { error: `size is not [width, height] of 1-${ATLAS_MAX_SIZE} px` };
   if (typeof m.sha256 !== "string" || !HEX64.test(m.sha256)) return { error: "sha256 is not a hex digest" };
@@ -244,8 +246,8 @@ export function iconsMode(rootAbs: string, a: IconsModeArgs): ToolResult {
     const hints = unknown.map((n) => `${n}${suggestIcon(n) ? ` (did you mean ${suggestIcon(n)}?)` : ""}`);
     return fail(`Unknown icon(s): ${hints.join(", ")}. mode=icons without write lists all ${ICON_NAMES.length}.`);
   }
-  // Rendering again keeps the look recorded in a readable manifest, unless asked for another.
-  const finish = (a.icon_finish ?? current.manifest?.finish ?? "3d") as IconFinish;
+  // Every atlas is drawn in the pack finish; one recorded in an older finish is drawn again in it (ADR-047).
+  const finish = (a.icon_finish ?? "pack") as IconFinish;
   if (!(ICON_FINISHES as readonly string[]).includes(finish)) return fail(`icon_finish must be one of ${ICON_FINISHES.join(", ")}`);
   const cell = Number(a.icon_cell ?? current.manifest?.cell ?? 128);
   if (!(ICON_CELLS as readonly number[]).includes(cell)) return fail(`icon_cell must be one of ${ICON_CELLS.join(", ")}`);

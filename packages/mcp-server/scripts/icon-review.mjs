@@ -1,8 +1,8 @@
-// Visual review sheet for icons (ADR-024): the named icons in several finishes and cell sizes, on a mid-grey and a
+// Visual review sheet for icons (ADR-024): the named icons in the pack finish at several cell sizes, on a mid-grey and a
 // dark tile, scaled up by whole pixels so edges stay readable. With --before, every icon gets two rows: the older
 // code's cells, then the current code's. Look at the sheet before recording new goldens (scripts/icon-goldens.mjs).
 //
-//   node scripts/icon-review.mjs potion,sword [--finishes flat,shaded,3d,render] [--cells 64,96,128]
+//   node scripts/icon-review.mjs potion,sword [--finishes pack] [--cells 64,96,128]
 //        [--before <older copy of packages/mcp-server>] [--ink #FFFFFF] [--out review.png]
 //
 // An older copy: mkdir -p /tmp/old && git archive <commit> packages/mcp-server/src | tar -x -C /tmp/old
@@ -21,7 +21,7 @@ if (names.length === 0 || names[0].startsWith("--")) {
   console.error("usage: node scripts/icon-review.mjs <icon,icon,...> [--finishes ...] [--cells ...] [--before <dir>] [--out file.png]");
   process.exit(2);
 }
-const finishes = opt("finishes", "flat,shaded,3d,render").split(",");
+const finishes = opt("finishes", "pack").split(",");
 const cells = opt("cells", "64,96,128").split(",").map(Number);
 const ink = opt("ink", "#FFFFFF");
 const out = resolve(opt("out", "icon-review.png"));

@@ -1,7 +1,7 @@
 import { toRgba8, type Image } from "./raster.ts";
 
 // Look metrics (ADR-019): the measurements behind docs/research/2026-12-07-forgegui-icons.md, as RGblox's own code,
-// so tests can hold the `render` finish to the measured bands. Pixels are read as an 8-bit PNG would store them.
+// so tests can hold the offline renderer (`icon-render.ts`) to the measured bands. Pixels are read as an 8-bit PNG would store them.
 
 export interface LookMetrics {
   /** Longer side of the subject's box (alpha >= 128), as a share of the canvas side. */

@@ -63,18 +63,12 @@ Header close buttons and currency add buttons use `close` and `plus` on their ow
 - **Atlas**: one PNG sprite sheet, an SVG per icon and a manifest under `assets/ui/icons/`. Each icon becomes one
   `ImageLabel` showing its cell; one-colour icons are tinted with `ImageColor3`.
 
-| `icon_finish` | Look |
-| --- | --- |
-| `3d` (default) | a thick object seen from the top left: lit face in two soft steps, thin top and left walls, navy outline; content icons get a white glint and sparkle, system icons stay grey for tinting |
-| `chunky` | thick dark outline, hard drop shadow, two-tone shading |
-| `outlined` | dark outline, shading |
-| `shaded` | shading, no outline |
-| `flat` | plain colours |
-| `sticker` | white rim and a soft shadow |
-| `silhouette` | one colour (white by default), inner details cut out |
-| `duotone` | two tones of one colour |
-| `render` | an offline 3D render: content icons as modelled objects seen from above and a little to the right, studio light, soft shading and materials, no outline; system icons as grey bevelled shapes that still tint. A new sheet takes seconds to render; cells already drawn are reused |
-| `pack` | the owner's icon pack style: thick navy outline, faceted warm bevel, diagonal sheen, a slab toward the lower left, each icon filling its cell. Icons the pack draws keep its own colours (no palette, no tint); the others are RGblox drawings in the same style and take the palette. Slower to render the first time |
+Every atlas is drawn in one finish, `pack` (the owner's icon pack style): a thick navy outline, faceted warm bevels, a
+diagonal sheen, a slab toward the lower left, each icon filling its cell. Icons the pack draws keep its own colours
+(no palette, no tint); the others are RGblox drawings in the same style and take the palette. A new sheet takes a few
+seconds to render the first time; cells already drawn are reused. The older finishes (`3d`, `chunky`, `outlined`,
+`shaded`, `flat`, `sticker`, `silhouette`, `duotone`, `render`) were removed in 0.7.0: an atlas recorded in one is
+still read and shown, and rendering it again draws it in `pack` (a new upload).
 
 Atlas steps:
 
@@ -83,15 +77,15 @@ Atlas steps:
    stays or would be dropped, and the SVGs of icons that leave the set, which a write deletes; and the `palette` it
    would use. It draws nothing unless an upload is recorded and the request differs from the recorded render, and
    then only cells not drawn before.
-2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_finish`, `icon_cell` 64/96/128, `icon_set`,
+2. `{ "mode": "icons", "write": true }` (optional `icons`, `icon_cell` 64/96/128, `icon_set`,
    `icon_ink`, `icon_colors`): writes `assets/ui/icons/icons.png`, `icons.json` and `icons/<name>.svg`.
 3. The owner uploads the PNG once with Roblox's `upload_image`. The asset is permanent, so ask first.
 4. `{ "mode": "icons", "atlas_image": "rbxassetid://123", "write": true }` records the id. Later builds read the
    manifest by themselves.
 
-Rendering again keeps the finish, cell and palette the manifest records unless arguments (or, for the palette, the
-style spec) ask for others.
-With the same icons, finish and cell it gives the same pixels and keeps the recorded id. Pixels and cell
+Rendering again keeps the cell and palette the manifest records unless arguments (or, for the palette, the style
+spec) ask for others.
+With the same icons and cell it gives the same pixels and keeps the recorded id. Pixels and cell
 layout are compared, not PNG bytes, so another zlib build does not force a new upload; any other render drops the id
 (upload again). Finished cells are cached, in memory for the session and in `.rgblox/cache/icons/` (safe to delete)
 for later ones: a write with nothing changed draws nothing and keeps the PNG (`unchanged: true`), and a colour change
@@ -102,24 +96,21 @@ malformed manifest is never read, and QA names the field that is wrong. Every ce
 
 ### Colours: `icon_ink` and `icon_colors`
 
-- `icon_ink` (`#RRGGBB` or `#RGB`): system icons, and every icon in `silhouette` and `duotone`. White by default so
-  `ImageColor3` tints it in Studio; set another only when those icons must not be tinted.
+- `icon_ink` (`#RRGGBB` or `#RGB`): system icons the pack does not draw. White by default so `ImageColor3` tints
+  them in Studio; set another only when those icons must not be tinted.
 - `icon_colors`: per-icon role colours, `{ "coin": { "base": "#FFB703", "accent": "#9A5E12" } }`. Roles are `base`,
   `accent`, `shade`, `light`; a system icon reads only `base`. It replaces the per-icon colours for this render, and
   `{}` clears them.
 - Without arguments each field comes from `assets/ui/style.json` `icon_palette` (`{ "ink", "colors" }`, same shape),
   else the palette the manifest recorded, else the defaults; `palette.source` in the reply says which. Keep the
   game's icon colours in the style spec so every session renders the same atlas.
-- A value that changes nothing in this finish (a role the icon does not use there, an icon outside the set, an ink
-  no icon uses) is listed in `palette_notes`. Some `render` model parts keep their own colours (a sword's grip, wheel
-  hubs, a bomb's rope).
+- A value that changes nothing (a colour for an icon the pack draws, a role the icon does not use, an icon outside
+  the set, an ink no icon uses) is listed in `palette_notes`.
 - Malformed colours, unknown icons or roles, and a broken style spec are refused before anything is written. New
   colours mean new pixels, so check the dry run's `plan.upload` before asking the owner for another upload.
 
 ## Design rules
 
-- One finish for the whole game, like one theme. `3d` suits simulators and other bright games; `flat` or
-  `silhouette` suit minimal and tactical UIs.
 - System icons for actions, content icons for things (currencies, items, rewards).
 - Pair an icon with a word for actions, except universal ones: close, back, settings, play, pause, sound.
 - Never tint content icons; let system icons follow the text colour.

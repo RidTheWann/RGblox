@@ -61,7 +61,7 @@ describe("pack finish: SVG subset", () => {
   });
 
   it("parses every layer of every pack drawing into non-empty pieces", () => {
-    assert.equal(Object.keys(PACK_DESIGNS).length, 103);
+    assert.equal(Object.keys(PACK_DESIGNS).length, 104);
     for (const [name, design] of Object.entries(PACK_DESIGNS)) {
       for (const [color, svg] of design.layers) {
         assert.match(color, /^#[0-9A-F]{6}$/, name);
@@ -84,7 +84,8 @@ describe("pack finish: SVG subset", () => {
 
 describe("pack finish: render", () => {
   it("matches the Python script's own cells within 5/255 on average, with its framing", () => {
-    for (const name of ["coin", "lucky-block", "settings", "heart", "shield"]) {
+    // settings is a flat-layer drawing now (ADR-048): its fixture is the older drawing.
+    for (const name of ["coin", "lucky-block", "heart", "shield"]) {
       const want = decodePng(readFileSync(join(FIXTURES, `${name}.png`)));
       const d = PACK_DESIGNS[name]!;
       // A gutter of -3 keeps the script's framing: the cell is the working render resized, as PIL does.
@@ -93,6 +94,24 @@ describe("pack finish: render", () => {
       assert.ok(mean < 5, `${name}: mean difference ${mean.toFixed(2)}`);
       assert.ok(off < 0.05, `${name}: ${(off * 100).toFixed(1)} % of pixels differ by more than 32`);
     }
+  });
+
+  it("glosses the flat-layer icons with the pack's sheen and glints, and paints nothing outside them (ADR-048)", () => {
+    const d = PACK_DESIGNS.cash!;
+    const last = d.layers.at(-1)!;
+    assert.equal(last[2].gloss, true, "the gloss layer is drawn last");
+    assert.equal(PACK_DESIGNS.trophy!.layers.some((l) => l[2].gloss), false, "the trophy has its own highlight");
+    const draw = (layers: typeof d.layers) => renderPackWork(designLayers({ ...d, layers }, packCamera(d.tilt, d.boxed)), 64).rgba;
+    const glossy = draw(d.layers);
+    const flat = draw(d.layers.slice(0, -1));
+    let lighter = 0;
+    for (let i = 0; i < glossy.length; i += 4) {
+      assert.equal(glossy[i + 3], flat[i + 3], "the same silhouette and outline");
+      // Only lighter, but for a rounding step where the canvas meets the outline.
+      for (let c = 0; c < 3; c++) assert.ok(glossy[i + c]! >= flat[i + c]! - 1, "gloss only lightens");
+      if (glossy[i]! > flat[i]! + 24) lighter++;
+    }
+    assert.ok(lighter > glossy.length / 4 / 50, `a sheen stripe and glints show (${lighter} pixels)`);
   });
 
   it("fits every icon to its cell with the atlas gutter, where the script's cells reach the edge", () => {

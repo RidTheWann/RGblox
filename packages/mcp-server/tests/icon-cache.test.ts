@@ -11,7 +11,7 @@ import { cleanup, copyFixture, parseResult } from "./helpers.ts";
 // The icon cell cache (ADR-023): finished cells keyed on everything that draws them, in memory for a session and on
 // disk under .rgblox/ across sessions, so a dry run or an unchanged render costs no ray marching.
 
-const SIX = ["coin", "gem", "heart", "plus", "close", "star"];
+const SIX = ["coin", "gem", "heart", "plus", "close", "skull"]; // skull is drawn from RGblox's drawing, so colours change it
 const HEX64 = /^[0-9a-f]{64}$/;
 
 const run = (dir: string, args: Record<string, unknown>) => parseResult(iconsMode(dir, args));
@@ -24,11 +24,10 @@ beforeEach(() => clearIconCellMemory());
 
 describe("icon cell cache: keys", () => {
   it("names every input of a cell and the code that draws it", () => {
-    const base = { name: "coin", finish: "render", cell: 64, ink: "#FFFFFF" } as const;
+    const base = { name: "coin", finish: "pack", cell: 64, ink: "#FFFFFF" } as const;
     const keys = [
       cellKey(base, "code-a"),
       cellKey({ ...base, name: "gem" }, "code-a"),
-      cellKey({ ...base, finish: "3d" }, "code-a"),
       cellKey({ ...base, cell: 96 }, "code-a"),
       cellKey({ ...base, ink: "#000000" }, "code-a"),
       cellKey({ ...base, colors: { base: "#123456" } }, "code-a"),
@@ -50,7 +49,7 @@ describe("icon cell cache: storage", () => {
   it("serves a cell from memory, then from disk in a new session, and the bytes are the rendered ones", () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-cells-"));
     try {
-      const plan = planIconAtlas({ icons: ["coin"], finish: "flat", cell: 64 });
+      const plan = planIconAtlas({ icons: ["coin"], finish: "pack", cell: 64 });
       const fresh = renderCellRgba(plan, "coin");
       const cache = new IconCellCache({ root: dir, persist: true });
       assert.deepEqual(cache.cell(plan, "coin"), fresh);
@@ -69,7 +68,7 @@ describe("icon cell cache: storage", () => {
   it("writes nothing to disk when it may not persist", () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-cells-"));
     try {
-      new IconCellCache({ root: dir, persist: false }).cell(planIconAtlas({ icons: ["coin"], finish: "flat", cell: 64 }), "coin");
+      new IconCellCache({ root: dir, persist: false }).cell(planIconAtlas({ icons: ["coin"], finish: "pack", cell: 64 }), "coin");
       assert.equal(existsSync(join(dir, ".rgblox")), false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -79,12 +78,12 @@ describe("icon cell cache: storage", () => {
   it("never serves a damaged entry: it renders the cell again and replaces the file", () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-cells-"));
     try {
-      const plan = planIconAtlas({ icons: ["coin", "gem"], finish: "flat", cell: 64 });
+      const plan = planIconAtlas({ icons: ["coin", "gem"], finish: "pack", cell: 64 });
       const fresh = { coin: renderCellRgba(plan, "coin"), gem: renderCellRgba(plan, "gem") };
       const seed = new IconCellCache({ root: dir, persist: true });
       seed.cell(plan, "coin");
       seed.cell(plan, "gem");
-      const [coinFile, gemFile] = ["coin", "gem"].map((n) => join(cacheDir(dir), `${cellKey({ name: n, finish: "flat", cell: 64, ink: "#FFFFFF" })}.cell`));
+      const [coinFile, gemFile] = ["coin", "gem"].map((n) => join(cacheDir(dir), `${cellKey({ name: n, finish: "pack", cell: 64, ink: "#FFFFFF" })}.cell`));
       const good = { coin: readFileSync(coinFile!), gem: readFileSync(gemFile!) };
       const damage: Array<[string, () => void]> = [
         ["truncated", () => writeFileSync(coinFile!, good.coin.subarray(0, good.coin.length - 7))],
@@ -115,7 +114,7 @@ describe("icon cell cache: storage", () => {
   it("keeps memory and disk within their limits, dropping the least recently used first", () => {
     const dir = mkdtempSync(join(tmpdir(), "rgblox-cells-"));
     try {
-      const plan = planIconAtlas({ icons: SIX, finish: "flat", cell: 64 });
+      const plan = planIconAtlas({ icons: SIX, finish: "pack", cell: 64 });
       const cellBytes = 64 * 64 * 4;
       const memory = new CellMemory(3 * cellBytes);
       const cache = new IconCellCache({ root: dir, persist: true, memory, diskLimitBytes: 4 * (cellBytes + 200) });
@@ -129,7 +128,7 @@ describe("icon cell cache: storage", () => {
       cache.flush();
       const files = cacheFiles(dir);
       assert.ok(files.length <= 4 && files.length >= 2, `${files.length} files after pruning`);
-      const keyOf = (n: string) => `${cellKey({ name: n, finish: "flat", cell: 64, ink: "#FFFFFF" })}.cell`;
+      const keyOf = (n: string) => `${cellKey({ name: n, finish: "pack", cell: 64, ink: "#FFFFFF" })}.cell`;
       assert.ok(files.includes(keyOf("coin")), "a cell read from disk counts as recently used");
       assert.ok(!files.includes(keyOf("gem")), "the least recently used cell goes first");
     } finally {
@@ -142,10 +141,10 @@ describe("gui_build mode=icons with the cell cache", () => {
   it("plans a first dry run without rendering anything or writing anything", () => {
     const dir = copyFixture("native-basic");
     try {
-      const r = run(dir, { icons: SIX, icon_finish: "render", icon_cell: 64 });
+      const r = run(dir, { icons: SIX, icon_finish: "pack", icon_cell: 64 });
       assert.equal(r.isError, false, r.summary);
       assert.deepEqual(cellsOf(r), { rendered: 0, reused: 0 });
-      assert.deepEqual((r.data.plan as { size: number[] }).size, renderIconAtlas({ icons: SIX, finish: "flat", cell: 64 }).manifest.size);
+      assert.deepEqual((r.data.plan as { size: number[] }).size, renderIconAtlas({ icons: SIX, finish: "pack", cell: 64 }).manifest.size);
       assert.equal((r.data.plan as { upload: string }).upload, "needed");
       assert.equal(existsSync(join(dir, ".rgblox")), false);
       assert.equal(existsSync(join(dir, "assets/ui/icons")), false);
@@ -157,7 +156,7 @@ describe("gui_build mode=icons with the cell cache", () => {
   it("leaves an unchanged atlas alone: no render, the PNG untouched, the same manifest", () => {
     const dir = copyFixture("native-basic");
     try {
-      const first = run(dir, { icons: SIX, icon_finish: "3d", icon_cell: 64, write: true });
+      const first = run(dir, { icons: SIX, icon_finish: "pack", icon_cell: 64, write: true });
       assert.deepEqual(cellsOf(first), { rendered: 6, reused: 0 });
       assert.match(manifestOf(dir).render_key ?? "", HEX64);
       const png = join(dir, "assets/ui/icons/icons.png");
@@ -181,7 +180,7 @@ describe("gui_build mode=icons with the cell cache", () => {
   it("keeps a recorded upload on an unchanged dry run without rendering, in a new session too", () => {
     const dir = copyFixture("native-basic");
     try {
-      run(dir, { icons: SIX, icon_finish: "render", icon_cell: 64, write: true });
+      run(dir, { icons: SIX, icon_finish: "pack", icon_cell: 64, write: true });
       run(dir, { atlas_image: "5150", write: true });
       clearIconCellMemory();
       rmSync(cacheDir(dir), { recursive: true });
@@ -196,10 +195,10 @@ describe("gui_build mode=icons with the cell cache", () => {
   it("renders only the cell a colour change touches, using the disk cache of an earlier session", () => {
     const dir = copyFixture("native-basic");
     try {
-      run(dir, { icons: SIX, icon_finish: "render", icon_cell: 64, write: true });
+      run(dir, { icons: SIX, icon_finish: "pack", icon_cell: 64, write: true });
       run(dir, { atlas_image: "5150", write: true });
       clearIconCellMemory();
-      const recolor = { icon_colors: { coin: { base: "#2EC27E" } } };
+      const recolor = { icon_colors: { skull: { base: "#2EC27E" } } };
       const dry = run(dir, { icons: SIX, ...recolor });
       assert.equal((dry.data.plan as { upload: string }).upload, "needed");
       assert.deepEqual(cellsOf(dry), { rendered: 1, reused: 5 });
@@ -208,14 +207,14 @@ describe("gui_build mode=icons with the cell cache", () => {
       assert.deepEqual(cellsOf(wrote), { rendered: 0, reused: 6 }, "the dry run's cells are still in memory");
       assert.equal(cacheFiles(dir).length, 7, "the write stored the new coin it got from memory");
       assert.equal(wrote.data.upload, "needed");
-      const fresh = renderIconAtlas({ icons: SIX, finish: "render", cell: 64, colors: recolor.icon_colors });
+      const fresh = renderIconAtlas({ icons: SIX, finish: "pack", cell: 64, colors: recolor.icon_colors });
       assert.equal(manifestOf(dir).pixels, fresh.manifest.pixels, "cached cells give the uncached image");
       assert.deepEqual(readFileSync(join(dir, "assets/ui/icons/icons.png")), fresh.png);
       // Back to the first colours: every cell is on disk, nothing renders.
       clearIconCellMemory();
       const back = run(dir, { icons: SIX, icon_colors: {}, write: true });
       assert.deepEqual(cellsOf(back), { rendered: 0, reused: 6 });
-      assert.equal(manifestOf(dir).pixels, renderIconAtlas({ icons: SIX, finish: "render", cell: 64 }).manifest.pixels);
+      assert.equal(manifestOf(dir).pixels, renderIconAtlas({ icons: SIX, finish: "pack", cell: 64 }).manifest.pixels);
     } finally {
       cleanup(dir);
     }
@@ -224,7 +223,7 @@ describe("gui_build mode=icons with the cell cache", () => {
   it("decides the upload by pixels for manifests written before render keys, and a damaged cache never reaches the PNG", () => {
     const dir = copyFixture("native-basic");
     try {
-      run(dir, { icons: SIX, icon_finish: "flat", icon_cell: 64, write: true });
+      run(dir, { icons: SIX, icon_finish: "pack", icon_cell: 64, write: true });
       run(dir, { atlas_image: "77", write: true });
       const path = join(dir, "assets/ui/icons/icons.json");
       const { render_key: _gone, ...old } = manifestOf(dir);
@@ -240,7 +239,7 @@ describe("gui_build mode=icons with the cell cache", () => {
       assert.deepEqual(cellsOf(dry), { rendered: 6, reused: 0 }, "every damaged cell rendered again");
       const wrote = run(dir, { icons: SIX, write: true });
       assert.equal(wrote.data.upload, "kept");
-      assert.equal(manifestOf(dir).pixels, renderIconAtlas({ icons: SIX, finish: "flat", cell: 64 }).manifest.pixels);
+      assert.equal(manifestOf(dir).pixels, renderIconAtlas({ icons: SIX, finish: "pack", cell: 64 }).manifest.pixels);
       assert.match(manifestOf(dir).render_key ?? "", HEX64, "the next render records its key");
     } finally {
       cleanup(dir);
@@ -250,8 +249,8 @@ describe("gui_build mode=icons with the cell cache", () => {
 
 describe("icon atlas assembly", () => {
   it("assembles the same pixels from cells as the whole-sheet render did", () => {
-    const plan = planIconAtlas({ icons: SIX, finish: "sticker", cell: 96, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
-    const atlas = renderIconAtlas({ icons: SIX, finish: "sticker", cell: 96, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
+    const plan = planIconAtlas({ icons: SIX, finish: "pack", cell: 96, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
+    const atlas = renderIconAtlas({ icons: SIX, finish: "pack", cell: 96, ink: "#22AA55", colors: { gem: { base: "#FF00AA" } } });
     assert.equal(atlasPixels(plan).pixels, atlas.manifest.pixels);
   });
 });

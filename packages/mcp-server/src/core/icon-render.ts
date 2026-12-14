@@ -52,7 +52,7 @@ export interface Scene {
   neutral?: boolean;
 }
 
-/** Long side of the subject as a share of the cell (the measured references sit at about 76 %). */
+/** Long side of the subject as a share of the cell (about 76 % reads best). */
 export const RENDER_FILL = 0.76;
 /** Three-quarter view: a little from the right and from above. */
 export const RENDER_VIEW: View = { yaw: 25, pitch: 20 };

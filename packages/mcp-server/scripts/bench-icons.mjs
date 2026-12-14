@@ -2,7 +2,7 @@
 // a fresh Node process (a new MCP server session) unless it says "same process". It calls the tool's own handler on a
 // temporary project, so planning, rendering, encoding and writing are all counted; module loading is not.
 //
-//   node scripts/bench-icons.mjs [--src <dir holding src/>] [--finishes render,3d] [--cells 64,96,128] [--json]
+//   node scripts/bench-icons.mjs [--src <dir holding src/>] [--finishes pack] [--cells 64,96,128] [--json]
 //
 // --src points at another copy of the sources (for example `git archive` of an older commit) to compare versions.
 import { spawnSync } from "node:child_process";
@@ -35,7 +35,7 @@ const opt = (name, fallback) => {
   return i > 0 ? process.argv[i + 1] : fallback;
 };
 const src = resolve(opt("src", join(here, "..")));
-const finishes = opt("finishes", "render,3d").split(",");
+const finishes = opt("finishes", "pack").split(",");
 const cells = opt("cells", "64,96,128").split(",").map(Number);
 const asJson = process.argv.includes("--json");
 
