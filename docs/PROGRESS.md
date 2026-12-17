@@ -289,6 +289,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] AETHERFORGE Batch B: `sword-sweep`, `blade-hit` on the blade, `weapon-trail:aether`, `ultimate-impact` and the
   `dome` mesh, grade A, external rubric reviews PASS (ADR-052, `tests/af-vfx.test.ts`)
 - [ ] AETHERFORGE Batch B checked in Studio (VERIFY steps 14.22 to 14.24)
+- [x] AETHERFORGE Batch C: `aether-dash`, `aether-transform`, the `orbit-ring` mesh and the afterimage and held-sheath
+  snippets, grade A, external rubric reviews PASS (ADR-053, `tests/af-vfx.test.ts`)
+- [ ] AETHERFORGE Batch C checked in Studio (VERIFY steps 14.25 and 14.26)
 
 ## Phase 21: generated meshes tested in Blender (ADR-040)
 
@@ -559,3 +562,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   the blade, the `weapon-trail` `aether` variant, `ultimate-impact` and the `dome` mesh (65 presets, 8 meshes); all
   grade A, `tests/af-vfx.test.ts`. Two rounds of external critics using the `vfx-critic` rubric on offline frames:
   every preset PASS in round 2, `ultimate-impact` borderline (1.50). Studio look: VERIFY steps 14.22 to 14.24.
+- 2026-12-17: AETHERFORGE Batch C (ADR-053). `aether-dash` (premium dash beside an unchanged `dash-trail`) and
+  `aether-transform` (looping transformation aura), the `orbit-ring` mesh (67 presets, 9 meshes), and type-checked
+  snippets for two afterimages, a held Highlight sheath and an FOV kick; all grade A, `tests/af-vfx.test.ts`. Two
+  rounds of external critics using the `vfx-critic` rubric on offline frames: both PASS (1.83 and 1.67); round 1 moved
+  the plumes off the head. Studio look: VERIFY steps 14.25 and 14.26.

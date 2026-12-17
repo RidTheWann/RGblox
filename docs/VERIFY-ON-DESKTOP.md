@@ -281,6 +281,19 @@ format (`.model.json` or Luau builder) used.
     whether the gold reads as gold under bloom, and the shake.
 24. Use the `groundImpact` snippet in `references/vfxplayer-runtime.md` on a slope: the dome and cracks should lie on
     the slope's surface.
+25. AETHERFORGE dash (ADR-053): `vfx_build preset="aether-dash" write=true`, then play it through the
+    `aetherDash` snippet in `references/vfxplayer-runtime.md` while the character dashes (an R15 with accessories or
+    armour if you have one). Expected: twin thin rails at the shoulders and a wake behind the torso from launch to
+    brake, the character readable throughout; shards and gold sparks stream back; two translucent ghosts at most,
+    gone in about 0.25 s; dust at launch and a skid at the brake. Record the frame rate with several players dashing,
+    and repeat on the low tier (no ghosts; rails and wake whole).
+26. AETHERFORGE transformation: import and record `orbit-ring.obj` (`vfx_build mode="textures"`), then
+    `vfx_build preset="aether-transform" write=true` and play it through the `transform` snippet. Expected: the seal
+    pulls in and expands under the boots (not floating, not half buried), the sheath rims the armour without hiding
+    it, plumes rise from the shoulder tops beside the head (the head stays clear from the game camera), the gold
+    and cyan rings pop in at about 1 s and orbit visibly (the gaps turn), the burst flashes gold with a light pulse and a small FOV kick, then a calm loop from about 2 s. Record
+    whether the face and front stay readable, the frame rate on a phone, the low tier (fewer plumes, no lightning
+    beams, ring and sheath kept), and that stopping the handle removes the Highlight.
 
 ## 15. GUI icons and the icon atlas
 
@@ -519,7 +532,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
-| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4); AETHERFORGE Batch B: 14.22-14.24 |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4); AETHERFORGE Batch B: 14.22-14.24, Batch C: 14.25-14.26 |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `pack` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |

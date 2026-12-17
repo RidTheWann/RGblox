@@ -6,6 +6,26 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **AETHERFORGE premium dash and transformation aura** ([ADR-053](docs/adr/ADR-053-af-vfx-premium-dash-and-transformation-aura.md)):
+  - **`aether-dash`:** a new dash preset alongside `dash-trail`, which is unchanged. It has:
+    - an ignition flare;
+    - twin needle shoulder rails;
+    - a wake behind the torso;
+    - a rim pulse at peak speed;
+    - cyan shards and gold sparks streaming back;
+    - slate dust and a brake skid.
+
+    Its stages run at 0, 0.06, 0.12, 0.30 and 0.42 s.
+  - **`aether-transform`:** a new looping transformation aura that frames the character. It has a rune seal on the
+    ground, a sheath glow behind the body, flame plumes on the shoulder tops beside the head, two orbiting astrolabe
+    rings, lightning, and levitating shards and motes. Its stages run at 0, 0.45, 0.95, 1.45 and 2.1 s, and it then settles into a calm
+    combat-idle loop.
+  - **`orbit-ring`:** a new generated mesh (624 triangles), used by the transformation's seal and rings.
+  - **Low tier:** both presets keep their essential layers.
+  - **Snippets:** type-checked Luau snippets add the dash's two afterimages, and the transformation's held Highlight
+    sheath and field-of-view kick.
+  - **Not yet checked:** none of this has been checked in Studio.
+
 - **AETHERFORGE sword sweep, blade-contact hit and ultimate impact** ([ADR-052](docs/adr/ADR-052-af-vfx-sword-sweep-blade-hit-and-ultimate-impact.md)):
   - **`sword-sweep`:** a new animation generator. It is a horizontal chest-height sweep with `TrailOn` at 0.14 s,
     `Hit` at 0.24 s and `TrailOff` at 0.3 s, and the blade stays level through the swing.
