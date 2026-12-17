@@ -278,4 +278,28 @@ print("CHECK " + json.dumps(res))
       rmSync(out, { recursive: true, force: true });
     }
   });
+  it("blender-review fills the sheet with a single view (no empty second column)", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-review-"));
+    try {
+      const m = newMesh("box");
+      chamferBox(m, xf([0, 0.5, 0]), [0.5, 0.5, 0.5], 0.1, "x");
+      writeFileSync(join(out, "box.obj"), meshToObj(m, "test"));
+      const png = join(out, "one.png");
+      const scene = {
+        out: png,
+        cell: 32,
+        samples: 1,
+        views: [[30, 20]],
+        objects: [{ file: join(out, "box.obj"), glow: { color: [1, 0.5, 0.2], strength: 2 }, instances: [{ r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] }] }],
+      };
+      writeFileSync(join(out, "scene.json"), JSON.stringify(scene));
+      const reviewPy = join(dirname(fileURLToPath(import.meta.url)), "../scripts/blender-review.py");
+      const r = run(blender!, ["--background", "--factory-startup", "--python", reviewPy, "--", join(out, "scene.json")]);
+      assert.equal(r.code, 0, r.stderr.slice(-2000));
+      const img = readPng(readFileSync(png));
+      assert.deepEqual([img.width, img.height], [32, 32]);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
 });

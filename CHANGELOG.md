@@ -6,6 +6,9 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Blender review fills a one-view sheet**: `scripts/blender-review.py` laid a single view out on a two-column
+  sheet, leaving half the image black. The sheet now has at most as many columns as frames.
+
 - **AETHERFORGE material library, emissive masks and the vault chest** ([ADR-051](docs/adr/ADR-051-af-mat-01-materials-and-emissive-mask.md)):
   - **AF-MAT-01:** the twelve materials M01 to M12, with the handoff's exact colours and metallic and roughness
     ranges, baked procedurally with AO folded into the colour map.

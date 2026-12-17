@@ -254,8 +254,9 @@ for gi, group in enumerate(groups):
         bpy.ops.render.render(write_still=True)
         frames.append(path)
 
-# Contact sheet, row-major: two columns like mesh-review.mjs, or one row of views per object when "alone".
-cols = len(views) if scene_spec.get("alone") else 2
+# Contact sheet, row-major: two columns like mesh-review.mjs, or one row of views per object when "alone"; never
+# more columns than frames, so a single view fills the sheet instead of leaving half of it black.
+cols = min(len(views) if scene_spec.get("alone") else 2, len(frames))
 rows = (len(frames) + cols - 1) // cols
 sheet = bpy.data.images.new("sheet", cell * cols, cell * rows, alpha=False)
 px = [0.0] * (cell * cols * cell * rows * 4)
