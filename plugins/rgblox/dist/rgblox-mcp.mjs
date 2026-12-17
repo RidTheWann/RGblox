@@ -62008,13 +62008,17 @@ var VFX_PRESETS = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a camera-facing burst ring behind, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
     duration: 0.6,
     emitters: [
-      { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
+      // The body streak is the dash's silhouette, so it stays see-through: a solid 3-stud white sheet hid the character.
+      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0], to: [0, -1.1, 0], trailLifetime: 0.22, minLength: 0.05, widthScale: [[0, 1], [0.5, 0.55], [1, 0]], transparency: [[0, 0.3], [0.4, 0.62], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
+      // Thin rails at the shoulders lay the motion's direction without covering the body.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
       { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
       { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
       { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
@@ -62026,7 +62030,9 @@ var VFX_PRESETS = {
       ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
       { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
       { t: 0.3, type: "disable", target: "Lines" },
-      { t: 0.35, type: "disable", target: "Streak" }
+      { t: 0.35, type: "disable", target: "Streak" },
+      { t: 0.35, type: "disable", target: "RailL" },
+      { t: 0.35, type: "disable", target: "RailR" }
     ]
   },
   "footstep-dust": {
@@ -64364,6 +64370,9 @@ function generatedTextures(manifest) {
 }
 
 // src/core/vfx-preview.ts
+var SWING_DEG = 70;
+var SWING_PERIOD = 0.8;
+var TRAVEL_SPEED = 24;
 var add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub4 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var mul5 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
@@ -64681,7 +64690,12 @@ function ease(style, dir, x) {
   if (dir === "InOut") return x < 0.5 ? f(2 * x) / 2 : 1 - f(2 - 2 * x) / 2;
   return 1 - f(1 - x);
 }
-function simulate(sys, times, quality, seed) {
+function autoMotion(sys) {
+  const tr = sys.ribbons.find((r) => r.kind === "trail" && r.a0 && r.a1);
+  if (!tr) return "none";
+  return dot2(tr.a0.pos, tr.a1.pos) >= 0 ? "swing" : "travel";
+}
+function simulate(sys, times, quality, seed, motion = "none") {
   const R = rng(seed);
   const mult = quality === "high" ? 1 : num2(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
   const rank = QUALITY_RANK[quality];
@@ -64707,6 +64721,8 @@ function simulate(sys, times, quality, seed) {
   let next = 0;
   const wanted = [...times].sort((a, b) => a - b);
   let spawned = 0;
+  let turn = 0;
+  const posed = (v) => turn ? rotate(v, [0, 0, 1], turn) : v;
   const spawn3 = (em, count) => {
     const p = em.p;
     const life = range(p.Lifetime);
@@ -64735,11 +64751,14 @@ function simulate(sys, times, quality, seed) {
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
       dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
       if (p.ShapeInOut === "Inward") dir = mul5(dir, -1);
+      pos2 = posed(pos2);
+      dir = posed(dir);
       parts.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
     const t = step * dt;
+    if (motion === "swing") turn = SWING_DEG * Math.PI / 180 * Math.sin(2 * Math.PI * t / SWING_PERIOD);
     while (ei < events.length && events[ei].t <= t + 1e-9) {
       const e = events[ei++];
       const targets = e.target === void 0 ? [] : byName(e.target);
@@ -64786,7 +64805,8 @@ function simulate(sys, times, quality, seed) {
       if (r.kind !== "trail") continue;
       const life = num2(r.p.Lifetime, 2);
       r.pts = r.pts.filter((q) => t - q.t < life);
-      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
+      if (motion === "travel") r.pts = r.pts.map((q) => ({ t: q.t, a: add3(q.a, [0, 0, TRAVEL_SPEED * dt]), b: add3(q.b, [0, 0, TRAVEL_SPEED * dt]) }));
+      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: posed(r.a0.pos), b: posed(r.a1.pos) });
     }
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i];
@@ -64799,6 +64819,7 @@ function simulate(sys, times, quality, seed) {
       const acc = vec3(q.em.p.Acceleration);
       q.vel = mul5(add3(q.vel, mul5(acc, dt * ts)), 2 ** (-num2(q.em.p.Drag, 0) * dt * ts));
       q.pos = add3(q.pos, mul5(q.vel, dt * ts));
+      if (motion === "travel" && q.em.p.LockedToPart !== true) q.pos = add3(q.pos, [0, 0, TRAVEL_SPEED * dt]);
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
@@ -65122,6 +65143,48 @@ function drawTrail(cv, cam, rb, t) {
   const tr = numSeq2(p.Transparency, 0);
   const ws = numSeq2(p.WidthScale, 1);
   const cs = colSeq(p.Color);
+  if (p.FaceCamera !== true) {
+    const emission = clamp016(num2(p.LightEmission, 0));
+    const edge = rb.pts.map((q) => {
+      const age = clamp016((t - q.t) / life);
+      const mid = mul5(add3(q.a, q.b), 0.5);
+      const w = at(ws, age);
+      return { a: project(cam, add3(mid, mul5(sub4(q.a, mid), w))), b: project(cam, add3(mid, mul5(sub4(q.b, mid), w))), col: colAt(cs, age), al: clamp016(1 - at(tr, age)), u: 1 - age };
+    });
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const e0 = edge[i];
+      const e1 = edge[i + 1];
+      const quad = [
+        [e0.a, e0.b, e1.b, [0, 0, 1], [-1, 1, 1]],
+        [e0.a, e1.b, e1.a, [0, 1, 1], [-1, 1, -1]]
+      ];
+      for (const [A, B, C2, w, v] of quad) {
+        if (A.z <= 0.2 || B.z <= 0.2 || C2.z <= 0.2) continue;
+        const area = (B.x - A.x) * (C2.y - A.y) - (B.y - A.y) * (C2.x - A.x);
+        if (Math.abs(area) < 1e-6) continue;
+        const x0 = Math.max(0, Math.floor(Math.min(A.x, B.x, C2.x)));
+        const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(A.x, B.x, C2.x)));
+        const y0 = Math.max(0, Math.floor(Math.min(A.y, B.y, C2.y)));
+        const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(A.y, B.y, C2.y)));
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const w0 = ((B.x - px) * (C2.y - py) - (B.y - py) * (C2.x - px)) / area;
+            const w1 = ((C2.x - px) * (A.y - py) - (C2.y - py) * (A.x - px)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            const k = w0 * w[0] + w1 * w[1] + w2 * w[2];
+            const col = [lerp3(e0.col[0], e1.col[0], k), lerp3(e0.col[1], e1.col[1], k), lerp3(e0.col[2], e1.col[2], k)];
+            let alpha = lerp3(e0.al, e1.al, k);
+            if (rb.r.tex) alpha *= sample(rb.r.tex, lerp3(e0.u, e1.u, k) * 2 - 1, w0 * v[0] + w1 * v[1] + w2 * v[2]);
+            blend2(cv, y * cv.w + x, col, alpha, emission);
+          }
+        }
+      }
+    }
+    return;
+  }
   const pts = rb.pts.map((q) => {
     const age = clamp016((t - q.t) / life);
     const mid = mul5(add3(q.a, q.b), 0.5);
@@ -65237,8 +65300,11 @@ function renderVfxPreview(model, opts = {}) {
   const times = (opts.times?.length ? opts.times : defaultTimes(probe.meta)).slice(0, 8).map((t) => Math.min(60, Math.max(0, t)));
   const seed = seedOf(String(model.name ?? "vfx"));
   const sys = readSystem(structuredClone(model), generated);
-  const snaps = simulate(sys, times, quality, seed);
+  const motion = !opts.motion || opts.motion === "auto" ? autoMotion(sys) : opts.motion;
+  const snaps = simulate(sys, times, quality, seed, motion);
   const notes = new Set(sys.notes);
+  if (motion === "swing") notes.add(`Motion: the root swings ${SWING_DEG} degrees each way about its forward axis every ${SWING_PERIOD} s, so its trails draw a weapon swing; in a game the part's own motion lays them.`);
+  if (motion === "travel") notes.add(`Motion: the root travels forward at ${TRAVEL_SPEED} studs/s with the camera following, so its trails and world-space particles stream back; in a game the part's own motion lays them.`);
   const pts = [[0, 0, 0], mul5(sys.rootSize, 0.5), mul5(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
   const meshCorners = [];
@@ -65249,6 +65315,7 @@ function renderVfxPreview(model, opts = {}) {
   }
   pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
+  for (const s of snaps) for (const rb of s.ribbons) for (const q of rb.pts) pts.push(q.a, q.b);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
   const center = mul5(pts.reduce((a, b) => add3(a, b), [0, 0, 0]), 1 / pts.length);
   const dists = pts.map((p) => len2(sub4(p, center))).sort((a, b) => a - b);
@@ -65305,7 +65372,7 @@ function renderVfxPreview(model, opts = {}) {
     frames.push({ t: snap.t, particles: snap.parts.length });
   });
   notes.add("Approximate preview, not Roblox's renderer: judge timing, layering, silhouette and colour here; confirm the look in Play.");
-  return { png: encodePng(W2, size, sheet), width: W2, height: size, frames, view, quality, notes: [...notes] };
+  return { png: encodePng(W2, size, sheet), width: W2, height: size, frames, view, quality, motion, notes: [...notes] };
 }
 
 // src/luau/runtime.ts
@@ -65554,7 +65621,8 @@ var vfxBuildSchema = {
   times: external_exports.array(external_exports.number()).max(8).optional().describe("mode=preview: frame times in seconds (default: 5 across a one-shot, 4 across a loop)."),
   view: external_exports.enum(["game", "front", "side", "top"]).optional().describe("mode=preview: camera (default game: behind and above, as a player sees it)."),
   quality: external_exports.enum(["low", "medium", "high"]).optional().describe("mode=preview: VfxPlayer quality tier (default high; low shows phones)."),
-  ground: external_exports.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure).")
+  ground: external_exports.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure)."),
+  figure: external_exports.boolean().optional().describe("mode=preview: false hides the scale character.")
 };
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
@@ -65674,6 +65742,7 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
     view: a.view,
     quality: a.quality,
     ground: a.ground === null ? null : typeof a.ground === "number" ? a.ground : void 0,
+    reference: a.figure !== false,
     generated
   });
   if (pending?.length) r.notes.unshift(`Not recorded yet, so shown (here and in Studio) with their built-in fallback: ${pending.join(", ")}. For the intended look: vfx_build mode=textures write=true, upload those sheets, record their ids, then preview again.`);
@@ -65683,6 +65752,8 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
     frames: r.frames,
     view: r.view,
     quality: r.quality,
+    ...a.figure === false ? { figure: false } : {},
+    ...r.motion !== "none" ? { motion: r.motion } : {},
     size: `${r.width}x${r.height}`,
     ...qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {},
     ...systems ? { systems } : {},

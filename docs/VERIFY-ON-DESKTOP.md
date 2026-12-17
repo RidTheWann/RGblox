@@ -256,6 +256,11 @@ format (`.model.json` or Luau builder) used.
 19. Play the basic loops `sparkle`, `dust-motes`, `ember-float`, `falling-leaves`, `bubbles` and the `ink` variants
     of `cross-slash`, `ground-eruption`, `star-burst` and `power-aura` on a bright map. Record the frame rate with
     `falling-leaves`, `rain` and `snow` playing on a phone or the low tier.
+20. Build an animation pack with a sword slash so `TrailOn`/`TrailOff` play `weapon-trail` on the right hand, and play
+    `dash-trail` on the `HumanoidRootPart` while the character dashes; record `swoosh` first. Expected (ADR-049): the
+    blade trail is a tapered fan face-on and a thin line edge-on, as `vfx_build mode="preview"` draws it; during the
+    dash the character stays visible inside a see-through streak with two thin shoulder rails. Record whether the
+    trails follow the real motion and how they compare with the preview's stand-in swing and travel.
 
 ## 15. GUI icons and the icon atlas
 

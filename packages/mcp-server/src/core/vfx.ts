@@ -1949,13 +1949,17 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a camera-facing burst ring behind, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
     duration: 0.6,
     emitters: [
-      { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
+      // The body streak is the dash's silhouette, so it stays see-through: a solid 3-stud white sheet hid the character.
+      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0], to: [0, -1.1, 0], trailLifetime: 0.22, minLength: 0.05, widthScale: [[0, 1], [0.5, 0.55], [1, 0]], transparency: [[0, 0.3], [0.4, 0.62], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
+      // Thin rails at the shoulders lay the motion's direction without covering the body.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
       { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
       { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
       { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
@@ -1968,6 +1972,8 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
       { t: 0.3, type: "disable", target: "Lines" },
       { t: 0.35, type: "disable", target: "Streak" },
+      { t: 0.35, type: "disable", target: "RailL" },
+      { t: 0.35, type: "disable", target: "RailR" },
     ],
   },
   "footstep-dust": {

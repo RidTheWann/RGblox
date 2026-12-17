@@ -30,8 +30,10 @@ scales and cleans it up.
    `system` (`references/custom-systems.md`); or `bundle: ["hit-spark", "mutation-aura:mythic"]` for one Folder.
 4. Look at it: `vfx_build mode="preview"` with the same arguments returns PNG frames across the effect (one-shots)
    or its steady loop, seen from behind the player (`view`: `game`, `front`, `side`, `top`; `ground: 0` for effects
-   played on the floor; `quality: "low"` for phones; `times` to pick frames; `file` and `name` for a written
-   template). Judge timing, layering, silhouette and colour, revise, look again. It approximates Roblox's renderer
+   played on the floor; `quality: "low"` for phones; `times` to pick frames; `figure: false` hides the scale
+   character; `file` and `name` for a written template). A system with a Trail is shown moving (a blade trail swings,
+   a centred trail travels forward; `motion` in the result), since a still part lays no trail. Judge timing,
+   layering, silhouette and colour, revise, look again. It approximates Roblox's renderer
    (notes list what it leaves out), so it does not replace the Play check below.
 5. Fix QA to grade `A`. Report the dry run by name: the `vfx_build` call you ran (its preset, variant or bundle), each
    system's QA grade, emitters, lights and peak particles (`peakByQuality.low` for phones), and that `write: true`

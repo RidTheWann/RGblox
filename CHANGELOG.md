@@ -4,6 +4,24 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **VFX previews show trails, and the scale character is optional**
+  ([ADR-049](docs/adr/ADR-049-vfx-preview-motion-and-dash-trail.md)): a still root lays no Trail, so trail effects
+  previewed as empty frames. The preview now moves the root while it plays: a trail held at one end (a weapon blade)
+  swings, a trail centred on the root (a dash, projectile or exhaust) travels forward with the camera following
+  (`motion` in the result). Trails with `FaceCamera` off are drawn as the surface their attachments swept, so a
+  swing seen edge-on is a line, as in Roblox. `vfx_build mode=preview figure=false` hides the 5-stud scale character
+  (the floor stays); the default is unchanged.
+- **`dash-trail` keeps the character visible**: its 3-stud, near-opaque white streak covered the dashing character in
+  the player camera. The streak is now body-high, see-through, cools from white to the palette's blue and uses the
+  `swoosh` sheet once recorded; two thin shoulder rails (`RailL`, `RailR`) lay the direction. Emitter names and the
+  API are kept; grade A, same particle peak.
+- **Blender for cloud and local setups**: `scripts/setup-blender.sh` installs the tested Blender 5.3.1 (official
+  build, sha256-checked) under `/opt` and links it as `blender`; idempotent, about 22 s fresh. The Blender tests also
+  honour `RGBLOX_BLENDER`, and a new end-to-end test proves the mesh pipeline bakes each part's authored colour,
+  metalness, roughness and normal detail without bleeding across a seam.
+
 ## 0.7.0 (2026-12-14)
 
 - **One icon finish, `pack`, and a white `play`** ([ADR-047](docs/adr/ADR-047-pack-is-the-only-icon-finish.md)):

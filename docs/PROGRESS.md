@@ -535,3 +535,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   manifest say `0.7.0`, the Claude Code manifest `0.7.0+<hash>`; `CHANGELOG.md` lists ADR-043 to ADR-048. Headless
   proof re-recorded. Tag and GitHub release follow the merge, with the owner's approval; the release workflow
   (ADR-046) writes the notes.
+- 2026-12-17: Blender 5.3.1 in the cloud (`scripts/setup-blender.sh`, sha256-checked, 22 s fresh) and an RGblox cloud
+  environment whose setup script installs it with the Luau toolchain; the Blender tests honour `RGBLOX_BLENDER`, and a
+  new end-to-end test bakes a two-material source. VFX preview (ADR-049): trails drawn moving and as swept surfaces,
+  `figure=false` hides the scale character, `dash-trail` keeps the character visible. Studio look: VERIFY step 14.20.

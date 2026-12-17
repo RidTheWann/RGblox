@@ -31,7 +31,19 @@ export interface PreviewOptions {
   size?: number;
   /** Recorded generated sheets by name (as compileVfx takes them): emitters using their ids are drawn with their pixels. */
   generated?: Partial<Record<GenTextureName, { id: string }>>;
+  /**
+   * How the root moves while it plays (default auto). A Trail only draws where its part moved, so a still root shows
+   * none: auto swings a trail held at one end (a blade) and sends a trail centred on the root forward.
+   */
+  motion?: PreviewMotion | "auto";
 }
+
+/** swing: the root turns 70 degrees each way about its forward axis every 0.8 s; travel: it moves forward (-Z) at
+ * 24 studs/s with the camera following, so world-space particles and trail points stream back. */
+export type PreviewMotion = "none" | "swing" | "travel";
+const SWING_DEG = 70;
+const SWING_PERIOD = 0.8;
+const TRAVEL_SPEED = 24;
 
 export interface PreviewFrame {
   t: number;
@@ -45,6 +57,8 @@ export interface PreviewResult {
   frames: PreviewFrame[];
   view: PreviewView;
   quality: Quality;
+  /** The root motion the frames were simulated with. */
+  motion: PreviewMotion;
   notes: string[];
 }
 
@@ -517,7 +531,15 @@ function ease(style: unknown, dir: unknown, x: number): number {
   return 1 - f(1 - x);
 }
 
-function simulate(sys: System, times: number[], quality: Quality, seed: number): Snapshot[] {
+/** The motion auto picks: none without a trail; swing when the first trail's attachments sit on one side of the root
+ * (a blade from the hand), travel when they straddle it (a dash, projectile or exhaust). */
+export function autoMotion(sys: Pick<System, "ribbons">): PreviewMotion {
+  const tr = sys.ribbons.find((r) => r.kind === "trail" && r.a0 && r.a1);
+  if (!tr) return "none";
+  return dot(tr.a0!.pos, tr.a1!.pos) >= 0 ? "swing" : "travel";
+}
+
+function simulate(sys: System, times: number[], quality: Quality, seed: number, motion: PreviewMotion = "none"): Snapshot[] {
   const R = rng(seed);
   const mult = quality === "high" ? 1 : num(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
   const rank = QUALITY_RANK[quality];
@@ -543,6 +565,9 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
   let next = 0;
   const wanted = [...times].sort((a, b) => a - b);
   let spawned = 0;
+  // The root's turn about its forward axis (swing) at the current step; travel moves the world instead (see below).
+  let turn = 0;
+  const posed = (v: V3): V3 => (turn ? rotate(v, [0, 0, 1], turn) : v);
 
   const spawn = (em: Emitter, count: number): void => {
     const p = em.p;
@@ -572,12 +597,15 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
       dir = rotate(dir, ax1, ((R() * 2 - 1) * spread[0] * Math.PI) / 180);
       dir = rotate(dir, ax2, ((R() * 2 - 1) * spread[1] * Math.PI) / 180);
       if (p.ShapeInOut === "Inward") dir = mul(dir, -1);
+      pos = posed(pos);
+      dir = posed(dir);
       parts.push({ em, pos, vel: mul(dir, lerp(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp(life[0], life[1], R())), rot: lerp(rotation[0], rotation[1], R()), rs: lerp(rotSpeed[0], rotSpeed[1], R()), k: (spawned++ * 0.6180339887) % 1 });
     }
   };
 
   for (let step = 0; next < wanted.length; step++) {
     const t = step * dt;
+    if (motion === "swing") turn = ((SWING_DEG * Math.PI) / 180) * Math.sin((2 * Math.PI * t) / SWING_PERIOD);
     while (ei < events.length && events[ei]!.t <= t + 1e-9) {
       const e = events[ei++]!;
       const targets = e.target === undefined ? [] : byName(e.target);
@@ -624,7 +652,9 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
       if (r.kind !== "trail") continue;
       const life = num(r.p.Lifetime, 2);
       r.pts = r.pts.filter((q) => t - q.t < life);
-      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
+      // New point objects: snapshots already taken keep the old ones.
+      if (motion === "travel") r.pts = r.pts.map((q) => ({ t: q.t, a: add(q.a, [0, 0, TRAVEL_SPEED * dt]), b: add(q.b, [0, 0, TRAVEL_SPEED * dt]) }));
+      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: posed(r.a0.pos), b: posed(r.a1.pos) });
     }
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i]!;
@@ -637,6 +667,8 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number):
       const acc = vec3(q.em.p.Acceleration);
       q.vel = mul(add(q.vel, mul(acc, dt * ts)), 2 ** (-num(q.em.p.Drag, 0) * dt * ts));
       q.pos = add(q.pos, mul(q.vel, dt * ts));
+      // Travel: the camera follows the root, so particles left in the world drift back; locked ones ride along.
+      if (motion === "travel" && q.em.p.LockedToPart !== true) q.pos = add(q.pos, [0, 0, TRAVEL_SPEED * dt]);
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next]! - 1e-9) {
@@ -1011,6 +1043,52 @@ function drawTrail(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number], t: 
   const tr = numSeq(p.Transparency, 0);
   const ws = numSeq(p.WidthScale, 1);
   const cs = colSeq(p.Color);
+  // FaceCamera off (Roblox's default): the trail is the surface its two attachments swept, seen at its real angle
+  // (a blade swing seen edge-on is a line); WidthScale draws each edge in toward the middle.
+  if (p.FaceCamera !== true) {
+    const emission = clamp01(num(p.LightEmission, 0));
+    const edge = rb.pts.map((q) => {
+      const age = clamp01((t - q.t) / life);
+      const mid = mul(add(q.a, q.b), 0.5);
+      const w = at(ws, age);
+      return { a: project(cam, add(mid, mul(sub(q.a, mid), w))), b: project(cam, add(mid, mul(sub(q.b, mid), w))), col: colAt(cs, age), al: clamp01(1 - at(tr, age)), u: 1 - age };
+    });
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const e0 = edge[i]!;
+      const e1 = edge[i + 1]!;
+      // Two triangles per step; v runs across the trail from Attachment0 (-1) to Attachment1 (1).
+      const quad: Array<[Proj, Proj, Proj, [number, number, number], [number, number, number]]> = [
+        [e0.a, e0.b, e1.b, [0, 0, 1], [-1, 1, 1]],
+        [e0.a, e1.b, e1.a, [0, 1, 1], [-1, 1, -1]],
+      ];
+      for (const [A, B, C, w, v] of quad) {
+        if (A.z <= 0.2 || B.z <= 0.2 || C.z <= 0.2) continue;
+        const area = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+        if (Math.abs(area) < 1e-6) continue;
+        const x0 = Math.max(0, Math.floor(Math.min(A.x, B.x, C.x)));
+        const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(A.x, B.x, C.x)));
+        const y0 = Math.max(0, Math.floor(Math.min(A.y, B.y, C.y)));
+        const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(A.y, B.y, C.y)));
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const w0 = ((B.x - px) * (C.y - py) - (B.y - py) * (C.x - px)) / area;
+            const w1 = ((C.x - px) * (A.y - py) - (C.y - py) * (A.x - px)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            // w: 0 at the older end of this step, 1 at the newer; interpolate age-driven colour and alpha.
+            const k = w0 * w[0] + w1 * w[1] + w2 * w[2];
+            const col: V3 = [lerp(e0.col[0], e1.col[0], k), lerp(e0.col[1], e1.col[1], k), lerp(e0.col[2], e1.col[2], k)];
+            let alpha = lerp(e0.al, e1.al, k);
+            if (rb.r.tex) alpha *= sample(rb.r.tex, lerp(e0.u, e1.u, k) * 2 - 1, w0 * v[0] + w1 * v[1] + w2 * v[2]);
+            blend(cv, y * cv.w + x, col, alpha, emission);
+          }
+        }
+      }
+    }
+    return;
+  }
   const pts = rb.pts
     .map((q) => {
       const age = clamp01((t - q.t) / life);
@@ -1142,8 +1220,11 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
   const seed = seedOf(String(model.name ?? "vfx"));
   // Simulate on fresh copies: the timeline mutates emitter, beam and light state.
   const sys = readSystem(structuredClone(model), generated);
-  const snaps = simulate(sys, times, quality, seed);
+  const motion = !opts.motion || opts.motion === "auto" ? autoMotion(sys) : opts.motion;
+  const snaps = simulate(sys, times, quality, seed, motion);
   const notes = new Set(sys.notes);
+  if (motion === "swing") notes.add(`Motion: the root swings ${SWING_DEG} degrees each way about its forward axis every ${SWING_PERIOD} s, so its trails draw a weapon swing; in a game the part's own motion lays them.`);
+  if (motion === "travel") notes.add(`Motion: the root travels forward at ${TRAVEL_SPEED} studs/s with the camera following, so its trails and world-space particles stream back; in a game the part's own motion lays them.`);
   // Frame every snapshot the same way: centre and radius from the root, attachments and live particles.
   const pts: V3[] = [[0, 0, 0], mul(sys.rootSize, 0.5), mul(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
@@ -1156,6 +1237,7 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
   }
   pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
+  for (const s of snaps) for (const rb of s.ribbons) for (const q of rb.pts) pts.push(q.a, q.b);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
   const center = mul(pts.reduce((a, b) => add(a, b), [0, 0, 0] as V3), 1 / pts.length);
   const dists = pts.map((p) => len(sub(p, center))).sort((a, b) => a - b);
@@ -1216,5 +1298,5 @@ export function renderVfxPreview(model: RojoModelNode, opts: PreviewOptions = {}
     frames.push({ t: snap.t, particles: snap.parts.length });
   });
   notes.add("Approximate preview, not Roblox's renderer: judge timing, layering, silhouette and colour here; confirm the look in Play.");
-  return { png: encodePng(W, size, sheet), width: W, height: size, frames, view, quality, notes: [...notes] };
+  return { png: encodePng(W, size, sheet), width: W, height: size, frames, view, quality, motion, notes: [...notes] };
 }

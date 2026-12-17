@@ -848,6 +848,50 @@ describe("vfx preview (ADR-029)", () => {
     assert.ok(frameBrightness(bladed.png, 1, 256)[0]! < frameBrightness(flat.png, 1, 256)[0]!, "the blade shape covers less than a flat band");
   });
 
+  it("moves the root so trails draw, sweeps blade trails as surfaces and hides the figure on request", () => {
+    // A still root lays no trail: auto motion swings a trail held at one end and sends a centred one forward.
+    const blade = compileVfx({ preset: "weapon-trail" }).model;
+    const still = renderVfxPreview(blade, { motion: "none", reference: false, times: [1.75] });
+    const swung = renderVfxPreview(blade, { reference: false, times: [1.75] });
+    assert.equal(still.motion, "none");
+    assert.equal(swung.motion, "swing");
+    assert.ok(swung.notes.some((n) => /swings 70 degrees/.test(n)));
+    assert.ok(frameBrightness(swung.png, 1, 256)[0]! > frameBrightness(still.png, 1, 256)[0]! + 1, "the swing lays a visible trail");
+    for (const p of ["dash-trail", "smoke-trail", "fireball"] as const) assert.equal(renderVfxPreview(compileVfx({ preset: p }).model, { times: [0.1] }).motion, "travel", p);
+    assert.equal(renderVfxPreview(compileVfx({ preset: "hit-spark" }).model, { times: [0.1] }).motion, "none", "no trail, no motion");
+    // FaceCamera off: the swing sweeps a flat fan, so seen edge-on (side view) it covers far less than seen face-on.
+    const face = frameBrightness(renderVfxPreview(blade, { reference: false, ground: null, times: [1.75], view: "front" }).png, 1, 256)[0]!;
+    const edge = frameBrightness(renderVfxPreview(blade, { reference: false, ground: null, times: [1.75], view: "side" }).png, 1, 256)[0]!;
+    const empty = frameBrightness(renderVfxPreview(compileVfx({ loop: true, emitters: [{ name: "Off", rate: 0, enabled: false }] }).model, { reference: false, ground: null, times: [1.75] }).png, 1, 256)[0]!;
+    assert.ok(edge - empty < (face - empty) * 0.35, `edge-on ${(edge - empty).toFixed(2)} vs face-on ${(face - empty).toFixed(2)}`);
+    // The scale figure is optional: off, the frame holds the floor and the effect only.
+    const shock = compileVfx({ preset: "impact-shockwave" }).model;
+    assert.ok(!renderVfxPreview(shock, { reference: false }).png.equals(renderVfxPreview(shock).png));
+  });
+
+  it("dash-trail keeps the dashing character visible: a see-through streak and thin rails", () => {
+    const res = compileVfx({ preset: "dash-trail" });
+    assert.equal(res.qa.grade, "A");
+    const trails: Record<string, RojoModelNode> = {};
+    const atts: Record<string, number[]> = {};
+    const walk = (n: RojoModelNode): void => {
+      if (n.className === "Trail") trails[n.name!] = n;
+      if (n.className === "Attachment") atts[String(n.attributes?.Rojo_Id)] = ((n.properties?.CFrame as { CFrame?: { position: number[] } })?.CFrame?.position ?? [0, 0, 0]);
+      for (const c of n.children ?? []) walk(c);
+    };
+    walk(res.model);
+    assert.deepEqual(Object.keys(trails).sort(), ["RailL", "RailR", "Streak"]);
+    const width = (t: RojoModelNode): number => {
+      const [a, b] = [atts[String(t.attributes?.Rojo_Target_Attachment0)]!, atts[String(t.attributes?.Rojo_Target_Attachment1)]!];
+      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+    };
+    const start = (t: RojoModelNode): number => (t.properties!.Transparency as { NumberSequence: { keypoints: Array<{ value: number }> } }).NumberSequence.keypoints[0]!.value;
+    // A 3-stud near-opaque additive sheet behind the root covered the character in the player camera.
+    assert.ok(width(trails.Streak!) <= 2.2 && start(trails.Streak!) >= 0.3, `streak ${width(trails.Streak!)} studs, transparency ${start(trails.Streak!)}`);
+    for (const r of ["RailL", "RailR"]) assert.ok(width(trails[r]!) <= 0.3 && trails[r]!.properties!.FaceCamera === false, r);
+    assert.equal((trails.Streak!.properties!.Color as { ColorSequence: { keypoints: unknown[] } }).ColorSequence.keypoints.length, 3, "white to primary to secondary");
+  });
+
   it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
