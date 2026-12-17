@@ -75,16 +75,16 @@
     "verify": {
       "calls": 1,
       "written_bytes": 2,
-      "read_bytes": 807,
+      "read_bytes": 573,
       "image_tokens_estimate": 0,
-      "context_bytes": 108225
+      "context_bytes": 107991
     },
     "inspect": {
       "calls": 2,
       "written_bytes": 56,
-      "read_bytes": 4393,
+      "read_bytes": 4379,
       "image_tokens_estimate": 0,
-      "context_bytes": 169507
+      "context_bytes": 169479
     },
     "skill-load": {
       "calls": 2,
