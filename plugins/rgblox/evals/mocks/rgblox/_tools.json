@@ -541,7 +541,7 @@
             "type": "string"
           },
           "mesh_asset": {
-            "description": "Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes.",
+            "description": "Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest, af-weapon-pedestal, af-crystal-cradle, af-astrolabe-relic, af-aetherfang or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes.",
             "type": "string"
           },
           "record": {

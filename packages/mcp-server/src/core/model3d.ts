@@ -2555,7 +2555,8 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
       const world = composeTransform(xf, lp, eulerToMat(lr[0], lr[1], lr[2]));
       const k = Math.max(world.scale[0], world.scale[1], world.scale[2]);
       const density = part.texelDensity / (k || 1);
-      if (Math.abs(density / cls.texel - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${cls.texel} by more than ${TEXEL_TOLERANCE * 100} %` });
+      const target = asset.texelTarget || cls.texel;
+      if (Math.abs(density / target - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${target} by more than ${TEXEL_TOLERANCE * 100} %` });
       if (asset.grid) {
         const g = asset.grid;
         const offGrid = lp.some((c) => Math.abs(c / g - Math.round(c / g)) > 1e-6) || Math.abs(lr[0]) > 1e-6 || Math.abs(lr[2]) > 1e-6 || Math.abs(lr[1] / 90 - Math.round(lr[1] / 90)) > 1e-6;

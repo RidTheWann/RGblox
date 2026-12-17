@@ -298,9 +298,52 @@ export function domeMesh(m: Mesh, at: Xf, r: number, h: number, segs: number, ri
   flatPoly(m, base.reverse(), prim);
 }
 
-/** A closed torus around local y (ring radius R, tube radius r): handles, rings. */
-export function torusMesh(m: Mesh, at: Xf, R: number, r: number, segs: number, sides: number, mat: string, opts: { seed?: number } = {}): void {
-  const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(matVec(at.r, [1, 0, 0])), ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
+/**
+ * A closed torus around local y (ring radius R, tube radius r): handles, rings. With `profile` (points as [radial,
+ * axial] offsets, counter-clockwise with radial to the right and axial up) the cross-section is that polygon instead,
+ * flat across each of its sides: a machined band. `r` and `sides` are then unused.
+ */
+export function torusMesh(m: Mesh, at: Xf, R: number, r: number, segs: number, sides: number, mat: string, opts: { seed?: number; profile?: V2[] } = {}): void {
+  const P = opts.profile;
+  // A band's edge distance is the real one, along its side to the nearer corner (so trims and wear land on its edges).
+  const bandEdge = (p: V3): number => {
+    const q = xfInv(at, p);
+    const pr: V2 = [Math.hypot(q[0], q[2]) - R, q[1]];
+    let best = Infinity, edge = 0;
+    P!.forEach((a, j) => {
+      const b = P![(j + 1) % P!.length]!;
+      const d: V2 = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((pr[0] - a[0]) * d[0] + (pr[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+      const off = Math.hypot(a[0] + d[0] * t - pr[0], a[1] + d[1] * t - pr[1]);
+      if (off < best) [best, edge] = [off, Math.min(t, 1 - t) * Math.hypot(d[0], d[1])];
+    });
+    return edge;
+  };
+  const prim = addPrim(m, { mat, edge: P ? bandEdge : () => 0.05, grain: norm(matVec(at.r, [1, 0, 0])), ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
+  if (P) {
+    // Per segment and profile side, two vertices with that side's normal (flat across the band, smooth round it).
+    const rows = Array.from({ length: segs }, (_, i) => {
+      const a = (i / segs) * Math.PI * 2;
+      const c: V3 = [Math.cos(a), 0, -Math.sin(a)];
+      return P.map((p0, j) => {
+        const p1 = P[(j + 1) % P.length]!;
+        const [er, ey] = [p1[1] - p0[1], p0[0] - p1[0]];
+        const l = Math.hypot(er, ey);
+        const n: V3 = [(c[0] * er) / l, ey / l, (c[2] * er) / l];
+        const at2 = (p: V2): number => vert(m, xfApply(at, [c[0] * (R + p[0]), p[1], c[2] * (R + p[0])]), norm(matVec(at.r, n)));
+        return [at2(p0), at2(p1)] as const;
+      });
+    });
+    for (let i = 0; i < segs; i++) {
+      const i2 = (i + 1) % segs;
+      P.forEach((_, j) => {
+        const [a0, b0] = rows[i]![j]!, [a1, b1] = rows[i2]![j]!;
+        tri(m, a0, a1, b1, prim);
+        tri(m, a0, b1, b0, prim);
+      });
+    }
+    return;
+  }
   const ids: number[][] = [];
   for (let i = 0; i < segs; i++) {
     const a = (i / segs) * Math.PI * 2;

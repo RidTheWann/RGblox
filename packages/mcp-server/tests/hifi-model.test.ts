@@ -265,7 +265,7 @@ describe("model_build mode=meshes", () => {
     try {
       const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no studio"); } });
       const dry = parseResult(await call("model_build", { mode: "meshes" }));
-      assert.match(dry.summary, /^Mesh assets: 5 generated \(0 written\)/);
+      assert.match(dry.summary, /^Mesh assets: 9 generated \(0 written\)/);
       assert.ok(!existsSync(join(dir, "assets/meshes")), "dry run writes nothing");
       const w = parseResult(await call("model_build", { mode: "meshes", mesh_asset: "treasure-chest", map_size: 64, write: true }));
       assert.match(w.summary, /^Wrote treasure-chest in assets\/meshes/);

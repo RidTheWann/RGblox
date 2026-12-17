@@ -26,6 +26,7 @@ import {
   xf,
   type Mesh,
   type V2,
+  type V3,
 } from "../src/core/hifi-mesh.ts";
 import {
   DUNGEON_TRIM,
@@ -73,6 +74,24 @@ describe("hifi mesh primitives", () => {
     prismMesh(m, xf([12, 0, 0]), l, 0.3, "e");
     unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
     assert.deepEqual(checkMesh(m, "prims.obj", { mapSize: 512, padding: 4 }), []);
+  });
+
+  it("builds a torus with a polygon profile as a closed band, flat across each side and wound outward", () => {
+    const m = newMesh("Band");
+    const band: V2[] = [[0.05, -0.1], [0.05, 0.1], [-0.05, 0.1], [-0.05, -0.1]];
+    torusMesh(m, xf([0, 0, 0], [90, 0, 0]), 1, 0, 24, 0, "d", { profile: band });
+    assert.equal(m.tris.length, 24 * band.length * 2);
+    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+    assert.deepEqual(checkMesh(m, "band.obj", { mapSize: 512, padding: 4 }), []);
+    // Flat sides: every triangle's vertex normals agree across the band (they turn only round the ring).
+    for (const t of m.tris) {
+      const [a, b, c] = t.map((i) => m.nrm[i]!);
+      const along = (p: V3, q: V3): number => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+      assert.ok(along(a!, b!) > 0.9 && along(a!, c!) > 0.9);
+    }
+    // The band lies in the XY plane (axis z after the 90-degree turn), 0.2 studs deep along that axis.
+    const z = m.pos.map((p) => p[2]);
+    assert.ok(Math.abs(Math.max(...z) - 0.1) < 1e-9 && Math.abs(Math.min(...z) + 0.1) < 1e-9);
   });
 
   it("unwraps inside 0..1 at the requested texel density and gives right-handed unit tangents", () => {
@@ -276,9 +295,10 @@ describe("generated hifi assets (ADR-035)", () => {
       const cls = MESH_CLASSES[entry.class];
       for (const [part, p] of Object.entries(entry.parts)) {
         assert.ok(p.triangles <= Math.min(20000, cls.maxTris), `${name}/${part} ${p.triangles}`);
-        // At the design size (the 64 px density scaled up) each part meets the class target.
+        // At the design size (the 64 px density scaled up) each part meets its target: the class's, or the asset's own.
         const design = (p.texelDensity * entry.nominalMapSize) / entry.mapSize;
-        assert.ok(Math.abs(design / cls.texel - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${design}`);
+        assert.ok(Math.abs(design / entry.texelTarget - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${design}`);
+        if (name !== "af-aetherfang") assert.equal(entry.texelTarget, cls.texel, name);
         assert.ok(typeof files[p.obj] === "string" && Buffer.isBuffer(files[p.glb]));
       }
       for (const k of ["color", "normal", "roughness", "metalness"] as const) assert.equal(readPng(files[entry.maps[k].file] as Buffer, false).width, 64);

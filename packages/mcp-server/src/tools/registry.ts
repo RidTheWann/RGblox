@@ -609,7 +609,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
         output: z.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: z.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: z.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
-        mesh_asset: z.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
+        mesh_asset: z.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest, af-weapon-pedestal, af-crystal-cradle, af-astrolabe-relic, af-aetherfang or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: z.record(z.string(), z.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
         map_size: z.number().int().optional().describe("mode=meshes write: PBR map size, a power of two 64-4096 (default 2048)."),
         report: z.string().optional().describe("mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets)."),

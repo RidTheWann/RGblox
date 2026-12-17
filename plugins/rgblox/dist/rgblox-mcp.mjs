@@ -44231,6 +44231,7 @@ var IDENT = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 var xf = (t = [0, 0, 0], rot3 = [0, 0, 0]) => ({ r: rotMat(rot3[0], rot3[1], rot3[2]), t });
 var xfApply = (x, p) => add(matVec(x.r, p), x.t);
 var xfInv = (x, p) => matVec(matT(x.r), sub2(p, x.t));
+var xfCompose = (outer, inner) => ({ r: matMul(outer.r, inner.r), t: xfApply(outer, inner.t) });
 function hash3(x, y, z2, seed) {
   let h = Math.imul(x | 0, 668265261) ^ Math.imul(y | 0, 374761393) ^ Math.imul(z2 | 0, 461845907) ^ Math.imul(seed | 0, 2654435761);
   h = Math.imul(h ^ h >>> 15, 2246822507);
@@ -44415,7 +44416,44 @@ function domeMesh(m, at2, r, h, segs, rings, mat, opts = {}) {
   flatPoly(m, base.reverse(), prim);
 }
 function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
-  const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(matVec(at2.r, [1, 0, 0])), ...opts.seed !== void 0 ? { seed: opts.seed } : {} });
+  const P = opts.profile;
+  const bandEdge = (p) => {
+    const q = xfInv(at2, p);
+    const pr = [Math.hypot(q[0], q[2]) - R, q[1]];
+    let best = Infinity, edge = 0;
+    P.forEach((a, j) => {
+      const b = P[(j + 1) % P.length];
+      const d = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((pr[0] - a[0]) * d[0] + (pr[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+      const off = Math.hypot(a[0] + d[0] * t - pr[0], a[1] + d[1] * t - pr[1]);
+      if (off < best) [best, edge] = [off, Math.min(t, 1 - t) * Math.hypot(d[0], d[1])];
+    });
+    return edge;
+  };
+  const prim = addPrim(m, { mat, edge: P ? bandEdge : () => 0.05, grain: norm(matVec(at2.r, [1, 0, 0])), ...opts.seed !== void 0 ? { seed: opts.seed } : {} });
+  if (P) {
+    const rows = Array.from({ length: segs }, (_, i) => {
+      const a = i / segs * Math.PI * 2;
+      const c = [Math.cos(a), 0, -Math.sin(a)];
+      return P.map((p0, j) => {
+        const p1 = P[(j + 1) % P.length];
+        const [er, ey] = [p1[1] - p0[1], p0[0] - p1[0]];
+        const l = Math.hypot(er, ey);
+        const n2 = [c[0] * er / l, ey / l, c[2] * er / l];
+        const at22 = (p) => vert(m, xfApply(at2, [c[0] * (R + p[0]), p[1], c[2] * (R + p[0])]), norm(matVec(at2.r, n2)));
+        return [at22(p0), at22(p1)];
+      });
+    });
+    for (let i = 0; i < segs; i++) {
+      const i2 = (i + 1) % segs;
+      P.forEach((_, j) => {
+        const [a0, b0] = rows[i][j], [a1, b1] = rows[i2][j];
+        tri(m, a0, a1, b1, prim);
+        tri(m, a0, b1, b0, prim);
+      });
+    }
+    return;
+  }
   const ids = [];
   for (let i = 0; i < segs; i++) {
     const a = i / segs * Math.PI * 2;
@@ -46084,7 +46122,7 @@ var MESH_TRI_LIMIT = 2e4;
 var TEXEL_TOLERANCE = 0.25;
 var KIT_GRID = 4;
 var MAP_NAMES = ["color", "normal", "roughness", "metalness"];
-var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf", "af-material-board", "af-vault-chest"];
+var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf", "af-material-board", "af-vault-chest", "af-weapon-pedestal", "af-crystal-cradle", "af-astrolabe-relic", "af-aetherfang"];
 var hex4 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 var mix2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 var shade2 = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
@@ -46659,6 +46697,163 @@ function buildVaultChest() {
     { name: "lid", mesh: lid, pivot: "hinge", decorative: false, metallic: true, collision: "Hull" }
   ];
 }
+var mirrored = (right) => ccw([...right.filter(([x]) => x > 0).map(([x, y]) => [-x, y]).reverse(), ...right]);
+function crystal(m, at2, r, shaft, tip, seed) {
+  const local = (p) => xfCompose(at2, xf(p));
+  cylinderMesh(m, local([0, shaft / 2, 0]), r, shaft / 2, 6, "M07", { smooth: false, seed });
+  domeMesh(m, local([0, shaft - 0.02, 0]), r * 0.999, tip, 6, 1, "M07", { seed: seed + 0.1 });
+}
+function buildWeaponPedestal() {
+  const p = newMesh("WeaponPedestal");
+  const gold = (t, half, bevel = 0.025) => chamferBox(p, xf(t), half, bevel, "M03");
+  chamferBox(p, xf([0, 0.18, 0]), [2.5, 0.18, 1.5], 0.05, "M01", { seed: 0.2 });
+  gold([0, 0.4, 0], [2.38, 0.06, 1.4], 0.03);
+  chamferBox(p, xf([0, 0.7, 0]), [2.12, 0.26, 1.18], 0.05, "M01", { seed: 0.35 });
+  gold([0, 0.98, 0], [2.02, 0.05, 1.08], 0.025);
+  chamferBox(p, xf([0, 1.5, 0]), [1.55, 0.5, 0.86], 0.05, "M01", { seed: 0.5 });
+  for (const sz of [-1, 1]) chamferBox(p, xf([0, 0.3, sz * 1.51]), [2.2, 0.05, 0.03], 0.01, "M11");
+  for (const sx of [-1, 1]) chamferBox(p, xf([sx * 2.51, 0.3, 0]), [0.03, 0.05, 1.2], 0.01, "M11");
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    gold([sx * 2.38, 0.21, sz * 1.38], [0.14, 0.19, 0.14], 0.03);
+    chamferBox(p, xf([sx * 1.57, 1.5, sz * 0.6]), [0.03, 0.36, 0.05], 0.01, "M11");
+  }
+  gold([0, 1.45, -0.89], [0.42, 0.42, 0.04], 0.03);
+  chamferBox(p, xf([0, 1.45, -0.95], [0, 0, 45]), [0.2, 0.2, 0.05], 0.03, "M07", { seed: 0.6 });
+  chamferBox(p, xf([0, 2.06, 0]), [1.66, 0.07, 0.96], 0.03, "M02", { seed: 0.62 });
+  gold([0, 0.2, -1.54], [0.2, 0.16, 0.035], 0.02);
+  gold([0, 0.7, -1.23], [0.17, 0.24, 0.04], 0.02);
+  gold([0, 2.25, -0.69], [0.2, 0.1, 0.04], 0.02);
+  chamferBox(p, xf([0, 2.25, 0]), [1.25, 0.13, 0.66], 0.04, "M01", { seed: 0.65 });
+  const fork = mirrored([[0.9, 2.36], [0.98, 2.7], [1.2, 3.5], [0.9, 3.6], [0.55, 3.12], [0.25, 3]]);
+  prismMesh(p, xf([0, 0, 0]), fork, 0.32, "M01", { seed: 0.75 });
+  for (const sx of [-1, 1]) chamferBox(p, xf([sx * 1.04, 3.5, 0], [0, 0, sx * -18]), [0.2, 0.08, 0.36], 0.025, "M03");
+  gold([0, 2.55, -0.32], [0.6, 0.12, 0.03], 0.02);
+  gold([0, 2.99, 0], [0.24, 0.03, 0.3], 0.01);
+  return [{ name: "pedestal", mesh: p, pivot: "base-center", decorative: false, metallic: true, collision: "Box" }];
+}
+function buildCrystalCradle() {
+  const c = newMesh("CrystalCradle");
+  cylinderMesh(c, xf([0, 0.12, 0]), 1.7, 0.12, 36, "M02", { seed: 0.2 });
+  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 5, "M03");
+  cylinderMesh(c, xf([0, 0.3, 0]), 1.42, 0.06, 32, "M11");
+  cylinderMesh(c, xf([0, 0.52, 0]), 1.3, 0.16, 32, "M02", { seed: 0.4 });
+  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 5, "M03");
+  cylinderMesh(c, xf([0, 0.69, 0]), 0.72, 0.02, 24, "M07", { seed: 0.45 });
+  const claw = ccw([[-0.1, 0.55], [0.28, 0.55], [0.36, 1.15], [0.16, 1.72], [-0.3, 2.02], [-0.36, 1.9], [-0.04, 1.6], [0.04, 1.15]]);
+  for (let k = 0; k < 4; k++) {
+    const a = 45 + k * 90, r = a * Math.PI / 180;
+    prismMesh(c, xf([Math.cos(r) * 1.02, 0, -Math.sin(r) * 1.02], [0, a, 0]), claw, 0.09, "M03");
+    const g = r + Math.PI / 4;
+    domeMesh(c, xf([Math.cos(g) * 1.48, 0.23, -Math.sin(g) * 1.48]), 0.07, 0.06, 10, 2, "M07", { seed: 0.3 + k / 10 });
+  }
+  const x = newMesh("CrystalCluster");
+  crystal(x, xf([0, 0, 0]), 0.5, 2.95, 1.2, 0.1);
+  const ring = [
+    // angle, distance, lean (deg), radius, shaft length
+    [10, 0.56, 22, 0.3, 1.85],
+    [70, 0.5, 11, 0.25, 1.25],
+    [118, 0.6, 26, 0.34, 2.15],
+    [172, 0.52, 15, 0.22, 1],
+    [205, 0.58, 19, 0.29, 1.7],
+    [262, 0.48, 9, 0.2, 0.8],
+    [296, 0.6, 27, 0.32, 1.95],
+    [338, 0.44, 14, 0.21, 1.2]
+  ];
+  ring.forEach(([a, d, lean, r, len3], i) => {
+    const rad = a * Math.PI / 180;
+    crystal(x, xfCompose(xf([Math.cos(rad) * d, 0.05, -Math.sin(rad) * d], [0, a, 0]), xf([0, 0, 0], [0, 0, -lean])), r, len3, r * 2.2, 0.2 + i / 20);
+  });
+  for (const [a, lean, r, len3] of [[150, 40, 0.19, 0.5], [24, 44, 0.16, 0.42]]) {
+    const rad = a * Math.PI / 180;
+    crystal(x, xfCompose(xf([Math.cos(rad) * 1.08, -0.34, -Math.sin(rad) * 1.08], [0, a, 0]), xf([0, 0, 0], [0, 0, -lean])), r, len3, r * 2, 0.7 + a / 1e3);
+  }
+  return [
+    { name: "cradle", mesh: c, pivot: "base-center", decorative: false, metallic: true, collision: "Hull" },
+    { name: "crystals", mesh: x, pivot: "base-center", decorative: true, metallic: false, collision: "Hull" }
+  ];
+}
+function buildAstrolabeRelic() {
+  const band = (t, w, ch = 0.012) => [[t, -w + ch], [t, w - ch], [t - ch, w], [-t + ch, w], [-t, w - ch], [-t, -w + ch], [-t + ch, -w], [t - ch, -w]];
+  const on = (frame, R, deg) => xfCompose(frame, xf([Math.cos(deg * Math.PI / 180) * R, 0, -Math.sin(deg * Math.PI / 180) * R], [0, deg, 0]));
+  const stud = (m, frame, R, deg, seed) => domeMesh(m, xfCompose(on(frame, R - 0.01, deg), xf([0, 0, 0], [0, 0, -90])), 0.075, 0.07, 6, 1, "M07", { seed });
+  const pins = (m, axis2, r0, r12) => {
+    for (const s of [-1, 1]) {
+      const c = s * (r0 + r12) / 2;
+      cylinderMesh(m, axis2 === "y" ? xf([0, c, 0]) : xf([c, 0, 0], [0, 0, 90]), 0.032, (r12 - r0) / 2, 8, "M03");
+    }
+  };
+  const outer = newMesh("RelicOuter");
+  const fo = xf([0, 0, 0]);
+  torusMesh(outer, fo, 1.16, 0, 34, 0, "M03", { profile: band(0.06, 0.14, 0.016) });
+  for (let k = 0; k < 12; k++) {
+    const hy = k % 3 === 0 ? 0.1 : 0.06;
+    prismMesh(outer, on(fo, 1.232, k * 30 + 5), ccw([[-0.012, -hy], [0.022, -hy], [0.022, hy], [-0.012, hy]]), 0.016, "M03");
+  }
+  [20, 140, 255].forEach((deg, i) => stud(outer, fo, 1.23, deg, 0.1 + i / 10));
+  pins(outer, "x", 0.93, 1.11);
+  const middle = newMesh("RelicMiddle");
+  const fm = xf([0, 0, 0], [90, 0, 0]);
+  torusMesh(middle, fm, 0.92, 0, 36, 0, "M04", { profile: band(0.035, 0.08) });
+  const needle = (deg, poly2) => prismMesh(middle, xfCompose(fm, xf([0, 0, 0], [90, deg, 0])), ccw(poly2), 0.018, "M03");
+  needle(50, [[0.42, -0.03], [0.76, -0.012], [0.76, -0.055], [0.9, 0], [0.76, 0.055], [0.76, 0.012], [0.42, 0.03]]);
+  needle(230, [[0.42, -0.045], [0.56, -0.065], [0.63, 0], [0.56, 0.065], [0.42, 0.045]]);
+  [65, 250].forEach((deg, i) => stud(middle, fm, 0.955, deg, 0.4 + i / 10));
+  pins(middle, "y", 0.68, 0.89);
+  const inner = newMesh("RelicInner");
+  const fi = xfCompose(xf([0, 0, 0], [0, 22, 0]), xf([0, 0, 0], [0, 0, 90]));
+  torusMesh(inner, fi, 0.66, 0, 32, 0, "M03", { profile: band(0.028, 0.055, 0.01) });
+  stud(inner, fi, 0.69, 160, 0.6);
+  domeMesh(inner, xf([0, 0, 0], [0, 45, 0]), 0.34, 0.46, 4, 1, "M07", { seed: 0.7 });
+  domeMesh(inner, xf([0, 0.01, 0], [180, 45, 0]), 0.34, 0.46, 4, 1, "M07", { seed: 0.8 });
+  for (const [deg, from] of [[0, 0.44], [90, 0.22], [180, 0.44], [270, 0.22]]) {
+    prismMesh(inner, xfCompose(on(fi, 0, deg), xf([0, 0, 0], [90, 0, 0])), ccw([[from, -0.03], [0.64, -0.045], [0.64, 0.045], [from, 0.03]]), 0.018, "M02");
+  }
+  return [
+    { name: "outer", mesh: outer, pivot: "center", decorative: true, metallic: true, collision: "Box" },
+    { name: "middle", mesh: middle, pivot: "center", decorative: true, metallic: true, collision: "Box" },
+    { name: "inner", mesh: inner, pivot: "center", decorative: true, metallic: true, collision: "Box" }
+  ];
+}
+function buildAetherfang() {
+  const blade = newMesh("AetherfangBlade");
+  const edge = [[0.3, 1.7], [0.3, 1.95], [0.54, 2.15], [0.56, 2.75], [0.49, 2.9], [0.53, 3.1], [0.5, 3.85], [0.44, 3.97], [0.47, 4.15], [0.4, 4.85], [0, 5.65]];
+  const inset = (k, tip, base) => edge.map(([w, y]) => w === 0 ? [0, tip] : [w * k, y === 1.7 ? base : y]);
+  const onX = [0, 90, 0];
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(edge), 0.035, "M02", { seed: 0.21 });
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.86, 5.56, 1.73)), 0.075, "M01", { seed: 0.22 });
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.7, 5.46, 1.76)), 0.11, "M01", { seed: 0.23 });
+  for (const sw of [-1, 1]) prismMesh(blade, xf([0, 0, 0], onX), ccw([[sw * 0.18, 2.05], [sw * 0.11, 2.05], [sw * 0.06, 4.62], [sw * 0.095, 4.62]]), 0.12, "M02");
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored([[0.07, 2.1], [0.045, 4.5], [0, 4.6]]), 0.12, "M07", { seed: 0.24 });
+  const h = newMesh("AetherfangHilt");
+  const gold = (t, half, rot3 = [0, 0, 0], bevel = 0.02) => chamferBox(h, xf(t, rot3), half, bevel, "M03");
+  for (const sz of [-1, 1]) {
+    gold([0, 1.42, sz * 0.4], [0.09, 0.4, 0.05]);
+    prismMesh(h, xf([0, 0, 0], onX), ccw(sz > 0 ? [[0.45, 1], [0.62, 1], [0.6, 1.55], [0.45, 1.85]] : [[-0.62, 1], [-0.45, 1], [-0.45, 1.85], [-0.6, 1.55]]), 0.1, "M01", { seed: 0.31 });
+  }
+  gold([0, 1.82, 0], [0.13, 0.07, 0.5]);
+  gold([0, 1.03, 0], [0.13, 0.05, 0.48]);
+  chamferBox(h, xf([0, 0.86, 0]), [0.15, 0.13, 0.78], 0.04, "M02", { seed: 0.33 });
+  for (const sz of [-1, 1]) chamferBox(h, xf([0, 0.8, sz * 0.8], [sz * 20, 0, 0]), [0.12, 0.1, 0.13], 0.03, "M02");
+  gold([0, 0.86, 0], [0.19, 0.18, 0.28], [0, 0, 0], 0.03);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) domeMesh(h, xf([sx * 0.145, 0.86, sz * 0.52], [0, 0, sx * -90]), 0.045, 0.03, 8, 2, "M03");
+  torusMesh(h, xf([0, 0.86, 0]), 0.66, 0.055, 40, 6, "M03");
+  for (const tilt of [38, -38]) torusMesh(h, xfCompose(xf([0, 0.86, 0], [0, 30, 0]), xf([0, 0, 0], [90 + tilt, 0, 0])), 0.64, 0.055, 40, 6, "M03");
+  cylinderMesh(h, xf([0, -0.25, 0]), 0.13, 0.73, 14, "M12", { seed: 0.41 });
+  for (let k = 0; k < 7; k++) cylinderMesh(h, xf([0, -0.85 + k * 0.2, 0], [0, 0, 16]), 0.142, 0.03, 14, "M12", { seed: 0.42 + k / 100 });
+  for (const y of [0.5, -1]) cylinderMesh(h, xf([0, y, 0]), 0.165, 0.045, 16, "M03");
+  cylinderMesh(h, xf([0, -1.22, 0], [0, 22.5, 0]), 0.2, 0.17, 8, "M01", { smooth: false, seed: 0.45 });
+  domeMesh(h, xf([0, -1.38, 0], [180, 22.5, 0]), 0.2, 0.17, 8, 1, "M01", { seed: 0.46 });
+  torusMesh(h, xf([0, -1.06, 0]), 0.2, 0.03, 16, 4, "M03");
+  for (const sx of [-1, 1]) domeMesh(h, xf([sx * 0.18, -1.22, 0], [0, 0, sx * -90]), 0.07, 0.05, 6, 1, "M07", { seed: 0.47 });
+  const core = newMesh("AetherfangCore");
+  domeMesh(core, xf([0, 1.41, 0], [0, 30, 0]), 0.3, 0.4, 6, 1, "M07", { seed: 0.51 });
+  domeMesh(core, xf([0, 1.42, 0], [180, 30, 0]), 0.3, 0.32, 6, 1, "M07", { seed: 0.52 });
+  return [
+    { name: "blade", mesh: blade, pivot: "grip", decorative: true, metallic: true, collision: "Box" },
+    { name: "hilt", mesh: h, pivot: "grip", decorative: true, metallic: true, collision: "Box" },
+    { name: "core", mesh: core, pivot: "grip", decorative: true, metallic: false, collision: "Box" }
+  ];
+}
 var HIFI_ASSETS = {
   "treasure-chest": {
     description: "Weathered iron-banded wooden treasure chest: hero prop, body + lid MeshParts (lid pivots on its hinge), one 2K PBR set with edge wear, 102.4 px/stud.",
@@ -46715,6 +46910,56 @@ var HIFI_ASSETS = {
       { kind: "mesh", name: "Body", mesh: "af-vault-chest/body" },
       { kind: "mesh", name: "Lid", mesh: "af-vault-chest/lid", pos: [0, 1.9, 1.4] }
     ] })
+  },
+  "af-weapon-pedestal": {
+    description: "AETHERFORGE AF-PRP-01E Weapon Pedestal: three stepped forged-obsidian tiers trimmed in engraved champagne gold with energy conduits, a gold front panel with a sapphire gem and a forked cradle whose saddle takes the Aetherfang greatsword (AF-MAT-01 M01, M03, M07, M11; emissive mask); prop, one MeshPart, 5.0 x 3.6 x 3.0 studs, pivot bottom centre, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildWeaponPedestal,
+    material: afMaterial,
+    layout: () => ({ name: "WeaponPedestal", nodes: [{ kind: "mesh", name: "Pedestal", mesh: "af-weapon-pedestal/pedestal" }] })
+  },
+  "af-crystal-cradle": {
+    description: "AETHERFORGE AF-PRP-01C Sapphire Crystal Cradle: a brushed-silver two-tier base with a gold rim, an energy band and four gold claws holding a cluster of glowing sapphire crystals (AF-MAT-01 M02, M03, M07, M11; emissive mask); prop, cradle + crystals MeshParts with a cyan PointLight (range 8), 3.5 x 4.8 x 3.5 studs, pivot bottom centre, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildCrystalCradle,
+    material: afMaterial,
+    layout: () => ({ name: "CrystalCradle", nodes: [
+      { kind: "mesh", name: "Cradle", mesh: "af-crystal-cradle/cradle" },
+      { kind: "mesh", name: "Crystals", mesh: "af-crystal-cradle/crystals", pos: [0, 0.68, 0], light: { type: "Point", color: "#00F0FF", brightness: 1.2, range: 8 } }
+    ] })
+  },
+  "af-astrolabe-relic": {
+    description: "AETHERFORGE AF-PRP-01B Floating Astrolabe Relic: three concentric machined bands about one centre linked by gold pivot pins, a graduated equatorial gold ring, an upright patinated bronze ring with a pointer needle and a slim inner gold ring whose silver prongs hold a sapphire core, with cyan gem studs (AF-MAT-01 M02, M03, M04, M07; emissive mask); prop, three decorative ring MeshParts (CanCollide off) pivoted at the sphere centre for client gimbal rotation, 2.6 studs across, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildAstrolabeRelic,
+    material: afMaterial,
+    layout: () => ({ name: "AstrolabeRelic", nodes: [
+      { kind: "mesh", name: "Outer", mesh: "af-astrolabe-relic/outer", pos: [0, 1.3, 0] },
+      { kind: "mesh", name: "Middle", mesh: "af-astrolabe-relic/middle", pos: [0, 1.3, 0] },
+      { kind: "mesh", name: "Inner", mesh: "af-astrolabe-relic/inner", pos: [0, 1.3, 0], light: { type: "Point", color: "#00F0FF", brightness: 0.6, range: 6 } }
+    ] })
+  },
+  "af-aetherfang": {
+    description: "AETHERFORGE AF-WPN-01 Aetherfang Greatsword: a wide stepped forged-obsidian blade with a brushed-silver fuller frame and inlaid glowing sapphire veins, a gold ricasso cage holding a faceted sapphire core, a crossguard with silver tips, gold brackets and three interlocking gold orbital rings, a leather grip with diagonal wraps and an octagonal pommel (AF-MAT-01 M01, M02, M03, M07, M12; emissive mask); hero, blade + hilt + core MeshParts (CanCollide off), 7.2 studs long, guard 1.9 wide, blade 0.22 thick (0.24 over the inlays), pivot on the grip's upper third (+Y up the blade, cutting edge -Z) for RightGripAttachment, one 1K PBR set.",
+    class: "hero",
+    mapping: "atlas",
+    // The brief's 2K atlas, at twice the hero density: a weapon is seen close. Its 256 px/stud needs mirrored blade
+    // faces, which the atlas unwrap does not do (ADR-055).
+    mapSize: 2048,
+    texel: 204.8,
+    build: buildAetherfang,
+    material: afMaterial,
+    layout: () => ({ name: "Aetherfang", nodes: [
+      { kind: "mesh", name: "Blade", mesh: "af-aetherfang/blade" },
+      { kind: "mesh", name: "Hilt", mesh: "af-aetherfang/hilt" },
+      { kind: "mesh", name: "Core", mesh: "af-aetherfang/core", light: { type: "Point", color: "#00F0FF", brightness: 0.8, range: 6 } }
+    ] })
   }
 };
 var HIFI_FORMAT = "rgblox-meshes/1";
@@ -46731,7 +46976,7 @@ function hifiGeometry(name) {
   if (!parts) {
     parts = def.build();
     const meshes = parts.map((p) => p.mesh);
-    if (def.mapping === "atlas") unwrapAtlas(meshes, { size: def.mapSize, density: MESH_CLASSES[def.class].texel, padding: PADDING });
+    if (def.mapping === "atlas") unwrapAtlas(meshes, { size: def.mapSize, density: def.texel ?? MESH_CLASSES[def.class].texel, padding: PADDING });
     else for (const m of meshes) mapTrim(m, def.trim);
     for (const m of meshes) computeTangents(m);
     geomMemo.set(name, parts);
@@ -46760,8 +47005,9 @@ function qaHifiFiles(def, parts, maps, prefix, writtenSize = def.mapSize) {
     const st = meshStats(p.mesh, writtenSize);
     if (st.triangles > MESH_TRI_LIMIT) issues.push({ severity: "error", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed Roblox's ${MESH_TRI_LIMIT} per mesh` });
     else if (st.triangles > cls.maxTris) issues.push({ severity: "warning", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed the ${def.class} budget of ${cls.maxTris}` });
-    const dev = Math.abs(st.texelDensity / cls.texel - 1);
-    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud${at2} is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
+    const target2 = def.texel ?? cls.texel;
+    const dev = Math.abs(st.texelDensity / target2 - 1);
+    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud${at2} is ${(dev * 100).toFixed(0)} % off the ${def.texel ? "asset's" : def.class} target ${target2}` });
     issues.push(...checkMesh(p.mesh, `${file2}.obj`, { mapSize: def.mapSize, padding: PADDING, ...def.mapping === "trim" ? { trim: def.trim } : {} }));
     try {
       const g = readGlb(p.glb);
@@ -46875,7 +47121,7 @@ function renderHifiAsset(name, opts = {}) {
     mapping: def.mapping,
     nominalMapSize: def.mapSize,
     mapSize: built.maps.size,
-    texelTarget: MESH_CLASSES[def.class].texel,
+    texelTarget: def.texel ?? MESH_CLASSES[def.class].texel,
     ...def.mapping === "trim" ? { grid: KIT_GRID } : {},
     parts,
     maps: mapEntries,
@@ -49568,7 +49814,8 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const world = composeTransform(xf2, lp2, eulerToMat(lr[0], lr[1], lr[2]));
       const k = Math.max(world.scale[0], world.scale[1], world.scale[2]);
       const density = part.texelDensity / (k || 1);
-      if (Math.abs(density / cls.texel - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${cls.texel} by more than ${TEXEL_TOLERANCE * 100} %` });
+      const target2 = asset.texelTarget || cls.texel;
+      if (Math.abs(density / target2 - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${target2} by more than ${TEXEL_TOLERANCE * 100} %` });
       if (asset.grid) {
         const g = asset.grid;
         const offGrid = lp2.some((c2) => Math.abs(c2 / g - Math.round(c2 / g)) > 1e-6) || Math.abs(lr[0]) > 1e-6 || Math.abs(lr[2]) > 1e-6 || Math.abs(lr[1] / 90 - Math.round(lr[1] / 90)) > 1e-6;
@@ -71579,7 +71826,7 @@ function registerTools(server, ctx) {
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
-        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
+        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest, af-weapon-pedestal, af-crystal-cradle, af-astrolabe-relic, af-aetherfang or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
         map_size: external_exports.number().int().optional().describe("mode=meshes write: PBR map size, a power of two 64-4096 (default 2048)."),
         report: external_exports.string().optional().describe("mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets).")
