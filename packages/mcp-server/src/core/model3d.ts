@@ -877,6 +877,7 @@ export const MESH_QA_RULES = [
   "mesh-stale-id",
   "mesh-kit-off-grid",
   "mesh-decorative-collision",
+  "mesh-emissive-manual",
 ] as const;
 
 /** Voxel art (ADR-015): layers bottom to top; each layer is rows from back (-Z) to front, characters from left (-X). */
@@ -2570,6 +2571,9 @@ export function compileModel3d(rawBlueprint: Model3dBlueprint, opts: { meshes?: 
       const mapIds = { colorMap: asset.maps.color?.id, normalMap: asset.maps.normal?.id, roughnessMap: asset.maps.roughness?.id, metalnessMap: asset.maps.metalness?.id };
       const missing = Object.entries(mapIds).filter(([, v]) => !v).map(([key]) => key.replace("Map", ""));
       if (missing.length) once(`maps:${assetName}`, { severity: "warning", code: "mesh-maps-missing", part: baseName, message: `${assetName} has no recorded id for its ${missing.join(", ")} map(s): its SurfaceAppearance is incomplete` });
+      // The emissive mask (ADR-051) is not written by model_build yet: how Rojo and CreateSurfaceAppearanceAsync take
+      // EmissiveMaskContent is unverified, so the owner sets it in Studio rather than the build guessing.
+      if (asset.maps.emissive) once(`emissive:${assetName}`, { severity: "warning", code: "mesh-emissive-manual", part: baseName, message: `${assetName} has an emissive mask (${asset.maps.emissive.file}${asset.maps.emissive.id ? `, ${asset.maps.emissive.id}` : ""}); model_build does not set it: in Studio set SurfaceAppearance.EmissiveMaskContent to it, with EmissiveStrength and EmissiveTint, on each of its MeshParts` });
       const pbr: PbrSpec = {};
       if (mapIds.colorMap) pbr.colorMap = mapIds.colorMap;
       if (mapIds.normalMap) pbr.normalMap = mapIds.normalMap;

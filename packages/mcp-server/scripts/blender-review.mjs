@@ -4,7 +4,7 @@
 //   node scripts/blender-review.mjs <assets/meshes folder> <asset> [--out review.png] [--cell 512] [--samples 64]
 //   node scripts/blender-review.mjs --vfx <mesh|all> [--out review.png] [--cell 512] [--samples 64]
 //
-// The first renders an asset's GLBs exactly as written with its four PBR maps, placed by its layout like
+// The first renders an asset's GLBs exactly as written with its PBR maps (and emissive mask), placed by its layout like
 // mesh-review.mjs. The second renders the generated VFX meshes (ADR-032) as glowing bands with the `swoosh` sheet on
 // a night background with glow. A dev tool for judging assets: needs `blender` on PATH (or RGBLOX_BLENDER), no
 // network. Studio's renderer is still the owner's check.

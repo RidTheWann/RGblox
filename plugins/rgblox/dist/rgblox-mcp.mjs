@@ -3390,9 +3390,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decodeUnreserved && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3412,9 +3412,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decoded !== "." && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3454,9 +3454,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -3492,9 +3492,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -3539,9 +3539,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (isUnreserved(decoded)) {
               output2 += decoded;
@@ -3579,9 +3579,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -12752,8 +12752,8 @@ function base64urlToUint8Array(base64url3) {
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-function hexToUint8Array(hex5) {
-  const cleanHex = hex5.replace(/^0x/, "");
+function hexToUint8Array(hex6) {
+  const cleanHex = hex6.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
@@ -24439,9 +24439,9 @@ function withParser(schema, parser) {
     if (ctx && isBackEdge(ctx, payload.value)) {
       return originalRun(payload, ctx);
     }
-    const out = parser(payload.value);
-    if (out !== INVALID2) {
-      payload.value = out;
+    const out2 = parser(payload.value);
+    if (out2 !== INVALID2) {
+      payload.value = out2;
       return payload;
     }
     if (ctx)
@@ -24462,9 +24462,9 @@ function installCompiledUserMethods(target2, source, parser) {
   if (typeof sourceAny.safeParse === "function") {
     const originalSafeParse = sourceAny.safeParse;
     targetAny.safeParse = (data, params) => {
-      const out = parser(data);
-      if (out !== INVALID2) {
-        return { success: true, data: out };
+      const out2 = parser(data);
+      if (out2 !== INVALID2) {
+        return { success: true, data: out2 };
       }
       return originalSafeParse(data, params);
     };
@@ -24472,9 +24472,9 @@ function installCompiledUserMethods(target2, source, parser) {
   if (typeof sourceAny.parse === "function") {
     const originalParse = sourceAny.parse;
     targetAny.parse = (data, params) => {
-      const out = parser(data);
-      if (out !== INVALID2) {
-        return out;
+      const out2 = parser(data);
+      if (out2 !== INVALID2) {
+        return out2;
       }
       return originalParse(data, params);
     };
@@ -25235,13 +25235,13 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     doc.write(`const ${outputVar} = {};`);
     for (const k of allKeys) {
       const kx = keyExpr(k);
-      const out = propOutputs.get(k);
+      const out2 = propOutputs.get(k);
       if (dropsWhenAbsent(propShape[k])) {
-        doc.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out2};`);
       } else if (mayOmitUndefined(propShape[k])) {
-        doc.write(`if (${out} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc.write(`if (${out2} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out2};`);
       } else {
-        doc.write(`${outputVar}[${kx}] = ${out};`);
+        doc.write(`${outputVar}[${kx}] = ${out2};`);
       }
     }
   }
@@ -26873,11 +26873,11 @@ function _catch(Class2, innerType, catchValue) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _pipe(Class2, in_, out) {
+function _pipe(Class2, in_, out2) {
   return new Class2({
     type: "pipe",
     in: in_,
-    out
+    out: out2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -30636,11 +30636,11 @@ var ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
   inst.in = def.in;
   inst.out = def.out;
 });
-function pipe(in_, out) {
+function pipe(in_, out2) {
   return new ZodPipe({
     type: "pipe",
     in: in_,
-    out
+    out: out2
     // ...util.normalizeParams(params),
   });
 }
@@ -30648,11 +30648,11 @@ var ZodCodec = /* @__PURE__ */ $constructor("ZodCodec", (inst, def) => {
   ZodPipe.init(inst, def);
   $ZodCodec.init(inst, def);
 });
-function codec(in_, out, params) {
+function codec(in_, out2, params) {
   return new ZodCodec({
     type: "pipe",
     in: in_,
-    out,
+    out: out2,
     transform: params.decode,
     reverseTransform: params.encode
   });
@@ -37246,12 +37246,12 @@ function canonicalJson(value) {
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value !== null && typeof value === "object") {
-    const out = {};
+    const out2 = {};
     for (const key of Object.keys(value).sort()) {
       const v = value[key];
-      if (v !== void 0) out[key] = sortKeys(v);
+      if (v !== void 0) out2[key] = sortKeys(v);
     }
-    return out;
+    return out2;
   }
   return value;
 }
@@ -39260,7 +39260,7 @@ function parseStudioList(text) {
     }
   }
   const list2 = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray(raw.studios) ? raw.studios : [];
-  const out = [];
+  const out2 = [];
   for (const item of list2) {
     if (!item || typeof item !== "object") continue;
     const o = item;
@@ -39274,9 +39274,9 @@ function parseStudioList(text) {
     }
     const s = { id: String(id), name };
     if (placeId !== void 0) s.placeId = placeId;
-    out.push(s);
+    out2.push(s);
   }
-  return out;
+  return out2;
 }
 
 // src/transport/stdio.ts
@@ -39356,14 +39356,14 @@ var StudioMcpStdioTransport = class {
   }
   async listTools() {
     const client = await this.connect();
-    const out = [];
+    const out2 = [];
     let cursor;
     do {
       const res = await client.listTools(cursor ? { cursor } : {}, { timeout: 3e4 });
-      for (const t of res.tools) out.push({ name: t.name, description: t.description ?? "", inputSchema: t.inputSchema });
+      for (const t of res.tools) out2.push({ name: t.name, description: t.description ?? "", inputSchema: t.inputSchema });
       cursor = res.nextCursor;
     } while (cursor);
-    return out;
+    return out2;
   }
   async call(tool, args) {
     let lastError;
@@ -39392,12 +39392,12 @@ var StudioMcpStdioTransport = class {
   }
 };
 function pickEnv(env) {
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(env)) {
     if (v === void 0) continue;
-    if (k.startsWith("MOCK_STUDIO_") || k === "LOCALAPPDATA" || k === "APPDATA" || k === "RGBLOX_LUNE") out[k] = v;
+    if (k.startsWith("MOCK_STUDIO_") || k === "LOCALAPPDATA" || k === "APPDATA" || k === "RGBLOX_LUNE") out2[k] = v;
   }
-  return out;
+  return out2;
 }
 
 // src/transport/session.ts
@@ -43118,8 +43118,8 @@ function copyMask(m) {
   return { w: m.w, h: m.h, a: new Float32Array(m.a) };
 }
 function fillContours(w, h, contours) {
-  const out = newMask(w, h);
-  if (w === 0 || h === 0) return out;
+  const out2 = newMask(w, h);
+  if (w === 0 || h === 0) return out2;
   const ex = [];
   const ey = [];
   const eyMax = [];
@@ -43148,7 +43148,7 @@ function fillContours(w, h, contours) {
     }
   }
   const count = ex.length;
-  if (count === 0) return out;
+  if (count === 0) return out2;
   const order = Array.from({ length: count }, (_, i) => i).sort((i, j) => ey[i] - ey[j] || i - j);
   const cov = new Float64Array(w);
   const delta = new Float64Array(w + 1);
@@ -43177,7 +43177,7 @@ function fillContours(w, h, contours) {
     const base = row * w;
     for (let x = 0; x < w; x++) {
       run3 += delta[x];
-      out.a[base + x] = clamp01(cov[x] + run3);
+      out2.a[base + x] = clamp01(cov[x] + run3);
     }
     cov.fill(0);
     delta.fill(0);
@@ -43231,7 +43231,7 @@ function fillContours(w, h, contours) {
     sub5++;
   }
   if (rowStarted >= 0) flushRow(rowStarted);
-  return out;
+  return out2;
 }
 function gaussBoxes(sigma) {
   const n2 = 3;
@@ -43257,17 +43257,17 @@ function boxLine(src, off, step, len3, r, line) {
   }
 }
 function blurMask(m, radius) {
-  const out = copyMask(m);
-  if (!(radius > 0)) return out;
+  const out2 = copyMask(m);
+  if (!(radius > 0)) return out2;
   const { w, h } = m;
   const line = new Float64Array(Math.max(w, h));
   for (const size of gaussBoxes(radius)) {
     const r = (size - 1) / 2;
     if (r <= 0) continue;
-    for (let y = 0; y < h; y++) boxLine(out.a, y * w, 1, w, r, line);
-    for (let x = 0; x < w; x++) boxLine(out.a, x, w, h, r, line);
+    for (let y = 0; y < h; y++) boxLine(out2.a, y * w, 1, w, r, line);
+    for (let x = 0; x < w; x++) boxLine(out2.a, x, w, h, r, line);
   }
-  return out;
+  return out2;
 }
 function newImage(w, h) {
   checkSize(w, h);
@@ -43275,18 +43275,18 @@ function newImage(w, h) {
 }
 function toRgba8(img) {
   const n2 = img.w * img.h;
-  const out = new Uint8Array(n2 * 4);
+  const out2 = new Uint8Array(n2 * 4);
   const px = img.px;
   for (let i = 0; i < n2 * 4; i += 4) {
     const a = clamp01(px[i + 3]);
     const a8 = Math.round(a * 255);
     if (a8 === 0) continue;
-    out[i] = Math.round(clamp01(px[i] / a) * 255);
-    out[i + 1] = Math.round(clamp01(px[i + 1] / a) * 255);
-    out[i + 2] = Math.round(clamp01(px[i + 2] / a) * 255);
-    out[i + 3] = a8;
+    out2[i] = Math.round(clamp01(px[i] / a) * 255);
+    out2[i + 1] = Math.round(clamp01(px[i + 1] / a) * 255);
+    out2[i + 2] = Math.round(clamp01(px[i + 2] / a) * 255);
+    out2[i + 3] = a8;
   }
-  return out;
+  return out2;
 }
 var CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -43298,14 +43298,14 @@ var CRC_TABLE = (() => {
   return t;
 })();
 function pngChunk(type, data) {
-  const out = Buffer.alloc(12 + data.length);
-  out.writeUInt32BE(data.length, 0);
-  out.write(type, 4, "latin1");
-  out.set(data, 8);
+  const out2 = Buffer.alloc(12 + data.length);
+  out2.writeUInt32BE(data.length, 0);
+  out2.write(type, 4, "latin1");
+  out2.set(data, 8);
   let c = 4294967295;
-  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out[i]) & 255] ^ c >>> 8;
-  out.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
-  return out;
+  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out2[i]) & 255] ^ c >>> 8;
+  out2.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
+  return out2;
 }
 function encodePng(w, h, rgba8) {
   checkSize(w, h);
@@ -43337,32 +43337,32 @@ function encodePngGray(w, h, gray8) {
   return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
 }
 function dedupe(c) {
-  const out = [];
+  const out2 = [];
   for (const p of c) {
-    const q = out[out.length - 1];
-    if (!q || q[0] !== p[0] || q[1] !== p[1]) out.push(p);
+    const q = out2[out2.length - 1];
+    if (!q || q[0] !== p[0] || q[1] !== p[1]) out2.push(p);
   }
-  while (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
-  return out;
+  while (out2.length > 1 && out2[0][0] === out2[out2.length - 1][0] && out2[0][1] === out2[out2.length - 1][1]) out2.pop();
+  return out2;
 }
 function defaultSegments(r) {
   return Math.max(24, Math.ceil(2 * Math.PI * r / 1.5));
 }
-function arc(out, cx, cy, r, a0, a1, steps) {
+function arc(out2, cx, cy, r, a0, a1, steps) {
   for (let i = 0; i <= steps; i++) {
     const t = a0 + (a1 - a0) * i / steps;
-    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    out2.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
   }
 }
 function circleContour(cx, cy, r, segments) {
   if (!(r > 0)) return [];
   const n2 = Math.max(3, Math.round(segments ?? defaultSegments(r)));
-  const out = [];
+  const out2 = [];
   for (let i = 0; i < n2; i++) {
     const t = 2 * Math.PI * i / n2;
-    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    out2.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
   }
-  return out;
+  return out2;
 }
 function capsuleContour(a, b, width, segments) {
   const r = width / 2;
@@ -43373,10 +43373,10 @@ function capsuleContour(a, b, width, segments) {
   const n2 = Math.max(4, Math.round(segments ?? defaultSegments(r)));
   const half = Math.ceil(n2 / 2);
   const th = Math.atan2(dy, dx);
-  const out = [];
-  arc(out, b[0], b[1], r, th - Math.PI / 2, th + Math.PI / 2, half);
-  arc(out, a[0], a[1], r, th + Math.PI / 2, th + 3 * Math.PI / 2, half);
-  return out;
+  const out2 = [];
+  arc(out2, b[0], b[1], r, th - Math.PI / 2, th + Math.PI / 2, half);
+  arc(out2, a[0], a[1], r, th + Math.PI / 2, th + 3 * Math.PI / 2, half);
+  return out2;
 }
 function roundRectContour(x, y, w, h, r, segmentsPerCorner) {
   if (!(w > 0) || !(h > 0)) return [];
@@ -43391,16 +43391,16 @@ function roundRectContour(x, y, w, h, r, segmentsPerCorner) {
   }
   const s = Math.max(1, Math.round(segmentsPerCorner ?? Math.max(6, Math.ceil(Math.PI * rr / 3))));
   const q = Math.PI / 2;
-  const out = [];
-  arc(out, x + w - rr, y + rr, rr, -q, 0, s);
-  arc(out, x + w - rr, y + h - rr, rr, 0, q, s);
-  arc(out, x + rr, y + h - rr, rr, q, 2 * q, s);
-  arc(out, x + rr, y + rr, rr, 2 * q, 3 * q, s);
-  return dedupe(out);
+  const out2 = [];
+  arc(out2, x + w - rr, y + rr, rr, -q, 0, s);
+  arc(out2, x + w - rr, y + h - rr, rr, 0, q, s);
+  arc(out2, x + rr, y + h - rr, rr, q, 2 * q, s);
+  arc(out2, x + rr, y + rr, rr, 2 * q, 3 * q, s);
+  return dedupe(out2);
 }
 function polygonContour(points) {
-  const out = points.map((p) => [p[0], p[1]]);
-  return contourArea(out) < 0 ? out.reverse() : out;
+  const out2 = points.map((p) => [p[0], p[1]]);
+  return contourArea(out2) < 0 ? out2.reverse() : out2;
 }
 function clipContour(c, rect2) {
   const [rx, ry, rw, rh] = rect2;
@@ -43430,8 +43430,8 @@ function clipContour(c, rect2) {
       ps = cs;
     }
   }
-  const out = dedupe(poly2);
-  return out.length < 3 ? [] : out;
+  const out2 = dedupe(poly2);
+  return out2.length < 3 ? [] : out2;
 }
 function cross(p, q, ps, qs) {
   const t = ps / (ps - qs);
@@ -43518,19 +43518,19 @@ function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep2, x2, y2) {
   if (!sweep2 && dt > 0) dt -= 2 * Math.PI;
   if (sweep2 && dt < 0) dt += 2 * Math.PI;
   const n2 = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 48)));
-  const out = [];
+  const out2 = [];
   for (let i = 1; i <= n2; i++) {
     const t = t1 + dt * i / n2;
     const ex = rx * Math.cos(t);
     const ey = ry * Math.sin(t);
-    out.push([cx + cos * ex - sin * ey, cy + sin * ex + cos * ey]);
+    out2.push([cx + cos * ex - sin * ey, cy + sin * ex + cos * ey]);
   }
-  out[out.length - 1] = [x2, y2];
-  return out;
+  out2[out2.length - 1] = [x2, y2];
+  return out2;
 }
 function pathPolylines(d) {
   const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? [];
-  const out = [];
+  const out2 = [];
   let cur;
   let x = 0;
   let y = 0;
@@ -43555,7 +43555,7 @@ function pathPolylines(d) {
         const nx = num3() + ox;
         const ny = num3() + oy;
         cur = { pts: [[nx, ny]], closed: false };
-        out.push(cur);
+        out2.push(cur);
         x = sx = nx;
         y = sy = ny;
         cmd = rel4 ? "l" : "L";
@@ -43609,21 +43609,21 @@ function pathPolylines(d) {
         x = sx;
         y = sy;
         cur = { pts: [[sx, sy]], closed: false };
-        out.push(cur);
+        out2.push(cur);
         break;
       default:
         throw new Error(`unsupported path command ${cmd}`);
     }
   }
-  return out.filter((p) => p.pts.length > 1 || p.closed);
+  return out2.filter((p) => p.pts.length > 1 || p.closed);
 }
 function strokeContours(pts, closed, width) {
-  const out = [];
+  const out2 = [];
   const n2 = pts.length;
-  if (n2 === 1) out.push(capsuleContour(pts[0], pts[0], width));
-  for (let k = 0; k + 1 < n2; k++) out.push(capsuleContour(pts[k], pts[k + 1], width));
-  if (closed && n2 > 2) out.push(capsuleContour(pts[n2 - 1], pts[0], width));
-  return out.filter((c) => c.length > 2);
+  if (n2 === 1) out2.push(capsuleContour(pts[0], pts[0], width));
+  for (let k = 0; k + 1 < n2; k++) out2.push(capsuleContour(pts[k], pts[k + 1], width));
+  if (closed && n2 > 2) out2.push(capsuleContour(pts[n2 - 1], pts[0], width));
+  return out2.filter((c) => c.length > 2);
 }
 function ellipseContour(cx, cy, rx, ry) {
   const n2 = Math.max(24, Math.ceil(2 * Math.PI * Math.max(rx, ry) / 1.5));
@@ -43723,9 +43723,9 @@ function distanceTransform(feature, w, h) {
   };
   for (let x = 0; x < w; x++) pass(h, x, w);
   for (let y = 0; y < h; y++) pass(w, y * w, 1);
-  const out = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) out[i] = Math.sqrt(f[i]);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out2[i] = Math.sqrt(f[i]);
+  return out2;
 }
 function gaussian(src, w, h, sigma) {
   const r = Math.floor(4 * sigma + 0.5);
@@ -43753,9 +43753,9 @@ function gaussian(src, w, h, sigma) {
   };
   const tmp = new Float32Array(w * h);
   for (let y = 0; y < h; y++) line(src, tmp, w, y * w, 1);
-  const out = new Float32Array(w * h);
-  for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let x = 0; x < w; x++) line(tmp, out2, h, x, w);
+  return out2;
 }
 function windowOf(box, margin, size) {
   const x0 = Math.max(0, box.x0 - margin);
@@ -43764,23 +43764,23 @@ function windowOf(box, margin, size) {
 }
 function crop(a, size, win) {
   const [x0, y0, w, h] = win;
-  const out = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) out.set(a.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), y * w);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) out2.set(a.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), y * w);
+  return out2;
 }
 function paste(dst, size, src, win) {
   const [x0, y0, w, h] = win;
   for (let y = 0; y < h; y++) dst.set(src.subarray(y * w, y * w + w), (y0 + y) * size + x0);
 }
 function shift(a, size, dx, dy) {
-  const out = new Float32Array(size * size);
+  const out2 = new Float32Array(size * size);
   for (let y = Math.max(0, dy); y < Math.min(size, size + dy); y++) {
     const sy = y - dy;
     const x0 = Math.max(0, dx);
     const x1 = Math.min(size, size + dx);
-    if (x1 > x0) out.set(a.subarray(sy * size + x0 - dx, sy * size + x1 - dx), y * size + x0);
+    if (x1 > x0) out2.set(a.subarray(sy * size + x0 - dx, sy * size + x1 - dx), y * size + x0);
   }
-  return out;
+  return out2;
 }
 function pyRound(v) {
   const f = Math.floor(v);
@@ -43837,12 +43837,12 @@ function warmShift(base, amount) {
   return h < 0.66 ? amount * 0.5 : -amount * 0.3;
 }
 function tones(base) {
-  const shade2 = hsvTone(base, warmShift(base, 0.04), 1.08, 0.95);
+  const shade3 = hsvTone(base, warmShift(base, 0.04), 1.08, 0.95);
   const l = hsvTone(base, -warmShift(base, 0.025), 0.78, 1.14);
-  return { shade: shade2, light: l.map((v) => v + (1 - v) * 0.12) };
+  return { shade: shade3, light: l.map((v) => v + (1 - v) * 0.12) };
 }
-function hexRgb(hex5) {
-  const h = hex5.replace("#", "");
+function hexRgb(hex6) {
+  const h = hex6.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return [(n2 >> 16 & 255) / 255, (n2 >> 8 & 255) / 255, (n2 & 255) / 255];
 }
@@ -43895,7 +43895,7 @@ function soften(a, w, h, r) {
   return b;
 }
 function bevelLayer(m, size, base, box, width, k) {
-  const { shade: shade2, light } = tones(base);
+  const { shade: shade3, light } = tones(base);
   const win = windowOf(box, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
   const [, , w, h] = win;
   const mw = crop(m, size, win);
@@ -43929,7 +43929,7 @@ function bevelLayer(m, size, base, box, width, k) {
     for (let c = 0; c < 3; c++) {
       let v = base[c];
       v = v * (1 - lightA[j]) + light[c] * lightA[j];
-      v = v * (1 - shadeA[j]) + shade2[c] * shadeA[j];
+      v = v * (1 - shadeA[j]) + shade3[c] * shadeA[j];
       rgb[j * 3 + c] = v;
     }
   }
@@ -43973,9 +43973,9 @@ function erode(m, size, box, px) {
   for (let i = 0; i < w * h; i++) feat[i] = mw[i] > 0.5 ? 1 : 0;
   const d = distanceTransform(feat, w, h);
   for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, d[i] - px + 0.5)) * mw[i];
-  const out = new Float32Array(size * size);
-  paste(out, size, d, win);
-  return out;
+  const out2 = new Float32Array(size * size);
+  paste(out2, size, d, win);
+  return out2;
 }
 function glints(m, size, box) {
   const inner = erode(m, size, box, box.size * 0.035);
@@ -43983,7 +43983,7 @@ function glints(m, size, box) {
   const g2 = Math.max(2, Math.trunc(box.size * 0.04));
   const a = shift(inner, size, g, g);
   const b = shift(inner, size, -g2, -g2);
-  const out = new Float32Array(size * size);
+  const out2 = new Float32Array(size * size);
   const bw = Math.max(1, box.x1 - box.x0);
   const bh = Math.max(1, box.y1 - box.y0);
   for (let y = 0; y < size; y++) {
@@ -43993,10 +43993,10 @@ function glints(m, size, box) {
       const diag = (x - box.x0) / bw + (y - box.y0) / bh;
       const crest = inner[i] * (1 - a[i]) * Math.max(0, Math.min(1, (0.55 - diag) / 0.14));
       const tail = inner[i] * (1 - b[i]) * Math.max(0, Math.min(1, (diag - 1.52) / 0.1));
-      out[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
+      out2[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
     }
   }
-  return out;
+  return out2;
 }
 function grow(m, size, px) {
   const box = bbox(m, size);
@@ -44008,9 +44008,9 @@ function grow(m, size, px) {
   for (let i = 0; i < w * h; i++) feat[i] = mw[i] < 0.5 ? 1 : 0;
   const d = distanceTransform(feat, w, h);
   for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, Math.max(mw[i], px + 0.5 - d[i])));
-  const out = new Float32Array(m);
-  paste(out, size, d, win);
-  return out;
+  const out2 = new Float32Array(m);
+  paste(out2, size, d, win);
+  return out2;
 }
 function fitView(layers, size) {
   const u = size / VIEW[2];
@@ -44071,8 +44071,8 @@ function renderPackWork(layers, cell) {
             }
           }
         }
-        const { shade: shade2 } = tones(base);
-        over(canvas, hsvTone(shade2, warmShift(shade2, 0.015), 1.04, 0.93), ext);
+        const { shade: shade3 } = tones(base);
+        over(canvas, hsvTone(shade3, warmShift(shade3, 0.015), 1.04, 0.93), ext);
         maxInto(total, ext);
       }
       const col = bevelLayer(m, size, base, box, o.bevel ?? 0.16, k);
@@ -44106,11 +44106,11 @@ function lanczos(x) {
   const px = Math.PI * x;
   return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px);
 }
-function weights(out, from, span, inSize) {
-  const scale = span / out;
+function weights(out2, from, span, inSize) {
+  const scale = span / out2;
   const support = 3 * Math.max(1, scale);
   const ss = 1 / Math.max(1, scale);
-  return Array.from({ length: out }, (_, i) => {
+  return Array.from({ length: out2 }, (_, i) => {
     const center = from + (i + 0.5) * scale;
     const start = Math.max(0, Math.floor(center - support + 0.5));
     const end = Math.min(inSize, Math.floor(center + support + 0.5));
@@ -44328,21 +44328,21 @@ function chamferBox(m, at2, half, bevel, mat, opts = {}) {
         };
         const quad = [at4(-1, u), at4(1, u), at4(1, v), at4(-1, v)];
         const n2 = cross2(sub2(quad[1], quad[0]), sub2(quad[2], quad[0]));
-        const out = matVec(at2.r, (() => {
+        const out2 = matVec(at2.r, (() => {
           const o = [0, 0, 0];
           o[u] = su;
           o[v] = sv;
           return o;
         })());
-        flatPoly(m, dot(n2, out) > 0 ? quad : quad.reverse(), prim);
+        flatPoly(m, dot(n2, out2) > 0 ? quad : quad.reverse(), prim);
       }
     }
   }
   for (const sx of S3) for (const sy of S3) for (const sz of S3) {
     const t3 = [cv(sx, sy, sz, 0), cv(sx, sy, sz, 1), cv(sx, sy, sz, 2)];
     const n2 = cross2(sub2(t3[1], t3[0]), sub2(t3[2], t3[0]));
-    const out = matVec(at2.r, [sx, sy, sz]);
-    flatPoly(m, dot(n2, out) > 0 ? t3 : t3.reverse(), prim);
+    const out2 = matVec(at2.r, [sx, sy, sz]);
+    flatPoly(m, dot(n2, out2) > 0 ? t3 : t3.reverse(), prim);
   }
 }
 function cylinderMesh(m, at2, r, h, segs, mat, opts = {}) {
@@ -44439,7 +44439,7 @@ function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
 }
 function earClip(poly2) {
   const idx = poly2.map((_, i) => i);
-  const out = [];
+  const out2 = [];
   const area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   const inside2 = (p, a, b, c) => area2(a, b, p) > 1e-12 && area2(b, c, p) > 1e-12 && area2(c, a, p) > 1e-12;
   let guard = 0;
@@ -44450,15 +44450,15 @@ function earClip(poly2) {
       const a = poly2[i0], b = poly2[i1], c = poly2[i2];
       if (area2(a, b, c) <= 1e-12) continue;
       if (idx.some((j) => j !== i0 && j !== i1 && j !== i2 && inside2(poly2[j], a, b, c))) continue;
-      out.push([i0, i1, i2]);
+      out2.push([i0, i1, i2]);
       idx.splice(k, 1);
       clipped = true;
       break;
     }
     if (!clipped) break;
   }
-  if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
-  return out;
+  if (idx.length === 3) out2.push([idx[0], idx[1], idx[2]]);
+  return out2;
 }
 function prismMesh(m, at2, poly2, hz2, mat, opts = {}) {
   const segDist = (x, y) => {
@@ -44778,15 +44778,15 @@ function unwrapAtlas(meshes, opts) {
   return scale * projK;
 }
 function trimRowsUv(sheet) {
-  const out = /* @__PURE__ */ new Map();
+  const out2 = /* @__PURE__ */ new Map();
   let v = sheet.gutter;
   for (const r of sheet.rows) {
     const h = r.studs / sheet.widthStuds;
-    out.set(r.id, { v0: v, v1: v + h, studs: r.studs });
+    out2.set(r.id, { v0: v, v1: v + h, studs: r.studs });
     v += h + sheet.gutter;
   }
   if (v > 1 + 1e-9) throw new Error(`trim sheet rows overflow (${v.toFixed(3)} of the sheet)`);
-  return out;
+  return out2;
 }
 function mapTrim(m, sheet) {
   const rows = trimRowsUv(sheet);
@@ -44947,7 +44947,7 @@ function meshToGlb(m, materialName) {
 }
 function newBuffers(size) {
   const n2 = size * size;
-  return { size, color: new Float32Array(n2 * 3), rough: new Float32Array(n2), metal: new Float32Array(n2), height: new Float32Array(n2), chart: new Int32Array(n2), scale: new Float32Array(n2) };
+  return { size, color: new Float32Array(n2 * 3), rough: new Float32Array(n2), metal: new Float32Array(n2), height: new Float32Array(n2), emit: new Float32Array(n2), emits: false, chart: new Int32Array(n2), scale: new Float32Array(n2) };
 }
 function store(bf, i, s, chart, scale) {
   bf.color[i * 3] = s.color[0];
@@ -44956,6 +44956,9 @@ function store(bf, i, s, chart, scale) {
   bf.rough[i] = s.roughness;
   bf.metal[i] = s.metalness;
   bf.height[i] = s.height;
+  const e = s.emissive ?? 0;
+  bf.emit[i] = e;
+  if (e > 0) bf.emits = true;
   bf.chart[i] = chart;
   bf.scale[i] = scale;
 }
@@ -45008,31 +45011,33 @@ function finishMaps(bf, fill, wrap = false) {
       }
       bf.rough[i] = bf.rough[j];
       bf.metal[i] = bf.metal[j];
+      bf.emit[i] = bf.emit[j];
       filled[i] = 2;
     }
     for (let k = 0; k < add22.length; k += 2) filled[add22[k]] = 1;
   }
-  const out = { size, color: new Uint8Array(n2 * 4), normal: new Uint8Array(n2 * 4), roughness: new Uint8Array(n2), metalness: new Uint8Array(n2) };
+  const out2 = { size, color: new Uint8Array(n2 * 4), normal: new Uint8Array(n2 * 4), roughness: new Uint8Array(n2), metalness: new Uint8Array(n2), ...bf.emits ? { emissive: new Uint8Array(n2) } : {} };
   const b8 = (v) => Math.round(clamp012(v) * 255);
   for (let i = 0; i < n2; i++) {
     if (!filled[i]) {
-      out.color.set([128, 128, 128, 255], i * 4);
-      out.normal.set([128, 128, 255, 255], i * 4);
-      out.roughness[i] = 204;
+      out2.color.set([128, 128, 128, 255], i * 4);
+      out2.normal.set([128, 128, 255, 255], i * 4);
+      out2.roughness[i] = 204;
       continue;
     }
-    out.color[i * 4] = b8(bf.color[i * 3]);
-    out.color[i * 4 + 1] = b8(bf.color[i * 3 + 1]);
-    out.color[i * 4 + 2] = b8(bf.color[i * 3 + 2]);
-    out.color[i * 4 + 3] = 255;
-    out.normal[i * 4] = b8(nrm[i * 3] * 0.5 + 0.5);
-    out.normal[i * 4 + 1] = b8(nrm[i * 3 + 1] * 0.5 + 0.5);
-    out.normal[i * 4 + 2] = b8(nrm[i * 3 + 2] * 0.5 + 0.5);
-    out.normal[i * 4 + 3] = 255;
-    out.roughness[i] = b8(bf.rough[i]);
-    out.metalness[i] = b8(bf.metal[i]);
+    out2.color[i * 4] = b8(bf.color[i * 3]);
+    out2.color[i * 4 + 1] = b8(bf.color[i * 3 + 1]);
+    out2.color[i * 4 + 2] = b8(bf.color[i * 3 + 2]);
+    out2.color[i * 4 + 3] = 255;
+    out2.normal[i * 4] = b8(nrm[i * 3] * 0.5 + 0.5);
+    out2.normal[i * 4 + 1] = b8(nrm[i * 3 + 1] * 0.5 + 0.5);
+    out2.normal[i * 4 + 2] = b8(nrm[i * 3 + 2] * 0.5 + 0.5);
+    out2.normal[i * 4 + 3] = 255;
+    out2.roughness[i] = b8(bf.rough[i]);
+    out2.metalness[i] = b8(bf.metal[i]);
+    if (out2.emissive) out2.emissive[i] = b8(bf.emit[i]);
   }
-  return out;
+  return out2;
 }
 function bakeAtlas(meshes, size, material, opts) {
   const bf = newBuffers(size);
@@ -45107,7 +45112,8 @@ function mapsToPng(maps) {
     color: encodePng(maps.size, maps.size, maps.color),
     normal: encodePng(maps.size, maps.size, maps.normal),
     roughness: encodePngGray(maps.size, maps.size, maps.roughness),
-    metalness: encodePngGray(maps.size, maps.size, maps.metalness)
+    metalness: encodePngGray(maps.size, maps.size, maps.metalness),
+    ...maps.emissive ? { emissive: encodePngGray(maps.size, maps.size, maps.emissive) } : {}
   };
 }
 function uvIslands(m) {
@@ -45443,7 +45449,7 @@ function readPng(buf, decode3 = true) {
 }
 var isPow2 = (n2) => n2 > 0 && (n2 & n2 - 1) === 0;
 function uvCover(meshes, g) {
-  const out = new Uint8Array(g * g);
+  const out2 = new Uint8Array(g * g);
   for (const m of meshes) for (const t of m.tris) {
     const [a, b, c] = t.map((i) => [m.uv[i][0] * g, m.uv[i][1] * g]);
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
@@ -45454,10 +45460,10 @@ function uvCover(meshes, g) {
       const px = x + 0.5, py = y + 0.5;
       const w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / area;
       const w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / area;
-      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out[y * g + x] = 1;
+      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out2[y * g + x] = 1;
     }
   }
-  return out;
+  return out2;
 }
 function mapLook(infos, prefix, meshes) {
   const issues = [];
@@ -45477,7 +45483,7 @@ function mapLook(infos, prefix, meshes) {
     }
     return idx;
   };
-  const luma2 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const luma3 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   const same = (o) => !o || !col || o.width === col.width && o.height === col.height;
   if (col?.rgba) {
     const idx = sample2(col);
@@ -45485,7 +45491,7 @@ function mapLook(infos, prefix, meshes) {
     let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
     const lums = [];
     for (const i of idx) {
-      const l = luma2(at2(col, i));
+      const l = luma3(at2(col, i));
       lums.push(l);
       if (isMetal(i)) {
         metals++;
@@ -45509,6 +45515,12 @@ function mapLook(infos, prefix, meshes) {
     const d = sample2(nrm).map((i) => Math.hypot((nrm.rgba[i * 4] - 128) / 127, (nrm.rgba[i * 4 + 1] - 128) / 127));
     if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
   }
+  const emit = infos.emissive;
+  if (emit?.rgba && same(emit)) {
+    const idx = sample2(emit);
+    const lit = idx.filter((i) => emit.rgba[i * 4] > 127).length;
+    if (idx.length && lit / idx.length > 0.25) issues.push({ severity: "warning", code: "map-emissive-spill", file: `${prefix}emissive.png`, message: `${Math.round(lit / idx.length * 100)}% of the surface is lit in the emissive mask; keep emission to veins, runes and conduits (a quarter of the surface at most) so the glow reads as detail.` });
+  }
   return issues;
 }
 function checkMaps(maps, prefix, meshes = []) {
@@ -45528,7 +45540,7 @@ function checkMaps(maps, prefix, meshes = []) {
     if (info.width !== info.height) issues.push({ severity: "error", code: "map-not-square", file: file2, message: `${info.width}x${info.height} is not square` });
     if (!isPow2(info.width) || !isPow2(info.height)) issues.push({ severity: "error", code: "map-not-pow2", file: file2, message: `${info.width}x${info.height} is not a power of two` });
     if (Math.max(info.width, info.height) > 4096) issues.push({ severity: "error", code: "map-too-large", file: file2, message: "over 4096 px, Roblox's ceiling" });
-    if ((k === "roughness" || k === "metalness") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file: file2, message: "roughness and metalness maps are 8-bit greyscale" });
+    if ((k === "roughness" || k === "metalness" || k === "emissive") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file: file2, message: "roughness, metalness and emissive mask maps are 8-bit greyscale" });
     if (k === "normal" && info.rgba) {
       let r = 0, g = 0, bl = 0;
       const n2 = info.width * info.height;
@@ -45664,6 +45676,7 @@ function renderContactSheet(instances, tex, cell = 512) {
           const alb = sampleRgb(tex.color, u, v);
           const rough = sampleGrey(tex.roughness, u, v);
           const metal = sampleGrey(tex.metalness, u, v);
+          const glow = tex.emissive ? sampleGrey(tex.emissive, u, v) : 0;
           const diff = Math.max(0, dot(sn, light)) * 0.95 + Math.max(0, dot(sn, fill)) * 0.25 + 0.22 + Math.max(0, sn[1]) * 0.08;
           const h = norm(add(light, fwd));
           const shin = lerp(90, 4, rough);
@@ -45672,7 +45685,7 @@ function renderContactSheet(instances, tex, cell = 512) {
           const col = alb.map((q) => {
             const d = q * diff * (1 - metal * 0.7);
             const s = spec * lerp(1, q * 1.4, metal);
-            return Math.round(clamp012(Math.pow(clamp012(d + s + rim), 1 / 1.1)) * 255);
+            return Math.round(clamp012(Math.pow(clamp012(d + s + rim + q * glow * 1.2), 1 / 1.1)) * 255);
           });
           img.set([col[0], col[1], col[2], 255], ((oy + y) * W2 + ox + x) * 4);
         }
@@ -45819,6 +45832,247 @@ function move(s, t) {
   );
 }
 
+// src/core/af-materials.ts
+var AF_MATERIAL_IDS = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12"];
+var AF_MATERIALS = {
+  M01: { name: "Forged Obsidian Metal", base: "#12151B", accents: { edge: "#262C36" }, metal: [0.55, 0.75], rough: [0.34, 0.62], emissive: false, detail: "hammered bevel planes, volcanic micro-pitting, chamfers" },
+  M02: { name: "Brushed Titanium", base: "#9EA4AC", accents: {}, metal: [0.92, 0.98], rough: [0.24, 0.36], emissive: false, detail: "directional brushed grain, fine streak normals" },
+  M03: { name: "Polished Champagne Gold", base: "#D4B26F", accents: { recess: "#6E5830" }, metal: [0.95, 1], rough: [0.18, 0.3], emissive: false, detail: "engraved scrollwork filigree, wear smudges" },
+  M04: { name: "Ancient Bronze", base: "#7E6346", accents: { patina: "#3C534E" }, metal: [0.15, 0.85], rough: [0.32, 0.78], emissive: false, detail: "worn raised ridges, verdigris and oxidised pits in recesses" },
+  M05: { name: "Black Ceramic", base: "#14181F", accents: {}, metal: [0, 0], rough: [0.1, 0.22], emissive: false, detail: "smooth tiles, razor panel seams" },
+  M06: { name: "Dragon Scales", base: "#1F242C", accents: { crevice: "#0E1116" }, metal: [0, 0.08], rough: [0.42, 0.82], emissive: false, detail: "overlapping diamond scales along the limb flow, keratin striations" },
+  M07: { name: "Magical Sapphire Crystal", base: "#10254C", accents: { vein: "#00F0FF" }, metal: [0, 0], rough: [0.06, 0.16], emissive: true, detail: "cleaved facets, luminous fracture veins in the emissive mask" },
+  M08: { name: "Weathered Basalt Stone", base: "#2B2F36", accents: { dust: "#484B50" }, metal: [0, 0], rough: [0.74, 0.92], emissive: false, detail: "stepped masonry, edge chips, porous surface" },
+  M09: { name: "Enchanted Wood", base: "#2B211B", accents: { veinViolet: "#8B2EF5", veinCyan: "#00F0FF" }, metal: [0, 0], rough: [0.56, 0.74], emissive: true, detail: "ironwood knots, grain ridges, emission only in hairline grooves" },
+  M10: { name: "Frosted Glass", base: "#AEB8C2", accents: { tint: "#D8E4EE" }, metal: [0, 0], rough: [0.08, 0.52], emissive: false, detail: "frosted faces (0.38-0.52), polished bevels (0.08); MeshPart Transparency 0.45-0.65" },
+  M11: { name: "Energy-Infused Metal", base: "#181D24", accents: { trim: "#D4B26F", core: "#00F0FF", coreAlt: "#8B2EF5" }, metal: [0, 0.85], rough: [0.28, 0.44], emissive: true, detail: "recessed conduits, gold clamps, strictly binary emission on the channel floor" },
+  M12: { name: "Premium Leather", base: "#231D19", accents: { stitch: "#B8965A" }, metal: [0, 0.2], rough: [0.64, 0.84], emissive: false, detail: "pebbled grain, creases, stitched seams" }
+};
+var isAfMaterial = (mat) => AF_MATERIAL_IDS.includes(mat);
+var hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+var mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+var shade = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
+var luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+var frac = (x) => x - Math.floor(x);
+var f3 = (p, f, oct, seed) => fbm(p[0] * f, p[1] * f, p[2] * f, oct, seed);
+var LUMA_FLOOR = 0.102;
+var floorLuma = (c) => {
+  const l = luma(c);
+  return l >= LUMA_FLOOR ? c : l <= 0 ? [LUMA_FLOOR, LUMA_FLOOR, LUMA_FLOOR] : shade(c, LUMA_FLOOR / l);
+};
+function planar(p, n2) {
+  const ax = Math.abs(n2[0]), ay = Math.abs(n2[1]), az = Math.abs(n2[2]);
+  if (ay >= ax && ay >= az) return [p[0], p[2]];
+  if (ax >= az) return [p[2], p[1]];
+  return [p[0], p[1]];
+}
+function flow(c) {
+  const g = c.grain;
+  let t = cross2(c.n, g);
+  if (dot(t, t) < 1e-6) t = cross2(c.n, [0.31, 0.83, 0.47]);
+  return [dot(c.p, g), dot(c.p, norm(t))];
+}
+function cells(u, v, seed) {
+  const iu = Math.floor(u), iv = Math.floor(v);
+  let f1 = 9, f2 = 9, id = 0, dx = 0, dy = 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = iu + i, cy = iv + j;
+    const px = cx + 0.15 + 0.7 * hashInt(cx, cy, 1, seed), py = cy + 0.15 + 0.7 * hashInt(cx, cy, 2, seed);
+    const d = Math.hypot(px - u, py - v);
+    if (d < f1) {
+      f2 = f1;
+      f1 = d;
+      id = hashInt(cx, cy, 3, seed);
+      dx = px - u;
+      dy = py - v;
+    } else if (d < f2) f2 = d;
+  }
+  return { f1, f2, id, dx, dy };
+}
+var edgeWear = (c) => 1 - smoothstep(4e-3, 0.05, c.edge);
+var ao = (col, cavity) => shade(col, 1 - 0.22 * clamp012(cavity));
+function out(id, col, rough, metal, height, emissive = 0) {
+  const s = AF_MATERIALS[id];
+  const m = Math.min(s.metal[1], Math.max(s.metal[0], metal));
+  const color2 = m <= 0.78 ? floorLuma(col) : col;
+  const r = Math.min(s.rough[1], Math.max(s.rough[0], rough));
+  return emissive > 0 ? { color: color2, roughness: r, metalness: m, height, emissive: clamp012(emissive) } : { color: color2, roughness: r, metalness: m, height };
+}
+function m01(c) {
+  const [u, v] = planar(c.p, c.n);
+  const wear = edgeWear(c);
+  const h = cells(u * 3.6, v * 3.6, 101);
+  const facet = h.f1 * h.f1;
+  const facetEdge = 1 - smoothstep(0, 0.06, h.f2 - h.f1);
+  const pits = smoothstep(0.68, 0.84, f3(c.p, 38, 3, 103));
+  const grain = f3(c.p, 9, 4, 105);
+  let col = mix(hex3("#12151B"), hex3("#1C2029"), grain * 0.5 + h.id * 0.5);
+  col = mix(col, hex3("#262C36"), clamp012(smoothstep(0.1, 0.9, wear) + facetEdge * 0.6));
+  col = ao(col, pits * 0.9);
+  const rough = lerp(lerp(0.44, 0.58, h.id), 0.62, pits) - wear * 0.2 - facetEdge * 0.1;
+  const metal = lerp(0.62, 0.55, pits) + wear * 0.13 + facetEdge * 0.08 + h.id * 0.04;
+  return out("M01", col, rough, metal, -facet * 0.03 - pits * 4e-3 - wear * 4e-3 + (grain - 0.5) * 2e-3);
+}
+function m02(c) {
+  const [a, x] = flow(c);
+  const streak = fbm(x * 140, a * 2.2, 0.5, 3, 111);
+  const band = fbm(x * 9, a * 0.6, 1.5, 3, 113);
+  const wear = edgeWear(c);
+  const col = mix(shade(hex3("#9EA4AC"), 0.94 + band * 0.08), hex3("#B9BEC5"), wear * 0.6);
+  return out("M02", mix(col, shade(col, 0.9), smoothstep(0.55, 0.8, streak) * 0.5), 0.26 + streak * 0.1 - wear * 0.02, 0.95 + band * 0.03, (streak - 0.5) * 16e-4);
+}
+function m03(c) {
+  const [u, v] = planar(c.p, c.n);
+  const T = 0.34;
+  const iu = Math.floor(u / T), iv = Math.floor(v / T);
+  const du = u / T - iu - 0.5, dv = v / T - iv - 0.5;
+  const hand = (iu + iv) % 2 === 0 ? 1 : -1;
+  const r = Math.hypot(du, dv), th = Math.atan2(dv, du) * hand;
+  const spiral = Math.abs(frac(r * 5.2 - th / (2 * Math.PI)) - 0.5) / 5.2;
+  const curl = (1 - smoothstep(0.012, 0.026, spiral)) * (1 - smoothstep(0.4, 0.46, r));
+  const frame = 1 - smoothstep(6e-3, 0.014, Math.abs(c.edge - 0.1));
+  const field = smoothstep(0.13, 0.17, c.edge);
+  const groove = clamp012(curl * field + frame);
+  const smudge = f3(c.p, 3.2, 3, 121);
+  const wear = edgeWear(c);
+  let col = mix(hex3("#D4B26F"), hex3("#E2C485"), wear * 0.7 + smudge * 0.15);
+  col = mix(col, hex3("#6E5830"), groove * 0.85);
+  return out("M03", col, lerp(0.18, 0.3, smoothstep(0.4, 0.75, smudge)) + groove * 0.06, 1 - groove * 0.05, -groove * 6e-3 + (smudge - 0.5) * 1e-3 - wear * 3e-3);
+}
+function m04(c) {
+  const relief = f3(c.p, 9, 4, 131);
+  const pits = smoothstep(0.66, 0.82, f3(c.p, 30, 3, 133));
+  const wear = edgeWear(c);
+  const raised = smoothstep(0.5, 0.7, relief);
+  const patina = clamp012(smoothstep(0.42, 0.28, relief) + pits * 0.7) * (1 - wear);
+  const bronze = mix(hex3("#7E6346"), hex3("#93785A"), clamp012(raised * 0.6 + wear * 0.8));
+  const col = mix(bronze, ao(mix(hex3("#3C534E"), hex3("#4E6A60"), f3(c.p, 14, 2, 135)), pits), patina);
+  return out("M04", col, lerp(lerp(0.4, 0.32, raised + wear), 0.78, patina), lerp(0.85, 0.15, patina), (relief - 0.5) * 0.014 - pits * 4e-3);
+}
+function m05(c) {
+  const [u, v] = planar(c.p, c.n);
+  const T = 0.5;
+  const du = Math.abs(frac(u / T + 0.5) - 0.5) * T, dv = Math.abs(frac(v / T + 0.5) - 0.5) * T;
+  const seam = 1 - smoothstep(4e-3, 0.011, Math.min(du, dv));
+  const tile = hashInt(Math.floor(u / T + 0.5), Math.floor(v / T + 0.5), 0, 141);
+  const smudge = smoothstep(0.55, 0.85, f3(c.p, 4, 3, 143));
+  const col = ao(shade(hex3("#14181F"), 0.97 + tile * 0.06), seam);
+  return out("M05", col, 0.1 + tile * 0.03 + smudge * 0.05 + seam * 0.12, 0, -seam * 8e-3);
+}
+function m06(c) {
+  const [a, x] = flow(c);
+  const R = 0.13;
+  let d = 1, rise = 0, id = 0;
+  const j0 = Math.floor(a / R);
+  for (let j = j0 + 2; j >= j0 - 1; j--) {
+    const off = j % 2 ? R : 0;
+    const cx = Math.round((x - off) / (2 * R)) * 2 * R + off, ca = j * R;
+    const dd = Math.hypot(x - cx, (a - ca) * 1.25) / (R * 1.2);
+    if (dd < 1 && a <= ca) {
+      d = dd;
+      rise = clamp012((ca - a) / (R * 0.96));
+      id = hashInt(Math.round(cx / R), j, 0, 151);
+      break;
+    }
+  }
+  const crown = 1 - smoothstep(0.35, 1, d);
+  const fold = smoothstep(0.82, 1, d);
+  const stri = 0.5 + 0.5 * Math.sin(x * 260 + f3(c.p, 20, 2, 153) * 6);
+  let col = mix(hex3("#0E1116"), mix(hex3("#1F242C"), hex3("#2A313B"), crown * 0.6 + id * 0.4), 1 - fold);
+  col = shade(col, 1 - stri * 0.05);
+  return out("M06", ao(col, fold), lerp(0.82, 0.42, crown) + stri * 0.04, crown * 0.08, rise * 0.018 + crown * 6e-3 + stri * 8e-4 - fold * 6e-3);
+}
+function m07(c) {
+  const [u, v] = planar(c.p, c.n);
+  const f = cells(u * 3.4, v * 3.4, 161);
+  const tilt = (f.dx * (hashInt(Math.floor(f.id * 1e6), 1, 0, 163) - 0.5) + f.dy * (hashInt(Math.floor(f.id * 1e6), 2, 0, 163) - 0.5)) * 0.05;
+  const cr = cells(u * 1.6 + f3(c.p, 3, 2, 165) * 0.6, v * 1.6, 167);
+  const vein = (1 - smoothstep(0.012, 0.03, cr.f2 - cr.f1)) * smoothstep(0.35, 0.55, f3(c.p, 2.2, 2, 169));
+  const facetEdge = 1 - smoothstep(0, 0.04, f.f2 - f.f1);
+  let col = mix(hex3("#10254C"), hex3("#1C3B72"), f.id * 0.7 + facetEdge * 0.3);
+  col = mix(col, hex3("#00F0FF"), vein);
+  return out("M07", col, 0.06 + f.id * 0.05 + facetEdge * 0.04, 0, tilt - facetEdge * 4e-3 - vein * 3e-3, vein);
+}
+function m08(c) {
+  const [u, v] = planar(c.p, c.n);
+  const BW = 0.8, BH = 0.4;
+  const row = Math.floor(v / BH);
+  const bu = u + (row % 2 ? BW / 2 : 0);
+  const col0 = Math.floor(bu / BW);
+  const du = Math.min(frac(bu / BW), 1 - frac(bu / BW)) * BW, dv = Math.min(frac(v / BH), 1 - frac(v / BH)) * BH;
+  const id = hashInt(col0, row, 0, 171);
+  const joint = 1 - smoothstep(0.012, 0.03, Math.min(du, dv) + (f3(c.p, 18, 2, 173) - 0.5) * 0.02);
+  const chip = smoothstep(0.55, 0.75, f3(c.p, 12, 3, 175)) * (1 - smoothstep(0.02, 0.07, Math.min(du, dv)));
+  const pores = smoothstep(0.7, 0.86, f3(c.p, 45, 2, 177));
+  const dust = clamp012(smoothstep(0.3, 0.9, c.n[1]) * 0.5 + joint * 0.6) * smoothstep(0.35, 0.65, f3(c.p, 5, 3, 179));
+  let col = shade(hex3("#2B2F36"), 0.92 + id * 0.16);
+  col = mix(col, hex3("#484B50"), dust);
+  col = ao(col, joint * 0.8 + pores * 0.6 + chip * 0.4);
+  const step = (id - 0.5) * 0.012;
+  return out("M08", col, 0.8 + pores * 0.08 + dust * 0.06 - id * 0.06, 0, step - joint * 0.012 - chip * 8e-3 - pores * 3e-3 + (f3(c.p, 8, 3, 181) - 0.5) * 4e-3);
+}
+function m09(c) {
+  const [a, x] = flow(c);
+  const knot = cells(a * 0.9, x * 2.4, 191);
+  const swirl = knot.f1 < 0.22 ? (0.22 - knot.f1) * 9 : 0;
+  const ring = 0.5 + 0.5 * Math.sin(x * 70 + f3(c.p, 3.5, 3, 193) * 9 + swirl * 6);
+  const fibre = fbm(x * 90, a * 3, 0.5, 3, 195);
+  const lane = x * 1.7 + (f3(c.p, 1.6, 2, 197) - 0.5) * 0.9;
+  const groove = (1 - smoothstep(5e-3, 0.014, Math.abs(frac(lane) - 0.5))) * smoothstep(0.52, 0.6, f3(c.p, 1.1, 2, 199));
+  const cyan = smoothstep(0.45, 0.6, f3(c.p, 0.7, 2, 201));
+  let col = mix(hex3("#2B211B"), hex3("#3D2E24"), ring * 0.6 + fibre * 0.4);
+  col = ao(col, smoothstep(0.1, 0.8, swirl) * 0.8);
+  col = mix(col, mix(hex3("#8B2EF5"), hex3("#00F0FF"), cyan), groove);
+  return out("M09", col, 0.58 + fibre * 0.1 + (1 - ring) * 0.05, 0, (ring - 0.5) * 4e-3 + (fibre - 0.5) * 2e-3 - groove * 6e-3 - swirl * 4e-3, groove);
+}
+function m10(c) {
+  const frost = f3(c.p, 60, 3, 211);
+  const cloud = f3(c.p, 3, 3, 213);
+  const bevel = smoothstep(0.1, 0.9, edgeWear(c));
+  const col = mix(mix(hex3("#AEB8C2"), hex3("#BAC4CE"), cloud), hex3("#D8E4EE"), bevel);
+  return out("M10", col, lerp(0.38 + frost * 0.14, 0.08, bevel), 0, (frost - 0.5) * 15e-4 * (1 - bevel));
+}
+function m11(c) {
+  const [u, v] = planar(c.p, c.n);
+  const P = 0.6, W2 = 0.07;
+  const lane = Math.abs(frac(v / P) - 0.5) * P;
+  const inChannel = lane < W2 && Math.abs(c.n[1]) < 0.7;
+  const floorCore = lane < W2 * 0.55;
+  const clampBand = inChannel && Math.abs(frac(u / 0.9) - 0.5) * 0.9 < 0.06;
+  const machine = fbm(u * 70, v * 4, 2.5, 2, 221);
+  const wear = edgeWear(c);
+  const alt = hashInt(Math.floor(v / P), 0, 0, 223) > 0.7;
+  if (clampBand) {
+    const col2 = mix(hex3("#D4B26F"), hex3("#E2C485"), wear);
+    return out("M11", ao(col2, smoothstep(W2 * 0.8, W2, lane)), 0.3 + machine * 0.06, 0.85, 0.012);
+  }
+  if (inChannel) {
+    const e = floorCore ? 1 : 0;
+    const col2 = floorCore ? hex3(alt ? "#8B2EF5" : "#00F0FF") : ao(hex3("#181D24"), 1);
+    return out("M11", col2, 0.4, 0, -0.016, e);
+  }
+  const col = mix(shade(hex3("#181D24"), 0.96 + machine * 0.08), hex3("#2E3541"), wear * 0.8);
+  return out("M11", col, 0.32 + machine * 0.1 - wear * 0.04, 0.85, (machine - 0.5) * 12e-4 - wear * 3e-3);
+}
+function m12(c) {
+  const [u, v] = planar(c.p, c.n);
+  const peb = cells(u * 28, v * 28, 231);
+  const pebble = smoothstep(0, 0.45, 0.45 - peb.f1);
+  const crease = 1 - smoothstep(0, 0.05, Math.abs(f3(c.p, 2.4, 3, 233) - 0.5));
+  const seamLine = 1 - smoothstep(8e-3, 0.016, Math.abs(c.edge - 0.06));
+  const stitch = seamLine * (frac((u + v) * 9) < 0.62 ? 1 : 0);
+  const worn = smoothstep(0.2, 0.9, edgeWear(c));
+  let col = mix(hex3("#231D19"), hex3("#33291F"), pebble * 0.5 + worn * 0.5);
+  col = ao(col, crease * 0.9 + (1 - pebble) * 0.3);
+  if (stitch > 0) return out("M12", hex3("#B8965A"), 0.64, 0.2, 4e-3);
+  return out("M12", col, lerp(0.76, 0.64, pebble * 0.4 + worn) + crease * 0.08, 0, pebble * 25e-4 - crease * 6e-3 - seamLine * 4e-3);
+}
+var FNS = { M01: m01, M02: m02, M03: m03, M04: m04, M05: m05, M06: m06, M07: m07, M08: m08, M09: m09, M10: m10, M11: m11, M12: m12 };
+function afMaterial(c) {
+  if (!isAfMaterial(c.mat)) throw new Error(`unknown AF-MAT-01 material ${c.mat} (${AF_MATERIAL_IDS.join(", ")})`);
+  return FNS[c.mat](c);
+}
+
 // src/core/hifi-assets.ts
 var MESH_CLASSES = {
   prop: { maxTris: 3e3, texel: 51.2 },
@@ -45830,10 +46084,10 @@ var MESH_TRI_LIMIT = 2e4;
 var TEXEL_TOLERANCE = 0.25;
 var KIT_GRID = 4;
 var MAP_NAMES = ["color", "normal", "roughness", "metalness"];
-var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf"];
-var hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
-var mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-var shade = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
+var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf", "af-material-board", "af-vault-chest"];
+var hex4 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+var mix2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+var shade2 = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
 var S = (color2, roughness, metalness, height) => ({ color: color2, roughness: clamp012(roughness), metalness: clamp012(metalness), height });
 var PADDING = 4;
 function chestMaterial(c) {
@@ -45846,16 +46100,16 @@ function chestMaterial(c) {
     const streak = fbm(q[0], q[1], q[2], 4, 11);
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
-    let col = mix(hex3("#3f2614"), hex3("#7a5130"), clamp012(0.25 + streak * 0.55 + ring * 0.25));
-    col = shade(col, 0.86 + c.seed * 0.26);
+    let col = mix2(hex4("#3f2614"), hex4("#7a5130"), clamp012(0.25 + streak * 0.55 + ring * 0.25));
+    col = shade2(col, 0.86 + c.seed * 0.26);
     const grime = smoothstep(0.55, 0.8, fbm(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2, 3, 23)) * 0.35 + smoothstep(0.9, 0.15, p[1]) * 0.15;
-    col = shade(col, 1 - grime * 0.45);
+    col = shade2(col, 1 - grime * 0.45);
     const chip = smoothstep(0.42, 0.62, fbm(p[0] * 14, p[1] * 14, p[2] * 14, 3, 29));
     const wear = wearEdge * (0.45 + 0.55 * chip);
-    col = mix(col, hex3("#a2774a"), wear * 0.75);
+    col = mix2(col, hex4("#a2774a"), wear * 0.75);
     const scratch = smoothstep(0.93, 0.99, vnoise1(along * 3 + c.seed * 9, fine * 3)) * 0.6;
     const h = (streak - 0.5) * 0.01 + (fine - 0.5) * 3e-3 - ring * 2e-3 - wearEdge * 0.012 - scratch * 4e-3;
-    return S(mix(col, shade(col, 0.7), scratch), 0.8 - wear * 0.18 + grime * 0.08 + (fine - 0.5) * 0.08, 0, h);
+    return S(mix2(col, shade2(col, 0.7), scratch), 0.8 - wear * 0.18 + grime * 0.08 + (fine - 0.5) * 0.08, 0, h);
   }
   if (c.mat === "iron" || c.mat === "rivet") {
     const n1 = fbm(p[0] * 7, p[1] * 7, p[2] * 7, 4, 41);
@@ -45863,9 +46117,9 @@ function chestMaterial(c) {
     const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
     const bare = smoothstep(0.12, 0.55, polish) * (1 - rust);
-    let col = mix(hex3("#2b2d30"), hex3("#45474b"), n1);
-    col = mix(col, mix(hex3("#5a2f17"), hex3("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
-    col = mix(col, mix(hex3("#9a9ea3"), hex3("#c3c6ca"), dent), bare);
+    let col = mix2(hex4("#2b2d30"), hex4("#45474b"), n1);
+    col = mix2(col, mix2(hex4("#5a2f17"), hex4("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
+    col = mix2(col, mix2(hex4("#9a9ea3"), hex4("#c3c6ca"), dent), bare);
     const rough = lerp(lerp(0.62, 0.3, bare), 0.92, rust) + (dent - 0.5) * 0.1;
     const metal = lerp(0.08, 1, bare);
     const h = (dent - 0.5) * 8e-3 + rust * (fbm(p[0] * 30, p[1] * 30, p[2] * 30, 2, 59) - 0.4) * 0.01 - wearEdge * 6e-3;
@@ -45874,11 +46128,11 @@ function chestMaterial(c) {
   if (c.mat === "brass") {
     const n1 = fbm(p[0] * 9, p[1] * 9, p[2] * 9, 4, 61);
     const tarnish = smoothstep(0.45, 0.75, n1) * (1 - wearEdge);
-    let col = mix(hex3("#b88d36"), hex3("#5d4a22"), tarnish * 0.8);
-    col = mix(col, hex3("#e6c46a"), wearEdge * 0.6);
+    let col = mix2(hex4("#b88d36"), hex4("#5d4a22"), tarnish * 0.8);
+    col = mix2(col, hex4("#e6c46a"), wearEdge * 0.6);
     return S(col, 0.3 + tarnish * 0.35, 1 - tarnish * 0.7, (n1 - 0.5) * 4e-3 - wearEdge * 4e-3);
   }
-  return S(hex3("#0d0c0b"), 0.9, 0, 0);
+  return S(hex4("#0d0c0b"), 0.9, 0, 0);
 }
 function vnoise1(x, y) {
   return fbm(x, y, 0.37, 1, 73);
@@ -46012,8 +46266,8 @@ function blockSample(u, v, bw, bh, offset, gap, tones2, seed, vWrap = false) {
   const mortar = d < gap / 2;
   const n2 = tfbm(u, v, 3, 4, seed + 1, vWrap);
   const fine = tfbm(u, v, 12, 3, seed + 2, vWrap);
-  let c = mix(hex3(tones2[0]), hex3(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
-  c = shade(c, 0.9 + fine * 0.2);
+  let c = mix2(hex4(tones2[0]), hex4(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
+  c = shade2(c, 0.9 + fine * 0.2);
   const bevel = smoothstep(gap / 2, gap / 2 + 0.07, d);
   const h = mortar ? -0.02 : 0.012 * bevel + (n2 - 0.5) * 0.014 + (fine - 0.5) * 4e-3;
   return { col: c, h, rough: 0.8 + fine * 0.15, mortar, d, id };
@@ -46023,39 +46277,39 @@ function dungeonPattern(row, u, v) {
     const b = blockSample(u, v, BRICK, COURSE, 1, 0.07, ["#5f5a53", "#7b7268"], 101);
     const damp = smoothstep(1.6, 0, v) * (0.6 + 0.4 * tfbm(u, v, 1.5, 3, 107));
     const moss = smoothstep(0.62, 0.78, tfbm(u, v, 2.2, 4, 109)) * smoothstep(2.5, 0.2, v);
-    let col2 = b.mortar ? hex3("#2f2c29") : b.col;
-    col2 = shade(col2, 1 - damp * 0.35);
-    col2 = mix(col2, hex3("#3d4a2a"), moss * 0.7);
+    let col2 = b.mortar ? hex4("#2f2c29") : b.col;
+    col2 = shade2(col2, 1 - damp * 0.35);
+    col2 = mix2(col2, hex4("#3d4a2a"), moss * 0.7);
     return S(col2, b.mortar ? 0.96 : lerp(b.rough, 0.7, damp), 0, b.h + moss * 4e-3);
   }
   if (row === "flagstones") {
     const b = blockSample(u, v, 2, 2, 0, 0.08, ["#4d4f52", "#6a6b6b"], 201, true);
     const wear = smoothstep(0.2, 0.9, b.d) * 0.3;
-    const col2 = b.mortar ? hex3("#24221f") : shade(b.col, 1 + wear * 0.15);
+    const col2 = b.mortar ? hex4("#24221f") : shade2(b.col, 1 + wear * 0.15);
     return S(col2, b.mortar ? 0.97 : b.rough - wear * 0.25, 0, b.h - (b.mortar ? 0 : (b.id - 0.5) * 6e-3));
   }
   if (row === "cutstone") {
     const b = blockSample(u, v, 2, 1, 1, 0.05, ["#6e6962", "#8a8279"], 301);
-    return S(b.mortar ? hex3("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
+    return S(b.mortar ? hex4("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
   }
   if (row === "steps") {
     const b = blockSample(u, v, 2, 1, 0, 0.05, ["#615c55", "#7d766c"], 401);
     const worn = smoothstep(0.6, 1, v) * 0.6 + smoothstep(1.4, 0.4, Math.abs(u % 4 - 2)) * 0.25;
-    return S(b.mortar ? hex3("#2f2b27") : shade(b.col, 1 + worn * 0.12), b.mortar ? 0.95 : lerp(b.rough, 0.55, worn), 0, b.h - worn * 6e-3);
+    return S(b.mortar ? hex4("#2f2b27") : shade2(b.col, 1 + worn * 0.12), b.mortar ? 0.95 : lerp(b.rough, 0.55, worn), 0, b.h - worn * 6e-3);
   }
   if (row === "blockface") {
     const n3 = tfbm(u, v, 2.5, 4, 601);
     const fine = tfbm(u, v, 14, 3, 607);
     const pit = smoothstep(0.7, 0.85, tfbm(u, v, 9, 2, 611));
     const tone2 = tfbm(u, v, 0.6, 2, 613);
-    const col2 = shade(mix(hex3("#615b53"), hex3("#857c71"), clamp012(tone2 * 0.8 + n3 * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
+    const col2 = shade2(mix2(hex4("#615b53"), hex4("#857c71"), clamp012(tone2 * 0.8 + n3 * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
     return S(col2, 0.78 + fine * 0.15 + pit * 0.05, 0, (n3 - 0.5) * 0.012 + (fine - 0.5) * 4e-3 - pit * 6e-3);
   }
   const drum = (u % 2 + 2) % 2;
   const joint = Math.min(drum, 2 - drum) < 0.03;
   const streak = tfbm(u * 0.25, v * 3, 4, 4, 503);
   const n2 = tfbm(u, v, 3, 3, 507);
-  const col = joint ? hex3("#2e2a26") : shade(mix(hex3("#6b665f"), hex3("#857d73"), n2), 0.85 + streak * 0.3);
+  const col = joint ? hex4("#2e2a26") : shade2(mix2(hex4("#6b665f"), hex4("#857d73"), n2), 0.85 + streak * 0.3);
   return S(col, joint ? 0.95 : 0.78 + n2 * 0.12, 0, joint ? -0.015 : (streak - 0.5) * 0.01 + (n2 - 0.5) * 6e-3);
 }
 var ROWS_WALL = { side: "bricks", top: "cutstone" };
@@ -46214,18 +46468,18 @@ function wolfMaterial(c) {
   const p = sub2(c.p, wolfShift), n2 = c.n;
   if (c.mat === "nose") {
     const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
-    return S(mix(hex3("#121010"), hex3("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 4e-3);
+    return S(mix2(hex4("#121010"), hex4("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 4e-3);
   }
   if (c.mat === "eye") {
     let best = WOLF_EYES[0];
     for (const e of WOLF_EYES) if (dot(sub2(p, e), sub2(p, e)) < dot(sub2(p, best), sub2(p, best))) best = e;
     const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
-    const col2 = t > 0.9 ? hex3("#080706") : t > 0.55 ? mix(hex3("#8a4f0a"), hex3("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex3("#141110");
+    const col2 = t > 0.9 ? hex4("#080706") : t > 0.55 ? mix2(hex4("#8a4f0a"), hex4("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex4("#141110");
     return S(col2, 0.05, 0, 0);
   }
-  const flow = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
-  const along = dot(p, flow);
-  const q = sub2(mul2(p, 28), mul2(flow, along * 25));
+  const flow2 = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
+  const along = dot(p, flow2);
+  const q = sub2(mul2(p, 28), mul2(flow2, along * 25));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
   const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
   const ax = Math.abs(p[0]);
@@ -46243,12 +46497,12 @@ function wolfMaterial(c) {
   const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n2[0] * Math.sign(p[0] || 1) - n2[2] * 0.3);
   const paws = smoothstep(0.3, 0.12, p[1]);
   const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
-  let col = mix(hex3("#8c8173"), hex3("#5f5952"), clump * 0.75);
-  col = mix(col, hex3("#9a7c5a"), lowerLeg * 0.7);
-  col = mix(col, hex3("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
-  col = mix(col, hex3("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
-  col = mix(col, hex3("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
-  col = shade(col, 0.78 + strand * 0.44);
+  let col = mix2(hex4("#8c8173"), hex4("#5f5952"), clump * 0.75);
+  col = mix2(col, hex4("#9a7c5a"), lowerLeg * 0.7);
+  col = mix2(col, hex4("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
+  col = mix2(col, hex4("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
+  col = mix2(col, hex4("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
+  col = shade2(col, 0.78 + strand * 0.44);
   const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
   return S(col, 0.8 + strand * 0.14, 0, h);
 }
@@ -46344,6 +46598,67 @@ function buildWolf() {
     { name: "head", mesh: head, pivot: "base-center", decorative: true, metallic: false, collision: "Hull" }
   ];
 }
+function buildMaterialBoard() {
+  const board = newMesh("AfMaterialBoard");
+  AF_MATERIAL_IDS.forEach((id, i) => {
+    const x = (1.5 - i % 4) * 1.9, y = 3.1 - Math.floor(i / 4) * 1.9;
+    const grain = id === "M06" ? [0, 1, 0] : [1, 0, 0];
+    const seed = hashInt(i, 0, 0, 51);
+    chamferBox(board, xf([x, y, 0]), [0.8, 0.8, 0.14], 0.05, id, { grain, seed });
+    chamferBox(board, xf([x - 0.16, y + 0.16, -0.21]), [0.48, 0.48, 0.08], 0.035, id, { grain, seed });
+    cylinderMesh(board, xf([x + 0.42, y - 0.42, -0.225], [90, 0, 0]), 0.2, 0.1, 20, id, { grain, seed });
+  });
+  return [{ name: "board", mesh: board, pivot: "base-center", decorative: true, metallic: true, collision: "Box" }];
+}
+var ccw = (poly2) => poly2.reduce((a, p, i) => {
+  const q = poly2[(i + 1) % poly2.length];
+  return a + p[0] * q[1] - q[0] * p[1];
+}, 0) < 0 ? [...poly2].reverse() : poly2;
+function buildVaultChest() {
+  const hw = 2.1, hd = 1.4, Hb = 1.9;
+  const body = newMesh("VaultChestBody");
+  const gold = (m, t, half, bevel = 0.025) => chamferBox(m, xf(t), half, bevel, "M03");
+  gold(body, [0, 0.12, 0], [hw, 0.12, hd], 0.04);
+  chamferBox(body, xf([0, 1.07, 0]), [hw - 0.12, 0.83, hd - 0.12], 0.05, "M01", { seed: 0.4 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) gold(body, [sx * (hw - 0.12), 1.07, sz * (hd - 0.12)], [0.13, 0.84, 0.13], 0.035);
+  for (const sz of [-1, 1]) gold(body, [0, 1.82, sz * (hd - 0.1)], [hw - 0.2, 0.07, 0.04]);
+  for (const sx of [-1, 1]) gold(body, [sx * (hw - 0.1), 1.82, 0], [0.04, 0.07, hd - 0.2]);
+  for (const sz of [-1, 1]) chamferBox(body, xf([0, 1.5, sz * (hd - 0.1)]), [hw - 0.24, 0.075, 0.035], 0.012, "M11");
+  for (const sx of [-1, 1]) chamferBox(body, xf([sx * (hw - 0.1), 1.5, 0]), [0.035, 0.075, hd - 0.24], 0.012, "M11");
+  gold(body, [0, 1.1, -hd + 0.02], [0.34, 0.6, 0.06], 0.03);
+  chamferBox(body, xf([0, 1.1, -hd - 0.05]), [0.11, 0.3, 0.04], 0.03, "M07", { seed: 0.7 });
+  for (const sx of [-1, 1]) {
+    torusMesh(body, xf([sx * 1.15, 0.95, -hd - 0.01], [90, 0, 0]), 0.42, 0.045, 18, 5, "M03");
+    cylinderMesh(body, xf([sx * 1.15, 0.95, -hd + 0.01], [90, 0, 0]), 0.2, 0.04, 16, "M03");
+  }
+  for (const sx of [-1, 1]) {
+    gold(body, [sx * (hw - 0.04), 1.15, 0], [0.05, 0.14, 0.34], 0.02);
+    torusMesh(body, xf([sx * (hw + 0.03), 0.92, 0], [0, 0, 90]), 0.26, 0.05, 14, 5, "M03");
+  }
+  const lid = newMesh("VaultChestLid");
+  const D = 2 * hd;
+  const profile = ccw([[0, 0], [D, 0], [D, 0.35], [D - 0.45, 0.95], [0.45, 0.95], [0, 0.35]]);
+  prismMesh(lid, xf([0, 0, 0], [0, 90, 0]), profile, hw - 0.06, "M01", { seed: 0.55 });
+  const grow2 = (k) => profile.map(([a, b]) => [lerp(D / 2, a, 1 + k / hd), b <= 0 ? 0.01 : b + k]);
+  for (const x of [-1.25, 1.25]) prismMesh(lid, xf([x, 0, 0], [0, 90, 0]), grow2(0.035), 0.13, "M03");
+  for (let i = 0; i < profile.length; i++) {
+    const [s0, y0] = profile[i], [s1, y1] = profile[(i + 1) % profile.length];
+    if (y0 === 0 && y1 === 0) continue;
+    const dz = -(s1 - s0), dy = y1 - y0, len3 = Math.hypot(dz, dy);
+    const rot3 = [Math.atan2(-dy, dz) * 180 / Math.PI, 0, 0];
+    for (const sx of [-1, 1]) chamferBox(lid, xf([sx * (hw - 0.06), (y0 + y1) / 2, -(s0 + s1) / 2], rot3), [i % 2 ? 0.045 : 0.052, 0.04, len3 / 2 + 0.03], 0.015, "M03");
+  }
+  for (const z2 of [-(D - 0.45), -0.45]) gold(lid, [0, 0.93, z2], [hw - 0.08, 0.045, 0.045], 0.015);
+  for (const z2 of [-D + 0.02, -0.02]) gold(lid, [0, 0.09, z2], [hw - 0.04, 0.07, 0.045], 0.02);
+  torusMesh(lid, xf([0, 0.98, -hd]), 0.4, 0.045, 18, 5, "M03");
+  cylinderMesh(lid, xf([0, 0.98, -hd]), 0.18, 0.05, 16, "M07", { seed: 0.3 });
+  gold(lid, [0, -0.1, -D - 0.08], [0.18, 0.26, 0.03], 0.02);
+  for (const x of [-1.25, 1.25]) cylinderMesh(lid, xf([x, 0, 0.06], [0, 0, 90]), 0.08, 0.2, 12, "M03");
+  return [
+    { name: "body", mesh: body, pivot: "base-center", decorative: false, metallic: true, collision: "Hull" },
+    { name: "lid", mesh: lid, pivot: "hinge", decorative: false, metallic: true, collision: "Hull" }
+  ];
+}
 var HIFI_ASSETS = {
   "treasure-chest": {
     description: "Weathered iron-banded wooden treasure chest: hero prop, body + lid MeshParts (lid pivots on its hinge), one 2K PBR set with edge wear, 102.4 px/stud.",
@@ -46378,6 +46693,27 @@ var HIFI_ASSETS = {
     layout: () => ({ name: "Wolf", nodes: [
       { kind: "mesh", name: "Body", mesh: "wolf/body" },
       { kind: "mesh", name: "Head", mesh: "wolf/head" }
+    ] })
+  },
+  "af-material-board": {
+    description: "AETHERFORGE AF-MAT-01 board: the twelve canonical PBR materials (M01-M12) as bevelled tiles with a raised panel and a boss on one 2K atlas, with an emissive mask for the M07, M09 and M11 veins; a lookdev reference, not a game prop.",
+    class: "hero",
+    mapping: "atlas",
+    mapSize: 2048,
+    build: buildMaterialBoard,
+    material: afMaterial,
+    layout: () => ({ name: "AfMaterialBoard", nodes: [{ kind: "mesh", name: "Board", mesh: "af-material-board/board" }] })
+  },
+  "af-vault-chest": {
+    description: "AETHERFORGE AF-PRP-01A Mechanical Vault Chest: forged obsidian body and bevelled lid framed in engraved champagne gold, a glowing energy conduit and sapphire lock gem (AF-MAT-01 M01, M03, M07, M11; emissive mask); prop, body + lid MeshParts (lid on its rear hinge), 4.2 x 3.0 x 2.8 studs, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildVaultChest,
+    material: afMaterial,
+    layout: () => ({ name: "VaultChest", nodes: [
+      { kind: "mesh", name: "Body", mesh: "af-vault-chest/body" },
+      { kind: "mesh", name: "Lid", mesh: "af-vault-chest/lid", pos: [0, 1.9, 1.4] }
     ] })
   }
 };
@@ -46498,6 +46834,19 @@ function renderHifiAsset(name, opts = {}) {
     mapEntries[k] = e;
     files[file2] = pngs[k];
   }
+  if (pngs.emissive) {
+    const file2 = `${name}/emissive.png`;
+    const e = { file: file2, sha256: sha256(pngs.emissive), size: built.maps.size };
+    const was = old?.maps.emissive;
+    if (was?.id) {
+      if (was.recordedSha === e.sha256) {
+        e.id = was.id;
+        e.recordedSha = e.sha256;
+      } else dropped.push("emissive");
+    }
+    files[file2] = pngs.emissive;
+    mapEntries.emissive = e;
+  }
   let materialVariant;
   if (built.tile && def.tile) {
     const tp = mapsToPng(built.tile);
@@ -46552,7 +46901,7 @@ function recordHifi(manifest, name, ids, read) {
     const tileKey = key.startsWith("tile-") ? key.slice(5) : void 0;
     const mapKey = tileKey ?? key;
     const map2 = tileKey ? next.materialVariant?.maps[mapKey] : next.maps[mapKey];
-    if (!map2) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${MAP_NAMES.join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
+    if (!map2) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${Object.keys(next.maps).join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
     const bytes = read(map2.file);
     if (!bytes || sha256(bytes) !== map2.sha256) throw new Error(`${map2.file} does not match the manifest (write it again, upload the new file, then record its id)`);
     map2.id = id;
@@ -47541,19 +47890,19 @@ function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
   if (typeof input2 === "string") {
     const key = input2.trim().toLowerCase().replace(/[\s-]+/g, "_");
     if (COLOR_PRESETS[key]) return [...COLOR_PRESETS[key]];
-    const hex5 = input2.trim().replace(/^#/, "");
-    if (/^[0-9a-f]{6}$/i.test(hex5)) {
+    const hex6 = input2.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{6}$/i.test(hex6)) {
       return [
-        round4(parseInt(hex5.slice(0, 2), 16) / 255),
-        round4(parseInt(hex5.slice(2, 4), 16) / 255),
-        round4(parseInt(hex5.slice(4, 6), 16) / 255)
+        round4(parseInt(hex6.slice(0, 2), 16) / 255),
+        round4(parseInt(hex6.slice(2, 4), 16) / 255),
+        round4(parseInt(hex6.slice(4, 6), 16) / 255)
       ];
     }
-    if (/^[0-9a-f]{3}$/i.test(hex5)) {
+    if (/^[0-9a-f]{3}$/i.test(hex6)) {
       return [
-        round4(parseInt(hex5[0] + hex5[0], 16) / 255),
-        round4(parseInt(hex5[1] + hex5[1], 16) / 255),
-        round4(parseInt(hex5[2] + hex5[2], 16) / 255)
+        round4(parseInt(hex6[0] + hex6[0], 16) / 255),
+        round4(parseInt(hex6[1] + hex6[1], 16) / 255),
+        round4(parseInt(hex6[2] + hex6[2], 16) / 255)
       ];
     }
   }
@@ -47565,17 +47914,17 @@ var IDENTITY_MAT = [
   [0, 0, 1]
 ];
 function matMul2(a, b) {
-  const out = [
+  const out2 = [
     [0, 0, 0],
     [0, 0, 0],
     [0, 0, 0]
   ];
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 3; j++) {
-      out[i][j] = round4(a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]);
+      out2[i][j] = round4(a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]);
     }
   }
-  return out;
+  return out2;
 }
 function matVec2(m, v) {
   return [
@@ -47706,7 +48055,8 @@ var MESH_QA_RULES = [
   "mesh-maps-missing",
   "mesh-stale-id",
   "mesh-kit-off-grid",
-  "mesh-decorative-collision"
+  "mesh-decorative-collision",
+  "mesh-emissive-manual"
 ];
 function makePartNode(opts) {
   let cls = opts.className ?? "Part";
@@ -48125,11 +48475,11 @@ function compileModel3d(rawBlueprint, opts = {}) {
         withMirror.push({ ...inst, tag: `${inst.tag}_BL`, mirrorX: true, mirrorZ: true });
       }
     }
-    const out = [];
+    const out2 = [];
     for (const inst of withMirror) {
-      out.push(...compileNodeSingle(node2, inst.xf, inst.tag, inst.mirrorX ?? false, inst.mirrorZ ?? false));
+      out2.push(...compileNodeSingle(node2, inst.xf, inst.tag, inst.mirrorX ?? false, inst.mirrorZ ?? false));
     }
-    return out;
+    return out2;
   };
   const applyMirrorPosMat = (localPos, localMat, mx, mz) => {
     let p = [mx ? -localPos[0] : localPos[0], localPos[1], mz ? -localPos[2] : localPos[2]];
@@ -49234,6 +49584,7 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const mapIds = { colorMap: asset.maps.color?.id, normalMap: asset.maps.normal?.id, roughnessMap: asset.maps.roughness?.id, metalnessMap: asset.maps.metalness?.id };
       const missing = Object.entries(mapIds).filter(([, v]) => !v).map(([key]) => key.replace("Map", ""));
       if (missing.length) once(`maps:${assetName}`, { severity: "warning", code: "mesh-maps-missing", part: baseName, message: `${assetName} has no recorded id for its ${missing.join(", ")} map(s): its SurfaceAppearance is incomplete` });
+      if (asset.maps.emissive) once(`emissive:${assetName}`, { severity: "warning", code: "mesh-emissive-manual", part: baseName, message: `${assetName} has an emissive mask (${asset.maps.emissive.file}${asset.maps.emissive.id ? `, ${asset.maps.emissive.id}` : ""}); model_build does not set it: in Studio set SurfaceAppearance.EmissiveMaskContent to it, with EmissiveStrength and EmissiveTint, on each of its MeshParts` });
       const pbr = {};
       if (mapIds.colorMap) pbr.colorMap = mapIds.colorMap;
       if (mapIds.normalMap) pbr.normalMap = mapIds.normalMap;
@@ -49684,8 +50035,8 @@ function r43(n2) {
   const v = Math.round(n2 * 1e4) / 1e4;
   return Object.is(v, -0) ? 0 : v;
 }
-function color3(hex5) {
-  return { Color3: parseColor(hex5) };
+function color3(hex6) {
+  return { Color3: parseColor(hex6) };
 }
 function u2(sx, sy) {
   return { UDim2: [[r43(sx), 0], [r43(sy), 0]] };
@@ -49826,8 +50177,8 @@ function normalizeHex(input2) {
   const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
   return `#${h.toUpperCase()}`;
 }
-function hexToRgb(hex5) {
-  const h = normalizeHex(hex5).slice(1);
+function hexToRgb(hex6) {
+  const h = normalizeHex(hex6).slice(1);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
 function rgbToHex(rgb) {
@@ -49858,8 +50209,8 @@ function oklabToRgb(lab) {
   ];
   return lin.map((c) => c < 0 ? -fromLinear(-c) : fromLinear(c));
 }
-function hexToOklch(hex5) {
-  const [L2, a, b] = rgbToOklab(hexToRgb(hex5));
+function hexToOklch(hex6) {
+  const [L2, a, b] = rgbToOklab(hexToRgb(hex6));
   const c = Math.hypot(a, b);
   const h = c < 1e-4 ? 0 : Math.atan2(b, a) * 180 / Math.PI;
   return [L2, c, (h + 360) % 360];
@@ -49885,8 +50236,8 @@ function oklchToHex(color2) {
   }
   return rgbToHex(oklchToRgb([l, c, h]));
 }
-function luminance(hex5) {
-  const [r, g, b] = hexToRgb(hex5).map(toLinear);
+function luminance(hex6) {
+  const [r, g, b] = hexToRgb(hex6).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function contrastRatio(a, b) {
@@ -50433,8 +50784,8 @@ function currencyIcon(name) {
 function mixHex(a, b, t) {
   const ca = parseColor(a);
   const cb = parseColor(b);
-  const hex5 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
-  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
+  const hex6 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
+  return `#${hex6(0)}${hex6(1)}${hex6(2)}`.toUpperCase();
 }
 function iconChild(state, raw, placement2, at2) {
   const icon = typeof raw === "string" ? raw : String(raw);
@@ -50591,8 +50942,8 @@ function shownFill(tokens, fill, t) {
     break;
   }
   const base = parseColor(fill);
-  const hex5 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
-  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
+  const hex6 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
+  return `#${hex6(0)}${hex6(1)}${hex6(2)}`.toUpperCase();
 }
 var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
@@ -50661,38 +51012,38 @@ function panelExtra(tokens, radius) {
   return void 0;
 }
 function fillShading(tokens, fill, radius) {
-  const out = [];
+  const out2 = [];
   const g = controlFill(tokens, fill);
-  if (g) out.push(g);
-  if (tokens.gloss) out.push(makeTopGloss(radius));
-  return out;
+  if (g) out2.push(g);
+  if (tokens.gloss) out2.push(makeTopGloss(radius));
+  return out2;
 }
 function decorate(tokens, part, o) {
   const look = STYLE_LOOKS[tokens.style];
-  const out = [makeCorner(o.radius)];
+  const out2 = [makeCorner(o.radius)];
   if (o.stroke !== false) {
     const st = styleStroke(tokens, part, o.stroke);
-    if (st) out.push(st);
+    if (st) out2.push(st);
   }
-  if (o.image) return out;
+  if (o.image) return out2;
   if (part === "panel" && o.gradient !== false && (look.panelFill === "gradient" || o.gradient)) {
     const [a, b] = o.gradient || [tokens.gradientLight, tokens.gradientDark];
-    out.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
+    out2.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
   }
   if (part === "control") {
     const g = controlFill(tokens, o.fill);
-    if (g) out.push(g);
+    if (g) out2.push(g);
   }
   if (!o.noShadow) {
     const sh = makeShadow(tokens, part, o.fill);
-    if (sh) out.push(sh);
+    if (sh) out2.push(sh);
   }
-  if (part === "control" && tokens.gloss && !o.layout) out.push(makeTopGloss(o.radius));
+  if (part === "control" && tokens.gloss && !o.layout) out2.push(makeTopGloss(o.radius));
   if (part === "panel" && !o.layout) {
     const ex = panelExtra(tokens, o.radius);
-    if (ex) out.push(ex);
+    if (ex) out2.push(ex);
   }
-  return out;
+  return out2;
 }
 function compileGuiNode(node2, tokens, state) {
   state.count += 1;
@@ -51331,9 +51682,9 @@ function compileGuiNode(node2, tokens, state) {
     ) : void 0;
     if (!node2.icon && !state.unknown.has("")) state.unknown.set("", name);
     const placed = baseProps(tokens.surface, 1);
-    const out = glyph ?? { name, className: "Frame", properties: {}, children: [] };
-    out.properties = {
-      ...out.properties,
+    const out2 = glyph ?? { name, className: "Frame", properties: {}, children: [] };
+    out2.properties = {
+      ...out2.properties,
       Size: placed.Size,
       Position: placed.Position,
       AnchorPoint: placed.AnchorPoint ?? { Vector2: [0, 0] },
@@ -51341,8 +51692,8 @@ function compileGuiNode(node2, tokens, state) {
       BackgroundTransparency: 1,
       BorderSizePixel: 0
     };
-    if (node2.minSize || node2.maxSize) out.children = [...out.children ?? [], makeSizeConstraint(node2.minSize, node2.maxSize)];
-    return out;
+    if (node2.minSize || node2.maxSize) out2.children = [...out2.children ?? [], makeSizeConstraint(node2.minSize, node2.maxSize)];
+    return out2;
   }
   if (kind === "panel") {
     const cls = node2.nineSlice ? "ImageLabel" : "CanvasGroup";
@@ -51536,10 +51887,10 @@ function entryNames(names) {
   const seen = /* @__PURE__ */ new Set();
   return names.map((name, idx) => {
     const base = pascalName(name) || `Entry${idx + 1}`;
-    let out = base;
-    for (let n2 = 2; seen.has(out); n2++) out = `${base}${n2}`;
-    seen.add(out);
-    return out;
+    let out2 = base;
+    for (let n2 = 2; seen.has(out2); n2++) out2 = `${base}${n2}`;
+    seen.add(out2);
+    return out2;
   });
 }
 function statRow(prefix, item, key, idx, height) {
@@ -51564,7 +51915,7 @@ function leadHeights(count, lead, gap, most) {
 }
 function buildTemplateBlueprint(bp2) {
   const tpl = bp2.template ?? "shop";
-  const out = {
+  const out2 = {
     name: bp2.name,
     theme: bp2.theme,
     resetOnSpawn: bp2.resetOnSpawn ?? false,
@@ -51573,7 +51924,7 @@ function buildTemplateBlueprint(bp2) {
     emitController: bp2.emitController
   };
   if (tpl === "hud") {
-    out.name ??= "MainHud";
+    out2.name ??= "MainHud";
     const currencies = bp2.currencies ?? [
       { name: "Coins", amount: "2,450" },
       { name: "Gems", amount: "120" }
@@ -51588,7 +51939,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Potion", rarity: "common", badge: "3", icon: "potion" },
       { name: "Bomb", rarity: "epic", badge: "4", icon: "bomb" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "frame",
         name: "TopRightCurrency",
@@ -51663,10 +52014,10 @@ function buildTemplateBlueprint(bp2) {
         visible: false
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "shop") {
-    out.name ??= "ShopGui";
+    out2.name ??= "ShopGui";
     const items = bp2.items ?? [
       { name: "Cyber Blade", price: "250 Coins", rarity: "rare", icon: "sword" },
       { name: "Jet Pack", price: "750 Coins", rarity: "epic", icon: "rocket" },
@@ -51675,7 +52026,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT", icon: "star" },
       { name: "Iron Shield", price: "100 Coins", rarity: "common", icon: "shield" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "ShopModal",
@@ -51714,17 +52065,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "inventory") {
-    out.name ??= "InventoryGui";
+    out2.name ??= "InventoryGui";
     const items = bp2.items ?? [
       { name: "Frost Katana", rarity: "epic", qty: 1, icon: "sword" },
       { name: "Shadow Crown", rarity: "legendary", qty: 1, icon: "crown" },
       { name: "Health Potion", rarity: "common", qty: 12, icon: "potion" },
       { name: "Boost Chip", rarity: "rare", qty: 3, icon: "bolt" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "InventoryModal",
@@ -51795,17 +52146,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "settings") {
-    out.name ??= "SettingsGui";
+    out2.name ??= "SettingsGui";
     const rows = bp2.settings ?? [
       { name: "Music", kind: "toggle", value: true },
       { name: "SoundEffects", kind: "toggle", value: true },
       { name: "MasterVolume", kind: "slider", value: 0.8 },
       { name: "LowGraphics", kind: "toggle", value: false }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "SettingsModal",
@@ -51853,11 +52204,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "dialog") {
-    out.name ??= "DialogGui";
-    out.children = [
+    out2.name ??= "DialogGui";
+    out2.children = [
       {
         kind: "panel",
         name: "DialogBox",
@@ -51907,11 +52258,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "quest-log") {
-    out.name ??= "QuestLogGui";
-    out.children = [
+    out2.name ??= "QuestLogGui";
+    out2.children = [
       {
         kind: "panel",
         name: "QuestModal",
@@ -51974,17 +52325,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "leaderboard") {
-    out.name ??= "LeaderboardGui";
+    out2.name ??= "LeaderboardGui";
     const rows = [
       { rank: "#1", name: "PixelKnight", score: "98,400", medal: MEDAL_COLORS.gold },
       { rank: "#2", name: "NovaBuilder", score: "84,120", medal: MEDAL_COLORS.silver },
       { rank: "#3", name: "BloxCrafter", score: "71,500", medal: MEDAL_COLORS.bronze },
       { rank: "#4", name: "SkyWalker", score: "54,900" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "LeaderboardPanel",
@@ -52027,11 +52378,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "gacha-summon") {
-    out.name ??= "GachaSummonGui";
-    out.children = [
+    out2.name ??= "GachaSummonGui";
+    out2.children = [
       {
         kind: "panel",
         name: "SummonModal",
@@ -52062,10 +52413,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "battle-pass") {
-    out.name ??= "BattlePassGui";
+    out2.name ??= "BattlePassGui";
     const rewards = bp2.items ?? [
       { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250", icon: "coin" },
       { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost", icon: "bolt" },
@@ -52073,7 +52424,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword", icon: "sword" },
       { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!", icon: "paw" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "BattlePassModal",
@@ -52111,11 +52462,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "combat-hud") {
-    out.name ??= "CombatHudGui";
-    out.children = [
+    out2.name ??= "CombatHudGui";
+    out2.children = [
       {
         kind: "panel",
         name: "MatchScorePill",
@@ -52162,17 +52513,17 @@ function buildTemplateBlueprint(bp2) {
         }))
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "character-loadout") {
-    out.name ??= "LoadoutGui";
+    out2.name ??= "LoadoutGui";
     const items = bp2.items ?? [
       { name: "Cyber Helm", rarity: "epic", badge: "ON", icon: "shield" },
       { name: "Neon Katana", rarity: "legendary", badge: "+40", icon: "sword" },
       { name: "Ember Trail", rarity: "rare", icon: "flame" },
       { name: "Halo Aura", rarity: "mythic", icon: "star" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "LoadoutModal",
@@ -52202,10 +52553,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "main-menu") {
-    out.name ??= "MainMenuGui";
+    out2.name ??= "MainMenuGui";
     const entries = (bp2.items ?? [
       { name: "Play", icon: "play" },
       { name: "Shop", icon: "cart" },
@@ -52214,7 +52565,7 @@ function buildTemplateBlueprint(bp2) {
     ]).slice(0, 5);
     const gap = 0.04;
     const [lead, rest] = leadHeights(entries.length, 0.3, gap, 0.21);
-    out.children = [
+    out2.children = [
       {
         kind: "frame",
         name: "TitleBlock",
@@ -52245,7 +52596,7 @@ function buildTemplateBlueprint(bp2) {
         })))(entryNames(entries.map((e) => e.name)))
       }
     ];
-    if (bp2.news) out.children.push(
+    if (bp2.news) out2.children.push(
       {
         kind: "panel",
         name: "NewsCard",
@@ -52272,10 +52623,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     );
-    return out;
+    return out2;
   }
   if (tpl === "pause") {
-    out.name ??= "PauseGui";
+    out2.name ??= "PauseGui";
     const actions = (bp2.items ?? [
       { name: "Resume", icon: "play" },
       { name: "Settings", icon: "settings" },
@@ -52289,7 +52640,7 @@ function buildTemplateBlueprint(bp2) {
     const gap = 0.06;
     const [lead, rest] = leadHeights(actions.length, 0.34, gap, 0.24);
     const rowH = Math.min(0.28, (1 - 0.05 * (rows.length - 1)) / Math.max(1, rows.length));
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "PauseModal",
@@ -52332,10 +52683,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "results") {
-    out.name ??= "ResultsGui";
+    out2.name ??= "ResultsGui";
     const stats = (bp2.items ?? [
       { name: "Eliminations", value: "12", icon: "skull" },
       { name: "Damage dealt", value: "4,820", icon: "bolt" },
@@ -52348,7 +52699,7 @@ function buildTemplateBlueprint(bp2) {
     const level = bp2.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
     const statH = (1 - 0.06 * (stats.length - 1)) / Math.max(1, stats.length);
     const rewardH = Math.min(0.44, (1 - 0.08 * (rewards.length - 1)) / Math.max(1, rewards.length));
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "ResultsModal",
@@ -52414,11 +52765,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "codes") {
-    out.name ??= "CodesGui";
-    out.children = [
+    out2.name ??= "CodesGui";
+    out2.children = [
       {
         kind: "panel",
         name: "CodesModal",
@@ -52446,10 +52797,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "rebirth") {
-    out.name ??= "RebirthGui";
+    out2.name ??= "RebirthGui";
     const gains = (bp2.items ?? [
       { name: "Coin multiplier", value: "x2.5", icon: "coin" },
       { name: "Rebirth tokens", value: "+1", icon: "star" }
@@ -52467,7 +52818,7 @@ function buildTemplateBlueprint(bp2) {
         { kind: "label", name: "Multiplier", pos: [0.5, 0.92], size: [0.8, 0.52], anchor: [0.5, 1], text: value, font: "display", maxTextSize: 40 }
       ]
     });
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "RebirthModal",
@@ -52525,9 +52876,9 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
-  out.name ??= "DailyRewardGui";
+  out2.name ??= "DailyRewardGui";
   const days = bp2.items ?? [
     { name: "Day 1", rarity: "common", badge: "+100", icon: "coin" },
     { name: "Day 2", rarity: "uncommon", badge: "+250", icon: "coin" },
@@ -52537,7 +52888,7 @@ function buildTemplateBlueprint(bp2) {
     { name: "Day 6", rarity: "epic", badge: "Crate", icon: "crate" },
     { name: "Day 7", rarity: "legendary", badge: "PET!", icon: "egg" }
   ];
-  out.children = [
+  out2.children = [
     {
       kind: "panel",
       name: "DailyRewardModal",
@@ -52577,7 +52928,7 @@ function buildTemplateBlueprint(bp2) {
       ]
     }
   ];
-  return out;
+  return out2;
 }
 function generateGuiController(screenName, opts = {}) {
   return guiControllerSource(screenName, opts);
@@ -53043,10 +53394,10 @@ function atlasMissingMessage(opts, list2) {
   return `Content icons ${list2} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
 }
 function iconIssuesFor(state, screenName, opts) {
-  const out = [];
+  const out2 = [];
   for (const [icon, at2] of state.unknown) {
     const hint2 = icon ? suggestIcon(icon) : void 0;
-    out.push({
+    out2.push({
       severity: "warning",
       code: "unknown-icon",
       node: at2,
@@ -53054,8 +53405,8 @@ function iconIssuesFor(state, screenName, opts) {
     });
   }
   const native = [...state.used].filter((n2) => ICONS[n2].kind === "content" && !state.fromAtlas.has(n2)).sort();
-  if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
-  return out;
+  if (native.length > 0) out2.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
+  return out2;
 }
 function compileGui(rawBlueprint, opts = {}) {
   const blueprint = rawBlueprint.template ? {
@@ -53096,7 +53447,7 @@ function compileGui(rawBlueprint, opts = {}) {
   implicitEnums(model);
   fontFaces(model);
   const qa = analyzeGui(model, [...iconIssuesFor(state, screenName, opts), ...opts.extraIssues ?? []]);
-  const out = {
+  const out2 = {
     theme: themeName,
     tokens,
     model,
@@ -53104,12 +53455,12 @@ function compileGui(rawBlueprint, opts = {}) {
     icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) }
   };
   if (rawBlueprint.emitController) {
-    out.controller = generateGuiController(screenName, {
+    out2.controller = generateGuiController(screenName, {
       focusOnStart: rawBlueprint.focusOnStart ?? (rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template)),
       ...rawBlueprint.designRuntime ? { design: true } : {}
     });
   }
-  return out;
+  return out2;
 }
 
 // src/core/icon-atlas.ts
@@ -53146,9 +53497,9 @@ function parseIconColors(raw, where, suggest) {
     const entry = {};
     for (const role of ICON_ROLES) {
       if (!Object.prototype.hasOwnProperty.call(roles, role)) continue;
-      const hex5 = normalizeHex2(roles[role]);
-      if (!hex5) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
-      entry[role] = hex5;
+      const hex6 = normalizeHex2(roles[role]);
+      if (!hex6) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
+      entry[role] = hex6;
     }
     if (Object.keys(entry).length > 0) colors[name] = entry;
   }
@@ -53260,7 +53611,7 @@ function iconGutter(cell) {
   return Math.max(2, Math.round(cell / 32));
 }
 function packLayersOf(def, ink, colors) {
-  const out = [];
+  const out2 = [];
   let key = "";
   const res = ICON_GRID * 4;
   const under = new Float32Array(res * res);
@@ -53272,7 +53623,7 @@ function packLayersOf(def, ink, colors) {
     if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
     const c = cover(piece);
     if (l.role === "knock") {
-      for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (const layer of out2) (layer.cuts ??= []).push(...piece);
       for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
       key = "";
       continue;
@@ -53287,15 +53638,15 @@ function packLayersOf(def, ink, colors) {
     const detail = area > 0 && onTop / area > 0.8;
     const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
     const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
-    const last = out[out.length - 1];
+    const last = out2[out2.length - 1];
     if (last && k === key) {
       last.pieces.push(...piece);
       continue;
     }
-    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
+    out2.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
     key = k;
   }
-  return out;
+  return out2;
 }
 function renderPack(def, cell, ink, colors) {
   const design = packDesign(def.name);
@@ -53342,12 +53693,12 @@ function planIconAtlas(opts = {}) {
 function renderCellRgba(plan, name) {
   return toRgba8(renderCell(ICONS[name], plan.cell, plan.finish, plan.ink, plan.colors[name]));
 }
-function atlasPixels(plan, cells = renderCellRgba) {
+function atlasPixels(plan, cells2 = renderCellRgba) {
   const [w, h] = plan.size;
   const rgba = new Uint8Array(w * h * 4);
   const stride = plan.cell * 4;
   for (const name of plan.names) {
-    const img = cells(plan, name);
+    const img = cells2(plan, name);
     if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
     const [x, y] = plan.icons[name].offset;
     for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
@@ -53463,8 +53814,8 @@ function linearToSrgb(v) {
   const c = Math.max(0, Math.min(1, v));
   return c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
 }
-function hexLinear(hex5) {
-  const h = hex5.replace("#", "");
+function hexLinear(hex6) {
+  const h = hex6.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return [srgbToLinear((n2 >> 16 & 255) / 255), srgbToLinear((n2 >> 8 & 255) / 255), srgbToLinear((n2 & 255) / 255)];
 }
@@ -53526,17 +53877,17 @@ function pattern(t, x, y, z2) {
     }
   }
 }
-function textured(m, x, y, z2, out) {
+function textured(m, x, y, z2, out2) {
   const t = m.tex;
   const p = pattern(t, x, y, z2);
   if (m.texColor) {
     const k = t.amount * p;
-    for (let i = 0; i < 3; i++) out[i] = m.albedo[i] + (m.texColor[i] - m.albedo[i]) * k;
+    for (let i = 0; i < 3; i++) out2[i] = m.albedo[i] + (m.texColor[i] - m.albedo[i]) * k;
     return;
   }
   const signed = t.kind === "grain" || t.kind === "brushed";
   const f = signed ? 1 + t.amount * (p * 2 - 1) : 1 - t.amount * p;
-  for (let i = 0; i < 3; i++) out[i] = m.albedo[i] * f;
+  for (let i = 0; i < 3; i++) out2[i] = m.albedo[i] * f;
 }
 function cameraFor(view) {
   const yaw = view.yaw * Math.PI / 180;
@@ -53716,7 +54067,7 @@ function renderScene(scene, size, opts = {}) {
     }
     return Math.max(0, Math.min(1, res));
   };
-  const shade2 = (ox, oy, oz, t, out, k) => {
+  const shade3 = (ox, oy, oz, t, out2, k) => {
     const x = ox + fx * t;
     const y = oy + fy * t;
     const z2 = oz + fz * t;
@@ -53737,7 +54088,7 @@ function renderScene(scene, size, opts = {}) {
     const ag = mat2.tex ? base[1] : mat2.albedo[1];
     const ab = mat2.tex ? base[2] : mat2.albedo[2];
     const nv = Math.max(1e-4, nx * vx + ny * vy + nz * vz);
-    const ao = occlusion(x, y, z2, nx, ny, nz);
+    const ao2 = occlusion(x, y, z2, nx, ny, nz);
     const lift = 2 * ps;
     const sh = shadow(x + nx * lift, y + ny * lift, z2 + nz * lift);
     const rough = mat2.rough;
@@ -53780,7 +54131,7 @@ function renderScene(scene, size, opts = {}) {
     light(rim, rig.rim, 0, 1, 1);
     const upn = nx * cam.u[0] + ny * cam.u[1] + nz * cam.u[2];
     const skyW = 0.5 + 0.5 * upn;
-    const amb = ao * (1 - mat2.metal);
+    const amb = ao2 * (1 - mat2.metal);
     r += ar * amb * (rig.sky[0] * skyW + rig.ground[0] * (1 - skyW));
     g += ag * amb * (rig.sky[1] * skyW + rig.ground[1] * (1 - skyW));
     bl += ab * amb * (rig.sky[2] * skyW + rig.ground[2] * (1 - skyW));
@@ -53789,7 +54140,7 @@ function renderScene(scene, size, opts = {}) {
     const rz = 2 * nv * nz - vz;
     const fres = (1 - nv) ** 5 * (mat2.metal > 0 ? 1 : 0.55);
     const gloss = (1 - rough) * (1 - rough);
-    const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao);
+    const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao2);
     const er = envBase * (f0r + (Math.max(1 - rough, f0r) - f0r) * fres) * (mat2.metal > 0 ? 1 : gloss);
     const eg = envBase * (f0g + (Math.max(1 - rough, f0g) - f0g) * fres) * (mat2.metal > 0 ? 1 : gloss);
     const eb = envBase * (f0b + (Math.max(1 - rough, f0b) - f0b) * fres) * (mat2.metal > 0 ? 1 : gloss);
@@ -53797,7 +54148,7 @@ function renderScene(scene, size, opts = {}) {
     g += eg;
     bl += eb;
     if (mat2.coat > 0) {
-      const coat = mat2.coat * env(rx, ry, rz, 0.08) * (0.04 + 0.96 * fres) * (0.35 + 0.65 * ao);
+      const coat = mat2.coat * env(rx, ry, rz, 0.08) * (0.04 + 0.96 * fres) * (0.35 + 0.65 * ao2);
       r += coat;
       g += coat;
       bl += coat;
@@ -53805,9 +54156,9 @@ function renderScene(scene, size, opts = {}) {
     r += ar * mat2.emit;
     g += ag * mat2.emit;
     bl += ab * mat2.emit;
-    out[k] = filmic(r * EXPOSURE);
-    out[k + 1] = filmic(g * EXPOSURE);
-    out[k + 2] = filmic(bl * EXPOSURE);
+    out2[k] = filmic(r * EXPOSURE);
+    out2[k + 1] = filmic(g * EXPOSURE);
+    out2[k + 2] = filmic(bl * EXPOSURE);
   };
   const n2 = size * size;
   const hitT = new Float64Array(n2).fill(-1);
@@ -53824,7 +54175,7 @@ function renderScene(scene, size, opts = {}) {
       if (t < 0) continue;
       hitT[k] = t;
       mat[k] = solid2.m(ox + fx * t, oy + fy * t, oz + fz * t);
-      shade2(ox, oy, oz, t, color2, k * 3);
+      shade3(ox, oy, oz, t, color2, k * 3);
     }
   }
   const img = newImage(size, size);
@@ -53871,7 +54222,7 @@ function renderScene(scene, size, opts = {}) {
             const [ox, oy, oz] = pixelOrigin(i + 0.5 + OFFS[si], j + 0.5 + OFFS[sj]);
             const t = trace(ox, oy, oz, hitEps);
             if (t < 0) continue;
-            shade2(ox, oy, oz, t, sample2, 0);
+            shade3(ox, oy, oz, t, sample2, 0);
             cr += w * sample2[0];
             cg += w * sample2[1];
             cb += w * sample2[2];
@@ -53939,7 +54290,7 @@ function materialFor(name, color2) {
   }
 }
 var enumOf = (v, dflt) => typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : dflt;
-var hex4 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
+var hex5 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
 function localShape(shape, hx, hy, hz2) {
   const boxD = (x, y, z2, r) => {
     const qx = Math.abs(x) - hx + r;
@@ -54004,12 +54355,12 @@ function collect(model, materials, notes) {
         const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
         const material = enumOf(props.Material, "Plastic");
         const c = props.Color && typeof props.Color === "object" && Array.isArray(props.Color.Color3) ? props.Color.Color3 : [163 / 255, 162 / 255, 165 / 255];
-        const key = `${material}|${hex4(c)}`;
+        const key = `${material}|${hex5(c)}`;
         let mi = matIndex.get(key);
         if (mi === void 0) {
           mi = materials.length;
           matIndex.set(key, mi);
-          materials.push(materialFor(material, hex4(c)));
+          materials.push(materialFor(material, hex5(c)));
         }
         const isMesh = cls === "MeshPart" || n2.attributes?.RGbloxMesh !== void 0 || (n2.children ?? []).some((k) => k.className === "SpecialMesh");
         if (isMesh) meshBoxes += 1;
@@ -54054,11 +54405,11 @@ function gridSolid(parts) {
   const cell = ext / 24;
   const dims = [0, 1, 2].map((i) => Math.max(1, Math.ceil((hi[i] - lo[i]) / cell)));
   const reach = cell;
-  const cells = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
+  const cells2 = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
   parts.forEach((p, k) => {
     const a = [0, 1, 2].map((i) => Math.max(0, Math.floor((p.lo[i] - reach - lo[i]) / cell)));
     const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
-    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells[(x * dims[1] + y) * dims[2] + z2].push(k);
+    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells2[(x * dims[1] + y) * dims[2] + z2].push(k);
   });
   const gap22 = (p, x, y, z2) => {
     const gx = Math.max(p.lo[0] - x, 0, x - p.hi[0]);
@@ -54066,7 +54417,7 @@ function gridSolid(parts) {
     const gz = Math.max(p.lo[2] - z2, 0, z2 - p.hi[2]);
     return gx * gx + gy * gy + gz * gz;
   };
-  const out = { d: 0 };
+  const out2 = { d: 0 };
   const nearest = (x, y, z2) => {
     const qx = Math.min(Math.max(x, lo[0]), hi[0]);
     const qy = Math.min(Math.max(y, lo[1]), hi[1]);
@@ -54077,7 +54428,7 @@ function gridSolid(parts) {
     const iz = Math.min(dims[2] - 1, Math.floor((qz - lo[2]) / cell));
     let best = Math.sqrt(reach * reach + g2);
     let k = -1;
-    for (const i of cells[(ix * dims[1] + iy) * dims[2] + iz]) {
+    for (const i of cells2[(ix * dims[1] + iy) * dims[2] + iz]) {
       const p = parts[i];
       const g = gap22(p, x, y, z2);
       if (g > 0 && g >= best * best) continue;
@@ -54087,14 +54438,14 @@ function gridSolid(parts) {
         k = i;
       }
     }
-    out.d = best;
+    out2.d = best;
     return k;
   };
   return zones(
     custom2(
       (x, y, z2) => {
         nearest(x, y, z2);
-        return out.d;
+        return out2.d;
       },
       lo,
       hi
@@ -54742,8 +55093,8 @@ function terrainBox(opts = {}) {
   const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
   return { min: [-half, floor, -half], max: [half, top, half] };
 }
-function luauColor(hex5) {
-  const [r, g, b] = parseColor(hex5);
+function luauColor(hex6) {
+  const [r, g, b] = parseColor(hex6);
   return `Color3.fromRGB(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 }
 function generateTerrainLuau(opts = {}) {
@@ -54753,7 +55104,7 @@ function generateTerrainLuau(opts = {}) {
   const seed = (opts.seed ?? 1337) % 1e4 * 0.0131;
   const water = opts.waterLevel ?? p.water?.level;
   const m = p.materials;
-  const colorLines = Object.entries(p.colors).map(([mat, hex5]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex5)})`);
+  const colorLines = Object.entries(p.colors).map(([mat, hex6]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex6)})`);
   return [
     "--!strict",
     `-- Auto-generated by RGblox world_build: smooth voxel terrain (${biome}), written with WriteVoxels inside its own box.`,
@@ -56131,19 +56482,19 @@ return "C"
 
 // src/project/sourcemap.ts
 function buildSourcemap(tree, includeNonScripts = true) {
-  const out = convert(tree, includeNonScripts);
-  return out ?? { name: tree.name, className: tree.className };
+  const out2 = convert(tree, includeNonScripts);
+  return out2 ?? { name: tree.name, className: tree.className };
 }
 function hasScript(node2) {
   return node2.source !== void 0 || node2.children.some(hasScript);
 }
 function convert(node2, includeNonScripts) {
   if (!includeNonScripts && node2.path.length > 0 && !hasScript(node2)) return void 0;
-  const out = { name: node2.name, className: node2.className };
-  if (node2.filePaths.length > 0) out.filePaths = [...node2.filePaths];
+  const out2 = { name: node2.name, className: node2.className };
+  if (node2.filePaths.length > 0) out2.filePaths = [...node2.filePaths];
   const children = [...node2.children].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((c) => convert(c, includeNonScripts)).filter((c) => c !== void 0);
-  if (children.length > 0) out.children = children;
-  return out;
+  if (children.length > 0) out2.children = children;
+  return out2;
 }
 
 // src/util/exec.ts
@@ -56290,11 +56641,11 @@ function closestName(name, candidates) {
   return best;
 }
 function membersOf(api, cls) {
-  const out = /* @__PURE__ */ new Set();
+  const out2 = /* @__PURE__ */ new Set();
   for (let c = cls, depth = 0; c && depth < 64; c = api.parents.get(c), depth++) {
-    for (const m of api.classes.get(c) ?? []) out.add(m);
+    for (const m of api.classes.get(c) ?? []) out2.add(m);
   }
-  return out;
+  return out2;
 }
 var hint = (s) => s ? `; did you mean ${s}?` : "";
 var ENUM_KEY = /^Key '(\w+)' not found in external type 'Enum\.(\w+)'$/;
@@ -56324,9 +56675,9 @@ function explainFindings(findings, api) {
   });
 }
 function maskLuau(src, keepStrings) {
-  const out = src.split("");
+  const out2 = src.split("");
   const blank = (from, to) => {
-    for (let k = from; k < to && k < out.length; k++) if (out[k] !== "\n") out[k] = " ";
+    for (let k = from; k < to && k < out2.length; k++) if (out2[k] !== "\n") out2[k] = " ";
   };
   let i = 0;
   while (i < src.length) {
@@ -56358,7 +56709,7 @@ function maskLuau(src, keepStrings) {
     }
     i++;
   }
-  return out.join("");
+  return out2.join("");
 }
 function lineCol(src, offset) {
   let line = 1;
@@ -56372,9 +56723,9 @@ function lineCol(src, offset) {
 var NEW_OR_SERVICE = /(?<![\w.:])Instance\.new\s*\(\s*(["'])(\w+)\1|:\s*(?:GetService|FindService)\s*\(\s*(["'])(\w+)\3/g;
 var ENUM_PATH = /(?<![\w.:])Enum\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?/g;
 function checkApiNames(src, file2, api) {
-  const out = [];
+  const out2 = [];
   const at2 = (offset, code2, message) => {
-    out.push({ file: file2, ...lineCol(src, offset), severity: "error", code: code2, message });
+    out2.push({ file: file2, ...lineCol(src, offset), severity: "error", code: code2, message });
   };
   const code = maskLuau(src, true);
   for (const m of code.matchAll(NEW_OR_SERVICE)) {
@@ -56392,7 +56743,7 @@ function checkApiNames(src, file2, api) {
       at2(m.index, "unknown-enum-item", `Enum.${m[1]} has no item '${m[2]}'${hint(closestName(m[2], items))}`);
     }
   }
-  return out.sort((a, b) => a.line - b.line || a.col - b.col);
+  return out2.sort((a, b) => a.line - b.line || a.col - b.col);
 }
 var ENUM_METHODS = /* @__PURE__ */ new Set(["GetEnumItems", "FromName", "FromValue"]);
 
@@ -56456,32 +56807,32 @@ function projectLuauFiles(project2) {
 }
 function listTests(project2) {
   const dir = join8(project2.root, "tests");
-  const out = [];
+  const out2 = [];
   const visit2 = (d) => {
     if (!existsSync8(d)) return;
     for (const e of readdirSync3(d, { withFileTypes: true })) {
       const abs2 = join8(d, e.name);
       if (e.isDirectory()) visit2(abs2);
-      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project2.root, abs2));
+      else if (/\.(spec|test)\.luau$/.test(e.name)) out2.push(rel(project2.root, abs2));
     }
   };
   visit2(dir);
-  return out.sort();
+  return out2.sort();
 }
 var ANALYZE_LINE = /^(.*?)(?: \[[^\]]*\])?:(\d+):(\d+)(?:-\d+)?: \((\w+)\) ([A-Za-z]+): (.*)$/;
 function parseAnalyzeOutput(text, root) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     const m = ANALYZE_LINE.exec(line.trim());
     if (!m) continue;
     const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix3.sep);
     const code = m[5];
-    out.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
+    out2.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
   }
-  return out;
+  return out2;
 }
 function parseSeleneOutput(text) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith("{")) continue;
     try {
@@ -56495,14 +56846,14 @@ function parseSeleneOutput(text) {
       };
       if (d.primary_label?.span?.start_line !== void 0) f.line = d.primary_label.span.start_line + 1;
       if (d.primary_label?.span?.start_column !== void 0) f.col = d.primary_label.span.start_column + 1;
-      out.push(f);
+      out2.push(f);
     } catch {
     }
   }
-  return out;
+  return out2;
 }
 function parseStyluaOutput(text) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith("{")) continue;
     try {
@@ -56511,11 +56862,11 @@ function parseStyluaOutput(text) {
       const f = { file: d.file.split(sep2).join(posix3.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
       const first = d.mismatches?.[0]?.original_start_line;
       if (first !== void 0) f.line = first + 1;
-      out.push(f);
+      out2.push(f);
     } catch {
     }
   }
-  return out;
+  return out2;
 }
 async function runLadder(project2, opts = {}) {
   const env = opts.env ?? process.env;
@@ -56901,7 +57252,7 @@ function intrinsic(n2, ctx, maxW) {
     return [tw + ph * 2, th + pv * 2];
   }
   if (n2.type === "icon" || n2.type === "image") return [24, 24];
-  const flow = n2.children.filter((c) => c.visible && !c.absolute);
+  const flow2 = n2.children.filter((c) => c.visible && !c.absolute);
   if (n2.layout) {
     const L2 = n2.layout;
     const row = L2.dir === "row";
@@ -56912,7 +57263,7 @@ function intrinsic(n2, ctx, maxW) {
     let run3 = 0;
     let line = 0;
     let count = 0;
-    for (const c of flow) {
+    for (const c of flow2) {
       const [cw, ch] = childBase(c, ctx);
       const m = row ? cw : ch;
       if (count > 0 && run3 + L2.gap + m > room + 0.5) {
@@ -56980,14 +57331,14 @@ function place(n2, box, ctx) {
   const row = L2.dir === "row";
   const [pt, pr, pb, pl] = L2.padding;
   const content = { x: box.x + pl, y: box.y + pt, w: Math.max(0, box.w - pl - pr), h: Math.max(0, box.h - pt - pb) };
-  const flow = visible.filter((c) => !c.absolute);
+  const flow2 = visible.filter((c) => !c.absolute);
   const mainOf = (b) => row ? b[0] : b[1];
   const crossOf = (b) => row ? b[1] : b[0];
   const contentMain = row ? content.w : content.h;
   const contentCross = row ? content.h : content.w;
   const lines = [[]];
   let run3 = 0;
-  for (const c of flow) {
+  for (const c of flow2) {
     const m = mainOf(childBase(c, ctx));
     const line = lines[lines.length - 1];
     if (L2.wrap && line.length > 0 && run3 + L2.gap + m > contentMain + 0.5) {
@@ -57037,15 +57388,15 @@ function place(n2, box, ctx) {
   }
 }
 function relative4(root, abs2) {
-  const out = /* @__PURE__ */ new Map();
+  const out2 = /* @__PURE__ */ new Map();
   const walk3 = (n2, parent) => {
     const b = abs2.get(n2.id);
     if (!b) return;
-    out.set(n2.id, { x: b.x - parent.x, y: b.y - parent.y, w: b.w, h: b.h });
+    out2.set(n2.id, { x: b.x - parent.x, y: b.y - parent.y, w: b.w, h: b.h });
     for (const c of n2.children) walk3(c, b);
   };
   walk3(root, { x: 0, y: 0, w: 0, h: 0 });
-  return out;
+  return out2;
 }
 function layoutFrame(root, viewport, designSize, textScale = 1) {
   const designCtx = { scale: 1, boxes: /* @__PURE__ */ new Map(), overflow: [] };
@@ -57307,10 +57658,10 @@ function readVar(ctx, coll, name, path, from, seen) {
     return void 0;
   }
   const alias = typeof val === "string" ? ALIAS.exec(val) : null;
-  const out = alias ? readVar(ctx, alias[1], alias[2], `${path} -> ${key}`, rank, [...seen, key]) : { value: val, root: key };
-  if (!out) return void 0;
-  if (!typeMatches(v.type, out.value)) ctx.errors.push({ path, message: `${key} is a ${v.type} variable but resolves to ${JSON.stringify(out.value)}` });
-  return { value: out.value, token: key, root: out.root };
+  const out2 = alias ? readVar(ctx, alias[1], alias[2], `${path} -> ${key}`, rank, [...seen, key]) : { value: val, root: key };
+  if (!out2) return void 0;
+  if (!typeMatches(v.type, out2.value)) ctx.errors.push({ path, message: `${key} is a ${v.type} variable but resolves to ${JSON.stringify(out2.value)}` });
+  return { value: out2.value, token: key, root: out2.root };
 }
 function typeMatches(type, v) {
   if (type === "color") return typeof v === "string" && hexOf(v) !== void 0;
@@ -57345,13 +57696,13 @@ function paint2(ctx, v, path) {
   if (v === void 0) return void 0;
   const r = resolveVal(ctx, v, path);
   if (!r) return void 0;
-  const hex5 = typeof r.value === "string" ? hexOf(r.value) : void 0;
-  if (!hex5) {
+  const hex6 = typeof r.value === "string" ? hexOf(r.value) : void 0;
+  if (!hex6) {
     ctx.errors.push({ path, message: `expected a colour (#RRGGBB or a colour variable), got ${JSON.stringify(r.value)}` });
     return void 0;
   }
   if (!r.token) ctx.raw.push(path);
-  return r.token ? { hex: hex5, token: r.token } : { hex: hex5 };
+  return r.token ? { hex: hex6, token: r.token } : { hex: hex6 };
 }
 var PLACEMENT_KEYS = ["name", "x", "y", "right", "bottom", "w", "h", "minW", "maxW", "minH", "maxH", "constraints", "absolute", "visible", "action"];
 function substitute(v, props, path, errors) {
@@ -57445,16 +57796,16 @@ function expand(n2, reg, path, prefix, errors, depth) {
   for (const k of PLACEMENT_KEYS) if (n2[k] !== void 0) filled[k] = n2[k];
   filled.id = n2.id;
   const liveStates = substitute(states, props, `components.${name}.states`, errors);
-  const out = expand(filled, reg, path, prefix, errors, depth + 1);
+  const out2 = expand(filled, reg, path, prefix, errors, depth + 1);
   const inner = (e, p) => ({ ...e, id: p, children: e.children.map((c) => inner(c, `${p}/${c.id.split("/").pop()}`)) });
-  const done = inner(out, id);
+  const done = inner(out2, id);
   done.instance = { component: name, props, states: { ...liveStates, ...n2.state ? { [n2.state]: void 0 } : {} } };
   if (n2.state) done.instance.props.state = n2.state;
   return done;
 }
 function pascal2(id) {
-  const out = id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
-  return out || "Node";
+  const out2 = id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+  return out2 || "Node";
 }
 function sizing(ctx, v, path, fallback) {
   if (v === void 0) return fallback;
@@ -57647,11 +57998,11 @@ function placement(n2, parent, ctx, order) {
   const pBox = ctx.rel.get(parent.id) ?? box;
   const inFlow = parent.layout !== void 0 && !n2.absolute;
   const auto = (n2.w === "hug" ? "X" : "") + (n2.h === "hug" ? "Y" : "");
-  const out = {};
-  if (auto) out.autoSize = auto === "XY" ? "XY" : auto;
+  const out2 = {};
+  if (auto) out2.autoSize = auto === "XY" ? "XY" : auto;
   if (n2.minW !== void 0 || n2.minH !== void 0 || n2.maxW !== void 0 || n2.maxH !== void 0) {
-    out.minSize = [n2.minW ?? 0, n2.minH ?? 0];
-    out.maxSize = [n2.maxW ?? 1e5, n2.maxH ?? 1e5];
+    out2.minSize = [n2.minW ?? 0, n2.minH ?? 0];
+    out2.maxSize = [n2.maxW ?? 1e5, n2.maxH ?? 1e5];
   }
   if (inFlow) {
     const row = parent.layout.dir === "row";
@@ -57659,21 +58010,21 @@ function placement(n2, parent, ctx, order) {
     const crossFill = (row ? n2.h : n2.w) === "fill";
     const w = row ? [0, round(box.w)] : crossFill ? [1, 0] : [0, round(box.w)];
     const h = row ? crossFill ? [1, 0] : [0, round(box.h)] : [0, round(box.h)];
-    out.size = [w[0], h[0]];
-    out.sizeOffset = [w[1], h[1]];
-    out.pos = [0, 0];
-    out.layoutOrder = order;
-    if (mainFill) out.flexFill = true;
-    return out;
+    out2.size = [w[0], h[0]];
+    out2.sizeOffset = [w[1], h[1]];
+    out2.pos = [0, 0];
+    out2.layoutOrder = order;
+    if (mainFill) out2.flexFill = true;
+    return out2;
   }
   const ax = axis(n2.w === "fill" ? "both" : n2.h_c, box.x, box.w, pBox.w);
   const ay = axis(n2.h === "fill" ? "both" : n2.v_c, box.y, box.h, pBox.h);
-  out.pos = [ax.pS, ay.pS];
-  out.posOffset = [round(ax.pO), round(ay.pO)];
-  out.size = [ax.sS, ay.sS];
-  out.sizeOffset = [round(ax.sO), round(ay.sO)];
-  if (ax.a !== 0 || ay.a !== 0) out.anchor = [ax.a, ay.a];
-  return out;
+  out2.pos = [ax.pS, ay.pS];
+  out2.posOffset = [round(ax.pO), round(ay.pO)];
+  out2.size = [ax.sS, ay.sS];
+  out2.sizeOffset = [round(ax.sO), round(ay.sO)];
+  if (ax.a !== 0 || ay.a !== 0) out2.anchor = [ax.a, ay.a];
+  return out2;
 }
 function shadowOf(n2) {
   if (!n2.effect) return void 0;
@@ -57757,13 +58108,13 @@ function toGui(n2, parent, ctx, order) {
     default:
       g.kind = "frame";
   }
-  const flow = n2.children.filter((c) => !(n2.layout && c.absolute));
+  const flow2 = n2.children.filter((c) => !(n2.layout && c.absolute));
   const free = n2.layout ? n2.children.filter((c) => c.absolute) : [];
   if ((n2.type === "button" || n2.type === "input") && n2.text !== void 0 && n2.children.length === 0 && !n2.layout) {
     g.paddingPx = [TEXT_PAD[0], TEXT_PAD[1], TEXT_PAD[0], TEXT_PAD[1]];
   }
   if (n2.layout && free.length > 0) {
-    const flowNode = { ...n2, id: `${n2.id}#flow`, name: "Flow", children: flow, absolute: false };
+    const flowNode = { ...n2, id: `${n2.id}#flow`, name: "Flow", children: flow2, absolute: false };
     ctx.rel.set(flowNode.id, { x: 0, y: 0, w: ctx.rel.get(n2.id)?.w ?? 0, h: ctx.rel.get(n2.id)?.h ?? 0 });
     const hugX = n2.w === "hug";
     const hugY = n2.h === "hug";
@@ -57777,7 +58128,7 @@ function toGui(n2, parent, ctx, order) {
       bgAlpha: 1,
       layout: listSpec(n2.layout),
       paddingPx: n2.layout.padding,
-      children: flow.map((c, i) => toGui(c, flowNode, ctx, i + 1))
+      children: flow2.map((c, i) => toGui(c, flowNode, ctx, i + 1))
     };
     const noLayout = { ...n2, layout: void 0 };
     g.children = [inner, ...free.map((c, i) => toGui(c, noLayout, ctx, i + 1))];
@@ -57796,14 +58147,14 @@ function countObjects(n2) {
 }
 function modeColors(reg, mode, tokens) {
   const ctx = modeCtx(reg, mode);
-  const out = {};
+  const out2 = {};
   for (const t of [...tokens].sort()) {
     const m = ALIAS.exec(`{${t}}`);
     const r = m ? readVar(ctx, m[1], m[2], t, 2, []) : void 0;
-    const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-    if (hex5) out[t] = hex5;
+    const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+    if (hex6) out2[t] = hex6;
   }
-  return out;
+  return out2;
 }
 function shapeSignature(res) {
   const strip = (n2) => {
@@ -57899,8 +58250,8 @@ function walkR(n2, fn, parent) {
 function list(items, max = 4) {
   return items.length > max ? `${items.slice(0, max).join(", ")} and ${items.length - max} more` : items.join(", ");
 }
-function oklab(hex5) {
-  const [l, c, h] = hexToOklch(hex5);
+function oklab(hex6) {
+  const [l, c, h] = hexToOklch(hex6);
   const rad = h * Math.PI / 180;
   return [l, c * Math.cos(rad), c * Math.sin(rad)];
 }
@@ -57912,16 +58263,16 @@ var SEMANTIC_HUES = [
 ];
 function docRules(res) {
   const { reg, ctx } = res;
-  const out = [];
-  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  const out2 = [];
+  const warn = (code, node2, message) => out2.push({ severity: "warning", code, node: node2, message });
   for (const [cname, c] of reg.collections) {
     if (!reg.own.collections.has(cname)) continue;
     const colors = [];
     for (const [vname, v] of Object.entries(c.variables)) {
       if (v.type !== "color") continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (hex5) colors.push([vname, hex5, r?.root]);
+      const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (hex6) colors.push([vname, hex6, r?.root]);
     }
     const pairs = [];
     for (let i = 0; i < colors.length; i++) {
@@ -57945,10 +58296,10 @@ function docRules(res) {
       const rule = vname.startsWith("on-") ? void 0 : SEMANTIC_HUES.find(([re]) => re.test(vname));
       if (!rule) continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (!hex5) continue;
-      const [, chroma, hue] = hexToOklch(hex5);
-      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex5} (want ${rule[2]})`);
+      const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (!hex6) continue;
+      const [, chroma, hue] = hexToOklch(hex6);
+      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex6} (want ${rule[2]})`);
     }
     if (bad.length > 0) warn("semantic-color", `collections.${cname}`, `${list(bad)}: a colour named for a meaning should look like it in every mode`);
   }
@@ -57973,7 +58324,7 @@ function docRules(res) {
   for (const f of res.frames) walkR(f.root, (n2) => {
     if (n2.actionRaw?.motion && !reg.motion.has(n2.actionRaw.motion)) warn("motion-token", n2.path, `action motion "${n2.actionRaw.motion}" is not a motion token`);
   });
-  return out;
+  return out2;
 }
 function unusedTokens(reg, used) {
   const unused = [];
@@ -58000,8 +58351,8 @@ function structure(n2) {
 }
 function frameRules(res, f) {
   const { reg } = res;
-  const out = [];
-  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  const out2 = [];
+  const warn = (code, node2, message) => out2.push({ severity: "warning", code, node: node2, message });
   const raw = res.ctx.raw.filter((p) => p.startsWith(`${f.frame.id}/`) || p.startsWith(`${f.frame.id}.`));
   if (raw.length > 0) warn("design-raw-value", f.frame.id, `${raw.length} colour(s) given as raw values (${list(raw.map((p) => p.slice(f.frame.id.length + 1)))}); use variables so modes can change them`);
   const offScale = [];
@@ -58047,10 +58398,10 @@ function frameRules(res, f) {
   if (primaries.length > 1) warn("primary-actions", f.frame.id, `${primaries.length} primary actions (${list(primaries)}); one per frame tells the player what to do next`);
   const repeated = [...shapes.values()].filter((ids) => ids.length >= 3);
   if (repeated.length > 0) warn("one-off-component", f.frame.id, `the same structure is built by hand ${repeated[0].length} times (${list(repeated[0])}); make it a component and place instances`);
-  return out;
+  return out2;
 }
 function viewportRules(f) {
-  const out = [];
+  const out2 = [];
   const seen = /* @__PURE__ */ new Set();
   for (const device of f.serves) {
     const vp = [...VIEWPORT_PRESETS[device]];
@@ -58060,7 +58411,7 @@ function viewportRules(f) {
         const key = `${o.id}@${scale}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({
+        out2.push({
           severity: scale === 1 ? "error" : "warning",
           code: "text-expansion",
           node: o.id === FRAME_ROOT ? f.frame.id : `${f.frame.id}/${o.id}`,
@@ -58075,12 +58426,12 @@ function viewportRules(f) {
         const hit = b.x < zone.x + zone.w && b.x + b.w > zone.x && b.y < zone.y + zone.h && b.y + b.h > zone.y;
         if (hit && !seen.has(`${c.id}@center`)) {
           seen.add(`${c.id}@center`);
-          out.push({ severity: "warning", code: "hud-center", node: `${f.frame.id}/${c.id}`, message: `covers the middle of the screen at ${device} ${vp.join("x")}, where the player looks; move it to an edge or corner` });
+          out2.push({ severity: "warning", code: "hud-center", node: `${f.frame.id}/${c.id}`, message: `covers the middle of the screen at ${device} ${vp.join("x")}, where the player looks; move it to an edge or corner` });
         }
       }
     }
   }
-  return out;
+  return out2;
 }
 function checkMode(reg, mode, docIssues, opts = {}) {
   const resolved = resolveDesign(reg, mode);
@@ -58243,13 +58594,13 @@ function designPreviewData(reg) {
       if (data.frames.length < res.frames.length) {
         data.frames.push({ id: f.frame.id, name: f.name, screen: f.frame.screen, view: f.frame.view ?? "main", role: f.frame.role, viewports: vps });
       }
-      const out = {};
+      const out2 = {};
       for (const v of vps) {
-        out[v.key] = drawList(f, v.size);
-        out[`${v.key}@135`] = drawList(f, v.size, TEXT_EXPANSION);
-        for (const it of out[v.key].items) if (it.icon) used.add(it.icon);
+        out2[v.key] = drawList(f, v.size);
+        out2[`${v.key}@135`] = drawList(f, v.size, TEXT_EXPANSION);
+        for (const it of out2[v.key].items) if (it.icon) used.add(it.icon);
       }
-      perFrame[f.frame.id] = out;
+      perFrame[f.frame.id] = out2;
     }
     data.draws[mode] = perFrame;
   }
@@ -58625,11 +58976,11 @@ function r44(n2) {
   return Object.is(r, -0) ? 0 : r;
 }
 function mul3(a, b) {
-  const out = [[], [], []];
+  const out2 = [[], [], []];
   for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+    for (let j = 0; j < 3; j++) out2[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
   }
-  return out;
+  return out2;
 }
 function transpose(m) {
   return [
@@ -58752,7 +59103,7 @@ function compileClip(spec) {
   }
   const unknown2 = /* @__PURE__ */ new Set();
   const perKf = kfs.map((k) => {
-    const out = /* @__PURE__ */ new Map();
+    const out2 = /* @__PURE__ */ new Map();
     const keys = Object.keys(k.poses).sort((a, b) => a === "root" ? -1 : b === "root" ? 1 : 0);
     for (const key of keys) {
       if (layer === "upper" && LOWER_BODY.has(key)) continue;
@@ -58763,17 +59114,17 @@ function compileClip(spec) {
         continue;
       }
       if (layer === "upper" && rig.type === "R6" && part === "Torso" && key === "root") continue;
-      const prev = out.get(part);
+      const prev = out2.get(part);
       const ez = easingDefault(k, pk);
       if (prev) {
         const rot3 = prev.rot && pk.rot ? toAnglesXYZ(mul3(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
         const pos2 = prev.pos && pk.pos ? lerpVec(prev.pos, pk.pos, 0.5) : pk.pos ?? prev.pos;
-        out.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
+        out2.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
       } else {
-        out.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
+        out2.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
       }
     }
-    return out;
+    return out2;
   });
   const animated = /* @__PURE__ */ new Set();
   for (const m of perKf) for (const p of m.keys()) animated.add(p);
@@ -58882,7 +59233,7 @@ function partOrder(rig) {
   return (a, b) => order.indexOf(a) - order.indexOf(b);
 }
 function parseSequence(ks, rig) {
-  const out = [];
+  const out2 = [];
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
@@ -58907,9 +59258,9 @@ function parseSequence(ks, rig) {
       for (const c of n2.children ?? []) visit2(c);
     };
     for (const c of kf.children ?? []) visit2(c);
-    out.push({ t, parts, markers });
+    out2.push({ t, parts, markers });
   }
-  return out.sort((a, b) => a.t - b.t);
+  return out2.sort((a, b) => a.t - b.t);
 }
 function inferRig(ks) {
   const tag = ks.attributes?.RGbloxRig;
@@ -59309,13 +59660,13 @@ var GUARD = merge2(
   { "upperLeg.R": rot(-8, 0, 4), "lowerLeg.R": rot(-12), "upperLeg.L": rot(14, 0, -4), "lowerLeg.L": rot(-14) }
 );
 function strikeBeats(t, windup, strike, follow, markers, scaleA = 1, scaleS = 1) {
-  const out = [
+  const out2 = [
     { dur: t.a * scaleA, poses: windup, ease: t.into, ground: true },
     { dur: t.s * scaleS, poses: strike, ease: t.out, markers, ground: true },
     { dur: t.f, poses: follow, ease: t.hold > 0 ? ["Constant", "In"] : t.settle, ground: true }
   ];
-  if (t.hold > 0) out.push({ dur: t.hold, poses: follow, ease: t.settle, ground: true });
-  return out;
+  if (t.hold > 0) out2.push({ dur: t.hold, poses: follow, ease: t.settle, ground: true });
+  return out2;
 }
 function punch(t) {
   return fromBeats([
@@ -59601,11 +59952,11 @@ function strafeRight() {
       period,
       8,
       (p) => {
-        const leg = (ph, out) => {
+        const leg = (ph, out2) => {
           const swing = pos(C(ph)) ** 2;
           const thigh = 12 + 8 * swing;
           const knee = -(10 + 34 * swing);
-          return { thigh, z: out * 10 + 13 * S2(ph), knee, foot: -(thigh + knee) * 0.8 };
+          return { thigh, z: out2 * 10 + 13 * S2(ph), knee, foot: -(thigh + knee) * 0.8 };
         };
         const r = leg(p, 1);
         const l = leg(p + Math.PI, -1);
@@ -59767,7 +60118,7 @@ function kick(t) {
 }
 function spinAttack(t) {
   const q = quarter(t);
-  const out = (y) => merge2(GUARD, {
+  const out2 = (y) => merge2(GUARD, {
     root: { rot: [0, y, 0], pos: [0, 0, 0] },
     chest: rot(-6, 14),
     head: rot(-4, -10),
@@ -59798,11 +60149,11 @@ function spinAttack(t) {
     ...fromBeats([
       { dur: 0, poses: GUARD, ease: t.settle, ground: true },
       { dur: t.a * 1.1, poses: coil, ease: t.into, ground: true },
-      { dur: q, poses: out(58), ease: linear, ground: true },
-      { dur: q, poses: out(148), ease: linear, markers: ["Hit"], ground: true },
-      { dur: q, poses: out(238), ease: linear, ground: true },
-      { dur: q, poses: out(328), ease: t.out, ground: true },
-      { dur: t.f + t.hold + 0.06, poses: merge2(out(360), { chest: rot(-4, 6), "upperArm.R": rot(30, 0, 60), "lowerArm.R": rot(30) }), ease: t.settle, ground: true },
+      { dur: q, poses: out2(58), ease: linear, ground: true },
+      { dur: q, poses: out2(148), ease: linear, markers: ["Hit"], ground: true },
+      { dur: q, poses: out2(238), ease: linear, ground: true },
+      { dur: q, poses: out2(328), ease: t.out, ground: true },
+      { dur: t.f + t.hold + 0.06, poses: merge2(out2(360), { chest: rot(-4, 6), "upperArm.R": rot(30, 0, 60), "lowerArm.R": rot(30) }), ease: t.settle, ground: true },
       { dur: t.r, poses: merge2(GUARD, { root: { rot: [0, 360, 0], pos: [0, 0, 0] } }), ease: t.settle, ground: true }
     ]),
     fixedRoot: true
@@ -60070,16 +60421,16 @@ function compileAnim(spec) {
 var IDENT2 = /^[A-Za-z_][A-Za-z0-9_]*$/;
 var LUAU_KEYWORDS = /* @__PURE__ */ new Set(["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while", "continue", "export", "type", "typeof"]);
 function luauString(s) {
-  let out = '"';
+  let out2 = '"';
   for (const ch of s) {
     const code = ch.codePointAt(0);
-    if (ch === '"' || ch === "\\") out += `\\${ch}`;
-    else if (ch === "\n") out += "\\n";
-    else if (code < 32 || code === 127) out += `\\${code}`;
-    else if (code > 126) out += `\\u{${code.toString(16)}}`;
-    else out += ch;
+    if (ch === '"' || ch === "\\") out2 += `\\${ch}`;
+    else if (ch === "\n") out2 += "\\n";
+    else if (code < 32 || code === 127) out2 += `\\${code}`;
+    else if (code > 126) out2 += `\\u{${code.toString(16)}}`;
+    else out2 += ch;
   }
-  return `${out}"`;
+  return `${out2}"`;
 }
 function luauKey(k) {
   return IDENT2.test(k) && !LUAU_KEYWORDS.has(k) ? k : `[${luauString(k)}]`;
@@ -60116,55 +60467,55 @@ function partNames(rig) {
 }
 function defaultMarkers(gens, rig) {
   const p = partNames(rig);
-  const out = {};
-  if (gens.has("land") || gens.has("roll")) out.Land = `footstep-dust@${p.leftFoot}`;
-  if (gens.has("jump")) out.Launch = `footstep-dust@${p.leftFoot}`;
-  if (gens.has("slap")) out.Hit = `slap-impact@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `hit-spark@${p.rightHand}`;
-  else if (gens.has("kick")) out.Hit = `hit-spark@${p.rightFoot}`;
-  else if (gens.has("spin-attack")) out.Hit = `slash-arc@${p.torso}`;
-  if (gens.has("ground-slam")) out.Slam = `impact-shockwave@${p.leftFoot}`;
+  const out2 = {};
+  if (gens.has("land") || gens.has("roll")) out2.Land = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("jump")) out2.Launch = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("slap")) out2.Hit = `slap-impact@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash")) out2.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("kick")) out2.Hit = `hit-spark@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out2.Hit = `slash-arc@${p.torso}`;
+  if (gens.has("ground-slam")) out2.Slam = `impact-shockwave@${p.leftFoot}`;
   if (gens.has("cast")) {
-    out.Charge = `charge-up@${p.rightHand}`;
-    out.Release = "stop:charge-up";
+    out2.Charge = `charge-up@${p.rightHand}`;
+    out2.Release = "stop:charge-up";
   }
-  if (gens.has("dash")) out.Burst = "dash-trail@HumanoidRootPart";
+  if (gens.has("dash")) out2.Burst = "dash-trail@HumanoidRootPart";
   if (gens.has("combo-3")) {
-    out.Hit1 = `hit-spark@${p.leftHand}`;
-    out.Hit2 = `hit-spark@${p.rightHand}`;
-    out.Hit3 = `impact-shockwave@${p.rightHand}`;
+    out2.Hit1 = `hit-spark@${p.leftHand}`;
+    out2.Hit2 = `hit-spark@${p.rightHand}`;
+    out2.Hit3 = `impact-shockwave@${p.rightHand}`;
   }
   if (gens.has("sword-slash")) {
-    out.TrailOn = "weapon-trail@RightGripAttachment";
-    out.TrailOff = "stop:weapon-trail";
+    out2.TrailOn = "weapon-trail@RightGripAttachment";
+    out2.TrailOff = "stop:weapon-trail";
   }
-  if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;
-  if (gens.has("cheer") || gens.has("victory")) out.Peak = `confetti@${p.torso}`;
-  return out;
+  if (gens.has("knockdown") || gens.has("death")) out2.Ground = `footstep-dust@${p.torso}`;
+  if (gens.has("cheer") || gens.has("victory")) out2.Peak = `confetti@${p.torso}`;
+  return out2;
 }
 function soundMarkers(gens, rig) {
   const p = partNames(rig);
-  const out = {};
-  if (["walk", "run", "crouch-walk", "strafe-left", "strafe-right", "walk-back"].some((g) => gens.has(g))) out.Footstep = "sfx:footstep";
-  if (gens.has("jump")) out.Launch = "sfx:jump";
-  if (gens.has("land") || gens.has("roll")) out.Land = "sfx:land";
-  if (gens.has("slap")) out.Hit = `sfx:slap@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `sfx:punch-hit@${p.rightHand}`;
-  else if (gens.has("kick")) out.Hit = `sfx:punch-hit@${p.rightFoot}`;
-  else if (gens.has("spin-attack")) out.Hit = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("sword-slash")) out.TrailOn = `sfx:sword-slash@${p.rightHand}`;
+  const out2 = {};
+  if (["walk", "run", "crouch-walk", "strafe-left", "strafe-right", "walk-back"].some((g) => gens.has(g))) out2.Footstep = "sfx:footstep";
+  if (gens.has("jump")) out2.Launch = "sfx:jump";
+  if (gens.has("land") || gens.has("roll")) out2.Land = "sfx:land";
+  if (gens.has("slap")) out2.Hit = `sfx:slap@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash")) out2.Hit = `sfx:punch-hit@${p.rightHand}`;
+  else if (gens.has("kick")) out2.Hit = `sfx:punch-hit@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out2.Hit = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("sword-slash")) out2.TrailOn = `sfx:sword-slash@${p.rightHand}`;
   if (gens.has("combo-3")) {
-    out.Hit1 = `sfx:punch-hit@${p.leftHand}`;
-    out.Hit2 = `sfx:punch-hit@${p.rightHand}`;
-    out.Hit3 = `sfx:hit-heavy@${p.rightHand}`;
+    out2.Hit1 = `sfx:punch-hit@${p.leftHand}`;
+    out2.Hit2 = `sfx:punch-hit@${p.rightHand}`;
+    out2.Hit3 = `sfx:hit-heavy@${p.rightHand}`;
   }
-  if (gens.has("ground-slam")) out.Slam = `sfx:hit-heavy@${p.leftFoot}`;
-  if (gens.has("cast")) out.Release = `sfx:magic-cast@${p.rightHand}`;
-  else if (gens.has("throw")) out.Release = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("dash")) out.Burst = "sfx:dash";
-  if (gens.has("swim")) out.Stroke = "sfx:splash";
-  if (gens.has("knockdown") || gens.has("death")) out.Ground = `sfx:hit-heavy@${p.torso}`;
-  return out;
+  if (gens.has("ground-slam")) out2.Slam = `sfx:hit-heavy@${p.leftFoot}`;
+  if (gens.has("cast")) out2.Release = `sfx:magic-cast@${p.rightHand}`;
+  else if (gens.has("throw")) out2.Release = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("dash")) out2.Burst = "sfx:dash";
+  if (gens.has("swim")) out2.Stroke = "sfx:splash";
+  if (gens.has("knockdown") || gens.has("death")) out2.Ground = `sfx:hit-heavy@${p.torso}`;
+  return out2;
 }
 function eq(param, value, op = "==") {
   return { param, op, value };
@@ -63341,16 +63692,16 @@ function compileVfx(spec) {
   for (const l of def.lights ?? []) children.push(lightNode(l, ctx));
   const unbuilt = new Set(def.emitters.filter((e) => !meshBuilt(e, ctx)).map((e) => e.name));
   const timeline = (def.timeline ?? []).filter((ev) => !ev.target || !unbuilt.has(ev.target)).map((ev) => {
-    const out = { ...ev };
-    if (ev.color !== void 0) out.color = color(ev.color, ctx);
+    const out2 = { ...ev };
+    if (ev.color !== void 0) out2.color = color(ev.color, ctx);
     if (ev.type === "burst" && ev.count === void 0) {
       const em = def.emitters.find((x) => x.name === ev.target);
-      out.count = Math.max(1, Math.round((em?.burst ?? 10) * ctx.intensity));
+      out2.count = Math.max(1, Math.round((em?.burst ?? 10) * ctx.intensity));
     } else if (ev.type === "burst" && ev.count !== void 0) {
-      out.count = Math.max(1, Math.round(ev.count * ctx.intensity));
+      out2.count = Math.max(1, Math.round(ev.count * ctx.intensity));
     }
-    if (ev.type === "flash" && ev.brightness !== void 0) out.brightness = r45(ev.brightness * ctx.intensity);
-    return out;
+    if (ev.type === "flash" && ev.brightness !== void 0) out2.brightness = r45(ev.brightness * ctx.intensity);
+    return out2;
   });
   const maxLife = Math.max(0, ...def.emitters.map((e) => e.type === "trail" ? e.trailLifetime ?? 0.3 : e.lifetime?.[1] ?? 0));
   const meta3 = {
@@ -63485,7 +63836,7 @@ function colourKeys(v) {
   if (Array.isArray(c?.Color3)) return [[Number(c.Color3[0] ?? 0), Number(c.Color3[1] ?? 0), Number(c.Color3[2] ?? 0)]];
   return [];
 }
-var luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+var luma2 = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 function lookRules2(all, particles, timeline, loop, add4) {
   const meshes = all.filter((n2) => n2.className === "Part" && n2.attributes?.RGbloxMesh !== void 0);
   const ribbons = all.filter((n2) => n2.className === "Beam" || n2.className === "Trail");
@@ -63507,7 +63858,7 @@ function lookRules2(all, particles, timeline, loop, add4) {
     if (sMax > 0 && endSize > 0.35 * sMax && endTr < 0.6) add4("warning", "vfx-pop-out", p.name ?? "", `Particles end at ${Math.round(endSize / sMax * 100)}% size and ${Math.round((1 - endTr) * 100)}% opacity, so they vanish in one frame; fade Transparency to 1 or shrink Size to 0 at the end.`);
     const sizeFlat = size.length < 2 || Math.max(...size) - Math.min(...size) <= 0.05 * Math.max(sMax, 1e-6);
     const trFlat = tr.length < 2 || Math.max(...tr) - Math.min(...tr) < 0.05;
-    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma(c) - luma(cols[0])) < 0.03 && Math.abs(c[0] - cols[0][0]) + Math.abs(c[1] - cols[0][1]) + Math.abs(c[2] - cols[0][2]) < 0.06);
+    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma2(c) - luma2(cols[0])) < 0.03 && Math.abs(c[0] - cols[0][0]) + Math.abs(c[1] - cols[0][1]) + Math.abs(c[2] - cols[0][2]) < 0.06);
     if (sizeFlat && trFlat && colFlat) add4("warning", "vfx-static-particle", p.name ?? "", "Size, Transparency and Color never change over the particle's life, so it reads as a sticker; give it a size curve and a fade.");
     const lifeFixed = rangeMax(p.properties?.Lifetime) - rangeMin(p.properties?.Lifetime) < 1e-6;
     const speedFixed = rangeMax(p.properties?.Speed) - rangeMin(p.properties?.Speed) < 1e-6;
@@ -63516,7 +63867,7 @@ function lookRules2(all, particles, timeline, loop, add4) {
   }
   if (particles.length >= 2 && still * 2 > particles.length) add4("warning", "vfx-no-variation", root, `${still} of ${particles.length} emitters use one fixed lifetime and speed with no rotation range; particles move in lockstep. Give Lifetime and Speed ranges.`);
   const lumas = [];
-  for (const n2 of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n2.properties?.Color)) lumas.push(luma(c));
+  for (const n2 of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n2.properties?.Color)) lumas.push(luma2(c));
   if (layers >= 2 && lumas.length >= 2 && Math.max(...lumas) - Math.min(...lumas) < 0.12) add4("warning", "vfx-flat-colour", root, "Every layer has nearly the same brightness; give the effect a value hierarchy (a near-white hot core, a saturated body, darker or cooler edges and smoke).");
 }
 function analyzeVfx(root) {
@@ -63701,10 +64052,10 @@ var GEN_MESHES = {
         120,
         (s) => {
           const th = s * turns * Math.PI * 2;
-          const out = [Math.cos(th), 0, Math.sin(th)];
+          const out2 = [Math.cos(th), 0, Math.sin(th)];
           const r = 0.5 * (0.7 + 0.3 * s) - 0.04;
           const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth(0.9, 1, s)) + 4e-3;
-          return { c: add2(mul4(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, 0.45))), hw };
+          return { c: add2(mul4(out2, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add2([0, 1, 0], mul4(out2, 0.45))), hw };
         },
         0.18
       );
@@ -63726,10 +64077,10 @@ var GEN_MESHES = {
           140,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
-            const out = [Math.cos(th), 0, Math.sin(th)];
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
             const slope = (radius(Math.min(1, s + 1e-3)) - radius(Math.max(0, s - 1e-3))) / (2e-3 * height);
             const hw = (0.045 + 0.13 * s) * smooth(0, 0.1, s) * (1 - 0.45 * smooth(0.9, 1, s)) + 4e-3;
-            return { c: add2(mul4(out, radius(s)), [0, height * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, slope))), hw };
+            return { c: add2(mul4(out2, radius(s)), [0, height * s, 0]), across: norm4(add2([0, 1, 0], mul4(out2, slope))), hw };
           },
           0.2
         );
@@ -63748,10 +64099,10 @@ var GEN_MESHES = {
         96,
         (s) => {
           const phi = (s * 2 - 1) * span;
-          const out = [0, Math.sin(phi), -Math.cos(phi)];
+          const out2 = [0, Math.sin(phi), -Math.cos(phi)];
           const depth = 0.4 * Math.cos(phi / span * (Math.PI / 2)) ** 0.75 + 0.01;
-          const edge = mul4(out, 0.5);
-          return { c: add2(add2(edge, mul4(out, -depth / 2)), [0, 0, 0.29]), across: out, hw: depth / 2 };
+          const edge = mul4(out2, 0.5);
+          return { c: add2(add2(edge, mul4(out2, -depth / 2)), [0, 0, 0.29]), across: out2, hw: depth / 2 };
         },
         0.35
       );
@@ -63775,8 +64126,8 @@ var GEN_MESHES = {
           56,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
-            const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add2(mul4(out2, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add2(out2, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
           },
           0.15
         );
@@ -63794,8 +64145,8 @@ var GEN_MESHES = {
         96,
         (s) => {
           const th = s * Math.PI * 2;
-          const out = [Math.cos(th), 0, Math.sin(th)];
-          return { c: mul4(out, 0.48), across: norm4(add2([0, 1, 0], mul4(out, 0.3))), hw: 0.06 };
+          const out2 = [Math.cos(th), 0, Math.sin(th)];
+          return { c: mul4(out2, 0.48), across: norm4(add2([0, 1, 0], mul4(out2, 0.3))), hw: 0.06 };
         },
         0.25
       );
@@ -63846,8 +64197,8 @@ var GEN_MESHES = {
           48,
           (s) => {
             const th = start + s * span;
-            const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, r), [0, y, 0]), across: norm4(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add2(mul4(out2, r), [0, y, 0]), across: norm4(add2(out2, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
           },
           0.12
         );
@@ -63926,12 +64277,12 @@ function recordMesh(manifest, name, obj, id) {
   return { ...manifest, meshes: { ...manifest.meshes, [name]: { ...entry, asset: `rbxassetid://${m[1]}`, recordedObj: entry.obj } } };
 }
 function generatedMeshes(manifest) {
-  const out = {};
+  const out2 = {};
   for (const name of GEN_MESH_NAMES) {
     const e = manifest?.meshes[name];
-    if (e?.asset && e.recordedObj === e.obj) out[name] = e.asset;
+    if (e?.asset && e.recordedObj === e.obj) out2[name] = e.asset;
   }
-  return out;
+  return out2;
 }
 
 // src/core/vfx-textures.ts
@@ -64040,11 +64391,11 @@ var boltPath = perCell((c) => {
   }
   const k = 6 + Math.floor(c.rnd(4) * 6);
   const [fx, fy] = main2[k];
-  const out = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
+  const out2 = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
   const fork = [[fx, fy]];
   for (let i = 1; i <= 4; i++) {
     const d = 0.07 * i;
-    fork.push([fx + Math.cos(out) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
+    fork.push([fx + Math.cos(out2) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out2) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
   }
   return [main2, fork];
 });
@@ -64397,13 +64748,13 @@ function recordTexture(manifest, name, png, id) {
   return { ...manifest, textures: { ...manifest.textures, [name]: { ...entry, asset, recordedPixels: entry.pixels } } };
 }
 function generatedTextures(manifest) {
-  const out = {};
+  const out2 = {};
   for (const name of GEN_TEXTURE_NAMES) {
     const e = manifest?.textures[name];
     if (!e?.asset || e.recordedPixels !== e.pixels) continue;
-    out[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
+    out2[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
   }
-  return out;
+  return out2;
 }
 
 // src/core/vfx-preview.ts
@@ -64752,7 +65103,7 @@ function simulate(sys, times, quality, seed, motion = "none") {
   const tweens = [];
   const flashes = [];
   const parts = [];
-  const out = [];
+  const out2 = [];
   let ei = 0;
   let ended = false;
   let next = 0;
@@ -64869,7 +65220,7 @@ function simulate(sys, times, quality, seed, motion = "none") {
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
-      out.push({
+      out2.push({
         t: wanted[next],
         parts: parts.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
         ribbons: sys.ribbons.map((r) => ({ r, width0: num2(r.p.Width0, 1), width1: num2(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
@@ -64880,7 +65231,7 @@ function simulate(sys, times, quality, seed, motion = "none") {
       next++;
     }
   }
-  return out;
+  return out2;
 }
 function project(c, p) {
   const d = sub4(p, c.pos);
@@ -64987,7 +65338,7 @@ function fillPoly(cv, pts, col, alpha, emission) {
   }
 }
 function drawFigure(cv, cam, ground) {
-  const box = (c, h, shade2) => {
+  const box = (c, h, shade3) => {
     const corners = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push([c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]]);
     const faces = [
@@ -65011,7 +65362,7 @@ function drawFigure(cv, cam, ground) {
       const center = add3(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
       if (dot2(n2, sub4(cam.pos, center)) <= 0) return;
       const lit = 0.55 + 0.45 * Math.max(0, dot2(n2, norm5([0.4, 0.8, 0.3])));
-      const g = shade2 * lit;
+      const g = shade3 * lit;
       fillPoly(cv, f.map((k) => {
         const p = project(cam, corners[k]);
         return [p.x, p.y];
@@ -65290,8 +65641,8 @@ function drawMesh(cv, cam, sm) {
     const [a, b, c] = i.map((k) => scr[k]);
     const [ua, ub, uc] = i.map((k) => m.mesh.uvs[k]);
     const n2 = norm5(cross5(sub4(pts[i[1]], pts[i[0]]), sub4(pts[i[2]], pts[i[0]])));
-    const shade2 = 0.72 + 0.28 * Math.abs(dot2(n2, light));
-    const col = [m.col[0] * shade2, m.col[1] * shade2, m.col[2] * shade2];
+    const shade3 = 0.72 + 0.28 * Math.abs(dot2(n2, light));
+    const col = [m.col[0] * shade3, m.col[1] * shade3, m.col[2] * shade3];
     const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
     const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
     const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
@@ -65439,9 +65790,9 @@ function rel2(rootAbs, abs2) {
   return relative5(rootAbs, abs2).split(sep4).join(posix5.sep);
 }
 function inside(rootAbs, relPath2, ext) {
-  const out = resolve6(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep4) || !out.endsWith(ext)) return void 0;
-  return out;
+  const out2 = resolve6(rootAbs, relPath2);
+  if (!out2.startsWith(rootAbs + sep4) || !out2.endsWith(ext)) return void 0;
+  return out2;
 }
 function str(v) {
   return typeof v === "string" && v.trim() ? v.trim() : void 0;
@@ -65462,15 +65813,15 @@ function ownedBy(file2, header) {
   return !existsSync10(file2) || readFileSync9(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
-  const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
-  if (!out.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
+  const out2 = resolve6(rootAbs, runtimeDir, `${name}.luau`);
+  if (!out2.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
   const code = LUAU_RUNTIMES[name];
-  const file2 = rel2(rootAbs, out);
-  if (existsSync10(out)) {
-    return { file: file2, status: readFileSync9(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  const file2 = rel2(rootAbs, out2);
+  if (existsSync10(out2)) {
+    return { file: file2, status: readFileSync9(out2, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, code);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, code);
   return { file: file2, status: "written" };
 }
 function runtimePaths(p, runtimeDir, animDir) {
@@ -65588,14 +65939,14 @@ async function animBuild(ctx, a) {
     const paths = runtimePaths(p, runtimeDir, "src/shared/Animations");
     const ik = compileIkDriver(spec2, paths.runtime);
     const outRel2 = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
-    const out2 = inside(rootAbs, outRel2, ".luau");
-    if (!out2) return fail("output must be a .luau path inside the project");
+    const out3 = inside(rootAbs, outRel2, ".luau");
+    if (!out3) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver_lines: ik.driverLuau.split("\n").length, notes: paths.notes });
-    if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync5(dirname2(out2), { recursive: true });
-    writeFileSync6(out2, ik.driverLuau);
+    if (!ownedBy(out3, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
+    mkdirSync5(dirname2(out3), { recursive: true });
+    writeFileSync6(out3, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
-    return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
+    return ok(`Wrote IK driver ${rel2(rootAbs, out3)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out3), runtimes: [runtime], features: ik.features, notes: paths.notes });
   }
   const spec = {};
   if (a.generator) spec.generator = a.generator;
@@ -65630,13 +65981,13 @@ async function animBuild(ctx, a) {
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/Animations/${res.name}Builder.luau` : `src/shared/Animations/${res.name}.model.json`);
   const ext = fmt === "luau" ? ".luau" : ".model.json";
-  const out = inside(rootAbs, outRel, ext);
-  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
-  return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  const out2 = inside(rootAbs, outRel, ext);
+  if (!out2) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     format: fmt,
     project_mode: p.mode,
@@ -65684,9 +66035,9 @@ function meshNeeds(spec) {
   return [...new Set(all.flatMap((e) => e.type === "mesh" && e.mesh ? [e.mesh] : []))];
 }
 function meshPresets() {
-  const out = {};
-  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out[m] ??= []).push(p);
-  return out;
+  const out2 = {};
+  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out2[m] ??= []).push(p);
+  return out2;
 }
 function readTextureManifest(file2) {
   if (!existsSync10(file2)) return void 0;
@@ -65695,10 +66046,10 @@ function readTextureManifest(file2) {
   return m;
 }
 function texturePresets() {
-  const out = {};
-  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated].push(p);
-  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out.swoosh ??= []).includes(p)) out.swoosh.push(p);
-  return out;
+  const out2 = {};
+  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out2[e.generated] ??= []).includes(p)) out2[e.generated].push(p);
+  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out2.swoosh ??= []).includes(p)) out2.swoosh.push(p);
+  return out2;
 }
 function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   const name = str(a.texture);
@@ -65809,11 +66160,11 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
   };
   let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
   if (a.write) {
-    const out = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
-    if (!out) return fail("preview path must stay inside the project");
-    mkdirSync5(dirname2(out), { recursive: true });
-    writeFileSync6(out, r.png);
-    data.file = rel2(rootAbs, out);
+    const out2 = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
+    if (!out2) return fail("preview path must stay inside the project");
+    mkdirSync5(dirname2(out2), { recursive: true });
+    writeFileSync6(out2, r.png);
+    data.file = rel2(rootAbs, out2);
     summary += ` Saved ${data.file}.`;
   }
   const res = ok(summary, data);
@@ -65945,17 +66296,17 @@ async function vfxBuild(ctx, a) {
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);
   const ext = fmt === "luau" ? ".luau" : ".model.json";
-  const out = inside(rootAbs, outRel, ext);
-  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  const out2 = inside(rootAbs, outRel, ext);
+  if (!out2) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out2)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
-  return ok(`Wrote ${rel2(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     format: fmt,
     project_mode: p.mode,
@@ -66020,13 +66371,13 @@ function designMode(rootAbs, a, projectMode, atlas) {
       const data = designPreviewData(reg);
       const html = designPreviewHtml(data);
       const outRel = str(a.output) ?? file2.replace(/\.design\.json$/, ".preview.html");
-      const out = inside(rootAbs, outRel, ".html");
-      if (!out) return fail("output must be an .html path inside the project");
+      const out2 = inside(rootAbs, outRel, ".html");
+      if (!out2) return fail("output must be an .html path inside the project");
       const views = data.frames.reduce((n2, f) => n2 + f.viewports.length, 0) * data.modes.length;
-      if (!a.write) return ok(`Dry run preview: ${views} frame view(s) over ${data.modes.length} mode(s); write=true writes ${rel3(rootAbs, out)} (${Math.round(html.length / 1024)} KB, offline).`, { dry_run: true, file: rel3(rootAbs, out) });
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, html);
-      return ok(`Wrote ${rel3(rootAbs, out)}: open it in a browser (offline; an approximation of Roblox, check in Studio).`, { file: rel3(rootAbs, out), views });
+      if (!a.write) return ok(`Dry run preview: ${views} frame view(s) over ${data.modes.length} mode(s); write=true writes ${rel3(rootAbs, out2)} (${Math.round(html.length / 1024)} KB, offline).`, { dry_run: true, file: rel3(rootAbs, out2) });
+      mkdirSync6(dirname3(out2), { recursive: true });
+      writeFileSync7(out2, html);
+      return ok(`Wrote ${rel3(rootAbs, out2)}: open it in a browser (offline; an approximation of Roblox, check in Studio).`, { file: rel3(rootAbs, out2), views });
     }
     const mode = str(a.design_mode) ?? modes[0];
     if (!modes.includes(mode)) return fail(`No mode "${mode}"; modes: ${modes.join(", ")}`);
@@ -66114,8 +66465,8 @@ function cellKey(parts, code = codeFingerprint()) {
   return createHash8("sha256").update(JSON.stringify([code, parts.name, parts.finish, parts.cell, parts.ink, parts.colors ?? null])).digest("hex");
 }
 function atlasRenderKey(plan, code = codeFingerprint()) {
-  const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
-  return createHash8("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells })).digest("hex");
+  const cells2 = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
+  return createHash8("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells: cells2 })).digest("hex");
 }
 var CellMemory = class {
   limit;
@@ -66284,9 +66635,9 @@ function iconSetPaths(set2) {
   return { png: `${ICON_DIR}/${set2}.png`, manifest: `${ICON_DIR}/${set2}.json`, svg_dir: `${ICON_DIR}/${set2}` };
 }
 function abs(rootAbs, relPath2) {
-  const out = resolve8(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep6)) throw new Error(`${relPath2} leaves the project`);
-  return out;
+  const out2 = resolve8(rootAbs, relPath2);
+  if (!out2.startsWith(rootAbs + sep6)) throw new Error(`${relPath2} leaves the project`);
+  return out2;
 }
 var HEX64 = /^[0-9a-f]{64}$/;
 var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
@@ -66762,7 +67113,7 @@ function hashSeed(seed, index) {
 function renderLayer(l, fs, rng2) {
   const len3 = Math.min(MAX_SECONDS, layerLength(l));
   const n2 = Math.max(1, Math.round(len3 * fs));
-  const out = new Float64Array(n2);
+  const out2 = new Float64Array(n2);
   const f0 = Math.max(1, l.freq ?? 440);
   const f1 = Math.max(1, l.freqEnd ?? f0);
   const slideCurve = Math.max(0.1, l.slideCurve ?? 1);
@@ -66880,9 +67231,9 @@ function renderLayer(l, fs, rng2) {
     }
     let amp = envelope(l, t, len3) * gain;
     if (l.tremolo) amp *= 1 - Math.min(1, Math.max(0, l.tremolo.depth)) * (0.5 - 0.5 * Math.cos(2 * Math.PI * l.tremolo.rate * t));
-    out[i] = s * amp;
+    out2[i] = s * amp;
   }
-  return out;
+  return out2;
 }
 function renderRecipe(recipe, opts = {}) {
   const fs = opts.sampleRate ?? SAMPLE_RATE;
@@ -66891,11 +67242,11 @@ function renderRecipe(recipe, opts = {}) {
   const end = Math.max(...recipe.layers.map((l) => Math.max(0, l.start ?? 0) + layerLength(l)));
   const total = Math.min(MAX_SECONDS, Math.max(0.02, recipe.duration ?? end));
   const n2 = Math.round(total * fs);
-  const mix2 = new Float64Array(n2);
+  const mix3 = new Float64Array(n2);
   recipe.layers.forEach((l, idx) => {
     const buf = renderLayer(l, fs, mulberry32(hashSeed(seed, idx)));
     const at2 = Math.round(Math.max(0, l.start ?? 0) * fs);
-    for (let i = 0; i < buf.length && at2 + i < n2; i++) mix2[at2 + i] = mix2[at2 + i] + buf[i];
+    for (let i = 0; i < buf.length && at2 + i < n2; i++) mix3[at2 + i] = mix3[at2 + i] + buf[i];
   });
   if (recipe.echo) {
     const d = Math.max(1, Math.round(Math.max(0.01, recipe.echo.delay) * fs));
@@ -66903,31 +67254,31 @@ function renderRecipe(recipe, opts = {}) {
     const wet = Math.min(1, Math.max(0, recipe.echo.mix));
     const line = new Float64Array(n2);
     for (let i = 0; i < n2; i++) {
-      const delayed = i >= d ? mix2[i - d] + fb * line[i - d] : 0;
+      const delayed = i >= d ? mix3[i - d] + fb * line[i - d] : 0;
       line[i] = delayed;
     }
-    for (let i = 0; i < n2; i++) mix2[i] = mix2[i] + wet * line[i];
+    for (let i = 0; i < n2; i++) mix3[i] = mix3[i] + wet * line[i];
   }
   const dc = biquadCoeffs("highpass", 20, fs, Math.SQRT1_2);
   const dcs = new BiquadState();
-  for (let i = 0; i < n2; i++) mix2[i] = dcs.process(dc, mix2[i]);
-  let out;
+  for (let i = 0; i < n2; i++) mix3[i] = dcs.process(dc, mix3[i]);
+  let out2;
   if (recipe.loop) {
     const fade3 = Math.min(Math.round(0.25 * fs), Math.floor(n2 / 4));
-    out = new Float64Array(n2 - fade3);
-    out.set(mix2.subarray(0, n2 - fade3));
+    out2 = new Float64Array(n2 - fade3);
+    out2.set(mix3.subarray(0, n2 - fade3));
     for (let i = 0; i < fade3; i++) {
       const w = (i + 0.5) / fade3;
-      out[i] = mix2[i] * Math.sin(w * Math.PI / 2) + mix2[n2 - fade3 + i] * Math.cos(w * Math.PI / 2);
+      out2[i] = mix3[i] * Math.sin(w * Math.PI / 2) + mix3[n2 - fade3 + i] * Math.cos(w * Math.PI / 2);
     }
   } else {
-    out = mix2;
+    out2 = mix3;
     const fin = Math.min(Math.round(2e-3 * fs), n2 >> 2);
     const fout = Math.min(Math.round(8e-3 * fs), n2 >> 2);
-    for (let i = 0; i < fin; i++) out[i] = out[i] * (i / fin);
-    for (let i = 0; i < fout; i++) out[n2 - 1 - i] = out[n2 - 1 - i] * (i / fout);
+    for (let i = 0; i < fin; i++) out2[i] = out2[i] * (i / fin);
+    for (let i = 0; i < fout; i++) out2[n2 - 1 - i] = out2[n2 - 1 - i] * (i / fout);
   }
-  const samples = Float32Array.from(out);
+  const samples = Float32Array.from(out2);
   const raw = integratedLoudness(samples, fs);
   const rawPeak = peakDb(samples);
   if (!Number.isFinite(raw) || !Number.isFinite(rawPeak) || rawPeak < -120) throw new Error("recipe renders silence");
@@ -67001,7 +67352,7 @@ function decodeWav(bytes) {
   if (isFloat ? bits !== 32 && bits !== 64 : ![8, 16, 24, 32].includes(bits)) throw new Error(`unsupported bit depth ${bits}`);
   const bytesPer = bits / 8;
   const frames = Math.floor(data.size / (bytesPer * channels));
-  const out = Array.from({ length: channels }, () => new Float32Array(frames));
+  const out2 = Array.from({ length: channels }, () => new Float32Array(frames));
   for (let f = 0; f < frames; f++) {
     for (let c = 0; c < channels; c++) {
       const p = data.start + (f * channels + c) * bytesPer;
@@ -67013,10 +67364,10 @@ function decodeWav(bytes) {
         const u = bytes[p] | bytes[p + 1] << 8 | bytes[p + 2] << 16;
         s = (u << 8 >> 8) / 8388608;
       } else s = v.getInt32(p, true) / 2147483648;
-      out[c][f] = s;
+      out2[c][f] = s;
     }
   }
-  return { sampleRate, channels, bits, float: isFloat, frames, data: out };
+  return { sampleRate, channels, bits, float: isFloat, frames, data: out2 };
 }
 
 // src/core/audio/music.ts
@@ -67265,9 +67616,9 @@ function composeMusic(spec) {
   const rngFeel = mulberry32(streamSeed(s.seed, "feel"));
   const progression = profile.progressions[Math.floor(rngChords() * profile.progressions.length)];
   const swingAt = (beat) => {
-    const frac = beat - Math.floor(beat);
-    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile.swing * 0.5;
-    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile.swing * 0.25;
+    const frac2 = beat - Math.floor(beat);
+    if (Math.abs(frac2 - 0.5) < 1e-9) return beat + profile.swing * 0.5;
+    if (Math.abs(frac2 - 0.25) < 1e-9 || Math.abs(frac2 - 0.75) < 1e-9) return beat + profile.swing * 0.25;
     return beat;
   };
   const notes = [];
@@ -67508,17 +67859,17 @@ function addWrapped(buf, x, at2) {
 }
 function steadyState(x, passes, step) {
   const n2 = x.length;
-  const out = new Float64Array(n2);
+  const out2 = new Float64Array(n2);
   for (let p = 0; p < passes; p++) {
     const last = p === passes - 1;
     for (let i = 0; i < n2; i++) {
       const y = step(x[i]);
-      if (last) out[i] = y;
+      if (last) out2[i] = y;
     }
   }
-  return out;
+  return out2;
 }
-function echoWrapped(x, delay, feedback, mix2) {
+function echoWrapped(x, delay, feedback, mix3) {
   const n2 = x.length;
   const d = Math.max(1, Math.min(n2 - 1, delay));
   const fb = Math.min(0.9, Math.max(0, feedback));
@@ -67530,7 +67881,7 @@ function echoWrapped(x, delay, feedback, mix2) {
     const delayed = line[pos2];
     line[pos2] = v + fb * delayed;
     pos2 = (pos2 + 1) % d;
-    return v + mix2 * delayed;
+    return v + mix3 * delayed;
   });
 }
 function filterWrapped(x, type, freq, fs) {
@@ -67572,11 +67923,11 @@ function renderMusic(spec, opts = {}) {
       addWrapped(buf, x, Math.round((hit.t * spb + (layer.start ?? 0)) * fs));
     }
   }
-  let mix2 = buf;
-  if (profile.master.echo) mix2 = echoWrapped(mix2, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
-  if (profile.master.lowpass) mix2 = filterWrapped(mix2, "lowpass", profile.master.lowpass, fs);
-  mix2 = filterWrapped(mix2, "highpass", 30, fs);
-  const samples = Float32Array.from(mix2);
+  let mix3 = buf;
+  if (profile.master.echo) mix3 = echoWrapped(mix3, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
+  if (profile.master.lowpass) mix3 = filterWrapped(mix3, "lowpass", profile.master.lowpass, fs);
+  mix3 = filterWrapped(mix3, "highpass", 30, fs);
+  const samples = Float32Array.from(mix3);
   const target2 = opts.lufs ?? DEFAULT_LUFS;
   const ceilingDb = opts.peak ?? DEFAULT_PEAK_DB;
   const ceiling = Math.pow(10, ceilingDb / 20);
@@ -68251,29 +68602,29 @@ function resolveCue(raw) {
 }
 function musicOf(m) {
   normalizeMusicSpec(m);
-  const out = { genre: m.genre };
-  if (m.seed !== void 0) out.seed = m.seed;
-  if (m.key !== void 0) out.key = m.key;
-  if (m.mode !== void 0) out.mode = m.mode;
-  if (m.bpm !== void 0) out.bpm = m.bpm;
-  if (m.bars !== void 0) out.bars = m.bars;
-  return out;
+  const out2 = { genre: m.genre };
+  if (m.seed !== void 0) out2.seed = m.seed;
+  if (m.key !== void 0) out2.key = m.key;
+  if (m.mode !== void 0) out2.mode = m.mode;
+  if (m.bpm !== void 0) out2.bpm = m.bpm;
+  if (m.bars !== void 0) out2.bars = m.bars;
+  return out2;
 }
 function kitCues(spec) {
-  const out = [];
+  const out2 = [];
   const packs = spec.pack === void 0 ? [] : Array.isArray(spec.pack) ? spec.pack : [spec.pack];
   for (const p of packs) {
     if (!SFX_PACKS[p]) throw new Error(`unknown SFX pack ${p} (see sfx_build mode=presets)`);
-    for (const c of SFX_PACKS[p].cues) if (!out.some((o) => o.name === c)) out.push(resolveCue(c));
+    for (const c of SFX_PACKS[p].cues) if (!out2.some((o) => o.name === c)) out2.push(resolveCue(c));
   }
   for (const raw of spec.cues ?? []) {
     const cue = resolveCue(raw);
-    const at2 = out.findIndex((o) => o.name === cue.name && packs.length > 0);
-    if (at2 >= 0) out[at2] = cue;
-    else out.push(cue);
+    const at2 = out2.findIndex((o) => o.name === cue.name && packs.length > 0);
+    if (at2 >= 0) out2[at2] = cue;
+    else out2.push(cue);
   }
-  if (!out.length) throw new Error("the kit has no cues: give pack, cues or both");
-  return out;
+  if (!out2.length) throw new Error("the kit has no cues: give pack, cues or both");
+  return out2;
 }
 var renderCache = /* @__PURE__ */ new Map();
 function recipeKey(recipe, lufs) {
@@ -68333,12 +68684,12 @@ function renderAtlas(spec, previous) {
     cursor = Math.ceil((cursor + len3 + ATLAS_GAP) * 1e3) / 1e3;
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
-  const mix2 = new Float32Array(total);
+  const mix3 = new Float32Array(total);
   for (const p of parts) {
     const at2 = Math.round(regions[p.name].start * fs);
-    mix2.set(p.r.samples, at2);
+    mix3.set(p.r.samples, at2);
   }
-  const wav = encodeWav(mix2, fs);
+  const wav = encodeWav(mix3, fs);
   const pcm = createHash9("sha256").update(wav.subarray(44)).digest("hex");
   const manifest = {
     format: ATLAS_FORMAT2,
@@ -68704,25 +69055,25 @@ async function sfxBuild(ctx, a) {
   }));
   const head = `SFX kit ${res.name}: ${cues.length} cue(s), QA ${res.qa.grade} (${res.qa.score}/100)`;
   const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
-  const out = inside(rootAbs, outRel, ".luau");
-  if (!out) return fail("output must be a .luau path inside the project");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname5(out)));
+  const out2 = inside(rootAbs, outRel, ".luau");
+  if (!out2) return fail("output must be a .luau path inside the project");
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname5(out2)));
   const notes = [];
-  if (!libPath) notes.push(`${rel2(rootAbs, dirname5(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname5(out2))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
   else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
   const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
   const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
   if (!a.write) {
     return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
   }
-  if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
-  mkdirSync9(dirname5(out), { recursive: true });
-  writeFileSync10(out, res.configLuau);
+  if (!ownedBy(out2, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
+  mkdirSync9(dirname5(out2), { recursive: true });
+  writeFileSync10(out2, res.configLuau);
   const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
   const silent = cues.filter((c) => c.source === "silent").map((c) => c.name);
-  return ok(`Wrote ${rel2(rootAbs, out)} (${head}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${head}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     runtimes: [runtime],
     cues,
@@ -68815,11 +69166,11 @@ function managedRoots(project2) {
   return roots;
 }
 function dirMappedContainers(project2) {
-  const out = [];
+  const out2 = [];
   walk(project2.tree, (n2) => {
-    if (n2.isService && n2.dir && !n2.scriptSyncOwned) out.push(n2);
+    if (n2.isService && n2.dir && !n2.scriptSyncOwned) out2.push(n2);
   });
-  return out;
+  return out2;
 }
 function buildProbeRequest(project2, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
   const roots = managedRoots(project2).map((n2) => n2.path);
@@ -69200,17 +69551,17 @@ function computePull(project2, captured, scope) {
   return { writes, skipped, localOnly, hash: hash4 };
 }
 function attrsToRojo(a) {
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(a)) {
-    if (typeof v === "string") out[k] = { String: v };
-    else if (typeof v === "boolean") out[k] = { Bool: v };
-    else if (typeof v === "number") out[k] = { Float64: v };
+    if (typeof v === "string") out2[k] = { String: v };
+    else if (typeof v === "boolean") out2[k] = { Bool: v };
+    else if (typeof v === "number") out2[k] = { Float64: v };
     else {
       const r = liveToRojo(v);
-      if (r !== void 0) out[k] = r;
+      if (r !== void 0) out2[k] = r;
     }
   }
-  return out;
+  return out2;
 }
 function applyPull(project2, plan) {
   const written = [];
@@ -69516,47 +69867,47 @@ function registerTools(server, ctx) {
     },
     async (a) => {
       const version2 = installedVersion();
-      const out = { rgblox: version2, node: process.version };
+      const out2 = { rgblox: version2, node: process.version };
       const session = ctx.session();
-      out.transport = session.transport.describe();
-      out.guard = serverGuardMode(ctx.env);
-      out.guard_note = guardNote(out.guard);
-      let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out.guard}`;
+      out2.transport = session.transport.describe();
+      out2.guard = serverGuardMode(ctx.env);
+      out2.guard_note = guardNote(out2.guard);
+      let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out2.guard}`;
       let loadedProject;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
         const p = openProject(ctx, root);
         loadedProject = p;
         const counts = countNodes(p.tree);
-        out.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
+        out2.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
         const st = readState(root);
-        out.last_push = Object.fromEntries(Object.entries(st.places).map(([k, v]) => [k, { at: v.updatedAt, plan: v.lastPlan ?? null, managed: Object.keys(v.nodes).length }]));
-        out.snapshots = listSnapshots(root).slice(0, 5);
+        out2.last_push = Object.fromEntries(Object.entries(st.places).map(([k, v]) => [k, { at: v.updatedAt, plan: v.lastPlan ?? null, managed: Object.keys(v.nodes).length }]));
+        out2.snapshots = listSnapshots(root).slice(0, 5);
         summary += `, project mode ${p.mode}`;
       } catch (e) {
-        out.project = { error: e.message };
+        out2.project = { error: e.message };
       }
       if (!session.planOnly) {
         try {
           const studios = await session.studios();
-          out.studios = studios;
+          out2.studios = studios;
           try {
             const t = await session.selectTarget(a.studio_id, loadedProject?.config);
-            out.target = t;
+            out2.target = t;
             const state = await session.call("get_studio_state", {}, t);
-            out.studio_state = state.text.slice(0, 500);
+            out2.studio_state = state.text.slice(0, 500);
             summary += `, target "${t.name}"`;
           } catch (e) {
-            out.target = { error: e.message };
+            out2.target = { error: e.message };
             summary += `, ${studios.length} Studio(s) open, no target selected`;
           }
-          out.studio_tools = await session.toolDiff();
+          out2.studio_tools = await session.toolDiff();
         } catch (e) {
-          out.studio = { error: e.message, hint: e instanceof StudioUnavailable ? e.hint : void 0 };
+          out2.studio = { error: e.message, hint: e instanceof StudioUnavailable ? e.hint : void 0 };
           summary += ", Studio not reachable";
         }
       }
-      return ok(summary, out);
+      return ok(summary, out2);
     }
   );
   reg(
@@ -69646,11 +69997,11 @@ function registerTools(server, ctx) {
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve12(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve12(p.root) + sep10) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative8(p.root, out).split(sep10).join(posix8.sep)} (${nodes} nodes).`, { file: relative8(p.root, out).split(sep10).join(posix8.sep), nodes });
+      const out2 = resolve12(p.root, a.output ?? "sourcemap.json");
+      if (!out2.startsWith(resolve12(p.root) + sep10) || !out2.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative8(p.root, out2).split(sep10).join(posix8.sep)} (${nodes} nodes).`, { file: relative8(p.root, out2).split(sep10).join(posix8.sep), nodes });
     }
   );
   reg(
@@ -69816,10 +70167,10 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve12(p.root, outRel);
-      if (!out.startsWith(resolve12(p.root) + sep10) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync11(dirname8(out), { recursive: true });
-      const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
+      const out2 = resolve12(p.root, outRel);
+      if (!out2.startsWith(resolve12(p.root) + sep10) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out2)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync11(dirname8(out2), { recursive: true });
+      const r = await run(bin, ["build", p.projectFile, "-o", out2], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
     }
@@ -69868,7 +70219,7 @@ function registerTools(server, ctx) {
     }
   );
   const MESH_DIR = "assets/meshes";
-  const MESH_UPLOAD2 = "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id} write=true";
+  const MESH_UPLOAD2 = "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id, emissive: id if written} write=true";
   const readMeshManifest2 = (rootAbs) => {
     const file2 = join15(rootAbs, MESH_DIR, "manifest.json");
     if (!existsSync17(file2)) return void 0;
@@ -69997,11 +70348,11 @@ function registerTools(server, ctx) {
     const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs2, generator_lines: source.split("\n").length };
     if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs2.join(", ")}.`, { dry_run: true, ...summary });
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
-    const out = resolve12(rootAbs, outRel);
-    if (!out.startsWith(rootAbs + sep10) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
-    mkdirSync11(dirname8(out), { recursive: true });
-    writeFileSync12(out, prettyJson(node2));
-    const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+    const out2 = resolve12(rootAbs, outRel);
+    if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
+    mkdirSync11(dirname8(out2), { recursive: true });
+    writeFileSync12(out2, prettyJson(node2));
+    const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
     const land2 = studioLanding(rootAbs, rel4, "Workspace");
     return ok(`Wrote ${rel4} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel4, ...land2.data, ...summary });
   };
@@ -70019,7 +70370,7 @@ function registerTools(server, ctx) {
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
-        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
+        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
         map_size: external_exports.number().int().optional().describe("mode=meshes write: PBR map size, a power of two 64-4096 (default 2048)."),
         report: external_exports.string().optional().describe("mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets).")
@@ -70105,14 +70456,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       const land2 = studioLanding(rootAbs, rel4, fmt === "luau" ? void 0 : "Workspace");
       return ok(`Wrote ${rel4} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel4, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa, ...meshInfo });
     }
@@ -70216,14 +70567,14 @@ function registerTools(server, ctx) {
         );
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
@@ -70328,14 +70679,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
@@ -70421,21 +70772,21 @@ var SERVER_INSTRUCTIONS = serverInstructions("ask");
 function leanSchema(node2) {
   if (Array.isArray(node2)) return node2.map(leanSchema);
   if (node2 === null || typeof node2 !== "object") return node2;
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(node2)) {
     if (k === "$schema") continue;
     if (k === "propertyNames" && JSON.stringify(v) === '{"type":"string"}') continue;
     if (k === "additionalProperties" && JSON.stringify(v) === "{}") continue;
     if (k === "maximum" && v === Number.MAX_SAFE_INTEGER || k === "minimum" && v === Number.MIN_SAFE_INTEGER) continue;
-    out[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
+    out2[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
   }
-  return out;
+  return out2;
 }
 function leanTool(t) {
   const { execution, ...rest } = t;
-  const out = { ...rest, inputSchema: leanSchema(t.inputSchema) };
-  if (execution !== void 0 && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out.execution = execution;
-  return out;
+  const out2 = { ...rest, inputSchema: leanSchema(t.inputSchema) };
+  if (execution !== void 0 && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out2.execution = execution;
+  return out2;
 }
 function createServer(ctx = defaultContext()) {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });

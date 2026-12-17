@@ -55,6 +55,7 @@ import {
   type Xf,
 } from "./hifi-mesh.ts";
 import { blend, custom, ellipsoid, inter, move, paint, sphere, union, type Solid } from "./sdf3.ts";
+import { AF_MATERIAL_IDS, afMaterial } from "./af-materials.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Classes, budgets and targets (ADR-035)
@@ -76,7 +77,7 @@ export type MeshPivot = "base-center" | "hinge" | "snap-corner";
 export type MapName = "color" | "normal" | "roughness" | "metalness";
 export const MAP_NAMES: readonly MapName[] = ["color", "normal", "roughness", "metalness"];
 
-export const HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf"] as const;
+export const HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf", "af-material-board", "af-vault-chest"] as const;
 export type HifiAssetName = (typeof HIFI_ASSET_NAMES)[number];
 
 /** A placed mesh node of an asset's layout (the `mesh` node of model_build, ADR-035). */
@@ -694,6 +695,94 @@ function buildWolf(): PartDef[] {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// AF-MAT-01 material board (ADR-051): the twelve AETHERFORGE materials on one atlas, four tiles by three, each a
+// bevelled plate with a raised panel and a boss, so flats, chamfers, curvature and edge wear all show.
+
+function buildMaterialBoard(): PartDef[] {
+  const board = newMesh("AfMaterialBoard");
+  AF_MATERIAL_IDS.forEach((id, i) => {
+    // Seen from the front (-Z), +X is on the left: M01 reads top left, M12 bottom right.
+    const x = (1.5 - (i % 4)) * 1.9, y = 3.1 - Math.floor(i / 4) * 1.9;
+    // Scales flow down the tile; every other material's grain runs across it.
+    const grain: V3 = id === "M06" ? [0, 1, 0] : [1, 0, 0];
+    const seed = hashInt(i, 0, 0, 51);
+    chamferBox(board, xf([x, y, 0]), [0.8, 0.8, 0.14], 0.05, id, { grain, seed });
+    chamferBox(board, xf([x - 0.16, y + 0.16, -0.21]), [0.48, 0.48, 0.08], 0.035, id, { grain, seed });
+    cylinderMesh(board, xf([x + 0.42, y - 0.42, -0.225], [90, 0, 0]), 0.2, 0.1, 20, id, { grain, seed });
+  });
+  return [{ name: "board", mesh: board, pivot: "base-center", decorative: true, metallic: true, collision: "Box" }];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// AF-PRP-01A Mechanical Vault Chest (ADR-051): forged obsidian (M01) body and bevelled lid framed in engraved
+// champagne gold (M03), an energy conduit (M11) round the body under the lid seam, a sapphire (M07) lock gem and
+// lid medallion; 4.2 x 3.0 x 2.8 studs, pivot bottom centre, the lid on its rear hinge axis. Prop class.
+
+/** A closed outline in counter-clockwise order (prismMesh expects it). */
+const ccw = (poly: V2[]): V2[] => (poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length]!; return a + p[0] * q[1] - q[0] * p[1]; }, 0) < 0 ? [...poly].reverse() : poly);
+
+function buildVaultChest(): PartDef[] {
+  const hw = 2.1, hd = 1.4, Hb = 1.9;
+  const body = newMesh("VaultChestBody");
+  const gold = (m: Mesh, t: V3, half: V3, bevel = 0.025): void => chamferBox(m, xf(t), half, bevel, "M03");
+  // Gold plinth, obsidian core, gold corner posts.
+  gold(body, [0, 0.12, 0], [hw, 0.12, hd], 0.04);
+  chamferBox(body, xf([0, 1.07, 0]), [hw - 0.12, 0.83, hd - 0.12], 0.05, "M01", { seed: 0.4 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) gold(body, [sx * (hw - 0.12), 1.07, sz * (hd - 0.12)], [0.13, 0.84, 0.13], 0.035);
+  // Top rim bands (sunk into the core so no faces share a plane with it).
+  for (const sz of [-1, 1]) gold(body, [0, 1.82, sz * (hd - 0.1)], [hw - 0.2, 0.07, 0.04]);
+  for (const sx of [-1, 1]) gold(body, [sx * (hw - 0.1), 1.82, 0], [0.04, 0.07, hd - 0.2]);
+  // The conduit: an M11 band at y 1.5, where its channel centre line runs (one lit floor, gold clamps along it).
+  for (const sz of [-1, 1]) chamferBox(body, xf([0, 1.5, sz * (hd - 0.1)]), [hw - 0.24, 0.075, 0.035], 0.012, "M11");
+  for (const sx of [-1, 1]) chamferBox(body, xf([sx * (hw - 0.1), 1.5, 0]), [0.035, 0.075, hd - 0.24], 0.012, "M11");
+  // Lock: an engraved gold plate with a sapphire gem.
+  gold(body, [0, 1.1, -hd + 0.02], [0.34, 0.6, 0.06], 0.03);
+  chamferBox(body, xf([0, 1.1, -hd - 0.05]), [0.11, 0.3, 0.04], 0.03, "M07", { seed: 0.7 });
+  // Astrolabe medallions either side of the lock: a gold ring round an engraved gold hub.
+  for (const sx of [-1, 1]) {
+    torusMesh(body, xf([sx * 1.15, 0.95, -hd - 0.01], [90, 0, 0]), 0.42, 0.045, 18, 5, "M03");
+    cylinderMesh(body, xf([sx * 1.15, 0.95, -hd + 0.01], [90, 0, 0]), 0.2, 0.04, 16, "M03");
+  }
+  // Side handles: a mounting plate and a gold ring lying against the end wall.
+  for (const sx of [-1, 1]) {
+    gold(body, [sx * (hw - 0.04), 1.15, 0], [0.05, 0.14, 0.34], 0.02);
+    torusMesh(body, xf([sx * (hw + 0.03), 0.92, 0], [0, 0, 90]), 0.26, 0.05, 14, 5, "M03");
+  }
+
+  // Lid: origin on the hinge line (back top edge of the body), front toward -Z; a bevelled obsidian block. Profiles
+  // run from the hinge (0) to the front (D); turned about Y they extrude along X and map onto -Z.
+  const lid = newMesh("VaultChestLid");
+  const D = 2 * hd;
+  const profile = ccw([[0, 0], [D, 0], [D, 0.35], [D - 0.45, 0.95], [0.45, 0.95], [0, 0.35]]);
+  prismMesh(lid, xf([0, 0, 0], [0, 90, 0]), profile, hw - 0.06, "M01", { seed: 0.55 });
+  // Gold straps over the lid, following its profile a hair proud.
+  const grow = (k: number): V2[] => profile.map(([a, b]) => [lerp(D / 2, a, 1 + k / hd), b <= 0 ? 0.01 : b + k] as V2);
+  for (const x of [-1.25, 1.25]) prismMesh(lid, xf([x, 0, 0], [0, 90, 0]), grow(0.035), 0.13, "M03");
+  // Gold rails framing both lid ends along the bevelled profile (local z along the edge, turned about X).
+  for (let i = 0; i < profile.length; i++) {
+    const [s0, y0] = profile[i]!, [s1, y1] = profile[(i + 1) % profile.length]!;
+    if (y0 === 0 && y1 === 0) continue; // the open bottom edge
+    const dz = -(s1 - s0), dy = y1 - y0, len = Math.hypot(dz, dy);
+    const rot: V3 = [(Math.atan2(-dy, dz) * 180) / Math.PI, 0, 0];
+    // Neighbouring rails overlap at the corners: alternate their thickness so no two outer faces share a plane.
+    for (const sx of [-1, 1]) chamferBox(lid, xf([sx * (hw - 0.06), (y0 + y1) / 2, -(s0 + s1) / 2], rot), [i % 2 ? 0.045 : 0.052, 0.04, len / 2 + 0.03], 0.015, "M03");
+  }
+  // Gold rails on the lid's top edges and its lower rim.
+  for (const z of [-(D - 0.45), -0.45]) gold(lid, [0, 0.93, z], [hw - 0.08, 0.045, 0.045], 0.015);
+  for (const z of [-D + 0.02, -0.02]) gold(lid, [0, 0.09, z], [hw - 0.04, 0.07, 0.045], 0.02);
+  // Lid medallion: a gold ring round a sapphire boss, lying on the top.
+  torusMesh(lid, xf([0, 0.98, -hd]), 0.4, 0.045, 18, 5, "M03");
+  cylinderMesh(lid, xf([0, 0.98, -hd]), 0.18, 0.05, 16, "M07", { seed: 0.3 });
+  // Hasp over the lock, and the hinge knuckles at the back.
+  gold(lid, [0, -0.1, -D - 0.08], [0.18, 0.26, 0.03], 0.02);
+  for (const x of [-1.25, 1.25]) cylinderMesh(lid, xf([x, 0.0, 0.06], [0, 0, 90]), 0.08, 0.2, 12, "M03");
+  return [
+    { name: "body", mesh: body, pivot: "base-center", decorative: false, metallic: true, collision: "Hull" },
+    { name: "lid", mesh: lid, pivot: "hinge", decorative: false, metallic: true, collision: "Hull" },
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Asset table
 
 export const HIFI_ASSETS: Record<HifiAssetName, AssetDef> = {
@@ -730,6 +819,27 @@ export const HIFI_ASSETS: Record<HifiAssetName, AssetDef> = {
     layout: () => ({ name: "Wolf", nodes: [
       { kind: "mesh", name: "Body", mesh: "wolf/body" },
       { kind: "mesh", name: "Head", mesh: "wolf/head" },
+    ] }),
+  },
+  "af-material-board": {
+    description: "AETHERFORGE AF-MAT-01 board: the twelve canonical PBR materials (M01-M12) as bevelled tiles with a raised panel and a boss on one 2K atlas, with an emissive mask for the M07, M09 and M11 veins; a lookdev reference, not a game prop.",
+    class: "hero",
+    mapping: "atlas",
+    mapSize: 2048,
+    build: buildMaterialBoard,
+    material: afMaterial,
+    layout: () => ({ name: "AfMaterialBoard", nodes: [{ kind: "mesh", name: "Board", mesh: "af-material-board/board" }] }),
+  },
+  "af-vault-chest": {
+    description: "AETHERFORGE AF-PRP-01A Mechanical Vault Chest: forged obsidian body and bevelled lid framed in engraved champagne gold, a glowing energy conduit and sapphire lock gem (AF-MAT-01 M01, M03, M07, M11; emissive mask); prop, body + lid MeshParts (lid on its rear hinge), 4.2 x 3.0 x 2.8 studs, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildVaultChest,
+    material: afMaterial,
+    layout: () => ({ name: "VaultChest", nodes: [
+      { kind: "mesh", name: "Body", mesh: "af-vault-chest/body" },
+      { kind: "mesh", name: "Lid", mesh: "af-vault-chest/lid", pos: [0, 1.9, 1.4] },
     ] }),
   },
 };
@@ -775,7 +885,8 @@ export interface MeshAssetEntry {
   texelTarget: number;
   grid?: number;
   parts: Record<string, MeshPartEntry>;
-  maps: Record<MapName, MapEntry>;
+  /** The four SurfaceAppearance maps, plus an emissive mask (EmissiveMaskContent) when a material emits. */
+  maps: Record<MapName, MapEntry> & { emissive?: MapEntry };
   materialVariant?: { name: string; baseMaterial: string; studsPerTile: number; maps: Record<MapName, MapEntry> };
   qa: { grade: string; score: number; issues: FileIssue[] };
 }
@@ -840,7 +951,7 @@ function layoutInstances(name: HifiAssetName, parts: PartDef[]): Array<{ mesh: M
  * `writtenSize` is the size the maps were actually written at (default the asset's own): texel density is measured
  * there, so maps written smaller than the design size report the density a player will see.
  */
-export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" | "trim">, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName, Uint8Array>>, prefix: string, writtenSize = def.mapSize): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
+export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" | "trim">, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName | "emissive", Uint8Array>>, prefix: string, writtenSize = def.mapSize): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
   const issues: FileIssue[] = [];
   const cls = MESH_CLASSES[def.class];
   const at = writtenSize !== def.mapSize ? ` with maps at ${writtenSize} px (designed for ${def.mapSize})` : "";
@@ -923,6 +1034,16 @@ export function renderHifiAsset(name: HifiAssetName, opts: { mapSize?: number; p
     mapEntries[k] = e;
     files[file] = pngs[k];
   }
+  if (pngs.emissive) {
+    const file = `${name}/emissive.png`;
+    const e: MapEntry = { file, sha256: sha256(pngs.emissive), size: built.maps.size };
+    const was = old?.maps.emissive;
+    if (was?.id) {
+      if (was.recordedSha === e.sha256) { e.id = was.id; e.recordedSha = e.sha256; } else dropped.push("emissive");
+    }
+    files[file] = pngs.emissive;
+    (mapEntries as MeshAssetEntry["maps"]).emissive = e;
+  }
   let materialVariant: MeshAssetEntry["materialVariant"];
   if (built.tile && def.tile) {
     const tp = mapsToPng(built.tile);
@@ -977,9 +1098,9 @@ export function recordHifi(manifest: HifiManifest, name: string, ids: Record<str
       continue;
     }
     const tileKey = key.startsWith("tile-") ? (key.slice(5) as MapName) : undefined;
-    const mapKey = (tileKey ?? key) as MapName;
-    const map = tileKey ? next.materialVariant?.maps[mapKey] : next.maps[mapKey];
-    if (!map) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${MAP_NAMES.join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
+    const mapKey = (tileKey ?? key) as MapName | "emissive";
+    const map = tileKey ? next.materialVariant?.maps[mapKey as MapName] : next.maps[mapKey];
+    if (!map) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${Object.keys(next.maps).join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
     const bytes = read(map.file);
     if (!bytes || sha256(bytes) !== map.sha256) throw new Error(`${map.file} does not match the manifest (write it again, upload the new file, then record its id)`);
     map.id = id;

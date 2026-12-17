@@ -901,6 +901,11 @@ export interface SurfaceSample {
   metalness: number;
   /** Height in studs above the surface (detail that the normal map carries). */
   height: number;
+  /**
+   * Emission mask 0..1, the linear greyscale of SurfaceAppearance.EmissiveMaskContent. Only materials with lit
+   * veins or conduits set it; maps are written with an emissive file only when some texel emits.
+   */
+  emissive?: number;
 }
 export interface SampleCtx {
   mat: string;
@@ -922,6 +927,8 @@ export interface PbrMaps {
   normal: Uint8Array;
   roughness: Uint8Array;
   metalness: Uint8Array;
+  /** Linear greyscale emission mask, present only when a material emits. */
+  emissive?: Uint8Array;
 }
 
 interface BakeBuffers {
@@ -930,6 +937,9 @@ interface BakeBuffers {
   rough: Float32Array;
   metal: Float32Array;
   height: Float32Array;
+  emit: Float32Array;
+  /** Whether any texel emits (an emissive map is written only then). */
+  emits: boolean;
   /** Chart id + 1 for covered texels, 0 for empty. */
   chart: Int32Array;
   /** px per stud at each covered texel (for the height gradient). */
@@ -938,7 +948,7 @@ interface BakeBuffers {
 
 function newBuffers(size: number): BakeBuffers {
   const n = size * size;
-  return { size, color: new Float32Array(n * 3), rough: new Float32Array(n), metal: new Float32Array(n), height: new Float32Array(n), chart: new Int32Array(n), scale: new Float32Array(n) };
+  return { size, color: new Float32Array(n * 3), rough: new Float32Array(n), metal: new Float32Array(n), height: new Float32Array(n), emit: new Float32Array(n), emits: false, chart: new Int32Array(n), scale: new Float32Array(n) };
 }
 
 /** Writes a sample into texel i. */
@@ -949,6 +959,9 @@ function store(bf: BakeBuffers, i: number, s: SurfaceSample, chart: number, scal
   bf.rough[i] = s.roughness;
   bf.metal[i] = s.metalness;
   bf.height[i] = s.height;
+  const e = s.emissive ?? 0;
+  bf.emit[i] = e;
+  if (e > 0) bf.emits = true;
   bf.chart[i] = chart;
   bf.scale[i] = scale;
 }
@@ -998,11 +1011,12 @@ function finishMaps(bf: BakeBuffers, fill: number, wrap = false): PbrMaps {
       for (let c = 0; c < 3; c++) { bf.color[i * 3 + c] = bf.color[j * 3 + c]!; nrm[i * 3 + c] = nrm[j * 3 + c]!; }
       bf.rough[i] = bf.rough[j]!;
       bf.metal[i] = bf.metal[j]!;
+      bf.emit[i] = bf.emit[j]!;
       filled[i] = 2;
     }
     for (let k = 0; k < add2.length; k += 2) filled[add2[k]!] = 1;
   }
-  const out: PbrMaps = { size, color: new Uint8Array(n * 4), normal: new Uint8Array(n * 4), roughness: new Uint8Array(n), metalness: new Uint8Array(n) };
+  const out: PbrMaps = { size, color: new Uint8Array(n * 4), normal: new Uint8Array(n * 4), roughness: new Uint8Array(n), metalness: new Uint8Array(n), ...(bf.emits ? { emissive: new Uint8Array(n) } : {}) };
   const b8 = (v: number): number => Math.round(clamp01(v) * 255);
   for (let i = 0; i < n; i++) {
     if (!filled[i]) {
@@ -1021,6 +1035,7 @@ function finishMaps(bf: BakeBuffers, fill: number, wrap = false): PbrMaps {
     out.normal[i * 4 + 3] = 255;
     out.roughness[i] = b8(bf.rough[i]!);
     out.metalness[i] = b8(bf.metal[i]!);
+    if (out.emissive) out.emissive[i] = b8(bf.emit[i]!);
   }
   return out;
 }
@@ -1098,12 +1113,13 @@ export function bakeTile(row: string, studs: number, size: number, pattern: Patt
   return finishMaps(bf, 0, true);
 }
 
-export function mapsToPng(maps: PbrMaps): { color: Buffer; normal: Buffer; roughness: Buffer; metalness: Buffer } {
+export function mapsToPng(maps: PbrMaps): { color: Buffer; normal: Buffer; roughness: Buffer; metalness: Buffer; emissive?: Buffer } {
   return {
     color: encodePng(maps.size, maps.size, maps.color),
     normal: encodePng(maps.size, maps.size, maps.normal),
     roughness: encodePngGray(maps.size, maps.size, maps.roughness),
     metalness: encodePngGray(maps.size, maps.size, maps.metalness),
+    ...(maps.emissive ? { emissive: encodePngGray(maps.size, maps.size, maps.emissive) } : {}),
   };
 }
 
@@ -1565,10 +1581,17 @@ function mapLook(infos: Partial<Record<string, PngInfo>>, prefix: string, meshes
     const d = sample(nrm).map((i) => Math.hypot((nrm.rgba![i * 4]! - 128) / 127, (nrm.rgba![i * 4 + 1]! - 128) / 127));
     if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
   }
+  const emit = infos.emissive;
+  if (emit?.rgba && same(emit)) {
+    // An emissive mask is for veins, runes and conduits (AF-MAT-01): lit everywhere, the part reads as a lamp.
+    const idx = sample(emit);
+    const lit = idx.filter((i) => emit.rgba![i * 4]! > 127).length;
+    if (idx.length && lit / idx.length > 0.25) issues.push({ severity: "warning", code: "map-emissive-spill", file: `${prefix}emissive.png`, message: `${Math.round((lit / idx.length) * 100)}% of the surface is lit in the emissive mask; keep emission to veins, runes and conduits (a quarter of the surface at most) so the glow reads as detail.` });
+  }
   return issues;
 }
 
-export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness", Uint8Array>>, prefix: string, meshes: Mesh[] = []): FileIssue[] {
+export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" | "metalness" | "emissive", Uint8Array>>, prefix: string, meshes: Mesh[] = []): FileIssue[] {
   const issues: FileIssue[] = [];
   const infos: Partial<Record<string, PngInfo>> = {};
   for (const [k, buf] of Object.entries(maps)) {
@@ -1585,7 +1608,7 @@ export function checkMaps(maps: Partial<Record<"color" | "normal" | "roughness" 
     if (info.width !== info.height) issues.push({ severity: "error", code: "map-not-square", file, message: `${info.width}x${info.height} is not square` });
     if (!isPow2(info.width) || !isPow2(info.height)) issues.push({ severity: "error", code: "map-not-pow2", file, message: `${info.width}x${info.height} is not a power of two` });
     if (Math.max(info.width, info.height) > 4096) issues.push({ severity: "error", code: "map-too-large", file, message: "over 4096 px, Roblox's ceiling" });
-    if ((k === "roughness" || k === "metalness") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file, message: "roughness and metalness maps are 8-bit greyscale" });
+    if ((k === "roughness" || k === "metalness" || k === "emissive") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file, message: "roughness, metalness and emissive mask maps are 8-bit greyscale" });
     if (k === "normal" && info.rgba) {
       let r = 0, g = 0, bl = 0;
       const n = info.width * info.height;
@@ -1644,6 +1667,8 @@ export interface PreviewTextures {
   normal: Uint8Array;
   roughness: Uint8Array;
   metalness: Uint8Array;
+  /** Emissive mask: lit texels add their albedo on top of the lighting. */
+  emissive?: Uint8Array;
 }
 export const PREVIEW_VIEWS = [
   { name: "front", yaw: 0, pitch: 0 },
@@ -1741,6 +1766,7 @@ export function renderContactSheet(instances: PreviewInstance[], tex: PreviewTex
           const alb = sampleRgb(tex.color, u, v);
           const rough = sampleGrey(tex.roughness, u, v);
           const metal = sampleGrey(tex.metalness, u, v);
+          const glow = tex.emissive ? sampleGrey(tex.emissive, u, v) : 0;
           const diff = Math.max(0, dot(sn, light)) * 0.95 + Math.max(0, dot(sn, fill)) * 0.25 + 0.22 + Math.max(0, sn[1]) * 0.08;
           const h = norm(add(light, fwd));
           const shin = lerp(90, 4, rough);
@@ -1749,7 +1775,7 @@ export function renderContactSheet(instances: PreviewInstance[], tex: PreviewTex
           const col = alb.map((q) => {
             const d = q * diff * (1 - metal * 0.7);
             const s = spec * lerp(1, q * 1.4, metal);
-            return Math.round(clamp01(Math.pow(clamp01(d + s + rim), 1 / 1.1)) * 255);
+            return Math.round(clamp01(Math.pow(clamp01(d + s + rim + q * glow * 1.2), 1 / 1.1)) * 255);
           });
           img.set([col[0]!, col[1]!, col[2]!, 255], ((oy + y) * W + ox + x) * 4);
         }
