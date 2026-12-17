@@ -6,6 +6,19 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **AETHERFORGE sword sweep, blade-contact hit and ultimate impact** ([ADR-052](docs/adr/ADR-052-af-vfx-sword-sweep-blade-hit-and-ultimate-impact.md)):
+  - **`sword-sweep`:** a new animation generator. It is a horizontal chest-height sweep with `TrailOn` at 0.14 s,
+    `Hit` at 0.24 s and `TrailOff` at 0.3 s, and the blade stays level through the swing.
+  - **`blade-hit`:** a new preset for the moment a sword connects. Its layers sit 2.8 studs up the blade.
+  - **Sword `Hit` marker:** sword graphs now play `blade-hit` on `RightGripAttachment`, not `hit-spark` on the hand,
+    which landed about 3 studs behind the contact.
+  - **`weapon-trail` `aether` variant:** cyan to sapphire with a violet wake and gold sparks; `sword-sweep` plays it.
+  - **`ultimate-impact`:** a new preset. A converging column charges for 0.35 s, then a white core detonates under a
+    vertical lance. A generated `dome` mesh and the ground rings race out at 0.42 s, with basalt and crystal debris
+    and gold sparks. The ground cracks cool to obsidian over 3.5 s, and smoke and embers follow at 0.8 s. A
+    VfxPlayer snippet shows how to place it on sloped ground with a raycast.
+  - **Not yet checked:** none of this has been checked in Studio.
+
 - **Blender review fills a one-view sheet**: `scripts/blender-review.py` laid a single view out on a two-column
   sheet, leaving half the image black. The sheet now has at most as many columns as frames.
 

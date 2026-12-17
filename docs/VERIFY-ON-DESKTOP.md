@@ -266,6 +266,21 @@ format (`.model.json` or Luau builder) used.
     swing. Hold `cast` so `charge-up` plays on the hand: streaks converge on a white core inside a halo, and the ring
     must not cover the face. Play `burn` on the `HumanoidRootPart`: the tongues wrap the torso, hips and arms with dark
     smoke above, and the head stays visible. Repeat `burn` and `charge-up` on the low tier.
+22. AETHERFORGE sweep (ADR-052): build a graph with `actions: ["sword-sweep"]` and
+    `vfx_build bundle=["weapon-trail:aether", "blade-hit"] write=true`, give the character a sword Tool and play the
+    sweep. Expected: the blade swings level at chest height from front-left to far right; the aether trail (cyan body,
+    white edge, violet wake) leaves the fist along the blade; at contact `blade-hit` flashes on the blade about 2.8
+    studs from the fist, not at the hand. Record the grip's real orientation (does +Y run up the blade?), and repeat
+    with `sword-slash` (its `Hit` now plays `blade-hit` too).
+23. `vfx_build mode="textures" write=true`, import `dome.obj` and `shock-ring.obj`, record both ids
+    (`vfx_build mode="textures" mesh="dome" asset="rbxassetid://<id>" write=true`), then
+    `vfx_build preset="ultimate-impact" write=true` and play it on flat ground. Expected: the column narrows onto the
+    spot for 0.35 s without hiding the character; the core detonates under a vertical lance; the dome rises from the
+    ground (not half buried: Roblox may re-centre an uploaded mesh on its bounds) and the rings race out at 0.42 s;
+    the cracks hold and cool to dark; smoke and gold embers follow. Record the frame rate on a phone or the low tier,
+    whether the gold reads as gold under bloom, and the shake.
+24. Use the `groundImpact` snippet in `references/vfxplayer-runtime.md` on a slope: the dome and cracks should lie on
+    the slope's surface.
 
 ## 15. GUI icons and the icon atlas
 
@@ -504,7 +519,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
-| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4); AETHERFORGE Batch B: 14.22-14.24 |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `pack` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |

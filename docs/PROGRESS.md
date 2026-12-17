@@ -286,6 +286,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `art-director` agent (read-only, rubric, PASS / REVISE / REJECT); replaced by the critics and judge of Phase 22
 - [x] Blender lookdev review scripts; Blender end-to-end mesh-pipeline test runs where Blender is installed
 - [ ] Studio look of the reworked wolf, chest metal, templates and VFX presets (VERIFY steps 14 and 25)
+- [x] AETHERFORGE Batch B: `sword-sweep`, `blade-hit` on the blade, `weapon-trail:aether`, `ultimate-impact` and the
+  `dome` mesh, grade A, external rubric reviews PASS (ADR-052, `tests/af-vfx.test.ts`)
+- [ ] AETHERFORGE Batch B checked in Studio (VERIFY steps 14.22 to 14.24)
 
 ## Phase 21: generated meshes tested in Blender (ADR-040)
 
@@ -552,3 +555,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   paths present, the five Luau tools, `blender-review --vfx all` (28 views, 5.7 s), the mesh tests (4/4) and an
   idempotent setup (0.58 s). Next 3D phase: `docs/superpowers/plans/2026-12-17-3d-modeling-next-phase.md`. Studio
   look: VERIFY steps 14.20 and 14.21.
+- 2026-12-17: AETHERFORGE Batch B (ADR-052). `sword-sweep` (38 generators), `blade-hit` and the sword `Hit` marker on
+  the blade, the `weapon-trail` `aether` variant, `ultimate-impact` and the `dome` mesh (65 presets, 8 meshes); all
+  grade A, `tests/af-vfx.test.ts`. Two rounds of external critics using the `vfx-critic` rubric on offline frames:
+  every preset PASS in round 2, `ultimate-impact` borderline (1.50). Studio look: VERIFY steps 14.22 to 14.24.
