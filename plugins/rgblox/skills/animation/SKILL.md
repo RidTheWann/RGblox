@@ -1,6 +1,6 @@
 ---
 name: animation
-description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox: 37 procedural R15/R6 clips in smooth, snappy or weighty timing (locomotion, crouch, swim, sit, strafes and backpedal, roll, dash, punches, combos, kicks, sword, slaps, spin attack, ground slam, spellcasting, reactions, death, emotes, pets) in 9 packs, custom keyframe clips with markers, upper-body layering, an AnimGraph state machine (speed blend space, directional strafes for shift-lock cameras, crouch, swim, sit, marker VFX and sounds), IK (foot planting, head look-at, hand reach) and a 15-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk, run or strafe cycles, emotes, an animation state machine, animation markers, or IK. Not for particle effects (`rgblox:vfx`), sounds (`rgblox:sfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading or publishing animations, which the owner does by hand in Studio.
+description: Author character animations with `anim_build`, an engine-style animation toolset for Roblox: 38 procedural R15/R6 clips in smooth, snappy or weighty timing (locomotion, crouch, swim, sit, strafes and backpedal, roll, dash, punches, combos, kicks, sword, slaps, spin attack, ground slam, spellcasting, reactions, death, emotes, pets) in 9 packs, custom keyframe clips with markers, upper-body layering, an AnimGraph state machine (speed blend space, directional strafes for shift-lock cameras, crouch, swim, sit, marker VFX and sounds), IK (foot planting, head look-at, hand reach) and a 15-rule Anim QA. Use when the user wants character animations, attack or combo clips, walk, run or strafe cycles, emotes, an animation state machine, animation markers, or IK. Not for particle effects (`rgblox:vfx`), sounds (`rgblox:sfx`), static 3D models (`rgblox:modeling-3d`), Roblox's paid AI `generate_animation` (`rgblox:assets`), or uploading or publishing animations, which the owner does by hand in Studio.
 allowed-tools: mcp__plugin_rgblox_rgblox__anim_build mcp__plugin_rgblox_rgblox__project_inspect Read Glob
 ---
 
@@ -31,8 +31,9 @@ static runtimes that play them. It works like an engine animation toolset:
    `Animate` script) and the `AnimGraph` runtime (`references/animgraph-runtime.md`).
 6. Optional `mode: "ik"` (`ik: { footPlant, lookAt: "camera" | "none", lookWeight }`) for foot planting and head
    look-at on R15.
-7. Marker VFX: the graph maps markers to `vfx_build` presets (`Hit` -> `hit-spark@RightHand`, `TrailOn` ->
-   `weapon-trail@RightGripAttachment`, so the blade follows the grip, `TrailOff` -> `stop:weapon-trail`). Build them with `vfx_build bundle=[...] write=true`
+7. Marker VFX: the graph maps markers to `vfx_build` presets (`Hit` -> `hit-spark@RightHand`, or `blade-hit@RightGripAttachment`
+   on the blade for sword clips, `TrailOn` -> `weapon-trail@RightGripAttachment`, so the blade follows the grip, `TrailOff` ->
+   `stop:weapon-trail`; `sword-sweep` uses the `weapon-trail-aether` variant). Build them with `vfx_build bundle=[...] write=true`
    (the graph reply lists `vfx_needed`). `graph: { sfx: true }` also adds sound markers (`Footstep` -> `sfx:footstep`
    by floor material, `Hit` -> `sfx:punch-hit@RightHand`...) played through SfxPlayer (`rgblox:sfx`).
 8. Publishing is manual: in Studio, right-click each KeyframeSequence > Save to Roblox, then paste the ids into

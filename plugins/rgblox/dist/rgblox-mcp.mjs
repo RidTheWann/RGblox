@@ -59460,6 +59460,7 @@ var ANIM_GENERATORS = {
   punch: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Right cross from guard: coil, hip-driven strike, overshoot, recovery." },
   "combo-3": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit1", "Hit2", "Hit3"], description: "Jab, cross, uppercut with one marker per hit (montage sections)." },
   "sword-slash": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "One-handed overhead diagonal slash with trail markers for weapon VFX." },
+  "sword-sweep": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "Continuous horizontal sword sweep from a coil (AF-VFX-01 timing): release, chest-height sweep, follow-through contact, recovery to a low guard." },
   slap: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Big open-hand wind-up and horizontal slap across the body." },
   throw: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Release"], description: "Overhand throw with step, torso drive and release marker." },
   grab: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Grab"], description: "Lunge, two-hand reach (Grab marker), pull to chest; ends in hold." },
@@ -59714,6 +59715,20 @@ function swordSlash(t) {
       1.2
     ).map((b, i) => i === 0 ? { ...b, markers: ["TrailOn"] } : i === 2 ? { ...b, markers: ["TrailOff"] } : b),
     { dur: t.r * 1.2, poses: ready, ease: t.settle, ground: true }
+  ]);
+}
+function swordSweep(t) {
+  const k = (t.a + t.s + t.f + t.r) / 0.84;
+  const ready = merge2(RELAX2, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
+  const stance = { "upperLeg.L": rot(20), "lowerLeg.L": rot(-22), "upperLeg.R": rot(-8), "lowerLeg.R": rot(-16) };
+  return fromBeats([
+    { dur: 0, poses: merge2(ready, stance, { chest: rot(4, 38), root: { rot: [0, 14, 0] }, head: rot(0, -24), "upperArm.R": rot(48, 0, -38), "lowerArm.R": rot(40), "hand.R": rot(-84), "upperArm.L": rot(42, 0, -38), "lowerArm.L": rot(80) }), ease: t.into, ground: true },
+    { dur: 0.14 * k, poses: merge2(ready, stance, { chest: rot(0, 14), root: { rot: [0, 6, 0] }, head: rot(0, -10), "upperArm.R": rot(60, 0, -30), "lowerArm.R": rot(20), "hand.R": rot(-78), "upperArm.L": rot(40, 0, -30), "lowerArm.L": rot(60) }), ease: t.into, markers: ["TrailOn"], ground: true },
+    { dur: 0.06 * k, poses: merge2(ready, stance, { chest: rot(-4, -24), root: { rot: [0, -10, 0] }, head: rot(-4, 10), "upperArm.R": rot(64, 0, 30), "lowerArm.R": rot(8), "hand.R": rot(-72), "upperArm.L": rot(34, 0, -36), "lowerArm.L": rot(40) }), ease: ["Linear", "In"], ground: true },
+    { dur: 0.04 * k, poses: merge2(ready, stance, { chest: rot(-6, -48), root: { rot: [0, -18, 0] }, head: rot(-4, 20), "upperArm.R": rot(36, 0, 70), "lowerArm.R": rot(6), "hand.R": rot(-72), "upperArm.L": rot(30, 0, -48), "lowerArm.L": rot(24) }), ease: ["Linear", "In"], markers: ["Hit"], ground: true },
+    { dur: 0.06 * k, poses: merge2(ready, stance, { chest: rot(-6, -56), root: { rot: [0, -21, 0] }, head: rot(-4, 22), "upperArm.R": rot(0, 0, 86), "lowerArm.R": rot(10), "hand.R": rot(-78), "upperArm.L": rot(28, 0, -50), "lowerArm.L": rot(26) }), ease: t.out, markers: ["TrailOff"], ground: true },
+    { dur: 0.25 * k, poses: merge2(ready, stance, { chest: rot(-2, -30), root: { rot: [0, -12, 0] }, head: rot(-2, 14), "upperArm.R": rot(-20, 0, 78), "lowerArm.R": rot(30), "hand.R": rot(-84), "upperArm.L": rot(32, 0, -36), "lowerArm.L": rot(40) }), ease: t.settle, ground: true },
+    { dur: 0.4 * k, poses: merge2(ready, pair("upperLeg", 14), pair("lowerLeg", -26), { chest: rot(8, -10), root: { rot: [0, -4, 0] }, "upperArm.R": rot(-4, 0, 2), "lowerArm.R": rot(45), "hand.R": rot(-84), "upperArm.L": rot(34, 0, -16), "lowerArm.L": rot(52) }), ease: t.recover, ground: true }
   ]);
 }
 function slap(t) {
@@ -60270,6 +60285,7 @@ var IMPL = {
   punch,
   "combo-3": combo3,
   "sword-slash": swordSlash,
+  "sword-sweep": swordSweep,
   slap,
   throw: throwClip,
   grab,
@@ -60471,7 +60487,8 @@ function defaultMarkers(gens, rig) {
   if (gens.has("land") || gens.has("roll")) out2.Land = `footstep-dust@${p.leftFoot}`;
   if (gens.has("jump")) out2.Launch = `footstep-dust@${p.leftFoot}`;
   if (gens.has("slap")) out2.Hit = `slap-impact@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out2.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("punch")) out2.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("sword-slash") || gens.has("sword-sweep")) out2.Hit = "blade-hit@RightGripAttachment";
   else if (gens.has("kick")) out2.Hit = `hit-spark@${p.rightFoot}`;
   else if (gens.has("spin-attack")) out2.Hit = `slash-arc@${p.torso}`;
   if (gens.has("ground-slam")) out2.Slam = `impact-shockwave@${p.leftFoot}`;
@@ -60488,6 +60505,9 @@ function defaultMarkers(gens, rig) {
   if (gens.has("sword-slash")) {
     out2.TrailOn = "weapon-trail@RightGripAttachment";
     out2.TrailOff = "stop:weapon-trail";
+  } else if (gens.has("sword-sweep")) {
+    out2.TrailOn = "weapon-trail-aether@RightGripAttachment";
+    out2.TrailOff = "stop:weapon-trail-aether";
   }
   if (gens.has("knockdown") || gens.has("death")) out2.Ground = `footstep-dust@${p.torso}`;
   if (gens.has("cheer") || gens.has("victory")) out2.Peak = `confetti@${p.torso}`;
@@ -60500,10 +60520,10 @@ function soundMarkers(gens, rig) {
   if (gens.has("jump")) out2.Launch = "sfx:jump";
   if (gens.has("land") || gens.has("roll")) out2.Land = "sfx:land";
   if (gens.has("slap")) out2.Hit = `sfx:slap@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out2.Hit = `sfx:punch-hit@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash") || gens.has("sword-sweep")) out2.Hit = `sfx:punch-hit@${p.rightHand}`;
   else if (gens.has("kick")) out2.Hit = `sfx:punch-hit@${p.rightFoot}`;
   else if (gens.has("spin-attack")) out2.Hit = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("sword-slash")) out2.TrailOn = `sfx:sword-slash@${p.rightHand}`;
+  if (gens.has("sword-slash") || gens.has("sword-sweep")) out2.TrailOn = `sfx:sword-slash@${p.rightHand}`;
   if (gens.has("combo-3")) {
     out2.Hit1 = `sfx:punch-hit@${p.leftHand}`;
     out2.Hit2 = `sfx:punch-hit@${p.rightHand}`;
@@ -61136,6 +61156,38 @@ var VFX_PRESETS = {
       { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }
     ]
   },
+  "blade-hit": (() => {
+    const tip = [0, 2.8, 0];
+    return {
+      family: "combat",
+      description: "Blade contact (AF-VFX-01): a white-cyan four-point star and flash, angular crystal shards and gold needle sparks at the blade's contact point, a camera-facing ring, then the arc fracturing into drifting shards with dark-violet smoke wisps and gold motes rising as it decays. Play it on RightGripAttachment at the Hit marker: it sits 2.8 studs along the grip's +Y, on the blade, not at the fist.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.2,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        { ...FLASH("Flash", [[0, "accent"], [0.35, "primary"], [1, "secondary"]], 3.2, 0.1), offset: tip },
+        GLINTS("Star", 1, 3.6, { offset: tip, speed: [0, 0], lifetime: [0.12, 0.16], rotSpeed: [0, 0], zOffset: 0.6 }),
+        { ...RING("Ring", "primary", 0.4, 3.8, 0.18, false), offset: tip },
+        { name: "Shards", generated: "shard", burst: 10, rate: 0, offset: tip, lifetime: [0.3, 0.5], speed: [8, 14], spread: [180, 180], drag: 4, size: [[0, 0.7], [0.5, 0.5], [1, 0.2]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        STREAKS("Sparks", 12, [22, 34], { offset: tip, lifetime: [0.15, 0.3], size: [[0, 0.42], [1, 0]], squash: [[0, -2.4], [1, -0.6]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        { name: "Fracture", generated: "shard", burst: 10, rate: 0, offset: [0, 2.1, 0], lifetime: [0.5, 0.8], speed: [1.5, 4], spread: [180, 180], drag: 2, size: [[0, 0.55], [0.6, 0.4], [1, 0]], rotation: [0, 360], rotSpeed: [-120, 120], color: [[0, "accent"], [0.15, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        { name: "Wisps", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, 2.4, 0], lifetime: [0.5, 0.8], speed: [1, 2.5], spread: [180, 180], drag: 2, size: [[0, 0.8], [1, 2.2]], transparency: [[0, 1], [0.2, 0.45], [1, 1]], rotation: [0, 360], color: "#4a2f7a", texture: "smoke", lightEmission: 0.15, lightInfluence: 0.3, zOffset: -0.5 },
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: tip, lifetime: [0.6, 0.9], speed: [0.5, 1.5], spread: [180, 180], drag: 2, acceleration: [0, 2.5, 0], size: [[0, 0], [0.25, 0.24], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: tip }],
+      timeline: [
+        { t: 0, type: "sound", cue: "hit-heavy", volume: 0.8 },
+        ...burstAll(["Flash", "Star", "Ring", "Shards", "Sparks"]),
+        { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.15, frequency: 22, minQuality: "medium" },
+        { t: 0.06, type: "burst", target: "Fracture" },
+        { t: 0.06, type: "burst", target: "Wisps" },
+        { t: 0.31, type: "burst", target: "Motes" },
+        { t: 0.45, type: "burst", target: "Motes", count: 4 }
+      ]
+    };
+  })(),
   "slap-impact": {
     family: "combat",
     description: "Cartoon slap: a flash, anime impact lines shooting out, a star burst with a smaller echo, a white ring, pink puffs a beat later, a light pop and a small camera shake.",
@@ -61413,6 +61465,81 @@ var VFX_PRESETS = {
       { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }
     ]
   },
+  "ultimate-impact": (() => {
+    const hit = 0.35;
+    const peak = 0.42;
+    const core = [0, 1.5, 0];
+    return {
+      family: "combat",
+      description: "Ultimate impact (about 3.9 s), eight layers: a violet-to-cyan implosion column narrowing onto the ground for 0.35 s, then the column flaring into a vertical light lance over a white-cyan detonation core, light and shake; at 0.42 s the core grows into a sapphire-violet shock dome while a flat cyan ground ring (with an echo) and an 18-degree violet ring race out, basalt chunks and cyan crystal shards launched in a cone, restrained gold needle sparks; a star of glowing ground cracks that holds for 2 s and cools to obsidian; from 0.8 s dark ground-rolling smoke and rising gold embers. Play it on the ground (at a raycast CFrame on slopes). The dome and tilted ring are generated meshes: until their OBJ files are recorded the build keeps the particles only.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 3.9,
+      size: [12, 12, 12],
+      cullDistance: 800,
+      // Low tier halves the debris, sparks and smoke; single bursts (core, primary ring, crater) never drop below one.
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        // L1 implosion column: a vertical beam narrowing from 6 to 0.4 studs, and energy streaks drawn in from 6 studs out.
+        { name: "Column", type: "beam", from: [0, 16, 0], to: [0, 0.2, 0], width: [6, 6], segments: 2, transparency: [[0, 1], [0.3, 0.25], [0.7, 0.1], [1, 1]], color: [[0, "#8b2ef5"], [0.45, "#8b2ef5"], [0.75, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+        { name: "Inflow", generated: "dot", rate: 110, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", offset: [0, 5, 0], lifetime: [0.24, 0.25], speed: [24, 24], size: [[0, 0.9], [1, 0.15]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "#8b2ef5"], [0.6, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, enabled: true },
+        // L2 detonation core: a white flash from 0.5 to 9 studs in 0.18 s that keeps growing into the dome's glow
+        // (cyan, sapphire, then violet to 26 studs), so the dome reads even before its mesh is recorded. The column's
+        // beam flares into the vertical lance (timeline).
+        { ...FLASH("Core", [[0, "accent"], [0.3, "accent"], [0.45, "primary"], [0.7, "#2456e0"], [1, "#8b2ef5"]], 9, 0.5), lifetime: [0.5, 0.5], offset: core, size: [[0, 0.5], [0.12, 6], [0.36, 9], [0.6, 18], [1, 26]], transparency: [[0, 0], [0.36, 0.1], [0.6, 0.45], [1, 1]] },
+        // L3 shock dome: a generated hemisphere mesh, over the core's growing glow.
+        { name: "Dome", type: "mesh", mesh: "dome", meshSize: [2, 2, 2], color: "#3d4be8", brightness: 1.4, transparency: 1 },
+        // L4 shock rings: the primary flat ring skimming the ground, and an 18-degree tilted counter-ring.
+        { ...RING("Ring", "accent", 3, 34, 0.48), offset: [0, 0.15, 0], color: [[0, "accent"], [0.15, "primary"], [0.5, "#2456e0"], [1, "secondary"]], transparency: [[0, 0], [0.4, 0.2], [1, 1]] },
+        { name: "Tilt", type: "mesh", mesh: "shock-ring", angles: [18, 0, 0], offset: [0, 1, 0], meshSize: [3, 0.6, 3], color: "#8b2ef5", brightness: 2, transparency: 1 },
+        // L5 debris: dark basalt chunks and cyan crystal shards launched in a cone, falling hard.
+        { name: "Basalt", generated: "shard", burst: 14, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.65, 1.1], speed: [22, 36], spread: [40, 40], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.8], [0.6, 1.2], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#3a4a66"], [0.25, "#232a36"], [1, "#161a22"]], texture: "ember", lightEmission: 0, lightInfluence: 1 },
+        { name: "Crystals", generated: "shard", burst: 12, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.65, 1], speed: [25, 40], spread: [45, 45], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.6], [0.6, 1.1], [1, 0.4]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        // L6 restrained gold needle sparks cutting through the dome.
+        STREAKS("Sparks", 18, [55, 85], { offset: core, lifetime: [0.35, 0.65], size: [[0, 0.9], [0.5, 0.5], [1, 0.05]], squash: [[0, -2], [1, -1]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        // L7 runic crater: seven jagged cyan cracks flat on the ground at random angles, popping in over 0.06 s, holding 2 s and cooling
+        // through sapphire to obsidian as they fade over 1.4 s.
+        { name: "Cracks", generated: "bolt", burst: 7, rate: 0, offset: [0, 0.08, 0], direction: "Top", lifetime: [3.5, 3.5], speed: [0.01, 0.01], size: 20, rotation: [0, 360], orientation: "VelocityPerpendicular", transparency: [[0, 1], [0.017, 0.05], [0.6, 0.15], [1, 1]], color: [[0, "accent"], [0.05, "primary"], [0.3, "#2456e0"], [0.6, "#2a1a5c"], [1, "#0b0e11"]], texture: "spark", lightEmission: 1, zOffset: 0.1 },
+        // L8 dark smoke rolling low along the ground, and gold embers drifting up.
+        { name: "Smoke", generated: "smoke-puff", burst: 14, rate: 0, offset: [0, 0.8, 0], direction: "Top", lifetime: [1.2, 2.4], speed: [7, 13], spread: [82, 82], drag: 3.5, acceleration: [0, 1, 0], size: [[0, 4], [0.4, 9], [1, 11.5]], transparency: [[0, 1], [0.1, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#0e1117"], [1, "#2a213f"]], texture: "smoke-dense", lightEmission: 0, lightInfluence: 0.6, zOffset: -1 },
+        { name: "Embers", generated: "dot", burst: 24, rate: 0, offset: [0, 1, 0], lifetime: [1.2, 2], speed: [2, 7], spread: [70, 70], direction: "Top", drag: 1.2, acceleration: [0, 3, 0], size: [[0, 0.45], [0.6, 0.3], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Blast", color: "primary", brightness: 0, range: 36, offset: [0, 3, 0], shadows: false }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh", volume: 0.6 },
+        { t: 0, type: "tween", target: "Column", prop: "Width0", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        { t: 0, type: "tween", target: "Column", prop: "Width1", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        // The narrowed column flares into the vertical light lance, then goes out.
+        { t: hit, type: "tween", target: "Column", prop: "Width0", to: 3.4, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit, type: "tween", target: "Column", prop: "Width1", to: 1.2, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width0", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width1", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.18, type: "disable", target: "Column" },
+        { t: hit, type: "disable", target: "Inflow" },
+        { t: hit, type: "sound", cue: "explosion" },
+        { t: hit, type: "burst", target: "Core" },
+        { t: hit, type: "burst", target: "Cracks" },
+        { t: hit, type: "flash", target: "Blast", brightness: 4, duration: 0.45 },
+        { t: hit, type: "shake", magnitude: 1.4, duration: 0.5, frequency: 16 },
+        { t: peak, type: "burst", target: "Ring" },
+        { t: peak, type: "burst", target: "Basalt" },
+        { t: peak, type: "burst", target: "Crystals" },
+        { t: peak, type: "burst", target: "Sparks" },
+        { t: peak + 0.1, type: "burst", target: "Ring" },
+        { t: peak, type: "tween", target: "Dome", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Dome", prop: "Transparency", to: 0.15, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Dome", prop: "Scale", to: 13, duration: 0.42, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.12, type: "tween", target: "Dome", prop: "Transparency", to: 1, duration: 0.3, easing: "Quad", direction: "In" },
+        { t: peak, type: "tween", target: "Tilt", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Tilt", prop: "Transparency", to: 0.1, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Tilt", prop: "Scale", to: 11, duration: 0.48, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.15, type: "tween", target: "Tilt", prop: "Transparency", to: 1, duration: 0.33, easing: "Quad", direction: "In" },
+        { t: 0.8, type: "burst", target: "Smoke" },
+        { t: 0.8, type: "burst", target: "Embers" },
+        { t: 1.1, type: "burst", target: "Embers", count: 10 }
+      ]
+    };
+  })(),
   "muzzle-flash": {
     family: "combat",
     description: "Gun muzzle flash: a forward flash with a four-point star and a stretched flame cone, a spark cone, a smoke ring pushed out a beat later, a smoke wisp and a 60 ms light.",
@@ -62426,7 +62553,18 @@ var VFX_PRESETS = {
     timeline: [
       { t: 0, type: "burst", target: "Sparks", count: 10 },
       { t: 0, type: "flash", target: "Glint", brightness: 1.5, duration: 0.18 }
-    ]
+    ],
+    variants: {
+      aether: {
+        description: "AETHERFORGE blade (AF-VFX-01): an electric-cyan crescent over deep sapphire, its glow fading to arcane violet, a violet wake lingering behind it, and champagne-gold sparks off the tip. Pairs with blade-hit at Hit.",
+        palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+        emitters: [
+          { name: "Glow", color: [[0, "primary"], [1, "#8b2ef5"]] },
+          { name: "Sparks", color: [[0, "#fff6d6"], [1, "#d4b26f"]] },
+          { name: "Wake", type: "trail", from: [0, 1.1, 0], to: [0, 2.9, 0], trailLifetime: 0.42, minLength: 0.05, widthScale: [[0, 1], [1, 0.5]], transparency: [[0, 0.5], [0.6, 0.75], [1, 1]], color: [[0, "#5a2bc7"], [1, "#2a213f"]], lightEmission: 0.3, lightInfluence: 0, faceCamera: false, enabled: true }
+        ]
+      }
+    }
   },
   "charge-up": {
     family: "magic",
@@ -64202,6 +64340,40 @@ var GEN_MESHES = {
           },
           0.12
         );
+      }
+      return m;
+    }
+  },
+  dome: {
+    description: "A hemisphere 1 stud across standing on the origin (480 triangles, both windings): an expanding shock dome over a ground impact when its Scale is tweened. U runs around, V from the rim (0) to the crown (1).",
+    origin: "bottom",
+    build: () => {
+      const m = empty();
+      const seg = 20;
+      const rings = 6;
+      for (const side of [1, -1]) {
+        const base = m.positions.length;
+        for (let r = 0; r <= rings; r++) {
+          const phi = r / rings * (Math.PI / 2);
+          for (let i = 0; i <= seg; i++) {
+            const th = i / seg * Math.PI * 2;
+            const n2 = [Math.cos(phi) * Math.cos(th), Math.sin(phi), Math.cos(phi) * Math.sin(th)];
+            m.positions.push(mul4(n2, 0.5));
+            m.normals.push(mul4(n2, side));
+            m.uvs.push([i / seg, r / rings]);
+          }
+        }
+        for (let r = 0; r < rings; r++) {
+          for (let i = 0; i < seg; i++) {
+            const a = base + r * (seg + 1) + i;
+            const b = a + seg + 1;
+            const quad = [
+              [a, b, a + 1],
+              [a + 1, b, b + 1]
+            ];
+            for (const [x, y, z2] of quad) m.triangles.push(side === 1 ? [x, y, z2] : [x, z2, y]);
+          }
+        }
       }
       return m;
     }
@@ -70725,7 +70897,7 @@ function registerTools(server, ctx) {
   reg(
     "anim_build",
     {
-      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      description: "Build character animations like an engine animation toolset: 38 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       inputSchema: animBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
@@ -70734,7 +70906,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 65 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 8 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

@@ -35,6 +35,38 @@ hitEvent.OnClientEvent:Connect(function(position: Vector3, heavy: boolean)
 end)
 ```
 
+## Ground impact on a slope
+
+Ground effects such as `ultimate-impact` grow up the target's Y axis. On uneven ground, raycast down and play the
+effect at a CFrame whose up vector is the surface normal; with no hit, fall back to the point itself.
+
+```luau
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local runtime = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RGblox")
+local VfxPlayer = require(runtime:WaitForChild("VfxPlayer") :: ModuleScript) :: any
+
+local function groundImpact(point: Vector3, ignore: { Instance })
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(point + Vector3.new(0, 4, 0), Vector3.new(0, -24, 0), params)
+	if not hit then
+		return VfxPlayer.play("ultimate-impact", point)
+	end
+	local up = hit.Normal
+	local right = up:Cross(Vector3.zAxis)
+	if right.Magnitude < 1e-3 then
+		right = up:Cross(Vector3.xAxis)
+	end
+	right = right.Unit
+	return VfxPlayer.play("ultimate-impact", CFrame.fromMatrix(hit.Position, right, up))
+end
+
+return groundImpact
+```
+
 ## Looping aura with a handle
 
 ```luau

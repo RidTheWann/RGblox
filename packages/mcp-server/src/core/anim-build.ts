@@ -194,7 +194,9 @@ function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, st
   if (gens.has("jump")) out.Launch = `footstep-dust@${p.leftFoot}`;
   // One spec per marker name: when several attacks share Hit, the first match below places its effect.
   if (gens.has("slap")) out.Hit = `slap-impact@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("punch")) out.Hit = `hit-spark@${p.rightHand}`;
+  // A sword's contact is on the blade, not the fist: blade-hit sits 2.8 studs along the grip's +Y (ADR-052).
+  else if (gens.has("sword-slash") || gens.has("sword-sweep")) out.Hit = "blade-hit@RightGripAttachment";
   else if (gens.has("kick")) out.Hit = `hit-spark@${p.rightFoot}`;
   else if (gens.has("spin-attack")) out.Hit = `slash-arc@${p.torso}`;
   if (gens.has("ground-slam")) out.Slam = `impact-shockwave@${p.leftFoot}`;
@@ -213,6 +215,10 @@ function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, st
     // the grip's +Y points the way a held blade leaves the fist (R15 and R6 hands carry RightGripAttachment).
     out.TrailOn = "weapon-trail@RightGripAttachment";
     out.TrailOff = "stop:weapon-trail";
+  } else if (gens.has("sword-sweep")) {
+    // The AF-VFX-01 sweep wears the aether look of the trail (template WeaponTrailAether).
+    out.TrailOn = "weapon-trail-aether@RightGripAttachment";
+    out.TrailOff = "stop:weapon-trail-aether";
   }
   if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;
   if (gens.has("cheer") || gens.has("victory")) out.Peak = `confetti@${p.torso}`;
@@ -227,10 +233,10 @@ function soundMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, stri
   if (gens.has("jump")) out.Launch = "sfx:jump";
   if (gens.has("land") || gens.has("roll")) out.Land = "sfx:land";
   if (gens.has("slap")) out.Hit = `sfx:slap@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `sfx:punch-hit@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash") || gens.has("sword-sweep")) out.Hit = `sfx:punch-hit@${p.rightHand}`;
   else if (gens.has("kick")) out.Hit = `sfx:punch-hit@${p.rightFoot}`;
   else if (gens.has("spin-attack")) out.Hit = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("sword-slash")) out.TrailOn = `sfx:sword-slash@${p.rightHand}`;
+  if (gens.has("sword-slash") || gens.has("sword-sweep")) out.TrailOn = `sfx:sword-slash@${p.rightHand}`;
   if (gens.has("combo-3")) {
     out.Hit1 = `sfx:punch-hit@${p.leftHand}`;
     out.Hit2 = `sfx:punch-hit@${p.rightHand}`;

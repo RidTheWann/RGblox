@@ -244,7 +244,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 63);
+    assert.equal(VFX_PRESET_NAMES.length, 65);
     assert.equal(Object.keys(AURA_VARIANTS).length, 17);
   });
 
@@ -720,7 +720,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await animBuild(ctx, { mode: "presets" })), /37 generators, 9 packs, 3 styles, 13 QA rules/);
+      assert.match(text(await animBuild(ctx, { mode: "presets" })), /38 generators, 9 packs, 3 styles, 13 QA rules/);
       const dry = await animBuild(ctx, { generator: "punch", style: "snappy" });
       assert.match(text(dry), /Dry run animation Punch \(model\.json\): 1 clip\(s\), lowest QA 100\/100/);
       assert.ok(!existsSync(join(dir, "src/shared/Animations")));
@@ -748,7 +748,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /63 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /65 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
       const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
       assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
       assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
@@ -1000,7 +1000,7 @@ describe("vfx meshes (ADR-032)", () => {
 
   it("records an uploaded mesh id only for the OBJ the manifest describes", () => {
     const set = renderMeshSet();
-    assert.deepEqual(Object.keys(set.manifest.meshes), ["swirl", "tornado", "crescent", "vortex", "shock-ring", "drill", "strokes"]);
+    assert.deepEqual(Object.keys(set.manifest.meshes), ["swirl", "tornado", "crescent", "vortex", "shock-ring", "drill", "strokes", "dome"]);
     assert.throws(() => recordMesh(set.manifest, "swirl", "# another file\n", "rbxassetid://5"), /does not match its manifest/);
     assert.throws(() => recordMesh(set.manifest, "swirl", set.files.swirl, "decal 5"), /not an asset id/);
     const rec = recordMesh(set.manifest, "swirl", set.files.swirl, "71");
@@ -1085,14 +1085,14 @@ describe("vfx meshes (ADR-032)", () => {
       assert.match(text(prev), /"pending_meshes":\["swirl"\]/);
       assert.match(text(prev), /no recorded mesh id yet/);
       const wrote = await vfxBuild(ctx, { mode: "textures", write: true });
-      assert.match(text(wrote), /7 meshes \(0 recorded\)/);
+      assert.match(text(wrote), /8 meshes \(0 recorded\)/);
       const obj = readFileSync(join(dir, "assets/vfx/textures/swirl.obj"), "utf8");
       assert.equal(obj, meshObj("swirl"));
       assert.ok(existsSync(join(dir, "assets/vfx/textures/tornado.obj")));
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl" })), /Recording a mesh needs/);
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71" })), /^Dry run: would record rbxassetid:\/\/71/);
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71", write: true })), /Recorded rbxassetid:\/\/71 for assets\/vfx\/textures\/swirl\.obj; 1 preset\(s\) now build it/);
-      assert.match(text(await vfxBuild(ctx, { mode: "textures", write: true })), /Unchanged: .*7 meshes \(1 recorded\)/);
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", write: true })), /Unchanged: .*8 meshes \(1 recorded\)/);
       writeFileSync(join(dir, "assets/vfx/textures/tornado.obj"), "# edited\n");
       await assert.rejects(vfxBuild(ctx, { mode: "textures", mesh: "tornado", asset: "72", write: true }), /tornado\.obj does not match its manifest/);
       const built = await vfxBuild(ctx, { preset: "swirl", write: true });

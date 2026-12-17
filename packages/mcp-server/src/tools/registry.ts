@@ -1004,7 +1004,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "anim_build",
     {
-      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      description: "Build character animations like an engine animation toolset: 38 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       inputSchema: animBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -1014,7 +1014,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): string[] {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 65 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 8 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

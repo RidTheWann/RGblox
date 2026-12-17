@@ -10,7 +10,7 @@
  */
 import { createHash } from "node:crypto";
 
-export type GenMeshName = "swirl" | "tornado" | "crescent" | "vortex" | "shock-ring" | "drill" | "strokes";
+export type GenMeshName = "swirl" | "tornado" | "crescent" | "vortex" | "shock-ring" | "drill" | "strokes" | "dome";
 type V3 = [number, number, number];
 
 export interface MeshData {
@@ -273,6 +273,40 @@ export const GEN_MESHES: Record<GenMeshName, GenMeshDef> = {
           },
           0.12,
         );
+      }
+      return m;
+    },
+  },
+  dome: {
+    description: "A hemisphere 1 stud across standing on the origin (480 triangles, both windings): an expanding shock dome over a ground impact when its Scale is tweened. U runs around, V from the rim (0) to the crown (1).",
+    origin: "bottom",
+    build: () => {
+      const m = empty();
+      const seg = 20;
+      const rings = 6;
+      for (const side of [1, -1]) {
+        const base = m.positions.length;
+        for (let r = 0; r <= rings; r++) {
+          const phi = (r / rings) * (Math.PI / 2);
+          for (let i = 0; i <= seg; i++) {
+            const th = (i / seg) * Math.PI * 2;
+            const n: V3 = [Math.cos(phi) * Math.cos(th), Math.sin(phi), Math.cos(phi) * Math.sin(th)];
+            m.positions.push(mul(n, 0.5));
+            m.normals.push(mul(n, side));
+            m.uvs.push([i / seg, r / rings]);
+          }
+        }
+        for (let r = 0; r < rings; r++) {
+          for (let i = 0; i < seg; i++) {
+            const a = base + r * (seg + 1) + i;
+            const b = a + seg + 1;
+            const quad: Array<[number, number, number]> = [
+              [a, b, a + 1],
+              [a + 1, b, b + 1],
+            ];
+            for (const [x, y, z] of quad) m.triangles.push(side === 1 ? [x, y, z] : [x, z, y]);
+          }
+        }
       }
       return m;
     },
