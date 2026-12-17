@@ -892,6 +892,18 @@ describe("vfx preview (ADR-029)", () => {
     assert.equal((trails.Streak!.properties!.Color as { ColorSequence: { keypoints: unknown[] } }).ColorSequence.keypoints.length, 3, "white to primary to secondary");
   });
 
+  it("weapon-trail separates a white edge, a see-through blue tail and a wider soft halo", () => {
+    const res = compileVfx({ preset: "weapon-trail" });
+    assert.equal(res.qa.grade, "A");
+    const em = Object.fromEntries(VFX_PRESETS["weapon-trail"].emitters.map((e) => [e.name, e]));
+    const span = (e: { from?: number[]; to?: number[] }): number => Math.abs(e.to![1]! - e.from![1]!);
+    // A flat white fan with a halo the same width read as one layer and covered the head.
+    assert.deepEqual(em.Blade!.color, [[0, "accent"], [0.2, "primary"], [1, "secondary"]]);
+    assert.ok(span(em.Glow!) >= 1.4 * span(em.Blade!), "the halo is wider than the blade");
+    assert.ok((em.Glow!.transparency as number[][])[0]![1]! >= 0.7, "the halo stays soft");
+    assert.ok(((em.Sparks!.speed as number[])[1] ?? 0) >= 8, "sparks are thrown off the tip");
+  });
+
   it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);

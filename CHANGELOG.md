@@ -17,6 +17,10 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   the player camera. The streak is now body-high, see-through, cools from white to the palette's blue and uses the
   `swoosh` sheet once recorded; two thin shoulder rails (`RailL`, `RailR`) lay the direction. Emitter names and the
   API are kept; grade A, same particle peak.
+- **`weapon-trail` reads as layers**: the blade fan was nearly flat white and its glow was as wide as the blade.
+  `Blade` now runs white at the edge, cyan, then a see-through blue tail over 0.15 s; `Glow` is 1.4 times wider,
+  softer and dimmer, so it reads as a halo; `Sparks` are thrown off the tip. Names and the API are kept; grade A,
+  peak 9 particles.
 - **Blender for cloud and local setups**: `scripts/setup-blender.sh` installs the tested Blender 5.3.1 (official
   build, sha256-checked) under `/opt` and links it as `blender`; idempotent, about 22 s fresh. The Blender tests also
   honour `RGBLOX_BLENDER`, and a new end-to-end test proves the mesh pipeline bakes each part's authored colour,

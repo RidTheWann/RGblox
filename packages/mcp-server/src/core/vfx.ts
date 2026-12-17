@@ -1991,14 +1991,14 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail with a wider faint glow trail behind it and fine sparks left hanging along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail, white at the edge fading through cyan to a see-through blue tail, inside a wider, softer glow trail, with sparks thrown off the tip along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
-      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Glow", type: "trail", from: [0, -0.3, 0], to: [0, 3.3, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.6], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.2, 0.35], speed: [0.5, 2], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.15, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.05], [0.5, 0.45], [1, 1]], color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, -0.6, 0], to: [0, 3.6, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.7], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 0.6, faceCamera: false, enabled: true },
+      { name: "Sparks", generated: "dot", rate: 22, offset: [0, 2.6, 0], lifetime: [0.2, 0.4], speed: [4, 10], spread: [180, 180], size: [[0, 0.18], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
     ],
   },
   "charge-up": {

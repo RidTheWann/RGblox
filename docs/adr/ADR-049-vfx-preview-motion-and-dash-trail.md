@@ -51,6 +51,9 @@ Option 2, inside the existing simulator. No new tool, mode, emitter type or even
 - `dash-trail`: `Streak` is now 2.2 studs (body height), Transparency 0.3 to 1, white to primary to secondary, width
   tapering, `swoosh` sheet once recorded; two thin shoulder trails, `RailL` and `RailR` (`FaceCamera` off), lay the
   direction and turn off with the streak. Names, family and API are kept.
+- `weapon-trail`, once the swept-strip preview showed it: `Blade` white to primary to secondary with Transparency 0.05,
+  0.45, 1 over 0.15 s; `Glow` from -0.6 to 3.6 studs (1.4 times the blade), Transparency 0.7, LightEmission 0.6;
+  `Sparks` from the tip at 4 to 10 studs/s with Drag 4. Names and API are kept.
 
 ## Evidence
 
@@ -60,8 +63,14 @@ Option 2, inside the existing simulator. No new tool, mode, emitter type or even
 - `dash-trail` is grade A with the same particle peak (22, 12 on the low tier). Its craft level rises from advanced
   to expert. Its frames were looked at in the game, side and low-tier views: the character stays visible, and the
   rails and streak read on the low tier.
-- The tool list grows by 91 bytes (`figure`). The fireball preview task reads 190 bytes more (the motion note and
-  field). `tests/fixtures/token-budget.json` was regenerated on purpose.
+- An independent agent applied the `vfx-critic` rubric to the game, side and low-tier frames (not the plugin's own
+  critic agent, and not in Studio). It rated `dash-trail` PASS (1.5) and `weapon-trail` REVISE (1.33): a flat white
+  fan, a glow the same width as the blade and sparks too weak. The `weapon-trail` change follows its colour, halo,
+  spark and lifetime fixes; the mid-swing hit flash it also suggested needs an animation marker and is not done. Its
+  `dash-trail` suggestions (rings, sparks, smoke) are not done either. Grade A, peak 9; 591 tests, 0 skipped.
+- The tool list grows by 91 bytes (`figure`). The fx fast-lane task reads 394 bytes more: the motion note and
+  field in the fireball preview, and the `vfx` skill's new lines. `tests/fixtures/token-budget.json` was regenerated
+  on purpose, and the fast-fx eval mock was regenerated from the real tool.
 
 ## Consequences
 
