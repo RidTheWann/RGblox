@@ -61993,6 +61993,92 @@ var VFX_PRESETS = {
     ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }]
   },
+  // AETHERFORGE AF-VFX-04 (ADR-053): a looping transformation that frames the character. One play runs the stages,
+  // TransformStart 0, Gather 0.45, Orbit 0.95, Burst 1.45, then settles at Sustain 2.1 into a combat-idle loop. The
+  // Highlight sheath held for the whole aura and the camera FOV kick are game code (references/vfxplayer-runtime.md).
+  "aether-transform": {
+    family: "magic",
+    description: "Legendary transformation aura (AF-VFX-04) that frames the character instead of hiding it: a gold-and-cyan rune seal on the ground that pulls in, expands to 9.5 studs and settles to 7.5 while turning slowly; a tight cyan sheath glowing behind the body; sculpted cyan-sapphire-violet flame plumes rising from the shoulder tops on both sides of the head, surging at the burst and thinner in the sustain; two counter-tilted champagne-gold and cyan astrolabe rings 7.2 studs across that pop in and orbit; snapping white-cyan lightning from shoulders to floor; deep-sapphire rune shards and gold motes levitating in an outer ring; the seal flashing gold with a light pulse and rim flash at the burst. Loops as a calm combat-idle aura after 2.1 s. Attach to the HumanoidRootPart. The seal and rings are generated meshes (orbit-ring): until recorded the particle seal remains.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [9, 5, 9],
+    cullDistance: 300,
+    // Low tier: flames, shards and motes at half rate, lightning as one bolt particle (the beams need medium);
+    // the seal, sheath and astrolabe rings stay.
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // C1 ground seal: a mesh ring that expands, settles and turns at 22 degrees/s, over a particle seal that
+      // crossfades every second so it holds without the mesh.
+      { name: "Ring", type: "mesh", mesh: "orbit-ring", offset: [0, -2.95, 0], meshSize: [1, 1, 1], color: "#d4b26f", brightness: 1.6, transparency: 1 },
+      { name: "Seal", generated: "ring", burst: 1, rate: 0, offset: [0, -2.95, 0], direction: "Top", lifetime: [2, 2], speed: [0.01, 0.01], size: [[0, 6.6], [0.3, 7.5], [1, 7.6]], transparency: [[0, 1], [0.25, 0.6], [0.75, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [22, 22], orientation: "VelocityPerpendicular", color: [[0, "primary"], [0.5, "#f0d9a0"], [1, "primary"]], texture: "shockwave", lightEmission: 0.6, zOffset: 0.1 },
+      // C2 sheath: a soft glow drawn behind the body (negative ZOffset), so it rims the silhouette.
+      { name: "Sheath", rate: 6, enabled: false, offset: [0, 0.2, 0], lifetime: [0.6, 0.9], speed: [0.2, 0.6], spread: [180, 180], size: [[0, 3], [1, 3.4]], transparency: [[0, 1], [0.3, 0.9], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -2 },
+      // C3 flames: camera-up plumes flanking the head from the shoulder tops, cyan base, sapphire middle, violet tips;
+      // beside the head rather than behind it, so the behind-the-back game camera keeps the head clear.
+      { name: "FlamesL", offset: [-1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      { name: "FlamesR", offset: [1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      // TransformStart to Burst: energy drawn in from the outer ring.
+      { name: "Gather", generated: "dot", rate: 40, enabled: true, shape: "cylinder", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.3, 0.45], speed: [9, 12], size: [[0, 0.35], [1, 0.05]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "#d4b26f"], [0.5, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      // C4 astrolabe rings, counter-tilted about 38 degrees, popping in at TransformOrbit and orbiting both ways.
+      { name: "ArcGold", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [38, 0, 12], meshSize: [7.2, 7.2, 7.2], color: "#d4b26f", brightness: 1.4, transparency: 1 },
+      { name: "ArcCyan", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [-38, 0, -12], meshSize: [6.6, 6.6, 6.6], color: "#00f0ff", brightness: 2, transparency: 1 },
+      // C5 lightning: two snapping beams from the shoulders to the floor (medium and high), one bolt particle on all.
+      { name: "BoltL", type: "beam", from: [-1.1, 0.9, 0], to: [-1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "BoltR", type: "beam", from: [1.1, 0.9, 0], to: [1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "Crackle", generated: "bolt", rate: 5, enabled: false, offset: [0, 0.2, 0], lifetime: [0.08, 0.14], speed: [0, 0], size: [[0, 2.2], [1, 2.6]], rotation: [0, 360], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      // C6 deep-sapphire rune shards and gold motes levitating in the outer ring.
+      { name: "Shards", generated: "shard", rate: 3, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0], [0.15, 0.5], [0.85, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-40, 40], transparency: [[0, 0.2], [0.85, 0.2], [1, 1]], color: [[0, "#bdf8ff"], [0.15, "primary"], [0.4, "#1a3a8a"], [1, "#141c40"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.6 },
+      { name: "Motes", generated: "dot", rate: 8, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0.3], [1, 0]], color: [[0, "#ffd78c"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1 }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 0.6, range: 24, offset: [0, 1, 0] }],
+    timeline: [
+      // TransformStart 0.00: the seal appears and the ring pulls in, then expands to 9.5 studs by the burst.
+      { t: 0, type: "sound", cue: "power-up" },
+      { t: 0, type: "burst", target: "Seal" },
+      { t: 0, type: "burst", target: "Seal", every: 1 },
+      { t: 0, type: "spin", target: "Ring", amount: 22 },
+      { t: 0, type: "tween", target: "Ring", prop: "Transparency", to: 0.1, duration: 0.45 },
+      { t: 0, type: "tween", target: "Ring", prop: "Scale", to: 9.5, duration: 1.45, easing: "Quad", direction: "InOut" },
+      { t: 0, type: "tween", target: "ArcGold", prop: "Scale", to: 0.2, duration: 0.01 },
+      { t: 0, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.2, duration: 0.01 },
+      // TransformGather 0.45: sheath, plumes, shards and motes rise.
+      ...["Sheath", "FlamesL", "FlamesR", "Shards", "Motes"].map((target2) => ({ t: 0.45, type: "enable", target: target2 })),
+      // TransformOrbit 0.95: the rings pop in (BackOut) and orbit; the lightning starts snapping.
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.1, duration: 0.2 },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.15, duration: 0.2 },
+      { t: 0.95, type: "spin", target: "ArcGold", amount: 70 },
+      { t: 0.95, type: "spin", target: "ArcCyan", amount: -95 },
+      { t: 0.95, type: "enable", target: "Crackle" },
+      { t: 0.95, type: "enable", target: "BoltL", every: 0.2, minQuality: "medium" },
+      { t: 1.03, type: "disable", target: "BoltL", every: 0.2 },
+      { t: 1.05, type: "enable", target: "BoltR", every: 0.2, minQuality: "medium" },
+      { t: 1.13, type: "disable", target: "BoltR", every: 0.2 },
+      { t: 0.95, type: "jitter", target: "BoltL", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 0.95, type: "jitter", target: "BoltR", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 1.4, type: "disable", target: "Gather" },
+      { t: 0.95, type: "tween", target: "Ring", prop: "Transparency", to: 0.25, duration: 0.3 },
+      // TransformBurst 1.45: flame surge, the seal flashing gold, light pulse, rim flash and a short shake.
+      { t: 1.45, type: "burst", target: "FlamesL", count: 4 },
+      { t: 1.45, type: "burst", target: "FlamesR", count: 4 },
+      { t: 1.45, type: "burst", target: "Seal" },
+      { t: 1.45, type: "tween", target: "Ring", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "tween", target: "ArcGold", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "flash", target: "Glow", brightness: 3.5, duration: 0.6 },
+      { t: 1.45, type: "highlight", color: "#9ff6ff", duration: 0.6 },
+      { t: 1.45, type: "shake", magnitude: 0.35, duration: 0.3, frequency: 16, minQuality: "medium" },
+      // TransformSustain 2.10: the seal settles to 7.5 studs and dims, the rings toggle down, a slow breathing pulse.
+      { t: 2.1, type: "tween", target: "Ring", prop: "Scale", to: 7.5, duration: 0.6, easing: "Sine", direction: "Out" },
+      { t: 2.1, type: "tween", target: "Ring", prop: "Transparency", to: 0.35, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.4, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.45, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.7, type: "tween", target: "Ring", prop: "Transparency", to: 0.2, duration: 1.2, easing: "Sine", direction: "InOut", every: 1.2 }
+    ]
+  },
   "power-aura": (() => {
     const sheath = MUTATION_AURA({
       rate: 30,
@@ -62518,6 +62604,55 @@ var VFX_PRESETS = {
       { t: 0.45, type: "disable", target: "Streak" },
       { t: 0.45, type: "disable", target: "RailL" },
       { t: 0.45, type: "disable", target: "RailR" }
+    ]
+  },
+  // AETHERFORGE AF-VFX-03 (ADR-053): a premium dash beside dash-trail, which stays as it was. Played on the
+  // HumanoidRootPart at DashAnticipate; its timeline runs the stages: launch 0.06 s, peak 0.12-0.28 s, brake 0.30 s,
+  // recover 0.42 s. The two afterimages (L4) are game code (references/vfxplayer-runtime.md); here only a rim pulse.
+  "aether-dash": {
+    family: "movement",
+    description: "Premium dash (AF-VFX-03), six layers that keep the character readable: an ignition flare at the shoulders and boots at push-off; twin razor-thin white-cyan shoulder rails and a sapphire-to-violet body wake behind the torso from launch to brake; a sapphire rim pulse at peak speed (pair with the afterimage snippet for two ghosts); cyan shards and gold needle sparks streaming back; slate dust kicked at launch and a heel skid with gold friction sparks at the brake; a faint mist on recovery. Attach to the HumanoidRootPart (forward is its -Z). Low tier halves the particles and keeps the rails and wake whole.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 0.9,
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // L1 ignition: a white-to-cyan pop between the shoulder blades and one at the boots, peaking early and gone by 0.1 s.
+      { name: "FlareS", burst: 1, rate: 0, offset: [0, 0.9, 0.45], lifetime: [0.08, 0.1], speed: [0, 0], size: [[0, 0.3], [0.15, 2.2], [1, 0]], transparency: [[0, 0], [0.4, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1, zOffset: -0.5 },
+      { name: "FlareB", burst: 3, rate: 0, offset: [0, -2.8, 0.3], direction: "Top", lifetime: [0.08, 0.1], speed: [2, 4], spread: [60, 60], size: [[0, 0.3], [0.15, 1.8], [1, 0]], transparency: [[0, 0], [0.4, 0.25], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1 },
+      // L3 body wake: a tapered flat ribbon, hip to mid-back, 0.6 studs behind the torso, so it never draws over the front of the armour.
+      { name: "Wake", type: "trail", from: [0, 0.75, 0.6], to: [0, -0.75, 0.6], trailLifetime: 0.22, minLength: 0.08, widthScale: [[0, 1], [0.6, 0.55], [1, 0.1]], transparency: [[0, 0.6], [0.1, 0.4], [0.5, 0.6], [0.65, 0.7], [1, 1]], color: [[0, "primary"], [0.45, "secondary"], [0.8, "#6a3cff"], [1, "#241447"]], lightEmission: 1, faceCamera: false, enabled: false },
+      // L2 twin shoulder rails: needle-thin, white at the head, cyan, then deep sapphire, gone in 0.25 s.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      // L5 directional fragments: cyan shards and gold needles thrown back against the dash at 12-22 studs/s.
+      { name: "Shards", generated: "shard", rate: 40, enabled: false, offset: [0, 0.2, 0.5], direction: "Back", lifetime: [0.2, 0.34], speed: [12, 22], spread: [22, 22], size: [[0, 0.45], [1, 0.05]], rotation: [0, 360], rotSpeed: [-540, 540], color: [[0, "accent"], [0.2, "primary"], [1, "#1a5ce6"]], texture: "spark", lightEmission: 1 },
+      { name: "Sparks", generated: "dot", rate: 36, enabled: false, offset: [0, -0.4, 0.5], direction: "Back", lifetime: [0.2, 0.3], speed: [14, 22], spread: [18, 18], size: [[0, 0.25], [1, 0.02]], squash: [[0, -3], [1, -2]], orientation: "VelocityParallel", color: [[0, "#fff1c9"], [0.3, "#e6c27a"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 2 },
+      // L6 ground: unlit slate dust kicked back at launch and again as a heel skid; gold friction sparks at the brake.
+      { name: "Dust", generated: "smoke-puff", burst: 10, rate: 0, offset: [0, -2.7, 0.5], direction: "Back", lifetime: [0.35, 0.55], speed: [5, 9], spread: [50, 50], size: [[0, 1], [1, 3.2]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#5c5852"], [1, "#26282e"]], texture: "smoke", lightEmission: 0, lightInfluence: 1, acceleration: [0, 2, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Skid", generated: "dot", burst: 12, rate: 0, offset: [0, -2.85, -0.2], direction: "Front", lifetime: [0.2, 0.4], speed: [10, 18], spread: [35, 35], size: [[0, 0.22], [1, 0.02]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", acceleration: [0, -30, 0], color: [[0, "#fff1c9"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 1.5 },
+      // DashRecover: a faint cyan mist settling off the body.
+      { name: "Mist", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, -1.2, 0.4], lifetime: [0.4, 0.6], speed: [1.5, 4], spread: [180, 180], drag: 3, size: [[0, 1.5], [1, 4]], transparency: [[0, 1], [0.2, 0.75], [1, 1]], color: [[0, "#5d8a99"], [1, "secondary"]], texture: "smoke", lightEmission: 0.4, zOffset: -1 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0.5, 0] }],
+    timeline: [
+      // DashAnticipate 0.00
+      { t: 0, type: "sound", cue: "dash" },
+      ...burstAll(["FlareS", "FlareB"]),
+      { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
+      // DashLaunch 0.06
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target2) => ({ t: 0.06, type: "enable", target: target2 })),
+      { t: 0.06, type: "burst", target: "Dust" },
+      // DashPeak 0.12-0.28: a sapphire rim pulse where the afterimages spawn (0.12 and 0.19 s in game code).
+      { t: 0.12, type: "highlight", color: "#1e6bff", duration: 0.22 },
+      // DashBrake 0.30
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target2) => ({ t: 0.3, type: "disable", target: target2 })),
+      { t: 0.3, type: "burst", target: "Dust", count: 8 },
+      { t: 0.3, type: "burst", target: "Skid" },
+      { t: 0.3, type: "flash", target: "Pop", brightness: 1, duration: 0.12 },
+      // DashRecover 0.42
+      { t: 0.42, type: "burst", target: "Mist" }
     ]
   },
   "footstep-dust": {
@@ -64374,6 +64509,28 @@ var GEN_MESHES = {
             for (const [x, y, z2] of quad) m.triangles.push(side === 1 ? [x, y, z2] : [x, z2, y]);
           }
         }
+      }
+      return m;
+    }
+  },
+  "orbit-ring": {
+    description: "An astrolabe ring 1 stud across, flat in the XZ plane: three 100-degree arcs with 20-degree gaps, each a thin band ridged along its middle so it reads edge-on (624 triangles). The gaps make a spin about Y visible: tilt it with angles for orbital arcs, or lay it on the ground as a rotating seal.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      for (let k = 0; k < 3; k++) {
+        const start = k * 120 * Math.PI / 180;
+        const span = 100 * Math.PI / 180;
+        sweep(
+          m,
+          26,
+          (s) => {
+            const th = start + s * span;
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: mul4(out2, 0.465), across: norm4(add2(out2, [0, 0.35, 0])), hw: 0.035 };
+          },
+          0.6
+        );
       }
       return m;
     }
@@ -70906,7 +71063,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 65 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 8 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 67 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 9 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },

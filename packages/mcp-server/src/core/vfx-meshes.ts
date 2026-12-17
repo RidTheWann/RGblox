@@ -10,7 +10,7 @@
  */
 import { createHash } from "node:crypto";
 
-export type GenMeshName = "swirl" | "tornado" | "crescent" | "vortex" | "shock-ring" | "drill" | "strokes" | "dome";
+export type GenMeshName = "swirl" | "tornado" | "crescent" | "vortex" | "shock-ring" | "drill" | "strokes" | "dome" | "orbit-ring";
 type V3 = [number, number, number];
 
 export interface MeshData {
@@ -307,6 +307,29 @@ export const GEN_MESHES: Record<GenMeshName, GenMeshDef> = {
             for (const [x, y, z] of quad) m.triangles.push(side === 1 ? [x, y, z] : [x, z, y]);
           }
         }
+      }
+      return m;
+    },
+  },
+  "orbit-ring": {
+    description:
+      "An astrolabe ring 1 stud across, flat in the XZ plane: three 100-degree arcs with 20-degree gaps, each a thin band ridged along its middle so it reads edge-on (624 triangles). The gaps make a spin about Y visible: tilt it with angles for orbital arcs, or lay it on the ground as a rotating seal.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      for (let k = 0; k < 3; k++) {
+        const start = (k * 120 * Math.PI) / 180;
+        const span = (100 * Math.PI) / 180;
+        sweep(
+          m,
+          26,
+          (s) => {
+            const th = start + s * span;
+            const out: V3 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: mul(out, 0.465), across: norm(add(out, [0, 0.35, 0])), hw: 0.035 };
+          },
+          0.6,
+        );
       }
       return m;
     },
