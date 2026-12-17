@@ -5,7 +5,7 @@
 #   blender --background --factory-startup --python scripts/blender-review.py -- <scene.json>
 #
 # scene.json: {"out", "cell", "samples", "views": [[yaw, pitch], ...], "background": "studio" | "night",
-#   "objects": [{"file": "*.glb" | "*.obj", "maps": {"color", "normal", "roughness", "metalness"} |
+#   "objects": [{"file": "*.glb" | "*.obj", "maps": {"color", "normal", "roughness", "metalness", "emissive"?} |
 #   "glow": {"texture", "color": [r, g, b], "strength"}, "instances": [{"r": 3x3, "t": [x, y, z]}]}]}
 # Positions, rotations and views are in Roblox space (Y up, studs, front -Z); the files are Y-up (glTF, OBJ).
 import json
@@ -73,12 +73,23 @@ def pbr_material(name, maps):
         n.image = image(maps[key], non_color)
         return n
 
-    nt.links.new(tex("color", False).outputs[0], bsdf.inputs["Base Color"])
+    color = tex("color", False)
+    nt.links.new(color.outputs[0], bsdf.inputs["Base Color"])
     nt.links.new(tex("roughness", True).outputs[0], bsdf.inputs["Roughness"])
     nt.links.new(tex("metalness", True).outputs[0], bsdf.inputs["Metallic"])
     nm = nt.nodes.new("ShaderNodeNormalMap")  # Blender's tangent space is OpenGL (Y+), as Roblox's maps are
     nt.links.new(tex("normal", True).outputs[0], nm.inputs["Color"])
     nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
+    if maps.get("emissive"):
+        # EmissiveMaskContent preview: the linear mask times the colour map, as the AF-MAT-01 handoff describes it
+        # (EmissiveStrength and EmissiveTint stay Studio-side); a lookdev approximation, not Roblox's shader.
+        mul = nt.nodes.new("ShaderNodeMixRGB")
+        mul.blend_type = "MULTIPLY"
+        mul.inputs[0].default_value = 1
+        nt.links.new(color.outputs[0], mul.inputs[1])
+        nt.links.new(tex("emissive", True).outputs[0], mul.inputs[2])
+        nt.links.new(mul.outputs[0], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = float(maps.get("emissive_strength", 4))
     return mat
 
 
@@ -243,8 +254,9 @@ for gi, group in enumerate(groups):
         bpy.ops.render.render(write_still=True)
         frames.append(path)
 
-# Contact sheet, row-major: two columns like mesh-review.mjs, or one row of views per object when "alone".
-cols = len(views) if scene_spec.get("alone") else 2
+# Contact sheet, row-major: two columns like mesh-review.mjs, or one row of views per object when "alone"; never
+# more columns than frames, so a single view fills the sheet instead of leaving half of it black.
+cols = min(len(views) if scene_spec.get("alone") else 2, len(frames))
 rows = (len(frames) + cols - 1) // cols
 sheet = bpy.data.images.new("sheet", cell * cols, cell * rows, alpha=False)
 px = [0.0] * (cell * cols * cell * rows * 4)

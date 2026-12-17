@@ -256,6 +256,51 @@ format (`.model.json` or Luau builder) used.
 19. Play the basic loops `sparkle`, `dust-motes`, `ember-float`, `falling-leaves`, `bubbles` and the `ink` variants
     of `cross-slash`, `ground-eruption`, `star-burst` and `power-aura` on a bright map. Record the frame rate with
     `falling-leaves`, `rain` and `snow` playing on a phone or the low tier.
+20. Build an animation pack with a sword slash so `TrailOn`/`TrailOff` play `weapon-trail` on the right hand, and play
+    `dash-trail` on the `HumanoidRootPart` while the character dashes; record `swoosh` first. Expected (ADR-049): the
+    blade trail is a tapered fan face-on and a thin line edge-on, as `vfx_build mode="preview"` draws it; during the
+    dash the character stays visible inside a see-through streak with two thin shoulder rails. Record whether the
+    trails follow the real motion and how they compare with the preview's stand-in swing and travel.
+21. With the same pack (ADR-050), check that `TrailOn` plays `weapon-trail` on `RightGripAttachment`: the blade trail
+    leaves the fist along a held sword, not up the forearm, the edge line outlives the body and sparks fly with the
+    swing. Hold `cast` so `charge-up` plays on the hand: streaks converge on a white core inside a halo, and the ring
+    must not cover the face. Play `burn` on the `HumanoidRootPart`: the tongues wrap the torso, hips and arms with dark
+    smoke above, and the head stays visible. Repeat `burn` and `charge-up` on the low tier.
+22. AETHERFORGE sweep (ADR-052): build a graph with `actions: ["sword-sweep"]` and
+    `vfx_build bundle=["weapon-trail:aether", "blade-hit"] write=true`, give the character a sword Tool and play the
+    sweep. Expected: the blade swings level at chest height from front-left to far right; the aether trail (cyan body,
+    white edge, violet wake) leaves the fist along the blade; at contact `blade-hit` flashes on the blade about 2.8
+    studs from the fist, not at the hand. Record the grip's real orientation (does +Y run up the blade?), and repeat
+    with `sword-slash` (its `Hit` now plays `blade-hit` too).
+23. `vfx_build mode="textures" write=true`, import `dome.obj` and `shock-ring.obj`, record both ids
+    (`vfx_build mode="textures" mesh="dome" asset="rbxassetid://<id>" write=true`), then
+    `vfx_build preset="ultimate-impact" write=true` and play it on flat ground. Expected: the column narrows onto the
+    spot for 0.35 s without hiding the character; the core detonates under a vertical lance; the dome rises from the
+    ground (not half buried: Roblox may re-centre an uploaded mesh on its bounds) and the rings race out at 0.42 s;
+    the cracks hold and cool to dark; smoke and gold embers follow. Record the frame rate on a phone or the low tier,
+    whether the gold reads as gold under bloom, and the shake.
+24. Use the `groundImpact` snippet in `references/vfxplayer-runtime.md` on a slope: the dome and cracks should lie on
+    the slope's surface.
+25. AETHERFORGE dash (ADR-053): `vfx_build preset="aether-dash" write=true`, then play it through the
+    `aetherDash` snippet in `references/vfxplayer-runtime.md` while the character dashes (an R15 with accessories or
+    armour if you have one). Expected: twin thin rails at the shoulders and a wake behind the torso from launch to
+    brake, the character readable throughout; shards and gold sparks stream back; two translucent ghosts at most,
+    gone in about 0.25 s; dust at launch and a skid at the brake. Record the frame rate with several players dashing,
+    and repeat on the low tier (no ghosts; rails and wake whole).
+26. AETHERFORGE transformation: import and record `orbit-ring.obj` (`vfx_build mode="textures"`), then
+    `vfx_build preset="aether-transform" write=true` and play it through the `transform` snippet. Expected: the seal
+    pulls in and expands under the boots (not floating, not half buried), the sheath rims the armour without hiding
+    it, plumes rise from the shoulder tops beside the head (the head stays clear from the game camera), the gold
+    and cyan rings pop in at about 1 s and orbit visibly (the gaps turn), the burst flashes gold with a light pulse and a small FOV kick, then a calm loop from about 2 s. Record
+    whether the face and front stay readable, the frame rate on a phone, the low tier (fewer plumes, no lightning
+    beams, ring and sheath kept), and that stopping the handle removes the Highlight.
+27. AETHERFORGE sword slash library (ADR-054): record the generated sheets and `orbit-ring.obj`
+    (`vfx_build mode="textures"`), then build and play each of the twenty slashes (`razor-crescent` to
+    `cosmic-slash`) on a character's HumanoidRootPart, timed with a sword swing. Expected: each arc in front of the
+    character on the swing's path, thinning tail first; the character's head readable from the game camera
+    (`void-slash` especially); `rift-slash` a lens with flat pointed ends, not a round eye; `holy-slash`'s halo and
+    `cosmic-slash`'s astrolabe turning; `venom-lash`'s tendrils and `void-slash`'s bow visibly moving. Fly
+    `piercing-wave` with `VfxPlayer.projectile`. Record the frame rate on a phone and the low tier.
 
 ## 15. GUI icons and the icon atlas
 
@@ -441,6 +486,28 @@ format (`.model.json` or Luau builder) used.
    with fog and stars and the torch light carries the room. Studio shows no warning about the properties written.
 7. Optional, with Blender: run the `mesh-pipeline` skill on a mesh of your own. Expected: the report imports with
    `model_build mode="meshes" report=...`, and the uploaded GLB matches its size and facing.
+8. AETHERFORGE (ADR-051): `model_build mode="meshes" mesh_asset="af-vault-chest" write=true` (and
+   `af-material-board`). Upload the parts and all five maps, `emissive.png` included, record them, build with
+   `format="luau"`. Expected: the build warns `mesh-emissive-manual`; in Studio set each `SurfaceAppearance`'s
+   `EmissiveMaskContent` to the emissive image, `EmissiveTint` white and `EmissiveStrength` about 2 to 4. Record:
+   whether only the conduit, the sapphire veins and the M09 grooves glow (nothing else); which `EmissiveStrength`
+   reads well in `lookdev-stage` and `moody-night`; whether the chest is 4.2 x 3.0 x 2.8 studs with the lid on its
+   rear hinge; how close the obsidian, gold and sapphire look to `docs/evidence/2026-12-17-blender-review-af-vault-chest.png`
+   (Blender is not Studio); and whether `EmissiveMaskContent` can be set from the builder script at all, so
+   `model_build` can write it later. On the board, give the M10 tile's MeshPart a Transparency of about 0.55.
+9. AETHERFORGE Batch D (ADR-055): for each of `af-weapon-pedestal`, `af-crystal-cradle`, `af-astrolabe-relic` and
+   `af-aetherfang`, run `model_build mode="meshes" mesh_asset=<name> write=true`, upload the parts and the five maps,
+   record them, and build with `format="luau"`. Set the emissive masks as in step 8. Record:
+   - **Sizes:** whether the sizes match the briefs (pedestal 5.0 x 3.6 x 3.0, cradle 3.5 x 4.8 x 3.5, relic 2.6
+     across, sword 7.2 long with a 1.9 guard).
+   - **Glow:** whether the cradle's and the relic's cyan lights and glow read, and the pedestal's base conduits glow
+     cyan.
+   - **Sword in hand:** with the three sword parts welded to an invisible Handle Part in a Tool (Massless, unanchored;
+     game code), whether it sits in an R15 right hand with the blade up (+Y) and the edge forward.
+   - **Pedestal fit:** whether the sword lies in the pedestal's saddle.
+   - **Relic gimbal:** whether a client script can spin each relic ring about its centre without drift.
+   - **Blender vs Studio:** how close each looks to `docs/evidence/2026-12-17-blender-review-af-*.png` (Blender is
+     not Studio).
 
 ## 26. Design documents and the design runtime (ADR-037)
 
@@ -485,7 +552,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 11 | Multiple Studios | | | | | |
 | 12 | GUI and 3D builders render | | | | | See owner report R1 |
 | 13 | Character animation (graph, actions, markers, IK) | | | | | See owner report R2 |
-| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4) |
+| 14 | VFX (presets, follow, quality tiers, cleanup) | | | | | See owner report R2 (beam shape; fixed, re-check with 14.4); AETHERFORGE Batch B: 14.22-14.24, Batch C: 14.25-14.26 |
 | 15 | GUI icons and icon atlas (native shapes, upload, atlas cells, leading-icon buttons, `pack` finish) | | | | | |
 | 16 | GUI styles and palettes (shadows, rims, rail, glow, pixel font, gloss in icon buttons, own colours, nested corners) | | | | | |
 | 17 | GUI screens (five new screens on three devices, display fonts, bar labels beside icons, HUD docks clear of the bottom bars, whole-interface plan, modal backdrop, keys and focus) | | | | | |
@@ -496,7 +563,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 22 | Animation: strafes in shift-lock, crouch, swim, sit, roll, spin, held death, sounds | | | | | |
 | 23 | VFX: area weather, streaks, wind, projectiles, generated texture sheets | | | | | |
 | 24 | Playtest input steps and the subagent guard | | | | | |
-| 25 | PBR mesh assets: import size and facing, recorded ids, Luau build with AssetService, pivots, maps, kit grid, lookdev moods | | | | | |
+| 25 | PBR mesh assets: import size and facing, recorded ids, Luau build with AssetService, pivots, maps, kit grid, lookdev moods, AETHERFORGE materials and emissive mask | | | | | |
 
 ## Owner reports
 

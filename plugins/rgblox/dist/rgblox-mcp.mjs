@@ -3390,9 +3390,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decodeUnreserved && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3412,9 +3412,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decoded !== "." && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3454,9 +3454,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -3492,9 +3492,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -3539,9 +3539,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            const normalizedHex = hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            const normalizedHex = hex6.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (isUnreserved(decoded)) {
               output2 += decoded;
@@ -3579,9 +3579,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex5 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex5)) {
-            output2 += "%" + hex5.toUpperCase();
+          const hex6 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex6)) {
+            output2 += "%" + hex6.toUpperCase();
             i += 2;
             continue;
           }
@@ -12752,8 +12752,8 @@ function base64urlToUint8Array(base64url3) {
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-function hexToUint8Array(hex5) {
-  const cleanHex = hex5.replace(/^0x/, "");
+function hexToUint8Array(hex6) {
+  const cleanHex = hex6.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
@@ -24439,9 +24439,9 @@ function withParser(schema, parser) {
     if (ctx && isBackEdge(ctx, payload.value)) {
       return originalRun(payload, ctx);
     }
-    const out = parser(payload.value);
-    if (out !== INVALID2) {
-      payload.value = out;
+    const out2 = parser(payload.value);
+    if (out2 !== INVALID2) {
+      payload.value = out2;
       return payload;
     }
     if (ctx)
@@ -24462,9 +24462,9 @@ function installCompiledUserMethods(target2, source, parser) {
   if (typeof sourceAny.safeParse === "function") {
     const originalSafeParse = sourceAny.safeParse;
     targetAny.safeParse = (data, params) => {
-      const out = parser(data);
-      if (out !== INVALID2) {
-        return { success: true, data: out };
+      const out2 = parser(data);
+      if (out2 !== INVALID2) {
+        return { success: true, data: out2 };
       }
       return originalSafeParse(data, params);
     };
@@ -24472,9 +24472,9 @@ function installCompiledUserMethods(target2, source, parser) {
   if (typeof sourceAny.parse === "function") {
     const originalParse = sourceAny.parse;
     targetAny.parse = (data, params) => {
-      const out = parser(data);
-      if (out !== INVALID2) {
-        return out;
+      const out2 = parser(data);
+      if (out2 !== INVALID2) {
+        return out2;
       }
       return originalParse(data, params);
     };
@@ -25235,13 +25235,13 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     doc.write(`const ${outputVar} = {};`);
     for (const k of allKeys) {
       const kx = keyExpr(k);
-      const out = propOutputs.get(k);
+      const out2 = propOutputs.get(k);
       if (dropsWhenAbsent(propShape[k])) {
-        doc.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out2};`);
       } else if (mayOmitUndefined(propShape[k])) {
-        doc.write(`if (${out} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc.write(`if (${out2} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out2};`);
       } else {
-        doc.write(`${outputVar}[${kx}] = ${out};`);
+        doc.write(`${outputVar}[${kx}] = ${out2};`);
       }
     }
   }
@@ -26873,11 +26873,11 @@ function _catch(Class2, innerType, catchValue) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _pipe(Class2, in_, out) {
+function _pipe(Class2, in_, out2) {
   return new Class2({
     type: "pipe",
     in: in_,
-    out
+    out: out2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -30636,11 +30636,11 @@ var ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
   inst.in = def.in;
   inst.out = def.out;
 });
-function pipe(in_, out) {
+function pipe(in_, out2) {
   return new ZodPipe({
     type: "pipe",
     in: in_,
-    out
+    out: out2
     // ...util.normalizeParams(params),
   });
 }
@@ -30648,11 +30648,11 @@ var ZodCodec = /* @__PURE__ */ $constructor("ZodCodec", (inst, def) => {
   ZodPipe.init(inst, def);
   $ZodCodec.init(inst, def);
 });
-function codec(in_, out, params) {
+function codec(in_, out2, params) {
   return new ZodCodec({
     type: "pipe",
     in: in_,
-    out,
+    out: out2,
     transform: params.decode,
     reverseTransform: params.encode
   });
@@ -37246,12 +37246,12 @@ function canonicalJson(value) {
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value !== null && typeof value === "object") {
-    const out = {};
+    const out2 = {};
     for (const key of Object.keys(value).sort()) {
       const v = value[key];
-      if (v !== void 0) out[key] = sortKeys(v);
+      if (v !== void 0) out2[key] = sortKeys(v);
     }
-    return out;
+    return out2;
   }
   return value;
 }
@@ -39260,7 +39260,7 @@ function parseStudioList(text) {
     }
   }
   const list2 = Array.isArray(raw) ? raw : raw && typeof raw === "object" && Array.isArray(raw.studios) ? raw.studios : [];
-  const out = [];
+  const out2 = [];
   for (const item of list2) {
     if (!item || typeof item !== "object") continue;
     const o = item;
@@ -39274,9 +39274,9 @@ function parseStudioList(text) {
     }
     const s = { id: String(id), name };
     if (placeId !== void 0) s.placeId = placeId;
-    out.push(s);
+    out2.push(s);
   }
-  return out;
+  return out2;
 }
 
 // src/transport/stdio.ts
@@ -39356,14 +39356,14 @@ var StudioMcpStdioTransport = class {
   }
   async listTools() {
     const client = await this.connect();
-    const out = [];
+    const out2 = [];
     let cursor;
     do {
       const res = await client.listTools(cursor ? { cursor } : {}, { timeout: 3e4 });
-      for (const t of res.tools) out.push({ name: t.name, description: t.description ?? "", inputSchema: t.inputSchema });
+      for (const t of res.tools) out2.push({ name: t.name, description: t.description ?? "", inputSchema: t.inputSchema });
       cursor = res.nextCursor;
     } while (cursor);
-    return out;
+    return out2;
   }
   async call(tool, args) {
     let lastError;
@@ -39392,12 +39392,12 @@ var StudioMcpStdioTransport = class {
   }
 };
 function pickEnv(env) {
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(env)) {
     if (v === void 0) continue;
-    if (k.startsWith("MOCK_STUDIO_") || k === "LOCALAPPDATA" || k === "APPDATA" || k === "RGBLOX_LUNE") out[k] = v;
+    if (k.startsWith("MOCK_STUDIO_") || k === "LOCALAPPDATA" || k === "APPDATA" || k === "RGBLOX_LUNE") out2[k] = v;
   }
-  return out;
+  return out2;
 }
 
 // src/transport/session.ts
@@ -43118,8 +43118,8 @@ function copyMask(m) {
   return { w: m.w, h: m.h, a: new Float32Array(m.a) };
 }
 function fillContours(w, h, contours) {
-  const out = newMask(w, h);
-  if (w === 0 || h === 0) return out;
+  const out2 = newMask(w, h);
+  if (w === 0 || h === 0) return out2;
   const ex = [];
   const ey = [];
   const eyMax = [];
@@ -43148,7 +43148,7 @@ function fillContours(w, h, contours) {
     }
   }
   const count = ex.length;
-  if (count === 0) return out;
+  if (count === 0) return out2;
   const order = Array.from({ length: count }, (_, i) => i).sort((i, j) => ey[i] - ey[j] || i - j);
   const cov = new Float64Array(w);
   const delta = new Float64Array(w + 1);
@@ -43177,7 +43177,7 @@ function fillContours(w, h, contours) {
     const base = row * w;
     for (let x = 0; x < w; x++) {
       run3 += delta[x];
-      out.a[base + x] = clamp01(cov[x] + run3);
+      out2.a[base + x] = clamp01(cov[x] + run3);
     }
     cov.fill(0);
     delta.fill(0);
@@ -43231,7 +43231,7 @@ function fillContours(w, h, contours) {
     sub5++;
   }
   if (rowStarted >= 0) flushRow(rowStarted);
-  return out;
+  return out2;
 }
 function gaussBoxes(sigma) {
   const n2 = 3;
@@ -43257,17 +43257,17 @@ function boxLine(src, off, step, len3, r, line) {
   }
 }
 function blurMask(m, radius) {
-  const out = copyMask(m);
-  if (!(radius > 0)) return out;
+  const out2 = copyMask(m);
+  if (!(radius > 0)) return out2;
   const { w, h } = m;
   const line = new Float64Array(Math.max(w, h));
   for (const size of gaussBoxes(radius)) {
     const r = (size - 1) / 2;
     if (r <= 0) continue;
-    for (let y = 0; y < h; y++) boxLine(out.a, y * w, 1, w, r, line);
-    for (let x = 0; x < w; x++) boxLine(out.a, x, w, h, r, line);
+    for (let y = 0; y < h; y++) boxLine(out2.a, y * w, 1, w, r, line);
+    for (let x = 0; x < w; x++) boxLine(out2.a, x, w, h, r, line);
   }
-  return out;
+  return out2;
 }
 function newImage(w, h) {
   checkSize(w, h);
@@ -43275,18 +43275,18 @@ function newImage(w, h) {
 }
 function toRgba8(img) {
   const n2 = img.w * img.h;
-  const out = new Uint8Array(n2 * 4);
+  const out2 = new Uint8Array(n2 * 4);
   const px = img.px;
   for (let i = 0; i < n2 * 4; i += 4) {
     const a = clamp01(px[i + 3]);
     const a8 = Math.round(a * 255);
     if (a8 === 0) continue;
-    out[i] = Math.round(clamp01(px[i] / a) * 255);
-    out[i + 1] = Math.round(clamp01(px[i + 1] / a) * 255);
-    out[i + 2] = Math.round(clamp01(px[i + 2] / a) * 255);
-    out[i + 3] = a8;
+    out2[i] = Math.round(clamp01(px[i] / a) * 255);
+    out2[i + 1] = Math.round(clamp01(px[i + 1] / a) * 255);
+    out2[i + 2] = Math.round(clamp01(px[i + 2] / a) * 255);
+    out2[i + 3] = a8;
   }
-  return out;
+  return out2;
 }
 var CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -43298,14 +43298,14 @@ var CRC_TABLE = (() => {
   return t;
 })();
 function pngChunk(type, data) {
-  const out = Buffer.alloc(12 + data.length);
-  out.writeUInt32BE(data.length, 0);
-  out.write(type, 4, "latin1");
-  out.set(data, 8);
+  const out2 = Buffer.alloc(12 + data.length);
+  out2.writeUInt32BE(data.length, 0);
+  out2.write(type, 4, "latin1");
+  out2.set(data, 8);
   let c = 4294967295;
-  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out[i]) & 255] ^ c >>> 8;
-  out.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
-  return out;
+  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out2[i]) & 255] ^ c >>> 8;
+  out2.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
+  return out2;
 }
 function encodePng(w, h, rgba8) {
   checkSize(w, h);
@@ -43337,32 +43337,32 @@ function encodePngGray(w, h, gray8) {
   return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
 }
 function dedupe(c) {
-  const out = [];
+  const out2 = [];
   for (const p of c) {
-    const q = out[out.length - 1];
-    if (!q || q[0] !== p[0] || q[1] !== p[1]) out.push(p);
+    const q = out2[out2.length - 1];
+    if (!q || q[0] !== p[0] || q[1] !== p[1]) out2.push(p);
   }
-  while (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
-  return out;
+  while (out2.length > 1 && out2[0][0] === out2[out2.length - 1][0] && out2[0][1] === out2[out2.length - 1][1]) out2.pop();
+  return out2;
 }
 function defaultSegments(r) {
   return Math.max(24, Math.ceil(2 * Math.PI * r / 1.5));
 }
-function arc(out, cx, cy, r, a0, a1, steps) {
+function arc(out2, cx, cy, r, a0, a1, steps) {
   for (let i = 0; i <= steps; i++) {
     const t = a0 + (a1 - a0) * i / steps;
-    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    out2.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
   }
 }
 function circleContour(cx, cy, r, segments) {
   if (!(r > 0)) return [];
   const n2 = Math.max(3, Math.round(segments ?? defaultSegments(r)));
-  const out = [];
+  const out2 = [];
   for (let i = 0; i < n2; i++) {
     const t = 2 * Math.PI * i / n2;
-    out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    out2.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
   }
-  return out;
+  return out2;
 }
 function capsuleContour(a, b, width, segments) {
   const r = width / 2;
@@ -43373,10 +43373,10 @@ function capsuleContour(a, b, width, segments) {
   const n2 = Math.max(4, Math.round(segments ?? defaultSegments(r)));
   const half = Math.ceil(n2 / 2);
   const th = Math.atan2(dy, dx);
-  const out = [];
-  arc(out, b[0], b[1], r, th - Math.PI / 2, th + Math.PI / 2, half);
-  arc(out, a[0], a[1], r, th + Math.PI / 2, th + 3 * Math.PI / 2, half);
-  return out;
+  const out2 = [];
+  arc(out2, b[0], b[1], r, th - Math.PI / 2, th + Math.PI / 2, half);
+  arc(out2, a[0], a[1], r, th + Math.PI / 2, th + 3 * Math.PI / 2, half);
+  return out2;
 }
 function roundRectContour(x, y, w, h, r, segmentsPerCorner) {
   if (!(w > 0) || !(h > 0)) return [];
@@ -43391,16 +43391,16 @@ function roundRectContour(x, y, w, h, r, segmentsPerCorner) {
   }
   const s = Math.max(1, Math.round(segmentsPerCorner ?? Math.max(6, Math.ceil(Math.PI * rr / 3))));
   const q = Math.PI / 2;
-  const out = [];
-  arc(out, x + w - rr, y + rr, rr, -q, 0, s);
-  arc(out, x + w - rr, y + h - rr, rr, 0, q, s);
-  arc(out, x + rr, y + h - rr, rr, q, 2 * q, s);
-  arc(out, x + rr, y + rr, rr, 2 * q, 3 * q, s);
-  return dedupe(out);
+  const out2 = [];
+  arc(out2, x + w - rr, y + rr, rr, -q, 0, s);
+  arc(out2, x + w - rr, y + h - rr, rr, 0, q, s);
+  arc(out2, x + rr, y + h - rr, rr, q, 2 * q, s);
+  arc(out2, x + rr, y + rr, rr, 2 * q, 3 * q, s);
+  return dedupe(out2);
 }
 function polygonContour(points) {
-  const out = points.map((p) => [p[0], p[1]]);
-  return contourArea(out) < 0 ? out.reverse() : out;
+  const out2 = points.map((p) => [p[0], p[1]]);
+  return contourArea(out2) < 0 ? out2.reverse() : out2;
 }
 function clipContour(c, rect2) {
   const [rx, ry, rw, rh] = rect2;
@@ -43430,8 +43430,8 @@ function clipContour(c, rect2) {
       ps = cs;
     }
   }
-  const out = dedupe(poly2);
-  return out.length < 3 ? [] : out;
+  const out2 = dedupe(poly2);
+  return out2.length < 3 ? [] : out2;
 }
 function cross(p, q, ps, qs) {
   const t = ps / (ps - qs);
@@ -43518,19 +43518,19 @@ function arcPoints(x1, y1, rxIn, ryIn, phiDeg, large, sweep2, x2, y2) {
   if (!sweep2 && dt > 0) dt -= 2 * Math.PI;
   if (sweep2 && dt < 0) dt += 2 * Math.PI;
   const n2 = Math.max(4, Math.ceil(Math.abs(dt) / (Math.PI / 48)));
-  const out = [];
+  const out2 = [];
   for (let i = 1; i <= n2; i++) {
     const t = t1 + dt * i / n2;
     const ex = rx * Math.cos(t);
     const ey = ry * Math.sin(t);
-    out.push([cx + cos * ex - sin * ey, cy + sin * ex + cos * ey]);
+    out2.push([cx + cos * ex - sin * ey, cy + sin * ex + cos * ey]);
   }
-  out[out.length - 1] = [x2, y2];
-  return out;
+  out2[out2.length - 1] = [x2, y2];
+  return out2;
 }
 function pathPolylines(d) {
   const tokens = d.match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? [];
-  const out = [];
+  const out2 = [];
   let cur;
   let x = 0;
   let y = 0;
@@ -43555,7 +43555,7 @@ function pathPolylines(d) {
         const nx = num3() + ox;
         const ny = num3() + oy;
         cur = { pts: [[nx, ny]], closed: false };
-        out.push(cur);
+        out2.push(cur);
         x = sx = nx;
         y = sy = ny;
         cmd = rel4 ? "l" : "L";
@@ -43609,21 +43609,21 @@ function pathPolylines(d) {
         x = sx;
         y = sy;
         cur = { pts: [[sx, sy]], closed: false };
-        out.push(cur);
+        out2.push(cur);
         break;
       default:
         throw new Error(`unsupported path command ${cmd}`);
     }
   }
-  return out.filter((p) => p.pts.length > 1 || p.closed);
+  return out2.filter((p) => p.pts.length > 1 || p.closed);
 }
 function strokeContours(pts, closed, width) {
-  const out = [];
+  const out2 = [];
   const n2 = pts.length;
-  if (n2 === 1) out.push(capsuleContour(pts[0], pts[0], width));
-  for (let k = 0; k + 1 < n2; k++) out.push(capsuleContour(pts[k], pts[k + 1], width));
-  if (closed && n2 > 2) out.push(capsuleContour(pts[n2 - 1], pts[0], width));
-  return out.filter((c) => c.length > 2);
+  if (n2 === 1) out2.push(capsuleContour(pts[0], pts[0], width));
+  for (let k = 0; k + 1 < n2; k++) out2.push(capsuleContour(pts[k], pts[k + 1], width));
+  if (closed && n2 > 2) out2.push(capsuleContour(pts[n2 - 1], pts[0], width));
+  return out2.filter((c) => c.length > 2);
 }
 function ellipseContour(cx, cy, rx, ry) {
   const n2 = Math.max(24, Math.ceil(2 * Math.PI * Math.max(rx, ry) / 1.5));
@@ -43723,9 +43723,9 @@ function distanceTransform(feature, w, h) {
   };
   for (let x = 0; x < w; x++) pass(h, x, w);
   for (let y = 0; y < h; y++) pass(w, y * w, 1);
-  const out = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) out[i] = Math.sqrt(f[i]);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out2[i] = Math.sqrt(f[i]);
+  return out2;
 }
 function gaussian(src, w, h, sigma) {
   const r = Math.floor(4 * sigma + 0.5);
@@ -43753,9 +43753,9 @@ function gaussian(src, w, h, sigma) {
   };
   const tmp = new Float32Array(w * h);
   for (let y = 0; y < h; y++) line(src, tmp, w, y * w, 1);
-  const out = new Float32Array(w * h);
-  for (let x = 0; x < w; x++) line(tmp, out, h, x, w);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let x = 0; x < w; x++) line(tmp, out2, h, x, w);
+  return out2;
 }
 function windowOf(box, margin, size) {
   const x0 = Math.max(0, box.x0 - margin);
@@ -43764,23 +43764,23 @@ function windowOf(box, margin, size) {
 }
 function crop(a, size, win) {
   const [x0, y0, w, h] = win;
-  const out = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) out.set(a.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), y * w);
-  return out;
+  const out2 = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) out2.set(a.subarray((y0 + y) * size + x0, (y0 + y) * size + x0 + w), y * w);
+  return out2;
 }
 function paste(dst, size, src, win) {
   const [x0, y0, w, h] = win;
   for (let y = 0; y < h; y++) dst.set(src.subarray(y * w, y * w + w), (y0 + y) * size + x0);
 }
 function shift(a, size, dx, dy) {
-  const out = new Float32Array(size * size);
+  const out2 = new Float32Array(size * size);
   for (let y = Math.max(0, dy); y < Math.min(size, size + dy); y++) {
     const sy = y - dy;
     const x0 = Math.max(0, dx);
     const x1 = Math.min(size, size + dx);
-    if (x1 > x0) out.set(a.subarray(sy * size + x0 - dx, sy * size + x1 - dx), y * size + x0);
+    if (x1 > x0) out2.set(a.subarray(sy * size + x0 - dx, sy * size + x1 - dx), y * size + x0);
   }
-  return out;
+  return out2;
 }
 function pyRound(v) {
   const f = Math.floor(v);
@@ -43837,12 +43837,12 @@ function warmShift(base, amount) {
   return h < 0.66 ? amount * 0.5 : -amount * 0.3;
 }
 function tones(base) {
-  const shade2 = hsvTone(base, warmShift(base, 0.04), 1.08, 0.95);
+  const shade3 = hsvTone(base, warmShift(base, 0.04), 1.08, 0.95);
   const l = hsvTone(base, -warmShift(base, 0.025), 0.78, 1.14);
-  return { shade: shade2, light: l.map((v) => v + (1 - v) * 0.12) };
+  return { shade: shade3, light: l.map((v) => v + (1 - v) * 0.12) };
 }
-function hexRgb(hex5) {
-  const h = hex5.replace("#", "");
+function hexRgb(hex6) {
+  const h = hex6.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return [(n2 >> 16 & 255) / 255, (n2 >> 8 & 255) / 255, (n2 & 255) / 255];
 }
@@ -43895,7 +43895,7 @@ function soften(a, w, h, r) {
   return b;
 }
 function bevelLayer(m, size, base, box, width, k) {
-  const { shade: shade2, light } = tones(base);
+  const { shade: shade3, light } = tones(base);
   const win = windowOf(box, Math.ceil(4 * 6 * k) + Math.ceil(4 * 2 * k) + 6, size);
   const [, , w, h] = win;
   const mw = crop(m, size, win);
@@ -43929,7 +43929,7 @@ function bevelLayer(m, size, base, box, width, k) {
     for (let c = 0; c < 3; c++) {
       let v = base[c];
       v = v * (1 - lightA[j]) + light[c] * lightA[j];
-      v = v * (1 - shadeA[j]) + shade2[c] * shadeA[j];
+      v = v * (1 - shadeA[j]) + shade3[c] * shadeA[j];
       rgb[j * 3 + c] = v;
     }
   }
@@ -43973,9 +43973,9 @@ function erode(m, size, box, px) {
   for (let i = 0; i < w * h; i++) feat[i] = mw[i] > 0.5 ? 1 : 0;
   const d = distanceTransform(feat, w, h);
   for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, d[i] - px + 0.5)) * mw[i];
-  const out = new Float32Array(size * size);
-  paste(out, size, d, win);
-  return out;
+  const out2 = new Float32Array(size * size);
+  paste(out2, size, d, win);
+  return out2;
 }
 function glints(m, size, box) {
   const inner = erode(m, size, box, box.size * 0.035);
@@ -43983,7 +43983,7 @@ function glints(m, size, box) {
   const g2 = Math.max(2, Math.trunc(box.size * 0.04));
   const a = shift(inner, size, g, g);
   const b = shift(inner, size, -g2, -g2);
-  const out = new Float32Array(size * size);
+  const out2 = new Float32Array(size * size);
   const bw = Math.max(1, box.x1 - box.x0);
   const bh = Math.max(1, box.y1 - box.y0);
   for (let y = 0; y < size; y++) {
@@ -43993,10 +43993,10 @@ function glints(m, size, box) {
       const diag = (x - box.x0) / bw + (y - box.y0) / bh;
       const crest = inner[i] * (1 - a[i]) * Math.max(0, Math.min(1, (0.55 - diag) / 0.14));
       const tail = inner[i] * (1 - b[i]) * Math.max(0, Math.min(1, (diag - 1.52) / 0.1));
-      out[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
+      out2[i] = Math.max(0, Math.min(1, crest + tail * 0.9));
     }
   }
-  return out;
+  return out2;
 }
 function grow(m, size, px) {
   const box = bbox(m, size);
@@ -44008,9 +44008,9 @@ function grow(m, size, px) {
   for (let i = 0; i < w * h; i++) feat[i] = mw[i] < 0.5 ? 1 : 0;
   const d = distanceTransform(feat, w, h);
   for (let i = 0; i < w * h; i++) d[i] = Math.max(0, Math.min(1, Math.max(mw[i], px + 0.5 - d[i])));
-  const out = new Float32Array(m);
-  paste(out, size, d, win);
-  return out;
+  const out2 = new Float32Array(m);
+  paste(out2, size, d, win);
+  return out2;
 }
 function fitView(layers, size) {
   const u = size / VIEW[2];
@@ -44071,8 +44071,8 @@ function renderPackWork(layers, cell) {
             }
           }
         }
-        const { shade: shade2 } = tones(base);
-        over(canvas, hsvTone(shade2, warmShift(shade2, 0.015), 1.04, 0.93), ext);
+        const { shade: shade3 } = tones(base);
+        over(canvas, hsvTone(shade3, warmShift(shade3, 0.015), 1.04, 0.93), ext);
         maxInto(total, ext);
       }
       const col = bevelLayer(m, size, base, box, o.bevel ?? 0.16, k);
@@ -44106,11 +44106,11 @@ function lanczos(x) {
   const px = Math.PI * x;
   return 3 * Math.sin(px) * Math.sin(px / 3) / (px * px);
 }
-function weights(out, from, span, inSize) {
-  const scale = span / out;
+function weights(out2, from, span, inSize) {
+  const scale = span / out2;
   const support = 3 * Math.max(1, scale);
   const ss = 1 / Math.max(1, scale);
-  return Array.from({ length: out }, (_, i) => {
+  return Array.from({ length: out2 }, (_, i) => {
     const center = from + (i + 0.5) * scale;
     const start = Math.max(0, Math.floor(center - support + 0.5));
     const end = Math.min(inSize, Math.floor(center + support + 0.5));
@@ -44231,6 +44231,7 @@ var IDENT = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 var xf = (t = [0, 0, 0], rot3 = [0, 0, 0]) => ({ r: rotMat(rot3[0], rot3[1], rot3[2]), t });
 var xfApply = (x, p) => add(matVec(x.r, p), x.t);
 var xfInv = (x, p) => matVec(matT(x.r), sub2(p, x.t));
+var xfCompose = (outer, inner) => ({ r: matMul(outer.r, inner.r), t: xfApply(outer, inner.t) });
 function hash3(x, y, z2, seed) {
   let h = Math.imul(x | 0, 668265261) ^ Math.imul(y | 0, 374761393) ^ Math.imul(z2 | 0, 461845907) ^ Math.imul(seed | 0, 2654435761);
   h = Math.imul(h ^ h >>> 15, 2246822507);
@@ -44328,21 +44329,21 @@ function chamferBox(m, at2, half, bevel, mat, opts = {}) {
         };
         const quad = [at4(-1, u), at4(1, u), at4(1, v), at4(-1, v)];
         const n2 = cross2(sub2(quad[1], quad[0]), sub2(quad[2], quad[0]));
-        const out = matVec(at2.r, (() => {
+        const out2 = matVec(at2.r, (() => {
           const o = [0, 0, 0];
           o[u] = su;
           o[v] = sv;
           return o;
         })());
-        flatPoly(m, dot(n2, out) > 0 ? quad : quad.reverse(), prim);
+        flatPoly(m, dot(n2, out2) > 0 ? quad : quad.reverse(), prim);
       }
     }
   }
   for (const sx of S3) for (const sy of S3) for (const sz of S3) {
     const t3 = [cv(sx, sy, sz, 0), cv(sx, sy, sz, 1), cv(sx, sy, sz, 2)];
     const n2 = cross2(sub2(t3[1], t3[0]), sub2(t3[2], t3[0]));
-    const out = matVec(at2.r, [sx, sy, sz]);
-    flatPoly(m, dot(n2, out) > 0 ? t3 : t3.reverse(), prim);
+    const out2 = matVec(at2.r, [sx, sy, sz]);
+    flatPoly(m, dot(n2, out2) > 0 ? t3 : t3.reverse(), prim);
   }
 }
 function cylinderMesh(m, at2, r, h, segs, mat, opts = {}) {
@@ -44415,7 +44416,44 @@ function domeMesh(m, at2, r, h, segs, rings, mat, opts = {}) {
   flatPoly(m, base.reverse(), prim);
 }
 function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
-  const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(matVec(at2.r, [1, 0, 0])), ...opts.seed !== void 0 ? { seed: opts.seed } : {} });
+  const P = opts.profile;
+  const bandEdge = (p) => {
+    const q = xfInv(at2, p);
+    const pr = [Math.hypot(q[0], q[2]) - R, q[1]];
+    let best = Infinity, edge = 0;
+    P.forEach((a, j) => {
+      const b = P[(j + 1) % P.length];
+      const d = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((pr[0] - a[0]) * d[0] + (pr[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+      const off = Math.hypot(a[0] + d[0] * t - pr[0], a[1] + d[1] * t - pr[1]);
+      if (off < best) [best, edge] = [off, Math.min(t, 1 - t) * Math.hypot(d[0], d[1])];
+    });
+    return edge;
+  };
+  const prim = addPrim(m, { mat, edge: P ? bandEdge : () => 0.05, grain: norm(matVec(at2.r, [1, 0, 0])), ...opts.seed !== void 0 ? { seed: opts.seed } : {} });
+  if (P) {
+    const rows = Array.from({ length: segs }, (_, i) => {
+      const a = i / segs * Math.PI * 2;
+      const c = [Math.cos(a), 0, -Math.sin(a)];
+      return P.map((p0, j) => {
+        const p1 = P[(j + 1) % P.length];
+        const [er, ey] = [p1[1] - p0[1], p0[0] - p1[0]];
+        const l = Math.hypot(er, ey);
+        const n2 = [c[0] * er / l, ey / l, c[2] * er / l];
+        const at22 = (p) => vert(m, xfApply(at2, [c[0] * (R + p[0]), p[1], c[2] * (R + p[0])]), norm(matVec(at2.r, n2)));
+        return [at22(p0), at22(p1)];
+      });
+    });
+    for (let i = 0; i < segs; i++) {
+      const i2 = (i + 1) % segs;
+      P.forEach((_, j) => {
+        const [a0, b0] = rows[i][j], [a1, b1] = rows[i2][j];
+        tri(m, a0, a1, b1, prim);
+        tri(m, a0, b1, b0, prim);
+      });
+    }
+    return;
+  }
   const ids = [];
   for (let i = 0; i < segs; i++) {
     const a = i / segs * Math.PI * 2;
@@ -44439,7 +44477,7 @@ function torusMesh(m, at2, R, r, segs, sides, mat, opts = {}) {
 }
 function earClip(poly2) {
   const idx = poly2.map((_, i) => i);
-  const out = [];
+  const out2 = [];
   const area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   const inside2 = (p, a, b, c) => area2(a, b, p) > 1e-12 && area2(b, c, p) > 1e-12 && area2(c, a, p) > 1e-12;
   let guard = 0;
@@ -44450,15 +44488,15 @@ function earClip(poly2) {
       const a = poly2[i0], b = poly2[i1], c = poly2[i2];
       if (area2(a, b, c) <= 1e-12) continue;
       if (idx.some((j) => j !== i0 && j !== i1 && j !== i2 && inside2(poly2[j], a, b, c))) continue;
-      out.push([i0, i1, i2]);
+      out2.push([i0, i1, i2]);
       idx.splice(k, 1);
       clipped = true;
       break;
     }
     if (!clipped) break;
   }
-  if (idx.length === 3) out.push([idx[0], idx[1], idx[2]]);
-  return out;
+  if (idx.length === 3) out2.push([idx[0], idx[1], idx[2]]);
+  return out2;
 }
 function prismMesh(m, at2, poly2, hz2, mat, opts = {}) {
   const segDist = (x, y) => {
@@ -44778,15 +44816,15 @@ function unwrapAtlas(meshes, opts) {
   return scale * projK;
 }
 function trimRowsUv(sheet) {
-  const out = /* @__PURE__ */ new Map();
+  const out2 = /* @__PURE__ */ new Map();
   let v = sheet.gutter;
   for (const r of sheet.rows) {
     const h = r.studs / sheet.widthStuds;
-    out.set(r.id, { v0: v, v1: v + h, studs: r.studs });
+    out2.set(r.id, { v0: v, v1: v + h, studs: r.studs });
     v += h + sheet.gutter;
   }
   if (v > 1 + 1e-9) throw new Error(`trim sheet rows overflow (${v.toFixed(3)} of the sheet)`);
-  return out;
+  return out2;
 }
 function mapTrim(m, sheet) {
   const rows = trimRowsUv(sheet);
@@ -44947,7 +44985,7 @@ function meshToGlb(m, materialName) {
 }
 function newBuffers(size) {
   const n2 = size * size;
-  return { size, color: new Float32Array(n2 * 3), rough: new Float32Array(n2), metal: new Float32Array(n2), height: new Float32Array(n2), chart: new Int32Array(n2), scale: new Float32Array(n2) };
+  return { size, color: new Float32Array(n2 * 3), rough: new Float32Array(n2), metal: new Float32Array(n2), height: new Float32Array(n2), emit: new Float32Array(n2), emits: false, chart: new Int32Array(n2), scale: new Float32Array(n2) };
 }
 function store(bf, i, s, chart, scale) {
   bf.color[i * 3] = s.color[0];
@@ -44956,6 +44994,9 @@ function store(bf, i, s, chart, scale) {
   bf.rough[i] = s.roughness;
   bf.metal[i] = s.metalness;
   bf.height[i] = s.height;
+  const e = s.emissive ?? 0;
+  bf.emit[i] = e;
+  if (e > 0) bf.emits = true;
   bf.chart[i] = chart;
   bf.scale[i] = scale;
 }
@@ -45008,31 +45049,33 @@ function finishMaps(bf, fill, wrap = false) {
       }
       bf.rough[i] = bf.rough[j];
       bf.metal[i] = bf.metal[j];
+      bf.emit[i] = bf.emit[j];
       filled[i] = 2;
     }
     for (let k = 0; k < add22.length; k += 2) filled[add22[k]] = 1;
   }
-  const out = { size, color: new Uint8Array(n2 * 4), normal: new Uint8Array(n2 * 4), roughness: new Uint8Array(n2), metalness: new Uint8Array(n2) };
+  const out2 = { size, color: new Uint8Array(n2 * 4), normal: new Uint8Array(n2 * 4), roughness: new Uint8Array(n2), metalness: new Uint8Array(n2), ...bf.emits ? { emissive: new Uint8Array(n2) } : {} };
   const b8 = (v) => Math.round(clamp012(v) * 255);
   for (let i = 0; i < n2; i++) {
     if (!filled[i]) {
-      out.color.set([128, 128, 128, 255], i * 4);
-      out.normal.set([128, 128, 255, 255], i * 4);
-      out.roughness[i] = 204;
+      out2.color.set([128, 128, 128, 255], i * 4);
+      out2.normal.set([128, 128, 255, 255], i * 4);
+      out2.roughness[i] = 204;
       continue;
     }
-    out.color[i * 4] = b8(bf.color[i * 3]);
-    out.color[i * 4 + 1] = b8(bf.color[i * 3 + 1]);
-    out.color[i * 4 + 2] = b8(bf.color[i * 3 + 2]);
-    out.color[i * 4 + 3] = 255;
-    out.normal[i * 4] = b8(nrm[i * 3] * 0.5 + 0.5);
-    out.normal[i * 4 + 1] = b8(nrm[i * 3 + 1] * 0.5 + 0.5);
-    out.normal[i * 4 + 2] = b8(nrm[i * 3 + 2] * 0.5 + 0.5);
-    out.normal[i * 4 + 3] = 255;
-    out.roughness[i] = b8(bf.rough[i]);
-    out.metalness[i] = b8(bf.metal[i]);
+    out2.color[i * 4] = b8(bf.color[i * 3]);
+    out2.color[i * 4 + 1] = b8(bf.color[i * 3 + 1]);
+    out2.color[i * 4 + 2] = b8(bf.color[i * 3 + 2]);
+    out2.color[i * 4 + 3] = 255;
+    out2.normal[i * 4] = b8(nrm[i * 3] * 0.5 + 0.5);
+    out2.normal[i * 4 + 1] = b8(nrm[i * 3 + 1] * 0.5 + 0.5);
+    out2.normal[i * 4 + 2] = b8(nrm[i * 3 + 2] * 0.5 + 0.5);
+    out2.normal[i * 4 + 3] = 255;
+    out2.roughness[i] = b8(bf.rough[i]);
+    out2.metalness[i] = b8(bf.metal[i]);
+    if (out2.emissive) out2.emissive[i] = b8(bf.emit[i]);
   }
-  return out;
+  return out2;
 }
 function bakeAtlas(meshes, size, material, opts) {
   const bf = newBuffers(size);
@@ -45107,7 +45150,8 @@ function mapsToPng(maps) {
     color: encodePng(maps.size, maps.size, maps.color),
     normal: encodePng(maps.size, maps.size, maps.normal),
     roughness: encodePngGray(maps.size, maps.size, maps.roughness),
-    metalness: encodePngGray(maps.size, maps.size, maps.metalness)
+    metalness: encodePngGray(maps.size, maps.size, maps.metalness),
+    ...maps.emissive ? { emissive: encodePngGray(maps.size, maps.size, maps.emissive) } : {}
   };
 }
 function uvIslands(m) {
@@ -45443,7 +45487,7 @@ function readPng(buf, decode3 = true) {
 }
 var isPow2 = (n2) => n2 > 0 && (n2 & n2 - 1) === 0;
 function uvCover(meshes, g) {
-  const out = new Uint8Array(g * g);
+  const out2 = new Uint8Array(g * g);
   for (const m of meshes) for (const t of m.tris) {
     const [a, b, c] = t.map((i) => [m.uv[i][0] * g, m.uv[i][1] * g]);
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
@@ -45454,10 +45498,10 @@ function uvCover(meshes, g) {
       const px = x + 0.5, py = y + 0.5;
       const w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / area;
       const w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / area;
-      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out[y * g + x] = 1;
+      if (w0 >= 0 && w1 >= 0 && 1 - w0 - w1 >= 0) out2[y * g + x] = 1;
     }
   }
-  return out;
+  return out2;
 }
 function mapLook(infos, prefix, meshes) {
   const issues = [];
@@ -45477,7 +45521,7 @@ function mapLook(infos, prefix, meshes) {
     }
     return idx;
   };
-  const luma2 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const luma3 = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   const same = (o) => !o || !col || o.width === col.width && o.height === col.height;
   if (col?.rgba) {
     const idx = sample2(col);
@@ -45485,7 +45529,7 @@ function mapLook(infos, prefix, meshes) {
     let dielectric = 0, crushed = 0, blown = 0, metals = 0, darkMetal = 0;
     const lums = [];
     for (const i of idx) {
-      const l = luma2(at2(col, i));
+      const l = luma3(at2(col, i));
       lums.push(l);
       if (isMetal(i)) {
         metals++;
@@ -45509,6 +45553,12 @@ function mapLook(infos, prefix, meshes) {
     const d = sample2(nrm).map((i) => Math.hypot((nrm.rgba[i * 4] - 128) / 127, (nrm.rgba[i * 4 + 1] - 128) / 127));
     if (stats(d).mean < 0.01) issues.push({ severity: "warning", code: "map-flat-normal", file: `${prefix}normal.png`, message: "The normal map is blank, so the surface has no fine detail; bake or paint surface relief." });
   }
+  const emit = infos.emissive;
+  if (emit?.rgba && same(emit)) {
+    const idx = sample2(emit);
+    const lit = idx.filter((i) => emit.rgba[i * 4] > 127).length;
+    if (idx.length && lit / idx.length > 0.25) issues.push({ severity: "warning", code: "map-emissive-spill", file: `${prefix}emissive.png`, message: `${Math.round(lit / idx.length * 100)}% of the surface is lit in the emissive mask; keep emission to veins, runes and conduits (a quarter of the surface at most) so the glow reads as detail.` });
+  }
   return issues;
 }
 function checkMaps(maps, prefix, meshes = []) {
@@ -45528,7 +45578,7 @@ function checkMaps(maps, prefix, meshes = []) {
     if (info.width !== info.height) issues.push({ severity: "error", code: "map-not-square", file: file2, message: `${info.width}x${info.height} is not square` });
     if (!isPow2(info.width) || !isPow2(info.height)) issues.push({ severity: "error", code: "map-not-pow2", file: file2, message: `${info.width}x${info.height} is not a power of two` });
     if (Math.max(info.width, info.height) > 4096) issues.push({ severity: "error", code: "map-too-large", file: file2, message: "over 4096 px, Roblox's ceiling" });
-    if ((k === "roughness" || k === "metalness") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file: file2, message: "roughness and metalness maps are 8-bit greyscale" });
+    if ((k === "roughness" || k === "metalness" || k === "emissive") && info.colorType !== 0) issues.push({ severity: "warning", code: "map-not-greyscale", file: file2, message: "roughness, metalness and emissive mask maps are 8-bit greyscale" });
     if (k === "normal" && info.rgba) {
       let r = 0, g = 0, bl = 0;
       const n2 = info.width * info.height;
@@ -45664,6 +45714,7 @@ function renderContactSheet(instances, tex, cell = 512) {
           const alb = sampleRgb(tex.color, u, v);
           const rough = sampleGrey(tex.roughness, u, v);
           const metal = sampleGrey(tex.metalness, u, v);
+          const glow = tex.emissive ? sampleGrey(tex.emissive, u, v) : 0;
           const diff = Math.max(0, dot(sn, light)) * 0.95 + Math.max(0, dot(sn, fill)) * 0.25 + 0.22 + Math.max(0, sn[1]) * 0.08;
           const h = norm(add(light, fwd));
           const shin = lerp(90, 4, rough);
@@ -45672,7 +45723,7 @@ function renderContactSheet(instances, tex, cell = 512) {
           const col = alb.map((q) => {
             const d = q * diff * (1 - metal * 0.7);
             const s = spec * lerp(1, q * 1.4, metal);
-            return Math.round(clamp012(Math.pow(clamp012(d + s + rim), 1 / 1.1)) * 255);
+            return Math.round(clamp012(Math.pow(clamp012(d + s + rim + q * glow * 1.2), 1 / 1.1)) * 255);
           });
           img.set([col[0], col[1], col[2], 255], ((oy + y) * W2 + ox + x) * 4);
         }
@@ -45819,6 +45870,247 @@ function move(s, t) {
   );
 }
 
+// src/core/af-materials.ts
+var AF_MATERIAL_IDS = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12"];
+var AF_MATERIALS = {
+  M01: { name: "Forged Obsidian Metal", base: "#12151B", accents: { edge: "#262C36" }, metal: [0.55, 0.75], rough: [0.34, 0.62], emissive: false, detail: "hammered bevel planes, volcanic micro-pitting, chamfers" },
+  M02: { name: "Brushed Titanium", base: "#9EA4AC", accents: {}, metal: [0.92, 0.98], rough: [0.24, 0.36], emissive: false, detail: "directional brushed grain, fine streak normals" },
+  M03: { name: "Polished Champagne Gold", base: "#D4B26F", accents: { recess: "#6E5830" }, metal: [0.95, 1], rough: [0.18, 0.3], emissive: false, detail: "engraved scrollwork filigree, wear smudges" },
+  M04: { name: "Ancient Bronze", base: "#7E6346", accents: { patina: "#3C534E" }, metal: [0.15, 0.85], rough: [0.32, 0.78], emissive: false, detail: "worn raised ridges, verdigris and oxidised pits in recesses" },
+  M05: { name: "Black Ceramic", base: "#14181F", accents: {}, metal: [0, 0], rough: [0.1, 0.22], emissive: false, detail: "smooth tiles, razor panel seams" },
+  M06: { name: "Dragon Scales", base: "#1F242C", accents: { crevice: "#0E1116" }, metal: [0, 0.08], rough: [0.42, 0.82], emissive: false, detail: "overlapping diamond scales along the limb flow, keratin striations" },
+  M07: { name: "Magical Sapphire Crystal", base: "#10254C", accents: { vein: "#00F0FF" }, metal: [0, 0], rough: [0.06, 0.16], emissive: true, detail: "cleaved facets, luminous fracture veins in the emissive mask" },
+  M08: { name: "Weathered Basalt Stone", base: "#2B2F36", accents: { dust: "#484B50" }, metal: [0, 0], rough: [0.74, 0.92], emissive: false, detail: "stepped masonry, edge chips, porous surface" },
+  M09: { name: "Enchanted Wood", base: "#2B211B", accents: { veinViolet: "#8B2EF5", veinCyan: "#00F0FF" }, metal: [0, 0], rough: [0.56, 0.74], emissive: true, detail: "ironwood knots, grain ridges, emission only in hairline grooves" },
+  M10: { name: "Frosted Glass", base: "#AEB8C2", accents: { tint: "#D8E4EE" }, metal: [0, 0], rough: [0.08, 0.52], emissive: false, detail: "frosted faces (0.38-0.52), polished bevels (0.08); MeshPart Transparency 0.45-0.65" },
+  M11: { name: "Energy-Infused Metal", base: "#181D24", accents: { trim: "#D4B26F", core: "#00F0FF", coreAlt: "#8B2EF5" }, metal: [0, 0.85], rough: [0.28, 0.44], emissive: true, detail: "recessed conduits, gold clamps, strictly binary emission on the channel floor" },
+  M12: { name: "Premium Leather", base: "#231D19", accents: { stitch: "#B8965A" }, metal: [0, 0.2], rough: [0.64, 0.84], emissive: false, detail: "pebbled grain, creases, stitched seams" }
+};
+var isAfMaterial = (mat) => AF_MATERIAL_IDS.includes(mat);
+var hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+var mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+var shade = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
+var luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+var frac = (x) => x - Math.floor(x);
+var f3 = (p, f, oct, seed) => fbm(p[0] * f, p[1] * f, p[2] * f, oct, seed);
+var LUMA_FLOOR = 0.102;
+var floorLuma = (c) => {
+  const l = luma(c);
+  return l >= LUMA_FLOOR ? c : l <= 0 ? [LUMA_FLOOR, LUMA_FLOOR, LUMA_FLOOR] : shade(c, LUMA_FLOOR / l);
+};
+function planar(p, n2) {
+  const ax = Math.abs(n2[0]), ay = Math.abs(n2[1]), az = Math.abs(n2[2]);
+  if (ay >= ax && ay >= az) return [p[0], p[2]];
+  if (ax >= az) return [p[2], p[1]];
+  return [p[0], p[1]];
+}
+function flow(c) {
+  const g = c.grain;
+  let t = cross2(c.n, g);
+  if (dot(t, t) < 1e-6) t = cross2(c.n, [0.31, 0.83, 0.47]);
+  return [dot(c.p, g), dot(c.p, norm(t))];
+}
+function cells(u, v, seed) {
+  const iu = Math.floor(u), iv = Math.floor(v);
+  let f1 = 9, f2 = 9, id = 0, dx = 0, dy = 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = iu + i, cy = iv + j;
+    const px = cx + 0.15 + 0.7 * hashInt(cx, cy, 1, seed), py = cy + 0.15 + 0.7 * hashInt(cx, cy, 2, seed);
+    const d = Math.hypot(px - u, py - v);
+    if (d < f1) {
+      f2 = f1;
+      f1 = d;
+      id = hashInt(cx, cy, 3, seed);
+      dx = px - u;
+      dy = py - v;
+    } else if (d < f2) f2 = d;
+  }
+  return { f1, f2, id, dx, dy };
+}
+var edgeWear = (c) => 1 - smoothstep(4e-3, 0.05, c.edge);
+var ao = (col, cavity) => shade(col, 1 - 0.22 * clamp012(cavity));
+function out(id, col, rough, metal, height, emissive = 0) {
+  const s = AF_MATERIALS[id];
+  const m = Math.min(s.metal[1], Math.max(s.metal[0], metal));
+  const color2 = m <= 0.78 ? floorLuma(col) : col;
+  const r = Math.min(s.rough[1], Math.max(s.rough[0], rough));
+  return emissive > 0 ? { color: color2, roughness: r, metalness: m, height, emissive: clamp012(emissive) } : { color: color2, roughness: r, metalness: m, height };
+}
+function m01(c) {
+  const [u, v] = planar(c.p, c.n);
+  const wear = edgeWear(c);
+  const h = cells(u * 3.6, v * 3.6, 101);
+  const facet = h.f1 * h.f1;
+  const facetEdge = 1 - smoothstep(0, 0.06, h.f2 - h.f1);
+  const pits = smoothstep(0.68, 0.84, f3(c.p, 38, 3, 103));
+  const grain = f3(c.p, 9, 4, 105);
+  let col = mix(hex3("#12151B"), hex3("#1C2029"), grain * 0.5 + h.id * 0.5);
+  col = mix(col, hex3("#262C36"), clamp012(smoothstep(0.1, 0.9, wear) + facetEdge * 0.6));
+  col = ao(col, pits * 0.9);
+  const rough = lerp(lerp(0.44, 0.58, h.id), 0.62, pits) - wear * 0.2 - facetEdge * 0.1;
+  const metal = lerp(0.62, 0.55, pits) + wear * 0.13 + facetEdge * 0.08 + h.id * 0.04;
+  return out("M01", col, rough, metal, -facet * 0.03 - pits * 4e-3 - wear * 4e-3 + (grain - 0.5) * 2e-3);
+}
+function m02(c) {
+  const [a, x] = flow(c);
+  const streak = fbm(x * 140, a * 2.2, 0.5, 3, 111);
+  const band = fbm(x * 9, a * 0.6, 1.5, 3, 113);
+  const wear = edgeWear(c);
+  const col = mix(shade(hex3("#9EA4AC"), 0.94 + band * 0.08), hex3("#B9BEC5"), wear * 0.6);
+  return out("M02", mix(col, shade(col, 0.9), smoothstep(0.55, 0.8, streak) * 0.5), 0.26 + streak * 0.1 - wear * 0.02, 0.95 + band * 0.03, (streak - 0.5) * 16e-4);
+}
+function m03(c) {
+  const [u, v] = planar(c.p, c.n);
+  const T = 0.34;
+  const iu = Math.floor(u / T), iv = Math.floor(v / T);
+  const du = u / T - iu - 0.5, dv = v / T - iv - 0.5;
+  const hand = (iu + iv) % 2 === 0 ? 1 : -1;
+  const r = Math.hypot(du, dv), th = Math.atan2(dv, du) * hand;
+  const spiral = Math.abs(frac(r * 5.2 - th / (2 * Math.PI)) - 0.5) / 5.2;
+  const curl = (1 - smoothstep(0.012, 0.026, spiral)) * (1 - smoothstep(0.4, 0.46, r));
+  const frame = 1 - smoothstep(6e-3, 0.014, Math.abs(c.edge - 0.1));
+  const field = smoothstep(0.13, 0.17, c.edge);
+  const groove = clamp012(curl * field + frame);
+  const smudge = f3(c.p, 3.2, 3, 121);
+  const wear = edgeWear(c);
+  let col = mix(hex3("#D4B26F"), hex3("#E2C485"), wear * 0.7 + smudge * 0.15);
+  col = mix(col, hex3("#6E5830"), groove * 0.85);
+  return out("M03", col, lerp(0.18, 0.3, smoothstep(0.4, 0.75, smudge)) + groove * 0.06, 1 - groove * 0.05, -groove * 6e-3 + (smudge - 0.5) * 1e-3 - wear * 3e-3);
+}
+function m04(c) {
+  const relief = f3(c.p, 9, 4, 131);
+  const pits = smoothstep(0.66, 0.82, f3(c.p, 30, 3, 133));
+  const wear = edgeWear(c);
+  const raised = smoothstep(0.5, 0.7, relief);
+  const patina = clamp012(smoothstep(0.42, 0.28, relief) + pits * 0.7) * (1 - wear);
+  const bronze = mix(hex3("#7E6346"), hex3("#93785A"), clamp012(raised * 0.6 + wear * 0.8));
+  const col = mix(bronze, ao(mix(hex3("#3C534E"), hex3("#4E6A60"), f3(c.p, 14, 2, 135)), pits), patina);
+  return out("M04", col, lerp(lerp(0.4, 0.32, raised + wear), 0.78, patina), lerp(0.85, 0.15, patina), (relief - 0.5) * 0.014 - pits * 4e-3);
+}
+function m05(c) {
+  const [u, v] = planar(c.p, c.n);
+  const T = 0.5;
+  const du = Math.abs(frac(u / T + 0.5) - 0.5) * T, dv = Math.abs(frac(v / T + 0.5) - 0.5) * T;
+  const seam = 1 - smoothstep(4e-3, 0.011, Math.min(du, dv));
+  const tile = hashInt(Math.floor(u / T + 0.5), Math.floor(v / T + 0.5), 0, 141);
+  const smudge = smoothstep(0.55, 0.85, f3(c.p, 4, 3, 143));
+  const col = ao(shade(hex3("#14181F"), 0.97 + tile * 0.06), seam);
+  return out("M05", col, 0.1 + tile * 0.03 + smudge * 0.05 + seam * 0.12, 0, -seam * 8e-3);
+}
+function m06(c) {
+  const [a, x] = flow(c);
+  const R = 0.13;
+  let d = 1, rise = 0, id = 0;
+  const j0 = Math.floor(a / R);
+  for (let j = j0 + 2; j >= j0 - 1; j--) {
+    const off = j % 2 ? R : 0;
+    const cx = Math.round((x - off) / (2 * R)) * 2 * R + off, ca = j * R;
+    const dd = Math.hypot(x - cx, (a - ca) * 1.25) / (R * 1.2);
+    if (dd < 1 && a <= ca) {
+      d = dd;
+      rise = clamp012((ca - a) / (R * 0.96));
+      id = hashInt(Math.round(cx / R), j, 0, 151);
+      break;
+    }
+  }
+  const crown = 1 - smoothstep(0.35, 1, d);
+  const fold = smoothstep(0.82, 1, d);
+  const stri = 0.5 + 0.5 * Math.sin(x * 260 + f3(c.p, 20, 2, 153) * 6);
+  let col = mix(hex3("#0E1116"), mix(hex3("#1F242C"), hex3("#2A313B"), crown * 0.6 + id * 0.4), 1 - fold);
+  col = shade(col, 1 - stri * 0.05);
+  return out("M06", ao(col, fold), lerp(0.82, 0.42, crown) + stri * 0.04, crown * 0.08, rise * 0.018 + crown * 6e-3 + stri * 8e-4 - fold * 6e-3);
+}
+function m07(c) {
+  const [u, v] = planar(c.p, c.n);
+  const f = cells(u * 3.4, v * 3.4, 161);
+  const tilt = (f.dx * (hashInt(Math.floor(f.id * 1e6), 1, 0, 163) - 0.5) + f.dy * (hashInt(Math.floor(f.id * 1e6), 2, 0, 163) - 0.5)) * 0.05;
+  const cr = cells(u * 1.6 + f3(c.p, 3, 2, 165) * 0.6, v * 1.6, 167);
+  const vein = (1 - smoothstep(0.012, 0.03, cr.f2 - cr.f1)) * smoothstep(0.35, 0.55, f3(c.p, 2.2, 2, 169));
+  const facetEdge = 1 - smoothstep(0, 0.04, f.f2 - f.f1);
+  let col = mix(hex3("#10254C"), hex3("#1C3B72"), f.id * 0.7 + facetEdge * 0.3);
+  col = mix(col, hex3("#00F0FF"), vein);
+  return out("M07", col, 0.06 + f.id * 0.05 + facetEdge * 0.04, 0, tilt - facetEdge * 4e-3 - vein * 3e-3, vein);
+}
+function m08(c) {
+  const [u, v] = planar(c.p, c.n);
+  const BW = 0.8, BH = 0.4;
+  const row = Math.floor(v / BH);
+  const bu = u + (row % 2 ? BW / 2 : 0);
+  const col0 = Math.floor(bu / BW);
+  const du = Math.min(frac(bu / BW), 1 - frac(bu / BW)) * BW, dv = Math.min(frac(v / BH), 1 - frac(v / BH)) * BH;
+  const id = hashInt(col0, row, 0, 171);
+  const joint = 1 - smoothstep(0.012, 0.03, Math.min(du, dv) + (f3(c.p, 18, 2, 173) - 0.5) * 0.02);
+  const chip = smoothstep(0.55, 0.75, f3(c.p, 12, 3, 175)) * (1 - smoothstep(0.02, 0.07, Math.min(du, dv)));
+  const pores = smoothstep(0.7, 0.86, f3(c.p, 45, 2, 177));
+  const dust = clamp012(smoothstep(0.3, 0.9, c.n[1]) * 0.5 + joint * 0.6) * smoothstep(0.35, 0.65, f3(c.p, 5, 3, 179));
+  let col = shade(hex3("#2B2F36"), 0.92 + id * 0.16);
+  col = mix(col, hex3("#484B50"), dust);
+  col = ao(col, joint * 0.8 + pores * 0.6 + chip * 0.4);
+  const step = (id - 0.5) * 0.012;
+  return out("M08", col, 0.8 + pores * 0.08 + dust * 0.06 - id * 0.06, 0, step - joint * 0.012 - chip * 8e-3 - pores * 3e-3 + (f3(c.p, 8, 3, 181) - 0.5) * 4e-3);
+}
+function m09(c) {
+  const [a, x] = flow(c);
+  const knot = cells(a * 0.9, x * 2.4, 191);
+  const swirl = knot.f1 < 0.22 ? (0.22 - knot.f1) * 9 : 0;
+  const ring = 0.5 + 0.5 * Math.sin(x * 70 + f3(c.p, 3.5, 3, 193) * 9 + swirl * 6);
+  const fibre = fbm(x * 90, a * 3, 0.5, 3, 195);
+  const lane = x * 1.7 + (f3(c.p, 1.6, 2, 197) - 0.5) * 0.9;
+  const groove = (1 - smoothstep(5e-3, 0.014, Math.abs(frac(lane) - 0.5))) * smoothstep(0.52, 0.6, f3(c.p, 1.1, 2, 199));
+  const cyan = smoothstep(0.45, 0.6, f3(c.p, 0.7, 2, 201));
+  let col = mix(hex3("#2B211B"), hex3("#3D2E24"), ring * 0.6 + fibre * 0.4);
+  col = ao(col, smoothstep(0.1, 0.8, swirl) * 0.8);
+  col = mix(col, mix(hex3("#8B2EF5"), hex3("#00F0FF"), cyan), groove);
+  return out("M09", col, 0.58 + fibre * 0.1 + (1 - ring) * 0.05, 0, (ring - 0.5) * 4e-3 + (fibre - 0.5) * 2e-3 - groove * 6e-3 - swirl * 4e-3, groove);
+}
+function m10(c) {
+  const frost = f3(c.p, 60, 3, 211);
+  const cloud = f3(c.p, 3, 3, 213);
+  const bevel = smoothstep(0.1, 0.9, edgeWear(c));
+  const col = mix(mix(hex3("#AEB8C2"), hex3("#BAC4CE"), cloud), hex3("#D8E4EE"), bevel);
+  return out("M10", col, lerp(0.38 + frost * 0.14, 0.08, bevel), 0, (frost - 0.5) * 15e-4 * (1 - bevel));
+}
+function m11(c) {
+  const [u, v] = planar(c.p, c.n);
+  const P = 0.6, W2 = 0.07;
+  const lane = Math.abs(frac(v / P) - 0.5) * P;
+  const inChannel = lane < W2 && Math.abs(c.n[1]) < 0.7;
+  const floorCore = lane < W2 * 0.55;
+  const clampBand = inChannel && Math.abs(frac(u / 0.9) - 0.5) * 0.9 < 0.06;
+  const machine = fbm(u * 70, v * 4, 2.5, 2, 221);
+  const wear = edgeWear(c);
+  const alt = hashInt(Math.floor(v / P), 0, 0, 223) > 0.7;
+  if (clampBand) {
+    const col2 = mix(hex3("#D4B26F"), hex3("#E2C485"), wear);
+    return out("M11", ao(col2, smoothstep(W2 * 0.8, W2, lane)), 0.3 + machine * 0.06, 0.85, 0.012);
+  }
+  if (inChannel) {
+    const e = floorCore ? 1 : 0;
+    const col2 = floorCore ? hex3(alt ? "#8B2EF5" : "#00F0FF") : ao(hex3("#181D24"), 1);
+    return out("M11", col2, 0.4, 0, -0.016, e);
+  }
+  const col = mix(shade(hex3("#181D24"), 0.96 + machine * 0.08), hex3("#2E3541"), wear * 0.8);
+  return out("M11", col, 0.32 + machine * 0.1 - wear * 0.04, 0.85, (machine - 0.5) * 12e-4 - wear * 3e-3);
+}
+function m12(c) {
+  const [u, v] = planar(c.p, c.n);
+  const peb = cells(u * 28, v * 28, 231);
+  const pebble = smoothstep(0, 0.45, 0.45 - peb.f1);
+  const crease = 1 - smoothstep(0, 0.05, Math.abs(f3(c.p, 2.4, 3, 233) - 0.5));
+  const seamLine = 1 - smoothstep(8e-3, 0.016, Math.abs(c.edge - 0.06));
+  const stitch = seamLine * (frac((u + v) * 9) < 0.62 ? 1 : 0);
+  const worn = smoothstep(0.2, 0.9, edgeWear(c));
+  let col = mix(hex3("#231D19"), hex3("#33291F"), pebble * 0.5 + worn * 0.5);
+  col = ao(col, crease * 0.9 + (1 - pebble) * 0.3);
+  if (stitch > 0) return out("M12", hex3("#B8965A"), 0.64, 0.2, 4e-3);
+  return out("M12", col, lerp(0.76, 0.64, pebble * 0.4 + worn) + crease * 0.08, 0, pebble * 25e-4 - crease * 6e-3 - seamLine * 4e-3);
+}
+var FNS = { M01: m01, M02: m02, M03: m03, M04: m04, M05: m05, M06: m06, M07: m07, M08: m08, M09: m09, M10: m10, M11: m11, M12: m12 };
+function afMaterial(c) {
+  if (!isAfMaterial(c.mat)) throw new Error(`unknown AF-MAT-01 material ${c.mat} (${AF_MATERIAL_IDS.join(", ")})`);
+  return FNS[c.mat](c);
+}
+
 // src/core/hifi-assets.ts
 var MESH_CLASSES = {
   prop: { maxTris: 3e3, texel: 51.2 },
@@ -45830,10 +46122,10 @@ var MESH_TRI_LIMIT = 2e4;
 var TEXEL_TOLERANCE = 0.25;
 var KIT_GRID = 4;
 var MAP_NAMES = ["color", "normal", "roughness", "metalness"];
-var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf"];
-var hex3 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
-var mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-var shade = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
+var HIFI_ASSET_NAMES = ["treasure-chest", "dungeon-kit", "wolf", "af-material-board", "af-vault-chest", "af-weapon-pedestal", "af-crystal-cradle", "af-astrolabe-relic", "af-aetherfang"];
+var hex4 = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+var mix2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+var shade2 = (c, k) => [clamp012(c[0] * k), clamp012(c[1] * k), clamp012(c[2] * k)];
 var S = (color2, roughness, metalness, height) => ({ color: color2, roughness: clamp012(roughness), metalness: clamp012(metalness), height });
 var PADDING = 4;
 function chestMaterial(c) {
@@ -45846,16 +46138,16 @@ function chestMaterial(c) {
     const streak = fbm(q[0], q[1], q[2], 4, 11);
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
-    let col = mix(hex3("#3f2614"), hex3("#7a5130"), clamp012(0.25 + streak * 0.55 + ring * 0.25));
-    col = shade(col, 0.86 + c.seed * 0.26);
+    let col = mix2(hex4("#3f2614"), hex4("#7a5130"), clamp012(0.25 + streak * 0.55 + ring * 0.25));
+    col = shade2(col, 0.86 + c.seed * 0.26);
     const grime = smoothstep(0.55, 0.8, fbm(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2, 3, 23)) * 0.35 + smoothstep(0.9, 0.15, p[1]) * 0.15;
-    col = shade(col, 1 - grime * 0.45);
+    col = shade2(col, 1 - grime * 0.45);
     const chip = smoothstep(0.42, 0.62, fbm(p[0] * 14, p[1] * 14, p[2] * 14, 3, 29));
     const wear = wearEdge * (0.45 + 0.55 * chip);
-    col = mix(col, hex3("#a2774a"), wear * 0.75);
+    col = mix2(col, hex4("#a2774a"), wear * 0.75);
     const scratch = smoothstep(0.93, 0.99, vnoise1(along * 3 + c.seed * 9, fine * 3)) * 0.6;
     const h = (streak - 0.5) * 0.01 + (fine - 0.5) * 3e-3 - ring * 2e-3 - wearEdge * 0.012 - scratch * 4e-3;
-    return S(mix(col, shade(col, 0.7), scratch), 0.8 - wear * 0.18 + grime * 0.08 + (fine - 0.5) * 0.08, 0, h);
+    return S(mix2(col, shade2(col, 0.7), scratch), 0.8 - wear * 0.18 + grime * 0.08 + (fine - 0.5) * 0.08, 0, h);
   }
   if (c.mat === "iron" || c.mat === "rivet") {
     const n1 = fbm(p[0] * 7, p[1] * 7, p[2] * 7, 4, 41);
@@ -45863,9 +46155,9 @@ function chestMaterial(c) {
     const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
     const bare = smoothstep(0.12, 0.55, polish) * (1 - rust);
-    let col = mix(hex3("#2b2d30"), hex3("#45474b"), n1);
-    col = mix(col, mix(hex3("#5a2f17"), hex3("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
-    col = mix(col, mix(hex3("#9a9ea3"), hex3("#c3c6ca"), dent), bare);
+    let col = mix2(hex4("#2b2d30"), hex4("#45474b"), n1);
+    col = mix2(col, mix2(hex4("#5a2f17"), hex4("#94512a"), fbm(p[0] * 11, p[1] * 11, p[2] * 11, 2, 53)), rust);
+    col = mix2(col, mix2(hex4("#9a9ea3"), hex4("#c3c6ca"), dent), bare);
     const rough = lerp(lerp(0.62, 0.3, bare), 0.92, rust) + (dent - 0.5) * 0.1;
     const metal = lerp(0.08, 1, bare);
     const h = (dent - 0.5) * 8e-3 + rust * (fbm(p[0] * 30, p[1] * 30, p[2] * 30, 2, 59) - 0.4) * 0.01 - wearEdge * 6e-3;
@@ -45874,11 +46166,11 @@ function chestMaterial(c) {
   if (c.mat === "brass") {
     const n1 = fbm(p[0] * 9, p[1] * 9, p[2] * 9, 4, 61);
     const tarnish = smoothstep(0.45, 0.75, n1) * (1 - wearEdge);
-    let col = mix(hex3("#b88d36"), hex3("#5d4a22"), tarnish * 0.8);
-    col = mix(col, hex3("#e6c46a"), wearEdge * 0.6);
+    let col = mix2(hex4("#b88d36"), hex4("#5d4a22"), tarnish * 0.8);
+    col = mix2(col, hex4("#e6c46a"), wearEdge * 0.6);
     return S(col, 0.3 + tarnish * 0.35, 1 - tarnish * 0.7, (n1 - 0.5) * 4e-3 - wearEdge * 4e-3);
   }
-  return S(hex3("#0d0c0b"), 0.9, 0, 0);
+  return S(hex4("#0d0c0b"), 0.9, 0, 0);
 }
 function vnoise1(x, y) {
   return fbm(x, y, 0.37, 1, 73);
@@ -46012,8 +46304,8 @@ function blockSample(u, v, bw, bh, offset, gap, tones2, seed, vWrap = false) {
   const mortar = d < gap / 2;
   const n2 = tfbm(u, v, 3, 4, seed + 1, vWrap);
   const fine = tfbm(u, v, 12, 3, seed + 2, vWrap);
-  let c = mix(hex3(tones2[0]), hex3(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
-  c = shade(c, 0.9 + fine * 0.2);
+  let c = mix2(hex4(tones2[0]), hex4(tones2[1]), clamp012(id * 0.7 + n2 * 0.5 - 0.1));
+  c = shade2(c, 0.9 + fine * 0.2);
   const bevel = smoothstep(gap / 2, gap / 2 + 0.07, d);
   const h = mortar ? -0.02 : 0.012 * bevel + (n2 - 0.5) * 0.014 + (fine - 0.5) * 4e-3;
   return { col: c, h, rough: 0.8 + fine * 0.15, mortar, d, id };
@@ -46023,39 +46315,39 @@ function dungeonPattern(row, u, v) {
     const b = blockSample(u, v, BRICK, COURSE, 1, 0.07, ["#5f5a53", "#7b7268"], 101);
     const damp = smoothstep(1.6, 0, v) * (0.6 + 0.4 * tfbm(u, v, 1.5, 3, 107));
     const moss = smoothstep(0.62, 0.78, tfbm(u, v, 2.2, 4, 109)) * smoothstep(2.5, 0.2, v);
-    let col2 = b.mortar ? hex3("#2f2c29") : b.col;
-    col2 = shade(col2, 1 - damp * 0.35);
-    col2 = mix(col2, hex3("#3d4a2a"), moss * 0.7);
+    let col2 = b.mortar ? hex4("#2f2c29") : b.col;
+    col2 = shade2(col2, 1 - damp * 0.35);
+    col2 = mix2(col2, hex4("#3d4a2a"), moss * 0.7);
     return S(col2, b.mortar ? 0.96 : lerp(b.rough, 0.7, damp), 0, b.h + moss * 4e-3);
   }
   if (row === "flagstones") {
     const b = blockSample(u, v, 2, 2, 0, 0.08, ["#4d4f52", "#6a6b6b"], 201, true);
     const wear = smoothstep(0.2, 0.9, b.d) * 0.3;
-    const col2 = b.mortar ? hex3("#24221f") : shade(b.col, 1 + wear * 0.15);
+    const col2 = b.mortar ? hex4("#24221f") : shade2(b.col, 1 + wear * 0.15);
     return S(col2, b.mortar ? 0.97 : b.rough - wear * 0.25, 0, b.h - (b.mortar ? 0 : (b.id - 0.5) * 6e-3));
   }
   if (row === "cutstone") {
     const b = blockSample(u, v, 2, 1, 1, 0.05, ["#6e6962", "#8a8279"], 301);
-    return S(b.mortar ? hex3("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
+    return S(b.mortar ? hex4("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
   }
   if (row === "steps") {
     const b = blockSample(u, v, 2, 1, 0, 0.05, ["#615c55", "#7d766c"], 401);
     const worn = smoothstep(0.6, 1, v) * 0.6 + smoothstep(1.4, 0.4, Math.abs(u % 4 - 2)) * 0.25;
-    return S(b.mortar ? hex3("#2f2b27") : shade(b.col, 1 + worn * 0.12), b.mortar ? 0.95 : lerp(b.rough, 0.55, worn), 0, b.h - worn * 6e-3);
+    return S(b.mortar ? hex4("#2f2b27") : shade2(b.col, 1 + worn * 0.12), b.mortar ? 0.95 : lerp(b.rough, 0.55, worn), 0, b.h - worn * 6e-3);
   }
   if (row === "blockface") {
     const n3 = tfbm(u, v, 2.5, 4, 601);
     const fine = tfbm(u, v, 14, 3, 607);
     const pit = smoothstep(0.7, 0.85, tfbm(u, v, 9, 2, 611));
     const tone2 = tfbm(u, v, 0.6, 2, 613);
-    const col2 = shade(mix(hex3("#615b53"), hex3("#857c71"), clamp012(tone2 * 0.8 + n3 * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
+    const col2 = shade2(mix2(hex4("#615b53"), hex4("#857c71"), clamp012(tone2 * 0.8 + n3 * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
     return S(col2, 0.78 + fine * 0.15 + pit * 0.05, 0, (n3 - 0.5) * 0.012 + (fine - 0.5) * 4e-3 - pit * 6e-3);
   }
   const drum = (u % 2 + 2) % 2;
   const joint = Math.min(drum, 2 - drum) < 0.03;
   const streak = tfbm(u * 0.25, v * 3, 4, 4, 503);
   const n2 = tfbm(u, v, 3, 3, 507);
-  const col = joint ? hex3("#2e2a26") : shade(mix(hex3("#6b665f"), hex3("#857d73"), n2), 0.85 + streak * 0.3);
+  const col = joint ? hex4("#2e2a26") : shade2(mix2(hex4("#6b665f"), hex4("#857d73"), n2), 0.85 + streak * 0.3);
   return S(col, joint ? 0.95 : 0.78 + n2 * 0.12, 0, joint ? -0.015 : (streak - 0.5) * 0.01 + (n2 - 0.5) * 6e-3);
 }
 var ROWS_WALL = { side: "bricks", top: "cutstone" };
@@ -46214,18 +46506,18 @@ function wolfMaterial(c) {
   const p = sub2(c.p, wolfShift), n2 = c.n;
   if (c.mat === "nose") {
     const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
-    return S(mix(hex3("#121010"), hex3("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 4e-3);
+    return S(mix2(hex4("#121010"), hex4("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 4e-3);
   }
   if (c.mat === "eye") {
     let best = WOLF_EYES[0];
     for (const e of WOLF_EYES) if (dot(sub2(p, e), sub2(p, e)) < dot(sub2(p, best), sub2(p, best))) best = e;
     const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
-    const col2 = t > 0.9 ? hex3("#080706") : t > 0.55 ? mix(hex3("#8a4f0a"), hex3("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex3("#141110");
+    const col2 = t > 0.9 ? hex4("#080706") : t > 0.55 ? mix2(hex4("#8a4f0a"), hex4("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex4("#141110");
     return S(col2, 0.05, 0, 0);
   }
-  const flow = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
-  const along = dot(p, flow);
-  const q = sub2(mul2(p, 28), mul2(flow, along * 25));
+  const flow2 = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
+  const along = dot(p, flow2);
+  const q = sub2(mul2(p, 28), mul2(flow2, along * 25));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
   const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
   const ax = Math.abs(p[0]);
@@ -46243,12 +46535,12 @@ function wolfMaterial(c) {
   const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n2[0] * Math.sign(p[0] || 1) - n2[2] * 0.3);
   const paws = smoothstep(0.3, 0.12, p[1]);
   const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
-  let col = mix(hex3("#8c8173"), hex3("#5f5952"), clump * 0.75);
-  col = mix(col, hex3("#9a7c5a"), lowerLeg * 0.7);
-  col = mix(col, hex3("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
-  col = mix(col, hex3("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
-  col = mix(col, hex3("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
-  col = shade(col, 0.78 + strand * 0.44);
+  let col = mix2(hex4("#8c8173"), hex4("#5f5952"), clump * 0.75);
+  col = mix2(col, hex4("#9a7c5a"), lowerLeg * 0.7);
+  col = mix2(col, hex4("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
+  col = mix2(col, hex4("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
+  col = mix2(col, hex4("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
+  col = shade2(col, 0.78 + strand * 0.44);
   const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
   return S(col, 0.8 + strand * 0.14, 0, h);
 }
@@ -46344,6 +46636,224 @@ function buildWolf() {
     { name: "head", mesh: head, pivot: "base-center", decorative: true, metallic: false, collision: "Hull" }
   ];
 }
+function buildMaterialBoard() {
+  const board = newMesh("AfMaterialBoard");
+  AF_MATERIAL_IDS.forEach((id, i) => {
+    const x = (1.5 - i % 4) * 1.9, y = 3.1 - Math.floor(i / 4) * 1.9;
+    const grain = id === "M06" ? [0, 1, 0] : [1, 0, 0];
+    const seed = hashInt(i, 0, 0, 51);
+    chamferBox(board, xf([x, y, 0]), [0.8, 0.8, 0.14], 0.05, id, { grain, seed });
+    chamferBox(board, xf([x - 0.16, y + 0.16, -0.21]), [0.48, 0.48, 0.08], 0.035, id, { grain, seed });
+    cylinderMesh(board, xf([x + 0.42, y - 0.42, -0.225], [90, 0, 0]), 0.2, 0.1, 20, id, { grain, seed });
+  });
+  return [{ name: "board", mesh: board, pivot: "base-center", decorative: true, metallic: true, collision: "Box" }];
+}
+var ccw = (poly2) => poly2.reduce((a, p, i) => {
+  const q = poly2[(i + 1) % poly2.length];
+  return a + p[0] * q[1] - q[0] * p[1];
+}, 0) < 0 ? [...poly2].reverse() : poly2;
+function buildVaultChest() {
+  const hw = 2.1, hd = 1.4, Hb = 1.9;
+  const body = newMesh("VaultChestBody");
+  const gold = (m, t, half, bevel = 0.025) => chamferBox(m, xf(t), half, bevel, "M03");
+  gold(body, [0, 0.12, 0], [hw, 0.12, hd], 0.04);
+  chamferBox(body, xf([0, 1.07, 0]), [hw - 0.12, 0.83, hd - 0.12], 0.05, "M01", { seed: 0.4 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) gold(body, [sx * (hw - 0.12), 1.07, sz * (hd - 0.12)], [0.13, 0.84, 0.13], 0.035);
+  for (const sz of [-1, 1]) gold(body, [0, 1.82, sz * (hd - 0.1)], [hw - 0.2, 0.07, 0.04]);
+  for (const sx of [-1, 1]) gold(body, [sx * (hw - 0.1), 1.82, 0], [0.04, 0.07, hd - 0.2]);
+  for (const sz of [-1, 1]) chamferBox(body, xf([0, 1.5, sz * (hd - 0.1)]), [hw - 0.24, 0.075, 0.035], 0.012, "M11");
+  for (const sx of [-1, 1]) chamferBox(body, xf([sx * (hw - 0.1), 1.5, 0]), [0.035, 0.075, hd - 0.24], 0.012, "M11");
+  gold(body, [0, 1.1, -hd + 0.02], [0.34, 0.6, 0.06], 0.03);
+  chamferBox(body, xf([0, 1.1, -hd - 0.05]), [0.11, 0.3, 0.04], 0.03, "M07", { seed: 0.7 });
+  for (const sx of [-1, 1]) {
+    torusMesh(body, xf([sx * 1.15, 0.95, -hd - 0.01], [90, 0, 0]), 0.42, 0.045, 18, 5, "M03");
+    cylinderMesh(body, xf([sx * 1.15, 0.95, -hd + 0.01], [90, 0, 0]), 0.2, 0.04, 16, "M03");
+  }
+  for (const sx of [-1, 1]) {
+    gold(body, [sx * (hw - 0.04), 1.15, 0], [0.05, 0.14, 0.34], 0.02);
+    torusMesh(body, xf([sx * (hw + 0.03), 0.92, 0], [0, 0, 90]), 0.26, 0.05, 14, 5, "M03");
+  }
+  const lid = newMesh("VaultChestLid");
+  const D = 2 * hd;
+  const profile = ccw([[0, 0], [D, 0], [D, 0.35], [D - 0.45, 0.95], [0.45, 0.95], [0, 0.35]]);
+  prismMesh(lid, xf([0, 0, 0], [0, 90, 0]), profile, hw - 0.06, "M01", { seed: 0.55 });
+  const grow2 = (k) => profile.map(([a, b]) => [lerp(D / 2, a, 1 + k / hd), b <= 0 ? 0.01 : b + k]);
+  for (const x of [-1.25, 1.25]) prismMesh(lid, xf([x, 0, 0], [0, 90, 0]), grow2(0.035), 0.13, "M03");
+  for (let i = 0; i < profile.length; i++) {
+    const [s0, y0] = profile[i], [s1, y1] = profile[(i + 1) % profile.length];
+    if (y0 === 0 && y1 === 0) continue;
+    const dz = -(s1 - s0), dy = y1 - y0, len3 = Math.hypot(dz, dy);
+    const rot3 = [Math.atan2(-dy, dz) * 180 / Math.PI, 0, 0];
+    for (const sx of [-1, 1]) chamferBox(lid, xf([sx * (hw - 0.06), (y0 + y1) / 2, -(s0 + s1) / 2], rot3), [i % 2 ? 0.045 : 0.052, 0.04, len3 / 2 + 0.03], 0.015, "M03");
+  }
+  for (const z2 of [-(D - 0.45), -0.45]) gold(lid, [0, 0.93, z2], [hw - 0.08, 0.045, 0.045], 0.015);
+  for (const z2 of [-D + 0.02, -0.02]) gold(lid, [0, 0.09, z2], [hw - 0.04, 0.07, 0.045], 0.02);
+  torusMesh(lid, xf([0, 0.98, -hd]), 0.4, 0.045, 18, 5, "M03");
+  cylinderMesh(lid, xf([0, 0.98, -hd]), 0.18, 0.05, 16, "M07", { seed: 0.3 });
+  gold(lid, [0, -0.1, -D - 0.08], [0.18, 0.26, 0.03], 0.02);
+  for (const x of [-1.25, 1.25]) cylinderMesh(lid, xf([x, 0, 0.06], [0, 0, 90]), 0.08, 0.2, 12, "M03");
+  return [
+    { name: "body", mesh: body, pivot: "base-center", decorative: false, metallic: true, collision: "Hull" },
+    { name: "lid", mesh: lid, pivot: "hinge", decorative: false, metallic: true, collision: "Hull" }
+  ];
+}
+var mirrored = (right) => ccw([...right.filter(([x]) => x > 0).map(([x, y]) => [-x, y]).reverse(), ...right]);
+function crystal(m, at2, r, shaft, tip, seed) {
+  const local = (p) => xfCompose(at2, xf(p));
+  cylinderMesh(m, local([0, shaft / 2, 0]), r, shaft / 2, 6, "M07", { smooth: false, seed });
+  domeMesh(m, local([0, shaft - 0.02, 0]), r * 0.999, tip, 6, 1, "M07", { seed: seed + 0.1 });
+}
+function buildWeaponPedestal() {
+  const p = newMesh("WeaponPedestal");
+  const gold = (t, half, bevel = 0.025) => chamferBox(p, xf(t), half, bevel, "M03");
+  chamferBox(p, xf([0, 0.18, 0]), [2.5, 0.18, 1.5], 0.05, "M01", { seed: 0.2 });
+  gold([0, 0.4, 0], [2.38, 0.06, 1.4], 0.03);
+  chamferBox(p, xf([0, 0.7, 0]), [2.12, 0.26, 1.18], 0.05, "M01", { seed: 0.35 });
+  gold([0, 0.98, 0], [2.02, 0.05, 1.08], 0.025);
+  chamferBox(p, xf([0, 1.5, 0]), [1.55, 0.5, 0.86], 0.05, "M01", { seed: 0.5 });
+  for (const sz of [-1, 1]) chamferBox(p, xf([0, 0.3, sz * 1.51]), [2.2, 0.05, 0.03], 0.01, "M11");
+  for (const sx of [-1, 1]) chamferBox(p, xf([sx * 2.51, 0.3, 0]), [0.03, 0.05, 1.2], 0.01, "M11");
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    gold([sx * 2.38, 0.21, sz * 1.38], [0.14, 0.19, 0.14], 0.03);
+    chamferBox(p, xf([sx * 1.57, 1.5, sz * 0.6]), [0.03, 0.36, 0.05], 0.01, "M11");
+  }
+  gold([0, 1.45, -0.89], [0.42, 0.42, 0.04], 0.03);
+  chamferBox(p, xf([0, 1.45, -0.95], [0, 0, 45]), [0.2, 0.2, 0.05], 0.03, "M07", { seed: 0.6 });
+  chamferBox(p, xf([0, 2.06, 0]), [1.66, 0.07, 0.96], 0.03, "M02", { seed: 0.62 });
+  gold([0, 0.2, -1.54], [0.2, 0.16, 0.035], 0.02);
+  gold([0, 0.7, -1.23], [0.17, 0.24, 0.04], 0.02);
+  gold([0, 2.25, -0.69], [0.2, 0.1, 0.04], 0.02);
+  chamferBox(p, xf([0, 2.25, 0]), [1.25, 0.13, 0.66], 0.04, "M01", { seed: 0.65 });
+  const fork = mirrored([[0.9, 2.36], [0.98, 2.7], [1.2, 3.5], [0.9, 3.6], [0.55, 3.12], [0.25, 3]]);
+  prismMesh(p, xf([0, 0, 0]), fork, 0.32, "M01", { seed: 0.75 });
+  for (const sx of [-1, 1]) chamferBox(p, xf([sx * 1.04, 3.5, 0], [0, 0, sx * -18]), [0.2, 0.08, 0.36], 0.025, "M03");
+  gold([0, 2.55, -0.32], [0.6, 0.12, 0.03], 0.02);
+  gold([0, 2.99, 0], [0.24, 0.03, 0.3], 0.01);
+  return [{ name: "pedestal", mesh: p, pivot: "base-center", decorative: false, metallic: true, collision: "Box" }];
+}
+function buildCrystalCradle() {
+  const c = newMesh("CrystalCradle");
+  cylinderMesh(c, xf([0, 0.12, 0]), 1.7, 0.12, 36, "M02", { seed: 0.2 });
+  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 5, "M03");
+  cylinderMesh(c, xf([0, 0.3, 0]), 1.42, 0.06, 32, "M11");
+  cylinderMesh(c, xf([0, 0.52, 0]), 1.3, 0.16, 32, "M02", { seed: 0.4 });
+  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 5, "M03");
+  cylinderMesh(c, xf([0, 0.69, 0]), 0.72, 0.02, 24, "M07", { seed: 0.45 });
+  const claw = ccw([[-0.1, 0.55], [0.28, 0.55], [0.36, 1.15], [0.16, 1.72], [-0.3, 2.02], [-0.36, 1.9], [-0.04, 1.6], [0.04, 1.15]]);
+  for (let k = 0; k < 4; k++) {
+    const a = 45 + k * 90, r = a * Math.PI / 180;
+    prismMesh(c, xf([Math.cos(r) * 1.02, 0, -Math.sin(r) * 1.02], [0, a, 0]), claw, 0.09, "M03");
+    const g = r + Math.PI / 4;
+    domeMesh(c, xf([Math.cos(g) * 1.48, 0.23, -Math.sin(g) * 1.48]), 0.07, 0.06, 10, 2, "M07", { seed: 0.3 + k / 10 });
+  }
+  const x = newMesh("CrystalCluster");
+  crystal(x, xf([0, 0, 0]), 0.5, 2.95, 1.2, 0.1);
+  const ring = [
+    // angle, distance, lean (deg), radius, shaft length
+    [10, 0.56, 22, 0.3, 1.85],
+    [70, 0.5, 11, 0.25, 1.25],
+    [118, 0.6, 26, 0.34, 2.15],
+    [172, 0.52, 15, 0.22, 1],
+    [205, 0.58, 19, 0.29, 1.7],
+    [262, 0.48, 9, 0.2, 0.8],
+    [296, 0.6, 27, 0.32, 1.95],
+    [338, 0.44, 14, 0.21, 1.2]
+  ];
+  ring.forEach(([a, d, lean, r, len3], i) => {
+    const rad = a * Math.PI / 180;
+    crystal(x, xfCompose(xf([Math.cos(rad) * d, 0.05, -Math.sin(rad) * d], [0, a, 0]), xf([0, 0, 0], [0, 0, -lean])), r, len3, r * 2.2, 0.2 + i / 20);
+  });
+  for (const [a, lean, r, len3] of [[150, 40, 0.19, 0.5], [24, 44, 0.16, 0.42]]) {
+    const rad = a * Math.PI / 180;
+    crystal(x, xfCompose(xf([Math.cos(rad) * 1.08, -0.34, -Math.sin(rad) * 1.08], [0, a, 0]), xf([0, 0, 0], [0, 0, -lean])), r, len3, r * 2, 0.7 + a / 1e3);
+  }
+  return [
+    { name: "cradle", mesh: c, pivot: "base-center", decorative: false, metallic: true, collision: "Hull" },
+    { name: "crystals", mesh: x, pivot: "base-center", decorative: true, metallic: false, collision: "Hull" }
+  ];
+}
+function buildAstrolabeRelic() {
+  const band = (t, w, ch = 0.012) => [[t, -w + ch], [t, w - ch], [t - ch, w], [-t + ch, w], [-t, w - ch], [-t, -w + ch], [-t + ch, -w], [t - ch, -w]];
+  const on = (frame, R, deg) => xfCompose(frame, xf([Math.cos(deg * Math.PI / 180) * R, 0, -Math.sin(deg * Math.PI / 180) * R], [0, deg, 0]));
+  const stud = (m, frame, R, deg, seed) => domeMesh(m, xfCompose(on(frame, R - 0.01, deg), xf([0, 0, 0], [0, 0, -90])), 0.075, 0.07, 6, 1, "M07", { seed });
+  const pins = (m, axis2, r0, r12) => {
+    for (const s of [-1, 1]) {
+      const c = s * (r0 + r12) / 2;
+      cylinderMesh(m, axis2 === "y" ? xf([0, c, 0]) : xf([c, 0, 0], [0, 0, 90]), 0.032, (r12 - r0) / 2, 8, "M03");
+    }
+  };
+  const outer = newMesh("RelicOuter");
+  const fo = xf([0, 0, 0]);
+  torusMesh(outer, fo, 1.16, 0, 34, 0, "M03", { profile: band(0.06, 0.14, 0.016) });
+  for (let k = 0; k < 12; k++) {
+    const hy = k % 3 === 0 ? 0.1 : 0.06;
+    prismMesh(outer, on(fo, 1.232, k * 30 + 5), ccw([[-0.012, -hy], [0.022, -hy], [0.022, hy], [-0.012, hy]]), 0.016, "M03");
+  }
+  [20, 140, 255].forEach((deg, i) => stud(outer, fo, 1.23, deg, 0.1 + i / 10));
+  pins(outer, "x", 0.93, 1.11);
+  const middle = newMesh("RelicMiddle");
+  const fm = xf([0, 0, 0], [90, 0, 0]);
+  torusMesh(middle, fm, 0.92, 0, 36, 0, "M04", { profile: band(0.035, 0.08) });
+  const needle = (deg, poly2) => prismMesh(middle, xfCompose(fm, xf([0, 0, 0], [90, deg, 0])), ccw(poly2), 0.018, "M03");
+  needle(50, [[0.42, -0.03], [0.76, -0.012], [0.76, -0.055], [0.9, 0], [0.76, 0.055], [0.76, 0.012], [0.42, 0.03]]);
+  needle(230, [[0.42, -0.045], [0.56, -0.065], [0.63, 0], [0.56, 0.065], [0.42, 0.045]]);
+  [65, 250].forEach((deg, i) => stud(middle, fm, 0.955, deg, 0.4 + i / 10));
+  pins(middle, "y", 0.68, 0.89);
+  const inner = newMesh("RelicInner");
+  const fi = xfCompose(xf([0, 0, 0], [0, 22, 0]), xf([0, 0, 0], [0, 0, 90]));
+  torusMesh(inner, fi, 0.66, 0, 32, 0, "M03", { profile: band(0.028, 0.055, 0.01) });
+  stud(inner, fi, 0.69, 160, 0.6);
+  domeMesh(inner, xf([0, 0, 0], [0, 45, 0]), 0.34, 0.46, 4, 1, "M07", { seed: 0.7 });
+  domeMesh(inner, xf([0, 0.01, 0], [180, 45, 0]), 0.34, 0.46, 4, 1, "M07", { seed: 0.8 });
+  for (const [deg, from] of [[0, 0.44], [90, 0.22], [180, 0.44], [270, 0.22]]) {
+    prismMesh(inner, xfCompose(on(fi, 0, deg), xf([0, 0, 0], [90, 0, 0])), ccw([[from, -0.03], [0.64, -0.045], [0.64, 0.045], [from, 0.03]]), 0.018, "M02");
+  }
+  return [
+    { name: "outer", mesh: outer, pivot: "center", decorative: true, metallic: true, collision: "Box" },
+    { name: "middle", mesh: middle, pivot: "center", decorative: true, metallic: true, collision: "Box" },
+    { name: "inner", mesh: inner, pivot: "center", decorative: true, metallic: true, collision: "Box" }
+  ];
+}
+function buildAetherfang() {
+  const blade = newMesh("AetherfangBlade");
+  const edge = [[0.3, 1.7], [0.3, 1.95], [0.54, 2.15], [0.56, 2.75], [0.49, 2.9], [0.53, 3.1], [0.5, 3.85], [0.44, 3.97], [0.47, 4.15], [0.4, 4.85], [0, 5.65]];
+  const inset = (k, tip, base) => edge.map(([w, y]) => w === 0 ? [0, tip] : [w * k, y === 1.7 ? base : y]);
+  const onX = [0, 90, 0];
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(edge), 0.035, "M02", { seed: 0.21 });
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.86, 5.56, 1.73)), 0.075, "M01", { seed: 0.22 });
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.7, 5.46, 1.76)), 0.11, "M01", { seed: 0.23 });
+  for (const sw of [-1, 1]) prismMesh(blade, xf([0, 0, 0], onX), ccw([[sw * 0.18, 2.05], [sw * 0.11, 2.05], [sw * 0.06, 4.62], [sw * 0.095, 4.62]]), 0.12, "M02");
+  prismMesh(blade, xf([0, 0, 0], onX), mirrored([[0.07, 2.1], [0.045, 4.5], [0, 4.6]]), 0.12, "M07", { seed: 0.24 });
+  const h = newMesh("AetherfangHilt");
+  const gold = (t, half, rot3 = [0, 0, 0], bevel = 0.02) => chamferBox(h, xf(t, rot3), half, bevel, "M03");
+  for (const sz of [-1, 1]) {
+    gold([0, 1.42, sz * 0.4], [0.09, 0.4, 0.05]);
+    prismMesh(h, xf([0, 0, 0], onX), ccw(sz > 0 ? [[0.45, 1], [0.62, 1], [0.6, 1.55], [0.45, 1.85]] : [[-0.62, 1], [-0.45, 1], [-0.45, 1.85], [-0.6, 1.55]]), 0.1, "M01", { seed: 0.31 });
+  }
+  gold([0, 1.82, 0], [0.13, 0.07, 0.5]);
+  gold([0, 1.03, 0], [0.13, 0.05, 0.48]);
+  chamferBox(h, xf([0, 0.86, 0]), [0.15, 0.13, 0.78], 0.04, "M02", { seed: 0.33 });
+  for (const sz of [-1, 1]) chamferBox(h, xf([0, 0.8, sz * 0.8], [sz * 20, 0, 0]), [0.12, 0.1, 0.13], 0.03, "M02");
+  gold([0, 0.86, 0], [0.19, 0.18, 0.28], [0, 0, 0], 0.03);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) domeMesh(h, xf([sx * 0.145, 0.86, sz * 0.52], [0, 0, sx * -90]), 0.045, 0.03, 8, 2, "M03");
+  torusMesh(h, xf([0, 0.86, 0]), 0.66, 0.055, 40, 6, "M03");
+  for (const tilt of [38, -38]) torusMesh(h, xfCompose(xf([0, 0.86, 0], [0, 30, 0]), xf([0, 0, 0], [90 + tilt, 0, 0])), 0.64, 0.055, 40, 6, "M03");
+  cylinderMesh(h, xf([0, -0.25, 0]), 0.13, 0.73, 14, "M12", { seed: 0.41 });
+  for (let k = 0; k < 7; k++) cylinderMesh(h, xf([0, -0.85 + k * 0.2, 0], [0, 0, 16]), 0.142, 0.03, 14, "M12", { seed: 0.42 + k / 100 });
+  for (const y of [0.5, -1]) cylinderMesh(h, xf([0, y, 0]), 0.165, 0.045, 16, "M03");
+  cylinderMesh(h, xf([0, -1.22, 0], [0, 22.5, 0]), 0.2, 0.17, 8, "M01", { smooth: false, seed: 0.45 });
+  domeMesh(h, xf([0, -1.38, 0], [180, 22.5, 0]), 0.2, 0.17, 8, 1, "M01", { seed: 0.46 });
+  torusMesh(h, xf([0, -1.06, 0]), 0.2, 0.03, 16, 4, "M03");
+  for (const sx of [-1, 1]) domeMesh(h, xf([sx * 0.18, -1.22, 0], [0, 0, sx * -90]), 0.07, 0.05, 6, 1, "M07", { seed: 0.47 });
+  const core = newMesh("AetherfangCore");
+  domeMesh(core, xf([0, 1.41, 0], [0, 30, 0]), 0.3, 0.4, 6, 1, "M07", { seed: 0.51 });
+  domeMesh(core, xf([0, 1.42, 0], [180, 30, 0]), 0.3, 0.32, 6, 1, "M07", { seed: 0.52 });
+  return [
+    { name: "blade", mesh: blade, pivot: "grip", decorative: true, metallic: true, collision: "Box" },
+    { name: "hilt", mesh: h, pivot: "grip", decorative: true, metallic: true, collision: "Box" },
+    { name: "core", mesh: core, pivot: "grip", decorative: true, metallic: false, collision: "Box" }
+  ];
+}
 var HIFI_ASSETS = {
   "treasure-chest": {
     description: "Weathered iron-banded wooden treasure chest: hero prop, body + lid MeshParts (lid pivots on its hinge), one 2K PBR set with edge wear, 102.4 px/stud.",
@@ -46379,6 +46889,77 @@ var HIFI_ASSETS = {
       { kind: "mesh", name: "Body", mesh: "wolf/body" },
       { kind: "mesh", name: "Head", mesh: "wolf/head" }
     ] })
+  },
+  "af-material-board": {
+    description: "AETHERFORGE AF-MAT-01 board: the twelve canonical PBR materials (M01-M12) as bevelled tiles with a raised panel and a boss on one 2K atlas, with an emissive mask for the M07, M09 and M11 veins; a lookdev reference, not a game prop.",
+    class: "hero",
+    mapping: "atlas",
+    mapSize: 2048,
+    build: buildMaterialBoard,
+    material: afMaterial,
+    layout: () => ({ name: "AfMaterialBoard", nodes: [{ kind: "mesh", name: "Board", mesh: "af-material-board/board" }] })
+  },
+  "af-vault-chest": {
+    description: "AETHERFORGE AF-PRP-01A Mechanical Vault Chest: forged obsidian body and bevelled lid framed in engraved champagne gold, a glowing energy conduit and sapphire lock gem (AF-MAT-01 M01, M03, M07, M11; emissive mask); prop, body + lid MeshParts (lid on its rear hinge), 4.2 x 3.0 x 2.8 studs, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildVaultChest,
+    material: afMaterial,
+    layout: () => ({ name: "VaultChest", nodes: [
+      { kind: "mesh", name: "Body", mesh: "af-vault-chest/body" },
+      { kind: "mesh", name: "Lid", mesh: "af-vault-chest/lid", pos: [0, 1.9, 1.4] }
+    ] })
+  },
+  "af-weapon-pedestal": {
+    description: "AETHERFORGE AF-PRP-01E Weapon Pedestal: three stepped forged-obsidian tiers trimmed in engraved champagne gold with energy conduits, a gold front panel with a sapphire gem and a forked cradle whose saddle takes the Aetherfang greatsword (AF-MAT-01 M01, M03, M07, M11; emissive mask); prop, one MeshPart, 5.0 x 3.6 x 3.0 studs, pivot bottom centre, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildWeaponPedestal,
+    material: afMaterial,
+    layout: () => ({ name: "WeaponPedestal", nodes: [{ kind: "mesh", name: "Pedestal", mesh: "af-weapon-pedestal/pedestal" }] })
+  },
+  "af-crystal-cradle": {
+    description: "AETHERFORGE AF-PRP-01C Sapphire Crystal Cradle: a brushed-silver two-tier base with a gold rim, an energy band and four gold claws holding a cluster of glowing sapphire crystals (AF-MAT-01 M02, M03, M07, M11; emissive mask); prop, cradle + crystals MeshParts with a cyan PointLight (range 8), 3.5 x 4.8 x 3.5 studs, pivot bottom centre, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildCrystalCradle,
+    material: afMaterial,
+    layout: () => ({ name: "CrystalCradle", nodes: [
+      { kind: "mesh", name: "Cradle", mesh: "af-crystal-cradle/cradle" },
+      { kind: "mesh", name: "Crystals", mesh: "af-crystal-cradle/crystals", pos: [0, 0.68, 0], light: { type: "Point", color: "#00F0FF", brightness: 1.2, range: 8 } }
+    ] })
+  },
+  "af-astrolabe-relic": {
+    description: "AETHERFORGE AF-PRP-01B Floating Astrolabe Relic: three concentric machined bands about one centre linked by gold pivot pins, a graduated equatorial gold ring, an upright patinated bronze ring with a pointer needle and a slim inner gold ring whose silver prongs hold a sapphire core, with cyan gem studs (AF-MAT-01 M02, M03, M04, M07; emissive mask); prop, three decorative ring MeshParts (CanCollide off) pivoted at the sphere centre for client gimbal rotation, 2.6 studs across, one 1K PBR set.",
+    class: "prop",
+    mapping: "atlas",
+    mapSize: 1024,
+    build: buildAstrolabeRelic,
+    material: afMaterial,
+    layout: () => ({ name: "AstrolabeRelic", nodes: [
+      { kind: "mesh", name: "Outer", mesh: "af-astrolabe-relic/outer", pos: [0, 1.3, 0] },
+      { kind: "mesh", name: "Middle", mesh: "af-astrolabe-relic/middle", pos: [0, 1.3, 0] },
+      { kind: "mesh", name: "Inner", mesh: "af-astrolabe-relic/inner", pos: [0, 1.3, 0], light: { type: "Point", color: "#00F0FF", brightness: 0.6, range: 6 } }
+    ] })
+  },
+  "af-aetherfang": {
+    description: "AETHERFORGE AF-WPN-01 Aetherfang Greatsword: a wide stepped forged-obsidian blade with a brushed-silver fuller frame and inlaid glowing sapphire veins, a gold ricasso cage holding a faceted sapphire core, a crossguard with silver tips, gold brackets and three interlocking gold orbital rings, a leather grip with diagonal wraps and an octagonal pommel (AF-MAT-01 M01, M02, M03, M07, M12; emissive mask); hero, blade + hilt + core MeshParts (CanCollide off), 7.2 studs long, guard 1.9 wide, blade 0.22 thick (0.24 over the inlays), pivot on the grip's upper third (+Y up the blade, cutting edge -Z) for RightGripAttachment, one 1K PBR set.",
+    class: "hero",
+    mapping: "atlas",
+    // The brief's 2K atlas, at twice the hero density: a weapon is seen close. Its 256 px/stud needs mirrored blade
+    // faces, which the atlas unwrap does not do (ADR-055).
+    mapSize: 2048,
+    texel: 204.8,
+    build: buildAetherfang,
+    material: afMaterial,
+    layout: () => ({ name: "Aetherfang", nodes: [
+      { kind: "mesh", name: "Blade", mesh: "af-aetherfang/blade" },
+      { kind: "mesh", name: "Hilt", mesh: "af-aetherfang/hilt" },
+      { kind: "mesh", name: "Core", mesh: "af-aetherfang/core", light: { type: "Point", color: "#00F0FF", brightness: 0.8, range: 6 } }
+    ] })
   }
 };
 var HIFI_FORMAT = "rgblox-meshes/1";
@@ -46395,7 +46976,7 @@ function hifiGeometry(name) {
   if (!parts) {
     parts = def.build();
     const meshes = parts.map((p) => p.mesh);
-    if (def.mapping === "atlas") unwrapAtlas(meshes, { size: def.mapSize, density: MESH_CLASSES[def.class].texel, padding: PADDING });
+    if (def.mapping === "atlas") unwrapAtlas(meshes, { size: def.mapSize, density: def.texel ?? MESH_CLASSES[def.class].texel, padding: PADDING });
     else for (const m of meshes) mapTrim(m, def.trim);
     for (const m of meshes) computeTangents(m);
     geomMemo.set(name, parts);
@@ -46415,16 +46996,18 @@ function layoutInstances(name, parts) {
   const byName = new Map(parts.map((p) => [`${name}/${p.name}`, p.mesh]));
   return HIFI_ASSETS[name].layout().nodes.map((n2) => ({ mesh: byName.get(n2.mesh), at: xf(n2.pos ?? [0, 0, 0], n2.rot ?? [0, 0, 0]) }));
 }
-function qaHifiFiles(def, parts, maps, prefix) {
+function qaHifiFiles(def, parts, maps, prefix, writtenSize = def.mapSize) {
   const issues = [];
   const cls = MESH_CLASSES[def.class];
+  const at2 = writtenSize !== def.mapSize ? ` with maps at ${writtenSize} px (designed for ${def.mapSize})` : "";
   for (const p of parts) {
     const file2 = `${prefix}${p.name}`;
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, writtenSize);
     if (st.triangles > MESH_TRI_LIMIT) issues.push({ severity: "error", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed Roblox's ${MESH_TRI_LIMIT} per mesh` });
     else if (st.triangles > cls.maxTris) issues.push({ severity: "warning", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed the ${def.class} budget of ${cls.maxTris}` });
-    const dev = Math.abs(st.texelDensity / cls.texel - 1);
-    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
+    const target2 = def.texel ?? cls.texel;
+    const dev = Math.abs(st.texelDensity / target2 - 1);
+    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud${at2} is ${(dev * 100).toFixed(0)} % off the ${def.texel ? "asset's" : def.class} target ${target2}` });
     issues.push(...checkMesh(p.mesh, `${file2}.obj`, { mapSize: def.mapSize, padding: PADDING, ...def.mapping === "trim" ? { trim: def.trim } : {} }));
     try {
       const g = readGlb(p.glb);
@@ -46454,7 +47037,7 @@ function renderHifiAsset(name, opts = {}) {
   for (const p of built.parts) {
     const obj = meshToObj(p.mesh, `RGblox ${name}/${p.name} (ADR-035): ${def.description}`);
     const glb = meshToGlb(p.mesh, `${name}-${def.mapping === "trim" ? "trim" : "atlas"}`);
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, built.maps.size);
     const e = {
       obj: `${name}/${p.name}.obj`,
       glb: `${name}/${p.name}.glb`,
@@ -46497,6 +47080,19 @@ function renderHifiAsset(name, opts = {}) {
     mapEntries[k] = e;
     files[file2] = pngs[k];
   }
+  if (pngs.emissive) {
+    const file2 = `${name}/emissive.png`;
+    const e = { file: file2, sha256: sha256(pngs.emissive), size: built.maps.size };
+    const was = old?.maps.emissive;
+    if (was?.id) {
+      if (was.recordedSha === e.sha256) {
+        e.id = was.id;
+        e.recordedSha = e.sha256;
+      } else dropped.push("emissive");
+    }
+    files[file2] = pngs.emissive;
+    mapEntries.emissive = e;
+  }
   let materialVariant;
   if (built.tile && def.tile) {
     const tp = mapsToPng(built.tile);
@@ -46516,7 +47112,7 @@ function renderHifiAsset(name, opts = {}) {
     }
     materialVariant = { name: def.tile.name, baseMaterial: def.tile.baseMaterial, studsPerTile: def.tile.studs, maps: tm };
   }
-  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`);
+  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`, built.maps.size);
   const instances = layoutInstances(name, built.parts);
   files[`${name}/preview.png`] = renderContactSheet(instances, built.maps, opts.preview ?? 512);
   const entry = {
@@ -46525,7 +47121,7 @@ function renderHifiAsset(name, opts = {}) {
     mapping: def.mapping,
     nominalMapSize: def.mapSize,
     mapSize: built.maps.size,
-    texelTarget: MESH_CLASSES[def.class].texel,
+    texelTarget: def.texel ?? MESH_CLASSES[def.class].texel,
     ...def.mapping === "trim" ? { grid: KIT_GRID } : {},
     parts,
     maps: mapEntries,
@@ -46551,7 +47147,7 @@ function recordHifi(manifest, name, ids, read) {
     const tileKey = key.startsWith("tile-") ? key.slice(5) : void 0;
     const mapKey = tileKey ?? key;
     const map2 = tileKey ? next.materialVariant?.maps[mapKey] : next.maps[mapKey];
-    if (!map2) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${MAP_NAMES.join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
+    if (!map2) throw new Error(`${name} has no part or map named ${key} (parts: ${Object.keys(next.parts).join(", ")}; maps: ${Object.keys(next.maps).join(", ")}${next.materialVariant ? `, tile-<map>` : ""})`);
     const bytes = read(map2.file);
     if (!bytes || sha256(bytes) !== map2.sha256) throw new Error(`${map2.file} does not match the manifest (write it again, upload the new file, then record its id)`);
     map2.id = id;
@@ -47540,19 +48136,19 @@ function parseColor(input2, fallback = [0.639, 0.635, 0.647]) {
   if (typeof input2 === "string") {
     const key = input2.trim().toLowerCase().replace(/[\s-]+/g, "_");
     if (COLOR_PRESETS[key]) return [...COLOR_PRESETS[key]];
-    const hex5 = input2.trim().replace(/^#/, "");
-    if (/^[0-9a-f]{6}$/i.test(hex5)) {
+    const hex6 = input2.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{6}$/i.test(hex6)) {
       return [
-        round4(parseInt(hex5.slice(0, 2), 16) / 255),
-        round4(parseInt(hex5.slice(2, 4), 16) / 255),
-        round4(parseInt(hex5.slice(4, 6), 16) / 255)
+        round4(parseInt(hex6.slice(0, 2), 16) / 255),
+        round4(parseInt(hex6.slice(2, 4), 16) / 255),
+        round4(parseInt(hex6.slice(4, 6), 16) / 255)
       ];
     }
-    if (/^[0-9a-f]{3}$/i.test(hex5)) {
+    if (/^[0-9a-f]{3}$/i.test(hex6)) {
       return [
-        round4(parseInt(hex5[0] + hex5[0], 16) / 255),
-        round4(parseInt(hex5[1] + hex5[1], 16) / 255),
-        round4(parseInt(hex5[2] + hex5[2], 16) / 255)
+        round4(parseInt(hex6[0] + hex6[0], 16) / 255),
+        round4(parseInt(hex6[1] + hex6[1], 16) / 255),
+        round4(parseInt(hex6[2] + hex6[2], 16) / 255)
       ];
     }
   }
@@ -47564,17 +48160,17 @@ var IDENTITY_MAT = [
   [0, 0, 1]
 ];
 function matMul2(a, b) {
-  const out = [
+  const out2 = [
     [0, 0, 0],
     [0, 0, 0],
     [0, 0, 0]
   ];
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 3; j++) {
-      out[i][j] = round4(a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]);
+      out2[i][j] = round4(a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]);
     }
   }
-  return out;
+  return out2;
 }
 function matVec2(m, v) {
   return [
@@ -47705,7 +48301,8 @@ var MESH_QA_RULES = [
   "mesh-maps-missing",
   "mesh-stale-id",
   "mesh-kit-off-grid",
-  "mesh-decorative-collision"
+  "mesh-decorative-collision",
+  "mesh-emissive-manual"
 ];
 function makePartNode(opts) {
   let cls = opts.className ?? "Part";
@@ -48124,11 +48721,11 @@ function compileModel3d(rawBlueprint, opts = {}) {
         withMirror.push({ ...inst, tag: `${inst.tag}_BL`, mirrorX: true, mirrorZ: true });
       }
     }
-    const out = [];
+    const out2 = [];
     for (const inst of withMirror) {
-      out.push(...compileNodeSingle(node2, inst.xf, inst.tag, inst.mirrorX ?? false, inst.mirrorZ ?? false));
+      out2.push(...compileNodeSingle(node2, inst.xf, inst.tag, inst.mirrorX ?? false, inst.mirrorZ ?? false));
     }
-    return out;
+    return out2;
   };
   const applyMirrorPosMat = (localPos, localMat, mx, mz) => {
     let p = [mx ? -localPos[0] : localPos[0], localPos[1], mz ? -localPos[2] : localPos[2]];
@@ -49217,7 +49814,8 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const world = composeTransform(xf2, lp2, eulerToMat(lr[0], lr[1], lr[2]));
       const k = Math.max(world.scale[0], world.scale[1], world.scale[2]);
       const density = part.texelDensity / (k || 1);
-      if (Math.abs(density / cls.texel - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${cls.texel} by more than ${TEXEL_TOLERANCE * 100} %` });
+      const target2 = asset.texelTarget || cls.texel;
+      if (Math.abs(density / target2 - 1) > TEXEL_TOLERANCE) designIssues.push({ severity: "warning", code: "mesh-texel-density", part: baseName, message: `${round4(density)} px/stud at this scale is off the ${asset.class} target of ${target2} by more than ${TEXEL_TOLERANCE * 100} %` });
       if (asset.grid) {
         const g = asset.grid;
         const offGrid = lp2.some((c2) => Math.abs(c2 / g - Math.round(c2 / g)) > 1e-6) || Math.abs(lr[0]) > 1e-6 || Math.abs(lr[2]) > 1e-6 || Math.abs(lr[1] / 90 - Math.round(lr[1] / 90)) > 1e-6;
@@ -49233,6 +49831,7 @@ function compileModel3d(rawBlueprint, opts = {}) {
       const mapIds = { colorMap: asset.maps.color?.id, normalMap: asset.maps.normal?.id, roughnessMap: asset.maps.roughness?.id, metalnessMap: asset.maps.metalness?.id };
       const missing = Object.entries(mapIds).filter(([, v]) => !v).map(([key]) => key.replace("Map", ""));
       if (missing.length) once(`maps:${assetName}`, { severity: "warning", code: "mesh-maps-missing", part: baseName, message: `${assetName} has no recorded id for its ${missing.join(", ")} map(s): its SurfaceAppearance is incomplete` });
+      if (asset.maps.emissive) once(`emissive:${assetName}`, { severity: "warning", code: "mesh-emissive-manual", part: baseName, message: `${assetName} has an emissive mask (${asset.maps.emissive.file}${asset.maps.emissive.id ? `, ${asset.maps.emissive.id}` : ""}); model_build does not set it: in Studio set SurfaceAppearance.EmissiveMaskContent to it, with EmissiveStrength and EmissiveTint, on each of its MeshParts` });
       const pbr = {};
       if (mapIds.colorMap) pbr.colorMap = mapIds.colorMap;
       if (mapIds.normalMap) pbr.normalMap = mapIds.normalMap;
@@ -49683,8 +50282,8 @@ function r43(n2) {
   const v = Math.round(n2 * 1e4) / 1e4;
   return Object.is(v, -0) ? 0 : v;
 }
-function color3(hex5) {
-  return { Color3: parseColor(hex5) };
+function color3(hex6) {
+  return { Color3: parseColor(hex6) };
 }
 function u2(sx, sy) {
   return { UDim2: [[r43(sx), 0], [r43(sy), 0]] };
@@ -49825,8 +50424,8 @@ function normalizeHex(input2) {
   const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
   return `#${h.toUpperCase()}`;
 }
-function hexToRgb(hex5) {
-  const h = normalizeHex(hex5).slice(1);
+function hexToRgb(hex6) {
+  const h = normalizeHex(hex6).slice(1);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
 function rgbToHex(rgb) {
@@ -49857,8 +50456,8 @@ function oklabToRgb(lab) {
   ];
   return lin.map((c) => c < 0 ? -fromLinear(-c) : fromLinear(c));
 }
-function hexToOklch(hex5) {
-  const [L2, a, b] = rgbToOklab(hexToRgb(hex5));
+function hexToOklch(hex6) {
+  const [L2, a, b] = rgbToOklab(hexToRgb(hex6));
   const c = Math.hypot(a, b);
   const h = c < 1e-4 ? 0 : Math.atan2(b, a) * 180 / Math.PI;
   return [L2, c, (h + 360) % 360];
@@ -49884,8 +50483,8 @@ function oklchToHex(color2) {
   }
   return rgbToHex(oklchToRgb([l, c, h]));
 }
-function luminance(hex5) {
-  const [r, g, b] = hexToRgb(hex5).map(toLinear);
+function luminance(hex6) {
+  const [r, g, b] = hexToRgb(hex6).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function contrastRatio(a, b) {
@@ -50432,8 +51031,8 @@ function currencyIcon(name) {
 function mixHex(a, b, t) {
   const ca = parseColor(a);
   const cb = parseColor(b);
-  const hex5 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
-  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
+  const hex6 = (i) => Math.round((ca[i] + (cb[i] - ca[i]) * t) * 255).toString(16).padStart(2, "0");
+  return `#${hex6(0)}${hex6(1)}${hex6(2)}`.toUpperCase();
 }
 function iconChild(state, raw, placement2, at2) {
   const icon = typeof raw === "string" ? raw : String(raw);
@@ -50590,8 +51189,8 @@ function shownFill(tokens, fill, t) {
     break;
   }
   const base = parseColor(fill);
-  const hex5 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
-  return `#${hex5(0)}${hex5(1)}${hex5(2)}`.toUpperCase();
+  const hex6 = (j) => Math.round(Math.min(1, base[j] * mult[j]) * 255).toString(16).padStart(2, "0");
+  return `#${hex6(0)}${hex6(1)}${hex6(2)}`.toUpperCase();
 }
 var PART_INDEX = { panel: 0, card: 1, control: 2 };
 function makeShadow(tokens, part, fill) {
@@ -50660,38 +51259,38 @@ function panelExtra(tokens, radius) {
   return void 0;
 }
 function fillShading(tokens, fill, radius) {
-  const out = [];
+  const out2 = [];
   const g = controlFill(tokens, fill);
-  if (g) out.push(g);
-  if (tokens.gloss) out.push(makeTopGloss(radius));
-  return out;
+  if (g) out2.push(g);
+  if (tokens.gloss) out2.push(makeTopGloss(radius));
+  return out2;
 }
 function decorate(tokens, part, o) {
   const look = STYLE_LOOKS[tokens.style];
-  const out = [makeCorner(o.radius)];
+  const out2 = [makeCorner(o.radius)];
   if (o.stroke !== false) {
     const st = styleStroke(tokens, part, o.stroke);
-    if (st) out.push(st);
+    if (st) out2.push(st);
   }
-  if (o.image) return out;
+  if (o.image) return out2;
   if (part === "panel" && o.gradient !== false && (look.panelFill === "gradient" || o.gradient)) {
     const [a, b] = o.gradient || [tokens.gradientLight, tokens.gradientDark];
-    out.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
+    out2.push(makeGradient(a, b, o.gradientAngle ?? tokens.gradientAngle));
   }
   if (part === "control") {
     const g = controlFill(tokens, o.fill);
-    if (g) out.push(g);
+    if (g) out2.push(g);
   }
   if (!o.noShadow) {
     const sh = makeShadow(tokens, part, o.fill);
-    if (sh) out.push(sh);
+    if (sh) out2.push(sh);
   }
-  if (part === "control" && tokens.gloss && !o.layout) out.push(makeTopGloss(o.radius));
+  if (part === "control" && tokens.gloss && !o.layout) out2.push(makeTopGloss(o.radius));
   if (part === "panel" && !o.layout) {
     const ex = panelExtra(tokens, o.radius);
-    if (ex) out.push(ex);
+    if (ex) out2.push(ex);
   }
-  return out;
+  return out2;
 }
 function compileGuiNode(node2, tokens, state) {
   state.count += 1;
@@ -51330,9 +51929,9 @@ function compileGuiNode(node2, tokens, state) {
     ) : void 0;
     if (!node2.icon && !state.unknown.has("")) state.unknown.set("", name);
     const placed = baseProps(tokens.surface, 1);
-    const out = glyph ?? { name, className: "Frame", properties: {}, children: [] };
-    out.properties = {
-      ...out.properties,
+    const out2 = glyph ?? { name, className: "Frame", properties: {}, children: [] };
+    out2.properties = {
+      ...out2.properties,
       Size: placed.Size,
       Position: placed.Position,
       AnchorPoint: placed.AnchorPoint ?? { Vector2: [0, 0] },
@@ -51340,8 +51939,8 @@ function compileGuiNode(node2, tokens, state) {
       BackgroundTransparency: 1,
       BorderSizePixel: 0
     };
-    if (node2.minSize || node2.maxSize) out.children = [...out.children ?? [], makeSizeConstraint(node2.minSize, node2.maxSize)];
-    return out;
+    if (node2.minSize || node2.maxSize) out2.children = [...out2.children ?? [], makeSizeConstraint(node2.minSize, node2.maxSize)];
+    return out2;
   }
   if (kind === "panel") {
     const cls = node2.nineSlice ? "ImageLabel" : "CanvasGroup";
@@ -51535,10 +52134,10 @@ function entryNames(names) {
   const seen = /* @__PURE__ */ new Set();
   return names.map((name, idx) => {
     const base = pascalName(name) || `Entry${idx + 1}`;
-    let out = base;
-    for (let n2 = 2; seen.has(out); n2++) out = `${base}${n2}`;
-    seen.add(out);
-    return out;
+    let out2 = base;
+    for (let n2 = 2; seen.has(out2); n2++) out2 = `${base}${n2}`;
+    seen.add(out2);
+    return out2;
   });
 }
 function statRow(prefix, item, key, idx, height) {
@@ -51563,7 +52162,7 @@ function leadHeights(count, lead, gap, most) {
 }
 function buildTemplateBlueprint(bp2) {
   const tpl = bp2.template ?? "shop";
-  const out = {
+  const out2 = {
     name: bp2.name,
     theme: bp2.theme,
     resetOnSpawn: bp2.resetOnSpawn ?? false,
@@ -51572,7 +52171,7 @@ function buildTemplateBlueprint(bp2) {
     emitController: bp2.emitController
   };
   if (tpl === "hud") {
-    out.name ??= "MainHud";
+    out2.name ??= "MainHud";
     const currencies = bp2.currencies ?? [
       { name: "Coins", amount: "2,450" },
       { name: "Gems", amount: "120" }
@@ -51587,7 +52186,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Potion", rarity: "common", badge: "3", icon: "potion" },
       { name: "Bomb", rarity: "epic", badge: "4", icon: "bomb" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "frame",
         name: "TopRightCurrency",
@@ -51662,10 +52261,10 @@ function buildTemplateBlueprint(bp2) {
         visible: false
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "shop") {
-    out.name ??= "ShopGui";
+    out2.name ??= "ShopGui";
     const items = bp2.items ?? [
       { name: "Cyber Blade", price: "250 Coins", rarity: "rare", icon: "sword" },
       { name: "Jet Pack", price: "750 Coins", rarity: "epic", icon: "rocket" },
@@ -51674,7 +52273,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Starlight Core", price: "2,900 Coins", rarity: "mythic", badge: "HOT", icon: "star" },
       { name: "Iron Shield", price: "100 Coins", rarity: "common", icon: "shield" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "ShopModal",
@@ -51713,17 +52312,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "inventory") {
-    out.name ??= "InventoryGui";
+    out2.name ??= "InventoryGui";
     const items = bp2.items ?? [
       { name: "Frost Katana", rarity: "epic", qty: 1, icon: "sword" },
       { name: "Shadow Crown", rarity: "legendary", qty: 1, icon: "crown" },
       { name: "Health Potion", rarity: "common", qty: 12, icon: "potion" },
       { name: "Boost Chip", rarity: "rare", qty: 3, icon: "bolt" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "InventoryModal",
@@ -51794,17 +52393,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "settings") {
-    out.name ??= "SettingsGui";
+    out2.name ??= "SettingsGui";
     const rows = bp2.settings ?? [
       { name: "Music", kind: "toggle", value: true },
       { name: "SoundEffects", kind: "toggle", value: true },
       { name: "MasterVolume", kind: "slider", value: 0.8 },
       { name: "LowGraphics", kind: "toggle", value: false }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "SettingsModal",
@@ -51852,11 +52451,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "dialog") {
-    out.name ??= "DialogGui";
-    out.children = [
+    out2.name ??= "DialogGui";
+    out2.children = [
       {
         kind: "panel",
         name: "DialogBox",
@@ -51906,11 +52505,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "quest-log") {
-    out.name ??= "QuestLogGui";
-    out.children = [
+    out2.name ??= "QuestLogGui";
+    out2.children = [
       {
         kind: "panel",
         name: "QuestModal",
@@ -51973,17 +52572,17 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "leaderboard") {
-    out.name ??= "LeaderboardGui";
+    out2.name ??= "LeaderboardGui";
     const rows = [
       { rank: "#1", name: "PixelKnight", score: "98,400", medal: MEDAL_COLORS.gold },
       { rank: "#2", name: "NovaBuilder", score: "84,120", medal: MEDAL_COLORS.silver },
       { rank: "#3", name: "BloxCrafter", score: "71,500", medal: MEDAL_COLORS.bronze },
       { rank: "#4", name: "SkyWalker", score: "54,900" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "LeaderboardPanel",
@@ -52026,11 +52625,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "gacha-summon") {
-    out.name ??= "GachaSummonGui";
-    out.children = [
+    out2.name ??= "GachaSummonGui";
+    out2.children = [
       {
         kind: "panel",
         name: "SummonModal",
@@ -52061,10 +52660,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "battle-pass") {
-    out.name ??= "BattlePassGui";
+    out2.name ??= "BattlePassGui";
     const rewards = bp2.items ?? [
       { name: "Tier 1", price: "CLAIM", rarity: "common", badge: "x250", icon: "coin" },
       { name: "Tier 2", price: "CLAIM", rarity: "uncommon", badge: "Boost", icon: "bolt" },
@@ -52072,7 +52671,7 @@ function buildTemplateBlueprint(bp2) {
       { name: "Tier 4", price: "LOCKED", rarity: "epic", badge: "Sword", icon: "sword" },
       { name: "Tier 5", price: "LOCKED", rarity: "legendary", badge: "PET!", icon: "paw" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "BattlePassModal",
@@ -52110,11 +52709,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "combat-hud") {
-    out.name ??= "CombatHudGui";
-    out.children = [
+    out2.name ??= "CombatHudGui";
+    out2.children = [
       {
         kind: "panel",
         name: "MatchScorePill",
@@ -52161,17 +52760,17 @@ function buildTemplateBlueprint(bp2) {
         }))
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "character-loadout") {
-    out.name ??= "LoadoutGui";
+    out2.name ??= "LoadoutGui";
     const items = bp2.items ?? [
       { name: "Cyber Helm", rarity: "epic", badge: "ON", icon: "shield" },
       { name: "Neon Katana", rarity: "legendary", badge: "+40", icon: "sword" },
       { name: "Ember Trail", rarity: "rare", icon: "flame" },
       { name: "Halo Aura", rarity: "mythic", icon: "star" }
     ];
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "LoadoutModal",
@@ -52201,10 +52800,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "main-menu") {
-    out.name ??= "MainMenuGui";
+    out2.name ??= "MainMenuGui";
     const entries = (bp2.items ?? [
       { name: "Play", icon: "play" },
       { name: "Shop", icon: "cart" },
@@ -52213,7 +52812,7 @@ function buildTemplateBlueprint(bp2) {
     ]).slice(0, 5);
     const gap = 0.04;
     const [lead, rest] = leadHeights(entries.length, 0.3, gap, 0.21);
-    out.children = [
+    out2.children = [
       {
         kind: "frame",
         name: "TitleBlock",
@@ -52244,7 +52843,7 @@ function buildTemplateBlueprint(bp2) {
         })))(entryNames(entries.map((e) => e.name)))
       }
     ];
-    if (bp2.news) out.children.push(
+    if (bp2.news) out2.children.push(
       {
         kind: "panel",
         name: "NewsCard",
@@ -52271,10 +52870,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     );
-    return out;
+    return out2;
   }
   if (tpl === "pause") {
-    out.name ??= "PauseGui";
+    out2.name ??= "PauseGui";
     const actions = (bp2.items ?? [
       { name: "Resume", icon: "play" },
       { name: "Settings", icon: "settings" },
@@ -52288,7 +52887,7 @@ function buildTemplateBlueprint(bp2) {
     const gap = 0.06;
     const [lead, rest] = leadHeights(actions.length, 0.34, gap, 0.24);
     const rowH = Math.min(0.28, (1 - 0.05 * (rows.length - 1)) / Math.max(1, rows.length));
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "PauseModal",
@@ -52331,10 +52930,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "results") {
-    out.name ??= "ResultsGui";
+    out2.name ??= "ResultsGui";
     const stats = (bp2.items ?? [
       { name: "Eliminations", value: "12", icon: "skull" },
       { name: "Damage dealt", value: "4,820", icon: "bolt" },
@@ -52347,7 +52946,7 @@ function buildTemplateBlueprint(bp2) {
     const level = bp2.bars?.[0] ?? { name: "LevelBar", label: "Level 8: 1,240 / 2,000 XP", value: 1240, max: 2e3, variant: "primary", icon: "star" };
     const statH = (1 - 0.06 * (stats.length - 1)) / Math.max(1, stats.length);
     const rewardH = Math.min(0.44, (1 - 0.08 * (rewards.length - 1)) / Math.max(1, rewards.length));
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "ResultsModal",
@@ -52413,11 +53012,11 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "codes") {
-    out.name ??= "CodesGui";
-    out.children = [
+    out2.name ??= "CodesGui";
+    out2.children = [
       {
         kind: "panel",
         name: "CodesModal",
@@ -52445,10 +53044,10 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
   if (tpl === "rebirth") {
-    out.name ??= "RebirthGui";
+    out2.name ??= "RebirthGui";
     const gains = (bp2.items ?? [
       { name: "Coin multiplier", value: "x2.5", icon: "coin" },
       { name: "Rebirth tokens", value: "+1", icon: "star" }
@@ -52466,7 +53065,7 @@ function buildTemplateBlueprint(bp2) {
         { kind: "label", name: "Multiplier", pos: [0.5, 0.92], size: [0.8, 0.52], anchor: [0.5, 1], text: value, font: "display", maxTextSize: 40 }
       ]
     });
-    out.children = [
+    out2.children = [
       {
         kind: "panel",
         name: "RebirthModal",
@@ -52524,9 +53123,9 @@ function buildTemplateBlueprint(bp2) {
         ]
       }
     ];
-    return out;
+    return out2;
   }
-  out.name ??= "DailyRewardGui";
+  out2.name ??= "DailyRewardGui";
   const days = bp2.items ?? [
     { name: "Day 1", rarity: "common", badge: "+100", icon: "coin" },
     { name: "Day 2", rarity: "uncommon", badge: "+250", icon: "coin" },
@@ -52536,7 +53135,7 @@ function buildTemplateBlueprint(bp2) {
     { name: "Day 6", rarity: "epic", badge: "Crate", icon: "crate" },
     { name: "Day 7", rarity: "legendary", badge: "PET!", icon: "egg" }
   ];
-  out.children = [
+  out2.children = [
     {
       kind: "panel",
       name: "DailyRewardModal",
@@ -52576,7 +53175,7 @@ function buildTemplateBlueprint(bp2) {
       ]
     }
   ];
-  return out;
+  return out2;
 }
 function generateGuiController(screenName, opts = {}) {
   return guiControllerSource(screenName, opts);
@@ -53042,10 +53641,10 @@ function atlasMissingMessage(opts, list2) {
   return `Content icons ${list2} are not in the uploaded "${set2}" atlas and render as flat native frames; render it again with them (mode=icons) and upload again.`;
 }
 function iconIssuesFor(state, screenName, opts) {
-  const out = [];
+  const out2 = [];
   for (const [icon, at2] of state.unknown) {
     const hint2 = icon ? suggestIcon(icon) : void 0;
-    out.push({
+    out2.push({
       severity: "warning",
       code: "unknown-icon",
       node: at2,
@@ -53053,8 +53652,8 @@ function iconIssuesFor(state, screenName, opts) {
     });
   }
   const native = [...state.used].filter((n2) => ICONS[n2].kind === "content" && !state.fromAtlas.has(n2)).sort();
-  if (native.length > 0) out.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
-  return out;
+  if (native.length > 0) out2.push({ severity: "warning", code: "icon-atlas-missing", node: screenName, message: atlasMissingMessage(opts, native.join(", ")) });
+  return out2;
 }
 function compileGui(rawBlueprint, opts = {}) {
   const blueprint = rawBlueprint.template ? {
@@ -53095,7 +53694,7 @@ function compileGui(rawBlueprint, opts = {}) {
   implicitEnums(model);
   fontFaces(model);
   const qa = analyzeGui(model, [...iconIssuesFor(state, screenName, opts), ...opts.extraIssues ?? []]);
-  const out = {
+  const out2 = {
     theme: themeName,
     tokens,
     model,
@@ -53103,12 +53702,12 @@ function compileGui(rawBlueprint, opts = {}) {
     icons: { used: [...state.used].sort(), fromAtlas: [...state.fromAtlas].sort(), unknown: [...state.unknown.keys()].filter(Boolean) }
   };
   if (rawBlueprint.emitController) {
-    out.controller = generateGuiController(screenName, {
+    out2.controller = generateGuiController(screenName, {
       focusOnStart: rawBlueprint.focusOnStart ?? (rawBlueprint.template !== void 0 && FOCUS_ON_START_TEMPLATES.has(rawBlueprint.template)),
       ...rawBlueprint.designRuntime ? { design: true } : {}
     });
   }
-  return out;
+  return out2;
 }
 
 // src/core/icon-atlas.ts
@@ -53145,9 +53744,9 @@ function parseIconColors(raw, where, suggest) {
     const entry = {};
     for (const role of ICON_ROLES) {
       if (!Object.prototype.hasOwnProperty.call(roles, role)) continue;
-      const hex5 = normalizeHex2(roles[role]);
-      if (!hex5) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
-      entry[role] = hex5;
+      const hex6 = normalizeHex2(roles[role]);
+      if (!hex6) return { error: badHex(`${where}.${name}.${role}`, roles[role]) };
+      entry[role] = hex6;
     }
     if (Object.keys(entry).length > 0) colors[name] = entry;
   }
@@ -53259,7 +53858,7 @@ function iconGutter(cell) {
   return Math.max(2, Math.round(cell / 32));
 }
 function packLayersOf(def, ink, colors) {
-  const out = [];
+  const out2 = [];
   let key = "";
   const res = ICON_GRID * 4;
   const under = new Float32Array(res * res);
@@ -53271,7 +53870,7 @@ function packLayersOf(def, ink, colors) {
     if (l.round) piece.push(contour.map((p, i) => capsuleContour(p, contour[(i + 1) % contour.length], 2 * l.round, 12)));
     const c = cover(piece);
     if (l.role === "knock") {
-      for (const layer of out) (layer.cuts ??= []).push(...piece);
+      for (const layer of out2) (layer.cuts ??= []).push(...piece);
       for (let i = 0; i < c.length; i++) under[i] = under[i] * (1 - c[i]);
       key = "";
       continue;
@@ -53286,15 +53885,15 @@ function packLayersOf(def, ink, colors) {
     const detail = area > 0 && onTop / area > 0.8;
     const solid2 = !l.tone && l.role !== "light" && !detail && minSide(l.shape) >= 2.2;
     const k = `${l.role}/${l.tone ? 1 : 0}/${l.half !== void 0 ? 1 : 0}/${solid2 ? 1 : 0}`;
-    const last = out[out.length - 1];
+    const last = out2[out2.length - 1];
     if (last && k === key) {
       last.pieces.push(...piece);
       continue;
     }
-    out.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
+    out2.push({ color: iconRoleColor(def, l.role, colors, ink), pieces: piece, opts: solid2 ? {} : { shade: false } });
     key = k;
   }
-  return out;
+  return out2;
 }
 function renderPack(def, cell, ink, colors) {
   const design = packDesign(def.name);
@@ -53341,12 +53940,12 @@ function planIconAtlas(opts = {}) {
 function renderCellRgba(plan, name) {
   return toRgba8(renderCell(ICONS[name], plan.cell, plan.finish, plan.ink, plan.colors[name]));
 }
-function atlasPixels(plan, cells = renderCellRgba) {
+function atlasPixels(plan, cells2 = renderCellRgba) {
   const [w, h] = plan.size;
   const rgba = new Uint8Array(w * h * 4);
   const stride = plan.cell * 4;
   for (const name of plan.names) {
-    const img = cells(plan, name);
+    const img = cells2(plan, name);
     if (img.length !== plan.cell * stride) throw new Error(`cell ${name} has ${img.length} bytes, not ${plan.cell * stride}`);
     const [x, y] = plan.icons[name].offset;
     for (let row = 0; row < plan.cell; row++) rgba.set(img.subarray(row * stride, (row + 1) * stride), ((y + row) * w + x) * 4);
@@ -53462,8 +54061,8 @@ function linearToSrgb(v) {
   const c = Math.max(0, Math.min(1, v));
   return c <= 31308e-7 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055;
 }
-function hexLinear(hex5) {
-  const h = hex5.replace("#", "");
+function hexLinear(hex6) {
+  const h = hex6.replace("#", "");
   const n2 = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16);
   return [srgbToLinear((n2 >> 16 & 255) / 255), srgbToLinear((n2 >> 8 & 255) / 255), srgbToLinear((n2 & 255) / 255)];
 }
@@ -53525,17 +54124,17 @@ function pattern(t, x, y, z2) {
     }
   }
 }
-function textured(m, x, y, z2, out) {
+function textured(m, x, y, z2, out2) {
   const t = m.tex;
   const p = pattern(t, x, y, z2);
   if (m.texColor) {
     const k = t.amount * p;
-    for (let i = 0; i < 3; i++) out[i] = m.albedo[i] + (m.texColor[i] - m.albedo[i]) * k;
+    for (let i = 0; i < 3; i++) out2[i] = m.albedo[i] + (m.texColor[i] - m.albedo[i]) * k;
     return;
   }
   const signed = t.kind === "grain" || t.kind === "brushed";
   const f = signed ? 1 + t.amount * (p * 2 - 1) : 1 - t.amount * p;
-  for (let i = 0; i < 3; i++) out[i] = m.albedo[i] * f;
+  for (let i = 0; i < 3; i++) out2[i] = m.albedo[i] * f;
 }
 function cameraFor(view) {
   const yaw = view.yaw * Math.PI / 180;
@@ -53715,7 +54314,7 @@ function renderScene(scene, size, opts = {}) {
     }
     return Math.max(0, Math.min(1, res));
   };
-  const shade2 = (ox, oy, oz, t, out, k) => {
+  const shade3 = (ox, oy, oz, t, out2, k) => {
     const x = ox + fx * t;
     const y = oy + fy * t;
     const z2 = oz + fz * t;
@@ -53736,7 +54335,7 @@ function renderScene(scene, size, opts = {}) {
     const ag = mat2.tex ? base[1] : mat2.albedo[1];
     const ab = mat2.tex ? base[2] : mat2.albedo[2];
     const nv = Math.max(1e-4, nx * vx + ny * vy + nz * vz);
-    const ao = occlusion(x, y, z2, nx, ny, nz);
+    const ao2 = occlusion(x, y, z2, nx, ny, nz);
     const lift = 2 * ps;
     const sh = shadow(x + nx * lift, y + ny * lift, z2 + nz * lift);
     const rough = mat2.rough;
@@ -53779,7 +54378,7 @@ function renderScene(scene, size, opts = {}) {
     light(rim, rig.rim, 0, 1, 1);
     const upn = nx * cam.u[0] + ny * cam.u[1] + nz * cam.u[2];
     const skyW = 0.5 + 0.5 * upn;
-    const amb = ao * (1 - mat2.metal);
+    const amb = ao2 * (1 - mat2.metal);
     r += ar * amb * (rig.sky[0] * skyW + rig.ground[0] * (1 - skyW));
     g += ag * amb * (rig.sky[1] * skyW + rig.ground[1] * (1 - skyW));
     bl += ab * amb * (rig.sky[2] * skyW + rig.ground[2] * (1 - skyW));
@@ -53788,7 +54387,7 @@ function renderScene(scene, size, opts = {}) {
     const rz = 2 * nv * nz - vz;
     const fres = (1 - nv) ** 5 * (mat2.metal > 0 ? 1 : 0.55);
     const gloss = (1 - rough) * (1 - rough);
-    const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao);
+    const envBase = env(rx, ry, rz, rough) * (0.35 + 0.65 * ao2);
     const er = envBase * (f0r + (Math.max(1 - rough, f0r) - f0r) * fres) * (mat2.metal > 0 ? 1 : gloss);
     const eg = envBase * (f0g + (Math.max(1 - rough, f0g) - f0g) * fres) * (mat2.metal > 0 ? 1 : gloss);
     const eb = envBase * (f0b + (Math.max(1 - rough, f0b) - f0b) * fres) * (mat2.metal > 0 ? 1 : gloss);
@@ -53796,7 +54395,7 @@ function renderScene(scene, size, opts = {}) {
     g += eg;
     bl += eb;
     if (mat2.coat > 0) {
-      const coat = mat2.coat * env(rx, ry, rz, 0.08) * (0.04 + 0.96 * fres) * (0.35 + 0.65 * ao);
+      const coat = mat2.coat * env(rx, ry, rz, 0.08) * (0.04 + 0.96 * fres) * (0.35 + 0.65 * ao2);
       r += coat;
       g += coat;
       bl += coat;
@@ -53804,9 +54403,9 @@ function renderScene(scene, size, opts = {}) {
     r += ar * mat2.emit;
     g += ag * mat2.emit;
     bl += ab * mat2.emit;
-    out[k] = filmic(r * EXPOSURE);
-    out[k + 1] = filmic(g * EXPOSURE);
-    out[k + 2] = filmic(bl * EXPOSURE);
+    out2[k] = filmic(r * EXPOSURE);
+    out2[k + 1] = filmic(g * EXPOSURE);
+    out2[k + 2] = filmic(bl * EXPOSURE);
   };
   const n2 = size * size;
   const hitT = new Float64Array(n2).fill(-1);
@@ -53823,7 +54422,7 @@ function renderScene(scene, size, opts = {}) {
       if (t < 0) continue;
       hitT[k] = t;
       mat[k] = solid2.m(ox + fx * t, oy + fy * t, oz + fz * t);
-      shade2(ox, oy, oz, t, color2, k * 3);
+      shade3(ox, oy, oz, t, color2, k * 3);
     }
   }
   const img = newImage(size, size);
@@ -53870,7 +54469,7 @@ function renderScene(scene, size, opts = {}) {
             const [ox, oy, oz] = pixelOrigin(i + 0.5 + OFFS[si], j + 0.5 + OFFS[sj]);
             const t = trace(ox, oy, oz, hitEps);
             if (t < 0) continue;
-            shade2(ox, oy, oz, t, sample2, 0);
+            shade3(ox, oy, oz, t, sample2, 0);
             cr += w * sample2[0];
             cg += w * sample2[1];
             cb += w * sample2[2];
@@ -53938,7 +54537,7 @@ function materialFor(name, color2) {
   }
 }
 var enumOf = (v, dflt) => typeof v === "string" ? v : v && typeof v === "object" && typeof v.Enum === "string" ? v.Enum : dflt;
-var hex4 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
+var hex5 = (c) => "#" + c.slice(0, 3).map((v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 255).toString(16).padStart(2, "0")).join("");
 function localShape(shape, hx, hy, hz2) {
   const boxD = (x, y, z2, r) => {
     const qx = Math.abs(x) - hx + r;
@@ -54003,12 +54602,12 @@ function collect(model, materials, notes) {
         const { pos: pos2, mat } = parseCFrameProp(props.CFrame, props.Position);
         const material = enumOf(props.Material, "Plastic");
         const c = props.Color && typeof props.Color === "object" && Array.isArray(props.Color.Color3) ? props.Color.Color3 : [163 / 255, 162 / 255, 165 / 255];
-        const key = `${material}|${hex4(c)}`;
+        const key = `${material}|${hex5(c)}`;
         let mi = matIndex.get(key);
         if (mi === void 0) {
           mi = materials.length;
           matIndex.set(key, mi);
-          materials.push(materialFor(material, hex4(c)));
+          materials.push(materialFor(material, hex5(c)));
         }
         const isMesh = cls === "MeshPart" || n2.attributes?.RGbloxMesh !== void 0 || (n2.children ?? []).some((k) => k.className === "SpecialMesh");
         if (isMesh) meshBoxes += 1;
@@ -54053,11 +54652,11 @@ function gridSolid(parts) {
   const cell = ext / 24;
   const dims = [0, 1, 2].map((i) => Math.max(1, Math.ceil((hi[i] - lo[i]) / cell)));
   const reach = cell;
-  const cells = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
+  const cells2 = Array.from({ length: dims[0] * dims[1] * dims[2] }, () => []);
   parts.forEach((p, k) => {
     const a = [0, 1, 2].map((i) => Math.max(0, Math.floor((p.lo[i] - reach - lo[i]) / cell)));
     const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
-    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells[(x * dims[1] + y) * dims[2] + z2].push(k);
+    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells2[(x * dims[1] + y) * dims[2] + z2].push(k);
   });
   const gap22 = (p, x, y, z2) => {
     const gx = Math.max(p.lo[0] - x, 0, x - p.hi[0]);
@@ -54065,7 +54664,7 @@ function gridSolid(parts) {
     const gz = Math.max(p.lo[2] - z2, 0, z2 - p.hi[2]);
     return gx * gx + gy * gy + gz * gz;
   };
-  const out = { d: 0 };
+  const out2 = { d: 0 };
   const nearest = (x, y, z2) => {
     const qx = Math.min(Math.max(x, lo[0]), hi[0]);
     const qy = Math.min(Math.max(y, lo[1]), hi[1]);
@@ -54076,7 +54675,7 @@ function gridSolid(parts) {
     const iz = Math.min(dims[2] - 1, Math.floor((qz - lo[2]) / cell));
     let best = Math.sqrt(reach * reach + g2);
     let k = -1;
-    for (const i of cells[(ix * dims[1] + iy) * dims[2] + iz]) {
+    for (const i of cells2[(ix * dims[1] + iy) * dims[2] + iz]) {
       const p = parts[i];
       const g = gap22(p, x, y, z2);
       if (g > 0 && g >= best * best) continue;
@@ -54086,14 +54685,14 @@ function gridSolid(parts) {
         k = i;
       }
     }
-    out.d = best;
+    out2.d = best;
     return k;
   };
   return zones(
     custom2(
       (x, y, z2) => {
         nearest(x, y, z2);
-        return out.d;
+        return out2.d;
       },
       lo,
       hi
@@ -54741,8 +55340,8 @@ function terrainBox(opts = {}) {
   const top = Math.ceil((profile.base + profile.amp + 12) / VOXEL) * VOXEL;
   return { min: [-half, floor, -half], max: [half, top, half] };
 }
-function luauColor(hex5) {
-  const [r, g, b] = parseColor(hex5);
+function luauColor(hex6) {
+  const [r, g, b] = parseColor(hex6);
   return `Color3.fromRGB(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 }
 function generateTerrainLuau(opts = {}) {
@@ -54752,7 +55351,7 @@ function generateTerrainLuau(opts = {}) {
   const seed = (opts.seed ?? 1337) % 1e4 * 0.0131;
   const water = opts.waterLevel ?? p.water?.level;
   const m = p.materials;
-  const colorLines = Object.entries(p.colors).map(([mat, hex5]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex5)})`);
+  const colorLines = Object.entries(p.colors).map(([mat, hex6]) => `terrain:SetMaterialColor(Enum.Material.${mat}, ${luauColor(hex6)})`);
   return [
     "--!strict",
     `-- Auto-generated by RGblox world_build: smooth voxel terrain (${biome}), written with WriteVoxels inside its own box.`,
@@ -56130,19 +56729,19 @@ return "C"
 
 // src/project/sourcemap.ts
 function buildSourcemap(tree, includeNonScripts = true) {
-  const out = convert(tree, includeNonScripts);
-  return out ?? { name: tree.name, className: tree.className };
+  const out2 = convert(tree, includeNonScripts);
+  return out2 ?? { name: tree.name, className: tree.className };
 }
 function hasScript(node2) {
   return node2.source !== void 0 || node2.children.some(hasScript);
 }
 function convert(node2, includeNonScripts) {
   if (!includeNonScripts && node2.path.length > 0 && !hasScript(node2)) return void 0;
-  const out = { name: node2.name, className: node2.className };
-  if (node2.filePaths.length > 0) out.filePaths = [...node2.filePaths];
+  const out2 = { name: node2.name, className: node2.className };
+  if (node2.filePaths.length > 0) out2.filePaths = [...node2.filePaths];
   const children = [...node2.children].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((c) => convert(c, includeNonScripts)).filter((c) => c !== void 0);
-  if (children.length > 0) out.children = children;
-  return out;
+  if (children.length > 0) out2.children = children;
+  return out2;
 }
 
 // src/util/exec.ts
@@ -56289,11 +56888,11 @@ function closestName(name, candidates) {
   return best;
 }
 function membersOf(api, cls) {
-  const out = /* @__PURE__ */ new Set();
+  const out2 = /* @__PURE__ */ new Set();
   for (let c = cls, depth = 0; c && depth < 64; c = api.parents.get(c), depth++) {
-    for (const m of api.classes.get(c) ?? []) out.add(m);
+    for (const m of api.classes.get(c) ?? []) out2.add(m);
   }
-  return out;
+  return out2;
 }
 var hint = (s) => s ? `; did you mean ${s}?` : "";
 var ENUM_KEY = /^Key '(\w+)' not found in external type 'Enum\.(\w+)'$/;
@@ -56323,9 +56922,9 @@ function explainFindings(findings, api) {
   });
 }
 function maskLuau(src, keepStrings) {
-  const out = src.split("");
+  const out2 = src.split("");
   const blank = (from, to) => {
-    for (let k = from; k < to && k < out.length; k++) if (out[k] !== "\n") out[k] = " ";
+    for (let k = from; k < to && k < out2.length; k++) if (out2[k] !== "\n") out2[k] = " ";
   };
   let i = 0;
   while (i < src.length) {
@@ -56357,7 +56956,7 @@ function maskLuau(src, keepStrings) {
     }
     i++;
   }
-  return out.join("");
+  return out2.join("");
 }
 function lineCol(src, offset) {
   let line = 1;
@@ -56371,9 +56970,9 @@ function lineCol(src, offset) {
 var NEW_OR_SERVICE = /(?<![\w.:])Instance\.new\s*\(\s*(["'])(\w+)\1|:\s*(?:GetService|FindService)\s*\(\s*(["'])(\w+)\3/g;
 var ENUM_PATH = /(?<![\w.:])Enum\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?/g;
 function checkApiNames(src, file2, api) {
-  const out = [];
+  const out2 = [];
   const at2 = (offset, code2, message) => {
-    out.push({ file: file2, ...lineCol(src, offset), severity: "error", code: code2, message });
+    out2.push({ file: file2, ...lineCol(src, offset), severity: "error", code: code2, message });
   };
   const code = maskLuau(src, true);
   for (const m of code.matchAll(NEW_OR_SERVICE)) {
@@ -56391,7 +56990,7 @@ function checkApiNames(src, file2, api) {
       at2(m.index, "unknown-enum-item", `Enum.${m[1]} has no item '${m[2]}'${hint(closestName(m[2], items))}`);
     }
   }
-  return out.sort((a, b) => a.line - b.line || a.col - b.col);
+  return out2.sort((a, b) => a.line - b.line || a.col - b.col);
 }
 var ENUM_METHODS = /* @__PURE__ */ new Set(["GetEnumItems", "FromName", "FromValue"]);
 
@@ -56455,32 +57054,32 @@ function projectLuauFiles(project2) {
 }
 function listTests(project2) {
   const dir = join8(project2.root, "tests");
-  const out = [];
+  const out2 = [];
   const visit2 = (d) => {
     if (!existsSync8(d)) return;
     for (const e of readdirSync3(d, { withFileTypes: true })) {
       const abs2 = join8(d, e.name);
       if (e.isDirectory()) visit2(abs2);
-      else if (/\.(spec|test)\.luau$/.test(e.name)) out.push(rel(project2.root, abs2));
+      else if (/\.(spec|test)\.luau$/.test(e.name)) out2.push(rel(project2.root, abs2));
     }
   };
   visit2(dir);
-  return out.sort();
+  return out2.sort();
 }
 var ANALYZE_LINE = /^(.*?)(?: \[[^\]]*\])?:(\d+):(\d+)(?:-\d+)?: \((\w+)\) ([A-Za-z]+): (.*)$/;
 function parseAnalyzeOutput(text, root) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     const m = ANALYZE_LINE.exec(line.trim());
     if (!m) continue;
     const file2 = m[1].startsWith("/") || /^[A-Za-z]:\\/.test(m[1]) ? rel(root, m[1]) : m[1].split(sep2).join(posix3.sep);
     const code = m[5];
-    out.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
+    out2.push({ file: file2, line: Number(m[2]), col: Number(m[3]), severity: code === "TypeError" || code === "SyntaxError" ? "error" : "warning", code, message: m[6] });
   }
-  return out;
+  return out2;
 }
 function parseSeleneOutput(text) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith("{")) continue;
     try {
@@ -56494,14 +57093,14 @@ function parseSeleneOutput(text) {
       };
       if (d.primary_label?.span?.start_line !== void 0) f.line = d.primary_label.span.start_line + 1;
       if (d.primary_label?.span?.start_column !== void 0) f.col = d.primary_label.span.start_column + 1;
-      out.push(f);
+      out2.push(f);
     } catch {
     }
   }
-  return out;
+  return out2;
 }
 function parseStyluaOutput(text) {
-  const out = [];
+  const out2 = [];
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith("{")) continue;
     try {
@@ -56510,11 +57109,11 @@ function parseStyluaOutput(text) {
       const f = { file: d.file.split(sep2).join(posix3.sep), severity: "warning", code: "format", message: `${d.mismatches?.length ?? 1} formatting difference(s); StyLua would rewrite this file` };
       const first = d.mismatches?.[0]?.original_start_line;
       if (first !== void 0) f.line = first + 1;
-      out.push(f);
+      out2.push(f);
     } catch {
     }
   }
-  return out;
+  return out2;
 }
 async function runLadder(project2, opts = {}) {
   const env = opts.env ?? process.env;
@@ -56900,7 +57499,7 @@ function intrinsic(n2, ctx, maxW) {
     return [tw + ph * 2, th + pv * 2];
   }
   if (n2.type === "icon" || n2.type === "image") return [24, 24];
-  const flow = n2.children.filter((c) => c.visible && !c.absolute);
+  const flow2 = n2.children.filter((c) => c.visible && !c.absolute);
   if (n2.layout) {
     const L2 = n2.layout;
     const row = L2.dir === "row";
@@ -56911,7 +57510,7 @@ function intrinsic(n2, ctx, maxW) {
     let run3 = 0;
     let line = 0;
     let count = 0;
-    for (const c of flow) {
+    for (const c of flow2) {
       const [cw, ch] = childBase(c, ctx);
       const m = row ? cw : ch;
       if (count > 0 && run3 + L2.gap + m > room + 0.5) {
@@ -56979,14 +57578,14 @@ function place(n2, box, ctx) {
   const row = L2.dir === "row";
   const [pt, pr, pb, pl] = L2.padding;
   const content = { x: box.x + pl, y: box.y + pt, w: Math.max(0, box.w - pl - pr), h: Math.max(0, box.h - pt - pb) };
-  const flow = visible.filter((c) => !c.absolute);
+  const flow2 = visible.filter((c) => !c.absolute);
   const mainOf = (b) => row ? b[0] : b[1];
   const crossOf = (b) => row ? b[1] : b[0];
   const contentMain = row ? content.w : content.h;
   const contentCross = row ? content.h : content.w;
   const lines = [[]];
   let run3 = 0;
-  for (const c of flow) {
+  for (const c of flow2) {
     const m = mainOf(childBase(c, ctx));
     const line = lines[lines.length - 1];
     if (L2.wrap && line.length > 0 && run3 + L2.gap + m > contentMain + 0.5) {
@@ -57036,15 +57635,15 @@ function place(n2, box, ctx) {
   }
 }
 function relative4(root, abs2) {
-  const out = /* @__PURE__ */ new Map();
+  const out2 = /* @__PURE__ */ new Map();
   const walk3 = (n2, parent) => {
     const b = abs2.get(n2.id);
     if (!b) return;
-    out.set(n2.id, { x: b.x - parent.x, y: b.y - parent.y, w: b.w, h: b.h });
+    out2.set(n2.id, { x: b.x - parent.x, y: b.y - parent.y, w: b.w, h: b.h });
     for (const c of n2.children) walk3(c, b);
   };
   walk3(root, { x: 0, y: 0, w: 0, h: 0 });
-  return out;
+  return out2;
 }
 function layoutFrame(root, viewport, designSize, textScale = 1) {
   const designCtx = { scale: 1, boxes: /* @__PURE__ */ new Map(), overflow: [] };
@@ -57306,10 +57905,10 @@ function readVar(ctx, coll, name, path, from, seen) {
     return void 0;
   }
   const alias = typeof val === "string" ? ALIAS.exec(val) : null;
-  const out = alias ? readVar(ctx, alias[1], alias[2], `${path} -> ${key}`, rank, [...seen, key]) : { value: val, root: key };
-  if (!out) return void 0;
-  if (!typeMatches(v.type, out.value)) ctx.errors.push({ path, message: `${key} is a ${v.type} variable but resolves to ${JSON.stringify(out.value)}` });
-  return { value: out.value, token: key, root: out.root };
+  const out2 = alias ? readVar(ctx, alias[1], alias[2], `${path} -> ${key}`, rank, [...seen, key]) : { value: val, root: key };
+  if (!out2) return void 0;
+  if (!typeMatches(v.type, out2.value)) ctx.errors.push({ path, message: `${key} is a ${v.type} variable but resolves to ${JSON.stringify(out2.value)}` });
+  return { value: out2.value, token: key, root: out2.root };
 }
 function typeMatches(type, v) {
   if (type === "color") return typeof v === "string" && hexOf(v) !== void 0;
@@ -57344,13 +57943,13 @@ function paint2(ctx, v, path) {
   if (v === void 0) return void 0;
   const r = resolveVal(ctx, v, path);
   if (!r) return void 0;
-  const hex5 = typeof r.value === "string" ? hexOf(r.value) : void 0;
-  if (!hex5) {
+  const hex6 = typeof r.value === "string" ? hexOf(r.value) : void 0;
+  if (!hex6) {
     ctx.errors.push({ path, message: `expected a colour (#RRGGBB or a colour variable), got ${JSON.stringify(r.value)}` });
     return void 0;
   }
   if (!r.token) ctx.raw.push(path);
-  return r.token ? { hex: hex5, token: r.token } : { hex: hex5 };
+  return r.token ? { hex: hex6, token: r.token } : { hex: hex6 };
 }
 var PLACEMENT_KEYS = ["name", "x", "y", "right", "bottom", "w", "h", "minW", "maxW", "minH", "maxH", "constraints", "absolute", "visible", "action"];
 function substitute(v, props, path, errors) {
@@ -57444,16 +58043,16 @@ function expand(n2, reg, path, prefix, errors, depth) {
   for (const k of PLACEMENT_KEYS) if (n2[k] !== void 0) filled[k] = n2[k];
   filled.id = n2.id;
   const liveStates = substitute(states, props, `components.${name}.states`, errors);
-  const out = expand(filled, reg, path, prefix, errors, depth + 1);
+  const out2 = expand(filled, reg, path, prefix, errors, depth + 1);
   const inner = (e, p) => ({ ...e, id: p, children: e.children.map((c) => inner(c, `${p}/${c.id.split("/").pop()}`)) });
-  const done = inner(out, id);
+  const done = inner(out2, id);
   done.instance = { component: name, props, states: { ...liveStates, ...n2.state ? { [n2.state]: void 0 } : {} } };
   if (n2.state) done.instance.props.state = n2.state;
   return done;
 }
 function pascal2(id) {
-  const out = id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
-  return out || "Node";
+  const out2 = id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+  return out2 || "Node";
 }
 function sizing(ctx, v, path, fallback) {
   if (v === void 0) return fallback;
@@ -57646,11 +58245,11 @@ function placement(n2, parent, ctx, order) {
   const pBox = ctx.rel.get(parent.id) ?? box;
   const inFlow = parent.layout !== void 0 && !n2.absolute;
   const auto = (n2.w === "hug" ? "X" : "") + (n2.h === "hug" ? "Y" : "");
-  const out = {};
-  if (auto) out.autoSize = auto === "XY" ? "XY" : auto;
+  const out2 = {};
+  if (auto) out2.autoSize = auto === "XY" ? "XY" : auto;
   if (n2.minW !== void 0 || n2.minH !== void 0 || n2.maxW !== void 0 || n2.maxH !== void 0) {
-    out.minSize = [n2.minW ?? 0, n2.minH ?? 0];
-    out.maxSize = [n2.maxW ?? 1e5, n2.maxH ?? 1e5];
+    out2.minSize = [n2.minW ?? 0, n2.minH ?? 0];
+    out2.maxSize = [n2.maxW ?? 1e5, n2.maxH ?? 1e5];
   }
   if (inFlow) {
     const row = parent.layout.dir === "row";
@@ -57658,21 +58257,21 @@ function placement(n2, parent, ctx, order) {
     const crossFill = (row ? n2.h : n2.w) === "fill";
     const w = row ? [0, round(box.w)] : crossFill ? [1, 0] : [0, round(box.w)];
     const h = row ? crossFill ? [1, 0] : [0, round(box.h)] : [0, round(box.h)];
-    out.size = [w[0], h[0]];
-    out.sizeOffset = [w[1], h[1]];
-    out.pos = [0, 0];
-    out.layoutOrder = order;
-    if (mainFill) out.flexFill = true;
-    return out;
+    out2.size = [w[0], h[0]];
+    out2.sizeOffset = [w[1], h[1]];
+    out2.pos = [0, 0];
+    out2.layoutOrder = order;
+    if (mainFill) out2.flexFill = true;
+    return out2;
   }
   const ax = axis(n2.w === "fill" ? "both" : n2.h_c, box.x, box.w, pBox.w);
   const ay = axis(n2.h === "fill" ? "both" : n2.v_c, box.y, box.h, pBox.h);
-  out.pos = [ax.pS, ay.pS];
-  out.posOffset = [round(ax.pO), round(ay.pO)];
-  out.size = [ax.sS, ay.sS];
-  out.sizeOffset = [round(ax.sO), round(ay.sO)];
-  if (ax.a !== 0 || ay.a !== 0) out.anchor = [ax.a, ay.a];
-  return out;
+  out2.pos = [ax.pS, ay.pS];
+  out2.posOffset = [round(ax.pO), round(ay.pO)];
+  out2.size = [ax.sS, ay.sS];
+  out2.sizeOffset = [round(ax.sO), round(ay.sO)];
+  if (ax.a !== 0 || ay.a !== 0) out2.anchor = [ax.a, ay.a];
+  return out2;
 }
 function shadowOf(n2) {
   if (!n2.effect) return void 0;
@@ -57756,13 +58355,13 @@ function toGui(n2, parent, ctx, order) {
     default:
       g.kind = "frame";
   }
-  const flow = n2.children.filter((c) => !(n2.layout && c.absolute));
+  const flow2 = n2.children.filter((c) => !(n2.layout && c.absolute));
   const free = n2.layout ? n2.children.filter((c) => c.absolute) : [];
   if ((n2.type === "button" || n2.type === "input") && n2.text !== void 0 && n2.children.length === 0 && !n2.layout) {
     g.paddingPx = [TEXT_PAD[0], TEXT_PAD[1], TEXT_PAD[0], TEXT_PAD[1]];
   }
   if (n2.layout && free.length > 0) {
-    const flowNode = { ...n2, id: `${n2.id}#flow`, name: "Flow", children: flow, absolute: false };
+    const flowNode = { ...n2, id: `${n2.id}#flow`, name: "Flow", children: flow2, absolute: false };
     ctx.rel.set(flowNode.id, { x: 0, y: 0, w: ctx.rel.get(n2.id)?.w ?? 0, h: ctx.rel.get(n2.id)?.h ?? 0 });
     const hugX = n2.w === "hug";
     const hugY = n2.h === "hug";
@@ -57776,7 +58375,7 @@ function toGui(n2, parent, ctx, order) {
       bgAlpha: 1,
       layout: listSpec(n2.layout),
       paddingPx: n2.layout.padding,
-      children: flow.map((c, i) => toGui(c, flowNode, ctx, i + 1))
+      children: flow2.map((c, i) => toGui(c, flowNode, ctx, i + 1))
     };
     const noLayout = { ...n2, layout: void 0 };
     g.children = [inner, ...free.map((c, i) => toGui(c, noLayout, ctx, i + 1))];
@@ -57795,14 +58394,14 @@ function countObjects(n2) {
 }
 function modeColors(reg, mode, tokens) {
   const ctx = modeCtx(reg, mode);
-  const out = {};
+  const out2 = {};
   for (const t of [...tokens].sort()) {
     const m = ALIAS.exec(`{${t}}`);
     const r = m ? readVar(ctx, m[1], m[2], t, 2, []) : void 0;
-    const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-    if (hex5) out[t] = hex5;
+    const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+    if (hex6) out2[t] = hex6;
   }
-  return out;
+  return out2;
 }
 function shapeSignature(res) {
   const strip = (n2) => {
@@ -57898,8 +58497,8 @@ function walkR(n2, fn, parent) {
 function list(items, max = 4) {
   return items.length > max ? `${items.slice(0, max).join(", ")} and ${items.length - max} more` : items.join(", ");
 }
-function oklab(hex5) {
-  const [l, c, h] = hexToOklch(hex5);
+function oklab(hex6) {
+  const [l, c, h] = hexToOklch(hex6);
   const rad = h * Math.PI / 180;
   return [l, c * Math.cos(rad), c * Math.sin(rad)];
 }
@@ -57911,16 +58510,16 @@ var SEMANTIC_HUES = [
 ];
 function docRules(res) {
   const { reg, ctx } = res;
-  const out = [];
-  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  const out2 = [];
+  const warn = (code, node2, message) => out2.push({ severity: "warning", code, node: node2, message });
   for (const [cname, c] of reg.collections) {
     if (!reg.own.collections.has(cname)) continue;
     const colors = [];
     for (const [vname, v] of Object.entries(c.variables)) {
       if (v.type !== "color") continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (hex5) colors.push([vname, hex5, r?.root]);
+      const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (hex6) colors.push([vname, hex6, r?.root]);
     }
     const pairs = [];
     for (let i = 0; i < colors.length; i++) {
@@ -57944,10 +58543,10 @@ function docRules(res) {
       const rule = vname.startsWith("on-") ? void 0 : SEMANTIC_HUES.find(([re]) => re.test(vname));
       if (!rule) continue;
       const r = readVar({ ...ctx, errors: [], used: /* @__PURE__ */ new Set() }, cname, vname, "", 2, []);
-      const hex5 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
-      if (!hex5) continue;
-      const [, chroma, hue] = hexToOklch(hex5);
-      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex5} (want ${rule[2]})`);
+      const hex6 = r && typeof r.value === "string" ? hexOf(r.value) : void 0;
+      if (!hex6) continue;
+      const [, chroma, hue] = hexToOklch(hex6);
+      if (chroma < 0.06 || !rule[1].some(([lo, hi]) => hue >= lo && hue <= hi)) bad.push(`${vname} ${hex6} (want ${rule[2]})`);
     }
     if (bad.length > 0) warn("semantic-color", `collections.${cname}`, `${list(bad)}: a colour named for a meaning should look like it in every mode`);
   }
@@ -57972,7 +58571,7 @@ function docRules(res) {
   for (const f of res.frames) walkR(f.root, (n2) => {
     if (n2.actionRaw?.motion && !reg.motion.has(n2.actionRaw.motion)) warn("motion-token", n2.path, `action motion "${n2.actionRaw.motion}" is not a motion token`);
   });
-  return out;
+  return out2;
 }
 function unusedTokens(reg, used) {
   const unused = [];
@@ -57999,8 +58598,8 @@ function structure(n2) {
 }
 function frameRules(res, f) {
   const { reg } = res;
-  const out = [];
-  const warn = (code, node2, message) => out.push({ severity: "warning", code, node: node2, message });
+  const out2 = [];
+  const warn = (code, node2, message) => out2.push({ severity: "warning", code, node: node2, message });
   const raw = res.ctx.raw.filter((p) => p.startsWith(`${f.frame.id}/`) || p.startsWith(`${f.frame.id}.`));
   if (raw.length > 0) warn("design-raw-value", f.frame.id, `${raw.length} colour(s) given as raw values (${list(raw.map((p) => p.slice(f.frame.id.length + 1)))}); use variables so modes can change them`);
   const offScale = [];
@@ -58046,10 +58645,10 @@ function frameRules(res, f) {
   if (primaries.length > 1) warn("primary-actions", f.frame.id, `${primaries.length} primary actions (${list(primaries)}); one per frame tells the player what to do next`);
   const repeated = [...shapes.values()].filter((ids) => ids.length >= 3);
   if (repeated.length > 0) warn("one-off-component", f.frame.id, `the same structure is built by hand ${repeated[0].length} times (${list(repeated[0])}); make it a component and place instances`);
-  return out;
+  return out2;
 }
 function viewportRules(f) {
-  const out = [];
+  const out2 = [];
   const seen = /* @__PURE__ */ new Set();
   for (const device of f.serves) {
     const vp = [...VIEWPORT_PRESETS[device]];
@@ -58059,7 +58658,7 @@ function viewportRules(f) {
         const key = `${o.id}@${scale}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({
+        out2.push({
           severity: scale === 1 ? "error" : "warning",
           code: "text-expansion",
           node: o.id === FRAME_ROOT ? f.frame.id : `${f.frame.id}/${o.id}`,
@@ -58074,12 +58673,12 @@ function viewportRules(f) {
         const hit = b.x < zone.x + zone.w && b.x + b.w > zone.x && b.y < zone.y + zone.h && b.y + b.h > zone.y;
         if (hit && !seen.has(`${c.id}@center`)) {
           seen.add(`${c.id}@center`);
-          out.push({ severity: "warning", code: "hud-center", node: `${f.frame.id}/${c.id}`, message: `covers the middle of the screen at ${device} ${vp.join("x")}, where the player looks; move it to an edge or corner` });
+          out2.push({ severity: "warning", code: "hud-center", node: `${f.frame.id}/${c.id}`, message: `covers the middle of the screen at ${device} ${vp.join("x")}, where the player looks; move it to an edge or corner` });
         }
       }
     }
   }
-  return out;
+  return out2;
 }
 function checkMode(reg, mode, docIssues, opts = {}) {
   const resolved = resolveDesign(reg, mode);
@@ -58242,13 +58841,13 @@ function designPreviewData(reg) {
       if (data.frames.length < res.frames.length) {
         data.frames.push({ id: f.frame.id, name: f.name, screen: f.frame.screen, view: f.frame.view ?? "main", role: f.frame.role, viewports: vps });
       }
-      const out = {};
+      const out2 = {};
       for (const v of vps) {
-        out[v.key] = drawList(f, v.size);
-        out[`${v.key}@135`] = drawList(f, v.size, TEXT_EXPANSION);
-        for (const it of out[v.key].items) if (it.icon) used.add(it.icon);
+        out2[v.key] = drawList(f, v.size);
+        out2[`${v.key}@135`] = drawList(f, v.size, TEXT_EXPANSION);
+        for (const it of out2[v.key].items) if (it.icon) used.add(it.icon);
       }
-      perFrame[f.frame.id] = out;
+      perFrame[f.frame.id] = out2;
     }
     data.draws[mode] = perFrame;
   }
@@ -58624,11 +59223,11 @@ function r44(n2) {
   return Object.is(r, -0) ? 0 : r;
 }
 function mul3(a, b) {
-  const out = [[], [], []];
+  const out2 = [[], [], []];
   for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 3; j++) out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+    for (let j = 0; j < 3; j++) out2[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
   }
-  return out;
+  return out2;
 }
 function transpose(m) {
   return [
@@ -58751,7 +59350,7 @@ function compileClip(spec) {
   }
   const unknown2 = /* @__PURE__ */ new Set();
   const perKf = kfs.map((k) => {
-    const out = /* @__PURE__ */ new Map();
+    const out2 = /* @__PURE__ */ new Map();
     const keys = Object.keys(k.poses).sort((a, b) => a === "root" ? -1 : b === "root" ? 1 : 0);
     for (const key of keys) {
       if (layer === "upper" && LOWER_BODY.has(key)) continue;
@@ -58762,17 +59361,17 @@ function compileClip(spec) {
         continue;
       }
       if (layer === "upper" && rig.type === "R6" && part === "Torso" && key === "root") continue;
-      const prev = out.get(part);
+      const prev = out2.get(part);
       const ez = easingDefault(k, pk);
       if (prev) {
         const rot3 = prev.rot && pk.rot ? toAnglesXYZ(mul3(anglesXYZ(prev.rot), anglesXYZ(pk.rot))) : pk.rot ?? prev.rot;
         const pos2 = prev.pos && pk.pos ? lerpVec(prev.pos, pk.pos, 0.5) : pk.pos ?? prev.pos;
-        out.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
+        out2.set(part, { ...rot3 ? { rot: rot3 } : {}, ...pos2 ? { pos: pos2 } : {}, easing: prev.easing, direction: prev.direction });
       } else {
-        out.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
+        out2.set(part, { ...pk.rot ? { rot: pk.rot } : {}, ...pk.pos ? { pos: pk.pos } : {}, ...ez });
       }
     }
-    return out;
+    return out2;
   });
   const animated = /* @__PURE__ */ new Set();
   for (const m of perKf) for (const p of m.keys()) animated.add(p);
@@ -58881,7 +59480,7 @@ function partOrder(rig) {
   return (a, b) => order.indexOf(a) - order.indexOf(b);
 }
 function parseSequence(ks, rig) {
-  const out = [];
+  const out2 = [];
   for (const kf of ks.children ?? []) {
     if (kf.className !== "Keyframe") continue;
     const t = Number(kf.properties?.Time ?? 0);
@@ -58906,9 +59505,9 @@ function parseSequence(ks, rig) {
       for (const c of n2.children ?? []) visit2(c);
     };
     for (const c of kf.children ?? []) visit2(c);
-    out.push({ t, parts, markers });
+    out2.push({ t, parts, markers });
   }
-  return out.sort((a, b) => a.t - b.t);
+  return out2.sort((a, b) => a.t - b.t);
 }
 function inferRig(ks) {
   const tag = ks.attributes?.RGbloxRig;
@@ -59108,6 +59707,7 @@ var ANIM_GENERATORS = {
   punch: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Right cross from guard: coil, hip-driven strike, overshoot, recovery." },
   "combo-3": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit1", "Hit2", "Hit3"], description: "Jab, cross, uppercut with one marker per hit (montage sections)." },
   "sword-slash": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "One-handed overhead diagonal slash with trail markers for weapon VFX." },
+  "sword-sweep": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "Continuous horizontal sword sweep from a coil (AF-VFX-01 timing): release, chest-height sweep, follow-through contact, recovery to a low guard." },
   slap: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Big open-hand wind-up and horizontal slap across the body." },
   throw: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Release"], description: "Overhand throw with step, torso drive and release marker." },
   grab: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Grab"], description: "Lunge, two-hand reach (Grab marker), pull to chest; ends in hold." },
@@ -59308,13 +59908,13 @@ var GUARD = merge2(
   { "upperLeg.R": rot(-8, 0, 4), "lowerLeg.R": rot(-12), "upperLeg.L": rot(14, 0, -4), "lowerLeg.L": rot(-14) }
 );
 function strikeBeats(t, windup, strike, follow, markers, scaleA = 1, scaleS = 1) {
-  const out = [
+  const out2 = [
     { dur: t.a * scaleA, poses: windup, ease: t.into, ground: true },
     { dur: t.s * scaleS, poses: strike, ease: t.out, markers, ground: true },
     { dur: t.f, poses: follow, ease: t.hold > 0 ? ["Constant", "In"] : t.settle, ground: true }
   ];
-  if (t.hold > 0) out.push({ dur: t.hold, poses: follow, ease: t.settle, ground: true });
-  return out;
+  if (t.hold > 0) out2.push({ dur: t.hold, poses: follow, ease: t.settle, ground: true });
+  return out2;
 }
 function punch(t) {
   return fromBeats([
@@ -59362,6 +59962,20 @@ function swordSlash(t) {
       1.2
     ).map((b, i) => i === 0 ? { ...b, markers: ["TrailOn"] } : i === 2 ? { ...b, markers: ["TrailOff"] } : b),
     { dur: t.r * 1.2, poses: ready, ease: t.settle, ground: true }
+  ]);
+}
+function swordSweep(t) {
+  const k = (t.a + t.s + t.f + t.r) / 0.84;
+  const ready = merge2(RELAX2, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
+  const stance = { "upperLeg.L": rot(20), "lowerLeg.L": rot(-22), "upperLeg.R": rot(-8), "lowerLeg.R": rot(-16) };
+  return fromBeats([
+    { dur: 0, poses: merge2(ready, stance, { chest: rot(4, 38), root: { rot: [0, 14, 0] }, head: rot(0, -24), "upperArm.R": rot(48, 0, -38), "lowerArm.R": rot(40), "hand.R": rot(-84), "upperArm.L": rot(42, 0, -38), "lowerArm.L": rot(80) }), ease: t.into, ground: true },
+    { dur: 0.14 * k, poses: merge2(ready, stance, { chest: rot(0, 14), root: { rot: [0, 6, 0] }, head: rot(0, -10), "upperArm.R": rot(60, 0, -30), "lowerArm.R": rot(20), "hand.R": rot(-78), "upperArm.L": rot(40, 0, -30), "lowerArm.L": rot(60) }), ease: t.into, markers: ["TrailOn"], ground: true },
+    { dur: 0.06 * k, poses: merge2(ready, stance, { chest: rot(-4, -24), root: { rot: [0, -10, 0] }, head: rot(-4, 10), "upperArm.R": rot(64, 0, 30), "lowerArm.R": rot(8), "hand.R": rot(-72), "upperArm.L": rot(34, 0, -36), "lowerArm.L": rot(40) }), ease: ["Linear", "In"], ground: true },
+    { dur: 0.04 * k, poses: merge2(ready, stance, { chest: rot(-6, -48), root: { rot: [0, -18, 0] }, head: rot(-4, 20), "upperArm.R": rot(36, 0, 70), "lowerArm.R": rot(6), "hand.R": rot(-72), "upperArm.L": rot(30, 0, -48), "lowerArm.L": rot(24) }), ease: ["Linear", "In"], markers: ["Hit"], ground: true },
+    { dur: 0.06 * k, poses: merge2(ready, stance, { chest: rot(-6, -56), root: { rot: [0, -21, 0] }, head: rot(-4, 22), "upperArm.R": rot(0, 0, 86), "lowerArm.R": rot(10), "hand.R": rot(-78), "upperArm.L": rot(28, 0, -50), "lowerArm.L": rot(26) }), ease: t.out, markers: ["TrailOff"], ground: true },
+    { dur: 0.25 * k, poses: merge2(ready, stance, { chest: rot(-2, -30), root: { rot: [0, -12, 0] }, head: rot(-2, 14), "upperArm.R": rot(-20, 0, 78), "lowerArm.R": rot(30), "hand.R": rot(-84), "upperArm.L": rot(32, 0, -36), "lowerArm.L": rot(40) }), ease: t.settle, ground: true },
+    { dur: 0.4 * k, poses: merge2(ready, pair("upperLeg", 14), pair("lowerLeg", -26), { chest: rot(8, -10), root: { rot: [0, -4, 0] }, "upperArm.R": rot(-4, 0, 2), "lowerArm.R": rot(45), "hand.R": rot(-84), "upperArm.L": rot(34, 0, -16), "lowerArm.L": rot(52) }), ease: t.recover, ground: true }
   ]);
 }
 function slap(t) {
@@ -59600,11 +60214,11 @@ function strafeRight() {
       period,
       8,
       (p) => {
-        const leg = (ph, out) => {
+        const leg = (ph, out2) => {
           const swing = pos(C(ph)) ** 2;
           const thigh = 12 + 8 * swing;
           const knee = -(10 + 34 * swing);
-          return { thigh, z: out * 10 + 13 * S2(ph), knee, foot: -(thigh + knee) * 0.8 };
+          return { thigh, z: out2 * 10 + 13 * S2(ph), knee, foot: -(thigh + knee) * 0.8 };
         };
         const r = leg(p, 1);
         const l = leg(p + Math.PI, -1);
@@ -59766,7 +60380,7 @@ function kick(t) {
 }
 function spinAttack(t) {
   const q = quarter(t);
-  const out = (y) => merge2(GUARD, {
+  const out2 = (y) => merge2(GUARD, {
     root: { rot: [0, y, 0], pos: [0, 0, 0] },
     chest: rot(-6, 14),
     head: rot(-4, -10),
@@ -59797,11 +60411,11 @@ function spinAttack(t) {
     ...fromBeats([
       { dur: 0, poses: GUARD, ease: t.settle, ground: true },
       { dur: t.a * 1.1, poses: coil, ease: t.into, ground: true },
-      { dur: q, poses: out(58), ease: linear, ground: true },
-      { dur: q, poses: out(148), ease: linear, markers: ["Hit"], ground: true },
-      { dur: q, poses: out(238), ease: linear, ground: true },
-      { dur: q, poses: out(328), ease: t.out, ground: true },
-      { dur: t.f + t.hold + 0.06, poses: merge2(out(360), { chest: rot(-4, 6), "upperArm.R": rot(30, 0, 60), "lowerArm.R": rot(30) }), ease: t.settle, ground: true },
+      { dur: q, poses: out2(58), ease: linear, ground: true },
+      { dur: q, poses: out2(148), ease: linear, markers: ["Hit"], ground: true },
+      { dur: q, poses: out2(238), ease: linear, ground: true },
+      { dur: q, poses: out2(328), ease: t.out, ground: true },
+      { dur: t.f + t.hold + 0.06, poses: merge2(out2(360), { chest: rot(-4, 6), "upperArm.R": rot(30, 0, 60), "lowerArm.R": rot(30) }), ease: t.settle, ground: true },
       { dur: t.r, poses: merge2(GUARD, { root: { rot: [0, 360, 0], pos: [0, 0, 0] } }), ease: t.settle, ground: true }
     ]),
     fixedRoot: true
@@ -59918,6 +60532,7 @@ var IMPL = {
   punch,
   "combo-3": combo3,
   "sword-slash": swordSlash,
+  "sword-sweep": swordSweep,
   slap,
   throw: throwClip,
   grab,
@@ -60069,16 +60684,16 @@ function compileAnim(spec) {
 var IDENT2 = /^[A-Za-z_][A-Za-z0-9_]*$/;
 var LUAU_KEYWORDS = /* @__PURE__ */ new Set(["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while", "continue", "export", "type", "typeof"]);
 function luauString(s) {
-  let out = '"';
+  let out2 = '"';
   for (const ch of s) {
     const code = ch.codePointAt(0);
-    if (ch === '"' || ch === "\\") out += `\\${ch}`;
-    else if (ch === "\n") out += "\\n";
-    else if (code < 32 || code === 127) out += `\\${code}`;
-    else if (code > 126) out += `\\u{${code.toString(16)}}`;
-    else out += ch;
+    if (ch === '"' || ch === "\\") out2 += `\\${ch}`;
+    else if (ch === "\n") out2 += "\\n";
+    else if (code < 32 || code === 127) out2 += `\\${code}`;
+    else if (code > 126) out2 += `\\u{${code.toString(16)}}`;
+    else out2 += ch;
   }
-  return `${out}"`;
+  return `${out2}"`;
 }
 function luauKey(k) {
   return IDENT2.test(k) && !LUAU_KEYWORDS.has(k) ? k : `[${luauString(k)}]`;
@@ -60115,55 +60730,59 @@ function partNames(rig) {
 }
 function defaultMarkers(gens, rig) {
   const p = partNames(rig);
-  const out = {};
-  if (gens.has("land") || gens.has("roll")) out.Land = `footstep-dust@${p.leftFoot}`;
-  if (gens.has("jump")) out.Launch = `footstep-dust@${p.leftFoot}`;
-  if (gens.has("slap")) out.Hit = `slap-impact@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `hit-spark@${p.rightHand}`;
-  else if (gens.has("kick")) out.Hit = `hit-spark@${p.rightFoot}`;
-  else if (gens.has("spin-attack")) out.Hit = `slash-arc@${p.torso}`;
-  if (gens.has("ground-slam")) out.Slam = `impact-shockwave@${p.leftFoot}`;
+  const out2 = {};
+  if (gens.has("land") || gens.has("roll")) out2.Land = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("jump")) out2.Launch = `footstep-dust@${p.leftFoot}`;
+  if (gens.has("slap")) out2.Hit = `slap-impact@${p.rightHand}`;
+  else if (gens.has("punch")) out2.Hit = `hit-spark@${p.rightHand}`;
+  else if (gens.has("sword-slash") || gens.has("sword-sweep")) out2.Hit = "blade-hit@RightGripAttachment";
+  else if (gens.has("kick")) out2.Hit = `hit-spark@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out2.Hit = `slash-arc@${p.torso}`;
+  if (gens.has("ground-slam")) out2.Slam = `impact-shockwave@${p.leftFoot}`;
   if (gens.has("cast")) {
-    out.Charge = `charge-up@${p.rightHand}`;
-    out.Release = "stop:charge-up";
+    out2.Charge = `charge-up@${p.rightHand}`;
+    out2.Release = "stop:charge-up";
   }
-  if (gens.has("dash")) out.Burst = "dash-trail@HumanoidRootPart";
+  if (gens.has("dash")) out2.Burst = "dash-trail@HumanoidRootPart";
   if (gens.has("combo-3")) {
-    out.Hit1 = `hit-spark@${p.leftHand}`;
-    out.Hit2 = `hit-spark@${p.rightHand}`;
-    out.Hit3 = `impact-shockwave@${p.rightHand}`;
+    out2.Hit1 = `hit-spark@${p.leftHand}`;
+    out2.Hit2 = `hit-spark@${p.rightHand}`;
+    out2.Hit3 = `impact-shockwave@${p.rightHand}`;
   }
   if (gens.has("sword-slash")) {
-    out.TrailOn = `weapon-trail@${p.rightHand}`;
-    out.TrailOff = "stop:weapon-trail";
+    out2.TrailOn = "weapon-trail@RightGripAttachment";
+    out2.TrailOff = "stop:weapon-trail";
+  } else if (gens.has("sword-sweep")) {
+    out2.TrailOn = "weapon-trail-aether@RightGripAttachment";
+    out2.TrailOff = "stop:weapon-trail-aether";
   }
-  if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;
-  if (gens.has("cheer") || gens.has("victory")) out.Peak = `confetti@${p.torso}`;
-  return out;
+  if (gens.has("knockdown") || gens.has("death")) out2.Ground = `footstep-dust@${p.torso}`;
+  if (gens.has("cheer") || gens.has("victory")) out2.Peak = `confetti@${p.torso}`;
+  return out2;
 }
 function soundMarkers(gens, rig) {
   const p = partNames(rig);
-  const out = {};
-  if (["walk", "run", "crouch-walk", "strafe-left", "strafe-right", "walk-back"].some((g) => gens.has(g))) out.Footstep = "sfx:footstep";
-  if (gens.has("jump")) out.Launch = "sfx:jump";
-  if (gens.has("land") || gens.has("roll")) out.Land = "sfx:land";
-  if (gens.has("slap")) out.Hit = `sfx:slap@${p.rightHand}`;
-  else if (gens.has("punch") || gens.has("sword-slash")) out.Hit = `sfx:punch-hit@${p.rightHand}`;
-  else if (gens.has("kick")) out.Hit = `sfx:punch-hit@${p.rightFoot}`;
-  else if (gens.has("spin-attack")) out.Hit = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("sword-slash")) out.TrailOn = `sfx:sword-slash@${p.rightHand}`;
+  const out2 = {};
+  if (["walk", "run", "crouch-walk", "strafe-left", "strafe-right", "walk-back"].some((g) => gens.has(g))) out2.Footstep = "sfx:footstep";
+  if (gens.has("jump")) out2.Launch = "sfx:jump";
+  if (gens.has("land") || gens.has("roll")) out2.Land = "sfx:land";
+  if (gens.has("slap")) out2.Hit = `sfx:slap@${p.rightHand}`;
+  else if (gens.has("punch") || gens.has("sword-slash") || gens.has("sword-sweep")) out2.Hit = `sfx:punch-hit@${p.rightHand}`;
+  else if (gens.has("kick")) out2.Hit = `sfx:punch-hit@${p.rightFoot}`;
+  else if (gens.has("spin-attack")) out2.Hit = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("sword-slash") || gens.has("sword-sweep")) out2.TrailOn = `sfx:sword-slash@${p.rightHand}`;
   if (gens.has("combo-3")) {
-    out.Hit1 = `sfx:punch-hit@${p.leftHand}`;
-    out.Hit2 = `sfx:punch-hit@${p.rightHand}`;
-    out.Hit3 = `sfx:hit-heavy@${p.rightHand}`;
+    out2.Hit1 = `sfx:punch-hit@${p.leftHand}`;
+    out2.Hit2 = `sfx:punch-hit@${p.rightHand}`;
+    out2.Hit3 = `sfx:hit-heavy@${p.rightHand}`;
   }
-  if (gens.has("ground-slam")) out.Slam = `sfx:hit-heavy@${p.leftFoot}`;
-  if (gens.has("cast")) out.Release = `sfx:magic-cast@${p.rightHand}`;
-  else if (gens.has("throw")) out.Release = `sfx:whoosh@${p.rightHand}`;
-  if (gens.has("dash")) out.Burst = "sfx:dash";
-  if (gens.has("swim")) out.Stroke = "sfx:splash";
-  if (gens.has("knockdown") || gens.has("death")) out.Ground = `sfx:hit-heavy@${p.torso}`;
-  return out;
+  if (gens.has("ground-slam")) out2.Slam = `sfx:hit-heavy@${p.leftFoot}`;
+  if (gens.has("cast")) out2.Release = `sfx:magic-cast@${p.rightHand}`;
+  else if (gens.has("throw")) out2.Release = `sfx:whoosh@${p.rightHand}`;
+  if (gens.has("dash")) out2.Burst = "sfx:dash";
+  if (gens.has("swim")) out2.Stroke = "sfx:splash";
+  if (gens.has("knockdown") || gens.has("death")) out2.Ground = `sfx:hit-heavy@${p.torso}`;
+  return out2;
 }
 function eq(param, value, op = "==") {
   return { param, op, value };
@@ -60710,6 +61329,74 @@ var GLINTS = (name, burst, size, over3 = {}) => ({
   drag: 4,
   ...over3
 });
+var AF_GOLD = "#d4b26f";
+var AF_SILVER = "#9ea4ac";
+var DUST_PUFF = (name, burst, offset, over3 = {}) => ({
+  name,
+  generated: "smoke-puff",
+  burst,
+  rate: 0,
+  offset,
+  direction: "Top",
+  lifetime: [0.5, 0.8],
+  speed: [6, 11],
+  spread: [80, 80],
+  drag: 3,
+  size: [
+    [0, 1.2],
+    [0.35, 2.8],
+    [1, 3.8]
+  ],
+  transparency: [
+    [0, 1],
+    [0.12, 0.4],
+    [1, 1]
+  ],
+  rotation: [0, 360],
+  rotSpeed: [-40, 40],
+  acceleration: [0, 1.5, 0],
+  color: [
+    [0, "#8a8478"],
+    [1, "#4a463f"]
+  ],
+  texture: "smoke",
+  lightEmission: 0,
+  lightInfluence: 1,
+  zOffset: -0.6,
+  ...over3
+});
+var SLASH_ARC = (name, o) => {
+  const r3 = (n2) => Math.round(n2 * 1e3) / 1e3;
+  const t0 = o.t0 ?? 0;
+  const hold = o.hold ?? 0;
+  const f = o.fade ?? 1;
+  const shape = { type: "beam", from: o.from, to: o.to, curve: o.curve, ...o.bend ? { bend: o.bend } : {}, segments: 24, faceCamera: true, enabled: t0 === 0 };
+  const thin = (target2, at2, d0, d1, off) => [
+    ...t0 > 0 ? [{ t: r3(t0), type: "enable", target: target2 }] : [],
+    { t: r3(at2), type: "tween", target: target2, prop: "Width0", to: 0, duration: r3(d0 * f), easing: "Quad", direction: "In" },
+    { t: r3(at2), type: "tween", target: target2, prop: "Width1", to: 0, duration: r3(d1 * f), easing: "Quad", direction: "In" },
+    { t: r3(at2 + d1 * f + off), type: "disable", target: target2 }
+  ];
+  const generated = o.generated === null ? {} : { generated: o.generated ?? "swoosh" };
+  const emitters = [
+    {
+      name,
+      ...shape,
+      ...generated,
+      width: o.width ?? [0.6, 2.4],
+      transparency: o.transparency ?? [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]],
+      color: o.color ?? [[0, "secondary"], [0.55, "primary"], [1, "accent"]],
+      lightEmission: o.lightEmission ?? 1,
+      ...o.lightInfluence !== void 0 ? { lightInfluence: o.lightInfluence } : {}
+    }
+  ];
+  const timeline = thin(name, t0 + 0.07 + hold, 0.16, 0.26, 0.03);
+  if (o.core !== null) {
+    emitters.push({ name: `${name}Core`, ...shape, width: o.core ?? [0.04, 0.45], transparency: [[0, 1], [0.5, 0], [0.92, 0.1], [1, 1]], color: o.coreColor ?? "accent", lightEmission: 1 });
+    timeline.push(...thin(`${name}Core`, t0 + 0.04 + hold, 0.1, 0.14, 0.02));
+  }
+  return { emitters, timeline };
+};
 var AURA_BASE = (rate) => [
   {
     name: "Aura",
@@ -60784,6 +61471,38 @@ var VFX_PRESETS = {
       { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 }
     ]
   },
+  "blade-hit": (() => {
+    const tip = [0, 2.8, 0];
+    return {
+      family: "combat",
+      description: "Blade contact (AF-VFX-01): a white-cyan four-point star and flash, angular crystal shards and gold needle sparks at the blade's contact point, a camera-facing ring, then the arc fracturing into drifting shards with dark-violet smoke wisps and gold motes rising as it decays. Play it on RightGripAttachment at the Hit marker: it sits 2.8 studs along the grip's +Y, on the blade, not at the fist.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.2,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        { ...FLASH("Flash", [[0, "accent"], [0.35, "primary"], [1, "secondary"]], 3.2, 0.1), offset: tip },
+        GLINTS("Star", 1, 3.6, { offset: tip, speed: [0, 0], lifetime: [0.12, 0.16], rotSpeed: [0, 0], zOffset: 0.6 }),
+        { ...RING("Ring", "primary", 0.4, 3.8, 0.18, false), offset: tip },
+        { name: "Shards", generated: "shard", burst: 10, rate: 0, offset: tip, lifetime: [0.3, 0.5], speed: [8, 14], spread: [180, 180], drag: 4, size: [[0, 0.7], [0.5, 0.5], [1, 0.2]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        STREAKS("Sparks", 12, [22, 34], { offset: tip, lifetime: [0.15, 0.3], size: [[0, 0.42], [1, 0]], squash: [[0, -2.4], [1, -0.6]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        { name: "Fracture", generated: "shard", burst: 10, rate: 0, offset: [0, 2.1, 0], lifetime: [0.5, 0.8], speed: [1.5, 4], spread: [180, 180], drag: 2, size: [[0, 0.55], [0.6, 0.4], [1, 0]], rotation: [0, 360], rotSpeed: [-120, 120], color: [[0, "accent"], [0.15, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        { name: "Wisps", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, 2.4, 0], lifetime: [0.5, 0.8], speed: [1, 2.5], spread: [180, 180], drag: 2, size: [[0, 0.8], [1, 2.2]], transparency: [[0, 1], [0.2, 0.45], [1, 1]], rotation: [0, 360], color: "#4a2f7a", texture: "smoke", lightEmission: 0.15, lightInfluence: 0.3, zOffset: -0.5 },
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: tip, lifetime: [0.6, 0.9], speed: [0.5, 1.5], spread: [180, 180], drag: 2, acceleration: [0, 2.5, 0], size: [[0, 0], [0.25, 0.24], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: tip }],
+      timeline: [
+        { t: 0, type: "sound", cue: "hit-heavy", volume: 0.8 },
+        ...burstAll(["Flash", "Star", "Ring", "Shards", "Sparks"]),
+        { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.15, frequency: 22, minQuality: "medium" },
+        { t: 0.06, type: "burst", target: "Fracture" },
+        { t: 0.06, type: "burst", target: "Wisps" },
+        { t: 0.31, type: "burst", target: "Motes" },
+        { t: 0.45, type: "burst", target: "Motes", count: 4 }
+      ]
+    };
+  })(),
   "slap-impact": {
     family: "combat",
     description: "Cartoon slap: a flash, anime impact lines shooting out, a star burst with a smaller echo, a white ring, pink puffs a beat later, a light pop and a small camera shake.",
@@ -61061,6 +61780,81 @@ var VFX_PRESETS = {
       { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 }
     ]
   },
+  "ultimate-impact": (() => {
+    const hit = 0.35;
+    const peak = 0.42;
+    const core = [0, 1.5, 0];
+    return {
+      family: "combat",
+      description: "Ultimate impact (about 3.9 s), eight layers: a violet-to-cyan implosion column narrowing onto the ground for 0.35 s, then the column flaring into a vertical light lance over a white-cyan detonation core, light and shake; at 0.42 s the core grows into a sapphire-violet shock dome while a flat cyan ground ring (with an echo) and an 18-degree violet ring race out, basalt chunks and cyan crystal shards launched in a cone, restrained gold needle sparks; a star of glowing ground cracks that holds for 2 s and cools to obsidian; from 0.8 s dark ground-rolling smoke and rising gold embers. Play it on the ground (at a raycast CFrame on slopes). The dome and tilted ring are generated meshes: until their OBJ files are recorded the build keeps the particles only.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 3.9,
+      size: [12, 12, 12],
+      cullDistance: 800,
+      // Low tier halves the debris, sparks and smoke; single bursts (core, primary ring, crater) never drop below one.
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        // L1 implosion column: a vertical beam narrowing from 6 to 0.4 studs, and energy streaks drawn in from 6 studs out.
+        { name: "Column", type: "beam", from: [0, 16, 0], to: [0, 0.2, 0], width: [6, 6], segments: 2, transparency: [[0, 1], [0.3, 0.25], [0.7, 0.1], [1, 1]], color: [[0, "#8b2ef5"], [0.45, "#8b2ef5"], [0.75, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+        { name: "Inflow", generated: "dot", rate: 110, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", offset: [0, 5, 0], lifetime: [0.24, 0.25], speed: [24, 24], size: [[0, 0.9], [1, 0.15]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "#8b2ef5"], [0.6, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, enabled: true },
+        // L2 detonation core: a white flash from 0.5 to 9 studs in 0.18 s that keeps growing into the dome's glow
+        // (cyan, sapphire, then violet to 26 studs), so the dome reads even before its mesh is recorded. The column's
+        // beam flares into the vertical lance (timeline).
+        { ...FLASH("Core", [[0, "accent"], [0.3, "accent"], [0.45, "primary"], [0.7, "#2456e0"], [1, "#8b2ef5"]], 9, 0.5), lifetime: [0.5, 0.5], offset: core, size: [[0, 0.5], [0.12, 6], [0.36, 9], [0.6, 18], [1, 26]], transparency: [[0, 0], [0.36, 0.1], [0.6, 0.45], [1, 1]] },
+        // L3 shock dome: a generated hemisphere mesh, over the core's growing glow.
+        { name: "Dome", type: "mesh", mesh: "dome", meshSize: [2, 2, 2], color: "#3d4be8", brightness: 1.4, transparency: 1 },
+        // L4 shock rings: the primary flat ring skimming the ground, and an 18-degree tilted counter-ring.
+        { ...RING("Ring", "accent", 3, 34, 0.48), offset: [0, 0.15, 0], color: [[0, "accent"], [0.15, "primary"], [0.5, "#2456e0"], [1, "secondary"]], transparency: [[0, 0], [0.4, 0.2], [1, 1]] },
+        { name: "Tilt", type: "mesh", mesh: "shock-ring", angles: [18, 0, 0], offset: [0, 1, 0], meshSize: [3, 0.6, 3], color: "#8b2ef5", brightness: 2, transparency: 1 },
+        // L5 debris: dark basalt chunks and cyan crystal shards launched in a cone, falling hard.
+        { name: "Basalt", generated: "shard", burst: 14, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.65, 1.1], speed: [22, 36], spread: [40, 40], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.8], [0.6, 1.2], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#3a4a66"], [0.25, "#232a36"], [1, "#161a22"]], texture: "ember", lightEmission: 0, lightInfluence: 1 },
+        { name: "Crystals", generated: "shard", burst: 12, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.65, 1], speed: [25, 40], spread: [45, 45], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.6], [0.6, 1.1], [1, 0.4]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        // L6 restrained gold needle sparks cutting through the dome.
+        STREAKS("Sparks", 18, [55, 85], { offset: core, lifetime: [0.35, 0.65], size: [[0, 0.9], [0.5, 0.5], [1, 0.05]], squash: [[0, -2], [1, -1]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        // L7 runic crater: seven jagged cyan cracks flat on the ground at random angles, popping in over 0.06 s, holding 2 s and cooling
+        // through sapphire to obsidian as they fade over 1.4 s.
+        { name: "Cracks", generated: "bolt", burst: 7, rate: 0, offset: [0, 0.08, 0], direction: "Top", lifetime: [3.5, 3.5], speed: [0.01, 0.01], size: 20, rotation: [0, 360], orientation: "VelocityPerpendicular", transparency: [[0, 1], [0.017, 0.05], [0.6, 0.15], [1, 1]], color: [[0, "accent"], [0.05, "primary"], [0.3, "#2456e0"], [0.6, "#2a1a5c"], [1, "#0b0e11"]], texture: "spark", lightEmission: 1, zOffset: 0.1 },
+        // L8 dark smoke rolling low along the ground, and gold embers drifting up.
+        { name: "Smoke", generated: "smoke-puff", burst: 14, rate: 0, offset: [0, 0.8, 0], direction: "Top", lifetime: [1.2, 2.4], speed: [7, 13], spread: [82, 82], drag: 3.5, acceleration: [0, 1, 0], size: [[0, 4], [0.4, 9], [1, 11.5]], transparency: [[0, 1], [0.1, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#0e1117"], [1, "#2a213f"]], texture: "smoke-dense", lightEmission: 0, lightInfluence: 0.6, zOffset: -1 },
+        { name: "Embers", generated: "dot", burst: 24, rate: 0, offset: [0, 1, 0], lifetime: [1.2, 2], speed: [2, 7], spread: [70, 70], direction: "Top", drag: 1.2, acceleration: [0, 3, 0], size: [[0, 0.45], [0.6, 0.3], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Blast", color: "primary", brightness: 0, range: 36, offset: [0, 3, 0], shadows: false }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh", volume: 0.6 },
+        { t: 0, type: "tween", target: "Column", prop: "Width0", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        { t: 0, type: "tween", target: "Column", prop: "Width1", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        // The narrowed column flares into the vertical light lance, then goes out.
+        { t: hit, type: "tween", target: "Column", prop: "Width0", to: 3.4, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit, type: "tween", target: "Column", prop: "Width1", to: 1.2, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width0", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width1", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.18, type: "disable", target: "Column" },
+        { t: hit, type: "disable", target: "Inflow" },
+        { t: hit, type: "sound", cue: "explosion" },
+        { t: hit, type: "burst", target: "Core" },
+        { t: hit, type: "burst", target: "Cracks" },
+        { t: hit, type: "flash", target: "Blast", brightness: 4, duration: 0.45 },
+        { t: hit, type: "shake", magnitude: 1.4, duration: 0.5, frequency: 16 },
+        { t: peak, type: "burst", target: "Ring" },
+        { t: peak, type: "burst", target: "Basalt" },
+        { t: peak, type: "burst", target: "Crystals" },
+        { t: peak, type: "burst", target: "Sparks" },
+        { t: peak + 0.1, type: "burst", target: "Ring" },
+        { t: peak, type: "tween", target: "Dome", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Dome", prop: "Transparency", to: 0.15, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Dome", prop: "Scale", to: 13, duration: 0.42, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.12, type: "tween", target: "Dome", prop: "Transparency", to: 1, duration: 0.3, easing: "Quad", direction: "In" },
+        { t: peak, type: "tween", target: "Tilt", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Tilt", prop: "Transparency", to: 0.1, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Tilt", prop: "Scale", to: 11, duration: 0.48, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.15, type: "tween", target: "Tilt", prop: "Transparency", to: 1, duration: 0.33, easing: "Quad", direction: "In" },
+        { t: 0.8, type: "burst", target: "Smoke" },
+        { t: 0.8, type: "burst", target: "Embers" },
+        { t: 1.1, type: "burst", target: "Embers", count: 10 }
+      ]
+    };
+  })(),
   "muzzle-flash": {
     family: "combat",
     description: "Gun muzzle flash: a forward flash with a four-point star and a stretched flame cone, a spark cone, a smoke ring pushed out a beat later, a smoke wisp and a 60 ms light.",
@@ -61513,6 +62307,92 @@ var VFX_PRESETS = {
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }]
+  },
+  // AETHERFORGE AF-VFX-04 (ADR-053): a looping transformation that frames the character. One play runs the stages,
+  // TransformStart 0, Gather 0.45, Orbit 0.95, Burst 1.45, then settles at Sustain 2.1 into a combat-idle loop. The
+  // Highlight sheath held for the whole aura and the camera FOV kick are game code (references/vfxplayer-runtime.md).
+  "aether-transform": {
+    family: "magic",
+    description: "Legendary transformation aura (AF-VFX-04) that frames the character instead of hiding it: a gold-and-cyan rune seal on the ground that pulls in, expands to 9.5 studs and settles to 7.5 while turning slowly; a tight cyan sheath glowing behind the body; sculpted cyan-sapphire-violet flame plumes rising from the shoulder tops on both sides of the head, surging at the burst and thinner in the sustain; two counter-tilted champagne-gold and cyan astrolabe rings 7.2 studs across that pop in and orbit; snapping white-cyan lightning from shoulders to floor; deep-sapphire rune shards and gold motes levitating in an outer ring; the seal flashing gold with a light pulse and rim flash at the burst. Loops as a calm combat-idle aura after 2.1 s. Attach to the HumanoidRootPart. The seal and rings are generated meshes (orbit-ring): until recorded the particle seal remains.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [9, 5, 9],
+    cullDistance: 300,
+    // Low tier: flames, shards and motes at half rate, lightning as one bolt particle (the beams need medium);
+    // the seal, sheath and astrolabe rings stay.
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // C1 ground seal: a mesh ring that expands, settles and turns at 22 degrees/s, over a particle seal that
+      // crossfades every second so it holds without the mesh.
+      { name: "Ring", type: "mesh", mesh: "orbit-ring", offset: [0, -2.95, 0], meshSize: [1, 1, 1], color: "#d4b26f", brightness: 1.6, transparency: 1 },
+      { name: "Seal", generated: "ring", burst: 1, rate: 0, offset: [0, -2.95, 0], direction: "Top", lifetime: [2, 2], speed: [0.01, 0.01], size: [[0, 6.6], [0.3, 7.5], [1, 7.6]], transparency: [[0, 1], [0.25, 0.6], [0.75, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [22, 22], orientation: "VelocityPerpendicular", color: [[0, "primary"], [0.5, "#f0d9a0"], [1, "primary"]], texture: "shockwave", lightEmission: 0.6, zOffset: 0.1 },
+      // C2 sheath: a soft glow drawn behind the body (negative ZOffset), so it rims the silhouette.
+      { name: "Sheath", rate: 6, enabled: false, offset: [0, 0.2, 0], lifetime: [0.6, 0.9], speed: [0.2, 0.6], spread: [180, 180], size: [[0, 3], [1, 3.4]], transparency: [[0, 1], [0.3, 0.9], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -2 },
+      // C3 flames: camera-up plumes flanking the head from the shoulder tops, cyan base, sapphire middle, violet tips;
+      // beside the head rather than behind it, so the behind-the-back game camera keeps the head clear.
+      { name: "FlamesL", offset: [-1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      { name: "FlamesR", offset: [1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      // TransformStart to Burst: energy drawn in from the outer ring.
+      { name: "Gather", generated: "dot", rate: 40, enabled: true, shape: "cylinder", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.3, 0.45], speed: [9, 12], size: [[0, 0.35], [1, 0.05]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "#d4b26f"], [0.5, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      // C4 astrolabe rings, counter-tilted about 38 degrees, popping in at TransformOrbit and orbiting both ways.
+      { name: "ArcGold", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [38, 0, 12], meshSize: [7.2, 7.2, 7.2], color: "#d4b26f", brightness: 1.4, transparency: 1 },
+      { name: "ArcCyan", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [-38, 0, -12], meshSize: [6.6, 6.6, 6.6], color: "#00f0ff", brightness: 2, transparency: 1 },
+      // C5 lightning: two snapping beams from the shoulders to the floor (medium and high), one bolt particle on all.
+      { name: "BoltL", type: "beam", from: [-1.1, 0.9, 0], to: [-1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "BoltR", type: "beam", from: [1.1, 0.9, 0], to: [1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "Crackle", generated: "bolt", rate: 5, enabled: false, offset: [0, 0.2, 0], lifetime: [0.08, 0.14], speed: [0, 0], size: [[0, 2.2], [1, 2.6]], rotation: [0, 360], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      // C6 deep-sapphire rune shards and gold motes levitating in the outer ring.
+      { name: "Shards", generated: "shard", rate: 3, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0], [0.15, 0.5], [0.85, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-40, 40], transparency: [[0, 0.2], [0.85, 0.2], [1, 1]], color: [[0, "#bdf8ff"], [0.15, "primary"], [0.4, "#1a3a8a"], [1, "#141c40"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.6 },
+      { name: "Motes", generated: "dot", rate: 8, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0.3], [1, 0]], color: [[0, "#ffd78c"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1 }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 0.6, range: 24, offset: [0, 1, 0] }],
+    timeline: [
+      // TransformStart 0.00: the seal appears and the ring pulls in, then expands to 9.5 studs by the burst.
+      { t: 0, type: "sound", cue: "power-up" },
+      { t: 0, type: "burst", target: "Seal" },
+      { t: 0, type: "burst", target: "Seal", every: 1 },
+      { t: 0, type: "spin", target: "Ring", amount: 22 },
+      { t: 0, type: "tween", target: "Ring", prop: "Transparency", to: 0.1, duration: 0.45 },
+      { t: 0, type: "tween", target: "Ring", prop: "Scale", to: 9.5, duration: 1.45, easing: "Quad", direction: "InOut" },
+      { t: 0, type: "tween", target: "ArcGold", prop: "Scale", to: 0.2, duration: 0.01 },
+      { t: 0, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.2, duration: 0.01 },
+      // TransformGather 0.45: sheath, plumes, shards and motes rise.
+      ...["Sheath", "FlamesL", "FlamesR", "Shards", "Motes"].map((target2) => ({ t: 0.45, type: "enable", target: target2 })),
+      // TransformOrbit 0.95: the rings pop in (BackOut) and orbit; the lightning starts snapping.
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.1, duration: 0.2 },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.15, duration: 0.2 },
+      { t: 0.95, type: "spin", target: "ArcGold", amount: 70 },
+      { t: 0.95, type: "spin", target: "ArcCyan", amount: -95 },
+      { t: 0.95, type: "enable", target: "Crackle" },
+      { t: 0.95, type: "enable", target: "BoltL", every: 0.2, minQuality: "medium" },
+      { t: 1.03, type: "disable", target: "BoltL", every: 0.2 },
+      { t: 1.05, type: "enable", target: "BoltR", every: 0.2, minQuality: "medium" },
+      { t: 1.13, type: "disable", target: "BoltR", every: 0.2 },
+      { t: 0.95, type: "jitter", target: "BoltL", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 0.95, type: "jitter", target: "BoltR", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 1.4, type: "disable", target: "Gather" },
+      { t: 0.95, type: "tween", target: "Ring", prop: "Transparency", to: 0.25, duration: 0.3 },
+      // TransformBurst 1.45: flame surge, the seal flashing gold, light pulse, rim flash and a short shake.
+      { t: 1.45, type: "burst", target: "FlamesL", count: 4 },
+      { t: 1.45, type: "burst", target: "FlamesR", count: 4 },
+      { t: 1.45, type: "burst", target: "Seal" },
+      { t: 1.45, type: "tween", target: "Ring", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "tween", target: "ArcGold", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "flash", target: "Glow", brightness: 3.5, duration: 0.6 },
+      { t: 1.45, type: "highlight", color: "#9ff6ff", duration: 0.6 },
+      { t: 1.45, type: "shake", magnitude: 0.35, duration: 0.3, frequency: 16, minQuality: "medium" },
+      // TransformSustain 2.10: the seal settles to 7.5 studs and dims, the rings toggle down, a slow breathing pulse.
+      { t: 2.1, type: "tween", target: "Ring", prop: "Scale", to: 7.5, duration: 0.6, easing: "Sine", direction: "Out" },
+      { t: 2.1, type: "tween", target: "Ring", prop: "Transparency", to: 0.35, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.4, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.45, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.7, type: "tween", target: "Ring", prop: "Transparency", to: 0.2, duration: 1.2, easing: "Sine", direction: "InOut", every: 1.2 }
+    ]
   },
   "power-aura": (() => {
     const sheath = MUTATION_AURA({
@@ -62008,25 +62888,86 @@ var VFX_PRESETS = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a tinted air ring standing across the dash with an echo, speed lines and long spark streaks streaming back, warm dust kicked back from the feet with a soft dust ring, and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
     duration: 0.6,
     emitters: [
-      { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
-      { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
-      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
-      { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
-      { ...RING("Burst", "accent", 0.5, 5, 0.2, false), offset: [0, 0, 0.8] },
-      { ...RING("Kick", "#d8d8d8", 0.8, 5, 0.4), offset: [0, -2.8, 0], lightEmission: 0.2, lightInfluence: 1 }
+      // The body streak is the dash's silhouette, so it stays see-through: a solid 3-stud white sheet hid the character.
+      // A flat ribbon swept along the path, not camera-facing: a camera-facing trail without the sheet drew a pill over
+      // the torso. Its head fades in, so the newest segment does not sit on the back as a bright blob.
+      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0.8], to: [0, -1.1, 0.8], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 0.6], [0.15, 1], [0.6, 0.6], [1, 0.1]], transparency: [[0, 0.8], [0.12, 0.45], [0.6, 0.7], [1, 1]], color: [[0, "accent"], [0.1, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Thin rails at the shoulders lay the motion's direction without covering the body.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.7, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.7, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Ground dust is warm, soft and lit by the scene, so it sits under the cool emissive layers instead of competing.
+      { name: "Puff", generated: "smoke-puff", burst: 14, rate: 0, offset: [0, -2.5, 0.4], lifetime: [0.4, 0.65], speed: [5, 9], spread: [55, 55], direction: "Back", size: [[0, 0.8], [1, 2.4]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#e2d6c4"], [1, "#a89884"]], texture: "smoke", lightInfluence: 1, acceleration: [0, 3, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Sparks", generated: "dot", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Back", lifetime: [0.15, 0.3], speed: [30, 45], spread: [40, 40], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 3 },
+      { name: "Lines", generated: "dot", rate: 70, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.12, 0.2], speed: [40, 55], spread: [25, 25], size: [[0, 0.26], [1, 0.08]], squash: [[0, -10], [1, -8]], orientation: "VelocityParallel", transparency: [[0, 0.3], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+      // The air ring stands across the dash, so the player camera behind sees it wrap the body; tinted, not white,
+      // so the streak stays the brightest element.
+      { ...RING("Burst", "primary", 1.6, 4.5, 0.2), color: [[0, "primary"], [1, "secondary"]], direction: "Back", offset: [0, 0.4, 0.6], transparency: [[0, 0.4], [0.3, 0.65], [1, 1]] },
+      { ...RING("Kick", "#d9ccb8", 0.8, 4.5, 0.45), color: [[0, "#d9ccb8"], [1, "#a89884"]], offset: [0, -2.8, 0], transparency: [[0, 0.7], [0.6, 0.85], [1, 1]], lightEmission: 0, lightInfluence: 1 }
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
     timeline: [
       ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
+      { t: 0.08, type: "burst", target: "Burst" },
       { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
       { t: 0.3, type: "disable", target: "Lines" },
-      { t: 0.35, type: "disable", target: "Streak" }
+      { t: 0.45, type: "disable", target: "Streak" },
+      { t: 0.45, type: "disable", target: "RailL" },
+      { t: 0.45, type: "disable", target: "RailR" }
+    ]
+  },
+  // AETHERFORGE AF-VFX-03 (ADR-053): a premium dash beside dash-trail, which stays as it was. Played on the
+  // HumanoidRootPart at DashAnticipate; its timeline runs the stages: launch 0.06 s, peak 0.12-0.28 s, brake 0.30 s,
+  // recover 0.42 s. The two afterimages (L4) are game code (references/vfxplayer-runtime.md); here only a rim pulse.
+  "aether-dash": {
+    family: "movement",
+    description: "Premium dash (AF-VFX-03), six layers that keep the character readable: an ignition flare at the shoulders and boots at push-off; twin razor-thin white-cyan shoulder rails and a sapphire-to-violet body wake behind the torso from launch to brake; a sapphire rim pulse at peak speed (pair with the afterimage snippet for two ghosts); cyan shards and gold needle sparks streaming back; slate dust kicked at launch and a heel skid with gold friction sparks at the brake; a faint mist on recovery. Attach to the HumanoidRootPart (forward is its -Z). Low tier halves the particles and keeps the rails and wake whole.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 0.9,
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // L1 ignition: a white-to-cyan pop between the shoulder blades and one at the boots, peaking early and gone by 0.1 s.
+      { name: "FlareS", burst: 1, rate: 0, offset: [0, 0.9, 0.45], lifetime: [0.08, 0.1], speed: [0, 0], size: [[0, 0.3], [0.15, 2.2], [1, 0]], transparency: [[0, 0], [0.4, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1, zOffset: -0.5 },
+      { name: "FlareB", burst: 3, rate: 0, offset: [0, -2.8, 0.3], direction: "Top", lifetime: [0.08, 0.1], speed: [2, 4], spread: [60, 60], size: [[0, 0.3], [0.15, 1.8], [1, 0]], transparency: [[0, 0], [0.4, 0.25], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1 },
+      // L3 body wake: a tapered flat ribbon, hip to mid-back, 0.6 studs behind the torso, so it never draws over the front of the armour.
+      { name: "Wake", type: "trail", from: [0, 0.75, 0.6], to: [0, -0.75, 0.6], trailLifetime: 0.22, minLength: 0.08, widthScale: [[0, 1], [0.6, 0.55], [1, 0.1]], transparency: [[0, 0.6], [0.1, 0.4], [0.5, 0.6], [0.65, 0.7], [1, 1]], color: [[0, "primary"], [0.45, "secondary"], [0.8, "#6a3cff"], [1, "#241447"]], lightEmission: 1, faceCamera: false, enabled: false },
+      // L2 twin shoulder rails: needle-thin, white at the head, cyan, then deep sapphire, gone in 0.25 s.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      // L5 directional fragments: cyan shards and gold needles thrown back against the dash at 12-22 studs/s.
+      { name: "Shards", generated: "shard", rate: 40, enabled: false, offset: [0, 0.2, 0.5], direction: "Back", lifetime: [0.2, 0.34], speed: [12, 22], spread: [22, 22], size: [[0, 0.45], [1, 0.05]], rotation: [0, 360], rotSpeed: [-540, 540], color: [[0, "accent"], [0.2, "primary"], [1, "#1a5ce6"]], texture: "spark", lightEmission: 1 },
+      { name: "Sparks", generated: "dot", rate: 36, enabled: false, offset: [0, -0.4, 0.5], direction: "Back", lifetime: [0.2, 0.3], speed: [14, 22], spread: [18, 18], size: [[0, 0.25], [1, 0.02]], squash: [[0, -3], [1, -2]], orientation: "VelocityParallel", color: [[0, "#fff1c9"], [0.3, "#e6c27a"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 2 },
+      // L6 ground: unlit slate dust kicked back at launch and again as a heel skid; gold friction sparks at the brake.
+      { name: "Dust", generated: "smoke-puff", burst: 10, rate: 0, offset: [0, -2.7, 0.5], direction: "Back", lifetime: [0.35, 0.55], speed: [5, 9], spread: [50, 50], size: [[0, 1], [1, 3.2]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#5c5852"], [1, "#26282e"]], texture: "smoke", lightEmission: 0, lightInfluence: 1, acceleration: [0, 2, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Skid", generated: "dot", burst: 12, rate: 0, offset: [0, -2.85, -0.2], direction: "Front", lifetime: [0.2, 0.4], speed: [10, 18], spread: [35, 35], size: [[0, 0.22], [1, 0.02]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", acceleration: [0, -30, 0], color: [[0, "#fff1c9"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 1.5 },
+      // DashRecover: a faint cyan mist settling off the body.
+      { name: "Mist", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, -1.2, 0.4], lifetime: [0.4, 0.6], speed: [1.5, 4], spread: [180, 180], drag: 3, size: [[0, 1.5], [1, 4]], transparency: [[0, 1], [0.2, 0.75], [1, 1]], color: [[0, "#5d8a99"], [1, "secondary"]], texture: "smoke", lightEmission: 0.4, zOffset: -1 }
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0.5, 0] }],
+    timeline: [
+      // DashAnticipate 0.00
+      { t: 0, type: "sound", cue: "dash" },
+      ...burstAll(["FlareS", "FlareB"]),
+      { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
+      // DashLaunch 0.06
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target2) => ({ t: 0.06, type: "enable", target: target2 })),
+      { t: 0.06, type: "burst", target: "Dust" },
+      // DashPeak 0.12-0.28: a sapphire rim pulse where the afterimages spawn (0.12 and 0.19 s in game code).
+      { t: 0.12, type: "highlight", color: "#1e6bff", duration: 0.22 },
+      // DashBrake 0.30
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target2) => ({ t: 0.3, type: "disable", target: target2 })),
+      { t: 0.3, type: "burst", target: "Dust", count: 8 },
+      { t: 0.3, type: "burst", target: "Skid" },
+      { t: 0.3, type: "flash", target: "Pop", brightness: 1, duration: 0.12 },
+      // DashRecover 0.42
+      { t: 0.42, type: "burst", target: "Mist" }
     ]
   },
   "footstep-dust": {
@@ -62044,35 +62985,67 @@ var VFX_PRESETS = {
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail with a wider faint glow trail behind it and fine sparks left hanging along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail: a band along the outer blade, white at the edge fading through cyan to a see-through deep-blue tail, a crisp longer-lived edge line along the tip, inside a wider, softer glow trail that lingers, sparks thrown off the tip with the swing, dim motes hanging where it passed, and a spark spray and glint as it starts (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
-      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Glow", type: "trail", from: [0, -0.3, 0], to: [0, 3.3, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.6], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.2, 0.35], speed: [0.5, 2], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 }
-    ]
+      { name: "Blade", type: "trail", from: [0, 1.4, 0], to: [0, 3, 0], trailLifetime: 0.15, minLength: 0.05, widthScale: [[0, 1], [1, 0.55]], transparency: [[0, 0.05], [0.5, 0.45], [1, 1]], color: [[0, "accent"], [0.12, "primary"], [0.6, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, 1.3, 0], to: [0, 3.6, 0], trailLifetime: 0.2, minLength: 0.05, widthScale: [[0, 1], [1, 0.4]], transparency: [[0, 0.7], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 0.6, faceCamera: false, enabled: true },
+      // A crisp, longer-lived edge at the tip outlines the arc after the body has faded: the crescent's rim.
+      { name: "Edge", type: "trail", from: [0, 2.75, 0], to: [0, 3, 0], trailLifetime: 0.28, minLength: 0.05, widthScale: [[0, 1], [0.7, 0.5], [1, 0]], transparency: [[0, 0], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Dim saturated motes hang where the blade passed: the darker value under the white edge and cyan body.
+      { name: "Motes", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.4, 0.8], speed: [0.5, 1.5], spread: [180, 180], size: [[0, 0], [0.2, 0.42], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Sparks", generated: "dot", rate: 20, offset: [0, 2.6, 0], lifetime: [0.15, 0.3], speed: [10, 18], spread: [40, 40], velocityInheritance: 0.35, size: [[0, 0.4], [0.3, 0.3], [1, 0]], squash: [[0, -2.5], [1, -0.8]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+    ],
+    lights: [{ name: "Glint", color: "primary", brightness: 0, range: 8 }],
+    // TrailOn starts the swing: a spray of sparks off the tip and a short glint light; the loop then carries the arc.
+    timeline: [
+      { t: 0, type: "burst", target: "Sparks", count: 10 },
+      { t: 0, type: "flash", target: "Glint", brightness: 1.5, duration: 0.18 }
+    ],
+    variants: {
+      aether: {
+        description: "AETHERFORGE blade (AF-VFX-01): an electric-cyan crescent over deep sapphire, its glow fading to arcane violet, a violet wake lingering behind it, and champagne-gold sparks off the tip. Pairs with blade-hit at Hit.",
+        palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+        emitters: [
+          { name: "Glow", color: [[0, "primary"], [1, "#8b2ef5"]] },
+          { name: "Sparks", color: [[0, "#fff6d6"], [1, "#d4b26f"]] },
+          { name: "Wake", type: "trail", from: [0, 1.1, 0], to: [0, 2.9, 0], trailLifetime: 0.42, minLength: 0.05, widthScale: [[0, 1], [1, 0.5]], transparency: [[0, 0.5], [0.6, 0.75], [1, 1]], color: [[0, "#5a2bc7"], [1, "#2a213f"]], lightEmission: 0.3, lightInfluence: 0, faceCamera: false, enabled: true }
+        ]
+      }
+    }
   },
   "charge-up": {
     family: "magic",
-    description: "Looping charge: energy and long streaks converging on a point, a pulsing core with crackle, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
+    description: "Looping charge: energy and long streaks converging on a point from 3 studs out, a hot white core inside a wide soft halo, crackle that spits on the off-beat, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
     palette: { primary: "#7ad7ff", secondary: "#3d7bff", accent: WHITE },
     loop: true,
     duration: 0,
-    size: [4, 4, 4],
+    size: [6, 6, 6],
     emitters: [
-      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.35, 0.5], speed: [5, 7], size: [[0, 0.35], [1, 0.05]], transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
-      { name: "Core", rate: 10, lifetime: [0.25, 0.4], speed: [0, 0], size: [[0, 0.6], [0.5, 1.3], [1, 0.8]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
-      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
-      { name: "Streaks", generated: "dot", rate: 16, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.25], [1, 0.05]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
-      STREAKS("Crackle", 0, [4, 8], { rate: 6, lifetime: [0.06, 0.12], size: [[0, 0.2], [1, 0]], color: "accent" }),
-      RING("Ring", "primary", 5, 0.5, 0.5, false)
+      // Energy is drawn in from 3 studs out and arrives at the core: lifetime x speed is the radius.
+      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.36, 0.42], speed: [7, 8], size: [[0, 0.5], [1, 0.08]], transparency: [[0, 1], [0.25, 0.15], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
+      // A hot white core inside a wide soft halo: the value hierarchy that says "power is stored here".
+      { name: "Core", rate: 6, lifetime: [0.55, 0.7], speed: [0, 0], size: [[0, 0.9], [0.5, 1.5], [1, 1.1]], transparency: [[0, 0.4], [0.2, 0.05], [0.7, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
+      { name: "Halo", rate: 3, lifetime: [0.9, 1.1], speed: [0, 0], size: [[0, 2.6], [0.5, 3.4], [1, 2.8]], transparency: [[0, 1], [0.4, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -0.2 },
+      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.35], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Streaks", generated: "dot", rate: 40, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.26], speed: [11, 14], size: [[0, 0.32], [1, 0.08]], squash: [[0, -5], [1, -2]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      // The hit frame of each beat: a short white flare as the gathered energy lands in the core.
+      { name: "Flare", rate: 0, lifetime: [0.12, 0.16], speed: [0, 0], size: [[0, 1.2], [0.3, 2.4], [1, 0.6]], color: "accent", texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.4 },
+      STREAKS("Crackle", 0, [4, 8], { rate: 8, lifetime: [0.06, 0.12], size: [[0, 0.25], [1, 0]], color: "accent" }),
+      { ...RING("Ring", "primary", 6, 0.5, 0.5, false), transparency: [[0, 0.35], [0.55, 0.55], [1, 1]] }
     ],
-    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
+    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 10, enabled: true }],
     timeline: [
-      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
-      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 }
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 3, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
+      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 },
+      { t: 0, type: "burst", target: "Streaks", count: 8, every: 1 },
+      { t: 0.5, type: "burst", target: "Crackle", count: 6, every: 1 },
+      { t: 0.48, type: "burst", target: "Flare", count: 1, every: 1 },
+      // Held past 1.5 s, the heartbeat quickens: the ring and crackle fall on the half beats too.
+      { t: 1.5, type: "burst", target: "Ring", count: 1, every: 1 },
+      { t: 1.5, type: "burst", target: "Crackle", count: 6, every: 1 }
     ]
   },
   "water-splash": {
@@ -62118,23 +63091,32 @@ var VFX_PRESETS = {
   },
   burn: {
     family: "combat",
-    description: "Looping burn status: flames licking up the body with fast thin tongues, a hot inner glow, rising embers that pop in bursts, and wind-blown char smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
+    description: "Looping burn status: overlapping flame tongues that swell and lick up the body into one burning mass, fast thin licks, a hot inner glow, streaking embers that pop in bursts, and dark char smoke rising above with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
     palette: { primary: "#ffa23a", secondary: "#ff4a12", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
-    size: [2, 4.5, 1.2],
-    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    size: [3.2, 3.4, 1.6],
+    // At half rate the low tier broke the mass into separate candle flames.
+    scalability: { low: 0.65, medium: 0.8, high: 1 },
     emitters: [
-      { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
-      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#3a322d", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true, zOffset: -0.5 },
-      { name: "Core", rate: 5, shape: "box", shapeStyle: "Volume", lifetime: [0.4, 0.6], speed: [0.5, 1], size: [[0, 1.6], [0.5, 2.2], [1, 1.6]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
-      { name: "Licks", rate: 14, shape: "box", shapeStyle: "Surface", direction: "Top", lifetime: [0.2, 0.35], speed: [5, 8], spread: [10, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 }
+      // Overlapping tongues that fade in, swell and lick upward merge into one burning mass; small separate
+      // teardrops read as candles. Wide at birth and pointed only late, so each tongue has a broad base; a newborn
+      // tongue fades in from orange, so the pale accent sits only inside the mass, never as a detached shard.
+      { name: "Flames", generated: "flame", rate: 42, shape: "box", shapeStyle: "Volume", direction: "Top", offset: [0, -0.2, 0], lifetime: [0.4, 0.6], speed: [1.5, 3], spread: [12, 12], size: [[0, 2.2], [0.25, 3.2], [0.7, 2.4], [1, 0.8]], squash: [[0, 0.35], [0.3, 0], [0.7, -0.5], [1, -0.85]], transparency: [[0, 0.8], [0.15, 0.3], [0.6, 0.5], [1, 1]], color: [[0, "primary"], [0.15, "accent"], [0.35, "primary"], [0.65, "secondary"], [1, "#8a2208"]], texture: "fire", lightEmission: 0.75, rotation: [-15, 15], rotSpeed: [-30, 30], acceleration: [0, 9, 0] },
+      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.22], [0.6, 0.15], [1, 0]], squash: [[0, -1], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
+      // Char smoke is the dark value that frames the fire: it has to be seen, above and behind the flames.
+      { name: "Smoke", rate: 8, shape: "box", direction: "Top", offset: [0, 2.4, 0], lifetime: [1.4, 2], speed: [2.5, 3.5], spread: [12, 12], size: [[0, 1.8], [1, 4.5]], transparency: [[0, 1], [0.15, 0.05], [0.6, 0.3], [1, 1]], color: [[0, "#5a463a"], [1, "#2a2420"]], texture: "smoke", lightInfluence: 1, lightEmission: 0.05, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1.5, 0], windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Core", rate: 6, offset: [0, -0.6, 0], lifetime: [0.5, 0.7], speed: [0.5, 1], size: [[0, 3.4], [0.5, 4.4], [1, 3.6]], transparency: [[0, 1], [0.3, 0.2], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Licks", rate: 18, shape: "box", shapeStyle: "Surface", direction: "Top", offset: [0, 0.8, 0], lifetime: [0.22, 0.38], speed: [8, 13], spread: [10, 10], size: [[0, 0.6], [1, 0.05]], squash: [[0, -3], [1, -4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "fire", lightEmission: 1 }
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.3, range: 10, enabled: true }],
     timeline: [
+      // Ignition as the status lands, then an ember pop with a light flare every 0.7 s.
+      { t: 0, type: "burst", target: "Flames", count: 14 },
+      { t: 0, type: "flash", target: "Fire", brightness: 2.5, duration: 0.2 },
       { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 },
-      { t: 0.3, type: "burst", target: "Embers", count: 5, every: 0.7 }
+      { t: 0.3, type: "burst", target: "Embers", count: 14, every: 0.7 },
+      { t: 0.3, type: "flash", target: "Fire", brightness: 2, duration: 0.12, every: 0.7 }
     ]
   },
   "electric-shock": {
@@ -62507,6 +63489,818 @@ var VFX_PRESETS = {
       { t: 0.32, type: "disable", target: "Blade" }
     ]
   },
+  // AETHERFORGE sword slash library, family A (kinetic), AF-SLS-001 to 006 (ADR-054). t = 0 is each slash's
+  // release marker; the stage markers that follow map to the times named in each comment.
+  "razor-crescent": (() => {
+    const blade = SLASH_ARC("Blade", { from: [4.2, -0.7, -1.4], to: [-4.2, -0.3, -1.4], bend: "forward", curve: [4.6, -4.6], width: [0.14, 1], core: [0.03, 0.3], fade: 0.75, color: [[0, "secondary"], [0.3, AF_SILVER], [0.65, "primary"], [1, "accent"]] });
+    const filament = SLASH_ARC("Filament", { from: [4.2, -0.95, -1.2], to: [-4.2, -0.55, -1.2], bend: "forward", curve: [4.3, -4.3], t0: 0.02, width: [0.02, 0.16], core: null, generated: null, fade: 1.2, transparency: [[0, 1], [0.4, 0.2], [1, 0.3]], color: [[0, "#6b4f1d"], [0.6, AF_GOLD], [1, "#fff2c4"]] });
+    return {
+      family: "combat",
+      description: "Razor crescent (AF-SLS-001, about 0.2 s): a 150-degree hair-thin crescent cut right to left at low-chest height in front of the root (-Z), a white edge over cyan and gunmetal fading to navy, a gold filament trailing it, needle sparks spitting off its head, a glint and a few motes left on the cut; no smoke. The blade uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.5,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...blade.emitters,
+        ...filament.emitters,
+        STREAKS("Needles", 14, [30, 48], { offset: [-3.6, -0.3, -3.2], direction: "Left", spread: [30, 30], lifetime: [0.14, 0.3], size: [[0, 0.32], [1, 0]], squash: [[0, -2.2], [1, -1]], color: [[0, "accent"], [0.4, "primary"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.5, { offset: [-3.9, -0.3, -2.8], speed: [0, 0], lifetime: [0.14, 0.2] }),
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [0, -0.5, -4.2], lifetime: [0.25, 0.45], speed: [2, 6], spread: [180, 180], size: [[0, 0.14], [0.5, 0.1], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, -0.4, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...blade.timeline,
+        ...filament.timeline,
+        { t: 0.03, type: "burst", target: "Needles" },
+        { t: 0.05, type: "burst", target: "Glint" },
+        { t: 0.06, type: "burst", target: "Motes" },
+        { t: 0, type: "flash", target: "Pop", brightness: 1.4, duration: 0.12, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "heavy-cleave": (() => {
+    const hit = 0.1;
+    const at2 = [-2.4, -2.9, -3.8];
+    const up = (y) => [at2[0], at2[1] + y, at2[2]];
+    const sheet = SLASH_ARC("Sheet", { from: [3.4, 3.9, -1.8], to: [-2.4, -2.7, -3.8], curve: [-2.6, 2.6], width: [1, 3.8], core: [0.07, 0.65], hold: 0.04, fade: 1.2 });
+    return {
+      family: "combat",
+      description: "Heavy cleave (AF-SLS-002, about 0.35 s cut, 0.9 s in all): a broad pressure sheet descends diagonally from high right and slams into the ground front-left at 0.1 s: a flash, camera shake, a flat dust ring racing over the floor, basalt chunks thrown up and falling hard, gold sparks and unlit ground dust rolling out. Low tier drops the light and shake and halves the dust and debris. The sheet uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.95,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...sheet.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "primary"], [1, "secondary"]], 5, 0.14), offset: up(0.6) },
+        { ...RING("DustRing", "#8a8478", 1, 13, 0.6), offset: at2, color: [[0, "#b7afa0"], [1, "#6e685e"]], transparency: [[0, 0.15], [0.5, 0.55], [1, 1]], lightEmission: 0, lightInfluence: 1 },
+        { name: "Basalt", generated: "shard", burst: 12, rate: 0, offset: up(0.3), direction: "Top", lifetime: [0.55, 0.85], speed: [18, 30], spread: [40, 40], acceleration: [0, -50, 0], size: [[0, 1.3], [1, 0.8]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#4a5262"], [1, "#22262e"]], texture: "spark", lightEmission: 0, lightInfluence: 1 },
+        STREAKS("Sparks", 16, [22, 38], { offset: up(0.4), direction: "Top", spread: [70, 70], acceleration: [0, -40, 0], lifetime: [0.2, 0.45], color: [[0, "#fff2c4"], [0.35, "#ffd98a"], [1, AF_GOLD]] }),
+        DUST_PUFF("Dust", 12, up(0.4), { lifetime: [0.5, 0.75], speed: [7, 12], spread: [82, 82], size: [[0, 1.4], [0.35, 3.2], [1, 4.2]] })
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16, offset: up(1.5) }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...sheet.timeline,
+        { t: hit, type: "sound", cue: "hit-heavy" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "DustRing" },
+        { t: hit, type: "burst", target: "Sparks" },
+        { t: hit + 0.02, type: "burst", target: "Basalt" },
+        { t: hit + 0.04, type: "burst", target: "Dust" },
+        { t: hit, type: "flash", target: "Pop", brightness: 3.5, duration: 0.25, minQuality: "medium" },
+        { t: hit, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 20, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "twin-cross": (() => {
+    const x = 0.16;
+    const c = [0, 0.6, -4.2];
+    const cut1 = SLASH_ARC("Cut1", { from: [-4.2, 3.9, -4.2], to: [4.2, -2.7, -4.2], curve: [1.6, -1.6], width: [0.5, 2], core: [0.04, 0.4], coreColor: "#cdb8ff", hold: 0.02, color: [[0, "#1a1240"], [0.5, "#3b2a9e"], [1, "#8b2ef5"]] });
+    const cut2 = SLASH_ARC("Cut2", { from: [4.2, 3.9, -4.3], to: [-4.2, -2.7, -4.3], curve: [-1.6, 1.6], t0: 0.11, width: [0.6, 2.4], fade: 0.55 });
+    return {
+      family: "combat",
+      description: "Twin cross (AF-SLS-003, about 0.6 s): two diagonal strokes cut an X in front of the root (-Z), upper left to lower right, then upper right to lower left 0.11 s later; the first is an aged dark violet and sapphire stroke that lingers, the second a fresh cyan cut. 0.05 s after the second cut the crossing detonates: a gold flash and four-point star, 14 gold diamond shards and violet wisps. Strokes use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.75,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...cut1.emitters,
+        ...cut2.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [0.4, "#ffe8a8"], [1, AF_GOLD]], 4.5, 0.16), offset: c },
+        GLINTS("Star", 1, 3.4, { offset: c, speed: [0, 0], lifetime: [0.12, 0.16], rotation: [-6, 6], rotSpeed: [-40, 40], color: [[0, "accent"], [1, "#ffe8a8"]] }),
+        { name: "Shards", generated: "shard", burst: 14, rate: 0, offset: c, lifetime: [0.3, 0.55], speed: [14, 28], spread: [180, 180], drag: 4, size: [[0, 0.55], [0.4, 0.45], [1, 0]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "#ffe8a8"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        { name: "Wisps", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, 0.6, -3.9], lifetime: [0.4, 0.7], speed: [2, 5], spread: [180, 180], drag: 3, size: [[0, 1.2], [0.4, 3], [1, 3.8]], transparency: [[0, 0.7], [0.15, 0.4], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#5a2bc7"], [1, "#1a1030"]], texture: "smoke", lightEmission: 0.3, lightInfluence: 0.3, zOffset: -1 }
+      ],
+      lights: [{ name: "Pop", color: "#ffd98a", brightness: 0, range: 14, offset: c }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.11, type: "sound", cue: "sword-slash" },
+        { t: x, type: "sound", cue: "magic-impact", volume: 0.5 },
+        ...cut1.timeline,
+        ...cut2.timeline,
+        { t: x, type: "burst", target: "Flash" },
+        { t: x, type: "burst", target: "Star" },
+        { t: x, type: "burst", target: "Shards" },
+        { t: x + 0.01, type: "burst", target: "Wisps" },
+        { t: x, type: "flash", target: "Pop", brightness: 3.5, duration: 0.25, minQuality: "medium" },
+        { t: x, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "vertical-splitter": (() => {
+    const hit = 0.12;
+    const at2 = [0.3, -2.9, -4.4];
+    const up = (y) => [at2[0], at2[1] + y, at2[2]];
+    const blade = SLASH_ARC("Blade", { from: [0.3, 5.6, -0.4], to: [0.3, -2.7, -4.4], bend: "forward", curve: [3.6, 0], width: [0.5, 2.8], core: [0.05, 0.55], hold: 0.02 });
+    const jet = (name, direction) => STREAKS(name, 10, [26, 40], { offset: up(0.4), direction, spread: [15, 25], acceleration: [0, -30, 0], lifetime: [0.18, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] });
+    return {
+      family: "combat",
+      description: "Vertical splitter (AF-SLS-004, 0.26 s cut, 2.4 s in all): a tall vertical blade guillotines from overhead onto the ground in front of the root (-Z); at 0.12 s a cyan fissure snaps open along the floor ahead and crackles, holding 1.2 s before it closes; unlit dust bursts out to both sides, gold spark jets spray left and right, crystal shards jump, with a light (range 18, no shadows) and shake. Low tier keeps the fissure, halves the dust, cuts the shards from 18 to 8 and drops the light. Blade and fissure use the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 2.45,
+      scalability: { low: 0.45, medium: 0.75, high: 1 },
+      emitters: [
+        ...blade.emitters,
+        { name: "Fissure", type: "beam", generated: "bolt", from: [0.3, -2.92, -4.2], to: [0.3, -2.92, -12], curve: [0.3, -0.3], width: [0.1, 0.05], segments: 16, transparency: [[0, 0.1], [0.75, 0.25], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "FissureGlow", type: "beam", from: [0.3, -2.94, -4.2], to: [0.3, -2.94, -12], curve: [0.3, -0.3], width: [0.1, 0.05], segments: 16, transparency: [[0, 0.3], [0.7, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 4.5, 0.12), offset: up(0.5) },
+        DUST_PUFF("DustL", 8, up(0.4), { direction: "Left", spread: [20, 35], speed: [10, 16], drag: 3.5 }),
+        DUST_PUFF("DustR", 8, up(0.4), { direction: "Right", spread: [20, 35], speed: [10, 16], drag: 3.5 }),
+        jet("JetL", "Left"),
+        jet("JetR", "Right"),
+        { name: "Shards", generated: "shard", burst: 18, rate: 0, offset: up(0.3), direction: "Top", lifetime: [0.5, 0.8], speed: [12, 24], spread: [40, 40], acceleration: [0, -45, 0], size: [[0, 0.6], [1, 0.3]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.8 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: up(2), shadows: false }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "hit-heavy" },
+        ...blade.timeline,
+        // The crack snaps open over a softer glow channel, crackles, holds 1.2 s and closes from the far end.
+        ...[["Fissure", 1.4, 0.7], ["FissureGlow", 0.6, 0.25]].flatMap(([target2, w0, w1]) => [
+          { t: hit, type: "enable", target: target2 },
+          { t: hit, type: "tween", target: target2, prop: "Width0", to: w0, duration: 0.06, easing: "Back", direction: "Out" },
+          { t: hit, type: "tween", target: target2, prop: "Width1", to: w1, duration: 0.1, easing: "Quad", direction: "Out" },
+          { t: hit + 1.2, type: "tween", target: target2, prop: "Width0", to: 0, duration: 1, easing: "Quad", direction: "In" },
+          { t: hit + 1.2, type: "tween", target: target2, prop: "Width1", to: 0, duration: 0.8, easing: "Quad", direction: "In" },
+          { t: 2.4, type: "disable", target: target2 }
+        ]),
+        { t: hit, type: "jitter", target: "Fissure", amount: 0.5, duration: 1.3, frequency: 14 },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "JetL" },
+        { t: hit, type: "burst", target: "JetR" },
+        { t: hit + 0.02, type: "burst", target: "Shards" },
+        { t: hit + 0.03, type: "burst", target: "DustL" },
+        { t: hit + 0.03, type: "burst", target: "DustR" },
+        { t: hit, type: "flash", target: "Pop", brightness: 4, duration: 0.3, minQuality: "medium" },
+        { t: hit, type: "shake", magnitude: 0.7, duration: 0.3, frequency: 20, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "rising-uppercut": (() => {
+    const launch = 0.06;
+    const low = [0.9, -2.8, -3.4];
+    const arc2 = SLASH_ARC("Arc", { from: [0.9, -2.6, -3.4], to: [0.2, 4.6, -0.8], bend: "forward", curve: [0.8, -3.8], t0: launch, width: [0.5, 2.6], hold: 0.04, color: [[0, "secondary"], [0.45, "primary"], [0.85, "#fff2c4"], [1, "accent"]] });
+    return {
+      family: "combat",
+      description: "Rising uppercut (AF-SLS-005, 0.28 s arc, 1.4 s in all): the blade drags a glowing gold trench along the floor in front of the root (-Z), then launches into a hooked arc from the ground to high over the head: scrape sparks and dust at the launch, basalt debris thrown straight up and falling back, rising gold needles and a glint at the apex. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.45,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        { name: "Trench", type: "beam", from: [0.9, -2.92, -1], to: [0.9, -2.92, -3.4], curve: [0, 0], width: [0.15, 0.7], segments: 2, transparency: [[0, 0.6], [0.3, 0.15], [1, 0]], color: [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]], lightEmission: 1, faceCamera: true, enabled: true },
+        STREAKS("Scrape", 12, [12, 22], { offset: low, direction: "Top", spread: [35, 35], acceleration: [0, -30, 0], lifetime: [0.2, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] }),
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "#ffe7a8"], [1, "primary"]], 3.2, 0.1), offset: [0.9, -2.4, -3.4] },
+        { name: "Debris", generated: "shard", burst: 12, rate: 0, offset: low, direction: "Top", lifetime: [0.55, 0.75], speed: [26, 42], spread: [20, 20], acceleration: [0, -42, 0], size: [[0, 0.6], [1, 0.35]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#4a5262"], [1, "#22262e"]], texture: "spark", lightEmission: 0, lightInfluence: 1 },
+        STREAKS("Needles", 16, [30, 50], { offset: [0.5, 0.5, -3], direction: "Top", spread: [12, 12], lifetime: [0.25, 0.5], drag: 3, size: [[0, 0.4], [1, 0]], squash: [[0, -2.4], [1, -1]], color: [[0, "accent"], [0.3, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Apex", 1, 2, { offset: [0.2, 4.4, -1.5], speed: [0, 0], lifetime: [0.18, 0.24] }),
+        DUST_PUFF("Dust", 8, [0.9, -2.6, -3.2], { spread: [70, 70] })
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0.6, 0, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh", volume: 0.5 },
+        { t: launch, type: "sound", cue: "sword-slash" },
+        { t: 0, type: "burst", target: "Scrape", count: 5 },
+        { t: 0, type: "burst", target: "Dust" },
+        { t: launch, type: "burst", target: "Scrape" },
+        { t: launch, type: "burst", target: "Flash" },
+        { t: launch + 0.02, type: "burst", target: "Debris" },
+        { t: launch + 0.04, type: "burst", target: "Needles" },
+        { t: 0.26, type: "burst", target: "Apex" },
+        ...arc2.timeline,
+        { t: 0.4, type: "tween", target: "Trench", prop: "Width0", to: 0, duration: 0.8, easing: "Quad", direction: "In" },
+        { t: 0.4, type: "tween", target: "Trench", prop: "Width1", to: 0, duration: 1, easing: "Quad", direction: "In" },
+        { t: 1.4, type: "disable", target: "Trench" },
+        { t: launch, type: "flash", target: "Pop", brightness: 2.5, duration: 0.3, minQuality: "medium" },
+        { t: launch, type: "shake", magnitude: 0.4, duration: 0.2, frequency: 22, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "spiral-slash": (() => {
+    const half = 0.125;
+    const halfTurn = (name, y, t0, back, body) => SLASH_ARC(name, { from: [back ? 4 : -4, y, 0.2], to: [back ? -4 : 4, y + 0.75, 0.2], bend: "forward", curve: back ? [-5.2, 5.2] : [5.2, -5.2], t0, width: [0.25, 1.4], core: null, fade: 0.7, color: [[0, "secondary"], [0.45, body], [0.8, "#d8fbff"], [1, "accent"]] });
+    const rings = [halfTurn("Ring1F", -1.9, 0, false, "#1f6fd0"), halfTurn("Ring1B", -1.15, half, true, "#1f6fd0"), halfTurn("Ring2F", -0.4, 2 * half, false, "#00b8e8"), halfTurn("Ring2B", 0.35, 3 * half, true, "#00b8e8"), halfTurn("Ring3F", 1.1, 4 * half, false, "primary")];
+    const lowSkip = (events) => events.map((e) => ({ ...e, minQuality: "medium" }));
+    return {
+      family: "combat",
+      description: "Spiral slash (AF-SLS-006, about 0.65 s spin, 1.1 s in all): 1.25 turns clockwise around the root at 720 degrees/s, drawn as half-circle arcs in front and behind that climb as three staggered helical rings; centrifugal gold sparks fling off through the spin and a ring of unlit ground dust swirls out (0.95 s). Low tier draws two rings. Arcs use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.1,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...rings.flatMap((r) => r.emitters),
+        STREAKS("Sparks", 8, [28, 40], { offset: [0, -0.2, 0], drag: 4, lifetime: [0.2, 0.4], spread: [180, 20], direction: "Front", color: [[0, "accent"], [0.35, "#ffe7a8"], [1, AF_GOLD]] }),
+        { ...RING("DustRing", "#8f887c", 2, 10, 0.95), offset: [0, -2.9, 0], color: [[0, "#b7afa0"], [1, "#6e685e"]], transparency: [[0, 0.7], [0.5, 0.85], [1, 1]], rotation: [0, 360], rotSpeed: [-90, 90], lightEmission: 0, lightInfluence: 1 },
+        DUST_PUFF("Dust", 12, [0, -2.6, 0], { lifetime: [0.6, 0.95], speed: [8, 13], spread: [85, 85], drag: 2.5, rotSpeed: [-140, 140] })
+      ],
+      lights: [{ name: "Spin", color: "primary", brightness: 0, range: 14, offset: [0, 0, -1] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.25, type: "sound", cue: "sword-slash", volume: 0.6 },
+        ...rings.slice(0, 4).flatMap((r) => r.timeline),
+        ...lowSkip(rings[4].timeline),
+        { t: 0.06, type: "burst", target: "Sparks" },
+        { t: 0.3, type: "burst", target: "Sparks" },
+        { t: 0.52, type: "burst", target: "Sparks", minQuality: "medium" },
+        { t: 0.05, type: "burst", target: "DustRing" },
+        { t: 0.08, type: "burst", target: "Dust" },
+        { t: 0, type: "flash", target: "Spin", brightness: 1.6, duration: 0.65, minQuality: "medium" }
+      ]
+    };
+  })(),
+  // Family B (advanced energy), AF-SLS-007 to 012.
+  "multi-crescent": (() => {
+    const outer = SLASH_ARC("Outer", { from: [-3.9, -2.4, -2.9], to: [3.7, 3.7, -2.9], curve: [3, -3], t0: 0.02, width: [0.4, 2.3], fade: 0.9, color: [[0, "primary"], [0.6, "#b8fbff"], [1, "accent"]] });
+    const mid = SLASH_ARC("Mid", { from: [-3.2, -1.8, -2.8], to: [3.1, 3.1, -2.8], curve: [2.4, -2.4], t0: 0.04, width: [0.35, 1.7], core: [0.03, 0.28], coreColor: AF_GOLD, fade: 0.9, lightEmission: 0.3, lightInfluence: 0, color: [[0, "#050a18"], [0.5, "secondary"], [1, "#3c5fa8"]] });
+    const inner = SLASH_ARC("Inner", { from: [-2.5, -1.2, -2.7], to: [2.5, 2.5, -2.7], curve: [1.8, -1.8], t0: 0.06, width: [0.3, 1.3], core: null, fade: 0.9, color: [[0, "#3a1470"], [0.6, "#8b2ef5"], [1, "#e2c8ff"]] });
+    return {
+      family: "combat",
+      description: "Multi-layer crescent (AF-SLS-007, about 0.4 s): three nested crescents sweep up from low left to high right in front of the root (-Z), each inner tier 0.02 s behind the one outside it: a white-cyan outer blade, a midnight-blue middle tier with a gold rib, a violet inner tier; the tip scrapes the floor at the start, gold needles spray off the head and a glint and motes stay on the cut. Tiers use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...outer.emitters,
+        ...mid.emitters,
+        ...inner.emitters,
+        STREAKS("Scrape", 12, [14, 24], { offset: [-3.9, -2.8, -2.9], direction: "Top", spread: [40, 40], acceleration: [0, -30, 0], lifetime: [0.2, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] }),
+        STREAKS("Needles", 14, [16, 28], { offset: [3.5, 3.5, -3], direction: "Top", spread: [40, 40], drag: 7, lifetime: [0.18, 0.36], size: [[0, 0.3], [1, 0]], squash: [[0, -2.2], [1, -1]], color: [[0, "accent"], [0.35, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.6, { offset: [3.6, 3.6, -3.2], speed: [0, 0], lifetime: [0.16, 0.22] }),
+        { name: "Motes", generated: "dot", burst: 12, rate: 0, offset: [0.6, 0.4, -3.4], lifetime: [0.3, 0.55], speed: [2, 6], spread: [180, 180], size: [[0, 0.16], [0.5, 0.12], [1, 0]], color: [[0, "accent"], [0.5, "#b48cff"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4, acceleration: [0, 1, 0] }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0, type: "burst", target: "Scrape" },
+        ...outer.timeline,
+        ...mid.timeline,
+        ...inner.timeline,
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.08, type: "burst", target: "Glint" },
+        { t: 0.1, type: "burst", target: "Motes" },
+        { t: 0.02, type: "flash", target: "Pop", brightness: 2, duration: 0.2, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "prism-slash": (() => {
+    const arc2 = SLASH_ARC("Arc", { from: [3.8, 3.3, -2.8], to: [-3.6, -2.3, -2.8], curve: [-2.2, 2.2], width: [0.5, 2.4], core: [0.05, 0.4], coreColor: AF_GOLD, hold: 0.04, color: [[0, "#2a3cff"], [0.3, "primary"], [0.55, "#b48cff"], [0.8, "#e8fbff"], [1, "accent"]] });
+    const lattice = SLASH_ARC("Lattice", { from: [3.5, 3.6, -2.7], to: [-3.9, -2, -2.7], curve: [-2.2, 2.2], t0: 0.02, width: [0.03, 0.2], core: null, generated: null, hold: 0.06, transparency: [[0, 1], [0.3, 0.15], [1, 0.25]], color: [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]] });
+    const facets = (name, offset) => ({ name, generated: "shard", burst: 8, rate: 0, offset, lifetime: [0.45, 0.6], speed: [3, 8], spread: [180, 180], drag: 2, acceleration: [0, -6, 0], size: [[0, 0], [0.1, 0.9], [0.7, 0.7], [1, 0.2]], rotation: [0, 360], rotSpeed: [-180, 180], transparency: [[0, 0.1], [0.5, 0.25], [1, 1]], color: [[0, "accent"], [0.3, "#b48cff"], [0.65, "primary"], [1, "#2a3cff"]], texture: "spark", lightEmission: 0.85 });
+    return {
+      family: "combat",
+      description: "Fragmented geometric slash (AF-SLS-008, about 0.4 s cut, facets to 0.6 s): a descending diagonal prism arc (blue, cyan, violet and white) around a gold core, a fine gold lattice line beside it, then the cut breaks into 16 spinning crystal facets shed from its upper and lower halves, vertex glints and prism sparks off its head. Low tier keeps 6 facets. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.8,
+      scalability: { low: 0.375, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        ...lattice.emitters,
+        facets("FacetsA", [0.7, 1.9, -3]),
+        facets("FacetsB", [-3, -0.9, -3]),
+        GLINTS("Vertex", 3, 0.9, { offset: [-1.7, 0.5, -3], speed: [3, 9], lifetime: [0.3, 0.5] }),
+        STREAKS("Sparks", 10, [18, 30], { offset: [-3.3, -2, -2.9], lifetime: [0.15, 0.32], color: [[0, "accent"], [0.4, "#b48cff"], [1, "primary"]] })
+      ],
+      lights: [{ name: "Pop", color: "#b48cff", brightness: 0, range: 12, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.06, type: "sound", cue: "ice-shatter", volume: 0.35 },
+        ...arc2.timeline,
+        ...lattice.timeline,
+        { t: 0.05, type: "burst", target: "FacetsA" },
+        { t: 0.09, type: "burst", target: "FacetsB" },
+        { t: 0.07, type: "burst", target: "Vertex" },
+        { t: 0.03, type: "burst", target: "Sparks" },
+        { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.25, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "helix-thrust": (() => {
+    const hand = [0, 0.2, -1];
+    const tip = [0, 0.2, -8.5];
+    const swing = (target2, start) => [0, 1, 2].flatMap((k) => ["CurveSize0", "CurveSize1"].map((prop) => ({ t: Math.round((start + k * 0.085) * 1e3) / 1e3, type: "tween", target: target2, prop, to: k % 2 === 0 ? -1.4 : 1.4, duration: 0.085, easing: "Sine", direction: "InOut" })));
+    const lance = SLASH_ARC("Lance", { from: hand, to: tip, curve: [0, 0], width: [0.9, 0.15], core: [0.12, 0.04], fade: 0.8, generated: null, color: [[0, "secondary"], [0.4, "primary"], [1, "accent"]] });
+    const helix = (name, bend, color2) => ({ name, type: "beam", from: hand, to: tip, ...bend ? { bend } : {}, curve: [1.4, 1.4], width: [0.35, 0.12], segments: 24, transparency: [[0, 0.6], [0.3, 0.1], [1, 0.2]], color: color2, lightEmission: 1, faceCamera: true, enabled: true });
+    const ring = (name, at2, color2) => ({ ...RING(name, "primary", 0.8, 4.5, 0.22), offset: at2, direction: "Front", color: color2 });
+    return {
+      family: "combat",
+      description: "Double helix thrust (AF-SLS-009, about 0.3 s): a straight lance of light thrusts forward from the root (-Z) and two ribbons, cyan and gold, corkscrew round it at about 1080 degrees/s; two sonic rings pop around the blade and its tip, needle sparks burst forward from the tip and unlit dust kicks back from the feet. The lance and ribbons are plain beams.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...lance.emitters,
+        helix("HelixA", "up", [[0, "secondary"], [0.4, "primary"], [1, "accent"]]),
+        helix("HelixB", void 0, [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]]),
+        ring("RingA", [0, 0.2, -5], [[0, "accent"], [0.3, "primary"], [1, "secondary"]]),
+        ring("RingB", tip, [[0, "#fff2c4"], [0.4, AF_GOLD], [1, "#6b4f1d"]]),
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.6, 0.1), offset: tip },
+        STREAKS("Needles", 16, [40, 60], { offset: tip, direction: "Front", spread: [18, 18], lifetime: [0.12, 0.3], size: [[0, 0.3], [1, 0]], squash: [[0, -2.4], [1, -1.2]], color: [[0, "accent"], [0.4, "primary"], [1, AF_GOLD]] }),
+        DUST_PUFF("Dust", 6, [0, -2.8, 0.3], { direction: "Back", spread: [40, 20], speed: [6, 10], lifetime: [0.4, 0.65] })
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12, offset: [0, 0.2, -6] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.03, type: "sound", cue: "whoosh", volume: 0.5 },
+        ...lance.timeline,
+        ...swing("HelixA", 0),
+        ...swing("HelixB", 0.04),
+        ...["HelixA", "HelixB"].flatMap((target2) => [
+          { t: 0.2, type: "tween", target: target2, prop: "Width0", to: 0, duration: 0.08, easing: "Quad", direction: "In" },
+          { t: 0.2, type: "tween", target: target2, prop: "Width1", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
+          { t: 0.34, type: "disable", target: target2 }
+        ]),
+        { t: 0, type: "burst", target: "Dust" },
+        { t: 0.04, type: "burst", target: "RingA" },
+        { t: 0.08, type: "burst", target: "RingB" },
+        { t: 0.06, type: "burst", target: "Flash" },
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.06, type: "flash", target: "Pop", brightness: 2.5, duration: 0.2, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "piercing-wave": {
+    family: "combat",
+    description: "Piercing wave (AF-SLS-010): a detached chevron of light to fly forward with VfxPlayer.projectile (the spec's 85-110 studs/s and 65-stud reach, about 0.65 s, are the game's speed and maxTime): a white-hot tip, two swept chevron wings, a cyan wake and gold and cyan fin trails streaming off the wing tips, gold sparks shed behind, unlit dust skimming the ground under its path, and a sonic ring left hanging at the launch point. A loop, like crescent-wave; blade-hit or impact-shockwave make a good impact. Wings use the swoosh sheet once recorded.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [4, 2, 4],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      { name: "Wake", type: "trail", from: [-0.9, 0, 0.3], to: [0.9, 0, 0.3], trailLifetime: 0.16, minLength: 0.1, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.35], [0.5, 0.6], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "FinL", type: "trail", from: [-2.35, 0.62, 1.55], to: [-2.15, 0.38, 1.4], trailLifetime: 0.24, minLength: 0.1, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.6, 0.5], [1, 1]], color: [[0, "#fff2c4"], [0.4, AF_GOLD], [1, "#6b4f1d"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "FinR", type: "trail", from: [2.35, 0.62, 1.55], to: [2.15, 0.38, 1.4], trailLifetime: 0.24, minLength: 0.1, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "WingL", type: "beam", generated: "swoosh", from: [-2.3, 0.5, 1.5], to: [0, 0, -1.4], curve: [0.5, -0.5], width: [0.3, 0.9], segments: 16, transparency: [[0, 0.5], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [0.45, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "WingR", type: "beam", generated: "swoosh", from: [2.3, 0.5, 1.5], to: [0, 0, -1.4], curve: [-0.5, 0.5], width: [0.3, 0.9], segments: 16, transparency: [[0, 0.5], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [0.45, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Nose", type: "beam", from: [0, 0, -0.2], to: [0, 0, -2.6], curve: [0, 0], width: [0.7, 0], segments: 2, transparency: [[0, 0.4], [0.5, 0], [1, 0]], color: [[0, "primary"], [0.5, "accent"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Tip", rate: 40, offset: [0, 0, -1.3], lifetime: [0.08, 0.12], speed: [0, 0], size: [[0, 0.6], [1, 0.3]], transparency: [[0, 0.1], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.4 },
+      { ...RING("LaunchRing", "primary", 1, 6, 0.55), direction: "Front", color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]] },
+      DUST_PUFF("Skim", 0, [0, -2.9, 0.8], { rate: 24, lifetime: [0.35, 0.6], speed: [3, 6], spread: [60, 60], size: [[0, 0.8], [0.4, 2], [1, 2.8]] }),
+      { name: "Sparks", generated: "dot", rate: 30, offset: [0, 0, 1], lifetime: [0.2, 0.4], speed: [2, 6], spread: [180, 180], drag: 3, acceleration: [0, -10, 0], size: [[0, 0.2], [1, 0]], color: [[0, "#fff2c4"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 }
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 12 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "sword-slash" },
+      { t: 0, type: "burst", target: "LaunchRing" },
+      { t: 0, type: "flash", target: "Glow", brightness: 3, duration: 0.2 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.2, every: 0.08 }
+    ]
+  },
+  "tri-ribbon": (() => {
+    const tier1 = SLASH_ARC("Tier1", { from: [-4.2, 1.1, -1.2], to: [4.2, -0.4, -1.2], bend: "forward", curve: [4.4, -4.4], width: [0.25, 1.1], core: [0.03, 0.25], coreColor: "#fff2c4", fade: 0.9, color: [[0, "#6b4f1d"], [0.45, "#f0b93a"], [0.8, "#ffe7a8"], [1, "#fff2c4"]] });
+    const tier2 = SLASH_ARC("Tier2", { from: [-4.2, 0, -1.1], to: [4.2, 0.2, -1.1], bend: "forward", curve: [4.6, -4.6], t0: 0.03, width: [0.3, 1.4], fade: 0.9 });
+    const tier3 = SLASH_ARC("Tier3", { from: [-4.2, -0.9, -1], to: [4.2, 0.6, -1], bend: "forward", curve: [4.8, -4.8], t0: 0.06, width: [0.2, 1], core: null, fade: 0.9, color: [[0, "#2a0f45"], [0.55, "#8b2ef5"], [1, "#e2c8ff"]] });
+    return {
+      family: "combat",
+      description: "Three-tier ribbon (AF-SLS-011, about 0.4 s): a reverse backhand cuts left to right in front of the root (-Z) as three stacked ribbons a phase (0.03 s) apart and tilted alternately, so the band ripples: aged gold on top, cyan to navy around a white core in the middle, violet below; sparse sparks and a glint off the head, a few motes left behind. Ribbons use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.65,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...tier1.emitters,
+        ...tier2.emitters,
+        ...tier3.emitters,
+        STREAKS("Sparks", 8, [16, 28], { offset: [3.5, 0.2, -1.8], direction: "Right", spread: [35, 35], drag: 7, lifetime: [0.15, 0.3], color: [[0, "accent"], [0.4, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.4, { offset: [3.6, 0.2, -1.6], speed: [0, 0], lifetime: [0.16, 0.22] }),
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [2.4, 0.1, -3.4], lifetime: [0.3, 0.55], speed: [2, 5], spread: [180, 180], size: [[0, 0.15], [0.5, 0.11], [1, 0]], color: [[0, "#fff2c4"], [0.5, "#b48cff"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0, -3.5] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...tier1.timeline,
+        ...tier2.timeline,
+        ...tier3.timeline,
+        { t: 0.08, type: "burst", target: "Sparks" },
+        { t: 0.09, type: "burst", target: "Glint" },
+        { t: 0.1, type: "burst", target: "Motes" },
+        { t: 0.03, type: "flash", target: "Pop", brightness: 1.6, duration: 0.2, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "rift-slash": (() => {
+    const snap = 0.06;
+    const shut = 0.6;
+    const a = [3.6, 3.8, -2.9];
+    const b = [-3.4, -3, -2.9];
+    const m = [0.1, 0.4, -2.9];
+    const at2 = (p, dz) => [p[0], p[1], p[2] + dz];
+    const cut = SLASH_ARC("Cut", { from: a, to: b, curve: [-0.8, 0.8], width: [0.3, 1.6], core: [0.04, 0.35], fade: 0.8 });
+    const half = (name, from, to, dz, dark) => ({ name, type: "beam", from: at2(from, dz), to: at2(to, dz), curve: [0, 0], width: [0, 0], segments: 2, transparency: dark ? [[0, 0.1], [1, 0]] : [[0, 0.5], [1, 0.05]], color: dark ? "#050508" : [[0, "#8b2ef5"], [1, "primary"]], lightEmission: dark ? 0 : 1, ...dark ? { lightInfluence: 0 } : {}, faceCamera: true, enabled: false });
+    const lens = (name, wide, closeAt, closeFor) => [
+      { t: snap, type: "enable", target: name },
+      { t: snap, type: "tween", target: name, prop: "Width1", to: wide, duration: 0.06, easing: "Back", direction: "Out" },
+      { t: closeAt, type: "tween", target: name, prop: "Width1", to: 0, duration: closeFor, easing: "Quad", direction: "In" },
+      { t: Math.round((closeAt + closeFor + 0.01) * 1e3) / 1e3, type: "disable", target: name }
+    ];
+    return {
+      family: "combat",
+      description: "Distorted spatial arc (AF-SLS-012, 0.82 s): a diagonal cut from high right to low left in front of the root (-Z) tears open 0.06 s later into a rift, a black void with a cyan-violet rim that holds for 0.42 s while violet lightning crackles along it and glass shards spill out, then zips shut from the top over 0.22 s. Low tier keeps the rift and the spark crackle, skips the lightning beam and cuts the shards from 14 to 6. Uses the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1,
+      scalability: { low: 0.43, medium: 0.75, high: 1 },
+      emitters: [
+        ...cut.emitters,
+        half("RimA", a, m, -0.05, false),
+        half("RimB", b, m, -0.05, false),
+        half("RiftA", a, m, 0.2, true),
+        half("RiftB", b, m, 0.2, true),
+        { name: "Bolt", type: "beam", generated: "bolt", from: at2(a, 0.3), to: at2(b, 0.3), curve: [0.4, -0.4], width: [0.4, 0.4], segments: 16, transparency: [[0, 0.5], [0.5, 0], [1, 0.5]], color: [[0, "#8b2ef5"], [0.5, "#d9b8ff"], [1, "#8b2ef5"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Crackle", generated: "dot", burst: 10, rate: 0, offset: m, lifetime: [0.12, 0.3], speed: [10, 22], spread: [180, 180], drag: 5, size: [[0, 0.25], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "#d9b8ff"], [1, "#8b2ef5"]], texture: "spark", lightEmission: 1 },
+        { name: "Shards", generated: "shard", burst: 14, rate: 0, offset: m, lifetime: [0.5, 0.8], speed: [6, 14], spread: [180, 180], drag: 2, acceleration: [0, -8, 0], size: [[0, 1.2], [0.6, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, WHITE], [0.4, "#d8f3ff"], [1, "#6a8fb0"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.6 },
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "#d9b8ff"], [1, "#8b2ef5"]], 3.2, 0.12), offset: m }
+      ],
+      lights: [{ name: "Void", color: "#8b2ef5", brightness: 0, range: 16, offset: m }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: snap, type: "sound", cue: "magic-impact", volume: 0.6 },
+        { t: shut, type: "sound", cue: "whoosh", volume: 0.5 },
+        ...cut.timeline,
+        ...lens("RimA", 1.7, shut, 0.12),
+        ...lens("RiftA", 1.1, shut, 0.12),
+        ...lens("RimB", 1.7, shut + 0.06, 0.16),
+        ...lens("RiftB", 1.1, shut + 0.06, 0.16),
+        { t: snap, type: "enable", target: "Bolt", minQuality: "medium" },
+        { t: snap, type: "jitter", target: "Bolt", amount: 0.6, duration: 0.6, frequency: 25, minQuality: "medium" },
+        { t: shut, type: "tween", target: "Bolt", prop: "Width0", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
+        { t: shut, type: "tween", target: "Bolt", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: 0.82, type: "disable", target: "Bolt" },
+        { t: snap, type: "burst", target: "Flash" },
+        { t: snap, type: "burst", target: "Shards" },
+        { t: snap, type: "burst", target: "Crackle" },
+        { t: 0.3, type: "burst", target: "Crackle", count: 6 },
+        { t: 0.45, type: "burst", target: "Crackle", count: 5, minQuality: "medium" },
+        ...["RimA", "RimB"].flatMap((target2) => [
+          { t: 0.3, type: "tween", target: target2, prop: "Width1", to: 1.95, duration: 0.08, easing: "Sine", direction: "Out" },
+          { t: 0.4, type: "tween", target: target2, prop: "Width1", to: 1.7, duration: 0.1, easing: "Sine", direction: "In" }
+        ]),
+        { t: shut, type: "burst", target: "Crackle", count: 6 },
+        { t: snap, type: "flash", target: "Void", brightness: 2.5, duration: 0.75, minQuality: "medium" }
+      ]
+    };
+  })(),
+  // Family C (elemental), AF-SLS-013 to 020.
+  "flame-slash": (() => {
+    const hit = 0.12;
+    const at2 = [-3.3, -2.92, -3.3];
+    const arc2 = SLASH_ARC("Arc", { from: [3.6, 3.9, -2.6], to: [-3.3, -2.6, -3.3], curve: [-2.6, 2.6], t0: 0.04, width: [0.6, 2.8], core: [0.05, 0.5], coreColor: "#fff4d2", hold: 0.02, fade: 0.8, color: [[0, "#1a0e10"], [0.22, "#d01c3e"], [0.6, "#ff8a1f"], [1, "#fff4d2"]] });
+    const tongues = (name, offset, k) => ({ name, generated: "flame", burst: 5, rate: 0, offset, direction: "Top", lifetime: [0.3, 0.55], speed: [2, 6], spread: [70, 70], drag: 2, acceleration: [0, 10, 0], size: [[0, 0.4 * k], [0.3, 1.6 * k], [0.7, 0.9 * k], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, "#fff4d2"], [0.3, "#ff8a1f"], [0.7, "#d01c3e"], [1, "#1a0e10"]], texture: "fire", lightEmission: 1 });
+    return {
+      family: "combat",
+      description: "Fire slash (AF-SLS-013, 0.34 s arc, 2.1 s in all): a descending diagonal arc of flame from high right to the ground front-left, white-hot to orange to crimson with a charred tail; flame tongues curl up off the cut, gold embers drift and slow, soot rolls up, and where the cut meets the floor glowing scorch cracks cool through crimson to black over 2 s, with a warm light (range 20). Uses the swoosh, flame and bolt sheets once recorded.",
+      palette: { primary: "#ff8a1f", secondary: "#d01c3e", accent: "#fff4d2" },
+      loop: false,
+      duration: 2.15,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        tongues("TonguesA", [0.4, 2.2, -2.8], 0.7),
+        tongues("TonguesM", [-1.6, 0.6, -3], 1.3),
+        tongues("TonguesB", [-3, -1, -3.1], 1),
+        { name: "Embers", generated: "dot", burst: 22, rate: 0, offset: [-1.8, 0.65, -3], lifetime: [0.5, 0.9], speed: [6, 16], spread: [180, 180], drag: 3, acceleration: [0, 4, 0], size: [[0, 0.22], [0.6, 0.16], [1, 0]], color: [[0, "#fff4d2"], [0.3, "#ffc35a"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        { name: "Soot", generated: "smoke-puff", burst: 6, rate: 0, offset: [-1.6, 0.6, -2.6], lifetime: [0.6, 1], speed: [1, 3], spread: [180, 180], drag: 2, acceleration: [0, 3, 0], size: [[0, 1], [0.4, 2.6], [1, 3.4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#3a1a14"], [1, "#1a0e10"]], texture: "smoke", lightEmission: 0, lightInfluence: 0.5, zOffset: -1 },
+        { name: "Scorch", generated: "bolt", burst: 3, rate: 0, offset: at2, direction: "Top", lifetime: [2, 2], speed: [0.01, 0.01], size: 5, rotation: [0, 180], orientation: "VelocityPerpendicular", transparency: [[0, 1], [0.02, 0.05], [0.6, 0.25], [1, 1]], color: [[0, "#fff4d2"], [0.06, "#ff8a1f"], [0.3, "#961408"], [0.6, "#2a0e08"], [1, "#120808"]], texture: "spark", lightEmission: 1, zOffset: 0.1 },
+        { ...FLASH("Flash", [[0, "#fff4d2"], [0.5, "#ff8a1f"], [1, "#d01c3e"]], 4, 0.14), offset: [at2[0], at2[1] + 0.6, at2[2]] }
+      ],
+      lights: [{ name: "Heat", color: "#ff9e3d", brightness: 0, range: 20, offset: [-1.6, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "magic-cast", volume: 0.4 },
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "magic-impact", volume: 0.5 },
+        ...arc2.timeline,
+        { t: 0.06, type: "burst", target: "TonguesA" },
+        { t: 0.08, type: "burst", target: "TonguesM" },
+        { t: 0.1, type: "burst", target: "TonguesB" },
+        { t: 0.08, type: "burst", target: "Embers" },
+        { t: 0.16, type: "burst", target: "Soot" },
+        { t: hit, type: "burst", target: "Scorch" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: 0.04, type: "flash", target: "Heat", brightness: 3, duration: 0.6, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "frost-slash": (() => {
+    const freeze = 0.06;
+    const shatter = 0.26;
+    const mid = [0, -0.9, -4.6];
+    const arc2 = SLASH_ARC("Arc", { from: [4.2, -0.9, -1.2], to: [-4.2, -0.9, -1.2], bend: "forward", curve: [5, -5], width: [0.4, 2], core: [0.04, 0.4], fade: 0.7, color: [[0, "secondary"], [0.5, "#6ae8ff"], [1, "accent"]] });
+    return {
+      family: "combat",
+      description: "Ice slash (AF-SLS-014, 0.26 s cut, 2.3 s in all): a 160-degree horizontal cut right to left at waist height in front of the root (-Z), white to ice cyan to navy; 0.06 s in, the cut crystallises into a band of ice that holds, then shatters at 0.26 s into sapphire splinters that fall hard, hex frost flakes drift down and a frost sigil glazes the floor to about 2.3 s, with an icy light (range 16). No smoke. Uses the swoosh and star sheets once recorded.",
+      palette: { primary: "#6ae8ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 2.35,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        { name: "Ice", type: "beam", generated: "shard", from: [4.2, -0.85, -1.1], to: [-4.2, -0.85, -1.1], bend: "forward", curve: [5, -5], width: [0, 0], segments: 24, transparency: [[0, 1], [0.12, 0.3], [0.88, 0.1], [1, 0.4]], color: [[0, "secondary"], [0.3, "#2f7fc0"], [0.6, "#6ae8ff"], [0.9, "#d8f8ff"], [1, WHITE]], lightEmission: 0.6, lightInfluence: 0.4, faceCamera: true, enabled: false },
+        ...[["SplintersR", [3.2, -0.9, -3.8]], ["SplintersM", mid], ["SplintersL", [-3.2, -0.9, -3.8]]].map(([name, offset]) => ({ name, generated: "shard", burst: 5, rate: 0, offset, direction: "Top", lifetime: [0.5, 0.75], speed: [8, 16], spread: [70, 70], acceleration: [0, -50, 0], size: [[0, 0.8], [0.6, 0.6], [1, 0.15]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "accent"], [0.3, "#6ae8ff"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, lightInfluence: 0.4 })),
+        { name: "Flakes", generated: "star", burst: 14, rate: 0, offset: mid, lifetime: [0.9, 1.5], speed: [2, 6], spread: [180, 180], drag: 2, acceleration: [0, -2, 0], size: [[0, 0], [0.15, 0.4], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, "accent"], [1, "#6ae8ff"]], texture: "spark", lightEmission: 0.8 },
+        { name: "Frost", generated: "ring", burst: 1, rate: 0, offset: [0, -2.92, -4.6], direction: "Top", lifetime: [2.2, 2.2], speed: [0.01, 0.01], rotation: [0, 360], orientation: "VelocityPerpendicular", size: [[0, 2], [0.05, 7], [1, 7.5]], transparency: [[0, 1], [0.03, 0.5], [0.7, 0.7], [1, 1]], color: [[0, "accent"], [0.2, "#6ae8ff"], [1, "secondary"]], texture: "spark", lightEmission: 0.7, zOffset: 0.1 },
+        { ...FLASH("Flash", [[0, "accent"], [1, "#6ae8ff"]], 4, 0.12), offset: mid }
+      ],
+      lights: [{ name: "Chill", color: "#6ae8ff", brightness: 0, range: 16, offset: [0, -0.5, -3.5] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: shatter, type: "sound", cue: "ice-shatter" },
+        ...arc2.timeline,
+        { t: freeze, type: "enable", target: "Ice" },
+        { t: freeze, type: "tween", target: "Ice", prop: "Width0", to: 0.4, duration: 0.06, easing: "Back", direction: "Out" },
+        { t: freeze, type: "tween", target: "Ice", prop: "Width1", to: 1.5, duration: 0.06, easing: "Back", direction: "Out" },
+        { t: freeze, type: "burst", target: "Frost" },
+        { t: shatter, type: "tween", target: "Ice", prop: "Width0", to: 0, duration: 0.03, easing: "Quad", direction: "In" },
+        { t: shatter, type: "tween", target: "Ice", prop: "Width1", to: 0, duration: 0.03, easing: "Quad", direction: "In" },
+        { t: shatter + 0.04, type: "disable", target: "Ice" },
+        { t: shatter, type: "burst", target: "SplintersR" },
+        { t: shatter, type: "burst", target: "SplintersM" },
+        { t: shatter, type: "burst", target: "SplintersL" },
+        { t: shatter, type: "burst", target: "Flash" },
+        { t: shatter + 0.03, type: "burst", target: "Flakes" },
+        { t: freeze, type: "flash", target: "Chill", brightness: 1.5, duration: 0.2, minQuality: "medium" },
+        { t: shatter, type: "flash", target: "Chill", brightness: 3, duration: 0.4, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "thunder-slash": (() => {
+    const from = [-3.6, -2.6, -2.8];
+    const to = [3.3, 3.4, -2.8];
+    const mid = [1.5, 0.4, -2.9];
+    const arc2 = SLASH_ARC("Arc", { from, to, curve: [2.2, -2.2], t0: 0.02, width: [0.2, 1], fade: 0.6, color: [[0, "#8b2ef5"], [0.5, "primary"], [1, "accent"]] });
+    const bolt = (name, a, b, width) => ({ name, type: "beam", generated: "bolt", from: a, to: b, curve: [0.3, -0.3], width, segments: 16, transparency: [[0, 0], [1, 0.1]], color: [[0, "#8b2ef5"], [0.4, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false });
+    const ring = (name, color2, to2) => ({ ...RING(name, "primary", 1, to2, 0.22), offset: [0.4, -2.92, -2.8], color: color2 });
+    return {
+      family: "combat",
+      description: "Lightning slash (AF-SLS-015, 0.18 s bolt, 0.6 s in all): an ascending diagonal cut from low left to high right in front of the root (-Z) carries a jagged white-cyan-violet bolt that crackles every 0.04 s with two branches forking off it; the light strobes (4.5 to 0 in 0.14 s, then again), two flat rings race over the floor, gold needle sparks spit out and a flash pops on the cut. Low tier skips the branches. Uses the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#8b2ef5", accent: WHITE },
+      loop: false,
+      duration: 0.6,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        bolt("Bolt", from, to, [1.3, 1.7]),
+        bolt("BranchA", [-1.2, -0.5, -2.8], [-0.7, 1.45, -2.9], [0.7, 0.1]),
+        bolt("BranchB", [1.2, 1.6, -2.8], [3.2, 1.8, -2.9], [0.7, 0.1]),
+        ring("RingA", [[0, "accent"], [0.3, "primary"], [1, "#2456e0"]], 7),
+        ring("RingB", [[0, "#d9b8ff"], [0.4, "#8b2ef5"], [1, "#2a0f45"]], 5.5),
+        STREAKS("Needles", 20, [30, 52], { offset: mid, lifetime: [0.15, 0.4], size: [[0, 0.3], [1, 0]], squash: [[0, -2.2], [1, -0.8]], color: [[0, "accent"], [0.35, "#fff2c4"], [1, AF_GOLD]] }),
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "primary"], [1, "#8b2ef5"]], 5, 0.1), offset: mid }
+      ],
+      lights: [{ name: "Strobe", color: "#a6f7ff", brightness: 0, range: 18, offset: mid }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.02, type: "sound", cue: "thunder", volume: 0.6 },
+        ...arc2.timeline,
+        { t: 0.02, type: "enable", target: "Bolt" },
+        { t: 0.02, type: "jitter", target: "Bolt", amount: 0.7, duration: 0.16, frequency: 25 },
+        { t: 0.12, type: "tween", target: "Bolt", prop: "Width0", to: 0, duration: 0.05, easing: "Quad", direction: "In" },
+        { t: 0.12, type: "tween", target: "Bolt", prop: "Width1", to: 0, duration: 0.07, easing: "Quad", direction: "In" },
+        { t: 0.2, type: "disable", target: "Bolt" },
+        ...["BranchA", "BranchB"].flatMap((target2, i) => [
+          { t: 0.04 + i * 0.02, type: "enable", target: target2, minQuality: "medium" },
+          { t: 0.04 + i * 0.02, type: "jitter", target: target2, amount: 0.5, duration: 0.12, frequency: 25, minQuality: "medium" },
+          { t: 0.18, type: "disable", target: target2 }
+        ]),
+        { t: 0.03, type: "burst", target: "Flash" },
+        { t: 0.06, type: "burst", target: "RingA" },
+        { t: 0.12, type: "burst", target: "RingB" },
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.02, type: "flash", target: "Strobe", brightness: 4.5, duration: 0.14 },
+        { t: 0.18, type: "flash", target: "Strobe", brightness: 2.5, duration: 0.1, minQuality: "medium" },
+        { t: 0.04, type: "shake", magnitude: 0.3, duration: 0.15, frequency: 30, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "gale-shear": (() => {
+    const ribbon = SLASH_ARC("Ribbon", { from: [-4.2, -1.9, -2.4], to: [4, 3.1, -2.4], curve: [2.6, -2.6], t0: 0.04, width: [0.5, 2.4], core: [0.03, 0.3], fade: 0.9, lightEmission: 0.5, lightInfluence: 0.5, transparency: [[0, 1], [0.35, 0.45], [0.9, 0.35], [1, 0.85]], color: [[0, AF_SILVER], [0.55, "#beffe1"], [1, "#effff7"]] });
+    const gust = SLASH_ARC("Gust", { from: [-4.4, -2.4, -2.6], to: [4.4, 2.7, -2.6], curve: [3.1, -3.1], t0: 0.08, width: [0.8, 3.4], core: null, fade: 1.2, lightEmission: 0.3, lightInfluence: 0.7, transparency: [[0, 1], [0.4, 0.75], [0.9, 0.7], [1, 1]], color: [[0, "#4f5459"], [1, "#6f757c"]] });
+    const mach = (name, offset) => ({ ...RING(name, "#d9f2ec", 1.2, 2.9, 0.26), offset, direction: "Right", color: [[0, "#cfe9df"], [1, "#8fb3a5"]], lightEmission: 0.4, lightInfluence: 0.6 });
+    return {
+      family: "combat",
+      description: "Wind slash (AF-SLS-016, 0.28 s ribbon, 0.95 s in all): a translucent pale-mint and silver backhand ribbon sweeps from low left to high right in front of the root (-Z) with a fainter gust behind it; three Mach rings pop one after another along the swing (each growing 1 to 2.4 times), air needles stream off it, unlit dust swirls up from the floor and pebbles skip. No light. Distinct from the older wind-slash preset. Uses the swoosh sheet once recorded.",
+      palette: { primary: "#d9f2ec", secondary: AF_SILVER, accent: WHITE },
+      loop: false,
+      duration: 0.95,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...ribbon.emitters,
+        ...gust.emitters,
+        mach("Mach1", [-0.7, -0.65, -2.6]),
+        mach("Mach2", [1.85, 0.6, -2.6]),
+        mach("Mach3", [3.4, 1.85, -2.6]),
+        STREAKS("Needles", 14, [30, 46], { offset: [1.9, 0.6, -2.6], direction: "Right", spread: [25, 25], lifetime: [0.12, 0.26], lightEmission: 0.5, color: [[0, "accent"], [1, "#e6fff4"]] }),
+        DUST_PUFF("Dust", 10, [0.6, -2.85, -2.6], { speed: [3, 6], spread: [85, 85], acceleration: [0, 0.5, 0], rotSpeed: [-140, 140], lifetime: [0.6, 0.85], color: [[0, "#8a8478"], [1, "#6e685e"]] }),
+        { name: "Pebbles", generated: "shard", burst: 8, rate: 0, offset: [0, -2.7, -2.5], direction: "Top", lifetime: [0.5, 0.8], speed: [10, 18], spread: [50, 50], acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0.2]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#5a554c", texture: "spark", lightEmission: 0, lightInfluence: 1 }
+      ],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.04, type: "sound", cue: "sword-slash", volume: 0.6 },
+        ...ribbon.timeline,
+        ...gust.timeline,
+        { t: 0.06, type: "burst", target: "Mach1" },
+        { t: 0.11, type: "burst", target: "Mach2" },
+        { t: 0.16, type: "burst", target: "Mach3" },
+        { t: 0.08, type: "burst", target: "Needles" },
+        { t: 0.02, type: "burst", target: "Dust" },
+        { t: 0.1, type: "burst", target: "Pebbles" }
+      ]
+    };
+  })(),
+  "void-slash": (() => {
+    const implode = 0.3;
+    const c = [0, -1.2, -8.4];
+    const rim = SLASH_ARC("Rim", { from: [4.4, -1.2, -5], to: [-4.4, -1.2, -5], bend: "forward", curve: [4.6, -4.6], t0: 0.04, width: [0.8, 3], core: null, hold: 0.06, color: [[0, "#2a0f45"], [0.45, "#8b2ef5"], [0.85, "#f0d9ff"], [1, "accent"]] });
+    const body = SLASH_ARC("Void", { from: [4.4, -1.1, -4.8], to: [-4.4, -1.1, -4.8], bend: "forward", curve: [4.6, -4.6], t0: 0.04, width: [0.3, 0.9], core: null, generated: null, hold: 0.06, lightEmission: 0, lightInfluence: 0, transparency: [[0, 1], [0.2, 0.15], [0.6, 0.1], [0.85, 0.55], [1, 1]], color: [[0, "#11131a"], [1, "#050508"]] });
+    return {
+      family: "combat",
+      description: "Darkness slash (AF-SLS-017, 0.38 s cut, 0.65 s shards): a wide 175-degree reap right to left in front of the root (-Z), a black void body inside a violet-to-pale-pink rim; red rune rings flicker along it, dark obsidian shards are pulled in from all round, dark wisps drift and at 0.3 s the cut collapses into a point with a faint violet light (brightness 1.5, range 14). Uses the swoosh and ring sheets once recorded.",
+      palette: { primary: "#8b2ef5", secondary: "#2a0f45", accent: "#f0d9ff" },
+      loop: false,
+      duration: 0.95,
+      size: [9, 9, 9],
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...rim.emitters,
+        ...body.emitters,
+        { name: "Runes", generated: "bolt", burst: 5, rate: 0, offset: c, lifetime: [0.35, 0.55], speed: [3, 6], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 2.8], [0.7, 2.2], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: [[0, WHITE], [0.25, "#ff6a7e"], [1, "#d01c3e"]], texture: "spark", lightEmission: 1 },
+        { name: "Pull", generated: "shard", burst: 16, rate: 0, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", offset: c, lifetime: [0.5, 0.65], speed: [8, 10], size: [[0, 1.2], [1, 0.3]], rotation: [0, 360], rotSpeed: [-240, 240], transparency: [[0, 1], [0.15, 0.05], [1, 0.4]], color: [[0, "#b48cff"], [0.3, "#3a2458"], [1, "#11131a"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.4 },
+        { name: "Wisps", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, -1.2, -7.8], lifetime: [0.5, 0.8], speed: [1, 3], spread: [180, 180], drag: 2, acceleration: [0, 1.5, 0], size: [[0, 1], [0.4, 2.8], [1, 3.4]], transparency: [[0, 1], [0.2, 0.4], [1, 1]], rotation: [0, 360], rotSpeed: [-40, 40], color: [[0, "#2a1a3a"], [1, "#050508"]], texture: "smoke", lightEmission: 0, lightInfluence: 0.3, zOffset: -1 },
+        { name: "Collapse", burst: 1, rate: 0, offset: c, lifetime: [0.2, 0.24], speed: [0, 0], size: [[0, 7], [0.7, 1.2], [1, 0]], transparency: [[0, 0.3], [0.6, 0.1], [1, 1]], rotation: [0, 360], color: [[0, "#8b2ef5"], [0.7, "#f0d9ff"], [1, WHITE]], texture: "implosion", lightEmission: 1, zOffset: 0.5 },
+        { ...FLASH("Pop", [[0, WHITE], [1, "#8b2ef5"]], 2.2, 0.1), offset: c }
+      ],
+      lights: [{ name: "Gloom", color: "#8b2ef5", brightness: 0, range: 14, offset: c }],
+      timeline: [
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: implode, type: "sound", cue: "magic-impact", volume: 0.6 },
+        // The bow swings out from shallow to full as the blade reaps (one cubic beam cannot reveal itself end to end).
+        ...["Rim", "Void"].flatMap((target2) => [
+          { t: 0, type: "tween", target: target2, prop: "CurveSize0", to: 2.2, duration: 0 },
+          { t: 0, type: "tween", target: target2, prop: "CurveSize1", to: -2.2, duration: 0 },
+          { t: 0.04, type: "tween", target: target2, prop: "CurveSize0", to: 4.6, duration: 0.14, easing: "Quad", direction: "Out" },
+          { t: 0.04, type: "tween", target: target2, prop: "CurveSize1", to: -4.6, duration: 0.14, easing: "Quad", direction: "Out" }
+        ]),
+        ...rim.timeline,
+        ...body.timeline,
+        { t: 0.2, type: "tween", target: "Void", prop: "Width1", to: 1.2, duration: 0.05, easing: "Sine", direction: "Out" },
+        { t: 0.08, type: "burst", target: "Runes" },
+        { t: 0.06, type: "burst", target: "Pull" },
+        { t: 0.12, type: "burst", target: "Wisps" },
+        { t: implode, type: "burst", target: "Collapse" },
+        { t: implode + 0.2, type: "burst", target: "Pop" },
+        { t: 0.04, type: "flash", target: "Gloom", brightness: 1.5, duration: 0.5, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "holy-slash": (() => {
+    const hit = 0.14;
+    const at2 = [-2.8, -2.92, -3.2];
+    const halo = [0.2, 1, -3];
+    const arc2 = SLASH_ARC("Arc", { from: [3, 4.6, -2.7], to: [-2.8, -2.6, -3.2], curve: [-2, 2], t0: 0.04, width: [0.6, 2.6], core: [0.06, 0.55], coreColor: "#fffdf5", hold: 0.04, color: [[0, "#c9b8ff"], [0.22, "#a8e8ff"], [0.5, "#fff8e0"], [0.85, "#fffdf5"], [1, WHITE]] });
+    const filigree = SLASH_ARC("Filigree", { from: [3.3, 4.3, -2.6], to: [-2.5, -2.9, -3.1], curve: [-2.2, 2.2], t0: 0.06, width: [0.06, 0.3], core: null, generated: null, hold: 0.08, transparency: [[0, 1], [0.3, 0.05], [1, 0.15]], color: [[0, "#8a5a12"], [0.5, "#f0b93a"], [1, "#fff2c4"]] });
+    return {
+      family: "combat",
+      description: "Holy slash (AF-SLS-018, 0.34 s arc, 1.3 s in all): a descending diagonal arc of pale light from high right to the ground front-left, a near-white core with prismatic cool edges and a gold filigree line beside it; a gold halo opens at the arc's middle and turns 35 degrees as it grows, a sunburst flares on the floor where the cut lands, golden diamond shards turn slowly as they float, four-point sparkles and rising motes, with a warm light (range 20). The halo is a generated orbit-ring mesh over a ring sprite; the build keeps the sprite until its OBJ is recorded.",
+      palette: { primary: "#fff8e0", secondary: "#a8e8ff", accent: WHITE },
+      loop: false,
+      duration: 1.3,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        ...filigree.emitters,
+        { ...RING("HaloGlow", "#f0b93a", 1, 4.2, 0.5, false), offset: halo, color: [[0, WHITE], [0.3, "#ffe7a8"], [1, "#f0b93a"]] },
+        { name: "Halo", type: "mesh", mesh: "orbit-ring", meshSize: [3.2, 3.2, 3.2], angles: [90, 0, 0], offset: halo, color: "#f0b93a", transparency: 1 },
+        { name: "Sunburst", generated: "star", burst: 1, rate: 0, offset: at2, direction: "Top", lifetime: [0.45, 0.45], speed: [0.01, 0.01], rotation: [0, 90], orientation: "VelocityPerpendicular", size: [[0, 1], [0.2, 5], [1, 6]], transparency: [[0, 0], [0.25, 0.35], [0.6, 0.8], [1, 1]], color: [[0, WHITE], [0.3, "#ffe7a8"], [0.7, "#f0b93a"], [1, "#b8862e"]], texture: "spark", lightEmission: 1, lightInfluence: 0, zOffset: 0.1 },
+        STREAKS("Rays", 10, [16, 26], { offset: [at2[0], at2[1] + 0.1, at2[2]], direction: "Top", spread: [85, 85], drag: 6, lifetime: [0.2, 0.35], size: [[0, 0.35], [1, 0]], squash: [[0, -2.4], [1, -1]], color: [[0, WHITE], [0.4, "#ffe7a8"], [1, "#f0b93a"]] }),
+        { name: "Shards", generated: "shard", burst: 10, rate: 0, offset: [-2.4, -1.6, -3.1], direction: "Top", lifetime: [0.6, 1], speed: [4, 9], spread: [70, 70], drag: 2, acceleration: [0, 2, 0], size: [[0, 0], [0.15, 0.6], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: [[0, WHITE], [0.4, "#fff2c4"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        GLINTS("Sparkles", 8, 0.9, { offset: [0.4, 2.8, -2.8], speed: [3, 8], lifetime: [0.4, 0.7] }),
+        { name: "Motes", generated: "dot", burst: 16, rate: 0, offset: at2, direction: "Top", lifetime: [0.8, 1.1], speed: [2, 5], spread: [40, 40], drag: 1, acceleration: [0, 3, 0], size: [[0, 0.18], [0.5, 0.14], [1, 0]], color: [[0, "#fff8e0"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 }
+      ],
+      lights: [{ name: "Grace", color: "#ffe7b3", brightness: 0, range: 20, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "magic-cast", volume: 0.5 },
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "heal", volume: 0.6 },
+        ...arc2.timeline,
+        ...filigree.timeline,
+        { t: 0.08, type: "burst", target: "HaloGlow" },
+        { t: 0.08, type: "tween", target: "Halo", prop: "Transparency", to: 0.1, duration: 0.04 },
+        { t: 0.08, type: "tween", target: "Halo", prop: "Scale", to: 1.3, duration: 0.5, easing: "Quad", direction: "Out" },
+        { t: 0.08, type: "spin", target: "Halo", amount: 70, duration: 0.5 },
+        { t: 0.4, type: "tween", target: "Halo", prop: "Transparency", to: 1, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: hit, type: "burst", target: "Sunburst" },
+        { t: hit, type: "burst", target: "Rays" },
+        { t: hit, type: "burst", target: "Motes" },
+        { t: 0.1, type: "burst", target: "Shards" },
+        { t: 0.12, type: "burst", target: "Sparkles" },
+        { t: 0.04, type: "flash", target: "Grace", brightness: 3, duration: 0.6, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "venom-lash": (() => {
+    const splash = 0.1;
+    const corrode = 0.16;
+    const pool = [-0.4, -2.92, -3.4];
+    const a = SLASH_ARC("TendrilA", { from: [3.7, -2.3, -2.7], to: [-3.6, 3.7, -2.7], curve: [2.6, -2.6], width: [0.4, 1.8], core: [0.03, 0.3], coreColor: "#c8ffb8", hold: 0.06, color: [[0, "#2b5c3f"], [0.5, "#32ff6a"], [1, "#c8ffb8"]] });
+    const b = SLASH_ARC("TendrilB", { from: [3.5, -2.5, -2.6], to: [-3.8, 3.5, -2.6], curve: [-2.6, 2.6], t0: 0.03, width: [0.3, 1.4], core: null, hold: 0.06, color: [[0, "#2a0f45"], [0.55, "#7b2cbf"], [1, "#d6a8ff"]] });
+    return {
+      family: "combat",
+      description: "Poison lash (AF-SLS-019, 0.36 s arc, 2.4 s in all): two liquid tendrils, venom green and violet, whip from low right to high left in front of the root (-Z) and intertwine; venom droplets fly in arcs and fall, a glowing puddle spreads on the floor, bubbles rise and pop from it and green vapour drifts up, with a green light (range 14). Low tier halves the droplets and caps the bubbles at 5. Uses the swoosh, droplet, ink and ring sheets once recorded.",
+      palette: { primary: "#32ff6a", secondary: "#2b5c3f", accent: "#c8ffb8" },
+      loop: false,
+      duration: 2.45,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...a.emitters,
+        ...b.emitters,
+        { name: "Droplets", generated: "droplet", burst: 18, rate: 0, offset: [0, 0.7, -2.9], direction: "Top", lifetime: [0.45, 0.7], speed: [14, 22], spread: [40, 40], acceleration: [0, -48, 0], size: [[0, 0.5], [1, 0.3]], orientation: "VelocityParallel", color: [[0, "#c8ffb8"], [0.3, "#32ff6a"], [1, "#2b5c3f"]], texture: "spark", lightEmission: 0.7, lightInfluence: 0.3 },
+        { name: "Puddle", generated: "ink", burst: 2, rate: 0, offset: pool, direction: "Top", lifetime: [2.2, 2.2], speed: [0.01, 0.01], rotation: [0, 360], orientation: "VelocityPerpendicular", size: [[0, 0.5], [0.08, 4.5], [1, 5.2]], transparency: [[0, 0.2], [0.6, 0.35], [1, 1]], color: [[0, "#32ff6a"], [0.2, "#2b5c3f"], [1, "#12261a"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, zOffset: 0.1 },
+        { name: "Bubbles", generated: "ring", burst: 10, rate: 0, offset: [pool[0], pool[1] + 0.2, pool[2]], direction: "Top", lifetime: [0.6, 1.2], speed: [1, 3], spread: [30, 30], acceleration: [0, 2, 0], size: [[0, 0.1], [0.6, 0.45], [0.9, 0.55], [1, 0]], color: [[0, "#7dff9a"], [1, "#c8ffb8"]], texture: "spark", lightEmission: 0.6 },
+        { name: "Vapor", generated: "smoke-puff", burst: 6, rate: 0, offset: [pool[0], pool[1] + 0.5, pool[2]], direction: "Top", lifetime: [0.7, 1.1], speed: [1, 3], spread: [40, 40], drag: 1, acceleration: [0, 3, 0], size: [[0, 1], [0.4, 2.4], [1, 3.2]], transparency: [[0, 1], [0.2, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#5dff8a"], [1, "#2b5c3f"]], texture: "smoke", lightEmission: 0.5, lightInfluence: 0.5, zOffset: -0.5 },
+        { ...FLASH("Flash", [[0, "#c8ffb8"], [0.5, "#32ff6a"], [1, "#2b5c3f"]], 3, 0.12), offset: [0, 0.7, -2.9] }
+      ],
+      lights: [{ name: "Venom", color: "#34eb7a", brightness: 0, range: 14, offset: [0, 0, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: splash, type: "sound", cue: "splash", volume: 0.6 },
+        ...a.timeline,
+        ...b.timeline,
+        { t: splash, type: "burst", target: "Droplets" },
+        { t: splash, type: "burst", target: "Flash" },
+        { t: corrode, type: "burst", target: "Puddle" },
+        { t: corrode + 0.1, type: "burst", target: "Bubbles", count: 4 },
+        { t: 0.7, type: "burst", target: "Bubbles", count: 4 },
+        { t: 1.1, type: "burst", target: "Bubbles", count: 2 },
+        { t: corrode + 0.06, type: "burst", target: "Vapor" },
+        { t: 0.45, type: "burst", target: "Vapor", count: 4, minQuality: "medium" },
+        // The two tendrils writhe a half beat apart: each bow flips to the other side and back over 0.2 s.
+        ...[["TendrilA", 2.6, 0], ["TendrilACore", 2.6, 0], ["TendrilB", -2.6, 0.05]].flatMap(
+          ([target2, c0, d]) => [0, 1].flatMap((k) => ["CurveSize0", "CurveSize1"].map((prop) => ({ t: Math.round((d + k * 0.1) * 1e3) / 1e3, type: "tween", target: target2, prop, to: (prop === "CurveSize0" ? 1 : -1) * (k === 0 ? -c0 * 0.6 : c0), duration: 0.1, easing: "Sine", direction: "InOut" })))
+        ),
+        { t: splash, type: "flash", target: "Venom", brightness: 2.2, duration: 0.6, minQuality: "medium" }
+      ]
+    };
+  })(),
+  "cosmic-slash": (() => {
+    const pop = 0.2;
+    const apex = [0, 0.75, -4.7];
+    const arc2 = SLASH_ARC("Nebula", { from: [-4.4, 0.6, 1], to: [4.4, 0.9, 1], bend: "forward", curve: [7.6, -7.6], width: [0.8, 4.2], core: [0.06, 0.6], hold: 0.06, color: [[0, "#4a2edb"], [0.35, "#c44dff"], [0.7, "primary"], [1, WHITE]] });
+    const astro = (name, size, angles, color2, spin, low) => {
+      const q = low ? {} : { minQuality: "medium" };
+      return {
+        emitter: { name, type: "mesh", mesh: "orbit-ring", meshSize: [size, size, size], angles, offset: apex, color: color2, transparency: 1 },
+        timeline: [
+          { t: 0, type: "tween", target: name, prop: "Scale", to: 0.2, duration: 0 },
+          { t: pop, type: "tween", target: name, prop: "Transparency", to: 0.05, duration: 0.03, ...q },
+          { t: pop, type: "tween", target: name, prop: "Scale", to: 1, duration: 0.2, easing: "Back", direction: "Out" },
+          { t: pop, type: "spin", target: name, amount: spin, duration: 0.65 },
+          { t: 0.45, type: "tween", target: name, prop: "Scale", to: 0.5, duration: 0.35, easing: "Quad", direction: "In" },
+          { t: 0.6, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.25, easing: "Quad", direction: "In" }
+        ]
+      };
+    };
+    const rings = [astro("Astro1", 5.4, [90, 0, 0], AF_GOLD, 120, true), astro("Astro2", 4.5, [90, 60, 0], AF_SILVER, -160, true), astro("Astro3", 3.6, [30, 0, 0], AF_GOLD, 200, false)];
+    return {
+      family: "combat",
+      description: "Cosmic slash (AF-SLS-020, 0.42 s arc, 1.5 s in all): a grand 210-degree sweep left to right around the front of the root (-Z), a nebula ribbon of indigo, magenta and cyan to a white head; at the arc's apex a three-ring gold and silver astrolabe pops open at 0.2 s, spins and shrinks away while a ring of light opens behind it, four-point stars twinkle, crystal shards fly and stardust drifts to 1.5 s, with a cool light (range 18). Low tier draws two rings and half the stars. The astrolabe rings are generated orbit-ring meshes, kept out of the build until their OBJ is recorded.",
+      palette: { primary: "#00f0ff", secondary: "#4a2edb", accent: WHITE },
+      loop: false,
+      duration: 1.5,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc2.emitters,
+        ...rings.map((r) => r.emitter),
+        { ...RING("AstroGlow", AF_GOLD, 1.5, 7, 0.5, false), offset: apex, color: [[0, WHITE], [0.3, "#fff2c4"], [1, AF_GOLD]] },
+        { name: "Stars", generated: "star", burst: 12, rate: 0, offset: apex, lifetime: [0.6, 1.1], speed: [3, 10], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 0.7], [0.35, 0.25], [0.5, 0.7], [0.7, 0.25], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, WHITE], [1, "#cfe6ff"]], texture: "spark", lightEmission: 1 },
+        { name: "Stardust", generated: "dot", burst: 24, rate: 0, offset: [0, 0.4, -4.2], lifetime: [0.8, 1.2], speed: [1, 4], spread: [180, 180], drag: 1.5, acceleration: [0, 0.5, 0], size: [[0, 0.14], [0.5, 0.1], [1, 0]], color: [[0, WHITE], [0.4, "primary"], [1, "#c44dff"]], texture: "spark", lightEmission: 1 },
+        { name: "Shards", generated: "shard", burst: 8, rate: 0, offset: apex, lifetime: [0.4, 0.7], speed: [8, 16], spread: [180, 180], drag: 2, size: [[0, 1], [0.6, 0.7], [1, 0]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, WHITE], [0.4, "primary"], [1, "#4a2edb"]], texture: "spark", lightEmission: 1 },
+        { name: "Haze", generated: "smoke-puff", burst: 4, rate: 0, offset: apex, lifetime: [0.6, 1], speed: [1, 3], spread: [180, 180], drag: 2, size: [[0, 1.5], [0.4, 3.5], [1, 4.5]], transparency: [[0, 1], [0.2, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#c44dff"], [1, "#1a1048"]], texture: "smoke", lightEmission: 0.6, zOffset: -1 }
+      ],
+      lights: [{ name: "Starlight", color: "#94b8ff", brightness: 0, range: 18, offset: apex }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: pop, type: "sound", cue: "magic-cast", volume: 0.6 },
+        ...arc2.timeline,
+        ...rings.flatMap((r) => r.timeline),
+        { t: pop, type: "burst", target: "AstroGlow" },
+        { t: pop, type: "burst", target: "Stars" },
+        { t: pop, type: "burst", target: "Shards" },
+        { t: 0.12, type: "burst", target: "Haze" },
+        { t: 0.45, type: "burst", target: "Stardust" },
+        { t: pop, type: "flash", target: "Starlight", brightness: 2.5, duration: 0.6, minQuality: "medium" }
+      ]
+    };
+  })(),
   "slime-splat": {
     family: "environment",
     description: "Slime splat (about 1 s): green goo blobs fly up and fall back, a flat splatter spreads on the floor, small droplets spray and a low ring ripples out. Play it where something lands in or hits slime; recolour with palette for paint or mud.",
@@ -63298,16 +65092,16 @@ function compileVfx(spec) {
   for (const l of def.lights ?? []) children.push(lightNode(l, ctx));
   const unbuilt = new Set(def.emitters.filter((e) => !meshBuilt(e, ctx)).map((e) => e.name));
   const timeline = (def.timeline ?? []).filter((ev) => !ev.target || !unbuilt.has(ev.target)).map((ev) => {
-    const out = { ...ev };
-    if (ev.color !== void 0) out.color = color(ev.color, ctx);
+    const out2 = { ...ev };
+    if (ev.color !== void 0) out2.color = color(ev.color, ctx);
     if (ev.type === "burst" && ev.count === void 0) {
       const em = def.emitters.find((x) => x.name === ev.target);
-      out.count = Math.max(1, Math.round((em?.burst ?? 10) * ctx.intensity));
+      out2.count = Math.max(1, Math.round((em?.burst ?? 10) * ctx.intensity));
     } else if (ev.type === "burst" && ev.count !== void 0) {
-      out.count = Math.max(1, Math.round(ev.count * ctx.intensity));
+      out2.count = Math.max(1, Math.round(ev.count * ctx.intensity));
     }
-    if (ev.type === "flash" && ev.brightness !== void 0) out.brightness = r45(ev.brightness * ctx.intensity);
-    return out;
+    if (ev.type === "flash" && ev.brightness !== void 0) out2.brightness = r45(ev.brightness * ctx.intensity);
+    return out2;
   });
   const maxLife = Math.max(0, ...def.emitters.map((e) => e.type === "trail" ? e.trailLifetime ?? 0.3 : e.lifetime?.[1] ?? 0));
   const meta3 = {
@@ -63442,7 +65236,7 @@ function colourKeys(v) {
   if (Array.isArray(c?.Color3)) return [[Number(c.Color3[0] ?? 0), Number(c.Color3[1] ?? 0), Number(c.Color3[2] ?? 0)]];
   return [];
 }
-var luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+var luma2 = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 function lookRules2(all, particles, timeline, loop, add4) {
   const meshes = all.filter((n2) => n2.className === "Part" && n2.attributes?.RGbloxMesh !== void 0);
   const ribbons = all.filter((n2) => n2.className === "Beam" || n2.className === "Trail");
@@ -63464,7 +65258,7 @@ function lookRules2(all, particles, timeline, loop, add4) {
     if (sMax > 0 && endSize > 0.35 * sMax && endTr < 0.6) add4("warning", "vfx-pop-out", p.name ?? "", `Particles end at ${Math.round(endSize / sMax * 100)}% size and ${Math.round((1 - endTr) * 100)}% opacity, so they vanish in one frame; fade Transparency to 1 or shrink Size to 0 at the end.`);
     const sizeFlat = size.length < 2 || Math.max(...size) - Math.min(...size) <= 0.05 * Math.max(sMax, 1e-6);
     const trFlat = tr.length < 2 || Math.max(...tr) - Math.min(...tr) < 0.05;
-    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma(c) - luma(cols[0])) < 0.03 && Math.abs(c[0] - cols[0][0]) + Math.abs(c[1] - cols[0][1]) + Math.abs(c[2] - cols[0][2]) < 0.06);
+    const colFlat = cols.length < 2 || cols.every((c) => Math.abs(luma2(c) - luma2(cols[0])) < 0.03 && Math.abs(c[0] - cols[0][0]) + Math.abs(c[1] - cols[0][1]) + Math.abs(c[2] - cols[0][2]) < 0.06);
     if (sizeFlat && trFlat && colFlat) add4("warning", "vfx-static-particle", p.name ?? "", "Size, Transparency and Color never change over the particle's life, so it reads as a sticker; give it a size curve and a fade.");
     const lifeFixed = rangeMax(p.properties?.Lifetime) - rangeMin(p.properties?.Lifetime) < 1e-6;
     const speedFixed = rangeMax(p.properties?.Speed) - rangeMin(p.properties?.Speed) < 1e-6;
@@ -63473,7 +65267,7 @@ function lookRules2(all, particles, timeline, loop, add4) {
   }
   if (particles.length >= 2 && still * 2 > particles.length) add4("warning", "vfx-no-variation", root, `${still} of ${particles.length} emitters use one fixed lifetime and speed with no rotation range; particles move in lockstep. Give Lifetime and Speed ranges.`);
   const lumas = [];
-  for (const n2 of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n2.properties?.Color)) lumas.push(luma(c));
+  for (const n2 of [...particles, ...ribbons, ...meshes]) for (const c of colourKeys(n2.properties?.Color)) lumas.push(luma2(c));
   if (layers >= 2 && lumas.length >= 2 && Math.max(...lumas) - Math.min(...lumas) < 0.12) add4("warning", "vfx-flat-colour", root, "Every layer has nearly the same brightness; give the effect a value hierarchy (a near-white hot core, a saturated body, darker or cooler edges and smoke).");
 }
 function analyzeVfx(root) {
@@ -63658,10 +65452,10 @@ var GEN_MESHES = {
         120,
         (s) => {
           const th = s * turns * Math.PI * 2;
-          const out = [Math.cos(th), 0, Math.sin(th)];
+          const out2 = [Math.cos(th), 0, Math.sin(th)];
           const r = 0.5 * (0.7 + 0.3 * s) - 0.04;
           const hw = 0.11 * Math.sin(Math.min(1, s / 0.85) * Math.PI / 2) ** 1.4 * (1 - 0.55 * smooth(0.9, 1, s)) + 4e-3;
-          return { c: add2(mul4(out, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, 0.45))), hw };
+          return { c: add2(mul4(out2, r), [0, -0.07 + 0.14 * s, 0]), across: norm4(add2([0, 1, 0], mul4(out2, 0.45))), hw };
         },
         0.18
       );
@@ -63683,10 +65477,10 @@ var GEN_MESHES = {
           140,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
-            const out = [Math.cos(th), 0, Math.sin(th)];
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
             const slope = (radius(Math.min(1, s + 1e-3)) - radius(Math.max(0, s - 1e-3))) / (2e-3 * height);
             const hw = (0.045 + 0.13 * s) * smooth(0, 0.1, s) * (1 - 0.45 * smooth(0.9, 1, s)) + 4e-3;
-            return { c: add2(mul4(out, radius(s)), [0, height * s, 0]), across: norm4(add2([0, 1, 0], mul4(out, slope))), hw };
+            return { c: add2(mul4(out2, radius(s)), [0, height * s, 0]), across: norm4(add2([0, 1, 0], mul4(out2, slope))), hw };
           },
           0.2
         );
@@ -63705,10 +65499,10 @@ var GEN_MESHES = {
         96,
         (s) => {
           const phi = (s * 2 - 1) * span;
-          const out = [0, Math.sin(phi), -Math.cos(phi)];
+          const out2 = [0, Math.sin(phi), -Math.cos(phi)];
           const depth = 0.4 * Math.cos(phi / span * (Math.PI / 2)) ** 0.75 + 0.01;
-          const edge = mul4(out, 0.5);
-          return { c: add2(add2(edge, mul4(out, -depth / 2)), [0, 0, 0.29]), across: out, hw: depth / 2 };
+          const edge = mul4(out2, 0.5);
+          return { c: add2(add2(edge, mul4(out2, -depth / 2)), [0, 0, 0.29]), across: out2, hw: depth / 2 };
         },
         0.35
       );
@@ -63732,8 +65526,8 @@ var GEN_MESHES = {
           56,
           (s) => {
             const th = phase + s * turns * Math.PI * 2;
-            const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add2(out, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add2(mul4(out2, outer * (1 - 0.68 * s)), [0, lift + 0.03 * s, 0]), across: norm4(add2(out2, [0, 0.25, 0])), hw: width * taper(s) * (1 - 0.4 * s) };
           },
           0.15
         );
@@ -63751,8 +65545,8 @@ var GEN_MESHES = {
         96,
         (s) => {
           const th = s * Math.PI * 2;
-          const out = [Math.cos(th), 0, Math.sin(th)];
-          return { c: mul4(out, 0.48), across: norm4(add2([0, 1, 0], mul4(out, 0.3))), hw: 0.06 };
+          const out2 = [Math.cos(th), 0, Math.sin(th)];
+          return { c: mul4(out2, 0.48), across: norm4(add2([0, 1, 0], mul4(out2, 0.3))), hw: 0.06 };
         },
         0.25
       );
@@ -63803,10 +65597,66 @@ var GEN_MESHES = {
           48,
           (s) => {
             const th = start + s * span;
-            const out = [Math.cos(th), 0, Math.sin(th)];
-            return { c: add2(mul4(out, r), [0, y, 0]), across: norm4(add2(out, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: add2(mul4(out2, r), [0, y, 0]), across: norm4(add2(out2, [0, 0.35, 0])), hw: width * taper(s, 0.75) };
           },
           0.12
+        );
+      }
+      return m;
+    }
+  },
+  dome: {
+    description: "A hemisphere 1 stud across standing on the origin (480 triangles, both windings): an expanding shock dome over a ground impact when its Scale is tweened. U runs around, V from the rim (0) to the crown (1).",
+    origin: "bottom",
+    build: () => {
+      const m = empty();
+      const seg = 20;
+      const rings = 6;
+      for (const side of [1, -1]) {
+        const base = m.positions.length;
+        for (let r = 0; r <= rings; r++) {
+          const phi = r / rings * (Math.PI / 2);
+          for (let i = 0; i <= seg; i++) {
+            const th = i / seg * Math.PI * 2;
+            const n2 = [Math.cos(phi) * Math.cos(th), Math.sin(phi), Math.cos(phi) * Math.sin(th)];
+            m.positions.push(mul4(n2, 0.5));
+            m.normals.push(mul4(n2, side));
+            m.uvs.push([i / seg, r / rings]);
+          }
+        }
+        for (let r = 0; r < rings; r++) {
+          for (let i = 0; i < seg; i++) {
+            const a = base + r * (seg + 1) + i;
+            const b = a + seg + 1;
+            const quad = [
+              [a, b, a + 1],
+              [a + 1, b, b + 1]
+            ];
+            for (const [x, y, z2] of quad) m.triangles.push(side === 1 ? [x, y, z2] : [x, z2, y]);
+          }
+        }
+      }
+      return m;
+    }
+  },
+  "orbit-ring": {
+    description: "An astrolabe ring 1 stud across, flat in the XZ plane: three 100-degree arcs with 20-degree gaps, each a thin band ridged along its middle so it reads edge-on (624 triangles). The gaps make a spin about Y visible: tilt it with angles for orbital arcs, or lay it on the ground as a rotating seal.",
+    origin: "center",
+    build: () => {
+      const m = empty();
+      for (let k = 0; k < 3; k++) {
+        const start = k * 120 * Math.PI / 180;
+        const span = 100 * Math.PI / 180;
+        sweep(
+          m,
+          26,
+          (s) => {
+            const th = start + s * span;
+            const out2 = [Math.cos(th), 0, Math.sin(th)];
+            return { c: mul4(out2, 0.465), across: norm4(add2(out2, [0, 0.35, 0])), hw: 0.035 };
+          },
+          0.6
         );
       }
       return m;
@@ -63883,12 +65733,12 @@ function recordMesh(manifest, name, obj, id) {
   return { ...manifest, meshes: { ...manifest.meshes, [name]: { ...entry, asset: `rbxassetid://${m[1]}`, recordedObj: entry.obj } } };
 }
 function generatedMeshes(manifest) {
-  const out = {};
+  const out2 = {};
   for (const name of GEN_MESH_NAMES) {
     const e = manifest?.meshes[name];
-    if (e?.asset && e.recordedObj === e.obj) out[name] = e.asset;
+    if (e?.asset && e.recordedObj === e.obj) out2[name] = e.asset;
   }
-  return out;
+  return out2;
 }
 
 // src/core/vfx-textures.ts
@@ -63997,11 +65847,11 @@ var boltPath = perCell((c) => {
   }
   const k = 6 + Math.floor(c.rnd(4) * 6);
   const [fx, fy] = main2[k];
-  const out = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
+  const out2 = Math.atan2(fy, fx) + (c.rnd(5) - 0.5) * 0.8;
   const fork = [[fx, fy]];
   for (let i = 1; i <= 4; i++) {
     const d = 0.07 * i;
-    fork.push([fx + Math.cos(out) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
+    fork.push([fx + Math.cos(out2) * d + (c.rnd(60 + i) - 0.5) * 0.08, fy + Math.sin(out2) * d + (c.rnd(70 + i) - 0.5) * 0.08]);
   }
   return [main2, fork];
 });
@@ -64354,16 +66204,19 @@ function recordTexture(manifest, name, png, id) {
   return { ...manifest, textures: { ...manifest.textures, [name]: { ...entry, asset, recordedPixels: entry.pixels } } };
 }
 function generatedTextures(manifest) {
-  const out = {};
+  const out2 = {};
   for (const name of GEN_TEXTURE_NAMES) {
     const e = manifest?.textures[name];
     if (!e?.asset || e.recordedPixels !== e.pixels) continue;
-    out[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
+    out2[name] = { id: e.asset, layout: e.layout, mode: e.play === "oneshot" ? "OneShot" : "Loop", fps: e.fps, startRandom: e.play === "variants", upright: GEN_TEXTURES[name].upright === true };
   }
-  return out;
+  return out2;
 }
 
 // src/core/vfx-preview.ts
+var SWING_DEG = 70;
+var SWING_PERIOD = 0.8;
+var TRAVEL_SPEED = 24;
 var add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub4 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var mul5 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
@@ -64681,7 +66534,12 @@ function ease(style, dir, x) {
   if (dir === "InOut") return x < 0.5 ? f(2 * x) / 2 : 1 - f(2 - 2 * x) / 2;
   return 1 - f(1 - x);
 }
-function simulate(sys, times, quality, seed) {
+function autoMotion(sys) {
+  const tr = sys.ribbons.find((r) => r.kind === "trail" && r.a0 && r.a1);
+  if (!tr) return "none";
+  return dot2(tr.a0.pos, tr.a1.pos) >= 0 ? "swing" : "travel";
+}
+function simulate(sys, times, quality, seed, motion = "none") {
   const R = rng(seed);
   const mult = quality === "high" ? 1 : num2(sys.meta.scalability?.[quality], quality === "low" ? 0.5 : 0.8);
   const rank = QUALITY_RANK[quality];
@@ -64701,12 +66559,16 @@ function simulate(sys, times, quality, seed) {
   const tweens = [];
   const flashes = [];
   const parts = [];
-  const out = [];
+  const out2 = [];
   let ei = 0;
   let ended = false;
   let next = 0;
   const wanted = [...times].sort((a, b) => a - b);
   let spawned = 0;
+  let turn = 0;
+  let spinRate = 0;
+  const rootVel = (pos2) => motion === "travel" ? [0, 0, -TRAVEL_SPEED] : cross5([0, 0, spinRate], pos2);
+  const posed = (v) => turn ? rotate(v, [0, 0, 1], turn) : v;
   const spawn3 = (em, count) => {
     const p = em.p;
     const life = range(p.Lifetime);
@@ -64716,6 +66578,7 @@ function simulate(sys, times, quality, seed) {
     const rotSpeed = range(p.RotSpeed);
     for (let i = 0; i < count; i++) {
       let pos2 = em.frame.pos;
+      let normal;
       if (em.onRoot) {
         const [sx, sy, sz] = sys.rootSize;
         const surf = p.ShapeStyle === "Surface";
@@ -64727,19 +66590,28 @@ function simulate(sys, times, quality, seed) {
         } else if (shape === "Sphere") {
           const d = norm5([R() - 0.5, R() - 0.5, R() - 0.5]);
           pos2 = add3(pos2, mul5(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
+          normal = d;
         } else pos2 = add3(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
-      let dir = faceDir(em.frame, p.EmissionDirection);
+      let dir = normal ?? faceDir(em.frame, p.EmissionDirection);
       const ax1 = norm5(cross5(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
       const ax2 = norm5(cross5(dir, ax1));
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
       dir = rotate(dir, ax2, (R() * 2 - 1) * spread[1] * Math.PI / 180);
       if (p.ShapeInOut === "Inward") dir = mul5(dir, -1);
-      parts.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+      pos2 = posed(pos2);
+      dir = posed(dir);
+      const inherit = num2(p.VelocityInheritance, 0);
+      const vel = mul5(dir, lerp3(speed[0], speed[1], R()));
+      parts.push({ em, pos: pos2, vel: inherit > 0 && motion !== "none" ? add3(vel, mul5(rootVel(pos2), inherit)) : vel, age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
     const t = step * dt;
+    if (motion === "swing") {
+      turn = SWING_DEG * Math.PI / 180 * Math.sin(2 * Math.PI * t / SWING_PERIOD);
+      spinRate = SWING_DEG * Math.PI / 180 * (2 * Math.PI / SWING_PERIOD) * Math.cos(2 * Math.PI * t / SWING_PERIOD);
+    }
     while (ei < events.length && events[ei].t <= t + 1e-9) {
       const e = events[ei++];
       const targets = e.target === void 0 ? [] : byName(e.target);
@@ -64786,7 +66658,8 @@ function simulate(sys, times, quality, seed) {
       if (r.kind !== "trail") continue;
       const life = num2(r.p.Lifetime, 2);
       r.pts = r.pts.filter((q) => t - q.t < life);
-      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: r.a0.pos, b: r.a1.pos });
+      if (motion === "travel") r.pts = r.pts.map((q) => ({ t: q.t, a: add3(q.a, [0, 0, TRAVEL_SPEED * dt]), b: add3(q.b, [0, 0, TRAVEL_SPEED * dt]) }));
+      if (r.enabled && r.a0 && r.a1) r.pts.push({ t, a: posed(r.a0.pos), b: posed(r.a1.pos) });
     }
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i];
@@ -64799,13 +66672,14 @@ function simulate(sys, times, quality, seed) {
       const acc = vec3(q.em.p.Acceleration);
       q.vel = mul5(add3(q.vel, mul5(acc, dt * ts)), 2 ** (-num2(q.em.p.Drag, 0) * dt * ts));
       q.pos = add3(q.pos, mul5(q.vel, dt * ts));
+      if (motion === "travel" && q.em.p.LockedToPart !== true) q.pos = add3(q.pos, [0, 0, TRAVEL_SPEED * dt]);
       q.rot += q.rs * dt * ts;
     }
     while (next < wanted.length && t + dt > wanted[next] - 1e-9) {
-      out.push({
+      out2.push({
         t: wanted[next],
         parts: parts.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
-        ribbons: sys.ribbons.map((r) => ({ r, width0: num2(r.p.Width0, 1), width1: num2(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
+        ribbons: sys.ribbons.map((r) => ({ r, width0: num2(r.p.Width0, 1), width1: num2(r.p.Width1, 1), curve0: num2(r.p.CurveSize0, 0), curve1: num2(r.p.CurveSize1, 0), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
         shells: sys.shells.map((s) => ({ s, transparency: num2(s.p.Transparency, 0) })),
         meshes: sys.meshes.map((m) => ({ m, transparency: num2(m.p.Transparency, 0), scale: num2(m.p.Scale, 1), angle: m.angle }))
@@ -64813,7 +66687,7 @@ function simulate(sys, times, quality, seed) {
       next++;
     }
   }
-  return out;
+  return out2;
 }
 function project(c, p) {
   const d = sub4(p, c.pos);
@@ -64920,7 +66794,7 @@ function fillPoly(cv, pts, col, alpha, emission) {
   }
 }
 function drawFigure(cv, cam, ground) {
-  const box = (c, h, shade2) => {
+  const box = (c, h, shade3) => {
     const corners = [];
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push([c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]]);
     const faces = [
@@ -64944,7 +66818,7 @@ function drawFigure(cv, cam, ground) {
       const center = add3(c, [n2[0] * h[0], n2[1] * h[1], n2[2] * h[2]]);
       if (dot2(n2, sub4(cam.pos, center)) <= 0) return;
       const lit = 0.55 + 0.45 * Math.max(0, dot2(n2, norm5([0.4, 0.8, 0.3])));
-      const g = shade2 * lit;
+      const g = shade3 * lit;
       fillPoly(cv, f.map((k) => {
         const p = project(cam, corners[k]);
         return [p.x, p.y];
@@ -65098,8 +66972,8 @@ function drawBeam(cv, cam, rb) {
   if (!A || !B) return;
   const P0 = rb.a;
   const P3 = rb.b;
-  const P1 = add3(P0, mul5(A.right, num2(p.CurveSize0, 0)));
-  const P2 = sub4(P3, mul5(B.right, num2(p.CurveSize1, 0)));
+  const P1 = add3(P0, mul5(A.right, rb.curve0));
+  const P2 = sub4(P3, mul5(B.right, rb.curve1));
   const n2 = Math.max(8, Math.min(48, num2(p.Segments, 10)));
   const tr = numSeq2(p.Transparency, 0);
   const cs = colSeq(p.Color);
@@ -65122,6 +66996,48 @@ function drawTrail(cv, cam, rb, t) {
   const tr = numSeq2(p.Transparency, 0);
   const ws = numSeq2(p.WidthScale, 1);
   const cs = colSeq(p.Color);
+  if (p.FaceCamera !== true) {
+    const emission = clamp016(num2(p.LightEmission, 0));
+    const edge = rb.pts.map((q) => {
+      const age = clamp016((t - q.t) / life);
+      const mid = mul5(add3(q.a, q.b), 0.5);
+      const w = at(ws, age);
+      return { a: project(cam, add3(mid, mul5(sub4(q.a, mid), w))), b: project(cam, add3(mid, mul5(sub4(q.b, mid), w))), col: colAt(cs, age), al: clamp016(1 - at(tr, age)), u: 1 - age };
+    });
+    for (let i = 0; i + 1 < edge.length; i++) {
+      const e0 = edge[i];
+      const e1 = edge[i + 1];
+      const quad = [
+        [e0.a, e0.b, e1.b, [0, 0, 1], [-1, 1, 1]],
+        [e0.a, e1.b, e1.a, [0, 1, 1], [-1, 1, -1]]
+      ];
+      for (const [A, B, C2, w, v] of quad) {
+        if (A.z <= 0.2 || B.z <= 0.2 || C2.z <= 0.2) continue;
+        const area = (B.x - A.x) * (C2.y - A.y) - (B.y - A.y) * (C2.x - A.x);
+        if (Math.abs(area) < 1e-6) continue;
+        const x0 = Math.max(0, Math.floor(Math.min(A.x, B.x, C2.x)));
+        const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(A.x, B.x, C2.x)));
+        const y0 = Math.max(0, Math.floor(Math.min(A.y, B.y, C2.y)));
+        const y1 = Math.min(cv.h - 1, Math.ceil(Math.max(A.y, B.y, C2.y)));
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const w0 = ((B.x - px) * (C2.y - py) - (B.y - py) * (C2.x - px)) / area;
+            const w1 = ((C2.x - px) * (A.y - py) - (C2.y - py) * (A.x - px)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            const k = w0 * w[0] + w1 * w[1] + w2 * w[2];
+            const col = [lerp3(e0.col[0], e1.col[0], k), lerp3(e0.col[1], e1.col[1], k), lerp3(e0.col[2], e1.col[2], k)];
+            let alpha = lerp3(e0.al, e1.al, k);
+            if (rb.r.tex) alpha *= sample(rb.r.tex, lerp3(e0.u, e1.u, k) * 2 - 1, w0 * v[0] + w1 * v[1] + w2 * v[2]);
+            blend2(cv, y * cv.w + x, col, alpha, emission);
+          }
+        }
+      }
+    }
+    return;
+  }
   const pts = rb.pts.map((q) => {
     const age = clamp016((t - q.t) / life);
     const mid = mul5(add3(q.a, q.b), 0.5);
@@ -65181,8 +67097,8 @@ function drawMesh(cv, cam, sm) {
     const [a, b, c] = i.map((k) => scr[k]);
     const [ua, ub, uc] = i.map((k) => m.mesh.uvs[k]);
     const n2 = norm5(cross5(sub4(pts[i[1]], pts[i[0]]), sub4(pts[i[2]], pts[i[0]])));
-    const shade2 = 0.72 + 0.28 * Math.abs(dot2(n2, light));
-    const col = [m.col[0] * shade2, m.col[1] * shade2, m.col[2] * shade2];
+    const shade3 = 0.72 + 0.28 * Math.abs(dot2(n2, light));
+    const col = [m.col[0] * shade3, m.col[1] * shade3, m.col[2] * shade3];
     const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
     const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
     const x1 = Math.min(cv.w - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
@@ -65237,8 +67153,11 @@ function renderVfxPreview(model, opts = {}) {
   const times = (opts.times?.length ? opts.times : defaultTimes(probe.meta)).slice(0, 8).map((t) => Math.min(60, Math.max(0, t)));
   const seed = seedOf(String(model.name ?? "vfx"));
   const sys = readSystem(structuredClone(model), generated);
-  const snaps = simulate(sys, times, quality, seed);
+  const motion = !opts.motion || opts.motion === "auto" ? autoMotion(sys) : opts.motion;
+  const snaps = simulate(sys, times, quality, seed, motion);
   const notes = new Set(sys.notes);
+  if (motion === "swing") notes.add(`Motion: the root swings ${SWING_DEG} degrees each way about its forward axis every ${SWING_PERIOD} s, so its trails draw a weapon swing; in a game the part's own motion lays them.`);
+  if (motion === "travel") notes.add(`Motion: the root travels forward at ${TRAVEL_SPEED} studs/s with the camera following, so its trails and world-space particles stream back; in a game the part's own motion lays them.`);
   const pts = [[0, 0, 0], mul5(sys.rootSize, 0.5), mul5(sys.rootSize, -0.5)];
   for (const r of sys.ribbons) for (const f of [r.a0, r.a1]) if (f) pts.push(f.pos);
   const meshCorners = [];
@@ -65249,6 +67168,7 @@ function renderVfxPreview(model, opts = {}) {
   }
   pts.push(...meshCorners);
   for (const s of snaps) for (const q of s.parts) pts.push(q.pos);
+  for (const s of snaps) for (const rb of s.ribbons) for (const q of rb.pts) pts.push(q.a, q.b);
   if (reference && ground !== null) pts.push([0, ground, 0], [0, ground + 5.2, 0]);
   const center = mul5(pts.reduce((a, b) => add3(a, b), [0, 0, 0]), 1 / pts.length);
   const dists = pts.map((p) => len2(sub4(p, center))).sort((a, b) => a - b);
@@ -65305,7 +67225,7 @@ function renderVfxPreview(model, opts = {}) {
     frames.push({ t: snap.t, particles: snap.parts.length });
   });
   notes.add("Approximate preview, not Roblox's renderer: judge timing, layering, silhouette and colour here; confirm the look in Play.");
-  return { png: encodePng(W2, size, sheet), width: W2, height: size, frames, view, quality, notes: [...notes] };
+  return { png: encodePng(W2, size, sheet), width: W2, height: size, frames, view, quality, motion, notes: [...notes] };
 }
 
 // src/luau/runtime.ts
@@ -65326,9 +67246,9 @@ function rel2(rootAbs, abs2) {
   return relative5(rootAbs, abs2).split(sep4).join(posix5.sep);
 }
 function inside(rootAbs, relPath2, ext) {
-  const out = resolve6(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep4) || !out.endsWith(ext)) return void 0;
-  return out;
+  const out2 = resolve6(rootAbs, relPath2);
+  if (!out2.startsWith(rootAbs + sep4) || !out2.endsWith(ext)) return void 0;
+  return out2;
 }
 function str(v) {
   return typeof v === "string" && v.trim() ? v.trim() : void 0;
@@ -65349,15 +67269,15 @@ function ownedBy(file2, header) {
   return !existsSync10(file2) || readFileSync9(file2, "utf8").startsWith(header);
 }
 function writeRuntime(rootAbs, runtimeDir, name) {
-  const out = resolve6(rootAbs, runtimeDir, `${name}.luau`);
-  if (!out.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
+  const out2 = resolve6(rootAbs, runtimeDir, `${name}.luau`);
+  if (!out2.startsWith(rootAbs + sep4)) throw new Error("runtime_dir must be inside the project");
   const code = LUAU_RUNTIMES[name];
-  const file2 = rel2(rootAbs, out);
-  if (existsSync10(out)) {
-    return { file: file2, status: readFileSync9(out, "utf8") === code ? "unchanged" : "kept-existing" };
+  const file2 = rel2(rootAbs, out2);
+  if (existsSync10(out2)) {
+    return { file: file2, status: readFileSync9(out2, "utf8") === code ? "unchanged" : "kept-existing" };
   }
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, code);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, code);
   return { file: file2, status: "written" };
 }
 function runtimePaths(p, runtimeDir, animDir) {
@@ -65475,14 +67395,14 @@ async function animBuild(ctx, a) {
     const paths = runtimePaths(p, runtimeDir, "src/shared/Animations");
     const ik = compileIkDriver(spec2, paths.runtime);
     const outRel2 = str(a.output) ?? `src/client/${ik.name}IK.client.luau`;
-    const out2 = inside(rootAbs, outRel2, ".luau");
-    if (!out2) return fail("output must be a .luau path inside the project");
+    const out3 = inside(rootAbs, outRel2, ".luau");
+    if (!out3) return fail("output must be a .luau path inside the project");
     if (!a.write) return ok(`Dry run IK driver ${ik.name}: ${ik.features.join(", ")}.`, { dry_run: true, features: ik.features, driver_lines: ik.driverLuau.split("\n").length, notes: paths.notes });
-    if (!ownedBy(out2, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
-    mkdirSync5(dirname2(out2), { recursive: true });
-    writeFileSync6(out2, ik.driverLuau);
+    if (!ownedBy(out3, "--!strict\n-- RGblox IK driver")) return fail(`${outRel2} exists and was not written by anim_build; pick another output.`);
+    mkdirSync5(dirname2(out3), { recursive: true });
+    writeFileSync6(out3, ik.driverLuau);
     const runtime = writeRuntime(rootAbs, runtimeDir, "IKRig");
-    return ok(`Wrote IK driver ${rel2(rootAbs, out2)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out2), runtimes: [runtime], features: ik.features, notes: paths.notes });
+    return ok(`Wrote IK driver ${rel2(rootAbs, out3)} and ${runtime.file} (${runtime.status}).`, { driver_file: rel2(rootAbs, out3), runtimes: [runtime], features: ik.features, notes: paths.notes });
   }
   const spec = {};
   if (a.generator) spec.generator = a.generator;
@@ -65517,13 +67437,13 @@ async function animBuild(ctx, a) {
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/Animations/${res.name}Builder.luau` : `src/shared/Animations/${res.name}.model.json`);
   const ext = fmt === "luau" ? ".luau" : ".model.json";
-  const out = inside(rootAbs, outRel, ext);
-  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
-  return ok(`Wrote ${rel2(rootAbs, out)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  const out2 = inside(rootAbs, outRel, ext);
+  if (!out2) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, fmt === "luau" ? emitLuauBuilder(res.model, `RGblox animation builder: ${res.name}`) : prettyJson(res.model));
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${clips.length} clip(s), lowest QA ${worst}/100, ${fmt}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     format: fmt,
     project_mode: p.mode,
@@ -65554,7 +67474,8 @@ var vfxBuildSchema = {
   times: external_exports.array(external_exports.number()).max(8).optional().describe("mode=preview: frame times in seconds (default: 5 across a one-shot, 4 across a loop)."),
   view: external_exports.enum(["game", "front", "side", "top"]).optional().describe("mode=preview: camera (default game: behind and above, as a player sees it)."),
   quality: external_exports.enum(["low", "medium", "high"]).optional().describe("mode=preview: VfxPlayer quality tier (default high; low shows phones)."),
-  ground: external_exports.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure).")
+  ground: external_exports.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure)."),
+  figure: external_exports.boolean().optional().describe("mode=preview: false hides the scale character.")
 };
 var VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
 var TEXTURE_UPLOAD = "Upload each PNG once yourself (Studio: Asset Manager > Import, or the Creator Dashboard) and copy its image id (not a decal id); RGblox never uploads. Then vfx_build mode=textures texture=<name> asset=rbxassetid://<id> write=true, and rebuild the effects.";
@@ -65570,9 +67491,9 @@ function meshNeeds(spec) {
   return [...new Set(all.flatMap((e) => e.type === "mesh" && e.mesh ? [e.mesh] : []))];
 }
 function meshPresets() {
-  const out = {};
-  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out[m] ??= []).push(p);
-  return out;
+  const out2 = {};
+  for (const p of VFX_PRESET_NAMES) for (const m of meshNeeds({ preset: p })) (out2[m] ??= []).push(p);
+  return out2;
 }
 function readTextureManifest(file2) {
   if (!existsSync10(file2)) return void 0;
@@ -65581,10 +67502,10 @@ function readTextureManifest(file2) {
   return m;
 }
 function texturePresets() {
-  const out = {};
-  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out[e.generated] ??= []).includes(p)) out[e.generated].push(p);
-  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out.swoosh ??= []).includes(p)) out.swoosh.push(p);
-  return out;
+  const out2 = {};
+  for (const p of VFX_PRESET_NAMES) for (const e of VFX_PRESETS[p].emitters) if (e.generated && !(out2[e.generated] ??= []).includes(p)) out2[e.generated].push(p);
+  for (const p of VFX_PRESET_NAMES) if (meshNeeds({ preset: p }).length && !(out2.swoosh ??= []).includes(p)) out2.swoosh.push(p);
+  return out2;
 }
 function textureSheets(rootAbs, dir, manifestFile, previous, a, meshes) {
   const name = str(a.texture);
@@ -65674,6 +67595,7 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
     view: a.view,
     quality: a.quality,
     ground: a.ground === null ? null : typeof a.ground === "number" ? a.ground : void 0,
+    reference: a.figure !== false,
     generated
   });
   if (pending?.length) r.notes.unshift(`Not recorded yet, so shown (here and in Studio) with their built-in fallback: ${pending.join(", ")}. For the intended look: vfx_build mode=textures write=true, upload those sheets, record their ids, then preview again.`);
@@ -65683,6 +67605,8 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
     frames: r.frames,
     view: r.view,
     quality: r.quality,
+    ...a.figure === false ? { figure: false } : {},
+    ...r.motion !== "none" ? { motion: r.motion } : {},
     size: `${r.width}x${r.height}`,
     ...qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {},
     ...systems ? { systems } : {},
@@ -65692,11 +67616,11 @@ function previewResult(rootAbs, model, a, { generated, pending, pendingMeshes, s
   };
   let summary = `Preview ${name}: ${r.frames.length} frames (${r.frames.map((f) => `${f.t}s`).join(", ")}), ${r.view} view, ${r.quality} quality.`;
   if (a.write) {
-    const out = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
-    if (!out) return fail("preview path must stay inside the project");
-    mkdirSync5(dirname2(out), { recursive: true });
-    writeFileSync6(out, r.png);
-    data.file = rel2(rootAbs, out);
+    const out2 = inside(rootAbs, `assets/vfx/previews/${name.replace(/[^A-Za-z0-9_-]/g, "_")}.png`, ".png");
+    if (!out2) return fail("preview path must stay inside the project");
+    mkdirSync5(dirname2(out2), { recursive: true });
+    writeFileSync6(out2, r.png);
+    data.file = rel2(rootAbs, out2);
     summary += ` Saved ${data.file}.`;
   }
   const res = ok(summary, data);
@@ -65828,17 +67752,17 @@ async function vfxBuild(ctx, a) {
   }
   const outRel = str(a.output) ?? (fmt === "luau" ? `src/shared/VFX/${name}Builder.luau` : `src/shared/VFX/${name}.model.json`);
   const ext = fmt === "luau" ? ".luau" : ".model.json";
-  const out = inside(rootAbs, outRel, ext);
-  if (!out) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
-  mkdirSync5(dirname2(out), { recursive: true });
-  writeFileSync6(out, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
+  const out2 = inside(rootAbs, outRel, ext);
+  if (!out2) return fail(`output must be a ${ext} path inside the project for format=${fmt}`);
+  mkdirSync5(dirname2(out2), { recursive: true });
+  writeFileSync6(out2, fmt === "luau" ? emitLuauBuilder(model, `RGblox VFX builder: ${name}`) : prettyJson(model));
   const runtime = writeRuntime(rootAbs, runtimeDir, "VfxPlayer");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out)));
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname2(out2)));
   const lib = libPath ? `game.${libPath.join(".")}` : void 0;
   const defaultLib = lib === "game.ReplicatedStorage.Shared.VFX" || lib === "game.ReplicatedStorage.VFX";
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
-  return ok(`Wrote ${rel2(rootAbs, out)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${systems.length} system(s), lowest QA ${worst}/100, ${fmt}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     format: fmt,
     project_mode: p.mode,
@@ -65903,13 +67827,13 @@ function designMode(rootAbs, a, projectMode, atlas) {
       const data = designPreviewData(reg);
       const html = designPreviewHtml(data);
       const outRel = str(a.output) ?? file2.replace(/\.design\.json$/, ".preview.html");
-      const out = inside(rootAbs, outRel, ".html");
-      if (!out) return fail("output must be an .html path inside the project");
+      const out2 = inside(rootAbs, outRel, ".html");
+      if (!out2) return fail("output must be an .html path inside the project");
       const views = data.frames.reduce((n2, f) => n2 + f.viewports.length, 0) * data.modes.length;
-      if (!a.write) return ok(`Dry run preview: ${views} frame view(s) over ${data.modes.length} mode(s); write=true writes ${rel3(rootAbs, out)} (${Math.round(html.length / 1024)} KB, offline).`, { dry_run: true, file: rel3(rootAbs, out) });
-      mkdirSync6(dirname3(out), { recursive: true });
-      writeFileSync7(out, html);
-      return ok(`Wrote ${rel3(rootAbs, out)}: open it in a browser (offline; an approximation of Roblox, check in Studio).`, { file: rel3(rootAbs, out), views });
+      if (!a.write) return ok(`Dry run preview: ${views} frame view(s) over ${data.modes.length} mode(s); write=true writes ${rel3(rootAbs, out2)} (${Math.round(html.length / 1024)} KB, offline).`, { dry_run: true, file: rel3(rootAbs, out2) });
+      mkdirSync6(dirname3(out2), { recursive: true });
+      writeFileSync7(out2, html);
+      return ok(`Wrote ${rel3(rootAbs, out2)}: open it in a browser (offline; an approximation of Roblox, check in Studio).`, { file: rel3(rootAbs, out2), views });
     }
     const mode = str(a.design_mode) ?? modes[0];
     if (!modes.includes(mode)) return fail(`No mode "${mode}"; modes: ${modes.join(", ")}`);
@@ -65997,8 +67921,8 @@ function cellKey(parts, code = codeFingerprint()) {
   return createHash8("sha256").update(JSON.stringify([code, parts.name, parts.finish, parts.cell, parts.ink, parts.colors ?? null])).digest("hex");
 }
 function atlasRenderKey(plan, code = codeFingerprint()) {
-  const cells = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
-  return createHash8("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells })).digest("hex");
+  const cells2 = plan.names.map((name) => cellKey({ name, finish: plan.finish, cell: plan.cell, ink: plan.ink, colors: plan.colors[name] }, code));
+  return createHash8("sha256").update(JSON.stringify({ size: plan.size, icons: plan.icons, cells: cells2 })).digest("hex");
 }
 var CellMemory = class {
   limit;
@@ -66167,9 +68091,9 @@ function iconSetPaths(set2) {
   return { png: `${ICON_DIR}/${set2}.png`, manifest: `${ICON_DIR}/${set2}.json`, svg_dir: `${ICON_DIR}/${set2}` };
 }
 function abs(rootAbs, relPath2) {
-  const out = resolve8(rootAbs, relPath2);
-  if (!out.startsWith(rootAbs + sep6)) throw new Error(`${relPath2} leaves the project`);
-  return out;
+  const out2 = resolve8(rootAbs, relPath2);
+  if (!out2.startsWith(rootAbs + sep6)) throw new Error(`${relPath2} leaves the project`);
+  return out2;
 }
 var HEX64 = /^[0-9a-f]{64}$/;
 var isInt = (v, lo, hi) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
@@ -66645,7 +68569,7 @@ function hashSeed(seed, index) {
 function renderLayer(l, fs, rng2) {
   const len3 = Math.min(MAX_SECONDS, layerLength(l));
   const n2 = Math.max(1, Math.round(len3 * fs));
-  const out = new Float64Array(n2);
+  const out2 = new Float64Array(n2);
   const f0 = Math.max(1, l.freq ?? 440);
   const f1 = Math.max(1, l.freqEnd ?? f0);
   const slideCurve = Math.max(0.1, l.slideCurve ?? 1);
@@ -66763,9 +68687,9 @@ function renderLayer(l, fs, rng2) {
     }
     let amp = envelope(l, t, len3) * gain;
     if (l.tremolo) amp *= 1 - Math.min(1, Math.max(0, l.tremolo.depth)) * (0.5 - 0.5 * Math.cos(2 * Math.PI * l.tremolo.rate * t));
-    out[i] = s * amp;
+    out2[i] = s * amp;
   }
-  return out;
+  return out2;
 }
 function renderRecipe(recipe, opts = {}) {
   const fs = opts.sampleRate ?? SAMPLE_RATE;
@@ -66774,11 +68698,11 @@ function renderRecipe(recipe, opts = {}) {
   const end = Math.max(...recipe.layers.map((l) => Math.max(0, l.start ?? 0) + layerLength(l)));
   const total = Math.min(MAX_SECONDS, Math.max(0.02, recipe.duration ?? end));
   const n2 = Math.round(total * fs);
-  const mix2 = new Float64Array(n2);
+  const mix3 = new Float64Array(n2);
   recipe.layers.forEach((l, idx) => {
     const buf = renderLayer(l, fs, mulberry32(hashSeed(seed, idx)));
     const at2 = Math.round(Math.max(0, l.start ?? 0) * fs);
-    for (let i = 0; i < buf.length && at2 + i < n2; i++) mix2[at2 + i] = mix2[at2 + i] + buf[i];
+    for (let i = 0; i < buf.length && at2 + i < n2; i++) mix3[at2 + i] = mix3[at2 + i] + buf[i];
   });
   if (recipe.echo) {
     const d = Math.max(1, Math.round(Math.max(0.01, recipe.echo.delay) * fs));
@@ -66786,31 +68710,31 @@ function renderRecipe(recipe, opts = {}) {
     const wet = Math.min(1, Math.max(0, recipe.echo.mix));
     const line = new Float64Array(n2);
     for (let i = 0; i < n2; i++) {
-      const delayed = i >= d ? mix2[i - d] + fb * line[i - d] : 0;
+      const delayed = i >= d ? mix3[i - d] + fb * line[i - d] : 0;
       line[i] = delayed;
     }
-    for (let i = 0; i < n2; i++) mix2[i] = mix2[i] + wet * line[i];
+    for (let i = 0; i < n2; i++) mix3[i] = mix3[i] + wet * line[i];
   }
   const dc = biquadCoeffs("highpass", 20, fs, Math.SQRT1_2);
   const dcs = new BiquadState();
-  for (let i = 0; i < n2; i++) mix2[i] = dcs.process(dc, mix2[i]);
-  let out;
+  for (let i = 0; i < n2; i++) mix3[i] = dcs.process(dc, mix3[i]);
+  let out2;
   if (recipe.loop) {
     const fade3 = Math.min(Math.round(0.25 * fs), Math.floor(n2 / 4));
-    out = new Float64Array(n2 - fade3);
-    out.set(mix2.subarray(0, n2 - fade3));
+    out2 = new Float64Array(n2 - fade3);
+    out2.set(mix3.subarray(0, n2 - fade3));
     for (let i = 0; i < fade3; i++) {
       const w = (i + 0.5) / fade3;
-      out[i] = mix2[i] * Math.sin(w * Math.PI / 2) + mix2[n2 - fade3 + i] * Math.cos(w * Math.PI / 2);
+      out2[i] = mix3[i] * Math.sin(w * Math.PI / 2) + mix3[n2 - fade3 + i] * Math.cos(w * Math.PI / 2);
     }
   } else {
-    out = mix2;
+    out2 = mix3;
     const fin = Math.min(Math.round(2e-3 * fs), n2 >> 2);
     const fout = Math.min(Math.round(8e-3 * fs), n2 >> 2);
-    for (let i = 0; i < fin; i++) out[i] = out[i] * (i / fin);
-    for (let i = 0; i < fout; i++) out[n2 - 1 - i] = out[n2 - 1 - i] * (i / fout);
+    for (let i = 0; i < fin; i++) out2[i] = out2[i] * (i / fin);
+    for (let i = 0; i < fout; i++) out2[n2 - 1 - i] = out2[n2 - 1 - i] * (i / fout);
   }
-  const samples = Float32Array.from(out);
+  const samples = Float32Array.from(out2);
   const raw = integratedLoudness(samples, fs);
   const rawPeak = peakDb(samples);
   if (!Number.isFinite(raw) || !Number.isFinite(rawPeak) || rawPeak < -120) throw new Error("recipe renders silence");
@@ -66884,7 +68808,7 @@ function decodeWav(bytes) {
   if (isFloat ? bits !== 32 && bits !== 64 : ![8, 16, 24, 32].includes(bits)) throw new Error(`unsupported bit depth ${bits}`);
   const bytesPer = bits / 8;
   const frames = Math.floor(data.size / (bytesPer * channels));
-  const out = Array.from({ length: channels }, () => new Float32Array(frames));
+  const out2 = Array.from({ length: channels }, () => new Float32Array(frames));
   for (let f = 0; f < frames; f++) {
     for (let c = 0; c < channels; c++) {
       const p = data.start + (f * channels + c) * bytesPer;
@@ -66896,10 +68820,10 @@ function decodeWav(bytes) {
         const u = bytes[p] | bytes[p + 1] << 8 | bytes[p + 2] << 16;
         s = (u << 8 >> 8) / 8388608;
       } else s = v.getInt32(p, true) / 2147483648;
-      out[c][f] = s;
+      out2[c][f] = s;
     }
   }
-  return { sampleRate, channels, bits, float: isFloat, frames, data: out };
+  return { sampleRate, channels, bits, float: isFloat, frames, data: out2 };
 }
 
 // src/core/audio/music.ts
@@ -67148,9 +69072,9 @@ function composeMusic(spec) {
   const rngFeel = mulberry32(streamSeed(s.seed, "feel"));
   const progression = profile.progressions[Math.floor(rngChords() * profile.progressions.length)];
   const swingAt = (beat) => {
-    const frac = beat - Math.floor(beat);
-    if (Math.abs(frac - 0.5) < 1e-9) return beat + profile.swing * 0.5;
-    if (Math.abs(frac - 0.25) < 1e-9 || Math.abs(frac - 0.75) < 1e-9) return beat + profile.swing * 0.25;
+    const frac2 = beat - Math.floor(beat);
+    if (Math.abs(frac2 - 0.5) < 1e-9) return beat + profile.swing * 0.5;
+    if (Math.abs(frac2 - 0.25) < 1e-9 || Math.abs(frac2 - 0.75) < 1e-9) return beat + profile.swing * 0.25;
     return beat;
   };
   const notes = [];
@@ -67391,17 +69315,17 @@ function addWrapped(buf, x, at2) {
 }
 function steadyState(x, passes, step) {
   const n2 = x.length;
-  const out = new Float64Array(n2);
+  const out2 = new Float64Array(n2);
   for (let p = 0; p < passes; p++) {
     const last = p === passes - 1;
     for (let i = 0; i < n2; i++) {
       const y = step(x[i]);
-      if (last) out[i] = y;
+      if (last) out2[i] = y;
     }
   }
-  return out;
+  return out2;
 }
-function echoWrapped(x, delay, feedback, mix2) {
+function echoWrapped(x, delay, feedback, mix3) {
   const n2 = x.length;
   const d = Math.max(1, Math.min(n2 - 1, delay));
   const fb = Math.min(0.9, Math.max(0, feedback));
@@ -67413,7 +69337,7 @@ function echoWrapped(x, delay, feedback, mix2) {
     const delayed = line[pos2];
     line[pos2] = v + fb * delayed;
     pos2 = (pos2 + 1) % d;
-    return v + mix2 * delayed;
+    return v + mix3 * delayed;
   });
 }
 function filterWrapped(x, type, freq, fs) {
@@ -67455,11 +69379,11 @@ function renderMusic(spec, opts = {}) {
       addWrapped(buf, x, Math.round((hit.t * spb + (layer.start ?? 0)) * fs));
     }
   }
-  let mix2 = buf;
-  if (profile.master.echo) mix2 = echoWrapped(mix2, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
-  if (profile.master.lowpass) mix2 = filterWrapped(mix2, "lowpass", profile.master.lowpass, fs);
-  mix2 = filterWrapped(mix2, "highpass", 30, fs);
-  const samples = Float32Array.from(mix2);
+  let mix3 = buf;
+  if (profile.master.echo) mix3 = echoWrapped(mix3, Math.round(profile.master.echo.beats * spb * fs), profile.master.echo.feedback, profile.master.echo.mix);
+  if (profile.master.lowpass) mix3 = filterWrapped(mix3, "lowpass", profile.master.lowpass, fs);
+  mix3 = filterWrapped(mix3, "highpass", 30, fs);
+  const samples = Float32Array.from(mix3);
   const target2 = opts.lufs ?? DEFAULT_LUFS;
   const ceilingDb = opts.peak ?? DEFAULT_PEAK_DB;
   const ceiling = Math.pow(10, ceilingDb / 20);
@@ -68134,29 +70058,29 @@ function resolveCue(raw) {
 }
 function musicOf(m) {
   normalizeMusicSpec(m);
-  const out = { genre: m.genre };
-  if (m.seed !== void 0) out.seed = m.seed;
-  if (m.key !== void 0) out.key = m.key;
-  if (m.mode !== void 0) out.mode = m.mode;
-  if (m.bpm !== void 0) out.bpm = m.bpm;
-  if (m.bars !== void 0) out.bars = m.bars;
-  return out;
+  const out2 = { genre: m.genre };
+  if (m.seed !== void 0) out2.seed = m.seed;
+  if (m.key !== void 0) out2.key = m.key;
+  if (m.mode !== void 0) out2.mode = m.mode;
+  if (m.bpm !== void 0) out2.bpm = m.bpm;
+  if (m.bars !== void 0) out2.bars = m.bars;
+  return out2;
 }
 function kitCues(spec) {
-  const out = [];
+  const out2 = [];
   const packs = spec.pack === void 0 ? [] : Array.isArray(spec.pack) ? spec.pack : [spec.pack];
   for (const p of packs) {
     if (!SFX_PACKS[p]) throw new Error(`unknown SFX pack ${p} (see sfx_build mode=presets)`);
-    for (const c of SFX_PACKS[p].cues) if (!out.some((o) => o.name === c)) out.push(resolveCue(c));
+    for (const c of SFX_PACKS[p].cues) if (!out2.some((o) => o.name === c)) out2.push(resolveCue(c));
   }
   for (const raw of spec.cues ?? []) {
     const cue = resolveCue(raw);
-    const at2 = out.findIndex((o) => o.name === cue.name && packs.length > 0);
-    if (at2 >= 0) out[at2] = cue;
-    else out.push(cue);
+    const at2 = out2.findIndex((o) => o.name === cue.name && packs.length > 0);
+    if (at2 >= 0) out2[at2] = cue;
+    else out2.push(cue);
   }
-  if (!out.length) throw new Error("the kit has no cues: give pack, cues or both");
-  return out;
+  if (!out2.length) throw new Error("the kit has no cues: give pack, cues or both");
+  return out2;
 }
 var renderCache = /* @__PURE__ */ new Map();
 function recipeKey(recipe, lufs) {
@@ -68216,12 +70140,12 @@ function renderAtlas(spec, previous) {
     cursor = Math.ceil((cursor + len3 + ATLAS_GAP) * 1e3) / 1e3;
   }
   const total = Math.round((cursor + ATLAS_PREROLL - ATLAS_GAP + 0.05) * fs);
-  const mix2 = new Float32Array(total);
+  const mix3 = new Float32Array(total);
   for (const p of parts) {
     const at2 = Math.round(regions[p.name].start * fs);
-    mix2.set(p.r.samples, at2);
+    mix3.set(p.r.samples, at2);
   }
-  const wav = encodeWav(mix2, fs);
+  const wav = encodeWav(mix3, fs);
   const pcm = createHash9("sha256").update(wav.subarray(44)).digest("hex");
   const manifest = {
     format: ATLAS_FORMAT2,
@@ -68587,25 +70511,25 @@ async function sfxBuild(ctx, a) {
   }));
   const head = `SFX kit ${res.name}: ${cues.length} cue(s), QA ${res.qa.grade} (${res.qa.score}/100)`;
   const outRel = str(a.output) ?? "src/shared/Audio/SfxConfig.luau";
-  const out = inside(rootAbs, outRel, ".luau");
-  if (!out) return fail("output must be a .luau path inside the project");
-  const libPath = instancePathForDir(p, rel2(rootAbs, dirname5(out)));
+  const out2 = inside(rootAbs, outRel, ".luau");
+  if (!out2) return fail("output must be a .luau path inside the project");
+  const libPath = instancePathForDir(p, rel2(rootAbs, dirname5(out2)));
   const notes = [];
-  if (!libPath) notes.push(`${rel2(rootAbs, dirname5(out))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
+  if (!libPath) notes.push(`${rel2(rootAbs, dirname5(out2))} is not mapped by the project file; map it under ReplicatedStorage so clients can require the config`);
   else if (!["ReplicatedStorage", "ReplicatedFirst"].includes(libPath[0])) notes.push(`the config lands in ${libPath[0]}, which clients cannot see; use a ReplicatedStorage folder`);
   const defaultConfig = libPath?.join(".") === "ReplicatedStorage.Shared.Audio" && outRel.endsWith("SfxConfig.luau");
   const usage = defaultConfig ? SFX_USAGE : `SfxPlayer.setConfig(require(game.${libPath ? libPath.join(".") : "<config folder>"}.${outRel.split("/").pop().replace(/\.luau$/, "")})) first; then ${SFX_USAGE}`;
   if (!a.write) {
     return ok(`Dry run ${head}.`, { dry_run: true, cues, qa: res.qa, config_lines: res.configLuau.split("\n").length, ...previous?.asset ? { atlas: previous.asset } : {}, ...notes.length ? { notes } : {}, usage });
   }
-  if (!ownedBy(out, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
-  mkdirSync9(dirname5(out), { recursive: true });
-  writeFileSync10(out, res.configLuau);
+  if (!ownedBy(out2, SFX_CONFIG_HEADER)) return fail(`${outRel} exists and was not written by sfx_build; pick another output.`);
+  mkdirSync9(dirname5(out2), { recursive: true });
+  writeFileSync10(out2, res.configLuau);
   const runtime = writeRuntime(rootAbs, runtimeDir, "SfxPlayer");
-  const land2 = studioLanding(rootAbs, rel2(rootAbs, out));
+  const land2 = studioLanding(rootAbs, rel2(rootAbs, out2));
   const silent = cues.filter((c) => c.source === "silent").map((c) => c.name);
-  return ok(`Wrote ${rel2(rootAbs, out)} (${head}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
-    file: rel2(rootAbs, out),
+  return ok(`Wrote ${rel2(rootAbs, out2)} (${head}) and ${runtime.file} (${runtime.status}).${land2.note}`, {
+    file: rel2(rootAbs, out2),
     ...land2.data,
     runtimes: [runtime],
     cues,
@@ -68698,11 +70622,11 @@ function managedRoots(project2) {
   return roots;
 }
 function dirMappedContainers(project2) {
-  const out = [];
+  const out2 = [];
   walk(project2.tree, (n2) => {
-    if (n2.isService && n2.dir && !n2.scriptSyncOwned) out.push(n2);
+    if (n2.isService && n2.dir && !n2.scriptSyncOwned) out2.push(n2);
   });
-  return out;
+  return out2;
 }
 function buildProbeRequest(project2, last, limits = { maxNodes: 2e4, maxDepth: 64 }) {
   const roots = managedRoots(project2).map((n2) => n2.path);
@@ -69083,17 +71007,17 @@ function computePull(project2, captured, scope) {
   return { writes, skipped, localOnly, hash: hash4 };
 }
 function attrsToRojo(a) {
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(a)) {
-    if (typeof v === "string") out[k] = { String: v };
-    else if (typeof v === "boolean") out[k] = { Bool: v };
-    else if (typeof v === "number") out[k] = { Float64: v };
+    if (typeof v === "string") out2[k] = { String: v };
+    else if (typeof v === "boolean") out2[k] = { Bool: v };
+    else if (typeof v === "number") out2[k] = { Float64: v };
     else {
       const r = liveToRojo(v);
-      if (r !== void 0) out[k] = r;
+      if (r !== void 0) out2[k] = r;
     }
   }
-  return out;
+  return out2;
 }
 function applyPull(project2, plan) {
   const written = [];
@@ -69399,47 +71323,47 @@ function registerTools(server, ctx) {
     },
     async (a) => {
       const version2 = installedVersion();
-      const out = { rgblox: version2, node: process.version };
+      const out2 = { rgblox: version2, node: process.version };
       const session = ctx.session();
-      out.transport = session.transport.describe();
-      out.guard = serverGuardMode(ctx.env);
-      out.guard_note = guardNote(out.guard);
-      let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out.guard}`;
+      out2.transport = session.transport.describe();
+      out2.guard = serverGuardMode(ctx.env);
+      out2.guard_note = guardNote(out2.guard);
+      let summary = `RGblox ${version2}, transport ${session.transport.kind}, guard ${out2.guard}`;
       let loadedProject;
       try {
         const root = resolveProjectRoot(projectDir(ctx, a.project_dir));
         const p = openProject(ctx, root);
         loadedProject = p;
         const counts = countNodes(p.tree);
-        out.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
+        out2.project = { root, mode: p.mode, mode_source: p.modeSource, project_file: p.projectFile, emit_legacy_scripts: p.emitLegacyScripts, instances: counts.total, scripts: counts.scripts, errors: p.issues.filter((i) => i.severity === "error").length, warnings: p.issues.filter((i) => i.severity === "warning").length };
         const st = readState(root);
-        out.last_push = Object.fromEntries(Object.entries(st.places).map(([k, v]) => [k, { at: v.updatedAt, plan: v.lastPlan ?? null, managed: Object.keys(v.nodes).length }]));
-        out.snapshots = listSnapshots(root).slice(0, 5);
+        out2.last_push = Object.fromEntries(Object.entries(st.places).map(([k, v]) => [k, { at: v.updatedAt, plan: v.lastPlan ?? null, managed: Object.keys(v.nodes).length }]));
+        out2.snapshots = listSnapshots(root).slice(0, 5);
         summary += `, project mode ${p.mode}`;
       } catch (e) {
-        out.project = { error: e.message };
+        out2.project = { error: e.message };
       }
       if (!session.planOnly) {
         try {
           const studios = await session.studios();
-          out.studios = studios;
+          out2.studios = studios;
           try {
             const t = await session.selectTarget(a.studio_id, loadedProject?.config);
-            out.target = t;
+            out2.target = t;
             const state = await session.call("get_studio_state", {}, t);
-            out.studio_state = state.text.slice(0, 500);
+            out2.studio_state = state.text.slice(0, 500);
             summary += `, target "${t.name}"`;
           } catch (e) {
-            out.target = { error: e.message };
+            out2.target = { error: e.message };
             summary += `, ${studios.length} Studio(s) open, no target selected`;
           }
-          out.studio_tools = await session.toolDiff();
+          out2.studio_tools = await session.toolDiff();
         } catch (e) {
-          out.studio = { error: e.message, hint: e instanceof StudioUnavailable ? e.hint : void 0 };
+          out2.studio = { error: e.message, hint: e instanceof StudioUnavailable ? e.hint : void 0 };
           summary += ", Studio not reachable";
         }
       }
-      return ok(summary, out);
+      return ok(summary, out2);
     }
   );
   reg(
@@ -69529,11 +71453,11 @@ function registerTools(server, ctx) {
       };
       count(sm);
       if (!a.write) return ok(`Sourcemap has ${nodes} node(s). Pass write: true to write it.`, { nodes });
-      const out = resolve12(p.root, a.output ?? "sourcemap.json");
-      if (!out.startsWith(resolve12(p.root) + sep10) || !out.endsWith(".json")) return fail("output must be a .json path inside the project");
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, JSON.stringify(sm) + "\n");
-      return ok(`Wrote ${relative8(p.root, out).split(sep10).join(posix8.sep)} (${nodes} nodes).`, { file: relative8(p.root, out).split(sep10).join(posix8.sep), nodes });
+      const out2 = resolve12(p.root, a.output ?? "sourcemap.json");
+      if (!out2.startsWith(resolve12(p.root) + sep10) || !out2.endsWith(".json")) return fail("output must be a .json path inside the project");
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, JSON.stringify(sm) + "\n");
+      return ok(`Wrote ${relative8(p.root, out2).split(sep10).join(posix8.sep)} (${nodes} nodes).`, { file: relative8(p.root, out2).split(sep10).join(posix8.sep), nodes });
     }
   );
   reg(
@@ -69699,10 +71623,10 @@ function registerTools(server, ctx) {
       const bin = which("rojo", ctx.env);
       if (!bin) return fail("Rojo not found. Install: rokit add rojo-rbx/rojo");
       const outRel = a.output ?? "build/place.rbxl";
-      const out = resolve12(p.root, outRel);
-      if (!out.startsWith(resolve12(p.root) + sep10) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
-      mkdirSync11(dirname8(out), { recursive: true });
-      const r = await run(bin, ["build", p.projectFile, "-o", out], { cwd: p.root, env: ctx.env });
+      const out2 = resolve12(p.root, outRel);
+      if (!out2.startsWith(resolve12(p.root) + sep10) || !/\.(rbxl|rbxlx|rbxm|rbxmx)$/.test(out2)) return fail("output must be a .rbxl/.rbxlx/.rbxm/.rbxmx path inside the project");
+      mkdirSync11(dirname8(out2), { recursive: true });
+      const r = await run(bin, ["build", p.projectFile, "-o", out2], { cwd: p.root, env: ctx.env });
       if (r.code !== 0) return fail(`rojo build failed (${r.code}): ${(r.stderr || r.stdout).slice(0, 800)}`);
       return ok(`Built ${outRel} with Rojo.`, { output: outRel, ms: r.ms, log: r.stdout.slice(-400) });
     }
@@ -69751,7 +71675,7 @@ function registerTools(server, ctx) {
     }
   );
   const MESH_DIR = "assets/meshes";
-  const MESH_UPLOAD2 = "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id} write=true";
+  const MESH_UPLOAD2 = "Uploading is yours: import each <part>.glb in Studio (Import 3D, file units in studs) or upload it as a mesh, and each map PNG as an image; then record the ids with model_build mode=meshes mesh_asset=<asset> record={<part>: id, color: id, normal: id, roughness: id, metalness: id, emissive: id if written} write=true";
   const readMeshManifest2 = (rootAbs) => {
     const file2 = join15(rootAbs, MESH_DIR, "manifest.json");
     if (!existsSync17(file2)) return void 0;
@@ -69880,11 +71804,11 @@ function registerTools(server, ctx) {
     const summary = { format: "procedural", project_mode: p.mode, qa: res.qa, size: (node2.properties?.Size).Vector3, attributes: attrs2, generator_lines: source.split("\n").length };
     if (!a.write) return ok(`Dry run 3D model (procedural): ${res.qa.partCount} part(s), ${res.qa.issues.length} QA issue(s), attributes ${attrs2.join(", ")}.`, { dry_run: true, ...summary });
     const outRel = typeof a.output === "string" && a.output.trim() ? a.output : `src/workspace/${safeName2}.model.json`;
-    const out = resolve12(rootAbs, outRel);
-    if (!out.startsWith(rootAbs + sep10) || !out.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
-    mkdirSync11(dirname8(out), { recursive: true });
-    writeFileSync12(out, prettyJson(node2));
-    const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+    const out2 = resolve12(rootAbs, outRel);
+    if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(".model.json")) return fail("output must be a .model.json path inside the project for format=procedural");
+    mkdirSync11(dirname8(out2), { recursive: true });
+    writeFileSync12(out2, prettyJson(node2));
+    const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
     const land2 = studioLanding(rootAbs, rel4, "Workspace");
     return ok(`Wrote ${rel4} (ProceduralModel, ${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s)).${land2.note}`, { file: rel4, ...land2.data, ...summary });
   };
@@ -69902,7 +71826,7 @@ function registerTools(server, ctx) {
         output: external_exports.string().optional().describe("Relative .model.json or .luau path inside project (for write=true)."),
         write: external_exports.boolean().optional().describe("Write output file to disk (default false: dry-run QA)."),
         file: external_exports.string().optional().describe("Existing .model.json path inside project (for mode=inspect)."),
-        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit or wolf (or an imported one). mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
+        mesh_asset: external_exports.string().optional().describe("Mesh asset: treasure-chest, dungeon-kit, wolf, af-material-board, af-vault-chest, af-weapon-pedestal, af-crystal-cradle, af-astrolabe-relic, af-aetherfang or an imported one. mode=meshes: the one to write or record; mode=build: build its layout from the recorded meshes."),
         record: external_exports.record(external_exports.string(), external_exports.string()).optional().describe("mode=meshes: uploaded ids for mesh_asset keyed by part (body, lid, wall...), map (color, normal, roughness, metalness) or tile-<map>; files must be unchanged since written."),
         map_size: external_exports.number().int().optional().describe("mode=meshes write: PBR map size, a power of two 64-4096 (default 2048)."),
         report: external_exports.string().optional().describe("mode=meshes: a mesh-pipeline report JSON inside assets/meshes to import (QA'd like the generated assets).")
@@ -69988,14 +71912,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}Builder.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       const land2 = studioLanding(rootAbs, rel4, fmt === "luau" ? void 0 : "Workspace");
       return ok(`Wrote ${rel4} (${res.qa.partCount} parts, ${res.qa.issues.length} QA issue(s), ${fmt}).${land2.note}`, { file: rel4, ...land2.data, format: fmt, project_mode: p.mode, qa: res.qa, ...meshInfo });
     }
@@ -70099,14 +72023,14 @@ function registerTools(server, ctx) {
         );
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/client/${safeScreen}Builder.luau` : `src/gui/${safeScreen}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       let controllerRel;
       if (res.controller) {
         const ctrlOutRel = typeof a.controller_output === "string" && a.controller_output.trim() ? a.controller_output : `src/client/${safeScreen}Controller.client.luau`;
@@ -70211,14 +72135,14 @@ function registerTools(server, ctx) {
         });
       }
       const outRel = typeof a.output === "string" && a.output.trim() ? a.output : fmt === "luau" ? `src/shared/${safeName2}World.luau` : `src/workspace/${safeName2}.model.json`;
-      const out = resolve12(rootAbs, outRel);
+      const out2 = resolve12(rootAbs, outRel);
       const expectedExt = fmt === "luau" ? ".luau" : ".model.json";
-      if (!out.startsWith(rootAbs + sep10) || !out.endsWith(expectedExt)) {
+      if (!out2.startsWith(rootAbs + sep10) || !out2.endsWith(expectedExt)) {
         return fail(`output must be a ${expectedExt} path inside the project for format=${fmt}`);
       }
-      mkdirSync11(dirname8(out), { recursive: true });
-      writeFileSync12(out, luauCode ?? prettyJson(res.model));
-      const rel4 = relative8(rootAbs, out).split(sep10).join(posix8.sep);
+      mkdirSync11(dirname8(out2), { recursive: true });
+      writeFileSync12(out2, luauCode ?? prettyJson(res.model));
+      const rel4 = relative8(rootAbs, out2).split(sep10).join(posix8.sep);
       let terrainRel;
       if (res.terrainScript && (a.emit_terrain === true || typeof a.terrain_output === "string")) {
         const tOutRel = typeof a.terrain_output === "string" && a.terrain_output.trim() ? a.terrain_output : `src/server/${safeName2}Terrain.luau`;
@@ -70257,7 +72181,7 @@ function registerTools(server, ctx) {
   reg(
     "anim_build",
     {
-      description: "Build character animations like an engine animation toolset: 37 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
+      description: "Build character animations like an engine animation toolset: 38 procedural R15/R6 clips, 9 packs, custom keyframes with markers, AnimGraph state machine (blend spaces, directional strafes, crouch, swim, sit) driver, IK driver, 15-rule Anim QA. Dry run unless write=true; publishing ids stays manual.",
       inputSchema: animBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
@@ -70266,7 +72190,7 @@ function registerTools(server, ctx) {
   reg(
     "vfx_build",
     {
-      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 63 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 7 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
+      description: "Build Niagara-style VFX systems (particles, beams, trails, shells, lights, timeline, quality tiers): 87 presets from master to basic craft, 17 mutation-aura variants, ink variants, 12 generated particle and ribbon texture sheets, 9 generated meshes with spin, custom systems, bundles, VfxPlayer runtime with projectiles, 21-rule VFX QA, PNG preview frames to look at before Studio. Dry run unless write=true.",
       inputSchema: vfxBuildSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
@@ -70304,21 +72228,21 @@ var SERVER_INSTRUCTIONS = serverInstructions("ask");
 function leanSchema(node2) {
   if (Array.isArray(node2)) return node2.map(leanSchema);
   if (node2 === null || typeof node2 !== "object") return node2;
-  const out = {};
+  const out2 = {};
   for (const [k, v] of Object.entries(node2)) {
     if (k === "$schema") continue;
     if (k === "propertyNames" && JSON.stringify(v) === '{"type":"string"}') continue;
     if (k === "additionalProperties" && JSON.stringify(v) === "{}") continue;
     if (k === "maximum" && v === Number.MAX_SAFE_INTEGER || k === "minimum" && v === Number.MIN_SAFE_INTEGER) continue;
-    out[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
+    out2[k] = k === "properties" && v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([name, s]) => [name, leanSchema(s)])) : leanSchema(v);
   }
-  return out;
+  return out2;
 }
 function leanTool(t) {
   const { execution, ...rest } = t;
-  const out = { ...rest, inputSchema: leanSchema(t.inputSchema) };
-  if (execution !== void 0 && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out.execution = execution;
-  return out;
+  const out2 = { ...rest, inputSchema: leanSchema(t.inputSchema) };
+  if (execution !== void 0 && JSON.stringify(execution) !== '{"taskSupport":"forbidden"}') out2.execution = execution;
+  return out2;
 }
 function createServer(ctx = defaultContext()) {
   const server = new McpServer({ name: "rgblox", version: installedVersion() }, { instructions: serverInstructions(serverGuardMode(ctx.env)), capabilities: { tools: {} } });

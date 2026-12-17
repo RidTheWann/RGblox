@@ -12,11 +12,15 @@ import { cleanup, copyFixture, LUNE_PRELUDE, luneBin, parseResult, runLuneFiles,
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const entries = new Map<string, MeshAssetEntry>();
-/** A 64 px render of the asset with every file recorded under made-up ids. */
+/**
+ * A 64 px render of the asset with every file recorded under made-up ids. It stands for the asset written at its
+ * design size, so each part's texel density is scaled back to that size (64 px maps keep the tests fast).
+ */
 function recorded(name: HifiAssetName): MeshAssetEntry {
   let e = entries.get(name);
   if (!e) {
     e = renderHifiAsset(name, { mapSize: 64, preview: 32 }).entry;
+    for (const p of Object.values(e.parts)) p.texelDensity = (p.texelDensity * e.nominalMapSize) / e.mapSize;
     let id = 1000;
     for (const p of Object.values(e.parts)) { p.id = `rbxassetid://${id++}`; p.recordedSha = p.sha256; }
     for (const m of Object.values(e.maps)) { m.id = `rbxassetid://${id++}`; m.recordedSha = m.sha256; }
@@ -138,6 +142,16 @@ describe("mesh node (ADR-035)", () => {
         assert.deepEqual(codes(one({ mesh: "wolf/body", canCollide: true }), good), ["mesh-decorative-collision"]);
         pass(one({ mesh: "treasure-chest/body", canCollide: true }), "mesh-decorative-collision");
       },
+      "mesh-emissive-manual": () => {
+        // An emissive mask is recorded but not written: the SurfaceAppearance keeps the four maps (ADR-051).
+        const m = manifestOf(["af-vault-chest", recorded("af-vault-chest")]);
+        const r = compileModel3d(one({ mesh: "af-vault-chest/body" }), { meshes: m });
+        assert.deepEqual(r.qa.issues.map((i) => i.code), ["mesh-emissive-manual"]);
+        assert.match(r.qa.issues[0]!.message, /EmissiveMaskContent/);
+        const sa = meshParts(r.model)[0]!.children!.find((c) => c.className === "SurfaceAppearance")!;
+        assert.deepEqual(Object.keys(sa.properties!).sort(), ["ColorMap", "MetalnessMap", "NormalMap", "RoughnessMap"]);
+        pass(one({ mesh: "wolf/body" }), "mesh-emissive-manual");
+      },
     };
     assert.deepEqual(Object.keys(failing).sort(), [...MESH_QA_RULES].sort());
     for (const f of Object.values(failing)) f();
@@ -251,7 +265,7 @@ describe("model_build mode=meshes", () => {
     try {
       const call = toolCaller({ baseDir: dir, env: process.env, session: () => { throw new Error("no studio"); } });
       const dry = parseResult(await call("model_build", { mode: "meshes" }));
-      assert.match(dry.summary, /^Mesh assets: 3 generated \(0 written\)/);
+      assert.match(dry.summary, /^Mesh assets: 9 generated \(0 written\)/);
       assert.ok(!existsSync(join(dir, "assets/meshes")), "dry run writes nothing");
       const w = parseResult(await call("model_build", { mode: "meshes", mesh_asset: "treasure-chest", map_size: 64, write: true }));
       assert.match(w.summary, /^Wrote treasure-chest in assets\/meshes/);

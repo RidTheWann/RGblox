@@ -283,6 +283,7 @@ export const vfxBuildSchema = {
   view: z.enum(["game", "front", "side", "top"]).optional().describe("mode=preview: camera (default game: behind and above, as a player sees it)."),
   quality: z.enum(["low", "medium", "high"]).optional().describe("mode=preview: VfxPlayer quality tier (default high; low shows phones)."),
   ground: z.number().nullable().optional().describe("mode=preview: floor height in studs from the root (default -3, root at a HumanoidRootPart; 0 for effects played on the floor; null hides floor and scale figure)."),
+  figure: z.boolean().optional().describe("mode=preview: false hides the scale character."),
 };
 
 const VFX_USAGE = 'local VfxPlayer = require(ReplicatedStorage.Shared.RGblox.VfxPlayer); VfxPlayer.play("hit-spark", part, { scale = 1 })';
@@ -431,6 +432,7 @@ function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, 
     view: a.view as PreviewView | undefined,
     quality: a.quality as "low" | "medium" | "high" | undefined,
     ground: a.ground === null ? null : typeof a.ground === "number" ? a.ground : undefined,
+    reference: a.figure !== false,
     generated,
   });
   if (pending?.length) r.notes.unshift(`Not recorded yet, so shown (here and in Studio) with their built-in fallback: ${pending.join(", ")}. For the intended look: vfx_build mode=textures write=true, upload those sheets, record their ids, then preview again.`);
@@ -440,6 +442,8 @@ function previewResult(rootAbs: string, model: RojoModelNode, a: Record<string, 
     frames: r.frames,
     view: r.view,
     quality: r.quality,
+    ...(a.figure === false ? { figure: false } : {}),
+    ...(r.motion !== "none" ? { motion: r.motion } : {}),
     size: `${r.width}x${r.height}`,
     ...(qa ? { qa: { grade: qa.grade, peak: qa.estimatedPeakParticles, peak_low: qa.peakByQuality.low, issues: qa.issues.map((i) => i.code) } } : {}),
     ...(systems ? { systems } : {}),

@@ -14,6 +14,8 @@ import { which } from "../src/util/exec.ts";
 const scripts = join(dirname(fileURLToPath(import.meta.url)), "../../../plugins/rgblox/skills/mesh-pipeline/scripts");
 const script = join(scripts, "rgblox_mesh_pipeline.py");
 const python = which("python3");
+// The same Blender scripts/blender-review.mjs runs: RGBLOX_BLENDER when set, else the one on PATH.
+const blender = process.env.RGBLOX_BLENDER || which("blender");
 const run = (cmd: string, args: string[]): { code: number | null; stdout: string; stderr: string } => {
   const r = spawnSync(cmd, args, { encoding: "utf8", timeout: 600_000, maxBuffer: 1 << 26 });
   return { code: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? String(r.error ?? "") };
@@ -117,15 +119,15 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
     }
   });
 
-  it("runs end to end in headless Blender", { skip: which("blender") ? false : "blender not on PATH" }, () => {
+  it("runs end to end in headless Blender", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
     // Exercised only where Blender is installed: a cube exported by Blender itself goes through the whole pipeline.
     const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
     try {
       const src = join(out, "cube.obj");
       const make = `import bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_monkey_add()\nbpy.ops.object.modifier_add(type="SUBSURF")\nbpy.ops.object.modifier_apply(modifier="Subdivision")\n(bpy.ops.wm.obj_export if hasattr(bpy.ops.wm, "obj_export") else bpy.ops.export_scene.obj)(filepath=${JSON.stringify(src)})\n`;
       writeFileSync(join(out, "make.py"), make);
-      assert.equal(run("blender", ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
-      const r = run("blender", ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "monkey", "--class", "prop", "--height", "2", "--map-size", "256", "--out", out]);
+      assert.equal(run(blender!, ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
+      const r = run(blender!, ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "monkey", "--class", "prop", "--height", "2", "--map-size", "256", "--out", out]);
       assert.equal(r.code, 0, r.stderr || r.stdout);
       const report = JSON.parse(readFileSync(join(out, "monkey.report.json"), "utf8")) as MeshReport;
       const { entry } = importHifiReport(report, (rel) => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined));
@@ -137,7 +139,165 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
       assert.ok(entry.qa.issues.some((i) => i.code === "mesh-non-manifold"));
       // Suzanne carries no material, so its baked colour and roughness are one flat value: the look rules say so.
       assert.ok(entry.qa.issues.some((i) => i.code === "map-flat-color") && entry.qa.issues.some((i) => i.code === "map-flat-roughness"));
-      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|mesh-uv-padding|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("packs its atlas with the full padding, so a many-island multi-material part grades A", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
+    // A bevelled crate with two iron bands and a gold knob (three materials, about 8.8k triangles, many islands).
+    // Packed with Blender's default SCALED margin, islands landed closer than the 4 px QA checks (87 texels at 512 px,
+    // grade B); FRACTION keeps the margin a share of the whole map.
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
+    try {
+      const src = join(out, "crate.glb");
+      const make = String.raw`
+import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+def mat(name, color, metal, rough):
+    m = bpy.data.materials.new(name)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = color + (1,)
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    return m
+bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 1))
+b = bpy.context.object
+b.data.materials.append(mat("wood", (0.35, 0.2, 0.1), 0, 0.7))
+m = b.modifiers.new("B", "BEVEL"); m.width = 0.08; m.segments = 4
+bpy.ops.object.modifier_apply(modifier="B")
+m = b.modifiers.new("S", "SUBSURF"); m.levels = 2; m.subdivision_type = "SIMPLE"
+bpy.ops.object.modifier_apply(modifier="S")
+iron = mat("iron", (0.3, 0.3, 0.32), 1, 0.4)
+for z in (0.25, 1.75):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.42, minor_radius=0.08, major_segments=64, minor_segments=12, location=(0, 0, z))
+    bpy.context.object.data.materials.append(iron)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.2, location=(0, -1.05, 1))
+bpy.context.object.data.materials.append(mat("gold", (0.8, 0.6, 0.25), 1, 0.25))
+bpy.ops.export_scene.gltf(filepath=${JSON.stringify(src)}, export_format="GLB")
+`;
+      writeFileSync(join(out, "make.py"), make);
+      assert.equal(run(blender!, ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
+      const r = run(blender!, ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "crate", "--class", "prop", "--height", "2", "--map-size", "512", "--out", out]);
+      assert.equal(r.code, 0, r.stderr || r.stdout);
+      const report = JSON.parse(readFileSync(join(out, "crate.report.json"), "utf8")) as MeshReport;
+      const { entry } = importHifiReport(report, (rel) => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined));
+      assert.ok(!entry.qa.issues.some((i) => i.code === "mesh-uv-padding"), JSON.stringify(entry.qa.issues));
+      assert.equal(entry.qa.grade, "A", JSON.stringify(entry.qa.issues));
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("bakes each part's authored material, with no bleed where parts meet", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
+    // A bumpy red metal orb sunk into a blue painted plinth, joined into one part: the colour, metalness and
+    // roughness maps must carry each material (the first test's source has none), the normal map the bumps, and the
+    // orb's visible triangles must not bake the plinth's blue along the seam.
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
+    try {
+      const src = join(out, "orb.glb");
+      const make = String.raw`
+import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+def mat(name, color, metal, rough):
+    m = bpy.data.materials.new(name)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = color + (1,)
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    return m
+bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1, location=(0, 0, 1.2))
+s = bpy.context.object
+d = s.modifiers.new("D", "DISPLACE")
+d.texture = bpy.data.textures.new("n", "VORONOI")
+d.strength = 0.08
+bpy.ops.object.modifier_apply(modifier="D")
+s.data.materials.append(mat("metal", (0.8, 0.1, 0.05), 1.0, 0.25))
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.15))
+bpy.context.object.scale = (1.6, 1.6, 0.3)
+bpy.context.object.data.materials.append(mat("paint", (0.05, 0.15, 0.7), 0.0, 0.85))
+bpy.ops.export_scene.gltf(filepath=${JSON.stringify(src)}, export_format="GLB")
+`;
+      writeFileSync(join(out, "make.py"), make);
+      assert.equal(run(blender!, ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
+      const r = run(blender!, ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "orb", "--class", "prop", "--height", "3", "--map-size", "512", "--out", out]);
+      assert.equal(r.code, 0, r.stderr || r.stdout);
+      const report = JSON.parse(readFileSync(join(out, "orb.report.json"), "utf8")) as unknown as { pipeline: { scale: number } };
+      // Sample every exported triangle's maps at its UV centroid, sorted by where it sits (height is Y, as in the file;
+      // the plinth top is 0.3 source units up, scaled; triangles within 0.1 studs of it straddle the seam and are left out, as is the orb's cap sunk in the plinth: the plinth is its flat sides and
+      // bottom).
+      const check = String.raw`
+import bpy, json, sys
+d = sys.argv[sys.argv.index("--") + 1]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.wm.obj_import(filepath=d + "/orb/body.obj", forward_axis="NEGATIVE_Z", up_axis="Y")
+o = [x for x in bpy.context.scene.objects if x.type == "MESH"][0]
+maps = {}
+for k in ("color", "normal", "roughness", "metalness"):
+    img = bpy.data.images.load(d + "/orb/" + k + ".png")
+    maps[k] = (img.size[0], list(img.pixels))
+uv = o.data.uv_layers.active.data
+top = 0.3 * float(sys.argv[-1])  # the plinth top: 0.3 source units up from the base-centre pivot, scaled
+res = {"orb": [], "plinth": []}
+for p in o.data.polygons:
+    c = sum((o.data.vertices[v].co for v in p.vertices), o.data.vertices[0].co * 0) / 3
+    z = c.y  # this import keeps the file's Y up
+    plinth = z < top - 0.05 and max(abs(n) for n in p.normal) > 0.999  # its flat sides and bottom
+    if not plinth and z < top + 0.1:  # the seam, and the orb's cap sunk in the plinth
+        continue
+    u = sum(uv[i].uv.x for i in p.loop_indices) / 3
+    v = sum(uv[i].uv.y for i in p.loop_indices) / 3
+    row = {}
+    for k, (w, px) in maps.items():
+        i = (min(w - 1, int(v * w)) * w + min(w - 1, int(u * w))) * 4
+        row[k] = px[i:i + 3]
+    res["plinth" if plinth else "orb"].append(row)
+print("CHECK " + json.dumps(res))
+`;
+      writeFileSync(join(out, "check.py"), check);
+      const c = run(blender!, ["--background", "--factory-startup", "--python", join(out, "check.py"), "--", out, String(report.pipeline.scale)]);
+      const line = c.stdout.split("\n").find((l) => l.startsWith("CHECK "));
+      assert.ok(line, c.stderr || c.stdout);
+      type Row = Record<"color" | "normal" | "roughness" | "metalness", number[]>;
+      const res = JSON.parse(line.slice(6)) as { orb: Row[]; plinth: Row[] };
+      assert.ok(res.orb.length > 500 && res.plinth.length >= 4, `${res.orb.length} orb, ${res.plinth.length} plinth triangles`);
+      const share = (rows: Row[], f: (r: Row) => boolean): number => rows.filter(f).length / rows.length;
+      const red = (r: Row): boolean => r.color[0]! > 0.6 && r.color[2]! < 0.4;
+      const blue = (r: Row): boolean => r.color[2]! > 0.6 && r.color[0]! < 0.4;
+      assert.ok(share(res.orb, blue) < 0.01, `orb triangles baked with the plinth's blue: ${(share(res.orb, blue) * 100).toFixed(2)} %`);
+      assert.ok(share(res.orb, red) > 0.97, "the orb bakes red (sRGB, unlit: no lighting in the albedo)");
+      assert.ok(share(res.plinth, blue) > 0.9, "the plinth bakes blue");
+      assert.ok(share(res.orb, (r) => r.metalness[0]! > 0.9) > 0.97 && share(res.plinth, (r) => r.metalness[0]! < 0.1) > 0.9, "metalness per material");
+      assert.ok(share(res.orb, (r) => Math.abs(r.roughness[0]! - 0.25) < 0.05) > 0.97 && share(res.plinth, (r) => Math.abs(r.roughness[0]! - 0.85) < 0.05) > 0.9, "roughness per material");
+      // The bumps reach the normal map (tilted texels on the orb), the flat plinth stays flat.
+      const tilt = (r: Row): number => Math.hypot(r.normal[0]! - 0.5, r.normal[1]! - 0.5) * 2;
+      assert.ok(share(res.orb, (r) => tilt(r) > 0.08) > 0.3, "the orb's bumps are in the normal map");
+      assert.ok(share(res.plinth, (r) => tilt(r) < 0.05) > 0.9, "the plinth's normal map is flat");
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+  it("blender-review fills the sheet with a single view (no empty second column)", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-review-"));
+    try {
+      const m = newMesh("box");
+      chamferBox(m, xf([0, 0.5, 0]), [0.5, 0.5, 0.5], 0.1, "x");
+      writeFileSync(join(out, "box.obj"), meshToObj(m, "test"));
+      const png = join(out, "one.png");
+      const scene = {
+        out: png,
+        cell: 32,
+        samples: 1,
+        views: [[30, 20]],
+        objects: [{ file: join(out, "box.obj"), glow: { color: [1, 0.5, 0.2], strength: 2 }, instances: [{ r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 0] }] }],
+      };
+      writeFileSync(join(out, "scene.json"), JSON.stringify(scene));
+      const reviewPy = join(dirname(fileURLToPath(import.meta.url)), "../scripts/blender-review.py");
+      const r = run(blender!, ["--background", "--factory-startup", "--python", reviewPy, "--", join(out, "scene.json")]);
+      assert.equal(r.code, 0, r.stderr.slice(-2000));
+      const img = readPng(readFileSync(png));
+      assert.deepEqual([img.width, img.height], [32, 32]);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

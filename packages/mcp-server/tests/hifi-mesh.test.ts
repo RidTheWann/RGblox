@@ -26,6 +26,7 @@ import {
   xf,
   type Mesh,
   type V2,
+  type V3,
 } from "../src/core/hifi-mesh.ts";
 import {
   DUNGEON_TRIM,
@@ -73,6 +74,24 @@ describe("hifi mesh primitives", () => {
     prismMesh(m, xf([12, 0, 0]), l, 0.3, "e");
     unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
     assert.deepEqual(checkMesh(m, "prims.obj", { mapSize: 512, padding: 4 }), []);
+  });
+
+  it("builds a torus with a polygon profile as a closed band, flat across each side and wound outward", () => {
+    const m = newMesh("Band");
+    const band: V2[] = [[0.05, -0.1], [0.05, 0.1], [-0.05, 0.1], [-0.05, -0.1]];
+    torusMesh(m, xf([0, 0, 0], [90, 0, 0]), 1, 0, 24, 0, "d", { profile: band });
+    assert.equal(m.tris.length, 24 * band.length * 2);
+    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+    assert.deepEqual(checkMesh(m, "band.obj", { mapSize: 512, padding: 4 }), []);
+    // Flat sides: every triangle's vertex normals agree across the band (they turn only round the ring).
+    for (const t of m.tris) {
+      const [a, b, c] = t.map((i) => m.nrm[i]!);
+      const along = (p: V3, q: V3): number => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+      assert.ok(along(a!, b!) > 0.9 && along(a!, c!) > 0.9);
+    }
+    // The band lies in the XY plane (axis z after the 90-degree turn), 0.2 studs deep along that axis.
+    const z = m.pos.map((p) => p[2]);
+    assert.ok(Math.abs(Math.max(...z) - 0.1) < 1e-9 && Math.abs(Math.min(...z) + 0.1) < 1e-9);
   });
 
   it("unwraps inside 0..1 at the requested texel density and gives right-handed unit tangents", () => {
@@ -254,17 +273,32 @@ describe("generated hifi assets (ADR-035)", () => {
     for (const [k, v] of Object.entries(a.files)) assert.ok(Buffer.from(v).equals(Buffer.from(b.files[k]!)), k);
   });
 
+  it("measure texel density at the size the maps were written, not the design size", () => {
+    // A 512 px chest was reported at 102.9 px/stud (its 2048 px design figure) and graded A; a player sees about 25.7.
+    const { entry } = renderHifiAsset("treasure-chest", { mapSize: 512, preview: 64 });
+    assert.equal(entry.mapSize, 512);
+    assert.ok(Math.abs(entry.parts.body!.texelDensity - 25.7) < 0.5, String(entry.parts.body!.texelDensity));
+    const warn = entry.qa.issues.filter((i) => i.code === "mesh-texel-density");
+    assert.equal(warn.length, 2, JSON.stringify(entry.qa.issues));
+    assert.match(warn[0]!.message, /with maps at 512 px \(designed for 2048\)/);
+    assert.notEqual(entry.qa.grade, "A");
+  });
+
   it("meet the brief's budgets, scale and pivots, and grade A", () => {
     for (const name of HIFI_ASSET_NAMES) {
       const { entry, files } = render(name);
-      // Grade A at 128 px: at 64 px a normal map is too small to hold relief, which map-flat-normal rightly reports.
+      // Clean at 128 px but for texel density: at 64 px a normal map is too small to hold relief, which
+      // map-flat-normal rightly reports. Below the design size the density is honestly low (see the 512 px test).
       const at128 = renderHifiAsset(name, { mapSize: 128, preview: 64 }).entry.qa;
-      assert.equal(at128.grade, "A", `${name}: ${JSON.stringify(at128.issues)}`);
-      assert.deepEqual(entry.qa.issues.filter((i) => i.code !== "map-flat-normal"), [], name);
+      assert.deepEqual(at128.issues.filter((i) => i.code !== "mesh-texel-density"), [], name);
+      assert.deepEqual(entry.qa.issues.filter((i) => i.code !== "map-flat-normal" && i.code !== "mesh-texel-density"), [], name);
       const cls = MESH_CLASSES[entry.class];
       for (const [part, p] of Object.entries(entry.parts)) {
         assert.ok(p.triangles <= Math.min(20000, cls.maxTris), `${name}/${part} ${p.triangles}`);
-        assert.ok(Math.abs(p.texelDensity / cls.texel - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${p.texelDensity}`);
+        // At the design size (the 64 px density scaled up) each part meets its target: the class's, or the asset's own.
+        const design = (p.texelDensity * entry.nominalMapSize) / entry.mapSize;
+        assert.ok(Math.abs(design / entry.texelTarget - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${design}`);
+        if (name !== "af-aetherfang") assert.equal(entry.texelTarget, cls.texel, name);
         assert.ok(typeof files[p.obj] === "string" && Buffer.isBuffer(files[p.glb]));
       }
       for (const k of ["color", "normal", "roughness", "metalness"] as const) assert.equal(readPng(files[entry.maps[k].file] as Buffer, false).width, 64);

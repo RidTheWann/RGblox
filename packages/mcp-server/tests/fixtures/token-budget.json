@@ -1,12 +1,12 @@
 {
   "note": "Upper bounds for tests/token-budget.test.ts, written by scripts/token-bench.mjs --budget (ADR-036). Change only on purpose, with the reason in the commit.",
   "fixed": {
-    "tools": 27802,
+    "tools": 28392,
     "instructions": 350,
     "skill_descriptions": 16311,
     "agent_descriptions": 4996,
     "rules": 3659,
-    "total": 53118
+    "total": 53708
   },
   "tasks": {
     "push-with-delete": {
@@ -14,161 +14,161 @@
       "written_bytes": 34,
       "read_bytes": 1483,
       "image_tokens_estimate": 0,
-      "context_bytes": 215495
+      "context_bytes": 217855
     },
     "hud": {
       "calls": 2,
       "written_bytes": 89,
       "read_bytes": 1989,
       "image_tokens_estimate": 0,
-      "context_bytes": 162274
+      "context_bytes": 164044
     },
     "custom-gui": {
       "calls": 2,
       "written_bytes": 1769,
       "read_bytes": 3691,
       "image_tokens_estimate": 0,
-      "context_bytes": 167303
+      "context_bytes": 169073
     },
     "model": {
       "calls": 2,
       "written_bytes": 67,
       "read_bytes": 863,
       "image_tokens_estimate": 0,
-      "context_bytes": 160668
+      "context_bytes": 162438
     },
     "world": {
       "calls": 2,
       "written_bytes": 117,
       "read_bytes": 1417,
       "image_tokens_estimate": 0,
-      "context_bytes": 161758
+      "context_bytes": 163528
     },
     "animation": {
       "calls": 2,
       "written_bytes": 61,
       "read_bytes": 2200,
       "image_tokens_estimate": 0,
-      "context_bytes": 162567
+      "context_bytes": 164337
     },
     "effect": {
       "calls": 3,
       "written_bytes": 96,
       "read_bytes": 1912,
       "image_tokens_estimate": 445,
-      "context_bytes": 215997
+      "context_bytes": 218357
     },
     "design": {
       "calls": 3,
       "written_bytes": 257,
       "read_bytes": 2101,
       "image_tokens_estimate": 0,
-      "context_bytes": 216948
+      "context_bytes": 219308
     },
     "sound": {
       "calls": 2,
       "written_bytes": 39,
       "read_bytes": 3503,
       "image_tokens_estimate": 0,
-      "context_bytes": 164302
+      "context_bytes": 166072
     },
     "verify": {
       "calls": 1,
       "written_bytes": 2,
       "read_bytes": 573,
       "image_tokens_estimate": 0,
-      "context_bytes": 106811
+      "context_bytes": 107991
     },
     "inspect": {
       "calls": 2,
       "written_bytes": 56,
-      "read_bytes": 4428,
+      "read_bytes": 4379,
       "image_tokens_estimate": 0,
-      "context_bytes": 167807
+      "context_bytes": 169479
     },
     "skill-load": {
       "calls": 2,
       "written_bytes": 15,
       "read_bytes": 7344,
       "image_tokens_estimate": 0,
-      "context_bytes": 167740
+      "context_bytes": 169510
     },
     "compact-prompt": {
       "calls": 2,
       "written_bytes": 173,
       "read_bytes": 717,
       "image_tokens_estimate": 0,
-      "context_bytes": 160925
+      "context_bytes": 162695
     },
     "lane-ui-usual": {
       "calls": 4,
       "written_bytes": 122,
       "read_bytes": 13440,
       "image_tokens_estimate": 0,
-      "context_bytes": 308193
+      "context_bytes": 311143
     },
     "lane-ui-fast": {
       "calls": 2,
       "written_bytes": 72,
       "read_bytes": 6333,
       "image_tokens_estimate": 0,
-      "context_bytes": 170943
+      "context_bytes": 172713
     },
     "lane-3d-usual": {
       "calls": 4,
       "written_bytes": 113,
-      "read_bytes": 11092,
+      "read_bytes": 11784,
       "image_tokens_estimate": 0,
-      "context_bytes": 303000
+      "context_bytes": 308026
     },
     "lane-3d-fast": {
       "calls": 2,
       "written_bytes": 63,
       "read_bytes": 5638,
       "image_tokens_estimate": 0,
-      "context_bytes": 170239
+      "context_bytes": 172009
     },
     "lane-world-usual": {
       "calls": 4,
       "written_bytes": 254,
       "read_bytes": 9935,
       "image_tokens_estimate": 0,
-      "context_bytes": 298661
+      "context_bytes": 301611
     },
     "lane-world-fast": {
       "calls": 2,
       "written_bytes": 132,
       "read_bytes": 5932,
       "image_tokens_estimate": 0,
-      "context_bytes": 170602
+      "context_bytes": 172372
     },
     "lane-anim-usual": {
       "calls": 4,
       "written_bytes": 91,
-      "read_bytes": 14493,
+      "read_bytes": 14657,
       "image_tokens_estimate": 0,
-      "context_bytes": 310569
+      "context_bytes": 314011
     },
     "lane-anim-fast": {
       "calls": 2,
       "written_bytes": 53,
       "read_bytes": 6564,
       "image_tokens_estimate": 0,
-      "context_bytes": 171155
+      "context_bytes": 172925
     },
     "lane-fx-usual": {
       "calls": 5,
       "written_bytes": 129,
-      "read_bytes": 22495,
+      "read_bytes": 24304,
       "image_tokens_estimate": 356,
-      "context_bytes": 409969
+      "context_bytes": 420365
     },
     "lane-fx-fast": {
       "calls": 2,
       "written_bytes": 56,
       "read_bytes": 5991,
       "image_tokens_estimate": 0,
-      "context_bytes": 170585
+      "context_bytes": 172355
     }
   }
 }

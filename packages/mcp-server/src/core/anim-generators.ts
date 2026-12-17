@@ -33,6 +33,7 @@ export type GeneratorName =
   | "punch"
   | "combo-3"
   | "sword-slash"
+  | "sword-sweep"
   | "slap"
   | "throw"
   | "grab"
@@ -83,6 +84,7 @@ export const ANIM_GENERATORS: Record<GeneratorName, GeneratorMeta> = {
   punch: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Right cross from guard: coil, hip-driven strike, overshoot, recovery." },
   "combo-3": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit1", "Hit2", "Hit3"], description: "Jab, cross, uppercut with one marker per hit (montage sections)." },
   "sword-slash": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "One-handed overhead diagonal slash with trail markers for weapon VFX." },
+  "sword-sweep": { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["TrailOn", "Hit", "TrailOff"], description: "Continuous horizontal sword sweep from a coil (AF-VFX-01 timing): release, chest-height sweep, follow-through contact, recovery to a low guard." },
   slap: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Hit"], description: "Big open-hand wind-up and horizontal slap across the body." },
   throw: { category: "combat", loop: false, priority: "Action", layer: "full", markers: ["Release"], description: "Overhand throw with step, torso drive and release marker." },
   grab: { category: "interaction", loop: false, priority: "Action", layer: "full", markers: ["Grab"], description: "Lunge, two-hand reach (Grab marker), pull to chest; ends in hold." },
@@ -421,6 +423,27 @@ function swordSlash(t: StyleTiming): Pick<ClipSpec, "keyframes" | "markers"> {
       1.2,
     ).map((b, i) => (i === 0 ? { ...b, markers: ["TrailOn"] } : i === 2 ? { ...b, markers: ["TrailOff"] } : b)),
     { dur: t.r * 1.2, poses: ready, ease: t.settle, ground: true },
+  ]);
+}
+
+/**
+ * A continuous horizontal sweep, timed to the Kinetic Arc spec at the smooth style (other styles scale it): coil with
+ * the blade back across the body (0), release across the front arc (0.14, TrailOn), the main sweep at chest height
+ * (0.2), the follow-through contact with the arms extended to the far side (0.24, Hit; never a thrust), deceleration
+ * (0.3, TrailOff), and a low guard by 0.95. Torso and root keep turning the same way throughout.
+ */
+function swordSweep(t: StyleTiming): Pick<ClipSpec, "keyframes" | "markers"> {
+  const k = (t.a + t.s + t.f + t.r) / 0.84;
+  const ready = merge(RELAX, { "upperArm.R": rot(40, 0, 10), "lowerArm.R": rot(60), "hand.R": rot(-20), "upperArm.L": rot(30, 0, -12), "lowerArm.L": rot(40), chest: rot(0), root: { rot: [0, 0, 0], pos: [0, 0, 0] } }, pair("upperLeg", 6), pair("lowerLeg", -10));
+  const stance = { "upperLeg.L": rot(20), "lowerLeg.L": rot(-22), "upperLeg.R": rot(-8), "lowerLeg.R": rot(-16) };
+  return fromBeats([
+    { dur: 0, poses: merge(ready, stance, { chest: rot(4, 38), root: { rot: [0, 14, 0] }, head: rot(0, -24), "upperArm.R": rot(48, 0, -38), "lowerArm.R": rot(40), "hand.R": rot(-84), "upperArm.L": rot(42, 0, -38), "lowerArm.L": rot(80) }), ease: t.into, ground: true },
+    { dur: 0.14 * k, poses: merge(ready, stance, { chest: rot(0, 14), root: { rot: [0, 6, 0] }, head: rot(0, -10), "upperArm.R": rot(60, 0, -30), "lowerArm.R": rot(20), "hand.R": rot(-78), "upperArm.L": rot(40, 0, -30), "lowerArm.L": rot(60) }), ease: t.into, markers: ["TrailOn"], ground: true },
+    { dur: 0.06 * k, poses: merge(ready, stance, { chest: rot(-4, -24), root: { rot: [0, -10, 0] }, head: rot(-4, 10), "upperArm.R": rot(64, 0, 30), "lowerArm.R": rot(8), "hand.R": rot(-72), "upperArm.L": rot(34, 0, -36), "lowerArm.L": rot(40) }), ease: ["Linear", "In"], ground: true },
+    { dur: 0.04 * k, poses: merge(ready, stance, { chest: rot(-6, -48), root: { rot: [0, -18, 0] }, head: rot(-4, 20), "upperArm.R": rot(36, 0, 70), "lowerArm.R": rot(6), "hand.R": rot(-72), "upperArm.L": rot(30, 0, -48), "lowerArm.L": rot(24) }), ease: ["Linear", "In"], markers: ["Hit"], ground: true },
+    { dur: 0.06 * k, poses: merge(ready, stance, { chest: rot(-6, -56), root: { rot: [0, -21, 0] }, head: rot(-4, 22), "upperArm.R": rot(0, 0, 86), "lowerArm.R": rot(10), "hand.R": rot(-78), "upperArm.L": rot(28, 0, -50), "lowerArm.L": rot(26) }), ease: t.out, markers: ["TrailOff"], ground: true },
+    { dur: 0.25 * k, poses: merge(ready, stance, { chest: rot(-2, -30), root: { rot: [0, -12, 0] }, head: rot(-2, 14), "upperArm.R": rot(-20, 0, 78), "lowerArm.R": rot(30), "hand.R": rot(-84), "upperArm.L": rot(32, 0, -36), "lowerArm.L": rot(40) }), ease: t.settle, ground: true },
+    { dur: 0.4 * k, poses: merge(ready, pair("upperLeg", 14), pair("lowerLeg", -26), { chest: rot(8, -10), root: { rot: [0, -4, 0] }, "upperArm.R": rot(-4, 0, 2), "lowerArm.R": rot(45), "hand.R": rot(-84), "upperArm.L": rot(34, 0, -16), "lowerArm.L": rot(52) }), ease: t.recover, ground: true },
   ]);
 }
 
@@ -1030,6 +1053,7 @@ const IMPL: Record<GeneratorName, (t: StyleTiming) => RawClip> = {
   punch,
   "combo-3": combo3,
   "sword-slash": swordSlash,
+  "sword-sweep": swordSweep,
   slap,
   throw: throwClip,
   grab,

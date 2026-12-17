@@ -4,6 +4,129 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **AETHERFORGE Batch D** ([ADR-055](docs/adr/ADR-055-af-batch-d-props-and-greatsword.md)): four new generated PBR
+  mesh assets for `model_build mode="meshes"`, all grade A, in AF-MAT-01 materials:
+  - `af-weapon-pedestal` (AF-PRP-01E), a stepped pedestal whose saddle takes the greatsword;
+  - `af-crystal-cradle` (AF-PRP-01C), with a cyan PointLight;
+  - `af-astrolabe-relic` (AF-PRP-01B), three pinned ring MeshParts on one centre for a client-side gimbal;
+  - `af-aetherfang` (AF-WPN-01), the hero greatsword: blade, hilt and core, pivot on the grip, a 2K atlas at
+    204.8 px/stud.
+
+  Mesh code:
+  - `torusMesh` takes an optional polygon `profile` for flat machined bands.
+  - An asset can set its own texel target. `model_build`'s texel check now reads the manifest's `texelTarget`, which
+    is unchanged for every existing asset.
+  - Existing assets are byte-identical.
+- **AETHERFORGE sword slash library** ([ADR-054](docs/adr/ADR-054-af-sls-sword-slash-library.md)): twenty new slash
+  presets, AF-SLS-001 to 020, grade A, in three families:
+  - **Kinetic:** `razor-crescent`, `heavy-cleave`, `twin-cross`, `vertical-splitter`, `rising-uppercut`,
+    `spiral-slash`.
+  - **Energy:** `multi-crescent`, `prism-slash`, `helix-thrust`, `piercing-wave` (a loop for
+    `VfxPlayer.projectile`), `tri-ribbon`, `rift-slash`.
+  - **Elemental:** `flame-slash`, `frost-slash`, `thunder-slash`, `gale-shear` (the existing `wind-slash` is
+    unchanged), `void-slash`, `holy-slash`, `venom-lash`, `cosmic-slash`.
+
+  Each times the library's stage markers itself from t = 0 and keeps its essential layers on the low tier.
+  - **Preview fix:** contact sheets now draw a beam's tweened curve sizes as they were at each frame. Before, every
+    frame showed the last frame's bow, so `helix-thrust`'s corkscrew looked frozen.
+  - **Not yet checked:** none of this has been checked in Studio.
+
+- **AETHERFORGE premium dash and transformation aura** ([ADR-053](docs/adr/ADR-053-af-vfx-premium-dash-and-transformation-aura.md)):
+  - **`aether-dash`:** a new dash preset alongside `dash-trail`, which is unchanged. It has:
+    - an ignition flare;
+    - twin needle shoulder rails;
+    - a wake behind the torso;
+    - a rim pulse at peak speed;
+    - cyan shards and gold sparks streaming back;
+    - slate dust and a brake skid.
+
+    Its stages run at 0, 0.06, 0.12, 0.30 and 0.42 s.
+  - **`aether-transform`:** a new looping transformation aura that frames the character. It has a rune seal on the
+    ground, a sheath glow behind the body, flame plumes on the shoulder tops beside the head, two orbiting astrolabe
+    rings, lightning, and levitating shards and motes. Its stages run at 0, 0.45, 0.95, 1.45 and 2.1 s, and it then settles into a calm
+    combat-idle loop.
+  - **`orbit-ring`:** a new generated mesh (624 triangles), used by the transformation's seal and rings.
+  - **Low tier:** both presets keep their essential layers.
+  - **Snippets:** type-checked Luau snippets add the dash's two afterimages, and the transformation's held Highlight
+    sheath and field-of-view kick.
+  - **Not yet checked:** none of this has been checked in Studio.
+
+- **AETHERFORGE sword sweep, blade-contact hit and ultimate impact** ([ADR-052](docs/adr/ADR-052-af-vfx-sword-sweep-blade-hit-and-ultimate-impact.md)):
+  - **`sword-sweep`:** a new animation generator. It is a horizontal chest-height sweep with `TrailOn` at 0.14 s,
+    `Hit` at 0.24 s and `TrailOff` at 0.3 s, and the blade stays level through the swing.
+  - **`blade-hit`:** a new preset for the moment a sword connects. Its layers sit 2.8 studs up the blade.
+  - **Sword `Hit` marker:** sword graphs now play `blade-hit` on `RightGripAttachment`, not `hit-spark` on the hand,
+    which landed about 3 studs behind the contact.
+  - **`weapon-trail` `aether` variant:** cyan to sapphire with a violet wake and gold sparks; `sword-sweep` plays it.
+  - **`ultimate-impact`:** a new preset. A converging column charges for 0.35 s, then a white core detonates under a
+    vertical lance. A generated `dome` mesh and the ground rings race out at 0.42 s, with basalt and crystal debris
+    and gold sparks. The ground cracks cool to obsidian over 3.5 s, and smoke and embers follow at 0.8 s. A
+    VfxPlayer snippet shows how to place it on sloped ground with a raycast.
+  - **Not yet checked:** none of this has been checked in Studio.
+
+- **Blender review fills a one-view sheet**: `scripts/blender-review.py` laid a single view out on a two-column
+  sheet, leaving half the image black. The sheet now has at most as many columns as frames.
+
+- **AETHERFORGE material library, emissive masks and the vault chest** ([ADR-051](docs/adr/ADR-051-af-mat-01-materials-and-emissive-mask.md)):
+  - **AF-MAT-01:** the twelve materials M01 to M12, with the handoff's exact colours and metallic and roughness
+    ranges, baked procedurally with AO folded into the colour map.
+  - **Emissive mask:** the mesh baker writes an emissive mask (`emissive.png`, linear greyscale) when a material
+    emits; only M07, M09 and M11 do. The manifest gains `maps.emissive`, and `record` accepts it.
+  - **Map QA:** the greyscale check now covers the mask, and the new `map-emissive-spill` warns when more than a
+    quarter of the surface glows.
+  - **New assets:** `model_build mode=meshes` adds `af-material-board`, the twelve materials as lookdev tiles, and
+    `af-vault-chest`, the AF-PRP-01A Mechanical Vault Chest: a prop of 4.2 x 3.0 x 2.8 studs with a 1,552-triangle
+    body and a 1,048-triangle lid on its rear hinge. Both grade A.
+  - **Not written yet:** `model_build` does not set `EmissiveMaskContent`; the `mesh-emissive-manual` warning says
+    to set it in Studio.
+  - **Blender review:** `scripts/blender-review.mjs` previews the mask.
+  - **Unchanged:** existing assets bake byte-identically.
+
+- **Mesh pipeline atlas keeps its full padding**: the Blender pipeline packed UV islands with Blender's default
+  `SCALED` margin, which shrinks with the islands' scale, so many-island parts landed closer than the 4 px QA checks
+  and graded B (`mesh-uv-padding`; a three-material crate at 512 px had 87 such texels). It now packs with
+  `margin_method="FRACTION"` (falling back on Blender before 3.5) and that crate grades A. A Blender test guards it,
+  and the end-to-end test no longer ignores `mesh-uv-padding`.
+- **Texel density is measured at the map size actually written**: `model_build mode=meshes map_size=…` reported each
+  part's density and QA at the asset's design size, so a chest written at 512 px claimed 102.9 px/stud and grade A
+  where a player sees about 25.7. The manifest's `texelDensity` and the `mesh-texel-density` rule now use the written
+  size, and the warning names both sizes. Grades fall for assets written below their design size; at the default size
+  nothing changes.
+- **VFX previews show trails, and the scale character is optional**
+  ([ADR-049](docs/adr/ADR-049-vfx-preview-motion-and-dash-trail.md)): a still root lays no Trail, so trail effects
+  previewed as empty frames. The preview now moves the root while it plays: a trail held at one end (a weapon blade)
+  swings, a trail centred on the root (a dash, projectile or exhaust) travels forward with the camera following
+  (`motion` in the result). Trails with `FaceCamera` off are drawn as the surface their attachments swept, so a
+  swing seen edge-on is a line, as in Roblox. `vfx_build mode=preview figure=false` hides the 5-stud scale character
+  (the floor stays); the default is unchanged.
+- **`dash-trail` keeps the character visible**: its 3-stud, near-opaque white streak covered the dashing character in
+  the player camera. The streak is now body-high, see-through, cools from white to the palette's blue and uses the
+  `swoosh` sheet once recorded; two thin shoulder rails (`RailL`, `RailR`) lay the direction. Emitter names and the
+  API are kept; grade A (refined further below).
+- **VFX visual acceptance** ([ADR-050](docs/adr/ADR-050-vfx-acceptance-sphere-emission-and-grip-trail.md)):
+  `weapon-trail`, `dash-trail`, `charge-up` and `burn` were reworked through independent critic reviews of their
+  preview frames. Their names and API are kept and all grade A.
+  - `weapon-trail`: a crescent band with a white edge, a cyan body and a deep-blue tail; an edge line that outlives
+    the body; a lingering halo; sparks thrown with the swing; and a spark spray and glint at TrailOn.
+  - `dash-trail`: a see-through ribbon swept behind the back that outlives the air ring, tapering blue rails, an air
+    ring across the dash with an echo, and warm dust.
+  - `charge-up`: converging streaks and a white core in a halo that stays steady on the low tier, a flare as each
+    beat lands, and a quicker heartbeat when held past 1.5 s.
+  - `burn`: one mass of broad-based tongues that wraps the body, red-dark tips, dark smoke above, and an ignition
+    burst as the status lands.
+- **Preview matches Roblox for sphere emitters and inherited velocity**: sphere-shaped emitters now emit along the
+  surface normal, as in Roblox, so gathers converge and bursts spread. `VelocityInheritance` now carries the root's
+  swing or travel. Previews of the ten sphere-emitter presets change.
+- **The sword trail follows the grip**: `anim_build` graphs with `sword-slash` map `TrailOn` to
+  `weapon-trail@RightGripAttachment`. On the hand, the trail's blade ran up the forearm. The marker timing (TrailOn
+  at the end of the wind-up, Hit at contact, TrailOff after the follow-through) is unchanged.
+- **Blender for cloud and local setups**: `scripts/setup-blender.sh` installs the tested Blender 5.3.1 (official
+  build, sha256-checked) under `/opt` and links it as `blender`; idempotent, about 22 s fresh. The Blender tests also
+  honour `RGBLOX_BLENDER`, and a new end-to-end test proves the mesh pipeline bakes each part's authored colour,
+  metalness, roughness and normal detail without bleeding across a seam.
+
 ## 0.7.0 (2026-12-14)
 
 - **One icon finish, `pack`, and a white `play`** ([ADR-047](docs/adr/ADR-047-pack-is-the-only-icon-finish.md)):

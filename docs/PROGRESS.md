@@ -237,6 +237,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Contact sheets and a Chromium review of the GLBs (`scripts/mesh-review.mjs`) looked at
 - [ ] PBR meshes and moods checked in Studio (VERIFY step 25)
 - [ ] `mesh-pipeline` evals run with `claude plugin eval`
+- [x] AF-MAT-01 twelve-material library and the optional emissive mask (baker, manifest `maps.emissive`, `record`,
+  `map-emissive-spill`, `mesh-emissive-manual`), `af-material-board` and the AF-PRP-01A `af-vault-chest`, both grade
+  A; existing assets byte-identical; Cycles renders with the real maps and mask looked at (ADR-051,
+  `tests/af-materials.test.ts`)
+- [ ] AETHERFORGE materials, the vault chest and its emissive mask checked in Studio (VERIFY step 25.8)
+- [ ] Emissive bake in the Blender `mesh-pipeline` script; `EmissiveMaskContent` written by `model_build` once verified
 
 ## Phase 17: token budget, measured savings (ADR-036)
 
@@ -280,6 +286,18 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `art-director` agent (read-only, rubric, PASS / REVISE / REJECT); replaced by the critics and judge of Phase 22
 - [x] Blender lookdev review scripts; Blender end-to-end mesh-pipeline test runs where Blender is installed
 - [ ] Studio look of the reworked wolf, chest metal, templates and VFX presets (VERIFY steps 14 and 25)
+- [x] AETHERFORGE Batch B: `sword-sweep`, `blade-hit` on the blade, `weapon-trail:aether`, `ultimate-impact` and the
+  `dome` mesh, grade A, external rubric reviews PASS (ADR-052, `tests/af-vfx.test.ts`)
+- [ ] AETHERFORGE Batch B checked in Studio (VERIFY steps 14.22 to 14.24)
+- [x] AETHERFORGE Batch C: `aether-dash`, `aether-transform`, the `orbit-ring` mesh and the afterimage and held-sheath
+  snippets, grade A, external rubric reviews PASS (ADR-053, `tests/af-vfx.test.ts`)
+- [ ] AETHERFORGE Batch C checked in Studio (VERIFY steps 14.25 and 14.26)
+- [x] AETHERFORGE sword slash library: twenty presets AF-SLS-001 to 020, grade A, and the preview's per-frame curve
+  sizes (ADR-054, `tests/af-slash.test.ts`, `tests/motion.test.ts`)
+- [ ] AETHERFORGE sword slash library checked in Studio (VERIFY step 14.27)
+- [x] AETHERFORGE Batch D: `af-weapon-pedestal`, `af-crystal-cradle`, `af-astrolabe-relic` and `af-aetherfang`, grade
+  A, Blender renders looked at; external rubric reviews REVISE after round 2 (ADR-055, `tests/af-props.test.ts`)
+- [ ] AETHERFORGE Batch D checked in Studio (VERIFY step 25.9)
 
 ## Phase 21: generated meshes tested in Blender (ADR-040)
 
@@ -535,3 +553,37 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   manifest say `0.7.0`, the Claude Code manifest `0.7.0+<hash>`; `CHANGELOG.md` lists ADR-043 to ADR-048. Headless
   proof re-recorded. Tag and GitHub release follow the merge, with the owner's approval; the release workflow
   (ADR-046) writes the notes.
+- 2026-12-17: Blender 5.3.1 in the cloud (`scripts/setup-blender.sh`, sha256-checked, 22 s fresh) and an RGblox cloud
+  environment whose setup script installs it with the Luau toolchain; the Blender tests honour `RGBLOX_BLENDER`, and a
+  new end-to-end test bakes a two-material source. VFX preview (ADR-049): trails drawn moving and as swept surfaces,
+  `figure=false` hides the scale character, `dash-trail` keeps the character visible. Studio look: VERIFY step 14.20.
+- 2026-12-17: VFX visual acceptance (ADR-050). The preview now emits sphere particles along the surface normal and
+  applies `VelocityInheritance`. `weapon-trail`, `dash-trail`, `charge-up` and `burn` were reworked through
+  independent critic rounds and all grade A. `sword-slash` graphs put the trail on `RightGripAttachment`. A fresh
+  session on the RGblox cloud environment confirmed Blender 5.3.1, bpy and Cycles CPU, both variables set and their
+  paths present, the five Luau tools, `blender-review --vfx all` (28 views, 5.7 s), the mesh tests (4/4) and an
+  idempotent setup (0.58 s). Next 3D phase: `docs/superpowers/plans/2026-12-17-3d-modeling-next-phase.md`. Studio
+  look: VERIFY steps 14.20 and 14.21.
+- 2026-12-17: AETHERFORGE Batch B (ADR-052). `sword-sweep` (38 generators), `blade-hit` and the sword `Hit` marker on
+  the blade, the `weapon-trail` `aether` variant, `ultimate-impact` and the `dome` mesh (65 presets, 8 meshes); all
+  grade A, `tests/af-vfx.test.ts`. Two rounds of external critics using the `vfx-critic` rubric on offline frames:
+  every preset PASS in round 2, `ultimate-impact` borderline (1.50). Studio look: VERIFY steps 14.22 to 14.24.
+- 2026-12-17: AETHERFORGE Batch C (ADR-053). `aether-dash` (premium dash beside an unchanged `dash-trail`) and
+  `aether-transform` (looping transformation aura), the `orbit-ring` mesh (67 presets, 9 meshes), and type-checked
+  snippets for two afterimages, a held Highlight sheath and an FOV kick; all grade A, `tests/af-vfx.test.ts`. Two
+  rounds of external critics using the `vfx-critic` rubric on offline frames: both PASS (1.83 and 1.67); round 1 moved
+  the plumes off the head. Studio look: VERIFY steps 14.25 and 14.26.
+- 2026-12-17: AETHERFORGE sword slash library (ADR-054). Twenty slash presets, AF-SLS-001 to 020 (87 presets), on one
+  shared swing-ribbon builder; all grade A, `tests/af-slash.test.ts`. The preview now snapshots tweened beam curve
+  sizes per frame (regression test in `tests/motion.test.ts`). External critics using the `vfx-critic` rubric on
+  offline frames: 15 of 20 PASS in round 1; of the five REVISE, four PASS in round 2 and `void-slash` stayed REVISE
+  (1.33), changed afterwards and not re-reviewed. Studio look: VERIFY step 14.27.
+- 2026-12-17: AETHERFORGE Batch D (ADR-055). Four generated mesh assets (nine in all), grade A at their design map
+  sizes, `tests/af-props.test.ts`. They use a new band profile on `torusMesh` and a per-asset texel target (the sword,
+  2K at 204.8 px/stud; the brief's 256 needs mirrored UVs). Blender 5.3.1 renders looked at after each round
+  (`docs/evidence/2026-12-17-blender-review-af-*.png`). External critics using the `model-critic` rubric:
+  - round 1: three REVISE and the relic REJECT;
+  - round 2: all four REVISE (1.14 to 1.57);
+  - round-2 fixes applied, not re-reviewed.
+
+  Studio: VERIFY step 25.9.

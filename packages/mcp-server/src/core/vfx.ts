@@ -180,6 +180,7 @@ export interface VfxSystemSpec {
 
 export type VfxPresetName =
   | "hit-spark"
+  | "blade-hit"
   | "slap-impact"
   | "slash-arc"
   | "cross-slash"
@@ -187,6 +188,7 @@ export type VfxPresetName =
   | "ground-eruption"
   | "star-burst"
   | "explosion"
+  | "ultimate-impact"
   | "muzzle-flash"
   | "magic-aura"
   | "heal-pulse"
@@ -208,6 +210,7 @@ export type VfxPresetName =
   | "confetti"
   | "mutation-aura"
   | "power-aura"
+  | "aether-transform"
   | "swirl"
   | "lightning-tornado"
   | "crescent-wave"
@@ -216,6 +219,7 @@ export type VfxPresetName =
   | "streak-slash"
   | "ground-vortex"
   | "dash-trail"
+  | "aether-dash"
   | "footstep-dust"
   | "weapon-trail"
   | "charge-up"
@@ -234,6 +238,26 @@ export type VfxPresetName =
   | "shield-break"
   | "revive"
   | "wind-slash"
+  | "razor-crescent"
+  | "heavy-cleave"
+  | "twin-cross"
+  | "vertical-splitter"
+  | "rising-uppercut"
+  | "spiral-slash"
+  | "multi-crescent"
+  | "prism-slash"
+  | "helix-thrust"
+  | "piercing-wave"
+  | "tri-ribbon"
+  | "rift-slash"
+  | "flame-slash"
+  | "frost-slash"
+  | "thunder-slash"
+  | "gale-shear"
+  | "void-slash"
+  | "holy-slash"
+  | "venom-lash"
+  | "cosmic-slash"
   | "slime-splat"
   | "pickup-sparkle"
   | "smoke-trail"
@@ -632,7 +656,110 @@ const GLINTS = (name: string, burst: number, size: number, over: Partial<Emitter
   ...over,
 });
 
-const AURA_BASE = (rate: number): EmitterSpec[] => [
+// AETHERFORGE accents shared by the sword slash library: aged gold, gunmetal silver, unlit ground dust.
+const AF_GOLD = "#d4b26f";
+const AF_SILVER = "#9ea4ac";
+
+/** Unlit ground dust for the slash library: puffs that billow out, take the scene's light and fade. */
+const DUST_PUFF = (name: string, burst: number, offset: Vec3, over: Partial<EmitterSpec> = {}): EmitterSpec => ({
+  name,
+  generated: "smoke-puff",
+  burst,
+  rate: 0,
+  offset,
+  direction: "Top",
+  lifetime: [0.5, 0.8],
+  speed: [6, 11],
+  spread: [80, 80],
+  drag: 3,
+  size: [
+    [0, 1.2],
+    [0.35, 2.8],
+    [1, 3.8],
+  ],
+  transparency: [
+    [0, 1],
+    [0.12, 0.4],
+    [1, 1],
+  ],
+  rotation: [0, 360],
+  rotSpeed: [-40, 40],
+  acceleration: [0, 1.5, 0],
+  color: [
+    [0, "#8a8478"],
+    [1, "#4a463f"],
+  ],
+  texture: "smoke",
+  lightEmission: 0,
+  lightInfluence: 1,
+  zOffset: -0.6,
+  ...over,
+});
+
+/** Slash arc options (the AF-SLS sword slash library, ADR-054). */
+interface SlashArcOpts {
+  from: Vec3;
+  to: Vec3;
+  curve: [number, number];
+  bend?: "forward" | "up";
+  /** When the arc appears; 0 means it is on from the start. */
+  t0?: number;
+  /** Seconds the full arc holds before it thins. */
+  hold?: number;
+  /** Stretches the thinning (1 = cross-slash's 0.16/0.26 s body, 0.1/0.14 s core). */
+  fade?: number;
+  width?: [number, number];
+  /** Core width, or null for an arc with no hot core. */
+  core?: [number, number] | null;
+  color?: Gradient;
+  coreColor?: Gradient;
+  transparency?: Curve;
+  lightEmission?: number;
+  lightInfluence?: number;
+  /** Body sheet; null keeps the body a plain ribbon. */
+  generated?: GenTextureName | null;
+}
+
+/**
+ * One slash arc: a textured body beam (the swoosh sheet once recorded) around a thin hot core, both bowed by `curve`
+ * about `bend`, switched on at `t0` and thinned tail-first, core before body, so the cut reads as a swing and leaves
+ * no sliver behind. `from` is where the swing starts (the tail), `to` where it ends (the head). cross-slash's blades
+ * are the same pattern with the defaults.
+ */
+const SLASH_ARC = (name: string, o: SlashArcOpts): { emitters: EmitterSpec[]; timeline: TimelineEvent[] } => {
+  const r3 = (n: number): number => Math.round(n * 1000) / 1000;
+  const t0 = o.t0 ?? 0;
+  const hold = o.hold ?? 0;
+  const f = o.fade ?? 1;
+  const shape = { type: "beam" as const, from: o.from, to: o.to, curve: o.curve, ...(o.bend ? { bend: o.bend } : {}), segments: 24, faceCamera: true, enabled: t0 === 0 };
+  const thin = (target: string, at: number, d0: number, d1: number, off: number): TimelineEvent[] => [
+    ...(t0 > 0 ? [{ t: r3(t0), type: "enable" as const, target }] : []),
+    { t: r3(at), type: "tween", target, prop: "Width0", to: 0, duration: r3(d0 * f), easing: "Quad", direction: "In" },
+    { t: r3(at), type: "tween", target, prop: "Width1", to: 0, duration: r3(d1 * f), easing: "Quad", direction: "In" },
+    { t: r3(at + d1 * f + off), type: "disable", target },
+  ];
+  const generated = o.generated === null ? {} : { generated: o.generated ?? ("swoosh" as const) };
+  const emitters: EmitterSpec[] = [
+    {
+      name,
+      ...shape,
+      ...generated,
+      width: o.width ?? [0.6, 2.4],
+      transparency: o.transparency ?? [[0, 1], [0.35, 0.1], [0.9, 0.05], [1, 0.6]],
+      color: o.color ?? [[0, "secondary"], [0.55, "primary"], [1, "accent"]],
+      lightEmission: o.lightEmission ?? 1,
+      ...(o.lightInfluence !== undefined ? { lightInfluence: o.lightInfluence } : {}),
+    },
+  ];
+  const timeline = thin(name, t0 + 0.07 + hold, 0.16, 0.26, 0.03);
+  if (o.core !== null) {
+    emitters.push({ name: `${name}Core`, ...shape, width: o.core ?? [0.04, 0.45], transparency: [[0, 1], [0.5, 0], [0.92, 0.1], [1, 1]], color: o.coreColor ?? "accent", lightEmission: 1 });
+    timeline.push(...thin(`${name}Core`, t0 + 0.04 + hold, 0.1, 0.14, 0.02));
+  }
+  return { emitters, timeline };
+};
+
+const AURA_BASE =(rate: number): EmitterSpec[] => [
   {
     name: "Aura",
     rate,
@@ -707,6 +834,42 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 },
     ],
   },
+  "blade-hit": (() => {
+    // AF-VFX-01 contact (ADR-052): played at the Hit marker on RightGripAttachment, whose +Y runs along a held blade
+    // (as weapon-trail's), so every layer sits on the blade at the contact tangent, not at the fist about 3 studs
+    // back. Stage 4 (0): a white-cyan star, crystal shards and gold sparks; stage 5 (+0.06): the arc fractures into
+    // drifting shards with dark-violet smoke; stage 6 (+0.31 to +0.71): dying gold motes rise around the tip.
+    const tip: Vec3 = [0, 2.8, 0];
+    return {
+      family: "combat",
+      description: "Blade contact (AF-VFX-01): a white-cyan four-point star and flash, angular crystal shards and gold needle sparks at the blade's contact point, a camera-facing ring, then the arc fracturing into drifting shards with dark-violet smoke wisps and gold motes rising as it decays. Play it on RightGripAttachment at the Hit marker: it sits 2.8 studs along the grip's +Y, on the blade, not at the fist.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.2,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        { ...FLASH("Flash", [[0, "accent"], [0.35, "primary"], [1, "secondary"]], 3.2, 0.1), offset: tip },
+        GLINTS("Star", 1, 3.6, { offset: tip, speed: [0, 0], lifetime: [0.12, 0.16], rotSpeed: [0, 0], zOffset: 0.6 }),
+        { ...RING("Ring", "primary", 0.4, 3.8, 0.18, false), offset: tip },
+        { name: "Shards", generated: "shard", burst: 10, rate: 0, offset: tip, lifetime: [0.3, 0.5], speed: [8, 14], spread: [180, 180], drag: 4, size: [[0, 0.7], [0.5, 0.5], [1, 0.2]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        STREAKS("Sparks", 12, [22, 34], { offset: tip, lifetime: [0.15, 0.3], size: [[0, 0.42], [1, 0]], squash: [[0, -2.4], [1, -0.6]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        { name: "Fracture", generated: "shard", burst: 10, rate: 0, offset: [0, 2.1, 0], lifetime: [0.5, 0.8], speed: [1.5, 4], spread: [180, 180], drag: 2, size: [[0, 0.55], [0.6, 0.4], [1, 0]], rotation: [0, 360], rotSpeed: [-120, 120], color: [[0, "accent"], [0.15, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        { name: "Wisps", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, 2.4, 0], lifetime: [0.5, 0.8], speed: [1, 2.5], spread: [180, 180], drag: 2, size: [[0, 0.8], [1, 2.2]], transparency: [[0, 1], [0.2, 0.45], [1, 1]], rotation: [0, 360], color: "#4a2f7a", texture: "smoke", lightEmission: 0.15, lightInfluence: 0.3, zOffset: -0.5 },
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: tip, lifetime: [0.6, 0.9], speed: [0.5, 1.5], spread: [180, 180], drag: 2, acceleration: [0, 2.5, 0], size: [[0, 0], [0.25, 0.24], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: tip }],
+      timeline: [
+        { t: 0, type: "sound", cue: "hit-heavy", volume: 0.8 },
+        ...burstAll(["Flash", "Star", "Ring", "Shards", "Sparks"]),
+        { t: 0, type: "flash", target: "Pop", brightness: 3, duration: 0.15 },
+        { t: 0, type: "shake", magnitude: 0.3, duration: 0.15, frequency: 22, minQuality: "medium" },
+        { t: 0.06, type: "burst", target: "Fracture" },
+        { t: 0.06, type: "burst", target: "Wisps" },
+        { t: 0.31, type: "burst", target: "Motes" },
+        { t: 0.45, type: "burst", target: "Motes", count: 4 },
+      ],
+    } satisfies PresetDef;
+  })(),
   "slap-impact": {
     family: "combat",
     description: "Cartoon slap: a flash, anime impact lines shooting out, a star burst with a smaller echo, a white ring, pink puffs a beat later, a light pop and a small camera shake.",
@@ -990,6 +1153,84 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0, type: "shake", magnitude: 1.2, duration: 0.5, frequency: 16 },
     ],
   },
+  "ultimate-impact": (() => {
+    // AF-VFX-02 Ultimate Impact (ADR-052), timed to its markers: UltChargeStart 0 (L1), UltImpact 0.35 (L2, L7, the
+    // light and shake), UltShockwavePeak 0.42 (L3 to L6), UltDissipate 0.8 (L8). Play it once at the impact point on
+    // the ground, at a CFrame whose up is the floor normal (a client raycast): the crater and rings lie in its XZ plane.
+    const hit = 0.35;
+    const peak = 0.42;
+    const core: Vec3 = [0, 1.5, 0];
+    return {
+      family: "combat",
+      description: "Ultimate impact (about 3.9 s), eight layers: a violet-to-cyan implosion column narrowing onto the ground for 0.35 s, then the column flaring into a vertical light lance over a white-cyan detonation core, light and shake; at 0.42 s the core grows into a sapphire-violet shock dome while a flat cyan ground ring (with an echo) and an 18-degree violet ring race out, basalt chunks and cyan crystal shards launched in a cone, restrained gold needle sparks; a star of glowing ground cracks that holds for 2 s and cools to obsidian; from 0.8 s dark ground-rolling smoke and rising gold embers. Play it on the ground (at a raycast CFrame on slopes). The dome and tilted ring are generated meshes: until their OBJ files are recorded the build keeps the particles only.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 3.9,
+      size: [12, 12, 12],
+      cullDistance: 800,
+      // Low tier halves the debris, sparks and smoke; single bursts (core, primary ring, crater) never drop below one.
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        // L1 implosion column: a vertical beam narrowing from 6 to 0.4 studs, and energy streaks drawn in from 6 studs out.
+        { name: "Column", type: "beam", from: [0, 16, 0], to: [0, 0.2, 0], width: [6, 6], segments: 2, transparency: [[0, 1], [0.3, 0.25], [0.7, 0.1], [1, 1]], color: [[0, "#8b2ef5"], [0.45, "#8b2ef5"], [0.75, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+        { name: "Inflow", generated: "dot", rate: 110, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", offset: [0, 5, 0], lifetime: [0.24, 0.25], speed: [24, 24], size: [[0, 0.9], [1, 0.15]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "#8b2ef5"], [0.6, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1, enabled: true },
+        // L2 detonation core: a white flash from 0.5 to 9 studs in 0.18 s that keeps growing into the dome's glow
+        // (cyan, sapphire, then violet to 26 studs), so the dome reads even before its mesh is recorded. The column's
+        // beam flares into the vertical lance (timeline).
+        { ...FLASH("Core", [[0, "accent"], [0.3, "accent"], [0.45, "primary"], [0.7, "#2456e0"], [1, "#8b2ef5"]], 9, 0.5), lifetime: [0.5, 0.5], offset: core, size: [[0, 0.5], [0.12, 6], [0.36, 9], [0.6, 18], [1, 26]], transparency: [[0, 0], [0.36, 0.1], [0.6, 0.45], [1, 1]] },
+        // L3 shock dome: a generated hemisphere mesh, over the core's growing glow.
+        { name: "Dome", type: "mesh", mesh: "dome", meshSize: [2, 2, 2], color: "#3d4be8", brightness: 1.4, transparency: 1 },
+        // L4 shock rings: the primary flat ring skimming the ground, and an 18-degree tilted counter-ring.
+        { ...RING("Ring", "accent", 3, 34, 0.48), offset: [0, 0.15, 0], color: [[0, "accent"], [0.15, "primary"], [0.5, "#2456e0"], [1, "secondary"]], transparency: [[0, 0], [0.4, 0.2], [1, 1]] },
+        { name: "Tilt", type: "mesh", mesh: "shock-ring", angles: [18, 0, 0], offset: [0, 1, 0], meshSize: [3, 0.6, 3], color: "#8b2ef5", brightness: 2, transparency: 1 },
+        // L5 debris: dark basalt chunks and cyan crystal shards launched in a cone, falling hard.
+        { name: "Basalt", generated: "shard", burst: 14, rate: 0, offset: [0, 0.5, 0], direction: "Top", lifetime: [0.65, 1.1], speed: [22, 36], spread: [40, 40], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.8], [0.6, 1.2], [1, 0.3]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#3a4a66"], [0.25, "#232a36"], [1, "#161a22"]], texture: "ember", lightEmission: 0, lightInfluence: 1 },
+        { name: "Crystals", generated: "shard", burst: 12, rate: 0, offset: [0, 0.6, 0], direction: "Top", lifetime: [0.65, 1], speed: [25, 40], spread: [45, 45], acceleration: [0, -55, 0], drag: 1.5, size: [[0, 1.6], [0.6, 1.1], [1, 0.4]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+        // L6 restrained gold needle sparks cutting through the dome.
+        STREAKS("Sparks", 18, [55, 85], { offset: core, lifetime: [0.35, 0.65], size: [[0, 0.9], [0.5, 0.5], [1, 0.05]], squash: [[0, -2], [1, -1]], color: [[0, "#fff6d6"], [1, "#d4b26f"]], drag: 5 }),
+        // L7 runic crater: seven jagged cyan cracks flat on the ground at random angles, popping in over 0.06 s, holding 2 s and cooling
+        // through sapphire to obsidian as they fade over 1.4 s.
+        { name: "Cracks", generated: "bolt", burst: 7, rate: 0, offset: [0, 0.08, 0], direction: "Top", lifetime: [3.5, 3.5], speed: [0.01, 0.01], size: 20, rotation: [0, 360], orientation: "VelocityPerpendicular", transparency: [[0, 1], [0.017, 0.05], [0.6, 0.15], [1, 1]], color: [[0, "accent"], [0.05, "primary"], [0.3, "#2456e0"], [0.6, "#2a1a5c"], [1, "#0b0e11"]], texture: "spark", lightEmission: 1, zOffset: 0.1 },
+        // L8 dark smoke rolling low along the ground, and gold embers drifting up.
+        { name: "Smoke", generated: "smoke-puff", burst: 14, rate: 0, offset: [0, 0.8, 0], direction: "Top", lifetime: [1.2, 2.4], speed: [7, 13], spread: [82, 82], drag: 3.5, acceleration: [0, 1, 0], size: [[0, 4], [0.4, 9], [1, 11.5]], transparency: [[0, 1], [0.1, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#0e1117"], [1, "#2a213f"]], texture: "smoke-dense", lightEmission: 0, lightInfluence: 0.6, zOffset: -1 },
+        { name: "Embers", generated: "dot", burst: 24, rate: 0, offset: [0, 1, 0], lifetime: [1.2, 2], speed: [2, 7], spread: [70, 70], direction: "Top", drag: 1.2, acceleration: [0, 3, 0], size: [[0, 0.45], [0.6, 0.3], [1, 0]], color: "#d4b26f", texture: "spark", lightEmission: 1 },
+      ],
+      lights: [{ name: "Blast", color: "primary", brightness: 0, range: 36, offset: [0, 3, 0], shadows: false }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh", volume: 0.6 },
+        { t: 0, type: "tween", target: "Column", prop: "Width0", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        { t: 0, type: "tween", target: "Column", prop: "Width1", to: 0.4, duration: hit, easing: "Quad", direction: "In" },
+        // The narrowed column flares into the vertical light lance, then goes out.
+        { t: hit, type: "tween", target: "Column", prop: "Width0", to: 3.4, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit, type: "tween", target: "Column", prop: "Width1", to: 1.2, duration: 0.04, easing: "Quad", direction: "Out" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width0", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.05, type: "tween", target: "Column", prop: "Width1", to: 0, duration: 0.13, easing: "Quad", direction: "In" },
+        { t: hit + 0.18, type: "disable", target: "Column" },
+        { t: hit, type: "disable", target: "Inflow" },
+        { t: hit, type: "sound", cue: "explosion" },
+        { t: hit, type: "burst", target: "Core" },
+        { t: hit, type: "burst", target: "Cracks" },
+        { t: hit, type: "flash", target: "Blast", brightness: 4, duration: 0.45 },
+        { t: hit, type: "shake", magnitude: 1.4, duration: 0.5, frequency: 16 },
+        { t: peak, type: "burst", target: "Ring" },
+        { t: peak, type: "burst", target: "Basalt" },
+        { t: peak, type: "burst", target: "Crystals" },
+        { t: peak, type: "burst", target: "Sparks" },
+        { t: peak + 0.1, type: "burst", target: "Ring" },
+        { t: peak, type: "tween", target: "Dome", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Dome", prop: "Transparency", to: 0.15, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Dome", prop: "Scale", to: 13, duration: 0.42, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.12, type: "tween", target: "Dome", prop: "Transparency", to: 1, duration: 0.3, easing: "Quad", direction: "In" },
+        { t: peak, type: "tween", target: "Tilt", prop: "Scale", to: 1, duration: 0 },
+        { t: peak, type: "tween", target: "Tilt", prop: "Transparency", to: 0.1, duration: 0.02 },
+        { t: peak + 0.01, type: "tween", target: "Tilt", prop: "Scale", to: 11, duration: 0.48, easing: "Exponential", direction: "Out" },
+        { t: peak + 0.15, type: "tween", target: "Tilt", prop: "Transparency", to: 1, duration: 0.33, easing: "Quad", direction: "In" },
+        { t: 0.8, type: "burst", target: "Smoke" },
+        { t: 0.8, type: "burst", target: "Embers" },
+        { t: 1.1, type: "burst", target: "Embers", count: 10 },
+      ],
+    } satisfies PresetDef;
+  })(),
   "muzzle-flash": {
     family: "combat",
     description: "Gun muzzle flash: a forward flash with a four-point star and a stretched flame cone, a spark cone, a smoke ring pushed out a beat later, a smoke wisp and a 60 ms light.",
@@ -1442,6 +1683,93 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
     scalability: { low: 0.4, medium: 0.7, high: 1 },
     ...MUTATION_AURA({ rate: 24, pulse: 1.2, crackle: 6 }),
     lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
+  },
+  // AETHERFORGE AF-VFX-04 (ADR-053): a looping transformation that frames the character. One play runs the stages,
+  // TransformStart 0, Gather 0.45, Orbit 0.95, Burst 1.45, then settles at Sustain 2.1 into a combat-idle loop. The
+  // Highlight sheath held for the whole aura and the camera FOV kick are game code (references/vfxplayer-runtime.md).
+  "aether-transform": {
+    family: "magic",
+    description:
+      "Legendary transformation aura (AF-VFX-04) that frames the character instead of hiding it: a gold-and-cyan rune seal on the ground that pulls in, expands to 9.5 studs and settles to 7.5 while turning slowly; a tight cyan sheath glowing behind the body; sculpted cyan-sapphire-violet flame plumes rising from the shoulder tops on both sides of the head, surging at the burst and thinner in the sustain; two counter-tilted champagne-gold and cyan astrolabe rings 7.2 studs across that pop in and orbit; snapping white-cyan lightning from shoulders to floor; deep-sapphire rune shards and gold motes levitating in an outer ring; the seal flashing gold with a light pulse and rim flash at the burst. Loops as a calm combat-idle aura after 2.1 s. Attach to the HumanoidRootPart. The seal and rings are generated meshes (orbit-ring): until recorded the particle seal remains.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [9, 5, 9],
+    cullDistance: 300,
+    // Low tier: flames, shards and motes at half rate, lightning as one bolt particle (the beams need medium);
+    // the seal, sheath and astrolabe rings stay.
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // C1 ground seal: a mesh ring that expands, settles and turns at 22 degrees/s, over a particle seal that
+      // crossfades every second so it holds without the mesh.
+      { name: "Ring", type: "mesh", mesh: "orbit-ring", offset: [0, -2.95, 0], meshSize: [1, 1, 1], color: "#d4b26f", brightness: 1.6, transparency: 1 },
+      { name: "Seal", generated: "ring", burst: 1, rate: 0, offset: [0, -2.95, 0], direction: "Top", lifetime: [2, 2], speed: [0.01, 0.01], size: [[0, 6.6], [0.3, 7.5], [1, 7.6]], transparency: [[0, 1], [0.25, 0.6], [0.75, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [22, 22], orientation: "VelocityPerpendicular", color: [[0, "primary"], [0.5, "#f0d9a0"], [1, "primary"]], texture: "shockwave", lightEmission: 0.6, zOffset: 0.1 },
+      // C2 sheath: a soft glow drawn behind the body (negative ZOffset), so it rims the silhouette.
+      { name: "Sheath", rate: 6, enabled: false, offset: [0, 0.2, 0], lifetime: [0.6, 0.9], speed: [0.2, 0.6], spread: [180, 180], size: [[0, 3], [1, 3.4]], transparency: [[0, 1], [0.3, 0.9], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -2 },
+      // C3 flames: camera-up plumes flanking the head from the shoulder tops, cyan base, sapphire middle, violet tips;
+      // beside the head rather than behind it, so the behind-the-back game camera keeps the head clear.
+      { name: "FlamesL", offset: [-1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      { name: "FlamesR", offset: [1.1, 1.1, 0.2], generated: "spike", rate: 6, enabled: false, direction: "Top", lifetime: [0.45, 0.65], speed: [6, 11], spread: [18, 18], drag: 1.5, size: [[0, 1], [0.25, 1], [1, 0.25]], squash: [[0, -0.35], [1, -0.6]], transparency: [[0, 0.8], [0.25, 0.3], [0.7, 0.6], [1, 1]], color: [[0, "primary"], [0.45, "#1a5ce6"], [1, "#5a2bc7"]], texture: "fire", lightEmission: 1, lockedToPart: true, orientation: "FacingCameraWorldUp", zOffset: -1.2 },
+      // TransformStart to Burst: energy drawn in from the outer ring.
+      { name: "Gather", generated: "dot", rate: 40, enabled: true, shape: "cylinder", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.3, 0.45], speed: [9, 12], size: [[0, 0.35], [1, 0.05]], squash: [[0, -3], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "#d4b26f"], [0.5, "primary"], [1, "accent"]], texture: "spark", lightEmission: 1 },
+      // C4 astrolabe rings, counter-tilted about 38 degrees, popping in at TransformOrbit and orbiting both ways.
+      { name: "ArcGold", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [38, 0, 12], meshSize: [7.2, 7.2, 7.2], color: "#d4b26f", brightness: 1.4, transparency: 1 },
+      { name: "ArcCyan", type: "mesh", mesh: "orbit-ring", offset: [0, 0.3, 0], angles: [-38, 0, -12], meshSize: [6.6, 6.6, 6.6], color: "#00f0ff", brightness: 2, transparency: 1 },
+      // C5 lightning: two snapping beams from the shoulders to the floor (medium and high), one bolt particle on all.
+      { name: "BoltL", type: "beam", from: [-1.1, 0.9, 0], to: [-1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "BoltR", type: "beam", from: [1.1, 0.9, 0], to: [1.9, -2.9, 0.6], width: [0.22, 0.08], segments: 8, color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: true, enabled: false, generated: "bolt" },
+      { name: "Crackle", generated: "bolt", rate: 5, enabled: false, offset: [0, 0.2, 0], lifetime: [0.08, 0.14], speed: [0, 0], size: [[0, 2.2], [1, 2.6]], rotation: [0, 360], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      // C6 deep-sapphire rune shards and gold motes levitating in the outer ring.
+      { name: "Shards", generated: "shard", rate: 3, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0], [0.15, 0.5], [0.85, 0.5], [1, 0]], rotation: [0, 360], rotSpeed: [-40, 40], transparency: [[0, 0.2], [0.85, 0.2], [1, 1]], color: [[0, "#bdf8ff"], [0.15, "primary"], [0.4, "#1a3a8a"], [1, "#141c40"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.6 },
+      { name: "Motes", generated: "dot", rate: 8, enabled: false, shape: "cylinder", shapeStyle: "Surface", direction: "Top", lifetime: [1.4, 2.2], speed: [1.8, 3.5], size: [[0, 0.3], [1, 0]], color: [[0, "#ffd78c"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1 },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 0.6, range: 24, offset: [0, 1, 0] }],
+    timeline: [
+      // TransformStart 0.00: the seal appears and the ring pulls in, then expands to 9.5 studs by the burst.
+      { t: 0, type: "sound", cue: "power-up" },
+      { t: 0, type: "burst", target: "Seal" },
+      { t: 0, type: "burst", target: "Seal", every: 1 },
+      { t: 0, type: "spin", target: "Ring", amount: 22 },
+      { t: 0, type: "tween", target: "Ring", prop: "Transparency", to: 0.1, duration: 0.45 },
+      { t: 0, type: "tween", target: "Ring", prop: "Scale", to: 9.5, duration: 1.45, easing: "Quad", direction: "InOut" },
+      { t: 0, type: "tween", target: "ArcGold", prop: "Scale", to: 0.2, duration: 0.01 },
+      { t: 0, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.2, duration: 0.01 },
+      // TransformGather 0.45: sheath, plumes, shards and motes rise.
+      ...["Sheath", "FlamesL", "FlamesR", "Shards", "Motes"].map((target): TimelineEvent => ({ t: 0.45, type: "enable", target })),
+      // TransformOrbit 0.95: the rings pop in (BackOut) and orbit; the lightning starts snapping.
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Scale", to: 1, duration: 0.25, easing: "Back", direction: "Out" },
+      { t: 0.95, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.1, duration: 0.2 },
+      { t: 0.95, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.15, duration: 0.2 },
+      { t: 0.95, type: "spin", target: "ArcGold", amount: 70 },
+      { t: 0.95, type: "spin", target: "ArcCyan", amount: -95 },
+      { t: 0.95, type: "enable", target: "Crackle" },
+      { t: 0.95, type: "enable", target: "BoltL", every: 0.2, minQuality: "medium" },
+      { t: 1.03, type: "disable", target: "BoltL", every: 0.2 },
+      { t: 1.05, type: "enable", target: "BoltR", every: 0.2, minQuality: "medium" },
+      { t: 1.13, type: "disable", target: "BoltR", every: 0.2 },
+      { t: 0.95, type: "jitter", target: "BoltL", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 0.95, type: "jitter", target: "BoltR", amount: 1.2, duration: 0.1, frequency: 30, every: 0.1, minQuality: "medium" },
+      { t: 1.4, type: "disable", target: "Gather" },
+      { t: 0.95, type: "tween", target: "Ring", prop: "Transparency", to: 0.25, duration: 0.3 },
+      // TransformBurst 1.45: flame surge, the seal flashing gold, light pulse, rim flash and a short shake.
+      { t: 1.45, type: "burst", target: "FlamesL", count: 4 },
+      { t: 1.45, type: "burst", target: "FlamesR", count: 4 },
+      { t: 1.45, type: "burst", target: "Seal" },
+      { t: 1.45, type: "tween", target: "Ring", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "tween", target: "ArcGold", prop: "Transparency", to: 0, duration: 0.05 },
+      { t: 1.45, type: "flash", target: "Glow", brightness: 3.5, duration: 0.6 },
+      { t: 1.45, type: "highlight", color: "#9ff6ff", duration: 0.6 },
+      { t: 1.45, type: "shake", magnitude: 0.35, duration: 0.3, frequency: 16, minQuality: "medium" },
+      // TransformSustain 2.10: the seal settles to 7.5 studs and dims, the rings toggle down, a slow breathing pulse.
+      { t: 2.1, type: "tween", target: "Ring", prop: "Scale", to: 7.5, duration: 0.6, easing: "Sine", direction: "Out" },
+      { t: 2.1, type: "tween", target: "Ring", prop: "Transparency", to: 0.35, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Transparency", to: 0.4, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Transparency", to: 0.45, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcGold", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.1, type: "tween", target: "ArcCyan", prop: "Scale", to: 0.9, duration: 0.6 },
+      { t: 2.7, type: "tween", target: "Ring", prop: "Transparency", to: 0.2, duration: 1.2, easing: "Sine", direction: "InOut", every: 1.2 },
+    ],
   },
   "power-aura": (() => {
     // The mutation-aura sheath, scaled to a character and drawn with sharp spikes; around it, low spikes fanning out at
@@ -1949,25 +2277,87 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: a bright Trail on the target, a camera-facing burst ring behind it, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a tinted air ring standing across the dash with an echo, speed lines and long spark streaks streaming back, warm dust kicked back from the feet with a soft dust ring, and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
     duration: 0.6,
     emitters: [
-      { name: "Streak", type: "trail", from: [0, 1.5, 0], to: [0, -1.5, 0], trailLifetime: 0.25, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, enabled: true },
-      { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
-      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
-      { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
-      { ...RING("Burst", "accent", 0.5, 5, 0.2, false), offset: [0, 0, 0.8] },
-      { ...RING("Kick", "#d8d8d8", 0.8, 5, 0.4), offset: [0, -2.8, 0], lightEmission: 0.2, lightInfluence: 1 },
+      // The body streak is the dash's silhouette, so it stays see-through: a solid 3-stud white sheet hid the character.
+      // A flat ribbon swept along the path, not camera-facing: a camera-facing trail without the sheet drew a pill over
+      // the torso. Its head fades in, so the newest segment does not sit on the back as a bright blob.
+      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0.8], to: [0, -1.1, 0.8], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 0.6], [0.15, 1], [0.6, 0.6], [1, 0.1]], transparency: [[0, 0.8], [0.12, 0.45], [0.6, 0.7], [1, 1]], color: [[0, "accent"], [0.1, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Thin rails at the shoulders lay the motion's direction without covering the body.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.7, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.7, 0], trailLifetime: 0.4, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Ground dust is warm, soft and lit by the scene, so it sits under the cool emissive layers instead of competing.
+      { name: "Puff", generated: "smoke-puff", burst: 14, rate: 0, offset: [0, -2.5, 0.4], lifetime: [0.4, 0.65], speed: [5, 9], spread: [55, 55], direction: "Back", size: [[0, 0.8], [1, 2.4]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#e2d6c4"], [1, "#a89884"]], texture: "smoke", lightInfluence: 1, acceleration: [0, 3, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Sparks", generated: "dot", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Back", lifetime: [0.15, 0.3], speed: [30, 45], spread: [40, 40], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 3 },
+      { name: "Lines", generated: "dot", rate: 70, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.12, 0.2], speed: [40, 55], spread: [25, 25], size: [[0, 0.26], [1, 0.08]], squash: [[0, -10], [1, -8]], orientation: "VelocityParallel", transparency: [[0, 0.3], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+      // The air ring stands across the dash, so the player camera behind sees it wrap the body; tinted, not white,
+      // so the streak stays the brightest element.
+      { ...RING("Burst", "primary", 1.6, 4.5, 0.2), color: [[0, "primary"], [1, "secondary"]], direction: "Back", offset: [0, 0.4, 0.6], transparency: [[0, 0.4], [0.3, 0.65], [1, 1]] },
+      { ...RING("Kick", "#d9ccb8", 0.8, 4.5, 0.45), color: [[0, "#d9ccb8"], [1, "#a89884"]], offset: [0, -2.8, 0], transparency: [[0, 0.7], [0.6, 0.85], [1, 1]], lightEmission: 0, lightInfluence: 1 },
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
     timeline: [
       ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
+      { t: 0.08, type: "burst", target: "Burst" },
       { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
       { t: 0.3, type: "disable", target: "Lines" },
-      { t: 0.35, type: "disable", target: "Streak" },
+      { t: 0.45, type: "disable", target: "Streak" },
+      { t: 0.45, type: "disable", target: "RailL" },
+      { t: 0.45, type: "disable", target: "RailR" },
+    ],
+  },
+  // AETHERFORGE AF-VFX-03 (ADR-053): a premium dash beside dash-trail, which stays as it was. Played on the
+  // HumanoidRootPart at DashAnticipate; its timeline runs the stages: launch 0.06 s, peak 0.12-0.28 s, brake 0.30 s,
+  // recover 0.42 s. The two afterimages (L4) are game code (references/vfxplayer-runtime.md); here only a rim pulse.
+  "aether-dash": {
+    family: "movement",
+    description:
+      "Premium dash (AF-VFX-03), six layers that keep the character readable: an ignition flare at the shoulders and boots at push-off; twin razor-thin white-cyan shoulder rails and a sapphire-to-violet body wake behind the torso from launch to brake; a sapphire rim pulse at peak speed (pair with the afterimage snippet for two ghosts); cyan shards and gold needle sparks streaming back; slate dust kicked at launch and a heel skid with gold friction sparks at the brake; a faint mist on recovery. Attach to the HumanoidRootPart (forward is its -Z). Low tier halves the particles and keeps the rails and wake whole.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: false,
+    follow: true,
+    duration: 0.9,
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      // L1 ignition: a white-to-cyan pop between the shoulder blades and one at the boots, peaking early and gone by 0.1 s.
+      { name: "FlareS", burst: 1, rate: 0, offset: [0, 0.9, 0.45], lifetime: [0.08, 0.1], speed: [0, 0], size: [[0, 0.3], [0.15, 2.2], [1, 0]], transparency: [[0, 0], [0.4, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1, zOffset: -0.5 },
+      { name: "FlareB", burst: 3, rate: 0, offset: [0, -2.8, 0.3], direction: "Top", lifetime: [0.08, 0.1], speed: [2, 4], spread: [60, 60], size: [[0, 0.3], [0.15, 1.8], [1, 0]], transparency: [[0, 0], [0.4, 0.25], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "flash", lightEmission: 1 },
+      // L3 body wake: a tapered flat ribbon, hip to mid-back, 0.6 studs behind the torso, so it never draws over the front of the armour.
+      { name: "Wake", type: "trail", from: [0, 0.75, 0.6], to: [0, -0.75, 0.6], trailLifetime: 0.22, minLength: 0.08, widthScale: [[0, 1], [0.6, 0.55], [1, 0.1]], transparency: [[0, 0.6], [0.1, 0.4], [0.5, 0.6], [0.65, 0.7], [1, 1]], color: [[0, "primary"], [0.45, "secondary"], [0.8, "#6a3cff"], [1, "#241447"]], lightEmission: 1, faceCamera: false, enabled: false },
+      // L2 twin shoulder rails: needle-thin, white at the head, cyan, then deep sapphire, gone in 0.25 s.
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.78, 0], trailLifetime: 0.25, minLength: 0.08, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.05], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [0.85, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+      // L5 directional fragments: cyan shards and gold needles thrown back against the dash at 12-22 studs/s.
+      { name: "Shards", generated: "shard", rate: 40, enabled: false, offset: [0, 0.2, 0.5], direction: "Back", lifetime: [0.2, 0.34], speed: [12, 22], spread: [22, 22], size: [[0, 0.45], [1, 0.05]], rotation: [0, 360], rotSpeed: [-540, 540], color: [[0, "accent"], [0.2, "primary"], [1, "#1a5ce6"]], texture: "spark", lightEmission: 1 },
+      { name: "Sparks", generated: "dot", rate: 36, enabled: false, offset: [0, -0.4, 0.5], direction: "Back", lifetime: [0.2, 0.3], speed: [14, 22], spread: [18, 18], size: [[0, 0.25], [1, 0.02]], squash: [[0, -3], [1, -2]], orientation: "VelocityParallel", color: [[0, "#fff1c9"], [0.3, "#e6c27a"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 2 },
+      // L6 ground: unlit slate dust kicked back at launch and again as a heel skid; gold friction sparks at the brake.
+      { name: "Dust", generated: "smoke-puff", burst: 10, rate: 0, offset: [0, -2.7, 0.5], direction: "Back", lifetime: [0.35, 0.55], speed: [5, 9], spread: [50, 50], size: [[0, 1], [1, 3.2]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#5c5852"], [1, "#26282e"]], texture: "smoke", lightEmission: 0, lightInfluence: 1, acceleration: [0, 2, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Skid", generated: "dot", burst: 12, rate: 0, offset: [0, -2.85, -0.2], direction: "Front", lifetime: [0.2, 0.4], speed: [10, 18], spread: [35, 35], size: [[0, 0.22], [1, 0.02]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", acceleration: [0, -30, 0], color: [[0, "#fff1c9"], [1, "#d4b26f"]], texture: "spark", lightEmission: 1, drag: 1.5 },
+      // DashRecover: a faint cyan mist settling off the body.
+      { name: "Mist", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, -1.2, 0.4], lifetime: [0.4, 0.6], speed: [1.5, 4], spread: [180, 180], drag: 3, size: [[0, 1.5], [1, 4]], transparency: [[0, 1], [0.2, 0.75], [1, 1]], color: [[0, "#5d8a99"], [1, "secondary"]], texture: "smoke", lightEmission: 0.4, zOffset: -1 },
+    ],
+    lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0.5, 0] }],
+    timeline: [
+      // DashAnticipate 0.00
+      { t: 0, type: "sound", cue: "dash" },
+      ...burstAll(["FlareS", "FlareB"]),
+      { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
+      // DashLaunch 0.06
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target): TimelineEvent => ({ t: 0.06, type: "enable", target })),
+      { t: 0.06, type: "burst", target: "Dust" },
+      // DashPeak 0.12-0.28: a sapphire rim pulse where the afterimages spawn (0.12 and 0.19 s in game code).
+      { t: 0.12, type: "highlight", color: "#1e6bff", duration: 0.22 },
+      // DashBrake 0.30
+      ...["RailL", "RailR", "Wake", "Shards", "Sparks"].map((target): TimelineEvent => ({ t: 0.3, type: "disable", target })),
+      { t: 0.3, type: "burst", target: "Dust", count: 8 },
+      { t: 0.3, type: "burst", target: "Skid" },
+      { t: 0.3, type: "flash", target: "Pop", brightness: 1, duration: 0.12 },
+      // DashRecover 0.42
+      { t: 0.42, type: "burst", target: "Mist" },
     ],
   },
   "footstep-dust": {
@@ -1985,35 +2375,67 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail with a wider faint glow trail behind it and fine sparks left hanging along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail: a band along the outer blade, white at the edge fading through cyan to a see-through deep-blue tail, a crisp longer-lived edge line along the tip, inside a wider, softer glow trail that lingers, sparks thrown off the tip with the swing, dim motes hanging where it passed, and a spark spray and glint as it starts (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
-      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.18, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.15], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Glow", type: "trail", from: [0, -0.3, 0], to: [0, 3.3, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.6], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.2, 0.35], speed: [0.5, 2], spread: [180, 180], size: [[0, 0.15], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Blade", type: "trail", from: [0, 1.4, 0], to: [0, 3, 0], trailLifetime: 0.15, minLength: 0.05, widthScale: [[0, 1], [1, 0.55]], transparency: [[0, 0.05], [0.5, 0.45], [1, 1]], color: [[0, "accent"], [0.12, "primary"], [0.6, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, 1.3, 0], to: [0, 3.6, 0], trailLifetime: 0.2, minLength: 0.05, widthScale: [[0, 1], [1, 0.4]], transparency: [[0, 0.7], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 0.6, faceCamera: false, enabled: true },
+      // A crisp, longer-lived edge at the tip outlines the arc after the body has faded: the crescent's rim.
+      { name: "Edge", type: "trail", from: [0, 2.75, 0], to: [0, 3, 0], trailLifetime: 0.28, minLength: 0.05, widthScale: [[0, 1], [0.7, 0.5], [1, 0]], transparency: [[0, 0], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Dim saturated motes hang where the blade passed: the darker value under the white edge and cyan body.
+      { name: "Motes", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.4, 0.8], speed: [0.5, 1.5], spread: [180, 180], size: [[0, 0], [0.2, 0.42], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1, drag: 2 },
+      { name: "Sparks", generated: "dot", rate: 20, offset: [0, 2.6, 0], lifetime: [0.15, 0.3], speed: [10, 18], spread: [40, 40], velocityInheritance: 0.35, size: [[0, 0.4], [0.3, 0.3], [1, 0]], squash: [[0, -2.5], [1, -0.8]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
     ],
+    lights: [{ name: "Glint", color: "primary", brightness: 0, range: 8 }],
+    // TrailOn starts the swing: a spray of sparks off the tip and a short glint light; the loop then carries the arc.
+    timeline: [
+      { t: 0, type: "burst", target: "Sparks", count: 10 },
+      { t: 0, type: "flash", target: "Glint", brightness: 1.5, duration: 0.18 },
+    ],
+    variants: {
+      aether: {
+        description: "AETHERFORGE blade (AF-VFX-01): an electric-cyan crescent over deep sapphire, its glow fading to arcane violet, a violet wake lingering behind it, and champagne-gold sparks off the tip. Pairs with blade-hit at Hit.",
+        palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+        emitters: [
+          { name: "Glow", color: [[0, "primary"], [1, "#8b2ef5"]] },
+          { name: "Sparks", color: [[0, "#fff6d6"], [1, "#d4b26f"]] },
+          { name: "Wake", type: "trail", from: [0, 1.1, 0], to: [0, 2.9, 0], trailLifetime: 0.42, minLength: 0.05, widthScale: [[0, 1], [1, 0.5]], transparency: [[0, 0.5], [0.6, 0.75], [1, 1]], color: [[0, "#5a2bc7"], [1, "#2a213f"]], lightEmission: 0.3, lightInfluence: 0, faceCamera: false, enabled: true },
+        ],
+      },
+    },
   },
   "charge-up": {
     family: "magic",
-    description: "Looping charge: energy and long streaks converging on a point, a pulsing core with crackle, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
+    description: "Looping charge: energy and long streaks converging on a point from 3 studs out, a hot white core inside a wide soft halo, crackle that spits on the off-beat, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
     palette: { primary: "#7ad7ff", secondary: "#3d7bff", accent: WHITE },
     loop: true,
     duration: 0,
-    size: [4, 4, 4],
+    size: [6, 6, 6],
     emitters: [
-      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.35, 0.5], speed: [5, 7], size: [[0, 0.35], [1, 0.05]], transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
-      { name: "Core", rate: 10, lifetime: [0.25, 0.4], speed: [0, 0], size: [[0, 0.6], [0.5, 1.3], [1, 0.8]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
-      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
-      { name: "Streaks", generated: "dot", rate: 16, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.25], [1, 0.05]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
-      STREAKS("Crackle", 0, [4, 8], { rate: 6, lifetime: [0.06, 0.12], size: [[0, 0.2], [1, 0]], color: "accent" }),
-      RING("Ring", "primary", 5, 0.5, 0.5, false),
+      // Energy is drawn in from 3 studs out and arrives at the core: lifetime x speed is the radius.
+      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.36, 0.42], speed: [7, 8], size: [[0, 0.5], [1, 0.08]], transparency: [[0, 1], [0.25, 0.15], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
+      // A hot white core inside a wide soft halo: the value hierarchy that says "power is stored here".
+      { name: "Core", rate: 6, lifetime: [0.55, 0.7], speed: [0, 0], size: [[0, 0.9], [0.5, 1.5], [1, 1.1]], transparency: [[0, 0.4], [0.2, 0.05], [0.7, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
+      { name: "Halo", rate: 3, lifetime: [0.9, 1.1], speed: [0, 0], size: [[0, 2.6], [0.5, 3.4], [1, 2.8]], transparency: [[0, 1], [0.4, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -0.2 },
+      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.35], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Streaks", generated: "dot", rate: 40, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.26], speed: [11, 14], size: [[0, 0.32], [1, 0.08]], squash: [[0, -5], [1, -2]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      // The hit frame of each beat: a short white flare as the gathered energy lands in the core.
+      { name: "Flare", rate: 0, lifetime: [0.12, 0.16], speed: [0, 0], size: [[0, 1.2], [0.3, 2.4], [1, 0.6]], color: "accent", texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.4 },
+      STREAKS("Crackle", 0, [4, 8], { rate: 8, lifetime: [0.06, 0.12], size: [[0, 0.25], [1, 0]], color: "accent" }),
+      { ...RING("Ring", "primary", 6, 0.5, 0.5, false), transparency: [[0, 0.35], [0.55, 0.55], [1, 1]] },
     ],
-    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
+    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 10, enabled: true }],
     timeline: [
-      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 3, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
       { t: 0, type: "burst", target: "Ring", count: 1, every: 1 },
+      { t: 0, type: "burst", target: "Streaks", count: 8, every: 1 },
+      { t: 0.5, type: "burst", target: "Crackle", count: 6, every: 1 },
+      { t: 0.48, type: "burst", target: "Flare", count: 1, every: 1 },
+      // Held past 1.5 s, the heartbeat quickens: the ring and crackle fall on the half beats too.
+      { t: 1.5, type: "burst", target: "Ring", count: 1, every: 1 },
+      { t: 1.5, type: "burst", target: "Crackle", count: 6, every: 1 },
     ],
   },
   "water-splash": {
@@ -2059,23 +2481,32 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
   },
   burn: {
     family: "combat",
-    description: "Looping burn status: flames licking up the body with fast thin tongues, a hot inner glow, rising embers that pop in bursts, and wind-blown char smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
+    description: "Looping burn status: overlapping flame tongues that swell and lick up the body into one burning mass, fast thin licks, a hot inner glow, streaking embers that pop in bursts, and dark char smoke rising above with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
     palette: { primary: "#ffa23a", secondary: "#ff4a12", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
-    size: [2, 4.5, 1.2],
-    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    size: [3.2, 3.4, 1.6],
+    // At half rate the low tier broke the mass into separate candle flames.
+    scalability: { low: 0.65, medium: 0.8, high: 1 },
     emitters: [
-      { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
-      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#3a322d", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true, zOffset: -0.5 },
-      { name: "Core", rate: 5, shape: "box", shapeStyle: "Volume", lifetime: [0.4, 0.6], speed: [0.5, 1], size: [[0, 1.6], [0.5, 2.2], [1, 1.6]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
-      { name: "Licks", rate: 14, shape: "box", shapeStyle: "Surface", direction: "Top", lifetime: [0.2, 0.35], speed: [5, 8], spread: [10, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 },
+      // Overlapping tongues that fade in, swell and lick upward merge into one burning mass; small separate
+      // teardrops read as candles. Wide at birth and pointed only late, so each tongue has a broad base; a newborn
+      // tongue fades in from orange, so the pale accent sits only inside the mass, never as a detached shard.
+      { name: "Flames", generated: "flame", rate: 42, shape: "box", shapeStyle: "Volume", direction: "Top", offset: [0, -0.2, 0], lifetime: [0.4, 0.6], speed: [1.5, 3], spread: [12, 12], size: [[0, 2.2], [0.25, 3.2], [0.7, 2.4], [1, 0.8]], squash: [[0, 0.35], [0.3, 0], [0.7, -0.5], [1, -0.85]], transparency: [[0, 0.8], [0.15, 0.3], [0.6, 0.5], [1, 1]], color: [[0, "primary"], [0.15, "accent"], [0.35, "primary"], [0.65, "secondary"], [1, "#8a2208"]], texture: "fire", lightEmission: 0.75, rotation: [-15, 15], rotSpeed: [-30, 30], acceleration: [0, 9, 0] },
+      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.22], [0.6, 0.15], [1, 0]], squash: [[0, -1], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
+      // Char smoke is the dark value that frames the fire: it has to be seen, above and behind the flames.
+      { name: "Smoke", rate: 8, shape: "box", direction: "Top", offset: [0, 2.4, 0], lifetime: [1.4, 2], speed: [2.5, 3.5], spread: [12, 12], size: [[0, 1.8], [1, 4.5]], transparency: [[0, 1], [0.15, 0.05], [0.6, 0.3], [1, 1]], color: [[0, "#5a463a"], [1, "#2a2420"]], texture: "smoke", lightInfluence: 1, lightEmission: 0.05, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1.5, 0], windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Core", rate: 6, offset: [0, -0.6, 0], lifetime: [0.5, 0.7], speed: [0.5, 1], size: [[0, 3.4], [0.5, 4.4], [1, 3.6]], transparency: [[0, 1], [0.3, 0.2], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Licks", rate: 18, shape: "box", shapeStyle: "Surface", direction: "Top", offset: [0, 0.8, 0], lifetime: [0.22, 0.38], speed: [8, 13], spread: [10, 10], size: [[0, 0.6], [1, 0.05]], squash: [[0, -3], [1, -4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "fire", lightEmission: 1 },
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.3, range: 10, enabled: true }],
     timeline: [
+      // Ignition as the status lands, then an ember pop with a light flare every 0.7 s.
+      { t: 0, type: "burst", target: "Flames", count: 14 },
+      { t: 0, type: "flash", target: "Fire", brightness: 2.5, duration: 0.2 },
       { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 },
-      { t: 0.3, type: "burst", target: "Embers", count: 5, every: 0.7 },
+      { t: 0.3, type: "burst", target: "Embers", count: 14, every: 0.7 },
+      { t: 0.3, type: "flash", target: "Fire", brightness: 2, duration: 0.12, every: 0.7 },
     ],
   },
   "electric-shock": {
@@ -2453,6 +2884,870 @@ export const VFX_PRESETS: Record<VfxPresetName, PresetDef> = {
       { t: 0.32, type: "disable", target: "Blade" },
     ],
   },
+  // AETHERFORGE sword slash library, family A (kinetic), AF-SLS-001 to 006 (ADR-054). t = 0 is each slash's
+  // release marker; the stage markers that follow map to the times named in each comment.
+  "razor-crescent": (() => {
+    // AF-SLS-001: Slash001_Release = 0, Slash001_End = 0.22 s. A 150-degree cut, right to left at low-chest height,
+    // so thin it is mostly edge; a gold filament trails it and needle sparks spit off the head. No smoke.
+    const blade = SLASH_ARC("Blade", { from: [4.2, -0.7, -1.4], to: [-4.2, -0.3, -1.4], bend: "forward", curve: [4.6, -4.6], width: [0.14, 1], core: [0.03, 0.3], fade: 0.75, color: [[0, "secondary"], [0.3, AF_SILVER], [0.65, "primary"], [1, "accent"]] });
+    const filament = SLASH_ARC("Filament", { from: [4.2, -0.95, -1.2], to: [-4.2, -0.55, -1.2], bend: "forward", curve: [4.3, -4.3], t0: 0.02, width: [0.02, 0.16], core: null, generated: null, fade: 1.2, transparency: [[0, 1], [0.4, 0.2], [1, 0.3]], color: [[0, "#6b4f1d"], [0.6, AF_GOLD], [1, "#fff2c4"]] });
+    return {
+      family: "combat",
+      description: "Razor crescent (AF-SLS-001, about 0.2 s): a 150-degree hair-thin crescent cut right to left at low-chest height in front of the root (-Z), a white edge over cyan and gunmetal fading to navy, a gold filament trailing it, needle sparks spitting off its head, a glint and a few motes left on the cut; no smoke. The blade uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.5,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...blade.emitters,
+        ...filament.emitters,
+        STREAKS("Needles", 14, [30, 48], { offset: [-3.6, -0.3, -3.2], direction: "Left", spread: [30, 30], lifetime: [0.14, 0.3], size: [[0, 0.32], [1, 0]], squash: [[0, -2.2], [1, -1]], color: [[0, "accent"], [0.4, "primary"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.5, { offset: [-3.9, -0.3, -2.8], speed: [0, 0], lifetime: [0.14, 0.2] }),
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [0, -0.5, -4.2], lifetime: [0.25, 0.45], speed: [2, 6], spread: [180, 180], size: [[0, 0.14], [0.5, 0.1], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, -0.4, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...blade.timeline,
+        ...filament.timeline,
+        { t: 0.03, type: "burst", target: "Needles" },
+        { t: 0.05, type: "burst", target: "Glint" },
+        { t: 0.06, type: "burst", target: "Motes" },
+        { t: 0, type: "flash", target: "Pop", brightness: 1.4, duration: 0.12, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "heavy-cleave": (() => {
+    // AF-SLS-002: Slash002_Windup comes before t = 0 (the release); Slash002_Impact = 0.1 s, when the sheet reaches the
+    // ground front-left; Slash002_End = 0.36 s. The dust keeps rolling to 0.9 s.
+    const hit = 0.1;
+    const at: Vec3 = [-2.4, -2.9, -3.8];
+    const up = (y: number): Vec3 => [at[0], at[1] + y, at[2]];
+    const sheet = SLASH_ARC("Sheet", { from: [3.4, 3.9, -1.8], to: [-2.4, -2.7, -3.8], curve: [-2.6, 2.6], width: [1, 3.8], core: [0.07, 0.65], hold: 0.04, fade: 1.2 });
+    return {
+      family: "combat",
+      description: "Heavy cleave (AF-SLS-002, about 0.35 s cut, 0.9 s in all): a broad pressure sheet descends diagonally from high right and slams into the ground front-left at 0.1 s: a flash, camera shake, a flat dust ring racing over the floor, basalt chunks thrown up and falling hard, gold sparks and unlit ground dust rolling out. Low tier drops the light and shake and halves the dust and debris. The sheet uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.95,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...sheet.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "primary"], [1, "secondary"]], 5, 0.14), offset: up(0.6) },
+        { ...RING("DustRing", "#8a8478", 1, 13, 0.6), offset: at, color: [[0, "#b7afa0"], [1, "#6e685e"]], transparency: [[0, 0.15], [0.5, 0.55], [1, 1]], lightEmission: 0, lightInfluence: 1 },
+        { name: "Basalt", generated: "shard", burst: 12, rate: 0, offset: up(0.3), direction: "Top", lifetime: [0.55, 0.85], speed: [18, 30], spread: [40, 40], acceleration: [0, -50, 0], size: [[0, 1.3], [1, 0.8]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#4a5262"], [1, "#22262e"]], texture: "spark", lightEmission: 0, lightInfluence: 1 },
+        STREAKS("Sparks", 16, [22, 38], { offset: up(0.4), direction: "Top", spread: [70, 70], acceleration: [0, -40, 0], lifetime: [0.2, 0.45], color: [[0, "#fff2c4"], [0.35, "#ffd98a"], [1, AF_GOLD]] }),
+        DUST_PUFF("Dust", 12, up(0.4), { lifetime: [0.5, 0.75], speed: [7, 12], spread: [82, 82], size: [[0, 1.4], [0.35, 3.2], [1, 4.2]] }),
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 16, offset: up(1.5) }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...sheet.timeline,
+        { t: hit, type: "sound", cue: "hit-heavy" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "DustRing" },
+        { t: hit, type: "burst", target: "Sparks" },
+        { t: hit + 0.02, type: "burst", target: "Basalt" },
+        { t: hit + 0.04, type: "burst", target: "Dust" },
+        { t: hit, type: "flash", target: "Pop", brightness: 3.5, duration: 0.25, minQuality: "medium" },
+        { t: hit, type: "shake", magnitude: 0.6, duration: 0.3, frequency: 20, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "twin-cross": (() => {
+    // AF-SLS-003: Slash003_Cut1 = 0, Cut2 = 0.11 s, CrossFlash = 0.16 s. The first stroke is aged (dark violet and
+    // sapphire, about 0.38 s), the second fresh cyan (about 0.24 s); the X detonates 0.05 s after the second cut.
+    const x = 0.16;
+    const c: Vec3 = [0, 0.6, -4.2];
+    const cut1 = SLASH_ARC("Cut1", { from: [-4.2, 3.9, -4.2], to: [4.2, -2.7, -4.2], curve: [1.6, -1.6], width: [0.5, 2], core: [0.04, 0.4], coreColor: "#cdb8ff", hold: 0.02, color: [[0, "#1a1240"], [0.5, "#3b2a9e"], [1, "#8b2ef5"]] });
+    const cut2 = SLASH_ARC("Cut2", { from: [4.2, 3.9, -4.3], to: [-4.2, -2.7, -4.3], curve: [-1.6, 1.6], t0: 0.11, width: [0.6, 2.4], fade: 0.55 });
+    return {
+      family: "combat",
+      description: "Twin cross (AF-SLS-003, about 0.6 s): two diagonal strokes cut an X in front of the root (-Z), upper left to lower right, then upper right to lower left 0.11 s later; the first is an aged dark violet and sapphire stroke that lingers, the second a fresh cyan cut. 0.05 s after the second cut the crossing detonates: a gold flash and four-point star, 14 gold diamond shards and violet wisps. Strokes use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.75,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...cut1.emitters,
+        ...cut2.emitters,
+        { ...FLASH("Flash", [[0, "accent"], [0.4, "#ffe8a8"], [1, AF_GOLD]], 4.5, 0.16), offset: c },
+        GLINTS("Star", 1, 3.4, { offset: c, speed: [0, 0], lifetime: [0.12, 0.16], rotation: [-6, 6], rotSpeed: [-40, 40], color: [[0, "accent"], [1, "#ffe8a8"]] }),
+        { name: "Shards", generated: "shard", burst: 14, rate: 0, offset: c, lifetime: [0.3, 0.55], speed: [14, 28], spread: [180, 180], drag: 4, size: [[0, 0.55], [0.4, 0.45], [1, 0]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "#ffe8a8"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        { name: "Wisps", generated: "smoke-puff", burst: 5, rate: 0, offset: [0, 0.6, -3.9], lifetime: [0.4, 0.7], speed: [2, 5], spread: [180, 180], drag: 3, size: [[0, 1.2], [0.4, 3], [1, 3.8]], transparency: [[0, 0.7], [0.15, 0.4], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#5a2bc7"], [1, "#1a1030"]], texture: "smoke", lightEmission: 0.3, lightInfluence: 0.3, zOffset: -1 },
+      ],
+      lights: [{ name: "Pop", color: "#ffd98a", brightness: 0, range: 14, offset: c }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.11, type: "sound", cue: "sword-slash" },
+        { t: x, type: "sound", cue: "magic-impact", volume: 0.5 },
+        ...cut1.timeline,
+        ...cut2.timeline,
+        { t: x, type: "burst", target: "Flash" },
+        { t: x, type: "burst", target: "Star" },
+        { t: x, type: "burst", target: "Shards" },
+        { t: x + 0.01, type: "burst", target: "Wisps" },
+        { t: x, type: "flash", target: "Pop", brightness: 3.5, duration: 0.25, minQuality: "medium" },
+        { t: x, type: "shake", magnitude: 0.35, duration: 0.2, frequency: 24, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "vertical-splitter": (() => {
+    // AF-SLS-004: Slash004_Charge comes before t = 0; Slash004_Drop = 0 (the blade falls), SplitImpact = 0.12 s,
+    // Recover = 0.4 s. The fissure snaps open at the impact, crackles, holds 1.2 s and closes by 2.4 s.
+    const hit = 0.12;
+    const at: Vec3 = [0.3, -2.9, -4.4];
+    const up = (y: number): Vec3 => [at[0], at[1] + y, at[2]];
+    const blade = SLASH_ARC("Blade", { from: [0.3, 5.6, -0.4], to: [0.3, -2.7, -4.4], bend: "forward", curve: [3.6, 0], width: [0.5, 2.8], core: [0.05, 0.55], hold: 0.02 });
+    const jet = (name: string, direction: "Left" | "Right"): EmitterSpec => STREAKS(name, 10, [26, 40], { offset: up(0.4), direction, spread: [15, 25], acceleration: [0, -30, 0], lifetime: [0.18, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] });
+    return {
+      family: "combat",
+      description: "Vertical splitter (AF-SLS-004, 0.26 s cut, 2.4 s in all): a tall vertical blade guillotines from overhead onto the ground in front of the root (-Z); at 0.12 s a cyan fissure snaps open along the floor ahead and crackles, holding 1.2 s before it closes; unlit dust bursts out to both sides, gold spark jets spray left and right, crystal shards jump, with a light (range 18, no shadows) and shake. Low tier keeps the fissure, halves the dust, cuts the shards from 18 to 8 and drops the light. Blade and fissure use the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 2.45,
+      scalability: { low: 0.45, medium: 0.75, high: 1 },
+      emitters: [
+        ...blade.emitters,
+        { name: "Fissure", type: "beam", generated: "bolt", from: [0.3, -2.92, -4.2], to: [0.3, -2.92, -12], curve: [0.3, -0.3], width: [0.1, 0.05], segments: 16, transparency: [[0, 0.1], [0.75, 0.25], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "FissureGlow", type: "beam", from: [0.3, -2.94, -4.2], to: [0.3, -2.94, -12], curve: [0.3, -0.3], width: [0.1, 0.05], segments: 16, transparency: [[0, 0.3], [0.7, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 4.5, 0.12), offset: up(0.5) },
+        DUST_PUFF("DustL", 8, up(0.4), { direction: "Left", spread: [20, 35], speed: [10, 16], drag: 3.5 }),
+        DUST_PUFF("DustR", 8, up(0.4), { direction: "Right", spread: [20, 35], speed: [10, 16], drag: 3.5 }),
+        jet("JetL", "Left"),
+        jet("JetR", "Right"),
+        { name: "Shards", generated: "shard", burst: 18, rate: 0, offset: up(0.3), direction: "Top", lifetime: [0.5, 0.8], speed: [12, 24], spread: [40, 40], acceleration: [0, -45, 0], size: [[0, 0.6], [1, 0.3]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.8 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 18, offset: up(2), shadows: false }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "hit-heavy" },
+        ...blade.timeline,
+        // The crack snaps open over a softer glow channel, crackles, holds 1.2 s and closes from the far end.
+        ...([["Fissure", 1.4, 0.7], ["FissureGlow", 0.6, 0.25]] as const).flatMap(([target, w0, w1]) => [
+          { t: hit, type: "enable" as const, target },
+          { t: hit, type: "tween" as const, target, prop: "Width0", to: w0, duration: 0.06, easing: "Back" as const, direction: "Out" as const },
+          { t: hit, type: "tween" as const, target, prop: "Width1", to: w1, duration: 0.1, easing: "Quad" as const, direction: "Out" as const },
+          { t: hit + 1.2, type: "tween" as const, target, prop: "Width0", to: 0, duration: 1, easing: "Quad" as const, direction: "In" as const },
+          { t: hit + 1.2, type: "tween" as const, target, prop: "Width1", to: 0, duration: 0.8, easing: "Quad" as const, direction: "In" as const },
+          { t: 2.4, type: "disable" as const, target },
+        ]),
+        { t: hit, type: "jitter", target: "Fissure", amount: 0.5, duration: 1.3, frequency: 14 },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: hit, type: "burst", target: "JetL" },
+        { t: hit, type: "burst", target: "JetR" },
+        { t: hit + 0.02, type: "burst", target: "Shards" },
+        { t: hit + 0.03, type: "burst", target: "DustL" },
+        { t: hit + 0.03, type: "burst", target: "DustR" },
+        { t: hit, type: "flash", target: "Pop", brightness: 4, duration: 0.3, minQuality: "medium" },
+        { t: hit, type: "shake", magnitude: 0.7, duration: 0.3, frequency: 20, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "rising-uppercut": (() => {
+    // AF-SLS-005: Slash005_Scrape = 0 (the tip drags the floor), Launch = 0.06 s, Apex = 0.26 s. The trench glows to
+    // 1.4 s; the debris lands by 0.8 s.
+    const launch = 0.06;
+    const low: Vec3 = [0.9, -2.8, -3.4];
+    const arc = SLASH_ARC("Arc", { from: [0.9, -2.6, -3.4], to: [0.2, 4.6, -0.8], bend: "forward", curve: [0.8, -3.8], t0: launch, width: [0.5, 2.6], hold: 0.04, color: [[0, "secondary"], [0.45, "primary"], [0.85, "#fff2c4"], [1, "accent"]] });
+    return {
+      family: "combat",
+      description: "Rising uppercut (AF-SLS-005, 0.28 s arc, 1.4 s in all): the blade drags a glowing gold trench along the floor in front of the root (-Z), then launches into a hooked arc from the ground to high over the head: scrape sparks and dust at the launch, basalt debris thrown straight up and falling back, rising gold needles and a glint at the apex. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.45,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        { name: "Trench", type: "beam", from: [0.9, -2.92, -1], to: [0.9, -2.92, -3.4], curve: [0, 0], width: [0.15, 0.7], segments: 2, transparency: [[0, 0.6], [0.3, 0.15], [1, 0]], color: [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]], lightEmission: 1, faceCamera: true, enabled: true },
+        STREAKS("Scrape", 12, [12, 22], { offset: low, direction: "Top", spread: [35, 35], acceleration: [0, -30, 0], lifetime: [0.2, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] }),
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "#ffe7a8"], [1, "primary"]], 3.2, 0.1), offset: [0.9, -2.4, -3.4] },
+        { name: "Debris", generated: "shard", burst: 12, rate: 0, offset: low, direction: "Top", lifetime: [0.55, 0.75], speed: [26, 42], spread: [20, 20], acceleration: [0, -42, 0], size: [[0, 0.6], [1, 0.35]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "#4a5262"], [1, "#22262e"]], texture: "spark", lightEmission: 0, lightInfluence: 1 },
+        STREAKS("Needles", 16, [30, 50], { offset: [0.5, 0.5, -3], direction: "Top", spread: [12, 12], lifetime: [0.25, 0.5], drag: 3, size: [[0, 0.4], [1, 0]], squash: [[0, -2.4], [1, -1]], color: [[0, "accent"], [0.3, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Apex", 1, 2, { offset: [0.2, 4.4, -1.5], speed: [0, 0], lifetime: [0.18, 0.24] }),
+        DUST_PUFF("Dust", 8, [0.9, -2.6, -3.2], { spread: [70, 70] }),
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 14, offset: [0.6, 0, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh", volume: 0.5 },
+        { t: launch, type: "sound", cue: "sword-slash" },
+        { t: 0, type: "burst", target: "Scrape", count: 5 },
+        { t: 0, type: "burst", target: "Dust" },
+        { t: launch, type: "burst", target: "Scrape" },
+        { t: launch, type: "burst", target: "Flash" },
+        { t: launch + 0.02, type: "burst", target: "Debris" },
+        { t: launch + 0.04, type: "burst", target: "Needles" },
+        { t: 0.26, type: "burst", target: "Apex" },
+        ...arc.timeline,
+        { t: 0.4, type: "tween", target: "Trench", prop: "Width0", to: 0, duration: 0.8, easing: "Quad", direction: "In" },
+        { t: 0.4, type: "tween", target: "Trench", prop: "Width1", to: 0, duration: 1, easing: "Quad", direction: "In" },
+        { t: 1.4, type: "disable", target: "Trench" },
+        { t: launch, type: "flash", target: "Pop", brightness: 2.5, duration: 0.3, minQuality: "medium" },
+        { t: launch, type: "shake", magnitude: 0.4, duration: 0.2, frequency: 22, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "spiral-slash": (() => {
+    // AF-SLS-006: Slash006_SpinStart = 0, Peak = 0.3 s, SpinEnd = 0.62 s: 1.25 turns clockwise seen from above at 720
+    // degrees/s. Each half turn is an arc around the root (front, then back), climbing 0.4 studs, so the three rings
+    // form a helix; the third (a front half only) is skipped on the low tier.
+    const half = 0.125;
+    const halfTurn = (name: string, y: number, t0: number, back: boolean, body: ColorInput): ReturnType<typeof SLASH_ARC> =>
+      SLASH_ARC(name, { from: [back ? 4 : -4, y, 0.2], to: [back ? -4 : 4, y + 0.75, 0.2], bend: "forward", curve: back ? [-5.2, 5.2] : [5.2, -5.2], t0, width: [0.25, 1.4], core: null, fade: 0.7, color: [[0, "secondary"], [0.45, body], [0.8, "#d8fbff"], [1, "accent"]] });
+    // The first ring is the deepest blue, the last the brightest cyan; every head is white-hot.
+    const rings = [halfTurn("Ring1F", -1.9, 0, false, "#1f6fd0"), halfTurn("Ring1B", -1.15, half, true, "#1f6fd0"), halfTurn("Ring2F", -0.4, 2 * half, false, "#00b8e8"), halfTurn("Ring2B", 0.35, 3 * half, true, "#00b8e8"), halfTurn("Ring3F", 1.1, 4 * half, false, "primary")];
+    const lowSkip = (events: TimelineEvent[]): TimelineEvent[] => events.map((e) => ({ ...e, minQuality: "medium" }));
+    return {
+      family: "combat",
+      description: "Spiral slash (AF-SLS-006, about 0.65 s spin, 1.1 s in all): 1.25 turns clockwise around the root at 720 degrees/s, drawn as half-circle arcs in front and behind that climb as three staggered helical rings; centrifugal gold sparks fling off through the spin and a ring of unlit ground dust swirls out (0.95 s). Low tier draws two rings. Arcs use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1.1,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...rings.flatMap((r) => r.emitters),
+        STREAKS("Sparks", 8, [28, 40], { offset: [0, -0.2, 0], drag: 4, lifetime: [0.2, 0.4], spread: [180, 20], direction: "Front", color: [[0, "accent"], [0.35, "#ffe7a8"], [1, AF_GOLD]] }),
+        { ...RING("DustRing", "#8f887c", 2, 10, 0.95), offset: [0, -2.9, 0], color: [[0, "#b7afa0"], [1, "#6e685e"]], transparency: [[0, 0.7], [0.5, 0.85], [1, 1]], rotation: [0, 360], rotSpeed: [-90, 90], lightEmission: 0, lightInfluence: 1 },
+        DUST_PUFF("Dust", 12, [0, -2.6, 0], { lifetime: [0.6, 0.95], speed: [8, 13], spread: [85, 85], drag: 2.5, rotSpeed: [-140, 140] }),
+      ],
+      lights: [{ name: "Spin", color: "primary", brightness: 0, range: 14, offset: [0, 0, -1] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.25, type: "sound", cue: "sword-slash", volume: 0.6 },
+        ...rings.slice(0, 4).flatMap((r) => r.timeline),
+        ...lowSkip(rings[4]!.timeline),
+        { t: 0.06, type: "burst", target: "Sparks" },
+        { t: 0.3, type: "burst", target: "Sparks" },
+        { t: 0.52, type: "burst", target: "Sparks", minQuality: "medium" },
+        { t: 0.05, type: "burst", target: "DustRing" },
+        { t: 0.08, type: "burst", target: "Dust" },
+        { t: 0, type: "flash", target: "Spin", brightness: 1.6, duration: 0.65, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  // Family B (advanced energy), AF-SLS-007 to 012.
+  "multi-crescent": (() => {
+    // AF-SLS-007: Slash007_Scrape = 0, Sweep = 0.02 s, End = 0.4 s. Three nested crescents rise from low left to high
+    // right, each inner tier 0.02 s behind the one outside it: white-cyan outside, midnight blue with gold ribs, violet
+    // inside.
+    const outer = SLASH_ARC("Outer", { from: [-3.9, -2.4, -2.9], to: [3.7, 3.7, -2.9], curve: [3, -3], t0: 0.02, width: [0.4, 2.3], fade: 0.9, color: [[0, "primary"], [0.6, "#b8fbff"], [1, "accent"]] });
+    const mid = SLASH_ARC("Mid", { from: [-3.2, -1.8, -2.8], to: [3.1, 3.1, -2.8], curve: [2.4, -2.4], t0: 0.04, width: [0.35, 1.7], core: [0.03, 0.28], coreColor: AF_GOLD, fade: 0.9, lightEmission: 0.3, lightInfluence: 0, color: [[0, "#050a18"], [0.5, "secondary"], [1, "#3c5fa8"]] });
+    const inner = SLASH_ARC("Inner", { from: [-2.5, -1.2, -2.7], to: [2.5, 2.5, -2.7], curve: [1.8, -1.8], t0: 0.06, width: [0.3, 1.3], core: null, fade: 0.9, color: [[0, "#3a1470"], [0.6, "#8b2ef5"], [1, "#e2c8ff"]] });
+    return {
+      family: "combat",
+      description: "Multi-layer crescent (AF-SLS-007, about 0.4 s): three nested crescents sweep up from low left to high right in front of the root (-Z), each inner tier 0.02 s behind the one outside it: a white-cyan outer blade, a midnight-blue middle tier with a gold rib, a violet inner tier; the tip scrapes the floor at the start, gold needles spray off the head and a glint and motes stay on the cut. Tiers use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...outer.emitters,
+        ...mid.emitters,
+        ...inner.emitters,
+        STREAKS("Scrape", 12, [14, 24], { offset: [-3.9, -2.8, -2.9], direction: "Top", spread: [40, 40], acceleration: [0, -30, 0], lifetime: [0.2, 0.4], color: [[0, "accent"], [0.3, "#ffe7a8"], [1, AF_GOLD]] }),
+        STREAKS("Needles", 14, [16, 28], { offset: [3.5, 3.5, -3], direction: "Top", spread: [40, 40], drag: 7, lifetime: [0.18, 0.36], size: [[0, 0.3], [1, 0]], squash: [[0, -2.2], [1, -1]], color: [[0, "accent"], [0.35, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.6, { offset: [3.6, 3.6, -3.2], speed: [0, 0], lifetime: [0.16, 0.22] }),
+        { name: "Motes", generated: "dot", burst: 12, rate: 0, offset: [0.6, 0.4, -3.4], lifetime: [0.3, 0.55], speed: [2, 6], spread: [180, 180], size: [[0, 0.16], [0.5, 0.12], [1, 0]], color: [[0, "accent"], [0.5, "#b48cff"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4, acceleration: [0, 1, 0] },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0, type: "burst", target: "Scrape" },
+        ...outer.timeline,
+        ...mid.timeline,
+        ...inner.timeline,
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.08, type: "burst", target: "Glint" },
+        { t: 0.1, type: "burst", target: "Motes" },
+        { t: 0.02, type: "flash", target: "Pop", brightness: 2, duration: 0.2, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "prism-slash": (() => {
+    // AF-SLS-008: a descending diagonal cut that breaks into a mosaic: a prism-gradient arc around a gold core, a gold
+    // lattice line beside it, and spinning crystal facets shed from its upper half, then its lower half.
+    const arc = SLASH_ARC("Arc", { from: [3.8, 3.3, -2.8], to: [-3.6, -2.3, -2.8], curve: [-2.2, 2.2], width: [0.5, 2.4], core: [0.05, 0.4], coreColor: AF_GOLD, hold: 0.04, color: [[0, "#2a3cff"], [0.3, "primary"], [0.55, "#b48cff"], [0.8, "#e8fbff"], [1, "accent"]] });
+    const lattice = SLASH_ARC("Lattice", { from: [3.5, 3.6, -2.7], to: [-3.9, -2, -2.7], curve: [-2.2, 2.2], t0: 0.02, width: [0.03, 0.2], core: null, generated: null, hold: 0.06, transparency: [[0, 1], [0.3, 0.15], [1, 0.25]], color: [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]] });
+    const facets = (name: string, offset: Vec3): EmitterSpec => ({ name, generated: "shard", burst: 8, rate: 0, offset, lifetime: [0.45, 0.6], speed: [3, 8], spread: [180, 180], drag: 2, acceleration: [0, -6, 0], size: [[0, 0], [0.1, 0.9], [0.7, 0.7], [1, 0.2]], rotation: [0, 360], rotSpeed: [-180, 180], transparency: [[0, 0.1], [0.5, 0.25], [1, 1]], color: [[0, "accent"], [0.3, "#b48cff"], [0.65, "primary"], [1, "#2a3cff"]], texture: "spark", lightEmission: 0.85 });
+    return {
+      family: "combat",
+      description: "Fragmented geometric slash (AF-SLS-008, about 0.4 s cut, facets to 0.6 s): a descending diagonal prism arc (blue, cyan, violet and white) around a gold core, a fine gold lattice line beside it, then the cut breaks into 16 spinning crystal facets shed from its upper and lower halves, vertex glints and prism sparks off its head. Low tier keeps 6 facets. The arc uses the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.8,
+      scalability: { low: 0.375, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        ...lattice.emitters,
+        facets("FacetsA", [0.7, 1.9, -3]),
+        facets("FacetsB", [-3, -0.9, -3]),
+        GLINTS("Vertex", 3, 0.9, { offset: [-1.7, 0.5, -3], speed: [3, 9], lifetime: [0.3, 0.5] }),
+        STREAKS("Sparks", 10, [18, 30], { offset: [-3.3, -2, -2.9], lifetime: [0.15, 0.32], color: [[0, "accent"], [0.4, "#b48cff"], [1, "primary"]] }),
+      ],
+      lights: [{ name: "Pop", color: "#b48cff", brightness: 0, range: 12, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.06, type: "sound", cue: "ice-shatter", volume: 0.35 },
+        ...arc.timeline,
+        ...lattice.timeline,
+        { t: 0.05, type: "burst", target: "FacetsA" },
+        { t: 0.09, type: "burst", target: "FacetsB" },
+        { t: 0.07, type: "burst", target: "Vertex" },
+        { t: 0.03, type: "burst", target: "Sparks" },
+        { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.25, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "helix-thrust": (() => {
+    // AF-SLS-009: a straight thrust along -Z. Two helix ribbons wind round the lance: each is one S-shaped beam (one
+    // bowed up and down, one side to side) whose curve sizes swing through zero and back, three half turns in 0.26 s
+    // (about 1080 degrees/s with the pair a quarter turn apart), so together they read as a corkscrew.
+    const hand: Vec3 = [0, 0.2, -1];
+    const tip: Vec3 = [0, 0.2, -8.5];
+    const swing = (target: string, start: number): TimelineEvent[] =>
+      [0, 1, 2].flatMap((k) => (["CurveSize0", "CurveSize1"] as const).map((prop) => ({ t: Math.round((start + k * 0.085) * 1000) / 1000, type: "tween" as const, target, prop, to: k % 2 === 0 ? -1.4 : 1.4, duration: 0.085, easing: "Sine" as const, direction: "InOut" as const })));
+    const lance = SLASH_ARC("Lance", { from: hand, to: tip, curve: [0, 0], width: [0.9, 0.15], core: [0.12, 0.04], fade: 0.8, generated: null, color: [[0, "secondary"], [0.4, "primary"], [1, "accent"]] });
+    const helix = (name: string, bend: "up" | undefined, color: Gradient): EmitterSpec => ({ name, type: "beam", from: hand, to: tip, ...(bend ? { bend } : {}), curve: [1.4, 1.4], width: [0.35, 0.12], segments: 24, transparency: [[0, 0.6], [0.3, 0.1], [1, 0.2]], color, lightEmission: 1, faceCamera: true, enabled: true });
+    const ring = (name: string, at: Vec3, color: Gradient): EmitterSpec => ({ ...RING(name, "primary", 0.8, 4.5, 0.22), offset: at, direction: "Front", color });
+    return {
+      family: "combat",
+      description: "Double helix thrust (AF-SLS-009, about 0.3 s): a straight lance of light thrusts forward from the root (-Z) and two ribbons, cyan and gold, corkscrew round it at about 1080 degrees/s; two sonic rings pop around the blade and its tip, needle sparks burst forward from the tip and unlit dust kicks back from the feet. The lance and ribbons are plain beams.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.7,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...lance.emitters,
+        helix("HelixA", "up", [[0, "secondary"], [0.4, "primary"], [1, "accent"]]),
+        helix("HelixB", undefined, [[0, "#6b4f1d"], [0.5, AF_GOLD], [1, "#fff2c4"]]),
+        ring("RingA", [0, 0.2, -5], [[0, "accent"], [0.3, "primary"], [1, "secondary"]]),
+        ring("RingB", tip, [[0, "#fff2c4"], [0.4, AF_GOLD], [1, "#6b4f1d"]]),
+        { ...FLASH("Flash", [[0, "accent"], [1, "primary"]], 2.6, 0.1), offset: tip },
+        STREAKS("Needles", 16, [40, 60], { offset: tip, direction: "Front", spread: [18, 18], lifetime: [0.12, 0.3], size: [[0, 0.3], [1, 0]], squash: [[0, -2.4], [1, -1.2]], color: [[0, "accent"], [0.4, "primary"], [1, AF_GOLD]] }),
+        DUST_PUFF("Dust", 6, [0, -2.8, 0.3], { direction: "Back", spread: [40, 20], speed: [6, 10], lifetime: [0.4, 0.65] }),
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 12, offset: [0, 0.2, -6] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.03, type: "sound", cue: "whoosh", volume: 0.5 },
+        ...lance.timeline,
+        ...swing("HelixA", 0),
+        ...swing("HelixB", 0.04),
+        ...(["HelixA", "HelixB"] as const).flatMap((target) => [
+          { t: 0.2, type: "tween" as const, target, prop: "Width0", to: 0, duration: 0.08, easing: "Quad" as const, direction: "In" as const },
+          { t: 0.2, type: "tween" as const, target, prop: "Width1", to: 0, duration: 0.12, easing: "Quad" as const, direction: "In" as const },
+          { t: 0.34, type: "disable" as const, target },
+        ]),
+        { t: 0, type: "burst", target: "Dust" },
+        { t: 0.04, type: "burst", target: "RingA" },
+        { t: 0.08, type: "burst", target: "RingB" },
+        { t: 0.06, type: "burst", target: "Flash" },
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.06, type: "flash", target: "Pop", brightness: 2.5, duration: 0.2, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "piercing-wave": {
+    family: "combat",
+    description: "Piercing wave (AF-SLS-010): a detached chevron of light to fly forward with VfxPlayer.projectile (the spec's 85-110 studs/s and 65-stud reach, about 0.65 s, are the game's speed and maxTime): a white-hot tip, two swept chevron wings, a cyan wake and gold and cyan fin trails streaming off the wing tips, gold sparks shed behind, unlit dust skimming the ground under its path, and a sonic ring left hanging at the launch point. A loop, like crescent-wave; blade-hit or impact-shockwave make a good impact. Wings use the swoosh sheet once recorded.",
+    palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+    loop: true,
+    duration: 0,
+    size: [4, 2, 4],
+    cullDistance: 600,
+    scalability: { low: 0.5, medium: 0.75, high: 1 },
+    emitters: [
+      { name: "Wake", type: "trail", from: [-0.9, 0, 0.3], to: [0.9, 0, 0.3], trailLifetime: 0.16, minLength: 0.1, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.35], [0.5, 0.6], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "FinL", type: "trail", from: [-2.35, 0.62, 1.55], to: [-2.15, 0.38, 1.4], trailLifetime: 0.24, minLength: 0.1, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.6, 0.5], [1, 1]], color: [[0, "#fff2c4"], [0.4, AF_GOLD], [1, "#6b4f1d"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "FinR", type: "trail", from: [2.35, 0.62, 1.55], to: [2.15, 0.38, 1.4], trailLifetime: 0.24, minLength: 0.1, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "WingL", type: "beam", generated: "swoosh", from: [-2.3, 0.5, 1.5], to: [0, 0, -1.4], curve: [0.5, -0.5], width: [0.3, 0.9], segments: 16, transparency: [[0, 0.5], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [0.45, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "WingR", type: "beam", generated: "swoosh", from: [2.3, 0.5, 1.5], to: [0, 0, -1.4], curve: [-0.5, 0.5], width: [0.3, 0.9], segments: 16, transparency: [[0, 0.5], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [0.45, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Nose", type: "beam", from: [0, 0, -0.2], to: [0, 0, -2.6], curve: [0, 0], width: [0.7, 0], segments: 2, transparency: [[0, 0.4], [0.5, 0], [1, 0]], color: [[0, "primary"], [0.5, "accent"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: true },
+      { name: "Tip", rate: 40, offset: [0, 0, -1.3], lifetime: [0.08, 0.12], speed: [0, 0], size: [[0, 0.6], [1, 0.3]], transparency: [[0, 0.1], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.4 },
+      { ...RING("LaunchRing", "primary", 1, 6, 0.55), direction: "Front", color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]] },
+      DUST_PUFF("Skim", 0, [0, -2.9, 0.8], { rate: 24, lifetime: [0.35, 0.6], speed: [3, 6], spread: [60, 60], size: [[0, 0.8], [0.4, 2], [1, 2.8]] }),
+      { name: "Sparks", generated: "dot", rate: 30, offset: [0, 0, 1], lifetime: [0.2, 0.4], speed: [2, 6], spread: [180, 180], drag: 3, acceleration: [0, -10, 0], size: [[0, 0.2], [1, 0]], color: [[0, "#fff2c4"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+    ],
+    lights: [{ name: "Glow", color: "primary", brightness: 1.5, range: 12 }],
+    timeline: [
+      { t: 0, type: "sound", cue: "sword-slash" },
+      { t: 0, type: "burst", target: "LaunchRing" },
+      { t: 0, type: "flash", target: "Glow", brightness: 3, duration: 0.2 },
+      { t: 0, type: "flicker", target: "Glow", amount: 0.2, every: 0.08 },
+    ],
+  },
+  "tri-ribbon": (() => {
+    // AF-SLS-011: a reverse backhand, left to right. Three stacked ribbons 0.03 s apart and tilted alternately, so
+    // the stack ripples like one sinuous band: gold on top, cyan to navy in the middle, violet below.
+    const tier1 = SLASH_ARC("Tier1", { from: [-4.2, 1.1, -1.2], to: [4.2, -0.4, -1.2], bend: "forward", curve: [4.4, -4.4], width: [0.25, 1.1], core: [0.03, 0.25], coreColor: "#fff2c4", fade: 0.9, color: [[0, "#6b4f1d"], [0.45, "#f0b93a"], [0.8, "#ffe7a8"], [1, "#fff2c4"]] });
+    const tier2 = SLASH_ARC("Tier2", { from: [-4.2, 0, -1.1], to: [4.2, 0.2, -1.1], bend: "forward", curve: [4.6, -4.6], t0: 0.03, width: [0.3, 1.4], fade: 0.9 });
+    const tier3 = SLASH_ARC("Tier3", { from: [-4.2, -0.9, -1], to: [4.2, 0.6, -1], bend: "forward", curve: [4.8, -4.8], t0: 0.06, width: [0.2, 1], core: null, fade: 0.9, color: [[0, "#2a0f45"], [0.55, "#8b2ef5"], [1, "#e2c8ff"]] });
+    return {
+      family: "combat",
+      description: "Three-tier ribbon (AF-SLS-011, about 0.4 s): a reverse backhand cuts left to right in front of the root (-Z) as three stacked ribbons a phase (0.03 s) apart and tilted alternately, so the band ripples: aged gold on top, cyan to navy around a white core in the middle, violet below; sparse sparks and a glint off the head, a few motes left behind. Ribbons use the swoosh sheet once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 0.65,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...tier1.emitters,
+        ...tier2.emitters,
+        ...tier3.emitters,
+        STREAKS("Sparks", 8, [16, 28], { offset: [3.5, 0.2, -1.8], direction: "Right", spread: [35, 35], drag: 7, lifetime: [0.15, 0.3], color: [[0, "accent"], [0.4, "#fff2c4"], [1, AF_GOLD]] }),
+        GLINTS("Glint", 1, 1.4, { offset: [3.6, 0.2, -1.6], speed: [0, 0], lifetime: [0.16, 0.22] }),
+        { name: "Motes", generated: "dot", burst: 10, rate: 0, offset: [2.4, 0.1, -3.4], lifetime: [0.3, 0.55], speed: [2, 5], spread: [180, 180], size: [[0, 0.15], [0.5, 0.11], [1, 0]], color: [[0, "#fff2c4"], [0.5, "#b48cff"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 },
+      ],
+      lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10, offset: [0, 0, -3.5] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        ...tier1.timeline,
+        ...tier2.timeline,
+        ...tier3.timeline,
+        { t: 0.08, type: "burst", target: "Sparks" },
+        { t: 0.09, type: "burst", target: "Glint" },
+        { t: 0.1, type: "burst", target: "Motes" },
+        { t: 0.03, type: "flash", target: "Pop", brightness: 1.6, duration: 0.2, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "rift-slash": (() => {
+    // AF-SLS-012: Slash012_Charge comes before t = 0; Slice = 0, RiftSnap = 0.06 s (the cut tears open), ZipShut =
+    // 0.6 s (it zips closed from the top end over 0.22 s, gone at 0.82 s). The rift is two lens halves, each a beam from
+    // a pointed end to the wide middle: an unlit black core nearer the camera over an additive cyan-violet rim.
+    const snap = 0.06;
+    const shut = 0.6;
+    const a: Vec3 = [3.6, 3.8, -2.9];
+    const b: Vec3 = [-3.4, -3, -2.9];
+    const m: Vec3 = [0.1, 0.4, -2.9];
+    const at = (p: Vec3, dz: number): Vec3 => [p[0], p[1], p[2] + dz];
+    const cut = SLASH_ARC("Cut", { from: a, to: b, curve: [-0.8, 0.8], width: [0.3, 1.6], core: [0.04, 0.35], fade: 0.8 });
+    const half = (name: string, from: Vec3, to: Vec3, dz: number, dark: boolean): EmitterSpec => ({ name, type: "beam", from: at(from, dz), to: at(to, dz), curve: [0, 0], width: [0, 0], segments: 2, transparency: dark ? [[0, 0.1], [1, 0]] : [[0, 0.5], [1, 0.05]], color: dark ? "#050508" : [[0, "#8b2ef5"], [1, "primary"]], lightEmission: dark ? 0 : 1, ...(dark ? { lightInfluence: 0 } : {}), faceCamera: true, enabled: false });
+    // Each half opens at its middle end (Width1), holds, then shuts: the top half first, so the rift zips closed.
+    const lens = (name: string, wide: number, closeAt: number, closeFor: number): TimelineEvent[] => [
+      { t: snap, type: "enable", target: name },
+      { t: snap, type: "tween", target: name, prop: "Width1", to: wide, duration: 0.06, easing: "Back", direction: "Out" },
+      { t: closeAt, type: "tween", target: name, prop: "Width1", to: 0, duration: closeFor, easing: "Quad", direction: "In" },
+      { t: Math.round((closeAt + closeFor + 0.01) * 1000) / 1000, type: "disable", target: name },
+    ];
+    return {
+      family: "combat",
+      description: "Distorted spatial arc (AF-SLS-012, 0.82 s): a diagonal cut from high right to low left in front of the root (-Z) tears open 0.06 s later into a rift, a black void with a cyan-violet rim that holds for 0.42 s while violet lightning crackles along it and glass shards spill out, then zips shut from the top over 0.22 s. Low tier keeps the rift and the spark crackle, skips the lightning beam and cuts the shards from 14 to 6. Uses the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 1,
+      scalability: { low: 0.43, medium: 0.75, high: 1 },
+      emitters: [
+        ...cut.emitters,
+        half("RimA", a, m, -0.05, false),
+        half("RimB", b, m, -0.05, false),
+        half("RiftA", a, m, 0.2, true),
+        half("RiftB", b, m, 0.2, true),
+        { name: "Bolt", type: "beam", generated: "bolt", from: at(a, 0.3), to: at(b, 0.3), curve: [0.4, -0.4], width: [0.4, 0.4], segments: 16, transparency: [[0, 0.5], [0.5, 0], [1, 0.5]], color: [[0, "#8b2ef5"], [0.5, "#d9b8ff"], [1, "#8b2ef5"]], lightEmission: 1, faceCamera: true, enabled: false },
+        { name: "Crackle", generated: "dot", burst: 10, rate: 0, offset: m, lifetime: [0.12, 0.3], speed: [10, 22], spread: [180, 180], drag: 5, size: [[0, 0.25], [1, 0]], squash: [[0, -1.6], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [0.4, "#d9b8ff"], [1, "#8b2ef5"]], texture: "spark", lightEmission: 1 },
+        { name: "Shards", generated: "shard", burst: 14, rate: 0, offset: m, lifetime: [0.5, 0.8], speed: [6, 14], spread: [180, 180], drag: 2, acceleration: [0, -8, 0], size: [[0, 1.2], [0.6, 0.9], [1, 0]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, WHITE], [0.4, "#d8f3ff"], [1, "#6a8fb0"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.6 },
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "#d9b8ff"], [1, "#8b2ef5"]], 3.2, 0.12), offset: m },
+      ],
+      lights: [{ name: "Void", color: "#8b2ef5", brightness: 0, range: 16, offset: m }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: snap, type: "sound", cue: "magic-impact", volume: 0.6 },
+        { t: shut, type: "sound", cue: "whoosh", volume: 0.5 },
+        ...cut.timeline,
+        ...lens("RimA", 1.7, shut, 0.12),
+        ...lens("RiftA", 1.1, shut, 0.12),
+        ...lens("RimB", 1.7, shut + 0.06, 0.16),
+        ...lens("RiftB", 1.1, shut + 0.06, 0.16),
+        { t: snap, type: "enable", target: "Bolt", minQuality: "medium" },
+        { t: snap, type: "jitter", target: "Bolt", amount: 0.6, duration: 0.6, frequency: 25, minQuality: "medium" },
+        { t: shut, type: "tween", target: "Bolt", prop: "Width0", to: 0, duration: 0.12, easing: "Quad", direction: "In" },
+        { t: shut, type: "tween", target: "Bolt", prop: "Width1", to: 0, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: 0.82, type: "disable", target: "Bolt" },
+        { t: snap, type: "burst", target: "Flash" },
+        { t: snap, type: "burst", target: "Shards" },
+        { t: snap, type: "burst", target: "Crackle" },
+        { t: 0.3, type: "burst", target: "Crackle", count: 6 },
+        { t: 0.45, type: "burst", target: "Crackle", count: 5, minQuality: "medium" },
+        ...(["RimA", "RimB"] as const).flatMap((target) => [
+          { t: 0.3, type: "tween" as const, target, prop: "Width1", to: 1.95, duration: 0.08, easing: "Sine" as const, direction: "Out" as const },
+          { t: 0.4, type: "tween" as const, target, prop: "Width1", to: 1.7, duration: 0.1, easing: "Sine" as const, direction: "In" as const },
+        ]),
+        { t: shut, type: "burst", target: "Crackle", count: 6 },
+        { t: snap, type: "flash", target: "Void", brightness: 2.5, duration: 0.75, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  // Family C (elemental), AF-SLS-013 to 020.
+  "flame-slash": (() => {
+    // AF-SLS-013: Sls013_Ignite = 0, Cleave = 0.04 s, Scorch = 0.12 s where the cut meets the ground. The scorch
+    // cools from 0.12 s to 2.1 s; the embers drift to about 1 s.
+    const hit = 0.12;
+    const at: Vec3 = [-3.3, -2.92, -3.3];
+    const arc = SLASH_ARC("Arc", { from: [3.6, 3.9, -2.6], to: [-3.3, -2.6, -3.3], curve: [-2.6, 2.6], t0: 0.04, width: [0.6, 2.8], core: [0.05, 0.5], coreColor: "#fff4d2", hold: 0.02, fade: 0.8, color: [[0, "#1a0e10"], [0.22, "#d01c3e"], [0.6, "#ff8a1f"], [1, "#fff4d2"]] });
+    const tongues = (name: string, offset: Vec3, k: number): EmitterSpec => ({ name, generated: "flame", burst: 5, rate: 0, offset, direction: "Top", lifetime: [0.3, 0.55], speed: [2, 6], spread: [70, 70], drag: 2, acceleration: [0, 10, 0], size: [[0, 0.4 * k], [0.3, 1.6 * k], [0.7, 0.9 * k], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, "#fff4d2"], [0.3, "#ff8a1f"], [0.7, "#d01c3e"], [1, "#1a0e10"]], texture: "fire", lightEmission: 1 });
+    return {
+      family: "combat",
+      description: "Fire slash (AF-SLS-013, 0.34 s arc, 2.1 s in all): a descending diagonal arc of flame from high right to the ground front-left, white-hot to orange to crimson with a charred tail; flame tongues curl up off the cut, gold embers drift and slow, soot rolls up, and where the cut meets the floor glowing scorch cracks cool through crimson to black over 2 s, with a warm light (range 20). Uses the swoosh, flame and bolt sheets once recorded.",
+      palette: { primary: "#ff8a1f", secondary: "#d01c3e", accent: "#fff4d2" },
+      loop: false,
+      duration: 2.15,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        tongues("TonguesA", [0.4, 2.2, -2.8], 0.7),
+        tongues("TonguesM", [-1.6, 0.6, -3], 1.3),
+        tongues("TonguesB", [-3, -1, -3.1], 1),
+        { name: "Embers", generated: "dot", burst: 22, rate: 0, offset: [-1.8, 0.65, -3], lifetime: [0.5, 0.9], speed: [6, 16], spread: [180, 180], drag: 3, acceleration: [0, 4, 0], size: [[0, 0.22], [0.6, 0.16], [1, 0]], color: [[0, "#fff4d2"], [0.3, "#ffc35a"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        { name: "Soot", generated: "smoke-puff", burst: 6, rate: 0, offset: [-1.6, 0.6, -2.6], lifetime: [0.6, 1], speed: [1, 3], spread: [180, 180], drag: 2, acceleration: [0, 3, 0], size: [[0, 1], [0.4, 2.6], [1, 3.4]], transparency: [[0, 1], [0.15, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#3a1a14"], [1, "#1a0e10"]], texture: "smoke", lightEmission: 0, lightInfluence: 0.5, zOffset: -1 },
+        { name: "Scorch", generated: "bolt", burst: 3, rate: 0, offset: at, direction: "Top", lifetime: [2, 2], speed: [0.01, 0.01], size: 5, rotation: [0, 180], orientation: "VelocityPerpendicular", transparency: [[0, 1], [0.02, 0.05], [0.6, 0.25], [1, 1]], color: [[0, "#fff4d2"], [0.06, "#ff8a1f"], [0.3, "#961408"], [0.6, "#2a0e08"], [1, "#120808"]], texture: "spark", lightEmission: 1, zOffset: 0.1 },
+        { ...FLASH("Flash", [[0, "#fff4d2"], [0.5, "#ff8a1f"], [1, "#d01c3e"]], 4, 0.14), offset: [at[0], at[1] + 0.6, at[2]] },
+      ],
+      lights: [{ name: "Heat", color: "#ff9e3d", brightness: 0, range: 20, offset: [-1.6, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "magic-cast", volume: 0.4 },
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "magic-impact", volume: 0.5 },
+        ...arc.timeline,
+        { t: 0.06, type: "burst", target: "TonguesA" },
+        { t: 0.08, type: "burst", target: "TonguesM" },
+        { t: 0.1, type: "burst", target: "TonguesB" },
+        { t: 0.08, type: "burst", target: "Embers" },
+        { t: 0.16, type: "burst", target: "Soot" },
+        { t: hit, type: "burst", target: "Scorch" },
+        { t: hit, type: "burst", target: "Flash" },
+        { t: 0.04, type: "flash", target: "Heat", brightness: 3, duration: 0.6, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "frost-slash": (() => {
+    // AF-SLS-014: Sls014_Draw = 0, FreezeCut = 0.06 s (the cut crystallises in 0.06 s and holds), Shatter = 0.26 s.
+    // The frost sigil stays on the floor to about 2.3 s.
+    const freeze = 0.06;
+    const shatter = 0.26;
+    const mid: Vec3 = [0, -0.9, -4.6];
+    const arc = SLASH_ARC("Arc", { from: [4.2, -0.9, -1.2], to: [-4.2, -0.9, -1.2], bend: "forward", curve: [5, -5], width: [0.4, 2], core: [0.04, 0.4], fade: 0.7, color: [[0, "secondary"], [0.5, "#6ae8ff"], [1, "accent"]] });
+    return {
+      family: "combat",
+      description: "Ice slash (AF-SLS-014, 0.26 s cut, 2.3 s in all): a 160-degree horizontal cut right to left at waist height in front of the root (-Z), white to ice cyan to navy; 0.06 s in, the cut crystallises into a band of ice that holds, then shatters at 0.26 s into sapphire splinters that fall hard, hex frost flakes drift down and a frost sigil glazes the floor to about 2.3 s, with an icy light (range 16). No smoke. Uses the swoosh and star sheets once recorded.",
+      palette: { primary: "#6ae8ff", secondary: "#10254c", accent: WHITE },
+      loop: false,
+      duration: 2.35,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        { name: "Ice", type: "beam", generated: "shard", from: [4.2, -0.85, -1.1], to: [-4.2, -0.85, -1.1], bend: "forward", curve: [5, -5], width: [0, 0], segments: 24, transparency: [[0, 1], [0.12, 0.3], [0.88, 0.1], [1, 0.4]], color: [[0, "secondary"], [0.3, "#2f7fc0"], [0.6, "#6ae8ff"], [0.9, "#d8f8ff"], [1, WHITE]], lightEmission: 0.6, lightInfluence: 0.4, faceCamera: true, enabled: false },
+        ...([["SplintersR", [3.2, -0.9, -3.8]], ["SplintersM", mid], ["SplintersL", [-3.2, -0.9, -3.8]]] as [string, Vec3][]).map(([name, offset]): EmitterSpec => ({ name, generated: "shard", burst: 5, rate: 0, offset, direction: "Top", lifetime: [0.5, 0.75], speed: [8, 16], spread: [70, 70], acceleration: [0, -50, 0], size: [[0, 0.8], [0.6, 0.6], [1, 0.15]], rotation: [0, 360], rotSpeed: [-360, 360], color: [[0, "accent"], [0.3, "#6ae8ff"], [1, "secondary"]], texture: "spark", lightEmission: 0.6, lightInfluence: 0.4 })),
+        { name: "Flakes", generated: "star", burst: 14, rate: 0, offset: mid, lifetime: [0.9, 1.5], speed: [2, 6], spread: [180, 180], drag: 2, acceleration: [0, -2, 0], size: [[0, 0], [0.15, 0.4], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, "accent"], [1, "#6ae8ff"]], texture: "spark", lightEmission: 0.8 },
+        { name: "Frost", generated: "ring", burst: 1, rate: 0, offset: [0, -2.92, -4.6], direction: "Top", lifetime: [2.2, 2.2], speed: [0.01, 0.01], rotation: [0, 360], orientation: "VelocityPerpendicular", size: [[0, 2], [0.05, 7], [1, 7.5]], transparency: [[0, 1], [0.03, 0.5], [0.7, 0.7], [1, 1]], color: [[0, "accent"], [0.2, "#6ae8ff"], [1, "secondary"]], texture: "spark", lightEmission: 0.7, zOffset: 0.1 },
+        { ...FLASH("Flash", [[0, "accent"], [1, "#6ae8ff"]], 4, 0.12), offset: mid },
+      ],
+      lights: [{ name: "Chill", color: "#6ae8ff", brightness: 0, range: 16, offset: [0, -0.5, -3.5] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: shatter, type: "sound", cue: "ice-shatter" },
+        ...arc.timeline,
+        { t: freeze, type: "enable", target: "Ice" },
+        { t: freeze, type: "tween", target: "Ice", prop: "Width0", to: 0.4, duration: 0.06, easing: "Back", direction: "Out" },
+        { t: freeze, type: "tween", target: "Ice", prop: "Width1", to: 1.5, duration: 0.06, easing: "Back", direction: "Out" },
+        { t: freeze, type: "burst", target: "Frost" },
+        { t: shatter, type: "tween", target: "Ice", prop: "Width0", to: 0, duration: 0.03, easing: "Quad", direction: "In" },
+        { t: shatter, type: "tween", target: "Ice", prop: "Width1", to: 0, duration: 0.03, easing: "Quad", direction: "In" },
+        { t: shatter + 0.04, type: "disable", target: "Ice" },
+        { t: shatter, type: "burst", target: "SplintersR" },
+        { t: shatter, type: "burst", target: "SplintersM" },
+        { t: shatter, type: "burst", target: "SplintersL" },
+        { t: shatter, type: "burst", target: "Flash" },
+        { t: shatter + 0.03, type: "burst", target: "Flakes" },
+        { t: freeze, type: "flash", target: "Chill", brightness: 1.5, duration: 0.2, minQuality: "medium" },
+        { t: shatter, type: "flash", target: "Chill", brightness: 3, duration: 0.4, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "thunder-slash": (() => {
+    // AF-SLS-015: Sls015_Static = 0, FlashCut = 0.02 s, Discharge = 0.06 s. A jagged bolt runs along an ascending
+    // cut, two branches fork off it, the light strobes and two flat rings race over the floor.
+    const from: Vec3 = [-3.6, -2.6, -2.8];
+    const to: Vec3 = [3.3, 3.4, -2.8];
+    const mid: Vec3 = [1.5, 0.4, -2.9];
+    const arc = SLASH_ARC("Arc", { from, to, curve: [2.2, -2.2], t0: 0.02, width: [0.2, 1], fade: 0.6, color: [[0, "#8b2ef5"], [0.5, "primary"], [1, "accent"]] });
+    const bolt = (name: string, a: Vec3, b: Vec3, width: [number, number]): EmitterSpec => ({ name, type: "beam", generated: "bolt", from: a, to: b, curve: [0.3, -0.3], width, segments: 16, transparency: [[0, 0], [1, 0.1]], color: [[0, "#8b2ef5"], [0.4, "primary"], [1, "accent"]], lightEmission: 1, faceCamera: true, enabled: false });
+    const ring = (name: string, color: Gradient, to: number): EmitterSpec => ({ ...RING(name, "primary", 1, to, 0.22), offset: [0.4, -2.92, -2.8], color });
+    return {
+      family: "combat",
+      description: "Lightning slash (AF-SLS-015, 0.18 s bolt, 0.6 s in all): an ascending diagonal cut from low left to high right in front of the root (-Z) carries a jagged white-cyan-violet bolt that crackles every 0.04 s with two branches forking off it; the light strobes (4.5 to 0 in 0.14 s, then again), two flat rings race over the floor, gold needle sparks spit out and a flash pops on the cut. Low tier skips the branches. Uses the swoosh and bolt sheets once recorded.",
+      palette: { primary: "#00f0ff", secondary: "#8b2ef5", accent: WHITE },
+      loop: false,
+      duration: 0.6,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        bolt("Bolt", from, to, [1.3, 1.7]),
+        bolt("BranchA", [-1.2, -0.5, -2.8], [-0.7, 1.45, -2.9], [0.7, 0.1]),
+        bolt("BranchB", [1.2, 1.6, -2.8], [3.2, 1.8, -2.9], [0.7, 0.1]),
+        ring("RingA", [[0, "accent"], [0.3, "primary"], [1, "#2456e0"]], 7),
+        ring("RingB", [[0, "#d9b8ff"], [0.4, "#8b2ef5"], [1, "#2a0f45"]], 5.5),
+        STREAKS("Needles", 20, [30, 52], { offset: mid, lifetime: [0.15, 0.4], size: [[0, 0.3], [1, 0]], squash: [[0, -2.2], [1, -0.8]], color: [[0, "accent"], [0.35, "#fff2c4"], [1, AF_GOLD]] }),
+        { ...FLASH("Flash", [[0, "accent"], [0.5, "primary"], [1, "#8b2ef5"]], 5, 0.1), offset: mid },
+      ],
+      lights: [{ name: "Strobe", color: "#a6f7ff", brightness: 0, range: 18, offset: mid }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: 0.02, type: "sound", cue: "thunder", volume: 0.6 },
+        ...arc.timeline,
+        { t: 0.02, type: "enable", target: "Bolt" },
+        { t: 0.02, type: "jitter", target: "Bolt", amount: 0.7, duration: 0.16, frequency: 25 },
+        { t: 0.12, type: "tween", target: "Bolt", prop: "Width0", to: 0, duration: 0.05, easing: "Quad", direction: "In" },
+        { t: 0.12, type: "tween", target: "Bolt", prop: "Width1", to: 0, duration: 0.07, easing: "Quad", direction: "In" },
+        { t: 0.2, type: "disable", target: "Bolt" },
+        ...(["BranchA", "BranchB"] as const).flatMap((target, i) => [
+          { t: 0.04 + i * 0.02, type: "enable" as const, target, minQuality: "medium" as const },
+          { t: 0.04 + i * 0.02, type: "jitter" as const, target, amount: 0.5, duration: 0.12, frequency: 25, minQuality: "medium" as const },
+          { t: 0.18, type: "disable" as const, target },
+        ]),
+        { t: 0.03, type: "burst", target: "Flash" },
+        { t: 0.06, type: "burst", target: "RingA" },
+        { t: 0.12, type: "burst", target: "RingB" },
+        { t: 0.06, type: "burst", target: "Needles" },
+        { t: 0.02, type: "flash", target: "Strobe", brightness: 4.5, duration: 0.14 },
+        { t: 0.18, type: "flash", target: "Strobe", brightness: 2.5, duration: 0.1, minQuality: "medium" },
+        { t: 0.04, type: "shake", magnitude: 0.3, duration: 0.15, frequency: 30, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "gale-shear": (() => {
+    // AF-SLS-016 (the library's wind slash; wind-slash is the older preset): Sls016_Gather = 0, GaleSweep = 0.04 s,
+    // Disperse = 0.3 s. A translucent backhand rising from low left to high right; three Mach rings pop along the
+    // swing a beat apart. Unlit: no light.
+    const ribbon = SLASH_ARC("Ribbon", { from: [-4.2, -1.9, -2.4], to: [4, 3.1, -2.4], curve: [2.6, -2.6], t0: 0.04, width: [0.5, 2.4], core: [0.03, 0.3], fade: 0.9, lightEmission: 0.5, lightInfluence: 0.5, transparency: [[0, 1], [0.35, 0.45], [0.9, 0.35], [1, 0.85]], color: [[0, AF_SILVER], [0.55, "#beffe1"], [1, "#effff7"]] });
+    const gust = SLASH_ARC("Gust", { from: [-4.4, -2.4, -2.6], to: [4.4, 2.7, -2.6], curve: [3.1, -3.1], t0: 0.08, width: [0.8, 3.4], core: null, fade: 1.2, lightEmission: 0.3, lightInfluence: 0.7, transparency: [[0, 1], [0.4, 0.75], [0.9, 0.7], [1, 1]], color: [[0, "#4f5459"], [1, "#6f757c"]] });
+    // Flat rings that stand across the swing (their plane faces along X), so the game camera sees them as ellipses.
+    const mach = (name: string, offset: Vec3): EmitterSpec => ({ ...RING(name, "#d9f2ec", 1.2, 2.9, 0.26), offset, direction: "Right", color: [[0, "#cfe9df"], [1, "#8fb3a5"]], lightEmission: 0.4, lightInfluence: 0.6 });
+    return {
+      family: "combat",
+      description: "Wind slash (AF-SLS-016, 0.28 s ribbon, 0.95 s in all): a translucent pale-mint and silver backhand ribbon sweeps from low left to high right in front of the root (-Z) with a fainter gust behind it; three Mach rings pop one after another along the swing (each growing 1 to 2.4 times), air needles stream off it, unlit dust swirls up from the floor and pebbles skip. No light. Distinct from the older wind-slash preset. Uses the swoosh sheet once recorded.",
+      palette: { primary: "#d9f2ec", secondary: AF_SILVER, accent: WHITE },
+      loop: false,
+      duration: 0.95,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...ribbon.emitters,
+        ...gust.emitters,
+        mach("Mach1", [-0.7, -0.65, -2.6]),
+        mach("Mach2", [1.85, 0.6, -2.6]),
+        mach("Mach3", [3.4, 1.85, -2.6]),
+        STREAKS("Needles", 14, [30, 46], { offset: [1.9, 0.6, -2.6], direction: "Right", spread: [25, 25], lifetime: [0.12, 0.26], lightEmission: 0.5, color: [[0, "accent"], [1, "#e6fff4"]] }),
+        DUST_PUFF("Dust", 10, [0.6, -2.85, -2.6], { speed: [3, 6], spread: [85, 85], acceleration: [0, 0.5, 0], rotSpeed: [-140, 140], lifetime: [0.6, 0.85], color: [[0, "#8a8478"], [1, "#6e685e"]] }),
+        { name: "Pebbles", generated: "shard", burst: 8, rate: 0, offset: [0, -2.7, -2.5], direction: "Top", lifetime: [0.5, 0.8], speed: [10, 18], spread: [50, 50], acceleration: [0, -40, 0], size: [[0, 0.3], [1, 0.2]], rotation: [0, 360], rotSpeed: [-360, 360], color: "#5a554c", texture: "spark", lightEmission: 0, lightInfluence: 1 },
+      ],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: 0.04, type: "sound", cue: "sword-slash", volume: 0.6 },
+        ...ribbon.timeline,
+        ...gust.timeline,
+        { t: 0.06, type: "burst", target: "Mach1" },
+        { t: 0.11, type: "burst", target: "Mach2" },
+        { t: 0.16, type: "burst", target: "Mach3" },
+        { t: 0.08, type: "burst", target: "Needles" },
+        { t: 0.02, type: "burst", target: "Dust" },
+        { t: 0.1, type: "burst", target: "Pebbles" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "void-slash": (() => {
+    // AF-SLS-017: Sls017_ReapStart = 0, VoidCut = 0.04 s, Implode = 0.3 s. A wide 175-degree reap right to left: an
+    // unlit black body (alpha-blended, so it darkens what is behind it; it fades out towards the head end, which the
+    // game camera sees over the character) set nearer the camera than its violet rim, red rune rings, dark shards
+    // pulled in from all round and the cut collapsing into a point.
+    const implode = 0.3;
+    const c: Vec3 = [0, -1.2, -8.4];
+    const rim = SLASH_ARC("Rim", { from: [4.4, -1.2, -5], to: [-4.4, -1.2, -5], bend: "forward", curve: [4.6, -4.6], t0: 0.04, width: [0.8, 3], core: null, hold: 0.06, color: [[0, "#2a0f45"], [0.45, "#8b2ef5"], [0.85, "#f0d9ff"], [1, "accent"]] });
+    const body = SLASH_ARC("Void", { from: [4.4, -1.1, -4.8], to: [-4.4, -1.1, -4.8], bend: "forward", curve: [4.6, -4.6], t0: 0.04, width: [0.3, 0.9], core: null, generated: null, hold: 0.06, lightEmission: 0, lightInfluence: 0, transparency: [[0, 1], [0.2, 0.15], [0.6, 0.1], [0.85, 0.55], [1, 1]], color: [[0, "#11131a"], [1, "#050508"]] });
+    return {
+      family: "combat",
+      description: "Darkness slash (AF-SLS-017, 0.38 s cut, 0.65 s shards): a wide 175-degree reap right to left in front of the root (-Z), a black void body inside a violet-to-pale-pink rim; red rune rings flicker along it, dark obsidian shards are pulled in from all round, dark wisps drift and at 0.3 s the cut collapses into a point with a faint violet light (brightness 1.5, range 14). Uses the swoosh and ring sheets once recorded.",
+      palette: { primary: "#8b2ef5", secondary: "#2a0f45", accent: "#f0d9ff" },
+      loop: false,
+      duration: 0.95,
+      size: [9, 9, 9],
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...rim.emitters,
+        ...body.emitters,
+        { name: "Runes", generated: "bolt", burst: 5, rate: 0, offset: c, lifetime: [0.35, 0.55], speed: [3, 6], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 2.8], [0.7, 2.2], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: [[0, WHITE], [0.25, "#ff6a7e"], [1, "#d01c3e"]], texture: "spark", lightEmission: 1 },
+        { name: "Pull", generated: "shard", burst: 16, rate: 0, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", offset: c, lifetime: [0.5, 0.65], speed: [8, 10], size: [[0, 1.2], [1, 0.3]], rotation: [0, 360], rotSpeed: [-240, 240], transparency: [[0, 1], [0.15, 0.05], [1, 0.4]], color: [[0, "#b48cff"], [0.3, "#3a2458"], [1, "#11131a"]], texture: "spark", lightEmission: 0.35, lightInfluence: 0.4 },
+        { name: "Wisps", generated: "smoke-puff", burst: 6, rate: 0, offset: [0, -1.2, -7.8], lifetime: [0.5, 0.8], speed: [1, 3], spread: [180, 180], drag: 2, acceleration: [0, 1.5, 0], size: [[0, 1], [0.4, 2.8], [1, 3.4]], transparency: [[0, 1], [0.2, 0.4], [1, 1]], rotation: [0, 360], rotSpeed: [-40, 40], color: [[0, "#2a1a3a"], [1, "#050508"]], texture: "smoke", lightEmission: 0, lightInfluence: 0.3, zOffset: -1 },
+        { name: "Collapse", burst: 1, rate: 0, offset: c, lifetime: [0.2, 0.24], speed: [0, 0], size: [[0, 7], [0.7, 1.2], [1, 0]], transparency: [[0, 0.3], [0.6, 0.1], [1, 1]], rotation: [0, 360], color: [[0, "#8b2ef5"], [0.7, "#f0d9ff"], [1, WHITE]], texture: "implosion", lightEmission: 1, zOffset: 0.5 },
+        { ...FLASH("Pop", [[0, WHITE], [1, "#8b2ef5"]], 2.2, 0.1), offset: c },
+      ],
+      lights: [{ name: "Gloom", color: "#8b2ef5", brightness: 0, range: 14, offset: c }],
+      timeline: [
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: implode, type: "sound", cue: "magic-impact", volume: 0.6 },
+        // The bow swings out from shallow to full as the blade reaps (one cubic beam cannot reveal itself end to end).
+        ...(["Rim", "Void"] as const).flatMap((target) => [
+          { t: 0, type: "tween" as const, target, prop: "CurveSize0", to: 2.2, duration: 0 },
+          { t: 0, type: "tween" as const, target, prop: "CurveSize1", to: -2.2, duration: 0 },
+          { t: 0.04, type: "tween" as const, target, prop: "CurveSize0", to: 4.6, duration: 0.14, easing: "Quad" as const, direction: "Out" as const },
+          { t: 0.04, type: "tween" as const, target, prop: "CurveSize1", to: -4.6, duration: 0.14, easing: "Quad" as const, direction: "Out" as const },
+        ]),
+        ...rim.timeline,
+        ...body.timeline,
+        { t: 0.2, type: "tween", target: "Void", prop: "Width1", to: 1.2, duration: 0.05, easing: "Sine", direction: "Out" },
+        { t: 0.08, type: "burst", target: "Runes" },
+        { t: 0.06, type: "burst", target: "Pull" },
+        { t: 0.12, type: "burst", target: "Wisps" },
+        { t: implode, type: "burst", target: "Collapse" },
+        { t: implode + 0.2, type: "burst", target: "Pop" },
+        { t: 0.04, type: "flash", target: "Gloom", brightness: 1.5, duration: 0.5, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "holy-slash": (() => {
+    // AF-SLS-018: Sls018_Raise = 0, JudgmentCut = 0.04 s, Sanctify = 0.14 s where the cut meets the ground. The halo
+    // (a generated orbit-ring mesh over a camera-facing ring) turns 35 degrees as it grows; motes rise to about 1.3 s.
+    const hit = 0.14;
+    const at: Vec3 = [-2.8, -2.92, -3.2];
+    const halo: Vec3 = [0.2, 1, -3];
+    const arc = SLASH_ARC("Arc", { from: [3, 4.6, -2.7], to: [-2.8, -2.6, -3.2], curve: [-2, 2], t0: 0.04, width: [0.6, 2.6], core: [0.06, 0.55], coreColor: "#fffdf5", hold: 0.04, color: [[0, "#c9b8ff"], [0.22, "#a8e8ff"], [0.5, "#fff8e0"], [0.85, "#fffdf5"], [1, WHITE]] });
+    const filigree = SLASH_ARC("Filigree", { from: [3.3, 4.3, -2.6], to: [-2.5, -2.9, -3.1], curve: [-2.2, 2.2], t0: 0.06, width: [0.06, 0.3], core: null, generated: null, hold: 0.08, transparency: [[0, 1], [0.3, 0.05], [1, 0.15]], color: [[0, "#8a5a12"], [0.5, "#f0b93a"], [1, "#fff2c4"]] });
+    return {
+      family: "combat",
+      description: "Holy slash (AF-SLS-018, 0.34 s arc, 1.3 s in all): a descending diagonal arc of pale light from high right to the ground front-left, a near-white core with prismatic cool edges and a gold filigree line beside it; a gold halo opens at the arc's middle and turns 35 degrees as it grows, a sunburst flares on the floor where the cut lands, golden diamond shards turn slowly as they float, four-point sparkles and rising motes, with a warm light (range 20). The halo is a generated orbit-ring mesh over a ring sprite; the build keeps the sprite until its OBJ is recorded.",
+      palette: { primary: "#fff8e0", secondary: "#a8e8ff", accent: WHITE },
+      loop: false,
+      duration: 1.3,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        ...filigree.emitters,
+        { ...RING("HaloGlow", "#f0b93a", 1, 4.2, 0.5, false), offset: halo, color: [[0, WHITE], [0.3, "#ffe7a8"], [1, "#f0b93a"]] },
+        { name: "Halo", type: "mesh", mesh: "orbit-ring", meshSize: [3.2, 3.2, 3.2], angles: [90, 0, 0], offset: halo, color: "#f0b93a", transparency: 1 },
+        { name: "Sunburst", generated: "star", burst: 1, rate: 0, offset: at, direction: "Top", lifetime: [0.45, 0.45], speed: [0.01, 0.01], rotation: [0, 90], orientation: "VelocityPerpendicular", size: [[0, 1], [0.2, 5], [1, 6]], transparency: [[0, 0], [0.25, 0.35], [0.6, 0.8], [1, 1]], color: [[0, WHITE], [0.3, "#ffe7a8"], [0.7, "#f0b93a"], [1, "#b8862e"]], texture: "spark", lightEmission: 1, lightInfluence: 0, zOffset: 0.1 },
+        STREAKS("Rays", 10, [16, 26], { offset: [at[0], at[1] + 0.1, at[2]], direction: "Top", spread: [85, 85], drag: 6, lifetime: [0.2, 0.35], size: [[0, 0.35], [1, 0]], squash: [[0, -2.4], [1, -1]], color: [[0, WHITE], [0.4, "#ffe7a8"], [1, "#f0b93a"]] }),
+        { name: "Shards", generated: "shard", burst: 10, rate: 0, offset: [-2.4, -1.6, -3.1], direction: "Top", lifetime: [0.6, 1], speed: [4, 9], spread: [70, 70], drag: 2, acceleration: [0, 2, 0], size: [[0, 0], [0.15, 0.6], [1, 0]], rotation: [0, 360], rotSpeed: [-60, 60], color: [[0, WHITE], [0.4, "#fff2c4"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+        GLINTS("Sparkles", 8, 0.9, { offset: [0.4, 2.8, -2.8], speed: [3, 8], lifetime: [0.4, 0.7] }),
+        { name: "Motes", generated: "dot", burst: 16, rate: 0, offset: at, direction: "Top", lifetime: [0.8, 1.1], speed: [2, 5], spread: [40, 40], drag: 1, acceleration: [0, 3, 0], size: [[0, 0.18], [0.5, 0.14], [1, 0]], color: [[0, "#fff8e0"], [1, AF_GOLD]], texture: "spark", lightEmission: 1 },
+      ],
+      lights: [{ name: "Grace", color: "#ffe7b3", brightness: 0, range: 20, offset: [0, 0.5, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "magic-cast", volume: 0.5 },
+        { t: 0.04, type: "sound", cue: "sword-slash" },
+        { t: hit, type: "sound", cue: "heal", volume: 0.6 },
+        ...arc.timeline,
+        ...filigree.timeline,
+        { t: 0.08, type: "burst", target: "HaloGlow" },
+        { t: 0.08, type: "tween", target: "Halo", prop: "Transparency", to: 0.1, duration: 0.04 },
+        { t: 0.08, type: "tween", target: "Halo", prop: "Scale", to: 1.3, duration: 0.5, easing: "Quad", direction: "Out" },
+        { t: 0.08, type: "spin", target: "Halo", amount: 70, duration: 0.5 },
+        { t: 0.4, type: "tween", target: "Halo", prop: "Transparency", to: 1, duration: 0.2, easing: "Quad", direction: "In" },
+        { t: hit, type: "burst", target: "Sunburst" },
+        { t: hit, type: "burst", target: "Rays" },
+        { t: hit, type: "burst", target: "Motes" },
+        { t: 0.1, type: "burst", target: "Shards" },
+        { t: 0.12, type: "burst", target: "Sparkles" },
+        { t: 0.04, type: "flash", target: "Grace", brightness: 3, duration: 0.6, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "venom-lash": (() => {
+    // AF-SLS-019: Sls019_Whip = 0, Splash = 0.1 s, Corrode = 0.16 s. Two liquid tendrils whip from low right to high
+    // left, bowed opposite ways so they cross at their ends, then swap sides and back as they whip (intertwining); venom droplets fly in arcs and fall, a puddle
+    // spreads on the floor and bubbles and vapour rise from it to about 2.4 s.
+    const splash = 0.1;
+    const corrode = 0.16;
+    const pool: Vec3 = [-0.4, -2.92, -3.4];
+    const a = SLASH_ARC("TendrilA", { from: [3.7, -2.3, -2.7], to: [-3.6, 3.7, -2.7], curve: [2.6, -2.6], width: [0.4, 1.8], core: [0.03, 0.3], coreColor: "#c8ffb8", hold: 0.06, color: [[0, "#2b5c3f"], [0.5, "#32ff6a"], [1, "#c8ffb8"]] });
+    const b = SLASH_ARC("TendrilB", { from: [3.5, -2.5, -2.6], to: [-3.8, 3.5, -2.6], curve: [-2.6, 2.6], t0: 0.03, width: [0.3, 1.4], core: null, hold: 0.06, color: [[0, "#2a0f45"], [0.55, "#7b2cbf"], [1, "#d6a8ff"]] });
+    return {
+      family: "combat",
+      description: "Poison lash (AF-SLS-019, 0.36 s arc, 2.4 s in all): two liquid tendrils, venom green and violet, whip from low right to high left in front of the root (-Z) and intertwine; venom droplets fly in arcs and fall, a glowing puddle spreads on the floor, bubbles rise and pop from it and green vapour drifts up, with a green light (range 14). Low tier halves the droplets and caps the bubbles at 5. Uses the swoosh, droplet, ink and ring sheets once recorded.",
+      palette: { primary: "#32ff6a", secondary: "#2b5c3f", accent: "#c8ffb8" },
+      loop: false,
+      duration: 2.45,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...a.emitters,
+        ...b.emitters,
+        { name: "Droplets", generated: "droplet", burst: 18, rate: 0, offset: [0, 0.7, -2.9], direction: "Top", lifetime: [0.45, 0.7], speed: [14, 22], spread: [40, 40], acceleration: [0, -48, 0], size: [[0, 0.5], [1, 0.3]], orientation: "VelocityParallel", color: [[0, "#c8ffb8"], [0.3, "#32ff6a"], [1, "#2b5c3f"]], texture: "spark", lightEmission: 0.7, lightInfluence: 0.3 },
+        { name: "Puddle", generated: "ink", burst: 2, rate: 0, offset: pool, direction: "Top", lifetime: [2.2, 2.2], speed: [0.01, 0.01], rotation: [0, 360], orientation: "VelocityPerpendicular", size: [[0, 0.5], [0.08, 4.5], [1, 5.2]], transparency: [[0, 0.2], [0.6, 0.35], [1, 1]], color: [[0, "#32ff6a"], [0.2, "#2b5c3f"], [1, "#12261a"]], texture: "spark", lightEmission: 0.4, lightInfluence: 0.6, zOffset: 0.1 },
+        { name: "Bubbles", generated: "ring", burst: 10, rate: 0, offset: [pool[0], pool[1] + 0.2, pool[2]], direction: "Top", lifetime: [0.6, 1.2], speed: [1, 3], spread: [30, 30], acceleration: [0, 2, 0], size: [[0, 0.1], [0.6, 0.45], [0.9, 0.55], [1, 0]], color: [[0, "#7dff9a"], [1, "#c8ffb8"]], texture: "spark", lightEmission: 0.6 },
+        { name: "Vapor", generated: "smoke-puff", burst: 6, rate: 0, offset: [pool[0], pool[1] + 0.5, pool[2]], direction: "Top", lifetime: [0.7, 1.1], speed: [1, 3], spread: [40, 40], drag: 1, acceleration: [0, 3, 0], size: [[0, 1], [0.4, 2.4], [1, 3.2]], transparency: [[0, 1], [0.2, 0.45], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#5dff8a"], [1, "#2b5c3f"]], texture: "smoke", lightEmission: 0.5, lightInfluence: 0.5, zOffset: -0.5 },
+        { ...FLASH("Flash", [[0, "#c8ffb8"], [0.5, "#32ff6a"], [1, "#2b5c3f"]], 3, 0.12), offset: [0, 0.7, -2.9] },
+      ],
+      lights: [{ name: "Venom", color: "#34eb7a", brightness: 0, range: 14, offset: [0, 0, -3] }],
+      timeline: [
+        { t: 0, type: "sound", cue: "whoosh" },
+        { t: splash, type: "sound", cue: "splash", volume: 0.6 },
+        ...a.timeline,
+        ...b.timeline,
+        { t: splash, type: "burst", target: "Droplets" },
+        { t: splash, type: "burst", target: "Flash" },
+        { t: corrode, type: "burst", target: "Puddle" },
+        { t: corrode + 0.1, type: "burst", target: "Bubbles", count: 4 },
+        { t: 0.7, type: "burst", target: "Bubbles", count: 4 },
+        { t: 1.1, type: "burst", target: "Bubbles", count: 2 },
+        { t: corrode + 0.06, type: "burst", target: "Vapor" },
+        { t: 0.45, type: "burst", target: "Vapor", count: 4, minQuality: "medium" },
+        // The two tendrils writhe a half beat apart: each bow flips to the other side and back over 0.2 s.
+        ...([["TendrilA", 2.6, 0], ["TendrilACore", 2.6, 0], ["TendrilB", -2.6, 0.05]] as const).flatMap(([target, c0, d]) =>
+          [0, 1].flatMap((k) => (["CurveSize0", "CurveSize1"] as const).map((prop) => ({ t: Math.round((d + k * 0.1) * 1000) / 1000, type: "tween" as const, target, prop, to: (prop === "CurveSize0" ? 1 : -1) * (k === 0 ? -c0 * 0.6 : c0), duration: 0.1, easing: "Sine" as const, direction: "InOut" as const }))),
+        ),
+        { t: splash, type: "flash", target: "Venom", brightness: 2.2, duration: 0.6, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
+  "cosmic-slash": (() => {
+    // AF-SLS-020: Sls020_Sweep = 0, AstrolabePop = 0.2 s at the arc's apex, Drift = 0.45 s. A grand 210-degree sweep
+    // left to right; at its apex a three-ring astrolabe (generated orbit-ring meshes, gimballed at different tilts)
+    // pops open from 0.2 to full size with Back easing, spins and shrinks away; the low tier draws two rings.
+    const pop = 0.2;
+    const apex: Vec3 = [0, 0.75, -4.7];
+    const arc = SLASH_ARC("Nebula", { from: [-4.4, 0.6, 1], to: [4.4, 0.9, 1], bend: "forward", curve: [7.6, -7.6], width: [0.8, 4.2], core: [0.06, 0.6], hold: 0.06, color: [[0, "#4a2edb"], [0.35, "#c44dff"], [0.7, "primary"], [1, WHITE]] });
+    const astro = (name: string, size: number, angles: Vec3, color: string, spin: number, low: boolean): { emitter: EmitterSpec; timeline: TimelineEvent[] } => {
+      const q = low ? {} : { minQuality: "medium" as const };
+      return {
+        emitter: { name, type: "mesh", mesh: "orbit-ring", meshSize: [size, size, size], angles, offset: apex, color, transparency: 1 },
+        timeline: [
+          { t: 0, type: "tween", target: name, prop: "Scale", to: 0.2, duration: 0 },
+          { t: pop, type: "tween", target: name, prop: "Transparency", to: 0.05, duration: 0.03, ...q },
+          { t: pop, type: "tween", target: name, prop: "Scale", to: 1, duration: 0.2, easing: "Back", direction: "Out" },
+          { t: pop, type: "spin", target: name, amount: spin, duration: 0.65 },
+          { t: 0.45, type: "tween", target: name, prop: "Scale", to: 0.5, duration: 0.35, easing: "Quad", direction: "In" },
+          { t: 0.6, type: "tween", target: name, prop: "Transparency", to: 1, duration: 0.25, easing: "Quad", direction: "In" },
+        ],
+      };
+    };
+    const rings = [astro("Astro1", 5.4, [90, 0, 0], AF_GOLD, 120, true), astro("Astro2", 4.5, [90, 60, 0], AF_SILVER, -160, true), astro("Astro3", 3.6, [30, 0, 0], AF_GOLD, 200, false)];
+    return {
+      family: "combat",
+      description: "Cosmic slash (AF-SLS-020, 0.42 s arc, 1.5 s in all): a grand 210-degree sweep left to right around the front of the root (-Z), a nebula ribbon of indigo, magenta and cyan to a white head; at the arc's apex a three-ring gold and silver astrolabe pops open at 0.2 s, spins and shrinks away while a ring of light opens behind it, four-point stars twinkle, crystal shards fly and stardust drifts to 1.5 s, with a cool light (range 18). Low tier draws two rings and half the stars. The astrolabe rings are generated orbit-ring meshes, kept out of the build until their OBJ is recorded.",
+      palette: { primary: "#00f0ff", secondary: "#4a2edb", accent: WHITE },
+      loop: false,
+      duration: 1.5,
+      scalability: { low: 0.5, medium: 0.75, high: 1 },
+      emitters: [
+        ...arc.emitters,
+        ...rings.map((r) => r.emitter),
+        { ...RING("AstroGlow", AF_GOLD, 1.5, 7, 0.5, false), offset: apex, color: [[0, WHITE], [0.3, "#fff2c4"], [1, AF_GOLD]] },
+        { name: "Stars", generated: "star", burst: 12, rate: 0, offset: apex, lifetime: [0.6, 1.1], speed: [3, 10], spread: [180, 180], drag: 3, size: [[0, 0], [0.2, 0.7], [0.35, 0.25], [0.5, 0.7], [0.7, 0.25], [1, 0]], rotation: [0, 360], rotSpeed: [-90, 90], color: [[0, WHITE], [1, "#cfe6ff"]], texture: "spark", lightEmission: 1 },
+        { name: "Stardust", generated: "dot", burst: 24, rate: 0, offset: [0, 0.4, -4.2], lifetime: [0.8, 1.2], speed: [1, 4], spread: [180, 180], drag: 1.5, acceleration: [0, 0.5, 0], size: [[0, 0.14], [0.5, 0.1], [1, 0]], color: [[0, WHITE], [0.4, "primary"], [1, "#c44dff"]], texture: "spark", lightEmission: 1 },
+        { name: "Shards", generated: "shard", burst: 8, rate: 0, offset: apex, lifetime: [0.4, 0.7], speed: [8, 16], spread: [180, 180], drag: 2, size: [[0, 1], [0.6, 0.7], [1, 0]], rotation: [0, 360], rotSpeed: [-300, 300], color: [[0, WHITE], [0.4, "primary"], [1, "#4a2edb"]], texture: "spark", lightEmission: 1 },
+        { name: "Haze", generated: "smoke-puff", burst: 4, rate: 0, offset: apex, lifetime: [0.6, 1], speed: [1, 3], spread: [180, 180], drag: 2, size: [[0, 1.5], [0.4, 3.5], [1, 4.5]], transparency: [[0, 1], [0.2, 0.6], [1, 1]], rotation: [0, 360], rotSpeed: [-30, 30], color: [[0, "#c44dff"], [1, "#1a1048"]], texture: "smoke", lightEmission: 0.6, zOffset: -1 },
+      ],
+      lights: [{ name: "Starlight", color: "#94b8ff", brightness: 0, range: 18, offset: apex }],
+      timeline: [
+        { t: 0, type: "sound", cue: "sword-slash" },
+        { t: pop, type: "sound", cue: "magic-cast", volume: 0.6 },
+        ...arc.timeline,
+        ...rings.flatMap((r) => r.timeline),
+        { t: pop, type: "burst", target: "AstroGlow" },
+        { t: pop, type: "burst", target: "Stars" },
+        { t: pop, type: "burst", target: "Shards" },
+        { t: 0.12, type: "burst", target: "Haze" },
+        { t: 0.45, type: "burst", target: "Stardust" },
+        { t: pop, type: "flash", target: "Starlight", brightness: 2.5, duration: 0.6, minQuality: "medium" },
+      ],
+    } satisfies PresetDef;
+  })(),
   "slime-splat": {
     family: "environment",
     description: "Slime splat (about 1 s): green goo blobs fly up and fall back, a flat splatter spreads on the floor, small droplets spray and a low ring ripples out. Play it where something lands in or hits slime; recolour with palette for paint or mud.",

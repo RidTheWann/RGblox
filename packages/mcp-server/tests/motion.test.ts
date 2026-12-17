@@ -15,6 +15,7 @@ import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
 import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
+import type { TimelineEvent } from "../src/core/vfx.ts";
 import { generatedTextures, recordTexture, renderTextureSet } from "../src/core/vfx-textures.ts";
 import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, genMesh, meshBounds, meshObj, recordMesh, renderMeshSet } from "../src/core/vfx-meshes.ts";
 import { renderVfxPreview } from "../src/core/vfx-preview.ts";
@@ -22,7 +23,7 @@ import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { animBuild, vfxBuild } from "../src/tools/motion.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { run, which } from "../src/util/exec.ts";
-import { cleanup, copyFixture, fixtures, luneBin, pkgRoot } from "./helpers.ts";
+import { cleanup, copyFixture, decodePng, fixtures, luneBin, pkgRoot } from "./helpers.ts";
 
 const templatesDir = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
 const PATHS = { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] };
@@ -216,6 +217,8 @@ describe("anim engine", () => {
     for (const clip of ["Idle", "Walk", "Run", "Punch", "Combo3", "SwordSlash", "Slap", "Wave"]) assert.ok(g.clipsNeeded.includes(clip), clip);
     assert.equal(g.markers.Hit, "slap-impact@RightHand");
     assert.equal(g.markers.TrailOff, "stop:weapon-trail");
+    // On the hand the trail's +Y blade ran up the forearm; the grip attachment points along a held blade.
+    assert.equal(g.markers.TrailOn, "weapon-trail@RightGripAttachment");
     assert.match(g.driverLuau, /require\(animations:WaitForChild\("HeroAnimConfig"\)/);
     const r6 = compileAnimGraph({ name: "Old", rig: "R6", locomotion: false, actions: ["punch"] }, PATHS);
     assert.equal(r6.markers.Hit, "hit-spark@Right Arm");
@@ -242,7 +245,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 63);
+    assert.equal(VFX_PRESET_NAMES.length, 87);
     assert.equal(Object.keys(AURA_VARIANTS).length, 17);
   });
 
@@ -718,7 +721,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await animBuild(ctx, { mode: "presets" })), /37 generators, 9 packs, 3 styles, 13 QA rules/);
+      assert.match(text(await animBuild(ctx, { mode: "presets" })), /38 generators, 9 packs, 3 styles, 13 QA rules/);
       const dry = await animBuild(ctx, { generator: "punch", style: "snappy" });
       assert.match(text(dry), /Dry run animation Punch \(model\.json\): 1 clip\(s\), lowest QA 100\/100/);
       assert.ok(!existsSync(join(dir, "src/shared/Animations")));
@@ -746,7 +749,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /63 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /87 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
       const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
       assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
       assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
@@ -805,6 +808,23 @@ function frameBrightness(png: Buffer, frames: number, size: number): number[] {
 }
 
 describe("vfx preview (ADR-029)", () => {
+  it("draws each frame with the beam curve sizes it had then, not the last ones (a tweened bow)", () => {
+    // One upright beam whose only change is a CurveSize tween at 0.1 s: straight in the first frame, bowed sideways in
+    // the second. The snapshot used to read CurveSize live, so every frame showed the final bow and the two frames
+    // came out equal.
+    const bow = (prop: "CurveSize0" | "CurveSize1", to: number): TimelineEvent => ({ t: 0.1, type: "tween", target: "Arc", prop, to, duration: 0.01 });
+    const model = compileVfx({
+      emitters: [{ name: "Arc", type: "beam", from: [0, -3, -2], to: [0, 3, -2], curve: [0, 0], width: [1, 1], segments: 16, color: "#ffffff", lightEmission: 1, faceCamera: true }],
+      duration: 0.5,
+      timeline: [bow("CurveSize0", 4), bow("CurveSize1", -4)],
+    }).model;
+    const size = 96;
+    const png = decodePng(renderVfxPreview(model, { times: [0.05, 0.3], size, reference: false, ground: null, view: "front" }).png);
+    let diff = 0;
+    // The bottom 8 rows hold the time bar, which differs between frames anyway.
+    for (let y = 0; y < size - 8; y++) for (let x = 0; x < size * 4; x++) diff += Math.abs(png.rgba[y * png.w * 4 + x]! - png.rgba[y * png.w * 4 + (size + 6) * 4 + x]!);
+    assert.ok(diff > 10000, `straight and bowed frames differ (${diff})`);
+  });
   it("renders a deterministic contact sheet that follows the timeline", () => {
     const model = compileVfx({ preset: "hit-spark" }).model;
     const a = renderVfxPreview(model);
@@ -846,6 +866,90 @@ describe("vfx preview (ADR-029)", () => {
     assert.ok(bladed.notes.some((n) => /ribbon textures are drawn stretched/.test(n)));
     assert.ok(!bladed.notes.some((n) => /textures are not drawn/.test(n)));
     assert.ok(frameBrightness(bladed.png, 1, 256)[0]! < frameBrightness(flat.png, 1, 256)[0]!, "the blade shape covers less than a flat band");
+  });
+
+  it("moves the root so trails draw, sweeps blade trails as surfaces and hides the figure on request", () => {
+    // A still root lays no trail: auto motion swings a trail held at one end and sends a centred one forward.
+    const blade = compileVfx({ preset: "weapon-trail" }).model;
+    const still = renderVfxPreview(blade, { motion: "none", reference: false, times: [1.75] });
+    const swung = renderVfxPreview(blade, { reference: false, times: [1.75] });
+    assert.equal(still.motion, "none");
+    assert.equal(swung.motion, "swing");
+    assert.ok(swung.notes.some((n) => /swings 70 degrees/.test(n)));
+    assert.ok(frameBrightness(swung.png, 1, 256)[0]! > frameBrightness(still.png, 1, 256)[0]! + 1, "the swing lays a visible trail");
+    for (const p of ["dash-trail", "smoke-trail", "fireball"] as const) assert.equal(renderVfxPreview(compileVfx({ preset: p }).model, { times: [0.1] }).motion, "travel", p);
+    assert.equal(renderVfxPreview(compileVfx({ preset: "hit-spark" }).model, { times: [0.1] }).motion, "none", "no trail, no motion");
+    // FaceCamera off: the swing sweeps a flat fan, so seen edge-on (side view) it covers far less than seen face-on.
+    const face = frameBrightness(renderVfxPreview(blade, { reference: false, ground: null, times: [1.75], view: "front" }).png, 1, 256)[0]!;
+    const edge = frameBrightness(renderVfxPreview(blade, { reference: false, ground: null, times: [1.75], view: "side" }).png, 1, 256)[0]!;
+    const empty = frameBrightness(renderVfxPreview(compileVfx({ loop: true, emitters: [{ name: "Off", rate: 0, enabled: false }] }).model, { reference: false, ground: null, times: [1.75] }).png, 1, 256)[0]!;
+    assert.ok(edge - empty < (face - empty) * 0.35, `edge-on ${(edge - empty).toFixed(2)} vs face-on ${(face - empty).toFixed(2)}`);
+    // The scale figure is optional: off, the frame holds the floor and the effect only.
+    const shock = compileVfx({ preset: "impact-shockwave" }).model;
+    assert.ok(!renderVfxPreview(shock, { reference: false }).png.equals(renderVfxPreview(shock).png));
+  });
+
+  it("emits sphere particles along the surface normal and lets particles inherit the root's swing", () => {
+    // Roblox emits from a sphere along its normal (ShapeInOut picks out or in), so EmissionDirection does not apply.
+    const shaped = (shape: "sphere" | "box", direction: "Top" | "Bottom") =>
+      renderVfxPreview(compileVfx({ loop: true, size: [4, 4, 4], emitters: [{ name: "P", rate: 40, shape, shapeStyle: "Surface", direction, speed: [8, 8], lifetime: [0.4, 0.4], size: 0.4, color: "#ffffff", texture: "glow", lightEmission: 1 }] }).model, { reference: false, ground: null, times: [1] }).png;
+    assert.ok(shaped("sphere", "Top").equals(shaped("sphere", "Bottom")), "a sphere ignores EmissionDirection");
+    assert.ok(!shaped("box", "Top").equals(shaped("box", "Bottom")), "a box follows it");
+    // VelocityInheritance adds the root's own velocity: nothing on a still root, a throw along the swing on a moving one.
+    const sparks = (inherit: number, motion: "none" | "swing") =>
+      renderVfxPreview(compileVfx({ loop: true, emitters: [{ name: "S", rate: 60, offset: [0, 3, 0], speed: [0, 0], lifetime: [0.5, 0.5], size: 0.5, color: "#ffffff", texture: "glow", lightEmission: 1, velocityInheritance: inherit }] }).model, { reference: false, ground: null, motion, view: "front", times: [1] }).png;
+    assert.ok(sparks(0, "none").equals(sparks(1, "none")), "a still root passes on no velocity");
+    assert.ok(!sparks(0, "swing").equals(sparks(1, "swing")), "a swinging root throws its sparks");
+  });
+
+  it("charge-up converges on a steady core and burn reads as one mass under its smoke", () => {
+    const em = (p: "charge-up" | "burn") => Object.fromEntries(VFX_PRESETS[p].emitters.map((e) => [e.name, e]));
+    const life = (e: { lifetime?: [number, number] }) => e.lifetime![0];
+    const charge = em("charge-up");
+    // On the low tier (half rate) a 0.25 s core at rate 10 left about one particle: the focal point flickered.
+    assert.ok(life(charge.Core!) * (charge.Core!.rate ?? 0) * 0.5 >= 1.5, "the core overlaps itself on the low tier");
+    for (const n of ["Gather", "Streaks"]) assert.equal(charge[n]!.shapeInOut, "Inward", n);
+    const burn = em("burn");
+    assert.ok(Array.isArray(burn.Flames!.squash), "tongues stretch as they rise");
+    assert.ok((burn.Smoke!.offset?.[1] ?? 0) >= 2, "smoke starts above the flames");
+    assert.ok((burn.Smoke!.lightEmission ?? 0) > 0, "the fire keeps its smoke from going black");
+    for (const p of ["charge-up", "burn"] as const) assert.equal(compileVfx({ preset: p }).qa.grade, "A", p);
+  });
+
+  it("dash-trail keeps the dashing character visible: a see-through streak and thin rails", () => {
+    const res = compileVfx({ preset: "dash-trail" });
+    assert.equal(res.qa.grade, "A");
+    const trails: Record<string, RojoModelNode> = {};
+    const atts: Record<string, number[]> = {};
+    const walk = (n: RojoModelNode): void => {
+      if (n.className === "Trail") trails[n.name!] = n;
+      if (n.className === "Attachment") atts[String(n.attributes?.Rojo_Id)] = ((n.properties?.CFrame as { CFrame?: { position: number[] } })?.CFrame?.position ?? [0, 0, 0]);
+      for (const c of n.children ?? []) walk(c);
+    };
+    walk(res.model);
+    assert.deepEqual(Object.keys(trails).sort(), ["RailL", "RailR", "Streak"]);
+    const width = (t: RojoModelNode): number => {
+      const [a, b] = [atts[String(t.attributes?.Rojo_Target_Attachment0)]!, atts[String(t.attributes?.Rojo_Target_Attachment1)]!];
+      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+    };
+    const start = (t: RojoModelNode): number => (t.properties!.Transparency as { NumberSequence: { keypoints: Array<{ value: number }> } }).NumberSequence.keypoints[0]!.value;
+    // A 3-stud near-opaque additive sheet behind the root covered the character in the player camera.
+    assert.ok(width(trails.Streak!) <= 2.2 && start(trails.Streak!) >= 0.3, `streak ${width(trails.Streak!)} studs, transparency ${start(trails.Streak!)}`);
+    for (const r of ["RailL", "RailR"]) assert.ok(width(trails[r]!) <= 0.3 && trails[r]!.properties!.FaceCamera === false, r);
+    assert.equal((trails.Streak!.properties!.Color as { ColorSequence: { keypoints: unknown[] } }).ColorSequence.keypoints.length, 3, "white to primary to secondary");
+  });
+
+  it("weapon-trail separates a white edge, a see-through blue tail and a wider soft halo", () => {
+    const res = compileVfx({ preset: "weapon-trail" });
+    assert.equal(res.qa.grade, "A");
+    const em = Object.fromEntries(VFX_PRESETS["weapon-trail"].emitters.map((e) => [e.name, e]));
+    const span = (e: { from?: number[]; to?: number[] }): number => Math.abs(e.to![1]! - e.from![1]!);
+    // A flat white fan with a halo the same width read as one layer and covered the head.
+    assert.deepEqual(em.Blade!.color, [[0, "accent"], [0.12, "primary"], [0.6, "secondary"], [1, "secondary"]]);
+    assert.ok(span(em.Glow!) >= 1.4 * span(em.Blade!), "the halo is wider than the blade");
+    assert.ok((em.Glow!.transparency as number[][])[0]![1]! >= 0.6, "the halo stays soft");
+    assert.ok((em.Sparks!.velocityInheritance ?? 0) > 0, "sparks are thrown with the swing");
+    assert.ok((em.Glow!.trailLifetime ?? 0) > (em.Blade!.trailLifetime ?? 0), "the halo lingers behind the blade");
   });
 
   it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {
@@ -914,7 +1018,7 @@ describe("vfx meshes (ADR-032)", () => {
 
   it("records an uploaded mesh id only for the OBJ the manifest describes", () => {
     const set = renderMeshSet();
-    assert.deepEqual(Object.keys(set.manifest.meshes), ["swirl", "tornado", "crescent", "vortex", "shock-ring", "drill", "strokes"]);
+    assert.deepEqual(Object.keys(set.manifest.meshes), ["swirl", "tornado", "crescent", "vortex", "shock-ring", "drill", "strokes", "dome", "orbit-ring"]);
     assert.throws(() => recordMesh(set.manifest, "swirl", "# another file\n", "rbxassetid://5"), /does not match its manifest/);
     assert.throws(() => recordMesh(set.manifest, "swirl", set.files.swirl, "decal 5"), /not an asset id/);
     const rec = recordMesh(set.manifest, "swirl", set.files.swirl, "71");
@@ -999,14 +1103,14 @@ describe("vfx meshes (ADR-032)", () => {
       assert.match(text(prev), /"pending_meshes":\["swirl"\]/);
       assert.match(text(prev), /no recorded mesh id yet/);
       const wrote = await vfxBuild(ctx, { mode: "textures", write: true });
-      assert.match(text(wrote), /7 meshes \(0 recorded\)/);
+      assert.match(text(wrote), /9 meshes \(0 recorded\)/);
       const obj = readFileSync(join(dir, "assets/vfx/textures/swirl.obj"), "utf8");
       assert.equal(obj, meshObj("swirl"));
       assert.ok(existsSync(join(dir, "assets/vfx/textures/tornado.obj")));
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl" })), /Recording a mesh needs/);
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71" })), /^Dry run: would record rbxassetid:\/\/71/);
       assert.match(text(await vfxBuild(ctx, { mode: "textures", mesh: "swirl", asset: "rbxassetid://71", write: true })), /Recorded rbxassetid:\/\/71 for assets\/vfx\/textures\/swirl\.obj; 1 preset\(s\) now build it/);
-      assert.match(text(await vfxBuild(ctx, { mode: "textures", write: true })), /Unchanged: .*7 meshes \(1 recorded\)/);
+      assert.match(text(await vfxBuild(ctx, { mode: "textures", write: true })), /Unchanged: .*9 meshes \(1 recorded\)/);
       writeFileSync(join(dir, "assets/vfx/textures/tornado.obj"), "# edited\n");
       await assert.rejects(vfxBuild(ctx, { mode: "textures", mesh: "tornado", asset: "72", write: true }), /tornado\.obj does not match its manifest/);
       const built = await vfxBuild(ctx, { preset: "swirl", write: true });
