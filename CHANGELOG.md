@@ -6,6 +6,21 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **AETHERFORGE material library, emissive masks and the vault chest** ([ADR-051](docs/adr/ADR-051-af-mat-01-materials-and-emissive-mask.md)):
+  - **AF-MAT-01:** the twelve materials M01 to M12, with the handoff's exact colours and metallic and roughness
+    ranges, baked procedurally with AO folded into the colour map.
+  - **Emissive mask:** the mesh baker writes an emissive mask (`emissive.png`, linear greyscale) when a material
+    emits; only M07, M09 and M11 do. The manifest gains `maps.emissive`, and `record` accepts it.
+  - **Map QA:** the greyscale check now covers the mask, and the new `map-emissive-spill` warns when more than a
+    quarter of the surface glows.
+  - **New assets:** `model_build mode=meshes` adds `af-material-board`, the twelve materials as lookdev tiles, and
+    `af-vault-chest`, the AF-PRP-01A Mechanical Vault Chest: a prop of 4.2 x 3.0 x 2.8 studs with a 1,552-triangle
+    body and a 1,048-triangle lid on its rear hinge. Both grade A.
+  - **Not written yet:** `model_build` does not set `EmissiveMaskContent`; the `mesh-emissive-manual` warning says
+    to set it in Studio.
+  - **Blender review:** `scripts/blender-review.mjs` previews the mask.
+  - **Unchanged:** existing assets bake byte-identically.
+
 - **Mesh pipeline atlas keeps its full padding**: the Blender pipeline packed UV islands with Blender's default
   `SCALED` margin, which shrinks with the islands' scale, so many-island parts landed closer than the 4 px QA checks
   and graded B (`mesh-uv-padding`; a three-material crate at 512 px had 87 such texels). It now packs with

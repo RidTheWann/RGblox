@@ -237,6 +237,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] Contact sheets and a Chromium review of the GLBs (`scripts/mesh-review.mjs`) looked at
 - [ ] PBR meshes and moods checked in Studio (VERIFY step 25)
 - [ ] `mesh-pipeline` evals run with `claude plugin eval`
+- [x] AF-MAT-01 twelve-material library and the optional emissive mask (baker, manifest `maps.emissive`, `record`,
+  `map-emissive-spill`, `mesh-emissive-manual`), `af-material-board` and the AF-PRP-01A `af-vault-chest`, both grade
+  A; existing assets byte-identical; Cycles renders with the real maps and mask looked at (ADR-051,
+  `tests/af-materials.test.ts`)
+- [ ] AETHERFORGE materials, the vault chest and its emissive mask checked in Studio (VERIFY step 25.8)
+- [ ] Emissive bake in the Blender `mesh-pipeline` script; `EmissiveMaskContent` written by `model_build` once verified
 
 ## Phase 17: token budget, measured savings (ADR-036)
 

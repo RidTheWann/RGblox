@@ -451,6 +451,15 @@ format (`.model.json` or Luau builder) used.
    with fog and stars and the torch light carries the room. Studio shows no warning about the properties written.
 7. Optional, with Blender: run the `mesh-pipeline` skill on a mesh of your own. Expected: the report imports with
    `model_build mode="meshes" report=...`, and the uploaded GLB matches its size and facing.
+8. AETHERFORGE (ADR-051): `model_build mode="meshes" mesh_asset="af-vault-chest" write=true` (and
+   `af-material-board`). Upload the parts and all five maps, `emissive.png` included, record them, build with
+   `format="luau"`. Expected: the build warns `mesh-emissive-manual`; in Studio set each `SurfaceAppearance`'s
+   `EmissiveMaskContent` to the emissive image, `EmissiveTint` white and `EmissiveStrength` about 2 to 4. Record:
+   whether only the conduit, the sapphire veins and the M09 grooves glow (nothing else); which `EmissiveStrength`
+   reads well in `lookdev-stage` and `moody-night`; whether the chest is 4.2 x 3.0 x 2.8 studs with the lid on its
+   rear hinge; how close the obsidian, gold and sapphire look to `docs/evidence/2026-12-17-blender-review-af-vault-chest.png`
+   (Blender is not Studio); and whether `EmissiveMaskContent` can be set from the builder script at all, so
+   `model_build` can write it later. On the board, give the M10 tile's MeshPart a Transparency of about 0.55.
 
 ## 26. Design documents and the design runtime (ADR-037)
 
@@ -506,7 +515,7 @@ Copy `plugins/rgblox/skills/game-ui-pipeline/assets/design/` into the game proje
 | 22 | Animation: strafes in shift-lock, crouch, swim, sit, roll, spin, held death, sounds | | | | | |
 | 23 | VFX: area weather, streaks, wind, projectiles, generated texture sheets | | | | | |
 | 24 | Playtest input steps and the subagent guard | | | | | |
-| 25 | PBR mesh assets: import size and facing, recorded ids, Luau build with AssetService, pivots, maps, kit grid, lookdev moods | | | | | |
+| 25 | PBR mesh assets: import size and facing, recorded ids, Luau build with AssetService, pivots, maps, kit grid, lookdev moods, AETHERFORGE materials and emissive mask | | | | | |
 
 ## Owner reports
 
