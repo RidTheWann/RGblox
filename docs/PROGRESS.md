@@ -539,3 +539,10 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   environment whose setup script installs it with the Luau toolchain; the Blender tests honour `RGBLOX_BLENDER`, and a
   new end-to-end test bakes a two-material source. VFX preview (ADR-049): trails drawn moving and as swept surfaces,
   `figure=false` hides the scale character, `dash-trail` keeps the character visible. Studio look: VERIFY step 14.20.
+- 2026-12-17: VFX visual acceptance (ADR-050). The preview now emits sphere particles along the surface normal and
+  applies `VelocityInheritance`. `weapon-trail`, `dash-trail`, `charge-up` and `burn` were reworked through
+  independent critic rounds and all grade A. `sword-slash` graphs put the trail on `RightGripAttachment`. A fresh
+  session on the RGblox cloud environment confirmed Blender 5.3.1, bpy and Cycles CPU, both variables set and their
+  paths present, the five Luau tools, `blender-review --vfx all` (28 views, 5.7 s), the mesh tests (4/4) and an
+  idempotent setup (0.58 s). Next 3D phase: `docs/superpowers/plans/2026-12-17-3d-modeling-next-phase.md`. Studio
+  look: VERIFY steps 14.20 and 14.21.

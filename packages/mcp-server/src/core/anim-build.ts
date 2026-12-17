@@ -209,7 +209,9 @@ function defaultMarkers(gens: Set<string>, rig: "R15" | "R6"): Record<string, st
     out.Hit3 = `impact-shockwave@${p.rightHand}`;
   }
   if (gens.has("sword-slash")) {
-    out.TrailOn = `weapon-trail@${p.rightHand}`;
+    // The grip attachment, not the hand: weapon-trail lays its blade along +Y, which on the hand runs up the forearm;
+    // the grip's +Y points the way a held blade leaves the fist (R15 and R6 hands carry RightGripAttachment).
+    out.TrailOn = "weapon-trail@RightGripAttachment";
     out.TrailOff = "stop:weapon-trail";
   }
   if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;

@@ -16,11 +16,22 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 - **`dash-trail` keeps the character visible**: its 3-stud, near-opaque white streak covered the dashing character in
   the player camera. The streak is now body-high, see-through, cools from white to the palette's blue and uses the
   `swoosh` sheet once recorded; two thin shoulder rails (`RailL`, `RailR`) lay the direction. Emitter names and the
-  API are kept; grade A, same particle peak.
-- **`weapon-trail` reads as layers**: the blade fan was nearly flat white and its glow was as wide as the blade.
-  `Blade` now runs white at the edge, cyan, then a see-through blue tail over 0.15 s; `Glow` is 1.4 times wider,
-  softer and dimmer, so it reads as a halo; `Sparks` are thrown off the tip. Names and the API are kept; grade A,
-  peak 9 particles.
+  API are kept; grade A (refined further below).
+- **VFX visual acceptance** ([ADR-050](docs/adr/ADR-050-vfx-acceptance-sphere-emission-and-grip-trail.md)):
+  `weapon-trail`, `dash-trail`, `charge-up` and `burn` were reworked through independent critic reviews of their
+  preview frames. Their names and API are kept and all grade A.
+  - `weapon-trail`: a crescent band with a white edge, a cyan body and a deep-blue tail; an edge line that outlives
+    the body; a lingering halo; sparks thrown with the swing; and a spark spray and glint at TrailOn.
+  - `dash-trail`: tapering blue rails, a streak behind the back, an air ring across the dash with an echo, and warm
+    dust.
+  - `charge-up`: converging streaks and a white core in a halo that stays steady on the low tier.
+  - `burn`: one mass of stretching tongues that wraps the body, red-dark tips, and dark smoke above.
+- **Preview matches Roblox for sphere emitters and inherited velocity**: sphere-shaped emitters now emit along the
+  surface normal, as in Roblox, so gathers converge and bursts spread. `VelocityInheritance` now carries the root's
+  swing or travel. Previews of the ten sphere-emitter presets change.
+- **The sword trail follows the grip**: `anim_build` graphs with `sword-slash` map `TrailOn` to
+  `weapon-trail@RightGripAttachment`. On the hand, the trail's blade ran up the forearm. The marker timing (TrailOn
+  at the end of the wind-up, Hit at contact, TrailOff after the follow-through) is unchanged.
 - **Blender for cloud and local setups**: `scripts/setup-blender.sh` installs the tested Blender 5.3.1 (official
   build, sha256-checked) under `/opt` and links it as `blender`; idempotent, about 22 s fresh. The Blender tests also
   honour `RGBLOX_BLENDER`, and a new end-to-end test proves the mesh pipeline bakes each part's authored colour,

@@ -567,6 +567,9 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number, 
   let spawned = 0;
   // The root's turn about its forward axis (swing) at the current step; travel moves the world instead (see below).
   let turn = 0;
+  // The root's own velocity at a point, for VelocityInheritance: the swing's angular rate, or the forward travel.
+  let spinRate = 0;
+  const rootVel = (pos: V3): V3 => (motion === "travel" ? [0, 0, -TRAVEL_SPEED] : cross([0, 0, spinRate], pos));
   const posed = (v: V3): V3 => (turn ? rotate(v, [0, 0, 1], turn) : v);
 
   const spawn = (em: Emitter, count: number): void => {
@@ -578,6 +581,8 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number, 
     const rotSpeed = range(p.RotSpeed);
     for (let i = 0; i < count; i++) {
       let pos = em.frame.pos;
+      // A sphere emits along its surface normal (ShapeInOut picks out or in), not along EmissionDirection.
+      let normal: V3 | undefined;
       if (em.onRoot) {
         const [sx, sy, sz] = sys.rootSize;
         const surf = p.ShapeStyle === "Surface";
@@ -589,9 +594,10 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number, 
         } else if (shape === "Sphere") {
           const d = norm([R() - 0.5, R() - 0.5, R() - 0.5]);
           pos = add(pos, mul(d, (sx / 2) * (surf ? 1 : Math.cbrt(R()))));
+          normal = d;
         } else pos = add(pos, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
-      let dir = faceDir(em.frame, p.EmissionDirection);
+      let dir = normal ?? faceDir(em.frame, p.EmissionDirection);
       const ax1 = norm(cross(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
       const ax2 = norm(cross(dir, ax1));
       dir = rotate(dir, ax1, ((R() * 2 - 1) * spread[0] * Math.PI) / 180);
@@ -599,13 +605,18 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number, 
       if (p.ShapeInOut === "Inward") dir = mul(dir, -1);
       pos = posed(pos);
       dir = posed(dir);
-      parts.push({ em, pos, vel: mul(dir, lerp(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp(life[0], life[1], R())), rot: lerp(rotation[0], rotation[1], R()), rs: lerp(rotSpeed[0], rotSpeed[1], R()), k: (spawned++ * 0.6180339887) % 1 });
+      const inherit = num(p.VelocityInheritance, 0);
+      const vel = mul(dir, lerp(speed[0], speed[1], R()));
+      parts.push({ em, pos, vel: inherit > 0 && motion !== "none" ? add(vel, mul(rootVel(pos), inherit)) : vel, age: 0, life: Math.max(0.01, lerp(life[0], life[1], R())), rot: lerp(rotation[0], rotation[1], R()), rs: lerp(rotSpeed[0], rotSpeed[1], R()), k: (spawned++ * 0.6180339887) % 1 });
     }
   };
 
   for (let step = 0; next < wanted.length; step++) {
     const t = step * dt;
-    if (motion === "swing") turn = ((SWING_DEG * Math.PI) / 180) * Math.sin((2 * Math.PI * t) / SWING_PERIOD);
+    if (motion === "swing") {
+      turn = ((SWING_DEG * Math.PI) / 180) * Math.sin((2 * Math.PI * t) / SWING_PERIOD);
+      spinRate = ((SWING_DEG * Math.PI) / 180) * ((2 * Math.PI) / SWING_PERIOD) * Math.cos((2 * Math.PI * t) / SWING_PERIOD);
+    }
     while (ei < events.length && events[ei]!.t <= t + 1e-9) {
       const e = events[ei++]!;
       const targets = e.target === undefined ? [] : byName(e.target);

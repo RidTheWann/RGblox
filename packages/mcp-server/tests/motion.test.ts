@@ -216,6 +216,8 @@ describe("anim engine", () => {
     for (const clip of ["Idle", "Walk", "Run", "Punch", "Combo3", "SwordSlash", "Slap", "Wave"]) assert.ok(g.clipsNeeded.includes(clip), clip);
     assert.equal(g.markers.Hit, "slap-impact@RightHand");
     assert.equal(g.markers.TrailOff, "stop:weapon-trail");
+    // On the hand the trail's +Y blade ran up the forearm; the grip attachment points along a held blade.
+    assert.equal(g.markers.TrailOn, "weapon-trail@RightGripAttachment");
     assert.match(g.driverLuau, /require\(animations:WaitForChild\("HeroAnimConfig"\)/);
     const r6 = compileAnimGraph({ name: "Old", rig: "R6", locomotion: false, actions: ["punch"] }, PATHS);
     assert.equal(r6.markers.Hit, "hit-spark@Right Arm");
@@ -869,6 +871,33 @@ describe("vfx preview (ADR-029)", () => {
     assert.ok(!renderVfxPreview(shock, { reference: false }).png.equals(renderVfxPreview(shock).png));
   });
 
+  it("emits sphere particles along the surface normal and lets particles inherit the root's swing", () => {
+    // Roblox emits from a sphere along its normal (ShapeInOut picks out or in), so EmissionDirection does not apply.
+    const shaped = (shape: "sphere" | "box", direction: "Top" | "Bottom") =>
+      renderVfxPreview(compileVfx({ loop: true, size: [4, 4, 4], emitters: [{ name: "P", rate: 40, shape, shapeStyle: "Surface", direction, speed: [8, 8], lifetime: [0.4, 0.4], size: 0.4, color: "#ffffff", texture: "glow", lightEmission: 1 }] }).model, { reference: false, ground: null, times: [1] }).png;
+    assert.ok(shaped("sphere", "Top").equals(shaped("sphere", "Bottom")), "a sphere ignores EmissionDirection");
+    assert.ok(!shaped("box", "Top").equals(shaped("box", "Bottom")), "a box follows it");
+    // VelocityInheritance adds the root's own velocity: nothing on a still root, a throw along the swing on a moving one.
+    const sparks = (inherit: number, motion: "none" | "swing") =>
+      renderVfxPreview(compileVfx({ loop: true, emitters: [{ name: "S", rate: 60, offset: [0, 3, 0], speed: [0, 0], lifetime: [0.5, 0.5], size: 0.5, color: "#ffffff", texture: "glow", lightEmission: 1, velocityInheritance: inherit }] }).model, { reference: false, ground: null, motion, view: "front", times: [1] }).png;
+    assert.ok(sparks(0, "none").equals(sparks(1, "none")), "a still root passes on no velocity");
+    assert.ok(!sparks(0, "swing").equals(sparks(1, "swing")), "a swinging root throws its sparks");
+  });
+
+  it("charge-up converges on a steady core and burn reads as one mass under its smoke", () => {
+    const em = (p: "charge-up" | "burn") => Object.fromEntries(VFX_PRESETS[p].emitters.map((e) => [e.name, e]));
+    const life = (e: { lifetime?: [number, number] }) => e.lifetime![0];
+    const charge = em("charge-up");
+    // On the low tier (half rate) a 0.25 s core at rate 10 left about one particle: the focal point flickered.
+    assert.ok(life(charge.Core!) * (charge.Core!.rate ?? 0) * 0.5 >= 1.5, "the core overlaps itself on the low tier");
+    for (const n of ["Gather", "Streaks"]) assert.equal(charge[n]!.shapeInOut, "Inward", n);
+    const burn = em("burn");
+    assert.ok(Array.isArray(burn.Flames!.squash), "tongues stretch as they rise");
+    assert.ok((burn.Smoke!.offset?.[1] ?? 0) >= 2, "smoke starts above the flames");
+    assert.ok((burn.Smoke!.lightEmission ?? 0) > 0, "the fire keeps its smoke from going black");
+    for (const p of ["charge-up", "burn"] as const) assert.equal(compileVfx({ preset: p }).qa.grade, "A", p);
+  });
+
   it("dash-trail keeps the dashing character visible: a see-through streak and thin rails", () => {
     const res = compileVfx({ preset: "dash-trail" });
     assert.equal(res.qa.grade, "A");
@@ -898,10 +927,11 @@ describe("vfx preview (ADR-029)", () => {
     const em = Object.fromEntries(VFX_PRESETS["weapon-trail"].emitters.map((e) => [e.name, e]));
     const span = (e: { from?: number[]; to?: number[] }): number => Math.abs(e.to![1]! - e.from![1]!);
     // A flat white fan with a halo the same width read as one layer and covered the head.
-    assert.deepEqual(em.Blade!.color, [[0, "accent"], [0.2, "primary"], [1, "secondary"]]);
+    assert.deepEqual(em.Blade!.color, [[0, "accent"], [0.12, "primary"], [0.6, "secondary"], [1, "secondary"]]);
     assert.ok(span(em.Glow!) >= 1.4 * span(em.Blade!), "the halo is wider than the blade");
-    assert.ok((em.Glow!.transparency as number[][])[0]![1]! >= 0.7, "the halo stays soft");
-    assert.ok(((em.Sparks!.speed as number[])[1] ?? 0) >= 8, "sparks are thrown off the tip");
+    assert.ok((em.Glow!.transparency as number[][])[0]![1]! >= 0.6, "the halo stays soft");
+    assert.ok((em.Sparks!.velocityInheritance ?? 0) > 0, "sparks are thrown with the swing");
+    assert.ok((em.Glow!.trailLifetime ?? 0) > (em.Blade!.trailLifetime ?? 0), "the halo lingers behind the blade");
   });
 
   it("vfx_build mode=preview returns the image, saves it on write and reads written bundles", async () => {

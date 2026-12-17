@@ -145,9 +145,9 @@
     "lane-anim-usual": {
       "calls": 4,
       "written_bytes": 91,
-      "read_bytes": 14493,
+      "read_bytes": 14534,
       "image_tokens_estimate": 0,
-      "context_bytes": 311024
+      "context_bytes": 311147
     },
     "lane-anim-fast": {
       "calls": 2,

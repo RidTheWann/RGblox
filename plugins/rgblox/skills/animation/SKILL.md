@@ -32,7 +32,7 @@ static runtimes that play them. It works like an engine animation toolset:
 6. Optional `mode: "ik"` (`ik: { footPlant, lookAt: "camera" | "none", lookWeight }`) for foot planting and head
    look-at on R15.
 7. Marker VFX: the graph maps markers to `vfx_build` presets (`Hit` -> `hit-spark@RightHand`, `TrailOn` ->
-   `weapon-trail@RightHand`, `TrailOff` -> `stop:weapon-trail`). Build them with `vfx_build bundle=[...] write=true`
+   `weapon-trail@RightGripAttachment`, so the blade follows the grip, `TrailOff` -> `stop:weapon-trail`). Build them with `vfx_build bundle=[...] write=true`
    (the graph reply lists `vfx_needed`). `graph: { sfx: true }` also adds sound markers (`Footstep` -> `sfx:footstep`
    by floor material, `Hit` -> `sfx:punch-hit@RightHand`...) played through SfxPlayer (`rgblox:sfx`).
 8. Publishing is manual: in Studio, right-click each KeyframeSequence > Save to Roblox, then paste the ids into

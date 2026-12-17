@@ -261,6 +261,11 @@ format (`.model.json` or Luau builder) used.
     blade trail is a tapered fan face-on and a thin line edge-on, as `vfx_build mode="preview"` draws it; during the
     dash the character stays visible inside a see-through streak with two thin shoulder rails. Record whether the
     trails follow the real motion and how they compare with the preview's stand-in swing and travel.
+21. With the same pack (ADR-050), check that `TrailOn` plays `weapon-trail` on `RightGripAttachment`: the blade trail
+    leaves the fist along a held sword, not up the forearm, the edge line outlives the body and sparks fly with the
+    swing. Hold `cast` so `charge-up` plays on the hand: streaks converge on a white core inside a halo, and the ring
+    must not cover the face. Play `burn` on the `HumanoidRootPart`: the tongues wrap the torso, hips and arms with dark
+    smoke above, and the head stays visible. Repeat `burn` and `charge-up` on the low tier.
 
 ## 15. GUI icons and the icon atlas
 

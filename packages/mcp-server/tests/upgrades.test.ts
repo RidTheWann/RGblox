@@ -672,7 +672,7 @@ describe("vfx_build: eight presets, wind-following weather, projectiles (ADR-015
       visit(model);
       volumes += nodesOf(model).filter((n) => n.className === "Part" && /Volume$/.test(n.name ?? "")).length;
     }
-    assert.equal(volumes, 14, "rain Drops, storm Rain, Wind and Leaves, falling-leaves Leaves, Big and Specks, revive Feathers, lightning-tornado Arcs, Debris and Sparks, and lightning-dash Spikes, Arcs and Sparks emit from welded volume parts");
+    assert.equal(volumes, 17, "rain Drops, storm Rain, Wind and Leaves, falling-leaves Leaves, Big and Specks, revive Feathers, lightning-tornado Arcs, Debris and Sparks, lightning-dash Spikes, Arcs and Sparks, and burn Flames, Smoke and Licks emit from welded volume parts");
     const rain = nodesOf(compileVfx({ preset: "rain" }).model);
     const vol = rain.find((n) => n.name === "DropsVolume")!;
     assert.deepEqual((vol.properties?.Size as { Vector3: number[] }).Vector3, [60, 1, 60]);

@@ -60134,7 +60134,7 @@ function defaultMarkers(gens, rig) {
     out.Hit3 = `impact-shockwave@${p.rightHand}`;
   }
   if (gens.has("sword-slash")) {
-    out.TrailOn = `weapon-trail@${p.rightHand}`;
+    out.TrailOn = "weapon-trail@RightGripAttachment";
     out.TrailOff = "stop:weapon-trail";
   }
   if (gens.has("knockdown") || gens.has("death")) out.Ground = `footstep-dust@${p.torso}`;
@@ -62008,26 +62008,30 @@ var VFX_PRESETS = {
   },
   "dash-trail": {
     family: "movement",
-    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a camera-facing burst ring behind, speed lines streaming back, a start puff, a dust ring kicked up at the feet, spark streaks thrown behind and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
+    description: "Dash: a translucent body-high streak (the swoosh sheet once recorded) that cools from white to deep blue and thins as it trails, two thin speed rails at the shoulders, a tinted air ring standing across the dash with an echo, speed lines and long spark streaks streaming back, warm dust kicked back from the feet with a soft dust ring, and a light pop; the character stays visible inside it. Attach to the HumanoidRootPart (forward is its -Z).",
     palette: { primary: "#7ad7ff", secondary: "#2f6bff", accent: WHITE },
     loop: false,
     follow: true,
     duration: 0.6,
     emitters: [
       // The body streak is the dash's silhouette, so it stays see-through: a solid 3-stud white sheet hid the character.
-      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0], to: [0, -1.1, 0], trailLifetime: 0.22, minLength: 0.05, widthScale: [[0, 1], [0.5, 0.55], [1, 0]], transparency: [[0, 0.3], [0.4, 0.62], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
+      { name: "Streak", type: "trail", generated: "swoosh", from: [0, 1.1, 0.8], to: [0, -1.1, 0.8], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 0.55], [0.15, 1], [0.6, 0.6], [1, 0.1]], transparency: [[0, 0.6], [0.12, 0.35], [0.6, 0.65], [1, 1]], color: [[0, "accent"], [0.3, "primary"], [1, "secondary"]], lightEmission: 1, enabled: true },
       // Thin rails at the shoulders lay the motion's direction without covering the body.
-      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.7, 0], trailLifetime: 0.3, minLength: 0.05, widthScale: [[0, 1], [1, 0.3]], transparency: [[0, 0.1], [0.6, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Puff", burst: 6, rate: 0, offset: [0, -2.5, 0], lifetime: [0.3, 0.5], speed: [3, 6], spread: [80, 80], direction: "Top", size: [[0, 0.8], [1, 1.6]], transparency: [[0, 0.5], [1, 1]], color: "#d8d8d8", texture: "smoke", lightInfluence: 1 },
-      { name: "Sparks", generated: "dot", burst: 8, rate: 0, direction: "Back", lifetime: [0.15, 0.3], speed: [16, 26], spread: [20, 20], size: [[0, 0.25], [1, 0]], squash: [[0, -1.5], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 5 },
-      { name: "Lines", generated: "dot", rate: 40, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.08, 0.14], speed: [30, 40], spread: [25, 25], size: [[0, 0.18], [1, 0.05]], squash: [[0, -4], [1, -3]], orientation: "VelocityParallel", color: "accent", texture: "spark", lightEmission: 1 },
-      { ...RING("Burst", "accent", 0.5, 5, 0.2, false), offset: [0, 0, 0.8] },
-      { ...RING("Kick", "#d8d8d8", 0.8, 5, 0.4), offset: [0, -2.8, 0], lightEmission: 0.2, lightInfluence: 1 }
+      { name: "RailL", type: "trail", from: [-1.05, 0.95, 0], to: [-1.05, 0.83, 0], trailLifetime: 0.32, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "RailR", type: "trail", from: [1.05, 0.95, 0], to: [1.05, 0.83, 0], trailLifetime: 0.32, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.1], [0.5, 0.55], [1, 1]], color: [[0, "accent"], [0.25, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Ground dust is warm, soft and lit by the scene, so it sits under the cool emissive layers instead of competing.
+      { name: "Puff", generated: "smoke-puff", burst: 10, rate: 0, offset: [0, -2.5, 0.4], lifetime: [0.4, 0.65], speed: [5, 9], spread: [55, 55], direction: "Back", size: [[0, 1.2], [1, 3]], transparency: [[0, 0.45], [0.5, 0.7], [1, 1]], color: [[0, "#e2d6c4"], [1, "#a89884"]], texture: "smoke", lightInfluence: 1, acceleration: [0, 3, 0], drag: 4, rotation: [0, 360], rotSpeed: [-60, 60] },
+      { name: "Sparks", generated: "dot", burst: 10, rate: 0, offset: [0, 0.3, 0], direction: "Back", lifetime: [0.15, 0.3], speed: [30, 45], spread: [40, 40], size: [[0, 0.3], [1, 0]], squash: [[0, -2.5], [1, -1]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 3 },
+      { name: "Lines", generated: "dot", rate: 70, enabled: true, offset: [0, 0.5, 0], direction: "Back", lifetime: [0.12, 0.2], speed: [40, 55], spread: [25, 25], size: [[0, 0.26], [1, 0.08]], squash: [[0, -10], [1, -8]], orientation: "VelocityParallel", transparency: [[0, 0.3], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 1 },
+      // The air ring stands across the dash, so the player camera behind sees it wrap the body; tinted, not white,
+      // so the streak stays the brightest element.
+      { ...RING("Burst", "primary", 1.6, 4.5, 0.2), color: [[0, "primary"], [1, "secondary"]], direction: "Back", offset: [0, 0.4, 0.6], transparency: [[0, 0.2], [0.3, 0.55], [1, 1]] },
+      { ...RING("Kick", "#d9ccb8", 0.8, 4.5, 0.45), color: [[0, "#d9ccb8"], [1, "#a89884"]], offset: [0, -2.8, 0], transparency: [[0, 0.7], [0.6, 0.85], [1, 1]], lightEmission: 0, lightInfluence: 1 }
     ],
     lights: [{ name: "Pop", color: "primary", brightness: 0, range: 10 }],
     timeline: [
       ...burstAll(["Burst", "Kick", "Puff", "Sparks"]),
+      { t: 0.08, type: "burst", target: "Burst" },
       { t: 0, type: "flash", target: "Pop", brightness: 2, duration: 0.15 },
       { t: 0.3, type: "disable", target: "Lines" },
       { t: 0.35, type: "disable", target: "Streak" },
@@ -62050,35 +62054,50 @@ var VFX_PRESETS = {
   },
   "weapon-trail": {
     family: "movement",
-    description: "Looping blade Trail, white at the edge fading through cyan to a see-through blue tail, inside a wider, softer glow trail, with sparks thrown off the tip along the swing (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
+    description: "Looping blade Trail: a band along the outer blade, white at the edge fading through cyan to a see-through deep-blue tail, a crisp longer-lived edge line along the tip, inside a wider, softer glow trail that lingers, sparks thrown off the tip with the swing, dim motes hanging where it passed, and a spark spray and glint as it starts (attach to the weapon part; blade along +Y). Toggle with TrailOn/TrailOff markers.",
     palette: { primary: "#9fe8ff", secondary: "#3b7bff", accent: WHITE },
     loop: true,
     duration: 0,
     emitters: [
-      { name: "Blade", type: "trail", from: [0, 0, 0], to: [0, 3, 0], trailLifetime: 0.15, minLength: 0.05, widthScale: [[0, 1], [1, 0.2]], transparency: [[0, 0.05], [0.5, 0.45], [1, 1]], color: [[0, "accent"], [0.2, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
-      { name: "Glow", type: "trail", from: [0, -0.6, 0], to: [0, 3.6, 0], trailLifetime: 0.12, minLength: 0.05, widthScale: [[0, 1], [1, 0]], transparency: [[0, 0.7], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 0.6, faceCamera: false, enabled: true },
-      { name: "Sparks", generated: "dot", rate: 22, offset: [0, 2.6, 0], lifetime: [0.2, 0.4], speed: [4, 10], spread: [180, 180], size: [[0, 0.18], [1, 0]], color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+      { name: "Blade", type: "trail", from: [0, 1.4, 0], to: [0, 3, 0], trailLifetime: 0.15, minLength: 0.05, widthScale: [[0, 1], [1, 0.55]], transparency: [[0, 0.05], [0.5, 0.45], [1, 1]], color: [[0, "accent"], [0.12, "primary"], [0.6, "secondary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      { name: "Glow", type: "trail", from: [0, 1, 0], to: [0, 3.6, 0], trailLifetime: 0.2, minLength: 0.05, widthScale: [[0, 1], [1, 0.4]], transparency: [[0, 0.7], [1, 1]], color: [[0, "primary"], [1, "secondary"]], lightEmission: 0.6, faceCamera: false, enabled: true },
+      // A crisp, longer-lived edge at the tip outlines the arc after the body has faded: the crescent's rim.
+      { name: "Edge", type: "trail", from: [0, 2.75, 0], to: [0, 3, 0], trailLifetime: 0.28, minLength: 0.05, widthScale: [[0, 1], [0.7, 0.5], [1, 0]], transparency: [[0, 0], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.5, "primary"], [1, "secondary"]], lightEmission: 1, faceCamera: false, enabled: true },
+      // Dim saturated motes hang where the blade passed: the darker value under the white edge and cyan body.
+      { name: "Motes", generated: "dot", rate: 14, offset: [0, 2, 0], lifetime: [0.4, 0.8], speed: [0.5, 1.5], spread: [180, 180], size: [[0, 0], [0.2, 0.3], [1, 0]], color: [[0, "primary"], [1, "secondary"]], texture: "spark", lightEmission: 0.8, drag: 2 },
+      { name: "Sparks", generated: "dot", rate: 14, offset: [0, 2.6, 0], lifetime: [0.15, 0.3], speed: [6, 12], spread: [40, 40], velocityInheritance: 0.35, size: [[0, 0.28], [0.3, 0.22], [1, 0]], squash: [[0, -2.5], [1, -0.8]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "spark", lightEmission: 1, drag: 4 }
+    ],
+    lights: [{ name: "Glint", color: "primary", brightness: 0, range: 8 }],
+    // TrailOn starts the swing: a spray of sparks off the tip and a short glint light; the loop then carries the arc.
+    timeline: [
+      { t: 0, type: "burst", target: "Sparks", count: 10 },
+      { t: 0, type: "flash", target: "Glint", brightness: 1.5, duration: 0.18 }
     ]
   },
   "charge-up": {
     family: "magic",
-    description: "Looping charge: energy and long streaks converging on a point, a pulsing core with crackle, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
+    description: "Looping charge: energy and long streaks converging on a point from 3 studs out, a hot white core inside a wide soft halo, crackle that spits on the off-beat, an implosion flare and a ring that shrinks in on every pulse of the light. Play it on a hand at the Charge marker and stop it at Release.",
     palette: { primary: "#7ad7ff", secondary: "#3d7bff", accent: WHITE },
     loop: true,
     duration: 0,
-    size: [4, 4, 4],
+    size: [6, 6, 6],
     emitters: [
-      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.35, 0.5], speed: [5, 7], size: [[0, 0.35], [1, 0.05]], transparency: [[0, 1], [0.3, 0.1], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
-      { name: "Core", rate: 10, lifetime: [0.25, 0.4], speed: [0, 0], size: [[0, 0.6], [0.5, 1.3], [1, 0.8]], transparency: [[0, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
-      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 3.5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.4], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
-      { name: "Streaks", generated: "dot", rate: 16, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.3], speed: [8, 12], size: [[0, 0.25], [1, 0.05]], squash: [[0, -2.5], [1, -1.5]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
-      STREAKS("Crackle", 0, [4, 8], { rate: 6, lifetime: [0.06, 0.12], size: [[0, 0.2], [1, 0]], color: "accent" }),
-      RING("Ring", "primary", 5, 0.5, 0.5, false)
+      // Energy is drawn in from 3 studs out and arrives at the core: lifetime x speed is the radius.
+      { name: "Gather", rate: 30, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.36, 0.42], speed: [7, 8], size: [[0, 0.5], [1, 0.08]], transparency: [[0, 1], [0.25, 0.15], [1, 0]], color: [[0, "secondary"], [1, "accent"]], texture: "glow", lightEmission: 1, lockedToPart: true },
+      // A hot white core inside a wide soft halo: the value hierarchy that says "power is stored here".
+      { name: "Core", rate: 6, lifetime: [0.55, 0.7], speed: [0, 0], size: [[0, 0.9], [0.5, 1.5], [1, 1.1]], transparency: [[0, 0.4], [0.2, 0.05], [0.7, 0.2], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: 0.3 },
+      { name: "Halo", rate: 3, lifetime: [0.9, 1.1], speed: [0, 0], size: [[0, 2.6], [0.5, 3.4], [1, 2.8]], transparency: [[0, 1], [0.4, 0.55], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lockedToPart: true, zOffset: -0.2 },
+      { name: "Implode", rate: 2.5, lifetime: [0.5, 0.5], speed: [0, 0], size: [[0, 5], [1, 0.4]], transparency: [[0, 1], [0.4, 0.35], [1, 1]], color: "primary", texture: "implosion", lightEmission: 1, lockedToPart: true, rotSpeed: [90, 180] },
+      { name: "Streaks", generated: "dot", rate: 40, shape: "sphere", shapeStyle: "Surface", shapeInOut: "Inward", lifetime: [0.2, 0.26], speed: [11, 14], size: [[0, 0.32], [1, 0.08]], squash: [[0, -5], [1, -2]], orientation: "VelocityParallel", color: [[0, "secondary"], [1, "accent"]], texture: "spark", lightEmission: 1, lockedToPart: true },
+      STREAKS("Crackle", 0, [4, 8], { rate: 8, lifetime: [0.06, 0.12], size: [[0, 0.25], [1, 0]], color: "accent" }),
+      { ...RING("Ring", "primary", 6, 0.5, 0.5, false), transparency: [[0, 0.35], [0.55, 0.55], [1, 1]] }
     ],
-    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 8, enabled: true }],
+    lights: [{ name: "Glow", color: "primary", brightness: 1, range: 10, enabled: true }],
     timeline: [
-      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 2.5, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
-      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 }
+      { t: 0, type: "tween", target: "Glow", prop: "Brightness", to: 3, duration: 0.5, easing: "Sine", direction: "InOut", every: 1 },
+      { t: 0, type: "burst", target: "Ring", count: 1, every: 1 },
+      { t: 0, type: "burst", target: "Streaks", count: 8, every: 1 },
+      { t: 0.5, type: "burst", target: "Crackle", count: 6, every: 1 }
     ]
   },
   "water-splash": {
@@ -62124,23 +62143,28 @@ var VFX_PRESETS = {
   },
   burn: {
     family: "combat",
-    description: "Looping burn status: flames licking up the body with fast thin tongues, a hot inner glow, rising embers that pop in bursts, and wind-blown char smoke with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
+    description: "Looping burn status: overlapping flame tongues that swell and lick up the body into one burning mass, fast thin licks, a hot inner glow, streaking embers that pop in bursts, and dark char smoke rising above with a flickering light. Attach to the HumanoidRootPart; stop it when the burn ends.",
     palette: { primary: "#ffa23a", secondary: "#ff4a12", accent: "#ffe6a8" },
     loop: true,
     duration: 0,
-    size: [2, 4.5, 1.2],
-    scalability: { low: 0.5, medium: 0.8, high: 1 },
+    size: [2.6, 3, 1.4],
+    // At half rate the low tier broke the mass into separate candle flames.
+    scalability: { low: 0.65, medium: 0.8, high: 1 },
     emitters: [
-      { name: "Flames", generated: "flame", rate: 24, shape: "box", shapeStyle: "Volume", direction: "Top", lifetime: [0.4, 0.7], speed: [2, 4], spread: [10, 10], size: [[0, 1.1], [0.5, 0.8], [1, 0]], transparency: [[0, 0.3], [1, 1]], color: [[0, "accent"], [0.4, "primary"], [1, "secondary"]], texture: "fire", lightEmission: 0.9, rotation: [0, 360], rotSpeed: [-40, 40] },
-      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.15], [1, 0]], color: "primary", texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
-      { name: "Smoke", rate: 4, shape: "box", direction: "Top", lifetime: [1.5, 2.2], speed: [2, 3], spread: [10, 10], size: [[0, 1], [1, 3]], transparency: [[0, 0.7], [1, 1]], color: "#3a322d", texture: "smoke", lightInfluence: 1, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1, 0], windAffectsDrag: true, zOffset: -0.5 },
-      { name: "Core", rate: 5, shape: "box", shapeStyle: "Volume", lifetime: [0.4, 0.6], speed: [0.5, 1], size: [[0, 1.6], [0.5, 2.2], [1, 1.6]], transparency: [[0, 1], [0.3, 0.6], [1, 1]], color: [[0, "accent"], [1, "primary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
-      { name: "Licks", rate: 14, shape: "box", shapeStyle: "Surface", direction: "Top", lifetime: [0.2, 0.35], speed: [5, 8], spread: [10, 10], size: [[0, 0.5], [1, 0]], squash: [[0, -1], [1, -2]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "fire", lightEmission: 1 }
+      // Overlapping tongues that fade in, swell and lick upward merge into one burning mass; small separate
+      // teardrops read as candles.
+      { name: "Flames", generated: "flame", rate: 42, shape: "box", shapeStyle: "Volume", direction: "Top", offset: [0, -0.5, 0], lifetime: [0.4, 0.6], speed: [1.5, 3], spread: [12, 12], size: [[0, 1.3], [0.25, 2.8], [0.7, 2.2], [1, 0.7]], squash: [[0, 0.15], [0.4, -0.35], [1, -0.9]], transparency: [[0, 0.7], [0.1, 0.25], [0.6, 0.5], [1, 1]], color: [[0, "accent"], [0.2, "primary"], [0.55, "secondary"], [1, "#8a2208"]], texture: "fire", lightEmission: 0.75, rotation: [-15, 15], rotSpeed: [-30, 30], acceleration: [0, 7, 0] },
+      { name: "Embers", rate: 8, shape: "box", direction: "Top", lifetime: [0.8, 1.4], speed: [3, 6], spread: [30, 30], size: [[0, 0.22], [0.6, 0.15], [1, 0]], squash: [[0, -1], [1, -0.5]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "primary"]], texture: "ember", lightEmission: 1, acceleration: [0, 3, 0], drag: 1, windAffectsDrag: true },
+      // Char smoke is the dark value that frames the fire: it has to be seen, above and behind the flames.
+      { name: "Smoke", rate: 8, shape: "box", direction: "Top", offset: [0, 2.4, 0], lifetime: [1.4, 2], speed: [2.5, 3.5], spread: [12, 12], size: [[0, 1.8], [1, 4.5]], transparency: [[0, 1], [0.15, 0.15], [0.6, 0.4], [1, 1]], color: [[0, "#5a463a"], [1, "#2a2420"]], texture: "smoke", lightInfluence: 1, lightEmission: 0.05, rotation: [0, 360], rotSpeed: [-20, 20], drag: 0.5, acceleration: [0, 1.5, 0], windAffectsDrag: true, zOffset: -0.5 },
+      { name: "Core", rate: 6, offset: [0, -0.6, 0], lifetime: [0.5, 0.7], speed: [0.5, 1], size: [[0, 3.4], [0.5, 4.4], [1, 3.6]], transparency: [[0, 1], [0.3, 0.35], [1, 1]], color: [[0, "primary"], [1, "secondary"]], texture: "glow", lightEmission: 1, lightInfluence: 0, zOffset: -1, lockedToPart: true },
+      { name: "Licks", rate: 18, shape: "box", shapeStyle: "Surface", direction: "Top", offset: [0, 0.8, 0], lifetime: [0.22, 0.38], speed: [8, 13], spread: [10, 10], size: [[0, 0.6], [1, 0.05]], squash: [[0, -3], [1, -4]], orientation: "VelocityParallel", color: [[0, "accent"], [1, "secondary"]], texture: "fire", lightEmission: 1 }
     ],
     lights: [{ name: "Fire", color: "primary", brightness: 1.3, range: 10, enabled: true }],
     timeline: [
       { t: 0, type: "flicker", target: "Fire", amount: 0.35, every: 0.1 },
-      { t: 0.3, type: "burst", target: "Embers", count: 5, every: 0.7 }
+      { t: 0.3, type: "burst", target: "Embers", count: 8, every: 0.7 },
+      { t: 0.3, type: "flash", target: "Fire", brightness: 2, duration: 0.12, every: 0.7 }
     ]
   },
   "electric-shock": {
@@ -64722,6 +64746,8 @@ function simulate(sys, times, quality, seed, motion = "none") {
   const wanted = [...times].sort((a, b) => a - b);
   let spawned = 0;
   let turn = 0;
+  let spinRate = 0;
+  const rootVel = (pos2) => motion === "travel" ? [0, 0, -TRAVEL_SPEED] : cross5([0, 0, spinRate], pos2);
   const posed = (v) => turn ? rotate(v, [0, 0, 1], turn) : v;
   const spawn3 = (em, count) => {
     const p = em.p;
@@ -64732,6 +64758,7 @@ function simulate(sys, times, quality, seed, motion = "none") {
     const rotSpeed = range(p.RotSpeed);
     for (let i = 0; i < count; i++) {
       let pos2 = em.frame.pos;
+      let normal;
       if (em.onRoot) {
         const [sx, sy, sz] = sys.rootSize;
         const surf = p.ShapeStyle === "Surface";
@@ -64743,9 +64770,10 @@ function simulate(sys, times, quality, seed, motion = "none") {
         } else if (shape === "Sphere") {
           const d = norm5([R() - 0.5, R() - 0.5, R() - 0.5]);
           pos2 = add3(pos2, mul5(d, sx / 2 * (surf ? 1 : Math.cbrt(R()))));
+          normal = d;
         } else pos2 = add3(pos2, [(R() - 0.5) * sx, (R() - 0.5) * sy, (R() - 0.5) * sz]);
       }
-      let dir = faceDir(em.frame, p.EmissionDirection);
+      let dir = normal ?? faceDir(em.frame, p.EmissionDirection);
       const ax1 = norm5(cross5(dir, Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
       const ax2 = norm5(cross5(dir, ax1));
       dir = rotate(dir, ax1, (R() * 2 - 1) * spread[0] * Math.PI / 180);
@@ -64753,12 +64781,17 @@ function simulate(sys, times, quality, seed, motion = "none") {
       if (p.ShapeInOut === "Inward") dir = mul5(dir, -1);
       pos2 = posed(pos2);
       dir = posed(dir);
-      parts.push({ em, pos: pos2, vel: mul5(dir, lerp3(speed[0], speed[1], R())), age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
+      const inherit = num2(p.VelocityInheritance, 0);
+      const vel = mul5(dir, lerp3(speed[0], speed[1], R()));
+      parts.push({ em, pos: pos2, vel: inherit > 0 && motion !== "none" ? add3(vel, mul5(rootVel(pos2), inherit)) : vel, age: 0, life: Math.max(0.01, lerp3(life[0], life[1], R())), rot: lerp3(rotation2[0], rotation2[1], R()), rs: lerp3(rotSpeed[0], rotSpeed[1], R()), k: spawned++ * 0.6180339887 % 1 });
     }
   };
   for (let step = 0; next < wanted.length; step++) {
     const t = step * dt;
-    if (motion === "swing") turn = SWING_DEG * Math.PI / 180 * Math.sin(2 * Math.PI * t / SWING_PERIOD);
+    if (motion === "swing") {
+      turn = SWING_DEG * Math.PI / 180 * Math.sin(2 * Math.PI * t / SWING_PERIOD);
+      spinRate = SWING_DEG * Math.PI / 180 * (2 * Math.PI / SWING_PERIOD) * Math.cos(2 * Math.PI * t / SWING_PERIOD);
+    }
     while (ei < events.length && events[ei].t <= t + 1e-9) {
       const e = events[ei++];
       const targets = e.target === void 0 ? [] : byName(e.target);
