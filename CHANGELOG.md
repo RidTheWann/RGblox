@@ -4,7 +4,7 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.8.0 (2026-12-17)
 
 - **AETHERFORGE Batch D** ([ADR-055](docs/adr/ADR-055-af-batch-d-props-and-greatsword.md)): four new generated PBR
   mesh assets for `model_build mode="meshes"`, all grade A, in AF-MAT-01 materials:

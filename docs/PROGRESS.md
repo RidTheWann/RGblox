@@ -587,3 +587,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   - round-2 fixes applied, not re-reviewed.
 
   Studio: VERIFY step 25.9.
+- 2026-12-17: Release 0.8.0 at the owner's request (after 0.7.0): `package.json`, `src/version.ts` and the Antigravity
+  manifest say `0.8.0`, the Claude Code manifest `0.8.0+<hash>`; `CHANGELOG.md` dates the Unreleased entries (ADR-049
+  to ADR-055) as 0.8.0. Headless proof re-recorded. The token bench now scrubs tool install paths, so its budgets match
+  on every machine (CI had read 4,419 B for `inspect` against 4,393 B). Tag `v0.8.0` follows the merge, at the owner's
+  request; the release workflow (ADR-046) writes the notes.

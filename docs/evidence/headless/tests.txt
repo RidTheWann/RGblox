@@ -1,11 +1,18 @@
-# tests 587
-# suites 121
-# pass 586
+# tests 629
+# suites 128
+# pass 629
 # fail 0
 # cancelled 0
-# skipped 1
+# skipped 0
 # node v22.23.5
 ok  adopting an existing place (services mapped to folders)
+ok  AF-MAT-01 material library (ADR-051)
+ok  AETHERFORGE Batch D props and greatsword (ADR-055)
+ok  AF-SLS sword slash library (ADR-054)
+ok  AF-VFX-01 sword sweep (ADR-052)
+ok  AF-VFX-02 ultimate impact (ADR-052)
+ok  AF-VFX-03 premium dash (ADR-053)
+ok  AF-VFX-04 transformation aura (ADR-053)
 ok  Roblox API names (ADR-044)
 ok  Roblox API names with the pinned definitions
 ok  committed bundles
