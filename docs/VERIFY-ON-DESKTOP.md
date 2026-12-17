@@ -294,6 +294,13 @@ format (`.model.json` or Luau builder) used.
     and cyan rings pop in at about 1 s and orbit visibly (the gaps turn), the burst flashes gold with a light pulse and a small FOV kick, then a calm loop from about 2 s. Record
     whether the face and front stay readable, the frame rate on a phone, the low tier (fewer plumes, no lightning
     beams, ring and sheath kept), and that stopping the handle removes the Highlight.
+27. AETHERFORGE sword slash library (ADR-054): record the generated sheets and `orbit-ring.obj`
+    (`vfx_build mode="textures"`), then build and play each of the twenty slashes (`razor-crescent` to
+    `cosmic-slash`) on a character's HumanoidRootPart, timed with a sword swing. Expected: each arc in front of the
+    character on the swing's path, thinning tail first; the character's head readable from the game camera
+    (`void-slash` especially); `rift-slash` a lens with flat pointed ends, not a round eye; `holy-slash`'s halo and
+    `cosmic-slash`'s astrolabe turning; `venom-lash`'s tendrils and `void-slash`'s bow visibly moving. Fly
+    `piercing-wave` with `VfxPlayer.projectile`. Record the frame rate on a phone and the low tier.
 
 ## 15. GUI icons and the icon atlas
 

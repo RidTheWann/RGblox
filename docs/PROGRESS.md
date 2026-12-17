@@ -292,6 +292,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] AETHERFORGE Batch C: `aether-dash`, `aether-transform`, the `orbit-ring` mesh and the afterimage and held-sheath
   snippets, grade A, external rubric reviews PASS (ADR-053, `tests/af-vfx.test.ts`)
 - [ ] AETHERFORGE Batch C checked in Studio (VERIFY steps 14.25 and 14.26)
+- [x] AETHERFORGE sword slash library: twenty presets AF-SLS-001 to 020, grade A, and the preview's per-frame curve
+  sizes (ADR-054, `tests/af-slash.test.ts`, `tests/motion.test.ts`)
+- [ ] AETHERFORGE sword slash library checked in Studio (VERIFY step 14.27)
 
 ## Phase 21: generated meshes tested in Blender (ADR-040)
 
@@ -567,3 +570,8 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   snippets for two afterimages, a held Highlight sheath and an FOV kick; all grade A, `tests/af-vfx.test.ts`. Two
   rounds of external critics using the `vfx-critic` rubric on offline frames: both PASS (1.83 and 1.67); round 1 moved
   the plumes off the head. Studio look: VERIFY steps 14.25 and 14.26.
+- 2026-12-17: AETHERFORGE sword slash library (ADR-054). Twenty slash presets, AF-SLS-001 to 020 (87 presets), on one
+  shared swing-ribbon builder; all grade A, `tests/af-slash.test.ts`. The preview now snapshots tweened beam curve
+  sizes per frame (regression test in `tests/motion.test.ts`). External critics using the `vfx-critic` rubric on
+  offline frames: 15 of 20 PASS in round 1; of the five REVISE, four PASS in round 2 and `void-slash` stayed REVISE
+  (1.33), changed afterwards and not re-reviewed. Studio look: VERIFY step 14.27.

@@ -6,6 +6,20 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **AETHERFORGE sword slash library** ([ADR-054](docs/adr/ADR-054-af-sls-sword-slash-library.md)): twenty new slash
+  presets, AF-SLS-001 to 020, grade A, in three families:
+  - **Kinetic:** `razor-crescent`, `heavy-cleave`, `twin-cross`, `vertical-splitter`, `rising-uppercut`,
+    `spiral-slash`.
+  - **Energy:** `multi-crescent`, `prism-slash`, `helix-thrust`, `piercing-wave` (a loop for
+    `VfxPlayer.projectile`), `tri-ribbon`, `rift-slash`.
+  - **Elemental:** `flame-slash`, `frost-slash`, `thunder-slash`, `gale-shear` (the existing `wind-slash` is
+    unchanged), `void-slash`, `holy-slash`, `venom-lash`, `cosmic-slash`.
+
+  Each times the library's stage markers itself from t = 0 and keeps its essential layers on the low tier.
+  - **Preview fix:** contact sheets now draw a beam's tweened curve sizes as they were at each frame. Before, every
+    frame showed the last frame's bow, so `helix-thrust`'s corkscrew looked frozen.
+  - **Not yet checked:** none of this has been checked in Studio.
+
 - **AETHERFORGE premium dash and transformation aura** ([ADR-053](docs/adr/ADR-053-af-vfx-premium-dash-and-transformation-aura.md)):
   - **`aether-dash`:** a new dash preset alongside `dash-trail`, which is unchanged. It has:
     - an ignition flare;
