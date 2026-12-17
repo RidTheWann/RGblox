@@ -22,10 +22,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
   preview frames. Their names and API are kept and all grade A.
   - `weapon-trail`: a crescent band with a white edge, a cyan body and a deep-blue tail; an edge line that outlives
     the body; a lingering halo; sparks thrown with the swing; and a spark spray and glint at TrailOn.
-  - `dash-trail`: tapering blue rails, a streak behind the back, an air ring across the dash with an echo, and warm
-    dust.
-  - `charge-up`: converging streaks and a white core in a halo that stays steady on the low tier.
-  - `burn`: one mass of stretching tongues that wraps the body, red-dark tips, and dark smoke above.
+  - `dash-trail`: a see-through ribbon swept behind the back that outlives the air ring, tapering blue rails, an air
+    ring across the dash with an echo, and warm dust.
+  - `charge-up`: converging streaks and a white core in a halo that stays steady on the low tier, a flare as each
+    beat lands, and a quicker heartbeat when held past 1.5 s.
+  - `burn`: one mass of broad-based tongues that wraps the body, red-dark tips, dark smoke above, and an ignition
+    burst as the status lands.
 - **Preview matches Roblox for sphere emitters and inherited velocity**: sphere-shaped emitters now emit along the
   surface normal, as in Roblox, so gathers converge and bursts spread. `VelocityInheritance` now carries the root's
   swing or travel. Previews of the ten sphere-emitter presets change.

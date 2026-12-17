@@ -65,26 +65,35 @@ name, and `VfxPlayer.play` takes an Attachment.
   held blade leaves the fist. Default R15 and R6 hands carry `RightGripAttachment`; if a rig lacks it, `partFor` falls
   back to the HumanoidRootPart, as before. The timing is unchanged.
 - **`weapon-trail`.**
-  - `Blade` is a band from 0.9 to 3 studs with a white edge, cyan, then a deep-blue tail.
+  - `Blade` is a band from 1.4 to 3 studs with a white edge, cyan, then a deep-blue tail.
   - A crisp `Edge` trail along the tip outlives the body.
-  - `Glow` is a lingering halo.
-  - `Sparks` inherit the swing and are thrown as streaks.
+  - `Glow` is a lingering halo from 1.3 studs, so it reads as a crescent band, not a wedge from the grip.
+  - `Sparks` inherit the swing and are thrown as streaks, large enough to read on the low tier.
   - Dim `Motes` hang where the blade passed.
   - TrailOn fires a spark spray and a `Glint` light.
 - **`dash-trail`.**
-  - The streak sits behind the back.
-  - The rails taper into blue.
+  - The streak sits behind the back as a flat ribbon swept along the path, not a camera-facing trail: without the
+    swoosh sheet a camera-facing trail drew a pill over the torso. Its head fades in, and it outlives the air ring
+    (lifetime 0.4 s, disabled at 0.45 s).
+  - The air ring starts more see-through, so the streak leads the silhouette.
+  - The rails are a quarter stud wide and taper into blue.
   - The air ring stands across the dash with an echo.
   - Lines and sparks are told apart.
-  - The dust is warm, soft and lit.
+  - The dust is warm, soft and lit, in more, smaller puffs.
 - **`charge-up`.**
   - Gather and streaks converge from 3 studs out.
   - A hot white core sits inside a wide halo, and stays steady on the low tier.
   - A softer ring, a streak burst on each pulse, and crackle on the off-beat.
+  - A short white `Flare` lands in the core at the end of each beat.
+  - Held past 1.5 s, the ring and crackle also fall on the half beats, so a long hold escalates.
 - **`burn`.**
-  - Overlapping tongues fade in, stretch and lick up from a wider, lower box that wraps the hips and arms.
-  - Red-dark tips, and a dark smoke frame above.
+  - Overlapping tongues fade in, stretch and lick up from a wider box (3.2 × 3.4 × 1.6) that wraps the hips,
+    arms and shoulders. Each is wide at birth and pointed only late, so no tongue hangs below the hips. A newborn
+    tongue fades in from orange, so the pale accent sits only inside the mass.
+  - A stronger inner glow fuses the tongues on the low tier.
+  - Red-dark tips, and a denser dark smoke frame above.
   - Thin bright licks, streaking embers, and a flare of light on every ember pop.
+  - An ignition burst and light flash as the status lands.
 
 Names, families, the API and grade A are kept for every changed preset.
 
@@ -100,27 +109,35 @@ Names, families, the API and grade A are kept for every changed preset.
   - `burn`: the smoke sits above the flames and carries a little emission.
   - The graph maps `TrailOn` to the grip.
 - **Volume parts.** The volume-part count rises from 14 to 17, because burn's Flames, Smoke and Licks emit from
-  welded, offset volumes. `burn` keeps 65% of its rate on the low tier (low-tier peak 56) so that its body still
+  welded, offset volumes. `burn` keeps 65% of its rate on the low tier (low-tier peak 68) so that its body still
   reads as one fire.
 - **Critic rounds.** Independent general-purpose agents applied the `vfx-critic` rubric to game, side, front and
   low-tier frames. They were not the plugin's own critic agent, and nothing was seen in Studio.
 
-  | Preset | Before | Round 2 | Round 3 | Round 4 |
-  | --- | --- | --- | --- | --- |
-  | `dash-trail` | PASS 1.5 | PASS 1.83 | PASS 1.83 | see below |
-  | `weapon-trail` | REVISE 1.33 | PASS 1.5 | PASS 2.0 | see below |
-  | `charge-up` | not reviewed | PASS 1.83 | PASS 2.0 | not re-reviewed |
-  | `burn` | not reviewed | REVISE 1.0 | PASS 1.5 | see below |
+  | Preset | Before | R2 | R3 | R4 | R5 | R6 | R7 | R8–R9 | Shipped |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `dash-trail` | PASS 1.5 | PASS 1.83 | PASS 1.83 | PASS 1.67 | PASS 1.5 | PASS 1.5 | PASS 1.83 | — | R7, 1.83 |
+  | `weapon-trail` | REVISE 1.33 | PASS 1.5 | PASS 2.0 | PASS 1.83 | PASS 2.0 | PASS 1.83 | — | — | R6, 1.83 |
+  | `charge-up` | — | PASS 1.83 | PASS 2.0 | — | PASS 1.83 | PASS 1.83 | — | — | R6, 1.83 |
+  | `burn` | — | REVISE 1.0 | PASS 1.5 | PASS 1.5 | PASS 1.67 | PASS 1.5 | PASS 1.67 | PASS 1.5, REVISE 1.17 | R7, 1.67 |
 
-  Each round's fixes were applied before the next.
+  From round 5 on, each critic scored both the state with generated sheets recorded and the plain state that ships
+  until the sheets are uploaded, taking the lower score. Different critics score the same frames up to a third of a
+  point apart. The burn changes of rounds 8 and 9 (a lower rate, a raised and smaller fire, a shorter pale window)
+  scored worse, so `burn` was returned to its round-7 values; its renders are byte-identical to round 7's.
+  Remaining critic points, left for a later change: `burn`'s tongues read as flat petal cards because the generated
+  `flame` sheet tapers to a point at its base, and its char smoke barely separates from a dark sky; `dash-trail`'s
+  plain streak reads as a flat pane until the `swoosh` sheet is uploaded; `weapon-trail` has no release accent at
+  TrailOff.
+  Each round's fixes were applied before the next, except the reverted burn changes of rounds 8 and 9.
 - **QA.** Every changed preset grades A. Particle peaks:
 
   | Preset | Peak | Low tier |
   | --- | --- | --- |
-  | `dash-trail` | 37 | 20 |
-  | `weapon-trail` | 18 | 9 |
-  | `charge-up` | 42 | 21 |
-  | `burn` | 87 | 56 |
+  | `dash-trail` | 41 | 22 |
+  | `weapon-trail` | 20 | 10 |
+  | `charge-up` | 47 | 24 |
+  | `burn` | 105 | 68 |
 
 ## Consequences
 
