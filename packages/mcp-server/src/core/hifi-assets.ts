@@ -835,17 +835,22 @@ function layoutInstances(name: HifiAssetName, parts: PartDef[]): Array<{ mesh: M
   return HIFI_ASSETS[name].layout().nodes.map((n) => ({ mesh: byName.get(n.mesh)!, at: xf(n.pos ?? [0, 0, 0], n.rot ?? [0, 0, 0]) }));
 }
 
-/** QA of an asset's files: budgets, texel density, topology, UVs, GLB attributes, maps; graded like the other QA. */
-export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" | "trim">, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName, Uint8Array>>, prefix: string): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
+/**
+ * QA of an asset's files: budgets, texel density, topology, UVs, GLB attributes, maps; graded like the other QA.
+ * `writtenSize` is the size the maps were actually written at (default the asset's own): texel density is measured
+ * there, so maps written smaller than the design size report the density a player will see.
+ */
+export function qaHifiFiles(def: Pick<AssetDef, "class" | "mapping" | "mapSize" | "trim">, parts: Array<{ name: string; mesh: Mesh; glb: Uint8Array; snap?: [number, number] }>, maps: Partial<Record<MapName, Uint8Array>>, prefix: string, writtenSize = def.mapSize): { grade: "A" | "B" | "C" | "D" | "F"; score: number; issues: FileIssue[] } {
   const issues: FileIssue[] = [];
   const cls = MESH_CLASSES[def.class];
+  const at = writtenSize !== def.mapSize ? ` with maps at ${writtenSize} px (designed for ${def.mapSize})` : "";
   for (const p of parts) {
     const file = `${prefix}${p.name}`;
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, writtenSize);
     if (st.triangles > MESH_TRI_LIMIT) issues.push({ severity: "error", code: "mesh-triangle-budget", file, message: `${st.triangles} triangles exceed Roblox's ${MESH_TRI_LIMIT} per mesh` });
     else if (st.triangles > cls.maxTris) issues.push({ severity: "warning", code: "mesh-triangle-budget", file, message: `${st.triangles} triangles exceed the ${def.class} budget of ${cls.maxTris}` });
     const dev = Math.abs(st.texelDensity / cls.texel - 1);
-    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file, message: `${st.texelDensity} px/stud is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
+    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file, message: `${st.texelDensity} px/stud${at} is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
     issues.push(...checkMesh(p.mesh, `${file}.obj`, { mapSize: def.mapSize, padding: PADDING, ...(def.mapping === "trim" ? { trim: def.trim! } : {}) }));
     try {
       const g = readGlb(p.glb);
@@ -881,7 +886,7 @@ export function renderHifiAsset(name: HifiAssetName, opts: { mapSize?: number; p
   for (const p of built.parts) {
     const obj = meshToObj(p.mesh, `RGblox ${name}/${p.name} (ADR-035): ${def.description}`);
     const glb = meshToGlb(p.mesh, `${name}-${def.mapping === "trim" ? "trim" : "atlas"}`);
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, built.maps.size); // the density of the maps actually written, not the design size
     const e: MeshPartEntry = {
       obj: `${name}/${p.name}.obj`,
       glb: `${name}/${p.name}.glb`,
@@ -934,7 +939,7 @@ export function renderHifiAsset(name: HifiAssetName, opts: { mapSize?: number; p
     }
     materialVariant = { name: def.tile.name, baseMaterial: def.tile.baseMaterial, studsPerTile: def.tile.studs, maps: tm };
   }
-  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`);
+  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`, built.maps.size);
   const instances = layoutInstances(name, built.parts);
   files[`${name}/preview.png`] = renderContactSheet(instances, built.maps, opts.preview ?? 512);
   const entry: MeshAssetEntry = {

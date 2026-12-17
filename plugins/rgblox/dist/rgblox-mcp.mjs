@@ -46415,16 +46415,17 @@ function layoutInstances(name, parts) {
   const byName = new Map(parts.map((p) => [`${name}/${p.name}`, p.mesh]));
   return HIFI_ASSETS[name].layout().nodes.map((n2) => ({ mesh: byName.get(n2.mesh), at: xf(n2.pos ?? [0, 0, 0], n2.rot ?? [0, 0, 0]) }));
 }
-function qaHifiFiles(def, parts, maps, prefix) {
+function qaHifiFiles(def, parts, maps, prefix, writtenSize = def.mapSize) {
   const issues = [];
   const cls = MESH_CLASSES[def.class];
+  const at2 = writtenSize !== def.mapSize ? ` with maps at ${writtenSize} px (designed for ${def.mapSize})` : "";
   for (const p of parts) {
     const file2 = `${prefix}${p.name}`;
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, writtenSize);
     if (st.triangles > MESH_TRI_LIMIT) issues.push({ severity: "error", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed Roblox's ${MESH_TRI_LIMIT} per mesh` });
     else if (st.triangles > cls.maxTris) issues.push({ severity: "warning", code: "mesh-triangle-budget", file: file2, message: `${st.triangles} triangles exceed the ${def.class} budget of ${cls.maxTris}` });
     const dev = Math.abs(st.texelDensity / cls.texel - 1);
-    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
+    if (dev > TEXEL_TOLERANCE) issues.push({ severity: "warning", code: "mesh-texel-density", file: file2, message: `${st.texelDensity} px/stud${at2} is ${(dev * 100).toFixed(0)} % off the ${def.class} target ${cls.texel}` });
     issues.push(...checkMesh(p.mesh, `${file2}.obj`, { mapSize: def.mapSize, padding: PADDING, ...def.mapping === "trim" ? { trim: def.trim } : {} }));
     try {
       const g = readGlb(p.glb);
@@ -46454,7 +46455,7 @@ function renderHifiAsset(name, opts = {}) {
   for (const p of built.parts) {
     const obj = meshToObj(p.mesh, `RGblox ${name}/${p.name} (ADR-035): ${def.description}`);
     const glb = meshToGlb(p.mesh, `${name}-${def.mapping === "trim" ? "trim" : "atlas"}`);
-    const st = meshStats(p.mesh, def.mapSize);
+    const st = meshStats(p.mesh, built.maps.size);
     const e = {
       obj: `${name}/${p.name}.obj`,
       glb: `${name}/${p.name}.glb`,
@@ -46516,7 +46517,7 @@ function renderHifiAsset(name, opts = {}) {
     }
     materialVariant = { name: def.tile.name, baseMaterial: def.tile.baseMaterial, studsPerTile: def.tile.studs, maps: tm };
   }
-  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`);
+  const qa = qaHifiFiles(def, qaParts, pngs, `${name}/`, built.maps.size);
   const instances = layoutInstances(name, built.parts);
   files[`${name}/preview.png`] = renderContactSheet(instances, built.maps, opts.preview ?? 512);
   const entry = {

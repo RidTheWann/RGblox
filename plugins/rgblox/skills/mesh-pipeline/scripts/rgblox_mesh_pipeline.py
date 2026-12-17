@@ -305,7 +305,12 @@ def run(a):
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=margin)
         bpy.ops.uv.average_islands_scale()
-        bpy.ops.uv.pack_islands(margin=margin)
+        try:
+            # FRACTION makes the margin a share of the whole map, so the gap is padding_px wherever islands land;
+            # the default (SCALED) shrinks it with the islands' scale and left gaps under the padding QA checks.
+            bpy.ops.uv.pack_islands(margin_method="FRACTION", margin=margin)
+        except TypeError:  # Blender before 3.5 has no margin_method
+            bpy.ops.uv.pack_islands(margin=margin)
         bpy.ops.object.mode_set(mode="OBJECT")
     area = sum(p.area for o in parts for p in o.data.polygons)
     uv_area = 0.0

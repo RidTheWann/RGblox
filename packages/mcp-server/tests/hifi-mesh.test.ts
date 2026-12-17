@@ -254,17 +254,31 @@ describe("generated hifi assets (ADR-035)", () => {
     for (const [k, v] of Object.entries(a.files)) assert.ok(Buffer.from(v).equals(Buffer.from(b.files[k]!)), k);
   });
 
+  it("measure texel density at the size the maps were written, not the design size", () => {
+    // A 512 px chest was reported at 102.9 px/stud (its 2048 px design figure) and graded A; a player sees about 25.7.
+    const { entry } = renderHifiAsset("treasure-chest", { mapSize: 512, preview: 64 });
+    assert.equal(entry.mapSize, 512);
+    assert.ok(Math.abs(entry.parts.body!.texelDensity - 25.7) < 0.5, String(entry.parts.body!.texelDensity));
+    const warn = entry.qa.issues.filter((i) => i.code === "mesh-texel-density");
+    assert.equal(warn.length, 2, JSON.stringify(entry.qa.issues));
+    assert.match(warn[0]!.message, /with maps at 512 px \(designed for 2048\)/);
+    assert.notEqual(entry.qa.grade, "A");
+  });
+
   it("meet the brief's budgets, scale and pivots, and grade A", () => {
     for (const name of HIFI_ASSET_NAMES) {
       const { entry, files } = render(name);
-      // Grade A at 128 px: at 64 px a normal map is too small to hold relief, which map-flat-normal rightly reports.
+      // Clean at 128 px but for texel density: at 64 px a normal map is too small to hold relief, which
+      // map-flat-normal rightly reports. Below the design size the density is honestly low (see the 512 px test).
       const at128 = renderHifiAsset(name, { mapSize: 128, preview: 64 }).entry.qa;
-      assert.equal(at128.grade, "A", `${name}: ${JSON.stringify(at128.issues)}`);
-      assert.deepEqual(entry.qa.issues.filter((i) => i.code !== "map-flat-normal"), [], name);
+      assert.deepEqual(at128.issues.filter((i) => i.code !== "mesh-texel-density"), [], name);
+      assert.deepEqual(entry.qa.issues.filter((i) => i.code !== "map-flat-normal" && i.code !== "mesh-texel-density"), [], name);
       const cls = MESH_CLASSES[entry.class];
       for (const [part, p] of Object.entries(entry.parts)) {
         assert.ok(p.triangles <= Math.min(20000, cls.maxTris), `${name}/${part} ${p.triangles}`);
-        assert.ok(Math.abs(p.texelDensity / cls.texel - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${p.texelDensity}`);
+        // At the design size (the 64 px density scaled up) each part meets the class target.
+        const design = (p.texelDensity * entry.nominalMapSize) / entry.mapSize;
+        assert.ok(Math.abs(design / cls.texel - 1) <= TEXEL_TOLERANCE, `${name}/${part} ${design}`);
         assert.ok(typeof files[p.obj] === "string" && Buffer.isBuffer(files[p.glb]));
       }
       for (const k of ["color", "normal", "roughness", "metalness"] as const) assert.equal(readPng(files[entry.maps[k].file] as Buffer, false).width, 64);

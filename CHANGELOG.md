@@ -6,6 +6,16 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **Mesh pipeline atlas keeps its full padding**: the Blender pipeline packed UV islands with Blender's default
+  `SCALED` margin, which shrinks with the islands' scale, so many-island parts landed closer than the 4 px QA checks
+  and graded B (`mesh-uv-padding`; a three-material crate at 512 px had 87 such texels). It now packs with
+  `margin_method="FRACTION"` (falling back on Blender before 3.5) and that crate grades A. A Blender test guards it,
+  and the end-to-end test no longer ignores `mesh-uv-padding`.
+- **Texel density is measured at the map size actually written**: `model_build mode=meshes map_size=…` reported each
+  part's density and QA at the asset's design size, so a chest written at 512 px claimed 102.9 px/stud and grade A
+  where a player sees about 25.7. The manifest's `texelDensity` and the `mesh-texel-density` rule now use the written
+  size, and the warning names both sizes. Grades fall for assets written below their design size; at the default size
+  nothing changes.
 - **VFX previews show trails, and the scale character is optional**
   ([ADR-049](docs/adr/ADR-049-vfx-preview-motion-and-dash-trail.md)): a still root lays no Trail, so trail effects
   previewed as empty frames. The preview now moves the root while it plays: a trail held at one end (a weapon blade)

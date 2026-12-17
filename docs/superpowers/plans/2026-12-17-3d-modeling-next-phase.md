@@ -1,7 +1,7 @@
 # 3D modeling next phase: evidence and plan
 
-Status: **proposed**, not started. Nothing below is implemented; each step needs its own tests and, where marked, an
-ADR before code.
+Status: **in progress**. Steps 1 and 2 are done (2026-12-17, with regression tests; see the CHANGELOG). The rest is
+proposed; each step needs its own tests and, where marked, an ADR before code.
 
 **Goal:** better procedural models and generated meshes on the systems RGblox already has (`model_build`,
 `src/core/model3d.ts`, the hifi mesh assets in `src/core/hifi-mesh.ts` and `hifi-assets.ts`, the Blender pipeline in

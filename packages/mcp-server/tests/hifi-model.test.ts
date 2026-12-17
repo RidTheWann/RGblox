@@ -12,11 +12,15 @@ import { cleanup, copyFixture, LUNE_PRELUDE, luneBin, parseResult, runLuneFiles,
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const entries = new Map<string, MeshAssetEntry>();
-/** A 64 px render of the asset with every file recorded under made-up ids. */
+/**
+ * A 64 px render of the asset with every file recorded under made-up ids. It stands for the asset written at its
+ * design size, so each part's texel density is scaled back to that size (64 px maps keep the tests fast).
+ */
 function recorded(name: HifiAssetName): MeshAssetEntry {
   let e = entries.get(name);
   if (!e) {
     e = renderHifiAsset(name, { mapSize: 64, preview: 32 }).entry;
+    for (const p of Object.values(e.parts)) p.texelDensity = (p.texelDensity * e.nominalMapSize) / e.mapSize;
     let id = 1000;
     for (const p of Object.values(e.parts)) { p.id = `rbxassetid://${id++}`; p.recordedSha = p.sha256; }
     for (const m of Object.values(e.maps)) { m.id = `rbxassetid://${id++}`; m.recordedSha = m.sha256; }

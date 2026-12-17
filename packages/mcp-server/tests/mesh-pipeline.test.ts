@@ -139,7 +139,52 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
       assert.ok(entry.qa.issues.some((i) => i.code === "mesh-non-manifold"));
       // Suzanne carries no material, so its baked colour and roughness are one flat value: the look rules say so.
       assert.ok(entry.qa.issues.some((i) => i.code === "map-flat-color") && entry.qa.issues.some((i) => i.code === "map-flat-roughness"));
-      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+      assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|mesh-uv-padding|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("packs its atlas with the full padding, so a many-island multi-material part grades A", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
+    // A bevelled crate with two iron bands and a gold knob (three materials, about 8.8k triangles, many islands).
+    // Packed with Blender's default SCALED margin, islands landed closer than the 4 px QA checks (87 texels at 512 px,
+    // grade B); FRACTION keeps the margin a share of the whole map.
+    const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
+    try {
+      const src = join(out, "crate.glb");
+      const make = String.raw`
+import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+def mat(name, color, metal, rough):
+    m = bpy.data.materials.new(name)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = color + (1,)
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    return m
+bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 1))
+b = bpy.context.object
+b.data.materials.append(mat("wood", (0.35, 0.2, 0.1), 0, 0.7))
+m = b.modifiers.new("B", "BEVEL"); m.width = 0.08; m.segments = 4
+bpy.ops.object.modifier_apply(modifier="B")
+m = b.modifiers.new("S", "SUBSURF"); m.levels = 2; m.subdivision_type = "SIMPLE"
+bpy.ops.object.modifier_apply(modifier="S")
+iron = mat("iron", (0.3, 0.3, 0.32), 1, 0.4)
+for z in (0.25, 1.75):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.42, minor_radius=0.08, major_segments=64, minor_segments=12, location=(0, 0, z))
+    bpy.context.object.data.materials.append(iron)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.2, location=(0, -1.05, 1))
+bpy.context.object.data.materials.append(mat("gold", (0.8, 0.6, 0.25), 1, 0.25))
+bpy.ops.export_scene.gltf(filepath=${JSON.stringify(src)}, export_format="GLB")
+`;
+      writeFileSync(join(out, "make.py"), make);
+      assert.equal(run(blender!, ["--background", "--factory-startup", "--python", join(out, "make.py")]).code, 0);
+      const r = run(blender!, ["--background", "--factory-startup", "--python", script, "--", "--input", src, "--asset", "crate", "--class", "prop", "--height", "2", "--map-size", "512", "--out", out]);
+      assert.equal(r.code, 0, r.stderr || r.stdout);
+      const report = JSON.parse(readFileSync(join(out, "crate.report.json"), "utf8")) as MeshReport;
+      const { entry } = importHifiReport(report, (rel) => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined));
+      assert.ok(!entry.qa.issues.some((i) => i.code === "mesh-uv-padding"), JSON.stringify(entry.qa.issues));
+      assert.equal(entry.qa.grade, "A", JSON.stringify(entry.qa.issues));
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
