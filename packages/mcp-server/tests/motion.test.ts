@@ -15,6 +15,7 @@ import { emitLuauBuilder } from "../src/core/luau-emit.ts";
 import { compileModel3d, MODEL3D_TEMPLATES, type RojoModelNode } from "../src/core/model3d.ts";
 import { compileWorld, WORLD_BIOMES } from "../src/core/world.ts";
 import { analyzeVfx, AURA_VARIANTS, compileVfx, compileVfxBundle, presetCraft, VFX_PRESET_NAMES, VFX_PRESETS, VFX_TEXTURES } from "../src/core/vfx.ts";
+import type { TimelineEvent } from "../src/core/vfx.ts";
 import { generatedTextures, recordTexture, renderTextureSet } from "../src/core/vfx-textures.ts";
 import { GEN_MESH_NAMES, GEN_MESHES, generatedMeshes, genMesh, meshBounds, meshObj, recordMesh, renderMeshSet } from "../src/core/vfx-meshes.ts";
 import { renderVfxPreview } from "../src/core/vfx-preview.ts";
@@ -22,7 +23,7 @@ import { LUAU_RUNTIMES } from "../src/luau/runtime.ts";
 import { animBuild, vfxBuild } from "../src/tools/motion.ts";
 import type { ToolContext, ToolResult } from "../src/tools/context.ts";
 import { run, which } from "../src/util/exec.ts";
-import { cleanup, copyFixture, fixtures, luneBin, pkgRoot } from "./helpers.ts";
+import { cleanup, copyFixture, decodePng, fixtures, luneBin, pkgRoot } from "./helpers.ts";
 
 const templatesDir = join(pkgRoot, "..", "..", "plugins", "rgblox", "skills", "init", "templates");
 const PATHS = { runtime: ["ReplicatedStorage", "Shared", "RGblox"], animations: ["ReplicatedStorage", "Shared", "Animations"] };
@@ -244,7 +245,7 @@ describe("vfx engine", () => {
       const res = compileVfx({ preset: "mutation-aura", variant });
       assert.deepEqual(res.qa.issues, [], variant);
     }
-    assert.equal(VFX_PRESET_NAMES.length, 67);
+    assert.equal(VFX_PRESET_NAMES.length, 87);
     assert.equal(Object.keys(AURA_VARIANTS).length, 17);
   });
 
@@ -748,7 +749,7 @@ describe("motion tools", () => {
     const dir = copyFixture("native-basic");
     const ctx = ctxFor(dir);
     try {
-      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /67 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
+      assert.match(text(await vfxBuild(ctx, { mode: "presets" })), /87 presets, 17 aura variants, 11 timeline events, 21 QA rules/);
       const listing = JSON.parse(text(await vfxBuild(ctx, { mode: "presets" })).split("\n").slice(1).join("\n")) as { craft_ladder: Record<string, string[]>; presets: Record<string, { craft: string }> };
       assert.deepEqual(Object.keys(listing.craft_ladder), ["master", "expert", "advanced", "intermediate", "basic"]);
       assert.deepEqual(Object.values(listing.craft_ladder).flat().sort(), [...VFX_PRESET_NAMES].sort());
@@ -807,6 +808,23 @@ function frameBrightness(png: Buffer, frames: number, size: number): number[] {
 }
 
 describe("vfx preview (ADR-029)", () => {
+  it("draws each frame with the beam curve sizes it had then, not the last ones (a tweened bow)", () => {
+    // One upright beam whose only change is a CurveSize tween at 0.1 s: straight in the first frame, bowed sideways in
+    // the second. The snapshot used to read CurveSize live, so every frame showed the final bow and the two frames
+    // came out equal.
+    const bow = (prop: "CurveSize0" | "CurveSize1", to: number): TimelineEvent => ({ t: 0.1, type: "tween", target: "Arc", prop, to, duration: 0.01 });
+    const model = compileVfx({
+      emitters: [{ name: "Arc", type: "beam", from: [0, -3, -2], to: [0, 3, -2], curve: [0, 0], width: [1, 1], segments: 16, color: "#ffffff", lightEmission: 1, faceCamera: true }],
+      duration: 0.5,
+      timeline: [bow("CurveSize0", 4), bow("CurveSize1", -4)],
+    }).model;
+    const size = 96;
+    const png = decodePng(renderVfxPreview(model, { times: [0.05, 0.3], size, reference: false, ground: null, view: "front" }).png);
+    let diff = 0;
+    // The bottom 8 rows hold the time bar, which differs between frames anyway.
+    for (let y = 0; y < size - 8; y++) for (let x = 0; x < size * 4; x++) diff += Math.abs(png.rgba[y * png.w * 4 + x]! - png.rgba[y * png.w * 4 + (size + 6) * 4 + x]!);
+    assert.ok(diff > 10000, `straight and bowed frames differ (${diff})`);
+  });
   it("renders a deterministic contact sheet that follows the timeline", () => {
     const model = compileVfx({ preset: "hit-spark" }).model;
     const a = renderVfxPreview(model);

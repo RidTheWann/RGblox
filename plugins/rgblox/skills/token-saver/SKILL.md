@@ -45,7 +45,7 @@ routine work: decide quickly and weigh no alternatives.
 | `3d:` / `/model` | `model_build` | `template` (any of 8); `style` (any of 8) |
 | `w:` / `/world` | `world_build`, `emit_terrain: true`, `emit_lighting_script: true` | `biome` (any of 10); `lighting` (any of 11) |
 | `a:` / `/anim` | `anim_build` | `pack` (any of 9) or `generator` (any of 38); `style`; `rig: "R6"` for an R6 game |
-| `fx:` / `/vfx` | `vfx_build` | `preset` (any of 67) with a `variant` its schema lists, or `bundle`; `palette: { primary, secondary, accent }` (too-close brightness: `vfx-flat-colour`) |
+| `fx:` / `/vfx` | `vfx_build` | `preset` (any of 87) with a `variant` its schema lists, or `bundle`; `palette: { primary, secondary, accent }` (too-close brightness: `vfx-flat-colour`) |
 
 Theme names (`theme`, `base`): `simulator`, `scifi`, `fantasy`, `cyberpunk`, `minimal-dark`, `minimal-light`,
 `military`, `cartoon`, `glam`, `cozy`. Styles: `glossy`, `bevel`, `neon`, `flat`, `sticker`, `chunky`, `soft`,

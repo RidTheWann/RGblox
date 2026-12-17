@@ -507,7 +507,7 @@ interface Particle {
 interface Snapshot {
   t: number;
   parts: Array<{ pos: V3; vel: V3; age: number; life: number; rot: number; k: number; em: Emitter }>;
-  ribbons: Array<{ r: Ribbon; width0: number; width1: number; pts: Ribbon["pts"]; a: V3; b: V3; enabled: boolean }>;
+  ribbons: Array<{ r: Ribbon; width0: number; width1: number; curve0: number; curve1: number; pts: Ribbon["pts"]; a: V3; b: V3; enabled: boolean }>;
   lights: Array<{ l: Light; bright: number; pos: V3 }>;
   shells: Array<{ s: Shell; transparency: number }>;
   meshes: Array<{ m: MeshItem; transparency: number; scale: number; angle: number }>;
@@ -686,7 +686,7 @@ function simulate(sys: System, times: number[], quality: Quality, seed: number, 
       out.push({
         t: wanted[next]!,
         parts: parts.map((q) => ({ pos: q.pos, vel: q.vel, age: q.age, life: q.life, rot: q.rot, k: q.k, em: q.em })),
-        ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
+        ribbons: sys.ribbons.map((r) => ({ r, width0: num(r.p.Width0, 1), width1: num(r.p.Width1, 1), curve0: num(r.p.CurveSize0, 0), curve1: num(r.p.CurveSize1, 0), pts: r.pts.slice(), a: r.a0?.pos ?? [0, 0, 0], b: r.a1?.pos ?? [0, 0, 0], enabled: r.enabled })).filter((x) => x.r.kind === "trail" || x.enabled),
         lights: sys.lights.filter((l) => l.p.Enabled !== false).map((l) => ({ l, bright: l.bright, pos: l.frame.pos })),
         shells: sys.shells.map((s) => ({ s, transparency: num(s.p.Transparency, 0) })),
         meshes: sys.meshes.map((m) => ({ m, transparency: num(m.p.Transparency, 0), scale: num(m.p.Scale, 1), angle: m.angle })),
@@ -1029,8 +1029,9 @@ function drawBeam(cv: Canvas, cam: Camera, rb: Snapshot["ribbons"][number]): voi
   if (!A || !B) return;
   const P0 = rb.a;
   const P3 = rb.b;
-  const P1 = add(P0, mul(A.right, num(p.CurveSize0, 0)));
-  const P2 = sub(P3, mul(B.right, num(p.CurveSize1, 0)));
+  // Curve sizes as they were at this frame (they can be tweened), like the widths.
+  const P1 = add(P0, mul(A.right, rb.curve0));
+  const P2 = sub(P3, mul(B.right, rb.curve1));
   const n = Math.max(8, Math.min(48, num(p.Segments, 10)));
   const tr = numSeq(p.Transparency, 0);
   const cs = colSeq(p.Color);
