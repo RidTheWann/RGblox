@@ -295,6 +295,9 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] AETHERFORGE sword slash library: twenty presets AF-SLS-001 to 020, grade A, and the preview's per-frame curve
   sizes (ADR-054, `tests/af-slash.test.ts`, `tests/motion.test.ts`)
 - [ ] AETHERFORGE sword slash library checked in Studio (VERIFY step 14.27)
+- [x] AETHERFORGE Batch D: `af-weapon-pedestal`, `af-crystal-cradle`, `af-astrolabe-relic` and `af-aetherfang`, grade
+  A, Blender renders looked at; external rubric reviews REVISE after round 2 (ADR-055, `tests/af-props.test.ts`)
+- [ ] AETHERFORGE Batch D checked in Studio (VERIFY step 25.9)
 
 ## Phase 21: generated meshes tested in Blender (ADR-040)
 
@@ -575,3 +578,12 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   sizes per frame (regression test in `tests/motion.test.ts`). External critics using the `vfx-critic` rubric on
   offline frames: 15 of 20 PASS in round 1; of the five REVISE, four PASS in round 2 and `void-slash` stayed REVISE
   (1.33), changed afterwards and not re-reviewed. Studio look: VERIFY step 14.27.
+- 2026-12-17: AETHERFORGE Batch D (ADR-055). Four generated mesh assets (nine in all), grade A at their design map
+  sizes, `tests/af-props.test.ts`. They use a new band profile on `torusMesh` and a per-asset texel target (the sword,
+  2K at 204.8 px/stud; the brief's 256 needs mirrored UVs). Blender 5.3.1 renders looked at after each round
+  (`docs/evidence/2026-12-17-blender-review-af-*.png`). External critics using the `model-critic` rubric:
+  - round 1: three REVISE and the relic REJECT;
+  - round 2: all four REVISE (1.14 to 1.57);
+  - round-2 fixes applied, not re-reviewed.
+
+  Studio: VERIFY step 25.9.

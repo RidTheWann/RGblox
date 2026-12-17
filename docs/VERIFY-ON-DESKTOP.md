@@ -495,6 +495,19 @@ format (`.model.json` or Luau builder) used.
    rear hinge; how close the obsidian, gold and sapphire look to `docs/evidence/2026-12-17-blender-review-af-vault-chest.png`
    (Blender is not Studio); and whether `EmissiveMaskContent` can be set from the builder script at all, so
    `model_build` can write it later. On the board, give the M10 tile's MeshPart a Transparency of about 0.55.
+9. AETHERFORGE Batch D (ADR-055): for each of `af-weapon-pedestal`, `af-crystal-cradle`, `af-astrolabe-relic` and
+   `af-aetherfang`, run `model_build mode="meshes" mesh_asset=<name> write=true`, upload the parts and the five maps,
+   record them, and build with `format="luau"`. Set the emissive masks as in step 8. Record:
+   - **Sizes:** whether the sizes match the briefs (pedestal 5.0 x 3.6 x 3.0, cradle 3.5 x 4.8 x 3.5, relic 2.6
+     across, sword 7.2 long with a 1.9 guard).
+   - **Glow:** whether the cradle's and the relic's cyan lights and glow read, and the pedestal's base conduits glow
+     cyan.
+   - **Sword in hand:** with the three sword parts welded to an invisible Handle Part in a Tool (Massless, unanchored;
+     game code), whether it sits in an R15 right hand with the blade up (+Y) and the edge forward.
+   - **Pedestal fit:** whether the sword lies in the pedestal's saddle.
+   - **Relic gimbal:** whether a client script can spin each relic ring about its centre without drift.
+   - **Blender vs Studio:** how close each looks to `docs/evidence/2026-12-17-blender-review-af-*.png` (Blender is
+     not Studio).
 
 ## 26. Design documents and the design runtime (ADR-037)
 

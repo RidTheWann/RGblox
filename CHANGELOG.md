@@ -6,6 +6,19 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
+- **AETHERFORGE Batch D** ([ADR-055](docs/adr/ADR-055-af-batch-d-props-and-greatsword.md)): four new generated PBR
+  mesh assets for `model_build mode="meshes"`, all grade A, in AF-MAT-01 materials:
+  - `af-weapon-pedestal` (AF-PRP-01E), a stepped pedestal whose saddle takes the greatsword;
+  - `af-crystal-cradle` (AF-PRP-01C), with a cyan PointLight;
+  - `af-astrolabe-relic` (AF-PRP-01B), three pinned ring MeshParts on one centre for a client-side gimbal;
+  - `af-aetherfang` (AF-WPN-01), the hero greatsword: blade, hilt and core, pivot on the grip, a 2K atlas at
+    204.8 px/stud.
+
+  Mesh code:
+  - `torusMesh` takes an optional polygon `profile` for flat machined bands.
+  - An asset can set its own texel target. `model_build`'s texel check now reads the manifest's `texelTarget`, which
+    is unchanged for every existing asset.
+  - Existing assets are byte-identical.
 - **AETHERFORGE sword slash library** ([ADR-054](docs/adr/ADR-054-af-sls-sword-slash-library.md)): twenty new slash
   presets, AF-SLS-001 to 020, grade A, in three families:
   - **Kinetic:** `razor-crescent`, `heavy-cleave`, `twin-cross`, `vertical-splitter`, `rising-uppercut`,
