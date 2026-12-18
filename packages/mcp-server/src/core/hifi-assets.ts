@@ -1,7 +1,7 @@
 /**
  * The generated high-fidelity assets of ADR-035 and their manifest: a weathered iron-banded treasure chest (hero
  * prop, body and hinged lid), a modular stone dungeon kit on a 4-stud grid sharing one trim sheet (wall, corner,
- * floor, pillar, arch, doorway, stairs) with a tiling MaterialVariant suggestion, and a stylized wolf (creature,
+ * floor, pillar, arch, doorway, stairs) with a tiling MaterialVariant suggestion, and a realistic grey wolf (creature,
  * body and head) sculpted from signed distances. Each asset renders to OBJ + GLB per mesh, four PBR maps, a preview
  * contact sheet and a manifest entry (`rgblox-meshes/1`) whose sha256 hashes guard the recorded upload ids.
  */
@@ -31,9 +31,11 @@ import {
   norm,
   objToMesh,
   prismMesh,
+  bevelSlab,
+  tubeMesh,
+  sdfMesh,
   readGlb,
   renderContactSheet,
-  sdfMesh,
   smoothstep,
   sub,
   torusMesh,
@@ -143,6 +145,12 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
     let col = mix(hex("#3f2614"), hex("#7a5130"), clamp01(0.25 + streak * 0.55 + ring * 0.25));
+    // Fine, sharp grain lines along the fibres (the streaks alone read as a blur), and a per-plank shift in hue as
+    // well as value, so neighbouring planks read as separate boards.
+    const across = dot(p, norm([g[2] + 0.13, 0.91, -g[0] + 0.07]));
+    const lines = Math.pow(0.5 + 0.5 * Math.sin(across * 95 + streak * 14 + c.seed * 40), 10);
+    col = shade(col, 1 - lines * 0.28);
+    col = mix(col, c.seed > 0.5 ? hex("#6e3f22") : hex("#5f4a2c"), 0.12 * Math.abs(c.seed - 0.5) * 2);
     col = shade(col, 0.86 + c.seed * 0.26);
     const grime = smoothstep(0.55, 0.8, fbm(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2, 3, 23)) * 0.35 + smoothstep(0.9, 0.15, p[1]) * 0.15;
     col = shade(col, 1 - grime * 0.45);
@@ -156,7 +164,9 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
   if (c.mat === "iron" || c.mat === "rivet") {
     const n1 = fbm(p[0] * 7, p[1] * 7, p[2] * 7, 4, 41);
     const dent = fbm(p[0] * 16, p[1] * 16, p[2] * 16, 3, 43);
-    const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
+    // Rust gathers round rivet heads and along the strap edges (where water sits), not in the middle of a strap.
+    const nearEdge = 1 - smoothstep(0.025, 0.09, c.edge);
+    const rust = smoothstep(0.5, 0.7, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (c.mat === "rivet" ? 0.6 : 0.25 + 0.75 * nearEdge) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
     // Blackened iron: a dark oxide skin (not metal in PBR terms) worn through to bright bare metal on edges and
     // rivet heads; a dark metallic albedo would render black and dull (map-metal-albedo, ADR-039).
@@ -210,13 +220,14 @@ function buildChest(): PartDef[] {
   }
   // Corner posts.
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) wood(xf([sx * (hw - 0.13), 1.25, sz * (hd - 0.13)]), [0.15, 0.95, 0.15], [0, 1, 0], 0.5 + sx * 0.1 + sz * 0.05);
-  // Iron straps over front, back and under the floor at x = +-1.2.
+  // Iron straps over front, back and under the floor at x = +-1.2: one band, down the wall, over the floor's edge
+  // and under it (the under strap is a hair narrower and ends inside the wall straps, so no face is shared).
   for (const x of [-1.2, 1.2]) {
     for (const sz of [-1, 1]) {
-      iron(body, xf([x, 1.25, sz * (hd + 0.035)]), [0.16, 0.97, 0.035]);
+      iron(body, xf([x, 1.16, sz * (hd + 0.035)]), [0.16, 1.06, 0.035]);
       for (let k = 0; k < 5; k++) rivet(body, [x, 0.5 + k * 0.42, sz * (hd + 0.07)], [sz < 0 ? -90 : 90, 0, 0]);
     }
-    iron(body, xf([x, 0.12, 0]), [0.16, 0.03, hd + 0.05]);
+    iron(body, xf([x, 0.125, 0]), [0.15, 0.03, hd + 0.02]);
   }
   // Rim bands at the top and bottom of the body.
   for (const [y, hh] of [[2.1, 0.09], [0.47, 0.08]] as Array<[number, number]>) {
@@ -247,7 +258,8 @@ function buildChest(): PartDef[] {
   for (const sx of [-1, 1]) {
     iron(body, xf([sx * (hw + 0.07), 1.55, 0]), [0.03, 0.12, 0.26]);
     for (const z of [-0.18, 0.18]) rivet(body, [sx * (hw + 0.1), 1.55, z], [0, 0, sx < 0 ? 90 : -90]);
-    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [90, 0, 0]), 0.24, 0.045, 18, 8, "iron");
+    // The ring hangs at rest flat against the end wall (in its plane), from the plate.
+    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [0, 0, 90]), 0.24, 0.045, 18, 8, "iron");
   }
 
   // Lid: origin at the hinge line (back top edge), closed position.
@@ -287,7 +299,36 @@ function buildChest(): PartDef[] {
     return acc + p[0] * q[1] - q[0] * p[1];
   }, 0);
   if (area < 0) profile.reverse();
-  for (const sx of [-1, 1]) prismMesh(lid, xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]), profile, 0.1, "wood", { grain: [0, 0, 1], seed: 0.4 + sx * 0.1 });
+  // Each cap is four upright planks (grain vertical) with a 0.024 groove between them, framed by an iron band along
+  // its arched edge and a strip along the lid seam, like every other edge of the chest.
+  const rCap = R - 0.02, capY = (u: number): number => cy + Math.sqrt(rCap * rCap - (u + cz) * (u + cz));
+  const uEnd = D + 0.04;
+  for (const sx of [-1, 1]) {
+    const capAt = xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]);
+    for (let k = 0; k < 4; k++) {
+      const u0 = (k * uEnd) / 4 + (k ? 0.012 : 0), u1 = ((k + 1) * uEnd) / 4 - (k < 3 ? 0.012 : 0);
+      const arc: V2[] = Array.from({ length: 5 }, (_, i) => {
+        const u = u1 + ((u0 - u1) * i) / 4;
+        return [u, capY(u)] as V2;
+      });
+      prismMesh(lid, capAt, ccw([[u0, 0.012], [u1, 0.012], ...arc]), 0.1, "wood", { grain: [0, 1, 0], seed: hashInt(k, sx + 41) });
+    }
+    // The iron frame sits 0.006 into the cap's outer face (x = +-hw), so no face lies on it.
+    const frameAt = xf([sx * (hw + 0.006), 0, 0], [0, 90, 0]);
+    const band: V2[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = amax - (i / steps) * 2 * amax;
+      const p = arcAt(a, rCap + 0.005);
+      band.push([-p[2], p[1]]);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = amax - (i / steps) * 2 * amax;
+      const p = arcAt(a, rCap - 0.075);
+      band.push([-p[2], p[1]]);
+    }
+    prismMesh(lid, frameAt, ccw(band), 0.012, "iron");
+    chamferBox(lid, xf([sx * (hw + 0.006), 0.07, -uEnd / 2]), [0.012, 0.05, uEnd / 2 - 0.02], 0.008, "iron");
+  }
   // Lid front band, hasp and back hinges.
   lidIron(xf([0, 0.12, -D - 0.045]), [hw + 0.02, 0.09, 0.025]);
   for (const x of [-1.75, -0.6, 0.6, 1.75]) domeMesh(lid, xf([x, 0.12, -D - 0.07], [-90, 0, 0]), 0.052, 0.04, 10, 3, "rivet");
@@ -350,7 +391,7 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     const b = blockSample(u, v, BRICK, COURSE, 1, 0.07, ["#5f5a53", "#7b7268"], 101);
     const damp = smoothstep(1.6, 0, v) * (0.6 + 0.4 * tfbm(u, v, 1.5, 3, 107));
     const moss = smoothstep(0.62, 0.78, tfbm(u, v, 2.2, 4, 109)) * smoothstep(2.5, 0.2, v);
-    let col = b.mortar ? hex("#2f2c29") : b.col;
+    let col = b.mortar ? hex("#433e38") : b.col;
     col = shade(col, 1 - damp * 0.35);
     col = mix(col, hex("#3d4a2a"), moss * 0.7);
     return S(col, b.mortar ? 0.96 : lerp(b.rough, 0.7, damp), 0, b.h + moss * 0.004);
@@ -362,7 +403,7 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     return S(col, b.mortar ? 0.97 : b.rough - wear * 0.25, 0, b.h - (b.mortar ? 0 : (b.id - 0.5) * 0.006));
   }
   if (row === "cutstone") {
-    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#6e6962", "#8a8279"], 301);
+    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#5d5851", "#7a736a"], 301);
     return S(b.mortar ? hex("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
   }
   if (row === "steps") {
@@ -376,7 +417,8 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     const fine = tfbm(u, v, 14, 3, 607);
     const pit = smoothstep(0.7, 0.85, tfbm(u, v, 9, 2, 611));
     const tone = tfbm(u, v, 0.6, 2, 613);
-    const col = shade(mix(hex("#615b53"), hex("#857c71"), clamp01(tone * 0.8 + n * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
+    // Weathered grey-brown, its tone varying block to block (the low-frequency `tone` spans a block), never beige.
+    const col = shade(mix(hex("#4f4b46"), hex("#78716a"), clamp01(tone * 1.1 + n * 0.35 - 0.2)), (0.88 + fine * 0.22) * (1 - pit * 0.35));
     return S(col, 0.78 + fine * 0.15 + pit * 0.05, 0, (n - 0.5) * 0.012 + (fine - 0.5) * 0.004 - pit * 0.006);
   }
   // column: u runs up the shaft; drums every 2 studs, vertical streaks.
@@ -393,7 +435,9 @@ const ROWS_CUT = { side: "cutstone", top: "cutstone" };
 const ROWS_BLOCK = { side: "blockface", top: "blockface" };
 
 /** Protruding bricks on one face of a wall run (local x along the run, the face at z = zFace, outward `dir`). */
-function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: number, zFace: number, dir: number): void {
+function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: number, zFace: number, dir: number, flush: [boolean, boolean] = [false, false]): void {
+  // `flush` ends sit on a module edge: a brick cut there runs to the edge with no joint, so its half and the next
+  // module's half read as one brick and the running bond carries on across the seam (no straight joint up the wall).
   const gap = 0.07, depth = 0.1, embed = 0.035;
   for (let c = Math.floor(y0 / COURSE); c * COURSE < y1 - 1e-6; c++) {
     const cy0 = Math.max(y0, c * COURSE), cy1 = Math.min(y1, (c + 1) * COURSE);
@@ -402,8 +446,10 @@ function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: n
     for (let b = Math.floor((x0 + off) / BRICK) - 1; b * BRICK - off < x1; b++) {
       const bx0 = Math.max(x0, b * BRICK - off), bx1 = Math.min(x1, (b + 1) * BRICK - off);
       if (bx1 - bx0 < 0.3) continue;
-      const half: V3 = [(bx1 - bx0 - gap) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
-      const centre: V3 = [(bx0 + bx1) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
+      const l = bx0 + (flush[0] && bx0 === x0 && b * BRICK - off < x0 ? 0.002 : gap / 2);
+      const r = bx1 - (flush[1] && bx1 === x1 && (b + 1) * BRICK - off > x1 ? 0.002 : gap / 2);
+      const half: V3 = [(r - l) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
+      const centre: V3 = [(l + r) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
       chamferBox(m, compose(at, centre), half, 0.022, "stone", { rows: ROWS_BLOCK, seed: hashInt(b, c, dir + 2) });
     }
   }
@@ -428,7 +474,8 @@ function wallRun(m: Mesh, at: Xf, length: number, opts: { bricksFrom?: number; b
   chamferBox(m, compose(at, [length / 2, H / 2 - 0.09, 0]), [length / 2 - 0.02, H / 2 - 0.11, 0.45], 0.0, "stone", { rows: ROWS_WALL, seed: 0.2 });
   chamferBox(m, compose(at, [length / 2, 0.35, 0]), [length / 2 - 0.001, 0.35, 0.62], 0.05, "stone", { rows: ROWS_CUT, seed: 0.35 });
   chamferBox(m, compose(at, [length / 2, H - 0.3, 0]), [length / 2 - 0.002, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
-  for (const dir of [-1, 1]) bricksOnFace(m, at, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
+  const from = opts.bricksFrom ?? 0, to = opts.bricksTo ?? length;
+  for (const dir of [-1, 1]) bricksOnFace(m, at, from, to, 0.7, H - 0.6, dir * 0.45, dir, [from === 0, to === length]);
 }
 
 function voussoirs(m: Mesh, cx: number, cy: number, r0: number, r1: number, n: number): void {
@@ -454,7 +501,15 @@ function buildDungeonKit(): PartDef[] {
   wallRun(corner, xf([0.5, 0, 0]), 3.5);
   // The second run starts past the first's plinth (half depth 0.62) so their plinths never overlap in one plane.
   wallRun(corner, xf([0, 0, 4], [0, 90, 0]), 3.37);
-  chamferBox(corner, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  // The corner: a plinth block and a cap block like the runs', and between them quoins two courses high that
+  // alternate along one run and then the other, in the bricks' dressed stone, so the corner ties into both walls.
+  chamferBox(corner, xf([0, 0.39, 0]), [0.8, 0.35, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  chamferBox(corner, xf([0, 7.8, 0]), [0.8, 0.39, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.72 });
+  for (let k = 0; k < 5; k++) {
+    const y0 = 0.7 + k * 2 * COURSE, y1 = y0 + 2 * COURSE;
+    const along = k % 2 ? 1.15 : 0.82, across = k % 2 ? 0.82 : 1.15;
+    chamferBox(corner, xf([(along - 0.82) / 2, (y0 + y1) / 2, (across - 0.82) / 2]), [(along + 0.82) / 2, (y1 - y0) / 2 - 0.028, (across + 0.82) / 2], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(k, 71) });
+  }
   kit("wall-corner", corner, [4, 4], "PreciseConvexDecomposition");
   // Floor: a slab with four raised flagstones, top at y = 0.
   const floor = newMesh("DungeonFloor");
@@ -465,7 +520,7 @@ function buildDungeonKit(): PartDef[] {
   const pillar = newMesh("DungeonPillar");
   chamferBox(pillar, xf([0, 0.3, 0]), [0.95, 0.3, 0.95], 0.06, "stone", { rows: ROWS_CUT, seed: 0.3 });
   chamferBox(pillar, xf([0, 0.75, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.4 });
-  const oct: V2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * Math.PI * 2) * 0.62, Math.sin(((i + 0.5) / 8) * Math.PI * 2) * 0.62] as V2);
+  const oct: V2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * Math.PI * 2) * 0.72, Math.sin(((i + 0.5) / 8) * Math.PI * 2) * 0.72] as V2);
   prismMesh(pillar, xf([0, 4.1, 0], [-90, 0, 0]), oct, 3.2, "stone", { rows: { side: "column", top: "cutstone", upright: true }, seed: 0.5 });
   for (const y of [2.6, 5.6]) prismMesh(pillar, xf([0, y, 0], [-90, 0, 0]), oct.map((p) => [p[0] * 1.09, p[1] * 1.09] as V2), 0.08, "stone", { rows: { side: "cutstone", top: "cutstone" }, seed: y / 10 });
   chamferBox(pillar, xf([0, 7.45, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.6 });
@@ -497,6 +552,8 @@ function buildDungeonKit(): PartDef[] {
   chamferBox(door, xf([4, 7.42, 0]), [2.04, 0.32, 0.44], 0.0, "stone", { rows: ROWS_WALL, seed: 0.22 });
   chamferBox(door, xf([4, 7.7, 0]), [2.0, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.58 });
   chamferBox(door, xf([4, 6.85, 0]), [2.3, 0.45, 0.62], 0.07, "stone", { rows: ROWS_CUT, seed: 0.66 });
+  // A keystone dropped 0.1 below the lintel and standing proud of it, so the opening has a strong centre.
+  chamferBox(door, xf([4, 6.88, 0]), [0.34, 0.58, 0.7], 0.06, "stone", { rows: ROWS_BLOCK, seed: 0.67 });
   for (let i = 0; i < 6; i++) {
     const w = i % 2 ? 0.32 : 0.48;
     for (const [x, s] of [[2, 1], [6, -1]] as V2[]) chamferBox(door, xf([x - s * w, 1.175 + i * 0.95, 0]), [w, 0.45, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, x) });
@@ -538,20 +595,41 @@ function dungeonLayout(): { name: string; streamingMode: "Atomic"; nodes: Layout
   n("Pillar_2", "pillar", [12, 0, 4], 0, { ...torch, shadows: false });
   n("Pillar_3", "pillar", [4, 0, 12], 0, { ...torch, shadows: false });
   n("Pillar_4", "pillar", [12, 0, 12], 0, { ...torch, shadows: true });
-  n("Stairs", "stairs", [8, 0, 4]);
+  // Through the south arch, climbing away from the room: on the grid and clear of the pillars (every grid cell
+  // inside the room touches a pillar's base).
+  n("Stairs", "stairs", [8, 0, 16]);
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Wolf (signed-distance sculpt, display pose)
+// Wolf (realistic grey wolf, display pose). Built the way the owner's anatomy reference reads: skeleton landmarks
+// (withers, point of shoulder, elbow, carpus, hip, stifle, hock) place the muscle masses, the masses are blended into
+// one signed-distance body, a fur coat breaks its silhouette into locks, and the maps carry agouti grey-brown fur.
 
-const WOLF_EYES: V3[] = [[0.235, 4.09, -3.24], [-0.235, 4.09, -3.24]];
-/** Fur flow: toward the tail and down. */
+/**
+ * The head is sculpted at natural size, grown a little about its centre and set forward on the neck: head length
+ * about half the height at the withers (the owner's wolf kit has 0.42; a little larger reads better in game).
+ */
+const WOLF_HEAD_C: V3 = [0, 4.0, -2.75];
+const WOLF_HEAD_K = 1.05;
+const WOLF_HEAD_T: V3 = [0, -0.05, -0.15];
+const wolfHead = (p: V3): V3 => add(add(WOLF_HEAD_C, mul(sub(p, WOLF_HEAD_C), WOLF_HEAD_K)), WOLF_HEAD_T);
+const WOLF_EYES: V3[] = [wolfHead([0.27, 4.12, -3.21]), wolfHead([-0.27, 4.12, -3.21])];
+/** The face's colour masks are drawn on the sculpt grown 1.15x in place; the head's fur samples them there. */
+const WOLF_FACE_K = 1.15;
+const wolfFace = (p: V3): V3 => add(WOLF_HEAD_C, mul(sub(p, WOLF_HEAD_C), WOLF_FACE_K));
+const wolfFaceSpace = (p: V3): V3 => add(WOLF_HEAD_C, mul(sub(sub(p, WOLF_HEAD_T), WOLF_HEAD_C), WOLF_FACE_K / WOLF_HEAD_K));
+const WOLF_FACE_EYES: V3[] = [wolfFace([0.27, 4.12, -3.21]), wolfFace([-0.27, 4.12, -3.21])];
+/** Fur flow: toward the tail and down over the body, straight down the legs and the hanging tail. */
 const FUR_FLOW: V3 = norm([0, -0.35, 1]);
+const wolfFlow = (p: V3): V3 => {
+  const down = Math.max(smoothstep(2.2, 2.55, p[2]) * smoothstep(3.2, 2.9, p[1]), smoothstep(2.0, 1.6, p[1]));
+  return norm(add(mul(FUR_FLOW, 1 - down), mul([0, -1, 0.1], down)));
+};
 /** Offset that put the sculpt's feet on y = 0 (set when the wolf is built; the material works in sculpt space). */
 let wolfShift: V3 = [0, 0, 0];
 
-/** A rod from a (radius ra) to b (radius rb): the tapered limbs, muzzle, ears and tail of the sculpt. */
+/** A rod from a (radius ra) to b (radius rb): the limbs, muzzle, neck and tail of the sculpt. */
 function limb(a: V3, b: V3, ra: number, rb: number): Solid {
   const u = sub(b, a);
   const len2 = dot(u, u);
@@ -568,125 +646,209 @@ function limb(a: V3, b: V3, ra: number, rb: number): Solid {
   );
 }
 
+/**
+ * A fur coat over a solid: the surface pushed out by locks of noise stretched along the fur flow, `amp(p)` deep (a
+ * thick ruff, a brushed tail, a short coat on the legs and face). The locks stay a few grid cells wide so the mesh
+ * keeps them clean.
+ */
+function furCoat(s: Solid, amp: (p: V3) => number): Solid {
+  const pad = 0.12;
+  return custom(
+    (x, y, z) => {
+      const base = s.d(x, y, z);
+      if (base > 0.3) return base;
+      const p: V3 = [x, y, z];
+      const f = wolfFlow(p);
+      const along = dot(p, f);
+      const q = sub(mul(p, 2.6), mul(f, along * 1.7));
+      return base - amp(p) * (fbm(q[0], q[1], q[2], 2, 733) - 0.35);
+    },
+    [s.lo[0] - pad, s.lo[1] - pad, s.lo[2] - pad],
+    [s.hi[0] + pad, s.hi[1] + pad, s.hi[2] + pad],
+  );
+}
+
 function wolfMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
-  const p = sub(c.p, wolfShift), n = c.n;
+  const face = c.mat === "headfur";
+  const p = face ? wolfFaceSpace(sub(c.p, wolfShift)) : sub(c.p, wolfShift), n = c.n;
   if (c.mat === "nose") {
     const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
-    return S(mix(hex("#121010"), hex("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 0.004);
+    return S(mix(hex("#100e0d"), hex("#2a2422"), b), 0.3 + b * 0.15, 0, (b - 0.5) * 0.006);
   }
   if (c.mat === "eye") {
     let best = WOLF_EYES[0]!;
     for (const e of WOLF_EYES) if (dot(sub(p, e), sub(p, e)) < dot(sub(p, best), sub(p, best))) best = e;
-    const t = dot(norm(sub(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
-    const col = t > 0.9 ? hex("#080706") : t > 0.55 ? mix(hex("#8a4f0a"), hex("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex("#141110");
-    return S(col, 0.05, 0, 0);
+    const t = dot(norm(sub(p, best)), norm([best[0] > 0 ? 0.55 : -0.55, 0.05, -1]));
+    const col = t > 0.93 ? hex("#070605") : t > 0.6 ? mix(hex("#7a420a"), hex("#e8b040"), smoothstep(0.6, 0.93, t)) : hex("#120f0d");
+    return S(col, 0.04, 0, 0);
   }
-  // Fur: a dark saddle down the back and tail top, grey-brown flanks, cream mask on the cheeks, muzzle, throat,
-  // chest, belly and inner legs, warm tan on the lower legs' outer side, dark brows, eye rims, ear backs and tail
-  // tip; strands follow the flow from head to tail and clump into locks.
-  const flow = norm(sub(FUR_FLOW, mul(n, dot(n, FUR_FLOW))));
+  // Fur. Banded guard hairs along the flow (dark tips, pale bands), clumped into locks; silver-grey agouti flanks, a
+  // charcoal saddle from withers to tail, a pale ruff on the neck, tawny legs and ears paling to cream at the feet,
+  // dark claws, cream underparts, throat, cheeks and muzzle sides, a dark brow and a muzzle darkening to the nose,
+  // black lips and eye liner, a dark line down the front of the forelegs, a tail darkening to a black tip over a
+  // pale underside.
+  const f0 = wolfFlow(p);
+  const flow = norm(sub(f0, mul(n, dot(n, f0))));
   const along = dot(p, flow);
-  const q = sub(mul(p, 28), mul(flow, along * 25));
+  const q = sub(mul(p, 34), mul(flow, along * 30));
   const strand = fbm(q[0], q[1], q[2], 3, 911);
-  const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
+  const ql = sub(mul(p, 6), mul(flow, along * 4.5));
+  const clump = fbm(ql[0], ql[1], ql[2], 3, 917);
+  const big = fbm(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3, 3, 919);
   const ax = Math.abs(p[0]);
-  const back = smoothstep(0.2, 0.8, n[1]) * smoothstep(0.75, 0.15, ax) * smoothstep(2.9, 3.4, p[1]) * smoothstep(-2.4, -1.6, p[2]);
-  const belly = smoothstep(-0.3, -0.75, n[1]) * smoothstep(1.6, 2.1, p[1]) * smoothstep(-2.8, -2.0, p[2]);
-  const chest = smoothstep(-1.8, -2.3, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(0.0, -0.6, n[2]) * smoothstep(0.55, 0.15, ax) * smoothstep(1.6, 2.1, p[1]);
-  const inner = smoothstep(-0.1, -0.5, n[0] * Math.sign(p[0] || 1)) * smoothstep(2.2, 1.6, p[1]);
-  const muzzle = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.92, 3.66, p[1]);
-  const cheek = smoothstep(0.22, 0.36, ax) * smoothstep(-2.5, -2.85, p[2]) * smoothstep(3.85, 3.65, p[1]) * smoothstep(3.35, 3.55, p[1]);
-  const brow = smoothstep(-3.0, -3.25, p[2]) * smoothstep(4.12, 4.28, p[1]) * smoothstep(-0.1, 0.4, n[1]) * 0.7;
-  let rim = 0;
-  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.13, 0.095, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
-  const ears = smoothstep(4.35, 4.5, p[1]);
-  const earFront = ears * smoothstep(0.1, -0.4, n[2]) * smoothstep(0.55, 0.38, ax);
-  const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n[0] * Math.sign(p[0] || 1) - n[2] * 0.3);
-  const paws = smoothstep(0.3, 0.12, p[1]);
-  const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
-  let col = mix(hex("#8c8173"), hex("#5f5952"), clump * 0.75);
-  col = mix(col, hex("#9a7c5a"), lowerLeg * 0.7);
-  col = mix(col, hex("#2c2926"), clamp01(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
-  col = mix(col, hex("#e2d9ca"), clamp01(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
-  col = mix(col, hex("#1f1c1a"), clamp01(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
-  col = shade(col, 0.78 + strand * 0.44);
-  const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
-  return S(col, 0.8 + strand * 0.14, 0, h);
+  const side = Math.sign(p[0] || 1);
+  const head = smoothstep(-2.45, -2.7, p[2]) * smoothstep(3.55, 3.7, p[1]);
+  const saddle = smoothstep(-0.1, 0.5, n[1] + (big - 0.5) * 0.5) * smoothstep(3.0, 3.45, p[1]) * smoothstep(-2.3, -1.6, p[2]) * (1 - head);
+  // The tail: dark over its root (the tail gland), darker down its length over a pale underside, a black tip.
+  const tail = face ? 0 : smoothstep(2.25, 2.45, p[2]);
+  const tailTop = tail * smoothstep(2.5, 3.1, p[1]);
+  const tailDown = tail * smoothstep(2.6, 1.6, p[1]);
+  const tailUnder = tail * smoothstep(-0.2, -0.7, n[2]) * smoothstep(1.4, 1.9, p[1]);
+  const tailTip = smoothstep(2.65, 2.85, p[2]) * smoothstep(1.45, 1.15, p[1]);
+  const belly = smoothstep(-0.2, -0.7, n[1]) * smoothstep(2.7, 2.0, p[1]) * smoothstep(-2.6, -1.9, p[2]);
+  const chest = smoothstep(-1.7, -2.15, p[2]) * smoothstep(3.55, 3.0, p[1]) * smoothstep(1.8, 2.3, p[1]) * smoothstep(0.55, 0.2, ax) * smoothstep(0.2, -0.4, n[2]);
+  const inner = smoothstep(-0.1, -0.55, n[0] * side) * smoothstep(2.5, 1.8, p[1]);
+  const legs = smoothstep(2.0, 1.4, p[1]);
+  const feet = smoothstep(1.0, 0.35, p[1]);
+  const claws = smoothstep(0.1, 0.04, p[1]) * smoothstep(-0.3, -0.75, n[2]);
+  // The ruff: paler, longer guard hairs on the sides of the neck.
+  const ruff = face ? 0 : smoothstep(-1.15, -1.6, p[2]) * smoothstep(0.15, 0.35, ax) * smoothstep(2.6, 3.0, p[1]) * smoothstep(3.95, 3.6, p[1]);
+  const foreFront = smoothstep(-0.3, -0.85, n[2]) * smoothstep(1.7, 1.2, p[1]) * smoothstep(0.5, 0.75, p[1]) * smoothstep(-0.9, -1.2, p[2]) * smoothstep(-0.3, 0.3, n[0] * side + 0.3);
+  // Face: cream cheeks below the eye line and on the muzzle sides, grey-tawny forehead, a dark brow patch, a dark
+  // muzzle bridge, pale spots over the eyes, black lips.
+  const cheek = head * smoothstep(0.18, 0.32, ax) * smoothstep(4.02, 3.85, p[1]) * smoothstep(-2.6, -2.95, p[2]);
+  const muzzleSide = smoothstep(-3.35, -3.55, p[2]) * smoothstep(3.93, 3.78, p[1]) * smoothstep(0.02, 0.12, ax);
+  const throat = smoothstep(-2.3, -2.7, p[2]) * smoothstep(3.75, 3.45, p[1]) * smoothstep(0.0, -0.5, n[1]);
+  const bridge = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.95, 4.08, p[1]) * smoothstep(0.2, 0.05, ax) * 0.7;
+  const muzzleTop = smoothstep(-3.75, -4.15, p[2]) * smoothstep(0.0, 0.5, n[1]);
+  let browPatch = 0, eyeSpot = 0, rim = 0;
+  for (const e of face ? WOLF_FACE_EYES : WOLF_EYES) {
+    const d = Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
+    rim = Math.max(rim, smoothstep(0.125, 0.095, d));
+    browPatch = Math.max(browPatch, smoothstep(0.2, 0.12, Math.hypot(p[0] - e[0] * 0.8, p[1] - e[1] - 0.06, p[2] - e[2] - 0.12)));
+    eyeSpot = Math.max(eyeSpot, smoothstep(0.07, 0.03, Math.hypot(p[0] - e[0] * 0.75, p[1] - e[1] - 0.12, p[2] - e[2] + 0.02)));
+  }
+  const lipY = wolfFace([0, 3.71, -3.4])[1];
+  const lip = smoothstep(-3.3, -3.55, p[2]) * smoothstep(-4.25, -4.1, p[2]) * smoothstep(0.035, 0.0, Math.abs(p[1] - lipY)) * smoothstep(0.1, 0.15, ax);
+  const ears = smoothstep(4.32, 4.45, p[1]);
+  const earInner = ears * smoothstep(0.05, -0.45, n[2]) * smoothstep(0.5, 0.34, ax + p[1] * 0 - (p[1] - 4.4) * 0.12);
+  const earRim = ears * (1 - earInner) * smoothstep(4.6, 4.8, p[1]);
+  // Agouti base: silver grey with a warmer cast in broad patches.
+  let col = mix(hex("#81817e"), hex("#827869"), smoothstep(0.45, 0.8, big));
+  col = mix(col, hex("#c4c3bf"), ruff * 0.55);
+  col = mix(col, hex("#a08a6e"), clamp01(Math.max(legs * 0.55, ears * 0.45, head * 0.25)));
+  col = mix(col, hex("#3a3836"), clamp01(Math.max(saddle * 0.85, tailTop * 0.7, tailDown * 0.45, bridge * 0.75, muzzleTop * 0.55, browPatch * 0.55, earRim * 0.8)));
+  col = mix(col, hex("#d9d4c8"), clamp01(Math.max(belly * 0.85, chest * 0.8, inner * 0.6, feet * 0.45, tailUnder * 0.45, cheek * 0.72, muzzleSide * 0.8, throat * 0.85, eyeSpot * 0.8, earInner * 0.8)));
+  col = mix(col, hex("#141110"), clamp01(Math.max(tailTip * 0.9, rim * 0.95, lip * 0.95, foreFront * 0.6, claws * 0.85)));
+  // Banded hairs: a dark tip and a pale band along each strand; locks darken in their partings.
+  const band = smoothstep(0.35, 0.75, strand);
+  col = shade(col, 0.8 + band * 0.36);
+  col = mix(col, shade(col, 0.6), smoothstep(0.4, 0.25, clump) * 0.5);
+  const h = (strand - 0.5) * 0.03 + (clump - 0.5) * 0.03;
+  return S(col, 0.78 + strand * 0.16, 0, h);
 }
 
 function buildWolf(): PartDef[] {
   const FUR = 0, NOSE = 1, EYE = 2;
   const legs: Solid[] = [];
-  // A paw: a compact pad with four toes splayed ahead (claws are too small for the mesh; the maps darken the tips).
-  const paw = (c: V3): void => {
-    legs.push(move(ellipsoid(0.15, 0.11, 0.19), [c[0], c[1] + 0.02, c[2] + 0.04]));
-    for (const [dx, dz] of [[-0.09, -0.12], [-0.035, -0.17], [0.035, -0.17], [0.09, -0.12]] as const) {
-      legs.push(move(sphere(0.06), [c[0] + dx, c[1] - 0.02, c[2] + dz]));
+  // Paws: an oval pad with four toes ahead, the front paws larger.
+  const paw = (c: V3, k: number): void => {
+    legs.push(move(ellipsoid(0.14 * k, 0.09, 0.17 * k), [c[0], c[1] + 0.005, c[2]]));
+    for (const [dx, dz] of [[-0.095, -0.11], [-0.035, -0.16], [0.035, -0.16], [0.095, -0.11]] as const) {
+      legs.push(move(ellipsoid(0.06 * k, 0.065, 0.07 * k), [c[0] + dx * k, c[1] - 0.01, c[2] + dz * k]));
     }
   };
   for (const sx of [1, -1]) {
     const X = (p: V3): V3 => [p[0] * sx, p[1], p[2]];
-    // Foreleg: shoulder, upper arm back to the elbow, straight forearm, sloped pastern, paw.
-    legs.push(blend(0.12,
-      move(ellipsoid(0.27, 0.6, 0.42), X([0.46, 2.75, -1.5])),
-      limb(X([0.47, 2.45, -1.45]), X([0.43, 1.75, -1.3]), 0.24, 0.16),
-      limb(X([0.43, 1.75, -1.3]), X([0.41, 0.52, -1.4]), 0.145, 0.095),
-      limb(X([0.41, 0.52, -1.4]), X([0.41, 0.2, -1.56]), 0.095, 0.09),
+    // Foreleg: the shoulder blade slopes from the withers to the point of shoulder, the upper arm runs back to the
+    // elbow (level with the brisket), the forearm drops straight to the wrist, the pastern slopes a little forward.
+    legs.push(blend(0.14,
+      limb(X([0.34, 3.55, -1.3]), X([0.42, 2.78, -1.92]), 0.24, 0.22), // shoulder blade under its muscle
+      move(ellipsoid(0.24, 0.5, 0.36), X([0.4, 3.05, -1.62])), // deltoid and supraspinatus mass
+      limb(X([0.42, 2.78, -1.92]), X([0.42, 2.05, -1.35]), 0.22, 0.17), // upper arm
+      move(ellipsoid(0.2, 0.36, 0.26), X([0.42, 2.25, -1.4])), // triceps behind the upper arm
+      limb(X([0.41, 2.05, -1.36]), X([0.39, 0.62, -1.4]), 0.19, 0.125), // forearm, muscular above, lean below
+      limb(X([0.39, 0.62, -1.4]), X([0.38, 0.2, -1.54]), 0.118, 0.1), // pastern
     ));
-    paw(X([0.41, 0.11, -1.62]));
-    // Hind leg: thigh, stifle forward, gaskin back to the hock, near-upright metatarsus, paw.
-    legs.push(blend(0.12,
-      move(ellipsoid(0.37, 0.76, 0.62), X([0.46, 2.62, 1.62])),
-      limb(X([0.48, 2.4, 1.45]), X([0.48, 1.62, 1.2]), 0.31, 0.175),
-      limb(X([0.48, 1.62, 1.2]), X([0.45, 0.9, 1.92]), 0.165, 0.1),
-      move(sphere(0.11), X([0.45, 0.92, 1.95])),
-      limb(X([0.45, 0.9, 1.92]), X([0.43, 0.2, 1.86]), 0.1, 0.088),
+    paw(X([0.38, 0.11, -1.6]), 1.1);
+    // Hind leg: the hip over the hock, the thigh's muscle from hip to stifle and back over the buttock, the gaskin
+    // from stifle to hock, the hock's point behind, a near-upright metatarsus.
+    legs.push(blend(0.14,
+      move(ellipsoid(0.36, 0.72, 0.6), X([0.42, 2.78, 1.72])), // thigh (biceps femoris, quadriceps)
+      limb(X([0.44, 3.25, 1.72]), X([0.47, 2.08, 1.22]), 0.3, 0.2), // femur to the stifle
+      limb(X([0.46, 2.08, 1.24]), X([0.42, 1.02, 1.98]), 0.22, 0.13), // gaskin to the hock
+      move(ellipsoid(0.11, 0.16, 0.12), X([0.42, 1.02, 2.04])), // point of hock
+      limb(X([0.42, 1.0, 1.98]), X([0.4, 0.2, 1.86]), 0.12, 0.1), // metatarsus
     ));
-    paw(X([0.43, 0.11, 1.78]));
+    paw(X([0.4, 0.11, 1.8]), 1.0);
   }
+  // Torso: a deep, narrow ribcage (brisket at the elbows), a level back, a tucked loin and a sloping croup.
   const torso = blend(
-    0.4,
-    move(ellipsoid(0.82, 0.95, 1.25), [0, 2.85, -1.1]), // deep ribcage
-    move(ellipsoid(0.58, 0.68, 0.55), [0, 2.58, -1.85]), // forechest
-    move(ellipsoid(0.5, 0.47, 1.1), [0, 3.12, 0.55]), // tucked loin
-    move(ellipsoid(0.64, 0.66, 0.72), [0, 3.0, 1.6]), // croup and haunch
-    move(ellipsoid(0.84, 0.9, 0.64), [0, 3.38, -2.02]), // neck ruff
-    limb([0, 3.3, -1.8], [0, 3.95, -2.5], 0.55, 0.42), // neck
+    0.38,
+    move(ellipsoid(0.64, 0.88, 1.2), [0, 2.88, -1.0]), // ribcage
+    move(ellipsoid(0.46, 0.6, 0.48), [0, 2.75, -1.85]), // forechest and point of the breastbone
+    move(ellipsoid(0.43, 0.5, 1.1), [0, 3.12, 0.6]), // loin, tucked under
+    move(ellipsoid(0.55, 0.58, 0.62), [0, 3.12, 1.72]), // croup over the hips
+    limb([0, 3.3, -1.7], [0, 3.88, -2.55], 0.58, 0.48), // neck, thick under the ruff
+    move(ellipsoid(0.62, 0.78, 0.55), [0, 3.4, -2.0]), // the ruff's mass round the neck
+    move(ellipsoid(0.36, 0.2, 0.7), [0, 3.62, -1.3]), // withers
   );
-  const tail = blend(0.25,
-    limb([0, 3.2, 2.1], [0, 2.95, 2.72], 0.2, 0.31),
-    limb([0, 2.95, 2.72], [0, 2.3, 3.12], 0.31, 0.37),
-    limb([0, 2.3, 3.12], [0, 1.62, 3.28], 0.37, 0.29),
-    limb([0, 1.62, 3.28], [0, 1.18, 3.22], 0.29, 0.09),
+  const tail = blend(0.22,
+    limb([0, 3.4, 2.22], [0, 3.1, 2.82], 0.18, 0.27),
+    limb([0, 3.1, 2.82], [0, 2.3, 3.1], 0.27, 0.35),
+    limb([0, 2.3, 3.1], [0, 1.5, 3.12], 0.35, 0.28),
+    limb([0, 1.5, 3.12], [0, 1.08, 3.04], 0.28, 0.08),
   );
-  const bodySolid = paint(blend(0.2, blend(0.18, torso, ...legs), tail), FUR);
+  // The coat: a thick ruff on the neck and shoulders, a long brushed tail, a belly fringe and breeches on the thighs,
+  // short fur on the legs.
+  const coatAmp = (p: V3): number => {
+    const ruff = smoothstep(-0.9, -1.6, p[2]) * smoothstep(2.4, 3.0, p[1]);
+    const tailF = smoothstep(2.2, 2.5, p[2]);
+    const fringe = smoothstep(2.5, 2.2, p[1]) * smoothstep(1.0, 1.6, p[1]) * smoothstep(-2.0, -1.4, p[2]);
+    const breeches = smoothstep(1.9, 2.3, p[2]) * smoothstep(1.6, 2.2, p[1]);
+    const legsF = smoothstep(1.9, 1.3, p[1]);
+    return 0.05 + ruff * 0.13 + tailF * 0.07 + fringe * 0.06 + breeches * 0.06 - legsF * 0.035;
+  };
+  const bodySolid = paint(furCoat(blend(0.2, blend(0.16, torso, ...legs), tail), coatAmp), FUR);
   const body = newMesh("WolfBody");
   sdfMesh(body, bodySolid, 0.1, () => "fur");
-  // Ears: tapered, flattened front to back, tipped outward, set high and back on the skull.
+  // Head: a broad skull with a clear stop, a long deep muzzle, cheekbones, a lower jaw, the cheek ruff swept back,
+  // tall ears set high, flattened front to back.
+  const H = wolfHead, K = WOLF_HEAD_K;
   const ear = (sx: number): Solid => {
-    const base: V3 = [0.27 * sx, 4.3, -2.62];
-    const tip: V3 = [0.42 * sx, 4.98, -2.55];
-    const slab = custom((x, y, z) => Math.abs(z - lerp(base[2], tip[2], clamp01((y - base[1]) / (tip[1] - base[1])))) - 0.06, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
-    return inter(limb(base, tip, 0.2, 0.025), slab);
+    const base: V3 = H([0.27 * sx, 4.3, -2.66]);
+    const tip: V3 = H([0.36 * sx, 4.8, -2.6]);
+    const slab = custom((x, y, z) => Math.abs(z - lerp(base[2], tip[2], clamp01((y - base[1]) / (tip[1] - base[1])))) - 0.075 * K, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
+    return inter(limb(base, tip, 0.24 * K, 0.05 * K), slab);
   };
+  const E = (rx: number, ry: number, rz: number, c: V3): Solid => move(ellipsoid(rx * K, ry * K, rz * K), H(c));
+  const L = (a: V3, b: V3, ra: number, rb: number): Solid => limb(H(a), H(b), ra * K, rb * K);
+  const skull = blend(
+    0.16 * K,
+    E(0.46, 0.42, 0.55, [0, 4.06, -2.82]), // cranium
+    E(0.3, 0.11, 0.16, [0, 4.17, -3.1]), // brow ridge: the stop
+    L([0, 3.95, -3.15], [0, 3.84, -3.96], 0.27, 0.18), // muzzle: long, deep and broad
+    E(0.2, 0.19, 0.38, [0, 3.84, -3.55]), // the muzzle's flat sides
+    L([0, 3.68, -3.0], [0, 3.67, -3.84], 0.21, 0.13), // lower jaw
+    E(0.17, 0.15, 0.22, [0.27, 3.92, -3.02]), // cheekbones
+    E(0.17, 0.15, 0.22, [-0.27, 3.92, -3.02]),
+    L([0, 3.62, -2.25], [0, 3.95, -2.65], 0.46, 0.42), // neck stub hidden in the ruff
+    ear(1),
+    ear(-1),
+  );
+  const ruffAmp = (p: V3): number => {
+    const q = wolfFaceSpace(p);
+    return 0.03 + smoothstep(-2.95, -2.6, q[2]) * smoothstep(4.25, 3.9, q[1]) * 0.1;
+  };
+  const cheekRuff = blend(0.12, E(0.24, 0.3, 0.36, [0.33, 3.68, -2.48]), E(0.24, 0.3, 0.36, [-0.33, 3.68, -2.48]));
   const headSolid = union(
-    paint(blend(
-      0.18,
-      move(ellipsoid(0.48, 0.45, 0.55), [0, 4.05, -2.8]), // cranium
-      limb([0, 3.94, -3.12], [0, 3.74, -4.02], 0.27, 0.15), // muzzle, narrowing to the nose
-      limb([0, 3.63, -3.0], [0, 3.58, -3.85], 0.2, 0.1), // lower jaw
-      move(ellipsoid(0.33, 0.38, 0.32), [0.36, 3.82, -2.65]), // cheek ruff
-      move(ellipsoid(0.33, 0.38, 0.32), [-0.36, 3.82, -2.65]),
-      limb([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5, 0.45), // neck stub hidden in the ruff
-      ear(1),
-      ear(-1),
-    ), FUR),
-    paint(move(ellipsoid(0.105, 0.085, 0.09), [0, 3.83, -4.13]), NOSE),
-    paint(move(sphere(0.08), WOLF_EYES[0]!), EYE),
-    paint(move(sphere(0.08), WOLF_EYES[1]!), EYE),
+    paint(furCoat(blend(0.14, skull, cheekRuff), ruffAmp), FUR),
+    paint(E(0.11, 0.088, 0.09, [0, 3.92, -4.12]), NOSE),
+    paint(move(sphere(0.09), WOLF_EYES[0]!), EYE),
+    paint(move(sphere(0.09), WOLF_EYES[1]!), EYE),
   );
   const head = newMesh("WolfHead");
-  sdfMesh(head, headSolid, 0.066, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "fur"));
+  sdfMesh(head, headSolid, 0.066, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "headfur"));
   // Feet on y = 0, centred on x and z.
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
@@ -842,18 +1004,25 @@ function buildCrystalCradle(): PartDef[] {
   // Cradle_Silver: a brushed silver base in two tiers with a gold rim, an energy band and four gold claws.
   const c = newMesh("CrystalCradle");
   cylinderMesh(c, xf([0, 0.12, 0]), 1.7, 0.12, 36, "M02", { seed: 0.2 });
-  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 5, "M03");
+  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 4, "M03");
   // The energy band between the tiers, on an M11 channel line (y 0.3) so it glows.
   cylinderMesh(c, xf([0, 0.3, 0]), 1.42, 0.06, 32, "M11");
   cylinderMesh(c, xf([0, 0.52, 0]), 1.3, 0.16, 32, "M02", { seed: 0.4 });
-  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 5, "M03");
+  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 4, "M03");
   // A sapphire bed round the crystal roots: its veins glow and lift the eye from the silver to the cluster.
   cylinderMesh(c, xf([0, 0.69, 0]), 0.72, 0.02, 24, "M07", { seed: 0.45 });
-  // A claw: a profile in (outward, up) that rises from the tier and curls inward over the crystals like a talon.
-  const claw = ccw([[-0.1, 0.55], [0.28, 0.55], [0.36, 1.15], [0.16, 1.72], [-0.3, 2.02], [-0.36, 1.9], [-0.04, 1.6], [0.04, 1.15]]);
+  // A claw: a round gold talon that rises from the upper tier, arches out and curls in over the crystals, sweeping
+  // sideways as it climbs, so the four read as a cupped, turning grip from above and not as flat plates.
+  // Spine points as [radius, height, sideways turn in degrees]; the tip closes to a point.
+  const talon: Array<[number, number, number]> = [[1.12, 0.6, 0], [1.24, 0.98, 2], [1.26, 1.34, 5], [1.13, 1.66, 9], [0.92, 1.9, 14], [0.7, 2.03, 18], [0.52, 2.0, 21]];
+  const width = [0.15, 0.14, 0.125, 0.105, 0.08, 0.05, 0];
   for (let k = 0; k < 4; k++) {
     const a = 45 + k * 90, r = (a * Math.PI) / 180;
-    prismMesh(c, xf([Math.cos(r) * 1.02, 0, -Math.sin(r) * 1.02], [0, a, 0]), claw, 0.09, "M03");
+    const spine = talon.map(([R, y, turn]) => {
+      const t = r - (turn * Math.PI) / 180;
+      return [Math.cos(t) * R, y, -Math.sin(t) * R] as V3;
+    });
+    tubeMesh(c, spine, width, 5, [Math.sin(r), 0, Math.cos(r)], "M03", { seed: 0.5 + k / 10, stretch: [1.3, 0.8] });
     const g = r + Math.PI / 4;
     domeMesh(c, xf([Math.cos(g) * 1.48, 0.23, -Math.sin(g) * 1.48]), 0.07, 0.06, 10, 2, "M07", { seed: 0.3 + k / 10 });
   }
@@ -942,17 +1111,14 @@ function buildAstrolabeRelic(): PartDef[] {
 function buildAetherfang(): PartDef[] {
   // Sword space: the origin is the grip pivot (the upper third of the grip), +Y runs up the blade and the cutting
   // edge faces -Z, matching RightGripAttachment. Pommel to tip: y -1.55 to 5.65 (7.2 studs).
-  // Blade_Main: forged obsidian in three stepped slabs (a chiselled bevel), a brushed silver fuller frame and a
-  // sapphire vein channel (the emissive mask) inlaid 0.01 proud of both faces: unioned primitives cannot cut a recess.
+  // Blade_Main: forged obsidian flats on a brushed silver bevel that tapers to a 0.04 edge all round (a real blade
+  // section, so the tip reads as a point from every side), a silver fuller frame and a sapphire vein channel (the
+  // emissive mask) inlaid 0.01 proud of both faces: unioned primitives cannot cut a recess.
   const blade = newMesh("AetherfangBlade");
   const edge: V2[] = [[0.3, 1.7], [0.3, 1.95], [0.54, 2.15], [0.56, 2.75], [0.49, 2.9], [0.53, 3.1], [0.5, 3.85], [0.44, 3.97], [0.47, 4.15], [0.4, 4.85], [0, 5.65]];
-  // Each inner slab starts a little higher so no two slabs share the blade's base plane.
-  const inset = (k: number, tip: number, base: number): V2[] => edge.map(([w, y]) => (w === 0 ? [0, tip] : [w * k, y === 1.7 ? base : y]) as V2);
+  const flats = edge.map(([w, y]) => (w === 0 ? [0, 5.4] : [w * 0.66, y]) as V2);
   const onX: V3 = [0, 90, 0];
-  // The outermost slab is brushed silver: its margin round the obsidian reads as a honed cutting edge.
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(edge), 0.035, "M02", { seed: 0.21 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.86, 5.56, 1.73)), 0.075, "M01", { seed: 0.22 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.7, 5.46, 1.76)), 0.11, "M01", { seed: 0.23 });
+  bevelSlab(blade, xf([0, 0, 0], onX), mirrored(edge), mirrored(flats), 0.11, 0.02, "M01", "M02", { seed: 0.22 });
   for (const sw of [-1, 1]) prismMesh(blade, xf([0, 0, 0], onX), ccw([[sw * 0.18, 2.05], [sw * 0.11, 2.05], [sw * 0.06, 4.62], [sw * 0.095, 4.62]]), 0.12, "M02");
   prismMesh(blade, xf([0, 0, 0], onX), mirrored([[0.07, 2.1], [0.045, 4.5], [0, 4.6]]), 0.12, "M07", { seed: 0.24 });
 
@@ -1024,7 +1190,7 @@ export const HIFI_ASSETS: Record<HifiAssetName, AssetDef> = {
     layout: dungeonLayout,
   },
   wolf: {
-    description: "Stylized wolf in a static display pose: creature, body + head MeshParts, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (fur flow, countershading).",
+    description: "Realistic grey wolf in a static display pose: creature, body + head MeshParts sculpted from anatomical landmarks with a fur coat silhouette, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (silver-grey agouti banded fur, charcoal saddle, pale ruff, cream underparts and face mask, dark claws).",
     class: "creature",
     mapping: "atlas",
     mapSize: 2048,
@@ -1404,7 +1570,8 @@ export interface MeshReport {
   map_size: number;
   /** Files relative to assets/meshes/. */
   parts: Array<{ name: string; obj: string; glb: string; pivot?: MeshPivot; decorative?: boolean; metallic?: boolean; collision?: MeshPartEntry["collision"] }>;
-  maps: Record<MapName, string>;
+  /** The four maps, plus an emissive mask when the source emits. */
+  maps: Record<MapName, string> & { emissive?: string };
 }
 
 const ASSET_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -1470,7 +1637,10 @@ export function importHifiReport(report: MeshReport, read: (rel: string) => Uint
     bytes[k] = need(file);
     maps[k] = keep({ file, sha256: sha256(bytes[k]!), size }, old?.maps[k], k);
   }
-  const qa = qaHifiFiles(def, qaParts, bytes, `${name}/`);
+  const emissive = report.maps?.emissive;
+  const glow = emissive ? need(emissive) : undefined;
+  if (emissive && glow) (maps as MeshAssetEntry["maps"]).emissive = keep({ file: emissive, sha256: sha256(glow), size }, old?.maps.emissive, "emissive");
+  const qa = qaHifiFiles(def, qaParts, { ...bytes, ...(glow ? { emissive: glow } : {}) }, `${name}/`);
   return {
     name,
     entry: {

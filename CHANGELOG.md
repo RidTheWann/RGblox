@@ -4,6 +4,40 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-realistic-wolf-and-emissive-bake.md)):
+  - **`wolf`:** re-sculpted as a realistic grey wolf from anatomy, after the owner's reference:
+    - skeleton landmarks place the muscle masses: shoulder, elbow, carpus, stifle, hock;
+    - a deep chest, a thick ruffed neck, a head with a deep muzzle, and a bushy tail hanging to the hocks;
+    - refit to the owner's wolf kit as reference data: a smaller head set forward, the hip over the hock, a wider
+      torso, and the kit's cooler palette;
+    - a fur coat breaks the silhouette into locks;
+    - the maps carry banded silver-grey agouti fur: a charcoal saddle, a pale ruff, cream underparts, feet and face
+      mask, dark claws, amber eyes.
+
+    It is still `body` + `head` with the pivot at the feet. Upload the new files: changed files drop their recorded
+    ids.
+  - **`sdfMesh`:** collapses pinched edges and relaxes folded triangles, where two sheets of surface share one grid
+    cell.
+  - **`treasure-chest`:**
+    - the straps run down the walls and under the floor;
+    - the rings hang flat;
+    - the lid's end caps are planked under an iron arch;
+    - the wood grain is sharper.
+  - **`dungeon-kit`:**
+    - the corners have a plinth, a cap and quoins;
+    - cut bricks run flush to the module edges;
+    - the doorway has a keystone;
+    - the pillars are thicker;
+    - the demo room's stairs climb away from the south arch, on the grid.
+  - **`af-crystal-cradle`:** curved talon claws.
+  - **`af-aetherfang`:** a bevelled blade with a thin edge.
+  - **Mesh code:** `bevelSlab` and `tubeMesh` (new).
+  - **`mesh-pipeline` skill:** the Blender script bakes the source's emission into an `emissive.png` mask when a
+    material glows. The import grades and keeps it.
+  - **Not yet checked:** none of this has been checked in Studio.
+
 ## 0.8.0 (2026-12-17)
 
 - **AETHERFORGE Batch D** ([ADR-055](docs/adr/ADR-055-af-batch-d-props-and-greatsword.md)): four new generated PBR

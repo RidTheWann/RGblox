@@ -433,6 +433,101 @@ export function prismMesh(m: Mesh, at: Xf, poly: V2[], hz: number, mat: string, 
 }
 
 /**
+ * A bevelled slab in local xy (a blade): flat faces on the `inner` outline at z = ±hz, a sloped bevel from there out
+ * to the `outer` outline at z = ±edgeHz, and a thin rim round `outer`. Both outlines are counter-clockwise with
+ * matching vertices. The faces take `mat`, the bevel and rim `bevelMat` (a honed edge), so the section tapers to a
+ * thin edge instead of stepping in slabs.
+ */
+export function bevelSlab(m: Mesh, at: Xf, outer: V2[], inner: V2[], hz: number, edgeHz: number, mat: string, bevelMat: string, opts: { seed?: number } = {}): void {
+  const n = outer.length;
+  if (inner.length !== n) throw new Error("bevelSlab: outlines differ in length");
+  const segDist = (poly: V2[], x: number, y: number): number => {
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = clamp01(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
+      best = Math.min(best, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
+    }
+    return best;
+  };
+  // Distance to the nearer ridge: the face's border for the faces, either ridge of the bevel for the bevel.
+  const edge = (p: V3): number => {
+    const l = xfInv(at, p);
+    return Math.min(segDist(inner, l[0], l[1]), segDist(outer, l[0], l[1]));
+  };
+  const grain = norm(matVec(at.r, [0, 1, 0]));
+  const seed = opts.seed !== undefined ? { seed: opts.seed } : {};
+  const face = addPrim(m, { mat, edge, grain, ...seed });
+  const bevel = addPrim(m, { mat: bevelMat, edge, grain, ...seed });
+  const P = (p: V2, z: number): V3 => xfApply(at, [p[0], p[1], z]);
+  const nf = norm(matVec(at.r, [0, 0, 1])), nb = mul(nf, -1);
+  const fi = inner.map((p) => vert(m, P(p, hz), nf));
+  const bi = inner.map((p) => vert(m, P(p, -hz), nb));
+  for (const [a, b, c] of earClip(inner)) {
+    tri(m, fi[a]!, fi[b]!, fi[c]!, face);
+    tri(m, bi[a]!, bi[c]!, bi[b]!, face);
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    // Each bevel quad as two flat triangles: the outlines need not be parallel, so a quad need not be planar.
+    for (const s of [1, -1]) {
+      const oi = P(outer[i]!, s * edgeHz), oj = P(outer[j]!, s * edgeHz), ii = P(inner[i]!, s * hz), ij = P(inner[j]!, s * hz);
+      if (s > 0) {
+        flatPoly(m, [oi, oj, ij], bevel);
+        flatPoly(m, [oi, ij, ii], bevel);
+      } else {
+        flatPoly(m, [oj, oi, ii], bevel);
+        flatPoly(m, [oj, ii, ij], bevel);
+      }
+    }
+    flatPoly(m, [P(outer[i]!, -edgeHz), P(outer[j]!, -edgeHz), P(outer[j]!, edgeHz), P(outer[i]!, edgeHz)], bevel);
+  }
+}
+
+/**
+ * A tapered round tube along a spine (a talon, a horn): a ring of `sides` vertices at each spine point with radius
+ * `radii[i]`, stretched `[across, along]` in the frame whose `across` axis lies along `side` (a hint, kept
+ * perpendicular to the spine), smooth round it. A radius of 0 at the end closes it to a point; the start is capped.
+ * A radius may be an `[across, along]` pair, so a loft (a torso, a muzzle) changes its cross-section along the spine.
+ */
+export function tubeMesh(m: Mesh, spine: V3[], radii: Array<number | [number, number]>, sides: number, side: V3, mat: string, opts: { seed?: number; stretch?: [number, number] } = {}): void {
+  const [sa, sb] = opts.stretch ?? [1, 1];
+  const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(sub(spine[spine.length - 1]!, spine[0]!)), ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
+  const rings: number[][] = [];
+  spine.forEach((p, i) => {
+    const T = norm(sub(spine[Math.min(i + 1, spine.length - 1)]!, spine[Math.max(i - 1, 0)]!));
+    const A = norm(sub(side, mul(T, dot(side, T))));
+    const B = cross(T, A);
+    const r = radii[i]!;
+    if (r === 0) {
+      rings.push([vert(m, p, T)]);
+      return;
+    }
+    rings.push(Array.from({ length: sides }, (_, k) => {
+      const a = (k / sides) * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      // An ellipse's normal: the radial direction scaled by the inverse stretch.
+      const ra = (typeof r === "number" ? r : r[0]) * sa, rb = (typeof r === "number" ? r : r[1]) * sb;
+      return vert(m, add(p, add(mul(A, c * ra), mul(B, s * rb))), norm(add(mul(A, c / ra), mul(B, s / rb))));
+    }));
+  });
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const a = rings[i]!, b = rings[i + 1]!;
+    for (let k = 0; k < sides; k++) {
+      const k2 = (k + 1) % sides;
+      if (b.length === 1) tri(m, a[k]!, a[k2]!, b[0]!, prim);
+      else {
+        tri(m, a[k]!, a[k2]!, b[k2]!, prim);
+        tri(m, a[k]!, b[k2]!, b[k]!, prim);
+      }
+    }
+  }
+  const cap = rings[0]!.map((id) => m.pos[id]!);
+  flatPoly(m, [...cap].reverse(), prim);
+}
+
+/**
  * Surface nets over a signed-distance solid: one vertex per grid cell the surface crosses (the mean of its edge
  * crossings, then pulled onto the surface), one quad per crossed grid edge. Watertight for a closed solid; normals
  * from the distance gradient; each triangle takes the material of the solid at its centre.
@@ -501,6 +596,7 @@ export function sdfMesh(m: Mesh, s: Solid, cell: number, matOf: (id: number) => 
       tri(m, t[0], t[1], t[2], primFor(mul(add(add(p0, p1), p2), 1 / 3)));
     }
   };
+  const t0 = m.tris.length;
   const cv = (i: number, j: number, k: number): number => (i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : cellVert[ci(i, j, k)]!);
   for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     const d0 = d[gi(i, j, k)]!;
@@ -526,12 +622,97 @@ export function sdfMesh(m: Mesh, s: Solid, cell: number, matOf: (id: number) => 
       }
     }
   }
+  // Pinches: where two sheets of the surface pass through one cell (a thin crease, a lock of fur against the body),
+  // surface nets can give an edge four triangles. Collapse each such edge to its midpoint and drop the triangles that
+  // become degenerate; a few passes leave every edge with exactly two.
+  for (let pass = 0; pass < 6; pass++) {
+    const uses = new Map<string, number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!;
+      for (let e = 0; e < 3; e++) {
+        const a = t[e]!, b = t[(e + 1) % 3]!;
+        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+        uses.set(key, (uses.get(key) ?? 0) + 1);
+      }
+    }
+    const into = new Map<number, number>();
+    for (const [key, c] of uses) {
+      if (c <= 2) continue;
+      const [a, b] = key.split("_").map(Number) as [number, number];
+      if (into.has(a) || into.has(b) || [...into.values()].includes(b)) continue;
+      const mid = mul(add(m.pos[a]!, m.pos[b]!), 0.5);
+      m.pos[a] = mid;
+      m.nrm[a] = grad(mid);
+      into.set(b, a);
+    }
+    if (into.size === 0) break;
+    const tris: Array<[number, number, number]> = [], prims: number[] = [];
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!.map((v) => into.get(v) ?? v) as [number, number, number];
+      if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;
+      tris.push(t);
+      prims.push(m.triPrim[ti]!);
+    }
+    m.tris.length = t0;
+    m.triPrim.length = t0;
+    m.tris.push(...tris);
+    m.triPrim.push(...prims);
+  }
+  // Folds: a triangle facing against the distance gradient is a small fold in the surface (a lock of fur
+  // overhanging a crease). Relax its corners toward their neighbours' mean until it faces out again.
+  for (let pass = 0; pass < 8; pass++) {
+    const bad = new Set<number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const [a, b, c] = m.tris[ti]!;
+      const fn = cross(sub(m.pos[b]!, m.pos[a]!), sub(m.pos[c]!, m.pos[a]!));
+      if (dot(fn, add(add(m.nrm[a]!, m.nrm[b]!), m.nrm[c]!)) <= 0) for (const v of [a, b, c]) bad.add(v);
+    }
+    if (bad.size === 0) break;
+    const sum = new Map<number, V3>(), cnt = new Map<number, number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!;
+      for (let e = 0; e < 3; e++) {
+        const v = t[e]!;
+        if (!bad.has(v)) continue;
+        for (const w of [t[(e + 1) % 3]!, t[(e + 2) % 3]!]) {
+          sum.set(v, add(sum.get(v) ?? [0, 0, 0], m.pos[w]!));
+          cnt.set(v, (cnt.get(v) ?? 0) + 1);
+        }
+      }
+    }
+    for (const v of bad) {
+      const p = mul(sum.get(v)!, 1 / cnt.get(v)!);
+      m.pos[v] = p;
+      m.nrm[v] = grad(p);
+    }
+  }
   if (opts.grainOf) {
     for (const p of m.prims) p.grain = [0, 0, 1];
   }
 }
 
 /** Moves a mesh (positions and normals) by a placement. */
+/**
+ * Flat shading: every triangle gets its own three vertices with the face normal, so a low-poly model shows crisp
+ * facets instead of smoothed blobs. Run it before the unwrap (which keeps per-vertex normals).
+ */
+export function flatShade(m: Mesh): void {
+  const pos: V3[] = [], nrm: V3[] = [];
+  m.tris = m.tris.map((t) => {
+    const n = faceNormal(m, t);
+    const base = pos.length;
+    for (const vi of t) {
+      pos.push(m.pos[vi]!);
+      nrm.push(n);
+    }
+    return [base, base + 1, base + 2];
+  });
+  m.pos = pos;
+  m.nrm = nrm;
+  m.uv = [];
+  m.tan = [];
+}
+
 export function transformMesh(m: Mesh, at: Xf): void {
   m.pos = m.pos.map((p) => xfApply(at, p));
   m.nrm = m.nrm.map((n) => norm(matVec(at.r, n)));

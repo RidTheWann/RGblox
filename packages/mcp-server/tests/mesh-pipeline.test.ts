@@ -140,6 +140,8 @@ describe("mesh-pipeline Blender script", { skip: python ? false : "python3 not o
       // Suzanne carries no material, so its baked colour and roughness are one flat value: the look rules say so.
       assert.ok(entry.qa.issues.some((i) => i.code === "map-flat-color") && entry.qa.issues.some((i) => i.code === "map-flat-roughness"));
       assert.ok(!entry.qa.issues.some((i) => /^(mesh-flipped|mesh-glb|mesh-uv-padding|map-(?!flat-)|normal-map)/.test(i.code)), JSON.stringify(entry.qa.issues));
+      // Nothing emits, so no emissive mask is written or listed.
+      assert.ok(!report.maps.emissive && !entry.maps.emissive && !existsSync(join(out, "monkey", "emissive.png")));
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -193,19 +195,23 @@ bpy.ops.export_scene.gltf(filepath=${JSON.stringify(src)}, export_format="GLB")
   it("bakes each part's authored material, with no bleed where parts meet", { skip: blender ? false : "blender not on PATH (or RGBLOX_BLENDER)" }, () => {
     // A bumpy red metal orb sunk into a blue painted plinth, joined into one part: the colour, metalness and
     // roughness maps must carry each material (the first test's source has none), the normal map the bumps, and the
-    // orb's visible triangles must not bake the plinth's blue along the seam.
+    // orb's visible triangles must not bake the plinth's blue along the seam. The orb also glows orange, so an
+    // emissive mask is baked: bright on the orb, black on the plinth.
     const out = mkdtempSync(join(tmpdir(), "rgblox-blender-"));
     try {
       const src = join(out, "orb.glb");
       const make = String.raw`
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
-def mat(name, color, metal, rough):
+def mat(name, color, metal, rough, glow=None):
     m = bpy.data.materials.new(name)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = color + (1,)
     b.inputs["Metallic"].default_value = metal
     b.inputs["Roughness"].default_value = rough
+    if glow:
+        b.inputs["Emission Color"].default_value = glow + (1,)
+        b.inputs["Emission Strength"].default_value = 1.0
     return m
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1, location=(0, 0, 1.2))
 s = bpy.context.object
@@ -213,7 +219,7 @@ d = s.modifiers.new("D", "DISPLACE")
 d.texture = bpy.data.textures.new("n", "VORONOI")
 d.strength = 0.08
 bpy.ops.object.modifier_apply(modifier="D")
-s.data.materials.append(mat("metal", (0.8, 0.1, 0.05), 1.0, 0.25))
+s.data.materials.append(mat("metal", (0.8, 0.1, 0.05), 1.0, 0.25, glow=(1.0, 0.45, 0.1)))
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.15))
 bpy.context.object.scale = (1.6, 1.6, 0.3)
 bpy.context.object.data.materials.append(mat("paint", (0.05, 0.15, 0.7), 0.0, 0.85))
@@ -234,7 +240,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.wm.obj_import(filepath=d + "/orb/body.obj", forward_axis="NEGATIVE_Z", up_axis="Y")
 o = [x for x in bpy.context.scene.objects if x.type == "MESH"][0]
 maps = {}
-for k in ("color", "normal", "roughness", "metalness"):
+for k in ("color", "normal", "roughness", "metalness", "emissive"):
     img = bpy.data.images.load(d + "/orb/" + k + ".png")
     maps[k] = (img.size[0], list(img.pixels))
 uv = o.data.uv_layers.active.data
@@ -259,7 +265,7 @@ print("CHECK " + json.dumps(res))
       const c = run(blender!, ["--background", "--factory-startup", "--python", join(out, "check.py"), "--", out, String(report.pipeline.scale)]);
       const line = c.stdout.split("\n").find((l) => l.startsWith("CHECK "));
       assert.ok(line, c.stderr || c.stdout);
-      type Row = Record<"color" | "normal" | "roughness" | "metalness", number[]>;
+      type Row = Record<"color" | "normal" | "roughness" | "metalness" | "emissive", number[]>;
       const res = JSON.parse(line.slice(6)) as { orb: Row[]; plinth: Row[] };
       assert.ok(res.orb.length > 500 && res.plinth.length >= 4, `${res.orb.length} orb, ${res.plinth.length} plinth triangles`);
       const share = (rows: Row[], f: (r: Row) => boolean): number => rows.filter(f).length / rows.length;
@@ -274,6 +280,13 @@ print("CHECK " + json.dumps(res))
       const tilt = (r: Row): number => Math.hypot(r.normal[0]! - 0.5, r.normal[1]! - 0.5) * 2;
       assert.ok(share(res.orb, (r) => tilt(r) > 0.08) > 0.3, "the orb's bumps are in the normal map");
       assert.ok(share(res.plinth, (r) => tilt(r) < 0.05) > 0.9, "the plinth's normal map is flat");
+      // The emissive mask: the orb's brightest emission channel (1.0) on the orb, nothing on the plinth.
+      assert.ok(share(res.orb, (r) => r.emissive[0]! > 0.9) > 0.97, "the orb glows in the emissive mask");
+      assert.ok(share(res.plinth, (r) => r.emissive[0]! < 0.05) > 0.9, "the plinth does not glow");
+      const fullReport = JSON.parse(readFileSync(join(out, "orb.report.json"), "utf8")) as MeshReport;
+      assert.equal(fullReport.maps.emissive, "orb/emissive.png");
+      const { entry } = importHifiReport(fullReport, (rel) => (existsSync(join(out, rel)) ? readFileSync(join(out, rel)) : undefined));
+      assert.equal(entry.maps.emissive?.file, "orb/emissive.png");
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

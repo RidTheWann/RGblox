@@ -4,6 +4,8 @@ import { crc32 } from "node:zlib";
 import { encodePng, encodePngGray } from "../src/core/raster.ts";
 import {
   bakeTile,
+  bevelSlab,
+  sdfMesh,
   chamferBox,
   checkMaps,
   checkMesh,
@@ -22,12 +24,14 @@ import {
   readPng,
   sub,
   torusMesh,
+  tubeMesh,
   unwrapAtlas,
   xf,
   type Mesh,
   type V2,
   type V3,
 } from "../src/core/hifi-mesh.ts";
+import { move, sphere, union } from "../src/core/sdf3.ts";
 import {
   DUNGEON_TRIM,
   HIFI_ASSET_NAMES,
@@ -92,6 +96,49 @@ describe("hifi mesh primitives", () => {
     // The band lies in the XY plane (axis z after the 90-degree turn), 0.2 studs deep along that axis.
     const z = m.pos.map((p) => p[2]);
     assert.ok(Math.abs(Math.max(...z) - 0.1) < 1e-9 && Math.abs(Math.min(...z) + 0.1) < 1e-9);
+  });
+
+  it("builds a bevelled slab that tapers from its flat faces to a thin rim, closed and wound outward", () => {
+    const m = newMesh("Blade");
+    const outer: V2[] = [[-0.5, 0], [0.5, 0], [0.4, 2], [0, 3], [-0.4, 2]];
+    const inner: V2[] = outer.map(([x, y]) => [x * 0.6, y === 3 ? 2.7 : y]);
+    bevelSlab(m, xf([0, 0, 0], [0, 90, 0]), outer, inner, 0.1, 0.02, "face", "edge");
+    assert.equal(m.tris.length, 2 * 3 + 5 * 6);
+    assert.deepEqual(m.prims.map((p) => p.mat), ["face", "edge"]);
+    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+    assert.deepEqual(checkMesh(m, "blade.obj", { mapSize: 512, padding: 4 }), []);
+    // Turned onto the YZ plane: 0.2 thick at the flats, but only 0.04 thick where the outline is widest.
+    const x = m.pos.map((p) => p[0]);
+    assert.ok(Math.abs(Math.max(...x) - 0.1) < 1e-9 && Math.abs(Math.min(...x) + 0.1) < 1e-9);
+    const rim = m.pos.filter((p) => Math.abs(Math.abs(p[2]) - 0.5) < 1e-9);
+    assert.ok(rim.length > 0 && rim.every((p) => Math.abs(p[0]) <= 0.02 + 1e-9));
+  });
+
+  it("builds a tapered tube along a curved spine, closed to a point at its tip", () => {
+    const m = newMesh("Talon");
+    const spine: V3[] = [[1, 0, 0], [1.1, 0.5, 0.05], [0.9, 1, 0.15], [0.5, 1.2, 0.3]];
+    tubeMesh(m, spine, [0.15, 0.12, 0.07, 0], 5, [0, 0, 1], "gold", { stretch: [1.3, 0.8] });
+    // Two full segments, a fan to the tip and a capped base.
+    assert.equal(m.tris.length, 2 * 5 * 2 + 5 + 3);
+    const tip = m.pos.filter((p) => p[0] === 0.5 && p[1] === 1.2 && p[2] === 0.3);
+    assert.equal(tip.length, 1, "one tip vertex, shared by the fan");
+    // Stretched across: the base ring is wider along the side hint (z) than along the other axis.
+    const base = m.pos.slice(0, 5);
+    const span = (k: number): number => Math.max(...base.map((p) => p[k]!)) - Math.min(...base.map((p) => p[k]!));
+    assert.ok(span(2) > span(0), `${span(2)} > ${span(0)}`);
+    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+    assert.deepEqual(checkMesh(m, "talon.obj", { mapSize: 512, padding: 4 }), []);
+  });
+
+  it("meshes two solids a fraction of a cell apart without pinched edges or inside-out triangles", () => {
+    // Two sheets of surface inside one grid cell: before the pinch collapse and fold relaxation, surface nets left
+    // triangles wound against their normals here (gaps 0.03 and 0.05 at cell 0.1), as at the wolf's tail and ruff.
+    for (const gap of [0.01, 0.03, 0.05]) {
+      const m = newMesh("Pinch");
+      sdfMesh(m, union(move(sphere(0.5), [-0.5 - gap / 2, 0.01, 0.02]), move(sphere(0.5), [0.5 + gap / 2, 0.01, 0.02])), 0.1, () => "a");
+      unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+      assert.deepEqual(checkMesh(m, "pinch.obj", { mapSize: 512, padding: 4 }), [], `gap ${gap}`);
+    }
   });
 
   it("unwraps inside 0..1 at the requested texel density and gives right-handed unit tangents", () => {

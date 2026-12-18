@@ -76,7 +76,8 @@ repair, texel density off target with a map size to try): pass them on before im
 Uploading creates permanent assets owned by the game owner: the owner does it, RGblox and you do not.
 
 1. The owner imports each `<part>.glb` in Studio (Import 3D; units in studs; check the size it shows against the
-   report) or uploads it as a mesh, and uploads the four PNG maps as images.
+   report) or uploads it as a mesh, and uploads the four PNG maps as images (and `emissive.png` when the report
+   lists one: record it as `"emissive"`, then set it as `EmissiveMaskContent` in Studio by hand).
 2. Record the ids: `model_build` `mode: "meshes"`, `mesh_asset: "<asset>"`, `record: {"body": "rbxassetid://...",
    "color": "...", "normal": "...", "roughness": "...", "metalness": "..."}`, `write: true`. A file changed since it
    was written refuses its id: write or import again, upload the new file, record again.

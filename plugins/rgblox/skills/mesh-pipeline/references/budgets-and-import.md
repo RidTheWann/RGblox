@@ -35,6 +35,12 @@ darkens metals, so for those two passes the script routes each material's Princi
 (textured or constant) into an emission shader and restores the material afterwards. Materials that are not a
 Principled BSDF bake as light grey, non-metal: convert them in Blender first.
 
+When any material emits (Principled Emission Strength above 0 and a non-black Emission Color, either textured), a
+fifth map, `emissive.png`, holds the emission as a greyscale mask: Emission Color times Emission Strength, baked
+unlit, its brightest channel clipped to 1; materials that do not emit are black. The report lists it and `model_build`
+records it in the manifest as the asset's `EmissiveMaskContent` map. Setting that property in Studio is still a manual
+step (see the `modeling-3d` skill).
+
 Each part bakes only from its own full-detail copy. Small power-of-two maps lose a larger share to padding, so the
 density does not scale exactly with the map size; the script reports the density it reached and, when it is off
 target, the map size to try.

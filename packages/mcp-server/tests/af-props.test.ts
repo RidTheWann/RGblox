@@ -73,6 +73,15 @@ describe("AETHERFORGE Batch D props and greatsword (ADR-055)", () => {
     // The lean is outward in every direction (each crystal tilted away from the centre, not all one way).
     near(crystals!.bounds.min[0] + crystals!.bounds.max[0], 0, 0.4, "x balance");
     near(crystals!.bounds.min[2] + crystals!.bounds.max[2], 0, 0.4, "z balance");
+    // The claws curl over the crystals and turn sideways as they climb: near their tips (the only cradle geometry
+    // above y 1.9) every point is turned off the claw's own diagonal, so they read as hooks from above, not plates.
+    const tips = hifiGeometry("af-crystal-cradle")[0]!.mesh.pos.filter((p) => p[1] > 1.9);
+    assert.ok(tips.length > 0);
+    for (const [px, , pz] of tips) {
+      // Signed offset from the nearest diagonal (45 + 90k degrees), in [-45, 45).
+      const off = (((((Math.atan2(-pz, px) * 180) / Math.PI) % 90) + 90) % 90) - 45;
+      assert.ok(Math.abs(off) > 3 && Math.abs(off) < 30, `claw tip at ${off.toFixed(1)} degrees off its diagonal`);
+    }
     const [c, x] = compiled("af-crystal-cradle");
     assert.equal(c!.properties!.CanCollide, true);
     assert.deepEqual([x!.properties!.CanCollide, x!.properties!.CanQuery], [false, false]);
@@ -116,6 +125,9 @@ describe("AETHERFORGE Batch D props and greatsword (ADR-055)", () => {
     near(blade!.bounds.max[1], 5.65, 0.02, "tip");
     near(hilt!.size[2], 1.9, 0.05, "guard width");
     assert.ok(blade!.size[0] >= 0.22 && blade!.size[0] <= 0.25, `blade thickness ${blade!.size[0]}`);
+    // A bevelled section, not stacked slabs: at its widest the blade is a thin edge (0.04), not its full thickness.
+    const widest = hifiGeometry("af-aetherfang")[0]!.mesh.pos.filter((p) => Math.abs(p[2]) > 0.555);
+    assert.ok(widest.length > 0 && widest.every((p) => Math.abs(p[0]) <= 0.02 + 1e-9), "the cutting edge tapers to 0.04");
     assert.ok(blade!.size[2] < hilt!.size[2], "the guard overhangs the blade");
     // The orbital rings stand in more than one plane: they reach well out across the blade's thickness axis too.
     assert.ok(hilt!.size[0] > 1.2, `ring spread ${hilt!.size[0]}`);
