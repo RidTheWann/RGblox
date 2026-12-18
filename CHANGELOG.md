@@ -4,8 +4,18 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
-## Unreleased
+## 0.9.0 (2026-12-18)
 
+- **Local asset image pipeline** ([ADR-056](docs/adr/ADR-056-asset-generation-backend.md), PR #40):
+  `packages/asset-pipeline`, an opt-in local CLI for game asset and UI images, kept out of the plugin bundle:
+  - a prompt enhancer and an asset type router with versioned styles;
+  - idempotent jobs, a dry run with a plan hash before any paid call, and a manifest in the project folder;
+  - by default no provider call: the agent's session model rewrites the prompt and any image tool connected to the
+    session makes the images, which go through the same crop, resample and cutout check;
+  - bring-your-own-key providers are opt-in.
+
+  The PNG encoder and reader moved to `packages/png`, shared by the server and the pipeline. The `game-ui-pipeline`
+  skill follows the generator rules. Calls to the real providers are unverified.
 - **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-realistic-wolf-and-emissive-bake.md)):
   - **`wolf`:** re-sculpted as a realistic grey wolf from anatomy, after the owner's reference:
     - skeleton landmarks place the muscle masses: shoulder, elbow, carpus, stifle, hock;
