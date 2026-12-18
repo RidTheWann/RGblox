@@ -31,6 +31,8 @@ import {
   norm,
   objToMesh,
   prismMesh,
+  bevelSlab,
+  tubeMesh,
   readGlb,
   renderContactSheet,
   sdfMesh,
@@ -842,18 +844,25 @@ function buildCrystalCradle(): PartDef[] {
   // Cradle_Silver: a brushed silver base in two tiers with a gold rim, an energy band and four gold claws.
   const c = newMesh("CrystalCradle");
   cylinderMesh(c, xf([0, 0.12, 0]), 1.7, 0.12, 36, "M02", { seed: 0.2 });
-  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 5, "M03");
+  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 4, "M03");
   // The energy band between the tiers, on an M11 channel line (y 0.3) so it glows.
   cylinderMesh(c, xf([0, 0.3, 0]), 1.42, 0.06, 32, "M11");
   cylinderMesh(c, xf([0, 0.52, 0]), 1.3, 0.16, 32, "M02", { seed: 0.4 });
-  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 5, "M03");
+  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 4, "M03");
   // A sapphire bed round the crystal roots: its veins glow and lift the eye from the silver to the cluster.
   cylinderMesh(c, xf([0, 0.69, 0]), 0.72, 0.02, 24, "M07", { seed: 0.45 });
-  // A claw: a profile in (outward, up) that rises from the tier and curls inward over the crystals like a talon.
-  const claw = ccw([[-0.1, 0.55], [0.28, 0.55], [0.36, 1.15], [0.16, 1.72], [-0.3, 2.02], [-0.36, 1.9], [-0.04, 1.6], [0.04, 1.15]]);
+  // A claw: a round gold talon that rises from the upper tier, arches out and curls in over the crystals, sweeping
+  // sideways as it climbs, so the four read as a cupped, turning grip from above and not as flat plates.
+  // Spine points as [radius, height, sideways turn in degrees]; the tip closes to a point.
+  const talon: Array<[number, number, number]> = [[1.12, 0.6, 0], [1.24, 0.98, 2], [1.26, 1.34, 5], [1.13, 1.66, 9], [0.92, 1.9, 14], [0.7, 2.03, 18], [0.52, 2.0, 21]];
+  const width = [0.15, 0.14, 0.125, 0.105, 0.08, 0.05, 0];
   for (let k = 0; k < 4; k++) {
     const a = 45 + k * 90, r = (a * Math.PI) / 180;
-    prismMesh(c, xf([Math.cos(r) * 1.02, 0, -Math.sin(r) * 1.02], [0, a, 0]), claw, 0.09, "M03");
+    const spine = talon.map(([R, y, turn]) => {
+      const t = r - (turn * Math.PI) / 180;
+      return [Math.cos(t) * R, y, -Math.sin(t) * R] as V3;
+    });
+    tubeMesh(c, spine, width, 5, [Math.sin(r), 0, Math.cos(r)], "M03", { seed: 0.5 + k / 10, stretch: [1.3, 0.8] });
     const g = r + Math.PI / 4;
     domeMesh(c, xf([Math.cos(g) * 1.48, 0.23, -Math.sin(g) * 1.48]), 0.07, 0.06, 10, 2, "M07", { seed: 0.3 + k / 10 });
   }
@@ -942,17 +951,14 @@ function buildAstrolabeRelic(): PartDef[] {
 function buildAetherfang(): PartDef[] {
   // Sword space: the origin is the grip pivot (the upper third of the grip), +Y runs up the blade and the cutting
   // edge faces -Z, matching RightGripAttachment. Pommel to tip: y -1.55 to 5.65 (7.2 studs).
-  // Blade_Main: forged obsidian in three stepped slabs (a chiselled bevel), a brushed silver fuller frame and a
-  // sapphire vein channel (the emissive mask) inlaid 0.01 proud of both faces: unioned primitives cannot cut a recess.
+  // Blade_Main: forged obsidian flats on a brushed silver bevel that tapers to a 0.04 edge all round (a real blade
+  // section, so the tip reads as a point from every side), a silver fuller frame and a sapphire vein channel (the
+  // emissive mask) inlaid 0.01 proud of both faces: unioned primitives cannot cut a recess.
   const blade = newMesh("AetherfangBlade");
   const edge: V2[] = [[0.3, 1.7], [0.3, 1.95], [0.54, 2.15], [0.56, 2.75], [0.49, 2.9], [0.53, 3.1], [0.5, 3.85], [0.44, 3.97], [0.47, 4.15], [0.4, 4.85], [0, 5.65]];
-  // Each inner slab starts a little higher so no two slabs share the blade's base plane.
-  const inset = (k: number, tip: number, base: number): V2[] => edge.map(([w, y]) => (w === 0 ? [0, tip] : [w * k, y === 1.7 ? base : y]) as V2);
+  const flats = edge.map(([w, y]) => (w === 0 ? [0, 5.4] : [w * 0.66, y]) as V2);
   const onX: V3 = [0, 90, 0];
-  // The outermost slab is brushed silver: its margin round the obsidian reads as a honed cutting edge.
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(edge), 0.035, "M02", { seed: 0.21 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.86, 5.56, 1.73)), 0.075, "M01", { seed: 0.22 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.7, 5.46, 1.76)), 0.11, "M01", { seed: 0.23 });
+  bevelSlab(blade, xf([0, 0, 0], onX), mirrored(edge), mirrored(flats), 0.11, 0.02, "M01", "M02", { seed: 0.22 });
   for (const sw of [-1, 1]) prismMesh(blade, xf([0, 0, 0], onX), ccw([[sw * 0.18, 2.05], [sw * 0.11, 2.05], [sw * 0.06, 4.62], [sw * 0.095, 4.62]]), 0.12, "M02");
   prismMesh(blade, xf([0, 0, 0], onX), mirrored([[0.07, 2.1], [0.045, 4.5], [0, 4.6]]), 0.12, "M07", { seed: 0.24 });
 
