@@ -1,66 +1,185 @@
-# ADR-056: Asset generation backend (`packages/asset-pipeline`), separate from the plugin
+# ADR-056: Opt-in local BYOK asset image pipeline (`packages/asset-pipeline`), separate from the plugin
 
-- Status: proposed (modules 1 and 3 implemented; modules 2, 4 and 5 wait for the owner's confirmation)
-- Date: 2026-12-17
-- Decided by: maintainer, on the owner's (RidTheWann) request of 2026-12-17 for a modular game asset and UI image
-  generation pipeline for their own project: prompt enhancer, versioned styles, asset type router, idempotent async
-  jobs with credits, and swappable LLM, image and background-removal providers.
-- Related: ADR-008 and ADR-016 (ForgeGUI-inspired engines that stay offline), `docs/threat-model.md`
+- Status: accepted (2026-12-18). Calls to the real providers are unverified (see Consequences).
+- Date: 2026-12-17, revised 2026-12-18
+- Decided by: maintainer, on the owner's (RidTheWann) requests:
+  - 2026-12-17: a modular game asset and UI image pipeline with a prompt enhancer, versioned styles, an asset type
+    router, idempotent jobs and swappable providers.
+  - 2026-12-18: drop the multi-tenant SaaS design for an opt-in, local, bring-your-own-key pipeline that follows
+    RGblox's local-first rules.
+- Related:
+  - ADR-008 and ADR-016: ForgeGUI-inspired engines that stay offline.
+  - ADR-002 and threat model T2: dry run, then confirm with a hash of the recomputed plan.
+  - ADR-020: delivery reports separate Generated from Verified.
+  - ADR-027: smallest correct change.
+  - ADR-035: `assets/meshes/manifest.json`.
+  - `docs/threat-model.md` T25.
 
 ## Context
 
-The owner shared a teardown of a paid generator's public MCP surface (prompt enhancement with a text and a no-text
-branch, a default typography spec, saved style briefs with reference images, per-type routing, a transparent-cutout
-type with a refunded transparency check, idempotent request ids, credits reserved and settled per job) and asked for
-their own implementation of the method on their own providers.
+The owner shared a teardown of a paid generator's public MCP surface and asked for their own implementation of the
+method on their own provider accounts. The teardown covered:
 
-That service calls LLM and image providers over the network and charges credits. ADR-016 rejected exactly that route
-for the plugin and its MCP server: no network calls except the opt-in definitions download, and only `@modelcontextprotocol/sdk`
-and `zod` as bundled runtime dependencies. The plugin rules therefore cannot host it.
+- prompt enhancement with a text branch and a no-text branch;
+- saved style briefs with reference images;
+- per-type routing;
+- a transparent-cutout type with a checked result;
+- idempotent request ids;
+- per-job credits.
+
+The first version of this ADR (2026-12-17) proposed a hosted backend: PostgreSQL with row-level security, a credit
+ledger, S3 or R2 storage and a Hono HTTP server. On review the owner found that too heavy for this repository.
+RGblox is MIT and local-first, needs no configuration, and treats the Git project folder as the source of truth.
+Assets RGblox builds are files in the project with a manifest beside them (ADR-016, ADR-035), and RGblox never spends
+money without a dry run and an explicit confirmation of the exact plan (ADR-002, T2, AGENTS.md).
+
+The plugin itself cannot call paid image APIs. ADR-016 and AGENTS.md allow no network calls except the opt-in
+definitions download, and no runtime dependencies beyond `@modelcontextprotocol/sdk` and `zod`.
 
 ## Options
 
-1. **Inside `packages/mcp-server`**: rejected. It breaks the network and dependency rules, the 21-tool ceiling and the
-   offline guarantee users of the plugin rely on.
-2. **A separate repository**: clean deployment boundary, but loses the shared PNG reader and test harness, and the
-   owner asked for the work here.
-3. **Chosen: a separate package, `packages/asset-pipeline`**, never bundled into `plugins/rgblox`. The plugin's rules
-   (network, bundled dependencies, tool count) do not apply to it; its own rules are below. It can move to its own
-   repository later without code changes except the one relative import noted under Consequences.
+1. **Inside `packages/mcp-server` as MCP tools.** Rejected: it breaks the plugin's network rule, its 21-tool ceiling
+   and the offline guarantee users rely on, and it adds tokens to every session.
+2. **A hosted multi-tenant service** (the 2026-12-17 design). Rejected by the owner: a database, object storage, row
+   level security and a ledger to run and secure, for one owner's local projects.
+3. **Chosen: a local CLI package, `packages/asset-pipeline`, with the owner's own keys.**
+   - It is never bundled into `plugins/rgblox` and has no MCP tools, so it adds no session tokens.
+   - State and outputs are plain files in the project folder.
+   - Paid calls go through a dry-run cost gate.
 
 ## Decision
 
-- Runtime: Node 22 (TypeScript with erasable syntax, run directly, as in the rest of the repository); HTTP with Hono
-  in module 4. Database: PostgreSQL 15+ (plain or Supabase), `db/migrations/0001_init.sql`. Object storage:
-  S3-compatible (Cloudflare R2 or Supabase Storage) behind the storage step of module 4. Providers sit behind
-  `LLMAdapter`, `ImageGenAdapter` and `BackgroundRemovalAdapter` (module 5).
-- Runtime dependencies: `zod` (exact pin) now; Hono and a Postgres driver are added by module 4, each justified there.
-- Module 1, `src/enhance/`: the branch (text or no text), the exact strings to render and the font rule are decided
-  deterministically before the single LLM call, and enforced on its output afterwards. The LLM only rewrites wording.
-  A failed, empty or timed-out call (6 s bound) falls back to the rule-only result, marked `fallback: true`.
-  `game_style` is never sent to the enhancer and is returned separately.
-- Module 3, `src/router/`: one registry row per asset type (sizes, background, composition, avoid list, whether style
-  images may condition it, enhancer mode). Requests are validated with zod; style images are dropped, and reported as
-  unapplied, on text-only types or past the 6-reference budget. `cutout_ui` results pass a transparency check (alpha
-  present, at least 5 % transparent, at least 2 % subject, at most 3 % of the border ring visible); a failure carries
-  `refundable: true` so the job layer releases the reservation.
-- Schema: credits as balance plus reserved, an append-only ledger with one reserve and at most one settlement per
-  job; immutable style versions with a deferred foreign key from the style head; a job state-machine trigger; row
-  level security on with no policies (backend role only).
+**Shape.**
+- A package run with `node src/cli.ts` (Node 22.18+, erasable TypeScript, as in the rest of the repository).
+- The only runtime dependency is `zod` (exact pin). Providers are called with `fetch`: the Anthropic and OpenAI SDKs
+  would be the usual choice, but AGENTS.md keeps dependencies to what the code demonstrably needs, and one short
+  request per provider does not need an SDK.
+- CI runs the package's typecheck, audit and tests in their own job.
+
+**Keys (bring your own).**
+- `ANTHROPIC_API_KEY` is used only by `enhance`. `OPENAI_API_KEY` is used only by `generate --confirm`; the dry run
+  needs no key.
+- Keys are read from the environment only and are never written, logged or put in errors.
+- `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL` and `OPENAI_IMAGE_MODEL` are optional.
+
+**Local state** lives in `<project>/assets/images/`, as JSON with stable formatting so Git diffs stay readable:
+
+| Path | Contents |
+| --- | --- |
+| `styles/<style_id>.json` | Append-only versions |
+| `jobs/<job_id>.json` | One file per job |
+| `requests/<sha256(request_id)>.json` | Idempotency records |
+| `manifest.json` | The active assets |
+| `<type>/<slug>-<job8>.png` | Accepted images |
+| `rejected/<job>-<n>.png` | Rejected images, kept for inspection |
+
+- JSON rather than `node:sqlite`, because text diffs cleanly in Git.
+- Writes are atomic (a temporary file, then rename).
+- Bookkeeping runs under a lock file (`.lock`, stale after 120 s), never held across a provider call. A
+  `.gitignore` there excludes only the lock and temporary files.
+
+**Module 1, enhancer.** Unchanged in method:
+- Branch selection and the invariants are deterministic. The LLM only rewrites wording.
+- A failure falls back to the rule-only result.
+- Claude Haiku 5.5 (`claude-haiku-5-5`) is the default model.
+  - API version `2026-10-21`.
+  - No `temperature`, `top_p` or `top_k`: that version rejects them.
+  - `thinking: {type: "disabled"}`, which Haiku 5.5 accepts at its default effort.
+  - `refusal` and `max_tokens` stop reasons count as failures.
+- Each request_id is recorded once. A fallback is returned but not recorded, so the same request_id can try the LLM
+  again.
+
+**Module 2, styles.**
+- Versions are immutable. A revision names `expected_version` and fails with `version_conflict` (giving the
+  current version) when another revision came first.
+- Create and revise are idempotent per request_id.
+- Style ids are UUIDs, validated before use as file names.
+- Reference images must exist inside the project.
+
+**Module 3, router.**
+- Unchanged, except that a reference is now a project-relative image path. The path is validated by schema, then
+  resolved through symlinks and refused if it lands outside the project, is over 50 MB or is not PNG, JPEG or WebP by
+  its magic bytes.
+- `cutout_ui`'s 4:1 and 1:4 aspects became 3:1 and 1:3, the widest the image provider accepts.
+- Each type now names its resampling: `nearest` for pixel types, `area` otherwise.
+
+**Module 4, runner and cost gate.**
+- `generate` without `--confirm` is a dry run: no provider call and no file written. It returns:
+  - the exact final prompt and the references with their sha256;
+  - the generation and output sizes;
+  - an estimated USD cost with its basis and line items;
+  - a `plan_hash`: 16 hex characters of a sha256 over the input, the routed spec, the provider and model, the quality,
+    the reference hashes and the estimate.
+- `--confirm <hash>` recomputes the plan and runs only on an exact match. Otherwise it fails with `plan_changed`,
+  which happens if the input, the style version, a reference file, the model or the estimate changed.
+- A job moves queued → running → succeeded | failed. A lease marks a job whose process died as failed `interrupted`.
+- Each output is decoded, centre-cropped and resampled to the type's exact size.
+  - `cutout_ui` outputs then go through the transparency check.
+  - A failed output is marked `rejected` with its reason and metrics, written to `rejected/` and kept out of the
+    manifest.
+  - The job succeeds if any output was accepted. If none was, it fails with `all_outputs_rejected`, billing `charged`:
+    the provider did bill it, and there are no credits to refund.
+- A repeated request_id with the same payload returns the earlier job and never pays again. A different payload is
+  `idempotency_conflict`.
+- Errors carry a billing class:
+  - `rejected`: the provider refused the request (4xx);
+  - `unknown`: a network failure or 5xx, which may have been billed;
+  - `charged`.
+
+**Module 5, providers.**
+- `LLMAdapter` and `ImageGenAdapter` are the seams. A new provider means one new file.
+- The image adapter targets OpenAI GPT Image with `gpt-image-2.5-sunburst` by default (`gpt-image-2.5-flare` also
+  allowed), not `gpt-image-1`: OpenAI shut `gpt-image-1` down on 2026-10-23 and names these two as replacements.
+- Requests use custom `WIDTHxHEIGHT` sizes, which must:
+  - be multiples of 16;
+  - have an aspect between 1:3 and 3:1;
+  - have 655,360 to 3,686,400 pixels (capped at 2560x1440, the largest size that is not experimental).
+- `background: "transparent"` and PNG output are requested for transparent types.
+- References use `/images/edits` with multipart `image[]`. The prompt names each image's role (content or style) by
+  position.
+- The estimate scales OpenAI's published GPT-Image-2 per-image output costs by pixel count, at the 2.5 models'
+  $30 per 1M image-output-token rate. Each job records the actual cost from the returned usage.
+
+**Shared PNG codec.** The encoder and reader moved from `packages/mcp-server/src/core/{raster,hifi-mesh}.ts` to
+`packages/png/png.ts`.
+- Both packages import it by relative path, so there is no second decoder and neither package depends on the other.
+- `raster.ts` and `hifi-mesh.ts` re-export it, so their importers are unchanged.
 
 ## Evidence
 
-- `npm test` in `packages/asset-pipeline`: 28 tests (text-intent detection, both branches and icon framing, fallback
-  and timeout, validation, every asset type, style channel downgrade and budget, cutout pass and failure cases).
-- The migration was applied to PGlite (PostgreSQL 17) and exercised: deferred style FK, immutable versions, stale
-  `expected_version` updates nothing, duplicate `request_id`, illegal transition `queued -> succeeded`, frozen
-  terminal jobs, reserve/release/commit with a repeated settlement, `artifact_ref` generation.
+- `npm test` in `packages/asset-pipeline`: 59 tests.
+  - Enhancer, router and cutout checks.
+  - Both adapters' request shapes, errors and costs against a fake `fetch`.
+  - Generation sizes for every rule, and image fitting (premultiplied area, nearest, crop).
+  - Styles: version conflict, immutability, replay, missing references and a symlink escape.
+  - The runner:
+    - the dry run writes nothing and calls nothing;
+    - a wrong hash pays for nothing;
+    - a replay pays once;
+    - rejected cutouts stay out of the manifest;
+    - provider errors;
+    - reference and style changes change the hash;
+    - interrupted leases;
+    - enhancer idempotency.
+  - The CLI end to end against a local HTTP fake of both APIs, including a check that no key reaches the project
+    folder.
+- `packages/mcp-server`: typecheck and the raster, high-fidelity mesh and material tests pass unchanged after the
+  PNG move. The rebuilt bundle and the fixed token-budget test show no change in session tokens.
+- Provider facts were read on 2026-12-18 from OpenAI's deprecations page, the image generation guide, the Images API
+  reference, the model page for `gpt-image-2.5-sunburst` and the pricing page. Anthropic pricing and request rules
+  come from the Claude API reference cached 2026-11-03.
 
 ## Consequences
 
-- `src/router/cutout-check.ts` reuses `readPng` from `packages/mcp-server/src/core/hifi-mesh.ts` instead of a second
-  PNG decoder. If the package moves to its own repository, that reader moves with it. It does not read palette,
-  16-bit or interlaced PNGs; those fail the check as `unsupported_png` (refundable).
-- Not covered by CI yet: `.github/workflows/ci.yml` runs only `packages/mcp-server`.
-- Unverified until real providers run (module 5): the enhancer's output quality, how well image models follow the
-  composition lines (the `uv_clothing` template layout especially), and the cutout thresholds on real outputs.
+- No real provider has been called: no key was available.
+  - Unverified: response shapes beyond the documented ones, estimate accuracy against billed usage, how well the
+    models follow the composition lines (the `uv_clothing` template especially), and the cutout thresholds on real
+    outputs.
+  - The first real run should be checked by the owner, generated images included, before anything is marked
+    verified.
+- The estimate is a planning figure, not a quote. The plan hash binds the approval to the estimate as well, so a
+  price-table change forces a new approval.
+- No background-removal adapter: GPT Image produces transparency natively, so none is needed today.
+- The PNG reader does not read palette, 16-bit or interlaced PNGs. Such outputs are rejected as `unsupported_png`.
+- Not an MCP tool and not in the plugin. Wiring it into a skill would need its own ADR: the network rule, the guard
+  and the token budget all apply there.

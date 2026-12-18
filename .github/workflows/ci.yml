@@ -36,6 +36,26 @@ jobs:
       - name: Tests (MockStudio + Lune, real StyLua/selene/luau-lsp/Rojo)
         run: npm test
 
+  asset-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/asset-pipeline
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (providers faked; no network, no keys)
+        run: npm test
+
   plugin:
     runs-on: ubuntu-latest
     timeout-minutes: 10

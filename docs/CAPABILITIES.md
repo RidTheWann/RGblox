@@ -3,7 +3,8 @@
 Every capability RGblox claims, with the evidence behind its label.
 
 - **verified-headless**: an automated test in this repo proves it without Roblox Studio (`npm test` in
-  `packages/mcp-server`, CI job `test`; or `scripts/check-plugin.mjs` / `claude plugin validate`, CI job `plugin`).
+  `packages/mcp-server`, CI job `test`; `npm test` in `packages/asset-pipeline`, CI job `asset-pipeline`; or
+  `scripts/check-plugin.mjs` / `claude plugin validate`, CI job `plugin`).
 - **verified-in-studio**: proven on a real Studio by `docs/VERIFY-ON-DESKTOP.md`; the results table there is the
   evidence. RGblox is used for game development in real Studio (owner reports R1-R3), but the checklist has not been
   run step by step yet (no Studio in the authoring environment), so the finer checks it lists stay unverified until it
@@ -154,3 +155,5 @@ not Studio's behaviour.
 | World and 3D upgrades: LightingStyle and wind (no Technology), terrain inside its box, four biomes, voxel kind, welded assemblies, ProceduralModel output, shadow and touch budgets | verified-headless | `tests/upgrades.test.ts` |
 | Playtest allowlist and input steps (`move_to`, `keys`, `mouse`, `wait_until`); guard asks before Studio's `subagent` | verified-headless (MockStudio) | `tests/upgrades.test.ts` |
 | Upgrades in Studio (lighting, terrain, welded/procedural models, strafes and states, area weather, projectiles, texture sheets, playtest input) | unverified | VERIFY steps 20-24 |
+| Opt-in BYOK asset image CLI outside the plugin (ADR-056): dry-run cost gate with recomputed `plan_hash`, one payment per request_id, versioned styles with `expected_version`, cutout outputs that fail the check kept out of the manifest, references confined to the project, Anthropic and OpenAI request shapes against faked APIs | verified-headless | `packages/asset-pipeline/tests/*.test.ts` |
+| The same CLI against the real Anthropic and OpenAI APIs (response shapes, estimate vs billed cost, image quality, cutout thresholds on real outputs) | unverified | no key in the authoring environment; first real run to be checked by the owner |
