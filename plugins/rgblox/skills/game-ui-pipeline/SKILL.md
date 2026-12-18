@@ -30,7 +30,8 @@ you reach phase 4.
 - No emoji or text glyphs in any GUI text or name (`rgblox:ui`).
 - A status rises only when its evidence is recorded, and any change to the item drops it back
   (`references/registry-and-report.md`). Verified needs the owner's own acceptance: never set it yourself, whatever
-  your checks and screenshots show.
+  your checks and screenshots show. A generator's run log or "verification" entry is what its caller reported, not
+  something the generator checked: it is never evidence.
 - Never call an untested feature complete, and never claim visual fidelity without comparing real screenshots.
 
 ## Phase 0: read the project (no writes)
@@ -79,11 +80,34 @@ with the spec's theme is grade A with no errors.
 3. Anything else comes from a generator: Studio's (`generate_texture`, `generate_material`, ...; quota and
    moderation, see `rgblox:assets`) or a paid service the owner has. Present the plan with its cost or quota; a paid
    one waits for the owner's approval, recorded in the registry. Then:
-   - one asset per call, never a whole screen; ask for a transparent background;
-   - pass the registered reference image with every call when the generator's schema has a parameter for it; if it
-     has none, describe the look from the spec, and say so;
+   - one asset per call, never a whole screen;
+   - pick the type its schema offers for what the asset is:
+     - one isolated element (icon, button, bar, frame, slot): a transparent cut-out type, with the whole element
+       inside the frame and a small empty margin;
+     - a background, wallpaper, card, portrait cropped at an edge or a tiling texture: an opaque type (a widescreen
+       scene, a texture). A cut-out type fails its transparency check on these or returns transparent corners;
+     - a square icon on a painted background: the square icon type;
+   - write the prompt yourself: a generator draws a raw prompt as it is unless you call its enhance tool first.
+     Name one subject ("A single ..., centered" for an icon), make vague materials concrete ("warm parchment
+     texture", "polished gold"), and add nothing the plan item and the spec do not ask for;
+   - GUI words are native labels, so end every prompt with "no text" (image models otherwise draw stray letters).
+     Only when the owner wants words inside the image (a logo, a title card), drop "no text", write the words out and
+     their treatment: "Text: <WORDS>. Font: <the spec's display font>, white fill, thick black stroke", unless the
+     spec says otherwise;
+   - when the generator keeps saved styles, create one once from `style.json` and the registered references, record
+     its id and version in `style.json` (`generator_styles`), and pass both with every call. Revise it into a new
+     version only when the spec changes, never a one-off brief (some generators refuse an inline brief without a saved
+     style). A game-style or genre parameter belongs in the generation call; enhance tools ignore it;
+   - pass the registered reference image with every call when the schema has a parameter for it, within its limits
+     (ForgeGUI, 2026-12-17: content and style references at most 6 together); if it has none, describe the look from
+     the spec, and say so. Read the reply: style images can go unapplied for some types (cut-outs, textures,
+     clothing); when the reply says so or names no image channel, report that only the style's text was used;
+   - give each plan item its own request id and record it with the job id. Reuse an id only to resend the same call
+     after a timeout (the generator then returns the first result and charges once); another attempt is new spend,
+     with a new approval and a new id;
    - stop and report when a call fails or comes back unknown; do not retry in a loop, and do not retry a paid call
-     without a new approval.
+     without a new approval. Out of credits is final for that call. A job whose outcome is unknown is checked by its
+     job id, never generated again.
 
 Done when every planned asset is made by RGblox, generated within a recorded approval, or listed as waiting for the
 owner (an approval or an upload), and nothing was generated outside the approved plan.
@@ -91,12 +115,14 @@ owner (an approval or an upload), and nothing was generated outside the approved
 ## Phase 3: process and register
 
 - Check every image before it is used: real transparency (no baked checkerboard, matte or halo), trimmed to its
-  content with the padding the spec sets, colours inside the spec's palette (no stray hues), one sprite per file
+  content with the padding the spec sets, colours inside the spec's palette (no stray hues), no stray letters or
+  text unless the plan item asked for words, one sprite per file
   (RGblox has no sprite-slicing tool: use the image tools the session has, or ask the owner, and say which), and for
   frames and buttons that stretch, nine-slice data (`sliceCenter` in pixels and `sliceScale`;
   `${CLAUDE_PLUGIN_ROOT}/skills/ui/references/nine-slice-and-qa.md`).
 - Record each asset in `assets/ui/registry.json` with its source, file, hash, size, nine-slice data, status and, once
-  the owner has uploaded it, its asset id (`references/registry-and-report.md`). The icon atlas keeps its own
+  the owner has uploaded it, its asset id (`references/registry-and-report.md`). Name it after its plan item, not
+  the generator's label (generators label from the first words of the prompt). The icon atlas keeps its own
   manifest (`assets/ui/icons/icons.json`); the registry points to it.
 
 Done when every image a screen will use passed these checks and has a registry entry (Generated, or Imported once

@@ -10,6 +10,7 @@
 - Amends: ADR-008 and ADR-013 (no change to `gui_build`; a skill and a rule above them)
 - Related: ADR-012 (handoff), ADR-016 (procedural assets), ADR-019 (the `render` icon finish)
 - Amended by: ADR-021 (the controller now isolates modal input; the reference blocker became `makeModal`)
+- Amended 2026-12-18: generator rules from the observed paid-generator method (section at the end)
 
 ## Context
 
@@ -85,3 +86,41 @@ before calling it. The skill has to say what to do in each case without inventin
   the owner's uploads, and Studio checks (unverified until VERIFY step 17.5 and the owner's screenshots).
 - If `gui_build` gains loading or upgrade templates, or a modal backdrop, the screen table and the blocker change
   with it; the tests above fail when the table names something `gui_build` does not have.
+
+## Amendment 2026-12-18: generator rules from the observed method
+
+Context. The owner shared a teardown of ForgeGUI's public MCP surface, probed live on 2026-12-17 (the same one behind
+ADR-056), and asked for its findings in RGblox's features. Phase 2 step 3 is the one place where RGblox tells an agent
+how to call an image generator, so the findings that change how a call should be made go there. Ideas only: no
+credentials, endpoints or code from the teardown are used.
+
+Decision. Phase 2 step 3, phase 3 and the hard rules now say:
+- Pick the generator's type by the asset: a transparent cut-out type for one isolated element, an opaque type for
+  backgrounds, cards and textures (the teardown's cut-out type rejects those or returns transparent corners), the
+  square icon type for an icon on a painted background. The old "ask for a transparent background" for every asset
+  was wrong for backgrounds.
+- Write the prompt before the call: generation does not enhance a raw prompt, and the enhance step is a separate,
+  optional tool. One subject ("A single ..., centered" for icons) and concrete materials.
+- End every prompt with "no text" unless the owner wants words in the image; then write them out with the default
+  treatment the teardown found (the display font, white fill, thick black stroke). Phase 3 checks for stray letters.
+- Saved styles: one per generator, made from `style.json`, recorded with its version (`generator_styles`) and passed
+  on every call; a spec change is a new version. A game-style parameter goes in the generation call (enhance ignores
+  it). Reference limits (6 content and style references together on ForgeGUI) and unapplied style images are read from
+  the reply and reported.
+- One request id per plan item, recorded with the job id; the same id only to resend after a timeout. Out of credits
+  is final; an unknown outcome is checked by job id, never generated again.
+- Registry names come from the plan item, not the generator's label (the first words of the prompt), and a
+  generator's caller-reported "verification" is never evidence.
+
+Not taken, and why:
+- `gui_build` and the icon atlas are unchanged. Their themes already include the teardown's default typography
+  (`simulator` and `cozy` use FredokaOne), and their output is native and deterministic, so prompt rules do not
+  apply to them.
+- The teardown's 3D, music and sound findings are tool listings with no behaviour that changes how RGblox works:
+  `mesh-pipeline` already takes generated meshes to a triangle budget, and `sfx_build` already groups sounds by use.
+- Credits, publishing and run bookkeeping: RGblox spends nothing itself and never publishes.
+
+Evidence. `tests/gui-design.test.ts` still parses the reference's JSON examples (now with `generator_styles` and
+`generation`) and checks the screen table; `gui_build` reads only `icon_palette` from `style.json`, so the new key
+changes nothing it does. Whether agents follow the new rules is unverified until the `game-ui-pipeline` evals run
+with them.
