@@ -22,6 +22,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
   "motion": { "feel": "snappy", "hover_scale": 1.04, "open_seconds": 0.22 },
   "padding_px": 8,
   "avoid": ["thin outlines", "pastel colours", "text on images"],
+  "generator_styles": [{ "tool": "generator name", "style_id": "the id it returned", "version": 1 }],
   "changes": [{ "date": "2026-12-07", "what": "first version from ref-main-menu and ref-shop" }]
 }
 ```
@@ -29,6 +30,8 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
 - `theme` is passed to `gui_build` exactly as it is. `gui_build` reads
   `icon_palette` (`ink` and per-icon `colors`, see the `ui` skill's `references/icons.md`) by itself on every
   `mode: "icons"` render. Everything else is for people and generators: write it from the reference, not from taste.
+- `generator_styles` lists the saved styles made from this spec, one per generator, at the version every call
+  passes. A spec change means a revised style, its new version here and a `changes` line.
 - Change it only when the owner asks, and add a `changes` line saying what and why.
 
 ## `assets/ui/registry.json`: every asset, its source and its status
@@ -59,6 +62,7 @@ same list of assets. They are plain JSON: keep them sorted and small, and update
       "kind": "frame",
       "file": "assets/ui/frames/panel.png",
       "source": "generator name, prompt summary, reference ref-main-menu",
+      "generation": { "request_id": "ui-panel-frame-1", "job_id": "the id it returned", "type": "the cut-out type", "style": "style id, version 1" },
       "approval": { "by": "owner", "date": "2026-12-07", "items": "plan item 3: one panel frame, one call", "cost": "the price or quota the plan showed" },
       "sha256": "sha256 of the file",
       "size": [256, 256],

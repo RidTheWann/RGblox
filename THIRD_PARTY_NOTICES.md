@@ -95,7 +95,7 @@ with Roblox Studio and the client, not with RGblox.
 | Inigo Quilez, "Smooth minimum" (iquilezles.org/articles/smin) | article (formula only; no code copied) | The polynomial smooth minimum, reimplemented in `src/core/sdf3.ts` (ADR-019). The 2D distance functions taken from the same author for the `3d` icon finish left with that finish in 0.7.0 (ADR-047) |
 | sfxr (Tomas Pettersson, 2007) | MIT | A small parameter set (slide, envelope, filter, arpeggio) for game sound recipes (ADR-014) |
 | libebur128 (Jan Kokemüller) | MIT | BS.1770 K-weighting constants and gating steps, as numbers (ADR-014) |
-| Paid generator services (for example ForgeGUI's generation tools) | proprietary (method only, observed from their tool list) | Prompt to structured spec, generate, check, retry: RGblox's offline music and texture generators (ADR-016) |
+| Paid generator services (for example ForgeGUI's generation tools) | proprietary (method only, observed from their tool list and replies) | Prompt to structured spec, generate, check, retry: RGblox's offline music and texture generators (ADR-016); the generator rules in `game-ui-pipeline` (ADR-020 amendment 2026-12-18) and `packages/asset-pipeline` (ADR-056) |
 | Unreal Engine (Epic Games) | proprietary (concepts only) | Sequence + notify markers, state machine + blend space graph, IK layer, Niagara-style system/emitter/module split with timeline and scalability (ADR-011) |
 
 Roblox, Roblox Studio and related marks belong to Roblox Corporation. Unreal Engine and Niagara are trademarks of

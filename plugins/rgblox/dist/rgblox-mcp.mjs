@@ -43101,17 +43101,124 @@ var PACK_DESIGNS = {
   "wand": { "tilt": 0, "boxed": false, "layers": [["#3B4180", '<line x1="18" y1="86" x2="60" y2="44" stroke="#fff" stroke-width="11" stroke-linecap="round"/>', {}], ["#F6F8FF", '<line x1="18" y1="86" x2="28" y2="76" stroke="#fff" stroke-width="11" stroke-linecap="round"/>', { "shade": false }], ["#FFBE1F", '<polygon points="70,4 77.0534,20.2918 94.7275,21.9656 81.4127,33.7082 85.2824,51.0344 70,42 54.7176,51.0344 58.5873,33.7082 45.2725,21.9656 62.9466,20.2918" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>', {}]] }
 };
 
-// src/core/raster.ts
-import { deflateSync } from "node:zlib";
-var SUBROWS = 64;
+// ../png/png.ts
+import { deflateSync, inflateSync } from "node:zlib";
 function checkSize(w, h) {
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0) throw new RangeError(`invalid size ${w}x${h}`);
+}
+var CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n2 = 0; n2 < 256; n2++) {
+    let c = n2;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    t[n2] = c >>> 0;
+  }
+  return t;
+})();
+function pngChunk(type, data) {
+  const out2 = Buffer.alloc(12 + data.length);
+  out2.writeUInt32BE(data.length, 0);
+  out2.write(type, 4, "latin1");
+  out2.set(data, 8);
+  let c = 4294967295;
+  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out2[i]) & 255] ^ c >>> 8;
+  out2.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
+  return out2;
+}
+function encodePng(w, h, rgba8) {
+  checkSize(w, h);
+  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
+  if (rgba8.length !== w * h * 4) throw new RangeError(`expected ${w * h * 4} bytes, got ${rgba8.length}`);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const stride = w * 4;
+  const raw = Buffer.alloc(h * (stride + 1));
+  for (let y = 0; y < h; y++) raw.set(rgba8.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
+}
+function encodePngGray(w, h, gray8) {
+  checkSize(w, h);
+  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
+  if (gray8.length !== w * h) throw new RangeError(`expected ${w * h} bytes, got ${gray8.length}`);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 0;
+  const raw = Buffer.alloc(h * (w + 1));
+  for (let y = 0; y < h; y++) raw.set(gray8.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
+}
+function readPng(buf, decode3 = true) {
+  const b = Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (b.length < 33 || b.readUInt32BE(0) !== 2303741511) throw new Error("not a PNG");
+  let off = 8;
+  let info;
+  let interlace = 0;
+  const idat = [];
+  while (off + 8 <= b.length) {
+    const ln = b.readUInt32BE(off);
+    const type = b.toString("latin1", off + 4, off + 8);
+    const data = b.subarray(off + 8, off + 8 + ln);
+    if (type === "IHDR") {
+      info = { width: data.readUInt32BE(0), height: data.readUInt32BE(4), bitDepth: data[8], colorType: data[9] };
+      interlace = data[12];
+    } else if (type === "IDAT") idat.push(data);
+    else if (type === "IEND") break;
+    off += 12 + ln;
+  }
+  if (!info) throw new Error("PNG has no IHDR");
+  if (!decode3 || info.bitDepth !== 8 || interlace !== 0) return info;
+  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[info.colorType];
+  if (!ch) return info;
+  const raw = inflateSync(Buffer.concat(idat));
+  const { width: w, height: h } = info;
+  const stride = w * ch;
+  const px = new Uint8Array(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    const src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= ch ? px[y * stride + x - ch] : 0;
+      const up = y > 0 ? px[(y - 1) * stride + x] : 0;
+      const ul = y > 0 && x >= ch ? px[(y - 1) * stride + x - ch] : 0;
+      let v = src[x];
+      if (f === 1) v += a;
+      else if (f === 2) v += up;
+      else if (f === 3) v += a + up >> 1;
+      else if (f === 4) {
+        const p = a + up - ul, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - ul);
+        v += pa <= pb && pa <= pc ? a : pb <= pc ? up : ul;
+      }
+      px[y * stride + x] = v & 255;
+    }
+  }
+  const rgba = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const s = i * ch;
+    if (ch === 1) rgba.set([px[s], px[s], px[s], 255], i * 4);
+    else if (ch === 2) rgba.set([px[s], px[s], px[s], px[s + 1]], i * 4);
+    else if (ch === 3) rgba.set([px[s], px[s + 1], px[s + 2], 255], i * 4);
+    else rgba.set(px.subarray(s, s + 4), i * 4);
+  }
+  return { ...info, rgba };
+}
+
+// src/core/raster.ts
+var SUBROWS = 64;
+function checkSize2(w, h) {
   if (!Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0) throw new RangeError(`invalid size ${w}x${h}`);
 }
 function clamp01(v) {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
 }
 function newMask(w, h) {
-  checkSize(w, h);
+  checkSize2(w, h);
   return { w, h, a: new Float32Array(w * h) };
 }
 function copyMask(m) {
@@ -43270,7 +43377,7 @@ function blurMask(m, radius) {
   return out2;
 }
 function newImage(w, h) {
-  checkSize(w, h);
+  checkSize2(w, h);
   return { w, h, px: new Float32Array(w * h * 4) };
 }
 function toRgba8(img) {
@@ -43287,54 +43394,6 @@ function toRgba8(img) {
     out2[i + 3] = a8;
   }
   return out2;
-}
-var CRC_TABLE = (() => {
-  const t = new Uint32Array(256);
-  for (let n2 = 0; n2 < 256; n2++) {
-    let c = n2;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
-    t[n2] = c >>> 0;
-  }
-  return t;
-})();
-function pngChunk(type, data) {
-  const out2 = Buffer.alloc(12 + data.length);
-  out2.writeUInt32BE(data.length, 0);
-  out2.write(type, 4, "latin1");
-  out2.set(data, 8);
-  let c = 4294967295;
-  for (let i = 4; i < 8 + data.length; i++) c = CRC_TABLE[(c ^ out2[i]) & 255] ^ c >>> 8;
-  out2.writeUInt32BE((c ^ 4294967295) >>> 0, 8 + data.length);
-  return out2;
-}
-function encodePng(w, h, rgba8) {
-  checkSize(w, h);
-  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
-  if (rgba8.length !== w * h * 4) throw new RangeError(`expected ${w * h * 4} bytes, got ${rgba8.length}`);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-  const stride = w * 4;
-  const raw = Buffer.alloc(h * (stride + 1));
-  for (let y = 0; y < h; y++) raw.set(rgba8.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
-}
-function encodePngGray(w, h, gray8) {
-  checkSize(w, h);
-  if (w === 0 || h === 0) throw new RangeError("PNG needs a non-empty image");
-  if (gray8.length !== w * h) throw new RangeError(`expected ${w * h} bytes, got ${gray8.length}`);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 0;
-  const raw = Buffer.alloc(h * (w + 1));
-  for (let y = 0; y < h; y++) raw.set(gray8.subarray(y * w, (y + 1) * w), y * (w + 1) + 1);
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  return Buffer.concat([signature, pngChunk("IHDR", ihdr), pngChunk("IDAT", deflateSync(raw, { level: 9 })), pngChunk("IEND", new Uint8Array(0))]);
 }
 function dedupe(c) {
   const out2 = [];
@@ -44195,7 +44254,6 @@ function resampleToCell(work, cell, gutter) {
 import { createHash as createHash2 } from "node:crypto";
 
 // src/core/hifi-mesh.ts
-import { inflateSync } from "node:zlib";
 var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var mul2 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
@@ -45430,60 +45488,6 @@ function islandGap(m, size, padding) {
     cur = next;
   }
   return clash;
-}
-function readPng(buf, decode3 = true) {
-  const b = Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength);
-  if (b.length < 33 || b.readUInt32BE(0) !== 2303741511) throw new Error("not a PNG");
-  let off = 8;
-  let info;
-  let interlace = 0;
-  const idat = [];
-  while (off + 8 <= b.length) {
-    const ln = b.readUInt32BE(off);
-    const type = b.toString("latin1", off + 4, off + 8);
-    const data = b.subarray(off + 8, off + 8 + ln);
-    if (type === "IHDR") {
-      info = { width: data.readUInt32BE(0), height: data.readUInt32BE(4), bitDepth: data[8], colorType: data[9] };
-      interlace = data[12];
-    } else if (type === "IDAT") idat.push(data);
-    else if (type === "IEND") break;
-    off += 12 + ln;
-  }
-  if (!info) throw new Error("PNG has no IHDR");
-  if (!decode3 || info.bitDepth !== 8 || interlace !== 0) return info;
-  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[info.colorType];
-  if (!ch) return info;
-  const raw = inflateSync(Buffer.concat(idat));
-  const { width: w, height: h } = info;
-  const stride = w * ch;
-  const px = new Uint8Array(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)];
-    const src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= ch ? px[y * stride + x - ch] : 0;
-      const up = y > 0 ? px[(y - 1) * stride + x] : 0;
-      const ul = y > 0 && x >= ch ? px[(y - 1) * stride + x - ch] : 0;
-      let v = src[x];
-      if (f === 1) v += a;
-      else if (f === 2) v += up;
-      else if (f === 3) v += a + up >> 1;
-      else if (f === 4) {
-        const p = a + up - ul, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - ul);
-        v += pa <= pb && pa <= pc ? a : pb <= pc ? up : ul;
-      }
-      px[y * stride + x] = v & 255;
-    }
-  }
-  const rgba = new Uint8Array(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    const s = i * ch;
-    if (ch === 1) rgba.set([px[s], px[s], px[s], 255], i * 4);
-    else if (ch === 2) rgba.set([px[s], px[s], px[s], px[s + 1]], i * 4);
-    else if (ch === 3) rgba.set([px[s], px[s + 1], px[s + 2], 255], i * 4);
-    else rgba.set(px.subarray(s, s + 4), i * 4);
-  }
-  return { ...info, rgba };
 }
 var isPow2 = (n2) => n2 > 0 && (n2 & n2 - 1) === 0;
 function uvCover(meshes, g) {

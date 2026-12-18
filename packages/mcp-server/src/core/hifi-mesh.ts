@@ -9,8 +9,8 @@
  * tangent space: red = +U, green = image up (the direction of decreasing v), blue = out of the surface; tangents carry
  * that handedness in w.
  */
-import { inflateSync } from "node:zlib";
 import { encodePng, encodePngGray } from "./raster.ts";
+import { readPng, type PngInfo } from "../../../png/png.ts";
 import type { Solid } from "./sdf3.ts";
 
 export type V3 = [number, number, number];
@@ -1476,70 +1476,8 @@ function islandGap(m: Mesh, size: number, padding: number): number {
   return clash;
 }
 
-export interface PngInfo {
-  width: number;
-  height: number;
-  colorType: number;
-  bitDepth: number;
-  /** Decoded pixels as RGBA8 (only for 8-bit images). */
-  rgba?: Uint8Array;
-}
-
-/** A small PNG reader: IHDR, IDAT, all five filters, 8-bit grey/grey+alpha/RGB/RGBA, no interlace. */
-export function readPng(buf: Uint8Array, decode = true): PngInfo {
-  const b = Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength);
-  if (b.length < 33 || b.readUInt32BE(0) !== 0x89504e47) throw new Error("not a PNG");
-  let off = 8;
-  let info: PngInfo | undefined;
-  let interlace = 0;
-  const idat: Buffer[] = [];
-  while (off + 8 <= b.length) {
-    const ln = b.readUInt32BE(off);
-    const type = b.toString("latin1", off + 4, off + 8);
-    const data = b.subarray(off + 8, off + 8 + ln);
-    if (type === "IHDR") {
-      info = { width: data.readUInt32BE(0), height: data.readUInt32BE(4), bitDepth: data[8]!, colorType: data[9]! };
-      interlace = data[12]!;
-    } else if (type === "IDAT") idat.push(data);
-    else if (type === "IEND") break;
-    off += 12 + ln;
-  }
-  if (!info) throw new Error("PNG has no IHDR");
-  if (!decode || info.bitDepth !== 8 || interlace !== 0) return info;
-  const ch = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Record<number, number>)[info.colorType];
-  if (!ch) return info;
-  const raw = inflateSync(Buffer.concat(idat));
-  const { width: w, height: h } = info;
-  const stride = w * ch;
-  const px = new Uint8Array(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)]!;
-    const src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= ch ? px[y * stride + x - ch]! : 0;
-      const up = y > 0 ? px[(y - 1) * stride + x]! : 0;
-      const ul = y > 0 && x >= ch ? px[(y - 1) * stride + x - ch]! : 0;
-      let v = src[x]!;
-      if (f === 1) v += a;
-      else if (f === 2) v += up;
-      else if (f === 3) v += (a + up) >> 1;
-      else if (f === 4) {
-        const p = a + up - ul, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - ul);
-        v += pa <= pb && pa <= pc ? a : pb <= pc ? up : ul;
-      }
-      px[y * stride + x] = v & 255;
-    }
-  }
-  const rgba = new Uint8Array(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    const s = i * ch;
-    if (ch === 1) rgba.set([px[s]!, px[s]!, px[s]!, 255], i * 4);
-    else if (ch === 2) rgba.set([px[s]!, px[s]!, px[s]!, px[s + 1]!], i * 4);
-    else if (ch === 3) rgba.set([px[s]!, px[s + 1]!, px[s + 2]!, 255], i * 4);
-    else rgba.set(px.subarray(s, s + 4), i * 4);
-  }
-  return { ...info, rgba };
-}
+// The PNG reader lives in packages/png (shared with packages/asset-pipeline).
+export { readPng, type PngInfo } from "../../../png/png.ts";
 
 const isPow2 = (n: number): boolean => n > 0 && (n & (n - 1)) === 0;
 
