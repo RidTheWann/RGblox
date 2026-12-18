@@ -1,6 +1,9 @@
 // LLMAdapter for the Claude Messages API, called with fetch (no SDK: the package keeps its runtime dependencies to
 // zod, AGENTS.md). One short non-streaming request per prompt rewrite.
 //
+// Credentials: an API key (x-api-key) or an OAuth access token from a Claude Console sign-in (`ant auth login`), sent
+// as Authorization: Bearer. As in the SDKs, the API key wins when both are given.
+//
 // API version 2026-10-21 rejects temperature, top_p and top_k on every model, so none are sent. Thinking is turned
 // off for latency: Claude Haiku 5.5 accepts { type: "disabled" } at its default effort (medium).
 
@@ -15,7 +18,9 @@ const PRICES: Record<string, { input: number; output: number }> = {
 };
 
 export type AnthropicOptions = {
-  apiKey: string;
+  apiKey?: string;
+  /** OAuth access token, e.g. from `ant auth print-credentials --access-token`; used when apiKey is absent. */
+  authToken?: string;
   model?: string;
   /** Defaults to https://api.anthropic.com; ANTHROPIC_BASE_URL in the CLI. */
   baseUrl?: string;
@@ -39,6 +44,8 @@ export function createAnthropicLLM(opts: AnthropicOptions): LLMAdapter {
   const baseUrl = (opts.baseUrl ?? "https://api.anthropic.com").replace(/\/+$/, "");
   const doFetch = opts.fetch ?? fetch;
   const price = PRICES[model];
+  if (!opts.apiKey && !opts.authToken) throw new Error("an Anthropic API key or OAuth access token is required");
+  const auth: Record<string, string> = opts.apiKey ? { "x-api-key": opts.apiKey } : { authorization: `Bearer ${opts.authToken}` };
 
   return {
     id: `anthropic:${model}`,
@@ -49,7 +56,7 @@ export function createAnthropicLLM(opts: AnthropicOptions): LLMAdapter {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            "x-api-key": opts.apiKey,
+            ...auth,
             "anthropic-version": ANTHROPIC_API_VERSION,
           },
           body: JSON.stringify({

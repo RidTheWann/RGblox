@@ -119,12 +119,29 @@ test("cli: enhance, style, dry run, confirmed generate and status against local 
   for (const f of written) assert.doesNotMatch(fs.readFileSync(path.join(project, f), "utf8"), /sk-(ant|oai)-test/, f);
 });
 
+test("cli: enhance signs in with ANTHROPIC_AUTH_TOKEN (OAuth) when no API key is set", async () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "rgblox-cli-"));
+  const r = await cli(["enhance", "--project", project, "--input", JSON.stringify({ request_id: "e-oauth", mode: "icon", prompt: "blue crystal" })], {
+    ANTHROPIC_AUTH_TOKEN: "oauth-access-test",
+    ANTHROPIC_BASE_URL: base,
+  });
+  assert.equal(r.code, 0, r.summary);
+  assert.equal(r.json.fallback, false);
+  const call = seen.at(-1)!;
+  assert.equal(call.path, "/v1/messages");
+  assert.equal(call.headers.authorization, "Bearer oauth-access-test");
+  assert.equal(call.headers["x-api-key"], undefined);
+  const written = (fs.readdirSync(project, { recursive: true }) as string[]).filter((f) => f.endsWith(".json"));
+  for (const f of written) assert.doesNotMatch(fs.readFileSync(path.join(project, f), "utf8"), /oauth-access-test/, f);
+});
+
 test("cli: errors are JSON on stdout with exit code 1", async () => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), "rgblox-cli-"));
   const bad = await cli(["generate", "--project", project, "--input", "{not json"]);
   assert.deepEqual([bad.code, bad.json.error.code], [1, "validation_error"]);
   const noKey = await cli(["enhance", "--project", project, "--input", "{}"]);
   assert.deepEqual([noKey.code, noKey.json.error.code], [1, "missing_api_key"]);
+  assert.match(noKey.json.error.message, /ant auth login/);
   const unknown = await cli(["frobnicate", "--project", project]);
   assert.deepEqual([unknown.code, unknown.json.error.code], [1, "validation_error"]);
   const help = await cli(["--help"]);

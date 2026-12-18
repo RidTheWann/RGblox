@@ -1,6 +1,7 @@
 # @rgblox/asset-pipeline
 
-An opt-in, local pipeline for game asset and UI images that uses your own Anthropic and OpenAI keys. It is not part
+An opt-in, local pipeline for game asset and UI images that uses your own Anthropic and OpenAI accounts (an API key,
+or for Claude an OAuth sign-in). It is not part
 of the RGblox plugin and is never bundled into it. See
 [ADR-056](../../docs/adr/ADR-056-asset-generation-backend.md) for the design and what is still unverified.
 
@@ -15,7 +16,9 @@ Run these from `packages/asset-pipeline`. `--project` defaults to the current di
 ```bash
 npm ci --ignore-scripts
 
-# 1. Optional: rewrite a prompt with Claude Haiku 5.5.
+# 1. Optional: rewrite a prompt with Claude Haiku 5.5. Use an API key, or sign in once with OAuth instead:
+#      ant auth login
+#      set -a; eval "$(ant auth print-credentials --env)"; set +a   # sets ANTHROPIC_AUTH_TOKEN
 ANTHROPIC_API_KEY=... node src/cli.ts enhance --project ~/my-game \
   --input '{"request_id":"e1","mode":"icon","prompt":"golden sword with blue gem"}'
 
@@ -42,12 +45,18 @@ node src/cli.ts status <job_id> --project ~/my-game
 
 | Variable | Needed for | Default |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | `enhance` | — |
+| `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` | `enhance` (the API key wins when both are set) | — |
 | `OPENAI_API_KEY` | `generate --confirm` | — |
 | `OPENAI_IMAGE_MODEL` | — | `gpt-image-2.5-sunburst` (or `gpt-image-2.5-flare`) |
 | `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL` | — | the providers' public endpoints |
 
-Keys are read from the environment only. They are never written to the project or printed.
+Keys and tokens are read from the environment only. They are never written to the project or printed.
+
+`ANTHROPIC_AUTH_TOKEN` is the OAuth access token of a Claude Console sign-in (`ant auth login`):
+- It is billed to that Console organization, like an API key. A claude.ai subscription, including the login Claude
+  Code itself uses, does not pay for API calls.
+- The token is short-lived and is not refreshed while it sits in the environment. Before a later session, run the
+  `eval` line again; `print-credentials` refreshes the token when needed.
 
 ## Files written to the project
 

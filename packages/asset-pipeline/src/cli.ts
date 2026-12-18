@@ -16,7 +16,7 @@ import { createStyle, getStyle, listStyles, reviseStyle } from "./styles.ts";
 
 const USAGE = `Usage: node src/cli.ts <command> [--project <dir>] [options]
 
-  enhance --input <json|@file|->                 rewrite a prompt (calls Claude; needs ANTHROPIC_API_KEY)
+  enhance --input <json|@file|->                 rewrite a prompt (calls Claude; needs ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN)
   generate --input <json|@file|->                dry run: plan, estimated USD and plan_hash; nothing is paid
   generate --input <...> --confirm <plan_hash>   run the approved plan (needs OPENAI_API_KEY)
   status <job_id>                                read a job
@@ -74,7 +74,18 @@ export async function run(argv: string[]): Promise<Out> {
 
   switch (cmd) {
     case "enhance": {
-      const llm = createAnthropicLLM({ apiKey: key("ANTHROPIC_API_KEY"), ...(process.env.ANTHROPIC_BASE_URL ? { baseUrl: process.env.ANTHROPIC_BASE_URL } : {}) });
+      const apiKey = process.env.ANTHROPIC_API_KEY;
+      const authToken = process.env.ANTHROPIC_AUTH_TOKEN;
+      if (!apiKey && !authToken) {
+        throw new PipelineError(
+          "missing_api_key",
+          'set ANTHROPIC_API_KEY, or sign in with `ant auth login` and run `set -a; eval "$(ant auth print-credentials --env)"; set +a` to set ANTHROPIC_AUTH_TOKEN',
+        );
+      }
+      const llm = createAnthropicLLM({
+        ...(apiKey ? { apiKey } : { authToken: authToken! }),
+        ...(process.env.ANTHROPIC_BASE_URL ? { baseUrl: process.env.ANTHROPIC_BASE_URL } : {}),
+      });
       const r = await runEnhance(paths, readInput(values.input), llm);
       const how = r.fallback ? `rule-only fallback (${r.fallback_reason})` : `${r.enhancer}, ${usd(r.cost_usd)}`;
       return { json: r, summary: `${r.replayed ? "Replayed: " : ""}enhanced (${r.branch} branch, ${how})`, code: 0 };

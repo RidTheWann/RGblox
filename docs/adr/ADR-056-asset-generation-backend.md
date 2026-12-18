@@ -57,9 +57,14 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 - CI runs the package's typecheck, audit and tests in their own job.
 
 **Keys (bring your own).**
-- `ANTHROPIC_API_KEY` is used only by `enhance`. `OPENAI_API_KEY` is used only by `generate --confirm`; the dry run
-  needs no key.
-- Keys are read from the environment only and are never written, logged or put in errors.
+- `enhance` takes `ANTHROPIC_API_KEY` or, without a key, `ANTHROPIC_AUTH_TOKEN`.
+  - The token is the OAuth access token of a Claude Console sign-in (`ant auth login`, then
+    `ant auth print-credentials --env`), sent as `Authorization: Bearer`.
+  - The API key wins when both are set, as in the SDKs.
+  - Either way the call is billed to the Console organization. A claude.ai subscription login, including Claude
+    Code's own, is not an API credential and is not used.
+- `OPENAI_API_KEY` is used only by `generate --confirm`; the dry run needs no key.
+- Keys and tokens are read from the environment only and are never written, logged or put in errors.
 - `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL` and `OPENAI_IMAGE_MODEL` are optional.
 
 **Local state** lives in `<project>/assets/images/`, as JSON with stable formatting so Git diffs stay readable:
@@ -147,7 +152,7 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 
 ## Evidence
 
-- `npm test` in `packages/asset-pipeline`: 59 tests.
+- `npm test` in `packages/asset-pipeline`: 61 tests.
   - Enhancer, router and cutout checks.
   - Both adapters' request shapes, errors and costs against a fake `fetch`.
   - Generation sizes for every rule, and image fitting (premultiplied area, nearest, crop).

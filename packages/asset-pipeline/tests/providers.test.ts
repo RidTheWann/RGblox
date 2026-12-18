@@ -52,6 +52,22 @@ test("anthropic: request shape (version header, no sampling parameters, thinking
   for (const k of ["temperature", "top_p", "top_k"]) assert.equal(k in body, false, k);
 });
 
+test("anthropic: an OAuth access token goes on Authorization: Bearer; an API key wins when both are given", async () => {
+  const ok = { content: [{ type: "text", text: "x" }], stop_reason: "end_turn" };
+  const calls: Call[] = [];
+  await createAnthropicLLM({ authToken: "oauth-token", fetch: fakeFetch(200, ok, calls) }).complete(req());
+  const headers = calls[0]!.init.headers as Record<string, string>;
+  assert.equal(headers.authorization, "Bearer oauth-token");
+  assert.equal("x-api-key" in headers, false);
+
+  await createAnthropicLLM({ apiKey: "sk-key", authToken: "oauth-token", fetch: fakeFetch(200, ok, calls) }).complete(req());
+  const both = calls[1]!.init.headers as Record<string, string>;
+  assert.equal(both["x-api-key"], "sk-key");
+  assert.equal("authorization" in both, false);
+
+  assert.throws(() => createAnthropicLLM({}), /API key or OAuth access token/);
+});
+
 test("anthropic: unknown model prices give a null cost, not a guess", async () => {
   const llm = createAnthropicLLM({
     apiKey: "k",
