@@ -145,6 +145,12 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
     let col = mix(hex("#3f2614"), hex("#7a5130"), clamp01(0.25 + streak * 0.55 + ring * 0.25));
+    // Fine, sharp grain lines along the fibres (the streaks alone read as a blur), and a per-plank shift in hue as
+    // well as value, so neighbouring planks read as separate boards.
+    const across = dot(p, norm([g[2] + 0.13, 0.91, -g[0] + 0.07]));
+    const lines = Math.pow(0.5 + 0.5 * Math.sin(across * 95 + streak * 14 + c.seed * 40), 10);
+    col = shade(col, 1 - lines * 0.28);
+    col = mix(col, c.seed > 0.5 ? hex("#6e3f22") : hex("#5f4a2c"), 0.12 * Math.abs(c.seed - 0.5) * 2);
     col = shade(col, 0.86 + c.seed * 0.26);
     const grime = smoothstep(0.55, 0.8, fbm(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2, 3, 23)) * 0.35 + smoothstep(0.9, 0.15, p[1]) * 0.15;
     col = shade(col, 1 - grime * 0.45);
@@ -158,7 +164,9 @@ function chestMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
   if (c.mat === "iron" || c.mat === "rivet") {
     const n1 = fbm(p[0] * 7, p[1] * 7, p[2] * 7, 4, 41);
     const dent = fbm(p[0] * 16, p[1] * 16, p[2] * 16, 3, 43);
-    const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
+    // Rust gathers round rivet heads and along the strap edges (where water sits), not in the middle of a strap.
+    const nearEdge = 1 - smoothstep(0.025, 0.09, c.edge);
+    const rust = smoothstep(0.5, 0.7, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (c.mat === "rivet" ? 0.6 : 0.25 + 0.75 * nearEdge) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
     // Blackened iron: a dark oxide skin (not metal in PBR terms) worn through to bright bare metal on edges and
     // rivet heads; a dark metallic albedo would render black and dull (map-metal-albedo, ADR-039).
@@ -212,13 +220,14 @@ function buildChest(): PartDef[] {
   }
   // Corner posts.
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) wood(xf([sx * (hw - 0.13), 1.25, sz * (hd - 0.13)]), [0.15, 0.95, 0.15], [0, 1, 0], 0.5 + sx * 0.1 + sz * 0.05);
-  // Iron straps over front, back and under the floor at x = +-1.2.
+  // Iron straps over front, back and under the floor at x = +-1.2: one band, down the wall, over the floor's edge
+  // and under it (the under strap is a hair narrower and ends inside the wall straps, so no face is shared).
   for (const x of [-1.2, 1.2]) {
     for (const sz of [-1, 1]) {
-      iron(body, xf([x, 1.25, sz * (hd + 0.035)]), [0.16, 0.97, 0.035]);
+      iron(body, xf([x, 1.16, sz * (hd + 0.035)]), [0.16, 1.06, 0.035]);
       for (let k = 0; k < 5; k++) rivet(body, [x, 0.5 + k * 0.42, sz * (hd + 0.07)], [sz < 0 ? -90 : 90, 0, 0]);
     }
-    iron(body, xf([x, 0.12, 0]), [0.16, 0.03, hd + 0.05]);
+    iron(body, xf([x, 0.125, 0]), [0.15, 0.03, hd + 0.02]);
   }
   // Rim bands at the top and bottom of the body.
   for (const [y, hh] of [[2.1, 0.09], [0.47, 0.08]] as Array<[number, number]>) {
@@ -249,7 +258,8 @@ function buildChest(): PartDef[] {
   for (const sx of [-1, 1]) {
     iron(body, xf([sx * (hw + 0.07), 1.55, 0]), [0.03, 0.12, 0.26]);
     for (const z of [-0.18, 0.18]) rivet(body, [sx * (hw + 0.1), 1.55, z], [0, 0, sx < 0 ? 90 : -90]);
-    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [90, 0, 0]), 0.24, 0.045, 18, 8, "iron");
+    // The ring hangs at rest flat against the end wall (in its plane), from the plate.
+    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [0, 0, 90]), 0.24, 0.045, 18, 8, "iron");
   }
 
   // Lid: origin at the hinge line (back top edge), closed position.
@@ -289,7 +299,36 @@ function buildChest(): PartDef[] {
     return acc + p[0] * q[1] - q[0] * p[1];
   }, 0);
   if (area < 0) profile.reverse();
-  for (const sx of [-1, 1]) prismMesh(lid, xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]), profile, 0.1, "wood", { grain: [0, 0, 1], seed: 0.4 + sx * 0.1 });
+  // Each cap is four upright planks (grain vertical) with a 0.024 groove between them, framed by an iron band along
+  // its arched edge and a strip along the lid seam, like every other edge of the chest.
+  const rCap = R - 0.02, capY = (u: number): number => cy + Math.sqrt(rCap * rCap - (u + cz) * (u + cz));
+  const uEnd = D + 0.04;
+  for (const sx of [-1, 1]) {
+    const capAt = xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]);
+    for (let k = 0; k < 4; k++) {
+      const u0 = (k * uEnd) / 4 + (k ? 0.012 : 0), u1 = ((k + 1) * uEnd) / 4 - (k < 3 ? 0.012 : 0);
+      const arc: V2[] = Array.from({ length: 5 }, (_, i) => {
+        const u = u1 + ((u0 - u1) * i) / 4;
+        return [u, capY(u)] as V2;
+      });
+      prismMesh(lid, capAt, ccw([[u0, 0.012], [u1, 0.012], ...arc]), 0.1, "wood", { grain: [0, 1, 0], seed: hashInt(k, sx + 41) });
+    }
+    // The iron frame sits 0.006 into the cap's outer face (x = +-hw), so no face lies on it.
+    const frameAt = xf([sx * (hw + 0.006), 0, 0], [0, 90, 0]);
+    const band: V2[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = amax - (i / steps) * 2 * amax;
+      const p = arcAt(a, rCap + 0.005);
+      band.push([-p[2], p[1]]);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = amax - (i / steps) * 2 * amax;
+      const p = arcAt(a, rCap - 0.075);
+      band.push([-p[2], p[1]]);
+    }
+    prismMesh(lid, frameAt, ccw(band), 0.012, "iron");
+    chamferBox(lid, xf([sx * (hw + 0.006), 0.07, -uEnd / 2]), [0.012, 0.05, uEnd / 2 - 0.02], 0.008, "iron");
+  }
   // Lid front band, hasp and back hinges.
   lidIron(xf([0, 0.12, -D - 0.045]), [hw + 0.02, 0.09, 0.025]);
   for (const x of [-1.75, -0.6, 0.6, 1.75]) domeMesh(lid, xf([x, 0.12, -D - 0.07], [-90, 0, 0]), 0.052, 0.04, 10, 3, "rivet");
@@ -352,7 +391,7 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     const b = blockSample(u, v, BRICK, COURSE, 1, 0.07, ["#5f5a53", "#7b7268"], 101);
     const damp = smoothstep(1.6, 0, v) * (0.6 + 0.4 * tfbm(u, v, 1.5, 3, 107));
     const moss = smoothstep(0.62, 0.78, tfbm(u, v, 2.2, 4, 109)) * smoothstep(2.5, 0.2, v);
-    let col = b.mortar ? hex("#2f2c29") : b.col;
+    let col = b.mortar ? hex("#433e38") : b.col;
     col = shade(col, 1 - damp * 0.35);
     col = mix(col, hex("#3d4a2a"), moss * 0.7);
     return S(col, b.mortar ? 0.96 : lerp(b.rough, 0.7, damp), 0, b.h + moss * 0.004);
@@ -364,7 +403,7 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     return S(col, b.mortar ? 0.97 : b.rough - wear * 0.25, 0, b.h - (b.mortar ? 0 : (b.id - 0.5) * 0.006));
   }
   if (row === "cutstone") {
-    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#6e6962", "#8a8279"], 301);
+    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#5d5851", "#7a736a"], 301);
     return S(b.mortar ? hex("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
   }
   if (row === "steps") {
@@ -378,7 +417,8 @@ function dungeonPattern(row: string, u: number, v: number): SurfaceSample {
     const fine = tfbm(u, v, 14, 3, 607);
     const pit = smoothstep(0.7, 0.85, tfbm(u, v, 9, 2, 611));
     const tone = tfbm(u, v, 0.6, 2, 613);
-    const col = shade(mix(hex("#615b53"), hex("#857c71"), clamp01(tone * 0.8 + n * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
+    // Weathered grey-brown, its tone varying block to block (the low-frequency `tone` spans a block), never beige.
+    const col = shade(mix(hex("#4f4b46"), hex("#78716a"), clamp01(tone * 1.1 + n * 0.35 - 0.2)), (0.88 + fine * 0.22) * (1 - pit * 0.35));
     return S(col, 0.78 + fine * 0.15 + pit * 0.05, 0, (n - 0.5) * 0.012 + (fine - 0.5) * 0.004 - pit * 0.006);
   }
   // column: u runs up the shaft; drums every 2 studs, vertical streaks.
@@ -395,7 +435,9 @@ const ROWS_CUT = { side: "cutstone", top: "cutstone" };
 const ROWS_BLOCK = { side: "blockface", top: "blockface" };
 
 /** Protruding bricks on one face of a wall run (local x along the run, the face at z = zFace, outward `dir`). */
-function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: number, zFace: number, dir: number): void {
+function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: number, zFace: number, dir: number, flush: [boolean, boolean] = [false, false]): void {
+  // `flush` ends sit on a module edge: a brick cut there runs to the edge with no joint, so its half and the next
+  // module's half read as one brick and the running bond carries on across the seam (no straight joint up the wall).
   const gap = 0.07, depth = 0.1, embed = 0.035;
   for (let c = Math.floor(y0 / COURSE); c * COURSE < y1 - 1e-6; c++) {
     const cy0 = Math.max(y0, c * COURSE), cy1 = Math.min(y1, (c + 1) * COURSE);
@@ -404,8 +446,10 @@ function bricksOnFace(m: Mesh, at: Xf, x0: number, x1: number, y0: number, y1: n
     for (let b = Math.floor((x0 + off) / BRICK) - 1; b * BRICK - off < x1; b++) {
       const bx0 = Math.max(x0, b * BRICK - off), bx1 = Math.min(x1, (b + 1) * BRICK - off);
       if (bx1 - bx0 < 0.3) continue;
-      const half: V3 = [(bx1 - bx0 - gap) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
-      const centre: V3 = [(bx0 + bx1) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
+      const l = bx0 + (flush[0] && bx0 === x0 && b * BRICK - off < x0 ? 0.002 : gap / 2);
+      const r = bx1 - (flush[1] && bx1 === x1 && (b + 1) * BRICK - off > x1 ? 0.002 : gap / 2);
+      const half: V3 = [(r - l) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
+      const centre: V3 = [(l + r) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
       chamferBox(m, compose(at, centre), half, 0.022, "stone", { rows: ROWS_BLOCK, seed: hashInt(b, c, dir + 2) });
     }
   }
@@ -430,7 +474,8 @@ function wallRun(m: Mesh, at: Xf, length: number, opts: { bricksFrom?: number; b
   chamferBox(m, compose(at, [length / 2, H / 2 - 0.09, 0]), [length / 2 - 0.02, H / 2 - 0.11, 0.45], 0.0, "stone", { rows: ROWS_WALL, seed: 0.2 });
   chamferBox(m, compose(at, [length / 2, 0.35, 0]), [length / 2 - 0.001, 0.35, 0.62], 0.05, "stone", { rows: ROWS_CUT, seed: 0.35 });
   chamferBox(m, compose(at, [length / 2, H - 0.3, 0]), [length / 2 - 0.002, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
-  for (const dir of [-1, 1]) bricksOnFace(m, at, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
+  const from = opts.bricksFrom ?? 0, to = opts.bricksTo ?? length;
+  for (const dir of [-1, 1]) bricksOnFace(m, at, from, to, 0.7, H - 0.6, dir * 0.45, dir, [from === 0, to === length]);
 }
 
 function voussoirs(m: Mesh, cx: number, cy: number, r0: number, r1: number, n: number): void {
@@ -456,7 +501,15 @@ function buildDungeonKit(): PartDef[] {
   wallRun(corner, xf([0.5, 0, 0]), 3.5);
   // The second run starts past the first's plinth (half depth 0.62) so their plinths never overlap in one plane.
   wallRun(corner, xf([0, 0, 4], [0, 90, 0]), 3.37);
-  chamferBox(corner, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  // The corner: a plinth block and a cap block like the runs', and between them quoins two courses high that
+  // alternate along one run and then the other, in the bricks' dressed stone, so the corner ties into both walls.
+  chamferBox(corner, xf([0, 0.39, 0]), [0.8, 0.35, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  chamferBox(corner, xf([0, 7.8, 0]), [0.8, 0.39, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.72 });
+  for (let k = 0; k < 5; k++) {
+    const y0 = 0.7 + k * 2 * COURSE, y1 = y0 + 2 * COURSE;
+    const along = k % 2 ? 1.15 : 0.82, across = k % 2 ? 0.82 : 1.15;
+    chamferBox(corner, xf([(along - 0.82) / 2, (y0 + y1) / 2, (across - 0.82) / 2]), [(along + 0.82) / 2, (y1 - y0) / 2 - 0.028, (across + 0.82) / 2], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(k, 71) });
+  }
   kit("wall-corner", corner, [4, 4], "PreciseConvexDecomposition");
   // Floor: a slab with four raised flagstones, top at y = 0.
   const floor = newMesh("DungeonFloor");
@@ -467,7 +520,7 @@ function buildDungeonKit(): PartDef[] {
   const pillar = newMesh("DungeonPillar");
   chamferBox(pillar, xf([0, 0.3, 0]), [0.95, 0.3, 0.95], 0.06, "stone", { rows: ROWS_CUT, seed: 0.3 });
   chamferBox(pillar, xf([0, 0.75, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.4 });
-  const oct: V2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * Math.PI * 2) * 0.62, Math.sin(((i + 0.5) / 8) * Math.PI * 2) * 0.62] as V2);
+  const oct: V2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * Math.PI * 2) * 0.72, Math.sin(((i + 0.5) / 8) * Math.PI * 2) * 0.72] as V2);
   prismMesh(pillar, xf([0, 4.1, 0], [-90, 0, 0]), oct, 3.2, "stone", { rows: { side: "column", top: "cutstone", upright: true }, seed: 0.5 });
   for (const y of [2.6, 5.6]) prismMesh(pillar, xf([0, y, 0], [-90, 0, 0]), oct.map((p) => [p[0] * 1.09, p[1] * 1.09] as V2), 0.08, "stone", { rows: { side: "cutstone", top: "cutstone" }, seed: y / 10 });
   chamferBox(pillar, xf([0, 7.45, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.6 });
@@ -499,6 +552,8 @@ function buildDungeonKit(): PartDef[] {
   chamferBox(door, xf([4, 7.42, 0]), [2.04, 0.32, 0.44], 0.0, "stone", { rows: ROWS_WALL, seed: 0.22 });
   chamferBox(door, xf([4, 7.7, 0]), [2.0, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.58 });
   chamferBox(door, xf([4, 6.85, 0]), [2.3, 0.45, 0.62], 0.07, "stone", { rows: ROWS_CUT, seed: 0.66 });
+  // A keystone dropped 0.1 below the lintel and standing proud of it, so the opening has a strong centre.
+  chamferBox(door, xf([4, 6.88, 0]), [0.34, 0.58, 0.7], 0.06, "stone", { rows: ROWS_BLOCK, seed: 0.67 });
   for (let i = 0; i < 6; i++) {
     const w = i % 2 ? 0.32 : 0.48;
     for (const [x, s] of [[2, 1], [6, -1]] as V2[]) chamferBox(door, xf([x - s * w, 1.175 + i * 0.95, 0]), [w, 0.45, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, x) });
@@ -540,7 +595,8 @@ function dungeonLayout(): { name: string; streamingMode: "Atomic"; nodes: Layout
   n("Pillar_2", "pillar", [12, 0, 4], 0, { ...torch, shadows: false });
   n("Pillar_3", "pillar", [4, 0, 12], 0, { ...torch, shadows: false });
   n("Pillar_4", "pillar", [12, 0, 12], 0, { ...torch, shadows: true });
-  n("Stairs", "stairs", [8, 0, 4]);
+  // Centred between the pillar rows (x 6..10), clear of the pillars' bases.
+  n("Stairs", "stairs", [6, 0, 4]);
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
 
