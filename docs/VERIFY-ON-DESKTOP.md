@@ -477,9 +477,12 @@ format (`.model.json` or Luau builder) used.
    rust look as in `docs/evidence/2026-12-09-hifi-treasure-chest.png`; the normal map's relief is lit from the same
    side as the scene (a flipped green channel would invert the plank grooves).
 4. Same for `wolf` (body and head) beside an R15 avatar. Expected: paws on the ground at the pivot, roughly knee to
-   hip height on the avatar, head joined to the body without a gap.
+   hip height on the avatar, head joined to the body without a gap. The wolf is low-poly (ADR-057): its facets stay
+   crisp, with no smoothing across them; the grey saddle and cream belly read; and the mane, cheek and tail shards
+   show in silhouette.
 5. Same for `dungeon-kit` (seven parts) and its room (`mesh_asset="dungeon-kit"`). Expected: 31 pieces meet on the
-   4-stud grid with no gaps or overlaps, the four torches light the room. Create the suggested `MaterialVariant` from
+   4-stud grid with no gaps or overlaps, the four torches light the room, and the stairs climb away from the south
+   arch. Create the suggested `MaterialVariant` from
    `tile-*.png` in MaterialService and check that its `StudsPerTile` matches the bricks.
 6. `world_build mode="lighting"` with `lookdev-stage`, then `cinematic-day`, then `moody-night`. Expected: lookdev is
    neutral and bright enough to judge the maps; cinematic-day has a warm key and cool fill; moody-night is dark blue

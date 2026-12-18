@@ -286,6 +286,10 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
 - [x] `art-director` agent (read-only, rubric, PASS / REVISE / REJECT); replaced by the critics and judge of Phase 22
 - [x] Blender lookdev review scripts; Blender end-to-end mesh-pipeline test runs where Blender is installed
 - [ ] Studio look of the reworked wolf, chest metal, templates and VFX presets (VERIFY steps 14 and 25)
+- [x] 3D rework after critic round 3 and the owner's wolf reference (ADR-057): low-poly faceted wolf, chest and
+  dungeon fixes, curved cradle claws, bevelled Aetherfang blade, emissive bake in `mesh-pipeline`; all nine assets
+  grade A, Blender renders looked at
+- [ ] Studio look of the ADR-057 rework, the low-poly wolf above all (VERIFY steps 4 and 5)
 - [x] AETHERFORGE Batch B: `sword-sweep`, `blade-hit` on the blade, `weapon-trail:aether`, `ultimate-impact` and the
   `dome` mesh, grade A, external rubric reviews PASS (ADR-052, `tests/af-vfx.test.ts`)
 - [ ] AETHERFORGE Batch B checked in Studio (VERIFY steps 14.22 to 14.24)

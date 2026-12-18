@@ -15306,8 +15306,8 @@ var $ZodXor = /* @__PURE__ */ $constructor("$ZodXor", (inst, def) => {
     });
   };
 });
-function getDiscriminatedOption(union3, value) {
-  const internals = union3._zod;
+function getDiscriminatedOption(union2, value) {
+  const internals = union2._zod;
   let map2 = internals.bag.optionsMap;
   if (!map2) {
     map2 = discriminatorMap(internals.def);
@@ -27349,12 +27349,12 @@ function foldIntersection(json2) {
   if (!unions.length) {
     folded = foldObjects(allOf);
   } else {
-    const union3 = unions[0];
-    const keyword = UNION_KEYS.find((k) => Array.isArray(union3[k]));
-    if (Object.keys(union3).length !== 1)
+    const union2 = unions[0];
+    const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
+    if (Object.keys(union2).length !== 1)
       return;
-    const rest = allOf.filter((m) => m !== union3);
-    const branches = union3[keyword].map((branch) => foldObjects([...rest, branch]));
+    const rest = allOf.filter((m) => m !== union2);
+    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -44592,101 +44592,99 @@ function prismMesh(m, at2, poly2, hz2, mat, opts = {}) {
     flatPoly(m, [back[i], back[j], front[j], front[i]], prim);
   }
 }
-function sdfMesh(m, s, cell, matOf, opts = {}) {
-  const pad = 2 * cell;
-  const lo = [s.lo[0] - pad, s.lo[1] - pad, s.lo[2] - pad];
-  const nx = Math.ceil((s.hi[0] + pad - lo[0]) / cell), ny = Math.ceil((s.hi[1] + pad - lo[1]) / cell), nz = Math.ceil((s.hi[2] + pad - lo[2]) / cell);
-  const gi = (i, j, k) => (k * (ny + 1) + j) * (nx + 1) + i;
-  const d = new Float64Array((nx + 1) * (ny + 1) * (nz + 1));
-  for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) d[gi(i, j, k)] = s.d(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell);
-  const grad = (p) => {
-    const e = cell * 0.25;
-    return norm([s.d(p[0] + e, p[1], p[2]) - s.d(p[0] - e, p[1], p[2]), s.d(p[0], p[1] + e, p[2]) - s.d(p[0], p[1] - e, p[2]), s.d(p[0], p[1], p[2] + e) - s.d(p[0], p[1], p[2] - e)]);
+function bevelSlab(m, at2, outer, inner, hz2, edgeHz, mat, bevelMat, opts = {}) {
+  const n2 = outer.length;
+  if (inner.length !== n2) throw new Error("bevelSlab: outlines differ in length");
+  const segDist = (poly2, x, y) => {
+    let best = Infinity;
+    for (let i = 0; i < poly2.length; i++) {
+      const a = poly2[i], b = poly2[(i + 1) % poly2.length];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = clamp012(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
+      best = Math.min(best, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
+    }
+    return best;
   };
-  const ci = (i, j, k) => (k * ny + j) * nx + i;
-  const cellVert = new Int32Array(nx * ny * nz).fill(-1);
-  const corners = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
-  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  const base = m.pos.length;
-  const cellPos = [];
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const v = corners.map((c) => d[gi(i + c[0], j + c[1], k + c[2])]);
-    let neg = 0;
-    for (const x of v) if (x < 0) neg++;
-    if (neg === 0 || neg === 8) continue;
-    let sum = [0, 0, 0], cnt = 0;
-    for (const [a, b] of edges) {
-      const va = v[a], vb = v[b];
-      if (va < 0 === vb < 0) continue;
-      const t = va / (va - vb);
-      const ca = corners[a], cb = corners[b];
-      sum = add(sum, [ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t]);
-      cnt++;
-    }
-    let p = [lo[0] + (i + sum[0] / cnt) * cell, lo[1] + (j + sum[1] / cnt) * cell, lo[2] + (k + sum[2] / cnt) * cell];
-    for (let it = 0; it < 2; it++) {
-      const g = grad(p);
-      const dist = s.d(p[0], p[1], p[2]);
-      const step = Math.max(-cell * 0.5, Math.min(cell * 0.5, dist));
-      p = sub2(p, mul2(g, step));
-    }
-    cellVert[ci(i, j, k)] = base + cellPos.length;
-    cellPos.push(p);
+  const edge = (p) => {
+    const l = xfInv(at2, p);
+    return Math.min(segDist(inner, l[0], l[1]), segDist(outer, l[0], l[1]));
+  };
+  const grain = norm(matVec(at2.r, [0, 1, 0]));
+  const seed = opts.seed !== void 0 ? { seed: opts.seed } : {};
+  const face = addPrim(m, { mat, edge, grain, ...seed });
+  const bevel = addPrim(m, { mat: bevelMat, edge, grain, ...seed });
+  const P = (p, z2) => xfApply(at2, [p[0], p[1], z2]);
+  const nf = norm(matVec(at2.r, [0, 0, 1])), nb = mul2(nf, -1);
+  const fi = inner.map((p) => vert(m, P(p, hz2), nf));
+  const bi = inner.map((p) => vert(m, P(p, -hz2), nb));
+  for (const [a, b, c] of earClip(inner)) {
+    tri(m, fi[a], fi[b], fi[c], face);
+    tri(m, bi[a], bi[c], bi[b], face);
   }
-  for (const p of cellPos) vert(m, p, grad(p));
-  const primOf = /* @__PURE__ */ new Map();
-  const primFor = (p) => {
-    const name = matOf(s.m(p[0], p[1], p[2]));
-    let id = primOf.get(name);
-    if (id === void 0) {
-      id = addPrim(m, { mat: name, edge: () => 1, grain: [0, 0, 1], seed: primOf.size / 7 });
-      primOf.set(name, id);
-    }
-    return id;
-  };
-  const quad = (a, b, c, dd) => {
-    if (a < 0 || b < 0 || c < 0 || dd < 0) return;
-    const pa = m.pos[a], pb = m.pos[b], pc = m.pos[c], pd = m.pos[dd];
-    const split = len(sub2(pa, pc)) <= len(sub2(pb, pd));
-    const t1 = split ? [a, b, c] : [a, b, dd];
-    const t2 = split ? [a, c, dd] : [b, c, dd];
-    for (const t of [t1, t2]) {
-      const p0 = m.pos[t[0]], p1 = m.pos[t[1]], p2 = m.pos[t[2]];
-      if (len(cross2(sub2(p1, p0), sub2(p2, p0))) < 1e-10) continue;
-      tri(m, t[0], t[1], t[2], primFor(mul2(add(add(p0, p1), p2), 1 / 3)));
-    }
-  };
-  const cv = (i, j, k) => i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : cellVert[ci(i, j, k)];
-  for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
-    const d0 = d[gi(i, j, k)];
-    if (i < nx) {
-      const d1 = d[gi(i + 1, j, k)];
-      if (d0 < 0 !== d1 < 0) {
-        const q = [cv(i, j - 1, k - 1), cv(i, j, k - 1), cv(i, j, k), cv(i, j - 1, k)];
-        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
-        else quad(q[3], q[2], q[1], q[0]);
+  for (let i = 0; i < n2; i++) {
+    const j = (i + 1) % n2;
+    for (const s of [1, -1]) {
+      const oi = P(outer[i], s * edgeHz), oj = P(outer[j], s * edgeHz), ii = P(inner[i], s * hz2), ij = P(inner[j], s * hz2);
+      if (s > 0) {
+        flatPoly(m, [oi, oj, ij], bevel);
+        flatPoly(m, [oi, ij, ii], bevel);
+      } else {
+        flatPoly(m, [oj, oi, ii], bevel);
+        flatPoly(m, [oj, ii, ij], bevel);
       }
     }
-    if (j < ny) {
-      const d1 = d[gi(i, j + 1, k)];
-      if (d0 < 0 !== d1 < 0) {
-        const q = [cv(i - 1, j, k - 1), cv(i - 1, j, k), cv(i, j, k), cv(i, j, k - 1)];
-        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
-        else quad(q[3], q[2], q[1], q[0]);
-      }
+    flatPoly(m, [P(outer[i], -edgeHz), P(outer[j], -edgeHz), P(outer[j], edgeHz), P(outer[i], edgeHz)], bevel);
+  }
+}
+function tubeMesh(m, spine, radii, sides, side, mat, opts = {}) {
+  const [sa, sb] = opts.stretch ?? [1, 1];
+  const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(sub2(spine[spine.length - 1], spine[0])), ...opts.seed !== void 0 ? { seed: opts.seed } : {} });
+  const rings = [];
+  spine.forEach((p, i) => {
+    const T = norm(sub2(spine[Math.min(i + 1, spine.length - 1)], spine[Math.max(i - 1, 0)]));
+    const A = norm(sub2(side, mul2(T, dot(side, T))));
+    const B = cross2(T, A);
+    const r = radii[i];
+    if (r === 0) {
+      rings.push([vert(m, p, T)]);
+      return;
     }
-    if (k < nz) {
-      const d1 = d[gi(i, j, k + 1)];
-      if (d0 < 0 !== d1 < 0) {
-        const q = [cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k)];
-        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
-        else quad(q[3], q[2], q[1], q[0]);
+    rings.push(Array.from({ length: sides }, (_, k) => {
+      const a = k / sides * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const ra = (typeof r === "number" ? r : r[0]) * sa, rb = (typeof r === "number" ? r : r[1]) * sb;
+      return vert(m, add(p, add(mul2(A, c * ra), mul2(B, s * rb))), norm(add(mul2(A, c / ra), mul2(B, s / rb))));
+    }));
+  });
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const a = rings[i], b = rings[i + 1];
+    for (let k = 0; k < sides; k++) {
+      const k2 = (k + 1) % sides;
+      if (b.length === 1) tri(m, a[k], a[k2], b[0], prim);
+      else {
+        tri(m, a[k], a[k2], b[k2], prim);
+        tri(m, a[k], b[k2], b[k], prim);
       }
     }
   }
-  if (opts.grainOf) {
-    for (const p of m.prims) p.grain = [0, 0, 1];
-  }
+  const cap = rings[0].map((id) => m.pos[id]);
+  flatPoly(m, [...cap].reverse(), prim);
+}
+function flatShade(m) {
+  const pos2 = [], nrm = [];
+  m.tris = m.tris.map((t) => {
+    const n2 = faceNormal(m, t);
+    const base = pos2.length;
+    for (const vi of t) {
+      pos2.push(m.pos[vi]);
+      nrm.push(n2);
+    }
+    return [base, base + 1, base + 2];
+  });
+  m.pos = pos2;
+  m.nrm = nrm;
+  m.uv = [];
+  m.tan = [];
 }
 function transformMesh(m, at2) {
   m.pos = m.pos.map((p) => xfApply(at2, p));
@@ -45737,143 +45735,6 @@ function renderContactSheet(instances, tex, cell = 512) {
   return encodePng(W2, W2, img);
 }
 
-// src/core/sdf3.ts
-var NONE2 = () => 0;
-function solid(d, lo, hi, m = NONE2) {
-  return { d, m, lo, hi };
-}
-function gap2(s, x, y, z2) {
-  const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
-  const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
-  const dz = Math.max(s.lo[2] - z2, 0, z2 - s.hi[2]);
-  return dx * dx + dy * dy + dz * dz;
-}
-var beyond = (g2, limit) => g2 > 0 && (limit <= 0 || g2 >= limit * limit);
-var box3 = (lo, hi, grow2 = 0) => [
-  [lo[0] - grow2, lo[1] - grow2, lo[2] - grow2],
-  [hi[0] + grow2, hi[1] + grow2, hi[2] + grow2]
-];
-function smin(a, b, k) {
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.min(a, b) - h * h * k / 4;
-}
-function sphere(r) {
-  return solid((x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r, [-r, -r, -r], [r, r, r]);
-}
-function ellipsoid(rx, ry, rz) {
-  const m = Math.min(rx, ry, rz);
-  return solid(
-    (x, y, z2) => {
-      const ax = x / rx;
-      const ay = y / ry;
-      const az = z2 / rz;
-      const k0 = Math.sqrt(ax * ax + ay * ay + az * az);
-      const bx = ax / rx;
-      const by = ay / ry;
-      const bz = az / rz;
-      const k1 = Math.sqrt(bx * bx + by * by + bz * bz);
-      return k1 > 0 ? k0 * (k0 - 1) / k1 : -m;
-    },
-    [-rx, -ry, -rz],
-    [rx, ry, rz]
-  );
-}
-function custom2(d, lo, hi) {
-  return solid(d, lo, hi);
-}
-function union2(...parts) {
-  if (parts.length === 1) return parts[0];
-  const n2 = parts.length;
-  const nearest = (x, y, z2) => {
-    let best = Infinity;
-    let k = 0;
-    for (let i = 0; i < n2; i++) {
-      const p = parts[i];
-      if (beyond(gap2(p, x, y, z2), best)) continue;
-      const v = p.d(x, y, z2);
-      if (v < best) {
-        best = v;
-        k = i;
-      }
-    }
-    return k;
-  };
-  return solid(
-    (x, y, z2) => {
-      let best = Infinity;
-      for (let i = 0; i < n2; i++) {
-        const p = parts[i];
-        if (beyond(gap2(p, x, y, z2), best)) continue;
-        const v = p.d(x, y, z2);
-        if (v < best) best = v;
-      }
-      return best;
-    },
-    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
-    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
-    (x, y, z2) => parts[nearest(x, y, z2)].m(x, y, z2)
-  );
-}
-function blend(k, ...parts) {
-  const n2 = parts.length;
-  const [lo, hi] = box3(
-    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
-    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
-    k / 4
-  );
-  return solid(
-    (x, y, z2) => {
-      let best = Infinity;
-      for (let i = 0; i < n2; i++) {
-        const p = parts[i];
-        if (beyond(gap2(p, x, y, z2), best + k)) continue;
-        const v = p.d(x, y, z2);
-        best = best === Infinity ? v : smin(best, v, k);
-      }
-      return best;
-    },
-    lo,
-    hi,
-    (x, y, z2) => {
-      let best = Infinity;
-      let k2 = 0;
-      for (let i = 0; i < n2; i++) {
-        const p = parts[i];
-        if (beyond(gap2(p, x, y, z2), best)) continue;
-        const v = p.d(x, y, z2);
-        if (v < best) {
-          best = v;
-          k2 = i;
-        }
-      }
-      return parts[k2].m(x, y, z2);
-    }
-  );
-}
-function inter(a, b) {
-  return solid(
-    (x, y, z2) => Math.max(a.d(x, y, z2), b.d(x, y, z2)),
-    [Math.max(a.lo[0], b.lo[0]), Math.max(a.lo[1], b.lo[1]), Math.max(a.lo[2], b.lo[2])],
-    [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1]), Math.min(a.hi[2], b.hi[2])],
-    (x, y, z2) => a.m(x, y, z2)
-  );
-}
-function paint(s, mat) {
-  return solid(s.d, s.lo, s.hi, () => mat);
-}
-function zones(s, mat) {
-  return solid(s.d, s.lo, s.hi, mat);
-}
-function move(s, t) {
-  const [tx, ty, tz] = t;
-  return solid(
-    (x, y, z2) => s.d(x - tx, y - ty, z2 - tz),
-    [s.lo[0] + tx, s.lo[1] + ty, s.lo[2] + tz],
-    [s.hi[0] + tx, s.hi[1] + ty, s.hi[2] + tz],
-    (x, y, z2) => s.m(x - tx, y - ty, z2 - tz)
-  );
-}
-
 // src/core/af-materials.ts
 var AF_MATERIAL_IDS = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12"];
 var AF_MATERIALS = {
@@ -46143,6 +46004,10 @@ function chestMaterial(c) {
     const ring = 0.5 + 0.5 * Math.sin(dot(p, norm([g[2] + 0.31, 0.57, -g[0] + 0.2])) * 34 + streak * 7);
     const fine = fbm(q[0] * 4, q[1] * 4, q[2] * 4, 2, 17);
     let col = mix2(hex4("#3f2614"), hex4("#7a5130"), clamp012(0.25 + streak * 0.55 + ring * 0.25));
+    const across = dot(p, norm([g[2] + 0.13, 0.91, -g[0] + 0.07]));
+    const lines = Math.pow(0.5 + 0.5 * Math.sin(across * 95 + streak * 14 + c.seed * 40), 10);
+    col = shade2(col, 1 - lines * 0.28);
+    col = mix2(col, c.seed > 0.5 ? hex4("#6e3f22") : hex4("#5f4a2c"), 0.12 * Math.abs(c.seed - 0.5) * 2);
     col = shade2(col, 0.86 + c.seed * 0.26);
     const grime = smoothstep(0.55, 0.8, fbm(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2, 3, 23)) * 0.35 + smoothstep(0.9, 0.15, p[1]) * 0.15;
     col = shade2(col, 1 - grime * 0.45);
@@ -46156,7 +46021,8 @@ function chestMaterial(c) {
   if (c.mat === "iron" || c.mat === "rivet") {
     const n1 = fbm(p[0] * 7, p[1] * 7, p[2] * 7, 4, 41);
     const dent = fbm(p[0] * 16, p[1] * 16, p[2] * 16, 3, 43);
-    const rust = smoothstep(0.52, 0.72, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (1 - wearEdge * 0.8);
+    const nearEdge = 1 - smoothstep(0.025, 0.09, c.edge);
+    const rust = smoothstep(0.5, 0.7, fbm(p[0] * 3.1 + c.seed * 5, p[1] * 3.1, p[2] * 3.1, 4, 47)) * (c.mat === "rivet" ? 0.6 : 0.25 + 0.75 * nearEdge) * (1 - wearEdge * 0.8);
     const polish = c.mat === "rivet" ? 0.55 + wearEdge * 0.45 : wearEdge * (0.5 + 0.5 * dent);
     const bare = smoothstep(0.12, 0.55, polish) * (1 - rust);
     let col = mix2(hex4("#2b2d30"), hex4("#45474b"), n1);
@@ -46203,10 +46069,10 @@ function buildChest() {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) wood(xf([sx * (hw - 0.13), 1.25, sz * (hd - 0.13)]), [0.15, 0.95, 0.15], [0, 1, 0], 0.5 + sx * 0.1 + sz * 0.05);
   for (const x of [-1.2, 1.2]) {
     for (const sz of [-1, 1]) {
-      iron(body, xf([x, 1.25, sz * (hd + 0.035)]), [0.16, 0.97, 0.035]);
+      iron(body, xf([x, 1.16, sz * (hd + 0.035)]), [0.16, 1.06, 0.035]);
       for (let k = 0; k < 5; k++) rivet(body, [x, 0.5 + k * 0.42, sz * (hd + 0.07)], [sz < 0 ? -90 : 90, 0, 0]);
     }
-    iron(body, xf([x, 0.12, 0]), [0.16, 0.03, hd + 0.05]);
+    iron(body, xf([x, 0.125, 0]), [0.15, 0.03, hd + 0.02]);
   }
   for (const [y, hh] of [[2.1, 0.09], [0.47, 0.08]]) {
     for (const sz of [-1, 1]) {
@@ -46231,7 +46097,7 @@ function buildChest() {
   for (const sx of [-1, 1]) {
     iron(body, xf([sx * (hw + 0.07), 1.55, 0]), [0.03, 0.12, 0.26]);
     for (const z2 of [-0.18, 0.18]) rivet(body, [sx * (hw + 0.1), 1.55, z2], [0, 0, sx < 0 ? 90 : -90]);
-    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [90, 0, 0]), 0.24, 0.045, 18, 8, "iron");
+    torusMesh(body, xf([sx * (hw + 0.13), 1.32, 0], [0, 0, 90]), 0.24, 0.045, 18, 8, "iron");
   }
   const lid = newMesh("ChestLid");
   const lidIron = (at2, half) => chamferBox(lid, at2, half, 0.014, "iron");
@@ -46267,7 +46133,33 @@ function buildChest() {
     return acc + p[0] * q[1] - q[0] * p[1];
   }, 0);
   if (area < 0) profile.reverse();
-  for (const sx of [-1, 1]) prismMesh(lid, xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]), profile, 0.1, "wood", { grain: [0, 0, 1], seed: 0.4 + sx * 0.1 });
+  const rCap = R - 0.02, capY = (u) => cy + Math.sqrt(rCap * rCap - (u + cz) * (u + cz));
+  const uEnd = D + 0.04;
+  for (const sx of [-1, 1]) {
+    const capAt = xf([sx * (hw - 0.1), 0, 0], [0, 90, 0]);
+    for (let k = 0; k < 4; k++) {
+      const u0 = k * uEnd / 4 + (k ? 0.012 : 0), u1 = (k + 1) * uEnd / 4 - (k < 3 ? 0.012 : 0);
+      const arc2 = Array.from({ length: 5 }, (_, i) => {
+        const u = u1 + (u0 - u1) * i / 4;
+        return [u, capY(u)];
+      });
+      prismMesh(lid, capAt, ccw([[u0, 0.012], [u1, 0.012], ...arc2]), 0.1, "wood", { grain: [0, 1, 0], seed: hashInt(k, sx + 41) });
+    }
+    const frameAt = xf([sx * (hw + 6e-3), 0, 0], [0, 90, 0]);
+    const band = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = amax - i / steps * 2 * amax;
+      const p = arcAt(a, rCap + 5e-3);
+      band.push([-p[2], p[1]]);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const a = amax - i / steps * 2 * amax;
+      const p = arcAt(a, rCap - 0.075);
+      band.push([-p[2], p[1]]);
+    }
+    prismMesh(lid, frameAt, ccw(band), 0.012, "iron");
+    chamferBox(lid, xf([sx * (hw + 6e-3), 0.07, -uEnd / 2]), [0.012, 0.05, uEnd / 2 - 0.02], 8e-3, "iron");
+  }
   lidIron(xf([0, 0.12, -D - 0.045]), [hw + 0.02, 0.09, 0.025]);
   for (const x of [-1.75, -0.6, 0.6, 1.75]) domeMesh(lid, xf([x, 0.12, -D - 0.07], [-90, 0, 0]), 0.052, 0.04, 10, 3, "rivet");
   chamferBox(lid, xf([0, -0.12, -D - 0.085]), [0.13, 0.26, 0.022], 0.015, "brass");
@@ -46319,7 +46211,7 @@ function dungeonPattern(row, u, v) {
     const b = blockSample(u, v, BRICK, COURSE, 1, 0.07, ["#5f5a53", "#7b7268"], 101);
     const damp = smoothstep(1.6, 0, v) * (0.6 + 0.4 * tfbm(u, v, 1.5, 3, 107));
     const moss = smoothstep(0.62, 0.78, tfbm(u, v, 2.2, 4, 109)) * smoothstep(2.5, 0.2, v);
-    let col2 = b.mortar ? hex4("#2f2c29") : b.col;
+    let col2 = b.mortar ? hex4("#433e38") : b.col;
     col2 = shade2(col2, 1 - damp * 0.35);
     col2 = mix2(col2, hex4("#3d4a2a"), moss * 0.7);
     return S(col2, b.mortar ? 0.96 : lerp(b.rough, 0.7, damp), 0, b.h + moss * 4e-3);
@@ -46331,7 +46223,7 @@ function dungeonPattern(row, u, v) {
     return S(col2, b.mortar ? 0.97 : b.rough - wear * 0.25, 0, b.h - (b.mortar ? 0 : (b.id - 0.5) * 6e-3));
   }
   if (row === "cutstone") {
-    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#6e6962", "#8a8279"], 301);
+    const b = blockSample(u, v, 2, 1, 1, 0.05, ["#5d5851", "#7a736a"], 301);
     return S(b.mortar ? hex4("#34302c") : b.col, b.mortar ? 0.95 : b.rough - 0.05, 0, b.h);
   }
   if (row === "steps") {
@@ -46344,7 +46236,7 @@ function dungeonPattern(row, u, v) {
     const fine = tfbm(u, v, 14, 3, 607);
     const pit = smoothstep(0.7, 0.85, tfbm(u, v, 9, 2, 611));
     const tone2 = tfbm(u, v, 0.6, 2, 613);
-    const col2 = shade2(mix2(hex4("#615b53"), hex4("#857c71"), clamp012(tone2 * 0.8 + n3 * 0.4 - 0.1)), (0.9 + fine * 0.2) * (1 - pit * 0.35));
+    const col2 = shade2(mix2(hex4("#4f4b46"), hex4("#78716a"), clamp012(tone2 * 1.1 + n3 * 0.35 - 0.2)), (0.88 + fine * 0.22) * (1 - pit * 0.35));
     return S(col2, 0.78 + fine * 0.15 + pit * 0.05, 0, (n3 - 0.5) * 0.012 + (fine - 0.5) * 4e-3 - pit * 6e-3);
   }
   const drum = (u % 2 + 2) % 2;
@@ -46357,7 +46249,7 @@ function dungeonPattern(row, u, v) {
 var ROWS_WALL = { side: "bricks", top: "cutstone" };
 var ROWS_CUT = { side: "cutstone", top: "cutstone" };
 var ROWS_BLOCK = { side: "blockface", top: "blockface" };
-function bricksOnFace(m, at2, x0, x1, y0, y1, zFace, dir) {
+function bricksOnFace(m, at2, x0, x1, y0, y1, zFace, dir, flush = [false, false]) {
   const gap = 0.07, depth = 0.1, embed = 0.035;
   for (let c = Math.floor(y0 / COURSE); c * COURSE < y1 - 1e-6; c++) {
     const cy0 = Math.max(y0, c * COURSE), cy1 = Math.min(y1, (c + 1) * COURSE);
@@ -46366,8 +46258,10 @@ function bricksOnFace(m, at2, x0, x1, y0, y1, zFace, dir) {
     for (let b = Math.floor((x0 + off) / BRICK) - 1; b * BRICK - off < x1; b++) {
       const bx0 = Math.max(x0, b * BRICK - off), bx1 = Math.min(x1, (b + 1) * BRICK - off);
       if (bx1 - bx0 < 0.3) continue;
-      const half = [(bx1 - bx0 - gap) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
-      const centre = [(bx0 + bx1) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
+      const l = bx0 + (flush[0] && bx0 === x0 && b * BRICK - off < x0 ? 2e-3 : gap / 2);
+      const r = bx1 - (flush[1] && bx1 === x1 && (b + 1) * BRICK - off > x1 ? 2e-3 : gap / 2);
+      const half = [(r - l) / 2, (cy1 - cy0 - gap) / 2, depth / 2];
+      const centre = [(l + r) / 2, (cy0 + cy1) / 2, zFace + dir * (depth / 2 - embed)];
       chamferBox(m, compose(at2, centre), half, 0.022, "stone", { rows: ROWS_BLOCK, seed: hashInt(b, c, dir + 2) });
     }
   }
@@ -46387,7 +46281,8 @@ function wallRun(m, at2, length, opts = {}) {
   chamferBox(m, compose(at2, [length / 2, H / 2 - 0.09, 0]), [length / 2 - 0.02, H / 2 - 0.11, 0.45], 0, "stone", { rows: ROWS_WALL, seed: 0.2 });
   chamferBox(m, compose(at2, [length / 2, 0.35, 0]), [length / 2 - 1e-3, 0.35, 0.62], 0.05, "stone", { rows: ROWS_CUT, seed: 0.35 });
   chamferBox(m, compose(at2, [length / 2, H - 0.3, 0]), [length / 2 - 2e-3, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.55 });
-  for (const dir of [-1, 1]) bricksOnFace(m, at2, opts.bricksFrom ?? 0, opts.bricksTo ?? length, 0.7, H - 0.6, dir * 0.45, dir);
+  const from = opts.bricksFrom ?? 0, to = opts.bricksTo ?? length;
+  for (const dir of [-1, 1]) bricksOnFace(m, at2, from, to, 0.7, H - 0.6, dir * 0.45, dir, [from === 0, to === length]);
 }
 function voussoirs(m, cx, cy, r0, r12, n2) {
   for (let i = 0; i < n2; i++) {
@@ -46408,7 +46303,13 @@ function buildDungeonKit() {
   const corner2 = newMesh("DungeonWallCorner");
   wallRun(corner2, xf([0.5, 0, 0]), 3.5);
   wallRun(corner2, xf([0, 0, 4], [0, 90, 0]), 3.37);
-  chamferBox(corner2, xf([0, 4.12, 0]), [0.8, 4.08, 0.8], 0.08, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  chamferBox(corner2, xf([0, 0.39, 0]), [0.8, 0.35, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.71 });
+  chamferBox(corner2, xf([0, 7.8, 0]), [0.8, 0.39, 0.8], 0.06, "stone", { rows: ROWS_CUT, seed: 0.72 });
+  for (let k = 0; k < 5; k++) {
+    const y0 = 0.7 + k * 2 * COURSE, y1 = y0 + 2 * COURSE;
+    const along = k % 2 ? 1.15 : 0.82, across = k % 2 ? 0.82 : 1.15;
+    chamferBox(corner2, xf([(along - 0.82) / 2, (y0 + y1) / 2, (across - 0.82) / 2]), [(along + 0.82) / 2, (y1 - y0) / 2 - 0.028, (across + 0.82) / 2], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(k, 71) });
+  }
   kit("wall-corner", corner2, [4, 4], "PreciseConvexDecomposition");
   const floor = newMesh("DungeonFloor");
   chamferBox(floor, xf([2, -0.55, 2]), [2, 0.45, 2], 0, "stone", { rows: { side: "cutstone", top: "flagstones" }, seed: 0.1 });
@@ -46417,7 +46318,7 @@ function buildDungeonKit() {
   const pillar = newMesh("DungeonPillar");
   chamferBox(pillar, xf([0, 0.3, 0]), [0.95, 0.3, 0.95], 0.06, "stone", { rows: ROWS_CUT, seed: 0.3 });
   chamferBox(pillar, xf([0, 0.75, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.4 });
-  const oct = Array.from({ length: 8 }, (_, i) => [Math.cos((i + 0.5) / 8 * Math.PI * 2) * 0.62, Math.sin((i + 0.5) / 8 * Math.PI * 2) * 0.62]);
+  const oct = Array.from({ length: 8 }, (_, i) => [Math.cos((i + 0.5) / 8 * Math.PI * 2) * 0.72, Math.sin((i + 0.5) / 8 * Math.PI * 2) * 0.72]);
   prismMesh(pillar, xf([0, 4.1, 0], [-90, 0, 0]), oct, 3.2, "stone", { rows: { side: "column", top: "cutstone", upright: true }, seed: 0.5 });
   for (const y of [2.6, 5.6]) prismMesh(pillar, xf([0, y, 0], [-90, 0, 0]), oct.map((p) => [p[0] * 1.09, p[1] * 1.09]), 0.08, "stone", { rows: { side: "cutstone", top: "cutstone" }, seed: y / 10 });
   chamferBox(pillar, xf([0, 7.45, 0]), [0.8, 0.15, 0.8], 0.05, "stone", { rows: ROWS_CUT, seed: 0.6 });
@@ -46446,6 +46347,7 @@ function buildDungeonKit() {
   chamferBox(door, xf([4, 7.42, 0]), [2.04, 0.32, 0.44], 0, "stone", { rows: ROWS_WALL, seed: 0.22 });
   chamferBox(door, xf([4, 7.7, 0]), [2, 0.3, 0.6], 0.06, "stone", { rows: ROWS_CUT, seed: 0.58 });
   chamferBox(door, xf([4, 6.85, 0]), [2.3, 0.45, 0.62], 0.07, "stone", { rows: ROWS_CUT, seed: 0.66 });
+  chamferBox(door, xf([4, 6.88, 0]), [0.34, 0.58, 0.7], 0.06, "stone", { rows: ROWS_BLOCK, seed: 0.67 });
   for (let i = 0; i < 6; i++) {
     const w = i % 2 ? 0.32 : 0.48;
     for (const [x, s] of [[2, 1], [6, -1]]) chamferBox(door, xf([x - s * w, 1.175 + i * 0.95, 0]), [w, 0.45, 0.56], 0.05, "stone", { rows: ROWS_BLOCK, seed: hashInt(i, x) });
@@ -46485,152 +46387,130 @@ function dungeonLayout() {
   n2("Pillar_2", "pillar", [12, 0, 4], 0, { ...torch, shadows: false });
   n2("Pillar_3", "pillar", [4, 0, 12], 0, { ...torch, shadows: false });
   n2("Pillar_4", "pillar", [12, 0, 12], 0, { ...torch, shadows: true });
-  n2("Stairs", "stairs", [8, 0, 4]);
+  n2("Stairs", "stairs", [8, 0, 16]);
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
-var WOLF_EYES = [[0.235, 4.09, -3.24], [-0.235, 4.09, -3.24]];
-var FUR_FLOW = norm([0, -0.35, 1]);
+var WOLF_EYES = [[0.3, 4.16, -3.02], [-0.3, 4.16, -3.02]];
 var wolfShift = [0, 0, 0];
-function limb(a, b, ra, rb) {
-  const u = sub2(b, a);
-  const len22 = dot(u, u);
-  const r = Math.max(ra, rb);
-  return custom2(
-    (x, y, z2) => {
-      const pa = [x - a[0], y - a[1], z2 - a[2]];
-      const t = clamp012(dot(pa, u) / len22);
-      const d = sub2(pa, mul2(u, t));
-      return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
-    },
-    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
-    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]
-  );
+function shard(m, base, dir, len3, w, out2) {
+  const d = norm(dir);
+  const across = cross2(out2, d);
+  const side = Math.hypot(...across) > 1e-3 ? norm(across) : [1, 0, 0];
+  tubeMesh(m, [base, add(base, mul2(d, len3 * 0.45)), add(base, mul2(d, len3))], [w, w * 0.62, 0], 3, side, "fur", { stretch: [1, 0.32] });
 }
 function wolfMaterial(c) {
   const p = sub2(c.p, wolfShift), n2 = c.n;
-  if (c.mat === "nose") {
-    const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
-    return S(mix2(hex4("#121010"), hex4("#2a2422"), b), 0.32 + b * 0.15, 0, (b - 0.5) * 4e-3);
-  }
-  if (c.mat === "eye") {
-    let best = WOLF_EYES[0];
-    for (const e of WOLF_EYES) if (dot(sub2(p, e), sub2(p, e)) < dot(sub2(p, best), sub2(p, best))) best = e;
-    const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.45 : -0.45, 0.05, -1]));
-    const col2 = t > 0.9 ? hex4("#080706") : t > 0.55 ? mix2(hex4("#8a4f0a"), hex4("#f0b83a"), smoothstep(0.55, 0.9, t)) : hex4("#141110");
-    return S(col2, 0.05, 0, 0);
-  }
-  const flow2 = norm(sub2(FUR_FLOW, mul2(n2, dot(n2, FUR_FLOW))));
-  const along = dot(p, flow2);
-  const q = sub2(mul2(p, 28), mul2(flow2, along * 25));
-  const strand = fbm(q[0], q[1], q[2], 3, 911);
-  const clump = fbm(p[0] * 5, p[1] * 5, p[2] * 5, 4, 917);
+  const facet = hashInt(Math.round(n2[0] * 40), Math.round(n2[1] * 40) * 97 + Math.round(n2[2] * 40), 0, 13);
+  if (c.mat === "nose") return S(shade2(hex4("#1c1918"), 0.9 + facet * 0.2), 0.4, 0, 0);
+  if (c.mat === "eye") return S(n2[1] > -0.05 ? mix2(hex4("#a8701c"), hex4("#e7b548"), facet) : hex4("#16110d"), 0.12, 0, 0);
   const ax = Math.abs(p[0]);
-  const back = smoothstep(0.2, 0.8, n2[1]) * smoothstep(0.75, 0.15, ax) * smoothstep(2.9, 3.4, p[1]) * smoothstep(-2.4, -1.6, p[2]);
-  const belly = smoothstep(-0.3, -0.75, n2[1]) * smoothstep(1.6, 2.1, p[1]) * smoothstep(-2.8, -2, p[2]);
-  const chest = smoothstep(-1.8, -2.3, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(0, -0.6, n2[2]) * smoothstep(0.55, 0.15, ax) * smoothstep(1.6, 2.1, p[1]);
-  const inner = smoothstep(-0.1, -0.5, n2[0] * Math.sign(p[0] || 1)) * smoothstep(2.2, 1.6, p[1]);
-  const muzzle = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.92, 3.66, p[1]);
-  const cheek = smoothstep(0.22, 0.36, ax) * smoothstep(-2.5, -2.85, p[2]) * smoothstep(3.85, 3.65, p[1]) * smoothstep(3.35, 3.55, p[1]);
-  const brow = smoothstep(-3, -3.25, p[2]) * smoothstep(4.12, 4.28, p[1]) * smoothstep(-0.1, 0.4, n2[1]) * 0.7;
+  const back = smoothstep(0.05, 0.55, n2[1]) * smoothstep(3, 3.45, p[1]) * smoothstep(-2.5, -1.7, p[2]);
+  const tailTop = smoothstep(1.9, 2.3, p[2]) * smoothstep(-0.2, 0.4, n2[1]);
+  const belly = smoothstep(-0.25, -0.7, n2[1]) * smoothstep(2.6, 1.9, p[1]) * smoothstep(-2.9, -2.1, p[2]) * smoothstep(1.4, 0.9, p[2]);
+  const chest = smoothstep(-1.7, -2.2, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(1.4, 2, p[1]) * smoothstep(0.6, 0.15, ax);
+  const inner = smoothstep(-0.1, -0.5, n2[0] * Math.sign(p[0] || 1)) * smoothstep(2.3, 1.7, p[1]);
+  const muzzle = smoothstep(-3.3, -3.55, p[2]) * smoothstep(3.95, 3.7, p[1]);
+  const cheek = smoothstep(0.2, 0.34, ax) * smoothstep(-2.4, -2.75, p[2]) * smoothstep(3.95, 3.7, p[1]) * smoothstep(3.3, 3.5, p[1]);
+  const ears = smoothstep(4.32, 4.45, p[1]);
+  const earFront = ears * smoothstep(0, -0.45, n2[2]);
   let rim = 0;
-  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.13, 0.095, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
-  const ears = smoothstep(4.35, 4.5, p[1]);
-  const earFront = ears * smoothstep(0.1, -0.4, n2[2]) * smoothstep(0.55, 0.38, ax);
-  const lowerLeg = smoothstep(1.5, 0.9, p[1]) * smoothstep(-0.2, 0.4, n2[0] * Math.sign(p[0] || 1) - n2[2] * 0.3);
-  const paws = smoothstep(0.3, 0.12, p[1]);
-  const tailTip = smoothstep(3.05, 3.3, p[2]) * smoothstep(1.6, 1.25, p[1]);
-  let col = mix2(hex4("#8c8173"), hex4("#5f5952"), clump * 0.75);
-  col = mix2(col, hex4("#9a7c5a"), lowerLeg * 0.7);
-  col = mix2(col, hex4("#2c2926"), clamp012(Math.max(back * 0.82, brow, ears * (1 - earFront) * 0.85)));
-  col = mix2(col, hex4("#e2d9ca"), clamp012(Math.max(belly * 0.8, chest * 0.85, muzzle * 0.85, cheek * 0.7, inner * 0.5, earFront * 0.7)));
-  col = mix2(col, hex4("#1f1c1a"), clamp012(Math.max(tailTip * 0.9, paws * 0.55, rim * 0.95)));
-  col = shade2(col, 0.78 + strand * 0.44);
-  const h = (strand - 0.5) * 0.022 + (clump - 0.5) * 0.016;
-  return S(col, 0.8 + strand * 0.14, 0, h);
+  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.11, 0.08, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
+  const tailTip = smoothstep(4.05, 4.3, p[2]);
+  let col = hex4("#cdc9c2");
+  col = mix2(col, hex4("#8a857e"), clamp012(Math.max(back * 0.9, tailTop * 0.75)));
+  col = mix2(col, hex4("#f0ece4"), clamp012(Math.max(belly, chest * 0.9, muzzle * 0.9, cheek * 0.8, inner * 0.6)));
+  col = mix2(col, hex4("#4a4642"), clamp012(Math.max(ears * (1 - earFront) * 0.9, tailTip * 0.85, rim * 0.9)));
+  col = mix2(col, hex4("#e9e2d8"), earFront * 0.85);
+  const q = [p[0] * 14, p[1] * 5, p[2] * 2.5];
+  const stroke = fbm(q[0], q[1], q[2], 2, 911);
+  col = shade2(col, 0.94 + facet * 0.08 + (stroke - 0.5) * 0.06);
+  return S(col, 0.86 + facet * 0.06, 0, (stroke - 0.5) * 0.02);
 }
 function buildWolf() {
-  const FUR = 0, NOSE = 1, EYE = 2;
-  const legs = [];
-  const paw = (c) => {
-    legs.push(move(ellipsoid(0.15, 0.11, 0.19), [c[0], c[1] + 0.02, c[2] + 0.04]));
-    for (const [dx, dz] of [[-0.09, -0.12], [-0.035, -0.17], [0.035, -0.17], [0.09, -0.12]]) {
-      legs.push(move(sphere(0.06), [c[0] + dx, c[1] - 0.02, c[2] + dz]));
-    }
-  };
+  const body = newMesh("WolfBody");
+  const loft = (m, spine, radii, sides, mat = "fur") => tubeMesh(m, spine, radii, sides, [1, 0, 0], mat);
+  loft(
+    body,
+    [[0, 2.9, -2.35], [0, 2.85, -2], [0, 2.92, -1.3], [0, 3.02, -0.5], [0, 3.22, 0.3], [0, 3.22, 1.1], [0, 3.12, 1.8], [0, 3.05, 2.25], [0, 3, 2.45]],
+    [[0.3, 0.5], [0.5, 0.85], [0.62, 0.95], [0.55, 0.78], [0.42, 0.5], [0.52, 0.6], [0.55, 0.62], [0.36, 0.42], 0],
+    8
+  );
+  loft(body, [[0, 3, -1.5], [0, 3.5, -2.1], [0, 3.95, -2.5], [0, 4.05, -2.62]], [[0.45, 0.55], [0.42, 0.5], [0.33, 0.36], 0], 7);
+  const paw = (x, z2) => loft(body, [[x, 0.13, z2 + 0.18], [x, 0.11, z2], [x, 0.07, z2 - 0.18], [x, 0.05, z2 - 0.26]], [[0.12, 0.075], [0.16, 0.09], [0.12, 0.06], 0], 5);
   for (const sx of [1, -1]) {
     const X = (p) => [p[0] * sx, p[1], p[2]];
-    legs.push(blend(
-      0.12,
-      move(ellipsoid(0.27, 0.6, 0.42), X([0.46, 2.75, -1.5])),
-      limb(X([0.47, 2.45, -1.45]), X([0.43, 1.75, -1.3]), 0.24, 0.16),
-      limb(X([0.43, 1.75, -1.3]), X([0.41, 0.52, -1.4]), 0.145, 0.095),
-      limb(X([0.41, 0.52, -1.4]), X([0.41, 0.2, -1.56]), 0.095, 0.09)
-    ));
-    paw(X([0.41, 0.11, -1.62]));
-    legs.push(blend(
-      0.12,
-      move(ellipsoid(0.37, 0.76, 0.62), X([0.46, 2.62, 1.62])),
-      limb(X([0.48, 2.4, 1.45]), X([0.48, 1.62, 1.2]), 0.31, 0.175),
-      limb(X([0.48, 1.62, 1.2]), X([0.45, 0.9, 1.92]), 0.165, 0.1),
-      move(sphere(0.11), X([0.45, 0.92, 1.95])),
-      limb(X([0.45, 0.9, 1.92]), X([0.43, 0.2, 1.86]), 0.1, 0.088)
-    ));
-    paw(X([0.43, 0.11, 1.78]));
+    loft(
+      body,
+      [X([0.4, 3.1, -1.5]), X([0.43, 2.25, -1.38]), X([0.43, 1.78, -1.26]), X([0.42, 1.2, -1.33]), X([0.41, 0.6, -1.42]), X([0.41, 0.38, -1.47]), X([0.41, 0.2, -1.55]), X([0.41, 0.1, -1.6])],
+      [[0.27, 0.45], [0.23, 0.32], [0.18, 0.25], [0.14, 0.19], [0.125, 0.165], [0.115, 0.15], [0.1, 0.13], 0],
+      6
+    );
+    paw(0.41 * sx, -1.62);
+    loft(
+      body,
+      [X([0.42, 3.2, 1.55]), X([0.47, 2.3, 1.45]), X([0.47, 1.7, 1.22]), X([0.45, 0.95, 1.92]), X([0.43, 0.5, 1.88]), X([0.43, 0.2, 1.84]), X([0.43, 0.1, 1.79])],
+      [[0.32, 0.62], [0.29, 0.52], [0.2, 0.27], [0.13, 0.18], [0.11, 0.145], [0.1, 0.13], 0],
+      6
+    );
+    paw(0.43 * sx, 1.78);
+    shard(body, X([0.45, 1.86, -1.12]), X([0.05, -0.5, 1]), 0.42, 0.15, X([1, 0, 0.2]));
+    shard(body, X([0.46, 0.98, 2.02]), X([0.05, -0.1, 1]), 0.26, 0.1, X([1, 0, 0]));
+    shard(body, X([0.6, 2.5, 1.95]), X([0.25, -0.6, 1]), 0.5, 0.2, X([1, 0, 0.3]));
+    shard(body, X([0.55, 2.55, -1.2]), X([0.15, -0.9, 0.7]), 0.45, 0.2, X([1, 0, 0]));
   }
-  const torso = blend(
-    0.4,
-    move(ellipsoid(0.82, 0.95, 1.25), [0, 2.85, -1.1]),
-    // deep ribcage
-    move(ellipsoid(0.58, 0.68, 0.55), [0, 2.58, -1.85]),
-    // forechest
-    move(ellipsoid(0.5, 0.47, 1.1), [0, 3.12, 0.55]),
-    // tucked loin
-    move(ellipsoid(0.64, 0.66, 0.72), [0, 3, 1.6]),
-    // croup and haunch
-    move(ellipsoid(0.84, 0.9, 0.64), [0, 3.38, -2.02]),
-    // neck ruff
-    limb([0, 3.3, -1.8], [0, 3.95, -2.5], 0.55, 0.42)
-    // neck
-  );
-  const tail = blend(
-    0.25,
-    limb([0, 3.2, 2.1], [0, 2.95, 2.72], 0.2, 0.31),
-    limb([0, 2.95, 2.72], [0, 2.3, 3.12], 0.31, 0.37),
-    limb([0, 2.3, 3.12], [0, 1.62, 3.28], 0.37, 0.29),
-    limb([0, 1.62, 3.28], [0, 1.18, 3.22], 0.29, 0.09)
-  );
-  const bodySolid = paint(blend(0.2, blend(0.18, torso, ...legs), tail), FUR);
-  const body = newMesh("WolfBody");
-  sdfMesh(body, bodySolid, 0.1, () => "fur");
-  const ear = (sx) => {
-    const base = [0.27 * sx, 4.3, -2.62];
-    const tip = [0.42 * sx, 4.98, -2.55];
-    const slab = custom2((x, y, z2) => Math.abs(z2 - lerp(base[2], tip[2], clamp012((y - base[1]) / (tip[1] - base[1])))) - 0.06, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
-    return inter(limb(base, tip, 0.2, 0.025), slab);
-  };
-  const headSolid = union2(
-    paint(blend(
-      0.18,
-      move(ellipsoid(0.48, 0.45, 0.55), [0, 4.05, -2.8]),
-      // cranium
-      limb([0, 3.94, -3.12], [0, 3.74, -4.02], 0.27, 0.15),
-      // muzzle, narrowing to the nose
-      limb([0, 3.63, -3], [0, 3.58, -3.85], 0.2, 0.1),
-      // lower jaw
-      move(ellipsoid(0.33, 0.38, 0.32), [0.36, 3.82, -2.65]),
-      // cheek ruff
-      move(ellipsoid(0.33, 0.38, 0.32), [-0.36, 3.82, -2.65]),
-      limb([0, 3.6, -2.25], [0, 3.92, -2.65], 0.5, 0.45),
-      // neck stub hidden in the ruff
-      ear(1),
-      ear(-1)
-    ), FUR),
-    paint(move(ellipsoid(0.105, 0.085, 0.09), [0, 3.83, -4.13]), NOSE),
-    paint(move(sphere(0.08), WOLF_EYES[0]), EYE),
-    paint(move(sphere(0.08), WOLF_EYES[1]), EYE)
-  );
+  const na = [0, 3, -1.5], nb = [0, 3.95, -2.5];
+  const T = norm(sub2(nb, na)), A = [1, 0, 0], B = cross2(T, A);
+  for (const [s, r, count, phase] of [[0.3, 0.52, 9, 0], [0.62, 0.46, 8, 0.5]]) {
+    const centre = add(na, mul2(sub2(nb, na), s));
+    for (let k = 0; k < count; k++) {
+      const a = (k + phase) / count * Math.PI * 2;
+      const radial = norm(add(mul2(A, Math.cos(a)), mul2(B, Math.sin(a))));
+      const throat = Math.max(0, Math.sin(a));
+      const len3 = 0.55 + throat * 0.35 + hashInt(k, s * 10, 0, 21) * 0.15;
+      shard(body, add(centre, mul2(radial, r - 0.14)), add(mul2(radial, 0.7), [0, -0.2, 0.8]), len3, 0.26, radial);
+    }
+  }
+  for (const [x, y, z2] of [[0, 2.25, -2.15], [0.24, 2.45, -2.05], [-0.24, 2.45, -2.05], [0.12, 2.1, -1.85], [-0.12, 2.1, -1.85]]) {
+    shard(body, [x, y, z2], [x * 0.6, -1, -0.1], 0.5, 0.2, [x, 0, -1]);
+  }
+  for (const [x, z2] of [[0.25, -0.9], [-0.25, -0.9], [0, -0.25], [0.2, 0.25], [-0.2, 0.25]]) {
+    shard(body, [x, 2.35, z2], [x, -1, 0.7], 0.36, 0.16, [x, -1, 0]);
+  }
+  for (const [y, z2] of [[3.72, -1.4], [3.68, -0.6], [3.55, 0.25], [3.62, 1.1]]) {
+    shard(body, [0, y, z2], [0, 0.3, 1], 0.5, 0.22, [0, 1, 0]);
+  }
+  const tailSpine = [[0, 3.3, 1.95], [0, 3.5, 2.55], [0, 3.5, 3.15], [0, 3.25, 3.75], [0, 2.85, 4.2], [0, 2.55, 4.42]];
+  const tailR = [0.16, 0.26, 0.31, 0.27, 0.16, 0];
+  loft(body, tailSpine, tailR.map((r) => r === 0 ? 0 : [r * 0.85, r * 1.1]), 6);
+  for (let i = 1; i <= 4; i++) {
+    const p = tailSpine[i], t = norm(sub2(tailSpine[i + 1], tailSpine[i - 1]));
+    const up = norm(cross2(t, [1, 0, 0]));
+    for (const [ox, oy] of [[0, -1], [0, 1], [1, -0.3], [-1, -0.3]]) {
+      const out2 = norm(add(mul2([1, 0, 0], ox), mul2(up, -oy)));
+      const r = tailR[i];
+      shard(body, add(p, mul2(out2, r * 0.5)), add(t, mul2(out2, 0.5)), 0.35 + r * 0.7, 0.14 + r * 0.2, out2);
+    }
+  }
+  flatShade(body);
   const head = newMesh("WolfHead");
-  sdfMesh(head, headSolid, 0.066, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
+  loft(
+    head,
+    [[0, 4, -2.35], [0, 4.1, -2.72], [0, 4.02, -3.05], [0, 3.86, -3.42], [0, 3.8, -3.78], [0, 3.8, -3.98]],
+    [[0.4, 0.4], [0.52, 0.45], [0.4, 0.36], [0.27, 0.24], [0.19, 0.18], 0],
+    6
+  );
+  loft(head, [[0, 3.66, -2.6], [0, 3.62, -3.05], [0, 3.62, -3.45], [0, 3.64, -3.75]], [[0.3, 0.17], [0.22, 0.14], [0.14, 0.09], 0], 5);
+  for (const sx of [1, -1]) {
+    tubeMesh(head, [[0.26 * sx, 4.28, -2.62], [0.32 * sx, 4.62, -2.6], [0.38 * sx, 5, -2.52]], [0.22, 0.15, 0], 4, [1, 0, 0], "fur", { stretch: [1, 0.34] });
+    shard(head, [0.4 * sx, 3.85, -2.62], [0.6 * sx, -0.3, 1], 0.55, 0.22, [sx, 0, 0]);
+    shard(head, [0.34 * sx, 3.62, -2.72], [0.5 * sx, -0.8, 0.8], 0.5, 0.2, [sx, -0.3, 0]);
+    shard(head, [0.4 * sx, 4.08, -2.5], [0.5 * sx, 0.1, 1], 0.42, 0.18, [sx, 0.3, 0]);
+    const e = WOLF_EYES[sx > 0 ? 0 : 1];
+    const d = norm([0.75 * sx, 0.35, -0.55]);
+    tubeMesh(head, [sub2(e, mul2(d, 0.06)), add(e, mul2(d, 0.04))], [0.075, 0], 4, [0, 0.4, -1], "eye", { stretch: [1.5, 0.45] });
+  }
+  tubeMesh(head, [[0, 3.9, -3.82], [0, 3.89, -3.98], [0, 3.86, -4.06]], [0.105, 0.09, 0], 5, [1, 0, 0], "nose", { stretch: [1.2, 0.85] });
+  flatShade(head);
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
   transformMesh(body, xf(wolfShift));
@@ -46738,15 +46618,20 @@ function buildWeaponPedestal() {
 function buildCrystalCradle() {
   const c = newMesh("CrystalCradle");
   cylinderMesh(c, xf([0, 0.12, 0]), 1.7, 0.12, 36, "M02", { seed: 0.2 });
-  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 5, "M03");
+  torusMesh(c, xf([0, 0.24, 0]), 1.65, 0.07, 36, 4, "M03");
   cylinderMesh(c, xf([0, 0.3, 0]), 1.42, 0.06, 32, "M11");
   cylinderMesh(c, xf([0, 0.52, 0]), 1.3, 0.16, 32, "M02", { seed: 0.4 });
-  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 5, "M03");
+  torusMesh(c, xf([0, 0.7, 0]), 0.8, 0.09, 28, 4, "M03");
   cylinderMesh(c, xf([0, 0.69, 0]), 0.72, 0.02, 24, "M07", { seed: 0.45 });
-  const claw = ccw([[-0.1, 0.55], [0.28, 0.55], [0.36, 1.15], [0.16, 1.72], [-0.3, 2.02], [-0.36, 1.9], [-0.04, 1.6], [0.04, 1.15]]);
+  const talon = [[1.12, 0.6, 0], [1.24, 0.98, 2], [1.26, 1.34, 5], [1.13, 1.66, 9], [0.92, 1.9, 14], [0.7, 2.03, 18], [0.52, 2, 21]];
+  const width = [0.15, 0.14, 0.125, 0.105, 0.08, 0.05, 0];
   for (let k = 0; k < 4; k++) {
     const a = 45 + k * 90, r = a * Math.PI / 180;
-    prismMesh(c, xf([Math.cos(r) * 1.02, 0, -Math.sin(r) * 1.02], [0, a, 0]), claw, 0.09, "M03");
+    const spine = talon.map(([R, y, turn]) => {
+      const t = r - turn * Math.PI / 180;
+      return [Math.cos(t) * R, y, -Math.sin(t) * R];
+    });
+    tubeMesh(c, spine, width, 5, [Math.sin(r), 0, Math.cos(r)], "M03", { seed: 0.5 + k / 10, stretch: [1.3, 0.8] });
     const g = r + Math.PI / 4;
     domeMesh(c, xf([Math.cos(g) * 1.48, 0.23, -Math.sin(g) * 1.48]), 0.07, 0.06, 10, 2, "M07", { seed: 0.3 + k / 10 });
   }
@@ -46821,11 +46706,9 @@ function buildAstrolabeRelic() {
 function buildAetherfang() {
   const blade = newMesh("AetherfangBlade");
   const edge = [[0.3, 1.7], [0.3, 1.95], [0.54, 2.15], [0.56, 2.75], [0.49, 2.9], [0.53, 3.1], [0.5, 3.85], [0.44, 3.97], [0.47, 4.15], [0.4, 4.85], [0, 5.65]];
-  const inset = (k, tip, base) => edge.map(([w, y]) => w === 0 ? [0, tip] : [w * k, y === 1.7 ? base : y]);
+  const flats = edge.map(([w, y]) => w === 0 ? [0, 5.4] : [w * 0.66, y]);
   const onX = [0, 90, 0];
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(edge), 0.035, "M02", { seed: 0.21 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.86, 5.56, 1.73)), 0.075, "M01", { seed: 0.22 });
-  prismMesh(blade, xf([0, 0, 0], onX), mirrored(inset(0.7, 5.46, 1.76)), 0.11, "M01", { seed: 0.23 });
+  bevelSlab(blade, xf([0, 0, 0], onX), mirrored(edge), mirrored(flats), 0.11, 0.02, "M01", "M02", { seed: 0.22 });
   for (const sw of [-1, 1]) prismMesh(blade, xf([0, 0, 0], onX), ccw([[sw * 0.18, 2.05], [sw * 0.11, 2.05], [sw * 0.06, 4.62], [sw * 0.095, 4.62]]), 0.12, "M02");
   prismMesh(blade, xf([0, 0, 0], onX), mirrored([[0.07, 2.1], [0.045, 4.5], [0, 4.6]]), 0.12, "M07", { seed: 0.24 });
   const h = newMesh("AetherfangHilt");
@@ -46883,7 +46766,7 @@ var HIFI_ASSETS = {
     layout: dungeonLayout
   },
   wolf: {
-    description: "Stylized wolf in a static display pose: creature, body + head MeshParts, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (fur flow, countershading).",
+    description: "Stylized low-poly wolf in a static display pose: creature, body + head MeshParts, flat-shaded facets with fur shards at the ruff, cheeks, chest and tail, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (saddle and countershading per facet).",
     class: "creature",
     mapping: "atlas",
     mapSize: 2048,
@@ -47234,7 +47117,10 @@ function importHifiReport(report, read, previous) {
     bytes[k] = need(file2);
     maps[k] = keep({ file: file2, sha256: sha256(bytes[k]), size }, old?.maps[k], k);
   }
-  const qa = qaHifiFiles(def, qaParts, bytes, `${name}/`);
+  const emissive = report.maps?.emissive;
+  const glow = emissive ? need(emissive) : void 0;
+  if (emissive && glow) maps.emissive = keep({ file: emissive, sha256: sha256(glow), size }, old?.maps.emissive, "emissive");
+  const qa = qaHifiFiles(def, qaParts, { ...bytes, ...glow ? { emissive: glow } : {} }, `${name}/`);
   return {
     name,
     entry: {
@@ -54496,6 +54382,18 @@ function renderScene(scene, size, opts = {}) {
   return img;
 }
 
+// src/core/sdf3.ts
+var NONE2 = () => 0;
+function solid(d, lo, hi, m = NONE2) {
+  return { d, m, lo, hi };
+}
+function custom2(d, lo, hi) {
+  return solid(d, lo, hi);
+}
+function zones(s, mat) {
+  return solid(s.d, s.lo, s.hi, mat);
+}
+
 // src/core/model-preview.ts
 var MODEL_PREVIEW_VIEWS = [
   { name: "front three-quarter", view: { yaw: 215, pitch: 22 } },
@@ -54662,7 +54560,7 @@ function gridSolid(parts) {
     const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
     for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells2[(x * dims[1] + y) * dims[2] + z2].push(k);
   });
-  const gap22 = (p, x, y, z2) => {
+  const gap2 = (p, x, y, z2) => {
     const gx = Math.max(p.lo[0] - x, 0, x - p.hi[0]);
     const gy = Math.max(p.lo[1] - y, 0, y - p.hi[1]);
     const gz = Math.max(p.lo[2] - z2, 0, z2 - p.hi[2]);
@@ -54681,7 +54579,7 @@ function gridSolid(parts) {
     let k = -1;
     for (const i of cells2[(ix * dims[1] + iy) * dims[2] + iz]) {
       const p = parts[i];
-      const g = gap22(p, x, y, z2);
+      const g = gap2(p, x, y, z2);
       if (g > 0 && g >= best * best) continue;
       const v = p.d(x, y, z2);
       if (v < best) {
@@ -57943,7 +57841,7 @@ function num(ctx, v, path, fallback) {
   if (r) ctx.errors.push({ path, message: `expected a number, got ${JSON.stringify(r.value)}` });
   return fallback;
 }
-function paint2(ctx, v, path) {
+function paint(ctx, v, path) {
   if (v === void 0) return void 0;
   const r = resolveVal(ctx, v, path);
   if (!r) return void 0;
@@ -58086,7 +57984,7 @@ function resolveNode(ctx, e, framePath, parentFill) {
   const spacingUsed = [];
   const text = typeof e.text === "string" ? e.text : void 0;
   const textual = e.type === "text" || e.type === "input" || e.type === "button" && text !== void 0 && text !== "";
-  const fill = paint2(ctx, e.fill, `${path}.fill`);
+  const fill = paint(ctx, e.fill, `${path}.fill`);
   const radius = e.radius === void 0 ? void 0 : num(ctx, e.radius, `${path}.radius`, 0);
   const visibleRaw = e.visible === void 0 ? true : resolveVal(ctx, e.visible, `${path}.visible`)?.value;
   const effectName = e.effect;
@@ -58127,11 +58025,11 @@ function resolveNode(ctx, e, framePath, parentFill) {
     spacingUsed
   };
   if (e.stroke) {
-    const p = paint2(ctx, e.stroke.color, `${path}.stroke.color`);
+    const p = paint(ctx, e.stroke.color, `${path}.stroke.color`);
     if (p) r.stroke = { paint: p, width: num(ctx, e.stroke.width, `${path}.stroke.width`, 1), alpha: num(ctx, e.stroke.alpha, `${path}.stroke.alpha`, 0) };
   }
   if (eff) {
-    const color2 = paint2(ctx, eff.color, `effectStyles.${effectName}.color`);
+    const color2 = paint(ctx, eff.color, `effectStyles.${effectName}.color`);
     if (color2) {
       r.effect = {
         name: effectName,
@@ -58145,12 +58043,12 @@ function resolveNode(ctx, e, framePath, parentFill) {
   }
   if (textual) {
     r.textStyle = e.textStyle;
-    r.textColor = paint2(ctx, e.textColor, `${path}.textColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+    r.textColor = paint(ctx, e.textColor, `${path}.textColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
     if (e.textColor === void 0) ctx.used.add("theme.text");
   }
   if (e.type === "icon" && e.icon) {
     r.icon = e.icon;
-    r.iconColor = paint2(ctx, e.iconColor, `${path}.iconColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+    r.iconColor = paint(ctx, e.iconColor, `${path}.iconColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
   }
   if (e.type === "image") r.image = e.image ?? "";
   if (e.type === "input") r.placeholder = e.placeholder ?? "";
@@ -58165,9 +58063,9 @@ function resolveNode(ctx, e, framePath, parentFill) {
       const ov = e.instance.states[s];
       if (!ov) continue;
       const binds = {};
-      const fillP = ov.fill !== void 0 ? paint2(ctx, ov.fill, `${path}.states.${s}.fill`) : void 0;
-      const strokeP = ov.stroke ? paint2(ctx, ov.stroke.color, `${path}.states.${s}.stroke`) : void 0;
-      const textP = ov.textColor !== void 0 ? paint2(ctx, ov.textColor, `${path}.states.${s}.textColor`) : void 0;
+      const fillP = ov.fill !== void 0 ? paint(ctx, ov.fill, `${path}.states.${s}.fill`) : void 0;
+      const strokeP = ov.stroke ? paint(ctx, ov.stroke.color, `${path}.states.${s}.stroke`) : void 0;
+      const textP = ov.textColor !== void 0 ? paint(ctx, ov.textColor, `${path}.states.${s}.textColor`) : void 0;
       if (fillP?.token) binds.BackgroundColor3 = fillP.token;
       if (strokeP?.token) binds["UIStroke.Color"] = strokeP.token;
       if (textP?.token) binds.TextColor3 = textP.token;
@@ -58184,7 +58082,7 @@ function resolveDesign(reg, mode = reg.modes[0][0]) {
   const errors = [];
   const frames = reg.frames.map((f) => {
     const exp = (f.children ?? []).map((c) => expand(c, reg, `frames.${f.id}.${c.id}`, "", errors, 0));
-    const fill = paint2(ctx, f.fill, `${f.id}.fill`);
+    const fill = paint(ctx, f.fill, `${f.id}.fill`);
     const ids = /* @__PURE__ */ new Set();
     const walk3 = (e) => {
       if (ids.has(e.id)) errors.push({ path: `${f.id}/${e.id}`, message: "node ids must be unique within a frame" });
@@ -66716,7 +66614,7 @@ function makeCamera(view, target2, radius, size) {
   const up = cross5(right, fwd);
   return { pos: pos2, fwd, right, up, f: size / 2 / Math.tan(fov / 2), cx: size / 2, cy: size / 2 };
 }
-function blend2(cv, i, col, a, emission) {
+function blend(cv, i, col, a, emission) {
   if (a <= 0) return;
   const keep = 1 - a * (1 - emission);
   const o = i * 3;
@@ -66737,7 +66635,7 @@ function drawLine(cv, a, b, col, alpha) {
     const u = n2 ? i / n2 : 0;
     const x = Math.round(lerp3(a.x, b.x, u));
     const y = Math.round(lerp3(a.y, b.y, u));
-    if (x >= 0 && y >= 0 && x < cv.w && y < cv.h) blend2(cv, y * cv.w + x, col, alpha, 0);
+    if (x >= 0 && y >= 0 && x < cv.w && y < cv.h) blend(cv, y * cv.w + x, col, alpha, 0);
   }
 }
 function drawGrid(cv, cam, ground, center, span) {
@@ -66793,7 +66691,7 @@ function fillPoly(cv, pts, col, alpha, emission) {
         }
         if (pos2 === 0 || neg === 0) inside2++;
       }
-      if (inside2) blend2(cv, y * cv.w + x, col, alpha * inside2 / 4, emission);
+      if (inside2) blend(cv, y * cv.w + x, col, alpha * inside2 / 4, emission);
     }
   }
 }
@@ -66846,7 +66744,7 @@ function drawGlow(cv, p, radius, col, intensity) {
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const r = Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) / radius;
-      if (r < 1) blend2(cv, y * cv.w + x, col, intensity * (1 - r) ** 2, 1);
+      if (r < 1) blend(cv, y * cv.w + x, col, intensity * (1 - r) ** 2, 1);
     }
   }
 }
@@ -66918,7 +66816,7 @@ function drawParticle(cv, cam, q) {
       }
       if (uu < -1 || uu > 1 || vv < -1 || vv > 1) continue;
       const a = sample(tab, uu, vv) * alpha * boost;
-      if (a > 2e-3) blend2(cv, y * cv.w + x, c, Math.min(1, a), emission);
+      if (a > 2e-3) blend(cv, y * cv.w + x, c, Math.min(1, a), emission);
     }
   }
 }
@@ -66965,7 +66863,7 @@ function drawRibbon(cv, pts, emission, tex) {
         alpha *= sample(tex, lerp3(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
       }
       const col = [lerp3(a.col[0], b.col[0], bt), lerp3(a.col[1], b.col[1], bt), lerp3(a.col[2], b.col[2], bt)];
-      blend2(cv, y * cv.w + x, col, alpha, emission);
+      blend(cv, y * cv.w + x, col, alpha, emission);
     }
   }
 }
@@ -67035,7 +66933,7 @@ function drawTrail(cv, cam, rb, t) {
             const col = [lerp3(e0.col[0], e1.col[0], k), lerp3(e0.col[1], e1.col[1], k), lerp3(e0.col[2], e1.col[2], k)];
             let alpha = lerp3(e0.al, e1.al, k);
             if (rb.r.tex) alpha *= sample(rb.r.tex, lerp3(e0.u, e1.u, k) * 2 - 1, w0 * v[0] + w1 * v[1] + w2 * v[2]);
-            blend2(cv, y * cv.w + x, col, alpha, emission);
+            blend(cv, y * cv.w + x, col, alpha, emission);
           }
         }
       }
@@ -67068,7 +66966,7 @@ function drawShell(cv, cam, sh) {
       const d = Math.hypot(x + 0.5 - s.x, y + 0.5 - s.y) / r;
       if (d >= 1) continue;
       const rim = neon ? 0.85 : 0.12 + 0.88 * d ** 3;
-      blend2(cv, y * cv.w + x, col, a * rim * clamp016((1 - d) * r), neon ? 0.6 : 1);
+      blend(cv, y * cv.w + x, col, a * rim * clamp016((1 - d) * r), neon ? 0.6 : 1);
     }
   }
 }
@@ -67122,7 +67020,7 @@ function drawMesh(cv, cam, sm) {
           const v = w0 * ua[1] + w1 * ub[1] + w2 * uc[1];
           k *= sample(m.tex, u * 2 - 1, v * 2 - 1);
         }
-        blend2(cv, y * cv.w + x, col, k, 0.5);
+        blend(cv, y * cv.w + x, col, k, 0.5);
       }
     }
   }
@@ -69100,8 +68998,8 @@ function composeMusic(spec) {
         cur++;
       }
       const mean = voicing.reduce((x, y) => x + y, 0) / voicing.length;
-      const move2 = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
-      const cost = Math.abs(mean - profile.chords.center) * 2 + move2;
+      const move = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
+      const cost = Math.abs(mean - profile.chords.center) * 2 + move;
       if (cost < bestCost) {
         bestCost = cost;
         best = voicing;

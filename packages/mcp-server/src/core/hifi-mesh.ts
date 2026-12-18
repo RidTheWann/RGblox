@@ -489,8 +489,9 @@ export function bevelSlab(m: Mesh, at: Xf, outer: V2[], inner: V2[], hz: number,
  * A tapered round tube along a spine (a talon, a horn): a ring of `sides` vertices at each spine point with radius
  * `radii[i]`, stretched `[across, along]` in the frame whose `across` axis lies along `side` (a hint, kept
  * perpendicular to the spine), smooth round it. A radius of 0 at the end closes it to a point; the start is capped.
+ * A radius may be an `[across, along]` pair, so a loft (a torso, a muzzle) changes its cross-section along the spine.
  */
-export function tubeMesh(m: Mesh, spine: V3[], radii: number[], sides: number, side: V3, mat: string, opts: { seed?: number; stretch?: [number, number] } = {}): void {
+export function tubeMesh(m: Mesh, spine: V3[], radii: Array<number | [number, number]>, sides: number, side: V3, mat: string, opts: { seed?: number; stretch?: [number, number] } = {}): void {
   const [sa, sb] = opts.stretch ?? [1, 1];
   const prim = addPrim(m, { mat, edge: () => 0.05, grain: norm(sub(spine[spine.length - 1]!, spine[0]!)), ...(opts.seed !== undefined ? { seed: opts.seed } : {}) });
   const rings: number[][] = [];
@@ -507,7 +508,8 @@ export function tubeMesh(m: Mesh, spine: V3[], radii: number[], sides: number, s
       const a = (k / sides) * Math.PI * 2;
       const [c, s] = [Math.cos(a), Math.sin(a)];
       // An ellipse's normal: the radial direction scaled by the inverse stretch.
-      return vert(m, add(p, add(mul(A, c * r * sa), mul(B, s * r * sb))), norm(add(mul(A, c / sa), mul(B, s / sb))));
+      const ra = (typeof r === "number" ? r : r[0]) * sa, rb = (typeof r === "number" ? r : r[1]) * sb;
+      return vert(m, add(p, add(mul(A, c * ra), mul(B, s * rb))), norm(add(mul(A, c / ra), mul(B, s / rb))));
     }));
   });
   for (let i = 0; i + 1 < rings.length; i++) {
@@ -625,6 +627,27 @@ export function sdfMesh(m: Mesh, s: Solid, cell: number, matOf: (id: number) => 
 }
 
 /** Moves a mesh (positions and normals) by a placement. */
+/**
+ * Flat shading: every triangle gets its own three vertices with the face normal, so a low-poly model shows crisp
+ * facets instead of smoothed blobs. Run it before the unwrap (which keeps per-vertex normals).
+ */
+export function flatShade(m: Mesh): void {
+  const pos: V3[] = [], nrm: V3[] = [];
+  m.tris = m.tris.map((t) => {
+    const n = faceNormal(m, t);
+    const base = pos.length;
+    for (const vi of t) {
+      pos.push(m.pos[vi]!);
+      nrm.push(n);
+    }
+    return [base, base + 1, base + 2];
+  });
+  m.pos = pos;
+  m.nrm = nrm;
+  m.uv = [];
+  m.tan = [];
+}
+
 export function transformMesh(m: Mesh, at: Xf): void {
   m.pos = m.pos.map((p) => xfApply(at, p));
   m.nrm = m.nrm.map((n) => norm(matVec(at.r, n)));

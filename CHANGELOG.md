@@ -4,6 +4,33 @@ Notable changes to RGblox. Versions follow [Semantic Versioning](https://semver.
 version also carries `+` and a hash of the plugin's files, which changes with every build that changes them, so each
 update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follows-content.md)).
 
+## Unreleased
+
+- **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-low-poly-wolf-and-emissive-bake.md)):
+  - **`wolf`:** rebuilt as a low-poly, flat-shaded wolf after the owner's reference. It has lofted planes, a shard
+    mane and cheek ruff, a brushed tail, tall ears and angular legs, at 1,394 triangles (was about 17,300). It is
+    still `body` + `head` with the pivot at the feet. Upload the new files: changed files drop their recorded ids.
+  - **`treasure-chest`:**
+    - the straps run down the walls and under the floor;
+    - the rings hang flat;
+    - the lid's end caps are planked under an iron arch;
+    - the wood grain is sharper.
+  - **`dungeon-kit`:**
+    - the corners have a plinth, a cap and quoins;
+    - cut bricks run flush to the module edges;
+    - the doorway has a keystone;
+    - the pillars are thicker;
+    - the demo room's stairs climb away from the south arch, on the grid.
+  - **`af-crystal-cradle`:** curved talon claws.
+  - **`af-aetherfang`:** a bevelled blade with a thin edge.
+  - **Mesh code:**
+    - `bevelSlab` (new);
+    - `tubeMesh` (new) takes a plain radius or an `[across, along]` pair per ring;
+    - `flatShade` (new).
+  - **`mesh-pipeline` skill:** the Blender script bakes the source's emission into an `emissive.png` mask when a
+    material glows. The import grades and keeps it.
+  - **Not yet checked:** none of this has been checked in Studio.
+
 ## 0.8.0 (2026-12-17)
 
 - **AETHERFORGE Batch D** ([ADR-055](docs/adr/ADR-055-af-batch-d-props-and-greatsword.md)): four new generated PBR
