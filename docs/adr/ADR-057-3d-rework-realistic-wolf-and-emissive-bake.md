@@ -59,19 +59,28 @@ size. The sculpt:
     forearm, a sloped pastern;
   - hip, femur to the stifle, gaskin to the hock with its point, a near-upright metatarsus.
 - **Torso:** a deep narrow ribcage, withers, a tucked loin, a sloping croup, and a thick neck under a ruff mass.
-- **Head:** grown 1.15x about its centre: a broad skull with a stop, a long, deep, boxy muzzle, cheekbones, a lower
-  jaw, a cheek ruff, and tall ears.
+- **Head:** grown 1.05x about its centre and set forward on the neck: a broad skull with a stop, a long, deep, boxy
+  muzzle, cheekbones, a lower jaw, a cheek ruff, and tall ears. The face's colour masks are drawn on the head grown
+  1.15x, so the head's fur (`headfur`) samples them there.
 - **Tail:** set behind the croup, hanging to the hocks.
+- **Refit to the owner's wolf kit:** the owner later sent a procedural Blender wolf kit (skeleton, muscle, wireframe
+  and particle-hair layers). Its code is Blender-only and its hair does not carry to a MeshPart, so it was used as
+  reference data only; no code was copied. Scaled to the same height at the withers, its landmarks matched the
+  sculpt's shoulder, brisket, carpus and hock. Where they did not, the sculpt moved toward it: the head from about
+  0.58 to 0.53 of the height at the withers (the kit has 0.42), the hip and croup back over the hock, the torso about
+  10% wider, and the kit's cooler palette and coat pattern (pale ruff, pale feet, a muzzle darkening to the nose,
+  claws, the tail's pale underside). The kit's walking pose and open jaw were not taken: the owner kept the static
+  pose with the mouth closed.
 - **Fur coat:** `furCoat` pushes the surface out by locks of noise stretched along the fur flow. The flow runs over
   the body toward the tail, and down the legs and the hanging tail. The coat is deep at the ruff, tail, belly fringe
   and breeches, and short on the legs.
 - **Material:**
   - banded guard hairs with dark tips, clumped into locks;
-  - agouti grey-brown flanks and a dark saddle;
-  - tawny legs and ears, with a dark line down the front of the forelegs;
+  - silver-grey agouti flanks, a charcoal saddle and a paler ruff on the sides of the neck;
+  - tawny legs and ears, with a dark line down the front of the forelegs, paling to cream at the feet, and dark claws;
   - cream underparts, throat, cheeks and muzzle sides;
   - a dark brow, muzzle bridge, lips and eye liner, and pale spots over the eyes;
-  - a dark tail root and a black tail tip;
+  - a dark tail root, a tail darkening down its length over a pale underside, and a black tail tip;
   - amber eyes and a black nose.
 
 **The mesher**, option 3. `sdfMesh` gains two repairs, run after the triangles are built:
@@ -112,7 +121,7 @@ else needed them.
 ## Evidence
 
 - All nine assets grade A in `renderHifiAsset`.
-- Wolf: body 12,124 and head 6,460 triangles (creature budget 20,000 a part).
+- Wolf: body 12,400 and head 5,388 triangles after the refit (creature budget 20,000 a part).
 - The mesher:
   - Without the two repairs, two spheres 0.03 or 0.05 apart at cell 0.1 mesh with triangles wound against their
     normals. With them, they are clean.

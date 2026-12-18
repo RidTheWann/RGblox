@@ -46668,12 +46668,17 @@ function dungeonLayout() {
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
 var WOLF_HEAD_C = [0, 4, -2.75];
-var WOLF_HEAD_K = 1.15;
-var wolfHead = (p) => add(WOLF_HEAD_C, mul2(sub2(p, WOLF_HEAD_C), WOLF_HEAD_K));
+var WOLF_HEAD_K = 1.05;
+var WOLF_HEAD_T = [0, -0.05, -0.15];
+var wolfHead = (p) => add(add(WOLF_HEAD_C, mul2(sub2(p, WOLF_HEAD_C), WOLF_HEAD_K)), WOLF_HEAD_T);
 var WOLF_EYES = [wolfHead([0.27, 4.12, -3.21]), wolfHead([-0.27, 4.12, -3.21])];
+var WOLF_FACE_K = 1.15;
+var wolfFace = (p) => add(WOLF_HEAD_C, mul2(sub2(p, WOLF_HEAD_C), WOLF_FACE_K));
+var wolfFaceSpace = (p) => add(WOLF_HEAD_C, mul2(sub2(sub2(p, WOLF_HEAD_T), WOLF_HEAD_C), WOLF_FACE_K / WOLF_HEAD_K));
+var WOLF_FACE_EYES = [wolfFace([0.27, 4.12, -3.21]), wolfFace([-0.27, 4.12, -3.21])];
 var FUR_FLOW = norm([0, -0.35, 1]);
 var wolfFlow = (p) => {
-  const down = Math.max(smoothstep(2, 2.35, p[2]) * smoothstep(3.2, 2.9, p[1]), smoothstep(2, 1.6, p[1]));
+  const down = Math.max(smoothstep(2.2, 2.55, p[2]) * smoothstep(3.2, 2.9, p[1]), smoothstep(2, 1.6, p[1]));
   return norm(add(mul2(FUR_FLOW, 1 - down), mul2([0, -1, 0.1], down)));
 };
 var wolfShift = [0, 0, 0];
@@ -46709,7 +46714,8 @@ function furCoat(s, amp) {
   );
 }
 function wolfMaterial(c) {
-  const p = sub2(c.p, wolfShift), n2 = c.n;
+  const face = c.mat === "headfur";
+  const p = face ? wolfFaceSpace(sub2(c.p, wolfShift)) : sub2(c.p, wolfShift), n2 = c.n;
   if (c.mat === "nose") {
     const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
     return S(mix2(hex4("#100e0d"), hex4("#2a2422"), b), 0.3 + b * 0.15, 0, (b - 0.5) * 6e-3);
@@ -46733,34 +46739,42 @@ function wolfMaterial(c) {
   const side = Math.sign(p[0] || 1);
   const head = smoothstep(-2.45, -2.7, p[2]) * smoothstep(3.55, 3.7, p[1]);
   const saddle = smoothstep(-0.1, 0.5, n2[1] + (big - 0.5) * 0.5) * smoothstep(3, 3.45, p[1]) * smoothstep(-2.3, -1.6, p[2]) * (1 - head);
-  const tailTop = smoothstep(2, 2.3, p[2]) * smoothstep(2.5, 3.1, p[1]);
-  const tailTip = smoothstep(2.45, 2.65, p[2]) * smoothstep(1.45, 1.15, p[1]);
+  const tail = face ? 0 : smoothstep(2.25, 2.45, p[2]);
+  const tailTop = tail * smoothstep(2.5, 3.1, p[1]);
+  const tailDown = tail * smoothstep(2.6, 1.6, p[1]);
+  const tailUnder = tail * smoothstep(-0.2, -0.7, n2[2]) * smoothstep(1.4, 1.9, p[1]);
+  const tailTip = smoothstep(2.65, 2.85, p[2]) * smoothstep(1.45, 1.15, p[1]);
   const belly = smoothstep(-0.2, -0.7, n2[1]) * smoothstep(2.7, 2, p[1]) * smoothstep(-2.6, -1.9, p[2]);
   const chest = smoothstep(-1.7, -2.15, p[2]) * smoothstep(3.55, 3, p[1]) * smoothstep(1.8, 2.3, p[1]) * smoothstep(0.55, 0.2, ax) * smoothstep(0.2, -0.4, n2[2]);
   const inner = smoothstep(-0.1, -0.55, n2[0] * side) * smoothstep(2.5, 1.8, p[1]);
   const legs = smoothstep(2, 1.4, p[1]);
+  const feet = smoothstep(1, 0.35, p[1]);
+  const claws = smoothstep(0.1, 0.04, p[1]) * smoothstep(-0.3, -0.75, n2[2]);
+  const ruff = face ? 0 : smoothstep(-1.15, -1.6, p[2]) * smoothstep(0.15, 0.35, ax) * smoothstep(2.6, 3, p[1]) * smoothstep(3.95, 3.6, p[1]);
   const foreFront = smoothstep(-0.3, -0.85, n2[2]) * smoothstep(1.7, 1.2, p[1]) * smoothstep(0.5, 0.75, p[1]) * smoothstep(-0.9, -1.2, p[2]) * smoothstep(-0.3, 0.3, n2[0] * side + 0.3);
   const cheek = head * smoothstep(0.18, 0.32, ax) * smoothstep(4.02, 3.85, p[1]) * smoothstep(-2.6, -2.95, p[2]);
   const muzzleSide = smoothstep(-3.35, -3.55, p[2]) * smoothstep(3.93, 3.78, p[1]) * smoothstep(0.02, 0.12, ax);
   const throat = smoothstep(-2.3, -2.7, p[2]) * smoothstep(3.75, 3.45, p[1]) * smoothstep(0, -0.5, n2[1]);
   const bridge = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.95, 4.08, p[1]) * smoothstep(0.2, 0.05, ax) * 0.7;
+  const muzzleTop = smoothstep(-3.75, -4.15, p[2]) * smoothstep(0, 0.5, n2[1]);
   let browPatch = 0, eyeSpot = 0, rim = 0;
-  for (const e of WOLF_EYES) {
+  for (const e of face ? WOLF_FACE_EYES : WOLF_EYES) {
     const d = Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
     rim = Math.max(rim, smoothstep(0.125, 0.095, d));
     browPatch = Math.max(browPatch, smoothstep(0.2, 0.12, Math.hypot(p[0] - e[0] * 0.8, p[1] - e[1] - 0.06, p[2] - e[2] - 0.12)));
     eyeSpot = Math.max(eyeSpot, smoothstep(0.07, 0.03, Math.hypot(p[0] - e[0] * 0.75, p[1] - e[1] - 0.12, p[2] - e[2] + 0.02)));
   }
-  const lipY = wolfHead([0, 3.71, -3.4])[1];
+  const lipY = wolfFace([0, 3.71, -3.4])[1];
   const lip = smoothstep(-3.3, -3.55, p[2]) * smoothstep(-4.25, -4.1, p[2]) * smoothstep(0.035, 0, Math.abs(p[1] - lipY)) * smoothstep(0.1, 0.15, ax);
   const ears = smoothstep(4.32, 4.45, p[1]);
   const earInner = ears * smoothstep(0.05, -0.45, n2[2]) * smoothstep(0.5, 0.34, ax + p[1] * 0 - (p[1] - 4.4) * 0.12);
   const earRim = ears * (1 - earInner) * smoothstep(4.6, 4.8, p[1]);
-  let col = mix2(hex4("#8a8680"), hex4("#8c7f6c"), smoothstep(0.4, 0.75, big));
-  col = mix2(col, hex4("#9a8064"), clamp012(Math.max(legs * 0.5, ears * 0.45, head * 0.25)));
-  col = mix2(col, hex4("#35302b"), clamp012(Math.max(saddle * 0.85, tailTop * 0.7, bridge * 0.75, browPatch * 0.55, earRim * 0.8)));
-  col = mix2(col, hex4("#ddd3c2"), clamp012(Math.max(belly * 0.85, chest * 0.8, inner * 0.6, cheek * 0.72, muzzleSide * 0.8, throat * 0.85, eyeSpot * 0.8, earInner * 0.8)));
-  col = mix2(col, hex4("#141110"), clamp012(Math.max(tailTip * 0.9, rim * 0.95, lip * 0.95, foreFront * 0.6)));
+  let col = mix2(hex4("#81817e"), hex4("#827869"), smoothstep(0.45, 0.8, big));
+  col = mix2(col, hex4("#c4c3bf"), ruff * 0.55);
+  col = mix2(col, hex4("#a08a6e"), clamp012(Math.max(legs * 0.55, ears * 0.45, head * 0.25)));
+  col = mix2(col, hex4("#3a3836"), clamp012(Math.max(saddle * 0.85, tailTop * 0.7, tailDown * 0.45, bridge * 0.75, muzzleTop * 0.55, browPatch * 0.55, earRim * 0.8)));
+  col = mix2(col, hex4("#d9d4c8"), clamp012(Math.max(belly * 0.85, chest * 0.8, inner * 0.6, feet * 0.45, tailUnder * 0.45, cheek * 0.72, muzzleSide * 0.8, throat * 0.85, eyeSpot * 0.8, earInner * 0.8)));
+  col = mix2(col, hex4("#141110"), clamp012(Math.max(tailTip * 0.9, rim * 0.95, lip * 0.95, foreFront * 0.6, claws * 0.85)));
   const band = smoothstep(0.35, 0.75, strand);
   col = shade2(col, 0.8 + band * 0.36);
   col = mix2(col, shade2(col, 0.6), smoothstep(0.4, 0.25, clump) * 0.5);
@@ -46796,30 +46810,30 @@ function buildWolf() {
     paw(X([0.38, 0.11, -1.6]), 1.1);
     legs.push(blend(
       0.14,
-      move(ellipsoid(0.36, 0.72, 0.6), X([0.42, 2.8, 1.5])),
+      move(ellipsoid(0.36, 0.72, 0.6), X([0.42, 2.78, 1.72])),
       // thigh (biceps femoris, quadriceps)
-      limb(X([0.44, 3.3, 1.5]), X([0.47, 2.1, 1.08]), 0.3, 0.2),
+      limb(X([0.44, 3.25, 1.72]), X([0.47, 2.08, 1.22]), 0.3, 0.2),
       // femur to the stifle
-      limb(X([0.46, 2.1, 1.1]), X([0.42, 1.02, 1.92]), 0.22, 0.13),
+      limb(X([0.46, 2.08, 1.24]), X([0.42, 1.02, 1.98]), 0.22, 0.13),
       // gaskin to the hock
-      move(ellipsoid(0.11, 0.16, 0.12), X([0.42, 1.02, 1.98])),
+      move(ellipsoid(0.11, 0.16, 0.12), X([0.42, 1.02, 2.04])),
       // point of hock
-      limb(X([0.42, 1, 1.92]), X([0.4, 0.2, 1.82]), 0.12, 0.1)
+      limb(X([0.42, 1, 1.98]), X([0.4, 0.2, 1.86]), 0.12, 0.1)
       // metatarsus
     ));
-    paw(X([0.4, 0.11, 1.76]), 1);
+    paw(X([0.4, 0.11, 1.8]), 1);
   }
   const torso = blend(
     0.38,
-    move(ellipsoid(0.58, 0.88, 1.2), [0, 2.88, -1]),
+    move(ellipsoid(0.64, 0.88, 1.2), [0, 2.88, -1]),
     // ribcage
-    move(ellipsoid(0.42, 0.6, 0.48), [0, 2.75, -1.85]),
+    move(ellipsoid(0.46, 0.6, 0.48), [0, 2.75, -1.85]),
     // forechest and point of the breastbone
-    move(ellipsoid(0.38, 0.5, 1.05), [0, 3.12, 0.55]),
+    move(ellipsoid(0.43, 0.5, 1.1), [0, 3.12, 0.6]),
     // loin, tucked under
-    move(ellipsoid(0.5, 0.58, 0.66), [0, 3.12, 1.55]),
-    // croup
-    limb([0, 3.3, -1.7], [0, 3.92, -2.45], 0.58, 0.48),
+    move(ellipsoid(0.55, 0.58, 0.62), [0, 3.12, 1.72]),
+    // croup over the hips
+    limb([0, 3.3, -1.7], [0, 3.88, -2.55], 0.58, 0.48),
     // neck, thick under the ruff
     move(ellipsoid(0.62, 0.78, 0.55), [0, 3.4, -2]),
     // the ruff's mass round the neck
@@ -46828,16 +46842,16 @@ function buildWolf() {
   );
   const tail = blend(
     0.22,
-    limb([0, 3.4, 2.02], [0, 3.1, 2.62], 0.18, 0.27),
-    limb([0, 3.1, 2.62], [0, 2.3, 2.9], 0.27, 0.35),
-    limb([0, 2.3, 2.9], [0, 1.5, 2.92], 0.35, 0.28),
-    limb([0, 1.5, 2.92], [0, 1.08, 2.84], 0.28, 0.08)
+    limb([0, 3.4, 2.22], [0, 3.1, 2.82], 0.18, 0.27),
+    limb([0, 3.1, 2.82], [0, 2.3, 3.1], 0.27, 0.35),
+    limb([0, 2.3, 3.1], [0, 1.5, 3.12], 0.35, 0.28),
+    limb([0, 1.5, 3.12], [0, 1.08, 3.04], 0.28, 0.08)
   );
   const coatAmp = (p) => {
     const ruff = smoothstep(-0.9, -1.6, p[2]) * smoothstep(2.4, 3, p[1]);
-    const tailF = smoothstep(2, 2.3, p[2]);
+    const tailF = smoothstep(2.2, 2.5, p[2]);
     const fringe = smoothstep(2.5, 2.2, p[1]) * smoothstep(1, 1.6, p[1]) * smoothstep(-2, -1.4, p[2]);
-    const breeches = smoothstep(1.7, 2.1, p[2]) * smoothstep(1.6, 2.2, p[1]);
+    const breeches = smoothstep(1.9, 2.3, p[2]) * smoothstep(1.6, 2.2, p[1]);
     const legsF = smoothstep(1.9, 1.3, p[1]);
     return 0.05 + ruff * 0.13 + tailF * 0.07 + fringe * 0.06 + breeches * 0.06 - legsF * 0.035;
   };
@@ -46873,7 +46887,10 @@ function buildWolf() {
     ear(1),
     ear(-1)
   );
-  const ruffAmp = (p) => 0.03 + smoothstep(-2.95, -2.6, p[2]) * smoothstep(4.25, 3.9, p[1]) * 0.1;
+  const ruffAmp = (p) => {
+    const q = wolfFaceSpace(p);
+    return 0.03 + smoothstep(-2.95, -2.6, q[2]) * smoothstep(4.25, 3.9, q[1]) * 0.1;
+  };
   const cheekRuff = blend(0.12, E(0.24, 0.3, 0.36, [0.33, 3.68, -2.48]), E(0.24, 0.3, 0.36, [-0.33, 3.68, -2.48]));
   const headSolid = union2(
     paint(furCoat(blend(0.14, skull, cheekRuff), ruffAmp), FUR),
@@ -46882,7 +46899,7 @@ function buildWolf() {
     paint(move(sphere(0.09), WOLF_EYES[1]), EYE)
   );
   const head = newMesh("WolfHead");
-  sdfMesh(head, headSolid, 0.066, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
+  sdfMesh(head, headSolid, 0.066, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "headfur");
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
   transformMesh(body, xf(wolfShift));
@@ -47138,7 +47155,7 @@ var HIFI_ASSETS = {
     layout: dungeonLayout
   },
   wolf: {
-    description: "Realistic grey wolf in a static display pose: creature, body + head MeshParts sculpted from anatomical landmarks with a fur coat silhouette, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (agouti banded fur, dark saddle, cream underparts and face mask).",
+    description: "Realistic grey wolf in a static display pose: creature, body + head MeshParts sculpted from anatomical landmarks with a fur coat silhouette, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (silver-grey agouti banded fur, charcoal saddle, pale ruff, cream underparts and face mask, dark claws).",
     class: "creature",
     mapping: "atlas",
     mapSize: 2048,

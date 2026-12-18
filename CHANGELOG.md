@@ -9,9 +9,12 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 - **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-realistic-wolf-and-emissive-bake.md)):
   - **`wolf`:** re-sculpted as a realistic grey wolf from anatomy, after the owner's reference:
     - skeleton landmarks place the muscle masses: shoulder, elbow, carpus, stifle, hock;
-    - a deep chest, a thick ruffed neck, a large head with a deep muzzle, and a bushy tail hanging to the hocks;
+    - a deep chest, a thick ruffed neck, a head with a deep muzzle, and a bushy tail hanging to the hocks;
+    - refit to the owner's wolf kit as reference data: a smaller head set forward, the hip over the hock, a wider
+      torso, and the kit's cooler palette;
     - a fur coat breaks the silhouette into locks;
-    - the maps carry banded agouti fur: a dark saddle, cream underparts and face mask, amber eyes.
+    - the maps carry banded silver-grey agouti fur: a charcoal saddle, a pale ruff, cream underparts, feet and face
+      mask, dark claws, amber eyes.
 
     It is still `body` + `head` with the pivot at the feet. Upload the new files: changed files drop their recorded
     ids.

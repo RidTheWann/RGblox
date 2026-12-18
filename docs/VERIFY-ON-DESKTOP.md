@@ -479,7 +479,7 @@ format (`.model.json` or Luau builder) used.
 4. Same for `wolf` (body and head) beside an R15 avatar. Expected: paws on the ground at the pivot, roughly knee to
    hip height on the avatar, head joined to the body without a gap. The wolf is the realistic one (ADR-057). Expected:
    - it reads as a grey wolf, not a fox or a plush toy;
-   - the dark saddle, the cream underparts and the face mask show;
+   - the charcoal saddle, the pale ruff, the cream underparts and feet, the face mask and the dark claws show;
    - the eyes are amber;
    - the ruff and the tail break the silhouette into locks;
    - the fur's normal-map relief is lit from the scene's side.
