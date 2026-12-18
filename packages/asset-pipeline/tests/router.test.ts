@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { encodePng, encodePngGray } from "../../mcp-server/src/core/raster.ts";
+import { encodePng, encodePngGray } from "../../png/png.ts";
 import { ASSET_TYPE_SPECS, ASSET_TYPES } from "../src/router/asset-types.ts";
 import { GenerateImageInput, routeImageRequest, RouteError, type ResolvedStyle } from "../src/router/route.ts";
 import { verifyCutoutPixels, verifyCutoutPng } from "../src/router/cutout-check.ts";
 
-const id = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const STYLE_ID = id(900);
+const id = (n: number): string => `refs/ref-${n}.png`;
+const STYLE_ID = "00000000-0000-4000-8000-000000000900";
 
 const style = (refs = 4): ResolvedStyle => ({
   style_id: STYLE_ID,
@@ -37,13 +37,14 @@ test("registry: every asset type routes, with the table's sizes, backgrounds and
     assert.deepEqual([spec.aspect, spec.width, spec.height, spec.background], [aspect, w, h, bg], type);
     assert.equal(ASSET_TYPE_SPECS[type].styleImages, styleImages, type);
     assert.equal(spec.checks.transparency, type === "cutout_ui", type);
+    assert.equal(spec.resample, type.startsWith("pixel_") ? "nearest" : "area", type);
     assert.ok(spec.prompt.startsWith("castle gate at dusk.\nFormat: "), type);
   }
 });
 
 test("cutout_ui: aspect choice, and aspects of other types are rejected", () => {
-  const bar = routeImageRequest(parse({ type: "cutout_ui", aspect: "4:1", prompt: "health bar" }), null);
-  assert.deepEqual([bar.width, bar.height], [2048, 512]);
+  const bar = routeImageRequest(parse({ type: "cutout_ui", aspect: "3:1", prompt: "health bar" }), null);
+  assert.deepEqual([bar.width, bar.height], [1536, 512]);
   assert.match(bar.prompt, /fully transparent background/);
   assert.throws(() => parse({ type: "thumbnail", aspect: "1:1" }), /aspect for thumbnail/);
 });
@@ -122,6 +123,15 @@ test("validation: reference limits, style fields without style_id, count, unique
   assert.throws(() => parse({ content_reference_asset_ids: [id(1), id(1)] }), /unique/);
   assert.throws(() => parse({ type: "roblox_skin_template" }));
   assert.equal(parse({}).count, 1);
+  assert.equal(parse({}).quality, "medium");
+  assert.throws(() => parse({ quality: "max" }));
+});
+
+test("validation: reference images are project-relative image paths", () => {
+  for (const bad of ["/etc/passwd.png", "../outside.png", "a/../../b.png", "a//b.png", "./a.png", "C:/x.png", "a\\b.png", "notes.txt"]) {
+    assert.throws(() => parse({ content_reference_asset_ids: [bad] }), /content_reference_asset_ids/, bad);
+  }
+  assert.doesNotThrow(() => parse({ content_reference_asset_ids: ["assets/ui/ref one.PNG", "refs/a.jpeg", "b.webp"] }));
 });
 
 test("routing refuses a missing or mismatched resolved style", () => {
@@ -153,7 +163,7 @@ test("cutout: a centered subject on transparency passes", () => {
   if (v.ok) assert.equal(v.metrics.edgeCoverage, 0);
 });
 
-test("cutout: opaque, empty, cropped and non-PNG outputs fail as refundable", () => {
+test("cutout: opaque, empty, cropped and non-PNG outputs are rejected", () => {
   const cases: [Uint8Array, string][] = [
     [encodePng(64, 64, canvas(64, 64, () => 255)), "opaque_background"],
     [encodePngGray(64, 64, new Uint8Array(64 * 64).fill(128)), "no_alpha_channel"],
@@ -164,7 +174,7 @@ test("cutout: opaque, empty, cropped and non-PNG outputs fail as refundable", ()
   for (const [png, reason] of cases) {
     const v = verifyCutoutPng(png);
     assert.equal(v.ok, false, reason);
-    if (!v.ok) assert.deepEqual([v.reason, v.refundable], [reason, true]);
+    if (!v.ok) assert.equal(v.reason, reason);
   }
 });
 

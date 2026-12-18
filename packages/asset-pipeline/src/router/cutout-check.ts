@@ -1,9 +1,9 @@
 // Module 3: post-generation transparency check for transparent-background types (cutout_ui). A failure means the
-// provider returned something unusable (opaque full-bleed art, an empty canvas, a subject cut off at the edge), so
-// the verdict carries refundable: true and the job layer releases the credit reservation instead of committing it.
+// provider returned something unusable (opaque full-bleed art, an empty canvas, a subject cut off at the edge); the
+// job runner then marks that output "rejected", keeps it out of the active manifest and reports the reason.
 
-// Reuses RGblox's PNG reader (8-bit grey, grey+alpha, RGB, RGBA; no interlace) rather than a second decoder.
-import { readPng } from "../../../mcp-server/src/core/hifi-mesh.ts";
+// The shared PNG reader (8-bit grey, grey+alpha, RGB, RGBA; no interlace), also used by packages/mcp-server.
+import { readPng } from "../../../png/png.ts";
 
 /** Alpha below this counts as transparent background. */
 export const ALPHA_CLEAR = 16;
@@ -32,14 +32,9 @@ export type CutoutFailure =
 
 export type CutoutVerdict =
   | { ok: true; metrics: CutoutMetrics }
-  | { ok: false; reason: CutoutFailure; refundable: true; metrics: CutoutMetrics | null };
+  | { ok: false; reason: CutoutFailure; metrics: CutoutMetrics | null };
 
-const fail = (reason: CutoutFailure, metrics: CutoutMetrics | null = null): CutoutVerdict => ({
-  ok: false,
-  reason,
-  refundable: true,
-  metrics,
-});
+const fail = (reason: CutoutFailure, metrics: CutoutMetrics | null = null): CutoutVerdict => ({ ok: false, reason, metrics });
 
 /** Checks decoded RGBA8 pixels. */
 export function verifyCutoutPixels(width: number, height: number, rgba: Uint8Array): CutoutVerdict {

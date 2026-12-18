@@ -19,7 +19,7 @@ function fakeLlm(reply: (req: LLMCompletionRequest) => Promise<string> | string)
     calls,
     async complete(req) {
       calls.push(req);
-      return reply(req);
+      return { text: await reply(req), cost_usd: 0.0001 };
     },
   };
 }
@@ -141,6 +141,7 @@ test("enhancePrompt: branch-specific system prompt, game_style kept out of the L
   assert.equal(res.game_style, "dark fantasy");
   assert.equal(res.fallback, false);
   assert.equal(res.enhancer, "fake:llm");
+  assert.equal(res.cost_usd, 0.0001);
   assert.equal(llm.calls.length, 1);
   assert.match(llm.calls[0]!.system, /no writing/);
   assert.ok(!llm.calls[0]!.user.includes("dark fantasy"));

@@ -34,6 +34,8 @@ export type EnhancePromptResult = {
   fallback_reason: "llm_error" | "llm_timeout" | "empty_output" | null;
   /** LLM adapter id, or null on fallback. */
   enhancer: string | null;
+  /** Cost of the LLM call from reported usage; null on fallback or when the provider reported none. */
+  cost_usd: number | null;
 };
 
 export type EnhanceDeps = {
@@ -179,19 +181,20 @@ export async function enhancePrompt(input: unknown, deps: EnhanceDeps): Promise<
     }, deps.timeoutMs ?? DEFAULT_ENHANCE_TIMEOUT_MS);
   });
   let rewritten = "";
+  let cost: number | null = null;
   let failure: EnhancePromptResult["fallback_reason"] = null;
   try {
     const output = await Promise.race([
       deps.llm.complete({
         system: buildSystemPrompt(req.mode, intent),
         user: buildUserMessage(req.mode, req.prompt, intent),
-        maxOutputTokens: 400,
-        temperature: 0.4,
+        maxOutputTokens: 1024,
         signal: controller.signal,
       }),
       timedOut,
     ]);
-    rewritten = sanitizeModelOutput(output);
+    cost = output.cost_usd;
+    rewritten = sanitizeModelOutput(output.text);
     if (rewritten.length === 0) failure = "empty_output";
   } catch {
     failure = controller.signal.aborted ? "llm_timeout" : "llm_error";
@@ -206,6 +209,7 @@ export async function enhancePrompt(input: unknown, deps: EnhanceDeps): Promise<
       fallback: true,
       fallback_reason: failure,
       enhancer: null,
+      cost_usd: cost,
     };
   }
   return {
@@ -214,5 +218,6 @@ export async function enhancePrompt(input: unknown, deps: EnhanceDeps): Promise<
     fallback: false,
     fallback_reason: null,
     enhancer: deps.llm.id,
+    cost_usd: cost,
   };
 }

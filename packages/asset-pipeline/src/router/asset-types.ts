@@ -39,6 +39,8 @@ export type AssetTypeSpec = {
   styleImages: boolean;
   /** Enhancer mode that suits the type when a caller enhances before generating. */
   enhanceMode: EnhanceMode;
+  /** How the generated image is scaled to the output size: area averaging, or nearest pixel for pixel art. */
+  resample: "area" | "nearest";
 };
 
 const SQUARE_512: readonly OutputSize[] = [{ aspect: "1:1", width: 512, height: 512 }];
@@ -55,6 +57,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["borders", "letterboxing", "transparent areas"],
     styleImages: true,
     enhanceMode: "thumbnail",
+    resample: "area",
   },
   icon_gfx: {
     sizes: SQUARE_512,
@@ -64,6 +67,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["multiple separate subjects", "busy background"],
     styleImages: true,
     enhanceMode: "icon",
+    resample: "area",
   },
   cutout_ui: {
     sizes: [
@@ -71,8 +75,8 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
       { aspect: "3:2", width: 1536, height: 1024 },
       { aspect: "2:3", width: 1024, height: 1536 },
       { aspect: "16:9", width: 1920, height: 1080 },
-      { aspect: "4:1", width: 2048, height: 512 },
-      { aspect: "1:4", width: 512, height: 2048 },
+      { aspect: "3:1", width: 1536, height: 512 },
+      { aspect: "1:3", width: 512, height: 1536 },
     ],
     background: "transparent",
     composition:
@@ -80,6 +84,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["background scenery", "backdrop", "element cropped at the image edge", "cast shadow on the background"],
     styleImages: false,
     enhanceMode: "icon",
+    resample: "area",
   },
   pixel_item: {
     sizes: SQUARE_1024,
@@ -89,6 +94,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["anti-aliasing", "blur", "gradients", "photographic detail"],
     styleImages: true,
     enhanceMode: "icon",
+    resample: "nearest",
   },
   pixel_texture: {
     sizes: SQUARE_1024,
@@ -98,6 +104,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["single focal object", "vignette", "perspective", "visible seams", "borders"],
     styleImages: false,
     enhanceMode: "thumbnail",
+    resample: "nearest",
   },
   badge: {
     sizes: SQUARE_512,
@@ -107,6 +114,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["detail in the corners", "thin lines"],
     styleImages: true,
     enhanceMode: "icon",
+    resample: "area",
   },
   gamepass: {
     sizes: SQUARE_512,
@@ -116,6 +124,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["detail in the corners", "thin lines"],
     styleImages: true,
     enhanceMode: "icon",
+    resample: "area",
   },
   profile_icon: {
     sizes: SQUARE_512,
@@ -125,6 +134,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["multiple characters", "busy background"],
     styleImages: true,
     enhanceMode: "icon",
+    resample: "area",
   },
   uv_clothing: {
     sizes: [{ aspect: "585:559", width: 585, height: 559 }],
@@ -135,6 +145,7 @@ export const ASSET_TYPE_SPECS: Readonly<Record<AssetType, AssetTypeSpec>> = {
     avoid: ["3D model", "mannequin", "perspective", "background scene"],
     styleImages: false,
     enhanceMode: "thumbnail",
+    resample: "area",
   },
 };
 

@@ -11,9 +11,22 @@ export const MAX_STYLE_REFERENCES = 4;
 export const MAX_TOTAL_REFERENCES = 6;
 export const STYLE_BRIEF_MAX = 4000;
 
-const AssetId = z.uuid();
-const IdList = (max: number) =>
-  z.array(AssetId).max(max).refine((ids) => new Set(ids).size === ids.length, "asset ids must be unique");
+/**
+ * A reference image: a project-relative path with forward slashes, inside the project, to a PNG, JPEG or WebP file.
+ * Existence and containment after symlinks are checked when the file is read (src/store.ts).
+ */
+export const AssetPath = z
+  .string()
+  .min(1)
+  .max(512)
+  .refine((p) => !p.includes("\\") && !p.startsWith("/") && !/^[A-Za-z]:/.test(p), "use a project-relative path with / separators")
+  .refine((p) => p.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".."), "path segments may not be empty, . or ..")
+  .refine((p) => /\.(png|jpe?g|webp)$/i.test(p), "reference images must be .png, .jpg, .jpeg or .webp");
+export const AssetPathList = (max: number) =>
+  z.array(AssetPath).max(max).refine((ids) => new Set(ids).size === ids.length, "reference paths must be unique");
+
+export const QUALITIES = ["low", "medium", "high"] as const;
+export type Quality = (typeof QUALITIES)[number];
 
 export const GenerateImageInput = z
   .strictObject({
@@ -22,6 +35,8 @@ export const GenerateImageInput = z
     prompt: z.string().trim().min(1).max(PROMPT_MAX),
     game_style: z.string().trim().min(1).max(80).optional(),
     count: z.int().min(1).max(MAX_COUNT).default(1),
+    /** Provider rendering quality; drives cost. */
+    quality: z.enum(QUALITIES).default("medium"),
     /** One of the type's aspects (ASSET_TYPE_SPECS[type].sizes); defaults to the first. */
     aspect: z.string().optional(),
     /** uv_clothing only. */
@@ -32,8 +47,8 @@ export const GenerateImageInput = z
     style_brief: z.string().trim().min(1).max(STYLE_BRIEF_MAX).optional(),
     style_application: z.enum(["text_only", "text_and_images"]).optional(),
     /** Overrides the saved style's reference images for this request; only with style_id. */
-    style_reference_asset_ids: IdList(MAX_STYLE_REFERENCES).optional(),
-    content_reference_asset_ids: IdList(MAX_TOTAL_REFERENCES).optional(),
+    style_reference_asset_ids: AssetPathList(MAX_STYLE_REFERENCES).optional(),
+    content_reference_asset_ids: AssetPathList(MAX_TOTAL_REFERENCES).optional(),
   })
   .superRefine((r, ctx) => {
     if (r.style_id === undefined) {
@@ -99,6 +114,8 @@ export type ImageGenSpec = {
   style_application: StyleApplication | null;
   /** Post-generation checks the job must run before it may succeed. */
   checks: { transparency: boolean };
+  /** How the generated image is scaled to width x height. */
+  resample: "area" | "nearest";
 };
 
 export class RouteError extends Error {
@@ -190,5 +207,6 @@ export function routeImageRequest(req: GenerateImageInput, style: ResolvedStyle 
     game_style: req.game_style ?? null,
     style_application: styleApplication,
     checks: { transparency: spec.background === "transparent" },
+    resample: spec.resample,
   };
 }
