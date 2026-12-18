@@ -14,7 +14,7 @@ Two layers:
    more (`outcome-token-saver-fast-*`): five recipes that must be written with the first call, a 3D kit below grade A
    that must leave the lane, and `sfx:`, which must not take it ([ADR-038](../docs/adr/ADR-038-token-saver-fast-lane.md)).
 
-305 cases today: 272 trigger (138 should-trigger, 134 should-not-trigger) and 33 outcome, across 25 skills.
+311 cases today: 278 trigger (142 should-trigger, 136 should-not-trigger) and 33 outcome, across 25 skills.
 
 Evals measure what a model does with the plugin on one day, with one Claude Code version. They vary from run to run
 and prove nothing about Roblox Studio: `docs/CAPABILITIES.md` labels them **measured**, never verified.
@@ -93,6 +93,15 @@ Claude Code 2.1.352, 26 runs, USD 3.03.
     four that did not load it failed the rules.
 - Reading: the rules are followed when the skill is loaded (one measured run, plus two passing runs before the
   grader existed), and not without it; on this prompt the skill often is not loaded.
+
+Then the trigger fix: `game-ui-pipeline`'s description now opens with "Use whenever" (ADR-025) and names icons,
+frames, buttons and backgrounds made with an image generator, including the prompts and settings to send one; four
+should-trigger and two should-not-trigger prompts were added. Claude Code 2.1.352, 37 runs, USD 4.67:
+- every `game-ui-pipeline` case once: 22 of 22 (10 should-trigger, 10 should-not, both outcome cases);
+- `outcome-game-ui-pipeline-generator` 4 more runs: 4 of 4, so 5 of 5 on the new description against 1 of 5 before;
+- the nearest neighbours once: `ui` should-trigger 6, 7, 10 and 12 and `assets` 3, 4 and 5 passed. `assets-pos-2`
+  ("Generate a mesh of a treasure chest") missed 3 of 4 runs: each miss loaded `modeling-3d`, which has a
+  `treasure-chest` mesh, and none loaded `game-ui-pipeline`, so the new description is not the cause. Left as it is.
   That is a trigger gap in the description, not a rule failure, and it is not fixed yet.
 
 ### 2026-12-09: token-saver B1 and F (ADR-036)

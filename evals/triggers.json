@@ -223,7 +223,11 @@
         "Plan every icon, frame and button my game needs, generate what's missing, and wire it all into the menus.",
         "I can pay for AI-generated GUI art. Plan the assets for my whole interface first and tell me the cost before generating anything.",
         "Turn this mockup image into my game's real HUD and menus, make the icons and frames it needs, and compare the result with the mockup.",
-        "Set up a style guide and an asset registry for my game's interface so later sessions don't drift from the look."
+        "Set up a style guide and an asset registry for my game's interface so later sessions don't drift from the look.",
+        "Write the exact prompts and settings I should send an AI image generator for my game's coin icon and stretchable shop button frame.",
+        "I'm buying GUI art from an AI image generator. Tell me what to request for a panel frame and a full-screen loading background so they match my UI style.",
+        "Generate a transparent gem icon and a wooden button frame for my game's menus with the image generator connected to this session.",
+        "What prompt should I give an image generator for my loading screen background so it fits the rest of my game's interface?"
       ],
       "should_not_trigger": [
         "Make a shop menu GUI with buy buttons for my Roblox game.",
@@ -233,7 +237,9 @@
         "Model a low-poly sword for my game.",
         "Save player data with DataStores.",
         "Refactor my round system into a state machine module with typed states.",
-        "Fix the bug where my leaderboard sorts players in the wrong order."
+        "Fix the bug where my leaderboard sorts players in the wrong order.",
+        "Generate a stone material for my castle walls with Studio's material generator.",
+        "Add a gem icon from RGblox's icon set to my shop menu buttons."
       ]
     },
     "assets": {

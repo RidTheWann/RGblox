@@ -130,3 +130,10 @@ as loading the skill passed the generator-rules grader (so did two earlier runs,
 existed); runs without the plugin, or that did not load the skill, failed it (0 of 3 and 0 of 4). The skill loaded in
 1 of 5 measured runs on that prompt, so the open problem is the description's trigger for single requests to an image
 generator.
+
+Trigger fix, same day. The description now opens with "Use whenever" as ADR-025 set for the other skills, names
+icons, frames, buttons and backgrounds made with an image generator (the prompts and settings to send one included),
+and says the skill sets each generator request; the asset list in it was shortened to stay under 1,024 characters.
+`evals/triggers.json` gained four should-trigger and two should-not-trigger prompts. Re-run: all 22
+`game-ui-pipeline` cases passed, the generator case passed 5 of 5 runs, and the nearest `ui` and `assets` cases
+passed except `assets-pos-2`, whose misses load `modeling-3d`, not this skill (`evals/README.md`).
