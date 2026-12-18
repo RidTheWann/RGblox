@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const VERSION = "0.8.0";
+export const VERSION = "0.9.0";
 
 /**
  * The version of the installed copy this code runs from (ADR-017): the manifest one folder above the bundle, which

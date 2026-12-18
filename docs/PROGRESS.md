@@ -596,3 +596,7 @@ Status labels used across the repo (details per capability in `docs/CAPABILITIES
   to ADR-055) as 0.8.0. Headless proof re-recorded. The token bench now scrubs tool install paths, so its budgets match
   on every machine (CI had read 4,419 B for `inspect` against 4,393 B). Tag `v0.8.0` follows the merge, at the owner's
   request; the release workflow (ADR-046) writes the notes.
+- 2026-12-18: Release 0.9.0 at the owner's request (after 0.8.0): `package.json`, `src/version.ts` and the Antigravity
+  manifest say `0.9.0`, the Claude Code manifest `0.9.0+<hash>`; `CHANGELOG.md` dates the Unreleased entries (ADR-056
+  asset pipeline from PR #40, ADR-057 3D rework from PR #41) as 0.9.0. Headless proof re-recorded. Tag `v0.9.0`
+  follows the merge, at the owner's request; the release workflow (ADR-046) writes the notes.
