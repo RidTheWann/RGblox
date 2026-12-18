@@ -2,7 +2,7 @@
 
 Steps: import (.glb, .gltf, .fbx, .obj), clean up (merge by distance, loose geometry, outward normals, triangles),
 scale to studs, pivot, decimate to the class budget, unwrap one shared atlas, bake the source's look into four PBR
-maps (colour, OpenGL normal, roughness, metalness) and export each part as OBJ and GLB (with tangents) plus a report
+maps (colour, OpenGL normal, roughness, metalness; an emissive mask too when the source glows) and export each part as OBJ and GLB (with tangents) plus a report
 that `model_build mode=meshes report=<asset>.report.json` imports and QA-checks.
 
 Run (Blender 3.6 or newer):
@@ -138,8 +138,12 @@ def rows_from_pixels(pixels, width, height, channels):
     return bytes(out)
 
 
-def build_report(a, parts, stats):
-    """The rgblox-mesh-report/1 document model_build imports. `parts` are names; paths are relative to --out."""
+def build_report(a, parts, stats, emissive=False):
+    """The rgblox-mesh-report/1 document model_build imports. `parts` are names; paths are relative to --out. An
+    emissive mask is listed only when the source emits."""
+    maps = dict((k, "%s/%s.png" % (a.asset, k)) for k in MAPS)
+    if emissive:
+        maps["emissive"] = "%s/emissive.png" % a.asset
     return {
         "format": REPORT_FORMAT,
         "asset": a.asset,
@@ -157,7 +161,7 @@ def build_report(a, parts, stats):
             }
             for n in parts
         ],
-        "maps": dict((k, "%s/%s.png" % (a.asset, k)) for k in MAPS),
+        "maps": maps,
         "pipeline": stats,
     }
 
@@ -411,15 +415,74 @@ def run(a):
         if key in routed:
             as_emission(routed[key][0], routed[key][1], False)
 
+    # The emissive mask (EmissiveMaskContent): each material's own emission, Emission Color times Emission Strength
+    # (linked or constant), baked unlit; materials that do not emit bake black. Only when some material emits.
+    def emits(mat):
+        b = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat and mat.node_tree else None
+        if not b or "Emission Strength" not in b.inputs or "Emission Color" not in b.inputs:
+            return False
+        st, col = b.inputs["Emission Strength"], b.inputs["Emission Color"]
+        return (st.is_linked or st.default_value > 0) and (col.is_linked or max(tuple(col.default_value)[:3]) > 0)
+
+    def route_emission(on):
+        for h in high:
+            for mat in h.data.materials:
+                if not mat or not mat.node_tree:
+                    continue
+                nt = mat.node_tree
+                out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+                if not out:
+                    continue
+                if on:
+                    em = nt.nodes.new("ShaderNodeEmission")
+                    em.name = "RGbloxBakeEmission"
+                    b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                    if emits(mat):
+                        for src, dst in (("Emission Color", "Color"), ("Emission Strength", "Strength")):
+                            if b.inputs[src].is_linked:
+                                nt.links.new(b.inputs[src].links[0].from_socket, em.inputs[dst])
+                            else:
+                                em.inputs[dst].default_value = b.inputs[src].default_value
+                    else:
+                        em.inputs["Strength"].default_value = 0.0
+                    rewired[mat.name] = out.inputs["Surface"].links[0].from_socket if out.inputs["Surface"].is_linked else None
+                    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+                elif mat.name in rewired:
+                    em = nt.nodes.get("RGbloxBakeEmission")
+                    if em:
+                        nt.nodes.remove(em)
+                    old = rewired.pop(mat.name)
+                    if old is not None:
+                        nt.links.new(old, out.inputs["Surface"])
+
+    if any(emits(m) for h in high for m in h.data.materials):
+        img = bpy.data.images.new("rgblox_emissive", a.map_size, a.map_size, alpha=False)
+        img.colorspace_settings.name = "Non-Color"
+        img.generated_color = (0.0, 0.0, 0.0, 1.0)
+        tex.image = img
+        route_emission(True)
+        for i, o in enumerate(parts):
+            select([high[i], o], active=o)
+            bpy.ops.object.bake(type="EMIT", use_clear=i == 0, **common)
+        route_emission(False)
+        images["emissive"] = img
+
     # Save the maps from their raw bytes (no view transform): colour and normal as RGB, roughness and metalness as
     # 8-bit greyscale.
     import array
 
     folder = os.path.join(a.out, a.asset)
     os.makedirs(folder, exist_ok=True)
-    for key, img in images.items():
+    for key, img in list(images.items()):
         px = array.array("f", [0.0]) * (a.map_size * a.map_size * 4)
         img.pixels.foreach_get(px)
+        if key == "emissive":
+            # A greyscale mask: the brightest channel (a cyan glow has no red), clipped to 1.
+            for i in range(0, len(px), 4):
+                px[i] = max(px[i], px[i + 1], px[i + 2])
+            if max(px[0::4]) <= 0.0:
+                del images[key]
+                continue
         ch = 3 if key in ("color", "normal") else 1
         with open(os.path.join(folder, key + ".png"), "wb") as f:
             f.write(png_bytes(a.map_size, a.map_size, ch, rows_from_pixels(px, a.map_size, a.map_size, ch)))
@@ -438,7 +501,7 @@ def run(a):
             bpy.ops.export_scene.obj(filepath=obj_path, use_selection=True, use_uvs=True, use_normals=True, use_materials=False, use_triangles=True, axis_forward="-Z", axis_up="Y")
         bpy.ops.export_scene.gltf(filepath=glb_path, export_format="GLB", use_selection=True, export_tangents=True, export_normals=True, export_texcoords=True, export_materials="NONE", export_yup=True, export_apply=True)
 
-    report = build_report(a, [o.name for o in parts], stats)
+    report = build_report(a, [o.name for o in parts], stats, emissive="emissive" in images)
     path = os.path.join(a.out, a.asset + ".report.json")
     with open(path, "w") as f:
         json.dump(report, f, indent=2)

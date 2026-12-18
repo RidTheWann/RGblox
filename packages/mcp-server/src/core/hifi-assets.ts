@@ -1410,7 +1410,8 @@ export interface MeshReport {
   map_size: number;
   /** Files relative to assets/meshes/. */
   parts: Array<{ name: string; obj: string; glb: string; pivot?: MeshPivot; decorative?: boolean; metallic?: boolean; collision?: MeshPartEntry["collision"] }>;
-  maps: Record<MapName, string>;
+  /** The four maps, plus an emissive mask when the source emits. */
+  maps: Record<MapName, string> & { emissive?: string };
 }
 
 const ASSET_NAME = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -1476,7 +1477,10 @@ export function importHifiReport(report: MeshReport, read: (rel: string) => Uint
     bytes[k] = need(file);
     maps[k] = keep({ file, sha256: sha256(bytes[k]!), size }, old?.maps[k], k);
   }
-  const qa = qaHifiFiles(def, qaParts, bytes, `${name}/`);
+  const emissive = report.maps?.emissive;
+  const glow = emissive ? need(emissive) : undefined;
+  if (emissive && glow) (maps as MeshAssetEntry["maps"]).emissive = keep({ file: emissive, sha256: sha256(glow), size }, old?.maps.emissive, "emissive");
+  const qa = qaHifiFiles(def, qaParts, { ...bytes, ...(glow ? { emissive: glow } : {}) }, `${name}/`);
   return {
     name,
     entry: {
