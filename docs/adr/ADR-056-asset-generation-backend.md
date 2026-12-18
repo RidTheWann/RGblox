@@ -194,10 +194,18 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 
 ## Consequences
 
-- A real run through a connected tool was attempted on 2026-12-18 with 3D AI Studio's GPT Image 2.5 Flare; the
-  connector refused it for lack of credits, so no real image has been through the pipeline yet. That attempt found
-  one bug, now fixed: the icon enhancer's "clean background with depth" contradicted `cutout_ui` transparency, so the
-  router drops it for transparent types.
+- First real run of the keyless flow, 2026-12-18. 3D AI Studio and ForgeGUI refused for lack of credits; vidIQ's
+  image tool (GPT Image 2.6, 24 vidIQ credits) made both images from the plan's `tool_prompt`.
+  - The session model's rewrite was recorded as `session:claude-code`.
+  - `cutout_ui`: a 1536x1536 RGBA PNG was accepted at 1024x1024 (71.9 % transparent, 28.1 % subject, no visible
+    border pixels).
+  - `icon_gfx`: the tool returned JPEG, which `--images` refused as documented. It was accepted at 512x512 after a
+    conversion to PNG.
+  - That run found one bug, now fixed: the icon enhancer's "clean background with depth" contradicted `cutout_ui`
+    transparency, so the router drops it for transparent types.
+  - It also confirmed that labels and file names taken from the first 18 characters of an enhanced prompt are
+    generic ("A single faceted i 1").
+  - The images' look still needs the owner's check; one run does not establish the cutout thresholds.
 - No real provider has been called: no key was available.
   - Unverified: response shapes beyond the documented ones, estimate accuracy against billed usage, how well the
     models follow the composition lines (the `uv_clothing` template especially), and the cutout thresholds on real
