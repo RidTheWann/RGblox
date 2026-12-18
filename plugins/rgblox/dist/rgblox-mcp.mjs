@@ -15306,8 +15306,8 @@ var $ZodXor = /* @__PURE__ */ $constructor("$ZodXor", (inst, def) => {
     });
   };
 });
-function getDiscriminatedOption(union2, value) {
-  const internals = union2._zod;
+function getDiscriminatedOption(union3, value) {
+  const internals = union3._zod;
   let map2 = internals.bag.optionsMap;
   if (!map2) {
     map2 = discriminatorMap(internals.def);
@@ -27349,12 +27349,12 @@ function foldIntersection(json2) {
   if (!unions.length) {
     folded = foldObjects(allOf);
   } else {
-    const union2 = unions[0];
-    const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
-    if (Object.keys(union2).length !== 1)
+    const union3 = unions[0];
+    const keyword = UNION_KEYS.find((k) => Array.isArray(union3[k]));
+    if (Object.keys(union3).length !== 1)
       return;
-    const rest = allOf.filter((m) => m !== union2);
-    const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
+    const rest = allOf.filter((m) => m !== union3);
+    const branches = union3[keyword].map((branch) => foldObjects([...rest, branch]));
     if (branches.some((b) => !b))
       return;
     folded = { [keyword]: branches };
@@ -44670,21 +44670,161 @@ function tubeMesh(m, spine, radii, sides, side, mat, opts = {}) {
   const cap = rings[0].map((id) => m.pos[id]);
   flatPoly(m, [...cap].reverse(), prim);
 }
-function flatShade(m) {
-  const pos2 = [], nrm = [];
-  m.tris = m.tris.map((t) => {
-    const n2 = faceNormal(m, t);
-    const base = pos2.length;
-    for (const vi of t) {
-      pos2.push(m.pos[vi]);
-      nrm.push(n2);
+function sdfMesh(m, s, cell, matOf, opts = {}) {
+  const pad = 2 * cell;
+  const lo = [s.lo[0] - pad, s.lo[1] - pad, s.lo[2] - pad];
+  const nx = Math.ceil((s.hi[0] + pad - lo[0]) / cell), ny = Math.ceil((s.hi[1] + pad - lo[1]) / cell), nz = Math.ceil((s.hi[2] + pad - lo[2]) / cell);
+  const gi = (i, j, k) => (k * (ny + 1) + j) * (nx + 1) + i;
+  const d = new Float64Array((nx + 1) * (ny + 1) * (nz + 1));
+  for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) d[gi(i, j, k)] = s.d(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell);
+  const grad = (p) => {
+    const e = cell * 0.25;
+    return norm([s.d(p[0] + e, p[1], p[2]) - s.d(p[0] - e, p[1], p[2]), s.d(p[0], p[1] + e, p[2]) - s.d(p[0], p[1] - e, p[2]), s.d(p[0], p[1], p[2] + e) - s.d(p[0], p[1], p[2] - e)]);
+  };
+  const ci = (i, j, k) => (k * ny + j) * nx + i;
+  const cellVert = new Int32Array(nx * ny * nz).fill(-1);
+  const corners = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
+  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const base = m.pos.length;
+  const cellPos = [];
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const v = corners.map((c) => d[gi(i + c[0], j + c[1], k + c[2])]);
+    let neg = 0;
+    for (const x of v) if (x < 0) neg++;
+    if (neg === 0 || neg === 8) continue;
+    let sum = [0, 0, 0], cnt = 0;
+    for (const [a, b] of edges) {
+      const va = v[a], vb = v[b];
+      if (va < 0 === vb < 0) continue;
+      const t = va / (va - vb);
+      const ca = corners[a], cb = corners[b];
+      sum = add(sum, [ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t]);
+      cnt++;
     }
-    return [base, base + 1, base + 2];
-  });
-  m.pos = pos2;
-  m.nrm = nrm;
-  m.uv = [];
-  m.tan = [];
+    let p = [lo[0] + (i + sum[0] / cnt) * cell, lo[1] + (j + sum[1] / cnt) * cell, lo[2] + (k + sum[2] / cnt) * cell];
+    for (let it = 0; it < 2; it++) {
+      const g = grad(p);
+      const dist = s.d(p[0], p[1], p[2]);
+      const step = Math.max(-cell * 0.5, Math.min(cell * 0.5, dist));
+      p = sub2(p, mul2(g, step));
+    }
+    cellVert[ci(i, j, k)] = base + cellPos.length;
+    cellPos.push(p);
+  }
+  for (const p of cellPos) vert(m, p, grad(p));
+  const primOf = /* @__PURE__ */ new Map();
+  const primFor = (p) => {
+    const name = matOf(s.m(p[0], p[1], p[2]));
+    let id = primOf.get(name);
+    if (id === void 0) {
+      id = addPrim(m, { mat: name, edge: () => 1, grain: [0, 0, 1], seed: primOf.size / 7 });
+      primOf.set(name, id);
+    }
+    return id;
+  };
+  const quad = (a, b, c, dd) => {
+    if (a < 0 || b < 0 || c < 0 || dd < 0) return;
+    const pa = m.pos[a], pb = m.pos[b], pc = m.pos[c], pd = m.pos[dd];
+    const split = len(sub2(pa, pc)) <= len(sub2(pb, pd));
+    const t1 = split ? [a, b, c] : [a, b, dd];
+    const t2 = split ? [a, c, dd] : [b, c, dd];
+    for (const t of [t1, t2]) {
+      const p0 = m.pos[t[0]], p1 = m.pos[t[1]], p2 = m.pos[t[2]];
+      if (len(cross2(sub2(p1, p0), sub2(p2, p0))) < 1e-10) continue;
+      tri(m, t[0], t[1], t[2], primFor(mul2(add(add(p0, p1), p2), 1 / 3)));
+    }
+  };
+  const t0 = m.tris.length;
+  const cv = (i, j, k) => i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : cellVert[ci(i, j, k)];
+  for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const d0 = d[gi(i, j, k)];
+    if (i < nx) {
+      const d1 = d[gi(i + 1, j, k)];
+      if (d0 < 0 !== d1 < 0) {
+        const q = [cv(i, j - 1, k - 1), cv(i, j, k - 1), cv(i, j, k), cv(i, j - 1, k)];
+        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
+        else quad(q[3], q[2], q[1], q[0]);
+      }
+    }
+    if (j < ny) {
+      const d1 = d[gi(i, j + 1, k)];
+      if (d0 < 0 !== d1 < 0) {
+        const q = [cv(i - 1, j, k - 1), cv(i - 1, j, k), cv(i, j, k), cv(i, j, k - 1)];
+        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
+        else quad(q[3], q[2], q[1], q[0]);
+      }
+    }
+    if (k < nz) {
+      const d1 = d[gi(i, j, k + 1)];
+      if (d0 < 0 !== d1 < 0) {
+        const q = [cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k)];
+        if (d0 < 0) quad(q[0], q[1], q[2], q[3]);
+        else quad(q[3], q[2], q[1], q[0]);
+      }
+    }
+  }
+  for (let pass = 0; pass < 6; pass++) {
+    const uses = /* @__PURE__ */ new Map();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti];
+      for (let e = 0; e < 3; e++) {
+        const a = t[e], b = t[(e + 1) % 3];
+        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+        uses.set(key, (uses.get(key) ?? 0) + 1);
+      }
+    }
+    const into = /* @__PURE__ */ new Map();
+    for (const [key, c] of uses) {
+      if (c <= 2) continue;
+      const [a, b] = key.split("_").map(Number);
+      if (into.has(a) || into.has(b) || [...into.values()].includes(b)) continue;
+      const mid = mul2(add(m.pos[a], m.pos[b]), 0.5);
+      m.pos[a] = mid;
+      m.nrm[a] = grad(mid);
+      into.set(b, a);
+    }
+    if (into.size === 0) break;
+    const tris = [], prims = [];
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti].map((v) => into.get(v) ?? v);
+      if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;
+      tris.push(t);
+      prims.push(m.triPrim[ti]);
+    }
+    m.tris.length = t0;
+    m.triPrim.length = t0;
+    m.tris.push(...tris);
+    m.triPrim.push(...prims);
+  }
+  for (let pass = 0; pass < 8; pass++) {
+    const bad = /* @__PURE__ */ new Set();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const [a, b, c] = m.tris[ti];
+      const fn = cross2(sub2(m.pos[b], m.pos[a]), sub2(m.pos[c], m.pos[a]));
+      if (dot(fn, add(add(m.nrm[a], m.nrm[b]), m.nrm[c])) <= 0) for (const v of [a, b, c]) bad.add(v);
+    }
+    if (bad.size === 0) break;
+    const sum = /* @__PURE__ */ new Map(), cnt = /* @__PURE__ */ new Map();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti];
+      for (let e = 0; e < 3; e++) {
+        const v = t[e];
+        if (!bad.has(v)) continue;
+        for (const w of [t[(e + 1) % 3], t[(e + 2) % 3]]) {
+          sum.set(v, add(sum.get(v) ?? [0, 0, 0], m.pos[w]));
+          cnt.set(v, (cnt.get(v) ?? 0) + 1);
+        }
+      }
+    }
+    for (const v of bad) {
+      const p = mul2(sum.get(v), 1 / cnt.get(v));
+      m.pos[v] = p;
+      m.nrm[v] = grad(p);
+    }
+  }
+  if (opts.grainOf) {
+    for (const p of m.prims) p.grain = [0, 0, 1];
+  }
 }
 function transformMesh(m, at2) {
   m.pos = m.pos.map((p) => xfApply(at2, p));
@@ -45735,6 +45875,143 @@ function renderContactSheet(instances, tex, cell = 512) {
   return encodePng(W2, W2, img);
 }
 
+// src/core/sdf3.ts
+var NONE2 = () => 0;
+function solid(d, lo, hi, m = NONE2) {
+  return { d, m, lo, hi };
+}
+function gap2(s, x, y, z2) {
+  const dx = Math.max(s.lo[0] - x, 0, x - s.hi[0]);
+  const dy = Math.max(s.lo[1] - y, 0, y - s.hi[1]);
+  const dz = Math.max(s.lo[2] - z2, 0, z2 - s.hi[2]);
+  return dx * dx + dy * dy + dz * dz;
+}
+var beyond = (g2, limit) => g2 > 0 && (limit <= 0 || g2 >= limit * limit);
+var box3 = (lo, hi, grow2 = 0) => [
+  [lo[0] - grow2, lo[1] - grow2, lo[2] - grow2],
+  [hi[0] + grow2, hi[1] + grow2, hi[2] + grow2]
+];
+function smin(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - h * h * k / 4;
+}
+function sphere(r) {
+  return solid((x, y, z2) => Math.sqrt(x * x + y * y + z2 * z2) - r, [-r, -r, -r], [r, r, r]);
+}
+function ellipsoid(rx, ry, rz) {
+  const m = Math.min(rx, ry, rz);
+  return solid(
+    (x, y, z2) => {
+      const ax = x / rx;
+      const ay = y / ry;
+      const az = z2 / rz;
+      const k0 = Math.sqrt(ax * ax + ay * ay + az * az);
+      const bx = ax / rx;
+      const by = ay / ry;
+      const bz = az / rz;
+      const k1 = Math.sqrt(bx * bx + by * by + bz * bz);
+      return k1 > 0 ? k0 * (k0 - 1) / k1 : -m;
+    },
+    [-rx, -ry, -rz],
+    [rx, ry, rz]
+  );
+}
+function custom2(d, lo, hi) {
+  return solid(d, lo, hi);
+}
+function union2(...parts) {
+  if (parts.length === 1) return parts[0];
+  const n2 = parts.length;
+  const nearest = (x, y, z2) => {
+    let best = Infinity;
+    let k = 0;
+    for (let i = 0; i < n2; i++) {
+      const p = parts[i];
+      if (beyond(gap2(p, x, y, z2), best)) continue;
+      const v = p.d(x, y, z2);
+      if (v < best) {
+        best = v;
+        k = i;
+      }
+    }
+    return k;
+  };
+  return solid(
+    (x, y, z2) => {
+      let best = Infinity;
+      for (let i = 0; i < n2; i++) {
+        const p = parts[i];
+        if (beyond(gap2(p, x, y, z2), best)) continue;
+        const v = p.d(x, y, z2);
+        if (v < best) best = v;
+      }
+      return best;
+    },
+    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
+    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
+    (x, y, z2) => parts[nearest(x, y, z2)].m(x, y, z2)
+  );
+}
+function blend(k, ...parts) {
+  const n2 = parts.length;
+  const [lo, hi] = box3(
+    [Math.min(...parts.map((p) => p.lo[0])), Math.min(...parts.map((p) => p.lo[1])), Math.min(...parts.map((p) => p.lo[2]))],
+    [Math.max(...parts.map((p) => p.hi[0])), Math.max(...parts.map((p) => p.hi[1])), Math.max(...parts.map((p) => p.hi[2]))],
+    k / 4
+  );
+  return solid(
+    (x, y, z2) => {
+      let best = Infinity;
+      for (let i = 0; i < n2; i++) {
+        const p = parts[i];
+        if (beyond(gap2(p, x, y, z2), best + k)) continue;
+        const v = p.d(x, y, z2);
+        best = best === Infinity ? v : smin(best, v, k);
+      }
+      return best;
+    },
+    lo,
+    hi,
+    (x, y, z2) => {
+      let best = Infinity;
+      let k2 = 0;
+      for (let i = 0; i < n2; i++) {
+        const p = parts[i];
+        if (beyond(gap2(p, x, y, z2), best)) continue;
+        const v = p.d(x, y, z2);
+        if (v < best) {
+          best = v;
+          k2 = i;
+        }
+      }
+      return parts[k2].m(x, y, z2);
+    }
+  );
+}
+function inter(a, b) {
+  return solid(
+    (x, y, z2) => Math.max(a.d(x, y, z2), b.d(x, y, z2)),
+    [Math.max(a.lo[0], b.lo[0]), Math.max(a.lo[1], b.lo[1]), Math.max(a.lo[2], b.lo[2])],
+    [Math.min(a.hi[0], b.hi[0]), Math.min(a.hi[1], b.hi[1]), Math.min(a.hi[2], b.hi[2])],
+    (x, y, z2) => a.m(x, y, z2)
+  );
+}
+function paint(s, mat) {
+  return solid(s.d, s.lo, s.hi, () => mat);
+}
+function zones(s, mat) {
+  return solid(s.d, s.lo, s.hi, mat);
+}
+function move(s, t) {
+  const [tx, ty, tz] = t;
+  return solid(
+    (x, y, z2) => s.d(x - tx, y - ty, z2 - tz),
+    [s.lo[0] + tx, s.lo[1] + ty, s.lo[2] + tz],
+    [s.hi[0] + tx, s.hi[1] + ty, s.hi[2] + tz],
+    (x, y, z2) => s.m(x - tx, y - ty, z2 - tz)
+  );
+}
+
 // src/core/af-materials.ts
 var AF_MATERIAL_IDS = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12"];
 var AF_MATERIALS = {
@@ -46390,127 +46667,222 @@ function dungeonLayout() {
   n2("Stairs", "stairs", [8, 0, 16]);
   return { name: "DungeonKitDemo", streamingMode: "Atomic", nodes };
 }
-var WOLF_EYES = [[0.3, 4.16, -3.02], [-0.3, 4.16, -3.02]];
+var WOLF_HEAD_C = [0, 4, -2.75];
+var WOLF_HEAD_K = 1.15;
+var wolfHead = (p) => add(WOLF_HEAD_C, mul2(sub2(p, WOLF_HEAD_C), WOLF_HEAD_K));
+var WOLF_EYES = [wolfHead([0.27, 4.12, -3.21]), wolfHead([-0.27, 4.12, -3.21])];
+var FUR_FLOW = norm([0, -0.35, 1]);
+var wolfFlow = (p) => {
+  const down = Math.max(smoothstep(2, 2.35, p[2]) * smoothstep(3.2, 2.9, p[1]), smoothstep(2, 1.6, p[1]));
+  return norm(add(mul2(FUR_FLOW, 1 - down), mul2([0, -1, 0.1], down)));
+};
 var wolfShift = [0, 0, 0];
-function shard(m, base, dir, len3, w, out2) {
-  const d = norm(dir);
-  const across = cross2(out2, d);
-  const side = Math.hypot(...across) > 1e-3 ? norm(across) : [1, 0, 0];
-  tubeMesh(m, [base, add(base, mul2(d, len3 * 0.45)), add(base, mul2(d, len3))], [w, w * 0.62, 0], 3, side, "fur", { stretch: [1, 0.32] });
+function limb(a, b, ra, rb) {
+  const u = sub2(b, a);
+  const len22 = dot(u, u);
+  const r = Math.max(ra, rb);
+  return custom2(
+    (x, y, z2) => {
+      const pa = [x - a[0], y - a[1], z2 - a[2]];
+      const t = clamp012(dot(pa, u) / len22);
+      const d = sub2(pa, mul2(u, t));
+      return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
+    },
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]
+  );
+}
+function furCoat(s, amp) {
+  const pad = 0.12;
+  return custom2(
+    (x, y, z2) => {
+      const base = s.d(x, y, z2);
+      if (base > 0.3) return base;
+      const p = [x, y, z2];
+      const f = wolfFlow(p);
+      const along = dot(p, f);
+      const q = sub2(mul2(p, 2.6), mul2(f, along * 1.7));
+      return base - amp(p) * (fbm(q[0], q[1], q[2], 2, 733) - 0.35);
+    },
+    [s.lo[0] - pad, s.lo[1] - pad, s.lo[2] - pad],
+    [s.hi[0] + pad, s.hi[1] + pad, s.hi[2] + pad]
+  );
 }
 function wolfMaterial(c) {
   const p = sub2(c.p, wolfShift), n2 = c.n;
-  const facet = hashInt(Math.round(n2[0] * 40), Math.round(n2[1] * 40) * 97 + Math.round(n2[2] * 40), 0, 13);
-  if (c.mat === "nose") return S(shade2(hex4("#1c1918"), 0.9 + facet * 0.2), 0.4, 0, 0);
-  if (c.mat === "eye") return S(n2[1] > -0.05 ? mix2(hex4("#a8701c"), hex4("#e7b548"), facet) : hex4("#16110d"), 0.12, 0, 0);
+  if (c.mat === "nose") {
+    const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
+    return S(mix2(hex4("#100e0d"), hex4("#2a2422"), b), 0.3 + b * 0.15, 0, (b - 0.5) * 6e-3);
+  }
+  if (c.mat === "eye") {
+    let best = WOLF_EYES[0];
+    for (const e of WOLF_EYES) if (dot(sub2(p, e), sub2(p, e)) < dot(sub2(p, best), sub2(p, best))) best = e;
+    const t = dot(norm(sub2(p, best)), norm([best[0] > 0 ? 0.55 : -0.55, 0.05, -1]));
+    const col2 = t > 0.93 ? hex4("#070605") : t > 0.6 ? mix2(hex4("#7a420a"), hex4("#e8b040"), smoothstep(0.6, 0.93, t)) : hex4("#120f0d");
+    return S(col2, 0.04, 0, 0);
+  }
+  const f0 = wolfFlow(p);
+  const flow2 = norm(sub2(f0, mul2(n2, dot(n2, f0))));
+  const along = dot(p, flow2);
+  const q = sub2(mul2(p, 34), mul2(flow2, along * 30));
+  const strand = fbm(q[0], q[1], q[2], 3, 911);
+  const ql = sub2(mul2(p, 6), mul2(flow2, along * 4.5));
+  const clump = fbm(ql[0], ql[1], ql[2], 3, 917);
+  const big = fbm(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3, 3, 919);
   const ax = Math.abs(p[0]);
-  const back = smoothstep(0.05, 0.55, n2[1]) * smoothstep(3, 3.45, p[1]) * smoothstep(-2.5, -1.7, p[2]);
-  const tailTop = smoothstep(1.9, 2.3, p[2]) * smoothstep(-0.2, 0.4, n2[1]);
-  const belly = smoothstep(-0.25, -0.7, n2[1]) * smoothstep(2.6, 1.9, p[1]) * smoothstep(-2.9, -2.1, p[2]) * smoothstep(1.4, 0.9, p[2]);
-  const chest = smoothstep(-1.7, -2.2, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(1.4, 2, p[1]) * smoothstep(0.6, 0.15, ax);
-  const inner = smoothstep(-0.1, -0.5, n2[0] * Math.sign(p[0] || 1)) * smoothstep(2.3, 1.7, p[1]);
-  const muzzle = smoothstep(-3.3, -3.55, p[2]) * smoothstep(3.95, 3.7, p[1]);
-  const cheek = smoothstep(0.2, 0.34, ax) * smoothstep(-2.4, -2.75, p[2]) * smoothstep(3.95, 3.7, p[1]) * smoothstep(3.3, 3.5, p[1]);
+  const side = Math.sign(p[0] || 1);
+  const head = smoothstep(-2.45, -2.7, p[2]) * smoothstep(3.55, 3.7, p[1]);
+  const saddle = smoothstep(-0.1, 0.5, n2[1] + (big - 0.5) * 0.5) * smoothstep(3, 3.45, p[1]) * smoothstep(-2.3, -1.6, p[2]) * (1 - head);
+  const tailTop = smoothstep(2, 2.3, p[2]) * smoothstep(2.5, 3.1, p[1]);
+  const tailTip = smoothstep(2.45, 2.65, p[2]) * smoothstep(1.45, 1.15, p[1]);
+  const belly = smoothstep(-0.2, -0.7, n2[1]) * smoothstep(2.7, 2, p[1]) * smoothstep(-2.6, -1.9, p[2]);
+  const chest = smoothstep(-1.7, -2.15, p[2]) * smoothstep(3.55, 3, p[1]) * smoothstep(1.8, 2.3, p[1]) * smoothstep(0.55, 0.2, ax) * smoothstep(0.2, -0.4, n2[2]);
+  const inner = smoothstep(-0.1, -0.55, n2[0] * side) * smoothstep(2.5, 1.8, p[1]);
+  const legs = smoothstep(2, 1.4, p[1]);
+  const foreFront = smoothstep(-0.3, -0.85, n2[2]) * smoothstep(1.7, 1.2, p[1]) * smoothstep(0.5, 0.75, p[1]) * smoothstep(-0.9, -1.2, p[2]) * smoothstep(-0.3, 0.3, n2[0] * side + 0.3);
+  const cheek = head * smoothstep(0.18, 0.32, ax) * smoothstep(4.02, 3.85, p[1]) * smoothstep(-2.6, -2.95, p[2]);
+  const muzzleSide = smoothstep(-3.35, -3.55, p[2]) * smoothstep(3.93, 3.78, p[1]) * smoothstep(0.02, 0.12, ax);
+  const throat = smoothstep(-2.3, -2.7, p[2]) * smoothstep(3.75, 3.45, p[1]) * smoothstep(0, -0.5, n2[1]);
+  const bridge = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.95, 4.08, p[1]) * smoothstep(0.2, 0.05, ax) * 0.7;
+  let browPatch = 0, eyeSpot = 0, rim = 0;
+  for (const e of WOLF_EYES) {
+    const d = Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
+    rim = Math.max(rim, smoothstep(0.125, 0.095, d));
+    browPatch = Math.max(browPatch, smoothstep(0.2, 0.12, Math.hypot(p[0] - e[0] * 0.8, p[1] - e[1] - 0.06, p[2] - e[2] - 0.12)));
+    eyeSpot = Math.max(eyeSpot, smoothstep(0.07, 0.03, Math.hypot(p[0] - e[0] * 0.75, p[1] - e[1] - 0.12, p[2] - e[2] + 0.02)));
+  }
+  const lipY = wolfHead([0, 3.71, -3.4])[1];
+  const lip = smoothstep(-3.3, -3.55, p[2]) * smoothstep(-4.25, -4.1, p[2]) * smoothstep(0.035, 0, Math.abs(p[1] - lipY)) * smoothstep(0.1, 0.15, ax);
   const ears = smoothstep(4.32, 4.45, p[1]);
-  const earFront = ears * smoothstep(0, -0.45, n2[2]);
-  let rim = 0;
-  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.11, 0.08, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
-  const tailTip = smoothstep(4.05, 4.3, p[2]);
-  let col = hex4("#cdc9c2");
-  col = mix2(col, hex4("#8a857e"), clamp012(Math.max(back * 0.9, tailTop * 0.75)));
-  col = mix2(col, hex4("#f0ece4"), clamp012(Math.max(belly, chest * 0.9, muzzle * 0.9, cheek * 0.8, inner * 0.6)));
-  col = mix2(col, hex4("#4a4642"), clamp012(Math.max(ears * (1 - earFront) * 0.9, tailTip * 0.85, rim * 0.9)));
-  col = mix2(col, hex4("#e9e2d8"), earFront * 0.85);
-  const q = [p[0] * 14, p[1] * 5, p[2] * 2.5];
-  const stroke = fbm(q[0], q[1], q[2], 2, 911);
-  col = shade2(col, 0.94 + facet * 0.08 + (stroke - 0.5) * 0.06);
-  return S(col, 0.86 + facet * 0.06, 0, (stroke - 0.5) * 0.02);
+  const earInner = ears * smoothstep(0.05, -0.45, n2[2]) * smoothstep(0.5, 0.34, ax + p[1] * 0 - (p[1] - 4.4) * 0.12);
+  const earRim = ears * (1 - earInner) * smoothstep(4.6, 4.8, p[1]);
+  let col = mix2(hex4("#8a8680"), hex4("#8c7f6c"), smoothstep(0.4, 0.75, big));
+  col = mix2(col, hex4("#9a8064"), clamp012(Math.max(legs * 0.5, ears * 0.45, head * 0.25)));
+  col = mix2(col, hex4("#35302b"), clamp012(Math.max(saddle * 0.85, tailTop * 0.7, bridge * 0.75, browPatch * 0.55, earRim * 0.8)));
+  col = mix2(col, hex4("#ddd3c2"), clamp012(Math.max(belly * 0.85, chest * 0.8, inner * 0.6, cheek * 0.72, muzzleSide * 0.8, throat * 0.85, eyeSpot * 0.8, earInner * 0.8)));
+  col = mix2(col, hex4("#141110"), clamp012(Math.max(tailTip * 0.9, rim * 0.95, lip * 0.95, foreFront * 0.6)));
+  const band = smoothstep(0.35, 0.75, strand);
+  col = shade2(col, 0.8 + band * 0.36);
+  col = mix2(col, shade2(col, 0.6), smoothstep(0.4, 0.25, clump) * 0.5);
+  const h = (strand - 0.5) * 0.03 + (clump - 0.5) * 0.03;
+  return S(col, 0.78 + strand * 0.16, 0, h);
 }
 function buildWolf() {
-  const body = newMesh("WolfBody");
-  const loft = (m, spine, radii, sides, mat = "fur") => tubeMesh(m, spine, radii, sides, [1, 0, 0], mat);
-  loft(
-    body,
-    [[0, 2.9, -2.35], [0, 2.85, -2], [0, 2.92, -1.3], [0, 3.02, -0.5], [0, 3.22, 0.3], [0, 3.22, 1.1], [0, 3.12, 1.8], [0, 3.05, 2.25], [0, 3, 2.45]],
-    [[0.3, 0.5], [0.5, 0.85], [0.62, 0.95], [0.55, 0.78], [0.42, 0.5], [0.52, 0.6], [0.55, 0.62], [0.36, 0.42], 0],
-    8
-  );
-  loft(body, [[0, 3, -1.5], [0, 3.5, -2.1], [0, 3.95, -2.5], [0, 4.05, -2.62]], [[0.45, 0.55], [0.42, 0.5], [0.33, 0.36], 0], 7);
-  const paw = (x, z2) => loft(body, [[x, 0.13, z2 + 0.18], [x, 0.11, z2], [x, 0.07, z2 - 0.18], [x, 0.05, z2 - 0.26]], [[0.12, 0.075], [0.16, 0.09], [0.12, 0.06], 0], 5);
+  const FUR = 0, NOSE = 1, EYE = 2;
+  const legs = [];
+  const paw = (c, k) => {
+    legs.push(move(ellipsoid(0.14 * k, 0.09, 0.17 * k), [c[0], c[1] + 5e-3, c[2]]));
+    for (const [dx, dz] of [[-0.095, -0.11], [-0.035, -0.16], [0.035, -0.16], [0.095, -0.11]]) {
+      legs.push(move(ellipsoid(0.06 * k, 0.065, 0.07 * k), [c[0] + dx * k, c[1] - 0.01, c[2] + dz * k]));
+    }
+  };
   for (const sx of [1, -1]) {
     const X = (p) => [p[0] * sx, p[1], p[2]];
-    loft(
-      body,
-      [X([0.4, 3.1, -1.5]), X([0.43, 2.25, -1.38]), X([0.43, 1.78, -1.26]), X([0.42, 1.2, -1.33]), X([0.41, 0.6, -1.42]), X([0.41, 0.38, -1.47]), X([0.41, 0.2, -1.55]), X([0.41, 0.1, -1.6])],
-      [[0.27, 0.45], [0.23, 0.32], [0.18, 0.25], [0.14, 0.19], [0.125, 0.165], [0.115, 0.15], [0.1, 0.13], 0],
-      6
-    );
-    paw(0.41 * sx, -1.62);
-    loft(
-      body,
-      [X([0.42, 3.2, 1.55]), X([0.47, 2.3, 1.45]), X([0.47, 1.7, 1.22]), X([0.45, 0.95, 1.92]), X([0.43, 0.5, 1.88]), X([0.43, 0.2, 1.84]), X([0.43, 0.1, 1.79])],
-      [[0.32, 0.62], [0.29, 0.52], [0.2, 0.27], [0.13, 0.18], [0.11, 0.145], [0.1, 0.13], 0],
-      6
-    );
-    paw(0.43 * sx, 1.78);
-    shard(body, X([0.45, 1.86, -1.12]), X([0.05, -0.5, 1]), 0.42, 0.15, X([1, 0, 0.2]));
-    shard(body, X([0.46, 0.98, 2.02]), X([0.05, -0.1, 1]), 0.26, 0.1, X([1, 0, 0]));
-    shard(body, X([0.6, 2.5, 1.95]), X([0.25, -0.6, 1]), 0.5, 0.2, X([1, 0, 0.3]));
-    shard(body, X([0.55, 2.55, -1.2]), X([0.15, -0.9, 0.7]), 0.45, 0.2, X([1, 0, 0]));
+    legs.push(blend(
+      0.14,
+      limb(X([0.34, 3.55, -1.3]), X([0.42, 2.78, -1.92]), 0.24, 0.22),
+      // shoulder blade under its muscle
+      move(ellipsoid(0.24, 0.5, 0.36), X([0.4, 3.05, -1.62])),
+      // deltoid and supraspinatus mass
+      limb(X([0.42, 2.78, -1.92]), X([0.42, 2.05, -1.35]), 0.22, 0.17),
+      // upper arm
+      move(ellipsoid(0.2, 0.36, 0.26), X([0.42, 2.25, -1.4])),
+      // triceps behind the upper arm
+      limb(X([0.41, 2.05, -1.36]), X([0.39, 0.62, -1.4]), 0.19, 0.125),
+      // forearm, muscular above, lean below
+      limb(X([0.39, 0.62, -1.4]), X([0.38, 0.2, -1.54]), 0.118, 0.1)
+      // pastern
+    ));
+    paw(X([0.38, 0.11, -1.6]), 1.1);
+    legs.push(blend(
+      0.14,
+      move(ellipsoid(0.36, 0.72, 0.6), X([0.42, 2.8, 1.5])),
+      // thigh (biceps femoris, quadriceps)
+      limb(X([0.44, 3.3, 1.5]), X([0.47, 2.1, 1.08]), 0.3, 0.2),
+      // femur to the stifle
+      limb(X([0.46, 2.1, 1.1]), X([0.42, 1.02, 1.92]), 0.22, 0.13),
+      // gaskin to the hock
+      move(ellipsoid(0.11, 0.16, 0.12), X([0.42, 1.02, 1.98])),
+      // point of hock
+      limb(X([0.42, 1, 1.92]), X([0.4, 0.2, 1.82]), 0.12, 0.1)
+      // metatarsus
+    ));
+    paw(X([0.4, 0.11, 1.76]), 1);
   }
-  const na = [0, 3, -1.5], nb = [0, 3.95, -2.5];
-  const T = norm(sub2(nb, na)), A = [1, 0, 0], B = cross2(T, A);
-  for (const [s, r, count, phase] of [[0.3, 0.52, 9, 0], [0.62, 0.46, 8, 0.5]]) {
-    const centre = add(na, mul2(sub2(nb, na), s));
-    for (let k = 0; k < count; k++) {
-      const a = (k + phase) / count * Math.PI * 2;
-      const radial = norm(add(mul2(A, Math.cos(a)), mul2(B, Math.sin(a))));
-      const throat = Math.max(0, Math.sin(a));
-      const len3 = 0.55 + throat * 0.35 + hashInt(k, s * 10, 0, 21) * 0.15;
-      shard(body, add(centre, mul2(radial, r - 0.14)), add(mul2(radial, 0.7), [0, -0.2, 0.8]), len3, 0.26, radial);
-    }
-  }
-  for (const [x, y, z2] of [[0, 2.25, -2.15], [0.24, 2.45, -2.05], [-0.24, 2.45, -2.05], [0.12, 2.1, -1.85], [-0.12, 2.1, -1.85]]) {
-    shard(body, [x, y, z2], [x * 0.6, -1, -0.1], 0.5, 0.2, [x, 0, -1]);
-  }
-  for (const [x, z2] of [[0.25, -0.9], [-0.25, -0.9], [0, -0.25], [0.2, 0.25], [-0.2, 0.25]]) {
-    shard(body, [x, 2.35, z2], [x, -1, 0.7], 0.36, 0.16, [x, -1, 0]);
-  }
-  for (const [y, z2] of [[3.72, -1.4], [3.68, -0.6], [3.55, 0.25], [3.62, 1.1]]) {
-    shard(body, [0, y, z2], [0, 0.3, 1], 0.5, 0.22, [0, 1, 0]);
-  }
-  const tailSpine = [[0, 3.3, 1.95], [0, 3.5, 2.55], [0, 3.5, 3.15], [0, 3.25, 3.75], [0, 2.85, 4.2], [0, 2.55, 4.42]];
-  const tailR = [0.16, 0.26, 0.31, 0.27, 0.16, 0];
-  loft(body, tailSpine, tailR.map((r) => r === 0 ? 0 : [r * 0.85, r * 1.1]), 6);
-  for (let i = 1; i <= 4; i++) {
-    const p = tailSpine[i], t = norm(sub2(tailSpine[i + 1], tailSpine[i - 1]));
-    const up = norm(cross2(t, [1, 0, 0]));
-    for (const [ox, oy] of [[0, -1], [0, 1], [1, -0.3], [-1, -0.3]]) {
-      const out2 = norm(add(mul2([1, 0, 0], ox), mul2(up, -oy)));
-      const r = tailR[i];
-      shard(body, add(p, mul2(out2, r * 0.5)), add(t, mul2(out2, 0.5)), 0.35 + r * 0.7, 0.14 + r * 0.2, out2);
-    }
-  }
-  flatShade(body);
-  const head = newMesh("WolfHead");
-  loft(
-    head,
-    [[0, 4, -2.35], [0, 4.1, -2.72], [0, 4.02, -3.05], [0, 3.86, -3.42], [0, 3.8, -3.78], [0, 3.8, -3.98]],
-    [[0.4, 0.4], [0.52, 0.45], [0.4, 0.36], [0.27, 0.24], [0.19, 0.18], 0],
-    6
+  const torso = blend(
+    0.38,
+    move(ellipsoid(0.58, 0.88, 1.2), [0, 2.88, -1]),
+    // ribcage
+    move(ellipsoid(0.42, 0.6, 0.48), [0, 2.75, -1.85]),
+    // forechest and point of the breastbone
+    move(ellipsoid(0.38, 0.5, 1.05), [0, 3.12, 0.55]),
+    // loin, tucked under
+    move(ellipsoid(0.5, 0.58, 0.66), [0, 3.12, 1.55]),
+    // croup
+    limb([0, 3.3, -1.7], [0, 3.92, -2.45], 0.58, 0.48),
+    // neck, thick under the ruff
+    move(ellipsoid(0.62, 0.78, 0.55), [0, 3.4, -2]),
+    // the ruff's mass round the neck
+    move(ellipsoid(0.36, 0.2, 0.7), [0, 3.62, -1.3])
+    // withers
   );
-  loft(head, [[0, 3.66, -2.6], [0, 3.62, -3.05], [0, 3.62, -3.45], [0, 3.64, -3.75]], [[0.3, 0.17], [0.22, 0.14], [0.14, 0.09], 0], 5);
-  for (const sx of [1, -1]) {
-    tubeMesh(head, [[0.26 * sx, 4.28, -2.62], [0.32 * sx, 4.62, -2.6], [0.38 * sx, 5, -2.52]], [0.22, 0.15, 0], 4, [1, 0, 0], "fur", { stretch: [1, 0.34] });
-    shard(head, [0.4 * sx, 3.85, -2.62], [0.6 * sx, -0.3, 1], 0.55, 0.22, [sx, 0, 0]);
-    shard(head, [0.34 * sx, 3.62, -2.72], [0.5 * sx, -0.8, 0.8], 0.5, 0.2, [sx, -0.3, 0]);
-    shard(head, [0.4 * sx, 4.08, -2.5], [0.5 * sx, 0.1, 1], 0.42, 0.18, [sx, 0.3, 0]);
-    const e = WOLF_EYES[sx > 0 ? 0 : 1];
-    const d = norm([0.75 * sx, 0.35, -0.55]);
-    tubeMesh(head, [sub2(e, mul2(d, 0.06)), add(e, mul2(d, 0.04))], [0.075, 0], 4, [0, 0.4, -1], "eye", { stretch: [1.5, 0.45] });
-  }
-  tubeMesh(head, [[0, 3.9, -3.82], [0, 3.89, -3.98], [0, 3.86, -4.06]], [0.105, 0.09, 0], 5, [1, 0, 0], "nose", { stretch: [1.2, 0.85] });
-  flatShade(head);
+  const tail = blend(
+    0.22,
+    limb([0, 3.4, 2.02], [0, 3.1, 2.62], 0.18, 0.27),
+    limb([0, 3.1, 2.62], [0, 2.3, 2.9], 0.27, 0.35),
+    limb([0, 2.3, 2.9], [0, 1.5, 2.92], 0.35, 0.28),
+    limb([0, 1.5, 2.92], [0, 1.08, 2.84], 0.28, 0.08)
+  );
+  const coatAmp = (p) => {
+    const ruff = smoothstep(-0.9, -1.6, p[2]) * smoothstep(2.4, 3, p[1]);
+    const tailF = smoothstep(2, 2.3, p[2]);
+    const fringe = smoothstep(2.5, 2.2, p[1]) * smoothstep(1, 1.6, p[1]) * smoothstep(-2, -1.4, p[2]);
+    const breeches = smoothstep(1.7, 2.1, p[2]) * smoothstep(1.6, 2.2, p[1]);
+    const legsF = smoothstep(1.9, 1.3, p[1]);
+    return 0.05 + ruff * 0.13 + tailF * 0.07 + fringe * 0.06 + breeches * 0.06 - legsF * 0.035;
+  };
+  const bodySolid = paint(furCoat(blend(0.2, blend(0.16, torso, ...legs), tail), coatAmp), FUR);
+  const body = newMesh("WolfBody");
+  sdfMesh(body, bodySolid, 0.1, () => "fur");
+  const H = wolfHead, K = WOLF_HEAD_K;
+  const ear = (sx) => {
+    const base = H([0.27 * sx, 4.3, -2.66]);
+    const tip = H([0.36 * sx, 4.8, -2.6]);
+    const slab = custom2((x, y, z2) => Math.abs(z2 - lerp(base[2], tip[2], clamp012((y - base[1]) / (tip[1] - base[1])))) - 0.075 * K, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
+    return inter(limb(base, tip, 0.24 * K, 0.05 * K), slab);
+  };
+  const E = (rx, ry, rz, c) => move(ellipsoid(rx * K, ry * K, rz * K), H(c));
+  const L2 = (a, b, ra, rb) => limb(H(a), H(b), ra * K, rb * K);
+  const skull = blend(
+    0.16 * K,
+    E(0.46, 0.42, 0.55, [0, 4.06, -2.82]),
+    // cranium
+    E(0.3, 0.11, 0.16, [0, 4.17, -3.1]),
+    // brow ridge: the stop
+    L2([0, 3.95, -3.15], [0, 3.84, -3.96], 0.27, 0.18),
+    // muzzle: long, deep and broad
+    E(0.2, 0.19, 0.38, [0, 3.84, -3.55]),
+    // the muzzle's flat sides
+    L2([0, 3.68, -3], [0, 3.67, -3.84], 0.21, 0.13),
+    // lower jaw
+    E(0.17, 0.15, 0.22, [0.27, 3.92, -3.02]),
+    // cheekbones
+    E(0.17, 0.15, 0.22, [-0.27, 3.92, -3.02]),
+    L2([0, 3.62, -2.25], [0, 3.95, -2.65], 0.46, 0.42),
+    // neck stub hidden in the ruff
+    ear(1),
+    ear(-1)
+  );
+  const ruffAmp = (p) => 0.03 + smoothstep(-2.95, -2.6, p[2]) * smoothstep(4.25, 3.9, p[1]) * 0.1;
+  const cheekRuff = blend(0.12, E(0.24, 0.3, 0.36, [0.33, 3.68, -2.48]), E(0.24, 0.3, 0.36, [-0.33, 3.68, -2.48]));
+  const headSolid = union2(
+    paint(furCoat(blend(0.14, skull, cheekRuff), ruffAmp), FUR),
+    paint(E(0.11, 0.088, 0.09, [0, 3.92, -4.12]), NOSE),
+    paint(move(sphere(0.09), WOLF_EYES[0]), EYE),
+    paint(move(sphere(0.09), WOLF_EYES[1]), EYE)
+  );
+  const head = newMesh("WolfHead");
+  sdfMesh(head, headSolid, 0.066, (id) => id === NOSE ? "nose" : id === EYE ? "eye" : "fur");
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
   transformMesh(body, xf(wolfShift));
@@ -46766,7 +47138,7 @@ var HIFI_ASSETS = {
     layout: dungeonLayout
   },
   wolf: {
-    description: "Stylized low-poly wolf in a static display pose: creature, body + head MeshParts, flat-shaded facets with fur shards at the ruff, cheeks, chest and tail, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (saddle and countershading per facet).",
+    description: "Realistic grey wolf in a static display pose: creature, body + head MeshParts sculpted from anatomical landmarks with a fur coat silhouette, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (agouti banded fur, dark saddle, cream underparts and face mask).",
     class: "creature",
     mapping: "atlas",
     mapSize: 2048,
@@ -54382,18 +54754,6 @@ function renderScene(scene, size, opts = {}) {
   return img;
 }
 
-// src/core/sdf3.ts
-var NONE2 = () => 0;
-function solid(d, lo, hi, m = NONE2) {
-  return { d, m, lo, hi };
-}
-function custom2(d, lo, hi) {
-  return solid(d, lo, hi);
-}
-function zones(s, mat) {
-  return solid(s.d, s.lo, s.hi, mat);
-}
-
 // src/core/model-preview.ts
 var MODEL_PREVIEW_VIEWS = [
   { name: "front three-quarter", view: { yaw: 215, pitch: 22 } },
@@ -54560,7 +54920,7 @@ function gridSolid(parts) {
     const b = [0, 1, 2].map((i) => Math.min(dims[i] - 1, Math.floor((p.hi[i] + reach - lo[i]) / cell)));
     for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z2 = a[2]; z2 <= b[2]; z2++) cells2[(x * dims[1] + y) * dims[2] + z2].push(k);
   });
-  const gap2 = (p, x, y, z2) => {
+  const gap22 = (p, x, y, z2) => {
     const gx = Math.max(p.lo[0] - x, 0, x - p.hi[0]);
     const gy = Math.max(p.lo[1] - y, 0, y - p.hi[1]);
     const gz = Math.max(p.lo[2] - z2, 0, z2 - p.hi[2]);
@@ -54579,7 +54939,7 @@ function gridSolid(parts) {
     let k = -1;
     for (const i of cells2[(ix * dims[1] + iy) * dims[2] + iz]) {
       const p = parts[i];
-      const g = gap2(p, x, y, z2);
+      const g = gap22(p, x, y, z2);
       if (g > 0 && g >= best * best) continue;
       const v = p.d(x, y, z2);
       if (v < best) {
@@ -57841,7 +58201,7 @@ function num(ctx, v, path, fallback) {
   if (r) ctx.errors.push({ path, message: `expected a number, got ${JSON.stringify(r.value)}` });
   return fallback;
 }
-function paint(ctx, v, path) {
+function paint2(ctx, v, path) {
   if (v === void 0) return void 0;
   const r = resolveVal(ctx, v, path);
   if (!r) return void 0;
@@ -57984,7 +58344,7 @@ function resolveNode(ctx, e, framePath, parentFill) {
   const spacingUsed = [];
   const text = typeof e.text === "string" ? e.text : void 0;
   const textual = e.type === "text" || e.type === "input" || e.type === "button" && text !== void 0 && text !== "";
-  const fill = paint(ctx, e.fill, `${path}.fill`);
+  const fill = paint2(ctx, e.fill, `${path}.fill`);
   const radius = e.radius === void 0 ? void 0 : num(ctx, e.radius, `${path}.radius`, 0);
   const visibleRaw = e.visible === void 0 ? true : resolveVal(ctx, e.visible, `${path}.visible`)?.value;
   const effectName = e.effect;
@@ -58025,11 +58385,11 @@ function resolveNode(ctx, e, framePath, parentFill) {
     spacingUsed
   };
   if (e.stroke) {
-    const p = paint(ctx, e.stroke.color, `${path}.stroke.color`);
+    const p = paint2(ctx, e.stroke.color, `${path}.stroke.color`);
     if (p) r.stroke = { paint: p, width: num(ctx, e.stroke.width, `${path}.stroke.width`, 1), alpha: num(ctx, e.stroke.alpha, `${path}.stroke.alpha`, 0) };
   }
   if (eff) {
-    const color2 = paint(ctx, eff.color, `effectStyles.${effectName}.color`);
+    const color2 = paint2(ctx, eff.color, `effectStyles.${effectName}.color`);
     if (color2) {
       r.effect = {
         name: effectName,
@@ -58043,12 +58403,12 @@ function resolveNode(ctx, e, framePath, parentFill) {
   }
   if (textual) {
     r.textStyle = e.textStyle;
-    r.textColor = paint(ctx, e.textColor, `${path}.textColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+    r.textColor = paint2(ctx, e.textColor, `${path}.textColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
     if (e.textColor === void 0) ctx.used.add("theme.text");
   }
   if (e.type === "icon" && e.icon) {
     r.icon = e.icon;
-    r.iconColor = paint(ctx, e.iconColor, `${path}.iconColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
+    r.iconColor = paint2(ctx, e.iconColor, `${path}.iconColor`) ?? { hex: normalizeHex(ctx.theme.tokens.text), token: "theme.text" };
   }
   if (e.type === "image") r.image = e.image ?? "";
   if (e.type === "input") r.placeholder = e.placeholder ?? "";
@@ -58063,9 +58423,9 @@ function resolveNode(ctx, e, framePath, parentFill) {
       const ov = e.instance.states[s];
       if (!ov) continue;
       const binds = {};
-      const fillP = ov.fill !== void 0 ? paint(ctx, ov.fill, `${path}.states.${s}.fill`) : void 0;
-      const strokeP = ov.stroke ? paint(ctx, ov.stroke.color, `${path}.states.${s}.stroke`) : void 0;
-      const textP = ov.textColor !== void 0 ? paint(ctx, ov.textColor, `${path}.states.${s}.textColor`) : void 0;
+      const fillP = ov.fill !== void 0 ? paint2(ctx, ov.fill, `${path}.states.${s}.fill`) : void 0;
+      const strokeP = ov.stroke ? paint2(ctx, ov.stroke.color, `${path}.states.${s}.stroke`) : void 0;
+      const textP = ov.textColor !== void 0 ? paint2(ctx, ov.textColor, `${path}.states.${s}.textColor`) : void 0;
       if (fillP?.token) binds.BackgroundColor3 = fillP.token;
       if (strokeP?.token) binds["UIStroke.Color"] = strokeP.token;
       if (textP?.token) binds.TextColor3 = textP.token;
@@ -58082,7 +58442,7 @@ function resolveDesign(reg, mode = reg.modes[0][0]) {
   const errors = [];
   const frames = reg.frames.map((f) => {
     const exp = (f.children ?? []).map((c) => expand(c, reg, `frames.${f.id}.${c.id}`, "", errors, 0));
-    const fill = paint(ctx, f.fill, `${f.id}.fill`);
+    const fill = paint2(ctx, f.fill, `${f.id}.fill`);
     const ids = /* @__PURE__ */ new Set();
     const walk3 = (e) => {
       if (ids.has(e.id)) errors.push({ path: `${f.id}/${e.id}`, message: "node ids must be unique within a frame" });
@@ -66614,7 +66974,7 @@ function makeCamera(view, target2, radius, size) {
   const up = cross5(right, fwd);
   return { pos: pos2, fwd, right, up, f: size / 2 / Math.tan(fov / 2), cx: size / 2, cy: size / 2 };
 }
-function blend(cv, i, col, a, emission) {
+function blend2(cv, i, col, a, emission) {
   if (a <= 0) return;
   const keep = 1 - a * (1 - emission);
   const o = i * 3;
@@ -66635,7 +66995,7 @@ function drawLine(cv, a, b, col, alpha) {
     const u = n2 ? i / n2 : 0;
     const x = Math.round(lerp3(a.x, b.x, u));
     const y = Math.round(lerp3(a.y, b.y, u));
-    if (x >= 0 && y >= 0 && x < cv.w && y < cv.h) blend(cv, y * cv.w + x, col, alpha, 0);
+    if (x >= 0 && y >= 0 && x < cv.w && y < cv.h) blend2(cv, y * cv.w + x, col, alpha, 0);
   }
 }
 function drawGrid(cv, cam, ground, center, span) {
@@ -66691,7 +67051,7 @@ function fillPoly(cv, pts, col, alpha, emission) {
         }
         if (pos2 === 0 || neg === 0) inside2++;
       }
-      if (inside2) blend(cv, y * cv.w + x, col, alpha * inside2 / 4, emission);
+      if (inside2) blend2(cv, y * cv.w + x, col, alpha * inside2 / 4, emission);
     }
   }
 }
@@ -66744,7 +67104,7 @@ function drawGlow(cv, p, radius, col, intensity) {
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const r = Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y) / radius;
-      if (r < 1) blend(cv, y * cv.w + x, col, intensity * (1 - r) ** 2, 1);
+      if (r < 1) blend2(cv, y * cv.w + x, col, intensity * (1 - r) ** 2, 1);
     }
   }
 }
@@ -66816,7 +67176,7 @@ function drawParticle(cv, cam, q) {
       }
       if (uu < -1 || uu > 1 || vv < -1 || vv > 1) continue;
       const a = sample(tab, uu, vv) * alpha * boost;
-      if (a > 2e-3) blend(cv, y * cv.w + x, c, Math.min(1, a), emission);
+      if (a > 2e-3) blend2(cv, y * cv.w + x, c, Math.min(1, a), emission);
     }
   }
 }
@@ -66863,7 +67223,7 @@ function drawRibbon(cv, pts, emission, tex) {
         alpha *= sample(tex, lerp3(a.u ?? 0, b.u ?? 1, bt) * 2 - 1, side * best / Math.max(hw, 0.5));
       }
       const col = [lerp3(a.col[0], b.col[0], bt), lerp3(a.col[1], b.col[1], bt), lerp3(a.col[2], b.col[2], bt)];
-      blend(cv, y * cv.w + x, col, alpha, emission);
+      blend2(cv, y * cv.w + x, col, alpha, emission);
     }
   }
 }
@@ -66933,7 +67293,7 @@ function drawTrail(cv, cam, rb, t) {
             const col = [lerp3(e0.col[0], e1.col[0], k), lerp3(e0.col[1], e1.col[1], k), lerp3(e0.col[2], e1.col[2], k)];
             let alpha = lerp3(e0.al, e1.al, k);
             if (rb.r.tex) alpha *= sample(rb.r.tex, lerp3(e0.u, e1.u, k) * 2 - 1, w0 * v[0] + w1 * v[1] + w2 * v[2]);
-            blend(cv, y * cv.w + x, col, alpha, emission);
+            blend2(cv, y * cv.w + x, col, alpha, emission);
           }
         }
       }
@@ -66966,7 +67326,7 @@ function drawShell(cv, cam, sh) {
       const d = Math.hypot(x + 0.5 - s.x, y + 0.5 - s.y) / r;
       if (d >= 1) continue;
       const rim = neon ? 0.85 : 0.12 + 0.88 * d ** 3;
-      blend(cv, y * cv.w + x, col, a * rim * clamp016((1 - d) * r), neon ? 0.6 : 1);
+      blend2(cv, y * cv.w + x, col, a * rim * clamp016((1 - d) * r), neon ? 0.6 : 1);
     }
   }
 }
@@ -67020,7 +67380,7 @@ function drawMesh(cv, cam, sm) {
           const v = w0 * ua[1] + w1 * ub[1] + w2 * uc[1];
           k *= sample(m.tex, u * 2 - 1, v * 2 - 1);
         }
-        blend(cv, y * cv.w + x, col, k, 0.5);
+        blend2(cv, y * cv.w + x, col, k, 0.5);
       }
     }
   }
@@ -68998,8 +69358,8 @@ function composeMusic(spec) {
         cur++;
       }
       const mean = voicing.reduce((x, y) => x + y, 0) / voicing.length;
-      const move = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
-      const cost = Math.abs(mean - profile.chords.center) * 2 + move;
+      const move2 = prevVoicing ? voicing.reduce((acc, v, i) => acc + Math.abs(v - (prevVoicing[i] ?? v)), 0) : 0;
+      const cost = Math.abs(mean - profile.chords.center) * 2 + move2;
       if (cost < bestCost) {
         bestCost = cost;
         best = voicing;

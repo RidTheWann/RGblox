@@ -596,6 +596,7 @@ export function sdfMesh(m: Mesh, s: Solid, cell: number, matOf: (id: number) => 
       tri(m, t[0], t[1], t[2], primFor(mul(add(add(p0, p1), p2), 1 / 3)));
     }
   };
+  const t0 = m.tris.length;
   const cv = (i: number, j: number, k: number): number => (i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? -1 : cellVert[ci(i, j, k)]!);
   for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
     const d0 = d[gi(i, j, k)]!;
@@ -619,6 +620,70 @@ export function sdfMesh(m: Mesh, s: Solid, cell: number, matOf: (id: number) => 
         const q = [cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k)] as const;
         if (d0 < 0) quad(q[0], q[1], q[2], q[3]); else quad(q[3], q[2], q[1], q[0]);
       }
+    }
+  }
+  // Pinches: where two sheets of the surface pass through one cell (a thin crease, a lock of fur against the body),
+  // surface nets can give an edge four triangles. Collapse each such edge to its midpoint and drop the triangles that
+  // become degenerate; a few passes leave every edge with exactly two.
+  for (let pass = 0; pass < 6; pass++) {
+    const uses = new Map<string, number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!;
+      for (let e = 0; e < 3; e++) {
+        const a = t[e]!, b = t[(e + 1) % 3]!;
+        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+        uses.set(key, (uses.get(key) ?? 0) + 1);
+      }
+    }
+    const into = new Map<number, number>();
+    for (const [key, c] of uses) {
+      if (c <= 2) continue;
+      const [a, b] = key.split("_").map(Number) as [number, number];
+      if (into.has(a) || into.has(b) || [...into.values()].includes(b)) continue;
+      const mid = mul(add(m.pos[a]!, m.pos[b]!), 0.5);
+      m.pos[a] = mid;
+      m.nrm[a] = grad(mid);
+      into.set(b, a);
+    }
+    if (into.size === 0) break;
+    const tris: Array<[number, number, number]> = [], prims: number[] = [];
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!.map((v) => into.get(v) ?? v) as [number, number, number];
+      if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;
+      tris.push(t);
+      prims.push(m.triPrim[ti]!);
+    }
+    m.tris.length = t0;
+    m.triPrim.length = t0;
+    m.tris.push(...tris);
+    m.triPrim.push(...prims);
+  }
+  // Folds: a triangle facing against the distance gradient is a small fold in the surface (a lock of fur
+  // overhanging a crease). Relax its corners toward their neighbours' mean until it faces out again.
+  for (let pass = 0; pass < 8; pass++) {
+    const bad = new Set<number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const [a, b, c] = m.tris[ti]!;
+      const fn = cross(sub(m.pos[b]!, m.pos[a]!), sub(m.pos[c]!, m.pos[a]!));
+      if (dot(fn, add(add(m.nrm[a]!, m.nrm[b]!), m.nrm[c]!)) <= 0) for (const v of [a, b, c]) bad.add(v);
+    }
+    if (bad.size === 0) break;
+    const sum = new Map<number, V3>(), cnt = new Map<number, number>();
+    for (let ti = t0; ti < m.tris.length; ti++) {
+      const t = m.tris[ti]!;
+      for (let e = 0; e < 3; e++) {
+        const v = t[e]!;
+        if (!bad.has(v)) continue;
+        for (const w of [t[(e + 1) % 3]!, t[(e + 2) % 3]!]) {
+          sum.set(v, add(sum.get(v) ?? [0, 0, 0], m.pos[w]!));
+          cnt.set(v, (cnt.get(v) ?? 0) + 1);
+        }
+      }
+    }
+    for (const v of bad) {
+      const p = mul(sum.get(v)!, 1 / cnt.get(v)!);
+      m.pos[v] = p;
+      m.nrm[v] = grad(p);
     }
   }
   if (opts.grainOf) {

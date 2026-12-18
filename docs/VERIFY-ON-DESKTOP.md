@@ -477,9 +477,12 @@ format (`.model.json` or Luau builder) used.
    rust look as in `docs/evidence/2026-12-09-hifi-treasure-chest.png`; the normal map's relief is lit from the same
    side as the scene (a flipped green channel would invert the plank grooves).
 4. Same for `wolf` (body and head) beside an R15 avatar. Expected: paws on the ground at the pivot, roughly knee to
-   hip height on the avatar, head joined to the body without a gap. The wolf is low-poly (ADR-057): its facets stay
-   crisp, with no smoothing across them; the grey saddle and cream belly read; and the mane, cheek and tail shards
-   show in silhouette.
+   hip height on the avatar, head joined to the body without a gap. The wolf is the realistic one (ADR-057). Expected:
+   - it reads as a grey wolf, not a fox or a plush toy;
+   - the dark saddle, the cream underparts and the face mask show;
+   - the eyes are amber;
+   - the ruff and the tail break the silhouette into locks;
+   - the fur's normal-map relief is lit from the scene's side.
 5. Same for `dungeon-kit` (seven parts) and its room (`mesh_asset="dungeon-kit"`). Expected: 31 pieces meet on the
    4-stud grid with no gaps or overlaps, the four torches light the room, and the stairs climb away from the south
    arch. Create the suggested `MaterialVariant` from

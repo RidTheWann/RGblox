@@ -6,10 +6,17 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
 
 ## Unreleased
 
-- **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-low-poly-wolf-and-emissive-bake.md)):
-  - **`wolf`:** rebuilt as a low-poly, flat-shaded wolf after the owner's reference. It has lofted planes, a shard
-    mane and cheek ruff, a brushed tail, tall ears and angular legs, at 1,394 triangles (was about 17,300). It is
-    still `body` + `head` with the pivot at the feet. Upload the new files: changed files drop their recorded ids.
+- **3D rework** ([ADR-057](docs/adr/ADR-057-3d-rework-realistic-wolf-and-emissive-bake.md)):
+  - **`wolf`:** re-sculpted as a realistic grey wolf from anatomy, after the owner's reference:
+    - skeleton landmarks place the muscle masses: shoulder, elbow, carpus, stifle, hock;
+    - a deep chest, a thick ruffed neck, a large head with a deep muzzle, and a bushy tail hanging to the hocks;
+    - a fur coat breaks the silhouette into locks;
+    - the maps carry banded agouti fur: a dark saddle, cream underparts and face mask, amber eyes.
+
+    It is still `body` + `head` with the pivot at the feet. Upload the new files: changed files drop their recorded
+    ids.
+  - **`sdfMesh`:** collapses pinched edges and relaxes folded triangles, where two sheets of surface share one grid
+    cell.
   - **`treasure-chest`:**
     - the straps run down the walls and under the floor;
     - the rings hang flat;
@@ -23,10 +30,7 @@ update reaches installed copies ([ADR-017](docs/adr/ADR-017-plugin-version-follo
     - the demo room's stairs climb away from the south arch, on the grid.
   - **`af-crystal-cradle`:** curved talon claws.
   - **`af-aetherfang`:** a bevelled blade with a thin edge.
-  - **Mesh code:**
-    - `bevelSlab` (new);
-    - `tubeMesh` (new) takes a plain radius or an `[across, along]` pair per ring;
-    - `flatShade` (new).
+  - **Mesh code:** `bevelSlab` and `tubeMesh` (new).
   - **`mesh-pipeline` skill:** the Blender script bakes the source's emission into an `emissive.png` mask when a
     material glows. The import grades and keeps it.
   - **Not yet checked:** none of this has been checked in Studio.

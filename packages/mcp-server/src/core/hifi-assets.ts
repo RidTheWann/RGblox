@@ -1,7 +1,7 @@
 /**
  * The generated high-fidelity assets of ADR-035 and their manifest: a weathered iron-banded treasure chest (hero
  * prop, body and hinged lid), a modular stone dungeon kit on a 4-stud grid sharing one trim sheet (wall, corner,
- * floor, pillar, arch, doorway, stairs) with a tiling MaterialVariant suggestion, and a stylized wolf (creature,
+ * floor, pillar, arch, doorway, stairs) with a tiling MaterialVariant suggestion, and a realistic grey wolf (creature,
  * body and head) sculpted from signed distances. Each asset renders to OBJ + GLB per mesh, four PBR maps, a preview
  * contact sheet and a manifest entry (`rgblox-meshes/1`) whose sha256 hashes guard the recorded upload ids.
  */
@@ -33,8 +33,7 @@ import {
   prismMesh,
   bevelSlab,
   tubeMesh,
-  flatShade,
-  cross,
+  sdfMesh,
   readGlb,
   renderContactSheet,
   smoothstep,
@@ -58,6 +57,7 @@ import {
   type V3,
   type Xf,
 } from "./hifi-mesh.ts";
+import { blend, custom, ellipsoid, inter, move, paint, sphere, union, type Solid } from "./sdf3.ts";
 import { AF_MATERIAL_IDS, afMaterial } from "./af-materials.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -602,144 +602,229 @@ function dungeonLayout(): { name: string; streamingMode: "Atomic"; nodes: Layout
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Wolf (low-poly faceted display piece: a coarse signed-distance body and head, angular tube legs and tail, fur
-// shards at the ruff, cheeks, chest, belly, elbows, hocks and tail; flat shaded)
+// Wolf (realistic grey wolf, display pose). Built the way the owner's anatomy reference reads: skeleton landmarks
+// (withers, point of shoulder, elbow, carpus, hip, stifle, hock) place the muscle masses, the masses are blended into
+// one signed-distance body, a fur coat breaks its silhouette into locks, and the maps carry agouti grey-brown fur.
 
-const WOLF_EYES: V3[] = [[0.3, 4.16, -3.02], [-0.3, 4.16, -3.02]];
+/** The head is sculpted at natural size and grown about its centre: a wolf's head is large for its body. */
+const WOLF_HEAD_C: V3 = [0, 4.0, -2.75];
+const WOLF_HEAD_K = 1.15;
+const wolfHead = (p: V3): V3 => add(WOLF_HEAD_C, mul(sub(p, WOLF_HEAD_C), WOLF_HEAD_K));
+const WOLF_EYES: V3[] = [wolfHead([0.27, 4.12, -3.21]), wolfHead([-0.27, 4.12, -3.21])];
+/** Fur flow: toward the tail and down over the body, straight down the legs and the hanging tail. */
+const FUR_FLOW: V3 = norm([0, -0.35, 1]);
+const wolfFlow = (p: V3): V3 => {
+  const down = Math.max(smoothstep(2.0, 2.35, p[2]) * smoothstep(3.2, 2.9, p[1]), smoothstep(2.0, 1.6, p[1]));
+  return norm(add(mul(FUR_FLOW, 1 - down), mul([0, -1, 0.1], down)));
+};
 /** Offset that put the sculpt's feet on y = 0 (set when the wolf is built; the material works in sculpt space). */
 let wolfShift: V3 = [0, 0, 0];
 
+/** A rod from a (radius ra) to b (radius rb): the limbs, muzzle, neck and tail of the sculpt. */
+function limb(a: V3, b: V3, ra: number, rb: number): Solid {
+  const u = sub(b, a);
+  const len2 = dot(u, u);
+  const r = Math.max(ra, rb);
+  return custom(
+    (x, y, z) => {
+      const pa: V3 = [x - a[0], y - a[1], z - a[2]];
+      const t = clamp01(dot(pa, u) / len2);
+      const d = sub(pa, mul(u, t));
+      return Math.hypot(d[0], d[1], d[2]) - lerp(ra, rb, t);
+    },
+    [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r],
+    [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r],
+  );
+}
 
 /**
- * A fur shard: a flat three-sided spike from `base` (inside the body) along `dir`, `len` long and `w` wide, its
- * width lying across the surface whose outward normal is `out`, so it reads as a lock of fur in silhouette.
+ * A fur coat over a solid: the surface pushed out by locks of noise stretched along the fur flow, `amp(p)` deep (a
+ * thick ruff, a brushed tail, a short coat on the legs and face). The locks stay a few grid cells wide so the mesh
+ * keeps them clean.
  */
-function shard(m: Mesh, base: V3, dir: V3, len: number, w: number, out: V3): void {
-  const d = norm(dir);
-  const across = cross(out, d);
-  const side: V3 = Math.hypot(...across) > 1e-3 ? norm(across) : [1, 0, 0];
-  tubeMesh(m, [base, add(base, mul(d, len * 0.45)), add(base, mul(d, len))], [w, w * 0.62, 0], 3, side, "fur", { stretch: [1, 0.32] });
+function furCoat(s: Solid, amp: (p: V3) => number): Solid {
+  const pad = 0.12;
+  return custom(
+    (x, y, z) => {
+      const base = s.d(x, y, z);
+      if (base > 0.3) return base;
+      const p: V3 = [x, y, z];
+      const f = wolfFlow(p);
+      const along = dot(p, f);
+      const q = sub(mul(p, 2.6), mul(f, along * 1.7));
+      return base - amp(p) * (fbm(q[0], q[1], q[2], 2, 733) - 0.35);
+    },
+    [s.lo[0] - pad, s.lo[1] - pad, s.lo[2] - pad],
+    [s.hi[0] + pad, s.hi[1] + pad, s.hi[2] + pad],
+  );
 }
 
 function wolfMaterial(c: Parameters<MaterialFn>[0]): SurfaceSample {
   const p = sub(c.p, wolfShift), n = c.n;
-  // One tint per facet (the normal is constant across a flat face), so the low-poly planes read as cut stone-like
-  // facets of fur rather than a smooth gradient.
-  const facet = hashInt(Math.round(n[0] * 40), Math.round(n[1] * 40) * 97 + Math.round(n[2] * 40), 0, 13);
-  if (c.mat === "nose") return S(shade(hex("#1c1918"), 0.9 + facet * 0.2), 0.4, 0, 0);
-  if (c.mat === "eye") return S(n[1] > -0.05 ? mix(hex("#a8701c"), hex("#e7b548"), facet) : hex("#16110d"), 0.12, 0, 0);
-  // Fur: pale grey flanks, a darker saddle over the back and tail top, cream belly, chest, muzzle, cheeks, inner legs
-  // and ear fronts, charcoal ear backs, eye rims and tail tip.
+  if (c.mat === "nose") {
+    const b = fbm(p[0] * 60, p[1] * 60, p[2] * 60, 2, 901);
+    return S(mix(hex("#100e0d"), hex("#2a2422"), b), 0.3 + b * 0.15, 0, (b - 0.5) * 0.006);
+  }
+  if (c.mat === "eye") {
+    let best = WOLF_EYES[0]!;
+    for (const e of WOLF_EYES) if (dot(sub(p, e), sub(p, e)) < dot(sub(p, best), sub(p, best))) best = e;
+    const t = dot(norm(sub(p, best)), norm([best[0] > 0 ? 0.55 : -0.55, 0.05, -1]));
+    const col = t > 0.93 ? hex("#070605") : t > 0.6 ? mix(hex("#7a420a"), hex("#e8b040"), smoothstep(0.6, 0.93, t)) : hex("#120f0d");
+    return S(col, 0.04, 0, 0);
+  }
+  // Fur. Banded guard hairs along the flow (dark tips, pale bands), clumped into locks; agouti grey-brown flanks, a
+  // dark saddle from withers to tail, tawny legs and ears, cream underparts, throat, cheeks and muzzle sides, a dark
+  // brow and muzzle bridge, black lips and eye liner, a dark line down the front of the forelegs, a dark tail tip.
+  const f0 = wolfFlow(p);
+  const flow = norm(sub(f0, mul(n, dot(n, f0))));
+  const along = dot(p, flow);
+  const q = sub(mul(p, 34), mul(flow, along * 30));
+  const strand = fbm(q[0], q[1], q[2], 3, 911);
+  const ql = sub(mul(p, 6), mul(flow, along * 4.5));
+  const clump = fbm(ql[0], ql[1], ql[2], 3, 917);
+  const big = fbm(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3, 3, 919);
   const ax = Math.abs(p[0]);
-  const back = smoothstep(0.05, 0.55, n[1]) * smoothstep(3.0, 3.45, p[1]) * smoothstep(-2.5, -1.7, p[2]);
-  const tailTop = smoothstep(1.9, 2.3, p[2]) * smoothstep(-0.2, 0.4, n[1]);
-  const belly = smoothstep(-0.25, -0.7, n[1]) * smoothstep(2.6, 1.9, p[1]) * smoothstep(-2.9, -2.1, p[2]) * smoothstep(1.4, 0.9, p[2]);
-  const chest = smoothstep(-1.7, -2.2, p[2]) * smoothstep(3.6, 2.9, p[1]) * smoothstep(1.4, 2.0, p[1]) * smoothstep(0.6, 0.15, ax);
-  const inner = smoothstep(-0.1, -0.5, n[0] * Math.sign(p[0] || 1)) * smoothstep(2.3, 1.7, p[1]);
-  const muzzle = smoothstep(-3.3, -3.55, p[2]) * smoothstep(3.95, 3.7, p[1]);
-  const cheek = smoothstep(0.2, 0.34, ax) * smoothstep(-2.4, -2.75, p[2]) * smoothstep(3.95, 3.7, p[1]) * smoothstep(3.3, 3.5, p[1]);
+  const side = Math.sign(p[0] || 1);
+  const head = smoothstep(-2.45, -2.7, p[2]) * smoothstep(3.55, 3.7, p[1]);
+  const saddle = smoothstep(-0.1, 0.5, n[1] + (big - 0.5) * 0.5) * smoothstep(3.0, 3.45, p[1]) * smoothstep(-2.3, -1.6, p[2]) * (1 - head);
+  // The tail: dark over its root (the tail gland), grizzled down its length, a black tip.
+  const tailTop = smoothstep(2.0, 2.3, p[2]) * smoothstep(2.5, 3.1, p[1]);
+  const tailTip = smoothstep(2.45, 2.65, p[2]) * smoothstep(1.45, 1.15, p[1]);
+  const belly = smoothstep(-0.2, -0.7, n[1]) * smoothstep(2.7, 2.0, p[1]) * smoothstep(-2.6, -1.9, p[2]);
+  const chest = smoothstep(-1.7, -2.15, p[2]) * smoothstep(3.55, 3.0, p[1]) * smoothstep(1.8, 2.3, p[1]) * smoothstep(0.55, 0.2, ax) * smoothstep(0.2, -0.4, n[2]);
+  const inner = smoothstep(-0.1, -0.55, n[0] * side) * smoothstep(2.5, 1.8, p[1]);
+  const legs = smoothstep(2.0, 1.4, p[1]);
+  const foreFront = smoothstep(-0.3, -0.85, n[2]) * smoothstep(1.7, 1.2, p[1]) * smoothstep(0.5, 0.75, p[1]) * smoothstep(-0.9, -1.2, p[2]) * smoothstep(-0.3, 0.3, n[0] * side + 0.3);
+  // Face: cream cheeks below the eye line and on the muzzle sides, grey-tawny forehead, a dark brow patch, a dark
+  // muzzle bridge, pale spots over the eyes, black lips.
+  const cheek = head * smoothstep(0.18, 0.32, ax) * smoothstep(4.02, 3.85, p[1]) * smoothstep(-2.6, -2.95, p[2]);
+  const muzzleSide = smoothstep(-3.35, -3.55, p[2]) * smoothstep(3.93, 3.78, p[1]) * smoothstep(0.02, 0.12, ax);
+  const throat = smoothstep(-2.3, -2.7, p[2]) * smoothstep(3.75, 3.45, p[1]) * smoothstep(0.0, -0.5, n[1]);
+  const bridge = smoothstep(-3.3, -3.6, p[2]) * smoothstep(3.95, 4.08, p[1]) * smoothstep(0.2, 0.05, ax) * 0.7;
+  let browPatch = 0, eyeSpot = 0, rim = 0;
+  for (const e of WOLF_EYES) {
+    const d = Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
+    rim = Math.max(rim, smoothstep(0.125, 0.095, d));
+    browPatch = Math.max(browPatch, smoothstep(0.2, 0.12, Math.hypot(p[0] - e[0] * 0.8, p[1] - e[1] - 0.06, p[2] - e[2] - 0.12)));
+    eyeSpot = Math.max(eyeSpot, smoothstep(0.07, 0.03, Math.hypot(p[0] - e[0] * 0.75, p[1] - e[1] - 0.12, p[2] - e[2] + 0.02)));
+  }
+  const lipY = wolfHead([0, 3.71, -3.4])[1];
+  const lip = smoothstep(-3.3, -3.55, p[2]) * smoothstep(-4.25, -4.1, p[2]) * smoothstep(0.035, 0.0, Math.abs(p[1] - lipY)) * smoothstep(0.1, 0.15, ax);
   const ears = smoothstep(4.32, 4.45, p[1]);
-  const earFront = ears * smoothstep(0.0, -0.45, n[2]);
-  let rim = 0;
-  for (const e of WOLF_EYES) rim = Math.max(rim, smoothstep(0.11, 0.08, Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2])));
-  const tailTip = smoothstep(4.05, 4.3, p[2]);
-  let col = hex("#cdc9c2");
-  col = mix(col, hex("#8a857e"), clamp01(Math.max(back * 0.9, tailTop * 0.75)));
-  col = mix(col, hex("#f0ece4"), clamp01(Math.max(belly, chest * 0.9, muzzle * 0.9, cheek * 0.8, inner * 0.6)));
-  col = mix(col, hex("#4a4642"), clamp01(Math.max(ears * (1 - earFront) * 0.9, tailTip * 0.85, rim * 0.9)));
-  col = mix(col, hex("#e9e2d8"), earFront * 0.85);
-  // Faint brush strokes along the fur's flow (head to tail, down the legs) keep the flat planes from reading as
-  // plastic without breaking the facets.
-  const q: V3 = [p[0] * 14, p[1] * 5, p[2] * 2.5];
-  const stroke = fbm(q[0], q[1], q[2], 2, 911);
-  col = shade(col, 0.94 + facet * 0.08 + (stroke - 0.5) * 0.06);
-  return S(col, 0.86 + facet * 0.06, 0, (stroke - 0.5) * 0.02);
+  const earInner = ears * smoothstep(0.05, -0.45, n[2]) * smoothstep(0.5, 0.34, ax + p[1] * 0 - (p[1] - 4.4) * 0.12);
+  const earRim = ears * (1 - earInner) * smoothstep(4.6, 4.8, p[1]);
+  // Agouti base: grey and tawny in broad patches.
+  let col = mix(hex("#8a8680"), hex("#8c7f6c"), smoothstep(0.4, 0.75, big));
+  col = mix(col, hex("#9a8064"), clamp01(Math.max(legs * 0.5, ears * 0.45, head * 0.25)));
+  col = mix(col, hex("#35302b"), clamp01(Math.max(saddle * 0.85, tailTop * 0.7, bridge * 0.75, browPatch * 0.55, earRim * 0.8)));
+  col = mix(col, hex("#ddd3c2"), clamp01(Math.max(belly * 0.85, chest * 0.8, inner * 0.6, cheek * 0.72, muzzleSide * 0.8, throat * 0.85, eyeSpot * 0.8, earInner * 0.8)));
+  col = mix(col, hex("#141110"), clamp01(Math.max(tailTip * 0.9, rim * 0.95, lip * 0.95, foreFront * 0.6)));
+  // Banded hairs: a dark tip and a pale band along each strand; locks darken in their partings.
+  const band = smoothstep(0.35, 0.75, strand);
+  col = shade(col, 0.8 + band * 0.36);
+  col = mix(col, shade(col, 0.6), smoothstep(0.4, 0.25, clump) * 0.5);
+  const h = (strand - 0.5) * 0.03 + (clump - 0.5) * 0.03;
+  return S(col, 0.78 + strand * 0.16, 0, h);
 }
 
 function buildWolf(): PartDef[] {
-  const body = newMesh("WolfBody");
-  type Ring = number | [number, number];
-  const loft = (m: Mesh, spine: V3[], radii: Ring[], sides: number, mat = "fur"): void => tubeMesh(m, spine, radii, sides, [1, 0, 0], mat);
-  // Torso: an octagonal loft from brisket to rump (a ridge runs down the spine), deep at the ribs, tucked at the loin.
-  loft(body, [[0, 2.9, -2.35], [0, 2.85, -2.0], [0, 2.92, -1.3], [0, 3.02, -0.5], [0, 3.22, 0.3], [0, 3.22, 1.1], [0, 3.12, 1.8], [0, 3.05, 2.25], [0, 3.0, 2.45]],
-    [[0.3, 0.5], [0.5, 0.85], [0.62, 0.95], [0.55, 0.78], [0.42, 0.5], [0.52, 0.6], [0.55, 0.62], [0.36, 0.42], 0], 8);
-  // Neck: from inside the chest up to the back of the skull.
-  loft(body, [[0, 3.0, -1.5], [0, 3.5, -2.1], [0, 3.95, -2.5], [0, 4.05, -2.62]], [[0.45, 0.55], [0.42, 0.5], [0.33, 0.36], 0], 7);
-  // Legs: six-sided lofts, narrow across and deep front to back, breaking at elbow, wrist, stifle and hock; the
-  // shoulder and thigh are the legs' own broad tops.
-  const paw = (x: number, z: number): void => loft(body, [[x, 0.13, z + 0.18], [x, 0.11, z], [x, 0.07, z - 0.18], [x, 0.05, z - 0.26]], [[0.12, 0.075], [0.16, 0.09], [0.12, 0.06], 0], 5);
+  const FUR = 0, NOSE = 1, EYE = 2;
+  const legs: Solid[] = [];
+  // Paws: an oval pad with four toes ahead, the front paws larger.
+  const paw = (c: V3, k: number): void => {
+    legs.push(move(ellipsoid(0.14 * k, 0.09, 0.17 * k), [c[0], c[1] + 0.005, c[2]]));
+    for (const [dx, dz] of [[-0.095, -0.11], [-0.035, -0.16], [0.035, -0.16], [0.095, -0.11]] as const) {
+      legs.push(move(ellipsoid(0.06 * k, 0.065, 0.07 * k), [c[0] + dx * k, c[1] - 0.01, c[2] + dz * k]));
+    }
+  };
   for (const sx of [1, -1]) {
     const X = (p: V3): V3 => [p[0] * sx, p[1], p[2]];
-    loft(body, [X([0.4, 3.1, -1.5]), X([0.43, 2.25, -1.38]), X([0.43, 1.78, -1.26]), X([0.42, 1.2, -1.33]), X([0.41, 0.6, -1.42]), X([0.41, 0.38, -1.47]), X([0.41, 0.2, -1.55]), X([0.41, 0.1, -1.6])],
-      [[0.27, 0.45], [0.23, 0.32], [0.18, 0.25], [0.14, 0.19], [0.125, 0.165], [0.115, 0.15], [0.1, 0.13], 0], 6);
-    paw(0.41 * sx, -1.62);
-    loft(body, [X([0.42, 3.2, 1.55]), X([0.47, 2.3, 1.45]), X([0.47, 1.7, 1.22]), X([0.45, 0.95, 1.92]), X([0.43, 0.5, 1.88]), X([0.43, 0.2, 1.84]), X([0.43, 0.1, 1.79])],
-      [[0.32, 0.62], [0.29, 0.52], [0.2, 0.27], [0.13, 0.18], [0.11, 0.145], [0.1, 0.13], 0], 6);
-    paw(0.43 * sx, 1.78);
-    // Tufts: elbow, hock, haunch, shoulder.
-    shard(body, X([0.45, 1.86, -1.12]), X([0.05, -0.5, 1]), 0.42, 0.15, X([1, 0, 0.2]));
-    shard(body, X([0.46, 0.98, 2.02]), X([0.05, -0.1, 1]), 0.26, 0.1, X([1, 0, 0]));
-    shard(body, X([0.6, 2.5, 1.95]), X([0.25, -0.6, 1]), 0.5, 0.2, X([1, 0, 0.3]));
-    shard(body, X([0.55, 2.55, -1.2]), X([0.15, -0.9, 0.7]), 0.45, 0.2, X([1, 0, 0]));
+    // Foreleg: the shoulder blade slopes from the withers to the point of shoulder, the upper arm runs back to the
+    // elbow (level with the brisket), the forearm drops straight to the wrist, the pastern slopes a little forward.
+    legs.push(blend(0.14,
+      limb(X([0.34, 3.55, -1.3]), X([0.42, 2.78, -1.92]), 0.24, 0.22), // shoulder blade under its muscle
+      move(ellipsoid(0.24, 0.5, 0.36), X([0.4, 3.05, -1.62])), // deltoid and supraspinatus mass
+      limb(X([0.42, 2.78, -1.92]), X([0.42, 2.05, -1.35]), 0.22, 0.17), // upper arm
+      move(ellipsoid(0.2, 0.36, 0.26), X([0.42, 2.25, -1.4])), // triceps behind the upper arm
+      limb(X([0.41, 2.05, -1.36]), X([0.39, 0.62, -1.4]), 0.19, 0.125), // forearm, muscular above, lean below
+      limb(X([0.39, 0.62, -1.4]), X([0.38, 0.2, -1.54]), 0.118, 0.1), // pastern
+    ));
+    paw(X([0.38, 0.11, -1.6]), 1.1);
+    // Hind leg: the thigh's muscle from hip to stifle and back over the buttock, the gaskin from stifle to hock,
+    // the hock's point behind, a near-upright metatarsus.
+    legs.push(blend(0.14,
+      move(ellipsoid(0.36, 0.72, 0.6), X([0.42, 2.8, 1.5])), // thigh (biceps femoris, quadriceps)
+      limb(X([0.44, 3.3, 1.5]), X([0.47, 2.1, 1.08]), 0.3, 0.2), // femur to the stifle
+      limb(X([0.46, 2.1, 1.1]), X([0.42, 1.02, 1.92]), 0.22, 0.13), // gaskin to the hock
+      move(ellipsoid(0.11, 0.16, 0.12), X([0.42, 1.02, 1.98])), // point of hock
+      limb(X([0.42, 1.0, 1.92]), X([0.4, 0.2, 1.82]), 0.12, 0.1), // metatarsus
+    ));
+    paw(X([0.4, 0.11, 1.76]), 1.0);
   }
-  // Mane: two staggered rings of broad shards swept back round the neck, longest at the throat and withers.
-  const na: V3 = [0, 3.0, -1.5], nb: V3 = [0, 3.95, -2.5];
-  const T = norm(sub(nb, na)), A: V3 = [1, 0, 0], B = cross(T, A);
-  for (const [s, r, count, phase] of [[0.3, 0.52, 9, 0], [0.62, 0.46, 8, 0.5]] as const) {
-    const centre = add(na, mul(sub(nb, na), s));
-    for (let k = 0; k < count; k++) {
-      const a = ((k + phase) / count) * Math.PI * 2;
-      const radial = norm(add(mul(A, Math.cos(a)), mul(B, Math.sin(a))));
-      const throat = Math.max(0, Math.sin(a)); // B points down the throat
-      const len = 0.55 + throat * 0.35 + hashInt(k, s * 10, 0, 21) * 0.15;
-      shard(body, add(centre, mul(radial, r - 0.14)), add(mul(radial, 0.7), [0, -0.2, 0.8]), len, 0.26, radial);
-    }
-  }
-  // Chest bib, belly fringe and back.
-  for (const [x, y, z] of [[0, 2.25, -2.15], [0.24, 2.45, -2.05], [-0.24, 2.45, -2.05], [0.12, 2.1, -1.85], [-0.12, 2.1, -1.85]] as const) {
-    shard(body, [x, y, z], [x * 0.6, -1, -0.1], 0.5, 0.2, [x, 0, -1]);
-  }
-  for (const [x, z] of [[0.25, -0.9], [-0.25, -0.9], [0, -0.25], [0.2, 0.25], [-0.2, 0.25]] as const) {
-    shard(body, [x, 2.35, z], [x, -1, 0.7], 0.36, 0.16, [x, -1, 0]);
-  }
-  for (const [y, z] of [[3.72, -1.4], [3.68, -0.6], [3.55, 0.25], [3.62, 1.1]] as const) {
-    shard(body, [0, y, z], [0, 0.3, 1], 0.5, 0.22, [0, 1, 0]);
-  }
-  // Tail: lifted off the croup, brushed out, then dropping, with broad shards along it.
-  const tailSpine: V3[] = [[0, 3.3, 1.95], [0, 3.5, 2.55], [0, 3.5, 3.15], [0, 3.25, 3.75], [0, 2.85, 4.2], [0, 2.55, 4.42]];
-  const tailR = [0.16, 0.26, 0.31, 0.27, 0.16, 0];
-  loft(body, tailSpine, tailR.map((r): Ring => (r === 0 ? 0 : [r * 0.85, r * 1.1])), 6);
-  for (let i = 1; i <= 4; i++) {
-    const p = tailSpine[i]!, t = norm(sub(tailSpine[i + 1]!, tailSpine[i - 1]!));
-    const up = norm(cross(t, [1, 0, 0]));
-    for (const [ox, oy] of [[0, -1], [0, 1], [1, -0.3], [-1, -0.3]] as const) {
-      const out = norm(add(mul([1, 0, 0], ox), mul(up, -oy)));
-      const r = tailR[i]!;
-      shard(body, add(p, mul(out, r * 0.5)), add(t, mul(out, 0.5)), 0.35 + r * 0.7, 0.14 + r * 0.2, out);
-    }
-  }
-  flatShade(body);
-
+  // Torso: a deep, narrow ribcage (brisket at the elbows), a level back, a tucked loin and a sloping croup.
+  const torso = blend(
+    0.38,
+    move(ellipsoid(0.58, 0.88, 1.2), [0, 2.88, -1.0]), // ribcage
+    move(ellipsoid(0.42, 0.6, 0.48), [0, 2.75, -1.85]), // forechest and point of the breastbone
+    move(ellipsoid(0.38, 0.5, 1.05), [0, 3.12, 0.55]), // loin, tucked under
+    move(ellipsoid(0.5, 0.58, 0.66), [0, 3.12, 1.55]), // croup
+    limb([0, 3.3, -1.7], [0, 3.92, -2.45], 0.58, 0.48), // neck, thick under the ruff
+    move(ellipsoid(0.62, 0.78, 0.55), [0, 3.4, -2.0]), // the ruff's mass round the neck
+    move(ellipsoid(0.36, 0.2, 0.7), [0, 3.62, -1.3]), // withers
+  );
+  const tail = blend(0.22,
+    limb([0, 3.4, 2.02], [0, 3.1, 2.62], 0.18, 0.27),
+    limb([0, 3.1, 2.62], [0, 2.3, 2.9], 0.27, 0.35),
+    limb([0, 2.3, 2.9], [0, 1.5, 2.92], 0.35, 0.28),
+    limb([0, 1.5, 2.92], [0, 1.08, 2.84], 0.28, 0.08),
+  );
+  // The coat: a thick ruff on the neck and shoulders, a long brushed tail, a belly fringe and breeches on the thighs,
+  // short fur on the legs.
+  const coatAmp = (p: V3): number => {
+    const ruff = smoothstep(-0.9, -1.6, p[2]) * smoothstep(2.4, 3.0, p[1]);
+    const tailF = smoothstep(2.0, 2.3, p[2]);
+    const fringe = smoothstep(2.5, 2.2, p[1]) * smoothstep(1.0, 1.6, p[1]) * smoothstep(-2.0, -1.4, p[2]);
+    const breeches = smoothstep(1.7, 2.1, p[2]) * smoothstep(1.6, 2.2, p[1]);
+    const legsF = smoothstep(1.9, 1.3, p[1]);
+    return 0.05 + ruff * 0.13 + tailF * 0.07 + fringe * 0.06 + breeches * 0.06 - legsF * 0.035;
+  };
+  const bodySolid = paint(furCoat(blend(0.2, blend(0.16, torso, ...legs), tail), coatAmp), FUR);
+  const body = newMesh("WolfBody");
+  sdfMesh(body, bodySolid, 0.1, () => "fur");
+  // Head: a broad skull with a clear stop, a long deep muzzle, cheekbones, a lower jaw, the cheek ruff swept back,
+  // tall ears set high, flattened front to back.
+  const H = wolfHead, K = WOLF_HEAD_K;
+  const ear = (sx: number): Solid => {
+    const base: V3 = H([0.27 * sx, 4.3, -2.66]);
+    const tip: V3 = H([0.36 * sx, 4.8, -2.6]);
+    const slab = custom((x, y, z) => Math.abs(z - lerp(base[2], tip[2], clamp01((y - base[1]) / (tip[1] - base[1])))) - 0.075 * K, [base[0] - 0.4, base[1] - 0.3, base[2] - 0.2], [tip[0] + 0.4, tip[1] + 0.1, base[2] + 0.2]);
+    return inter(limb(base, tip, 0.24 * K, 0.05 * K), slab);
+  };
+  const E = (rx: number, ry: number, rz: number, c: V3): Solid => move(ellipsoid(rx * K, ry * K, rz * K), H(c));
+  const L = (a: V3, b: V3, ra: number, rb: number): Solid => limb(H(a), H(b), ra * K, rb * K);
+  const skull = blend(
+    0.16 * K,
+    E(0.46, 0.42, 0.55, [0, 4.06, -2.82]), // cranium
+    E(0.3, 0.11, 0.16, [0, 4.17, -3.1]), // brow ridge: the stop
+    L([0, 3.95, -3.15], [0, 3.84, -3.96], 0.27, 0.18), // muzzle: long, deep and broad
+    E(0.2, 0.19, 0.38, [0, 3.84, -3.55]), // the muzzle's flat sides
+    L([0, 3.68, -3.0], [0, 3.67, -3.84], 0.21, 0.13), // lower jaw
+    E(0.17, 0.15, 0.22, [0.27, 3.92, -3.02]), // cheekbones
+    E(0.17, 0.15, 0.22, [-0.27, 3.92, -3.02]),
+    L([0, 3.62, -2.25], [0, 3.95, -2.65], 0.46, 0.42), // neck stub hidden in the ruff
+    ear(1),
+    ear(-1),
+  );
+  const ruffAmp = (p: V3): number => 0.03 + smoothstep(-2.95, -2.6, p[2]) * smoothstep(4.25, 3.9, p[1]) * 0.1;
+  const cheekRuff = blend(0.12, E(0.24, 0.3, 0.36, [0.33, 3.68, -2.48]), E(0.24, 0.3, 0.36, [-0.33, 3.68, -2.48]));
+  const headSolid = union(
+    paint(furCoat(blend(0.14, skull, cheekRuff), ruffAmp), FUR),
+    paint(E(0.11, 0.088, 0.09, [0, 3.92, -4.12]), NOSE),
+    paint(move(sphere(0.09), WOLF_EYES[0]!), EYE),
+    paint(move(sphere(0.09), WOLF_EYES[1]!), EYE),
+  );
   const head = newMesh("WolfHead");
-  // Skull and muzzle: a hexagonal loft from the back of the head to the nose (flat forehead and cheek planes), a
-  // pentagonal lower jaw beneath it.
-  loft(head, [[0, 4.0, -2.35], [0, 4.1, -2.72], [0, 4.02, -3.05], [0, 3.86, -3.42], [0, 3.8, -3.78], [0, 3.8, -3.98]],
-    [[0.4, 0.4], [0.52, 0.45], [0.4, 0.36], [0.27, 0.24], [0.19, 0.18], 0], 6);
-  loft(head, [[0, 3.66, -2.6], [0, 3.62, -3.05], [0, 3.62, -3.45], [0, 3.64, -3.75]], [[0.3, 0.17], [0.22, 0.14], [0.14, 0.09], 0], 5);
-  for (const sx of [1, -1]) {
-    // Ears: tall, flattened front to back, tipped out.
-    tubeMesh(head, [[0.26 * sx, 4.28, -2.62], [0.32 * sx, 4.62, -2.6], [0.38 * sx, 5.0, -2.52]], [0.22, 0.15, 0], 4, [1, 0, 0], "fur", { stretch: [1, 0.34] });
-    // Cheek ruff: broad shards swept back and down.
-    shard(head, [0.4 * sx, 3.85, -2.62], [0.6 * sx, -0.3, 1], 0.55, 0.22, [sx, 0, 0]);
-    shard(head, [0.34 * sx, 3.62, -2.72], [0.5 * sx, -0.8, 0.8], 0.5, 0.2, [sx, -0.3, 0]);
-    shard(head, [0.4 * sx, 4.08, -2.5], [0.5 * sx, 0.1, 1], 0.42, 0.18, [sx, 0.3, 0]);
-    // Eyes: narrow almond pyramids on the brow planes.
-    const e = WOLF_EYES[sx > 0 ? 0 : 1]!;
-    const d = norm([0.75 * sx, 0.35, -0.55]);
-    tubeMesh(head, [sub(e, mul(d, 0.06)), add(e, mul(d, 0.04))], [0.075, 0], 4, [0, 0.4, -1], "eye", { stretch: [1.5, 0.45] });
-  }
-  tubeMesh(head, [[0, 3.9, -3.82], [0, 3.89, -3.98], [0, 3.86, -4.06]], [0.105, 0.09, 0], 5, [1, 0, 0], "nose", { stretch: [1.2, 0.85] });
-  flatShade(head);
+  sdfMesh(head, headSolid, 0.066, (id) => (id === NOSE ? "nose" : id === EYE ? "eye" : "fur"));
   // Feet on y = 0, centred on x and z.
   const b1 = meshBounds(body), b2 = meshBounds(head);
   wolfShift = [-(Math.min(b1.min[0], b2.min[0]) + Math.max(b1.max[0], b2.max[0])) / 2, -Math.min(b1.min[1], b2.min[1]), -(Math.min(b1.min[2], b2.min[2]) + Math.max(b1.max[2], b2.max[2])) / 2];
@@ -1081,7 +1166,7 @@ export const HIFI_ASSETS: Record<HifiAssetName, AssetDef> = {
     layout: dungeonLayout,
   },
   wolf: {
-    description: "Stylized low-poly wolf in a static display pose: creature, body + head MeshParts, flat-shaded facets with fur shards at the ruff, cheeks, chest and tail, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (saddle and countershading per facet).",
+    description: "Realistic grey wolf in a static display pose: creature, body + head MeshParts sculpted from anatomical landmarks with a fur coat silhouette, pivot at its feet, about 0.75 R15 heights tall, one 2K PBR set (agouti banded fur, dark saddle, cream underparts and face mask).",
     class: "creature",
     mapping: "atlas",
     mapSize: 2048,

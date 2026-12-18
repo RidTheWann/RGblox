@@ -5,7 +5,7 @@ import { encodePng, encodePngGray } from "../src/core/raster.ts";
 import {
   bakeTile,
   bevelSlab,
-  flatShade,
+  sdfMesh,
   chamferBox,
   checkMaps,
   checkMesh,
@@ -18,7 +18,6 @@ import {
   meshToGlb,
   meshToObj,
   newMesh,
-  norm,
   objToMesh,
   prismMesh,
   readGlb,
@@ -32,6 +31,7 @@ import {
   type V2,
   type V3,
 } from "../src/core/hifi-mesh.ts";
+import { move, sphere, union } from "../src/core/sdf3.ts";
 import {
   DUNGEON_TRIM,
   HIFI_ASSET_NAMES,
@@ -130,24 +130,15 @@ describe("hifi mesh primitives", () => {
     assert.deepEqual(checkMesh(m, "talon.obj", { mapSize: 512, padding: 4 }), []);
   });
 
-  it("lofts a tube whose rings change width and height, and flat-shades it into crisp facets", () => {
-    const m = newMesh("Loft");
-    tubeMesh(m, [[0, 0, 0], [0, 0, 1], [0, 0, 2]], [[0.4, 0.2], [0.2, 0.6], 0], 6, [1, 0, 0], "fur");
-    const ring = (i: number): V3[] => m.pos.slice(i * 6, i * 6 + 6);
-    const span = (pts: V3[], k: number): number => Math.max(...pts.map((p) => p[k]!)) - Math.min(...pts.map((p) => p[k]!));
-    // Across (x) and along (the other axis, y here) per ring: wide and flat, then narrow and tall.
-    assert.ok(Math.abs(span(ring(0), 0) - 0.8) < 1e-9 && span(ring(0), 1) < 0.4 + 1e-9);
-    assert.ok(Math.abs(span(ring(1), 0) - 0.4) < 1e-9 && span(ring(1), 1) > 1.0);
-    const tris = m.tris.length;
-    flatShade(m);
-    assert.equal(m.tris.length, tris);
-    assert.equal(m.pos.length, tris * 3, "three vertices of its own per triangle");
-    for (const [a, b, c] of m.tris) {
-      const n = norm(cross(sub(m.pos[b]!, m.pos[a]!), sub(m.pos[c]!, m.pos[a]!)));
-      for (const v of [a, b, c]) assert.ok(dot(m.nrm[v]!, n) > 1 - 1e-9, "every corner carries the face normal");
+  it("meshes two solids a fraction of a cell apart without pinched edges or inside-out triangles", () => {
+    // Two sheets of surface inside one grid cell: before the pinch collapse and fold relaxation, surface nets left
+    // triangles wound against their normals here (gaps 0.03 and 0.05 at cell 0.1), as at the wolf's tail and ruff.
+    for (const gap of [0.01, 0.03, 0.05]) {
+      const m = newMesh("Pinch");
+      sdfMesh(m, union(move(sphere(0.5), [-0.5 - gap / 2, 0.01, 0.02]), move(sphere(0.5), [0.5 + gap / 2, 0.01, 0.02])), 0.1, () => "a");
+      unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
+      assert.deepEqual(checkMesh(m, "pinch.obj", { mapSize: 512, padding: 4 }), [], `gap ${gap}`);
     }
-    unwrapAtlas([m], { size: 512, density: 32, padding: 4 });
-    assert.deepEqual(checkMesh(m, "loft.obj", { mapSize: 512, padding: 4 }), []);
   });
 
   it("unwraps inside 0..1 at the requested texel density and gives right-handed unit tangents", () => {
@@ -369,8 +360,7 @@ describe("generated hifi assets (ADR-035)", () => {
     assert.equal(chest.texelTarget, 102.4);
     const wolf = render("wolf").entry;
     const wolfTris = wolf.parts.body!.triangles + wolf.parts.head!.triangles;
-    // Low-poly and faceted (the owner's reference): broad lofted planes and fur shards, far under the creature budget.
-    assert.ok(wolfTris >= 1000 && wolfTris <= 4000, `wolf ${wolfTris}`);
+    assert.ok(wolfTris >= 12000 && wolfTris <= 20000, `wolf ${wolfTris}`);
     assert.ok(Math.abs(wolf.parts.body!.bounds.min[1]) < 1e-6, "wolf feet on y = 0");
     // R15-relative: a full R15 character is about 5 studs tall; the wolf stands below head height.
     assert.ok(wolf.parts.body!.size[1] > 3 && wolf.parts.body!.size[1] < 5.5);
