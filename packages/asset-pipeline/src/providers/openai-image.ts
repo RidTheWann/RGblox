@@ -6,8 +6,10 @@
 // replacements (deprecations page, read 2026-12-18). Both accept custom WIDTHxHEIGHT sizes: multiples of 16, aspect
 // between 1:3 and 3:1, 655,360 to 8,294,400 pixels, sizes above 2560x1440 experimental.
 
-import type { ImageGenSpec, Quality } from "../router/route.ts";
+import { providerPrompt, type ImageGenSpec, type Quality } from "../router/route.ts";
 import { ProviderError, type CostEstimate, type ImageGenAdapter, type ImagePlan, type ReferenceImage } from "./types.ts";
+
+export { providerPrompt };
 
 export const OPENAI_DEFAULT_IMAGE_MODEL = "gpt-image-2.5-sunburst";
 
@@ -55,23 +57,6 @@ export function generationSize(width: number, height: number): { width: number; 
     }
   }
   return best;
-}
-
-export function providerPrompt(spec: ImageGenSpec, references: { role: "content" | "style" }[]): string {
-  const lines = [spec.prompt];
-  if (references.length > 0) {
-    const nums = (role: "content" | "style") =>
-      references.flatMap((r, i) => (r.role === role ? [i + 1] : [])).join(", ");
-    const content = nums("content");
-    const style = nums("style");
-    const parts: string[] = [];
-    const label = (list: string) => (list.includes(",") ? `images ${list} show` : `image ${list} shows`);
-    if (content) parts.push(`${label(content)} the subject and content to keep`);
-    if (style) parts.push(`${label(style)} the visual style to follow, not the subject`);
-    lines.push(`Reference images: ${parts.join("; ")}.`);
-  }
-  if (spec.avoid.length > 0) lines.push(`Avoid: ${spec.avoid.join(", ")}.`);
-  return lines.join("\n");
 }
 
 export type OpenAIImageOptions = {

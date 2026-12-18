@@ -183,7 +183,10 @@ export function routeImageRequest(req: GenerateImageInput, style: ResolvedStyle 
   const content = [...(req.content_reference_asset_ids ?? [])];
   const styleApplication = style === null ? null : resolveStyleApplication(req.type, req, style, content);
 
-  const lines = [sentence(req.prompt), `Format: ${sentence(compositionFor(req.type, req.garment))}`];
+  // The icon enhancer always adds "clean background with depth"; on a transparent type that contradicts the format
+  // line and pulls the tool towards a backdrop, so it is dropped there.
+  const subject = spec.background === "transparent" ? req.prompt.replace(/,?\s*clean background with depth\b/gi, "") : req.prompt;
+  const lines = [sentence(subject), `Format: ${sentence(compositionFor(req.type, req.garment))}`];
   if (req.game_style !== undefined) lines.push(`Art style: ${sentence(req.game_style)}`);
   if (style !== null) {
     lines.push(`Style guide (authoritative: where it conflicts with anything above, follow the style guide): ${sentence(style.detailed_brief)}`);
@@ -209,4 +212,25 @@ export function routeImageRequest(req: GenerateImageInput, style: ResolvedStyle 
     checks: { transparency: spec.background === "transparent" },
     resample: spec.resample,
   };
+}
+
+/**
+ * The single prompt for an image tool: the routed prompt, the role of each reference image by position (content to
+ * keep, or style to follow), and what to avoid. Used by the OpenAI adapter and shown to the agent for connected tools.
+ */
+export function providerPrompt(spec: ImageGenSpec, references: { role: "content" | "style" }[]): string {
+  const lines = [spec.prompt];
+  if (references.length > 0) {
+    const nums = (role: "content" | "style") =>
+      references.flatMap((r, i) => (r.role === role ? [i + 1] : [])).join(", ");
+    const content = nums("content");
+    const style = nums("style");
+    const parts: string[] = [];
+    const label = (list: string) => (list.includes(",") ? `images ${list} show` : `image ${list} shows`);
+    if (content) parts.push(`${label(content)} the subject and content to keep`);
+    if (style) parts.push(`${label(style)} the visual style to follow, not the subject`);
+    lines.push(`Reference images: ${parts.join("; ")}.`);
+  }
+  if (spec.avoid.length > 0) lines.push(`Avoid: ${spec.avoid.join(", ")}.`);
+  return lines.join("\n");
 }

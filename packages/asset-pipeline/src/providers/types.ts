@@ -56,6 +56,11 @@ export type ImageGenResult = {
 export type ImageGenAdapter = {
   /** Provider and model, e.g. "openai:gpt-image-2.5-sunburst". Part of the plan hash. */
   readonly id: string;
+  /**
+   * Set when the outputs are fixed before the run (images an agent already made with a tool connected to its
+   * session): their hash joins the request's identity, so one request_id cannot be reused for other images.
+   */
+  readonly fingerprint?: string;
   /** Deterministic and offline: the size to request and the estimated cost. Never calls the provider. */
   plan(spec: ImageGenSpec, quality: Quality, references: number): ImagePlan;
   /** The paid call. Throws ProviderError on failure. */

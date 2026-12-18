@@ -1,4 +1,4 @@
-# ADR-056: Opt-in local BYOK asset image pipeline (`packages/asset-pipeline`), separate from the plugin
+# ADR-056: Local asset image pipeline (`packages/asset-pipeline`): session models by default, BYOK opt-in
 
 - Status: accepted (2026-12-18). Calls to the real providers are unverified (see Consequences).
 - Date: 2026-12-17, revised 2026-12-18
@@ -7,6 +7,8 @@
     router, idempotent jobs and swappable providers.
   - 2026-12-18: drop the multi-tenant SaaS design for an opt-in, local, bring-your-own-key pipeline that follows
     RGblox's local-first rules.
+  - 2026-12-18, later: do not tie the pipeline to one model. The agent running RGblox rewrites prompts with its own
+    session model and makes images with whatever image tool is connected to its session; API keys become optional.
 - Related:
   - ADR-008 and ADR-016: ForgeGUI-inspired engines that stay offline.
   - ADR-002 and threat model T2: dry run, then confirm with a hash of the recomputed plan.
@@ -56,14 +58,28 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
   request per provider does not need an SDK.
 - CI runs the package's typecheck, audit and tests in their own job.
 
-**Keys (bring your own).**
+**Default: the agent's own session does the model work, with no key.**
+- `enhance` without credentials returns the rewrite instructions (the system rules and the delimited user message).
+  The agent's model writes the rewrite, and `enhance --rewrite` records it after the same invariants as an API reply,
+  as enhancer `session:<source>`.
+- `generate` without `--provider` returns a provider-neutral plan: output size, background, references and
+  `tool_prompt` (the prompt, the role of each reference by position, and what to avoid). The agent makes the images
+  with any image tool connected to its session, for example an MCP image generator or background remover.
+- `generate --images a.png[,b.png] --source <tool>` adds them. The PNGs go through the same crop, resample, cutout
+  check, job record and manifest as provider output, with provider `connected:<source>`.
+  - Only PNG is accepted (the pipeline decodes PNG without dependencies). Anything else is refused before a byte is
+    written, so a wrong path cannot copy another file into the project.
+  - The images' hash is part of the request's identity: one request_id cannot be reused for other images.
+  - Nothing is bought by the pipeline here, so there is no `--confirm`. The tool's own pricing and approval apply.
+
+**Opt-in provider calls (bring your own key).**
 - `enhance` takes `ANTHROPIC_API_KEY` or, without a key, `ANTHROPIC_AUTH_TOKEN`.
   - The token is the OAuth access token of a Claude Console sign-in (`ant auth login`, then
     `ant auth print-credentials --env`), sent as `Authorization: Bearer`.
   - The API key wins when both are set, as in the SDKs.
   - Either way the call is billed to the Console organization. A claude.ai subscription login, including Claude
     Code's own, is not an API credential and is not used.
-- `OPENAI_API_KEY` is used only by `generate --confirm`; the dry run needs no key.
+- `OPENAI_API_KEY` is used only by `generate --provider openai --confirm`; that dry run needs no key.
 - Keys and tokens are read from the environment only and are never written, logged or put in errors.
 - `ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL` and `OPENAI_IMAGE_MODEL` are optional.
 
@@ -109,7 +125,7 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 - Each type now names its resampling: `nearest` for pixel types, `area` otherwise.
 
 **Module 4, runner and cost gate.**
-- `generate` without `--confirm` is a dry run: no provider call and no file written. It returns:
+- `generate --provider openai` without `--confirm` is a dry run: no provider call and no file written. It returns:
   - the exact final prompt and the references with their sha256;
   - the generation and output sizes;
   - an estimated USD cost with its basis and line items;
@@ -152,7 +168,9 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 
 ## Evidence
 
-- `npm test` in `packages/asset-pipeline`: 61 tests.
+- `npm test` in `packages/asset-pipeline`: 63 tests, including the keyless flow end to end (rewrite instructions,
+  `--rewrite`, plan, `--images` with an accepted and a rejected cutout, replay, a conflict on other images, a
+  non-PNG refused with nothing written).
   - Enhancer, router and cutout checks.
   - Both adapters' request shapes, errors and costs against a fake `fetch`.
   - Generation sizes for every rule, and image fitting (premultiplied area, nearest, crop).
@@ -176,6 +194,10 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 
 ## Consequences
 
+- A real run through a connected tool was attempted on 2026-12-18 with 3D AI Studio's GPT Image 2.5 Flare; the
+  connector refused it for lack of credits, so no real image has been through the pipeline yet. That attempt found
+  one bug, now fixed: the icon enhancer's "clean background with depth" contradicted `cutout_ui` transparency, so the
+  router drops it for transparent types.
 - No real provider has been called: no key was available.
   - Unverified: response shapes beyond the documented ones, estimate accuracy against billed usage, how well the
     models follow the composition lines (the `uv_clothing` template especially), and the cutout thresholds on real
@@ -186,5 +208,8 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
   price-table change forces a new approval.
 - No background-removal adapter: GPT Image produces transparency natively, so none is needed today.
 - The PNG reader does not read palette, 16-bit or interlaced PNGs. Such outputs are rejected as `unsupported_png`.
-- Not an MCP tool and not in the plugin. Wiring it into a skill would need its own ADR: the network rule, the guard
-  and the token budget all apply there.
+- Many connected tools return JPEG or WebP. Those need PNG output from the tool, or a conversion before
+  `--images`.
+- Not an MCP tool and not in the plugin, so an RGblox session learns the keyless flow only from this package's
+  README. Making agents find it on their own needs a skill, which adds its description to every session's context;
+  that is a separate decision with its own ADR (the network rule, the guard and the token budget apply there).

@@ -49,6 +49,14 @@ test("cutout_ui: aspect choice, and aspects of other types are rejected", () => 
   assert.throws(() => parse({ type: "thumbnail", aspect: "1:1" }), /aspect for thumbnail/);
 });
 
+test("cutout_ui: the icon enhancer's background phrase is dropped so it cannot contradict transparency", () => {
+  const enhanced = "A single faceted ice crystal gem, subtle inner glow, centered, clean background with depth, no text";
+  const cut = routeImageRequest(parse({ type: "cutout_ui", prompt: enhanced }), null);
+  assert.doesNotMatch(cut.prompt, /clean background with depth/);
+  assert.match(cut.prompt, /^A single faceted ice crystal gem, subtle inner glow, centered, no text\.\nFormat: .*transparent background/);
+  assert.match(routeImageRequest(parse({ type: "icon_gfx", prompt: enhanced }), null).prompt, /clean background with depth/);
+});
+
 test("uv_clothing: garment picks the template; garment elsewhere is rejected", () => {
   assert.match(routeImageRequest(parse({ type: "uv_clothing" }), null).prompt, /classic shirt template/);
   assert.match(routeImageRequest(parse({ type: "uv_clothing", garment: "pants" }), null).prompt, /classic pants template/);

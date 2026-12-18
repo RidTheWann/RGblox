@@ -104,6 +104,8 @@ export function sanitizeModelOutput(raw: string): string {
   s = s.replace(/^```[\w-]*\s*|\s*```$/g, "");
   s = s.replace(/^(?:enhanced\s+prompt|rewritten\s+prompt|prompt|output)\s*:\s*/i, "");
   s = s.replace(/^["\u201c]([\s\S]*)["\u201d]$/, "$1");
+  // The user message wraps the prompt in <prompt> tags; a model that echoes them must not pass them on.
+  s = s.replace(/<\/?prompt>/gi, "");
   return s.replace(/\s+/g, " ").trim();
 }
 

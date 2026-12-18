@@ -13,7 +13,7 @@ import { fitImage } from "./image-fit.ts";
 import type { CostEstimate, ImageGenAdapter, LLMAdapter, ReferenceImage } from "./providers/types.ts";
 import { ProviderError } from "./providers/types.ts";
 import { verifyCutoutPixels, type CutoutMetrics } from "./router/cutout-check.ts";
-import { GenerateImageInput, routeImageRequest, type ImageGenSpec, type StyleApplication } from "./router/route.ts";
+import { GenerateImageInput, providerPrompt, routeImageRequest, type ImageGenSpec, type StyleApplication } from "./router/route.ts";
 import {
   canonicalJson,
   findRequest,
@@ -212,6 +212,8 @@ export type GenerationPlan = {
   background: "opaque" | "transparent";
   prompt: string;
   avoid: string[];
+  /** One prompt for any image tool: prompt, reference roles by position and things to avoid. */
+  tool_prompt: string;
   references: { path: string; role: "content" | "style"; sha256: string }[];
   style_application: StyleApplication | null;
   estimate: CostEstimate;
@@ -229,7 +231,7 @@ type Prepared = {
 
 function prepare(paths: ProjectPaths, raw: unknown, image: ImageGenAdapter): Prepared | { replay: Job } {
   const input = parseInput(GenerateImageInput, raw);
-  const payloadHash = sha256(canonicalJson({ operation: "generate_image", input }));
+  const payloadHash = sha256(canonicalJson({ operation: "generate_image", input, images: image.fingerprint ?? null }));
   const earlier = findRequest(paths, "generate_image", input.request_id, payloadHash);
   if (earlier !== null) {
     const job = earlier.job_id ? readJson<Job>(jobFile(paths, earlier.job_id)) : null;
@@ -272,6 +274,7 @@ function prepare(paths: ProjectPaths, raw: unknown, image: ImageGenAdapter): Pre
       background: spec.background,
       prompt: spec.prompt,
       avoid: spec.avoid,
+      tool_prompt: providerPrompt(spec, references),
       references: hashes,
       style_application: spec.style_application,
       estimate: providerPlan.estimate,

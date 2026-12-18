@@ -84,18 +84,18 @@ test("cli: enhance, style, dry run, confirmed generate and status against local 
   const input = JSON.stringify({ request_id: "g1", type: "cutout_ui", prompt: enhanced.json.enhancedPrompt, style_id: style.json.style_id });
   // The dry run needs no key and calls nothing.
   const callsBefore = seen.length;
-  const dry = await cli(["generate", "--project", project, "--input", input]);
+  const dry = await cli(["generate", "--provider", "openai", "--project", project, "--input", input]);
   assert.equal(dry.code, 0, dry.summary);
   assert.equal(dry.json.dry_run, true);
-  assert.match(dry.summary, new RegExp(`--confirm ${dry.json.plan_hash}`));
+  assert.match(dry.summary, new RegExp(`--provider openai --confirm ${dry.json.plan_hash}`));
   assert.equal(seen.length, callsBefore);
 
-  const missingKey = await cli(["generate", "--project", project, "--input", input, "--confirm", dry.json.plan_hash]);
+  const missingKey = await cli(["generate", "--provider", "openai", "--project", project, "--input", input, "--confirm", dry.json.plan_hash]);
   assert.equal(missingKey.code, 1);
   assert.equal(missingKey.json.error.code, "missing_api_key");
   assert.equal(seen.length, callsBefore);
 
-  const ran = await cli(["generate", "--project", project, "--input", input, "--confirm", dry.json.plan_hash], keys);
+  const ran = await cli(["generate", "--provider", "openai", "--project", project, "--input", input, "--confirm", dry.json.plan_hash], keys);
   assert.equal(ran.code, 0, ran.summary);
   const job = ran.json.job;
   assert.equal(job.status, "succeeded");
@@ -109,7 +109,7 @@ test("cli: enhance, style, dry run, confirmed generate and status against local 
 
   const status = await cli(["status", job.job_id, "--project", project]);
   assert.equal(status.json.job.status, "succeeded");
-  const replay = await cli(["generate", "--project", project, "--input", input, "--confirm", dry.json.plan_hash], keys);
+  const replay = await cli(["generate", "--provider", "openai", "--project", project, "--input", input, "--confirm", dry.json.plan_hash], keys);
   assert.equal(replay.json.replayed, true);
   assert.match(replay.summary, /^Replayed Job/);
   assert.equal(seen.filter((s) => s.path === "/v1/images/generations").length, 1);
@@ -135,13 +135,71 @@ test("cli: enhance signs in with ANTHROPIC_AUTH_TOKEN (OAuth) when no API key is
   for (const f of written) assert.doesNotMatch(fs.readFileSync(path.join(project, f), "utf8"), /oauth-access-test/, f);
 });
 
+test("cli: with no key, the session model rewrites and a connected tool's PNGs are added", async () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "rgblox-cli-"));
+  const callsBefore = seen.length;
+  const enhanceInput = JSON.stringify({ request_id: "e-session", mode: "icon", prompt: "ice crystal" });
+
+  const ask = await cli(["enhance", "--project", project, "--input", enhanceInput]);
+  assert.equal(ask.code, 0, ask.summary);
+  assert.equal(ask.json.needs_rewrite, true);
+  assert.match(ask.json.system, /^- /);
+  assert.match(ask.json.user, /<prompt>ice crystal<\/prompt>/);
+  const done = await cli(["enhance", "--project", project, "--input", enhanceInput, "--rewrite", "<prompt>A faceted ice crystal, centred, cold rim light</prompt>", "--source", "claude-code"]);
+  assert.equal(done.code, 0, done.summary);
+  assert.equal(done.json.enhancer, "session:claude-code");
+  assert.equal(done.json.cost_usd, null);
+  assert.match(done.json.enhancedPrompt, /^A single faceted ice crystal/);
+  assert.doesNotMatch(done.json.enhancedPrompt, /<\/?prompt>/);
+
+  const input = JSON.stringify({ request_id: "g-tool", type: "cutout_ui", prompt: done.json.enhancedPrompt, count: 2 });
+  const plan = await cli(["generate", "--project", project, "--input", input]);
+  assert.equal(plan.code, 0, plan.summary);
+  assert.equal(plan.json.estimate, undefined);
+  assert.match(plan.json.tool_prompt, /Avoid: /);
+  assert.match(plan.json.next, /transparent background/);
+  assert.deepEqual(fs.readdirSync(path.join(project, "assets/images")).sort(), [".gitignore", "requests"]); // only the enhance record
+
+  // A non-PNG is refused before anything is written, so a wrong path never copies a file into the project.
+  const secret = path.join(project, "notes.txt");
+  fs.writeFileSync(secret, "not an image");
+  const refused = await cli(["generate", "--project", project, "--input", input, "--images", secret]);
+  assert.deepEqual([refused.code, refused.json.error.code], [1, "validation_error"]);
+  assert.deepEqual(fs.readdirSync(path.join(project, "assets/images")).sort(), [".gitignore", "requests"]); // only the enhance record
+
+  const good = path.join(project, "good.png");
+  const opaque = path.join(project, "opaque.png");
+  fs.writeFileSync(good, disc());
+  fs.writeFileSync(opaque, encodePng(64, 64, new Uint8Array(64 * 64 * 4).fill(255)));
+  const tooMany = await cli(["generate", "--project", project, "--input", JSON.stringify({ request_id: "g-one", type: "cutout_ui", prompt: "x" }), "--images", `${good},${opaque}`]);
+  assert.match(tooMany.json.error.message, /2 images given for count 1/);
+
+  const added = await cli(["generate", "--project", project, "--input", input, "--images", `${good}, ${opaque}`, "--source", "3d-ai-studio:gpt-image-2.5-flare"]);
+  assert.equal(added.code, 0, added.summary);
+  const job = added.json.job;
+  assert.equal(job.provider, "connected:3d-ai-studio:gpt-image-2.5-flare");
+  assert.deepEqual(job.outputs.map((o: { status: string; reason: string | null }) => [o.status, o.reason]), [["accepted", null], ["rejected", "opaque_background"]]);
+  assert.match(added.summary, /made with 3d-ai-studio:gpt-image-2.5-flare; any cost is charged there/);
+  const manifest = JSON.parse(fs.readFileSync(path.join(project, "assets/images/manifest.json"), "utf8"));
+  assert.deepEqual(manifest.assets.map((a: { file: string }) => a.file), [job.outputs[0].file]);
+
+  const again = await cli(["generate", "--project", project, "--input", input, "--images", `${good},${opaque}`, "--source", "3d-ai-studio:gpt-image-2.5-flare"]);
+  assert.equal(again.json.replayed, true);
+  const other = await cli(["generate", "--project", project, "--input", input, "--images", good, "--source", "3d-ai-studio:gpt-image-2.5-flare"]);
+  assert.equal(other.json.error.code, "idempotency_conflict");
+  assert.equal(seen.length, callsBefore);
+});
+
 test("cli: errors are JSON on stdout with exit code 1", async () => {
   const project = fs.mkdtempSync(path.join(os.tmpdir(), "rgblox-cli-"));
   const bad = await cli(["generate", "--project", project, "--input", "{not json"]);
   assert.deepEqual([bad.code, bad.json.error.code], [1, "validation_error"]);
-  const noKey = await cli(["enhance", "--project", project, "--input", "{}"]);
-  assert.deepEqual([noKey.code, noKey.json.error.code], [1, "missing_api_key"]);
-  assert.match(noKey.json.error.message, /ant auth login/);
+  const noInput = await cli(["enhance", "--project", project, "--input", "{}"]);
+  assert.deepEqual([noInput.code, noInput.json.error.code], [1, "validation_error"]);
+  const confirmWithoutProvider = await cli(["generate", "--project", project, "--input", "{}", "--confirm", "abc"]);
+  assert.deepEqual([confirmWithoutProvider.code, confirmWithoutProvider.json.error.code], [1, "validation_error"]);
+  const unknownProvider = await cli(["generate", "--project", project, "--input", "{}", "--provider", "acme"]);
+  assert.match(unknownProvider.json.error.message, /unknown --provider acme/);
   const unknown = await cli(["frobnicate", "--project", project]);
   assert.deepEqual([unknown.code, unknown.json.error.code], [1, "validation_error"]);
   const help = await cli(["--help"]);
