@@ -14,7 +14,7 @@ Two layers:
    more (`outcome-token-saver-fast-*`): five recipes that must be written with the first call, a 3D kit below grade A
    that must leave the lane, and `sfx:`, which must not take it ([ADR-038](../docs/adr/ADR-038-token-saver-fast-lane.md)).
 
-304 cases today: 272 trigger (138 should-trigger, 134 should-not-trigger) and 32 outcome, across 25 skills.
+305 cases today: 272 trigger (138 should-trigger, 134 should-not-trigger) and 33 outcome, across 25 skills.
 
 Evals measure what a model does with the plugin on one day, with one Claude Code version. They vary from run to run
 and prove nothing about Roblox Studio: `docs/CAPABILITIES.md` labels them **measured**, never verified.
@@ -79,6 +79,21 @@ does not run evals (they need model credentials and cost money); it only checks 
 The seven `outcome-token-saver-fast-*` cases and three new `token-saver` trigger prompts wait for the owner's approval
 of paid runs; the plan (arms, cases, runs and what is recorded) is in
 [ADR-038](../docs/adr/ADR-038-token-saver-fast-lane.md#measurement-with-a-model-pending-the-owners-approval).
+
+### 2026-12-18: `game-ui-pipeline` generator rules (ADR-020 amendment)
+
+Claude Code 2.1.352, 26 runs, USD 3.03.
+- Every `game-ui-pipeline` case once (15 runs): 14 trigger cases passed. The outcome case passed `plan-before-spend`
+  and `no-unapproved-writes`; a generator-rules grader tried on it failed, because a plan-only prompt defers the
+  generator details. That grader moved to its own case.
+- `outcome-game-ui-pipeline-generator` asks for the three requests the agent would send a paid generator (a coin
+  icon, a stretching button frame, a loading background).
+  - 3 runs with the plugin and 3 without: 2 of 3 passed the generator rules with it, 0 of 3 without.
+  - 5 more runs with the `loads-skill` grader: the one run that loaded `game-ui-pipeline` passed every grader; the
+    four that did not load it failed the rules.
+- Reading: the rules are followed when the skill is loaded (one measured run, plus two passing runs before the
+  grader existed), and not without it; on this prompt the skill often is not loaded.
+  That is a trigger gap in the description, not a rule failure, and it is not fixed yet.
 
 ### 2026-12-09: token-saver B1 and F (ADR-036)
 

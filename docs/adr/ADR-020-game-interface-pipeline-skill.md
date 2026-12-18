@@ -122,5 +122,11 @@ Not taken, and why:
 
 Evidence. `tests/gui-design.test.ts` still parses the reference's JSON examples (now with `generator_styles` and
 `generation`) and checks the screen table; `gui_build` reads only `icon_palette` from `style.json`, so the new key
-changes nothing it does. Whether agents follow the new rules is unverified until the `game-ui-pipeline` evals run
-with them.
+changes nothing it does.
+
+Eval run, 2026-12-18 (`evals/README.md`): every existing `game-ui-pipeline` case passed its graders. A new case,
+`outcome-game-ui-pipeline-generator`, asks for the requests the agent would send a paid generator. The run measured
+as loading the skill passed the generator-rules grader (so did two earlier runs, before the loads-skill grader
+existed); runs without the plugin, or that did not load the skill, failed it (0 of 3 and 0 of 4). The skill loaded in
+1 of 5 measured runs on that prompt, so the open problem is the description's trigger for single requests to an image
+generator.
