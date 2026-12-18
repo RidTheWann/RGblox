@@ -118,6 +118,17 @@ export type ImageGenSpec = {
   resample: "area" | "nearest";
 };
 
+/** A request for a transparent result in the prompt itself ("transparent background", "no background", ...). */
+const TRANSPARENT_ASK =
+  /\b(?:transparent|clear|alpha|no|without(?:\s+a)?)\s+(?:background|bg|backdrop)\b|\bbackground[- ]?less\b|\bon\s+(?:a\s+)?transparent\b/i;
+
+/** icon_gfx is painted by default and transparent when the prompt asks for it; other types keep their background. */
+const ICON_GFX_TRANSPARENT = {
+  composition:
+    "1:1 square game icon, one bold subject filling most of the frame, cut out on a fully transparent background with a small empty margin on every side, clear silhouette readable at 64 px",
+  avoid: ["multiple separate subjects", "backdrop", "subject cropped at the image edge", "cast shadow on the background"],
+};
+
 export class RouteError extends Error {
   readonly code: "style_required" | "style_mismatch";
   constructor(code: RouteError["code"], message: string) {
@@ -180,20 +191,23 @@ export function routeImageRequest(req: GenerateImageInput, style: ResolvedStyle 
 
   const spec = ASSET_TYPE_SPECS[req.type];
   const size = spec.sizes.find((s) => s.aspect === req.aspect) ?? spec.sizes[0]!;
+  const transparentIcon = req.type === "icon_gfx" && TRANSPARENT_ASK.test(req.prompt);
+  const background = transparentIcon ? "transparent" : spec.background;
   const content = [...(req.content_reference_asset_ids ?? [])];
   const styleApplication = style === null ? null : resolveStyleApplication(req.type, req, style, content);
 
   // The icon enhancer always adds "clean background with depth"; on a transparent type that contradicts the format
   // line and pulls the tool towards a backdrop, so it is dropped there.
-  const subject = spec.background === "transparent" ? req.prompt.replace(/,?\s*clean background with depth\b/gi, "") : req.prompt;
-  const lines = [sentence(subject), `Format: ${sentence(compositionFor(req.type, req.garment))}`];
+  const subject = background === "transparent" ? req.prompt.replace(/,?\s*clean background with depth\b/gi, "") : req.prompt;
+  const composition = transparentIcon ? ICON_GFX_TRANSPARENT.composition : compositionFor(req.type, req.garment);
+  const lines = [sentence(subject), `Format: ${sentence(composition)}`];
   if (req.game_style !== undefined) lines.push(`Art style: ${sentence(req.game_style)}`);
   if (style !== null) {
     lines.push(`Style guide (authoritative: where it conflicts with anything above, follow the style guide): ${sentence(style.detailed_brief)}`);
     if (req.style_brief !== undefined) lines.push(`Style notes for this asset: ${sentence(req.style_brief)}`);
   }
 
-  const avoid = [...GLOBAL_AVOID, ...spec.avoid];
+  const avoid = [...GLOBAL_AVOID, ...(transparentIcon ? ICON_GFX_TRANSPARENT.avoid : spec.avoid)];
   if (!detectTextIntent(req.prompt).hasTextIntent) avoid.push("text", "letters", "numbers");
 
   return {
@@ -202,14 +216,14 @@ export function routeImageRequest(req: GenerateImageInput, style: ResolvedStyle 
     aspect: size.aspect,
     width: size.width,
     height: size.height,
-    background: spec.background,
+    background,
     prompt: lines.join("\n"),
     avoid,
     content_reference_asset_ids: content,
     style_reference_asset_ids: styleApplication?.style_references ?? [],
     game_style: req.game_style ?? null,
     style_application: styleApplication,
-    checks: { transparency: spec.background === "transparent" },
+    checks: { transparency: background === "transparent" },
     resample: spec.resample,
   };
 }

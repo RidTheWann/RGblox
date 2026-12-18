@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { detectTextIntent } from "../src/enhance/text-intent.ts";
 import {
+  buildSystemPrompt,
   DEFAULT_FONT_SPEC,
   enforceInvariants,
   enhancePrompt,
@@ -79,6 +80,14 @@ test("text intent: user fonts are parsed or at least noticed", () => {
   const loose = detectTextIntent("title GO in a chunky cartoon font");
   assert.equal(loose.userFont, null);
   assert.equal(loose.fontMentioned, true);
+});
+
+test("mode rules: thumbnail only polishes materials; icon asks for a single centered subject", () => {
+  const none = detectTextIntent("fantasy RPG base frame, warm parchment, gold border");
+  const thumb = buildSystemPrompt("thumbnail", none);
+  assert.match(thumb, /only polish materials and textures/);
+  assert.doesNotMatch(thumb, /edge to edge|full-frame/);
+  assert.match(buildSystemPrompt("icon", none), /Start with "A single", and include "centered, clean background with depth"/);
 });
 
 test("branch A thumbnail: appends ', no text' exactly once", () => {

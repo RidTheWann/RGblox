@@ -72,8 +72,8 @@ const MODE_RULES: Record<EnhanceMode, Record<EnhancePromptResult["branch"], stri
     text: "Describe one centered subject with its text on a clean background with depth.",
   },
   thumbnail: {
-    no_text: "Describe a full-frame composition that fills the image edge to edge.",
-    text: "Describe a full-frame composition that fills the image edge to edge.",
+    no_text: 'Keep the user\'s wording and order and only polish materials and textures. Do not add "A single", "centered", framing or background words.',
+    text: "Keep the layout the user described. Do not add framing, camera or background words.",
   },
 };
 

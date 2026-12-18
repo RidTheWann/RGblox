@@ -72,6 +72,22 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
   - The images' hash is part of the request's identity: one request_id cannot be reused for other images.
   - Nothing is bought by the pipeline here, so there is no `--confirm`. The tool's own pricing and approval apply.
 
+**Alignment with the observed method (second teardown, 2026-12-18).** A second teardown of the same service, from
+another account, was compared line by line with this package. Ideas were reimplemented; no code, credentials or
+endpoints from it were used.
+- Already matching: the text and no-text enhancer branches with the default font line, "A single ..., centered"
+  icon wording, style briefs and references with immutable versions, the content plus style reference cap of 6, the
+  set of types that a style's images condition, a checked transparent cutout type, idempotent request ids.
+- Changed to match:
+  - Labels cut the first 18 characters back to a word boundary ("gold coin icon, 1", not "gold coin icon, wi 1").
+  - The thumbnail enhancer mode only polishes materials and textures and keeps the user's wording; it no longer adds
+    framing or background words.
+  - `icon_gfx` stays a painted square by default and becomes a checked transparent cutout when the prompt asks for a
+    transparent or no background.
+- Not taken: credits, billing and free allowances (nothing is sold here); run logs, publishing, 3D, music, sound and
+  automatic separation (outside this package); a skin template type (its layout was not in the teardown, so it is
+  not guessed); a rectangular gamepass (Roblox uploads a square gamepass image, so `gamepass` stays 1:1).
+
 **Opt-in provider calls (bring your own key).**
 - `enhance` takes `ANTHROPIC_API_KEY` or, without a key, `ANTHROPIC_AUTH_TOKEN`.
   - The token is the OAuth access token of a Claude Console sign-in (`ant auth login`, then
@@ -168,7 +184,7 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
 
 ## Evidence
 
-- `npm test` in `packages/asset-pipeline`: 63 tests, including the keyless flow end to end (rewrite instructions,
+- `npm test` in `packages/asset-pipeline`: 66 tests, including the keyless flow end to end (rewrite instructions,
   `--rewrite`, plan, `--images` with an accepted and a rejected cutout, replay, a conflict on other images, a
   non-PNG refused with nothing written).
   - Enhancer, router and cutout checks.
@@ -203,8 +219,8 @@ definitions download, and no runtime dependencies beyond `@modelcontextprotocol/
     conversion to PNG.
   - That run found one bug, now fixed: the icon enhancer's "clean background with depth" contradicted `cutout_ui`
     transparency, so the router drops it for transparent types.
-  - It also confirmed that labels and file names taken from the first 18 characters of an enhanced prompt are
-    generic ("A single faceted i 1").
+  - It also showed that labels taken from the first 18 characters of an enhanced prompt are generic ("A single
+    faceted i 1"). Labels now end at a word boundary ("A single faceted 1"), as the teardown shows; they stay generic.
   - The images' look still needs the owner's check; one run does not establish the cutout thresholds.
 - No real provider has been called: no key was available.
   - Unverified: response shapes beyond the documented ones, estimate accuracy against billed usage, how well the

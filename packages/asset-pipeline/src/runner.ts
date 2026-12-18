@@ -135,8 +135,14 @@ function saveJob(paths: ProjectPaths, job: Job): void {
   writeJsonAtomic(jobFile(paths, job.job_id), job);
 }
 
+/**
+ * The first 18 characters of the prompt without a trailing partial word, then the 1-based index:
+ * "Fantasy RPG base frame, ..." -> "Fantasy RPG base 1", "gold coin icon, shiny ..." -> "gold coin icon, 1".
+ */
 export function label(prompt: string, index: number): string {
-  return `${prompt.slice(0, 18).trimEnd()} ${index + 1}`;
+  const head = prompt.slice(0, 18);
+  const cutsWord = prompt.length > 18 && /\S/.test(prompt.charAt(18)) && /\S$/.test(head) && head.includes(" ");
+  return `${(cutsWord ? head.slice(0, head.lastIndexOf(" ")) : head).trimEnd()} ${index + 1}`;
 }
 
 function slug(s: string): string {

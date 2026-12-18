@@ -6,7 +6,7 @@ import path from "node:path";
 import { encodePng, readPng } from "../../png/png.ts";
 import { createOpenAIImageAdapter } from "../src/providers/openai-image.ts";
 import type { LLMAdapter } from "../src/providers/types.ts";
-import { getJobStatus, LEASE_MS, readManifest, runEnhance, runGeneration, transition, type Job } from "../src/runner.ts";
+import { getJobStatus, label, LEASE_MS, readManifest, runEnhance, runGeneration, transition, type Job } from "../src/runner.ts";
 import { PipelineError, projectPaths, type ProjectPaths } from "../src/store.ts";
 import { createStyle, reviseStyle } from "../src/styles.ts";
 
@@ -231,6 +231,15 @@ test("status: a running job past its lease is closed as interrupted; unknown and
   assert.equal((await getJobStatus(paths, live.job_id)).status, "running");
   await assert.rejects(getJobStatus(paths, "00000000-0000-4000-8000-0000000000cc"), code("job_not_found"));
   await assert.rejects(getJobStatus(paths, "../manifest"), code("validation_error"));
+});
+
+test("labels: first 18 characters without a trailing partial word, then the index (blueprint examples)", () => {
+  assert.equal(label("Fantasy RPG base frame, warm parchment texture, intricate gold border, no text", 0), "Fantasy RPG base 1");
+  assert.equal(label("gold coin icon, shiny, fantasy style, whole subject inside frame", 0), "gold coin icon, 1");
+  assert.equal(label("golden sword with blue gem", 1), "golden sword with 2");
+  assert.equal(label("A single faceted ice crystal gem", 0), "A single faceted 1");
+  assert.equal(label("red orb", 0), "red orb 1");
+  assert.equal(label("supercalifragilisticexpialidocious", 0), "supercalifragilist 1");
 });
 
 test("transitions: only queued -> running | failed and running -> succeeded | failed", () => {

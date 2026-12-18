@@ -57,6 +57,21 @@ test("cutout_ui: the icon enhancer's background phrase is dropped so it cannot c
   assert.match(routeImageRequest(parse({ type: "icon_gfx", prompt: enhanced }), null).prompt, /clean background with depth/);
 });
 
+test("icon_gfx: painted by default, transparent and checked when the prompt asks for it", () => {
+  const painted = routeImageRequest(parse({ type: "icon_gfx", prompt: "A single gold coin, centered, clean background with depth, no text" }), null);
+  assert.deepEqual([painted.background, painted.checks.transparency], ["opaque", false]);
+  assert.match(painted.prompt, /clean background with depth/);
+  for (const ask of ["gold coin on a transparent background", "gold coin, no background", "gold coin, background-less", "gold coin without a background", "gold coin on transparent"]) {
+    const spec = routeImageRequest(parse({ type: "icon_gfx", prompt: `${ask}, clean background with depth` }), null);
+    assert.deepEqual([spec.background, spec.checks.transparency], ["transparent", true], ask);
+    assert.match(spec.prompt, /Format: 1:1 square game icon.*cut out on a fully transparent background/, ask);
+    assert.doesNotMatch(spec.prompt, /clean background with depth/, ask);
+    assert.ok(spec.avoid.includes("backdrop") && !spec.avoid.includes("busy background"), ask);
+  }
+  // Only icon_gfx switches; a thumbnail stays a full-bleed opaque scene whatever its prompt says.
+  assert.equal(routeImageRequest(parse({ type: "thumbnail", prompt: "castle, no background" }), null).background, "opaque");
+});
+
 test("uv_clothing: garment picks the template; garment elsewhere is rejected", () => {
   assert.match(routeImageRequest(parse({ type: "uv_clothing" }), null).prompt, /classic shirt template/);
   assert.match(routeImageRequest(parse({ type: "uv_clothing", garment: "pants" }), null).prompt, /classic pants template/);

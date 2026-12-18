@@ -50,7 +50,8 @@ OPENAI_API_KEY=... node src/cli.ts generate --project ~/my-game --input @request
 
 - Output: one JSON object on stdout and a one-line summary on stderr.
 - Exit codes: 0 means done (plans included), 1 means error, 2 means the image job ran and failed.
-- Asset types: `thumbnail`, `icon_gfx`, `cutout_ui` (transparent; checked after generation), `pixel_item`,
+- Asset types: `thumbnail`, `icon_gfx` (painted; transparent and checked when the prompt asks for a transparent or
+  no background), `cutout_ui` (transparent; checked after generation), `pixel_item`,
   `pixel_texture`, `badge`, `gamepass`, `profile_icon` and `uv_clothing`.
 - Reference images are project-relative paths to PNG, JPEG or WebP files inside the project.
 
