@@ -1,3 +1,5 @@
+<p align="center"><img src=".claude-plugin/icon.png" alt="RGblox logo: a block with a red, a green and a blue side" width="128"></p>
+
 <h1 align="center">RGblox</h1>
 
 <p align="center"><b>Skills that let an AI model make the assets of your Roblox game: images, GUI, 3D models, animations and audio, in one consistent style.</b></p>
