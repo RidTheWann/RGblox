@@ -126,6 +126,15 @@ Other AI apps:
 npx skills update
 ```
 
+## Privacy
+
+RGblox contains only skill instructions. It has no AI model, script, hook or server, and it does not collect, store or send any data itself.
+
+- Images, 3D models and sounds come from tools you already have, such as your own image generator or Roblox Studio. What you ask for goes to those tools, under their own terms and privacy policies.
+- A saved art style is a file in your own project, in a `styles` folder.
+
+Questions or security concerns: open an issue at https://github.com/RidTheWann/RGblox/issues
+
 ## License
 
 [MIT](LICENSE)
