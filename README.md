@@ -1,7 +1,64 @@
-# RGblox
+<h1 align="center">RGblox</h1>
 
-Skills that let an AI model make the assets of a Roblox game directly: images, GUI, 3D models, animations and audio, with
-consistent results.
+<p align="center"><b>Skills that let an AI model make the assets of your Roblox game: images, GUI, 3D models, animations and audio, in one consistent style.</b></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
+  <a href="https://github.com/RidTheWann/RGblox/stargazers"><img src="https://img.shields.io/github/stars/RidTheWann/RGblox?style=flat&logo=github&color=fbbf24" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/made%20for-Roblox%20Studio-2dd4bf" alt="Made for Roblox Studio">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#skills">Skills</a> ·
+  <a href="#use">Use</a> ·
+  <a href="#what-each-kind-needs">Requirements</a> ·
+  <a href="#update">Update</a>
+</p>
+
+## Install
+
+### Claude Code
+
+Add the RGblox marketplace, then install the plugin. In a terminal:
+
+```bash
+claude plugin marketplace add RidTheWann/RGblox
+claude plugin install rgblox@rgblox
+```
+
+Or type this in a Claude Code chat:
+
+```text
+/plugin marketplace add RidTheWann/RGblox
+/plugin install rgblox@rgblox
+```
+
+Start a new session afterwards. All seven skills are ready to use.
+
+### Other AI apps
+
+For any app that supports `SKILL.md` skills:
+
+```bash
+npx skills add RidTheWann/RGblox --skill "*"
+```
+
+Leave out `--skill "*"` to pick the ones you want.
+
+<details>
+<summary><b>Roblox Studio's Assistant, or by hand</b></summary>
+
+- **Roblox Studio's Assistant:** open **Assistant**, click **...** > **Assistant Settings** > **Skills** > **Add**, enter a skill's
+  name and description, and paste the rest of its `SKILL.md` as the instructions.
+- **By hand:** copy the folders inside [`skills`](skills) into your AI model's skills folder, or upload each one as a zip in your
+  AI app's skill settings.
+
+</details>
+
+There is no API key to set up, and nothing runs in the background: RGblox is only instructions that the model reads.
+
+## Skills
 
 | Skill | What it does |
 | --- | --- |
@@ -15,37 +72,41 @@ consistent results.
 
 `generate-image` and `generate-gui` build on `enhance-prompt` and `art-style`, so install those with them.
 
-## Install
+## Use
 
-```bash
-npx skills add RidTheWann/RGblox --skill "*"
-```
+Just ask. The model picks the right skill:
 
-This installs all seven. Leave out `--skill "*"` to pick the ones you want. There are two other ways:
-
-- **By hand:** copy the folders inside [`skills`](skills) into your AI model's skills folder, or upload each one as a zip in your
-  AI app's skill settings.
-- **In Roblox Studio's Assistant:** open **Assistant**, click **...** > **Assistant Settings** > **Skills** > **Add**, enter a
-  skill's name and description, and paste the rest of its `SKILL.md` as the instructions.
-
-There is no API or key to set up. The model reads the skills and makes the assets itself.
+| You want | Try saying |
+| --- | --- |
+| A thumbnail | "Make a thumbnail for my horror game: an abandoned hospital, with the title RUN!" |
+| GUI | "Make a wooden shop panel with the title SHOP and three item slots" |
+| A matching set | "Make two badges and a VIP game pass image that match, dark fantasy style" |
+| A better prompt | "Improve this image prompt: potion bottle, glowing red liquid" |
+| A 3D model | "Make a low-poly treasure chest and put it next to the spawn" |
+| Sound | "Add a pickup sound for the coins" |
 
 ## What each kind needs
 
-- **Images and GUI:** an AI model that can generate images. One that cannot still gives you the finished prompt.
+- **Images and GUI:** a model that can generate images. Claude needs an image generation tool connected to it. Without one, you
+  still get the finished prompt, ready to paste into any image generator.
 - **3D, animations and sounds from the Creator Store:** Roblox Studio connected to your AI app. In Studio, open **Assistant**, click
   **...** > **Manage MCP Servers**, turn on **Enable Studio as MCP server**, and connect your app under **Quick connect**. Studio's
   own Assistant needs no connection.
 
-## Use
+## Update
 
-Ask for what you need:
+Claude Code, in a terminal:
 
-- "Make a thumbnail for my horror game: an abandoned hospital, with the title RUN!"
-- "Make a wooden shop panel with the title SHOP and three item slots"
-- "Make two badges and a VIP game pass image that match, dark fantasy style"
-- "Make a low-poly treasure chest and put it next to the spawn"
-- "Add a pickup sound for the coins"
+```bash
+claude plugin marketplace update rgblox
+claude plugin update rgblox@rgblox
+```
+
+Other AI apps:
+
+```bash
+npx skills update
+```
 
 ## License
 

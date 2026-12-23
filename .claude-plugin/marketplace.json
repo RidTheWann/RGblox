@@ -1,0 +1,15 @@
+{
+  "name": "rgblox",
+  "description": "Skills for making the assets of a Roblox game.",
+  "owner": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "plugins": [
+    {
+      "name": "rgblox",
+      "source": "./",
+      "description": "Image prompts, art styles, images, GUI, 3D models, animations and audio for Roblox games, with consistent results."
+    }
+  ]
+}
