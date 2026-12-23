@@ -9,9 +9,10 @@ license: MIT
 Generate each piece directly, with your own image generation, as one isolated Roblox GUI element cut out onto a transparent
 background, with the whole subject inside the frame:
 
-1. **Enhance the prompt** with the [`enhance-prompt`](../enhance-prompt/SKILL.md) skill, in `thumbnail` mode, because `icon` mode
-   asks for a background.
-2. **Apply a style** with the [`art-style`](../art-style/SKILL.md) skill, as `text_only`. A GUI set almost always has to match.
+1. **Enhance the prompt** with the [`enhance-prompt`](../enhance-prompt/SKILL.md) skill, if the request has not been through it
+   yet. Use its `thumbnail` mode, because `icon` mode asks for a background.
+2. **Apply a style** with the [`art-style`](../art-style/SKILL.md) skill, as `text_only`, when pieces have to match or the user
+   describes a look.
 3. **Pick the type:** `gui_icon`, `gui_frame`, `gui_panel`, `gui_button`, or `gui_asset` for anything else, such as a bar.
 4. **Generate**, then **check** the result before you hand it over.
 

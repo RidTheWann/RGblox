@@ -8,7 +8,7 @@ license: MIT
 
 Generate the image directly, with your own image generation. The steps before it are what make the result consistent:
 
-1. **Enhance the prompt** with the [`enhance-prompt`](../enhance-prompt/SKILL.md) skill.
+1. **Enhance the prompt** with the [`enhance-prompt`](../enhance-prompt/SKILL.md) skill, if the request has not been through it yet.
 2. **Apply a style** with the [`art-style`](../art-style/SKILL.md) skill, when assets have to match or the user describes a look.
 3. **Route by type**, using the table below.
 4. **Generate**, then **check** the result before you hand it over.

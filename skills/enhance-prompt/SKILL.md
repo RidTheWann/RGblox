@@ -1,6 +1,6 @@
 ---
 name: enhance-prompt
-description: Turns a short or vague Roblox game art request into a concrete image prompt in one pass - materials, textures and adjectives, then either "no text" or a full typography spec. Use it before generating any game image or GUI asset, and whenever someone asks to write, improve, expand or fix an image prompt for a thumbnail, icon, button, panel, badge or other game art. Not for 3D, music or sound prompts.
+description: The first step for making any Roblox game asset - turns a short or vague request for an image, GUI, 3D model, animation, music or sound into a concrete prompt, then hands it to the skill that makes it. Use it before generate-image, generate-gui, generate-3d and generate-audio, whenever someone asks for a new game asset, and when someone only wants a prompt written, improved, expanded or fixed. Not for cleaning up or converting an asset that already exists.
 license: MIT
 ---
 
@@ -9,7 +9,28 @@ license: MIT
 One pass that translates abstract game-dev language into concrete visual specs. A raw prompt works too, but the result is a
 lottery, so this step is optional but critical for quality. Skip it only when the user wants their own wording used as it is.
 
-## Input
+## Where it sits
+
+Every new asset starts here, and each request passes through once:
+
+1. **Enhance** the request with the rules for its kind, below.
+2. **Hand the result over** to the skill that makes it:
+
+| The user wants | Rules to use | Next skill |
+| --- | --- | --- |
+| a thumbnail, icon, badge, texture, clothing or other picture | images and GUI | [`generate-image`](../generate-image/SKILL.md) |
+| a button, panel, frame, bar or other interface piece | images and GUI | [`generate-gui`](../generate-gui/SKILL.md) |
+| a 3D model, character or animation | 3D | [`generate-3d`](../generate-3d/SKILL.md) |
+| music or a sound effect | audio | [`generate-audio`](../generate-audio/SKILL.md) |
+| only a prompt | the rules for that kind | none, the prompt is your reply |
+
+Write every enhanced prompt in English. Text that appears in an image stays exactly as the user wrote it.
+
+When images or GUI have to match, the [`art-style`](../art-style/SKILL.md) skill comes in between.
+
+## Images and GUI
+
+### Input
 
 | Field | Value |
 | --- | --- |
@@ -17,7 +38,7 @@ lottery, so this step is optional but critical for quality. Skip it only when th
 | `prompt` | 1 to 4000 characters |
 | `game_style` | optional, 1 to 80 characters, such as "dark fantasy RPG" |
 
-## System prompt
+### System prompt
 
 Follow this on the user's prompt:
 
@@ -39,10 +60,9 @@ If text intent:
 Output ONLY the enhanced prompt string. Nothing else.
 ```
 
-The string it produces is the prompt for the generation step. It is your reply to the user only when a prompt is all they
-asked for.
+The string it produces is the prompt for the next skill. It is your reply to the user only when a prompt is all they asked for.
 
-## Modes
+### Modes
 
 | Rule | thumbnail | icon |
 | --- | --- | --- |
@@ -55,7 +75,7 @@ asked for.
 Use `icon` for `icon_gfx`, `pixel_item`, `roblox_badge`, `roblox_gamepass` and `profile_icon`. Use `thumbnail` for every other
 type, and for anything that must be transparent, because `icon` asks for a background.
 
-## The prompt does not mention text
+### The prompt does not mention text
 
 ```
 mode: thumbnail
@@ -75,7 +95,7 @@ This adds:
   failure mode for game UI generation.
 - mode=icon: "A single X, centered, clean background with depth"
 
-## The prompt mentions text
+### The prompt mentions text
 
 ```
 in:   "inventory panel with title SHOP and 3 item slots, wooden border"
@@ -91,7 +111,32 @@ This adds:
 That typography spec is the default, the rounded, kid-friendly Roblox game UI aesthetic. Apply it when the user mentions text
 but doesn't specify a font.
 
-## Also
+### Game style
 
-- `game_style` is ignored here and never becomes part of the enhanced prompt. It is applied when the image is generated.
-- Write the enhanced prompt in English. Text that appears in the image stays exactly as the user wrote it.
+`game_style` is ignored here and never becomes part of the enhanced prompt. It is applied when the image is generated, so pass it
+on to the next skill. A genre in the user's request, such as "horror game", is the `game_style`.
+
+## 3D
+
+The rules above are for pictures: do not add "no text", a font, "centered" or a background to a 3D prompt. Instead, keep the
+subject and make these concrete where the user left them vague:
+
+- **Model:** shape and proportions, materials and colors, level of detail, and the polycount if the user gave one.
+- **Animation:** the motion from start to end, its speed and weight, its length, and whether it loops.
+
+```
+in:   "treasure chest, low poly"
+out:  "Low-poly wooden treasure chest with a curved lid, chunky proportions, dark oak planks, worn iron bands and a gold lock"
+```
+
+## Audio
+
+Keep what the user asked for and make these concrete where they left them vague:
+
+- **Music:** mood, genre, tempo, main instruments, length, and whether it loops.
+- **Sound effect:** the event that plays it, what makes the sound, its character, and its length.
+
+```
+in:   "coin pickup sound"
+out:  "Short coin pickup, one bright metallic chime rising in pitch, clean and cheerful, under half a second"
+```

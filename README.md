@@ -60,23 +60,39 @@ Leave out `--skill "*"` to pick the ones you want.
 
 There is no API key to set up, and nothing runs in the background: RGblox is only instructions that the model reads.
 
+## How it works
+
+Every new asset starts with `enhance-prompt`, which turns your request into a concrete prompt and passes it on:
+
+```mermaid
+flowchart LR
+    U["Your request"] --> M["AI model"] --> S["RGblox skills"] --> E["enhance-prompt"]
+    E --> A["art-style<br/>(when a set has to match)"]
+    A --> I["generate-image"]
+    A --> G["generate-gui"]
+    E --> I
+    E --> G
+    E --> D["generate-3d"]
+    E --> O["generate-audio"]
+```
+
 ## Skills
 
-| Skill | What it does |
-| --- | --- |
-| [`enhance-prompt`](skills/enhance-prompt/SKILL.md) | Turns a loose request into a concrete image prompt |
-| [`art-style`](skills/art-style/SKILL.md) | Saves a look and keeps a whole set matching |
-| [`generate-image`](skills/generate-image/SKILL.md) | Thumbnails, icons, cutouts, pixel art, textures, badges, game pass images, profile icons, clothing |
-| [`generate-gui`](skills/generate-gui/SKILL.md) | Icons, frames, panels and buttons on a transparent background |
-| [`generate-3d`](skills/generate-3d/SKILL.md) | 3D models, polycount, rigged characters and animations |
-| [`generate-audio`](skills/generate-audio/SKILL.md) | Music and sound effects |
-| [`prepare-asset`](skills/prepare-asset/SKILL.md) | Clean drawings from sketches, background removal, separated parts, conversions |
+| Step | Skill | What it does |
+| --- | --- | --- |
+| 1. Enhance | [`enhance-prompt`](skills/enhance-prompt/SKILL.md) | Turns a loose request into a concrete prompt and picks the next skill |
+| 2. Style, optional | [`art-style`](skills/art-style/SKILL.md) | Saves a look and keeps a whole set of images matching |
+| 3. Make | [`generate-image`](skills/generate-image/SKILL.md) | Thumbnails, icons, cutouts, pixel art, textures, badges, game pass images, profile icons, clothing |
+| | [`generate-gui`](skills/generate-gui/SKILL.md) | Icons, frames, panels and buttons on a transparent background |
+| | [`generate-3d`](skills/generate-3d/SKILL.md) | 3D models, polycount, rigged characters and animations |
+| | [`generate-audio`](skills/generate-audio/SKILL.md) | Music and sound effects |
+| Any time | [`prepare-asset`](skills/prepare-asset/SKILL.md) | For assets you already have: clean drawings from sketches, background removal, separated parts, conversions |
 
-`generate-image` and `generate-gui` build on `enhance-prompt` and `art-style`, so install those with them.
+If you install only some of them, always include `enhance-prompt`.
 
 ## Use
 
-Just ask. The model picks the right skill:
+Just ask. The model enhances your request first, then uses the right skill:
 
 | You want | Try saying |
 | --- | --- |
