@@ -1,8 +1,0 @@
-{
-  "name": "@rgblox/png",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Dependency-free PNG encoder and reader shared by packages/mcp-server and packages/asset-pipeline (imported by relative path, not installed).",
-  "type": "module",
-  "license": "MIT"
-}
