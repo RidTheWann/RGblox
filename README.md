@@ -1,4 +1,4 @@
-<p align="center"><img src=".claude-plugin/icon.png" alt="RGblox logo: a block with a red, a green and a blue side" width="128"></p>
+<p align="center"><img src=".claude-plugin/icon.png" alt="RGblox logo: a block with the letters R and G on its sides" width="128"></p>
 
 <h1 align="center">RGblox</h1>
 
