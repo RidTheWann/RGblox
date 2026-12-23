@@ -6,7 +6,8 @@ license: MIT
 
 # Generate 3D
 
-Make 3D assets for a Roblox game directly in Roblox Studio, with Studio's own tools. Do only the steps the user needs:
+First turn the request into a concrete prompt with the [`enhance-prompt`](../enhance-prompt/SKILL.md) skill, if it has not been
+through it yet. Then make the asset directly in Roblox Studio, with Studio's own tools. Do only the steps the user needs:
 
 | Step | What it does | Studio tool to call |
 | --- | --- | --- |

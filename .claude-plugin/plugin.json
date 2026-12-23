@@ -1,0 +1,14 @@
+{
+  "name": "rgblox",
+  "displayName": "RGblox",
+  "version": "1.0.0",
+  "description": "Skills for making the assets of a Roblox game: image prompts, art styles, images, GUI, 3D models, animations and audio, with consistent results.",
+  "author": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "homepage": "https://github.com/RidTheWann/RGblox",
+  "repository": "https://github.com/RidTheWann/RGblox",
+  "license": "MIT",
+  "keywords": ["roblox", "roblox-studio", "game-development", "game-assets", "gui", "3d", "audio"]
+}

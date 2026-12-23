@@ -6,7 +6,8 @@ license: MIT
 
 # Generate audio
 
-Music and sound effects for a Roblox game. Settle what the user needs first:
+Music and sound effects for a Roblox game. First turn the request into a concrete prompt with the
+[`enhance-prompt`](../enhance-prompt/SKILL.md) skill, if it has not been through it yet. Then settle the kind:
 
 | Kind | Rule |
 | --- | --- |
